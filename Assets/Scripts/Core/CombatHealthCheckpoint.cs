@@ -138,6 +138,7 @@ namespace AreArpg.Core
         public string SaveHealthCheckpoint()
         {
             if (!CombatV2) return Progression.SaveString();
+            if (RegionalMap != null && RequiresRegionalPose) return Progression.SaveString();
             if (CombatHealthCheckpoint.UsesExistingOwner(Progression))
             {
                 SaveRoadPlayer(); SaveInvestigationPlayer(); SaveDungeonPlayer(); SaveWoodlandPlayer();

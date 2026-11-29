@@ -18,6 +18,16 @@ internal static class BorderlandVisitTests
         var start = HunterEncounterTests.Road();
         var old = start.Progression.SaveString();
         check(CharacterProgression.TryLoad(old, maps, out var profile) && profile.SaveString() == old, "regional-old-inner-byte-identical");
+        if (!CharacterProgression.TryLoad(old, maps, out var woundedProfile)) throw new InvalidDataException();
+        woundedProfile.UseCombatV2();
+        var wounded = new ArenaSimulation(123, woundedProfile, BigInteger.One, LootCatalog.Version1, maps);
+        HunterEncounterTests.Move(wounded, 0, -29000);
+        wounded.ApplyEnvironmentalDamage(130);
+        string exterior = wounded.SaveHealthCheckpoint();
+        check(exterior.StartsWith("AC23|", StringComparison.Ordinal) && CharacterProgression.TryLoad(exterior, maps, out var exteriorProfile) &&
+            !exteriorProfile.TryGetSection("combat.health", out _) &&
+            new ArenaSimulation(123, exteriorProfile, BigInteger.One, LootCatalog.Version1, maps).PlayerHealth == wounded.PlayerHealth,
+            "regional-first-wounded-exterior-save-has-one-health-owner");
         var game = new ArenaSimulation(123, profile, BigInteger.One, LootCatalog.Version1, maps);
         for (int act = 3; act <= 4; act++)
         {

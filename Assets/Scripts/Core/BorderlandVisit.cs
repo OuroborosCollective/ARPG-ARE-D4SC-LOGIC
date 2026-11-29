@@ -133,13 +133,16 @@ namespace AreArpg.Core
             Progression.CaptureBorderland = null;
         }
 
+        private bool RequiresRegionalPose => Progression.BorderlandUsed ||
+            !BorderlandMaps.InCore(PlayerXmm, PlayerZmm) || !BorderlandMaps.InCore(PrevPlayerXmm, PrevPlayerZmm) ||
+            !BorderlandMaps.InCore(Progression.Road.Bear.Xmm, Progression.Road.Bear.Zmm) ||
+            CompanionPresent && (!BorderlandMaps.InCore(Progression.Companion.Xmm, Progression.Companion.Zmm) ||
+                !BorderlandMaps.InCore(Progression.Companion.PreviousXmm, Progression.Companion.PreviousZmm));
+
         private void SaveRegionalPose()
         {
             var p = Progression;
-            if (!p.BorderlandUsed && BorderlandMaps.InCore(PlayerXmm, PlayerZmm) &&
-                BorderlandMaps.InCore(PrevPlayerXmm, PrevPlayerZmm) && BorderlandMaps.InCore(p.Road.Bear.Xmm, p.Road.Bear.Zmm) &&
-                (!CompanionPresent || (BorderlandMaps.InCore(p.Companion.Xmm, p.Companion.Zmm) &&
-                BorderlandMaps.InCore(p.Companion.PreviousXmm, p.Companion.PreviousZmm)))) return;
+            if (!RequiresRegionalPose) return;
             p.BorderlandUsed = true;
             SaveRoadPlayer();
             p.RegionalPose = JourneyNumbers.Join(p.EntryAct, CurrentTick, PlayerXmm, PlayerZmm, PrevPlayerXmm, PrevPlayerZmm,
