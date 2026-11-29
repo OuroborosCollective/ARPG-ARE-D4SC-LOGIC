@@ -231,6 +231,38 @@ internal static class RoadReportTests
             ledger.RoadKnowledge(mara.Id, RoadFact.Death) == 6 && mara.Mind.Knowledge(death.Id)?.Origin == KnowledgeOrigin.Reported &&
             NpcSpeech.Rumor(ledger, mara.Id) == SpeechLine.RumorDeath,
             "report-first-meeting-falls-through-to-the-highest-admissible-fact");
+        // Existing real combat, witness, return passage and meeting above are the fixture.
+        check(!LivingChronicle.VisibleToPlayer(village.Progression).Any(e => e.EventId == death.Id),
+            "living-encounters-death-hidden-before-conversation");
+        mara.Xmm = village.PlayerXmm + 10000;
+        mara.Zmm = village.PlayerZmm;
+        mara.InteractionCooldownTicks = 0;
+        check(!village.InteractNpc(mara.Id, NpcAction.Greet).Accepted &&
+            !LivingChronicle.VisibleToPlayer(village.Progression).Any(e => e.EventId == death.Id),
+            "living-encounters-out-of-range-does-not-learn");
+        mara.Xmm = village.PlayerXmm + 1000;
+        var spoken = village.InteractNpc(mara.Id, NpcAction.Greet);
+        check(spoken.Accepted && spoken.Text.Contains("Ein Jaeger wurde auf der Aschestrasse"),
+            "living-encounters-actual-death-rumor-spoken");
+        var visible = LivingChronicle.VisibleToPlayer(village.Progression);
+        check(visible.Count(e => e.EventId == death.Id && e.Origin == ChronicleOrigin.Heard &&
+            !e.ConfirmedByPlayer && e.RegionId == RegionNetwork.Aschenstrasse &&
+            e.TextKey == "chronicle.road.death" && e.SourceNpcId == "mara" &&
+            e.KnowledgeOrigin == KnowledgeOrigin.Reported &&
+            e.KnowledgeSequence == mara.Mind.Knowledge(death.Id).Sequence) == 1,
+            "living-encounters-spoken-death-records-source-once");
+        check(visible.All(e => e.EventId != refusal.Id),
+            "living-encounters-refuted-accusation-not-exposed");
+        mara.InteractionCooldownTicks = 0;
+        check(village.InteractNpc(mara.Id, NpcAction.Greet).Accepted &&
+            LivingChronicle.VisibleToPlayer(village.Progression).Count(e => e.EventId == death.Id) == 1,
+            "living-encounters-repeated-conversation-idempotent");
+        string saved = village.Progression.SaveString();
+        var restored = Restore(saved);
+        check(restored.Progression.SaveString() == saved &&
+            LivingChronicle.VisibleToPlayer(restored.Progression).Count(e => e.EventId == death.Id &&
+                e.SourceNpcId == "mara" && e.Origin == ChronicleOrigin.Heard) == 1,
+            "living-encounters-canonical-reload-preserves-hearsay");
     }
 
     private static void CheckReplay(Action<bool, string> check, ArenaSimulation world, string format)
