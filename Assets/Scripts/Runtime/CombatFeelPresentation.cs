@@ -123,10 +123,24 @@ namespace AreArpg.UnityClient
             }
         }
 
-        /// <summary>Keep the hero turned to the accepted target while its action plays, after movement facing was applied.</summary>
+        /// <summary>Project the Core's accepted attack direction after movement facing; legacy keeps its finite hold.</summary>
         private void HoldTargetFacing()
         {
-            if (_hero != null && Time.time < _faceTargetUntil && _faceTarget.sqrMagnitude > .0001f)
+            if (_hero == null) return;
+            if (_game != null && _game.CombatV2)
+            {
+                if (!_game.GameOver &&
+                    (_game.ActionKind == CombatActionKind.Strike ||
+                     _game.ActionKind == CombatActionKind.HeavyStrike ||
+                     _game.ActionKind == CombatActionKind.Ruin))
+                {
+                    var facing = new Vector3(_game.FacingXbp, 0f, _game.FacingZbp);
+                    if (facing.sqrMagnitude > .0001f)
+                        _hero.rotation = Quaternion.LookRotation(facing);
+                }
+                return;
+            }
+            if (Time.time < _faceTargetUntil && _faceTarget.sqrMagnitude > .0001f)
                 _hero.rotation = Quaternion.LookRotation(_faceTarget);
         }
 

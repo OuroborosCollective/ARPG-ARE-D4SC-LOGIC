@@ -4,7 +4,7 @@ assignment_id: ASN-7544457664219034962
 run_id: BACKLOG-001
 task_id: MOB-001
 producer: pm
-revision: 1
+revision: 2
 role: frontend
 target: mobile
 stage: mobile_implementation
@@ -19,9 +19,9 @@ dependencies:
 required_inputs:
   - path: .sdlc/runs/BACKLOG-001/artifacts/pm/requirements-review.md
     producer: pm
-    revision: 2
+    revision: 3
     exists: true
-    sha256: 24d423df574669923cc63cd2b92eeebf1c84d7acb8307124e1794cbefee1180d
+    sha256: 9897c721c52dbf2e0b65c49c213f7f24582e57c8e2d7157fae9b95ff98ca9015
     status: available
 required_outputs:
   - path: .sdlc/runs/BACKLOG-001/artifacts/mobile/implementation-summary.md
@@ -55,14 +55,7 @@ controls:
   questions: []
   requirements:
     - requirement_id: REQ-127
-      capability: combat_stats_projection
-      required: true
-      parameters: {}
-      source_references:
-        - kind: fact
-          reference: FACT-127
-    - requirement_id: REQ-127
-      capability: existing_primary_combo_projection
+      capability: accepted_action_facing_projection
       required: true
       parameters: {}
       source_references:
