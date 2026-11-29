@@ -1,4 +1,6 @@
 using System.Collections;
+using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Reflection;
 using AreArpg.Core;
@@ -108,9 +110,20 @@ namespace AreArpg.PlayMode.Tests
             mara.Zmm = world.PlayerZmm;
             mara.InteractionCooldownTicks = 0;
 
+            // Only contact positions are arranged. The real Core owns both donations,
+            // the cooldown, the later report and the existing camp-decision event.
+            var provisionsBefore = world.Progression.Social.Provisions;
             Assert.IsTrue(world.DonateCampRation().Accepted);
+            for (int tick = 0; tick < 10; tick++) world.Step();
+            mara.Xmm = world.PlayerXmm + 900;
+            mara.Zmm = world.PlayerZmm;
+            Assert.IsTrue(world.DonateCampRation().Accepted);
+            Assert.AreEqual(provisionsBefore - 2, world.Progression.Social.Provisions);
             var archive = world.Progression.Social.Forge.Archive;
             var action = archive.Events.Last(e => e.Context == "camp.donation");
+            var decision = archive.Events.Single(e => e.Context == "camp.decision.replaced");
+            Assert.AreEqual(action.Id, decision.CauseEventId);
+            Assert.IsTrue(world.Progression.CampDecisionMade);
             Assert.IsNotNull(archive.Get("mara").Knowledge(action.Id));
             Assert.IsNull(archive.Get("ilyan").Knowledge(action.Id));
 
@@ -124,6 +137,7 @@ namespace AreArpg.PlayMode.Tests
             Assert.IsNotNull(reported, "A real village contact did not relay the witnessed ration event");
             Assert.AreEqual(KnowledgeOrigin.Reported, reported.Origin);
             Assert.AreEqual("mara", reported.Source);
+            Assert.AreEqual(archive.Get("mara").Knowledge(action.Id).Sequence, reported.SourceSequence);
             Assert.IsFalse(LivingChronicle.VisibleToPlayer(world.Progression)
                 .Any(e => e.EventId == action.Id && e.Origin == ChronicleOrigin.Heard));
 
@@ -162,7 +176,119 @@ namespace AreArpg.PlayMode.Tests
             Assert.AreEqual(saved, restored.SaveString());
             Assert.IsTrue(LivingChronicle.VisibleToPlayer(restored).Any(e =>
                 e.EventId == action.Id && e.Origin == ChronicleOrigin.Heard));
+
+            var readCached = (System.Func<IReadOnlyList<ChronicleEntry>>)view.CreateDelegate(
+                typeof(System.Func<IReadOnlyList<ChronicleEntry>>), _runtime);
+            ulong readHash = world.ComputeWorldHash();
+            string archiveBeforeRead = archive.Save();
+            TestContext.Out.WriteLine("CHRONICLE_NATIVE Unity=" + Application.unityVersion +
+                " renderer=" + SystemInfo.graphicsDeviceType + " npcs=" + world.Npcs.Count +
+                " events=" + archive.Events.Count + " acquisitions=" + archive.Acquisitions.Count +
+                " saveBytes=" + System.Text.Encoding.UTF8.GetByteCount(saved) +
+                " monoHeapUsedBytes=" + UnityEngine.Profiling.Profiler.GetMonoUsedSizeLong());
+            TestContext.Out.WriteLine("Unity Editor managed query costs; not Android-device or rendered-frame timings.");
+            TestContext.Out.WriteLine("operation,operations,median_batch_us,p95_batch_us,allocated_bytes_per_operation");
+            MeasureChronicleRead("native-cached-chronicle", readCached);
+            MeasureChronicleRead("native-uncached-chronicle", () => LivingChronicle.VisibleToPlayer(world.Progression));
+            Assert.AreSame(projected, readCached(), "Unchanged history must retain the existing projection cache");
+            Assert.AreEqual(readHash, world.ComputeWorldHash());
+            Assert.AreEqual(saved, world.Progression.SaveString());
+            Assert.AreEqual(archiveBeforeRead, archive.Save(), "Presentation must not rewrite knowledge or its provenance");
+
+            // Exercise the shipped adapter and an actual new ArenaRuntime. TryLoad alone
+            // does not establish PlayerPrefs persistence or the cold Unity projection.
+            typeof(ArenaRuntime).GetMethod("SaveCharacter", Flags, null, System.Type.EmptyTypes, null).Invoke(_runtime, null);
+            string checkpoint = PlayerPrefs.GetString(_keys[0]);
+            Assert.IsTrue(CharacterProgression.TryLoad(checkpoint, NativeJourneyMaps, out var persisted));
+            Assert.AreEqual(checkpoint, persisted.SaveString());
+            ulong savedHash = world.ComputeWorldHash();
+            ulong savedTick = world.CurrentTick;
+            int catalogRevision = world.LootRevision;
+            yield return ReloadEntryCheckpoint();
+            Assert.AreNotSame(world, Game);
+            Assert.AreEqual(checkpoint, Game.Progression.SaveString());
+            Assert.AreEqual(savedHash, Game.ComputeWorldHash());
+            Assert.AreEqual(savedTick, Game.CurrentTick);
+            Assert.AreEqual(catalogRevision, Game.LootRevision);
+            Assert.AreEqual(archiveBeforeRead, Game.Progression.Social.Forge.Archive.Save());
+            var reloadedReport = Game.Progression.Social.Forge.Archive.Get("ilyan").Knowledge(action.Id);
+            Assert.AreEqual(reported.Checksum, reloadedReport.Checksum);
+            CallWorldInteraction("OpenStoryJournal", true);
+            var reloadedProjection = (IReadOnlyList<ChronicleEntry>)CallWorldInteraction("CachedPlayerChronicle");
+            var heard = reloadedProjection.Single(e =>
+                e.EventId == action.Id && e.Origin == ChronicleOrigin.Heard);
+            Assert.AreEqual(reported.Sequence, heard.KnowledgeSequence);
+            StringAssert.Contains("Nur berichtet von ilyan:",
+                (string)CallWorldInteraction("ChronicleStatement", heard));
+            Assert.AreEqual(checkpoint, Game.Progression.SaveString(), "The new native journal remains read-only");
+            Assert.AreEqual(savedHash, Game.ComputeWorldHash());
+            CallWorldInteraction("ToggleStoryJournal");
+            Assert.IsFalse((bool)WorldRuntimeField("_hungerJournalOpen"));
+
+            // The real request queue supplies the visible HUD response after restart.
+            // As above, this arranges contact; it is not evidence of autonomous pathfinding.
+            ilyan = Game.Npcs.Single(n => n.Id == 0);
+            ilyan.Xmm = Game.PlayerXmm + 500;
+            ilyan.Zmm = Game.PlayerZmm;
+            ilyan.InteractionCooldownTicks = 0;
+            Assert.AreEqual(ilyan.Id, Game.NearestNpc().Id);
+            CallWorldInteraction("QueueNpcAction", NpcAction.Greet);
+            TickOnce();
+            StringAssert.Contains("Mir wurde erzaehlt:", (string)WorldRuntimeField("_message"));
+            Assert.IsTrue(((Text)WorldRuntimeField("_hudMessage")).gameObject.activeInHierarchy,
+                "The later NPC response must be visible outside the journal");
+            StringAssert.Contains("Du hast Mara eine echte Ration gebracht.",
+                ((Text)WorldRuntimeField("_hudMessage")).text);
+            Assert.AreEqual(1, LivingChronicle.VisibleToPlayer(Game.Progression).Count(e =>
+                e.EventId == action.Id && e.Origin == ChronicleOrigin.Heard), "Repeating the greeting must not duplicate the reference");
+
+            ilyan.InteractionCooldownTicks = 0;
+            Assert.IsTrue(Game.ActOnHunger(HungerAction.HearIlyan).Accepted);
+            MoveStory(0, ArenaSimulation.PassageZmm); TravelStory();
+            Assert.AreEqual(3, Game.Progression.EntryAct);
+            MoveStory(0, ArenaSimulation.ReturnPassageZmm); TravelStory();
+            Assert.IsTrue(Game.IsVillage);
+            Assert.IsFalse(Game.CampPanelVisible, "The persisted camp decision must remain visible on return");
+            var returned = LivingChronicle.VisibleToPlayer(Game.Progression).Where(e => e.EventId == action.Id).ToArray();
+            Assert.AreEqual(2, returned.Length);
+            Assert.AreEqual(1, returned.Count(e => e.Origin == ChronicleOrigin.Performed));
+            Assert.AreEqual(1, returned.Count(e => e.Origin == ChronicleOrigin.Heard &&
+                e.SourceNpcId == "ilyan" && e.KnowledgeSequence == reported.Sequence &&
+                e.KnowledgeOrigin == KnowledgeOrigin.Reported));
+            Assert.AreEqual(action.Id, Game.Progression.Social.Forge.Archive.Events
+                .Single(e => e.Id == decision.Id).CauseEventId);
+            var saveKey = (string)typeof(ArenaRuntime).GetProperty("CharacterSaveKey", Flags).GetValue(_runtime);
+            Assert.IsTrue(CharacterProgression.TryLoad(PlayerPrefs.GetString(saveKey), NativeJourneyMaps, out var returnSave));
+            Assert.AreEqual(Game.Progression.SaveString(), returnSave.SaveString());
+            TestContext.Out.WriteLine("CHRONICLE_CHAIN event=" + action.Id + " causeOf=" + decision.Id +
+                " sourceSequence=" + reported.SourceSequence + " reportSequence=" + reported.Sequence +
+                " speaker=ilyan origin=Reported coldHash=" + savedHash.ToString("X16", CultureInfo.InvariantCulture) +
+                " returnedRegion=" + Game.Progression.Regions.CurrentRegion(Game.Progression.EntryAct));
             yield return null;
+        }
+
+        private static void MeasureChronicleRead(string operation, System.Func<IReadOnlyList<ChronicleEntry>> read)
+        {
+            const int batches = 20, perBatch = 50;
+            for (int i = 0; i < 20; i++) read();
+            var samples = new double[batches];
+            long rows = 0, before = System.GC.GetAllocatedBytesForCurrentThread();
+            for (int batch = 0; batch < batches; batch++)
+            {
+                long start = System.Diagnostics.Stopwatch.GetTimestamp();
+                for (int i = 0; i < perBatch; i++) rows += read().Count;
+                samples[batch] = (System.Diagnostics.Stopwatch.GetTimestamp() - start) *
+                    1000000d / System.Diagnostics.Stopwatch.Frequency / perBatch;
+            }
+            long after = System.GC.GetAllocatedBytesForCurrentThread();
+            System.Array.Sort(samples);
+            Assert.Greater(rows, 0, "The measured query must read actual player knowledge");
+            // Some Unity Mono versions return zero unconditionally. Preserve that limit.
+            string allocation = before == 0 && after == 0 ? "unavailable" :
+                ((after - before) / (double)(batches * perBatch)).ToString("F1", CultureInfo.InvariantCulture);
+            TestContext.Out.WriteLine(string.Join(",", operation, (batches * perBatch).ToString(CultureInfo.InvariantCulture),
+                samples[batches / 2].ToString("F3", CultureInfo.InvariantCulture),
+                samples[18].ToString("F3", CultureInfo.InvariantCulture), allocation));
         }
     }
 }
