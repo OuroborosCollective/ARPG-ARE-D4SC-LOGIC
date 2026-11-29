@@ -1,0 +1,132 @@
+{
+  "schema": "ashen.issue99.native-evidence-projection.v1",
+  "scope": "Field-selected facts from the original native Unity XML, logs and runner receipts. This file does not execute or simulate tests.",
+  "unityVersion": "6000.6.8f1",
+  "physicalDeviceExecution": false,
+  "operatingSystemProcessRestartTested": false,
+  "contactPositionsArrangedByFixture": true,
+  "runs": [
+    {
+      "sourceCommit": "a50a8a02c219469f727cf9f3d4e55bae63e04f0b",
+      "sourceTree": "1ff619bdbc00164a3ef4862e35d26bf292362bae",
+      "platform": "EditMode",
+      "counts": {
+        "total": "4",
+        "passed": "4",
+        "failed": "0",
+        "skipped": "0",
+        "inconclusive": "0",
+        "result": "Passed",
+        "duration": "0.1001832"
+      },
+      "xmlSha256": "23ef9e37eb1857a8e56a990b883356bdc210f938e91840e0608a2a2a87b4574d",
+      "logSha256": "fd1a3740a43bc6fb0e296bbd1f456be0b92aecd55e6d24c76838f8742c1974f9",
+      "originalSummarySha256": "dd017298fff27c303547f5991f17b2529128dd01854e30cb09ab3d741824cf01",
+      "testFileSha256": {
+        "Assets/Tests/EditMode/LivingChronicleHudTests.cs": "1474755d9c2a631476406a7187f800a4992dd461c9269bd584fe350e4b0e7da4",
+        "Assets/Tests/PlayMode/LivingChronicleRuntimeTests.cs": "63670b77400345176f43135fc398f22275708ae7a7b24d681073f60cb1f5bf6c"
+      },
+      "testCases": [
+        {
+          "name": "AreArpg.EditMode.Tests.LivingChronicleHudTests.ChronicleTabletTargetsRespectAsymmetricSafeAreaAndRenderedTouchMapping(1340.0f,800.0f,37.0f,21.0f,23.0f,39.0f)",
+          "result": "Passed",
+          "durationSeconds": "0.029963"
+        },
+        {
+          "name": "AreArpg.EditMode.Tests.LivingChronicleHudTests.ChronicleTabletTargetsRespectAsymmetricSafeAreaAndRenderedTouchMapping(1920.0f,1080.0f,29.0f,31.0f,63.0f,17.0f)",
+          "result": "Passed",
+          "durationSeconds": "0.001150"
+        },
+        {
+          "name": "AreArpg.EditMode.Tests.LivingChronicleHudTests.ChronicleTouchTargetsStayInsideLogicalModal(1007.0f,601.0f)",
+          "result": "Passed",
+          "durationSeconds": "0.002093"
+        },
+        {
+          "name": "AreArpg.EditMode.Tests.LivingChronicleHudTests.ChronicleTouchTargetsStayInsideLogicalModal(1920.0f,1080.0f)",
+          "result": "Passed",
+          "durationSeconds": "0.000185"
+        }
+      ],
+      "measurementOutput": [],
+      "sourceReadbackClean": true
+    },
+    {
+      "sourceCommit": "a50a8a02c219469f727cf9f3d4e55bae63e04f0b",
+      "sourceTree": "1ff619bdbc00164a3ef4862e35d26bf292362bae",
+      "platform": "PlayMode",
+      "counts": {
+        "total": "2",
+        "passed": "2",
+        "failed": "0",
+        "skipped": "0",
+        "inconclusive": "0",
+        "result": "Passed",
+        "duration": "6.7257847"
+      },
+      "xmlSha256": "5bc0e847dcd655a19197885aeaef2141fe4f460129b406ad2557c5a2ba2d52c1",
+      "logSha256": "12445ed38e71d5a9cd69b5b7ff04d9c0ad4020cbf691a4bb7eb21788caba6225",
+      "originalSummarySha256": "dd017298fff27c303547f5991f17b2529128dd01854e30cb09ab3d741824cf01",
+      "testFileSha256": {
+        "Assets/Tests/EditMode/LivingChronicleHudTests.cs": "1474755d9c2a631476406a7187f800a4992dd461c9269bd584fe350e4b0e7da4",
+        "Assets/Tests/PlayMode/LivingChronicleRuntimeTests.cs": "63670b77400345176f43135fc398f22275708ae7a7b24d681073f60cb1f5bf6c"
+      },
+      "testCases": [
+        {
+          "name": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.LivingChronicleShowsRealNpcReportOnlyAfterPlayerConversationAndReload",
+          "result": "Passed",
+          "durationSeconds": "6.061089"
+        },
+        {
+          "name": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.QuestMenuOpensChronicleAndKeepsTheSpurenEntrySeparate",
+          "result": "Passed",
+          "durationSeconds": "0.498433"
+        }
+      ],
+      "measurementOutput": [
+        "CHRONICLE_NATIVE Unity=6000.6.8f1 renderer=OpenGLCore npcs=3 events=6 acquisitions=5 saveBytes=9992 monoHeapUsedBytes=52969472\nUnity Editor managed query costs; not Android-device or rendered-frame timings.\noperation,operations,median_batch_us,p95_batch_us,allocated_bytes_per_operation\nnative-cached-chronicle,1000,0.142,0.246,unavailable\nnative-uncached-chronicle,1000,8.370,76.354,unavailable\nCHRONICLE_CHAIN event=3 causeOf=5 sourceSequence=2 reportSequence=4 speaker=ilyan origin=Reported coldHash=3F32D8CAF613648B returnedRegion=region.aschengrenze.v1\n"
+      ],
+      "sourceReadbackClean": true
+    },
+    {
+      "sourceCommit": "a2af131735681533aafd25f8ac642568cce0064e",
+      "sourceTree": "1e3979be8637299f08b2a418398c1eaa0f61b159",
+      "platform": "PlayMode",
+      "counts": {
+        "total": "2",
+        "passed": "2",
+        "failed": "0",
+        "skipped": "0",
+        "inconclusive": "0",
+        "result": "Passed",
+        "duration": "4.0365837"
+      },
+      "xmlSha256": "55c959785c14000c3039d3ccdb5fd1c9e5a68eac76eb55e65d3bca558c3dac41",
+      "logSha256": "62fa57cae01d50d47eac84328089f8bed4b5abafc668d43218543a8b07944e68",
+      "originalSummarySha256": "ae12ecd81e09d3f076cfe29d3e0192828e332dd51f3cdf2479258fbded07e0c5",
+      "testFileSha256": {
+        "Assets/Tests/EditMode/LivingChronicleHudTests.cs": "1474755d9c2a631476406a7187f800a4992dd461c9269bd584fe350e4b0e7da4",
+        "Assets/Tests/PlayMode/LivingChronicleRuntimeTests.cs": "eceff21ddd8bd69164e39b2d6e007dd7596c75f173e07751fde428b4de593635"
+      },
+      "testCases": [
+        {
+          "name": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.LivingChronicleShowsRealNpcReportOnlyAfterPlayerConversationAndReload",
+          "result": "Passed",
+          "durationSeconds": "3.399389"
+        },
+        {
+          "name": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.QuestMenuOpensChronicleAndKeepsTheSpurenEntrySeparate",
+          "result": "Passed",
+          "durationSeconds": "0.488426"
+        }
+      ],
+      "measurementOutput": [
+        "CHRONICLE_NATIVE Unity=6000.6.8f1 renderer=OpenGLCore npcs=3 events=6 acquisitions=5 saveBytes=9992 monoHeapUsedBytes=47407104\nUnity Editor managed query costs; not Android-device or rendered-frame timings.\noperation,operations,median_batch_us,p95_batch_us,allocated_bytes_per_operation\nCHRONICLE_GC_ALLOC operation=native-cached-chronicle operations=1000 allocationEvents=2000 rawValue=95090 unit=TimeNanoseconds controlEvents=1 controlValue=240 bytesPerRead=unavailable\nnative-cached-chronicle,1000,0.304,0.634,unavailable\nCHRONICLE_GC_ALLOC operation=native-uncached-chronicle operations=1000 allocationEvents=64000 rawValue=2474701 unit=TimeNanoseconds controlEvents=1 controlValue=210 bytesPerRead=unavailable\nnative-uncached-chronicle,1000,9.330,10.174,unavailable\nCHRONICLE_CHAIN event=3 causeOf=5 sourceSequence=2 reportSequence=4 speaker=ilyan origin=Reported coldHash=3F32D8CAF613648B returnedRegion=region.aschengrenze.v1\n"
+      ],
+      "sourceReadbackClean": true
+    }
+  ],
+  "runtimeInputManifestSha256": "fc7eeba352a5db12ce6d4fc45dc0addb0263aea089b3c10d9111497ba642dbbc",
+  "runtimeInputReadbackSha256": "7ea18eb200ae7f1a6ef6f72569082f15f1d3f90ba3d6f36cf9a1cb2e051418fb",
+  "canonicalEvidence": "https://github.com/OuroborosCollective/Evidenz-Logbuch/blob/main/projects/github.com/ouroboroscollective/arpg-are-d4sc-logic/entries/20261129-issue99-chronicle-abschluss.md"
+}
