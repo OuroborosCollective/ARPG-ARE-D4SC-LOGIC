@@ -17,6 +17,9 @@ internal static class RoadReportTests
         CheckUnwitnessedDeath(check);
         CheckLegacyWitness(check);
         CheckRefutedClaimAtMeeting(check);
+        CheckRescueAndCampAtGreeting(check);
+        CheckRefusalAndTheftAtGreeting(check);
+        CheckRefutedAfterReport(check, checkpoint);
         CheckReplay(check, Restore(checkpoint), "NMF4");
 
         // Exercise an actual NMF2 save with an admitted non-default guard controller.
@@ -42,9 +45,9 @@ internal static class RoadReportTests
         }
     }
 
-    private static ArenaSimulation VillageBeforeMeeting(Action<bool, string> check)
+    private static ArenaSimulation VillageBeforeMeeting(Action<bool, string> check, ArenaSimulation road = null)
     {
-        var road = HunterEncounterTests.Road(Seed, enableForge: true);
+        road = road ?? HunterEncounterTests.Road(Seed, enableForge: true);
         HunterEncounterTests.Move(road, 0, 3000);
         for (int tick = 0; tick < 700 && !road.Progression.Road.Rescued && !road.GameOver; tick++)
             HunterEncounterTests.FightTick(road, true);
@@ -66,7 +69,8 @@ internal static class RoadReportTests
             if (traveler.TravelerRegion == 2 && Math.Abs(traveler.TravelerX + 5500) < 200 &&
                 Math.Abs(traveler.TravelerZ + 6000) < 200 && traveler.Age % 100 == 99)
             {
-                check(road.CurrentAreaId == 3 && !archive.Acquisitions.Any(k => k.Origin == KnowledgeOrigin.Reported) &&
+                // Earlier village conversations may already have delivered camp news; this gate owns road delivery.
+                check(road.CurrentAreaId == 3 && !archive.Acquisitions.Any(k => k.Event.Id == rescue.Id && k.Origin == KnowledgeOrigin.Reported) &&
                     Enumerable.Range(0, 3).All(id => ledger.RoadKnowledge(id, RoadFact.Rescue) == 0),
                     "report-no-offscreen-village-delivery-while-player-on-road");
                 return road.TryTraversePassage() ?? throw new Exception("Road return passage rejected");
@@ -144,13 +148,18 @@ internal static class RoadReportTests
             "report-no-relay-laundering");
     }
 
-    private static ArenaSimulation ReturnAfterHunterDeath(bool enableForge, bool distantWitness = false)
+    private static ArenaSimulation ReturnAfterHunterDeath(bool enableForge, bool distantWitness = false, bool robCorpse = false)
     {
         var road = HunterEncounterTests.Road(Seed, enableForge);
         if (distantWitness) road.Progression.Road.TravelerX = 25000;
         HunterEncounterTests.Move(road, 0, 0);
         for (int tick = 0; tick < 400 && road.Progression.Road.HunterHealth > 0; tick++) road.Step();
         if (road.Progression.Road.HunterHealth != 0) throw new Exception("Road encounter did not resolve");
+        if (robCorpse)
+        {
+            HunterEncounterTests.Move(road, HunterEncounter.HunterX, HunterEncounter.HunterZ);
+            if (!road.InteractHunter(true).Accepted) throw new Exception("Real corpse interaction rejected");
+        }
         HunterEncounterTests.Move(road, 0, ArenaSimulation.ReturnPassageZmm);
         return road.TryTraversePassage() ?? throw new Exception("Road return passage rejected");
     }
@@ -180,6 +189,11 @@ internal static class RoadReportTests
         check(ledger.Forge.Archive.Get("road.traveler").Knowledge(death.Id) == null &&
             mara.Mind.Knowledge(death.Id) == null && ledger.RoadKnowledge(mara.Id, RoadFact.Death) == 0,
             "report-a-real-meeting-cannot-convey-an-unwitnessed-death");
+        NearPlayer(village, mara);
+        check(village.InteractNpc(mara.Id, NpcAction.Greet).Accepted &&
+            !LivingChronicle.VisibleToPlayer(village.Progression).Any(e => e.EventId == death.Id) &&
+            !village.Progression.TryGetSection("chronicle.v1", out _),
+            "living-encounters-unwitnessed-death-stays-hidden-after-real-greeting");
     }
 
     private static void CheckLegacyWitness(Action<bool, string> check)
@@ -211,6 +225,13 @@ internal static class RoadReportTests
         check(greeting.Accepted && greeting.FollowupSpeech == SpeechLine.None && progress.Social.RoadRumor(dorn.Id) == "" &&
             !dorn.Mind.Known.Any(k => k.Origin == KnowledgeOrigin.Reported),
             "report-migrated-witness-cannot-start-an-untraceable-rumor");
+        var mara = village.Npcs.Single(n => n.Id == SocialLedger.MaraNpcId);
+        NearPlayer(village, mara);
+        var legacyGreeting = village.InteractNpc(mara.Id, NpcAction.Greet);
+        check(legacyGreeting.Accepted && legacyGreeting.Text.Contains(heard) &&
+            LivingChronicle.VisibleToPlayer(progress).Count == 0 &&
+            !progress.TryGetSection("chronicle.v1", out _),
+            "living-encounters-legacy-rumor-does-not-invent-an-archive-receipt");
     }
 
     private static void CheckRefutedClaimAtMeeting(Action<bool, string> check)
@@ -263,6 +284,140 @@ internal static class RoadReportTests
             LivingChronicle.VisibleToPlayer(restored.Progression).Count(e => e.EventId == death.Id &&
                 e.SourceNpcId == "mara" && e.Origin == ChronicleOrigin.Heard) == 1,
             "living-encounters-canonical-reload-preserves-hearsay");
+    }
+
+    // Arrange only conversational proximity; every fact, report, action and receipt uses its real Core owner.
+    private static void NearPlayer(ArenaSimulation world, NpcAgent npc)
+    {
+        npc.Xmm = world.PlayerXmm + 1000;
+        npc.Zmm = world.PlayerZmm;
+        npc.InteractionCooldownTicks = 0;
+    }
+
+    private static void CheckRescueAndCampAtGreeting(Action<bool, string> check)
+    {
+        var progress = CharacterProgression.CreateEntryProfile();
+        progress.EnterVillage();
+        progress.Social.EnableForge();
+        var start = new ArenaSimulation(Seed, progress, BigInteger.One, LootCatalog.Version1);
+        check(start.CompleteArrivalScene(), "living-encounters-camp-fixture-witnesses-arrival");
+        NearPlayer(start, start.Npcs.Single(n => n.Id == SocialLedger.MaraNpcId));
+        check(start.DonateCampRation().Accepted, "living-encounters-camp-fixture-gives-real-ration");
+        ulong donationId = progress.Social.Forge.Archive.Events.Single(e => e.Context == "camp.donation").Id;
+        NearPlayer(start, start.Npcs.Single(n => n.Id == 0));
+        check(start.ActOnHunger(HungerAction.HearIlyan).Accepted,
+            "living-encounters-camp-fixture-hears-real-road-clue");
+        HunterEncounterTests.Move(start, 0, ArenaSimulation.PassageZmm);
+        var road = start.TryTraversePassage() ?? throw new Exception("Camp-to-road passage rejected");
+        var village = VillageBeforeMeeting(check, road);
+        var mara = MeetMara(village);
+        var ledger = village.Progression.Social;
+        var rescue = ledger.Forge.Archive.Events.Single(e => e.Kind == MemoryKind.Rescue);
+        var known = mara.Mind.Knowledge(rescue.Id);
+        check(rescue.Id != (ulong)ledger.RoadEventId(RoadFact.Rescue) &&
+            known?.Origin == KnowledgeOrigin.Reported &&
+            !LivingChronicle.VisibleToPlayer(village.Progression).Any(e => e.EventId == rescue.Id),
+            "living-encounters-real-rescue-is-not-automatic-player-knowledge");
+        NearPlayer(village, mara);
+        var spoken = village.InteractNpc(mara.Id, NpcAction.Greet);
+        var entries = LivingChronicle.VisibleToPlayer(village.Progression);
+        check(spoken.Accepted && spoken.FollowupSpeech == SpeechLine.RumorRescue &&
+            spoken.Text.Contains(ledger.RoadRumor(mara.Id)) &&
+            spoken.ChronicleTextKey == "chronicle.camp.donation" && spoken.ChronicleEventId == donationId &&
+            entries.Any(e => e.EventId == donationId && e.Origin == ChronicleOrigin.Performed) &&
+            entries.Any(e => e.EventId == donationId && e.Origin == ChronicleOrigin.Heard && e.SourceNpcId == "mara") &&
+            entries.Count(e => e.EventId == rescue.Id && e.Origin == ChronicleOrigin.Heard &&
+                !e.ConfirmedByPlayer && e.RegionId == RegionNetwork.Aschenstrasse &&
+                e.TextKey == "chronicle.road.rescue" && e.SourceNpcId == "mara" &&
+                e.KnowledgeOrigin == KnowledgeOrigin.Reported && e.KnowledgeSequence == known.Sequence) == 1 &&
+            entries.All(e => e.EventId != rescue.Id || e.Origin != ChronicleOrigin.Performed),
+            "living-encounters-one-greeting-preserves-camp-and-exact-road-hearsay");
+        string saved = village.Progression.SaveString();
+        var restored = Restore(saved);
+        check(restored.Progression.SaveString() == saved &&
+            LivingChronicle.VisibleToPlayer(restored.Progression).Count(e => e.Origin == ChronicleOrigin.Heard &&
+                (e.EventId == rescue.Id || e.EventId == donationId)) == 2,
+            "living-encounters-camp-and-road-hearings-cold-reload-together");
+    }
+
+    private static void CheckRefusalAndTheftAtGreeting(Action<bool, string> check)
+    {
+        foreach (bool theft in new[] { false, true })
+        {
+            var village = ReturnAfterHunterDeath(enableForge: true, robCorpse: theft);
+            var mara = MeetMara(village);
+            var ledger = village.Progression.Social;
+            var archive = ledger.Forge.Archive;
+            var fact = theft ? RoadFact.CorpseTheft : RoadFact.RefusedHelp;
+            var ev = archive.Events.Single(e => e.Target == "hunter" &&
+                e.Kind == (theft ? MemoryKind.Theft : MemoryKind.Quest));
+            var roadIds = archive.Events.Where(e => e.Context.StartsWith("road.fact.", StringComparison.Ordinal))
+                .Select(e => e.Id).ToArray();
+            var known = mara.Mind.Knowledge(ev.Id);
+            string key = theft ? "chronicle.road.theft" : "chronicle.road.refused";
+            check(ledger.RoadKnowledge(4, fact) == 1 && known?.Origin == KnowledgeOrigin.Reported &&
+                !LivingChronicle.VisibleToPlayer(village.Progression).Any(e => roadIds.Contains(e.EventId)),
+                "living-encounters-unspoken-road-acts-stay-hidden-" + fact);
+            int factCount = ledger.RoadEventCount;
+            int sourceCount = archive.Acquisitions.Count(k => roadIds.Contains(k.Event.Id));
+            var coins = ledger.Coins;
+            NearPlayer(village, mara);
+            var spoken = village.InteractNpc(mara.Id, NpcAction.Greet);
+            var heard = LivingChronicle.VisibleToPlayer(village.Progression).Where(e => roadIds.Contains(e.EventId)).ToArray();
+            check(spoken.Accepted && spoken.FollowupSpeech == (theft ? SpeechLine.RumorTheft : SpeechLine.RumorRefused) &&
+                spoken.Text.Contains(ledger.RoadRumor(mara.Id)) && heard.Length == 1 &&
+                heard[0].EventId == ev.Id && heard[0].TextKey == key &&
+                heard[0].Origin == ChronicleOrigin.Heard && !heard[0].ConfirmedByPlayer &&
+                heard[0].SourceNpcId == "mara" && heard[0].KnowledgeOrigin == KnowledgeOrigin.Reported &&
+                heard[0].KnowledgeSequence == known.Sequence && heard[0].RegionId == RegionNetwork.Aschenstrasse &&
+                ledger.RoadEventCount == factCount && ledger.Coins == coins &&
+                archive.Acquisitions.Count(k => roadIds.Contains(k.Event.Id)) == sourceCount,
+                "living-encounters-only-the-spoken-road-fact-is-heard-without-new-effects-" + fact);
+            string saved = village.Progression.SaveString();
+            var restored = Restore(saved);
+            check(restored.Progression.SaveString() == saved &&
+                LivingChronicle.VisibleToPlayer(restored.Progression).Count(e => e.EventId == ev.Id &&
+                    e.Origin == ChronicleOrigin.Heard && e.KnowledgeSequence == known.Sequence) == 1,
+                "living-encounters-road-hearing-roundtrips-" + fact);
+        }
+    }
+
+    private static void CheckRefutedAfterReport(Action<bool, string> check, string checkpoint)
+    {
+        var village = Restore(checkpoint);
+        var mara = MeetMara(village);
+        var archive = village.Progression.Social.Forge.Archive;
+        var rescue = archive.Events.Single(e => e.Kind == MemoryKind.Rescue);
+        var report = mara.Mind.Knowledge(rescue.Id);
+        string beforeGreeting = village.Progression.SaveString();
+        // A real acquisition supersedes the already delivered report; the legacy road ordinal remains stale.
+        check(report?.Origin == KnowledgeOrigin.Reported &&
+            archive.Learn("mara", rescue.Id, KnowledgeOrigin.Refuted, "mara", village.Progression.Social.Forge.ProcessedTicks),
+            "living-encounters-reported-rescue-can-be-refuted-before-player-hears-it");
+        NearPlayer(village, mara);
+        check(village.InteractNpc(mara.Id, NpcAction.Greet).Accepted &&
+            !LivingChronicle.VisibleToPlayer(village.Progression).Any(e => e.EventId == rescue.Id),
+            "living-encounters-stale-road-ledger-cannot-admit-refuted-current-knowledge");
+
+        var heardWorld = Restore(beforeGreeting);
+        var speaker = heardWorld.Npcs.Single(n => n.Id == SocialLedger.MaraNpcId);
+        NearPlayer(heardWorld, speaker);
+        check(heardWorld.InteractNpc(speaker.Id, NpcAction.Greet).Accepted &&
+            LivingChronicle.VisibleToPlayer(heardWorld.Progression).Any(e => e.EventId == rescue.Id &&
+                e.Origin == ChronicleOrigin.Heard && e.KnowledgeSequence == report.Sequence),
+            "living-encounters-hearing-precedes-later-refutation");
+        var heardArchive = heardWorld.Progression.Social.Forge.Archive;
+        check(heardArchive.Learn("mara", rescue.Id, KnowledgeOrigin.Refuted, "mara",
+            heardWorld.Progression.Social.Forge.ProcessedTicks), "living-encounters-later-refutation-recorded");
+        string saved = heardWorld.Progression.SaveString();
+        var restored = Restore(saved);
+        var history = LivingChronicle.VisibleToPlayer(restored.Progression).Where(e => e.EventId == rescue.Id).ToArray();
+        check(restored.Progression.SaveString() == saved &&
+            restored.Progression.Social.Forge.Archive.Get("mara").Knowledge(rescue.Id).Origin == KnowledgeOrigin.Refuted &&
+            history.Length == 1 && history[0].Origin == ChronicleOrigin.Heard && !history[0].ConfirmedByPlayer &&
+            history[0].KnowledgeOrigin == KnowledgeOrigin.Reported && history[0].KnowledgeSequence == report.Sequence &&
+            history[0].SourceNpcId == "mara",
+            "living-encounters-later-refutation-preserves-historical-hearing-on-cold-load");
     }
 
     private static void CheckReplay(Action<bool, string> check, ArenaSimulation world, string format)

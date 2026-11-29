@@ -561,6 +561,7 @@ namespace AreArpg.Core
                 if (action == NpcAction.Greet)
                 {
                     result.FollowupSpeech = NpcSpeech.Rumor(Progression.Social, id);
+                    LivingChronicle.HearRoadAtRealGreeting(Progression, npc.Mind, result.FollowupSpeech);
                     if (result.FollowupSpeech == SpeechLine.None && npc.Mind != null)
                     {
                         var forge = Progression.Social.Forge;

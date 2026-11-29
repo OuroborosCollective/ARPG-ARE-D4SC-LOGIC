@@ -319,5 +319,65 @@ MonoBehaviour:
         requiresFlag: 
         conditionQuestId: 
         conditionState: 
+  - id: ashen.chronicle.road.rescue
+    title: "Aschenchronik - chronicle.road.rescue"
+    startNodeId: line
+    nodes:
+    - id: line
+      speaker:
+      text: "Der Reisende erzaehlt, du haettest den Jaeger vor dem Baeren gerettet."
+      choices:
+      - text: Weiter
+        nextNodeId:
+        action: end
+        actionParam:
+        requiresFlag:
+        conditionQuestId:
+        conditionState:
+  - id: ashen.chronicle.road.death
+    title: "Aschenchronik - chronicle.road.death"
+    startNodeId: line
+    nodes:
+    - id: line
+      speaker:
+      text: "Ein Jaeger wurde auf der Aschestrasse von einem Baeren getoetet."
+      choices:
+      - text: Weiter
+        nextNodeId:
+        action: end
+        actionParam:
+        requiresFlag:
+        conditionQuestId:
+        conditionState:
+  - id: ashen.chronicle.road.refused
+    title: "Aschenchronik - chronicle.road.refused"
+    startNodeId: line
+    nodes:
+    - id: line
+      speaker:
+      text: "Der Reisende sagt, du sahst den Angriff und hast nicht geholfen."
+      choices:
+      - text: Weiter
+        nextNodeId:
+        action: end
+        actionParam:
+        requiresFlag:
+        conditionQuestId:
+        conditionState:
+  - id: ashen.chronicle.road.theft
+    title: "Aschenchronik - chronicle.road.theft"
+    startNodeId: line
+    nodes:
+    - id: line
+      speaker:
+      text: "Der Reisende sah, wie du den toten Jaeger beraubt hast."
+      choices:
+      - text: Weiter
+        nextNodeId:
+        action: end
+        actionParam:
+        requiresFlag:
+        conditionQuestId:
+        conditionState:
   kits: []
   items: []

@@ -57,7 +57,11 @@ namespace AreArpg.Core
             "chronicle.story.reveal",
             "chronicle.story.protect",
             "chronicle.story.replace",
-            "chronicle.story.inspectbeds"
+            "chronicle.story.inspectbeds",
+            "chronicle.road.rescue",
+            "chronicle.road.death",
+            "chronicle.road.refused",
+            "chronicle.road.theft"
         };
         public static string DialogueId(string textKey)
         {

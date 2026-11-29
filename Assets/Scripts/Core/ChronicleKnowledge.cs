@@ -30,7 +30,8 @@ namespace AreArpg.Core
             EventId = ev.Id; Tick = ev.Tick; TextKey = key; Origin = origin;
             RegionId = key.StartsWith("chronicle.camp.", StringComparison.Ordinal) ||
                        key == "chronicle.story.hearilyan"
-                ? RegionNetwork.Aschengrenze : "";
+                ? RegionNetwork.Aschengrenze : key.StartsWith("chronicle.road.", StringComparison.Ordinal)
+                ? RegionNetwork.Aschenstrasse : "";
             SourceNpcId = speaker; KnowledgeOrigin = sourceOrigin; KnowledgeSequence = sequence;
         }
     }
@@ -66,12 +67,41 @@ namespace AreArpg.Core
                 case "camp.decision.replaced": return "chronicle.camp.decision.replaced";
                 default:
                     string key = "chronicle." + ev.Context;
-                    return ChronicleFadenwerkBinding.DialogueId(key) != null ? key : null;
+                    return ev.Context.StartsWith("story.", StringComparison.Ordinal) &&
+                        ChronicleFadenwerkBinding.DialogueId(key) != null ? key : null;
             }
         }
 
         private static bool News(MemoryEvent ev) =>
             ev.Actor == "player" && (ev.Context == "camp.theft" || ev.Context == "camp.donation");
+
+        private static string RoadTextKey(CharacterProgression p, MemoryEvent ev)
+        {
+            // The road ordinal is not the MemoryArchive event ID. Resolve it through
+            // the original ledger and verify the existing event's complete identity.
+            if (ev.Target != "hunter") return null;
+            for (int f = 0; f < 4; f++)
+            {
+                var fact = (RoadFact)f;
+                int ordinal = p.Social.RoadEventId(fact);
+                if (ordinal == 0 || ev.Context != "road.fact." + ordinal.ToString(CultureInfo.InvariantCulture)) continue;
+                switch (fact)
+                {
+                    case RoadFact.Rescue:
+                        return ev.Kind == MemoryKind.Rescue && ev.Actor == "player" ? "chronicle.road.rescue" : null;
+                    case RoadFact.Death:
+                        return ev.Kind == MemoryKind.Death && ev.Actor == "road.bear" ? "chronicle.road.death" : null;
+                    case RoadFact.RefusedHelp:
+                        return ev.Kind == MemoryKind.Quest && ev.Actor == "player" ? "chronicle.road.refused" : null;
+                    case RoadFact.CorpseTheft:
+                        return ev.Kind == MemoryKind.Theft && ev.Actor == "player" ? "chronicle.road.theft" : null;
+                }
+            }
+            return null;
+        }
+
+        private static string HeardTextKey(CharacterProgression p, MemoryEvent ev) =>
+            News(ev) ? TextKey(ev) : RoadTextKey(p, ev);
 
         private static string Number(ulong value) => value.ToString(CultureInfo.InvariantCulture);
 
@@ -108,7 +138,7 @@ namespace AreArpg.Core
                     id > (ulong)archive.Events.Count) return false;
                 var known = archive.Acquisitions[(int)sequence - 1];
                 if (known.Event.Id != id || known.Knower != parts[2] ||
-                    !News(known.Event) || (known.Origin != KnowledgeOrigin.Self &&
+                    HeardTextKey(p, known.Event) == null || (known.Origin != KnowledgeOrigin.Self &&
                     known.Origin != KnowledgeOrigin.Witnessed &&
                     known.Origin != KnowledgeOrigin.Reported)) return false;
                 items.Add(new Hearing(id, sequence, parts[2]));
@@ -125,7 +155,6 @@ namespace AreArpg.Core
         internal static KnownMemory HearAtRealGreeting(CharacterProgression p, NpcMind npc)
         {
             if (p == null || npc == null || p.Social.Forge == null) return null;
-            var archive = p.Social.Forge.Archive;
             ulong tick = p.Social.Forge.ProcessedTicks;
             var known = npc.Relevant(tick).Where(k => News(k.Event) &&
                 (k.IsFact || k.Origin == KnowledgeOrigin.Reported) &&
@@ -133,15 +162,45 @@ namespace AreArpg.Core
                 .OrderByDescending(k => k.Event.Id).FirstOrDefault();
             if (known == null || npc.Knowledge(known.Event.Id)?.Sequence != known.Sequence)
                 return null;
+            RecordHearing(p, npc, known);
+            // No unreviewed Core text. Unity resolves the whitelisted key
+            // using the signed Fadenwerk publication only.
+            return known;
+        }
+
+        /// <summary>Capture exactly the existing road line selected for this accepted greeting.</summary>
+        internal static void HearRoadAtRealGreeting(CharacterProgression p, NpcMind npc, SpeechLine spokenRumor)
+        {
+            if (p == null || npc == null || p.Social.Forge == null) return;
+            string key;
+            switch (spokenRumor)
+            {
+                case SpeechLine.RumorRescue: key = "chronicle.road.rescue"; break;
+                case SpeechLine.RumorDeath: key = "chronicle.road.death"; break;
+                case SpeechLine.RumorRefused: key = "chronicle.road.refused"; break;
+                case SpeechLine.RumorTheft: key = "chronicle.road.theft"; break;
+                default: return;
+            }
+            var archive = p.Social.Forge.Archive;
+            if (archive.Get(npc.Id) != npc) return;
+            var events = archive.Events.Where(ev => RoadTextKey(p, ev) == key).ToArray();
+            // A legacy ledger without its original archive, or an ambiguous identity,
+            // cannot create provenance merely because its old rumor text still exists.
+            if (events.Length != 1) return;
+            var known = npc.Knowledge(events[0].Id);
+            if (known == null || (!known.IsFact && known.Origin != KnowledgeOrigin.Reported) ||
+                npc.Cognition.Recall(known.Event.Id, p.Social.Forge.ProcessedTicks) == null) return;
+            RecordHearing(p, npc, known);
+        }
+
+        private static void RecordHearing(CharacterProgression p, NpcMind npc, KnownMemory known)
+        {
             if (!Decode(p, out var heard)) throw new InvalidOperationException("Invalid checked chronicle references");
             if (!heard.Any(x => x.EventId == known.Event.Id) && heard.Count < MaxHeard)
             {
                 heard.Add(new Hearing(known.Event.Id, known.Sequence, npc.Id));
                 p.SetSection(SaveSection, Encode(heard));
             }
-            // No unreviewed Core text. Unity resolves the whitelisted key
-            // using the signed Fadenwerk publication only.
-            return known;
         }
 
         /// <summary>All visible entries are references to actual canonical events, bounded and tick-sorted.</summary>
@@ -161,7 +220,7 @@ namespace AreArpg.Core
             {
                 var known = archive.Acquisitions[(int)receipt.Sequence - 1];
                 // Hearing is provenance of what the speaker said, NOT confirmation of its truth.
-                result.Add(new ChronicleEntry(known.Event, TextKey(known.Event),
+                result.Add(new ChronicleEntry(known.Event, HeardTextKey(p, known.Event),
                     ChronicleOrigin.Heard, receipt.Speaker, known.Origin, known.Sequence));
             }
             return new ReadOnlyCollection<ChronicleEntry>(
