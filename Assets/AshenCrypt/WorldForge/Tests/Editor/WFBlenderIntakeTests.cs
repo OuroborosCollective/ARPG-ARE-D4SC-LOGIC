@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using AshenCrypt.WorldForge.EditorTools;
 using NUnit.Framework;
 using UnityEditor;
@@ -90,6 +91,80 @@ namespace AshenCrypt.WorldForge.Tests
                 next == WFBlenderJobState.Failed && File.GetLastWriteTimeUtc(error) > previousFailure,
                 "A successful retry must requeue the same ID or already record a fresh failure.");
         }
+
+        [Serializable] class ComparisonManifest { public string queueRoot; public ModelPair[] models; }
+        [Serializable] class ModelPair { public string role, original, variant; }
+
+        [TestCase("waystone", 3, 1)]
+        [TestCase("mara-belt", 1, 2)]
+        [TestCase("orsel-staff", 1, 1)]
+        public void RealAshVariantPreservesMeshesAndChangesBoundMaterials(string role, int meshCount, int materialCount)
+        {
+            string manifestPath = Environment.GetEnvironmentVariable("WF_ASH_TEST_MANIFEST");
+            if (string.IsNullOrEmpty(manifestPath)) Assert.Ignore("Provide the original and derived worker receipts for the three real models.");
+            var manifest = JsonUtility.FromJson<ComparisonManifest>(File.ReadAllText(manifestPath));
+            Assert.That(Path.IsPathRooted(manifest.queueRoot));
+            var pair = manifest.models.Single(entry => entry.role == role);
+            Assert.AreNotEqual(pair.original, pair.variant);
+            Assert.IsTrue(WFBlenderIntake.IsJobId(pair.original) && WFBlenderIntake.IsJobId(pair.variant));
+            string originalFolder = WFBlenderIntake.AssetRoot + "/" + pair.original;
+            string variantFolder = WFBlenderIntake.AssetRoot + "/" + pair.variant;
+            bool hadOriginal = Directory.Exists(originalFolder), hadVariant = Directory.Exists(variantFolder);
+            bool hadRoot = Directory.Exists(WFBlenderIntake.AssetRoot);
+            try
+            {
+                var original = WFBlenderIntake.ImportFbxFromQueue(manifest.queueRoot, pair.original);
+                var variant = WFBlenderIntake.ImportFbxFromQueue(manifest.queueRoot, pair.variant);
+                var originalMeshes = ImportedMeshes(original);
+                var variantMeshes = ImportedMeshes(variant);
+                Assert.AreEqual(meshCount, originalMeshes.Length);
+                Assert.AreEqual(meshCount, variantMeshes.Length);
+                for (int i = 0; i < variantMeshes.Length; i++)
+                {
+                    Assert.AreEqual(originalMeshes[i].name, variantMeshes[i].name);
+                    Assert.AreEqual(originalMeshes[i].vertexCount, variantMeshes[i].vertexCount);
+                    Assert.AreEqual(originalMeshes[i].bounds, variantMeshes[i].bounds);
+                    Assert.AreEqual(originalMeshes[i].subMeshCount, variantMeshes[i].subMeshCount);
+                    for (int j = 0; j < variantMeshes[i].subMeshCount; j++)
+                        Assert.AreEqual(originalMeshes[i].GetIndexCount(j), variantMeshes[i].GetIndexCount(j));
+                }
+                var before = BoundMaterials(original);
+                var after = BoundMaterials(variant);
+                Assert.AreEqual(materialCount, before.Length);
+                Assert.AreEqual(materialCount, after.Length);
+                for (int i = 0; i < before.Length; i++)
+                {
+                    Assert.AreEqual(before[i].name, after[i].name);
+                    bool tintChanged = before[i].color != after[i].color;
+                    var a = before[i].mainTexture;
+                    var b = after[i].mainTexture;
+                    Assert.AreEqual(a != null, b != null, before[i].name + " base texture binding");
+                    bool textureChanged = a && b && a.imageContentsHash != b.imageContentsHash;
+                    Assert.IsTrue(tintChanged || textureChanged, before[i].name + " needs a measurable imported albedo difference");
+                }
+                string[] BonePaths(GameObject model) => model.GetComponentsInChildren<SkinnedMeshRenderer>(true)
+                    .SelectMany(r => r.bones).Select(bone => bone.name).OrderBy(name => name, StringComparer.Ordinal).ToArray();
+                CollectionAssert.AreEqual(BonePaths(original), BonePaths(variant));
+                TestContext.WriteLine("ASHEN_PBR_UNITY " + role + " original=" + pair.original + " variant=" +
+                    pair.variant + " meshes=" + meshCount + " changedMaterials=" + materialCount);
+            }
+            finally
+            {
+                if (!hadOriginal) AssetDatabase.DeleteAsset(originalFolder);
+                if (!hadVariant) AssetDatabase.DeleteAsset(variantFolder);
+                if (!hadRoot && Directory.Exists(WFBlenderIntake.AssetRoot) &&
+                    Directory.GetFileSystemEntries(WFBlenderIntake.AssetRoot).Length == 0)
+                    AssetDatabase.DeleteAsset(WFBlenderIntake.AssetRoot);
+            }
+        }
+
+        static Mesh[] ImportedMeshes(GameObject model) =>
+            AssetDatabase.LoadAllAssetsAtPath(AssetDatabase.GetAssetPath(model)).OfType<Mesh>()
+                .OrderBy(mesh => mesh.name, StringComparer.Ordinal).ToArray();
+
+        static Material[] BoundMaterials(GameObject model) =>
+            model.GetComponentsInChildren<Renderer>(true).SelectMany(renderer => renderer.sharedMaterials)
+                .Distinct().OrderBy(material => material.name, StringComparer.Ordinal).ToArray();
 
         [Test]
         public void RealWorkerFbxEntersManualReviewAndRetainsItsGuid()

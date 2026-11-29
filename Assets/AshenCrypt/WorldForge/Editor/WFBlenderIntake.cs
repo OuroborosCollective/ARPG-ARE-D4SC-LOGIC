@@ -7,6 +7,8 @@ using System.Security.Cryptography;
 using UnityEditor;
 using UnityEngine;
 
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("AshenCrypt.WorldForge.Tests")]
+
 namespace AshenCrypt.WorldForge.EditorTools
 {
     public enum WFBlenderJobState { Unknown, Queued, Ready, Failed, Incomplete }
@@ -174,9 +176,14 @@ namespace AshenCrypt.WorldForge.EditorTools
 
         public static GameObject ImportFbx(string id)
         {
+            return ImportFbxFromQueue(Root, id);
+        }
+
+        internal static GameObject ImportFbxFromQueue(string queueRoot, string id)
+        {
             ValidateId(id);
-            string results = Path.Combine(Root, "results");
-            RejectLink(Root);
+            string results = Path.Combine(queueRoot, "results");
+            RejectLink(queueRoot);
             RejectLink(results);
             string job = Path.Combine(results, id);
             var fbx = ReadFbxRecord(job, id);
