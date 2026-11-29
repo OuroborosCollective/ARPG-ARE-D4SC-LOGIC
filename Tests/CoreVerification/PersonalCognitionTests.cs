@@ -14,6 +14,7 @@ internal static class PersonalCognitionTests
         Wedding(check);
         CapacityAndProvenance(check);
         RefutationRestoresIndependentRecall(check);
+        RefutationDoesNotRestoreAnEvictedFact(check);
         LiveNeedsAndDecisions(check);
         SocialLearning(check);
         UpgradeReport(check);
@@ -123,6 +124,49 @@ internal static class PersonalCognitionTests
                   recall.Source == witness.Id && recall.Stage == RecallStage.Fact && recall.Details == null &&
                   mind.Cognition.Recall(reported.Id, tick) == null && mind.RelationshipTo("player").Trust == 7200,
                   "personal-refutation-restores-independent-recall");
+        }
+    }
+
+    private static void RefutationDoesNotRestoreAnEvictedFact(Action<bool, string> check)
+    {
+        var archive = new MemoryArchive();
+        var witness = archive.Spawn("dorn", "guard", Registry);
+        var source = archive.Spawn("mara", "merchant", Registry);
+        var firsthand = archive.Append(MemoryKind.Help, "player", source.Id, 1, 3000, false,
+            "provisions", new RelationshipChange());
+        check(archive.Learn(witness.Id, firsthand.Id, KnowledgeOrigin.Witnessed, witness.Id, 1) &&
+              witness.Cognition.FactCount == 1, "personal-refutation-eviction-starts-with-retained-fact");
+
+        for (int i = 0; i < PersonalCognition.FactCapacity; i++)
+        {
+            ulong learnedAt = (ulong)i + 2;
+            var claim = archive.Append(MemoryKind.SemanticClaim, "village", "guard", learnedAt, 9000, false,
+                "claim." + i, new RelationshipChange());
+            check(archive.Learn(witness.Id, claim.Id, KnowledgeOrigin.Witnessed, witness.Id, learnedAt),
+                "personal-refutation-fill-fact-capacity");
+        }
+
+        ulong reportTick = PersonalCognition.DetailLimit + 2;
+        check(witness.Cognition.FactCount == PersonalCognition.FactCapacity &&
+              witness.Cognition.Recall(firsthand.Id, reportTick) == null,
+              "personal-refutation-original-fact-already-evicted");
+        var report = archive.Append(MemoryKind.Help, "player", source.Id, reportTick, 10000, true,
+            "provisions", new RelationshipChange());
+        check(archive.Learn(source.Id, report.Id, KnowledgeOrigin.Self, source.Id, reportTick) &&
+              archive.Report(source.Id, witness.Id, report.Id, reportTick) &&
+              witness.Cognition.SocialRecall("player", reportTick)?.EventId == report.Id,
+              "personal-refutation-new-report-retained-after-eviction");
+        ulong refutedTick = reportTick + 1;
+        check(archive.Learn(witness.Id, report.Id, KnowledgeOrigin.Refuted, witness.Id, refutedTick),
+              "personal-refutation-eviction-report-is-refuted");
+
+        foreach (var state in new[] { archive, Restore(archive) })
+        {
+            var mind = state.Get(witness.Id);
+            check(mind.Knowledge(firsthand.Id)?.Origin == KnowledgeOrigin.Witnessed &&
+                  mind.Cognition.SocialRecall("player", refutedTick) == null &&
+                  mind.Cognition.Recall(firsthand.Id, refutedTick) == null,
+                  "personal-refutation-does-not-restore-evicted-fact");
         }
     }
 
