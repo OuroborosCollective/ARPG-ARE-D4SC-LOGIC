@@ -43,7 +43,8 @@ namespace AreArpg.UnityClient
             float y = 34f;
             var intro = AshenUiTheme.Label("Intro", skills.transform, 12, AshenUiTheme.Muted, TextAnchor.UpperLeft);
             AshenUiTheme.Place(intro.rectTransform, new Rect(16f, y, width - 32f, 18f));
-            intro.text = "Lernen durch Tun · alle 5 Stufen +1 Wertepunkt und +2,5 % Schaden · Schild +0,25 % Block je Stufe";
+            intro.text = "Lernen durch Tun · alle 5 Stufen +1 Wertepunkt und +2,5 % Schaden · " +
+                (_game.CombatV2 ? "Schild senkt Ausdauerkosten je Treffer" : "Schild +0,25 % Block je Stufe");
             Fit(intro);
             y += 24f;
             WeaponFamily? equipped = p.TrainingFamily;
@@ -74,7 +75,8 @@ namespace AreArpg.UnityClient
                 detail.text = (level >= WeaponMasteryRules.MaxLevel ? Thousands(xp) + " EP · Höchststufe"
                                    : Thousands(xp) + " / " + Thousands(next) + " EP") +
                               "   ·   +" + WeaponMasteryRules.StatPoints(level) + " Wertepunkte   ·   " +
-                              (family == WeaponFamily.Shield ? "Block " + Percent(WeaponProfiles.BlockChanceBp(level))
+                              (family == WeaponFamily.Shield ? (_game.CombatV2 ? "Trefferkosten −" : "Block ") + Percent(WeaponProfiles.BlockChanceBp(level))
+                                  + (_game.CombatV2 ? " (gerundet)" : "")
                                   : "+" + Percent(WeaponMasteryRules.DamageBonusBp(level)) + " Schaden") +
                               (family == WeaponFamily.Bow ? "   ·   Treffsicherheit " + Percent(BowAccuracy(level)) : "");
                 Fit(detail);

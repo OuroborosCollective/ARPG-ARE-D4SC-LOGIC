@@ -23,6 +23,19 @@ namespace AreArpg.UnityClient
             return w.Family == WeaponFamily.Axe && w.TwoHanded ? MeleeForm.GreatAxe : MeleeForm.None;
         }
 
+        private static int StrokeCount(WeaponEquipment gear, int slot)
+        {
+            var form = Form(gear);
+            if (form == MeleeForm.Sword || form == MeleeForm.Greatsword) return 4;
+            if (form == MeleeForm.SwordShield || form == MeleeForm.GreatAxe) return 3;
+            // Imported primary clips have their own four strokes, without a legacy IK form.
+            // Their heavy attack keeps its fourth-clip fallback and has no separate chain.
+            if (slot != 0 || gear.Shield != null) return 0;
+            var family = gear.Weapon.Definition.Family;
+            return family == WeaponFamily.Dagger || family == WeaponFamily.Axe || family == WeaponFamily.Mace ||
+                family == WeaponFamily.Spear || family == WeaponFamily.Staff ? 4 : 0;
+        }
+
         internal void Clear() { _stage = _slot = _buffer = -1; }
 
         internal void Observe(ArenaSimulation w, bool interrupted)
@@ -36,9 +49,8 @@ namespace AreArpg.UnityClient
 
         internal int Accept(ArenaSimulation w, int slot, bool moving)
         {
-            var form = Form(w.Progression.Equipment);
-            if (!w.CombatV2 || slot > 1 || form == MeleeForm.None) { Clear(); return -1; }
-            int count = form == MeleeForm.Sword || form == MeleeForm.Greatsword ? 4 : 3;
+            int count = StrokeCount(w.Progression.Equipment, slot);
+            if (!w.CombatV2 || slot > 1 || count == 0) { Clear(); return -1; }
             _stage = !moving && _slot == slot ? (_stage + 1) % count : 0;
             _slot = moving ? -1 : slot;
             _sequence = w.ActionSequence;

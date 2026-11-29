@@ -68,7 +68,7 @@ namespace AreArpg.UnityClient
             StatRow(left.transform, rows, show, "Life", new Rect(12f, y, rowW, rowH), "Leben", _game.PlayerHealth + " / " + _game.MaxPlayerHealth,
                 AshenUiTheme.Parchment);
             y += rowH;
-            StatRow(left.transform, rows, show, "Healing", new Rect(12f, y, rowW, rowH), "Heilung", GuardHealing(p).ToString(), AshenUiTheme.Parchment);
+            StatRow(left.transform, rows, show, "Healing", new Rect(12f, y, rowW, rowH), "Heilung", HealingValue(), AshenUiTheme.Parchment);
             y += rowH;
             StatRow(left.transform, rows, show, "Move", new Rect(12f, y, rowW, rowH), "Bewegung", Percent(p.MoveSpeedBp), AshenUiTheme.Parchment);
 
@@ -107,8 +107,9 @@ namespace AreArpg.UnityClient
                 Decimal(1000L / cooldown) + "/s", AshenUiTheme.Parchment);
             StatRow(right.transform, rows, show, "Reach", new Rect(x1, top + 3f * combatRowH, colW, combatRowH), "Reichweite",
                 Decimal(_game.AttackRange(0) / 10) + " m", AshenUiTheme.Parchment);
-            StatRow(right.transform, rows, show, "Block", new Rect(x1, top + 4f * combatRowH, colW, combatRowH), "Block",
-                p.Equipment.Shield != null ? Percent(p.BlockChanceBp) : "–", AshenUiTheme.Parchment);
+            StatRow(right.transform, rows, show, "Block", new Rect(x1, top + 4f * combatRowH, colW, combatRowH), _game.CombatV2 ? "Abwehr" : "Block",
+                _game.CombatV2 ? (p.Equipment.Shield != null ? "Aktiv" : "Parade")
+                    : (p.Equipment.Shield != null ? Percent(p.BlockChanceBp) : "–"), AshenUiTheme.Parchment);
 
             show(_statSelected != null && rows.ContainsKey(_statSelected) ? _statSelected : null);
         }
@@ -152,10 +153,12 @@ namespace AreArpg.UnityClient
                 case "Vitality":
                     return "Vitalität " + p.TotalVitalityRank + ": +" + p.VitalityHealthBonus + " Leben · +20 je Punkt";
                 case "Resolve":
-                    return "Entschlossenheit " + p.TotalResolveRank + ": +" + p.ResolveHealBonus + " Heilung für " + SkillName(2) + " · +10 je Punkt";
+                    return "Entschlossenheit " + p.TotalResolveRank + ": +" + p.ResolveHealBonus +
+                           (_game.CombatV2 ? " Basisheilung für Wundschluss" : " Heilung für " + SkillName(2)) + " · +10 je Punkt";
                 case "Life":
                     return "Höchstleben " + _game.MaxPlayerHealth + ", davon +" + p.VitalityHealthBonus + " aus Vitalität";
                 case "Healing":
+                    if (_game.CombatV2) return WundschlussDetail();
                     return SkillName(2) + " heilt " + GuardHealing(p) + ": Basis " + SkillCatalog.Get(2).BaseHealing + " · Entschlossenheit " +
                            p.ResolveHealBonus + " · Disziplin " + p.PracticeHealingBonus;
                 case "Move":
@@ -190,6 +193,7 @@ namespace AreArpg.UnityClient
                 case "Reach":
                     return SkillName(0) + " trifft bis " + Decimal(_game.AttackRange(0) / 10) + " m · " + profile.Name;
                 case "Block":
+                    if (_game.CombatV2) return ActiveGuardDetail();
                     return p.Equipment.Shield != null
                         ? "Schildkunst Stufe " + p.WeaponMastery.Level(WeaponFamily.Shield) + ": Block " + Percent(p.BlockChanceBp) +
                           " (+0,25 % je Stufe) · Schadensminderung " + Percent(p.Equipment.Shield.Definition.BasePower) + " · Bewegung −" +
@@ -230,6 +234,45 @@ namespace AreArpg.UnityClient
         }
 
         private static int GuardHealing(CharacterProgression p) => SkillCatalog.Get(2).BaseHealing + p.ResolveHealBonus + p.PracticeHealingBonus;
+
+        private int WundschlussPreview()
+        {
+            var p = _game.Progression;
+            return HealingRules.Healing(_game.WundschlussBaseHealing, HealingRules.StaffBp(p.Equipment.Weapon?.Definition),
+                p.WornHealingEfficiencyBp);
+        }
+
+        private string HealingValue()
+        {
+            var p = _game.Progression;
+            if (!_game.CombatV2) return GuardHealing(p).ToString();
+            if (!p.Healing.Learned) return "Nicht erlernt";
+            if (HealingRules.StaffBp(p.Equipment.Weapon?.Definition) == 0) return "Stab fehlt";
+            return WundschlussPreview() + " LP";
+        }
+
+        private string WundschlussDetail()
+        {
+            var p = _game.Progression;
+            if (!p.Healing.Learned) return "Wundschluss ist noch nicht erlernt · Orsel lehrt dich an der Mühle.";
+            int staff = HealingRules.StaffBp(p.Equipment.Weapon?.Definition);
+            if (staff == 0) return "Wundschluss braucht einen angelegten Stab · Einhand " + Percent(HealingRules.OneHandStaffBp) +
+                ", Zweihand " + Percent(HealingRules.TwoHandStaffBp) + " der Basisheilung vor Rüstung.";
+            return "Wundschluss: bis zu " + WundschlussPreview() + " LP · Stab " + Percent(staff) +
+                   " · Rüstung " + Percent(p.WornHealingEfficiencyBp) + "\nBasis " + _game.WundschlussBaseHealing +
+                   " · " + HealingRules.WundschlussFocus + " Fokus · heilt höchstens das fehlende Leben";
+        }
+
+        private string ActiveGuardDetail()
+        {
+            bool shield = _game.Progression.Equipment.Shield != null;
+            int cos = shield ? CombatV2Rules.ShieldGuardCosBp : CombatV2Rules.WeaponGuardCosBp;
+            int arc = Mathf.RoundToInt(2f * Mathf.Acos(cos / 10000f) * Mathf.Rad2Deg);
+            int hold = CombatV2Rules.GuardHoldStaminaPerTick * 1000 / ArenaSimulation.TickMs;
+            return (shield ? "Schild" : "Parade") + ": " + arc + "° Front · Abwehr halten: " + hold + " Ausdauer/s\n" +
+                   (shield ? "Bei genug Ausdauer vollständig geblockt" : "Treffer lassen " + Percent(CombatV2Rules.DeflectChipBp) + " durch") +
+                   " · bei Bruch " + Percent(CombatV2Rules.GuardBreakChipBp) + " vor Rüstung" + (shield ? " · nur Einhandwaffen" : "");
+        }
 
         private static string CritMultiplier() => Percent(CombatRules.CriticalMultiplierBp / 100).Replace(" %", "");
     }
