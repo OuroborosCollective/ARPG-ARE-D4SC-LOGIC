@@ -1,6 +1,6 @@
 # ARPG-ARE-D4SC-LOGIC — Memory
 
-- 2026-11-29 [PR #166] Gebietsübergänge, Kampfkosten, NPC-Berichtslinie und WorldForge-Autorenpfade integriert. Straße und Mühle nutzen ihre gebundenen 256-m-Karten mit rückwärtskompatiblen Slots. Beim Laden bleiben Spieler- und Gegnerlebenspunkte sowie ausstehende Beute erhalten. Auf `ef2a916` bestanden 24.614 Core-Prüfungen und Core-/Neuro-CI. [Abnahme und offene Laufzeitbelege](docs/evidence/backlog-20261129/acceptance.md).
+- 2026-11-29 [PR #166] Gebietsübergänge, Kampfkosten, NPC-Berichtslinie und WorldForge-Autorenpfade integriert. Straße und Mühle nutzen ihre gebundenen 256-m-Karten mit rückwärtskompatiblen Slots. Beim Laden bleiben Spieler- und Gegnerlebenspunkte sowie ausstehende Beute erhalten. Begonnene Kampfaktionen enden am Ladepunkt. Auf `ef2a916` bestanden 24.614 Core-Prüfungen und Core-/Neuro-CI. [Abnahme und offene Laufzeitbelege](docs/evidence/backlog-20261129/acceptance.md).
 
 - 2026-11-29 [#70 / Mühlenpfad] Nach der leeren Lagerstätte führt der markierte Pfad von der Mühle nach Aschengrenze. Der gebuchte Vorratsentscheid bleibt nach dem Laden erhalten. Auf `d791b37` bestanden 23.910 Core-Prüfungen, 70 Preflights und 3/3 Unity-PlayMode-Fälle. [Nachweise](docs/evidence/quality-sky-20261116/logbook-handoff.md).
 
