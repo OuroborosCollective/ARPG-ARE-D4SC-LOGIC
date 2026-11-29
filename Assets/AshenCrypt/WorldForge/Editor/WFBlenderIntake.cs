@@ -109,10 +109,10 @@ namespace AshenCrypt.WorldForge.EditorTools
         // Poll the receipt and filesystem metadata. Hash FBX bytes only on an explicit import.
         public static bool IsCompleteResult(string folder, string id)
         {
-            return ReadFbxRecord(folder, id) != null;
+            return ReadReceipt(folder, id) != null;
         }
 
-        static ExportFile ReadFbxRecord(string folder, string id)
+        static Receipt ReadReceipt(string folder, string id)
         {
             if (!IsJobId(id)) return null;
             try
@@ -127,7 +127,6 @@ namespace AshenCrypt.WorldForge.EditorTools
                     receipt.ownerLicenseEvidenceSha256, receipt.sourceExtension, receipt.blenderVersion, receipt.exporterSha256,
                     receipt.sourceSha256)) return null;
                 var seen = new HashSet<string>(StringComparer.Ordinal);
-                ExportFile fbx = null;
                 foreach (var file in receipt.files)
                 {
                     if (file == null || string.IsNullOrEmpty(file.path) || file.path == "receipt.json" ||
@@ -141,9 +140,8 @@ namespace AshenCrypt.WorldForge.EditorTools
                         RejectLink(path);
                     }
                     if (!File.Exists(path) || new FileInfo(path).Length != file.size) return null;
-                    if (file.path == "model.fbx") fbx = file;
                 }
-                return seen.Contains("model.glb") && seen.Contains("model.gltf") ? fbx : null;
+                return seen.Contains("model.glb") && seen.Contains("model.gltf") && seen.Contains("model.fbx") ? receipt : null;
             }
             catch (Exception error) when (error is IOException || error is UnauthorizedAccessException ||
                                           error is ArgumentException)
@@ -165,7 +163,7 @@ namespace AshenCrypt.WorldForge.EditorTools
                 return BitConverter.ToString(hash.ComputeHash(input)).Replace("-", "").ToLowerInvariant();
         }
 
-        static string EnsureFolder(string parent, string name)
+        internal static string EnsureFolder(string parent, string name)
         {
             string folder = parent + "/" + name;
             if (!AssetDatabase.IsValidFolder(folder) && string.IsNullOrEmpty(AssetDatabase.CreateFolder(parent, name)))
@@ -186,8 +184,10 @@ namespace AshenCrypt.WorldForge.EditorTools
             RejectLink(queueRoot);
             RejectLink(results);
             string job = Path.Combine(results, id);
-            var fbx = ReadFbxRecord(job, id);
-            if (fbx == null) throw new InvalidDataException("Der Blender-Export ist unvollständig oder beschädigt.");
+            var receipt = ReadReceipt(job, id);
+            if (receipt == null) throw new InvalidDataException("Der Blender-Export ist unvollständig oder beschädigt.");
+            var files = receipt.files.ToDictionary(file => file.path, StringComparer.Ordinal);
+            var fbx = files["model.fbx"];
             string source = Path.Combine(job, "model.fbx");
 
             string root = EnsureFolder(EnsureFolder("Assets", "PrivateArt"), "WorldForgeBlender");
@@ -219,9 +219,21 @@ namespace AshenCrypt.WorldForge.EditorTools
             {
                 AssetDatabase.ImportAsset(destination, ImportAssetOptions.ForceSynchronousImport);
                 var model = AssetDatabase.LoadAssetAtPath<GameObject>(destination);
-                if (model == null || !(AssetImporter.GetAtPath(destination) is ModelImporter))
+                if (model == null || !(AssetImporter.GetAtPath(destination) is ModelImporter importer))
                     throw new InvalidDataException("Unity konnte das FBX-Modell nicht laden.");
-                return model;
+                byte[] ReadSidecar(string name)
+                {
+                    if (!files.TryGetValue(name, out var entry) || entry.size > 256 * 1024 * 1024)
+                        throw new InvalidDataException("Unbekannte oder zu große Blender-Sidecardatei: " + name);
+                    var bytes = File.ReadAllBytes(Path.Combine(job, name));
+                    using (var sha = SHA256.Create())
+                        if (bytes.LongLength != entry.size || BitConverter.ToString(sha.ComputeHash(bytes))
+                            .Replace("-", "").ToLowerInvariant() != entry.sha256)
+                            throw new InvalidDataException("Sidecar-Prüfsumme weicht ab: " + name);
+                    return bytes;
+                }
+                WFBlenderMaterialBindings.Apply(model, importer, folder, ReadSidecar);
+                return AssetDatabase.LoadAssetAtPath<GameObject>(destination);
             }
             catch
             {

@@ -92,6 +92,26 @@ namespace AshenCrypt.WorldForge.Tests
                 "A successful retry must requeue the same ID or already record a fresh failure.");
         }
 
+        [Test]
+        public void GltfBlueMetalAndGreenRoughnessBecomeUnityRedMetalAndAlphaSmoothness()
+        {
+            var source = new Texture2D(1, 1, TextureFormat.RGBA32, false, true);
+            var decoded = new Texture2D(1, 1, TextureFormat.RGBA32, false, true);
+            try
+            {
+                source.SetPixels32(new[] { new Color32(13, 50, 64, 99) });
+                source.Apply();
+                byte[] png = WFBlenderMaterialBindings.MetallicSmoothnessPng(ImageConversion.EncodeToPNG(source), .5f, .5f);
+                Assert.IsTrue(ImageConversion.LoadImage(decoded, png));
+                Assert.AreEqual(new Color32(32, 0, 0, 230), decoded.GetPixels32()[0]);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(source);
+                UnityEngine.Object.DestroyImmediate(decoded);
+            }
+        }
+
         [Serializable] class ComparisonManifest { public string queueRoot; public ModelPair[] models; }
         [Serializable] class ModelPair { public string role, original, variant; }
 
@@ -141,7 +161,34 @@ namespace AshenCrypt.WorldForge.Tests
                     Assert.AreEqual(a != null, b != null, before[i].name + " base texture binding");
                     TestContext.WriteLine("ASHEN_PBR_BINDING " + role + " material=" + before[i].name +
                         " before=" + TextureDescription(a) + " after=" + TextureDescription(b));
-                    if (role == "waystone") Assert.IsNotNull(a, "The waystone requires its embedded atlas on the imported renderer.");
+                    if (role == "waystone" || role == "orsel-staff")
+                    {
+                        Assert.IsNotNull(a, role + " requires its source albedo on the imported renderer.");
+                        Assert.AreEqual("Universal Render Pipeline/Lit", after[i].shader.name);
+                        Assert.IsTrue(((TextureImporter)AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(b))).sRGBTexture);
+                    }
+                    if (role == "orsel-staff")
+                    {
+                        foreach (var property in new[] { "_BumpMap", "_MetallicGlossMap" })
+                        {
+                            var left = before[i].GetTexture(property);
+                            var right = after[i].GetTexture(property);
+                            Assert.IsNotNull(left, property + " original bound map");
+                            Assert.IsNotNull(right, property + " variant bound map");
+                            string leftPath = AssetDatabase.GetAssetPath(left), rightPath = AssetDatabase.GetAssetPath(right);
+                            StringAssert.StartsWith(originalFolder + "/", leftPath);
+                            StringAssert.StartsWith(variantFolder + "/", rightPath);
+                            using (var sha = System.Security.Cryptography.SHA256.Create())
+                            using (var leftStream = File.OpenRead(leftPath))
+                            using (var rightStream = File.OpenRead(rightPath))
+                                CollectionAssert.AreEqual(sha.ComputeHash(leftStream), sha.ComputeHash(rightStream),
+                                    property + " map must be preserved across styles.");
+                            var mapImporter = (TextureImporter)AssetImporter.GetAtPath(rightPath);
+                            Assert.IsFalse(mapImporter.sRGBTexture);
+                            Assert.AreEqual(property == "_BumpMap" ? TextureImporterType.NormalMap : TextureImporterType.Default,
+                                mapImporter.textureType);
+                        }
+                    }
                     if (a && b)
                     {
                         Assert.AreEqual(a.width, b.width);
