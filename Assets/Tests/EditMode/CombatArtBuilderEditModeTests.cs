@@ -96,7 +96,27 @@ namespace AreArpg.EditMode.Tests
                 Assert.Ignore("Requires the actual reviewed private humanoid clips and controller");
             var inputType = _builder.GetNestedType("Inputs", BindingFlags.NonPublic);
             var input = JsonUtility.FromJson(File.ReadAllText("Assets/PrivateArt/entry-combat-art.json"), inputType);
-            inputType.GetField("meleeClip").SetValue(input, "DefinitelyMissingReviewedTake");
+            Assert.IsNotNull(input, "Requires the actual reviewed combat art inputs");
+            var sourceClip = _builder.GetMethod("SourceClip", StaticPrivate);
+            Assert.IsNotNull(sourceClip);
+            // Prove the unchanged real inputs first; a missing idle, move or melee asset is not the intended rejection.
+            foreach (var required in new[] {
+                (source: "idle", clip: "idleClip", key: "EntryIdle"),
+                (source: "move", clip: "moveClip", key: "EntryMove"),
+                (source: "melee", clip: "meleeClip", key: "EntryStrike") })
+            {
+                string source = (string)inputType.GetField(required.source).GetValue(input);
+                string take = (string)inputType.GetField(required.clip).GetValue(input);
+                Assert.DoesNotThrow(() => sourceClip.Invoke(null, new object[] { source, take, required.key }),
+                    "Requires the reviewed humanoid source before testing an invalid take: " +
+                    required.key + " at " + source + " (" + take + ")");
+            }
+            const string missingTake = "DefinitelyMissingReviewedTake";
+            string meleeSource = (string)inputType.GetField("melee").GetValue(input);
+            Assert.IsFalse(AssetDatabase.LoadAllAssetsAtPath(meleeSource).OfType<AnimationClip>()
+                .Any(clip => string.Equals(clip.name, missingTake, StringComparison.Ordinal)),
+                "The deliberately missing take must be absent from the reviewed melee source");
+            inputType.GetField("meleeClip").SetValue(input, missingTake);
             string controllerPath = Output + "EntryMelee.controller";
             var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(controllerPath);
             Assert.IsNotNull(controller);
@@ -108,6 +128,8 @@ namespace AreArpg.EditMode.Tests
             {
                 var error = Assert.Throws<TargetInvocationException>(() => _builder.GetMethod("BuildController", StaticPrivate).Invoke(null, new[] { input }));
                 Assert.IsInstanceOf<InvalidOperationException>(error.InnerException);
+                Assert.AreEqual("Expected exactly one humanoid clip: EntryStrike", error.InnerException.Message,
+                    "Only the deliberately invalid melee take may satisfy this negative test");
                 Assert.AreEqual(before, EditorJsonUtility.ToJson(controller.layers[0].stateMachine),
                     "Rejected authoring input must leave existing states, transitions and motions intact");
             }
