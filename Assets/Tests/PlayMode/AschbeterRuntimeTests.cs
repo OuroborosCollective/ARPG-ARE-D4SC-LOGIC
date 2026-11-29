@@ -81,11 +81,13 @@ namespace AreArpg.PlayMode.Tests
             Assert.AreEqual(beforePickup, PlayerPrefs.GetString(_keys[1]), "backup is the verified pre-pickup checkpoint");
             Assert.IsTrue(CharacterProgression.TryLoad(afterPickup, out var after));
             Assert.AreEqual(Game.Progression.StableHash, after.StableHash);
+            int savedHealth = Game.PlayerHealth;
+            Assert.Less(savedHealth, Game.MaxPlayerHealth, "spending Vitality increased the maximum without healing");
 
             yield return ReloadEntryCheckpoint();
             Assert.IsTrue(Game.InCourt && Game.Progression.AschbeterFallen && Game.Aschbeter == null);
             Assert.AreEqual(after.StableHash, Game.Progression.StableHash);
-            Assert.AreEqual(Game.MaxPlayerHealth, Game.PlayerHealth, "the forecourt resumes at maximum health");
+            Assert.AreEqual(savedHealth, Game.PlayerHealth, "the forecourt restores the exact saved health");
             typeof(ArenaRuntime).GetMethod("OnApplicationPause", Flags).Invoke(_runtime, new object[] { true });
             Assert.AreEqual(afterPickup, PlayerPrefs.GetString(_keys[0]), "the reloaded session can still save");
             Assert.AreEqual(afterPickup, PlayerPrefs.GetString(_keys[1]), "the next save can rotate the verified primary");

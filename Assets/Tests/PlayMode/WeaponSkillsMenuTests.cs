@@ -132,16 +132,18 @@ namespace AreArpg.PlayMode.Tests
             // Put the Klinge discipline at the start of a rank, so this one hit cannot rank it up (that would save anyway).
             var rankStart = CharacterProgression.RequiredExperienceForLevel(p.PracticeLevel(0) + 1) - p.PracticeExperience(0);
             typeof(CharacterProgression).GetMethod("RecordPractice", Flags).Invoke(p, new object[] { 0, rankStart });
-            var target = Game.Monsters[0];
+            // The crypt captain can survive the hit within the real roster's checkpoint bounds.
+            var target = Game.Monsters[2];
             foreach (var enemy in Game.Monsters) { enemy.Xmm = 20000; enemy.Zmm = 20000; }
-            target.Xmm = Game.PlayerXmm + 1000; target.Zmm = Game.PlayerZmm; target.Health = target.MaxHealth = 100000;
+            target.Xmm = Game.PlayerXmm + 1000; target.Zmm = Game.PlayerZmm;
+            int startingHealth = target.Health;
             var rank = p.PracticeLevel(0);
             var queue = (Queue<int>)typeof(ArenaRuntime).GetField("_pendingSkills", Flags).GetValue(_runtime);
             queue.Enqueue(0); TickOnce();
             // Combat v2: the swing lands on its impact tick, after the windup.
-            for (int i = 0; i < 12 && target.Health == 100000; i++) TickOnce();
+            for (int i = 0; i < 12 && target.Health == startingHealth; i++) TickOnce();
             yield return null;
-            Assert.Less(target.Health, 100000, "The sword hit lands");
+            Assert.Less(target.Health, startingHealth, "The sword hit lands");
             Assert.IsFalse(target.IsDead, "The hit does not kill");
             Assert.AreEqual(rank, p.PracticeLevel(0), "The discipline did not rank up, so only the weapon level-up can save");
             Assert.AreEqual(2, p.WeaponMastery.Level(WeaponFamily.Sword), "The hit levels the sword skill");
