@@ -1,5 +1,7 @@
 # ARPG-ARE-D4SC-LOGIC — Memory
 
+- 2026-11-29 [#70 / Mühlenpfad] Nach der leeren Lagerstätte führt der markierte Pfad von der Mühle nach Aschengrenze. Der gebuchte Vorratsentscheid bleibt nach dem Laden erhalten. Auf `d791b37` bestanden 23.910 Core-Prüfungen, 70 Preflights und 3/3 Unity-PlayMode-Fälle. [Nachweise](docs/evidence/quality-sky-20261116/logbook-handoff.md).
+
 - 2026-11-29 [#155 / PR #163] Widerlegte Berichte geben nur den unmittelbar verdrängten Beleg frei. Bereits vergessene Belege bleiben auch nach dem Laden unabrufbar. Auf `2e3a986` bestanden 23.895 Core-Prüfungen und 70 Preflights. Mit #164 zusammen bestanden 4/4 Unity-PlayMode-Fälle. [Evidenz](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/pull/163).
 
 - 2026-11-28 [#70 / PR #162] Der nördliche Mühlenweg bleibt erkennbar und erklärt die fehlende Verband-Spur. Sichtbarer Verband, Ring, Journalaktion und Core prüfen denselben Ort. Unity-PlayMode bestätigt auf `2b86afb8` den gespeicherten Mühleneintritt und auf `5c5c881` den Hin- und Rückweg mit gerettetem Jäger, Laden und Warten an der Straße. 23.866 Core-Prüfungen und 70 Preflights bestanden. [Nachweise](docs/evidence/quality-sky-20261116/logbook-handoff.md).
