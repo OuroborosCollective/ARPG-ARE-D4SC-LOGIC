@@ -676,6 +676,10 @@ Basis `5439b4650fec4446334e6c5562dfd6a0462ee3f0`, Native-RED `65f692d8260d45cc5b
 - Die regelbasierten Director-Abteilungen für Persistenz, Core, Tests und Kampf wurden am Basisstand abgefragt. Die Testabteilung verwies auf #64 und die anderen enthielten sich für die vorgelegten Issues. Die obigen Testausführungen lieferten die technische Evidenz.
 - APK und physischer Gerätelauf waren nicht Teil dieser Ausführung. Ein zuvor bereits zurückgerollter Spielstand erhält keine rückwirkend generierte Beute. Der registrierte Besitzer-DOCX war per Identität und Titelsuche nicht zugänglich. Der Repository-Nachtrag hält die Runde fest.
 
+## Aschenchronik im Questmenü am 29 November 2026
+
+[PR #164](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/pull/164) bietet einen eigenen Zugang zur Aschenchronik und öffnet über „Spuren und Entscheidungen“ die aktuellen Aufgaben. Unity 6000.6.8f1 prüfte den bisherigen fehlenden Zugang und danach 3/3 PlayMode-Fälle ohne Skips auf Code-Head `f04f3063da4a804eb95581a1a0cc59e9bb010a7b`. Die Save-Bytes blieben bei der Navigation gleich. XML-SHA-256 `37a425ca5b2c5eb0aa3fed8bfb6ab6b52fee102c416c30f84cf4e317667240b4`. 23.866 Core-Prüfungen und 70 Preflights bestanden. [CI zum Code-Head](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/46220521141).
+
 ## Issue #70 · Weg von der Aschestraße zur alten Mühle · 2026-11-28 UTC
 
 Basis `534ee891ff98022d60e1f30306d2c9abb57513d8`, natives RED `90140ad57d3108a7e12788f6aeb090ca4192688d`, geprüfter Kandidat `2b86afb86300e0503634ca74ceeb239e1ce47eba`, Git-Baum `62b8dc702336be37a9bc9f64ecb14d4d50f78d3c`. [PR #162](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/pull/162)

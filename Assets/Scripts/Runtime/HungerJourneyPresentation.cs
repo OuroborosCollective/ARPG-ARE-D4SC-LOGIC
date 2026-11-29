@@ -41,6 +41,19 @@ namespace AreArpg.UnityClient
         private static Rect HungerActionRect(ArenaHudLayout layout, int index)
         { var panel = HungerPanel(layout); return new Rect(panel.x + 15f, panel.y + 220f + index * 44f, 530f, 40f); }
 
+        private void OpenStoryJournal(bool showChronicle = false)
+        {
+            _hungerJournalOpen = true;
+            _chroniclePageOpen = showChronicle;
+            _chroniclePage = 0;
+        }
+
+        private void ToggleStoryJournal()
+        {
+            if (_hungerJournalOpen) _hungerJournalOpen = false;
+            else OpenStoryJournal();
+        }
+
         /// <summary>Expose actions relevant to the current chapter; the Core independently enforces distance and state.</summary>
         private HungerAction[] HungerActions()
         {
@@ -136,7 +149,7 @@ namespace AreArpg.UnityClient
             if (!StoryJournalAvailable) return false;
             bool consumed = false;
             if (Input.GetKeyDown(KeyCode.J) || (_hungerJournalOpen && Input.GetKeyDown(KeyCode.Escape)))
-            { _hungerJournalOpen = !_hungerJournalOpen; consumed = true; }
+            { ToggleStoryJournal(); consumed = true; }
             var actions = HungerActions();
             for (int i = 0; i < Input.touchCount; i++)
             {
@@ -144,7 +157,7 @@ namespace AreArpg.UnityClient
                 if (touch.phase != TouchPhase.Began || !layout.IsWithinSafeArea(touch.position)) continue;
                 Vector2 point = layout.ToGuiTouch(touch.position);
                 if (HungerToggleRect(layout).Contains(point))
-                { _hungerJournalOpen = !_hungerJournalOpen; consumed = true; }
+                { ToggleStoryJournal(); consumed = true; }
                 else if (_hungerJournalOpen)
                 {
                     if (ChronicleTabRect(layout).Contains(point)) _chroniclePageOpen = !_chroniclePageOpen;
@@ -171,7 +184,7 @@ namespace AreArpg.UnityClient
             if (!StoryJournalAvailable) return false;
             string toggle = _hungerJournalOpen ? "SCHLIESSEN" : (Application.isMobilePlatform ? "SPUREN" : "SPUREN (J)");
             if (Application.isMobilePlatform) GUI.Box(HungerToggleRect(layout), toggle);
-            else if (GUI.Button(HungerToggleRect(layout), toggle)) _hungerJournalOpen = !_hungerJournalOpen;
+            else if (GUI.Button(HungerToggleRect(layout), toggle)) ToggleStoryJournal();
             if (!_hungerJournalOpen) return false;
             Rect panel = HungerPanel(layout);
             if (_chroniclePageOpen)

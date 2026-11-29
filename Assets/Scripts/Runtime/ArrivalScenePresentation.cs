@@ -66,7 +66,7 @@ namespace AreArpg.UnityClient
             if (_game.CompleteArrivalScene()) SaveCharacter();
             _arrivalDone = true;
             _message = ArrivalScene.Paths;
-            _hungerJournalOpen = true;
+            OpenStoryJournal();
         }
 
         /// <summary>
