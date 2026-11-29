@@ -1,5 +1,7 @@
 # Ashen Crypt – unabhängiger Quell-Nachreview der Angriffsrichtung
 
+Redaktioneller Herkunftshinweis: Die folgenden Reviewtexte wurden vor dem nativen GREEN erstellt. `source-manifest.json` und `advice-readback.json` bezeichnen ihre ursprünglichen lokalen Prüfunterlagen. Die veröffentlichten Zuordnungen stehen hier in [source-bindings.json](source-bindings.json) und [neuro-readback.json](neuro-readback.json); der spätere tatsächliche Runtime-Ausgang steht in [native-readback.json](native-readback.json).
+
 ## Ergebnis und Bindung
 
 **Kein blockierender Quellbefund für diese begrenzte Änderung.** Der Patch ist als Runtime-Projektion schlüssig; die native reparierte Ausführung bleibt zum Zeitpunkt dieses Reviews ausstehend. Dieser Bericht ist ein tatsächlicher ChatGPT-Spezialistenreview der gelesenen Quellen, keine erfolgreiche Entscheidung des Neuro-Regelberaters und kein Ersatz für Unity-GREEN.

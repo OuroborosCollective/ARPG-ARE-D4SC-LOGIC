@@ -34,7 +34,7 @@ Die tatsächlichen Fallnamen, Ausgaben, Zeitpunkte, Exitcodes, Runner-/Log-/XML-
 
 ## Ausgeführte Regression
 
-Unity **6000.6.8f1** lief im vorhandenen Linux-Prüfprojekt mit Software-Renderer und vorhandenen privaten Eingaben. Die 18 Fälle umfassen die fünf Richtungsprüfungen, die vierteiligen Originalclip-Ketten der zusätzlichen Waffenfamilien, Großschwert und stehende Waffenketten, die Haste-Primär-/Heavy-Erholung sowie die bereits integrierten Combat-v2-/Legacy-Werteanzeigen. Alle 84 HCAP-Dateihashes blieben vor, zwischen und nach RED/GREEN identisch. Der bereits laufende Haupteditor blieb als derselbe Prozess bestehen; das ist kein Deploymentnachweis für dessen eigenen Quellstand.
+Unity **6000.6.8f1** lief im vorhandenen Linux-Prüfprojekt mit Software-Renderer und vorhandenen privaten Eingaben. Die 18 Fälle umfassen die fünf Richtungsprüfungen, die vierteiligen Originalclip-Ketten der zusätzlichen Waffenfamilien, Großschwert und stehende Waffenketten, die Haste-Primär-/Heavy-Erholung sowie die bereits integrierten Combat-v2-/Legacy-Werteanzeigen. Die Hashes aller 84 HCAP-Bankdateien (41 `.hcap`, 42 `.meta` und `index.json`) blieben vor, zwischen und nach RED/GREEN identisch. Der bereits laufende Haupteditor blieb als derselbe Prozess bestehen; das ist kein Deploymentnachweis für dessen eigenen Quellstand.
 
 Die Menüpause hielt Tick, ActionTick, Welthash und Savebytes unverändert, nachdem das Öffnen des Menüs die Bewegung regulär freigegeben hatte. Der Dodge wurde tatsächlich in der Erholung angenommen, bewegte den Spieler, verbrauchte die kanonischen Ausdauerkosten und zeigte nach 0,4 Sekunden bereits seine Bewegungsrichtung. Nach dem schweren Angriff folgt der nächste freie Tick wieder der Bewegung.
 

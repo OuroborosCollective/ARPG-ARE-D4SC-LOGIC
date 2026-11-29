@@ -4,9 +4,9 @@
   "files": [
     {
       "path": "acceptance.md",
-      "bytes": 9585,
-      "sha256": "84eafd83bc26430061502b8ca0189bd86ce3230828fa940f9ca6815ecc8941c5",
-      "gitBlob": "679c95d01667a9a97872b48d4cb76c8988b9c804"
+      "bytes": 9639,
+      "sha256": "b6ef8fed3af0de2c40797a651d45bb8e003b28f5e5ee82d81a0043512826185f",
+      "gitBlob": "e2dc475188e69319046e03f04d06f40d657eda6e"
     },
     {
       "path": "code-ci-readback.json",
@@ -34,9 +34,9 @@
     },
     {
       "path": "review.md",
-      "bytes": 10673,
-      "sha256": "1a62a1f3353fdb952f8a321ddadec43431ac9c4ce94b187139a81bf5f4eb26e3",
-      "gitBlob": "a3987a5368153030139927e0cb7f238040c3eafd"
+      "bytes": 11119,
+      "sha256": "96781f2c275718955c401c7309d36f95eac22135dac3f16033428b98ac39b06f",
+      "gitBlob": "879619205c31305b8d78951a3f30d6cf9cb92cfe"
     },
     {
       "path": "sdlc-execution.json",
