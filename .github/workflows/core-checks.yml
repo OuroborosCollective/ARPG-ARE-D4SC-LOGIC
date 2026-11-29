@@ -96,7 +96,6 @@ jobs:
     timeout-minutes: 10
     env:
       ASHEN_EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-      PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/ashen-playwright-browsers
     steps:
       - uses: actions/checkout@v4
         with:
@@ -106,6 +105,8 @@ jobs:
         with:
           node-version: '22.23.4'
       - name: Install the pinned browser test dependency in the runner only
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/ashen-playwright-browsers
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$ASHEN_EXPECTED_SHA"
@@ -114,6 +115,8 @@ jobs:
           node "$RUNNER_TEMP/ashen-browser-tools/node_modules/playwright-core/cli.js" install --with-deps chromium
           cp "$RUNNER_TEMP/ashen-browser-tools/package-lock.json" "$RUNNER_TEMP/ashen-browser-evidence/"
       - name: Exercise condition changes and delayed image replies in Chromium
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/ashen-playwright-browsers
         run: |
           set -euo pipefail
           ASHEN_PLAYWRIGHT_MODULE="$RUNNER_TEMP/ashen-browser-tools/node_modules/playwright-core"
