@@ -476,18 +476,22 @@ namespace AreArpg.UnityClient
             where.text = "Gebiet: " + DisplayChapterName(_game) + "\nLetzte Nachricht: " + _message;
             if (StoryJournalAvailable)
                 AshenUiTheme.MenuButton("Journal", active.transform, new Rect(18f, size.y - 60f, leftW - 36f, 42f),
-                    "SPUREN UND ENTSCHEIDUNGEN ÖFFNEN", () => { CloseMenu(); _hungerJournalOpen = true; },
+                    "SPUREN UND ENTSCHEIDUNGEN ÖFFNEN", () => { CloseMenu(); OpenStoryJournal(); },
                     new Color(0.55f, 0.32f, 0.12f, 1f), 15);
 
-            var log = AshenUiTheme.Frame("Log", body, new Rect(leftW + 12f, 0f, size.x - leftW - 12f, size.y), "Chronik");
+            float logWidth = size.x - leftW - 12f;
+            var log = AshenUiTheme.Frame("Log", body, new Rect(leftW + 12f, 0f, logWidth, size.y), "Meilensteine");
             float y = 38f;
             foreach (var entry in QuestMilestones(p))
             {
                 var t = AshenUiTheme.Label("Entry", log.transform, 13, entry.Value ? AshenUiTheme.Parchment : AshenUiTheme.Muted, TextAnchor.UpperLeft, entry.Value ? FontStyle.Bold : FontStyle.Normal);
-                AshenUiTheme.Place(t.rectTransform, new Rect(16f, y, size.x - leftW - 44f, 22f));
+                AshenUiTheme.Place(t.rectTransform, new Rect(16f, y, logWidth - 32f, 22f));
                 t.text = (entry.Value ? "<color=#8FD16A>✔</color>  " : "<color=#6E6355>○</color>  ") + entry.Key;
                 y += 25f;
             }
+            if (StoryJournalAvailable)
+                AshenUiTheme.MenuButton("Chronicle", log.transform, new Rect(16f, size.y - 60f, logWidth - 32f, 42f),
+                    "ASCHENCHRONIK ÖFFNEN", () => { CloseMenu(); OpenStoryJournal(showChronicle: true); }, fontSize: 15);
         }
 
         /// <summary>Milestones derived only from persisted Core progress flags.</summary>
