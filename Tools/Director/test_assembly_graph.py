@@ -1,6 +1,7 @@
 import contextlib
 import hashlib
 import json
+import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -9,13 +10,24 @@ import unittest
 from assembly_graph import build, canonical, cyclic_components
 
 
+@contextlib.contextmanager
+def working_directory(folder):
+    """Restore the working directory on the Director host's Python 3.10 too."""
+    previous = Path.cwd()
+    try:
+        os.chdir(folder)
+        yield
+    finally:
+        os.chdir(previous)
+
+
 class AssemblyGraphTests(unittest.TestCase):
     def test_cycles_exclude_acyclic_dependents(self):
         self.assertEqual(cyclic_components({"A": ["B"], "B": ["A"], "C": ["A"], "D": ["D"]}),
                          [["A", "B"], ["D"]])
 
     def test_git_objects_name_and_guid_resolve_without_reading_dirty_worktree(self):
-        with tempfile.TemporaryDirectory() as folder, contextlib.chdir(folder):
+        with tempfile.TemporaryDirectory() as folder, working_directory(folder):
             self.git("init", "-q")
             Path("Assets").mkdir()
             for name, guid, refs in [("Core", "a" * 32, []), ("Client", "b" * 32,

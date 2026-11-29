@@ -196,7 +196,7 @@ jobs:
           test "$(git rev-parse HEAD)" = "$ASHEN_EXPECTED_SHA"
           test -z "$(git status --porcelain)"
           python3 - <<'PY'
-          import hashlib, json, os, pathlib, subprocess
+          import hashlib, json, os, pathlib, re, subprocess, tarfile
           out = pathlib.Path(os.environ["RUNNER_TEMP"]) / "ashen-neural-image"
           digest = lambda p: hashlib.file_digest(p.open("rb"), "sha256").hexdigest()
           inspected, = json.loads((out / "image-inspect.json").read_text())
@@ -206,6 +206,38 @@ jobs:
           assert labels["org.opencontainers.image.revision"] == revision
           assert labels["org.opencontainers.image.source"] == "https://github.com/" + os.environ["GITHUB_REPOSITORY"]
           assert inspected["Os"] == "linux" and inspected["Architecture"] == "amd64"
+          with tarfile.open(out / "ashen-neural-hub.tar.gz", "r:gz") as archive:
+              def blob_path(value):
+                  assert re.fullmatch(r"sha256:[0-9a-f]{64}", value), "invalid OCI digest"
+                  return "blobs/sha256/" + value.split(":", 1)[1]
+              def read_member(name):
+                  member, = (item for item in archive.getmembers() if item.name == name)
+                  assert member.isfile() and member.size <= 4 * 1024 * 1024, "invalid image metadata"
+                  return archive.extractfile(member).read()
+              saved, = json.loads(read_member("manifest.json"))
+              assert saved["RepoTags"] == ["ashen-neural-hub:sha-" + revision]
+              config_bytes = read_member(saved["Config"])
+              image_config_digest = "sha256:" + hashlib.sha256(config_bytes).hexdigest()
+              assert saved["Config"] == blob_path(image_config_digest)
+              index = json.loads(read_member("index.json"))
+              assert index["schemaVersion"] == 2
+              descriptor, = index["manifests"]
+              assert descriptor["mediaType"] == "application/vnd.oci.image.manifest.v1+json"
+              archive_manifest_digest = descriptor["digest"]
+              manifest_bytes = read_member(blob_path(archive_manifest_digest))
+              assert len(manifest_bytes) == descriptor["size"]
+              assert "sha256:" + hashlib.sha256(manifest_bytes).hexdigest() == archive_manifest_digest
+              manifest = json.loads(manifest_bytes)
+              assert manifest["schemaVersion"] == 2
+              assert manifest["config"]["digest"] == image_config_digest
+              assert manifest["config"]["size"] == len(config_bytes)
+              assert saved["Layers"] == [blob_path(layer["digest"]) for layer in manifest["layers"]]
+              image_config = json.loads(config_bytes)
+              assert image_config["os"] == inspected["Os"] and image_config["architecture"] == inspected["Architecture"]
+              assert image_config["rootfs"]["diff_ids"] == inspected["RootFS"]["Layers"]
+              for key in ("User", "Env", "Entrypoint", "Cmd", "WorkingDir", "Labels", "ArgsEscaped"):
+                  assert image_config["config"].get(key) == inspected["Config"].get(key), key
+              assert inspected["Id"] in {image_config_digest, archive_manifest_digest}
           sources = ["Tools/Director/neural_hub/Dockerfile", "Tools/Director/neural_hub/Dockerfile.dockerignore",
                      "Tools/Director/neural_hub/package-lock.json", "docs/ARCHITECTURE.md",
                      "Tools/Director/neural_catalog.json", "Tools/Director/neural_hub/upstream_sources.json"]
@@ -218,6 +250,7 @@ jobs:
               "runAttempt": int(os.environ["GITHUB_RUN_ATTEMPT"]),
               "baseImage": (out / "base-image.txt").read_text().strip(),
               "imageId": inspected["Id"], "ociRevision": labels["org.opencontainers.image.revision"],
+              "imageConfigDigest": image_config_digest, "archiveManifestDigest": archive_manifest_digest,
               "archive": "ashen-neural-hub.tar.gz", "archiveSha256": digest(out / "ashen-neural-hub.tar.gz"),
               "sourceFiles": {p: digest(pathlib.Path(p)) for p in sources},
               "offlineChecksSha256": digest(out / "offline-checks.log"),

@@ -1,6 +1,6 @@
 # Gemeinsame Abnahme für PR #166
 
-Ausgangspunkt ist `32b771b32049aa4f63ab8384a88f800a13bbb1a6`. Zwei unabhängige GitHub-Abfragen ergaben 18 offene Issues. Der [Plan](../../../tasks/plan.md) nennt die Abnahmekriterien aller 18. Im offenen PR bleiben die GitHub-Issues bis zur tatsächlichen Abnahme sichtbar.
+Ausgangspunkt ist `32b771b32049aa4f63ab8384a88f800a13bbb1a6`. Zwei unabhängige GitHub-Abfragen ergaben 18 offene Issues. Der [Plan](../../../tasks/plan.md) nennt die Abnahmekriterien aller 18. Der Abschlussumfang von PR #166 umfasst die zehn bestehenden `Closes`-Verweise auf #62, #66, #69, #70, #71, #72, #73, #77, #100 und #155. #48, #60, #64, #94, #99, #111, #127 und #132 bleiben offen. Der PR ist damit kein Abschluss aller 18 Issue-Verträge oder des gesamten SDLC-Runs. Die folgenden Nachweise trennen den geprüften Spielcode, die Advisor-Quelle und den abschließenden GitHub-HEAD. Der private Abschlussreadback hält die endgültige Revision und die tatsächliche Merge-Antwort fest. Frühere Prüfungen behalten ihre ausdrücklich genannte Revision.
 
 ## Herkunft der Prüfungen
 
@@ -62,7 +62,7 @@ Der vollständige Regionalbesuch mit Backup-Laden bestand nativ auf `3a68edd9445
 | #72 | Mühle, Wald, Bärenhöhle und Zoll beidseitig durchlaufen. Historische Bärenentscheidung bleibt gespeichert. |
 | #73 | Vier echte Höhlenknoten, Tiefe, Reise-Save und Jäger auf großer Karte geprüft. Nativer Lauf bestanden. |
 | #77 | Owner-Entscheidung zum Nordbogen umgesetzt. Fadenwerk-Validator, HUD und natives Weiterlesen des Spielstands bestanden. |
-| #94 | Gebundener Snapshot, Protokolltests und lokale Beratung verifiziert. Produktiv fehlen das gepinnte Image und eine abgestimmte Unity-/Broker-/GitHub-Revision. |
+| #94 | Gebundener Snapshot, Protokolltests und lokale Beratung verifiziert. Ein SHA-gebundenes Image liegt inzwischen als geprüftes CI-Artefakt vor. Produktiver Image-Pin, authentifizierte Broker-Aufrufe und der freigegebene Unity-/Broker-/GitHub-Revisionsabgleich bleiben bis zu ihren unabhängigen Receipts offen. |
 | #99 | Core-Beleg Lager → Wissen → Chronik → Kaltstart unabhängig wiederholt. Native Chronikpfade bestanden. Android-Artefakt und mobile Leistungswerte sind gesonderte Abnahmepunkte. |
 | #100 | Je drei gebundene Zustandsrezepte für zwei echte Gebiete. Native Dispatcher-Revisionskonflikte und unveränderte Save-/Planwerte geprüft. Autorisierter Chromium-Lauf gegen Fadenwerk für acht Zustände bestanden. |
 | #111 | Echte Kausalkanten, Aufrufer und Camp-Receipt mit neuer Wiederausführung. Die Zuordnung produktiver Broker- und Unity-Wirkungen benötigt eigene Receipts. |
@@ -94,4 +94,62 @@ PlayMode meldete 213 bestanden, zwei fehlgeschlagen und 30 übersprungen in 675,
 
 Auf `ca7ef8c6593f5e9aba6dbca6ebb87e5951560a3c` bestanden die drei gezielten PlayMode-Fälle ohne Skips. Der Vorhof-Checkpoint stellt die zuvor gespeicherten 1.200 von 1.220 HP wieder her. Der Waffenaufstiegstest verwendet einen regulären Gegner des Krypta-Katalogs und bestätigt den sofortigen Eintrag nach einem nicht tödlichen Treffer. Der Kaltstart bestätigt Spielerwunden, tote Gegner, verbleibende Beute und den Ruhezustand nach dem Laden. XML-SHA-256 `82587fb1fd7bdd93a6c026a4fe5a9ce7f40cfd395cf0b1ace24562c5f00ed438`. [Core und Neuro CI auf der Gegenprobe](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/46237613292)
 
-Der erneute ARM64-Prüfbau auf `87fd95c6b5e59fbcf2767e8fffa8cd8cf1880f12` enthält die Brennerhof-Originalgeometrie. Die APK enthält 440.695.411 Byte und hat SHA-256 `c6b95344a98210eeda71631aa3c0762569dacaaf1aa88fde9df9539d6d23b3b3`. Die APK-v2-Debugsignatur, die ZIP-Ausrichtung und die 16-KiB-LOAD-Ausrichtung aller acht ARM64-Bibliotheken verifizierten. Seit dieser APK änderten sich die beiden PlayMode-Testdateien, der Memory-Eintrag und die Dokumentation. [Unity-XML, APK-Receipt und Word-Abgleich](https://github.com/OuroborosCollective/Evidenz-Logbuch/blob/f22ced5a175a8e97ed5015aaf17933ea9d77fb79/projects/github.com/ouroboroscollective/arpg-are-d4sc-logic/entries/20261129-ashen-pr166.md)
+Der erneute ARM64-Prüfbau auf `87fd95c6b5e59fbcf2767e8fffa8cd8cf1880f12` enthält die Brennerhof-Originalgeometrie. Die APK enthält 440.695.411 Byte und hat SHA-256 `c6b95344a98210eeda71631aa3c0762569dacaaf1aa88fde9df9539d6d23b3b3`. Die APK-v2-Debugsignatur, die ZIP-Ausrichtung und die 16-KiB-LOAD-Ausrichtung aller acht ARM64-Bibliotheken verifizierten. Dieses Artefakt bleibt an `87fd95c6` gebunden. Spätere Änderungen umfassen Tests, Autorenwerkzeuge, Asset-Adapter und CI; die historische APK belegt diese Änderungen nicht. Ein neuer APK-Build für `371169a9` ist hier nicht nachgewiesen. [Unity-XML, APK-Receipt und Word-Abgleich](https://github.com/OuroborosCollective/Evidenz-Logbuch/blob/f22ced5a175a8e97ed5015aaf17933ea9d77fb79/projects/github.com/ouroboroscollective/arpg-are-d4sc-logic/entries/20261129-ashen-pr166.md)
+
+## Abschlussumfang und aktueller Prüfstand
+
+Dokumentarische Basis ist `371169a9c03b0a0060fde2f86771e2750ebf3d5b`. [GitHub-Lauf 46239615358, Versuch 1](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/46239615358) bestand in allen vier Jobs. Core und die bestehende Neuro-Protokolllane liefen auf GitHubs PR-Testmerge `9b49af1d59048330fdd3455352bc36729c291ede`, der diesen HEAD mit Basis `32b771b3` verbindet. Der Core meldete 24.614 bestandene Assertions; die Neuro-Lane bestand acht Python- und 40 Node-Tests. Der Browser- und der neue Image-Job checkten dagegen den vollständigen PR-HEAD aus und prüften ihn mit `git rev-parse HEAD`.
+
+| Prüffläche | Ausführung und Beleg | Grenze |
+| --- | --- | --- |
+| Core und bestehender Neuro-Vertrag | Jobs `141273224842` und `141273224790`, erfolgreich auf PR-Testmerge `9b49af1d59048330fdd3455352bc36729c291ede`; Camp-Artefakt `15301606161` | Core-/Protokollnachweis; kein Unity- oder Produktiv-Broker-Nachweis |
+| Verzögerte Zustandsvorschau | Job `141273224619`, Chromium mit Playwright `1.62.1`, erfolgreich auf `371169a9c03b0a0060fde2f86771e2750ebf3d5b`; [Artefakt 15301496376](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/46239615358/artifacts/15301496376) | Echte Browserausführung mit HTTP-Testantworten; keine aktuelle Unity-/Fadenwerk-Live-Abnahme |
+| Neural-Hub-Image | Job `141273224807`, Build und Offline-Tests des gebauten Images erfolgreich auf `371169a9c03b0a0060fde2f86771e2750ebf3d5b`; [Artefakt 15300894222](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/46239615358/artifacts/15300894222) | Reale Containerprüfung ohne Netzwerk; Issues sind gekennzeichnete CI-Fixtures, produktive Installation und Aufrufe folgen separat |
+
+GitHubs SHA-256 des Browser-Artefaktarchivs ist `efead1d8b108df1d568a04c34552caca77cc7e1d4ddd40f472d705f619048b02`; der des Image-Artefaktarchivs ist `ed03b251ab1f6369112a7ecf644a27c8cc5f0d99913e571ea457645d46c1fba5`. Diese Archivdigests sind nicht die Docker-Image-ID oder der SHA-256 des darin enthaltenen Image-Tarballs. Deren Readback erfolgt über `provenance.json`, `image-inspect.json` und `SHA256SUMS` im Image-Artefakt und anschließend gegen den tatsächlich geladenen produktiven Pin.
+
+### Native Gegenproben und Originalbestand
+
+Auf `3ab747d0b6a04300d1440e51b6dd50c7e359d406` bestanden in Unity `6000.6.8f1` alle 15 ausgewählten EditMode-Fälle und alle drei Save-/Kampf-PlayMode-Fälle, jeweils ohne Fehler und ohne Skips.
+
+| Grenze | Tatsächlich ausgeführter Nachweis |
+| --- | --- |
+| Aschenwacht | Beide Court-Fälle, einschließlich sämtlicher passiver Material-/Renderer-Zuordnungen |
+| Schmiede | Alle zwölf Fälle der `VillageEconomyPresentationTests`, einschließlich der beiden zuvor roten Modellverträge sowie Quellmesh, Passivität, Teilebestand und bytegleich erhaltener vorhandener Dekoration |
+| Geschützte Figurenassets | Unveränderte BoZo-Prüfung `ARecipeKeyCannotOverwriteOtherArt` |
+| Lade-/Kampfvertrag | `ColdCombatSaveKeepsWoundsAndDeadEnemiesWithIdleHands`, `TheAschbeterTurnsToTheWandererAndFallsToASwingFromBehind` und `WeaponLevelUpFromANonKillingHitIsSaved` |
+
+EditMode-XML SHA-256: `9b45e641fec5c3398e20c4dc92c084926764c3a5abf7c33ffc7a01463c96d876`. PlayMode-XML SHA-256: `dcf2fa4ecbf72a196d9076e2d725e897b0f4a52e8b9422822307fa9cfefe84b6`.
+
+Der native Gegenbeweis verwendete Produktionscode `a856c1359a67b219e05678066b61a892b8bd2da4` mit exakt den neuen Tests aus `3ab747d0`. Beide neuen Schmiede-Fälle scheiterten wegen des fehlenden Builders, 2/2 Fehler und keine Skips; XML SHA-256 `964a30eeeddc2fa46689976ca6d63f9966e4f97d92050c4409264978414599cc`. Die anschließende Gegenprobe verwendet dieselben Testbytes. Die RGBA-Kanäle bleiben einzeln mit einer absoluten Float-Toleranz von `1e-6` geprüft; die Prefab-Datei muss weiterhin bytegleich bleiben.
+
+Die 122 leeren Court-Renderer-Zuordnungen lagen im Importcache. Der synchrone Import der vorhandenen Originalmaterialien vor ihren abhängigen Modellen beseitigte sie. Ein gesonderter Vergleich von 73 Original-, Meta-, Material- und Prefabdateien ergab keine Byteabweichung; Receipt SHA-256 `567b3031af3055a188562c702a6dffdf6de3cdad32115c388360862533f23234`. Kein Ersatzmaterial und keine abgeschwächte Court-Assertion wurden eingeführt.
+
+### Produktiver Advisor-Abgleich
+
+Der vorhandene authentifizierte Broker lieferte auf Advisor-Quellstand `371169a9c03b0a0060fde2f86771e2750ebf3d5b` echte Status-, Quellen- und Beratungsantworten. Die kanonische Unity-Revision wurde separat als `unityarpg` gelesen; sie wird durch diesen Beratungsnachweis nicht als aktualisierte Spielruntime ausgegeben. Der aktive Editor blieb unangetastet. Die beobachteten 19 übrigen Git-Statuseinträge blieben unverändert; der Director bestätigte keine getrackten Änderungen und keine ungetrackten Spieleingaben im kanonischen Projekt.
+
+Die reale MCP-Probe führte `initialize`, `tools/list` mit 32 Tools und den schmalen Advisor `world_design` aus. Der reguläre Broker führte außerdem die explizite Fachrunde `asset_pipeline` und `testing` aus. Beide Beratungen und die Wiederholung verwendeten Snapshot `7906fe81a33f4c8a16ed8f0b0c0d7b9d73fa86e67aab0c3989299f965993d21f`. Die 18 frisch über den GitHub-Connector gelesenen Issues wurden kanonisch an SHA-256 `40afd79c2b5541748dd31a159d205d518045638a1636f64a6580dd126880a98b` gebunden. Der Broker kennzeichnet deren Übergabe weiterhin korrekt als `CALLER_SUPPLIED_UNVERIFIED`; er behauptet keinen eigenen GitHub-Abruf.
+
+Falsche Revision, unbekannte Abteilung, fehlende Issues und ein unerlaubter Ausführungsparameter wurden abgewiesen. Ein nicht berechtigter Unix-Benutzer konnte den vorhandenen Broker-Socket nicht öffnen. Der Status vor und nach den Aufrufen war gleich. `execution:NONE`, `runtimeVerified:false` und `unityRuntimeVerified:false` bleiben die richtige Beratungsgrenze.
+
+Die aus GitHub Actions übernommene Image-Datei wurde über den vollständigen Archivhash, Config- und Manifesthash, OCI-Revision, RootFS und ausführungsrelevante Konfiguration zurückgelesen. CI und Host können unterschiedliche Docker-ID-Darstellungen verwenden; der [Neuro-Vertrag](../../../Tools/Director/neural_hub/README.md#revisionsgebundener-image-build-in-github-actions) hält die echte Config-/Manifest-Verknüpfung fest. Ein Python-3.10-Fehler der neuen Assembly-Graph-Prüfung wurde ohne Änderung ihrer Assertions durch einen rückkehrsicheren Arbeitsverzeichnis-Kontext ersetzt. Der abschließende produktive Pin und seine erneute Prüfung sind im privaten Abschlussreadback an den tatsächlich übernommenen Quellstand gebunden.
+
+### Unabhängiger Abschlussreadback
+
+[Privater Abschlussbeleg zu PR 166](https://github.com/OuroborosCollective/evidenz-logbuch/blob/main/projects/github.com/ouroboroscollective/arpg-are-d4sc-logic/entries/20261129-pr166-abschluss.md) enthält den letzten PR-HEAD, GitHub-Lauf und Versuch, die unabhängig zurückgelesenen Resultate, die Quellgleichheit beziehungsweise erneuten nativen Prüfungen, den aktualisierten Word-Abgleich sowie die tatsächliche Merge-Antwort. Der vorliegende Text behauptet weder einen noch nicht erfolgten Merge noch die erfolgreiche Ausführung eines späteren HEAD. Die gesonderte lizenzabhängige GitHub-Unity-Lane ist kein Ersatz für die echten nativen XML-Belege.
+
+### Acht Issues bleiben nach diesem PR offen
+
+| Issue | Weiterer Abnahmeumfang |
+| --- | --- |
+| [#48](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/issues/48) | Zusammenhängende Qualitätsabnahme für Kampf, Bild, Audio und Route; kontrollierte Profilvergleiche und ein zur integrierten Version gehörender Android-Build. Einzelne reparierte Material-/Schmiedefälle schließen das Epic nicht. Physische Tabletprüfung bleibt gemäß `AGENTS.md` optional und wird separat ausgewiesen. |
+| [#60](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/issues/60) | Restliche Teil-Issues einschließlich #64 und deren jeweilige Kriterien abschließen; das Gebietsnetz allein ist kein vollständiger Epic-Abschluss. |
+| [#64](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/issues/64) | Verschobene Regeln und verbliebene Präsentationsfälle vollständig zuordnen; vergleichbare Vorher-/Nachher-Vollsuiten mit gleicher Auswahl und Asset-Basis dokumentieren. Die bisherigen unterschiedlichen Laufzeiten belegen keinen kontrollierten Geschwindigkeitsgewinn. |
+| [#94](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/issues/94) | Über den bewiesenen internen Brokerpfad hinaus die vollständige moderne MCP-Transport-/Proxy-/Discovery-Kette, die weitere Fehler-/Timeoutabdeckung und alle im Issue geforderten Herkunfts- und Berechtigungsfälle abnehmen. Die hier ausgeführten Live-Aufrufe sind ein begrenzter Teilnachweis, kein pauschaler Abschluss des gesamten Vertrags. |
+| [#99](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/issues/99) | Den vollständigen Kausalpfad bis zur späteren sichtbaren Reaktion/Chronik und den finalen integrierten Unity-/Android-Stand zuordnen; Touch-/Safe-Area-/Speicherbelege von den vorhandenen Managed-Core-Messungen trennen. |
+| [#111](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/issues/111) | Tatsächlich beobachtete Broker-/Unity-Wirkungen und ihre Receipts an die Graphkanten binden; Revisionskonflikte als unbewiesen belassen und repräsentative Kosten der Diagnose getrennt messen. |
+| [#127](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/issues/127) | Vollständige Waffen-/Gegner-/Bossabdeckung, Telegraphen, nativer Input-/Animationsablauf und finaler Android-Artefaktnachweis gemäß dem Gesamtvertrag. Die korrigierte HP-/Gegnerpersistenz und die beiden Kampfmatrizen sind Teilnachweise. |
+| [#132](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/issues/132) | Den vollständigen Canvas→Job→Import→PlayMode→Review-Pfad für Prop, Figur und Waffe samt Rig-/Animations-/Bodenkontakt, reproduzierbaren Perspektiven und Beleuchtungen, Herkunft und integriertem APK abnehmen. Die drei bestandenen PBR-Importproben ersetzen diese Gesamtabnahme nicht. |
+
+Der vorhandene [SDLC-Manifeststand](../../../.sdlc/runs/BACKLOG-001/manifest.yaml) bleibt die Lifecycle-Autorität. Die [Implementationsübersicht](../../../.sdlc/runs/BACKLOG-001/artifacts/mobile/implementation-summary.md) dokumentiert diesen begrenzten Lieferstand. Sie setzt weder `MOB-001`, die Integrations-/QC-Gates noch `BACKLOG-001` auf abgeschlossen; Übergänge und echte Evidence müssen über die vorhandene SDLC-Runtime erfolgen.
