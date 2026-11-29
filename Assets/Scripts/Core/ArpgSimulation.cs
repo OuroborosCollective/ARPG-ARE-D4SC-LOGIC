@@ -323,22 +323,27 @@ namespace AreArpg.Core
                 return;
             }
             if (InNordwechselRift) PlayerZmm = PrevPlayerZmm = -23000L;
+            AddCryptRoster(Monsters, cryptDepth);
+            BindForge();
+        }
+
+        internal static void AddCryptRoster(List<MonsterState> roster, System.Numerics.BigInteger cryptDepth)
+        {
             // Fixed bounds preserve finite combat arithmetic even for astronomical depth.
             int depthScale = (int)System.Numerics.BigInteger.Min(cryptDepth - 1, 10000);
-            if (ChapterId == 1)
+            if (cryptDepth.IsOne)
             {
-                Monsters.Add(NewMonster(1, 0, 3600, 2400, 320));
-                Monsters.Add(NewMonster(2, 1, -4800, 2400, 650));
-                Monsters.Add(NewMonster(3, 2, 0, 8000, 2400));
+                roster.Add(NewMonster(1, 0, 3600, 2400, 320));
+                roster.Add(NewMonster(2, 1, -4800, 2400, 650));
+                roster.Add(NewMonster(3, 2, 0, 8000, 2400));
             }
             else
             {
                 // New chapter: ash hunter, ember knight and a distinct channeling boss.
-                Monsters.Add(NewMonster(1, 0, -5000, 5500, 420 + depthScale * 25));
-                Monsters.Add(NewMonster(2, 1, 6000, 4500, 770 + depthScale * 55));
-                Monsters.Add(NewMonster(3, 3, 0, 12000, 2800 + depthScale * 200));
+                roster.Add(NewMonster(1, 0, -5000, 5500, 420 + depthScale * 25));
+                roster.Add(NewMonster(2, 1, 6000, 4500, 770 + depthScale * 55));
+                roster.Add(NewMonster(3, 3, 0, 12000, 2800 + depthScale * 200));
             }
-            BindForge();
         }
 
         /// <summary>

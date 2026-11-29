@@ -29,6 +29,7 @@ public static class CombatV2Tests
         ArmorProtectsAndHindersHealingBySlot(check);
         CombatAndArmorSurviveTheSave(check);
         CheckpointsDuringStrikeAndDrinkKeepCommittedEffects(check);
+        OrdinaryArenaHealthCheckpoint(check);
         EnemiesWindUpBeforeTheyHit(check);
         SameInputsGiveTheSameWorld(check);
     }
@@ -476,6 +477,58 @@ public static class CombatV2Tests
         if (!CharacterProgression.TryLoad(persisted, out var restored) || restored.SaveString() != persisted)
             throw new InvalidOperationException("Rattler combat checkpoint rejected");
         return new ArenaSimulation(123, restored, 1, LootCatalog.Version1);
+    }
+
+    private static void OrdinaryArenaHealthCheckpoint(Action<bool, string> check)
+    {
+        const ulong seed = 428;
+        var profile = CharacterProgression.CreateEntryProfile();
+        profile.UseCombatV2();
+        profile.Equipment.Enable(profile);
+        var world = new ArenaSimulation(seed, profile, 1, LootCatalog.Version2);
+        string initial = profile.SaveString();
+        check(initial == world.SaveHealthCheckpoint(), "healthy-crypt-keeps-existing-checkpoint-bytes");
+        world.ApplyEnvironmentalDamage(230);
+        var knight = world.Monsters[1];
+        knight.Xmm = 650; knight.Zmm = 0;
+        knight.Health = 1;
+        var ghoul = world.Monsters[0];
+        ghoul.Health -= 17;
+        int wounded = world.PlayerHealth, ghoulHealth = ghoul.Health;
+        check(world.ActivateSkill(1).Activated, "health-checkpoint-heavy-accepted");
+
+        ArenaSimulation Load(string token)
+        {
+            if (!CharacterProgression.TryLoad(token, out var saved)) throw new Exception("Health checkpoint rejected");
+            var run = new ArenaSimulation(saved.HealthCheckpointSeedOr(0), saved, 1, LootCatalog.Version2);
+            if (!run.ResumeHealthCheckpoint()) throw new Exception("Wrong health checkpoint owner");
+            return run;
+        }
+        var before = Load(world.SaveHealthCheckpoint());
+        check(before.PlayerHealth == wounded && before.Monsters[1].Health == 1 && before.Monsters[0].Health == ghoulHealth &&
+            before.ActionKind == CombatActionKind.None && before.CurrentTick == 0, "health-checkpoint-windup-reopens-wounded-and-idle");
+        for (int i = 0; i <= world.CurrentActionTiming.Startup; i++) world.Step();
+        check(knight.IsDead && world.GroundLoot.Count == 1 && world.GroundLoot[0].HasFieldPauldron, "health-checkpoint-real-knight-drop");
+        string token = world.SaveHealthCheckpoint();
+        var after = Load(token);
+        check(after.SaveHealthCheckpoint() == token && after.Monsters[1].IsDead && after.Monsters[1].LootGranted &&
+            after.GroundLoot[0].Item.InstanceId == world.GroundLoot[0].Item.InstanceId && after.GroundLoot[0].HasFieldPauldron &&
+            after.GroundSupplies.Count == world.GroundSupplies.Count, "health-checkpoint-identical-signed-loot-and-provisions");
+        check(after.TryCollectLoot() && after.Progression.Equipment.FieldPauldronOwned, "health-checkpoint-one-pickup");
+        int bags = after.GroundSupplies.Count;
+        for (int i = 0; i < bags; i++) check(after.TryCollectLoot(), "health-checkpoint-supply-collected-once");
+        var collected = Load(after.SaveHealthCheckpoint());
+        check(!collected.TryCollectLoot() && collected.Monsters[1].IsDead && collected.Progression.LifetimeKills == 1 &&
+            collected.ActionKind == CombatActionKind.None, "health-checkpoint-no-second-kill-or-drop");
+        collected.ApplyEnvironmentalDamage(50000);
+        check(Load(collected.SaveHealthCheckpoint()).GameOver, "health-checkpoint-defeated-player-stays-defeated");
+        check(CharacterProgression.TryLoad(token, out var malformed) && malformed.TryGetSection("combat.health", out _), "health-checkpoint-versioned-section");
+        malformed.TryGetSection("combat.health", out var raw);
+        var fields = raw.Split(';');
+        fields[7] = "1,0";
+        malformed.SetSection("combat.health", string.Join(";", fields));
+        check(!CharacterProgression.TryLoad(malformed.SaveString(), out _), "health-checkpoint-rejects-partial-roster-even-with-valid-container");
+        check(CharacterProgression.TryLoad(initial, out var old) && old.SaveString() == initial, "health-checkpoint-original-save-still-roundtrips");
     }
 
     private static void CheckpointsDuringStrikeAndDrinkKeepCommittedEffects(Action<bool, string> check)

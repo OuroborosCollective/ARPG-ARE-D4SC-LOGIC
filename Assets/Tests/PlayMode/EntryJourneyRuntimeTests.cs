@@ -65,6 +65,44 @@ namespace AreArpg.PlayMode.Tests
 
         /// <summary>The entry keeps its close default and uses the existing combat framing when enemies threaten.</summary>
         [UnityTest]
+        public IEnumerator ColdCombatSaveKeepsWoundsAndDeadEnemiesWithIdleHands()
+        {
+            _runtime.enabled = false;
+            var live = Game;
+            var ghoul = live.Monsters[0];
+            ghoul.Xmm = live.PlayerXmm + 700;
+            ghoul.Zmm = live.PlayerZmm;
+            for (int i = 0; i < 40 && live.PlayerHealth == live.MaxPlayerHealth; i++) live.Step();
+            Assert.Less(live.PlayerHealth, live.MaxPlayerHealth, "A real enemy must have landed its blow.");
+            ghoul.Health = 1;
+            Assert.IsTrue(live.ActivateSkill(0).Activated);
+            for (int i = 0; i < 15 && !ghoul.IsDead; i++) live.Step();
+            Assert.IsTrue(ghoul.IsDead);
+            Assert.AreNotEqual(CombatActionKind.None, live.ActionKind);
+            int hp = live.PlayerHealth;
+            var kills = live.Progression.LifetimeKills;
+            var coins = live.Progression.Social.Coins;
+            typeof(ArenaRuntime).GetMethod("OnApplicationPause", Flags).Invoke(_runtime, new object[] { true });
+            string checkpoint = PlayerPrefs.GetString(_keys[0]);
+            Assert.IsTrue(CharacterProgression.TryLoad(checkpoint, out var saved));
+            Assert.IsTrue(saved.TryGetSection("combat.health", out _));
+            Assert.IsTrue(SceneManager.SetActiveScene(_previous));
+            yield return SceneManager.UnloadSceneAsync(_scene);
+            _scene = SceneManager.CreateScene("AshenEntry");
+            Assert.IsTrue(SceneManager.SetActiveScene(_scene));
+            _runtime = new GameObject("ColdCombatReload").AddComponent<ArenaRuntime>();
+            _runtime.enabled = false;
+            Assert.AreEqual(hp, Game.PlayerHealth);
+            Assert.IsTrue(Game.Monsters[0].IsDead && Game.Monsters[0].LootGranted);
+            Assert.AreEqual(live.Monsters[1].Health, Game.Monsters[1].Health);
+            Assert.AreEqual(CombatActionKind.None, Game.ActionKind);
+            Assert.AreEqual(kills, Game.Progression.LifetimeKills);
+            Assert.AreEqual(coins, Game.Progression.Social.Coins);
+            Assert.AreEqual(live.GroundLoot.Count, Game.GroundLoot.Count);
+            Assert.AreEqual(live.GroundSupplies.Count, Game.GroundSupplies.Count);
+        }
+
+        [UnityTest]
         public IEnumerator EntryCameraStartsAtTheCloserHeroDistance()
         {
             yield return new WaitForSeconds(0.9f);

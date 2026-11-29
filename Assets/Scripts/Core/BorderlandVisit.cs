@@ -97,6 +97,7 @@ namespace AreArpg.Core
                 if (!TryLoadJourney(inner, maps, null, out var candidate, maps.Borderland) ||
                     (candidate.EntryAct == NordwechselAct && !candidate.HasNordwechselCheckpoint)) return false;
                 bool local = candidate.EntryAct == 3 || candidate.EntryAct == 4;
+                if (local && candidate.LoadedHealth != null) return false;
                 if (local ? !ArenaSimulation.ValidRegionalPose(fields[5], candidate, maps.Borderland) : fields[5] != "-") return false;
                 candidate.BorderlandUsed = true;
                 candidate.RegionalPose = fields[5];

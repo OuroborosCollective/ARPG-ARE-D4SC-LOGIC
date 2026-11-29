@@ -44,7 +44,7 @@ The runs recorded 3,336 blocks, 6,667 dodged attacks and 2,374 consumed flasks. 
 
 ## Persistence boundary
 
-The ordinary Core suite exercises real saves on both sides of a committed heavy strike and a flask effect in the Rattler den. A pre-impact restart returns idle with committed focus and cooldown and no delayed hit. After impact, the enemy retains the injury and receives no second hit. A flask before its effect remains in inventory with no healing. After its effect the player keeps the heal and the flask remains consumed. The canonical character checkpoint stores this progress. Resuming the exact player swing, i-frame or animation tick would require versioning the transient session contract described in `docs/ARCHITECTURE.md`.
+The ordinary Core suite exercises real saves on both sides of a committed heavy strike and a flask effect in the Rattler den. A pre-impact restart returns idle with committed focus and cooldown and no delayed hit. After impact, the enemy retains the injury and receives no second hit. A flask before its effect remains in inventory with no healing. After its effect the player keeps the heal and the flask remains consumed. The canonical character checkpoint stores this progress. The normal Unity save also carries hero HP, the health of each fixed crypt enemy, and any of its pending loot receipts. Cold load returns the player to idle. A dead crypt guardian cannot grant a second reward. Road, mill, village and generated-area saves continue to use their own health checkpoint where available.
 
 ## Matched seed and affix sensitivity
 

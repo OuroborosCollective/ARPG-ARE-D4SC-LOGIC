@@ -106,8 +106,13 @@ namespace AreArpg.UnityClient
             if(!_storageFault&&saved!=null)saved.Social.EnableForge();
             // Combat v2 (issue #127, owner 2026-11-23): new games start with it; an older save moves over once, explicitly.
             bool combatMoved = !_storageFault && saved != null && _entryProfile && saved.UseCombatV2() && hadSave;
-            _game = new ArenaSimulation(DemoSeed, saved,
+            _game = new ArenaSimulation(saved?.HealthCheckpointSeedOr(DemoSeed) ?? DemoSeed, saved,
                 saved != null ? saved.UnlockedCryptDepth : System.Numerics.BigInteger.One, InstalledEquipmentCatalog(), _journeyMaps);
+            if (!_storageFault && !_game.ResumeHealthCheckpoint())
+            {
+                _storageFault = true;
+                Debug.LogError("Combat health checkpoint does not match the loaded encounter.");
+            }
             if (!_storageFault) _game.Progression.Equipment.Enable(_game.Progression);
             _savedWeaponLevels = WeaponLevelSum(_game.Progression);
             if (_game.IsVillage)
@@ -181,7 +186,12 @@ namespace AreArpg.UnityClient
         private void SaveCharacter(CharacterProgression progress)
         {
             if (_storageFault || progress == null) return;
-            string next = progress.SaveString();
+            string next = _game != null && ReferenceEquals(progress, _game.Progression) ? _game.SaveHealthCheckpoint() : progress.SaveString();
+            WriteCharacterCheckpoint(progress, next);
+        }
+
+        private void WriteCharacterCheckpoint(CharacterProgression progress, string next)
+        {
             if (next.StartsWith("AC23|", StringComparison.Ordinal)) _regionalSaveSlot = true;
             string primary = PlayerPrefs.GetString(CharacterSaveKey, "");
             string backup = PlayerPrefs.GetString(CharacterBackupKey, "");
@@ -1126,7 +1136,7 @@ namespace AreArpg.UnityClient
                 _game.Progression.Woodland.RestartPlayer();
                 _game.PrepareVillagePlayerRestart();
             }
-            SaveCharacter();
+            WriteCharacterCheckpoint(_game.Progression, _game.Progression.SaveString());
             if (_storageFault) return;
             InstallNewRun(new ArenaSimulation(DemoSeed, _game.Progression, _game.CryptDepth, InstalledEquipmentCatalog(), _journeyMaps),
                 "Crypt restarted - character progression retained.");

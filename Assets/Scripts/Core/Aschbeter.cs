@@ -69,6 +69,14 @@ namespace AreArpg.Core
             Mode = AschbeterMode.Idle; Stamina = 2;
         }
 
+        // A lethal flank is committed when stamina falls to zero. The ordinary encounter step
+        // settles its reward once, including when the save was made during the fall animation.
+        internal void RestoreLife(int remaining)
+        {
+            Stamina = remaining;
+            if (remaining == 0) SetMode(AschbeterMode.Dead);
+        }
+
         /// <summary>The nearest of the 72 headings to a direction; <paramref name="ifCoincident"/> when there is none.</summary>
         public static int LookAt(long x, long z, int ifCoincident)
         {
