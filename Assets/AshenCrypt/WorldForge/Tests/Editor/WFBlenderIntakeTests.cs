@@ -139,8 +139,32 @@ namespace AshenCrypt.WorldForge.Tests
                     var a = before[i].mainTexture;
                     var b = after[i].mainTexture;
                     Assert.AreEqual(a != null, b != null, before[i].name + " base texture binding");
-                    bool textureChanged = a && b && a.imageContentsHash != b.imageContentsHash;
-                    Assert.IsTrue(tintChanged || textureChanged, before[i].name + " needs a measurable imported albedo difference");
+                    TestContext.WriteLine("ASHEN_PBR_BINDING " + role + " material=" + before[i].name +
+                        " before=" + TextureDescription(a) + " after=" + TextureDescription(b));
+                    if (role == "waystone") Assert.IsNotNull(a, "The waystone requires its embedded atlas on the imported renderer.");
+                    if (a && b)
+                    {
+                        Assert.AreEqual(a.width, b.width);
+                        Assert.AreEqual(a.height, b.height);
+                        var originalPixels = ReadBoundAlbedo(a);
+                        var variantPixels = ReadBoundAlbedo(b);
+                        int changed = 0, alphaChanged = 0;
+                        long brightnessDelta = 0;
+                        for (int j = 0; j < originalPixels.Length; j++)
+                        {
+                            var left = originalPixels[j];
+                            var right = variantPixels[j];
+                            if (left.r != right.r || left.g != right.g || left.b != right.b) changed++;
+                            brightnessDelta += right.r + right.g + right.b - left.r - left.g - left.b;
+                            if (left.a != right.a) alphaChanged++;
+                        }
+                        TestContext.WriteLine("ASHEN_PBR_TEXELS " + role + " changed=" + changed +
+                            "/" + originalPixels.Length + " changedAlpha=" + alphaChanged + " brightnessDelta=" + brightnessDelta);
+                        Assert.AreEqual(0, alphaChanged, before[i].name + " bound alpha pixels must be preserved.");
+                        Assert.Greater(changed, 0, before[i].name + " bound albedo pixels must change.");
+                        Assert.Less(brightnessDelta, 0L, before[i].name + " must become darker.");
+                    }
+                    else Assert.IsTrue(tintChanged, before[i].name + " needs a measurable imported albedo tint difference.");
                 }
                 string[] BonePaths(GameObject model) => model.GetComponentsInChildren<SkinnedMeshRenderer>(true)
                     .SelectMany(r => r.bones).Select(bone => bone.name).OrderBy(name => name, StringComparer.Ordinal).ToArray();
@@ -155,6 +179,38 @@ namespace AshenCrypt.WorldForge.Tests
                 if (!hadRoot && Directory.Exists(WFBlenderIntake.AssetRoot) &&
                     Directory.GetFileSystemEntries(WFBlenderIntake.AssetRoot).Length == 0)
                     AssetDatabase.DeleteAsset(WFBlenderIntake.AssetRoot);
+            }
+        }
+
+        static string TextureDescription(Texture texture) => texture
+            ? texture.name + "@" + AssetDatabase.GetAssetPath(texture) + "[" + texture.width + "x" + texture.height + "]"
+            : "<unbound>";
+
+        static Color32[] ReadBoundAlbedo(Texture texture)
+        {
+            Assert.AreNotEqual(UnityEngine.Rendering.GraphicsDeviceType.Null, SystemInfo.graphicsDeviceType,
+                "This native texture readback requires a graphics device.");
+            int width = Math.Min(128, texture.width), height = Math.Min(128, texture.height);
+            var previous = RenderTexture.active;
+            bool previousWrite = GL.sRGBWrite;
+            var target = RenderTexture.GetTemporary(width, height, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear);
+            Texture2D sampled = null;
+            try
+            {
+                GL.sRGBWrite = false;
+                Graphics.Blit(texture, target);
+                RenderTexture.active = target;
+                sampled = new Texture2D(width, height, TextureFormat.RGBA32, false, true);
+                sampled.ReadPixels(new Rect(0, 0, width, height), 0, 0, false);
+                sampled.Apply(false);
+                return sampled.GetPixels32();
+            }
+            finally
+            {
+                RenderTexture.active = previous;
+                GL.sRGBWrite = previousWrite;
+                RenderTexture.ReleaseTemporary(target);
+                if (sampled) UnityEngine.Object.DestroyImmediate(sampled);
             }
         }
 

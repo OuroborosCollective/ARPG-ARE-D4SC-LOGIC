@@ -28,3 +28,5 @@ The declared open prerequisites include #62 → #66 → #69 → #70/#71/#72/#73,
 Verification uses CoreVerification, WorldForge, ArtForge, Fadenwerk, Python preflights, advisory regressions and Unity 6000.6.8f1. Use the game repository for public source and the private Evidenz-Logbuch for Word reconciliation. Keep unverified acceptance criteria visible in the PR.
 
 For #70 the measured compatibility boundary and the migration sequence are documented in [Road and mill traversal](../docs/evidence/regions-20261129/road-mill-extension.md). Replacing the old collision area directly rejects 31 previously legal road samples and 29 mill samples.
+
+The owner clarified the #127 persistence requirement after the initial review. Restore the player's health and the encounter opponents, including their health and defeat state. Restart the transient attack state at idle. Keep the existing one-time damage, loot and healing guarantees and verify the continuation through the normal Unity checkpoint path.
