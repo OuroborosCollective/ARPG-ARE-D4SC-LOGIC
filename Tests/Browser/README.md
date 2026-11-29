@@ -69,3 +69,9 @@ Gemessen wurden 151 Requests bis zur Pollgrenze, 40.007 ms bis zur Zeitgrenze un
 node Tests/Browser/condition-preview.cjs \
   --html "$ASHEN_HTML" --playwright "$ASHEN_PLAYWRIGHT_MODULE" --browser "$ASHEN_CHROMIUM_PATH"
 ```
+
+## Revisionsgebundener CI-Lauf
+
+Der Job `browser-condition-preview` in `core-checks.yml` verwendet bei Pull Requests die vollständige Head-SHA statt des temporären Merge-Commits. Er installiert ausschließlich auf dem GitHub-Runner Playwright Core **1.62.1** (die oben dokumentierte Referenzversion) und den von dieser Version festgelegten Chromium-Build. Der bestehende Test prüft auch verspätete Kartenbilder nach einem Zustandswechsel. Das Artefakt `ashen-condition-preview-<source-sha>-<attempt>` enthält Bericht, Quellenhashes, Quellcommit und den tatsächlich erzeugten Dependency-Lock.
+
+Die abgefangenen HTTP-Antworten bleiben Testfixtures. Ein bestandener Browserlauf belegt das Verhalten dieser HTML-Revision; Unity, der produktive Gateway und Gerätetests sind getrennte Nachweise.

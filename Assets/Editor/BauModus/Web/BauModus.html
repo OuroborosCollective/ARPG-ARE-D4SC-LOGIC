@@ -419,8 +419,8 @@ function liveText(live) {
 
 // ------------------------------------------------------------------ map background (rendered by Unity)
 async function loadMap(forceRender) {
-  const epoch = areaEpoch, area = S.area, view = S.view.rot, real = S.real;
-  const current = () => epoch === areaEpoch && view === S.view.rot && real === S.real;
+  const epoch = areaEpoch, condition = conditionEpoch, area = S.area, view = S.view.rot, real = S.real;
+  const current = () => epoch === areaEpoch && condition === conditionEpoch && view === S.view.rot && real === S.real;
   const q = "area=" + encodeURIComponent(area) + "&view=" + view + (real ? "&real=1" : "");
   let info = null;
   if (!forceRender) { try { info = await api("map/info?" + q); } catch (e) { info = null; } }

@@ -21,6 +21,11 @@ async function main() {
     const layout = area => ({ area, revision: revisions[area], previewCondition: shown.get(area) || '', pieces: [], reserved: [], canUndo: false });
     const areas = Object.keys(revisions).map(key => ({ key, label: key, extent: 40, pieces: 0 }));
     let playing = false, held, started, rejectNext = false, failAreaOnce = false;
+    let mapRace = false, heldMap, startedMap;
+    const oldMapRequest = new Promise(resolve => { startedMap = resolve; });
+    const mapInfo = stamp => ({ stamp, width: 1, height: 1, ppm: 1, u0: 0, v0: 0 });
+    const mapImage = color => ({ contentType: "image/svg+xml",
+      body: `<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"><rect width="1" height="1" fill="${color}"/></svg>` });
     const slowRequest = new Promise(resolve => { started = resolve; });
     await page.route('**/*', async route => {
       const req = route.request(), url = new URL(req.url());
@@ -40,7 +45,11 @@ async function main() {
             return route.fulfill({ status: 503, json: { ok: false, error: 'Fixture area preview busy' } });
           }
           json = layout(data.area); break;
-        case 'map/info': case 'map/render': json = null; break;
+        case 'map/info': json = mapRace ? mapInfo('ruined-image') : null; break;
+        case 'map/render': json = mapRace ? mapInfo('secured-image') : null; break;
+        case 'map/image':
+          if (url.searchParams.get('v') === 'ruined-image') { heldMap = route; startedMap(); return; }
+          return route.fulfill(mapImage('blue'));
         case 'condition/preview':
           conditionCalls.push(data);
           if (data.key === 'Contested') { held = route; started(); return; }
@@ -71,6 +80,22 @@ async function main() {
       await page.waitForFunction(() => !document.querySelector('#condition').disabled);
       assert.deepEqual(conditionCalls.at(-1), { area: 'muehle', revision: 4, key });
     }
+    // An older image may finish after another condition is already visible in the same area.
+    await control.selectOption('Ruined');
+    await page.evaluate(() => window.conditionCompletion);
+    mapRace = true;
+    await page.evaluate(() => { window.staleMapLoad = loadMap(false); });
+    await oldMapRequest;
+    await control.selectOption('Secured');
+    await page.evaluate(() => window.conditionCompletion);
+    assert.equal(await page.evaluate(() => S.map.stamp), 'secured-image');
+    await heldMap.fulfill(mapImage('red'));
+    await page.evaluate(() => window.staleMapLoad);
+    assert.equal(await page.evaluate(() => S.map.stamp), 'secured-image',
+      'An older condition image must not replace the image for the current condition');
+    mapRace = false;
+    await control.selectOption('');
+    await page.evaluate(() => window.conditionCompletion);
     rejectNext = true;
     const previewCount = mutations.filter(x => x === 'preview').length;
     await control.selectOption('Secured');
@@ -103,7 +128,7 @@ async function main() {
     assert.deepEqual(problems, []);
     assert.deepEqual([...new Set(mutations)].sort(), ['condition/preview', 'map/render', 'preview']);
     console.log(JSON.stringify({ browser: browser.version(), htmlSha256: createHash('sha256').update(html).digest('hex'),
-      transport: 'intercepted test responses', unityRuntimeVerified: false, passed: true, conditionCalls }, null, 2));
+      transport: 'intercepted test responses', unityRuntimeVerified: false, passed: true, staleConditionImageRejected: true, conditionCalls }, null, 2));
   } finally {
     await browser.close();
   }

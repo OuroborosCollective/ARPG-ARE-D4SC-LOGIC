@@ -19,3 +19,10 @@
 !Tools/Director/neural_hub/sources.mjs
 !Tools/Director/neural_hub/sources.test.mjs
 !Tools/Director/neural_hub/upstream_sources.json
+!Tools/Director/neural_hub/mcp_probe.mjs
+!Tools/Director/neural_hub/mcp_modern_canary.mjs
+!Tools/Director/neural_hub/mcp_pagination.mjs
+!Tools/Director/neural_hub/mcp_pagination.test.mjs
+!Tools/Director/neural_hub/harness_eval.mjs
+!Tools/Director/neural_hub/harness_eval.test.mjs
+!Tools/Director/neural_hub/harness_eval_cases.json

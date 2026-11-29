@@ -1,4 +1,5 @@
-FROM node:22.23.4-bookworm-slim
+ARG NODE_IMAGE=node:22.23.4-bookworm-slim
+FROM ${NODE_IMAGE}
 WORKDIR /app/Tools/Director/neural_hub
 COPY Tools/Director/neural_hub/package.json Tools/Director/neural_hub/package-lock.json ./
 RUN npm ci --omit=optional --ignore-scripts --no-audit --no-fund && npm cache clean --force

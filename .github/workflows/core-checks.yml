@@ -88,3 +88,148 @@ jobs:
       - name: Audit pinned package security advisories
         working-directory: Tools/Director/neural_hub
         run: npm audit --omit=optional --omit=dev --audit-level=high
+
+
+  browser-condition-preview:
+    name: Chromium condition preview at the source head
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      ASHEN_EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/ashen-playwright-browsers
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.ASHEN_EXPECTED_SHA }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.23.4'
+      - name: Install the pinned browser test dependency in the runner only
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$ASHEN_EXPECTED_SHA"
+          mkdir -p "$RUNNER_TEMP/ashen-browser-evidence" "$RUNNER_TEMP/ashen-browser-tools"
+          npm install --prefix "$RUNNER_TEMP/ashen-browser-tools" --ignore-scripts --no-audit --no-fund --save-exact playwright-core@1.62.1
+          node "$RUNNER_TEMP/ashen-browser-tools/node_modules/playwright-core/cli.js" install --with-deps chromium
+          cp "$RUNNER_TEMP/ashen-browser-tools/package-lock.json" "$RUNNER_TEMP/ashen-browser-evidence/"
+      - name: Exercise condition changes and delayed image replies in Chromium
+        run: |
+          set -euo pipefail
+          ASHEN_PLAYWRIGHT_MODULE="$RUNNER_TEMP/ashen-browser-tools/node_modules/playwright-core"
+          export ASHEN_PLAYWRIGHT_MODULE
+          ASHEN_CHROMIUM_PATH="$(node -e 'process.stdout.write(require(process.env.ASHEN_PLAYWRIGHT_MODULE).chromium.executablePath())')"
+          git rev-parse HEAD > "$RUNNER_TEMP/ashen-browser-evidence/source-commit.txt"
+          sha256sum Assets/Editor/BauModus/Web/BauModus.html Tests/Browser/condition-preview.cjs \
+            > "$RUNNER_TEMP/ashen-browser-evidence/source-files.sha256"
+          node Tests/Browser/condition-preview.cjs \
+            --html Assets/Editor/BauModus/Web/BauModus.html \
+            --playwright "$ASHEN_PLAYWRIGHT_MODULE" --browser "$ASHEN_CHROMIUM_PATH" \
+            | tee "$RUNNER_TEMP/ashen-browser-evidence/condition-preview.json"
+          test -z "$(git status --porcelain)"
+      - name: Preserve the browser behavior report (HTTP fixtures, not Unity runtime)
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ashen-condition-preview-${{ env.ASHEN_EXPECTED_SHA }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/ashen-browser-evidence/
+          if-no-files-found: error
+          retention-days: 14
+
+  neural-image:
+    name: Revision-bound Neural Hub image and offline MCP checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      ASHEN_EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.ASHEN_EXPECTED_SHA }}
+          persist-credentials: false
+      - name: Build the existing Dockerfile from the exact source head
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$ASHEN_EXPECTED_SHA"
+          test -z "$(git status --porcelain)"
+          mkdir -p "$RUNNER_TEMP/ashen-neural-image"
+          docker pull node:22.23.4-bookworm-slim
+          base_image="$(docker image inspect node:22.23.4-bookworm-slim --format '{{index .RepoDigests 0}}')"
+          [[ "$base_image" =~ ^node@sha256:[0-9a-f]{64}$ ]]
+          printf '%s\n' "$base_image" > "$RUNNER_TEMP/ashen-neural-image/base-image.txt"
+          docker build --platform linux/amd64 \
+            --build-arg "NODE_IMAGE=$base_image" \
+            --label "org.opencontainers.image.revision=$ASHEN_EXPECTED_SHA" \
+            --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
+            --iidfile "$RUNNER_TEMP/ashen-neural-image/image-id.txt" \
+            --tag "ashen-neural-hub:sha-$ASHEN_EXPECTED_SHA" \
+            --file Tools/Director/neural_hub/Dockerfile .
+      - name: Run the built image offline with bounded read-only containers
+        run: |
+          set -euo pipefail
+          image_id="$(cat "$RUNNER_TEMP/ashen-neural-image/image-id.txt")"
+          [[ "$image_id" =~ ^sha256:[0-9a-f]{64}$ ]]
+          architecture_sha="$(sha256sum docs/ARCHITECTURE.md | cut -d' ' -f1)"
+          catalog_sha="$(sha256sum Tools/Director/neural_catalog.json | cut -d' ' -f1)"
+          sources_sha="$(sha256sum Tools/Director/neural_hub/upstream_sources.json | cut -d' ' -f1)"
+          printf '%s\n' '{"issues":[{"number":66,"state":"open","title":"CI protocol fixture, not a GitHub issue readback","url":"https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/issues/66"}]}' \
+            > "$RUNNER_TEMP/ashen-neural-image/issues-fixture.json"
+          docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges \
+            --memory 512m --cpus 1 --pids-limit 64 \
+            -e NEURAL_HUB_LOCAL_ONLY=1 -e "ASHEN_REPOSITORY_SHA=$ASHEN_EXPECTED_SHA" \
+            -e "ASHEN_ARCHITECTURE_SHA256=$architecture_sha" -e "ASHEN_CATALOG_SHA256=$catalog_sha" \
+            -e "ASHEN_SOURCES_SHA256=$sources_sha" -e ASHEN_ISSUES_FILE=/tmp/ashen-issues.json \
+            -v "$RUNNER_TEMP/ashen-neural-image/issues-fixture.json:/tmp/ashen-issues.json:ro" \
+            "$image_id" sh -ec 'node --test *.test.mjs; node mcp_canary.mjs; node mcp_modern_canary.mjs; node mcp_probe.mjs world_design' \
+            | tee "$RUNNER_TEMP/ashen-neural-image/offline-checks.log"
+      - name: Export the verified image and its independent identity readback
+        run: |
+          set -euo pipefail
+          image_id="$(cat "$RUNNER_TEMP/ashen-neural-image/image-id.txt")"
+          docker image inspect "$image_id" > "$RUNNER_TEMP/ashen-neural-image/image-inspect.json"
+          test "$(docker image inspect "ashen-neural-hub:sha-$ASHEN_EXPECTED_SHA" --format '{{.Id}}')" = "$image_id"
+          docker save "ashen-neural-hub:sha-$ASHEN_EXPECTED_SHA" | gzip -n \
+            > "$RUNNER_TEMP/ashen-neural-image/ashen-neural-hub.tar.gz"
+          test "$(git rev-parse HEAD)" = "$ASHEN_EXPECTED_SHA"
+          test -z "$(git status --porcelain)"
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib, subprocess
+          out = pathlib.Path(os.environ["RUNNER_TEMP"]) / "ashen-neural-image"
+          digest = lambda p: hashlib.file_digest(p.open("rb"), "sha256").hexdigest()
+          inspected, = json.loads((out / "image-inspect.json").read_text())
+          revision = os.environ["ASHEN_EXPECTED_SHA"]
+          labels = inspected["Config"]["Labels"]
+          assert inspected["Id"] == (out / "image-id.txt").read_text().strip()
+          assert labels["org.opencontainers.image.revision"] == revision
+          assert labels["org.opencontainers.image.source"] == "https://github.com/" + os.environ["GITHUB_REPOSITORY"]
+          assert inspected["Os"] == "linux" and inspected["Architecture"] == "amd64"
+          sources = ["Tools/Director/neural_hub/Dockerfile", "Tools/Director/neural_hub/Dockerfile.dockerignore",
+                     "Tools/Director/neural_hub/package-lock.json", "docs/ARCHITECTURE.md",
+                     "Tools/Director/neural_catalog.json", "Tools/Director/neural_hub/upstream_sources.json"]
+          receipt = {
+              "schema": "ashen.neural-hub.ci-image.v1",
+              "sourceRepository": os.environ["GITHUB_REPOSITORY"], "sourceCommit": revision,
+              "sourceTree": subprocess.check_output(["git", "rev-parse", "HEAD^{tree}"], text=True).strip(),
+              "eventCommit": os.environ["GITHUB_SHA"],
+              "runUrl": "https://github.com/" + os.environ["GITHUB_REPOSITORY"] + "/actions/runs/" + os.environ["GITHUB_RUN_ID"],
+              "runAttempt": int(os.environ["GITHUB_RUN_ATTEMPT"]),
+              "baseImage": (out / "base-image.txt").read_text().strip(),
+              "imageId": inspected["Id"], "ociRevision": labels["org.opencontainers.image.revision"],
+              "archive": "ashen-neural-hub.tar.gz", "archiveSha256": digest(out / "ashen-neural-hub.tar.gz"),
+              "sourceFiles": {p: digest(pathlib.Path(p)) for p in sources},
+              "offlineChecksSha256": digest(out / "offline-checks.log"),
+              "issueInput": "CI_FIXTURE_NOT_GITHUB_READBACK",
+              "productionDeployed": False, "unityRuntimeVerified": False,
+          }
+          (out / "provenance.json").write_text(json.dumps(receipt, indent=2) + "\n")
+          (out / "SHA256SUMS").write_text("".join(digest(p) + "  " + p.name + "\n"
+              for p in sorted(out.iterdir()) if p.is_file() and p.name != "SHA256SUMS"))
+          PY
+      - name: Preserve the image only after its offline checks and identity verification
+        uses: actions/upload-artifact@v4
+        with:
+          name: ashen-neural-image-${{ env.ASHEN_EXPECTED_SHA }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/ashen-neural-image/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
