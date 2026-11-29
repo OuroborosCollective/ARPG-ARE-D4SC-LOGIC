@@ -245,7 +245,12 @@ namespace AreArpg.EditMode.Tests
             Assert.AreEqual(SmithyBucketMaterial, AssetDatabase.GetAssetPath(material));
             Assert.AreEqual("Universal Render Pipeline/Lit", material.shader.name);
             Assert.IsNull(material.GetTexture("_BaseMap"), "The owner-authored bucket uses its plain colour");
-            Assert.AreEqual(new Color(.20f, .16f, .13f), material.GetColor("_BaseColor"));
+            // Serialized material floats may differ by an ULP; verify every authored channel without rounding.
+            Color colour = material.GetColor("_BaseColor");
+            Assert.AreEqual(.20f, colour.r, 1e-6f, "The owner-authored red channel");
+            Assert.AreEqual(.16f, colour.g, 1e-6f, "The owner-authored green channel");
+            Assert.AreEqual(.13f, colour.b, 1e-6f, "The owner-authored blue channel");
+            Assert.AreEqual(1f, colour.a, 1e-6f, "The owner-authored alpha channel");
             Assert.AreEqual(.24f, material.GetFloat("_Metallic"), .0001f);
             Assert.AreEqual(.20f, material.GetFloat("_Smoothness"), .0001f);
             Bounds bounds = mesh.bounds;
