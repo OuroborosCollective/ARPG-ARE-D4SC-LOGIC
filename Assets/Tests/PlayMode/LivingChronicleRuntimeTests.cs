@@ -7,11 +7,94 @@ using AshenCrypt.MemoryForge;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
+using UnityEngine.UI;
 
 namespace AreArpg.PlayMode.Tests
 {
     public sealed partial class EntryJourneyRuntimeTests
     {
+        [UnityTest]
+        public IEnumerator QuestMenuOpensChronicleAndKeepsTheSpurenEntrySeparate()
+        {
+            EnterVillageAfterScene();
+            var mara = Game.Npcs.Single(n => n.Id == SocialLedger.MaraNpcId);
+            mara.Xmm = Game.PlayerXmm + 900;
+            mara.Zmm = Game.PlayerZmm;
+            Assert.IsTrue(Game.DonateCampRation().Accepted);
+            string token = Game.Progression.SaveString();
+            var originalDevice = PlayerDevice.Scripted;
+            var originalViewport = ArenaRuntime.HudScreenOverride;
+            var phone = new ScriptedPhone();
+            PlayerDevice.Scripted = phone;
+            try
+            {
+                foreach (Vector2 viewport in new[] { new Vector2(1340, 800), new Vector2(1920, 1080) })
+                {
+                    ArenaRuntime.HudScreenOverride = viewport;
+                    _runtime.OpenMenu(ArenaRuntime.MenuQuests);
+                    yield return null;
+                    var menu = (RectTransform)WorldRuntimeField("_menuRoot");
+                    var chronicle = menu.GetComponentsInChildren<Button>().SingleOrDefault(b => b.name == "Chronicle");
+                    Assert.IsNotNull(chronicle, "The quest menu must offer direct access to the Ashen Chronicle");
+                    Assert.IsTrue(chronicle.IsInteractable());
+                    CheckChronicleButtonBounds(chronicle);
+                    chronicle.onClick.Invoke();
+                    Assert.IsFalse(_runtime.MenuOpen);
+                    Assert.IsTrue((bool)WorldRuntimeField("_hungerJournalOpen"));
+                    Assert.IsTrue((bool)WorldRuntimeField("_chroniclePageOpen"));
+                    Assert.That((int)WorldRuntimeField("_chroniclePage"), Is.Zero);
+                    var entries = (System.Collections.Generic.IReadOnlyList<ChronicleEntry>)CallWorldInteraction("CachedPlayerChronicle");
+                    Assert.IsTrue(entries.Any(e => e.TextKey == "chronicle.camp.donation" && e.ConfirmedByPlayer));
+
+                    var layout = new ArenaHudLayout(viewport.x, viewport.y, new Rect(0, 0, viewport.x, viewport.y));
+                    void TapJournal(Rect rect)
+                    {
+                        phone.Tap(layout, rect.center);
+                        phone.Commit();
+                        CallWorldInteraction("PollInputs");
+                        phone.Commit();
+                        CallWorldInteraction("PollInputs");
+                    }
+
+                    TapJournal(ArenaRuntime.HungerToggleRect(layout));
+                    Assert.IsFalse((bool)WorldRuntimeField("_hungerJournalOpen"));
+                    TapJournal(ArenaRuntime.HungerToggleRect(layout));
+                    Assert.IsTrue((bool)WorldRuntimeField("_hungerJournalOpen"));
+                    Assert.IsFalse((bool)WorldRuntimeField("_chroniclePageOpen"), "The Spuren control opens the objectives tab");
+                    TapJournal(ArenaRuntime.ChronicleTabRect(layout));
+                    Assert.IsTrue((bool)WorldRuntimeField("_chroniclePageOpen"));
+
+                    _runtime.OpenMenu(ArenaRuntime.MenuQuests);
+                    yield return null;
+                    menu = (RectTransform)WorldRuntimeField("_menuRoot");
+                    menu.GetComponentsInChildren<Button>().Single(b => b.name == "Journal").onClick.Invoke();
+                    Assert.IsFalse(_runtime.MenuOpen);
+                    Assert.IsTrue((bool)WorldRuntimeField("_hungerJournalOpen"));
+                    Assert.IsFalse((bool)WorldRuntimeField("_chroniclePageOpen"), "Quest-menu Spuren must open the objectives tab");
+                    Assert.AreEqual(token, Game.Progression.SaveString(), "Journal navigation is read-only");
+                }
+            }
+            finally
+            {
+                PlayerDevice.Scripted = originalDevice;
+                ArenaRuntime.HudScreenOverride = originalViewport;
+            }
+        }
+
+        private static void CheckChronicleButtonBounds(Button shortcut)
+        {
+            var panel = (RectTransform)shortcut.transform.parent;
+            Bounds button = RectTransformUtility.CalculateRelativeRectTransformBounds(panel, shortcut.transform);
+            Assert.That(button.min.y, Is.GreaterThanOrEqualTo(panel.rect.yMin));
+            Assert.That(button.min.x, Is.GreaterThanOrEqualTo(panel.rect.xMin));
+            Assert.That(button.max.x, Is.LessThanOrEqualTo(panel.rect.xMax));
+            foreach (var row in panel.GetComponentsInChildren<Text>().Where(t => t.name == "Entry"))
+            {
+                Bounds label = RectTransformUtility.CalculateRelativeRectTransformBounds(panel, row.transform);
+                Assert.That(button.max.y, Is.LessThanOrEqualTo(label.min.y), "The shortcut must not cover a milestone");
+            }
+        }
+
         [UnityTest]
         public IEnumerator LivingChronicleShowsRealNpcReportOnlyAfterPlayerConversationAndReload()
         {
