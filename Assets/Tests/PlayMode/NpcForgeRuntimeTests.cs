@@ -44,6 +44,64 @@ namespace AreArpg.PlayMode.Tests
         }
 
         [UnityTest]
+        public IEnumerator RefutingAReportRestoresIlyansGreetingAfterNativeReload()
+        {
+            EnterVillageAfterScene();
+            var ilyan = Game.Npcs.Single(n => n.Id == 0);
+            var forge = Game.Progression.Social.Forge;
+            var archive = forge.Archive;
+            ilyan.Xmm = Game.PlayerXmm + 900;
+            ilyan.Zmm = Game.PlayerZmm;
+            Assert.IsTrue(Game.InteractNpc(ilyan.Id, NpcAction.Help).Accepted);
+            var firsthand = archive.Events.Last(e => e.Kind == MemoryKind.Help && e.Target == "ilyan");
+            Assert.AreEqual(1200, ilyan.Mind.RelationshipTo("player").Trust);
+
+            // Arrange the competing report through the archive's provenance rules. The greeting and save paths are the game adapters.
+            ulong tick = forge.ProcessedTicks;
+            var reported = archive.Append(MemoryKind.Help, "player", "ilyan", tick, 10000, true,
+                "provisions", new RelationshipChange(trust: 10000));
+            Assert.IsTrue(archive.Learn("mara", reported.Id, KnowledgeOrigin.Witnessed, "mara", tick));
+            Assert.IsTrue(archive.Report("mara", "ilyan", reported.Id, tick, personal: 10000));
+            Assert.AreEqual(6200, ilyan.Mind.RelationshipTo("player").Trust);
+
+            for (int i = 0; i < 12; i++) Game.Step();
+            ilyan.Xmm = Game.PlayerXmm + 900;
+            ilyan.Zmm = Game.PlayerZmm;
+            var before = Game.InteractNpc(ilyan.Id, NpcAction.Greet);
+            Assert.IsTrue(before.Accepted);
+            Assert.AreEqual(SpeechLine.HeardOfHelp, before.FollowupSpeech);
+
+            Assert.IsTrue(archive.Learn("ilyan", reported.Id, KnowledgeOrigin.Refuted, "ilyan", forge.ProcessedTicks));
+            Assert.AreEqual(1200, ilyan.Mind.RelationshipTo("player").Trust);
+            var ownRecall = ilyan.Mind.Cognition.SocialRecall("player", forge.ProcessedTicks);
+            Assert.IsNotNull(ownRecall, "Refuting the report must restore Ilyan's independently acquired memory");
+            Assert.AreEqual(firsthand.Id, ownRecall.EventId);
+            Assert.AreEqual(KnowledgeOrigin.Self, ownRecall.Origin);
+
+            typeof(ArenaRuntime).GetMethod("SaveCharacter", Flags, null, System.Type.EmptyTypes, null).Invoke(_runtime, null);
+            string token = PlayerPrefs.GetString(_keys[0]);
+            Assert.IsTrue(CharacterProgression.TryLoad(token, NativeJourneyMaps, out var loaded));
+            var loadedForge = loaded.Social.Forge;
+            var loadedMind = loadedForge.Archive.Get("ilyan");
+            Assert.AreEqual(KnowledgeOrigin.Refuted, loadedMind.Knowledge(reported.Id).Origin);
+            Assert.AreEqual(1200, loadedMind.RelationshipTo("player").Trust);
+            Assert.AreEqual(firsthand.Id, loadedMind.Cognition.SocialRecall("player", loadedForge.ProcessedTicks)?.EventId);
+
+            ulong seed = (ulong)typeof(ArenaRuntime).GetField("DemoSeed", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic).GetRawConstantValue();
+            var resumed = new ArenaSimulation(seed, loaded, loaded.UnlockedCryptDepth, LootCatalog.Version2, journeyMaps: NativeJourneyMaps);
+            typeof(ArenaRuntime).GetMethod("InstallNewRun", Flags).Invoke(_runtime, new object[] { resumed, "Ilyan erinnert sich" });
+            for (int i = 0; i < 12; i++) Game.Step();
+            ilyan = Game.Npcs.Single(n => n.Id == 0);
+            ilyan.Xmm = Game.PlayerXmm + 900;
+            ilyan.Zmm = Game.PlayerZmm;
+            var after = Game.InteractNpc(ilyan.Id, NpcAction.Greet);
+            Assert.IsTrue(after.Accepted);
+            Assert.AreEqual(SpeechLine.SharedRation, after.FollowupSpeech);
+            StringAssert.Contains(NpcSpeech.Text(SpeechLine.SharedRation), after.Text);
+            yield return null;
+        }
+
+        [UnityTest]
         public IEnumerator RoadTravelerReportsTheWitnessedDeathOnlyAtAVillageMeeting()
         {
             EnterVillageAfterScene();
