@@ -51,7 +51,7 @@ Der vollständige Regionalbesuch mit Backup-Laden bestand nativ auf `3a68edd9445
 
 | Issue | Erledigter Umfang und Prüfgrenze |
 | --- | --- |
-| #48 | Kamera, HUD, Quellen und Animationen geprüft. Aschwächter und 48 Ausrüstungsteile bestehen im ergänzten privaten Bestand. Die beiden Rüstkammern und das gebaute Brennerhof-Tor benötigen einen vollständig aufgelösten Assetbestand. |
+| #48 | Kamera, HUD, Quellen und Animationen geprüft. Aschwächter und 48 Ausrüstungsteile bestehen im ergänzten privaten Bestand. Beide Rüstkammern bestanden nach dem Reimport mit den Originalmaterialien. Das gebaute Brennerhof-Tor benötigt seinen privaten HofMesh-Importer. |
 | #60 | Das Gebietsnetz und die ursprünglichen Teilaufträge sind enthalten. Der Abschluss des Epics folgt nach ihren jeweiligen Nachweisen. |
 | #62 | Bestehende Freigabe- und Inkrementaltests sowie reale Schutzprüfung mit 1.540 Assets bestanden. |
 | #64 | Vollserien gemessen und Regeln ohne Verlust verschoben. Die Gesamtdauer lag im Integrationstest über dem Basiswert. |
@@ -64,8 +64,16 @@ Der vollständige Regionalbesuch mit Backup-Laden bestand nativ auf `3a68edd9445
 | #77 | Owner-Entscheidung zum Nordbogen umgesetzt. Fadenwerk-Validator, HUD und natives Weiterlesen des Spielstands bestanden. |
 | #94 | Gebundener Snapshot, Protokolltests und lokale Beratung verifiziert. Produktiv fehlen das gepinnte Image und eine abgestimmte Unity-/Broker-/GitHub-Revision. |
 | #99 | Core-Beleg Lager → Wissen → Chronik → Kaltstart unabhängig wiederholt. Native Chronikpfade bestanden. Android-Artefakt und mobile Leistungswerte sind gesonderte Abnahmepunkte. |
-| #100 | Je drei gebundene Zustandsrezepte für zwei echte Gebiete. Native Dispatcher-Revisionskonflikte und unveränderte Save-/Planwerte geprüft. HTTP-Browserprüfung separat. |
+| #100 | Je drei gebundene Zustandsrezepte für zwei echte Gebiete. Native Dispatcher-Revisionskonflikte und unveränderte Save-/Planwerte geprüft. Autorisierter Chromium-Lauf gegen Fadenwerk für acht Zustände bestanden. |
 | #111 | Echte Kausalkanten, Aufrufer und Camp-Receipt mit neuer Wiederausführung. Die Zuordnung produktiver Broker- und Unity-Wirkungen benötigt eigene Receipts. |
 | #127 | Ressourcenprüfung, vier Zweihänderschläge, 14.040 Szenarien plus 14.976 Seed-/Affixfälle und HP-Speichern bestanden. Vollständige Kampf-, Telegraphen- und Geräteprofilierung bleibt an realen Builds gebunden. |
-| #132 | Acht tatsächliche Blender-Exporte, FBX-/GLB-/glTF-Readback und native Bildpaare. Für Wegstein und texturierten Stab war die Texturzuordnung im ursprünglichen Unity-Import unvollständig. Die Korrektur wird separat nachgemessen. |
+| #132 | Acht tatsächliche Blender-Exporte, FBX-/GLB-/glTF-Readback und native Bildpaare. Die ursprünglich fehlende Texturzuordnung ist korrigiert und für alle drei Modelle nativ nachgemessen. |
 | #155 | NPC-Identität, Quellenstatus, Widerruf, getrenntes Wissen, 10.000 Ticks und tatsächlicher Kaltstart mit gleichen Weltwerten abgedeckt. |
+
+## Abschluss der Editor- und Browser-Gegenproben
+
+Auf Code-Commit `d1af862c16f4392b019381f227baaa5ca197d9b0` setzte ein echter, isolierter Chromium-Browser acht Gebietszustände über den authentifizierten Fadenwerk-Server. Nach jedem Wechsel bestätigte der Browser den geladenen JPEG-Inhalt und der Editor die sichtbaren Modelle. Beide Baupläne lasen unverändert zurück. Der Canvas zeigte 163 Knoten und öffnete einen Asset-Detaildatensatz. SHA-256 des Browser-Receipts `5318d4f05afa13654621d24cc3623278a1ee00939f42feb0c0bcd4709afd0e7c`. Damit ist die Abnahme der Zustandsvarianten in #100 belegt.
+
+Der Unity-Importer bindet die Albedo-, Normal- und Metall-/Glätte-Texturen aus den geprüften Blender-Sidecars an die Renderer. Die native Serie auf demselben Code-Commit ergab sieben bestandene und drei übersprungene Fälle. Alle drei Modellproben und der Kanaltest bestanden. Der Wegstein zeigte bei 16.384/16.384 abgetasteten Pixeln RGB-Unterschiede, Orsels Stab bei 16.230/16.384. Die Alpha-Samples blieben jeweils gleich. Die Normal- und Metall-/Glättekarten des Stabs und ihre Unity-Importeinstellungen wurden überprüft. Beim Gürtel änderten sich beide Materialfarben. Die drei übersprungenen Fälle erwarteten separate CLI-Auftragsparameter. XML-SHA-256 `5950021f1f5b3bea31b4aec221cbea563e4bb2a96b3a40cc34bee697cb1e2030`.
+
+Nach dem synchronen Reimport der Originalmaterialien bestanden die beiden Rüstkammerfälle mit jeweils 21 Modellen und ihren URP-, Material- und Icon-Prüfungen. In derselben Serie blieb das Brennerhof-Tor als einziger Fall rot. Das existierende Prefab verweist auf `Torbogensegment.hofmesh`. Das private Original und der zugehörige HofMesh-Importer waren in der ersten Materialprobe nicht enthalten. XML-SHA-256 `4fdc25b3f07c413a98c318b884c08082006a01eb670eb8bba4b10d737276a16e`.
