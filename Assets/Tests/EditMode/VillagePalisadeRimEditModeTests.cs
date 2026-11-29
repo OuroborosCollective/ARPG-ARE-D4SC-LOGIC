@@ -120,7 +120,59 @@ namespace AreArpg.EditMode.Tests
                 Assert.IsEmpty(ridge.GetComponentsInChildren<MonoBehaviour>(true));
                 var ridgeRenderer=ridge.GetComponentInChildren<MeshRenderer>(true);
                 Assert.IsNotNull(ridgeRenderer);
-                Assert.IsNotNull(ridgeRenderer.sharedMaterial.mainTexture, "Use existing real ground albedo");
+                var originalMaterial = ridgeRenderer.sharedMaterial;
+                var originalMesh = ridgeFilters[0].sharedMesh;
+                var authoredMaterial = AssetDatabase.LoadAssetAtPath<Material>("Assets/Resources/ARE/Borderland/AshSnow.mat");
+                var authoredShader = AssetDatabase.LoadAssetAtPath<Shader>("Assets/Resources/BorderlandGround.shader");
+                var authoredMask = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/AshenCrypt/BorderlandArt/AshSnowMask.png");
+                var authoredMesh = AssetDatabase.LoadAssetAtPath<Mesh>("Assets/Resources/ARE/Visuals/Village/VillageRollingRidge.asset");
+                Assert.IsNotNull(authoredMaterial, "Original authored ash-horizon material must exist");
+                Assert.IsNotNull(authoredShader, "Original ash-horizon shader must exist");
+                Assert.IsNotNull(authoredMask, "Original ash-horizon channel mask must exist");
+                Assert.IsNotNull(authoredMesh, "Original authored rolling ridge must exist");
+                Assert.AreSame(authoredMaterial, originalMaterial, "Keep the canonical authored horizon material");
+                Assert.AreSame(authoredShader, originalMaterial.shader);
+                Assert.IsTrue(authoredShader.isSupported);
+                Assert.AreSame(authoredMask, originalMaterial.GetTexture("_Mask"),
+                    "The ash horizon must use its exact original channel mask, not an albedo alias");
+                Assert.IsFalse(originalMaterial.IsKeywordEnabled("ARE_VILLAGE_EARTH"));
+                Assert.IsFalse(originalMaterial.IsKeywordEnabled("ARE_CLEFT_STONE"));
+                Assert.AreSame(authoredMesh, originalMesh, "Keep the original authored horizon geometry");
+
+                var editorBuilder = Type.GetType("AreArpg.EditorTools.AreVillagePalisadeBuilder, Assembly-CSharp-Editor");
+                Assert.IsNotNull(editorBuilder);
+                var validate = editorBuilder.GetMethod("ValidateExisting",
+                    System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+                Assert.IsNotNull(validate);
+                object[] perimeter = { wall, trees, ridge };
+                Assert.DoesNotThrow(() => validate.Invoke(null, perimeter),
+                    "The actual authored perimeter must satisfy the production reuse contract");
+
+                // This transient counterprobe never edits a material asset or the source prefab.
+                var missingMask = new Material(originalMaterial);
+                try
+                {
+                    ridgeRenderer.sharedMaterial = missingMask;
+                    Assert.DoesNotThrow(() => validate.Invoke(null, perimeter),
+                        "An intact copy must pass before changing only its mask binding");
+                    missingMask.SetTexture("_Mask", null);
+                    Assert.IsNull(missingMask.GetTexture("_Mask"));
+                    var failure = Assert.Throws<System.Reflection.TargetInvocationException>(
+                        () => validate.Invoke(null, perimeter));
+                    Assert.IsInstanceOf<InvalidOperationException>(failure.InnerException);
+                    Assert.AreEqual("Reviewed horizon ash mask missing or changed.", failure.InnerException.Message);
+                }
+                finally
+                {
+                    ridgeRenderer.sharedMaterial = originalMaterial;
+                    UnityEngine.Object.DestroyImmediate(missingMask);
+                }
+                Assert.AreSame(authoredMaterial, ridgeRenderer.sharedMaterial);
+                Assert.AreSame(authoredMask, originalMaterial.GetTexture("_Mask"),
+                    "The actual material must retain its original channel mask after the counterprobe");
+                Assert.AreSame(authoredMesh, ridgeFilters[0].sharedMesh);
+                Assert.DoesNotThrow(() => validate.Invoke(null, perimeter),
+                    "The restored actual perimeter must still satisfy the production reuse contract");
             }
             finally { UnityEngine.Object.DestroyImmediate(copy); }
         }
