@@ -16,13 +16,13 @@ namespace AreArpg.Core
     }
 
     /// <summary>
-    /// Combat v2 rule table (issue #127, first revision): the start values of the issue's tables, as integer ticks of
+    /// Combat v2 rule table (issue #127, revision 2): the start values of the issue's tables, as integer ticks of
     /// 100 ms. Weapon archetypes come from <see cref="WeaponDefinition.Family"/> and <see cref="WeaponDefinition.TwoHanded"/>;
     /// damage still comes from the existing weapon profiles and skills. Values are calibration candidates, not tested balance.
     /// </summary>
     public static class CombatV2Rules
     {
-        public const int Revision = 1;
+        public const int Revision = 2;
         public const int StaminaMax = 100, StaminaRegenPerTick = 6, StaminaRegenDelayTicks = 5;
         public static readonly ActionTiming Dodge = new ActionTiming(1, 3, 4, 25);
         public const long DodgeSpeedMmPerTick = 350;
@@ -73,6 +73,18 @@ namespace AreArpg.Core
             return new ActionTiming(p.Startup + 2, p.Active, p.Recovery + 2, (p.Stamina * 3 + 1) / 2);
         }
 
+        /// <summary>Haste eases only recovery; two ticks retain the observable follow-up and dodge window.</summary>
+        public static ActionTiming Primary(WeaponDefinition weapon, int hasteBp) => WithHaste(Primary(weapon), hasteBp);
+
+        /// <summary>Build the full heavy timing first, then apply the carried Haste once.</summary>
+        public static ActionTiming Heavy(WeaponDefinition weapon, int hasteBp) => WithHaste(Heavy(weapon), hasteBp);
+
+        private static ActionTiming WithHaste(ActionTiming basis, int hasteBp)
+        {
+            int recovery = (int)Math.Max(2L, ((long)basis.Recovery * (10000 - hasteBp) + 9999) / 10000);
+            return new ActionTiming(basis.Startup, basis.Active, recovery, basis.Stamina);
+        }
+
         /// <summary>Stamina a blocked hit costs: a quarter of its damage, eased by the shield level like the old block curve.</summary>
         public static int GuardCost(int damage, bool shield, int shieldLevel)
         {
@@ -110,6 +122,11 @@ namespace AreArpg.Core
         /// <summary>Strike results that landed during the last <see cref="Step"/>; the presentation reads them after the tick.</summary>
         public readonly List<SkillResult> Impacts = new List<SkillResult>();
         public ActionTiming CurrentActionTiming => _timing;
+        /// <summary>Nominal primary interval from action and cooldown; stamina exhaustion can add resting ticks.</summary>
+        public int PrimaryAttackIntervalTicks => CombatV2
+            ? Math.Max(AttackCooldown(0), CombatV2Rules.Primary(Progression.Equipment.Weapon?.Definition,
+                Progression.Equipment.Bonus(WeaponAffix.Haste)).Total)
+            : AttackCooldown(0);
         private ActionTiming _timing;
         private long _dodgeXbp, _dodgeZbp;
         private PotionType _drinkType;
@@ -156,7 +173,8 @@ namespace AreArpg.Core
             if (Cooldowns[slot] > 0) { result.Message = "Ability cooling down"; return result; }
             if (Resource < skill.FocusCost) { result.Message = "Insufficient focus"; return result; }
             var weapon = Progression.Equipment.Weapon?.Definition;
-            var timing = slot == 0 ? CombatV2Rules.Primary(weapon) : slot == 1 ? CombatV2Rules.Heavy(weapon) : CombatV2Rules.Ruin;
+            int haste = Progression.Equipment.Bonus(WeaponAffix.Haste);
+            var timing = slot == 0 ? CombatV2Rules.Primary(weapon, haste) : slot == 1 ? CombatV2Rules.Heavy(weapon, haste) : CombatV2Rules.Ruin;
             if (Stamina < timing.Stamina) { result.Message = "Nicht genug Ausdauer"; return result; }
             Resource -= skill.FocusCost;
             Cooldowns[slot] = AttackCooldown(slot);
@@ -370,7 +388,13 @@ namespace AreArpg.Core
             if (Progression.Armor.HasAny) { Mix(ref h, 0x41524D4F52UL); Mix(ref h, Progression.Armor.StableHash); }
             if (!CombatV2) return;
             Mix(ref h, 0x434F4D42415432UL); // "COMBAT2"
+            Mix(ref h, CombatV2Rules.Revision); // Rule identity changes v2 replay hashes; the save token remains "2".
             Mix(ref h, (ulong)ActionKind); Mix(ref h, (ulong)(ActionSlot + 1)); Mix(ref h, (ulong)ActionTick); Mix(ref h, ActionSequence);
+            if (ActionKind != CombatActionKind.None)
+            {
+                Mix(ref h, (ulong)_timing.Startup); Mix(ref h, (ulong)_timing.Active);
+                Mix(ref h, (ulong)_timing.Recovery); Mix(ref h, (ulong)_timing.Stamina);
+            }
             Mix(ref h, (ulong)Stamina); Mix(ref h, _staminaSpent ? _staminaSpentTick + 1 : 0UL); Mix(ref h, GuardHeld ? 1UL : 0UL); Mix(ref h, _guardReleased ? 1UL : 0UL);
             Mix(ref h, (ulong)FacingXbp); Mix(ref h, (ulong)FacingZbp); Mix(ref h, (ulong)_dodgeXbp); Mix(ref h, (ulong)_dodgeZbp);
             Mix(ref h, (ulong)_drinkType); Mix(ref h, (ulong)DodgedAttacks);

@@ -28,6 +28,28 @@ namespace AreArpg.PlayMode.Tests
             return null;
         }
 
+        /// <summary>Declared equipment fixture from the real revision-3 loot roll, shared with the Core Haste test.</summary>
+        private LootItem OwnHasteRecoveryWeapon(CharacterProgression p)
+        {
+            Assert.AreEqual(System.Numerics.BigInteger.Zero, p.LifetimeKills, "The pinned receipt belongs to the first kill.");
+            Assert.AreEqual(System.Numerics.BigInteger.Zero,
+                typeof(CharacterProgression).GetProperty("LootOrdinal", Flags).GetValue(p));
+            p.Equipment.Enable(p);
+            var receipt = (LootItem)typeof(LootCatalog).GetMethod("Generate", Flags).Invoke(LootCatalog.Version3,
+                new object[] { 2456UL, System.Numerics.BigInteger.One, 1UL, 3, 3, System.Numerics.BigInteger.One });
+            Assert.NotNull(receipt);
+            Assert.AreEqual(ItemRarity.Legendary, receipt.Rarity);
+            Assert.AreEqual(System.Numerics.BigInteger.One, receipt.KillOrdinal);
+            var item = p.Equipment.ForItem(receipt);
+            Assert.NotNull(item);
+            Assert.AreEqual("glut.12", item.Definition.Id);
+            Assert.AreEqual(2038, item.Bonus(WeaponAffix.Haste));
+            p.RecordKill();
+            Assert.IsTrue((bool)typeof(CharacterProgression).GetMethod("CollectItem", Flags).Invoke(p, new object[] { receipt }),
+                "The canonical collector accepts the generated receipt; no affix or stat is injected.");
+            return receipt;
+        }
+
         private IEnumerator CaptureMenu(string name, int width, int height)
         {
             string directory = System.Environment.GetEnvironmentVariable("ARE_ENTRY_EVIDENCE_DIR");
@@ -59,6 +81,79 @@ namespace AreArpg.PlayMode.Tests
                 ArenaRuntime.HudScreenOverride = null;
                 _runtime.OpenMenu(_runtime.MenuTab);
             }
+        }
+
+        [UnityTest]
+        public IEnumerator CombatV2ValuesUseHasteRecoveryForTempoAndDps()
+        {
+            _runtime.enabled = false;
+            var p = Game.Progression;
+            Assert.IsTrue(Game.CombatV2);
+            var receipt = OwnHasteRecoveryWeapon(p);
+            Assert.IsTrue(Game.TryEquipWeapon(receipt.KillOrdinal));
+            Assert.AreEqual(4, Game.AttackCooldown(0), "The receipt shortens the separate cooldown to four ticks.");
+            Assert.IsTrue(CharacterProgression.TryLoad(p.SaveString(), out var loaded));
+            Assert.AreEqual(p.Equipment.Bonus(WeaponAffix.Haste), loaded.Equipment.Bonus(WeaponAffix.Haste));
+            string save = p.SaveString();
+            Assert.AreEqual(save, loaded.SaveString(), "The equipped receipt round-trips byte for byte.");
+            ulong hash = Game.ComputeWorldHash();
+
+            _runtime.OpenMenu(ValuesTab());
+            yield return null;
+            // Mace 2H: unchanged 4/1 plus ceil(6 * (10000 - Haste) / 10000) = 5 recovery ticks.
+            Assert.AreEqual("1/s", MenuText("StatValue_Tempo").text,
+                "Combat v2 must show the ten-tick accepted-primary interval, not its four-tick cooldown.");
+            Assert.AreEqual(ExpectedHasteFixtureDps(p, 10).ToString(), MenuText("StatValue_Dps").text);
+            StringAssert.Contains("1 Schläge/s", TapValue("Dps"));
+            string tempo = TapValue("Tempo");
+            StringAssert.Contains("10 Ticks", tempo);
+            StringAssert.Contains("1 Schläge pro Sekunde", tempo);
+            Assert.AreEqual(save, p.SaveString(), "Inspecting the new timing neither equips gear nor changes the save.");
+            Assert.AreEqual(hash, Game.ComputeWorldHash());
+            yield return CaptureMenu("ui-menu-werte-haste.png", 1920, 1080);
+            _runtime.CloseMenu();
+        }
+
+        [UnityTest]
+        public IEnumerator LegacyValuesKeepHasteCooldownTempoAndDps()
+        {
+            _runtime.enabled = false;
+            var p = CharacterProgression.CreateEntryProfile();
+            var receipt = OwnHasteRecoveryWeapon(p);
+            typeof(ArenaRuntime).GetMethod("InstallNewRun", Flags).Invoke(_runtime,
+                new object[] { new ArenaSimulation(71, p, 1, LootCatalog.Version1, NativeJourneyMaps), "Kampfversion 1" });
+            Assert.IsFalse(Game.CombatV2, "Create the actual legacy profile rather than mutating a v2 world backwards.");
+            Assert.IsTrue(Game.TryEquipWeapon(receipt.KillOrdinal));
+            Assert.AreEqual(4, Game.AttackCooldown(0));
+            Assert.IsTrue(CharacterProgression.TryLoad(p.SaveString(), out var loaded));
+            Assert.AreEqual(1, loaded.CombatVersion);
+            Assert.AreEqual(p.Equipment.Bonus(WeaponAffix.Haste), loaded.Equipment.Bonus(WeaponAffix.Haste));
+            string save = p.SaveString();
+            Assert.AreEqual(save, loaded.SaveString(), "The same receipt is valid in the retained legacy profile.");
+            ulong hash = Game.ComputeWorldHash();
+
+            _runtime.OpenMenu(ValuesTab());
+            yield return null;
+            Assert.AreEqual("2,5/s", MenuText("StatValue_Tempo").text, "Legacy instant strikes retain their Haste-adjusted cooldown.");
+            Assert.AreEqual(ExpectedHasteFixtureDps(p, 4).ToString(), MenuText("StatValue_Dps").text);
+            StringAssert.Contains("2,5 Schläge/s", TapValue("Dps"));
+            string tempo = TapValue("Tempo");
+            StringAssert.Contains("4 Ticks", tempo);
+            StringAssert.Contains("2,5 Schläge pro Sekunde", tempo);
+            Assert.AreEqual(save, p.SaveString());
+            Assert.AreEqual(hash, Game.ComputeWorldHash());
+            yield return CaptureMenu("ui-menu-werte-haste-legacy.png", 1920, 1080);
+            _runtime.CloseMenu();
+        }
+
+        private static long ExpectedHasteFixtureDps(CharacterProgression p, int acceptedInterval)
+        {
+            var stats = new CombatStats(p, 0);
+            int power = SkillCatalog.Get(0).PowerBp;
+            long normal = CombatRules.PreviewDamage(stats, power, 0, false);
+            long crit = CombatRules.PreviewDamage(stats, power, 0, true);
+            long mean = (normal * (10000 - stats.CritChanceBp) + crit * stats.CritChanceBp) / 10000L;
+            return mean * p.WeaponAccuracyBp / 10000L * 10L / acceptedInterval;
         }
 
         /// <summary>Combat v2 projects active guard and shield stamina savings alongside the existing weapon profiles.</summary>

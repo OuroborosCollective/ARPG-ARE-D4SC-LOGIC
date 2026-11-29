@@ -15,6 +15,13 @@ public static class CombatV2Tests
         GreatswordUsesFourAcceptedStrokes(check);
         ImportedWeaponFamiliesUseFourAcceptedPrimaryStrokes(check);
         LegacyWorldsKeepInstantCombat(check);
+        HasteReceiptsAreCanonical(check);
+        HasteShortensOnlyPrimaryAndHeavyRecovery(check);
+        HasteKeepsTwoTickRecoveryInputs(check);
+        HasteTimingIsCapturedAndHashed(check);
+        HasteKeepsLegacyAndOtherActions(check);
+        HasteReplaysWithTheSameInputs(check);
+        HasteCheckpointsKeepCommittedEffects(check);
         StrikeLandsOnItsImpactTickOnce(check);
         ImpactsDoNotRepeatAfterDefeat(check);
         WeaponArchetypesSetTheTiming(check);
@@ -33,6 +40,310 @@ public static class CombatV2Tests
         OrdinaryArenaHealthCheckpoint(check);
         EnemiesWindUpBeforeTheyHit(check);
         SameInputsGiveTheSameWorld(check);
+    }
+
+    private static readonly Dictionary<string, LootItem> HasteReceipts = new Dictionary<string, LootItem>();
+
+    // These are declared loot fixtures: Generate, CollectItem and the save reader validate each actual receipt.
+    // No affix, rarity, weapon stat or cooldown is assigned by the test.
+    private static LootItem GiveHasteFixture(CharacterProgression p, string fixture)
+    {
+        p.Equipment.Enable(p);
+        var ordinal = p.LootOrdinal + 1;
+        string key = fixture + "/" + ordinal;
+        if (!HasteReceipts.TryGetValue(key, out var receipt))
+        {
+            var catalog = fixture.StartsWith("max-", StringComparison.Ordinal) ? LootCatalog.Version2 : LootCatalog.Version3;
+            for (ulong seed = 1; seed <= 2000000; seed++)
+            {
+                var candidate = catalog.Generate(seed, 1, 1, 3, 3, ordinal);
+                var item = p.Equipment.ForItem(candidate);
+                int haste = item.Bonus(WeaponAffix.Haste);
+                bool wanted = fixture == "max-sword" ? item.Definition.Family == WeaponFamily.Sword && !item.Definition.TwoHanded && haste == 2250 :
+                    fixture == "max-shield" ? item.Definition.Family == WeaponFamily.Shield && haste == 2250 :
+                    item.Definition.Id == "glut.12" && (fixture == "high" ? haste >= 2000 :
+                        fixture == "zero" ? haste == 0 : fixture == "small" ? haste >= 500 && haste < 1250 :
+                        fixture == "heavy-threshold" && haste >= 1250 && haste < 1429);
+                if (!wanted) continue;
+                receipt = candidate;
+                HasteReceipts.Add(key, receipt);
+                Console.WriteLine("HASTE_FIXTURE " + key + " catalog=" + catalog.Revision + " seed=" + seed +
+                    " definition=" + item.Definition.Id + " rarity=" + item.Rarity + " haste=" + haste);
+                break;
+            }
+        }
+        if (receipt == null) throw new Exception("No canonical Haste fixture: " + key);
+        p.RecordKill();
+        if (!p.CollectItem(receipt)) throw new Exception("Rejected Haste receipt: " + key);
+        return receipt;
+    }
+
+    private static void QuietHasteEncounter(ArenaSimulation world)
+    {
+        foreach (var monster in world.Monsters)
+        {
+            monster.Xmm = 20000;
+            monster.Zmm = 20000;
+            monster.AttackCooldownTicks = 100000;
+        }
+    }
+
+    private static ArenaSimulation HasteWorld(string fixture, out CharacterProgression p, bool v2 = true)
+    {
+        p = new CharacterProgression();
+        if (v2) p.UseCombatV2();
+        var item = GiveHasteFixture(p, fixture);
+        var world = new ArenaSimulation(904, p, 1, LootCatalog.Version3);
+        if (!world.TryEquipWeapon(item.KillOrdinal)) throw new Exception("Haste fixture could not equip");
+        QuietHasteEncounter(world);
+        return world;
+    }
+
+    private static ArenaSimulation MaximumHasteWorld(out CharacterProgression p)
+    {
+        p = new CharacterProgression();
+        p.UseCombatV2();
+        var sword = GiveHasteFixture(p, "max-sword");
+        var shield = GiveHasteFixture(p, "max-shield");
+        var world = new ArenaSimulation(905, p, 1, LootCatalog.Version2);
+        if (!world.TryEquipWeapon(sword.KillOrdinal) || !world.TryEquipWeapon(shield.KillOrdinal))
+            throw new Exception("Maximum Haste fixture is not a legal hand combination");
+        QuietHasteEncounter(world);
+        return world;
+    }
+
+    private static void HasteReceiptsAreCanonical(Action<bool, string> check)
+    {
+        foreach (string fixture in new[] { "high", "zero", "small", "heavy-threshold" })
+        {
+            HasteWorld(fixture, out var p);
+            string save = p.SaveString();
+            check(CharacterProgression.TryLoad(save, out var loaded) && loaded.SaveString() == save &&
+                loaded.Equipment.Bonus(WeaponAffix.Haste) == p.Equipment.Bonus(WeaponAffix.Haste),
+                "haste-canonical-receipt-save-" + fixture);
+        }
+        var maximum = MaximumHasteWorld(out var hands);
+        check(hands.Equipment.Bonus(WeaponAffix.Haste) == 4500 &&
+            hands.Equipment.Weapon.Bonus(WeaponAffix.Haste) == 2250 && hands.Equipment.Shield.Bonus(WeaponAffix.Haste) == 2250,
+            "haste-real-legendary-weapon-plus-shield-reaches-legal-maximum");
+        string combined = hands.SaveString();
+        check(CharacterProgression.TryLoad(combined, out var restored) && restored.SaveString() == combined &&
+            restored.Equipment.Bonus(WeaponAffix.Haste) == 4500, "haste-maximum-hands-survive-real-save-validation");
+        var twoHanded = GiveHasteFixture(hands, "high");
+        ulong hash = maximum.ComputeWorldHash();
+        check(!maximum.TryEquipWeapon(twoHanded.KillOrdinal) && maximum.ComputeWorldHash() == hash,
+            "haste-maximum-does-not-bypass-two-handed-shield-rule");
+    }
+
+    private static void HasteShortensOnlyPrimaryAndHeavyRecovery(Action<bool, string> check)
+    {
+        var cases = new[] { ("high", 5, 7), ("zero", 6, 8), ("small", 6, 8), ("heavy-threshold", 6, 7) };
+        foreach (var sample in cases)
+        for (int slot = 0; slot <= 1; slot++)
+        {
+            var world = HasteWorld(sample.Item1, out var p);
+            var baseline = slot == 0 ? CombatV2Rules.Primary(p.Equipment.Weapon.Definition) : CombatV2Rules.Heavy(p.Equipment.Weapon.Definition);
+            int stamina = world.Stamina, focus = world.Resource;
+            check(world.ActivateSkill(slot).Activated, "haste-accepted-" + sample.Item1 + "-" + slot);
+            var actual = world.CurrentActionTiming;
+            check(actual.Recovery == (slot == 0 ? sample.Item2 : sample.Item3), "haste-effective-recovery-" + sample.Item1 + "-" + slot);
+            check(actual.Startup == baseline.Startup && actual.Active == baseline.Active && actual.Stamina == baseline.Stamina,
+                "haste-keeps-startup-active-and-cost-" + sample.Item1 + "-" + slot);
+            check(world.Stamina == stamina - baseline.Stamina && world.Resource == focus - SkillCatalog.Get(slot).FocusCost,
+                "haste-pays-stamina-and-focus-once-" + sample.Item1 + "-" + slot);
+            int impacts = 0;
+            for (int tick = 1; tick <= actual.Total; tick++)
+            {
+                world.Step();
+                if (world.Impacts.Count > 0)
+                {
+                    impacts += world.Impacts.Count;
+                    check(tick == baseline.Startup + 1, "haste-impact-tick-unchanged-" + sample.Item1 + "-" + slot);
+                }
+                if (tick < actual.Total)
+                {
+                    ulong hash = world.ComputeWorldHash();
+                    check(!world.ActivateSkill(slot).Activated && world.ComputeWorldHash() == hash,
+                        "haste-cannot-start-before-recovery-" + sample.Item1 + "-" + slot + "-" + tick);
+                }
+            }
+            check(impacts == 1 && world.ActionKind == CombatActionKind.None && world.Resource == focus - SkillCatalog.Get(slot).FocusCost,
+                "haste-one-impact-and-no-second-charge-" + sample.Item1 + "-" + slot);
+            ulong ended = world.CurrentTick;
+            check(world.ActivateSkill(slot).Activated && world.CurrentTick == ended && world.ActionSequence == 2,
+                "haste-next-real-action-at-effective-end-" + sample.Item1 + "-" + slot);
+        }
+        check(CombatV2Rules.Revision == 2, "haste-action-rule-revision-is-explicit");
+    }
+
+    private static void HasteKeepsTwoTickRecoveryInputs(Action<bool, string> check)
+    {
+        var world = MaximumHasteWorld(out _);
+        var chain = new AreArpg.UnityClient.StandingMeleeChain();
+        chain.Observe(world, false);
+        check(world.ActivateSkill(0).Activated && chain.Accept(world, 0, false) == 0 && world.CurrentActionTiming.Recovery == 2,
+            "haste-maximum-primary-keeps-two-recovery-ticks");
+        for (int tick = 0; tick < 3; tick++) world.Step();
+        check(world.ActionPhase == CombatPhase.Active && !chain.Buffer(world, 0), "haste-buffer-still-rejects-impact-tick");
+        world.Step();
+        check(world.ActionPhase == CombatPhase.Recovery && chain.Buffer(world, 0) && chain.Buffer(world, 0) && chain.TakeReady(world) == -1,
+            "haste-short-recovery-remains-observable-and-buffers-once");
+        world.Step();
+        check(chain.TakeReady(world) == 0 && chain.TakeReady(world) == -1 && world.ActivateSkill(0).Activated && chain.Accept(world, 0, false) == 1,
+            "haste-buffered-primary-starts-only-after-real-action-end");
+
+        var dodge = MaximumHasteWorld(out _);
+        check(dodge.ActivateSkill(0).Activated, "haste-dodge-fixture-started");
+        for (int tick = 0; tick < 3; tick++) dodge.Step();
+        check(!dodge.StartDodge(10000, 0), "haste-dodge-cannot-cancel-impact");
+        dodge.Step();
+        int stamina = dodge.Stamina;
+        check(dodge.ActionPhase == CombatPhase.Recovery && dodge.StartDodge(10000, 0) &&
+            dodge.ActionKind == CombatActionKind.Dodge && dodge.Stamina == stamina - dodge.DodgeStaminaCost &&
+            dodge.CurrentActionTiming.Total == CombatV2Rules.Dodge.Total, "haste-short-recovery-still-allows-normal-dodge");
+    }
+
+    private static void HasteTimingIsCapturedAndHashed(Action<bool, string> check)
+    {
+        var p = new CharacterProgression();
+        p.UseCombatV2();
+        var high = GiveHasteFixture(p, "high");
+        var ordinary = GiveHasteFixture(p, "zero");
+        string saved = p.SaveString();
+        bool loadedA = CharacterProgression.TryLoad(saved, out var a);
+        bool loadedB = CharacterProgression.TryLoad(saved, out var b);
+        check(loadedA && loadedB, "haste-hash-fixtures-load");
+        var fast = new ArenaSimulation(906, a, 1, LootCatalog.Version3);
+        var slow = new ArenaSimulation(906, b, 1, LootCatalog.Version3);
+        QuietHasteEncounter(fast); QuietHasteEncounter(slow);
+        check(fast.TryEquipWeapon(high.KillOrdinal) && slow.TryEquipWeapon(ordinary.KillOrdinal) &&
+            fast.ActivateSkill(0).Activated && slow.ActivateSkill(0).Activated && fast.TryEquipWeapon(ordinary.KillOrdinal),
+            "haste-hash-fixture-accepts-then-equips-the-same-current-weapon");
+        check(fast.CurrentActionTiming.Recovery == 5 && slow.CurrentActionTiming.Recovery == 6,
+            "haste-running-timing-is-captured-before-equipment-change");
+        for (int tick = 0; tick < 7; tick++) { fast.Step(); slow.Step(); }
+        bool cooldownsEqual = true;
+        for (int slot = 0; slot < fast.Cooldowns.Length; slot++) cooldownsEqual &= fast.Cooldowns[slot] == slow.Cooldowns[slot];
+        check(a.SaveString() == b.SaveString() && fast.ActionKind == slow.ActionKind && fast.ActionTick == slow.ActionTick &&
+            fast.ActionSequence == slow.ActionSequence && fast.Stamina == slow.Stamina && fast.Resource == slow.Resource && cooldownsEqual,
+            "haste-hash-pair-has-equal-current-equipment-and-visible-action-state");
+        check(fast.ComputeWorldHash() != slow.ComputeWorldHash(), "haste-effective-running-timing-changes-world-hash");
+        for (int tick = 0; tick < 15; tick++) { fast.Step(); slow.Step(); }
+        check(fast.ActionKind == CombatActionKind.None && slow.ActionKind == CombatActionKind.None &&
+            fast.ComputeWorldHash() == slow.ComputeWorldHash(), "haste-idle-hash-does-not-retain-finished-action-timing");
+    }
+
+    private static void HasteKeepsLegacyAndOtherActions(Action<bool, string> check)
+    {
+        var legacy = HasteWorld("high", out var p, false);
+        check(!legacy.CombatV2 && legacy.AttackCooldown(0) == 4 && legacy.AttackCooldown(1) == 4,
+            "haste-legacy-cooldown-rounding-is-unchanged");
+        var target = legacy.Monsters[0]; target.Xmm = 650; target.Zmm = 0;
+        int health = target.Health;
+        check(legacy.ActivateSkill(0).Activated && target.Health < health && legacy.ActionKind == CombatActionKind.None,
+            "haste-legacy-strike-remains-instant");
+        string save = p.SaveString();
+        check(CharacterProgression.TryLoad(save, out var loaded) && loaded.SaveString() == save && loaded.CombatVersion == 1,
+            "haste-legacy-save-remains-legacy");
+
+        var world = HasteWorld("high", out var current);
+        check(world.ActivateSkill(3).Activated && world.CurrentActionTiming.Total == CombatV2Rules.Ruin.Total &&
+            world.CurrentActionTiming.Recovery == CombatV2Rules.Ruin.Recovery, "haste-does-not-retime-ruin");
+        for (int tick = 0; tick < CombatV2Rules.Ruin.Total; tick++) world.Step();
+        current.Crafting.AddPotion(PotionType.Heal, PotionTier.Small);
+        check(world.DrinkPotion(PotionType.Heal) && world.CurrentActionTiming.Total == CombatV2Rules.Drink.Total,
+            "haste-does-not-retime-drinking");
+        for (int tick = 0; tick < CombatV2Rules.Drink.Total; tick++) world.Step();
+        world.SetGuard(true); world.Step();
+        check(world.CurrentActionTiming.Startup == CombatV2Rules.GuardRaiseTicks &&
+            world.CurrentActionTiming.Recovery == CombatV2Rules.GuardLowerTicks, "haste-does-not-retime-guard");
+    }
+
+    private static void HasteReplaysWithTheSameInputs(Action<bool, string> check)
+    {
+        var a = HasteWorld("high", out _);
+        var b = HasteWorld("high", out _);
+        int accepted = 0;
+        for (int tick = 0; tick < 200; tick++)
+        {
+            if (tick % 11 == 0 || tick % 47 == 0)
+            {
+                int slot = tick % 47 == 0 ? 1 : 0;
+                bool started = a.ActivateSkill(slot).Activated;
+                check(started == b.ActivateSkill(slot).Activated, "haste-replay-acceptance-" + tick);
+                if (started) accepted++;
+            }
+            if (tick % 79 == 0)
+                check(a.StartDodge(10000, 0) == b.StartDodge(10000, 0), "haste-replay-dodge-" + tick);
+            a.Step(); b.Step();
+            check(a.ComputeWorldHash() == b.ComputeWorldHash(), "haste-replay-state-" + tick);
+        }
+        check(accepted > 8, "haste-replay-contains-real-accepted-actions");
+    }
+
+    private static void HasteCheckpointsKeepCommittedEffects(Action<bool, string> check)
+    {
+        var p = CharacterProgression.CreateEntryProfile();
+        p.UseCombatV2();
+        var receipt = GiveHasteFixture(p, "high");
+        // This common enemy does not always drop. Choose a real catalog origin that does, then earn it in combat.
+        ulong seed = 907;
+        LootItem expectedDrop;
+        while ((expectedDrop = LootCatalog.Version3.Generate(seed, 1, 5, 1, 0, p.LootOrdinal + 1)) == null && seed < 1907) seed++;
+        check(expectedDrop != null, "haste-checkpoint-has-canonical-drop-origin");
+        Console.WriteLine("HASTE_CHECKPOINT_ORIGIN seed=" + seed + " catalog=3 depth=1 tick=5 enemy=1 kind=0 ordinal=" + (p.LootOrdinal + 1));
+        var world = new ArenaSimulation(seed, p, 1, LootCatalog.Version3);
+        check(world.TryEquipWeapon(receipt.KillOrdinal), "haste-checkpoint-equips-real-receipt");
+        QuietHasteEncounter(world);
+        var target = world.Monsters[0]; target.Xmm = 650; target.Zmm = 0;
+        world.ApplyEnvironmentalDamage(70);
+        int player = world.PlayerHealth, enemy = target.Health;
+        var kills = p.LifetimeKills;
+        check(world.ActivateSkill(0).Activated, "haste-checkpoint-primary-accepted");
+        world.Step();
+        ArenaSimulation Load(string token)
+        {
+            if (!CharacterProgression.TryLoad(token, out var restored)) throw new Exception("Haste health checkpoint rejected");
+            var run = new ArenaSimulation(restored.HealthCheckpointSeedOr(0), restored, 1, LootCatalog.Version3);
+            if (!run.ResumeHealthCheckpoint()) throw new Exception("Haste health checkpoint owner rejected");
+            QuietHasteEncounter(run);
+            return run;
+        }
+        var before = Load(world.SaveHealthCheckpoint());
+        check(before.PlayerHealth == player && before.Monsters[0].Health == enemy && before.ActionKind == CombatActionKind.None &&
+            before.Progression.Equipment.Bonus(WeaponAffix.Haste) == p.Equipment.Bonus(WeaponAffix.Haste),
+            "haste-windup-save-restores-real-gear-wounds-and-idle");
+        for (int tick = 0; tick < 12; tick++) before.Step();
+        check(before.Progression.LifetimeKills == kills && before.Monsters[0].Health == enemy && before.Impacts.Count == 0,
+            "haste-windup-load-does-not-invent-an-impact");
+        for (int tick = 1; tick <= 5; tick++)
+        {
+            world.Step();
+            foreach (var impact in world.Impacts)
+                Console.WriteLine("HASTE_CHECKPOINT_IMPACT tick=" + world.CurrentTick + " target=" + impact.HasTarget +
+                    " damage=" + impact.TotalDamage + " hits=" + impact.Hits + " kills=" + impact.Kills +
+                    " enemyHealth=" + target.Health + " enemyMax=" + target.MaxHealth + " drops=" + world.GroundLoot.Count);
+        }
+        Console.WriteLine("HASTE_CHECKPOINT_STATE enemy=" + target.Id + " initialHealth=" + enemy + " health=" + target.Health +
+            " maxHealth=" + target.MaxHealth + " phase=" + world.ActionPhase + " actionTick=" + world.ActionTick +
+            " player=" + world.PlayerHealth + " kills=" + p.LifetimeKills + " drops=" + world.GroundLoot.Count);
+        check(target.IsDead && world.ActionPhase == CombatPhase.Recovery && world.GroundLoot.Count == 1 &&
+            world.GroundLoot[0].Item.StableHash == expectedDrop.StableHash,
+            "haste-canonical-enemy-dies-once-before-short-recovery-save");
+        int committedHealth = world.PlayerHealth;
+        var trained = p.WeaponMastery.Experience(WeaponFamily.Mace);
+        string committed = world.SaveHealthCheckpoint();
+        var after = Load(committed);
+        check(after.ActionKind == CombatActionKind.None && after.Monsters[0].IsDead && after.Monsters[0].LootGranted &&
+            after.PlayerHealth == committedHealth && after.Progression.LifetimeKills == kills + 1 &&
+            after.Progression.WeaponMastery.Experience(WeaponFamily.Mace) == trained && after.GroundLoot.Count == 1 &&
+            after.GroundLoot[0].Item.StableHash == expectedDrop.StableHash &&
+            after.Progression.TryGetSection("combat", out var combat) && combat == "2", "haste-recovery-save-keeps-token-two-and-committed-kill");
+        int drops = after.GroundLoot.Count;
+        for (int tick = 0; tick < 15; tick++) after.Step();
+        check(after.GroundLoot.Count == drops && after.Progression.LifetimeKills == kills + 1 &&
+            after.Progression.WeaponMastery.Experience(WeaponFamily.Mace) == trained && after.Impacts.Count == 0,
+            "haste-recovery-load-never-repeats-loot-training-or-impact");
     }
 
     private static void StandingChainInputs(Action<bool, string> check)

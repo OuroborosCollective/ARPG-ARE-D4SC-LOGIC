@@ -10,6 +10,128 @@ namespace AreArpg.PlayMode.Tests
 {
     public sealed partial class EntryJourneyRuntimeTests
     {
+        [UnityTest, Timeout(180000)]
+        public IEnumerator HcapHasteShortensAcceptedPrimaryAndHeavyRecovery()
+        {
+            var index = Resources.Load<TextAsset>("ARE/Hcap/index");
+            if (index == null && string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("HCAP_REQUIRE_BANK")))
+                Assert.Ignore("Requires the private EntryHero clip bank.");
+            Assert.NotNull(index, "The required original EntryHero index must be imported.");
+            Assert.IsTrue(Game.CombatV2);
+            var receipt = OwnHasteRecoveryWeapon(Game.Progression);
+            Assert.IsTrue(Game.TryEquipWeapon(receipt.KillOrdinal));
+            Assert.IsNull(Game.Progression.Equipment.Shield);
+            Assert.IsTrue(CharacterProgression.TryLoad(Game.Progression.SaveString(), out var saved));
+            Assert.AreEqual(Game.Progression.Equipment.Bonus(WeaponAffix.Haste), saved.Equipment.Bonus(WeaponAffix.Haste),
+                "The real equipped receipt must survive the canonical save validator.");
+            Assert.AreEqual(Game.Progression.SaveString(), saved.SaveString());
+
+            var rig = Find("Wanderer").GetComponentInChildren<Animator>();
+            Assert.NotNull(rig);
+            var hand = rig.GetBoneTransform(HumanBodyBones.RightHand);
+            Assert.NotNull(hand);
+            foreach (var monster in Game.Monsters)
+            {
+                // Test arrangement only: keep every canonical HP value and observe real missed-strike impacts.
+                monster.Xmm = 25000;
+                monster.Zmm = 25000;
+                monster.AttackCooldownTicks = 99999;
+            }
+            Time.captureDeltaTime = 1f / 30;
+            var queue = (Queue<int>)typeof(ArenaRuntime).GetField("_pendingSkills", Flags).GetValue(_runtime);
+            string[] clips = { "great_hammer__attack_01", "great_hammer__attack_02", "great_hammer__attack_04" };
+            foreach (string clip in clips)
+                Assert.NotNull(Resources.Load<AnimationClip>("ARE/Hcap/" + clip), clip + " is an original imported clip");
+            for (int frame = 0; frame < 4; frame++) yield return null;
+            var projection = rig.GetComponent<HcapHeroProjection>();
+            Assert.NotNull(projection);
+            ulong firstSequence = Game.ActionSequence;
+            ulong primaryStarted = 0;
+            for (int action = 0; action < 3; action++)
+            {
+                bool heavy = action == 2;
+                if (heavy)
+                {
+                    for (int frame = 0; frame < 120 &&
+                        (Game.ActionKind != CombatActionKind.None || Game.Stamina < Game.MaxStamina); frame++)
+                        yield return null;
+                    Assert.AreEqual(CombatActionKind.None, Game.ActionKind, "The second primary finishes through normal Core ticks.");
+                    Assert.AreEqual(Game.MaxStamina, Game.Stamina, "No test reset supplies the heavy attack's stamina.");
+                }
+                int slot = heavy ? 1 : 0;
+                var kind = heavy ? CombatActionKind.HeavyStrike : CombatActionKind.Strike;
+                int startup = heavy ? 6 : 4, recovery = heavy ? 7 : 5, staminaCost = heavy ? 47 : 31;
+                int staminaBefore = Game.Stamina, focusBefore = Game.Resource;
+                ulong accepted = Game.ActionSequence + 1, started = 0;
+                Quaternion poseBefore = hand.rotation;
+                float maxRotation = 0f;
+                int samples = 0;
+                bool observed = false, completed = false;
+                var impactTicks = new HashSet<ulong>();
+                queue.Enqueue(slot);
+                for (int frame = 0; frame < 100; frame++)
+                {
+                    yield return null;
+                    if (Game.ActionSequence != accepted) continue;
+                    if (!observed && Game.ActionKind == kind)
+                    {
+                        observed = true;
+                        Assert.AreEqual(1, Game.ActionTick, "Observe acceptance before any stamina regeneration tick.");
+                        started = Game.CurrentTick - (ulong)Game.ActionTick;
+                        var timing = Game.CurrentActionTiming;
+                        Assert.AreEqual(startup, timing.Startup, "Haste does not shorten the telegraph.");
+                        Assert.AreEqual(1, timing.Active, "Haste keeps the original single impact tick.");
+                        Assert.AreEqual(recovery, timing.Recovery, "Haste shortens only recovery, with the heavy base built first.");
+                        Assert.AreEqual(staminaCost, timing.Stamina);
+                        if (action != 1)
+                            Assert.AreEqual(staminaBefore - staminaCost, Game.Stamina, "Acceptance pays the unchanged cost once.");
+                        Assert.AreEqual(focusBefore - SkillCatalog.Get(slot).FocusCost, Game.Resource);
+                        if (action == 0) primaryStarted = started;
+                        if (action == 1)
+                            Assert.AreEqual(10UL, started - primaryStarted,
+                                "The real recovery buffer accepts the next R1 after the shortened full action, not after its cooldown alone.");
+                    }
+                    if (!observed) continue;
+                    if (Game.Impacts.Count > 0)
+                    {
+                        Assert.AreEqual(1, Game.Impacts.Count);
+                        Assert.AreEqual(slot, Game.Impacts[0].Slot);
+                        Assert.IsFalse(Game.Impacts[0].HasTarget, "This declared fixture observes a real swing into empty space.");
+                        Assert.AreEqual(started + (ulong)startup + 1, Game.CurrentTick, "The unchanged Core impact tick owns the result.");
+                        impactTicks.Add(Game.CurrentTick);
+                    }
+                    if (Game.ActionKind == kind && projection.SampledClip == clips[action])
+                    {
+                        samples++;
+                        maxRotation = Mathf.Max(maxRotation, Quaternion.Angle(poseBefore, hand.rotation));
+                    }
+                    if (heavy && Game.ActionKind == CombatActionKind.None)
+                    {
+                        Assert.AreEqual(14UL, Game.CurrentTick - started, "Heavy completes its shortened action without a test reset.");
+                        completed = true;
+                        break;
+                    }
+                    if (!heavy && Game.ActionKind == kind && Game.ActionPhase == CombatPhase.Recovery &&
+                        Game.ActionTick == Game.CurrentActionTiming.Total - 1)
+                    {
+                        completed = true;
+                        break; // the following R1 enters the actual queue in the last recovery tick
+                    }
+                }
+                Assert.IsTrue(observed, clips[action] + " was accepted through the real input queue");
+                Assert.IsTrue(completed, clips[action] + " reached its expected end/window");
+                Assert.AreEqual(accepted, Game.ActionSequence);
+                Assert.AreEqual(1, impactTicks.Count, "Render frames must not duplicate the one actual Core impact.");
+                Assert.Greater(samples, 2, clips[action] + " was actually sampled");
+                Assert.Greater(maxRotation, 3f, clips[action] + " moves the equipped wrist");
+                Debug.Log("HCAP_HASTE clip=" + clips[action] + " sequence=" + accepted + " startTick=" + started +
+                    " startup=" + startup + " recovery=" + recovery + " impacts=" + impactTicks.Count +
+                    " samples=" + samples + " wristDegrees=" + maxRotation);
+            }
+            Assert.AreEqual(firstSequence + 3, Game.ActionSequence, "Two primaries and one heavy were accepted exactly once each.");
+            Assert.AreEqual(0, queue.Count);
+        }
+
         [UnityTest, Timeout(360000)]
         public IEnumerator HcapAdditionalWeaponFamiliesFollowFourAcceptedPrimaryStrikes()
         {
