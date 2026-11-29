@@ -14,6 +14,7 @@ internal static class BauModusPreview
     const string AreaKey = "AshenBauModus.PreviewArea";
     static Transform _root, _layer, _ghost, _condition;
     static bool _world;
+    static SiteAppearance? _previewCondition;
 
     static BauModusPreview()
     {
@@ -94,13 +95,20 @@ internal static class BauModusPreview
         if (_layer != null) Object.DestroyImmediate(_layer.gameObject);
         _layer = BuildLayer.Build(data, null, _root);
         MarkDontSave(_layer);
-        if (_condition != null) PreviewCondition(data, _condition.name);
+        if (_condition != null && _previewCondition.HasValue) PreviewCondition(data, _previewCondition.Value.ToString());
         return Pieces;
+    }
+
+    public static string VisibleCondition(string area)
+    {
+        return !EditorApplication.isPlaying && Area == area && _condition != null && _previewCondition.HasValue
+            ? _previewCondition.Value.ToString() : "";
     }
 
     public static string MapVariant(string area)
     {
-        return !EditorApplication.isPlaying && Area == area && _condition != null ? "-" + _condition.name : "";
+        string condition = VisibleCondition(area);
+        return condition.Length == 0 ? "" : "-" + condition;
     }
 
     public static RoadsideVisualRecipe.Overlay PreviewCondition(BuildLayoutData layout, string selection)
@@ -118,6 +126,7 @@ internal static class BauModusPreview
         if (overlay == null)
         {
             if (_condition != null) Object.DestroyImmediate(_condition.gameObject);
+            _previewCondition = null;
             return null;
         }
         var next = EditorUtility.CreateGameObjectWithHideFlags(state.ToString(), HideFlags.DontSave).transform;
@@ -141,6 +150,7 @@ internal static class BauModusPreview
         catch { Object.DestroyImmediate(next.gameObject); throw; }
         if (_condition != null) Object.DestroyImmediate(_condition.gameObject);
         _condition = next;
+        _previewCondition = state;
         return overlay;
     }
 
@@ -165,6 +175,7 @@ internal static class BauModusPreview
     {
         if (_root != null) Object.DestroyImmediate(_root.gameObject);
         _root = _layer = _ghost = _condition = null;
+        _previewCondition = null;
     }
 
     static void RemoveStaleRoots()

@@ -66,7 +66,7 @@ public static class BauModusBridge
     [Serializable] class LayoutDto
     {
         public bool ok = true;
-        public string error = "", area = "", message = "";
+        public string error = "", area = "", message = "", previewCondition = "";
         public int revision;
         public bool canUndo;
         public BuildPiece[] pieces;
@@ -215,6 +215,7 @@ public static class BauModusBridge
         var reply = new LayoutDto
         {
             area = data.area, revision = data.revision, pieces = data.pieces.ToArray(), message = message ?? "",
+            previewCondition = BauModusPreview.VisibleCondition(data.area),
             canUndo = BauModusStore.CanUndo(data), live = live ?? CurrentLive(data)
         };
         if (data.area == "aschengrenze")

@@ -22,6 +22,12 @@ Jeder erfolgreiche Auftrag liefert `model.fbx` mit eingebetteten Bildern, `model
 
 **FBX-, GLB- und glTF-Ordner öffnen** zeigt die Dateien. **Exportiertes FBX in den Asset-Eingang importieren** übernimmt das geprüfte Modell in `Assets/PrivateArt/WorldForgeBlender/<id>/model.fbx`. Das Modell erscheint zur Einzelprüfung. Eine erneute Auswahl erhält seine Unity-GUID.
 
+**Asche-Materialvariante** erzeugt auf Wunsch eine separate Ableitung aus dem vorhandenen Modell. Im Blender-Export die Variante aktivieren, Modell und eigenen Lizenzbeleg auswählen. Der Worker übernimmt dessen SHA-256 als Herkunftsangabe. Der Auftrag enthält die Materialrezeptur, den Quellhash und den Hash des Exporters. Derselbe Auftrag liefert dieselbe Job-ID. Getrennte Normal-, Metallic- und Emissionskanäle bleiben erhalten. Die Aschetönung gilt für Base Color und eine vorhandene konstante Rauheit. Komplexe oder nicht eindeutig lesbare Base-Color-Graphen führen zu einem fehlgeschlagenen Auftrag. Die Asset-Werkstatt zeigt die abgeleiteten Knoten nach dem Rücklesen. Die Freigabe als Spielinhalt bleibt beim zuständigen Figuren-, Waffen- oder Dekorationskatalog.
+
+```sh
+worldforge-blender submit '/pfad/modell.fbx' --ash-license '/pfad/eigener-lizenzbeleg.pdf'
+```
+
 Über SSH stehen dieselben Aufträge zur Verfügung:
 
 ```sh

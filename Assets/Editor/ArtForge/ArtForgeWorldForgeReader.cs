@@ -143,14 +143,9 @@ namespace AshenCrypt.ArtForge
                 throw new Refusal("HASH_DRIFT");
             if (!string.IsNullOrEmpty(receipt.materialVariant) || !string.IsNullOrEmpty(receipt.ownerLicenseEvidenceSha256))
             {
-                if (receipt.materialVariant != "ash-pbr.v1" || !ArtGraphContract.IsSha256(receipt.ownerLicenseEvidenceSha256))
-                    throw new Refusal("RECEIPT_INVALID");
-                if ((receipt.sourceExtension != ".fbx" && receipt.sourceExtension != ".blend" && receipt.sourceExtension != ".glb") ||
-                    !ArtGraphContract.IsSha256(receipt.exporterSha256) || string.IsNullOrEmpty(receipt.blenderVersion))
-                    throw new Refusal("RECEIPT_INVALID");
-                string contract = receipt.schema + "/" + receipt.blenderVersion + "/" + receipt.exporterSha256 + "/" +
-                    receipt.sourceExtension + "/" + receipt.sourceSha256 + "/ash-pbr.v1/" + receipt.ownerLicenseEvidenceSha256;
-                if (ArtGraphContract.Fingerprint(Encoding.UTF8.GetBytes(contract)) != jobId) throw new Refusal("RECEIPT_INVALID");
+                if (!AshenCrypt.WorldForge.EditorTools.WFBlenderIntake.ValidVariantIdentity(jobId, receipt.materialVariant,
+                    receipt.ownerLicenseEvidenceSha256, receipt.sourceExtension, receipt.blenderVersion, receipt.exporterSha256,
+                    receipt.sourceSha256)) throw new Refusal("RECEIPT_INVALID");
                 foreach (var node in nodes)
                 {
                     node.label += " · Asche";

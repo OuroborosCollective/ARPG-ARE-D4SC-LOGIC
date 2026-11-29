@@ -26,3 +26,5 @@ GitHub returned 18 open issues and zero open pull requests on base `32b771b32049
 The declared open prerequisites include #62 → #66 → #69 → #70/#71/#72/#73, #66 and #71 → #77, and #69 → #99. Wolfram Language verified that the declared graph with epic rollup has 18 vertices and is acyclic. This computation checks scheduling only. Region, memory, combat, editor, and advisor work retain their existing data owners. Simulation advances in 100 ms ticks.
 
 Verification uses CoreVerification, WorldForge, ArtForge, Fadenwerk, Python preflights, advisory regressions and Unity 6000.6.8f1. Use the game repository for public source and the private Evidenz-Logbuch for Word reconciliation. Keep unverified acceptance criteria visible in the PR.
+
+For #70 the measured compatibility boundary and the migration sequence are documented in [Road and mill traversal](../docs/evidence/regions-20261129/road-mill-extension.md). Replacing the old collision area directly rejects 31 previously legal road samples and 29 mill samples.

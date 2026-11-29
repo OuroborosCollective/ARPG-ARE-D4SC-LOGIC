@@ -18,13 +18,30 @@ namespace AshenCrypt.WorldForge.EditorTools
         const string Cli = "/usr/local/bin/worldforge-blender";
 
         [Serializable]
-        class Receipt { public string schema; public string jobId; public ExportFile[] files; }
+        class Receipt
+        {
+            public string schema, jobId, sourceSha256, materialVariant, ownerLicenseEvidenceSha256, sourceExtension, blenderVersion, exporterSha256;
+            public ExportFile[] files;
+        }
         [Serializable]
         class ExportFile { public string path; public long size; public string sha256; }
 
         public static bool IsJobId(string id)
         {
             return id != null && id.Length == 64 && id.All(c => c >= '0' && c <= '9' || c >= 'a' && c <= 'f');
+        }
+
+        public static bool ValidVariantIdentity(string jobId, string variant, string licenseHash, string extension,
+            string version, string recipeHash, string sourceHash)
+        {
+            if (string.IsNullOrEmpty(variant) && string.IsNullOrEmpty(licenseHash)) return true;
+            if (variant != "ash-pbr.v1" || !IsJobId(licenseHash) || !IsJobId(recipeHash) || !IsJobId(sourceHash) ||
+                (extension != ".fbx" && extension != ".glb" && extension != ".blend") || string.IsNullOrEmpty(version)) return false;
+            string contract = "worldforge.blender-export.v1/" + version + "/" + recipeHash + "/" +
+                extension + "/" + sourceHash + "/" + variant + "/" + licenseHash;
+            using (var sha = SHA256.Create())
+                return BitConverter.ToString(sha.ComputeHash(System.Text.Encoding.UTF8.GetBytes(contract)))
+                    .Replace("-", "").ToLowerInvariant() == jobId;
         }
 
         static void ValidateId(string id)
@@ -104,7 +121,9 @@ namespace AshenCrypt.WorldForge.EditorTools
                 if (new FileInfo(receiptPath).Length == 0) return null;
                 var receipt = JsonUtility.FromJson<Receipt>(File.ReadAllText(receiptPath));
                 if (receipt == null || receipt.schema != "worldforge.blender-export.v1" ||
-                    receipt.jobId != id || receipt.files == null) return null;
+                    receipt.jobId != id || receipt.files == null || !ValidVariantIdentity(id, receipt.materialVariant,
+                    receipt.ownerLicenseEvidenceSha256, receipt.sourceExtension, receipt.blenderVersion, receipt.exporterSha256,
+                    receipt.sourceSha256)) return null;
                 var seen = new HashSet<string>(StringComparer.Ordinal);
                 ExportFile fbx = null;
                 foreach (var file in receipt.files)

@@ -108,7 +108,7 @@ button svg{vertical-align:-6px}#tabs svg,#drawer h3 svg,#action svg{width:18px;h
   <div id="brand">ASHEN CRYPT<small>Bau-Modus</small></div>
   <select id="area" title="Baugebiet"></select>
   <select id="condition" aria-label="Gebietszustand im Editor" hidden>
-    <option value="">Grundlayout</option><option value="Ruined">Verfallen</option>
+    <option value="unverified" disabled>Unbestätigt</option><option value="">Grundlayout</option><option value="Ruined">Verfallen</option>
     <option value="Contested">Umkämpft</option><option value="Secured">Gesichert</option>
   </select>
   <div id="pill" class="off"><i></i><span id="pilltext">Verbinde mit Unity …</span></div>
@@ -176,6 +176,7 @@ const ART_MODE = new URLSearchParams(location.search).has("art");
 document.body.classList.toggle("art-view", ART_MODE);
 if (ART_MODE) document.querySelector('meta[name="viewport"]').content = "width=device-width,initial-scale=1";
 const R2 = Math.SQRT2, COS30 = 0.8660254;
+let areaEpoch = 0, conditionEpoch = 0;
 const S = {
   token: "", areas: [], area: "", extent: 40, cats: [], entries: [], byKey: {}, forestKeys: [],
   layout: null, rev: 0, pieces: [], reserved: [], canUndo: false,
@@ -320,7 +321,7 @@ function applyState(st) {
   S.lastState = st; S.connected = true;
   const was = S.playing; S.playing = st.playing;
   $("#condition").hidden = S.playing || !["muehle", "aschestrasse"].includes(S.area);
-  if (was !== S.playing) $("#condition").value = "";
+  if (was !== S.playing) { conditionEpoch++; $("#condition").value = "unverified"; $("#condition").disabled = false; }
   const a = st.areas.find(x => x.key === S.area);
   if (st.playing) setPill("play", "Spiel läuft · zeigt " + (labelOf(st.liveArea) || "kein Baugebiet") + (st.liveArea ? " · " + st.livePieces + " Teile live" : ""));
   else setPill("edit", "Unity-Editor · Vorschau " + (st.previewVisible ? labelOf(st.previewArea) + " · " + st.previewPieces + " Teile" : "aus"));
@@ -336,42 +337,70 @@ async function poll() {
     const st = await api("state");
     applyState(st);
     if (!dragging && S.area) {
+      const epoch = conditionEpoch;
       const lay = await api("layout?area=" + encodeURIComponent(S.area));
-      if (lay.revision !== S.rev) { applyLayout(lay); draw(); }
+      if (epoch !== conditionEpoch || $("#condition").disabled || lay.area !== S.area) return;
+      const changedCondition = typeof lay.previewCondition === "string" && lay.previewCondition !== $("#condition").value;
+      if (lay.revision !== S.rev || changedCondition) {
+        applyLayout(lay);
+        if (changedCondition && !S.playing) await loadMap(false);
+        draw();
+      }
     }
   } catch (e) { if (e.status === 0 || e.status === 503) setPill("off", "Unity nicht erreichbar oder beschäftigt …"); }
 }
 
 async function selectArea(key) {
+  const epoch = ++areaEpoch;
+  conditionEpoch++;
   cancelGhost(true);
   S.area = key; S.selected = null;
-  $("#condition").value = "";
+  $("#condition").value = "unverified";
+  $("#condition").disabled = true;
   $("#condition").hidden = S.playing || !["muehle", "aschestrasse"].includes(key);
   try { localStorage.setItem("bau.area", key); } catch (e) {}
   const a = S.lastState.areas.find(x => x.key === key);
   S.extent = a ? a.extent : 40;
   setBusy(S.playing ? "Lade Bauplan …" : "Unity baut die Vorschau von „" + (a ? a.label : key) + "“ im Editor auf …");
-  try { applyLayout(await api("preview", { area: key, view: S.view.rot, focus: true })); }
-  catch (e) { toast(e.message, true); }
-  finally { setBusy(null); }
+  try {
+    const layout = await api("preview", { area: key, view: S.view.rot, focus: true });
+    if (epoch !== areaEpoch) return;
+    applyLayout(layout);
+    $("#condition").disabled = false;
+  } catch (e) { if (epoch === areaEpoch) toast(e.message, true); }
+  finally { if (epoch === areaEpoch) setBusy(null); }
+  if (epoch !== areaEpoch) return;
   fitView();
   await loadMap(false);
   draw();
 }
 $("#area").onchange = e => selectArea(e.target.value);
 $("#condition").onchange = async e => {
-  const field = e.target;
+  const field = e.target, area = S.area, epoch = ++conditionEpoch;
   field.disabled = true;
   try {
-    applyLayout(await api("condition/preview", { area: S.area, revision: S.rev, key: field.value }));
+    const layout = await api("condition/preview", { area, revision: S.rev, key: field.value });
+    if (epoch !== conditionEpoch) return;
+    applyLayout(layout);
     await loadMap(true);
   } catch (err) {
+    if (epoch !== conditionEpoch) return;
+    field.value = "unverified";
     toast(err.message, true);
-    await selectArea(S.area);
-  } finally { field.disabled = false; }
+    try {
+      const layout = await api("layout?area=" + encodeURIComponent(area));
+      if (epoch !== conditionEpoch) return;
+      applyLayout(layout);
+      await loadMap(false);
+    } catch (readbackError) {
+      if (epoch === conditionEpoch) toast(readbackError.message, true);
+    }
+  } finally { if (epoch === conditionEpoch) field.disabled = false; }
 };
 
 function applyLayout(lay) {
+  if (lay.area !== S.area) return;
+  $("#condition").value = ["", "Ruined", "Contested", "Secured"].includes(lay.previewCondition) ? lay.previewCondition : "unverified";
   S.layout = lay; S.rev = lay.revision; S.pieces = lay.pieces || []; S.reserved = lay.reserved || []; S.canUndo = lay.canUndo;
   $("#undo").disabled = !S.canUndo;
   if (S.selected && !S.pieces.find(p => p.id === S.selected)) { S.selected = null; if (S.ghost && S.ghost.mode === "edit") cancelGhost(true); }
@@ -385,17 +414,22 @@ function liveText(live) {
 
 // ------------------------------------------------------------------ map background (rendered by Unity)
 async function loadMap(forceRender) {
-  const q = "area=" + encodeURIComponent(S.area) + "&view=" + S.view.rot + (S.real ? "&real=1" : "");
+  const epoch = areaEpoch, area = S.area, view = S.view.rot, real = S.real;
+  const current = () => epoch === areaEpoch && view === S.view.rot && real === S.real;
+  const q = "area=" + encodeURIComponent(area) + "&view=" + view + (real ? "&real=1" : "");
   let info = null;
   if (!forceRender) { try { info = await api("map/info?" + q); } catch (e) { info = null; } }
+  if (!current()) return;
   if (!info) {
     setBusy("Unity zeichnet die Karte (" + (S.playing ? "aus dem laufenden Spiel" : "aus der Editor-Vorschau") + ") … Das Live-System rendert in Software, das dauert einige Sekunden.");
-    try { info = await api("map/render", { area: S.area, view: S.view.rot, real: S.real }); }
-    catch (e) { toast(e.message, true); info = null; }
-    finally { setBusy(null); }
+    try { info = await api("map/render", { area, view, real }); }
+    catch (e) { if (current()) toast(e.message, true); info = null; }
+    finally { if (epoch === areaEpoch) setBusy(null); }
   }
-  S.map = info; S.mapImg = null;
-  if (info) S.mapImg = await loadImage(await apiBlob("map/image?" + q + "&v=" + info.stamp));
+  if (!current()) return;
+  const image = info ? await loadImage(await apiBlob("map/image?" + q + "&v=" + info.stamp)) : null;
+  if (!current()) return;
+  S.map = info; S.mapImg = image;
   if (S.real) S.dirtyReal = false;
   draw();
 }
