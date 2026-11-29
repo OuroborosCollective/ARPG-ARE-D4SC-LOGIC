@@ -1,0 +1,34 @@
+{
+  "schema": "ashen.action-facing.format-readback.v1",
+  "checks": [
+    {
+      "command": [
+        "git",
+        "diff",
+        "--cached",
+        "--check"
+      ],
+      "exitCode": 2,
+      "stdout": ".sdlc/runs/BACKLOG-001/evidence/commands/EVD-bb709371565cdd89/stdout.txt:2: trailing whitespace.\n+Welcome to .NET 8.0!\n.sdlc/runs/BACKLOG-001/evidence/commands/EVD-bb709371565cdd89/stdout.txt:3: trailing whitespace.\n+---------------------\n.sdlc/runs/BACKLOG-001/evidence/commands/EVD-bb709371565cdd89/stdout.txt:6: trailing whitespace.\n+----------------\n.sdlc/runs/BACKLOG-001/evidence/commands/EVD-bb709371565cdd89/stdout.txt:7: trailing whitespace.\n+Installed an ASP.NET Core HTTPS development certificate.\n.sdlc/runs/BACKLOG-001/evidence/commands/EVD-bb709371565cdd89/stdout.txt:10: trailing whitespace.\n+----------------\n.sdlc/runs/BACKLOG-001/evidence/commands/EVD-bb709371565cdd89/stdout.txt:11: trailing whitespace.\n+Write your first app: https://aka.ms/dotnet-hello-world\n.sdlc/runs/BACKLOG-001/evidence/commands/EVD-bb709371565cdd89/stdout.txt:12: trailing whitespace.\n+Find out what's new: https://aka.ms/dotnet-whats-new\n.sdlc/runs/BACKLOG-001/evidence/commands/EVD-bb709371565cdd89/stdout.txt:13: trailing whitespace.\n+Explore documentation: https://aka.ms/dotnet-docs\n.sdlc/runs/BACKLOG-001/evidence/commands/EVD-bb709371565cdd89/stdout.txt:14: trailing whitespace.\n+Report issues and find source on GitHub: https://github.com/dotnet/core\n.sdlc/runs/BACKLOG-001/evidence/commands/EVD-bb709371565cdd89/stdout.txt:15: trailing whitespace.\n+Use 'dotnet --help' to see available commands or visit: https://aka.ms/dotnet-cli\n.sdlc/runs/BACKLOG-001/evidence/commands/EVD-bb709371565cdd89/stdout.txt:953: trailing whitespace.\n+PASS wm-parser-rejects-noncanonical-field-1-1 \n.sdlc/runs/BACKLOG-001/evidence/commands/EVD-bb709371565cdd89/stdout.txt:964: trailing whitespace.\n+PASS wm-parser-rejects-noncanonical-field-9-1 \n.sdlc/runs/BACKLOG-001/evidence/commands/EVD-bb709371565cdd89/stdout.txt:25393: trailing whitespace.\n+PASS a-hand-over-works-without-npc-memory \n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--cached",
+        "--check",
+        "--",
+        ".",
+        ":(exclude).sdlc/runs/BACKLOG-001/evidence/commands/EVD-bb709371565cdd89/stdout.txt"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "rawLogPreserved": true,
+  "rawLogSha256": "24bb55e23d60b87b72acaf869600d84c81ed039e677fba5fa5b1c333c6573097",
+  "rawLogGitBlob": "61ccffd7fc0774018f4672078df598d171b62e4a",
+  "interpretation": "Full formatting check retains its actual failure for original stdout whitespace. The separate source/document check excludes only the unchanged original raw log. No behavioral gate is disabled."
+}

@@ -1,0 +1,221 @@
+{
+  "schema": "ashen.action-facing.native-readback.v1",
+  "unityVersion": "6000.6.8f1",
+  "environment": "Existing Linux Unity Editor suite with software rendering and existing private inputs",
+  "runs": {
+    "red": {
+      "sourceCommit": "eb1c534a4d18ec961eb0b68f58a3647007b97e80",
+      "sourceTree": "4c070684b536cf47525051e6a7000fa2dc0570ed",
+      "coreTree": "e7bf150cdabb4b667b0bafe5043929d6c926c3a1",
+      "runtimeTree": "ffb6e5fb5cf8367cc9042f0badfcd98a23bfabf9",
+      "testTree": "b0603d0c24f092adf036a738f3d1e0f2bc8588b5",
+      "status": "FAILED",
+      "scope": "NATIVE_UNITY_EDITOR",
+      "physicalDeviceExecution": false,
+      "startedUtc": "2026-11-29T19:35:19.464495+00:00",
+      "finishedUtc": "2026-11-29T19:36:57.537015+00:00",
+      "exitCode": 2,
+      "counts": {
+        "total": "5",
+        "passed": "2",
+        "failed": "3",
+        "skipped": "0",
+        "inconclusive": "0",
+        "result": "Failed(Child)",
+        "duration": "8.718542"
+      },
+      "xmlSha256": "6ce8d6d5e87cf9890f6de45bf695433ed45e6226cd7439fc099654e0d38bea3f",
+      "logSha256": "82827fcd7c703547da10ac6a38171ef810f893f3474663aa822a0bed86bc1b3e",
+      "launcherSha256": "3209efe95af572d352feb571eb3047be1a72aa34e9c0afb111c9e09aaed9af7d",
+      "runnerSha256": "3025a84f4d81d59a62ff0f30f7e83c99d9b2a1bf8e45b9d3a02d65e0a7477b47",
+      "testFilter": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.CombatV2FacingFollowsHasteHeavyThroughEveryPhase;AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.CombatV2FacingKeepsAnAcceptedSwingIntoEmptySpace;AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.CombatV2FacingSurvivesPausedHeavyWithoutAdvancingTheCore;AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.CombatV2FacingReleasesImmediatelyForRecoveryDodge;AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.TargetFacingHoldsWhileRunningDuringTheAction",
+      "sourceCommitAfter": "eb1c534a4d18ec961eb0b68f58a3647007b97e80",
+      "trackedStatusAfter": "",
+      "generatedSettingsPatchSha256": "4994fb5dc041eaf077fd5983b7311d7731f8cae452c84a5e91ea9a04c1b6c494",
+      "nativeSummarySha256": "ccd0c29ea2ab6091cf974ef8986fadb99ff61cfaf51556ec6b5981eeca6141de",
+      "privateHcapInputCount": 84,
+      "privateHcapInputsUnchanged": true,
+      "activeEditorsUnchanged": true,
+      "cases": [
+        {
+          "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.CombatV2FacingFollowsHasteHeavyThroughEveryPhase",
+          "result": "Failed",
+          "duration": "2.720089",
+          "failure": "The visible hero must retain Core facing beyond the old 0.45-second hold.\n  Expected: greater than 0.99000001f\n  But was:  -1.1920929E-07f\n\n\n                  \nat AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests+<CombatV2FacingFollowsHasteHeavyThroughEveryPhase>d__85.MoveNext () [0x0045a] in /var/tmp/ashen-issue-suite-20261129/project/Assets/Tests/PlayMode/CombatFacingRuntimeTests.cs:92\nat UnityEngine.TestTools.TestEnumerator+<Execute>d__8.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@ba1d06c8c02f/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:52",
+          "output": "COMBAT_FACING_HEAVY sequence=1 startTick=3 endTick=17 lateWindup=-1.192093E-07 active=-1.192093E-07 recovery=-1.192093E-07\n"
+        },
+        {
+          "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.CombatV2FacingKeepsAnAcceptedSwingIntoEmptySpace",
+          "result": "Failed",
+          "duration": "0.353677",
+          "failure": "Facing is part of the accepted action even without a target record.\n  Expected: greater than 0.99000001f\n  But was:  -1.1920929E-07f\n\n\n                  \nat AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests+<CombatV2FacingKeepsAnAcceptedSwingIntoEmptySpace>d__86.MoveNext () [0x002b6] in /var/tmp/ashen-issue-suite-20261129/project/Assets/Tests/PlayMode/CombatFacingRuntimeTests.cs:133\nat UnityEngine.TestTools.TestEnumerator+<Execute>d__8.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@ba1d06c8c02f/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:52",
+          "output": "COMBAT_FACING_EMPTY sequence=1 minimumAlignment=-1.192093E-07\n"
+        },
+        {
+          "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.CombatV2FacingReleasesImmediatelyForRecoveryDodge",
+          "result": "Passed",
+          "duration": "0.290232",
+          "output": "COMBAT_FACING_DODGE elapsed=0.4000001 eastAlignment=1\n"
+        },
+        {
+          "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.CombatV2FacingSurvivesPausedHeavyWithoutAdvancingTheCore",
+          "result": "Failed",
+          "duration": "4.665981",
+          "failure": "The paused hero must retain the unfinished action's direction.\n  Expected: greater than 0.99000001f\n  But was:  -1.1920929E-07f\n\n\n                  \nat AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests+<CombatV2FacingSurvivesPausedHeavyWithoutAdvancingTheCore>d__87.MoveNext () [0x002ef] in /var/tmp/ashen-issue-suite-20261129/project/Assets/Tests/PlayMode/CombatFacingRuntimeTests.cs:167\nat UnityEngine.TestTools.TestEnumerator+<Execute>d__8.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@ba1d06c8c02f/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:52",
+          "output": "COMBAT_FACING_PAUSE tick=2 resumedTick=3 pauseSeconds=0.9000001 pausedAlignment=-1.192093E-07\n"
+        },
+        {
+          "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.TargetFacingHoldsWhileRunningDuringTheAction",
+          "result": "Passed",
+          "duration": "0.445200",
+          "output": "COMBAT_FACING_LEGACY duringAction=1.00 afterAction=1.00\nSaving results to: /var/lib/unityarpg/.config/unity3d/OuroborosCollective/ARE Ashen Crypt/TestResults.xml\n"
+        }
+      ]
+    },
+    "green": {
+      "sourceCommit": "c2759eeef20b36031cb7a2d324962190cf3f5fdc",
+      "sourceTree": "4afbfba1e8f122078928f9ff436d840593f0c425",
+      "coreTree": "e7bf150cdabb4b667b0bafe5043929d6c926c3a1",
+      "runtimeTree": "efde0e185ba838766297e6ca5eadfb8456b72ded",
+      "testTree": "b0603d0c24f092adf036a738f3d1e0f2bc8588b5",
+      "status": "PASSED",
+      "scope": "NATIVE_UNITY_EDITOR",
+      "physicalDeviceExecution": false,
+      "startedUtc": "2026-11-29T19:38:26.584966+00:00",
+      "finishedUtc": "2026-11-29T19:40:28.874175+00:00",
+      "exitCode": 0,
+      "counts": {
+        "total": "18",
+        "passed": "18",
+        "failed": "0",
+        "skipped": "0",
+        "inconclusive": "0",
+        "result": "Passed",
+        "duration": "33.7229842"
+      },
+      "xmlSha256": "b87c2b46cc56a33dfabe32927ce081a7abd2da8ade9ed5f403dc338db5529453",
+      "logSha256": "a7fa5976fbcaca73210a169747c2f3bbf0fc7133dbba4a3f9658df66e3876600",
+      "launcherSha256": "3209efe95af572d352feb571eb3047be1a72aa34e9c0afb111c9e09aaed9af7d",
+      "runnerSha256": "3025a84f4d81d59a62ff0f30f7e83c99d9b2a1bf8e45b9d3a02d65e0a7477b47",
+      "testFilter": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.CombatV2FacingFollowsHasteHeavyThroughEveryPhase;AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.CombatV2FacingKeepsAnAcceptedSwingIntoEmptySpace;AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.CombatV2FacingSurvivesPausedHeavyWithoutAdvancingTheCore;AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.CombatV2FacingReleasesImmediatelyForRecoveryDodge;AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.TargetFacingHoldsWhileRunningDuringTheAction;AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.HcapAdditionalWeaponFamiliesFollowFourAcceptedPrimaryStrikes;AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.ValuesTabShowsShieldBlockBowAccuracyAndWeaponProfile;AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.CombatV2ValuesNameUnlearnedWundschlussInsteadOfFreeGuardHealing;AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.CombatV2ValuesRequireAStaffAfterLearningWundschluss;AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.CombatV2ValuesPreviewWundschlussWithStaffAndEffectiveArmor;AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.LegacyValuesKeepFreeGuardHealingAndPassiveShieldChance;AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.HcapGreatswordFollowsFourAcceptedStrikes;AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.HcapAcceptedStrikeSamplesPrivateHero;AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.StandingWeaponChainsMoveTheEquippedHero;AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.ValuesTabShowsTheStaffsMagicFocus;AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.HcapHasteShortensAcceptedPrimaryAndHeavyRecovery;AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.CombatV2ValuesUseHasteRecoveryForTempoAndDps;AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.LegacyValuesKeepHasteCooldownTempoAndDps",
+      "sourceCommitAfter": "c2759eeef20b36031cb7a2d324962190cf3f5fdc",
+      "trackedStatusAfter": "",
+      "generatedSettingsPatchSha256": "6d19d567407ba84caee2a8a9b0652ebc92bacd164e6c7134599e161b00cd5956",
+      "nativeSummarySha256": "f2b68dffcd643cc9cebd51375a63658175208107d50fe5b7a85070620c710697",
+      "privateHcapInputCount": 84,
+      "privateHcapInputsUnchanged": true,
+      "activeEditorsUnchanged": true,
+      "cases": [
+        {
+          "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.CombatV2FacingFollowsHasteHeavyThroughEveryPhase",
+          "result": "Passed",
+          "duration": "2.782048",
+          "output": "COMBAT_FACING_HEAVY sequence=1 startTick=3 endTick=17 lateWindup=1 active=1 recovery=1\n"
+        },
+        {
+          "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.CombatV2FacingKeepsAnAcceptedSwingIntoEmptySpace",
+          "result": "Passed",
+          "duration": "0.355258",
+          "output": "COMBAT_FACING_EMPTY sequence=1 minimumAlignment=1\n"
+        },
+        {
+          "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.CombatV2FacingReleasesImmediatelyForRecoveryDodge",
+          "result": "Passed",
+          "duration": "0.263025",
+          "output": "COMBAT_FACING_DODGE elapsed=0.4000001 eastAlignment=1\n"
+        },
+        {
+          "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.CombatV2FacingSurvivesPausedHeavyWithoutAdvancingTheCore",
+          "result": "Passed",
+          "duration": "4.461553",
+          "output": "COMBAT_FACING_PAUSE tick=1 resumedTick=2 pauseSeconds=0.9000001 pausedAlignment=1\n"
+        },
+        {
+          "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.CombatV2ValuesNameUnlearnedWundschlussInsteadOfFreeGuardHealing",
+          "result": "Passed",
+          "duration": "0.141922"
+        },
+        {
+          "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.CombatV2ValuesPreviewWundschlussWithStaffAndEffectiveArmor",
+          "result": "Passed",
+          "duration": "0.556442"
+        },
+        {
+          "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.CombatV2ValuesRequireAStaffAfterLearningWundschluss",
+          "result": "Passed",
+          "duration": "0.171215"
+        },
+        {
+          "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.CombatV2ValuesUseHasteRecoveryForTempoAndDps",
+          "result": "Passed",
+          "duration": "0.140538"
+        },
+        {
+          "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.HcapAcceptedStrikeSamplesPrivateHero",
+          "result": "Passed",
+          "duration": "0.926953",
+          "output": "HCAP_GAMEPLAY samples=15 wristDegrees=85.63529 sequence=1\n"
+        },
+        {
+          "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.HcapAdditionalWeaponFamiliesFollowFourAcceptedPrimaryStrikes",
+          "result": "Passed",
+          "duration": "11.184498",
+          "output": "HCAP_PRIMARY_CHAIN clip=dagger__attack_01 sequence=1 samples=9 wristDegrees=159.2928\nHCAP_PRIMARY_CHAIN clip=dagger__attack_02 sequence=2 samples=9 wristDegrees=161.1226\nHCAP_PRIMARY_CHAIN clip=dagger__attack_03 sequence=3 samples=9 wristDegrees=84.24001\nHCAP_PRIMARY_CHAIN clip=dagger__attack_04 sequence=4 samples=9 wristDegrees=121.4793\nHCAP_PRIMARY_CHAIN clip=axe__attack_01 sequence=5 samples=18 wristDegrees=131.1388\nHCAP_PRIMARY_CHAIN clip=axe__attack_02 sequence=6 samples=18 wristDegrees=113.2332\nHCAP_PRIMARY_CHAIN clip=axe__attack_03 sequence=7 samples=18 wristDegrees=162.7404\nHCAP_PRIMARY_CHAIN clip=axe__attack_04 sequence=8 samples=18 wristDegrees=179.1989\nHCAP_PRIMARY_CHAIN clip=hammer__attack_01 sequence=9 samples=18 wristDegrees=118.3091\nHCAP_PRIMARY_CHAIN clip=hammer__attack_02 sequence=10 samples=18 wristDegrees=119.4374\nHCAP_PRIMARY_CHAIN clip=hammer__attack_03 sequence=11 samples=18 wristDegrees=171.1595\nHCAP_PRIMARY_CHAIN clip=hammer__attack_04 sequence=12 samples=18 wristDegrees=156.9549\nHCAP_PRIMARY_CHAIN clip=great_hammer__attack_01 sequence=13 samples=27 wristDegrees=145.7216\nHCAP_PRIMARY_CHAIN clip=great_hammer__attack_02 sequence=14 samples=27 wristDegrees=121.2684\nHCAP_PRIMARY_CHAIN clip=great_hammer__attack_03 sequence=15 samples=27 wristDegrees=150.541\nHCAP_PRIMARY_CHAIN clip=great_hammer__attack_04 sequence=16 samples=27 wristDegrees=162.8358\nHCAP_PRIMARY_CHAIN clip=spear__attack_01 sequence=17 samples=21 wristDegrees=167.438\nHCAP_PRIMARY_CHAIN clip=spear__attack_02 sequence=18 samples=21 wristDegrees=56.77188\nHCAP_PRIMARY_CHAIN clip=spear__attack_03 sequence=19 samples=21 wristDegrees=56.45512\nHCAP_PRIMARY_CHAIN clip=spear__attack_04 sequence=20 samples=21 wristDegrees=131.6607\nHCAP_PRIMARY_CHAIN clip=staff__attack_01 sequence=21 samples=21 wristDegrees=112.1139\nHCAP_PRIMARY_CHAIN clip=staff__attack_02 sequence=22 samples=21 wristDegrees=112.7176\nHCAP_PRIMARY_CHAIN clip=staff__attack_03 sequence=23 samples=21 wristDegrees=96.57204\nHCAP_PRIMARY_CHAIN clip=staff__attack_04 sequence=24 samples=21 wristDegrees=83.54304\n"
+        },
+        {
+          "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.HcapGreatswordFollowsFourAcceptedStrikes",
+          "result": "Passed",
+          "duration": "2.111403"
+        },
+        {
+          "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.HcapHasteShortensAcceptedPrimaryAndHeavyRecovery",
+          "result": "Passed",
+          "duration": "1.920376",
+          "output": "HCAP_HASTE clip=great_hammer__attack_01 sequence=1 startTick=2 startup=4 recovery=5 impacts=1 samples=24 wristDegrees=145.0846\nHCAP_HASTE clip=great_hammer__attack_02 sequence=2 startTick=12 startup=4 recovery=5 impacts=1 samples=24 wristDegrees=154.0406\nHCAP_HASTE clip=great_hammer__attack_04 sequence=3 startTick=23 startup=6 recovery=7 impacts=1 samples=38 wristDegrees=165.2046\n"
+        },
+        {
+          "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.LegacyValuesKeepFreeGuardHealingAndPassiveShieldChance",
+          "result": "Passed",
+          "duration": "0.171031"
+        },
+        {
+          "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.LegacyValuesKeepHasteCooldownTempoAndDps",
+          "result": "Passed",
+          "duration": "0.179226"
+        },
+        {
+          "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.StandingWeaponChainsMoveTheEquippedHero",
+          "result": "Passed",
+          "duration": "6.582310",
+          "output": "M_Lotklinge strokes=4 maxHipsTurnDegrees=55.22052 finishes=(-0.98, -0.21, -0.05), (0.38, -0.29, 0.88), (-0.69, -0.70, 0.18), (0.36, -0.56, 0.75)\nR_Rippenschild strokes=3 maxHipsTurnDegrees=42.02003 finishes=(-0.81, -0.23, 0.54), (-0.93, 0.16, 0.34), (0.92, 0.35, 0.19)\nR_Scharrbeil strokes=3 maxHipsTurnDegrees=53.62193 finishes=(-0.91, -0.07, 0.41), (-0.13, 0.88, 0.45), (0.57, 0.59, 0.57)\n"
+        },
+        {
+          "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.TargetFacingHoldsWhileRunningDuringTheAction",
+          "result": "Passed",
+          "duration": "0.453948",
+          "output": "COMBAT_FACING_LEGACY duringAction=1.00 afterAction=1.00\n"
+        },
+        {
+          "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.ValuesTabShowsShieldBlockBowAccuracyAndWeaponProfile",
+          "result": "Passed",
+          "duration": "0.260279"
+        },
+        {
+          "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.ValuesTabShowsTheStaffsMagicFocus",
+          "result": "Passed",
+          "duration": "0.149604",
+          "output": "Saving results to: /var/lib/unityarpg/.config/unity3d/OuroborosCollective/ARE Ashen Crypt/TestResults.xml\n"
+        }
+      ]
+    }
+  },
+  "testsUnchangedBetweenRedAndGreen": true,
+  "coreUnchangedBetweenRedAndGreen": true,
+  "samePrivateHcapInputHashesAcrossRuns": true,
+  "limits": [
+    "Targeted native tests, not the full Unity suite.",
+    "No new APK or physical-device run.",
+    "Ruin and defeat branch are source-reviewed; no new focused native case proves those two edges.",
+    "Preserved Editor process identity is not a new deployment proof."
+  ]
+}

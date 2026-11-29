@@ -1,0 +1,66 @@
+{
+  "schema": "ashen.action-facing.evidence-manifest.v1",
+  "nativeTestedCode": "c2759eeef20b36031cb7a2d324962190cf3f5fdc",
+  "files": [
+    {
+      "path": "acceptance.md",
+      "bytes": 9585,
+      "sha256": "84eafd83bc26430061502b8ca0189bd86ce3230828fa940f9ca6815ecc8941c5",
+      "gitBlob": "679c95d01667a9a97872b48d4cb76c8988b9c804"
+    },
+    {
+      "path": "code-ci-readback.json",
+      "bytes": 5614,
+      "sha256": "97ccb2984078181252c95a5d8497f4e25070ddefbf45dc40c78c3bee0c447222",
+      "gitBlob": "11ac4130a98a9c23844fe29e0cce1d89b1214c82"
+    },
+    {
+      "path": "format-readback.json",
+      "bytes": 2827,
+      "sha256": "3249df7b80a72339ead692404e502a9d03aeb7c89c2ee5d2fd3357989cd899ae",
+      "gitBlob": "7187dfc103e8da5aa4e358a50f90de7543f1d046"
+    },
+    {
+      "path": "native-readback.json",
+      "bytes": 16971,
+      "sha256": "44a53d8163c7c25cb6fc1b9becdc4e74d2fb397a6e6a74d89fbb3b432df3ebfb",
+      "gitBlob": "82d05761f79df6e2f6149f967dd48948aa821297"
+    },
+    {
+      "path": "neuro-readback.json",
+      "bytes": 3800,
+      "sha256": "f1d3247f7a84e768d30af06baaab09884092bc52340b57fd660fed623aa9f23c",
+      "gitBlob": "77367f17edefca7e37842c30c491e71d8015f180"
+    },
+    {
+      "path": "review.md",
+      "bytes": 10673,
+      "sha256": "1a62a1f3353fdb952f8a321ddadec43431ac9c4ce94b187139a81bf5f4eb26e3",
+      "gitBlob": "a3987a5368153030139927e0cb7f238040c3eafd"
+    },
+    {
+      "path": "sdlc-execution.json",
+      "bytes": 6705,
+      "sha256": "2a6556c2cca8b56f0ea187dc3a45f654a93adbe4508a4243f0c929359b4a70b4",
+      "gitBlob": "f3987d56dcaf49a7133237fb2e47fff6658ac702"
+    },
+    {
+      "path": "sdlc-readback.json",
+      "bytes": 2742,
+      "sha256": "be6bf2e64fed62161aefc3c389e2722febfc4bca039ad56d37bfe222404fea08",
+      "gitBlob": "f89487dccbca9bbfd09d94434d9e65520bbe6b41"
+    },
+    {
+      "path": "source-bindings.json",
+      "bytes": 2446,
+      "sha256": "3306061129cdaf9e5b108324cf818ca2c6acf4ea1648ab1c155770b5c1f0a92c",
+      "gitBlob": "66f68bb6c2f4d76ac57aa51e897c169368ee86c8"
+    },
+    {
+      "path": "wolfram-timing.json",
+      "bytes": 859,
+      "sha256": "845555ec56647513160e4249459b6d6cc67d1490626ff7a08d73d04e9b3d5939",
+      "gitBlob": "8a1402f2c98bdaf5228c785458efdd15286c83fa"
+    }
+  ]
+}

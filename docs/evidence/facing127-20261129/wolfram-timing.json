@@ -1,0 +1,10 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "Out[1]= <|\"scope\" -> \"Exact arithmetic on supplied source timing; no Unity execution\", \"tickSeconds\" -> 1/10, \"legacyHoldSeconds\" -> 9/20, \"cases\" -> <|\"Heavy two-handed axe\" -> <|\"startupSeconds\" -> 7/10, \"totalSeconds\" -> 8/5, \"timerExpiresBeforeImpact\" -> True, \"startupBeyondTimer\" -> 1/4, \"actionBeyondTimer\" -> 23/20|>, \"Heavy mace Haste 2038\" -> <|\"startupSeconds\" -> 3/5, \"totalSeconds\" -> 7/5, \"timerExpiresBeforeImpact\" -> True, \"startupBeyondTimer\" -> 3/20, \"actionBeyondTimer\" -> 19/20|>, \"Ruin\" -> <|\"startupSeconds\" -> 3/5, \"totalSeconds\" -> 3/2, \"timerExpiresBeforeImpact\" -> True, \"startupBeyondTimer\" -> 3/20, \"actionBeyondTimer\" -> 21/20|>|>, \"allOutlastTimer\" -> True|>"
+    }
+  ],
+  "structuredContent": null,
+  "isError": false
+}

@@ -209,7 +209,11 @@ tasks:
       - artifacts/mobile/implementation-summary.md
       - artifacts/mobile/MOB-001-delivery-report.yaml
     outputs: []
-    evidence: []
+    evidence:
+      - evidence/commands/EVD-bb709371565cdd89/evidence.json
+      - evidence/commands/EVD-0554801a423ec465/evidence.json
+      - evidence/commands/EVD-9ff61dc997d70bc0/evidence.json
+      - evidence/commands/EVD-0876e6d23a43ae64/evidence.json
     transitions:
       - from: pending
         to: ready

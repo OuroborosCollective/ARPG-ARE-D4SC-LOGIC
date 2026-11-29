@@ -1,0 +1,45 @@
+{
+  "schema": "ashen.action-facing.source-bindings.v1",
+  "base": "90873d0cbf2ca222c497b4767eb5c4a25de898c3",
+  "red": "eb1c534a4d18ec961eb0b68f58a3647007b97e80",
+  "code": "c2759eeef20b36031cb7a2d324962190cf3f5fdc",
+  "trees": {
+    "90873d0cbf2ca222c497b4767eb5c4a25de898c3": {
+      "Assets/Scripts/Core": "e7bf150cdabb4b667b0bafe5043929d6c926c3a1",
+      "Assets/Scripts/Runtime": "ffb6e5fb5cf8367cc9042f0badfcd98a23bfabf9",
+      "Assets/Tests": "3ece249c37f8da179c4b16408a8d4e27c57de189",
+      "ProjectSettings/ProjectVersion.txt": "eafb27581e0f3705e243ebe0bb3860cbb177c80f",
+      "Packages/manifest.json": "752f8225cf6500cd5b29611a540e8f912a4ce63d",
+      ".github/workflows": "301bb0604460ecdf604a98bd617c58ffe7317a81"
+    },
+    "eb1c534a4d18ec961eb0b68f58a3647007b97e80": {
+      "Assets/Scripts/Core": "e7bf150cdabb4b667b0bafe5043929d6c926c3a1",
+      "Assets/Scripts/Runtime": "ffb6e5fb5cf8367cc9042f0badfcd98a23bfabf9",
+      "Assets/Tests": "b0603d0c24f092adf036a738f3d1e0f2bc8588b5",
+      "ProjectSettings/ProjectVersion.txt": "eafb27581e0f3705e243ebe0bb3860cbb177c80f",
+      "Packages/manifest.json": "752f8225cf6500cd5b29611a540e8f912a4ce63d",
+      ".github/workflows": "301bb0604460ecdf604a98bd617c58ffe7317a81"
+    },
+    "c2759eeef20b36031cb7a2d324962190cf3f5fdc": {
+      "Assets/Scripts/Core": "e7bf150cdabb4b667b0bafe5043929d6c926c3a1",
+      "Assets/Scripts/Runtime": "efde0e185ba838766297e6ca5eadfb8456b72ded",
+      "Assets/Tests": "b0603d0c24f092adf036a738f3d1e0f2bc8588b5",
+      "ProjectSettings/ProjectVersion.txt": "eafb27581e0f3705e243ebe0bb3860cbb177c80f",
+      "Packages/manifest.json": "752f8225cf6500cd5b29611a540e8f912a4ce63d",
+      ".github/workflows": "301bb0604460ecdf604a98bd617c58ffe7317a81"
+    }
+  },
+  "codeChangedPaths": [
+    ".sdlc/runs/BACKLOG-001/.sdlc-authority-version.json",
+    ".sdlc/runs/BACKLOG-001/artifacts/pm/facing-continuation-task-input.json",
+    ".sdlc/runs/BACKLOG-001/artifacts/pm/requirements-review.md",
+    ".sdlc/runs/BACKLOG-001/request.md",
+    ".sdlc/runs/BACKLOG-001/scope.md",
+    ".sdlc/runs/BACKLOG-001/tasks/MOB-001.assignment.yaml",
+    "Assets/Scripts/Runtime/CombatFeelPresentation.cs",
+    "Assets/Tests/PlayMode/CombatFacingRuntimeTests.cs",
+    "Assets/Tests/PlayMode/CombatFacingRuntimeTests.cs.meta",
+    "Assets/Tests/PlayMode/CombatFeelTests.cs"
+  ],
+  "codeProductionDiffSha256": "e4596693de4ae553ea342d536f1fff1a16144fdd32874200567d261adf51bc56"
+}

@@ -1,0 +1,91 @@
+{
+  "kind": "independent_readback_of_runtime_collector_records",
+  "source_commit": "c2759eeef20b36031cb7a2d324962190cf3f5fdc",
+  "source_tree": "4afbfba1e8f122078928f9ff436d840593f0c425",
+  "records": [
+    {
+      "id": "EVD-bb709371565cdd89",
+      "command_id": "sdlc_test",
+      "exit_code": 0,
+      "result_status": "passed",
+      "files": {
+        "evidence.json": {
+          "sha256": "48a3ca249a2d05f78d20ceab15cf0206856b7df9985f745e602d330b82f959fc",
+          "bytes": 665
+        },
+        "stdout.txt": {
+          "sha256": "24bb55e23d60b87b72acaf869600d84c81ed039e677fba5fa5b1c333c6573097",
+          "bytes": 1197015
+        },
+        "stderr.txt": {
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        }
+      },
+      "assertions": 25307
+    },
+    {
+      "id": "EVD-0554801a423ec465",
+      "command_id": "sdlc_typecheck",
+      "exit_code": 0,
+      "result_status": "passed",
+      "files": {
+        "evidence.json": {
+          "sha256": "b0723a9afad32593966063eb4a85d73e0b731eff035f172f84ec4a2a874f89c4",
+          "bytes": 675
+        },
+        "stdout.txt": {
+          "sha256": "13b28e736805863a346fc73e31a9265d6162333f9c6f70866a95be7ba1990436",
+          "bytes": 204
+        },
+        "stderr.txt": {
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        }
+      }
+    },
+    {
+      "id": "EVD-9ff61dc997d70bc0",
+      "command_id": "mobile_analyze",
+      "exit_code": 0,
+      "result_status": "passed",
+      "files": {
+        "evidence.json": {
+          "sha256": "fbf1f75cb7528b49fcbb9c558ae2ab0defcf654023c3ced113b0af01cfa2dd27",
+          "bytes": 636
+        },
+        "stdout.txt": {
+          "sha256": "40b6d7ea596fbbaef066f0a731f1e3958c881a094e39bd4a62084621192a6698",
+          "bytes": 72
+        },
+        "stderr.txt": {
+          "sha256": "aa80d6e25f7d8d0cd012edc3451831f369a1ccc5410b4d4c77ff399714cabeb8",
+          "bytes": 11858
+        }
+      },
+      "test_count": 71
+    },
+    {
+      "id": "EVD-0876e6d23a43ae64",
+      "command_id": "foundation_verify",
+      "exit_code": 0,
+      "result_status": "passed",
+      "files": {
+        "evidence.json": {
+          "sha256": "3c05b2694f34c8405ac9f783d39312ce77a06688dfd100976e0ceb2254f3d237",
+          "bytes": 638
+        },
+        "stdout.txt": {
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        "stderr.txt": {
+          "sha256": "7b707cd6c1846c9295ad87a151b73e792de0ea1ec0abd130c06a7d71ee74a088",
+          "bytes": 12009
+        }
+      },
+      "test_count": 78
+    }
+  ],
+  "lifecycle_advanced": false
+}
