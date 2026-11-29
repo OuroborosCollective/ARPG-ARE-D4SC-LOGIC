@@ -183,6 +183,11 @@ namespace AreArpg.Core
                 : InKilnYard ? TryLeaveKilnYard()
                 : InCourt && AtKilnSideGate ? TryEnterKilnYard()
                 : Progression.EntryAct == 1 && !InCourt ? TryEnterCourt() : TryAdvanceCrypt();
+            return PreparePassageArrival(next);
+        }
+
+        private ArenaSimulation PreparePassageArrival(ArenaSimulation next)
+        {
             if (next == null) return null;
             next.PlayerHealth = Math.Min(PlayerHealth, next.MaxPlayerHealth);
             next.Resource = Resource;

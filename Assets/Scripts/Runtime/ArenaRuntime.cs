@@ -1141,14 +1141,19 @@ namespace AreArpg.UnityClient
             }
             ArenaSimulation next = _game.TryTraversePassage();
             if (next == null) return;
-            // Commit and read back the new checkpoint before changing the active world.
-            SaveCharacter(next.Progression);
-            if (_storageFault) return;
-            InstallNewRun(next, next.InKilnYard ? KilnYard.Arrival : next.InCourt && _game.InKilnYard ? "Zurück im Vorhof von Aschenwacht." :
+            CommitPassage(next, next.InKilnYard ? KilnYard.Arrival : next.InCourt && _game.InKilnYard ? "Zurück im Vorhof von Aschenwacht." :
                 next.InCourt ? CourtLore.Arrival :
                 next.Progression.HungerStage > 0 ? next.HungerObjective : next.Progression.EntryAct == 2 ?
                 "AKT II: Folge dem Dorfweg zu Ilyan, Mara und Dorn. Zwei Rationen fehlen." :
                 "Du betrittst " + next.ChapterName + ". Der Weg fuehrt tiefer.");
+        }
+
+        private void CommitPassage(ArenaSimulation next, string message)
+        {
+            // Commit and read back the new checkpoint before changing the active world.
+            SaveCharacter(next.Progression);
+            if (_storageFault) return;
+            InstallNewRun(next, message);
             _regionFade = 1f;
             float heroX = next.PlayerXmm / 1000f, heroZ = next.PlayerZmm / 1000f;
             _hero.position = new Vector3(heroX, 1.05f + GroundHeight(heroX, heroZ) + WalkSurfaceHeight(heroX, heroZ), heroZ);
@@ -1251,8 +1256,9 @@ namespace AreArpg.UnityClient
                 steps++;
                 var worldInteraction = _pendingWorldInteraction;
                 _pendingWorldInteraction = null;
+                var previousWorld = _game;
                 worldInteraction?.Invoke();
-                if (_storageFault) break;
+                if (_storageFault || _game != previousWorld) break;
                 ProcessCompanionAction();
                 if (_storageFault) break;
                 ProcessVillageGift();

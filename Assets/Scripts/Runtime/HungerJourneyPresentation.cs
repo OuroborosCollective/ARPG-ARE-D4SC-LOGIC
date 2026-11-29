@@ -387,6 +387,15 @@ namespace AreArpg.UnityClient
             }
             ChapterShape(PrimitiveType.Cube, "OldMill_Torn_Bandage", new Vector3(-4, .32f, 5),
                 new Vector3(.7f, .02f, .2f), new Color(.82f, .78f, .65f));
+            float shortcutX = ArenaSimulation.MillShortcutXmm * .001f;
+            float shortcutZ = ArenaSimulation.MillShortcutZmm * .001f;
+            ChapterShape(PrimitiveType.Cube, "OldMill_Shortcut_Waymark", new Vector3(shortcutX, .8f, shortcutZ),
+                new Vector3(.18f, 1.6f, .18f), new Color(.33f, .24f, .16f));
+            ChapterShape(PrimitiveType.Cube, "OldMill_Shortcut_Plaque", new Vector3(shortcutX, 1.3f, shortcutZ),
+                new Vector3(.9f, .34f, .16f), new Color(.64f, .49f, .29f));
+            for (int i = 1; i <= 3; i++)
+                ProjectRoadStone(ChapterShape(PrimitiveType.Cube, "OldMill_Shortcut_Paving", new Vector3(shortcutX + i * 1.6f, -.055f, shortcutZ),
+                    new Vector3(1.45f, .1f, 1.4f), new Color(.4f, .38f, .34f)), slate);
         }
     }
 }

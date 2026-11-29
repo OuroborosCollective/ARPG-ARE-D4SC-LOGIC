@@ -92,15 +92,15 @@ internal static class HungerJourneyTests
             check(mill.HungerShelterPatients == 2, "hunger-one-missing-on-return-" + decision);
             Move(mill, -4000, 14400); Move(mill, -14500, 14400);
             string beforeBeds = mill.Progression.SaveString();
-            check(TakeMillShortcut(mill) == null && mill.Progression.SaveString() == beforeBeds,
+            check(mill.TryTraverseMillShortcut() == null && mill.Progression.SaveString() == beforeBeds,
                 "mill-shortcut-locked-until-empty-beds-" + decision);
             Move(mill, -4000, 14400); Move(mill, -4000, 5000);
             check(mill.ActOnHunger(HungerAction.InspectBeds).Accepted && mill.Progression.HungerStage == 4, "hunger-missing-patients-discovered-" + decision);
             check(CharacterProgression.TryLoad(mill.Progression.SaveString(), out _), "hunger-final-checkpoint-loadable");
-            check(TakeMillShortcut(mill) == null, "mill-shortcut-requires-local-contact-" + decision);
+            check(mill.TryTraverseMillShortcut() == null, "mill-shortcut-requires-local-contact-" + decision);
             Move(mill, -4000, 14400); Move(mill, -14500, 14400);
             string completedMill = mill.Progression.SaveString();
-            var shortcut = TakeMillShortcut(mill);
+            var shortcut = mill.TryTraverseMillShortcut();
             check(shortcut != null && shortcut.Progression.EntryAct == 2 && shortcut.Progression.HungerStage == 4 &&
                   shortcut.Progression.SupplyChoice == mill.Progression.SupplyChoice,
                 "mill-shortcut-returns-directly-to-village-" + decision);
@@ -129,9 +129,6 @@ internal static class HungerJourneyTests
         string empty = p.Progression.SaveString();
         check(!p.ActOnHunger(HungerAction.Replace).Accepted && empty == p.Progression.SaveString(), "hunger-insufficient-rations-atomic");
     }
-
-    private static ArenaSimulation TakeMillShortcut(ArenaSimulation mill) =>
-        (ArenaSimulation)typeof(ArenaSimulation).GetMethod("TryTraverseMillShortcut")?.Invoke(mill, null);
 
     /// <summary>Establish a village through the real kill, pickup and entry transition, using explicit enemy fixtures.</summary>
     private static ArenaSimulation Village()

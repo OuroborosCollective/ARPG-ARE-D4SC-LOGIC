@@ -55,9 +55,24 @@ namespace AreArpg.Core
         public const long ReturnPassageZmm = -24000L;
         public const long AshRoadBandageXmm = 1650L;
         public const long AshRoadBandageZmm = -2000L;
+        public const long MillShortcutXmm = -14500L;
+        public const long MillShortcutZmm = 14400L;
         public bool AtReturnPassage { get { return !InJourney && !InWoodlandRegion && !InNordwechselRift && Progression.EntryAct >= 3 &&
             DistanceSquared(PlayerXmm, PlayerZmm, 0, ReturnPassageZmm) <= FixedMath.Square(PassageRadiusMm); } }
         public bool AtAnyPassage { get { return AtNordwechsel || AtJourneyPassage || AtWoodlandPassage || AtWorldPassage || AtReturnPassage; } }
+        public bool CanTakeMillShortcut => !InJourney && Progression.EntryAct == 4 && Progression.HungerStage == 4 &&
+            !GameOver && !LootOnGround &&
+            DistanceSquared(PlayerXmm, PlayerZmm, MillShortcutXmm, MillShortcutZmm) <= FixedMath.Square(PassageRadiusMm);
+
+        /// <summary>The optional footpath returns to the existing village checkpoint after the beds have been inspected.</summary>
+        public ArenaSimulation TryTraverseMillShortcut()
+        {
+            if (!CanTakeMillShortcut || !CharacterProgression.TryLoad(Progression.SaveString(), _journeyMaps, out var next))
+                return null;
+            next.TravelHunger(2, fromNorth: true);
+            return PreparePassageArrival(new ArenaSimulation(_runSeed, next, CryptDepth, _lootCatalog, _journeyMaps));
+        }
+
         /// <summary>Authored shelter encounter: one patient is missing on the return visit, on every supply branch.</summary>
         public int HungerShelterPatients { get { return Progression.EntryAct != 4 ? 0 :
             Progression.SupplyChoice == HungerChoice.Undecided ? 3 : 2; } }
