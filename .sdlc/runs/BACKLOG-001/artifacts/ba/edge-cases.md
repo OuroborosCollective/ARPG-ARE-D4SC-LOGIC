@@ -3,7 +3,7 @@ run_id: BACKLOG-001
 task_id: BA-001
 producer: ba
 status: draft
-revision: 1
+revision: 2
 ---
 
 # Edge cases
@@ -28,3 +28,7 @@ revision: 1
 | EDGE-048 | REQ-048 | Unmeasured frame rate | Record the unmeasured target separately from editor measurements. | False-positive acceptance of #48 | CLAIM-048 |
 | EDGE-094 | REQ-094 | Missing pinned image or revision mismatch | Return a blocked result with no production success claim. | False-positive acceptance of #94 | CLAIM-094 |
 | EDGE-060 | REQ-060 | One open child | Keep the parent epic open. | False-positive acceptance of #60 | CLAIM-060 |
+
+## Owner decision and current scope — 2026-11-29
+
+`REQ-064` / `CLAIM-064` is `out_of_scope` following the owner cancellation. GitHub was independently read as `closed/not_planned` at `2026-11-29T17:49:03Z`. The original #64 rows above are retained as history; they no longer require further execution and do not become passed evidence. Other issue requirements remain independently subject to their existing acceptance contracts.

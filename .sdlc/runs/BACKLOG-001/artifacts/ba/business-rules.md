@@ -3,7 +3,7 @@ run_id: BACKLOG-001
 task_id: BA-001
 producer: ba
 status: draft
-revision: 1
+revision: 2
 ---
 
 # Business rules
@@ -28,3 +28,7 @@ revision: 1
 | BR-048 | REQ-048 | Playable, responsive prologue through mill. | Record the unmeasured target separately from editor measurements. | Issue #48 | CLAIM-048 |
 | BR-094 | REQ-094 | Obtain contextual read-only Director advice. | Return a blocked result with no production success claim. | Issue #94 | CLAIM-094 |
 | BR-060 | REQ-060 | Connected border-region story. | Keep the parent epic open. | Issue #60 | CLAIM-060 |
+
+## Owner decision and current scope — 2026-11-29
+
+`REQ-064` / `CLAIM-064` is `out_of_scope` following the owner cancellation. GitHub was independently read as `closed/not_planned` at `2026-11-29T17:49:03Z`. The original #64 rows above are retained as history; they no longer require further execution and do not become passed evidence. Other issue requirements remain independently subject to their existing acceptance contracts.

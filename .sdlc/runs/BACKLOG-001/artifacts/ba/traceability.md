@@ -3,7 +3,7 @@ run_id: BACKLOG-001
 task_id: BA-001
 producer: ba
 status: draft
-revision: 1
+revision: 2
 ---
 
 # Traceability matrix
@@ -28,3 +28,7 @@ revision: 1
 | REQ-048 | AC-048 | CLAIM-048 | [Issue #48](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/issues/48) | Integration branch | VAL-048, EDGE-048 | Verify at final SHA |
 | REQ-094 | AC-094 | CLAIM-094 | [Issue #94](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/issues/94) | Integration branch | VAL-094, EDGE-094 | Verify at final SHA |
 | REQ-060 | AC-060 | CLAIM-060 | [Issue #60](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/issues/60) | Integration branch | VAL-060, EDGE-060 | Verify at final SHA |
+
+## Owner decision and current scope — 2026-11-29
+
+`REQ-064` / `CLAIM-064` is `out_of_scope` following the owner cancellation. GitHub was independently read as `closed/not_planned` at `2026-11-29T17:49:03Z`. The original #64 rows above are retained as history; they no longer require further execution and do not become passed evidence. Other issue requirements remain independently subject to their existing acceptance contracts.

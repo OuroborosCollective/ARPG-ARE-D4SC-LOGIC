@@ -195,3 +195,14 @@ Der abschließende Dokumentationscommit ändert gegenüber diesem nativen Stand 
 | [#132](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/issues/132) | Den vollständigen Canvas→Job→Import→PlayMode→Review-Pfad für Prop, Figur und Waffe samt Rig-/Animations-/Bodenkontakt, reproduzierbaren Perspektiven und Beleuchtungen, Herkunft und integriertem APK abnehmen. Die drei bestandenen PBR-Importproben ersetzen diese Gesamtabnahme nicht. |
 
 Der vorhandene [SDLC-Manifeststand](../../../.sdlc/runs/BACKLOG-001/manifest.yaml) bleibt die Lifecycle-Autorität. Die [Implementationsübersicht](../../../.sdlc/runs/BACKLOG-001/artifacts/mobile/implementation-summary.md) dokumentiert diesen begrenzten Lieferstand. Sie setzt weder `MOB-001`, die Integrations-/QC-Gates noch `BACKLOG-001` auf abgeschlossen; Übergänge und echte Evidence müssen über die vorhandene SDLC-Runtime erfolgen.
+
+### Datierter Scope-Nachtrag — 2026-11-29
+
+Die vorherige Restabnahmetabelle beschreibt den damaligen PR-166-Stand. Die folgende Ownerentscheidung korrigiert ausschließlich den aktuellen Umfang; historische Messungen und ihre Revisionen bleiben erhalten.
+
+| Issue | Aktuelle Entscheidung und Grenze |
+| --- | --- |
+| [#64](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/issues/64) | Auf ausdrückliche Owneranweisung abgebrochen und als `closed/not_planned` geschlossen; GitHub-Schließzeit `2026-11-29T17:49:03Z`. Weitere Geschwindigkeits-Vergleichsläufe sind aus dem Auftrag genommen. Kein kontrollierter Geschwindigkeitsgewinn und keine erfolgreiche Erfüllung der früheren Messanforderung werden behauptet. |
+| [#127](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/issues/127) | Nächster begrenzter Schritt: Werte/Fähigkeiten an aktive Abwehr und Wundschluss anbinden; die bestehende R1-Kette für tatsächlich vorhandene HCAP-Familien ohne Schild erweitern. Schwert-/Großaxt-IK und `HeavyFallback` bleiben erhalten. Umsetzung und neue Test-/Runtime-Nachweise stehen zu Beginn dieses Nachtrags aus; der vollständige Issue- und Backlog-Vertrag bleibt offen. |
+
+`FACT-064` und `CLAIM-064` sind im bestehenden Run als `out_of_scope` dokumentiert. Dieser Nachtrag setzt keinen Implementierungs-, Integrations- oder QC-Status auf abgeschlossen und verändert keine historische Evidence.

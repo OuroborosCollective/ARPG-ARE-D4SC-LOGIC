@@ -61,12 +61,13 @@ namespace AreArpg.PlayMode.Tests
             }
         }
 
-        /// <summary>Owner decisions 2026-11-17: shield block, two-handed rule, bow accuracy and weapon profiles in the menu.</summary>
+        /// <summary>Combat v2 projects active guard and shield stamina savings alongside the existing weapon profiles.</summary>
         [UnityTest]
         public IEnumerator ValuesTabShowsShieldBlockBowAccuracyAndWeaponProfile()
         {
             _runtime.enabled = false;
             var p = Game.Progression;
+            Assert.IsTrue(Game.CombatV2, "A new entry uses the active guard rules");
             p.Equipment.Enable(p);
             var sword = OwnWeapon(p, d => d.Family == WeaponFamily.Sword && !d.TwoHanded);
             var shield = OwnWeapon(p, d => d.Family == WeaponFamily.Shield);
@@ -81,7 +82,8 @@ namespace AreArpg.PlayMode.Tests
             _runtime.OpenMenu(ArenaRuntime.MenuSkills);
             yield return null;
             Assert.AreEqual("Stufe 20 / 99", MenuText("Level_Shield").text);
-            StringAssert.Contains("Block 5 %", MenuText("Detail_Shield").text, "20 levels x 0.25 %");
+            StringAssert.Contains("Trefferkosten −5 %", MenuText("Detail_Shield").text, "Shield level 20 reduces hit stamina costs before integer rounding");
+            StringAssert.DoesNotContain("Block je Stufe", MenuText("Intro").text, "Combat v2 has no passive block-chance training bonus");
             StringAssert.Contains("Treffsicherheit 70 %", MenuText("Detail_Bow").text, "60 % + 8 x 1.25 %");
             StringAssert.Contains("+2 Wertepunkte", MenuText("Detail_Sword").text, "Sword level 12 grants two points");
 
@@ -89,8 +91,13 @@ namespace AreArpg.PlayMode.Tests
             yield return null;
             StringAssert.Contains("Einhandschwert", MenuText("CombatHead").text);
             Assert.AreEqual("86 %", MenuText("StatValue_Move").text, "98 % sword minus 12 points for the shield");
-            Assert.AreEqual("5 %", MenuText("StatValue_Block").text);
-            StringAssert.Contains("nur Einhandwaffen", TapValue("Block"));
+            Assert.AreEqual("Aktiv", MenuText("StatValue_Block").text);
+            string guard = TapValue("Block");
+            StringAssert.Contains("120°", guard);
+            StringAssert.Contains("Front", guard);
+            StringAssert.Contains("Ausdauer", guard);
+            StringAssert.Contains("50 %", guard, "A broken guard lets half the blow through before armor");
+            StringAssert.Contains("nur Einhandwaffen", guard);
             StringAssert.Contains("7 aus Waffenkünsten", TapValue("Points"), "sword 2 + shield 4 + bow 1, none spent");
             yield return CaptureMenu("ui-menu-werte-ausgeruestet.png", 1920, 1080);
             yield return CaptureMenu("ui-menu-werte-ausgeruestet-phone.png", 2400, 1080);
@@ -101,8 +108,221 @@ namespace AreArpg.PlayMode.Tests
             StringAssert.Contains("Bogen", MenuText("CombatHead").text);
             Assert.AreEqual("70 %", MenuText("StatValue_Hit").text);
             Assert.AreEqual("22 % ×1,5", MenuText("StatValue_Crit").text);
+            Assert.AreEqual("Parade", MenuText("StatValue_Block").text);
+            string parry = TapValue("Block");
+            StringAssert.Contains("90°", parry);
+            StringAssert.Contains("Ausdauer", parry);
+            StringAssert.Contains("30 %", parry, "Weapon parry leaves chip damage before armor");
+            StringAssert.Contains("50 %", parry);
             yield return CaptureMenu("ui-menu-werte-bogen.png", 1920, 1080);
             _runtime.CloseMenu();
+        }
+
+        [UnityTest]
+        public IEnumerator CombatV2ValuesNameUnlearnedWundschlussInsteadOfFreeGuardHealing()
+        {
+            _runtime.enabled = false;
+            var p = Game.Progression;
+            Assert.IsTrue(Game.CombatV2);
+            Assert.IsFalse(p.Healing.Learned);
+            int health = Game.PlayerHealth;
+            Assert.IsFalse(Game.ActivateSkill(2).Activated, "The old free heal is unavailable in combat v2");
+            Assert.AreEqual(health, Game.PlayerHealth);
+            string save = p.SaveString();
+            ulong hash = Game.ComputeWorldHash();
+
+            _runtime.OpenMenu(ValuesTab());
+            yield return null;
+            Assert.AreEqual("Nicht erlernt", MenuText("StatValue_Healing").text);
+            string healing = TapValue("Healing");
+            StringAssert.Contains("Wundschluss", healing);
+            StringAssert.Contains("Orsel", healing);
+            StringAssert.DoesNotContain("Schutz heilt", healing);
+            string resolve = TapValue("Resolve");
+            StringAssert.Contains("Wundschluss", resolve);
+            StringAssert.Contains("+10 je Punkt", resolve);
+            StringAssert.DoesNotContain("Schutz", resolve);
+            Assert.AreEqual(save, p.SaveString(), "Inspecting unavailable healing grants neither the lesson nor items");
+            Assert.AreEqual(hash, Game.ComputeWorldHash());
+            _runtime.CloseMenu();
+        }
+
+        /// <summary>
+        /// Prepared earlier-story fixture, using the existing real runtime installer. Orsel's payment, lesson and item
+        /// grants below execute through the production Core; neither the healing state nor its UI is substituted.
+        /// </summary>
+        private CharacterProgression InstallLearnedWundschlussMenuFixture()
+        {
+            _runtime.enabled = false;
+            var p = CharacterProgression.CreateEntryProfile();
+            Assert.IsTrue(p.UseCombatV2());
+            p.Social.EnableForge();
+            p.Equipment.Enable(p);
+            for (int i = 0; i < 3; i++)
+                typeof(CharacterProgression).GetMethod("DiscoverHungerClue", Flags).Invoke(p, null);
+            typeof(CharacterProgression).GetMethod("TravelHunger", Flags).Invoke(p, new object[] { 4, false });
+            typeof(ArenaRuntime).GetMethod("InstallNewRun", Flags).Invoke(_runtime,
+                new object[] { new ArenaSimulation(71, p, 1, LootCatalog.Version1, NativeJourneyMaps), "Heilwerte an der Mühle" });
+            MoveStory(0, -2000);
+            MoveStory(-4000, -2000);
+            MoveStory(-4000, HealingRules.OrselMillZmm);
+            MoveStory(HealingRules.OrselMillXmm + 900, HealingRules.OrselMillZmm);
+            Assert.IsTrue(Game.OrselInReach);
+            var provisions = p.Social.Provisions;
+            Assert.IsTrue(Game.HelpOrsel(HealingCoursePath.Supplies).Accepted);
+            Assert.AreEqual(provisions - HealingRules.SupplyRations, p.Social.Provisions);
+            Assert.IsTrue(Game.LearnWundschluss().Accepted);
+            Assert.IsTrue(p.Healing.Learned);
+            Assert.IsTrue(p.Equipment.IsRegionalRelicEquipped(RegionalRelic.M_Heilerstab));
+            return p;
+        }
+
+        [UnityTest]
+        public IEnumerator CombatV2ValuesRequireAStaffAfterLearningWundschluss()
+        {
+            var p = InstallLearnedWundschlussMenuFixture();
+            Assert.IsTrue(Game.TryUnequipWeapon());
+            Assert.IsNull(p.Equipment.Weapon);
+            StringAssert.Contains("Stab", Game.WundschlussBlocker(out _, out _));
+            string save = p.SaveString();
+            ulong hash = Game.ComputeWorldHash();
+
+            _runtime.OpenMenu(ValuesTab());
+            yield return null;
+            Assert.AreEqual("Stab fehlt", MenuText("StatValue_Healing").text);
+            string healing = TapValue("Healing");
+            StringAssert.Contains("Wundschluss", healing);
+            StringAssert.Contains("Stab", healing);
+            StringAssert.DoesNotContain("Schutz heilt", healing);
+            StringAssert.Contains("Wundschluss", TapValue("Resolve"));
+            Assert.AreEqual(save, p.SaveString(), "A detail tap cannot silently re-equip the lesson's staff");
+            Assert.AreEqual(hash, Game.ComputeWorldHash());
+            _runtime.CloseMenu();
+        }
+
+        [UnityTest]
+        public IEnumerator CombatV2ValuesPreviewWundschlussWithStaffAndEffectiveArmor()
+        {
+            var p = InstallLearnedWundschlussMenuFixture();
+            // A declared training fixture supplies one real stat point; the Core spends it on Resolve.
+            typeof(WeaponMasteryState).GetMethod("Record", Flags).Invoke(p.WeaponMastery,
+                new object[] { WeaponFamily.Staff, WeaponMasteryRules.ExperienceForLevel(5) });
+            Assert.IsTrue(p.TrySpendMastery(MasteryPath.Resolve));
+            Assert.AreEqual(10, p.ResolveHealBonus);
+            Assert.AreEqual(190, Game.WundschlussBaseHealing);
+            Assert.AreEqual(Game.MaxPlayerHealth, Game.PlayerHealth, "The sheet previews potential healing even at full player health");
+            Assert.AreEqual(110, p.Healing.PatientWound(2), "The nearby patient's smaller wound must not cap the displayed spell power");
+            Assert.IsNull(Game.WundschlussBlocker(out var target, out int patient));
+            Assert.AreEqual(HealTargetKind.Patient, target);
+            Assert.AreEqual(2, patient);
+            Assert.AreEqual(HealingRules.OneHandStaffBp, HealingRules.StaffBp(p.Equipment.Weapon.Definition));
+            Assert.AreEqual(10000, p.WornHealingEfficiencyBp);
+
+            _runtime.OpenMenu(ValuesTab());
+            yield return null;
+            int amount = HealingRules.Healing(Game.WundschlussBaseHealing, HealingRules.OneHandStaffBp, p.WornHealingEfficiencyBp);
+            Assert.AreEqual(152, amount);
+            Assert.AreEqual(amount + " LP", MenuText("StatValue_Healing").text);
+            string healing = TapValue("Healing");
+            StringAssert.Contains("bis zu " + amount + " LP", healing);
+            StringAssert.Contains("Stab 80 %", healing);
+            StringAssert.Contains("Rüstung 100 %", healing);
+            StringAssert.Contains("+10", TapValue("Resolve"));
+
+            var plate = ArmorCatalog.Find("armor.plate.cuirass");
+            Assert.IsTrue(p.Armor.Grant(plate) && p.Armor.Wear(plate));
+            Assert.AreEqual(7000, p.WornHealingEfficiencyBp);
+            _runtime.OpenMenu(ValuesTab());
+            yield return null;
+            amount = HealingRules.Healing(Game.WundschlussBaseHealing, HealingRules.OneHandStaffBp, p.WornHealingEfficiencyBp);
+            Assert.AreEqual(106, amount, "One integer rounding follows both staff and armor factors");
+            Assert.AreEqual(amount + " LP", MenuText("StatValue_Healing").text);
+            StringAssert.Contains("Rüstung 70 %", TapValue("Healing"));
+
+            Assert.IsTrue(p.Armor.Wear(ArmorCatalog.Find("armor.cloth.robe.healer")));
+            // Declared regional ownership fixture; equipping and its effective armor projection are production paths.
+            Assert.AreEqual(true, typeof(WeaponEquipment).GetMethod("ClaimRegionalRelic", Flags).Invoke(p.Equipment,
+                new object[] { p, RegionalRelic.A_Kuerass }));
+            Assert.IsTrue(Game.TrySetRegionalRelicEquipped(RegionalRelic.A_Kuerass, true));
+            Assert.AreEqual(10000, p.Armor.HealingEfficiencyBp, "The underlying cloth alone is not the effective regional armor");
+            Assert.AreEqual(7000, p.WornHealingEfficiencyBp, "The worn regional plate owns the chest slot");
+            var staff = OwnWeapon(p, d => d.Family == WeaponFamily.Staff && d.TwoHanded);
+            Assert.IsTrue(Game.TryEquipWeapon(staff.KillOrdinal));
+            Assert.AreEqual(HealingRules.TwoHandStaffBp, HealingRules.StaffBp(p.Equipment.Weapon.Definition));
+            string save = p.SaveString();
+            ulong hash = Game.ComputeWorldHash();
+
+            _runtime.OpenMenu(ValuesTab());
+            yield return null;
+            amount = HealingRules.Healing(Game.WundschlussBaseHealing, HealingRules.TwoHandStaffBp, p.WornHealingEfficiencyBp);
+            Assert.AreEqual(133, amount);
+            Assert.AreEqual(amount + " LP", MenuText("StatValue_Healing").text);
+            healing = TapValue("Healing");
+            StringAssert.Contains("Wundschluss", healing);
+            StringAssert.Contains("bis zu " + amount + " LP", healing);
+            StringAssert.Contains("Stab 100 %", healing);
+            StringAssert.Contains("Rüstung 70 %", healing);
+            StringAssert.DoesNotContain("Schutz heilt", healing);
+            StringAssert.Contains("Wundschluss", TapValue("Resolve"));
+            Assert.AreEqual(save, p.SaveString());
+            Assert.AreEqual(hash, Game.ComputeWorldHash(), "The native sheet is a read-only projection of the current Core loadout");
+            yield return CaptureMenu("ui-menu-werte-wundschluss-regional.png", 1920, 1080);
+            _runtime.CloseMenu();
+        }
+
+        [UnityTest]
+        public IEnumerator LegacyValuesKeepFreeGuardHealingAndPassiveShieldChance()
+        {
+            _runtime.enabled = false;
+            // A genuine version-1 entry profile, never a combat-v2 state mutated backwards.
+            var p = CharacterProgression.CreateEntryProfile();
+            p.Equipment.Enable(p);
+            var sword = OwnWeapon(p, d => d.Family == WeaponFamily.Sword && !d.TwoHanded);
+            var shield = OwnWeapon(p, d => d.Family == WeaponFamily.Shield);
+            typeof(WeaponMasteryState).GetMethod("Record", Flags).Invoke(p.WeaponMastery,
+                new object[] { WeaponFamily.Shield, WeaponMasteryRules.ExperienceForLevel(20) });
+            typeof(ArenaRuntime).GetMethod("InstallNewRun", Flags).Invoke(_runtime,
+                new object[] { new ArenaSimulation(71, p, 1, LootCatalog.Version1, NativeJourneyMaps), "Kampfversion 1" });
+            Assert.IsFalse(Game.CombatV2);
+            Assert.IsTrue(Game.TryEquipWeapon(sword.KillOrdinal));
+            typeof(ArenaSimulation).GetMethod("ApplyEnvironmentalDamage", Flags).Invoke(Game, new object[] { 350 });
+            int health = Game.PlayerHealth, focus = Game.Resource;
+            int legacyHealing = SkillCatalog.Get(2).BaseHealing + p.ResolveHealBonus + p.PracticeHealingBonus;
+            Assert.Greater(Game.MaxPlayerHealth - health, legacyHealing);
+            Assert.IsTrue(Game.ActivateSkill(2).Activated);
+            Assert.AreEqual(health + legacyHealing, Game.PlayerHealth);
+            Assert.AreEqual(focus, Game.Resource, "The retained version-1 heal consumes no focus");
+            Assert.IsFalse(p.Healing.Learned, "Legacy healing does not grant Wundschluss");
+            Assert.IsTrue(Game.TryEquipWeapon(shield.KillOrdinal));
+            Assert.AreEqual(500, p.BlockChanceBp);
+            legacyHealing = SkillCatalog.Get(2).BaseHealing + p.ResolveHealBonus + p.PracticeHealingBonus;
+            string save = p.SaveString();
+            ulong hash = Game.ComputeWorldHash();
+
+            _runtime.OpenMenu(ValuesTab());
+            yield return null;
+            Assert.AreEqual(legacyHealing.ToString(), MenuText("StatValue_Healing").text);
+            StringAssert.Contains("Schutz heilt " + legacyHealing, TapValue("Healing"));
+            StringAssert.Contains("Schutz", TapValue("Resolve"));
+            Assert.AreEqual("5 %", MenuText("StatValue_Block").text);
+            StringAssert.Contains("Block 5 %", TapValue("Block"));
+            _runtime.OpenMenu(ArenaRuntime.MenuSkills);
+            yield return null;
+            StringAssert.Contains("Block 5 %", MenuText("Detail_Shield").text);
+            StringAssert.DoesNotContain("Trefferkosten", MenuText("Detail_Shield").text);
+            Assert.AreEqual(save, p.SaveString());
+            Assert.AreEqual(hash, Game.ComputeWorldHash());
+            _runtime.CloseMenu();
+
+            // Deterministic incoming-hit fixture executes the retained RNG branch without raising a guard.
+            int blocked = Game.BlockedAttacks, incoming = Game.IncomingAttacks;
+            var receive = typeof(ArenaSimulation).GetMethod("ReceiveBlowFrom", Flags);
+            for (int i = 0; i < 128; i++)
+                receive.Invoke(Game, new object[] { 1, Game.PlayerXmm + 1000, Game.PlayerZmm });
+            Assert.AreEqual(128, Game.IncomingAttacks - incoming);
+            Assert.Greater(Game.BlockedAttacks - blocked, 0, "The fixed-seed legacy shield actually blocks some incoming blows");
+            Assert.Less(Game.BlockedAttacks - blocked, 128, "Passive chance does not turn into guaranteed active guard");
+            Assert.IsFalse(Game.GameOver);
         }
 
         /// <summary>Owner decision 2026-11-18: the staff is the magic focus; the menu shows Ruin's extra share.</summary>

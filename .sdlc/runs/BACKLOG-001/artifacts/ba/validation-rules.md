@@ -3,7 +3,7 @@ run_id: BACKLOG-001
 task_id: BA-001
 producer: ba
 status: draft
-revision: 1
+revision: 2
 ---
 
 # Validation rules
@@ -28,3 +28,7 @@ revision: 1
 | VAL-048 | REQ-048 | Issue #48 source, operation and readback | Representative frame times, HUD, authored visual and audio checks and signed ARM64 artifact. | Record the unmeasured target separately from editor measurements. | CLAIM-048 |
 | VAL-094 | REQ-094 | Issue #94 source, operation and readback | Ordinary authenticated discovery, narrow advisor and consult, SHA, origin, VM user, snapshot and issue digest. | Return a blocked result with no production success claim. | CLAIM-094 |
 | VAL-060 | REQ-060 | Issue #60 source, operation and readback | Every dependent child has evidence and an accepted outcome. | Keep the parent epic open. | CLAIM-060 |
+
+## Owner decision and current scope — 2026-11-29
+
+`REQ-064` / `CLAIM-064` is `out_of_scope` following the owner cancellation. GitHub was independently read as `closed/not_planned` at `2026-11-29T17:49:03Z`. The original #64 rows above are retained as history; they no longer require further execution and do not become passed evidence. Other issue requirements remain independently subject to their existing acceptance contracts.

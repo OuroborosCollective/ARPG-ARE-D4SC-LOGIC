@@ -30,3 +30,9 @@ Verification uses CoreVerification, WorldForge, ArtForge, Fadenwerk, Python pref
 For #70 the measured compatibility boundary and the migration sequence are documented in [Road and mill traversal](../docs/evidence/regions-20261129/road-mill-extension.md). Replacing the old collision area directly rejects 31 previously legal road samples and 29 mill samples.
 
 The owner clarified the #127 persistence requirement after the initial review. Restore the player's health and the encounter opponents, including their health and defeat state. Restart the transient attack state at idle. Keep the existing one-time damage, loot and healing guarantees and verify the continuation through the normal Unity checkpoint path.
+
+## Owner scope correction — 2026-11-29
+
+The owner cancelled further work on issue #64 and explicitly requested closure. The independently read GitHub state is `closed` with `state_reason: not_planned`, closed at `2026-11-29T17:49:03Z`. `FACT-064` and `CLAIM-064` are now `out_of_scope`; the original issue ID, historical requirements and evidence remain preserved. No controlled speed improvement or successful completion of the former timing requirement is claimed. The original intake contained 18 issues; this decision removes #64 from active work without completing the remaining issue contracts or this run.
+
+Continue only two bounded capabilities under `REQ-127`: `combat_stats_projection` corrects the values/skills presentation to the existing active guard and Wundschluss rules; `existing_primary_combo_projection` extends the existing R1 chain to actually available HCAP weapon families without a shield. Preserve the established sword/greataxe IK and `HeavyFallback`, the 100-ms Core, action/resource ownership, legacy behavior and the existing health/enemy save contract. Reuse the current project, runtime and private clips. This is a partial implementation step, not full acceptance of #127, the mobile task or the 18-issue backlog.

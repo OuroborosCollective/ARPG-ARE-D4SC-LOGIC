@@ -3,7 +3,7 @@ run_id: BACKLOG-001
 task_id: BA-001
 producer: ba
 status: draft
-revision: 1
+revision: 2
 ---
 
 # Acceptance criteria
@@ -171,3 +171,9 @@ claim_ids: [CLAIM-060]
 Reconcile each child against the evidence above. Keep epic closure dependent on all outstanding children and their explicit owner decisions.
 
 evidence_expected: Every dependent child has evidence and an accepted outcome.
+
+## Owner decision and current scope — 2026-11-29
+
+`REQ-064` / `CLAIM-064` is `out_of_scope` following the owner cancellation. GitHub was independently read as `closed/not_planned` at `2026-11-29T17:49:03Z`. The original #64 rows above are retained as history; they no longer require further execution and do not become passed evidence. Other issue requirements remain independently subject to their existing acceptance contracts.
+
+For the current `REQ-127` increment, verify two separate capabilities: `combat_stats_projection` shows the existing active guard and Wundschluss semantics with legacy compatibility; `existing_primary_combo_projection` reuses actual available HCAP primary-attack sequences without a shield, preserving sword/greataxe IK and `HeavyFallback`. Existing native inputs, core action admission and resources remain authoritative. Passing these cases does not close the broader AC-127 weapon/enemy/boss, animation and Android contract.
