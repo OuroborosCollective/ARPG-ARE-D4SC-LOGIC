@@ -1,0 +1,50 @@
+{
+  "schema": "ashen.issue99.source-identity.v1",
+  "commits": {
+    "nativeBaseline": {
+      "sha": "9240732bc1807b94f1b9c656163d14a619ef17dd",
+      "tree": "c5996b4f99a70f4183807c9e4bbb4503aa959f45",
+      "productionScriptsTree": "f9194eb10d3805406d416e42c8d089becc01d74e"
+    },
+    "apk": {
+      "sha": "5451b6f8c8ff6aff1d430284eb9f8bbef856fcde",
+      "tree": "03581955e584eaf39d4e72a7339a0ed7ce503a4d",
+      "productionScriptsTree": "f9194eb10d3805406d416e42c8d089becc01d74e"
+    },
+    "main": {
+      "sha": "3086721ef116e054cccb25943fbef33d23aa34dd",
+      "tree": "03581955e584eaf39d4e72a7339a0ed7ce503a4d",
+      "productionScriptsTree": "f9194eb10d3805406d416e42c8d089becc01d74e"
+    },
+    "reviewedLocal": {
+      "sha": "34cda1c747e1f4a7bc6dc82f93e86391088c3dfe",
+      "tree": "1ff619bdbc00164a3ef4862e35d26bf292362bae",
+      "productionScriptsTree": "f9194eb10d3805406d416e42c8d089becc01d74e"
+    },
+    "publishedTest": {
+      "sha": "a50a8a02c219469f727cf9f3d4e55bae63e04f0b",
+      "tree": "1ff619bdbc00164a3ef4862e35d26bf292362bae",
+      "productionScriptsTree": "f9194eb10d3805406d416e42c8d089becc01d74e"
+    },
+    "profilerNative": {
+      "sha": "a2af131735681533aafd25f8ac642568cce0064e",
+      "tree": "1e3979be8637299f08b2a418398c1eaa0f61b159",
+      "productionScriptsTree": "f9194eb10d3805406d416e42c8d089becc01d74e"
+    }
+  },
+  "changedPaths": {
+    "nativeBaseline..main": [
+      "Memory.md",
+      "docs/evidence/backlog-20261129/acceptance.md"
+    ],
+    "apk..main": [],
+    "main..publishedTest": [
+      "Assets/Tests/EditMode/LivingChronicleHudTests.cs",
+      "Assets/Tests/PlayMode/LivingChronicleRuntimeTests.cs"
+    ],
+    "reviewedLocal..publishedTest": [],
+    "publishedTest..profilerNative": [
+      "Assets/Tests/PlayMode/LivingChronicleRuntimeTests.cs"
+    ]
+  }
+}
