@@ -47,7 +47,7 @@ namespace AreArpg.Core
             if(LifetimeKills>0||Area>10){values[0]=Area==CharacterProgression.NordwechselAct?5:Area>10?4:3;values=values.Concat(new object[]{LifetimeKills}).ToArray();}
             return string.Join(",",values.Select(x=>Convert.ToString(x,CultureInfo.InvariantCulture)));
         }
-        internal static bool TryRead(string token,CharacterProgression p,out CompanionState state)
+        internal static bool TryRead(string token,CharacterProgression p,out CompanionState state, BorderlandMaps borderland = null)
         {
             state=null;var f=token.Split(',');bool legacy=f.Length==22&&f[0]=="1";
             bool journey=f.Length==24&&f[0]=="4"&&p.Journey.Active;
@@ -58,13 +58,21 @@ namespace AreArpg.Core
             if(n[1]<1||n[1]>3||n[2]<0||n[2]>MaximumHealth||(n[1]==3)!=(n[2]==0)||n[3]<0||n[3]>1000||n[4]<0||n[4]>1000||n[5]<2||n[5]>(rift?CharacterProgression.NordwechselAct:journey?12:10)||n[6]<0||n[6]>ulong.MaxValue)return false;
             if(rift && (n[5]!=CharacterProgression.NordwechselAct || n[6]!=0)) return false;
             long positionLimit = journey && n[5] == 11 ? p.Journey.Route.Geometry.PositionLimitMm : journey ? 70000L : 60000L;
+            bool regional = borderland != null && (n[5] == 3 || n[5] == 4);
+            if (regional) positionLimit = 128000;
             bool outerRoute = false;
             for (int i = 7; i <= 10; i++)
             {
                 if (n[i] < -positionLimit || n[i] > positionLimit) return false;
                 if (n[i] < -70000 || n[i] > 70000) outerRoute = true;
             }
-            if (outerRoute)
+            if (regional)
+            {
+                for (int i = 7; i <= 9; i += 2)
+                    if (!BorderlandMaps.InCore((long)n[i], (long)n[i + 1]) &&
+                        !borderland.CanStand((int)n[5], (long)n[i], (long)n[i + 1])) return false;
+            }
+            else if (outerRoute)
             {
                 // A waiting hunter can remain on a previous route run. Check that run against the retained map.
                 var layout = (ulong)n[6] == p.Journey.RouteSeed ? p.Journey.Route.Geometry :
@@ -106,14 +114,14 @@ namespace AreArpg.Core
             string prior=body+"|"+HashText(body).ToString("X16",CultureInfo.InvariantCulture);
             return "AC18|"+Convert.ToBase64String(Encoding.UTF8.GetBytes(prior))+"|"+Companion.Token();
         }
-        private static bool TryLoadCompanion(string saved,WeaponMasteryState restoring,out CharacterProgression progress)
+        private static bool TryLoadCompanion(string saved,WeaponMasteryState restoring,out CharacterProgression progress, BorderlandMaps borderland = null)
         {
             progress=null;var f=saved.Split('|');if(f.Length!=4||f[3]!=HashText(string.Join("|",f,0,3)).ToString("X16",CultureInfo.InvariantCulture))return false;
             try
             {
                 byte[] bytes=Convert.FromBase64String(f[1]);if(Convert.ToBase64String(bytes)!=f[1])return false;
                 string inner=new UTF8Encoding(false,true).GetString(bytes);
-                if(!inner.StartsWith("AC17|",StringComparison.Ordinal)||!TryLoadRestoring(inner,restoring,out var p)||!CompanionState.TryRead(f[2],p,out var c))return false;
+                if(!inner.StartsWith("AC17|",StringComparison.Ordinal)||!TryLoadRestoring(inner,restoring,out var p,borderland: borderland)||!CompanionState.TryRead(f[2],p,out var c,borderland))return false;
                 p.Companion=c;progress=p;return true;
             }
             catch(Exception e) when(e is FormatException||e is ArgumentException||e is OverflowException){return false;}

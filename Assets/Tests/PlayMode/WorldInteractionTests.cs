@@ -176,6 +176,64 @@ namespace AreArpg.PlayMode.Tests
         }
 
         [UnityTest]
+        public IEnumerator PublishedRoadAndMillOuterGroundUsesRealSlotsAndColdResume()
+        {
+            _runtime.enabled = false;
+            EnterVillageAfterScene();
+            StandNearWorldNpc(Game.Npcs.Find(n => n.Id == 0));
+            Assert.IsTrue(Game.ActOnHunger(HungerAction.HearIlyan).Accepted);
+            MoveStory(0, ArenaSimulation.PassageZmm);
+            TravelStory();
+            string lastLegacySave = PlayerPrefs.GetString(_keys[0]);
+            foreach (int act in new[] { 3, 4 })
+            {
+                Assert.AreEqual(act, Game.Progression.EntryAct);
+                Assert.IsNotNull(Game.RegionalMap);
+                long lane = 0;
+                bool found = false;
+                for (long x = -20000; x <= 20000 && !found; x += 2000)
+                {
+                    found = true;
+                    for (long z = -21000; z >= -82000; z -= 250)
+                        if (!Game.CanStand(x, z)) { found = false; break; }
+                    if (found) lane = x;
+                }
+                Assert.IsTrue(found);
+                MoveStory(lane, -21000);
+                foreach (int z in new[] { -41000, -61000, -81000 }) MoveStory(lane, z);
+                CallWorldInteraction("UpdatePresentation", 1f);
+                var hero = (Transform)WorldRuntimeField("_hero");
+                var terrain = Find("WorldForge_" + (act == 3 ? RegionNetwork.Aschenstrasse : RegionNetwork.AlteMuehle));
+                Assert.IsNotNull(terrain);
+                var collider = terrain.AddComponent<MeshCollider>();
+                collider.sharedMesh = terrain.GetComponent<MeshFilter>().sharedMesh;
+                Physics.SyncTransforms();
+                Assert.IsTrue(collider.Raycast(new Ray(hero.position + 40f * Vector3.up, Vector3.down), out var hit, 90f));
+                Assert.That(hero.position.y - 1.05f, Is.EqualTo(hit.point.y).Within(.003f));
+                Assert.Greater(hit.point.y, 0f);
+                var save = typeof(ArenaRuntime).GetMethod("SaveCharacter", Flags, null, System.Type.EmptyTypes, null);
+                save.Invoke(_runtime, null);
+                long xAtSave = Game.PlayerXmm, zAtSave = Game.PlayerZmm;
+                string regional = PlayerPrefs.GetString(_keys[2]);
+                Assert.That(regional, Does.StartWith("AC23|1|"));
+                Assert.AreEqual(lastLegacySave, PlayerPrefs.GetString(_keys[0]));
+                yield return ReloadEntryCheckpoint();
+                Assert.AreEqual(xAtSave, Game.PlayerXmm);
+                Assert.AreEqual(zAtSave, Game.PlayerZmm);
+                Assert.AreEqual(regional, Game.Progression.SaveString());
+                for (long z = zAtSave + 15000; z < -21000; z += 15000) MoveStory(lane, z);
+                MoveStory(lane, -21000); MoveStory(0, -21000);
+                if (act == 3)
+                {
+                    MoveStory(ArenaSimulation.AshRoadBandageXmm, ArenaSimulation.AshRoadBandageZmm - 1300);
+                    Assert.IsTrue(Game.ActOnHunger(HungerAction.InspectTrail).Accepted);
+                    MoveStory(0, ArenaSimulation.PassageZmm);
+                    TravelStory();
+                }
+            }
+        }
+
+        [UnityTest]
         public IEnumerator MillShortcutOpensAfterTheBedsAndSavesTheVillageReturn()
         {
             EnterVillageAfterScene();

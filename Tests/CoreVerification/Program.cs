@@ -87,6 +87,7 @@ internal static class Program
             PracticeRuleTests.Run(Require);
             EntryJourneyTests.Run(Require);
             HungerJourneyTests.Run(Require);
+            BorderlandVisitTests.Run(Require);
             AuthoredHungerTests.Run(Require);
             HunterEncounterTests.Run(Require);
             RoadReportTests.Run(Require);

@@ -14,9 +14,9 @@ namespace AreArpg.PlayMode.Tests
     [Category("RuntimeFlow")]
     public sealed partial class EntryJourneyRuntimeTests
     {
-        private readonly string[] _keys = { "ARE_ARPG_entry_v1", "ARE_ARPG_entry_v1_backup" };
-        private readonly string[] _saved = new string[2];
-        private readonly bool[] _had = new bool[2];
+        private readonly string[] _keys = { "ARE_ARPG_entry_v1", "ARE_ARPG_entry_v1_backup", "ARE_ARPG_entry_v1_regional_v1", "ARE_ARPG_entry_v1_regional_v1_backup" };
+        private readonly string[] _saved = new string[4];
+        private readonly bool[] _had = new bool[4];
         private Scene _previous, _scene;
         private ArenaRuntime _runtime;
         private GameObject[] _previousRoots;

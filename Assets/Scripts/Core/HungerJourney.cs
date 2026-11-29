@@ -20,7 +20,7 @@ namespace AreArpg.Core
         internal void ChooseHungerSupply(HungerChoice choice) { SupplyChoice = choice; }
 
         /// <summary>Change only the cloned entry checkpoint for a validated adjacent passage.</summary>
-        internal void TravelHunger(int act, bool fromNorth) { EntryAct = act; EntryFromNorth = fromNorth; Road.ResumePlayer = false; Investigation.RestartPlayer(); Woodland.RestartPlayer(); if (act >= 5 && act <= 7) Investigation.Active = true; if (act == 2) ArriveInVillage(); }
+        internal void TravelHunger(int act, bool fromNorth) { RegionalPose = "-"; EntryAct = act; EntryFromNorth = fromNorth; Road.ResumePlayer = false; Investigation.RestartPlayer(); Woodland.RestartPlayer(); if (act >= 5 && act <= 7) Investigation.Active = true; if (act == 2) ArriveInVillage(); }
 
         // Story gates are also used when the region network is projected after a return to the village.
         internal bool CanAdvanceHungerFrom(int act)

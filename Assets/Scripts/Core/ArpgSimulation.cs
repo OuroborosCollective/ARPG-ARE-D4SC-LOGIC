@@ -293,6 +293,7 @@ namespace AreArpg.Core
                 if (InWoodlandRegion) { InitializeWoodland(); BindForge(); return; }
                 InitializeRoadEncounter();
                 InitializeInvestigation();
+                InitializeBorderlandVisit();
                 if (InDungeon)
                 {
                     CurrentTick = Progression.Dungeon.Tick;
@@ -663,6 +664,7 @@ namespace AreArpg.Core
             }
             if (InKilnYard) return CanStandInKilnYard(x, z);
             if (InCourt) return CourtLayout.CanStand(x, z);
+            if (RegionalMap != null) return _journeyMaps.Borderland.CanStand(Progression.EntryAct, x, z);
             if (x < -ArenaLimitMm || x > ArenaLimitMm || z < -ArenaLimitMm || z > ArenaLimitMm) return false;
             if (InDungeon) return Progression.Dungeon.Current.Layout.CanStand(x, z) && (z <= 21000 || DungeonForwardOpen);
             if (Progression.EntryAct == 2) return EntryWorldLayout.CanStand(x, z);
@@ -718,6 +720,7 @@ namespace AreArpg.Core
             if (GameOver) { StepRoadEncounter(); SaveInvestigationPlayer(); SaveDungeonPlayer(); SaveWoodlandPlayer(); return; }
             if (CombatV2) { AdvanceCombatBeforeMove(); MovePlayerV2(); }
             else MovePlayer();
+            if (RegionalMap != null && !BorderlandMaps.InCore(PlayerXmm, PlayerZmm)) Progression.BorderlandUsed = true;
             StepFreight();
             CalmVillagers();
             StepNpcs();
@@ -1007,6 +1010,7 @@ namespace AreArpg.Core
         public ulong ComputeWorldHash()
         {
             ulong h = 14695981039346656037UL;
+            if (Progression.BorderlandUsed) { Mix(ref h, BorderlandMaps.RoadHash); Mix(ref h, BorderlandMaps.MillHash); }
             Mix(ref h, CurrentTick); Mix(ref h, _rng.S0); Mix(ref h, _rng.S1);
             byte[] depthBytes = CryptDepth.ToByteArray();
             Mix(ref h, (ulong)depthBytes.Length);

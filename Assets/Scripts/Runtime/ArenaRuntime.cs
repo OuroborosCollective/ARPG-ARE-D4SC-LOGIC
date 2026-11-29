@@ -19,7 +19,9 @@ namespace AreArpg.UnityClient
             if (Resources.Load<TextAsset>("ARE/GearBanks/glut") == null) return LootCatalog.Version2;
             return Resources.Load<TextAsset>("ARE/GearBanks/schwarz") != null ? LootCatalog.Version4 : LootCatalog.Version3;
         }
-        private string CharacterSaveKey { get { return _entryProfile ? "ARE_ARPG_entry_v1" : "ARE_ARPG_character_ac1"; } }
+        private bool _regionalSaveSlot;
+        private string LegacyCharacterKey => _entryProfile ? "ARE_ARPG_entry_v1" : "ARE_ARPG_character_ac1";
+        private string CharacterSaveKey => _regionalSaveSlot ? LegacyCharacterKey + "_regional_v1" : LegacyCharacterKey;
         private string CharacterBackupKey { get { return CharacterSaveKey + "_backup"; } }
         private const int CatchUpLimit = 5;
         private const float TickSeconds = ArenaSimulation.TickMs / 1000f;
@@ -91,6 +93,8 @@ namespace AreArpg.UnityClient
             try { _journeyMaps=LoadJourneyMaps(); }
             catch (Exception e) when(e is FormatException || e is ArgumentException) { Debug.LogError("Journey map validation failed: "+e.Message); }
             CharacterProgression saved;
+            // An older player can continue its last compatible checkpoint without overwriting a regional visit.
+            _regionalSaveSlot = PlayerPrefs.HasKey(LegacyCharacterKey + "_regional_v1") || PlayerPrefs.HasKey(LegacyCharacterKey + "_regional_v1_backup");
             bool hadSave = !string.IsNullOrEmpty(PlayerPrefs.GetString(CharacterSaveKey, "")) ||
                 !string.IsNullOrEmpty(PlayerPrefs.GetString(CharacterBackupKey, ""));
             if (!TryLoadCharacter(out saved))
@@ -142,7 +146,8 @@ namespace AreArpg.UnityClient
             // journey checkpoint that validates against the bound map catalog. An older backup would silently drop
             // journey progress and later overwrite it.
             bool journeyCheckpoint = CharacterProgression.MayHoldJourneyProgress(primary);
-            if ((!journeyCheckpoint || CharacterProgression.MayHoldJourneyProgress(backup)) &&
+            if ((!primary.StartsWith("AC23|", StringComparison.Ordinal) || backup.StartsWith("AC23|", StringComparison.Ordinal)) &&
+                (!journeyCheckpoint || CharacterProgression.MayHoldJourneyProgress(backup)) &&
                 CharacterProgression.TryLoad(backup, _journeyMaps, out saved)) return true;
             saved = null;
             return false;
@@ -175,12 +180,13 @@ namespace AreArpg.UnityClient
         private void SaveCharacter(CharacterProgression progress)
         {
             if (_storageFault || progress == null) return;
+            string next = progress.SaveString();
+            if (next.StartsWith("AC23|", StringComparison.Ordinal)) _regionalSaveSlot = true;
             string primary = PlayerPrefs.GetString(CharacterSaveKey, "");
             string backup = PlayerPrefs.GetString(CharacterBackupKey, "");
             bool rotate = CharacterProgression.TryLoad(primary, _journeyMaps, out _);
             if (rotate)
                 PlayerPrefs.SetString(CharacterBackupKey, primary);
-            string next = progress.SaveString();
             PlayerPrefs.SetString(CharacterSaveKey, next);
             PlayerPrefs.Save();
             string persisted = PlayerPrefs.GetString(CharacterSaveKey, "");
@@ -1113,6 +1119,7 @@ namespace AreArpg.UnityClient
             if(_game.InJourney)_game.RestartJourneyPlayer();
             else
             {
+                _game.RestartBorderlandPlayer();
                 _game.Progression.Road.RestartPlayer();
                 _game.Progression.Investigation.RestartPlayer();
                 _game.Progression.Woodland.RestartPlayer();

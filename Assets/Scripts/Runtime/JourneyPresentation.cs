@@ -21,7 +21,11 @@ namespace AreArpg.UnityClient
             if(alternative!=null)maps.Add(ForgedWorldMap.FromBytes(alternative.bytes));
             var wide = Resources.Load<TextAsset>("ARE/JourneyMaps/Wald_256_731906");
             if (wide != null) maps.Insert(0, ForgedWorldMap.FromBytes(wide.bytes));
-            return new JourneyMapCatalog(maps.ToArray());
+            var road = Resources.Load<TextAsset>("ARE/RegionalMaps/" + RegionNetwork.Aschenstrasse);
+            var mill = Resources.Load<TextAsset>("ARE/RegionalMaps/" + RegionNetwork.AlteMuehle);
+            var borderland = road != null && mill != null ?
+                new BorderlandMaps(ForgedWorldMap.FromBytes(road.bytes), ForgedWorldMap.FromBytes(mill.bytes)) : null;
+            return new JourneyMapCatalog(borderland, maps.ToArray());
         }
         private HungerAction[] JourneyActions()
         {

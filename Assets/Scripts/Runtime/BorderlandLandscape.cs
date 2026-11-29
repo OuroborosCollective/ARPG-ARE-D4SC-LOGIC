@@ -12,15 +12,19 @@ namespace AreArpg.UnityClient
         private Mesh _pine;
         private Material _foliage;
 
-        public static ForgedWorldMap Build(Transform chapter, string region)
+        public static ForgedWorldMap Build(Transform chapter, string region, ForgedWorldMap map = null)
         {
-            var bytes = Resources.Load<TextAsset>("ARE/RegionalMaps/" + region);
+            if (map == null)
+            {
+                var bytes = Resources.Load<TextAsset>("ARE/RegionalMaps/" + region);
+                if (bytes == null) return null;
+                map = ForgedWorldMap.FromBytes(bytes.bytes);
+            }
             var ground = WorldSurfacePresentation.AshSnow;
-            if (bytes == null || ground == null) return null;
+            if (ground == null) return null;
             var root = new GameObject("WorldForge_" + region);
             root.transform.SetParent(chapter, false);
             var landscape = root.AddComponent<BorderlandLandscape>();
-            var map = ForgedWorldMap.FromBytes(bytes.bytes);
             bool forest = region == RegionNetwork.Waldweg;
             var centre = new Vector2(forest ? 46 : 28, forest ? 58 : 28);
             landscape.BuildTerrain(map, centre, ground);
@@ -30,6 +34,7 @@ namespace AreArpg.UnityClient
 
         private static float Surface(ForgedWorldMap map, Vector2 centre, float x, float z)
         {
+            if (BorderlandMaps.IsRegional(map.ContentHash)) return BorderlandMaps.HeightMm(map, Mathf.RoundToInt(x * 1000), Mathf.RoundToInt(z * 1000)) * .001f;
             float rim = Mathf.Max(Mathf.Abs(x) - centre.x, Mathf.Abs(z) - centre.y);
             return -.37f + Mathf.SmoothStep(0, 1, Mathf.Clamp01(rim / 24f)) *
                 (.35f + map.HeightMm(Mathf.RoundToInt(x * 1000), Mathf.RoundToInt(z * 1000)) * .001f);

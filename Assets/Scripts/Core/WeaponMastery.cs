@@ -249,7 +249,7 @@ namespace AreArpg.Core
             return i > 2 && i < text.Length && text[i] == '|';
         }
 
-        private static bool TryLoadWeaponMastery(string saved, JourneyMapCatalog maps, out CharacterProgression progress)
+        private static bool TryLoadWeaponMastery(string saved, JourneyMapCatalog maps, out CharacterProgression progress, BorderlandMaps borderland = null)
         {
             progress = null;
             if (saved.Length > 64 * 1024 * 1024) return false;
@@ -263,7 +263,7 @@ namespace AreArpg.Core
                 // Read the weapon ranks first: a Vitality rank bought with weapon points raises the maximum health
                 // that the inner checkpoint's saved-health checks compare against.
                 if (inner.StartsWith("AC21|", StringComparison.Ordinal) || !WeaponMasteryState.TryRead(f[2], out var mastery) ||
-                    !TryLoadJourney(inner, maps, mastery, out var p)) return false;
+                    !TryLoadJourney(inner, maps, mastery, out var p, borderland)) return false;
                 p._restoringWeaponMastery = false;
                 if (p.SaveString() != saved) return false;
                 progress = p;

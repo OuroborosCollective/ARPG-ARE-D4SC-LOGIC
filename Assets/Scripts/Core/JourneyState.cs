@@ -162,25 +162,27 @@ namespace AreArpg.Core
         private static string DecodeJourney(string s){var bytes=Convert.FromBase64String(s);if(Convert.ToBase64String(bytes)!=s)throw new FormatException();return new UTF8Encoding(false,true).GetString(bytes);}
         public static bool TryLoad(string saved, JourneyMapCatalog maps, out CharacterProgression progress)
         {
+            if (saved != null && saved.StartsWith("AC23|", StringComparison.Ordinal))
+                return TryLoadBorderland(saved, maps, out progress);
             if (!TryLoadJourney(saved, maps, null, out progress)) return false;
             // The freight and region evidence live outside the nested AC15 story record.
             if (progress.EntryAct != NordwechselAct || progress.HasNordwechselCheckpoint) return true;
             progress = null;
             return false;
         }
-        private static bool TryLoadJourney(string saved,JourneyMapCatalog maps,WeaponMasteryState restoring,out CharacterProgression progress)
+        private static bool TryLoadJourney(string saved,JourneyMapCatalog maps,WeaponMasteryState restoring,out CharacterProgression progress, BorderlandMaps borderland = null)
         {
-            progress=null;if(saved!=null&&saved.StartsWith("AC22|",StringComparison.Ordinal))return restoring==null&&TryLoadSectionContainer(saved,maps,out progress);
-            if(saved!=null&&saved.StartsWith("AC21|",StringComparison.Ordinal))return restoring==null&&TryLoadWeaponMastery(saved,maps,out progress);
-            if(saved==null||!saved.StartsWith("AC20|",StringComparison.Ordinal))return TryLoadRestoring(saved,restoring,out progress);
+            progress=null;if(saved!=null&&saved.StartsWith("AC22|",StringComparison.Ordinal))return restoring==null&&TryLoadSectionContainer(saved,maps,out progress,borderland);
+            if(saved!=null&&saved.StartsWith("AC21|",StringComparison.Ordinal))return restoring==null&&TryLoadWeaponMastery(saved,maps,out progress,borderland);
+            if(saved==null||!saved.StartsWith("AC20|",StringComparison.Ordinal))return TryLoadRestoring(saved,restoring,out progress,borderland: borderland);
             if(saved.Length>64*1024*1024)return false;
             var f=saved.Split('|');if(f.Length!=5||f[4]!=HashText(string.Join("|",f,0,4)).ToString("X16",CultureInfo.InvariantCulture))return false;
             try
             {
                 string inner=DecodeJourney(f[1]);
-                if(!inner.StartsWith("AC19|",StringComparison.Ordinal)||!TryLoadRestoring(inner,restoring,out var p)||p.Companion.HasJoined||!JourneyState.TryRead(DecodeJourney(f[2]),maps,p,out var j))return false;
+                if(!inner.StartsWith("AC19|",StringComparison.Ordinal)||!TryLoadRestoring(inner,restoring,out var p,borderland: borderland)||p.Companion.HasJoined||!JourneyState.TryRead(DecodeJourney(f[2]),maps,p,out var j))return false;
                 p.Journey=j;string c=DecodeJourney(f[3]);
-                if(c!="-"){if(!CompanionState.TryRead(c,p,out var companion))return false;p.Companion=companion;}
+                if(c!="-"){if(!CompanionState.TryRead(c,p,out var companion,borderland))return false;p.Companion=companion;}
                 if(p.SaveString()!=saved)return false;
                 progress=p;return true;
             }
