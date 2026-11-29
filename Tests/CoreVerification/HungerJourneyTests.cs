@@ -90,8 +90,30 @@ internal static class HungerJourneyTests
             Move(road, 0, 24000); mill = road.TryTraversePassage();
             Move(mill, 0, 5000); Move(mill, -4000, 5000);
             check(mill.HungerShelterPatients == 2, "hunger-one-missing-on-return-" + decision);
+            Move(mill, -4000, 14400); Move(mill, -14500, 14400);
+            string beforeBeds = mill.Progression.SaveString();
+            check(TakeMillShortcut(mill) == null && mill.Progression.SaveString() == beforeBeds,
+                "mill-shortcut-locked-until-empty-beds-" + decision);
+            Move(mill, -4000, 14400); Move(mill, -4000, 5000);
             check(mill.ActOnHunger(HungerAction.InspectBeds).Accepted && mill.Progression.HungerStage == 4, "hunger-missing-patients-discovered-" + decision);
             check(CharacterProgression.TryLoad(mill.Progression.SaveString(), out _), "hunger-final-checkpoint-loadable");
+            check(TakeMillShortcut(mill) == null, "mill-shortcut-requires-local-contact-" + decision);
+            Move(mill, -4000, 14400); Move(mill, -14500, 14400);
+            string completedMill = mill.Progression.SaveString();
+            var shortcut = TakeMillShortcut(mill);
+            check(shortcut != null && shortcut.Progression.EntryAct == 2 && shortcut.Progression.HungerStage == 4 &&
+                  shortcut.Progression.SupplyChoice == mill.Progression.SupplyChoice,
+                "mill-shortcut-returns-directly-to-village-" + decision);
+            check(mill.TryTraversePassage() == null && mill.Progression.SaveString() == completedMill &&
+                  shortcut.Progression.Social.Provisions == mill.Progression.Social.Provisions &&
+                  shortcut.PlayerHealth == mill.PlayerHealth && shortcut.Resource == mill.Resource && !shortcut.AtAnyPassage,
+                "mill-shortcut-preserves-origin-and-resources-" + decision);
+            string villageSave = shortcut.Progression.SaveString();
+            var reloadedVillage = Load(villageSave);
+            check(reloadedVillage.SaveString() == villageSave && reloadedVillage.EntryAct == 2 &&
+                  reloadedVillage.HungerStage == 4 && reloadedVillage.SupplyChoice == mill.Progression.SupplyChoice,
+                "mill-shortcut-destination-reloads-" + decision);
+            Move(mill, 0, 14400);
             Move(mill, 0, 5000); Move(mill, 0, 24000);
             check(mill.TryTraversePassage()?.Progression.EntryAct == 5, "hunger-missing-patients-open-store-passage");
             foreach (string invalid in new[] { "1,5,0,4,1", "1,4,1,3,0", "1,4,0,1,0", "1,3,0,2,2", "1,2,0,4,0", "1,02,0,3,0", "2,2,0,3,0" })
@@ -107,6 +129,9 @@ internal static class HungerJourneyTests
         string empty = p.Progression.SaveString();
         check(!p.ActOnHunger(HungerAction.Replace).Accepted && empty == p.Progression.SaveString(), "hunger-insufficient-rations-atomic");
     }
+
+    private static ArenaSimulation TakeMillShortcut(ArenaSimulation mill) =>
+        (ArenaSimulation)typeof(ArenaSimulation).GetMethod("TryTraverseMillShortcut")?.Invoke(mill, null);
 
     /// <summary>Establish a village through the real kill, pickup and entry transition, using explicit enemy fixtures.</summary>
     private static ArenaSimulation Village()
