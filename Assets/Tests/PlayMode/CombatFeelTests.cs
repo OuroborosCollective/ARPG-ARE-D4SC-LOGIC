@@ -182,31 +182,31 @@ namespace AreArpg.PlayMode.Tests
             Assert.IsFalse(visual.activeSelf, "The resumed motion, rest and sink must finish.");
         }
 
-        /// <summary>Review fix: the hero keeps facing its target during the action even while movement continues.</summary>
+        /// <summary>The retained legacy instant attack uses its original finite facing hold while movement continues.</summary>
         [UnityTest]
         public IEnumerator TargetFacingHoldsWhileRunningDuringTheAction()
         {
-            if (string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("ARE_ENTRY_EVIDENCE_DIR")))
-                Assert.Ignore("Requires the reviewed private character and animation overlay");
-            UseDeviceFrameClock();
-            var target = Game.Monsters.Find(m => !m.IsDead);
-            foreach (var other in Game.Monsters) if (other != target) { other.Xmm = 20000; other.Zmm = 20000; }
-            target.Xmm = target.PreviousXmm = Game.PlayerXmm; target.Zmm = target.PreviousZmm = Game.PlayerZmm + 900; target.Health = 100000;
-            var hero = Find("Wanderer").transform;
-            var previousX = typeof(ArenaSimulation).GetProperty("PrevPlayerXmm");
-            yield return null;
-            for (int i = 0; i < Game.Cooldowns.Length; i++) Game.Cooldowns[i] = 0;
-            typeof(ArenaRuntime).GetMethod("RouteHudControl", Flags).Invoke(_runtime, new object[] { ArenaHudControl.Skill0 });
+            _runtime.enabled = false;
+            var progression = CharacterProgression.CreateEntryProfile();
+            typeof(ArenaRuntime).GetMethod("InstallNewRun", Flags).Invoke(_runtime,
+                new object[] { new ArenaSimulation(71, progression, 1, LootCatalog.Version1, NativeJourneyMaps), "Kampfversion 1" });
+            Assert.IsFalse(Game.CombatV2, "Use the real legacy profile; do not turn a v2 action backwards into v1.");
+            var hero = ArrangeFacingEncounter(true);
+            long initialX = Game.PlayerXmm;
+            _runtime.enabled = true;
+            RouteFacingControl(ArenaHudControl.Skill0);
+            for (int frame = 0; frame < 4 && Game.Cooldowns[0] == 0; frame++) yield return null;
+            Assert.Greater(Game.Cooldowns[0], 0, "The legacy skill was accepted by the runtime input queue.");
             float start = Time.time; float duringAction = -1f, afterAction = -1f;
             while (Time.time - start < .8f)
             {
-                previousX.SetValue(Game, Game.PlayerXmm - 600); // keep presenting an eastward run
                 yield return null;
                 float north = Vector3.Dot(hero.forward, Vector3.forward), east = Vector3.Dot(hero.forward, Vector3.right);
                 if (Time.time - start > .15f && Time.time - start < .35f) duringAction = Mathf.Max(duringAction, north);
                 if (Time.time - start > .6f) afterAction = Mathf.Max(afterAction, east);
             }
-            Debug.Log("COMBAT_FACING duringAction=" + duringAction.ToString("0.00") + " afterAction=" + afterAction.ToString("0.00"));
+            Assert.Greater(Game.PlayerXmm, initialX, "The scene must contain real accepted eastward movement.");
+            Debug.Log("COMBAT_FACING_LEGACY duringAction=" + duringAction.ToString("0.00") + " afterAction=" + afterAction.ToString("0.00"));
             Assert.Greater(duringAction, .8f, "While its action plays the running hero faces the accepted target");
             Assert.Greater(afterAction, .8f, "After the action the hero faces its movement again");
         }
