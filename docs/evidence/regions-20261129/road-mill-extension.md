@@ -1,6 +1,6 @@
 # Road and mill traversal, issue #70
 
-The historic hunt, supply branches, return passages and mill shortcut are covered by the regional progression tests. The remaining work is to let the player walk into the terrain outside the current 54 m square, save there, quit and continue.
+The road and the mill now join their historical 54 m square to their published 256 m WorldForge terrain. The original quest triggers, encounter, passages and shortcut keep their coordinates.
 
 ## Published map data
 
@@ -18,12 +18,16 @@ At baseline `32b771b32049aa4f63ab8384a88f800a13bbb1a6`, `JourneyWorldAuthoring.B
 | Baked arrival Z coordinate | −116 m | −116 m |
 | Baked height at the coordinates of the existing mill shortcut | 2,931 mm | 3,810 mm |
 
-These are sampled map queries. They do not measure connectivity or establish that the running game admits those positions. The existing return gate is at −24 m. The current `ArenaSimulation.CanStand` rejects outer positions in both acts. Unity’s `GroundHeight` returns zero there, and `BorderlandLandscape.Surface` uses a separate float blend around the foreground.
+These measurements compare the baseline collision data. The joined layout keeps every original standable point in the central square. Beyond it, the published walkability and blocking obstacles decide movement. The central height stays zero up to the 28 m seam. The actor and rendered ground share the same 4 m triangles and integer interpolation across the outer terrain.
 
-## Save and migration work
+## Checkpoint behavior
 
-1. Load immutable road and mill maps into a region catalog before primary and backup checkpoint validation. Bind region ID, format revision and published map hash. The current journey catalog requires cave, treasure and rest anchors. These regional maps provide arrival, centre, onward, east and west. Keep each catalog’s contract.
-2. Retain the original story collision, spawns and triggers across the historic core. For the outer area use the published walkability and blocking obstacles, including player clearance. Sample the same boundary height field for the rendered walking surface and characters. Prove continuous routes across the seam in both directions. Preserve the original encounter path inside the central square. `StepRoadEncounter` currently moves a pursuing bear directly toward its target, so outlying targets and committed attacks need geometry validation.
-3. Introduce a versioned regional-visit checkpoint. AC10’s `HunterEncounter.TryRead` admits only ±27 m for the hero, bear, committed strike and traveler. It captures the hero only after the encounter starts. The mill normally restores to its entrance, and the AC18 companion reader caps both poses at ±60 m in these two acts. Regional coordinates and their actors require map identity before accepting them. Verify hero, companion, combat state and RNG together. Preserve the historical save bytes while the new state is unused.
-4. Specify downgrade behavior before writing external positions. AC22 preserves unknown sections while an older reader uses the inner checkpoint. A new section alone can therefore load the wrong pose silently. Exercise last-compatible save retention and version recognition with the historical reader. A reader lacking the referenced bytes must preserve the saved slot and its backup.
-5. Exercise the primary slot, backup, area re-entry, pause, application restart and following or waiting companion at outer coordinates in Unity. Replay the same input/tick stream after restoration. Check all three mill supply choices, the physical return and shortcut, the hunter encounter, old checkpoint bytes, a wrong map hash, blocked outer paths and positions beyond the 256 m bounds. Keep #70 open until a revision containing that movement and save path passes these checks.
+A character’s first trip into the outer terrain activates AC23 region revision 1. Its header binds both content hashes before the reader validates positions. Missing maps, a different revision or an invalid outer position prevent loading. The inner road encounter still owns its bear, the social ledger owns its recorded consequences and the companion keeps its status and area. The regional visit records the local player's current and prior position, health, resource, facing, movement, tick and deterministic RNG. A resumed fight starts at rest. Characters whose movements stay inside the legacy floor continue to use their existing format.
+
+The Unity entry profile stores active AC23 saves under `ARE_ARPG_entry_v1_regional_v1` and its `_backup` key. An older installation can still read its last compatible `ARE_ARPG_entry_v1` checkpoint. A newer installation gives the regional slots priority. A map-validation failure leaves both progress histories available for recovery.
+
+## Verification
+
+`BorderlandVisitTests.Run` uses the resources listed above and the normal Core input and travel paths. It visits both sites beyond 120 m and compares world hashes before and after a cold read and for each of the next 40 ticks. It exercises a rescued hunter following beyond 90 m, dismissal, a return to the village and an offsite reload with the hunter still waiting. It saves during a real dodge and checks that player and companion health and bear death persist with no action in flight. Negative cases resign the checkpoint after changing the map identity or placing the actor against the blocked edge.
+
+`PublishedRoadAndMillOuterGroundUsesRealSlotsAndColdResume` is the Unity PlayMode acceptance case. It traverses both sites, casts a ray against the rendered ground mesh, compares the hero's ground height, writes the application’s PlayerPrefs slot, recreates AshenEntry and checks the restored coordinates and retained legacy slot. The integrated revision's Unity XML records its execution result.

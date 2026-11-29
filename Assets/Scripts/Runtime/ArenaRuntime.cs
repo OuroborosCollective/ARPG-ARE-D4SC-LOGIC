@@ -136,17 +136,18 @@ namespace AreArpg.UnityClient
             saved = null;
             string primary = PlayerPrefs.GetString(CharacterSaveKey, "");
             string backup = PlayerPrefs.GetString(CharacterBackupKey, "");
-            if (string.IsNullOrEmpty(primary) && string.IsNullOrEmpty(backup))
+            if (!_regionalSaveSlot && string.IsNullOrEmpty(primary) && string.IsNullOrEmpty(backup))
             {
                 saved = _entryProfile ? CharacterProgression.CreateEntryProfile() : new CharacterProgression();
                 return true;
             }
-            if (CharacterProgression.TryLoad(primary, _journeyMaps, out saved)) return true;
+            if ((!_regionalSaveSlot || primary.StartsWith("AC23|", StringComparison.Ordinal)) &&
+                CharacterProgression.TryLoad(primary, _journeyMaps, out saved)) return true;
             // A failed journey checkpoint (AC20, also inside an AC21 weapon-skill wrapper) may only fall back to another
             // journey checkpoint that validates against the bound map catalog. An older backup would silently drop
             // journey progress and later overwrite it.
             bool journeyCheckpoint = CharacterProgression.MayHoldJourneyProgress(primary);
-            if ((!primary.StartsWith("AC23|", StringComparison.Ordinal) || backup.StartsWith("AC23|", StringComparison.Ordinal)) &&
+            if ((!_regionalSaveSlot || backup.StartsWith("AC23|", StringComparison.Ordinal)) &&
                 (!journeyCheckpoint || CharacterProgression.MayHoldJourneyProgress(backup)) &&
                 CharacterProgression.TryLoad(backup, _journeyMaps, out saved)) return true;
             saved = null;

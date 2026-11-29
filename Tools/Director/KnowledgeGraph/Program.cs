@@ -55,7 +55,7 @@ internal static class Program
             var maps = mapIndex >= 0 ? ReadMaps(args, mapIndex) : null;
             int argumentCount = mapIndex >= 0 ? mapIndex : args.Length;
             if (!CharacterProgression.TryLoad(token, maps, out var progression))
-                throw new InvalidDataException("Save failed Core validation. Journey saves require their original --map inputs.");
+                throw new InvalidDataException("Save failed Core validation. Journey and regional checkpoints require their original --map inputs.");
             if (progression.Social.Forge == null)
                 throw new InvalidDataException("This save has no canonical Forge archive.");
 
@@ -97,6 +97,14 @@ internal static class Program
                 throw new InvalidDataException("Map exceeds the 4 MiB inspection limit.");
             maps[i] = ForgedWorldMap.FromBytes(File.ReadAllBytes(path));
         }
-        return new JourneyMapCatalog(maps);
+        var regional = maps.Where(map => BorderlandMaps.IsRegional(map.ContentHash)).ToArray();
+        BorderlandMaps borderland = null;
+        if (regional.Length != 0)
+        {
+            var road = regional.SingleOrDefault(map => map.ContentHash == BorderlandMaps.RoadHash);
+            var mill = regional.SingleOrDefault(map => map.ContentHash == BorderlandMaps.MillHash);
+            borderland = new BorderlandMaps(road, mill);
+        }
+        return new JourneyMapCatalog(borderland, maps.Where(map => !BorderlandMaps.IsRegional(map.ContentHash)).ToArray());
     }
 }

@@ -221,6 +221,17 @@ namespace AreArpg.PlayMode.Tests
                 Assert.AreEqual(xAtSave, Game.PlayerXmm);
                 Assert.AreEqual(zAtSave, Game.PlayerZmm);
                 Assert.AreEqual(regional, Game.Progression.SaveString());
+                if (act == 4)
+                {
+                    Game.SetMoveInput(0, 10000); Game.Step();
+                    save.Invoke(_runtime, null);
+                    Assert.AreEqual(regional, PlayerPrefs.GetString(_keys[3]));
+                    PlayerPrefs.SetString(_keys[2], "AC23|broken");
+                    PlayerPrefs.Save();
+                    yield return ReloadEntryCheckpoint();
+                    Assert.AreEqual(regional, Game.Progression.SaveString(), "An intact regional backup restores the previous outer pose.");
+                    Assert.AreEqual(lastLegacySave, PlayerPrefs.GetString(_keys[0]));
+                }
                 for (long z = zAtSave + 15000; z < -21000; z += 15000) MoveStory(lane, z);
                 MoveStory(lane, -21000); MoveStory(0, -21000);
                 if (act == 3)

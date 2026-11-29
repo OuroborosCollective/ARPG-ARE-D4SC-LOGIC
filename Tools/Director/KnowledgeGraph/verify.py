@@ -36,6 +36,10 @@ def main(dll, evidence_dir=None):
     run(road, "export", sha="0" * 40, expected=2)
     run(journey, "export", expected=2)
     assert json.loads(run(journey, "export", "--map", *maps))["SourceRevision"] == revision
+    regional = Path("Assets/Resources/ARE/RegionalMaps")
+    regional_maps = [regional / name for name in ("region.aschenstrasse.v1.bytes", "region.alte-muehle.v1.bytes")]
+    assert run(road, "export", "--map", *maps, *regional_maps) == export
+    run(road, "export", "--map", *maps, regional_maps[0], expected=2)
     callers = json.loads(run("callers", "AreArpg.Core.SocialLedger.DonateCampRation"))
     assert any(row["Caller"] == "M:AreArpg.Core.ArenaSimulation.DonateCampRation" and
                row["Callee"] == "M:AreArpg.Core.SocialLedger.DonateCampRation(System.Int32)"

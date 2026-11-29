@@ -78,3 +78,5 @@ dotnet "$inspector_dll" "$revision" verify-camp camp-replay.json "$expected_sha2
 ```
 
 Readback first checks the supplied bytes against the pinned SHA-256 and then executes the pilot again. The reconstructed receipt must match byte for byte. The Core CI job exercises both cases of tampering (a wrong pin and a modified world hash with its digest recomputed) and archives the exact inspector binary and its dependencies, the receipt, its digest and the successful independent-process readback for its Git SHA and run attempt. This evidence covers the managed Core scenario. It confers no Unity, Android or deployed-broker status.
+
+An AC23 roadside checkpoint also requires the matching road and mill bakes. Add `Assets/Resources/ARE/RegionalMaps/region.aschenstrasse.v1.bytes` and `Assets/Resources/ARE/RegionalMaps/region.alte-muehle.v1.bytes` to the journey map files after `--map`. The same Core loader verifies their published hashes and the saved position.
