@@ -33,7 +33,7 @@ namespace AshenCrypt.WorldForge.EditorTools
         }
 
         // Run on a background thread. Only the fixed executable receives the chosen path.
-        public static string Submit(string source)
+        public static string Submit(string source, string ashLicenseEvidence = null)
         {
             if (string.IsNullOrEmpty(source) || !source.StartsWith("/", StringComparison.Ordinal) ||
                 source.Any(char.IsControl))
@@ -42,7 +42,10 @@ namespace AshenCrypt.WorldForge.EditorTools
             if (ext != ".blend" && ext != ".fbx" && ext != ".glb")
                 throw new ArgumentException("Unterstützt werden gepackte .blend, eigenständige .fbx und .glb.");
             if (!File.Exists(source)) throw new FileNotFoundException("Quelldatei fehlt.", source);
-            string stdout = RunCli("submit", source);
+            if (ashLicenseEvidence != null && (!Path.IsPathRooted(ashLicenseEvidence) || !File.Exists(ashLicenseEvidence) ||
+                ashLicenseEvidence.Any(char.IsControl))) throw new ArgumentException("Lokaler Lizenzbeleg fehlt.");
+            string stdout = ashLicenseEvidence == null ? RunCli("submit", source) :
+                RunCli("submit", source, "--ash-license", ashLicenseEvidence);
             if (stdout.Length != 65 || stdout[64] != '\n' || !IsJobId(stdout.Substring(0, 64)))
                 throw new InvalidDataException("Der Blender-Dienst lieferte keine gültige Auftrags-ID.");
             return stdout.Substring(0, 64);
@@ -55,12 +58,11 @@ namespace AshenCrypt.WorldForge.EditorTools
             return id;
         }
 
-        static string RunCli(string command, string argument)
+        static string RunCli(params string[] arguments)
         {
             var info = new ProcessStartInfo(Cli) { UseShellExecute = false, CreateNoWindow = true,
                 RedirectStandardOutput = true, RedirectStandardError = true };
-            info.ArgumentList.Add(command);
-            info.ArgumentList.Add(argument);
+            foreach (string argument in arguments) info.ArgumentList.Add(argument);
             using (var process = Process.Start(info))
             {
                 var output = process.StandardOutput.ReadToEndAsync();

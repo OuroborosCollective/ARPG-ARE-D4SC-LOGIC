@@ -23,3 +23,20 @@ Use the Unity Test Runner’s category filter or append the following arguments 
 | Full PlayMode baseline or regression | `-testPlatform PlayMode` without name or category filters |
 
 The shared entry fixture exercises projections as part of complete scene flows. Its methods retain their existing `PrivateArt`, `PlayerRun` and `Profiling` labels where applicable. For the full-suite timing comparison, keep editor version, test assemblies, explicit-test settings, overlay and renderer fixed. Retain the source SHA, XML duration, case counts and outcomes from both runs.
+
+## Comparing regional camera captures
+
+Run the PlayMode methods `AschepassLandmarksFollowTheRealChapterJourney` (crypt, village, road and mill) or `AschepassStoreAndCryptFollowTheSavedInvestigation` (store and hidden crypt) in the licensed editor at each source revision. Give each run its own private `ASHEN_REGION_OUTPUT` directory and retain its NUnit result XML. Both runs need the regional capture instrumentation and the same private overlay, renderer and camera setup.
+
+With Python 3 and Pillow, compare the two detail-camera frames. Supply the expected full Git SHA and dirty-source SHA256 for each run from the source readback.
+
+```bash
+python3 scripts/forge/compare_region_captures.py muehle "$before_dir" "$after_dir" \
+  --before-xml "$before_xml" --after-xml "$after_xml" \
+  --before-source "$before_identity" --after-source "$after_identity" \
+  --output "$private_directory/mill-comparison"
+```
+
+Use `--roi X Y WIDTH HEIGHT` to measure an image rectangle in pixels from the top left. The output directory contains a private side-by-side PNG with a thresholded difference mask and a JSON report. The report binds source identities, test XML, native manifests, input PNGs, camera and renderer. Within each revision the tool recalculates the native detail-on/off pixel count. Between revisions it measures detail-on versus detail-on, requiring matching recorded camera, renderer, ambient/sun/fog settings, LOD bias, simulation clocks and world hash.
+
+Review lighting, animation, occlusion, material appearance and HUD readability in the actual captures. The tool reports changed pixels and leaves the visual judgment pending. Re-run the offline contract tests with `python3 -m unittest discover -s scripts/forge -p 'test_compare_region_captures.py' -v`.

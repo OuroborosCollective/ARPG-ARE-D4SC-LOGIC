@@ -57,7 +57,20 @@ namespace AreArpg.Core
             var n=new BigInteger[f.Length];for(int i=0;i<n.Length;i++)if(!BigInteger.TryParse(f[i],NumberStyles.AllowLeadingSign,CultureInfo.InvariantCulture,out n[i])||n[i].ToString(CultureInfo.InvariantCulture)!=f[i])return false;
             if(n[1]<1||n[1]>3||n[2]<0||n[2]>MaximumHealth||(n[1]==3)!=(n[2]==0)||n[3]<0||n[3]>1000||n[4]<0||n[4]>1000||n[5]<2||n[5]>(rift?CharacterProgression.NordwechselAct:journey?12:10)||n[6]<0||n[6]>ulong.MaxValue)return false;
             if(rift && (n[5]!=CharacterProgression.NordwechselAct || n[6]!=0)) return false;
-            for(int i=7;i<=10;i++)if(n[i]<-(journey?70000:60000)||n[i]>(journey?70000:60000))return false;
+            long positionLimit = journey && n[5] == 11 ? p.Journey.Route.Geometry.PositionLimitMm : journey ? 70000L : 60000L;
+            bool outerRoute = false;
+            for (int i = 7; i <= 10; i++)
+            {
+                if (n[i] < -positionLimit || n[i] > positionLimit) return false;
+                if (n[i] < -70000 || n[i] > 70000) outerRoute = true;
+            }
+            if (outerRoute)
+            {
+                // A waiting hunter can remain on a previous route run. Check that run against the retained map.
+                var layout = (ulong)n[6] == p.Journey.RouteSeed ? p.Journey.Route.Geometry :
+                    new JourneyRouteLayout(p.Journey.Maps.Resolve(p.Journey.MapHash), (ulong)n[6]);
+                if (!layout.CanStand((long)n[7], (long)n[8]) || !layout.CanStand((long)n[9], (long)n[10])) return false;
+            }
             if(n[11]<0||n[11]>100||n[12]<0||n[12]>3||n[13]<-1||n[13]>int.MaxValue)return false;
             for(int i=14;i<=21;i++)if(n[i]<0)return false;
             if(n[14]!=n[15]+n[16]+n[17]+n[18]||n[21]>p.Social.Forge.ProcessedTicks)return false;

@@ -33,10 +33,15 @@ internal static class Program
         Console.WriteLine("PASS " + name);
     }
 
-    public static int Main()
+    public static int Main(string[] args)
     {
         try
         {
+            if (args.Length != 0)
+            {
+                if (args.Length == 1 && args[0] == "--combat-benchmark") return CombatBenchmark.Run();
+                throw new ArgumentException("Expected no arguments or --combat-benchmark.");
+            }
             TestMath();
             TestReplay();
             TestCollisionAndMovement();

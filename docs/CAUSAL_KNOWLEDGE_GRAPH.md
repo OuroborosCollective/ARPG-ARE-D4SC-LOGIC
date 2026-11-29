@@ -51,7 +51,30 @@ Source inventory uses `32b771b32049aa4f63ab8384a88f800a13bbb1a6`. The PR checks 
 | #99, #155 | Mara's own donation evidence reaches Ilyan at a real village meeting. Speaking to Ilyan reveals the existing claim to the player. | `LivingChronicleTests.RealMeetingAndPlayerKnowledge` now follows the real passages to the road and back after a cold load. It checks one action and one sourced statement. `RoadReportTests` exercises absent, unconscious, obstructed and repeated encounters. | UI display uses the existing `LivingChronicleRuntimeTests` PlayMode case and the Fadenwerk publication |
 | #155 | Per-NPC relationship axes and admitted utility policies respond to sourced knowledge. The Core stores local NPC social state. | `CausalPolicyTests.KnownVersusReported`, `IndirectThreat`, `PersonalCognitionTests.RefutationRestoresIndependentRecall`, `RefutationDoesNotRestoreAnEvictedFact` | The tests cover personal trust and qualified knowledge. No global reputation authority is present in `NpcRelations`. |
 | #155 | Two independently stepped worlds retain the same acquisitions, controller decisions, axes, save bytes and world hashes over 10,000 ticks and two cold loads. | `CausalRegressionTests.TenThousandTickCausalReplay` compares the controller hash, selected action, full decision explanation and all eight player relationship axes every 500 ticks. `CurrentAndHistoricalFormatsStayValid` exercises the supported legacy fixtures. | Legacy snapshots retain the knowledge present when saved |
-| #111 | Source graph, report lineage and immutable assembly inspection | `CausalKnowledgeGraphTests`, the real village report in `LivingChronicleTests`, `Tools/Director/test_assembly_graph.py` and `KnowledgeGraph/verify.py` | Open work includes method/caller index, cross-owner quest and world edges, and independent run/receipt binding. Source metadata alone cannot establish a Unity, Director or controller reaction. |
+| #111 | Source graph, report lineage and immutable assembly inspection | `CausalKnowledgeGraphTests`, the real village report in `LivingChronicleTests`, `Tools/Director/test_assembly_graph.py` and `KnowledgeGraph/verify.py` | The scoped camp replay below observes the quest, heard claim, dialogue key and region, then verifies the result by running the binary again. Unity display and a causal explanation of a particular utility decision remain unverified. |
 | #99, #111 | Query allocations and timings outside the authoritative tick | `Tests/ForgeBenchmark --causal-inspection` runs the real three-NPC village for 10,000 ticks, then profiles graph build, shortest path and visible chronicle, and compares world hash and save bytes after inspection. | Managed CPU measurements; editor display and Android build evidence have separate owners. |
 
 The narrow rule-based advisors at the inventory SHA returned `ABSTAIN` for Core, NPC and persistence, and referred testing to #64. Existing behavior, missing edges and regression coverage were established by inspecting the owners and running the tests.
+
+## Source calls and the observed camp replay
+
+The CLI also accepts the following commands from the repository root.
+
+```sh
+revision=$(git rev-parse HEAD)
+dotnet run --project Tools/Director/KnowledgeGraph -c Release -- "$revision" callers AreArpg.Core.SocialLedger.DonateCampRation
+dotnet run --project Tools/Director/KnowledgeGraph -c Release -- "$revision" observe-camp > camp-replay.json
+sha256sum camp-replay.json
+```
+
+`callers` reads committed C# source under the Core, MemoryForge Core and WorldForge Core roots. The Roslyn compiler from the installed .NET SDK resolves explicit invocations to overload IDs. Row locations identify the caller's file, line and column. This query excludes Unity, runtime reflection and unresolved or indirect dispatch. For instance, passing the qualified ledger donation method locates the simulation's accepted donation path and its separate scripted provisions path. The assembly graph covers the wider Unity assembly boundary.
+
+`observe-camp` starts two rations short in the normal village-entry profile with seed 9902. The harness advances the Core, walks the player up the central lane, follows Mara to donate twice, waits for a real NPC meeting and greets the informed listener. NPC positions, knowledge and decisions come from the running simulation. The command binds the second donation to its journaled quest consequence, direct source knowledge, acquired report, permitted greeting, bound dialogue key, heard chronicle reference and region. It cold-loads the save and checks its bytes and hearing reference. The recorded controller trace describes the listener's last evaluated decision. Attribution of that decision to the donation and Unity's display of the line remain separate proof boundaries.
+
+To check a downloaded receipt, supply its expected digest obtained independently and use the binary that emitted it. Rebuilding from the same source may change the binary digest with a different SDK or toolchain.
+
+```sh
+dotnet "$inspector_dll" "$revision" verify-camp camp-replay.json "$expected_sha256"
+```
+
+Readback first checks the supplied bytes against the pinned SHA-256 and then executes the pilot again. The reconstructed receipt must match byte for byte. The Core CI job exercises both cases of tampering (a wrong pin and a modified world hash with its digest recomputed) and archives the exact inspector binary and its dependencies, the receipt, its digest and the successful independent-process readback for its Git SHA and run attempt. This evidence covers the managed Core scenario. It confers no Unity, Android or deployed-broker status.

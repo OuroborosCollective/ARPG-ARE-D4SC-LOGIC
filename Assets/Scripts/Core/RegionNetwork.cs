@@ -91,7 +91,7 @@ namespace AreArpg.Core
         public bool IsUnlocked(string region, int act)
         {
             var journey = _owner?.Journey;
-            if (region == Reise) return journey?.Active == true || JourneyActive;
+            if (region == Reise) return journey?.Active == true || JourneyActive || _owner?.Freight.Reported == true;
             int floor = Array.IndexOf(JourneyFloors, region);
             if (floor >= 0) return journey?.Active == true && floor < journey.UnlockedDepth;
             int threshold;
@@ -101,7 +101,7 @@ namespace AreArpg.Core
             if (threshold >= 3 && threshold <= 7) return _owner.CanAdvanceHungerFrom(threshold - 1);
             if (region == Waldweg || region == Baerenhoehle || region == Aschenzoll)
                 return _owner.Woodland.Active;
-            return region == Glutklamm && IsVisited(Glutklamm);
+            return region == Glutklamm && (_owner.HasNordwechselEvidence || IsVisited(Glutklamm));
         }
 
         public IEnumerable<string> UnlockedRegions(int act) { return Ordered.Where(r => IsUnlocked(r, act)); }
@@ -146,7 +146,7 @@ namespace AreArpg.Core
         /// <summary>Enter an unlocked region; a cleared region returns its enemies on the next entry.</summary>
         public bool Enter(string region, int act)
         {
-            if (!IsUnlocked(region, act)) return false;
+            if (!IsUnlocked(region, act) || Array.IndexOf(JourneyFloors, region) >= 0) return false;
             var node = Get(region);
             if (node.ReturnPending) { node.ReturnRun++; node.ReturnPending = false; }
             node.Visited = true;
@@ -165,14 +165,23 @@ namespace AreArpg.Core
         /// <summary>True while a cleared region still owes a fresh enemy group to the next entry.</summary>
         public bool EnemiesReturn(string region) { var n = Read(region); return n != null && n.ReturnPending; }
 
-        public bool IsVisited(string region) { var n = Read(region); return n != null && n.Visited; }
-        public bool IsCleared(string region) { var n = Read(region); return n != null && n.Cleared; }
+        private JourneyFloor JourneyFloorFor(string region)
+        {
+            var journey = _owner?.Journey;
+            if (journey?.Active != true) return null;
+            if (region == Reise) return journey.Route;
+            int floor = Array.IndexOf(JourneyFloors, region) + 1;
+            return floor > 0 && floor <= journey.FloorCount ? journey.CaveFloor(floor) : null;
+        }
+
+        public bool IsVisited(string region) => JourneyFloorFor(region)?.Visited ?? (Read(region)?.Visited == true);
+        public bool IsCleared(string region) => JourneyFloorFor(region)?.Cleared ?? (Read(region)?.Cleared == true);
         public int ReturnRun(string region) { var n = Read(region); return n == null ? 0 : n.ReturnRun; }
         public int Events(string region) { var n = Read(region); return n == null ? 0 : n.Events; }
         /// <summary>Only known regions accept an event, so the API cannot create a phantom node.</summary>
         public bool SetEvent(string region, int value)
         {
-            if (value < 0 || Array.IndexOf(Ordered, region) < 0) return false;
+            if (value < 0 || Array.IndexOf(Ordered, region) < 0 || Array.IndexOf(JourneyFloors, region) >= 0) return false;
             Get(region).Events = value;
             return true;
         }
@@ -222,7 +231,7 @@ namespace AreArpg.Core
                 foreach (string entry in top[2].Split(';'))
                 {
                     string[] f = entry.Split(',');
-                    if (f.Length != 4 || Array.IndexOf(Ordered, f[0]) < 0 || net._nodes.ContainsKey(f[0])) return false;
+                    if (f.Length != 4 || Array.IndexOf(Ordered, f[0]) < 0 || Array.IndexOf(JourneyFloors, f[0]) >= 0 || net._nodes.ContainsKey(f[0])) return false;
                     if (f[1].Length != 3 || (f[1][0] != '0' && f[1][0] != '1') || (f[1][1] != '0' && f[1][1] != '1') || (f[1][2] != '0' && f[1][2] != '1')) return false;
                     int run, events;
                     if (!CanonicalInt(f[2], out run) || !CanonicalInt(f[3], out events)) return false;

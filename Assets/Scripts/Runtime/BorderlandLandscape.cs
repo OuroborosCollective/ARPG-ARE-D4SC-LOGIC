@@ -12,11 +12,11 @@ namespace AreArpg.UnityClient
         private Mesh _pine;
         private Material _foliage;
 
-        public static void Build(Transform chapter, string region)
+        public static ForgedWorldMap Build(Transform chapter, string region)
         {
             var bytes = Resources.Load<TextAsset>("ARE/RegionalMaps/" + region);
             var ground = WorldSurfacePresentation.AshSnow;
-            if (bytes == null || ground == null) return;
+            if (bytes == null || ground == null) return null;
             var root = new GameObject("WorldForge_" + region);
             root.transform.SetParent(chapter, false);
             var landscape = root.AddComponent<BorderlandLandscape>();
@@ -25,6 +25,7 @@ namespace AreArpg.UnityClient
             var centre = new Vector2(forest ? 46 : 28, forest ? 58 : 28);
             landscape.BuildTerrain(map, centre, ground);
             landscape.BuildGroves(map, centre);
+            return map;
         }
 
         private static float Surface(ForgedWorldMap map, Vector2 centre, float x, float z)

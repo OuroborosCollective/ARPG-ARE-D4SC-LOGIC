@@ -11,11 +11,12 @@ using AshenCrypt.MemoryForge;
 internal static class Program
 {
     private const string Usage =
-        "Usage: KnowledgeGraph <full-source-SHA> <save-file> <export|unverified|dependents NODE|why FROM TO> [--map FILE ...]";
+        "Usage: KnowledgeGraph <full-source-SHA> <save-file> <export|unverified|dependents NODE|why FROM TO> [--map FILE ...]\n" +
+        "       KnowledgeGraph <full-source-SHA> callers QUALIFIED_METHOD | observe-camp | verify-camp RECEIPT SHA256";
 
     private static int Main(string[] args)
     {
-        if (args.Length < 3)
+        if (args.Length < 2)
         {
             Console.Error.WriteLine(Usage);
             return 2;
@@ -27,6 +28,23 @@ internal static class Program
                 .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
             if (version == null || !version.EndsWith("+" + args[0], StringComparison.Ordinal))
                 throw new InvalidDataException("Requested revision differs from the CLI build revision.");
+
+            if (args[1] == "observe-camp" && args.Length == 2)
+            {
+                Console.OpenStandardOutput().Write(CampReplay.Observe(args[0]));
+                return 0;
+            }
+            if (args[1] == "verify-camp" && args.Length == 4)
+            {
+                Console.WriteLine(JsonSerializer.Serialize(CampReplay.Verify(args[0], args[2], args[3])));
+                return 0;
+            }
+            if (args.Length < 3) throw new ArgumentException(Usage);
+            if (args[1] == "callers" && args.Length == 3)
+            {
+                Console.WriteLine(JsonSerializer.Serialize(CoreCallers.Find(args[0], args[2])));
+                return 0;
+            }
 
             using var input = File.OpenRead(args[1]);
             if (input.Length > 32 * 1024 * 1024)

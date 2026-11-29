@@ -63,12 +63,15 @@ internal static class JourneyPilotTests
                 !regions.CanTransition(node, RegionNetwork.Aschengrenze, 10), "journey-real-cave-node-and-edges-" + depth);
             floorHashes.Add(w.JourneyGeometry.LayoutHash);
             check(w.Progression.Journey.CaveSeed==caveSeed&&w.Progression.Journey.CaveRun==caveRun,"journey-floor-change-keeps-run-"+depth);
+            check(regions.IsVisited(node) && !regions.IsCleared(node) && !regions.SetEvent(node, 1),
+                "journey-floor-reads-current-run-without-second-state-" + depth);
             check(!w.JourneyForwardOpen,"journey-forward-needs-real-cleared-floor-"+depth);
             ClearAndCollect(w);
             for(int chest=0;chest<w.JourneyGeometry.ChestCount;chest++)
             {w.JourneyGeometry.Chest(chest,out var x,out var z);Walk(w,x,z);check(w.OpenJourneyChest(chest).Accepted&&w.GroundLoot.Single().WeaponBonus==12*depth&&w.TryCollectLoot(),"journey-depth-treasure-real-value-"+depth+"-"+chest);}
             var reloaded=Reload(w,maps);
-            check(reloaded.Progression.Regions.CurrentRegion(reloaded.Progression.EntryAct) == node,
+            check(reloaded.Progression.Regions.CurrentRegion(reloaded.Progression.EntryAct) == node &&
+                reloaded.Progression.Regions.IsCleared(node),
                 "journey-restored-cave-node-" + depth);
             check(reloaded.Progression.SaveString()==w.Progression.SaveString()&&reloaded.JourneyGeometry.LayoutHash==floorHashes[depth-1],"journey-floor-load-preserves-state-"+depth);
             if(depth<4){Walk(w,w.JourneyGeometry.ForwardX,w.JourneyGeometry.ForwardZ);w=Travel(w);}
@@ -89,6 +92,18 @@ internal static class JourneyPilotTests
         check(w.Progression.Journey.RouteSeed!=oldRouteSeed&&w.JourneyGeometry.LayoutHash!=oldRouteHash&&w.Progression.Journey.Route.OpenChests==0,"journey-outdoor-external-reentry-changes-routes-and-rewards");
         Corruption(check,w,maps);
         CompanionMatrix(check,maps);
+        var wideMap = ForgedWorldMap.FromBytes(File.ReadAllBytes("Assets/Resources/ARE/JourneyMaps/Wald_256_731906.bytes"));
+        var wideMaps = new JourneyMapCatalog(wideMap);
+        var wideParty = Enter(wideMaps, CompanionStatus.Following);
+        var hunter = wideParty.Progression.Companion;
+        check(wideParty.CompanionPresent && Math.Max(Math.Abs(hunter.Xmm), Math.Abs(hunter.Zmm)) > 70000 &&
+            CharacterProgression.TryLoad(wideParty.Progression.SaveString(), wideMaps, out var restoredParty) &&
+            restoredParty.Companion.Xmm == hunter.Xmm && restoredParty.Companion.Zmm == hunter.Zmm &&
+            restoredParty.Journey.MapHash == wideMap.ContentHash, "journey-wide-authored-map-following-hunter-checkpoint");
+        var forgedPosition = hunter.Token().Split(',');
+        forgedPosition[7] = forgedPosition[8] = "128000";
+        check(!CompanionState.TryRead(string.Join(",", forgedPosition), wideParty.Progression, out _),
+            "journey-wide-map-rejects-hunter-outside-playable-route");
         CausalAndDeath(check,maps);
     }
 

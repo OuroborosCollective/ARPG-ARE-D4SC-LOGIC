@@ -165,16 +165,16 @@ internal static class NordwechselTests
     private static void ClearAndAdvance(ArenaSimulation w, Action<bool,string> check)
     {
         HunterEncounterTests.Move(w, ArenaSimulation.PassageXmm, ArenaSimulation.PassageZmm);
-        check(w.AtWorldPassage && !w.HungerForwardOpen && w.TryTraversePassage() == null,
+        check(w.NordwechselObjectiveStage == 0 && w.AtWorldPassage && !w.HungerForwardOpen && w.TryTraversePassage() == null,
             "nordwechsel-guarded-depth-two-exit-locked");
         foreach (var enemy in w.Monsters) { enemy.Xmm = w.PlayerXmm + 800; enemy.Zmm = w.PlayerZmm; }
-        check(w.ActivateSkill(3).Kills == 3 && w.CryptCleared && w.GroundSupplies.Count > 0 &&
+        check(w.ActivateSkill(3).Kills == 3 && w.CryptCleared && w.NordwechselObjectiveStage == 1 && w.GroundSupplies.Count > 0 &&
             w.TryTraversePassage() == null, "nordwechsel-full-health-warden-and-guards-defeated-yield-real-ground-loot");
         while (w.GroundLoot.Count > 0) check(w.TryCollectLoot(), "nordwechsel-collect-chapter-two-equipment");
         check(w.GroundSupplies.Count > 0 && w.TryTraversePassage() == null, "nordwechsel-boss-bag-alone-blocks-next-depth");
         while (w.GroundSupplies.Count > 0) check(w.TryCollectLoot(), "nordwechsel-collect-chapter-two-supplies");
         for (int t = 0; t < 10; t++) w.Step();
-        check(w.Monsters.All(m => m.IsDead) && w.HungerForwardOpen && w.CryptDepth == 2,
+        check(w.Monsters.All(m => m.IsDead) && w.NordwechselObjectiveStage == 2 && w.HungerForwardOpen && w.CryptDepth == 2,
             "nordwechsel-no-automatic-respawn-or-depth-change-after-clear");
         HunterEncounterTests.Move(w, 0, 19000);
         check(!w.AtWorldPassage && w.TryAdvanceCrypt() == null, "nordwechsel-cleared-rift-still-requires-physical-exit");

@@ -3,12 +3,12 @@ run:
   id: BACKLOG-001
   title: Ashen Crypt open issue integration
   workflow: feature-development
-  status: intake
-  current_stage: intake
+  status: implementation
+  current_stage: mobile_implementation
   created_at: 2026-11-29T04:41:02.430Z
-  updated_at: 2026-11-29T04:42:00.914Z
+  updated_at: 2026-11-29T04:50:26.389Z
   created_by: product-owner
-  current_owner: pm
+  current_owner: frontend
   branch: null
   framework_version: 1.0.1
 request:
@@ -37,7 +37,7 @@ tasks:
     stage: intake
     role: pm
     target: null
-    status: running
+    status: completed
     dependencies: []
     required_inputs: []
     required_outputs:
@@ -47,7 +47,13 @@ tasks:
       - assumptions.md
       - facts.yaml
       - artifacts/pm/discovery-report.md
-    outputs: []
+    outputs:
+      - request.md
+      - manifest.yaml
+      - scope.md
+      - assumptions.md
+      - facts.yaml
+      - artifacts/pm/discovery-report.md
     evidence: []
     transitions:
       - from: pending
@@ -60,8 +66,20 @@ tasks:
         actor: pm
         reason: Open issue inventory and dependency planning started
         at: 2026-11-29T04:42:00.914Z
+      - from: running
+        to: awaiting_review
+        actor: pm
+        reason: Read all 18 issue contracts, bind the dependency plan, authority
+          boundaries and actual Director observations
+        at: 2026-11-29T04:48:09.245Z
+      - from: awaiting_review
+        to: completed
+        actor: pm
+        reason: Verified request, scope, all 18 GitHub source IDs, assumptions,
+          dependency plan and readback observations
+        at: 2026-11-29T04:48:18.085Z
     started_at: 2026-11-29T04:42:00.914Z
-    completed_at: null
+    completed_at: 2026-11-29T04:48:18.085Z
     commit: null
     blocker_reason: null
     failure_reason: null
@@ -70,7 +88,7 @@ tasks:
     stage: requirements
     role: ba
     target: null
-    status: pending
+    status: completed
     dependencies:
       - PM-001
     required_inputs:
@@ -88,11 +106,42 @@ tasks:
       - artifacts/ba/edge-cases.md
       - artifacts/ba/traceability.md
       - artifacts/ba/semantic-claims.yaml
-    outputs: []
-    evidence: []
-    transitions: []
-    started_at: null
-    completed_at: null
+    outputs:
+      - artifacts/ba/user-stories.md
+      - artifacts/ba/acceptance-criteria.md
+      - artifacts/ba/business-rules.md
+      - artifacts/ba/validation-rules.md
+      - artifacts/ba/edge-cases.md
+      - artifacts/ba/traceability.md
+      - artifacts/ba/semantic-claims.yaml
+    evidence:
+      - evidence/commands/EVD-60578d28afef126f/evidence.json
+    transitions:
+      - from: pending
+        to: ready
+        actor: system
+        reason: "Dependencies completed: PM-001"
+        at: 2026-11-29T04:48:18.085Z
+      - from: ready
+        to: running
+        actor: ba
+        reason: Translate the 18 issue contracts into source-linked behavior and
+          acceptance criteria
+        at: 2026-11-29T04:48:20.447Z
+      - from: running
+        to: awaiting_review
+        actor: ba
+        reason: All 18 requested issue sources mapped to individually testable outcomes,
+          validation rules, edge cases and typed claims
+        at: 2026-11-29T04:49:03.022Z
+      - from: awaiting_review
+        to: completed
+        actor: pm
+        reason: Reviewed behavior, verification and exception coverage against all 18
+          inventoried issues
+        at: 2026-11-29T04:50:07.781Z
+    started_at: 2026-11-29T04:48:20.447Z
+    completed_at: 2026-11-29T04:50:07.781Z
     commit: null
     blocker_reason: null
     failure_reason: null
@@ -101,7 +150,7 @@ tasks:
     stage: requirements_review
     role: pm
     target: null
-    status: pending
+    status: completed
     dependencies:
       - BA-001
     required_inputs:
@@ -114,11 +163,34 @@ tasks:
       - artifacts/ba/semantic-claims.yaml
     required_outputs:
       - artifacts/pm/requirements-review.md
-    outputs: []
+    outputs:
+      - artifacts/pm/requirements-review.md
     evidence: []
-    transitions: []
-    started_at: null
-    completed_at: null
+    transitions:
+      - from: pending
+        to: ready
+        actor: system
+        reason: "Dependencies completed: BA-001"
+        at: 2026-11-29T04:50:07.781Z
+      - from: ready
+        to: running
+        actor: pm
+        reason: Record the requirements and ownership review for the integration team
+        at: 2026-11-29T04:50:09.499Z
+      - from: running
+        to: awaiting_review
+        actor: pm
+        reason: Documented requirements, acceptance sources, authority, operational
+          blocker and evidence boundaries
+        at: 2026-11-29T04:50:24.834Z
+      - from: awaiting_review
+        to: completed
+        actor: pm
+        reason: Requirements review verified against source issues and the passing
+          requirements gate; implementation and release dispositions remain open
+        at: 2026-11-29T04:50:26.389Z
+    started_at: 2026-11-29T04:50:09.499Z
+    completed_at: 2026-11-29T04:50:26.389Z
     commit: null
     blocker_reason: null
     failure_reason: null
@@ -127,7 +199,7 @@ tasks:
     stage: mobile_implementation
     role: frontend
     target: mobile
-    status: pending
+    status: ready
     dependencies:
       - PM-002
     required_inputs:
@@ -138,7 +210,12 @@ tasks:
       - artifacts/mobile/MOB-001-delivery-report.yaml
     outputs: []
     evidence: []
-    transitions: []
+    transitions:
+      - from: pending
+        to: ready
+        actor: system
+        reason: "Dependencies completed: PM-002"
+        at: 2026-11-29T04:50:26.389Z
     started_at: null
     completed_at: null
     commit: null
@@ -217,8 +294,18 @@ tasks:
     failure_reason: null
 quality_gates:
   requirements:
-    status: pending
-    evidence: []
+    status: passed
+    evidence:
+      - evidence/commands/EVD-60578d28afef126f/evidence.json
+    history:
+      - status: passed
+        evidence:
+          - evidence/commands/EVD-60578d28afef126f/evidence.json
+        actor: pm
+        reason: Reviewed all 18 issue contracts and verified actual schema, claims
+          coverage, validation and open assumptions; collector confirms
+          configuration only
+        at: 2026-11-29T04:50:06.903Z
   api_contract:
     status: not_applicable
     evidence: []

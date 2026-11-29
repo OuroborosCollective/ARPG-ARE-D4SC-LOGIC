@@ -21,6 +21,21 @@ namespace AreArpg.UnityClient
         public string[] chronicleTexts;
         public string chronicleSourceHash;
 
+        public const string NordwechselQuestId = "ashen.nordwechsel";
+        public string[] nordwechselObjectives;
+        public string nordwechselSourceHash;
+
+        public string NordwechselContentHash()
+        {
+            if (!ValidTexts(nordwechselObjectives, 3)) return "";
+            var b = new StringBuilder();
+            foreach (string value in new[] { NordwechselQuestId, nordwechselObjectives[0], nordwechselObjectives[1], nordwechselObjectives[2] })
+                b.Append(value.Length.ToString(System.Globalization.CultureInfo.InvariantCulture)).Append(':').Append(value);
+            using (var sha = SHA256.Create())
+                return BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(b.ToString()))).Replace("-", "").ToLowerInvariant();
+        }
+        public bool NordwechselValid => !string.IsNullOrEmpty(nordwechselSourceHash) && nordwechselSourceHash == NordwechselContentHash();
+
         public string ChronicleContentHash()
         {
             if (chronicleKeys == null || chronicleTexts == null) return "";
@@ -76,7 +91,8 @@ namespace AreArpg.UnityClient
             ValidTexts(objectives,5) && ValidTexts(labels,7) && ValidTexts(responses,7) &&
             sourceHash==ContentHash() &&
             ((chronicleKeys==null && chronicleTexts==null && string.IsNullOrEmpty(chronicleSourceHash))
-              || ChronicleValid); } }
+              || ChronicleValid) &&
+            (((nordwechselObjectives == null || nordwechselObjectives.Length == 0) && string.IsNullOrEmpty(nordwechselSourceHash)) || NordwechselValid); } }
         static bool ValidTexts(string[] a,int count) { if(a==null||a.Length!=count)return false;foreach(var s in a)if(string.IsNullOrWhiteSpace(s)||s.Length>2000)return false;return true; }
     }
     public sealed partial class ArenaRuntime
@@ -92,8 +108,16 @@ namespace AreArpg.UnityClient
             }
         }
         public string AuthoredHungerHash { get { var p=AuthoredHunger; return p!=null?p.sourceHash:""; } }
+        private string PresentedTrackerObjective() => _game.InNordwechselRift ? PresentedHungerObjective() : ObjectiveText(_game);
+
         private string PresentedHungerObjective()
-        { var p=AuthoredHunger; int stage=AuthoredHungerBinding.TextStage(_game.Progression); return p!=null&&stage>=0?p.objectives[stage]:_game.HungerObjective; }
+        {
+            var p = AuthoredHunger;
+            int rift = _game.NordwechselObjectiveStage;
+            if (rift >= 0 && p?.nordwechselObjectives?.Length == 3) return p.nordwechselObjectives[rift];
+            int stage = AuthoredHungerBinding.TextStage(_game.Progression);
+            return p != null && stage >= 0 ? p.objectives[stage] : _game.HungerObjective;
+        }
         private string PresentedNpcResult(SocialResult result)
         {
             if (result == null) return "";

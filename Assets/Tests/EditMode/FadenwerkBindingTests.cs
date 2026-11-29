@@ -20,6 +20,39 @@ namespace AreArpg.EditMode.Tests
             try { Assert.AreEqual(AshenFadenwerkText.ResourceName,compiled.name); Assert.IsTrue(compiled.Valid); Assert.AreEqual(Resources.Load<AshenFadenwerkText>(AshenFadenwerkText.ResourceName).sourceHash,compiled.sourceHash); }
             finally { UnityEngine.Object.DestroyImmediate(compiled); }
         }
+        [Test] public void NordwechselPublishesTheValidatedThreeCoreObjectives()
+        {
+            var editor = Type.GetType("AshenFadenwerkEditor, Assembly-CSharp-Editor", true);
+            var db = AssetDatabase.LoadAssetAtPath<ScriptableObject>(DbPath);
+            var compiled = (AshenFadenwerkText)editor.GetMethod("Compile").Invoke(null, new object[] { db });
+            try
+            {
+                var published = Resources.Load<AshenFadenwerkText>(AshenFadenwerkText.ResourceName);
+                Assert.IsTrue(published.NordwechselValid && compiled.NordwechselValid);
+                CollectionAssert.AreEqual(compiled.nordwechselObjectives, published.nordwechselObjectives);
+                compiled.nordwechselObjectives[0] += "!";
+                Assert.IsFalse(compiled.NordwechselValid);
+                Assert.IsFalse(compiled.Valid);
+            }
+            finally { UnityEngine.Object.DestroyImmediate(compiled); }
+        }
+
+        [Test] public void NordwechselPublicationRejectsAnInvalidAuthoredObjective()
+        {
+            var editor = Type.GetType("AshenFadenwerkEditor, Assembly-CSharp-Editor", true);
+            var db = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<ScriptableObject>(DbPath));
+            try
+            {
+                var quest = db.GetType().GetMethod("FindQuest").Invoke(db, new object[] { AshenFadenwerkText.NordwechselQuestId });
+                var goals = (System.Collections.IList)quest.GetType().GetField("objectives").GetValue(quest);
+                var loot = goals[1];
+                loot.GetType().GetField("count").SetValue(loot, 0);
+                var error = Assert.Throws<TargetInvocationException>(() => editor.GetMethod("Compile").Invoke(null, new object[] { db }));
+                StringAssert.Contains("Anzahl muss mindestens 1 sein", error.InnerException.Message);
+            }
+            finally { UnityEngine.Object.DestroyImmediate(db); }
+        }
+
         [Test] public void LivingChronicleKeysArePublishedFromValidFadenwerkDialogues()
         {
             var published = Resources.Load<AshenFadenwerkText>(AshenFadenwerkText.ResourceName);

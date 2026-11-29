@@ -19,11 +19,36 @@ namespace AreArpg.PlayMode.Tests
             public int changed, repeated, pixels, placed, vertexMeshes;
             public string sourceIdentity, unity, gameCameraPngSha256, detailPngSha256, baselinePngSha256;
             public string renderApi, renderPipeline, qualityLevel, colorSpace, scenePath, sceneGuid, simulationTick, socialClockTick;
-            public int width, height;
+            public int width, height, playModeFrame;
+            public float lodBias;
+            public RegionLighting lighting;
             public Vector3 detailCameraPosition;
             public Quaternion detailCameraRotation;
             public float detailCameraFov;
             public float x, y, z;
+        }
+
+        [Serializable] private class RegionLighting
+        {
+            public string ambientMode, fogMode;
+            public bool fogEnabled, sunEnabled;
+            public Color ambientLight, fogColor, sunColor;
+            public float ambientIntensity, fogDensity, fogStart, fogEnd, sunIntensity;
+            public Quaternion sunRotation;
+
+            public static RegionLighting Capture()
+            {
+                var sun = RenderSettings.sun;
+                return new RegionLighting {
+                    ambientMode = RenderSettings.ambientMode.ToString(), ambientLight = RenderSettings.ambientLight,
+                    ambientIntensity = RenderSettings.ambientIntensity, fogEnabled = RenderSettings.fog,
+                    fogMode = RenderSettings.fogMode.ToString(), fogColor = RenderSettings.fogColor,
+                    fogDensity = RenderSettings.fogDensity, fogStart = RenderSettings.fogStartDistance,
+                    fogEnd = RenderSettings.fogEndDistance, sunEnabled = sun && sun.isActiveAndEnabled,
+                    sunColor = sun ? sun.color : Color.black, sunIntensity = sun ? sun.intensity : 0f,
+                    sunRotation = sun ? sun.transform.rotation : Quaternion.identity
+                };
+            }
         }
 
         private static string ReviewSourceIdentity()
@@ -94,6 +119,8 @@ namespace AreArpg.PlayMode.Tests
                     camera.transform.LookAt(focus);camera.fieldOfView=53;
                     images.Add(RenderArea(camera,null));
                     var first=RenderArea(camera,null);images.Add(first);
+                    var lighting = RegionLighting.Capture();
+                    int detailFrame = Time.frameCount;
                     var on=RenderArea(camera,Prefix("Detail"));images.Add(on);
                     // Hide exactly the new geometry in this fixed camera. Imported native geometry stays visible.
                     foreach(var child in detail) child.gameObject.SetActive(false);
@@ -109,6 +136,7 @@ namespace AreArpg.PlayMode.Tests
                     if (!string.IsNullOrEmpty(scenePath)) sceneGuid = UnityEditor.AssetDatabase.AssetPathToGUID(scenePath);
 #endif
                     desc=new FrameNote {sourceIdentity=source, unity=Application.unityVersion,
+                        lighting=lighting, playModeFrame=detailFrame, lodBias=QualitySettings.lodBias,
                         renderApi=SystemInfo.graphicsDeviceType.ToString(), renderPipeline=pipeline ? pipeline.GetType().FullName + "/" + pipeline.name : "BuiltIn",
                         qualityLevel=QualitySettings.names[QualitySettings.GetQualityLevel()], colorSpace=QualitySettings.activeColorSpace.ToString(),
                         scenePath=scenePath, sceneGuid=sceneGuid, simulationTick=Game.CurrentTick.ToString(System.Globalization.CultureInfo.InvariantCulture),
@@ -130,7 +158,14 @@ namespace AreArpg.PlayMode.Tests
             }
             Assert.AreEqual(checksum,Game.ComputeWorldHash());Assert.AreEqual(serialized,Game.Progression.SaveString());
             Assert.AreEqual(source, ReviewSourceIdentity(), "Source changed during visual review");
-            File.WriteAllText(System.IO.Path.Combine(output,area+".json"),JsonUtility.ToJson(desc,true));
+            string manifestPath = System.IO.Path.Combine(output, area + ".json");
+            File.WriteAllText(manifestPath, JsonUtility.ToJson(desc, true));
+            using (var sha = System.Security.Cryptography.SHA256.Create())
+            {
+                string digest = BitConverter.ToString(sha.ComputeHash(File.ReadAllBytes(manifestPath)))
+                    .Replace("-", "").ToLowerInvariant();
+                TestContext.WriteLine("ASHEN_REGION_NOTE " + area + " " + source + " " + digest);
+            }
         }
 
         [UnityTest, Category("PrivateArt")]

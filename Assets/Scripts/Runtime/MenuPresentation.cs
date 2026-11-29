@@ -470,7 +470,7 @@ namespace AreArpg.UnityClient
             var active = AshenUiTheme.Frame("Active", body, new Rect(0f, 0f, leftW, size.y), "Aktuelle Aufgabe");
             var objective = AshenUiTheme.Label("Objective", active.transform, 17, AshenUiTheme.Parchment, TextAnchor.UpperLeft, FontStyle.Bold);
             AshenUiTheme.Place(objective.rectTransform, new Rect(18f, 40f, leftW - 36f, 90f));
-            objective.text = "<color=#F7A23A>◆</color> " + ObjectiveText(_game);
+            objective.text = "<color=#F7A23A>◆</color> " + PresentedTrackerObjective();
             var where = AshenUiTheme.Label("Where", active.transform, 13, AshenUiTheme.Muted, TextAnchor.UpperLeft);
             AshenUiTheme.Place(where.rectTransform, new Rect(18f, 134f, leftW - 36f, Mathf.Max(60f, size.y - 210f)));
             where.text = "Gebiet: " + DisplayChapterName(_game) + "\nLetzte Nachricht: " + _message;

@@ -1,0 +1,102 @@
+"""Parser/measurement fixtures only. None of these records is Unity run evidence."""
+import hashlib
+import json
+import tempfile
+import unittest
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+from PIL import Image
+
+from compare_region_captures import CASES, PNG_FIELDS, compare
+
+
+class RegionCaptureComparisonTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.args = {"area": "muehle", "output": self.root / "review"}
+        for name, digit, value in (("before", "1", 100), ("after", "2", 111)):
+            directory = self.root / name
+            directory.mkdir()
+            identity = digit * 40 + ":" + digit * 64
+            note = dict(sourceIdentity=identity, area="muehle", unity="test", device="test", placement="fixture",
+                        renderApi="test", renderPipeline="test", qualityLevel="test", colorSpace="test",
+                        scenePath="", sceneGuid="", simulationTick="1", socialClockTick="1", core="0" * 16,
+                        width=960, height=600, pixels=576000, changed=2, repeated=0, x=1, y=2, z=3,
+                        detailCameraPosition=dict(x=0, y=0, z=1), detailCameraRotation=dict(x=0, y=0, z=0, w=1),
+                        detailCameraFov=53, playModeFrame=8, lodBias=1,
+                        lighting=dict(ambientMode="Flat", fogMode="Linear", fogEnabled=False, sunEnabled=False,
+                                      ambientLight=dict(r=0, g=0, b=0, a=1), fogColor=dict(r=0, g=0, b=0, a=1),
+                                      sunColor=dict(r=0, g=0, b=0, a=1), ambientIntensity=1, fogDensity=0,
+                                      fogStart=1, fogEnd=10, sunIntensity=0, sunRotation=dict(x=0, y=0, z=0, w=1)))
+            for view, field in PNG_FIELDS.items():
+                image = Image.new("RGB", (960, 600))
+                if view == "Detail":
+                    image.putpixel((15, 10), (0, 0, value))
+                    image.putpixel((16, 10), (value if name == "before" else value - 1, 0, 0))
+                png = directory / f"muehle-{view}.png"
+                image.save(png)
+                note[field] = hashlib.sha256(png.read_bytes()).hexdigest()
+            self.write_receipt(directory, note)
+            self.args.update({name: directory, name + "_source": identity, name + "_xml": directory / "results.xml"})
+
+    def write_receipt(self, directory, note):
+        data = json.dumps(note).encode("utf8")
+        (directory / "muehle.json").write_bytes(data)
+        root = ET.Element("test-run")
+        case = ET.SubElement(root, "test-case", result="Passed",
+                             fullname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests." + CASES["muehle"])
+        digest = hashlib.sha256(data).hexdigest()
+        ET.SubElement(case, "output").text = f"ASHEN_REGION_NOTE muehle {note['sourceIdentity']} {digest}\n"
+        ET.ElementTree(root).write(directory / "results.xml", encoding="utf8")
+
+    def test_roi_threshold_and_private_sheet(self):
+        report = compare(**self.args, roi=(15, 10, 2, 1))
+        self.assertEqual((1, 2), (report["changedPixels"], report["comparedPixels"]))
+        self.assertEqual("PENDING", report["visualReview"])
+        sheet = self.args["output"] / "comparison.png"
+        self.assertEqual(report["sheetSha256"], hashlib.sha256(sheet.read_bytes()).hexdigest())
+
+    def test_changed_conditions_and_swapped_revisions(self):
+        directory = self.args["after"]
+        note = json.loads((directory / "muehle.json").read_text())
+        note["detailCameraFov"] = 52
+        self.write_receipt(directory, note)
+        with self.assertRaisesRegex(ValueError, "detailCameraFov"):
+            compare(**self.args)
+        self.args["after_source"] = self.args["before_source"]
+        with self.assertRaisesRegex(ValueError, "revision"):
+            compare(**self.args)
+        self.assertFalse(self.args["output"].exists())
+
+    def test_modified_or_unbound_picture_is_rejected(self):
+        directory = self.args["before"]
+        manifest = directory / "muehle.json"
+        original = manifest.read_bytes()
+        manifest.write_bytes(original + b" ")
+        with self.assertRaisesRegex(ValueError, "does not bind"):
+            compare(**self.args)
+        manifest.write_bytes(original)
+        (directory / "muehle-Bestand.png").write_bytes(b"replaced")
+        with self.assertRaisesRegex(ValueError, "digest mismatch"):
+            compare(**self.args)
+        self.assertFalse(self.args["output"].exists())
+
+    def test_failed_or_wrong_test_has_no_receipt(self):
+        xml = self.args["before_xml"]
+        root = ET.parse(xml)
+        case = root.find("test-case")
+        for key, value in (("result", "Failed"), ("fullname", "unrelated")):
+            with self.subTest(key=key):
+                old = case.get(key)
+                case.set(key, value)
+                root.write(xml)
+                with self.assertRaisesRegex(ValueError, "one passed"):
+                    compare(**self.args)
+                case.set(key, old)
+
+
+if __name__ == "__main__":
+    unittest.main()

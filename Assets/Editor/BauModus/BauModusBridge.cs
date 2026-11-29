@@ -72,6 +72,7 @@ public static class BauModusBridge
         public BuildPiece[] pieces;
         public string[] ids;
         public LiveDto live;
+        public RoadsideVisualRecipe.Overlay overlay;
         public ReservedDto[] reserved;
     }
     [Serializable] class GhostDto { public bool ok = true, shown; public string mode = ""; }
@@ -110,8 +111,10 @@ public static class BauModusBridge
             case "condition/preview":
                 var current = BauModusStore.Load(q.area);
                 if (q.revision != current.revision) return Conflict(current);
-                BauModusPreview.PreviewCondition(q.area, q.key);
-                return Json(LayoutReply(current, null, ""));
+                var projection = BauModusPreview.PreviewCondition(current, q.key);
+                var previewReply = LayoutReply(current, null, "");
+                previewReply.overlay = projection;
+                return Json(previewReply);
             case "ghost": return Ghost(q);
             case "focus": Focus(q.x, q.z, q.view, 26f); return Json(new GhostDto { shown = true, mode = Mode() });
             case "map/render": return MapRender(q);

@@ -32,6 +32,22 @@ class BlenderQueueTests(unittest.TestCase):
         source.write_bytes(b"edited source")
         self.assertNotEqual(intake.submit(self.root, source), ids[0])
 
+    def test_ash_variant_content_key_binds_license_evidence_and_preserves_original_job(self):
+        source = self.work / "source.glb"
+        source.write_bytes(b"explicit queue test fixture")
+        original = intake.submit(self.root, source)
+        license_a, license_b = "1" * 64, "2" * 64
+        variant = intake.submit(self.root, source, ash_license=license_a)
+        self.assertEqual(variant, intake.submit(self.root, source, ash_license=license_a))
+        self.assertNotEqual(original, variant)
+        self.assertNotEqual(variant, intake.submit(self.root, source, ash_license=license_b))
+        source_hash = intake.fingerprint(source)[0]
+        self.assertEqual(intake.select_recipe(".glb", source_hash, variant, ash_license=license_a)[1], intake.EXPORTER)
+        with self.assertRaises(ValueError):
+            intake.select_recipe(".glb", source_hash, variant, ash_license=license_b)
+        with self.assertRaises(ValueError):
+            intake.submit(self.root, source, ash_license="not-a-digest")
+
     def test_failed_job_can_be_retried_and_damaged_result_is_recovered(self):
         source = self.work / "input.glb"
         source.write_bytes(b"queue transport fixture")

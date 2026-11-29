@@ -74,12 +74,14 @@ internal static class WoodlandTests
         var loaded=Reload(w);require(loaded.Progression.SaveString()==w.Progression.SaveString(),"forest-entry-roundtrip");
         Walk(w,-36000,0);Collect(w);Walk(w,-36000,0);
         var before=w.Progression.Woodland;var cave=w.TryTraversePassage();require(cave!=null&&cave.Progression.EntryAct==9,"forest-actual-cave-passage");
+        cave = Reload(cave);
         HunterEncounterTests.Move(cave,0,5000);
         require(!cave.ActOnHunger(HungerAction.SkinCubs).Accepted,"cubs-decision-requires-inspection");
         require(cave.ActOnHunger(HungerAction.InspectCubs).Accepted,"cubs-personal-inspection");
         require(cave.ActOnHunger(HungerAction.SpareCubs).Accepted&&!cave.ActOnHunger(HungerAction.SkinCubs).Accepted,"cubs-exclusive-permanent-choice");
         require(!cave.Progression.Woodland.WarBearEligibility,"sparing-is-not-yet-organized-protection");
         cave=Reload(cave);HunterEncounterTests.Move(cave,0,-18000);w=cave.TryTraversePassage();
+        w = Reload(w);
         require(w!=null&&w.Progression.Woodland.Seed==before.Seed&&w.Progression.Woodland.Run==before.Run&&w.Monsters.Count(m=>m.IsDead)==before.Monsters.Count(m=>m.IsDead),"cave-preserves-current-run");
         Walk(w,0,48000);Collect(w);Walk(w,0,48000);var post=w.TryTraversePassage();
         require(post!=null&&post.Progression.EntryAct==10&&post.Progression.Woodland.ReachedAschenzoll,"actual-arrival-at-aschenzoll");

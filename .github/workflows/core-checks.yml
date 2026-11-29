@@ -23,7 +23,16 @@ jobs:
       - name: Verify revision-bound graph queries on historical saves
         run: |
           dotnet build Tools/Director/KnowledgeGraph -c Release
-          python3 Tools/Director/KnowledgeGraph/verify.py Tools/Director/KnowledgeGraph/bin/Release/net8.0/KnowledgeGraph.dll
+          inspector=Tools/Director/KnowledgeGraph/bin/Release/net8.0
+          python3 Tools/Director/KnowledgeGraph/verify.py "$inspector/KnowledgeGraph.dll" "$RUNNER_TEMP/camp-replay"
+          mkdir "$RUNNER_TEMP/camp-replay/inspector"
+          cp "$inspector"/{KnowledgeGraph.dll,KnowledgeGraph.deps.json,KnowledgeGraph.runtimeconfig.json,Microsoft.CodeAnalysis.dll,Microsoft.CodeAnalysis.CSharp.dll} "$RUNNER_TEMP/camp-replay/inspector/"
+      - name: Preserve the observed Core camp replay and its independent readback
+        uses: actions/upload-artifact@v4
+        with:
+          name: camp-replay-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/camp-replay/
+          if-no-files-found: error
       - name: Verify read-only Art Forge DAG, provenance, and revision boundaries
         run: dotnet run --project Tests/ArtForgeVerification/ArtForgeVerification.csproj --configuration Release
       - name: Verify real Fadenwerk JSON escaping and roundtrip

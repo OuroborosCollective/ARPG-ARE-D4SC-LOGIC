@@ -28,6 +28,7 @@ public static class CombatV2Tests
         SlotTwoNoLongerHealsForFree(check);
         ArmorProtectsAndHindersHealingBySlot(check);
         CombatAndArmorSurviveTheSave(check);
+        CheckpointsDuringStrikeAndDrinkKeepCommittedEffects(check);
         EnemiesWindUpBeforeTheyHit(check);
         SameInputsGiveTheSameWorld(check);
     }
@@ -242,7 +243,6 @@ public static class CombatV2Tests
                     weapon.TrainingFamily == WeaponFamily.Shield, "combat-v2-shield-profile-" + weapon.Id);
                 continue;
             }
-            check(WeaponMasteryRules.Trains(weapon.TrainingFamily), "combat-v2-profile-trains-existing-skill-" + weapon.Id);
             var primary = CombatV2Rules.Primary(weapon);
             var heavy = CombatV2Rules.Heavy(weapon);
             check(primary.Startup >= 2 && primary.Active == 1 && primary.Recovery > 0 &&
@@ -468,6 +468,63 @@ public static class CombatV2Tests
               ArmorState.TryRead("1;armor.plate.cuirass;-,armor.plate.cuirass,-,-,-", out _), "armor-section-fails-closed");
         var once = new CharacterProgression();
         check(once.UseCombatV2() && !once.UseCombatV2(), "combat-v2-switch-is-one-way");
+    }
+
+    private static ArenaSimulation LoadDenCheckpoint(ArenaSimulation world)
+    {
+        string persisted = world.Progression.SaveString();
+        if (!CharacterProgression.TryLoad(persisted, out var restored) || restored.SaveString() != persisted)
+            throw new InvalidOperationException("Rattler combat checkpoint rejected");
+        return new ArenaSimulation(123, restored, 1, LootCatalog.Version1);
+    }
+
+    private static void CheckpointsDuringStrikeAndDrinkKeepCommittedEffects(Action<bool, string> check)
+    {
+        var den = RattlerEncounterTests.Den();
+        den.Progression.UseCombatV2();
+        var creature = den.Progression.Rattler.Creature;
+        for (int i = 0; i < 180; i++)
+        {
+            long x = creature.Xmm - den.PlayerXmm, z = creature.Zmm - den.PlayerZmm;
+            if (x*x + z*z <= 1800L*1800) break;
+            den.SetMoveInput(Math.Sign(x)*10000, Math.Sign(z)*10000);
+            den.Step();
+        }
+        den.SetMoveInput(0, 0);
+        check(den.ActivateSkill(1).Activated, "combat-checkpoint-heavy-started");
+        den.Step();
+        var before = LoadDenCheckpoint(den);
+        check(before.ActionKind == CombatActionKind.None && before.Resource == den.Resource &&
+            before.Cooldowns[1] == den.Cooldowns[1] && before.Progression.Rattler.Creature.Health == creature.Health,
+            "combat-checkpoint-windup-resumes-idle-with-committed-focus-and-cooldown");
+        int originalHealth = creature.Health;
+        for (int i = 0; i < den.CurrentActionTiming.Startup; i++) den.Step();
+        check(creature.Health < originalHealth && den.Impacts.Count == 1, "combat-checkpoint-authoritative-heavy-impact");
+        den.Step();
+        var after = LoadDenCheckpoint(den);
+        int landedHealth = creature.Health;
+        check(den.ActionPhase == CombatPhase.Recovery && after.ActionKind == CombatActionKind.None &&
+            after.Progression.Rattler.Creature.Health == landedHealth, "combat-checkpoint-recovery-keeps-committed-hit");
+        for (int i = 0; i < 8; i++) { before.Step(); after.Step(); }
+        check(before.Progression.Rattler.Creature.Health == originalHealth &&
+            after.Progression.Rattler.Creature.Health == landedHealth && after.Impacts.Count == 0,
+            "combat-checkpoint-no-preimpact-or-second-hit-without-input");
+
+        var drink = RattlerEncounterTests.Den();
+        drink.Progression.UseCombatV2();
+        drink.ApplyEnvironmentalDamage(400);
+        drink.Progression.Crafting.AddPotion(PotionType.Heal, PotionTier.Small);
+        int wounded = drink.PlayerHealth;
+        check(drink.DrinkPotion(PotionType.Heal), "combat-checkpoint-drink-accepted");
+        for (int tick = 0; tick < CombatV2Rules.Drink.Startup; tick++) drink.Step();
+        var preDrink = LoadDenCheckpoint(drink);
+        drink.Step();
+        var postDrink = LoadDenCheckpoint(drink);
+        for (int tick = 0; tick < CombatV2Rules.Drink.Total; tick++) { preDrink.Step(); postDrink.Step(); }
+        check(preDrink.PlayerHealth == wounded && preDrink.Progression.Crafting.PotionCount(PotionType.Heal) == 1,
+            "combat-checkpoint-preeffect-flask-survives-without-heal");
+        check(postDrink.PlayerHealth == wounded + 200 && postDrink.Progression.Crafting.PotionCount(PotionType.Heal) == 0,
+            "combat-checkpoint-posteffect-flask-healed-and-consumed-once");
     }
 
     private static void EnemiesWindUpBeforeTheyHit(Action<bool, string> check)

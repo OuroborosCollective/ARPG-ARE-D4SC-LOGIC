@@ -237,14 +237,17 @@ namespace AreArpg.Core
             return result;
         }
 
+        // Index into the published Nordwechsel quest. Combat, drops and passage state stay in the Core.
+        public int NordwechselObjectiveStage => !InNordwechselRift ? -1 : !CryptCleared ? 0 : LootOnGround ? 1 : 2;
+
         /// <summary>Readable objective derived only from persisted discoveries and the selected branch.</summary>
         public string HungerObjective
         {
             get
             {
                 if (InNordwechselRift)
-                    return !CryptCleared ? "Besiege den Ember Warden und seine Wächter in der Glutklamm." :
-                        LootOnGround ? "Sammle die Beute in der Glutklamm ein." : "Der nördliche Ausgang führt in die nächste Tiefe.";
+                    return NordwechselObjectiveStage == 0 ? "Besiege den Ember Warden und seine Wächter in der Glutklamm." :
+                        NordwechselObjectiveStage == 1 ? "Sammle die Beute in der Glutklamm ein." : "Der nördliche Ausgang führt in die nächste Tiefe.";
                 if (InDungeon) return DungeonObjective;
                 if (InJourney) return JourneyObjective;
                 if (Progression.Woodland.Active && Progression.EntryAct != 5 && Progression.EntryAct != 6 && Progression.EntryAct != 7) return WoodlandObjective;

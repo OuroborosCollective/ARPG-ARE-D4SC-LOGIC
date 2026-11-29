@@ -57,6 +57,8 @@ namespace AreArpg.UnityClient
         private SiteAppearance? _shownCondition;
         private string _conditionRegion;
         private bool _conditionReduced;
+        private AshenCrypt.WorldForge.Core.ForgedWorldMap _conditionMap;
+        private BuildLayoutData _conditionLayout;
 
         private Transform AddRegionalPiece(Transform parent, string key, float x, float z, float yaw = 0, float scale = 1)
         {
@@ -77,6 +79,7 @@ namespace AreArpg.UnityClient
         {
             _regionalDetails = _conditionSocket = _conditionArt = null;
             _shownCondition = null;
+            _conditionMap = null;
             if (!_entryProfile) return;
             WorldSurfacePresentation.BindAshPaint();
             _conditionRegion = _game.Progression.Regions.CurrentRegion(_game.Progression.EntryAct);
@@ -84,7 +87,7 @@ namespace AreArpg.UnityClient
             _chapterScenery.Add(_regionalDetails);
             if (!_game.InJourney && (_game.IsVillage || _game.Progression.EntryAct == 3 ||
                 _game.Progression.EntryAct == 4 || _game.InForest || _game.InAschenzoll))
-                BorderlandLandscape.Build(_regionalDetails, _conditionRegion);
+                _conditionMap = BorderlandLandscape.Build(_regionalDetails, _conditionRegion);
             float x = 5.2f, z = -15f;
             if (_game.InJourney)
             {
@@ -112,8 +115,7 @@ namespace AreArpg.UnityClient
             }
             else if (_game.InForest) { x = 3.7f; z = -45.4f; }
             else if (_game.IsVillage) { x = -10.6f; z = -11.9f; }
-            else if ((_game.Progression.EntryAct == 3 || _game.Progression.EntryAct == 4) &&
-                BorderlandArt.TryRoadsideSocket(_game.Progression.EntryAct == 3 ? "aschestrasse" : "muehle", out var socket))
+            else if (BorderlandArt.TryRoadsideSocket(_buildArea, out var socket))
             {
                 x = socket.x; z = socket.y;
             }
@@ -191,8 +193,25 @@ namespace AreArpg.UnityClient
             Vector3 at = _conditionSocket.position;
             _conditionArt = new GameObject("Site dressing").transform;
             _conditionArt.SetParent(_conditionSocket, false);
-            BorderlandArt.ConditionPieces(state, new Vector2(at.x, at.z), reduced,
-                (key, x, z, yaw, scale) => AddRegionalPiece(_conditionArt, key, x, z, yaw, scale));
+            void Place(string key, float x, float z, float yaw, float scale) =>
+                AddRegionalPiece(_conditionArt, key, x, z, yaw, scale);
+            if (BorderlandArt.TryRoadsideSocket(_buildArea, out _))
+            {
+                if (_conditionLayout != null && _conditionMap != null)
+                {
+                    try
+                    {
+                        var overlay = RoadsideVisualRecipe.Bake(_conditionLayout, _conditionMap, state, reduced,
+                            RoadsideVisualRecipe.AuthoredSeed(_buildArea));
+                        RoadsideVisualRecipe.Place(overlay, Place);
+                    }
+                    catch (System.ArgumentException error)
+                    {
+                        Debug.LogWarning("Gebietskulisse nicht anwendbar: " + error.Message);
+                    }
+                }
+            }
+            else BorderlandArt.ConditionPieces(state, new Vector2(at.x, at.z), reduced, Place);
             _conditionSocket.name = "Condition_" + state;
             AdjustEmbers(_regionalDetails, reduced);
             if (_buildLayer != null) AdjustEmbers(_buildLayer, reduced);

@@ -73,6 +73,7 @@ namespace AreArpg.UnityClient
             ClearBuildGhost();
             _buildArea = BuildAreaKey(_game, _entryProfile);
             BuildLayoutData data = _buildArea == null ? null : live ?? BuildLayer.Load(_buildArea);
+            _conditionLayout = data;
             if (data != null && data.pieces.Count > 0)
             {
                 _buildLayer = BuildLayer.Build(data, BuildGround);
@@ -86,6 +87,11 @@ namespace AreArpg.UnityClient
         {
             if (_game == null || data == null || area != BuildAreaKey(_game, _entryProfile)) return;
             BuildPlacedLayer(data.Clone());
+            if (BorderlandArt.TryRoadsideSocket(area, out _))
+            {
+                _shownCondition = null;
+                RefreshRegionalAppearance();
+            }
             RefreshCameraOccluders();
         }
 
