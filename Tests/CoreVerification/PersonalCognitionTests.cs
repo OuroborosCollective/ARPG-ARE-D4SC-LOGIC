@@ -13,6 +13,8 @@ internal static class PersonalCognitionTests
     {
         Wedding(check);
         CapacityAndProvenance(check);
+        RefutationRestoresIndependentRecall(check);
+        RefutationDoesNotRestoreAnEvictedFact(check);
         LiveNeedsAndDecisions(check);
         SocialLearning(check);
         UpgradeReport(check);
@@ -87,6 +89,85 @@ internal static class PersonalCognitionTests
         var last=a.Events.Last();
         check(a.Report("guest","listener",last.Id,PersonalCognition.DetailLimit+40) && a.Learn("listener",last.Id,KnowledgeOrigin.Refuted,"listener",PersonalCognition.DetailLimit+41), "personal-hearsay-can-be-refuted");
         check(a.Get("listener").Cognition.Recall(last.Id,PersonalCognition.DetailLimit+42)==null && !a.Learn("guest",last.Id,KnowledgeOrigin.Refuted,"guest",PersonalCognition.DetailLimit+42), "refutation-removes-claim-and-cannot-overwrite-witness");
+    }
+
+    private static void RefutationRestoresIndependentRecall(Action<bool, string> check)
+    {
+        var archive = new MemoryArchive();
+        var witness = archive.Spawn("dorn", "guard", Registry);
+        var source = archive.Spawn("mara", "merchant", Registry);
+        var firsthand = archive.Append(MemoryKind.Help, "player", source.Id, 1, 3000, false,
+            "provisions", new RelationshipChange(trust: 8000));
+        check(archive.Perceive(witness.Id, firsthand.Id, KnowledgeOrigin.Witnessed, 1,
+            new EpisodeDetails("food", "camp", "bread")), "personal-refutation-independent-witness");
+
+        var reported = archive.Append(MemoryKind.Help, "player", source.Id, 2, 8000, false,
+            "provisions", new RelationshipChange(trust: 10000));
+        check(archive.Learn(source.Id, reported.Id, KnowledgeOrigin.Self, source.Id, 2) &&
+              archive.Report(source.Id, witness.Id, reported.Id, 3, personal: 10000),
+              "personal-refutation-stronger-report-admitted");
+
+        ulong tick = PersonalCognition.DetailLimit + 2;
+        archive.AdvancePersonalTime(tick);
+        var before = witness.Cognition.SocialRecall("player", tick);
+        check(before?.EventId == reported.Id && before.Origin == KnowledgeOrigin.Reported && before.Source == source.Id &&
+              witness.RelationshipTo("player").Trust == 10000, "personal-refutation-report-represents-fact-before-correction");
+        check(archive.Learn(witness.Id, reported.Id, KnowledgeOrigin.Refuted, witness.Id, tick) &&
+              witness.RelationshipTo("player").Trust == 7200, "personal-refutation-preserves-independent-trust");
+        check(!archive.Report(source.Id, witness.Id, reported.Id, tick + 1), "personal-refutation-repeat-report-stays-rejected");
+
+        foreach (var state in new[] { archive, Restore(archive) })
+        {
+            var mind = state.Get(witness.Id);
+            var recall = mind.Cognition.SocialRecall("player", tick);
+            check(recall?.EventId == firsthand.Id && recall.Origin == KnowledgeOrigin.Witnessed &&
+                  recall.Source == witness.Id && recall.Stage == RecallStage.Fact && recall.Details == null &&
+                  mind.Cognition.Recall(reported.Id, tick) == null && mind.RelationshipTo("player").Trust == 7200,
+                  "personal-refutation-restores-independent-recall");
+        }
+    }
+
+    private static void RefutationDoesNotRestoreAnEvictedFact(Action<bool, string> check)
+    {
+        var archive = new MemoryArchive();
+        var witness = archive.Spawn("dorn", "guard", Registry);
+        var source = archive.Spawn("mara", "merchant", Registry);
+        var firsthand = archive.Append(MemoryKind.Help, "player", source.Id, 1, 3000, false,
+            "provisions", new RelationshipChange());
+        check(archive.Learn(witness.Id, firsthand.Id, KnowledgeOrigin.Witnessed, witness.Id, 1) &&
+              witness.Cognition.FactCount == 1, "personal-refutation-eviction-starts-with-retained-fact");
+
+        for (int i = 0; i < PersonalCognition.FactCapacity; i++)
+        {
+            ulong learnedAt = (ulong)i + 2;
+            var claim = archive.Append(MemoryKind.SemanticClaim, "village", "guard", learnedAt, 9000, false,
+                "claim." + i, new RelationshipChange());
+            check(archive.Learn(witness.Id, claim.Id, KnowledgeOrigin.Witnessed, witness.Id, learnedAt),
+                "personal-refutation-fill-fact-capacity");
+        }
+
+        ulong reportTick = PersonalCognition.DetailLimit + 2;
+        check(witness.Cognition.FactCount == PersonalCognition.FactCapacity &&
+              witness.Cognition.Recall(firsthand.Id, reportTick) == null,
+              "personal-refutation-original-fact-already-evicted");
+        var report = archive.Append(MemoryKind.Help, "player", source.Id, reportTick, 10000, true,
+            "provisions", new RelationshipChange());
+        check(archive.Learn(source.Id, report.Id, KnowledgeOrigin.Self, source.Id, reportTick) &&
+              archive.Report(source.Id, witness.Id, report.Id, reportTick) &&
+              witness.Cognition.SocialRecall("player", reportTick)?.EventId == report.Id,
+              "personal-refutation-new-report-retained-after-eviction");
+        ulong refutedTick = reportTick + 1;
+        check(archive.Learn(witness.Id, report.Id, KnowledgeOrigin.Refuted, witness.Id, refutedTick),
+              "personal-refutation-eviction-report-is-refuted");
+
+        foreach (var state in new[] { archive, Restore(archive) })
+        {
+            var mind = state.Get(witness.Id);
+            check(mind.Knowledge(firsthand.Id)?.Origin == KnowledgeOrigin.Witnessed &&
+                  mind.Cognition.SocialRecall("player", refutedTick) == null &&
+                  mind.Cognition.Recall(firsthand.Id, refutedTick) == null,
+                  "personal-refutation-does-not-restore-evicted-fact");
+        }
     }
 
     private static ArenaSimulation Village()
