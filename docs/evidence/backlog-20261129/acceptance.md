@@ -34,3 +34,38 @@ Auf `c68e3f25f612e2ad3779d26fefb2ac836f066382` stieg die Core-Prüfung auf 24.49
 EditMode auf `92dd16f` bestätigte 1.540 private GameObjects im Asset-Eingang. 295/295 geriggte oder animierte Objekte, 32/32 Partikeleffekte und 36/36 Modelle des bekannten Waffenpakets blieben aus der automatischen Dekoration. Insgesamt wurden 366 Objekte geschützt, 832 zur Prüfung vorgelegt und 342 als Vorschläge klassifiziert. Die drei Quoten messen den Schutz identifizierbarer Kategorien. Die zwei Bau-Modus-Dispatcherfälle und die beiden Zustandsrezeptfälle bestanden. Der ArtForge-Dispatcher las 163 Knoten zurück und lehnte einen veralteten Stand ohne Szenenänderung ab. Beide Fadenwerk-Fälle für den Nordwechsel bestanden.
 
 Der Chromium-Nachweis auf HTML-SHA-256 `556c9a830dcc8a8bd36b143a6a2e5878e4b92a5195a087dfc255bcb2995009b2` umfasst 73 bestehende Fälle und den ergänzten Test für die Zustandsvorschau. Der Browser lief gegen abgefangene HTTP-Antworten. SHA-256 des Browserbelegs `47b1b3d9ddb9c8ea6015be98b7ce972de81aaf74c3e7100d948f8954d0fcf8f1`. Unity-Dispatcher und browserseitige Transportprüfung ergänzen sich.
+
+## Integrierter Stand mit Regionalbesuch und Lebenspunkten
+
+Die Spieler- und Gegnerlebenspunkte sind auf dem Code-Commit `ef2a916061a251b8d20038a2ecf40d45dff4b6e1` abgedeckt. Eine tödliche Wunde vor der gebuchten Aschbeter-Niederlage ergibt auch nach zwei Kaltstarts genau eine Niederlage und genau eine Beute. Der neue Regionalbesuch läuft mit den geprüften Originalkarten und behält den letzten mit älteren Versionen ladbaren Slot. Der Core-Lauf bestand 24.614 Assertions. Der Lager-Readback reproduzierte dieselben Bytes mit SHA-256 `34b68d8ad8d749efa106c0844666ee693074e35a7ff524219c19c89329be0c19`. [CI-Lauf 46229918945](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/46229918945)
+
+Die vorangegangene private Unity-Vollsuite auf `92dd16f` meldete 207 bestanden, sechs fehlgeschlagen, 30 übersprungen, 752,65 s. XML-SHA-256 `01efc5253aed6daf34f0fd541e1957e1d9212f55a9076e28fd3ddff46ecc6839`. Der Vergleich mit 722,68 s der privaten Baseline erbringt keinen Geschwindigkeitsgewinn für die Vollsuite. Der [Testleitfaden](../../../Tests/README.md) dokumentiert die drei in den Core verschobenen Regeltests und die zwei im Unity-Client verbliebenen HUD-Tests.
+
+Der gezielte Unity-Lauf auf `92dd16f` meldete 8/9 ohne Skips. Er bestand für den Nordwechsel, die vierstufige Reisehöhle, beide Chronikpfade, die Zweihänderfolge, die Frameratenmessung und beide regionalen Bildaufnahmen. Der neunte Fall meldete beim Visierhelm ein ungültiges Material. XML-SHA-256 `c3d9dde2b2b2b038e4b68c37ef4299bf4d9b6b10823650d29585d4e710278366`. Das Kameraprofil für die Aschestraße zählte 32 Bilder bei 1280×720 mit llvmpipe. Median 237,36 ms, p95 266,26 ms und 768.445.194 allokierte Bytes. Das Profil stammt vom Unity-Editor auf dem VPS.
+
+Die Bildprüfung verglich die vier übereinstimmend gebundenen Ansichten Krypta, Dorf, Aschestraße und Mühle bei je 576.000 Pixeln. In der Vergleichstafel sind die Unterschiede überwiegend in kleinen beleuchteten oder animierten Bereichen sichtbar. Speicher und verborgene Krypta unterschieden sich in Sozialtick und Welthash. Das Werkzeug lehnte beide Paarvergleiche ab. Diese Bilder zeigen die Regionalkameras, während die Abnahme einzelner Rigs, Materialien und Kollisionskontakte eigene Beobachtungen braucht.
+
+Der vollständige Regionalbesuch mit Backup-Laden bestand nativ auf `3a68edd9445a548e793aa28462267d22865e7bbe` mit 1/1 Fall ohne Skips. XML-SHA-256 `c7848103683a7d09761616e64a5383de8ee289755e2e07db448237759fa41970`. Auf `ef2a916061a251b8d20038a2ecf40d45dff4b6e1` bestand der gezielte PlayMode-Lauf mit 7/7 ohne Skips. Dazu gehören der echte Lebenspunkte-Kaltstart, Straße/Mühle mit Primär- und Sicherungsslot, NPC-Kaltstart, Nordwechsel, Reisehöhle, Schildanimation und alle 48 Set-Ausrüstungsteile. XML-SHA-256 `3fad43372f06ffecf6eb388c883591a9fd370f91a85a72b582617d9112ebc7e2`.
+
+## Abnahme je Issue
+
+| Issue | Erledigter Umfang und Prüfgrenze |
+| --- | --- |
+| #48 | Kamera, HUD, Quellen und Animationen geprüft. Aschwächter und 48 Ausrüstungsteile bestehen im ergänzten privaten Bestand. Die beiden Rüstkammern und das gebaute Brennerhof-Tor benötigen einen vollständig aufgelösten Assetbestand. |
+| #60 | Das Gebietsnetz und die ursprünglichen Teilaufträge sind enthalten. Der Abschluss des Epics folgt nach ihren jeweiligen Nachweisen. |
+| #62 | Bestehende Freigabe- und Inkrementaltests sowie reale Schutzprüfung mit 1.540 Assets bestanden. |
+| #64 | Vollserien gemessen und Regeln ohne Verlust verschoben. Die Gesamtdauer lag im Integrationstest über dem Basiswert. |
+| #66 | 256-m-Pilot, sechs Bakes, 34 von 34 begehbare Kartenanker sowie native Kamera- und Speicherwerte vorhanden. |
+| #69 | Freigaben nach Rückkehr, gerichtete Passagen, Dorfrationen und Übergangs-Checkpoints geprüft. |
+| #70 | Beide 256-m-Außenbereiche begehbar. Natives Szenen-, Boden- und Slot-Backup-Readback bestanden. |
+| #71 | Speicher, Siegel, Rattler, Tiefen 1–3 und Rückweg durch echte historische und neue Save-Proben geprüft. |
+| #72 | Mühle, Wald, Bärenhöhle und Zoll beidseitig durchlaufen. Historische Bärenentscheidung bleibt gespeichert. |
+| #73 | Vier echte Höhlenknoten, Tiefe, Reise-Save und Jäger auf großer Karte geprüft. Nativer Lauf bestanden. |
+| #77 | Owner-Entscheidung zum Nordbogen umgesetzt. Fadenwerk-Validator, HUD und natives Weiterlesen des Spielstands bestanden. |
+| #94 | Gebundener Snapshot, Protokolltests und lokale Beratung verifiziert. Produktiv fehlen das gepinnte Image und eine abgestimmte Unity-/Broker-/GitHub-Revision. |
+| #99 | Core-Beleg Lager → Wissen → Chronik → Kaltstart unabhängig wiederholt. Native Chronikpfade bestanden. Android-Artefakt und mobile Leistungswerte sind gesonderte Abnahmepunkte. |
+| #100 | Je drei gebundene Zustandsrezepte für zwei echte Gebiete. Native Dispatcher-Revisionskonflikte und unveränderte Save-/Planwerte geprüft. HTTP-Browserprüfung separat. |
+| #111 | Echte Kausalkanten, Aufrufer und Camp-Receipt mit neuer Wiederausführung. Die Zuordnung produktiver Broker- und Unity-Wirkungen benötigt eigene Receipts. |
+| #127 | Ressourcenprüfung, vier Zweihänderschläge, 14.040 Szenarien plus 14.976 Seed-/Affixfälle und HP-Speichern bestanden. Vollständige Kampf-, Telegraphen- und Geräteprofilierung bleibt an realen Builds gebunden. |
+| #132 | Acht tatsächliche Blender-Exporte, FBX-/GLB-/glTF-Readback und native Bildpaare. Für Wegstein und texturierten Stab war die Texturzuordnung im ursprünglichen Unity-Import unvollständig. Die Korrektur wird separat nachgemessen. |
+| #155 | NPC-Identität, Quellenstatus, Widerruf, getrenntes Wissen, 10.000 Ticks und tatsächlicher Kaltstart mit gleichen Weltwerten abgedeckt. |
