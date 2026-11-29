@@ -5,6 +5,7 @@ using UnityEngine;
 namespace AreArpg.PlayMode.Tests
 {
     /// <summary>Protect scene semantics: art remapping must never recolour interactive signals or actors.</summary>
+    [Category("Presentation")]
     public sealed class WorldSurfacePresentationTests
     {
         [TestCase("Wanderer")]

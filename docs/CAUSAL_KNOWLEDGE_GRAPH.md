@@ -20,4 +20,38 @@ Missing source SHA, parent event, a forward/self parent, future knowledge, orpha
 ## Acceptance and evidence
 `Tests/CoreVerification/CausalKnowledgeGraphTests.cs` executes the existing Core camp theft against real `ArenaSimulation` and then inspects its canonical archive; it also exercises a separate canonical Forge acquisition and negative no-witness case. Tests assert replay-/save-byte stability, world hash unchanged by queries, deterministic canonical graph/digest and invalid revision rejection. The separate Forge acquisition is **test data from real canonical code**, not a claim that a deployed NPC reacted.
 
-Unity 6000.6.8f1 Editor/PlayMode, private assets, APK, physical tablet, production runtime/Director receipts and cross-runtime performance measurements remain separate and **UNVERIFIED** until independently exercised on the final source SHA. A successful .NET Core CI job does not supersede these gates. Full issue #111 (Director `why` API, static architecture index, quest/world integration, runtime receipt binding) remains open.
+Unity 6000.6.8f1 Editor/PlayMode, private assets, APK, physical tablet, production runtime/Director receipts and cross-runtime performance measurements remain separate and **UNVERIFIED** until independently exercised on the final source SHA. A successful .NET Core CI job does not supersede these gates. This first-slice evidence predates the offline queries described below.
+
+## Inspecting a pinned revision
+
+Run from the repository root. The example loads a checked-in historical game save through the production reader. `--map` accepts the original WorldForge exports for journey saves. The save owner selects the map by its stored content hash. A missing map or unadmitted controller causes an error. Save files are opened read-only.
+
+```sh
+revision=$(git rev-parse HEAD)
+save=Tests/CoreVerification/Fixtures/road-before-meeting-NMF1.txt
+dotnet run --project Tools/Director/KnowledgeGraph -c Release -- "$revision" "$save" export
+dotnet run --project Tools/Director/KnowledgeGraph -c Release -- "$revision" "$save" why event:1 knowledge:1
+dotnet run --project Tools/Director/KnowledgeGraph -c Release -- "$revision" "$save" dependents event:1
+dotnet run --project Tools/Director/KnowledgeGraph -c Release -- "$revision" "$save" unverified
+python3 Tools/Director/assembly_graph.py "$revision"
+dotnet run --project Tests/ForgeBenchmark -c Release -- --sha "$revision" --causal-inspection
+```
+
+The CLI checks the supplied SHA against the commit embedded by the .NET SDK. `Digest` identifies the canonical graph bytes. A dirty build may contain local edits. Output remains `SOURCE_ONLY`. An acquisition with origin `Reported` also carries a `reported-to` edge from the speaker's exact earlier direct acquisition. `dependents` returns direct outgoing nodes in ordinal order. `unverified` lists edges lacking independent runtime proof.
+
+The separate `ashen.assembly-graph.v1` export reads immutable Git blobs under `Assets/` and `Packages/`. Assembly definitions and their Unity GUIDs own the identities. Name and GUID references resolve to tracked local assemblies. Unresolved dependencies appear with their original names. `cycles` lists strongly connected components with multiple members or a self-loop. Edge direction is consuming assembly to referenced assembly. The digest covers compact sorted UTF-8 JSON before insertion of the digest field. At baseline `32b771b32049aa4f63ab8384a88f800a13bbb1a6`, 21 assemblies indexed, eight references unresolved, zero cycles.
+
+## Camp pilot acceptance matrix
+
+Source inventory uses `32b771b32049aa4f63ab8384a88f800a13bbb1a6`. The PR checks execute the changed code on the revision identified by the CI run. The issue numbers distinguish player-facing and diagnostic acceptance.
+
+| Issues | Owner and behavior | Executable check | Remaining boundary |
+|---|---|---|---|
+| #99, #155 | `ArenaSimulation` accepts or rejects ration actions. `MemoryArchive` retains actor, target, context, impact and event/parent IDs. | `CausalCampSliceTests`, `CausalRegressionTests.TransactionsHappenOnce`, `LivingChronicleTests.RejectedAndAcceptedCampActions` | Core effects and exact save bytes |
+| #99, #155 | Mara's own donation evidence reaches Ilyan at a real village meeting. Speaking to Ilyan reveals the existing claim to the player. | `LivingChronicleTests.RealMeetingAndPlayerKnowledge` now follows the real passages to the road and back after a cold load. It checks one action and one sourced statement. `RoadReportTests` exercises absent, unconscious, obstructed and repeated encounters. | UI display uses the existing `LivingChronicleRuntimeTests` PlayMode case and the Fadenwerk publication |
+| #155 | Per-NPC relationship axes and admitted utility policies respond to sourced knowledge. The Core stores local NPC social state. | `CausalPolicyTests.KnownVersusReported`, `IndirectThreat`, `PersonalCognitionTests.RefutationRestoresIndependentRecall`, `RefutationDoesNotRestoreAnEvictedFact` | The tests cover personal trust and qualified knowledge. No global reputation authority is present in `NpcRelations`. |
+| #155 | Two independently stepped worlds retain the same acquisitions, controller decisions, axes, save bytes and world hashes over 10,000 ticks and two cold loads. | `CausalRegressionTests.TenThousandTickCausalReplay` compares the controller hash, selected action, full decision explanation and all eight player relationship axes every 500 ticks. `CurrentAndHistoricalFormatsStayValid` exercises the supported legacy fixtures. | Legacy snapshots retain the knowledge present when saved |
+| #111 | Source graph, report lineage and immutable assembly inspection | `CausalKnowledgeGraphTests`, the real village report in `LivingChronicleTests`, `Tools/Director/test_assembly_graph.py` and `KnowledgeGraph/verify.py` | Open work includes method/caller index, cross-owner quest and world edges, and independent run/receipt binding. Source metadata alone cannot establish a Unity, Director or controller reaction. |
+| #99, #111 | Query allocations and timings outside the authoritative tick | `Tests/ForgeBenchmark --causal-inspection` runs the real three-NPC village for 10,000 ticks, then profiles graph build, shortest path and visible chronicle, and compares world hash and save bytes after inspection. | Managed CPU measurements; editor display and Android build evidence have separate owners. |
+
+The narrow rule-based advisors at the inventory SHA returned `ABSTAIN` for Core, NPC and persistence, and referred testing to #64. Existing behavior, missing edges and regression coverage were established by inspecting the owners and running the tests.

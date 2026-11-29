@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using AreArpg.Core;
 
 /// <summary>
@@ -11,11 +12,14 @@ public static class CombatV2Tests
     public static void Run(Action<bool, string> check)
     {
         StandingChainInputs(check);
+        GreatswordUsesFourAcceptedStrokes(check);
         LegacyWorldsKeepInstantCombat(check);
         StrikeLandsOnItsImpactTickOnce(check);
         ImpactsDoNotRepeatAfterDefeat(check);
         WeaponArchetypesSetTheTiming(check);
+        HandProfilesAcrossMasteryLevels(check);
         HeavyStrikeAndRuinCostFocusAndStamina(check);
+        AttacksRequireTheirFullStaminaCost(check);
         StaminaRefillsAfterFiveRestingTicks(check);
         DodgeMovesAndAvoidsOnlyDuringItsUntouchableTicks(check);
         GuardBlocksFromTheFrontForStamina(check);
@@ -59,8 +63,8 @@ public static class CombatV2Tests
             RegionalRelic.R_Rippenschild, RegionalRelic.R_Scharrbeil })
             gear.ClaimRegionalRelic(equippedProgression, id);
         equipped.TrySetRegionalRelicEquipped(RegionalRelic.M_Wehrsaebel, true);
-        check(AreArpg.UnityClient.StandingMeleeChain.Form(gear) == AreArpg.UnityClient.MeleeForm.None,
-            "standing-chain-two-handed-sabre-excluded");
+        check(AreArpg.UnityClient.StandingMeleeChain.Form(gear) == AreArpg.UnityClient.MeleeForm.Greatsword,
+            "standing-chain-two-handed-sabre");
         equipped.TrySetRegionalRelicEquipped(RegionalRelic.M_Lotklinge, true);
         check(AreArpg.UnityClient.StandingMeleeChain.Form(gear) == AreArpg.UnityClient.MeleeForm.Sword,
             "standing-chain-single-hand-lotklinge");
@@ -79,6 +83,25 @@ public static class CombatV2Tests
         equipped.TrySetRegionalRelicEquipped(RegionalRelic.R_Scharrbeil, true);
         check(AreArpg.UnityClient.StandingMeleeChain.Form(gear) == AreArpg.UnityClient.MeleeForm.GreatAxe,
             "standing-chain-two-handed-scharrbeil");
+    }
+
+    private static void GreatswordUsesFourAcceptedStrokes(Action<bool, string> check)
+    {
+        var world = V2World(892, out var progression);
+        progression.Equipment.ClaimRegionalRelic(progression, RegionalRelic.M_Wehrsaebel);
+        check(world.TrySetRegionalRelicEquipped(RegionalRelic.M_Wehrsaebel, true), "greatsword-chain-equipped");
+        var chain = new AreArpg.UnityClient.StandingMeleeChain();
+        for (int stroke = 0; stroke < 5; stroke++)
+        {
+            chain.Observe(world, false);
+            check(world.ActivateSkill(0).Activated, "greatsword-chain-authorized-" + stroke);
+            check(chain.Accept(world, 0, false) == stroke % 4, "greatsword-chain-stage-" + stroke);
+            int duration = world.CurrentActionTiming.Total;
+            for (int tick = 0; tick < duration - 1; tick++) world.Step();
+            check(chain.Buffer(world, 0), "greatsword-chain-buffer-" + stroke);
+            world.Step();
+            check(chain.TakeReady(world) == 0 && chain.TakeReady(world) == -1, "greatsword-chain-consumes-once-" + stroke);
+        }
     }
 
     private static ArenaSimulation V2World(ulong seed, out CharacterProgression p)
@@ -181,6 +204,60 @@ public static class CombatV2Tests
         check(unarmed.Total == 6 && heavy.Startup == 4 && heavy.Recovery == 5 && heavy.Stamina == 18, "combat-v2-unarmed-and-heavy-timing");
     }
 
+    private static void HandProfilesAcrossMasteryLevels(Action<bool, string> check)
+    {
+        var hands = new SortedDictionary<string, WeaponDefinition>(StringComparer.Ordinal);
+        for (int i = 0; i < WeaponCatalog.Count; i++)
+        {
+            var weapon = WeaponCatalog.Get(i);
+            hands.Add(weapon.Id, weapon);
+        }
+        // Use the final crypt's real loot entry point, which contains both newer armories.
+        for (ulong seed = 1; seed <= 2500; seed++)
+        {
+            var receipt = LootCatalog.Version4.GenerateFlagged(seed, 3, 50, 42, 2, seed,
+                LootCatalog.FinalCryptFlag | LootCatalog.BossFlag);
+            if (receipt == null) continue;
+            var weapon = new WeaponItem(receipt).Definition;
+            hands[weapon.Id] = weapon;
+        }
+        int regionalHands = 0;
+        foreach (var id in RegionalRelics.All)
+        {
+            var weapon = RegionalRelics.HandDefinition(id);
+            if (weapon == null) continue;
+            hands.Add(weapon.Id, weapon);
+            regionalHands++;
+        }
+        check(regionalHands >= 24 && hands.Count == WeaponCatalog.Count + 42 + regionalHands,
+            "combat-v2-complete-hand-profile-inventory-" + hands.Count);
+        int shields = 0;
+        foreach (var weapon in hands.Values)
+        {
+            var profile = WeaponProfiles.For(weapon);
+            if (weapon.Family == WeaponFamily.Shield)
+            {
+                shields++;
+                check(!weapon.TwoHanded && profile.DamageBp == 0 &&
+                    weapon.TrainingFamily == WeaponFamily.Shield, "combat-v2-shield-profile-" + weapon.Id);
+                continue;
+            }
+            check(WeaponMasteryRules.Trains(weapon.TrainingFamily), "combat-v2-profile-trains-existing-skill-" + weapon.Id);
+            var primary = CombatV2Rules.Primary(weapon);
+            var heavy = CombatV2Rules.Heavy(weapon);
+            check(primary.Startup >= 2 && primary.Active == 1 && primary.Recovery > 0 &&
+                heavy.Startup > primary.Startup && heavy.Recovery > primary.Recovery &&
+                0 < primary.Stamina && primary.Stamina < heavy.Stamina && heavy.Stamina <= CombatV2Rules.StaminaMax &&
+                weapon.RangeMm > 0 && profile.DamageBp > 0, "combat-v2-offensive-profile-" + weapon.Id);
+            foreach (int level in new[] { 1, 25, 50, 99 })
+            {
+                int expected = weapon.Family == WeaponFamily.Bow ? Math.Min(10000, 6000 + 125 * level) : 10000;
+                check(profile.Accuracy(level) == expected, "combat-v2-profile-accuracy-" + weapon.Id + "-" + level);
+            }
+        }
+        check(shields >= 15, "combat-v2-includes-base-regional-and-both-armory-shields");
+    }
+
     private static void HeavyStrikeAndRuinCostFocusAndStamina(Action<bool, string> check)
     {
         var w = V2World(8, out _);
@@ -197,6 +274,24 @@ public static class CombatV2Tests
         check(target.Health == before, "combat-v2-ruin-six-tick-cast");
         w.Step();
         check(target.Health < before, "combat-v2-ruin-lands-on-the-seventh-tick");
+    }
+
+    private static void AttacksRequireTheirFullStaminaCost(Action<bool, string> check)
+    {
+        var world = V2World(23, out _);
+        world.SetGuard(true);
+        for (int tick = 0; tick < 34; tick++) world.Step();
+        world.SetGuard(false);
+        world.Step();
+        check(world.Stamina == 1 && world.ActionKind == CombatActionKind.None, "combat-v2-one-stamina-after-guard");
+        ulong before = world.ComputeWorldHash();
+        foreach (int slot in new[] { 0, 1, 3 })
+            check(!world.ActivateSkill(slot).Activated && world.ComputeWorldHash() == before,
+                "combat-v2-insufficient-stamina-keeps-focus-cooldowns-and-sequence-" + slot);
+        for (int tick = 0; tick < 7; tick++) world.Step();
+        int available = world.Stamina;
+        check(world.ActivateSkill(1).Activated && world.Stamina == available - CombatV2Rules.Heavy(null).Stamina,
+            "combat-v2-rested-heavy-pays-listed-cost");
     }
 
     private static void StaminaRefillsAfterFiveRestingTicks(Action<bool, string> check)

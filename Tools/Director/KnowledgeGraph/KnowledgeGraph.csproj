@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../Assets/Scripts/Core/**/*.cs" LinkBase="Core" />
+    <Compile Include="../../../Assets/AshenCrypt/MemoryForge/Core/**/*.cs" LinkBase="MemoryForge" />
+    <Compile Include="../../../Assets/AshenCrypt/WorldForge/Core/*.cs" LinkBase="WorldForge" />
+  </ItemGroup>
+</Project>

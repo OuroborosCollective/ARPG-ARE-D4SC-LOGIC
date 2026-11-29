@@ -17,6 +17,7 @@
 *.jks
 # Exception: standalone .NET test project is source-controlled
 !Tests/**/*.csproj
+!Tools/Director/KnowledgeGraph/KnowledgeGraph.csproj
 # Secrets
 .env
 .env.*

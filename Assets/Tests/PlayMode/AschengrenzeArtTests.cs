@@ -4,6 +4,7 @@ using NUnit.Framework;
 namespace AreArpg.PlayMode.Tests
 {
     /// <summary>The village art table is presentation only and may never claim Core-owned projections.</summary>
+    [Category("Presentation")]
     public sealed class AschengrenzeArtTests
     {
         [Test]

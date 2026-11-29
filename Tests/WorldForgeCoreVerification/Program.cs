@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
+using AshenCrypt.WorldForge.EditorTools;
 using System.Linq;
 using AshenCrypt.WorldForge.Core;
 internal static class Program
@@ -28,6 +30,30 @@ internal static class Program
     }
     static int Main()
     {
+        Run("regional-bake-rejects-isolated-but-standable-anchor", () => {
+            var cells = Enumerable.Repeat(true, 25).ToArray();
+            for (int row = 0; row < 5; row++) cells[row * 5 + 2] = false;
+            var anchors = new[] {
+                new ForgedPoiRecord("arrival", ForgedPoiKind.Waypoint, 1500, 2500, 0, ""),
+                new ForgedPoiRecord("onward", ForgedPoiKind.Waypoint, 3500, 2500, 0, "") };
+            var map = new ForgedWorldMap(0, 0, 1000, 6, 6, new int[36], cells, Array.Empty<ForgedObstacle>(), anchors);
+            var report = WFRegionalWalkability.Measure(map, 450);
+            Check(report.UnwalkableCellCount == 5 && report.CellCount == 25, "blocked area");
+            Check(report.UnreachableAnchors.SequenceEqual(new[]{"onward"}), "disconnected anchor");
+            Check(WFRegionalWalkability.Measure(map, long.MaxValue).UnreachableAnchors.Length == 2, "oversize footprint");
+
+        });
+        Run("published-borderland-maps-reach-every-authored-anchor", () => {
+            var maps = Directory.GetFiles("Assets/Resources/ARE/RegionalMaps", "*.bytes").OrderBy(path => path, StringComparer.Ordinal)
+                .Concat(new[]{"Assets/Resources/ARE/JourneyMaps/Wald_256_731906.bytes"}).ToArray();
+            Check(maps.Length == 6, "pilot and five regional landscapes");
+            foreach (var path in maps) {
+                var map = ForgedWorldMap.FromBytes(File.ReadAllBytes(path));
+                var report = WFRegionalWalkability.Measure(map, 450);
+                Check(report.UnreachableAnchors.Length == 0, path + ": " + string.Join(", ", report.UnreachableAnchors));
+                Console.WriteLine($"{path}: {map.ContentHash:X16}, {report.UnwalkableCellCount}/{report.CellCount} blocked cells, {map.Pois.Count} anchors reachable");
+            }
+        });
         Run("obstacle-exposure-cannot-change-collision-or-hash",()=>{
             var m=Map();byte[] before=m.ToBytes();ulong hash=m.ContentHash;
             try { if(m.Obstacles is IList<ForgedObstacle> list)list[0]=new ForgedObstacle(1700,1700,100,ForgedObstacleFlags.BlocksMovement); }

@@ -117,6 +117,9 @@ namespace AreArpg.EditorTools
                 var map=WFCoreMapExporter.Build(p,world,report);
                 if(map.NodesX!=129||map.NodesZ!=129||map.WidthMm!=extent*1000L||map.DepthMm!=extent*1000L)
                     throw new InvalidOperationException("World Forge dimensions differ from the selected regional profile");
+                var walkability = WFRegionalWalkability.Measure(map, ArenaSimulation.PlayerRadiusMm);
+                if (walkability.UnreachableAnchors.Length != 0)
+                    throw new InvalidOperationException("Unreachable authored map anchors: " + string.Join(", ", walkability.UnreachableAnchors));
                 byte[] bytes=map.ToBytes();
                 if(canonical.TryGetValue(seed,out var first)&&!first.SequenceEqual(bytes))
                     throw new InvalidOperationException("Repeated World Forge seed changed canonical bytes");
@@ -143,7 +146,7 @@ namespace AreArpg.EditorTools
                 }
                 var row=new {seed,revision=Revision,profile=AssetDatabase.GetAssetPath(p),scene=scene.path,map=path,
                     hash=map.ContentHash.ToString("X16"),sha256=Sha(bytes),nodes=map.NodesX*map.NodesZ,
-                    areaSquareMetres=extent*extent,obstacles=map.Obstacles.Count,pois=map.Pois.Count,
+                    areaSquareMetres=extent*extent,walkability,obstacles=map.Obstacles.Count,pois=map.Pois.Count,
                     paths=p.paths.Count,seconds=report.seconds,report.treeInstances,report.gameObjects,
                     warnings=report.warnings.ToArray(),manualTerrainEdits=0};
                 completed=true;

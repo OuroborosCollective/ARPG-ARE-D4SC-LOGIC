@@ -3,11 +3,39 @@ using UnityEngine;
 
 namespace AreArpg.UnityClient
 {
+    public enum SiteAppearance { Ruined, Contested, Secured }
+
     /// <summary>Only the render subtree of an authored prefab may enter the game.
     /// The box on its parent belongs to the WorldForge authoring view.</summary>
     public static class BorderlandArt
     {
         public const string Folder = "ARE/Borderland/";
+
+        // Authored sockets shared by the live condition and the editor preview.
+        public static bool TryRoadsideSocket(string area, out Vector2 socket)
+        {
+            switch (area)
+            {
+                case "aschestrasse": socket = new Vector2(5.2f, -15f); return true;
+                case "muehle": socket = new Vector2(6.75f, 10.5f); return true;
+                default: socket = default; return false;
+            }
+        }
+
+        public static void ConditionPieces(SiteAppearance state, Vector2 socket, bool reduced,
+            System.Action<string, float, float, float, float> place)
+        {
+            string primary, detail;
+            switch (state)
+            {
+                case SiteAppearance.Ruined: primary = "BloodcapBank"; detail = "BloodcapBank"; break;
+                case SiteAppearance.Contested: primary = "Waystone"; detail = "StoneOutcrop"; break;
+                case SiteAppearance.Secured: primary = "Brazier"; detail = "Waystone"; break;
+                default: throw new System.ArgumentOutOfRangeException(nameof(state));
+            }
+            place(primary, socket.x, socket.y, 24f, .86f);
+            if (!reduced) place(detail, socket.x + .68f, socket.y + .47f, 123f, .53f);
+        }
 
         public static GameObject VisualChild(GameObject prefab)
         {
@@ -24,7 +52,6 @@ namespace AreArpg.UnityClient
 
     public sealed partial class ArenaRuntime
     {
-        private enum SiteAppearance { Ruined, Contested, Secured }
         private Transform _regionalDetails, _conditionSocket, _conditionArt;
         private RefugeScenery _refugeFlora;
         private SiteAppearance? _shownCondition;
@@ -52,7 +79,7 @@ namespace AreArpg.UnityClient
             _shownCondition = null;
             if (!_entryProfile) return;
             WorldSurfacePresentation.BindAshPaint();
-            _conditionRegion = _game.InJourney ? RegionNetwork.Reise : RegionNetwork.RegionForAct(_game.Progression.EntryAct);
+            _conditionRegion = _game.Progression.Regions.CurrentRegion(_game.Progression.EntryAct);
             _regionalDetails = new GameObject("ARE_RegionArt_" + _conditionRegion).transform;
             _chapterScenery.Add(_regionalDetails);
             if (!_game.InJourney && (_game.IsVillage || _game.Progression.EntryAct == 3 ||
@@ -85,7 +112,11 @@ namespace AreArpg.UnityClient
             }
             else if (_game.InForest) { x = 3.7f; z = -45.4f; }
             else if (_game.IsVillage) { x = -10.6f; z = -11.9f; }
-            else if (_game.Progression.EntryAct == 4) { x = 6.75f; z = 10.5f; }
+            else if ((_game.Progression.EntryAct == 3 || _game.Progression.EntryAct == 4) &&
+                BorderlandArt.TryRoadsideSocket(_game.Progression.EntryAct == 3 ? "aschestrasse" : "muehle", out var socket))
+            {
+                x = socket.x; z = socket.y;
+            }
             _conditionSocket = new GameObject("Condition").transform;
             _conditionSocket.SetParent(_regionalDetails, false);
             _conditionSocket.position = new Vector3(x, BuildGround(x, z), z);
@@ -157,18 +188,11 @@ namespace AreArpg.UnityClient
                 _conditionArt.gameObject.SetActive(false);
                 Destroy(_conditionArt.gameObject);
             }
-            string key = state == SiteAppearance.Secured ? "Brazier" :
-                state == SiteAppearance.Contested ? "Waystone" : "BloodcapBank";
             Vector3 at = _conditionSocket.position;
             _conditionArt = new GameObject("Site dressing").transform;
             _conditionArt.SetParent(_conditionSocket, false);
-            AddRegionalPiece(_conditionArt, key, at.x, at.z, 24, .86f);
-            if (!reduced)
-            {
-                string detail = state == SiteAppearance.Contested ? "StoneOutcrop" :
-                    state == SiteAppearance.Secured ? "Waystone" : "BloodcapBank";
-                AddRegionalPiece(_conditionArt, detail, at.x + .68f, at.z + .47f, 123, .53f);
-            }
+            BorderlandArt.ConditionPieces(state, new Vector2(at.x, at.z), reduced,
+                (key, x, z, yaw, scale) => AddRegionalPiece(_conditionArt, key, x, z, yaw, scale));
             _conditionSocket.name = "Condition_" + state;
             AdjustEmbers(_regionalDetails, reduced);
             if (_buildLayer != null) AdjustEmbers(_buildLayer, reduced);

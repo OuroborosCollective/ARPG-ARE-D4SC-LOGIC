@@ -9,6 +9,7 @@ using UnityEngine.TestTools;
 
 namespace AshenCrypt.MemoryForge.Tests
 {
+    [Category("RuntimeFlow")]
     public sealed class RememberingVillageTests
     {
         [UnityTest]

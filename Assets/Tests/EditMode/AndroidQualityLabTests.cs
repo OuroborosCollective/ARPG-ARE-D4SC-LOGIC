@@ -33,6 +33,9 @@ namespace AreArpg.EditMode.Tests
             Assert.AreEqual("NOT_MEASURED", report.deviceAcceptance);
             StringAssert.IsMatch("^[0-9a-f]{40}$", report.sourceCommit);
             StringAssert.IsMatch("^[0-9a-f]{64}$", report.sourceDiffSha256);
+            var identity = type.GetMethod("CaptureSourceIdentity", BindingFlags.Public | BindingFlags.Static);
+            Assert.IsNotNull(identity);
+            Assert.AreEqual(report.sourceCommit + ":" + report.sourceDiffSha256, identity.Invoke(null, null));
             Assert.AreEqual(Application.unityVersion, report.unityVersion);
             Assert.Greater(report.allocatedBytes, 0, "Must sample the actual native editor");
         }

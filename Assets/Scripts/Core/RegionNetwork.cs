@@ -26,6 +26,14 @@ namespace AreArpg.Core
         public const string Glutklamm = "region.glutklamm.v1";
         public const string Reise = "region.reise-jenseits-aschenzoll.v1";
 
+        // The AC20 reader accepts authored caves with three to six floors.
+        private static readonly string[] JourneyFloors = Enumerable.Range(1, JourneyState.MaxFloorCount)
+            .Select(depth => "region.seitenhoehle." + depth.ToString(CultureInfo.InvariantCulture) + ".v1").ToArray();
+
+        private readonly CharacterProgression _owner;
+        public RegionNetwork() { }
+        internal RegionNetwork(CharacterProgression owner) { _owner = owner; }
+
         private sealed class Node
         {
             public bool Visited, Cleared, ReturnPending;
@@ -33,11 +41,11 @@ namespace AreArpg.Core
             public bool HasState { get { return Visited || Cleared || ReturnRun != 0 || Events != 0; } }
         }
 
-        private static readonly string[] Ordered =
+        private static readonly string[] Ordered = new[]
         {
             Aschengrenze, Aschenstrasse, AlteMuehle, AlterSpeicher, VerborgeneKrypta,
             Rattlernest, Waldweg, Baerenhoehle, Aschenzoll, Reise, Glutklamm
-        };
+        }.Concat(JourneyFloors).ToArray();
 
         // Story act that first unlocks a region. Reise is special: it unlocks only once the onward travel is active.
         private static readonly Dictionary<string, int> UnlockAct = new Dictionary<string, int>(StringComparer.Ordinal)
@@ -82,15 +90,34 @@ namespace AreArpg.Core
 
         public bool IsUnlocked(string region, int act)
         {
-            if (region == Reise) return JourneyActive;
+            var journey = _owner?.Journey;
+            if (region == Reise) return journey?.Active == true || JourneyActive;
+            int floor = Array.IndexOf(JourneyFloors, region);
+            if (floor >= 0) return journey?.Active == true && floor < journey.UnlockedDepth;
             int threshold;
-            return UnlockAct.TryGetValue(region, out threshold) && act >= threshold;
+            if (!UnlockAct.TryGetValue(region, out threshold)) return false;
+            if (act >= threshold) return true;
+            if (_owner == null) return false;
+            if (threshold >= 3 && threshold <= 7) return _owner.CanAdvanceHungerFrom(threshold - 1);
+            if (region == Waldweg || region == Baerenhoehle || region == Aschenzoll)
+                return _owner.Woodland.Active;
+            return region == Glutklamm && IsVisited(Glutklamm);
         }
 
         public IEnumerable<string> UnlockedRegions(int act) { return Ordered.Where(r => IsUnlocked(r, act)); }
 
         /// <summary>The region the story act currently places the player in; the journey overrides act 10.</summary>
-        public string CurrentRegion(int act) { return JourneyActive && act != CharacterProgression.NordwechselAct ? Reise : RegionForAct(act); }
+        public string CurrentRegion(int act)
+        {
+            var journey = _owner?.Journey;
+            if (journey?.Active == true)
+            {
+                if (journey.Location == 2) return JourneyFloors[journey.Depth - 1];
+                if (journey.Location == 1) return Reise;
+                return RegionForAct(act);
+            }
+            return JourneyActive && act != CharacterProgression.NordwechselAct ? Reise : RegionForAct(act);
+        }
 
         private static bool IsEdge(string a, string b)
         {
@@ -103,6 +130,14 @@ namespace AreArpg.Core
         {
             if (string.IsNullOrEmpty(from) || string.IsNullOrEmpty(to) || from == to) return false;
             if (!IsUnlocked(from, act) || !IsUnlocked(to, act)) return false;
+            int sourceFloor = Array.IndexOf(JourneyFloors, from);
+            int targetFloor = Array.IndexOf(JourneyFloors, to);
+            if (sourceFloor >= 0 || targetFloor >= 0)
+            {
+                if (sourceFloor < 0) return from == Reise && targetFloor == 0;
+                if (targetFloor < 0) return to == Reise && sourceFloor == 0;
+                return Math.Abs(sourceFloor - targetFloor) == 1;
+            }
             if (from == Glutklamm || to == Glutklamm) return IsEdge(from, to);
             if (from == Aschengrenze || to == Aschengrenze) return true;
             return IsEdge(from, to);
@@ -172,11 +207,16 @@ namespace AreArpg.Core
 
         public static bool TryRead(string token, out RegionNetwork network)
         {
+            return TryRead(token, null, out network);
+        }
+
+        internal static bool TryRead(string token, CharacterProgression owner, out RegionNetwork network)
+        {
             network = null;
             if (string.IsNullOrEmpty(token)) return false;
             string[] top = token.Split('|');
             if (top.Length != 3 || top[0] != "1" || (top[1] != "0" && top[1] != "1")) return false;
-            var net = new RegionNetwork { JourneyActive = top[1] == "1" };
+            var net = new RegionNetwork(owner) { JourneyActive = top[1] == "1" };
             if (top[2].Length != 0)
             {
                 foreach (string entry in top[2].Split(';'))
@@ -208,7 +248,8 @@ namespace AreArpg.Core
     public sealed partial class CharacterProgression
     {
         /// <summary>Region network state; contributes its own save section only once it has real state.</summary>
-        public RegionNetwork Regions { get; private set; } = new RegionNetwork();
+        private RegionNetwork _regions;
+        public RegionNetwork Regions => _regions ?? (_regions = new RegionNetwork(this));
 
         private const string RegionSectionName = "regions";
 
@@ -221,7 +262,7 @@ namespace AreArpg.Core
         private void RestoreRegionSection()
         {
             string token;
-            if (_sections.TryGetValue(RegionSectionName, out token) && RegionNetwork.TryRead(token, out var network)) Regions = network;
+            if (_sections.TryGetValue(RegionSectionName, out token) && RegionNetwork.TryRead(token, this, out var network)) _regions = network;
         }
     }
 }

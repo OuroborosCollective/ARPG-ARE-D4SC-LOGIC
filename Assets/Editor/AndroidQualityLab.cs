@@ -50,6 +50,19 @@ namespace AreArpg.EditorTools
             GetWindow<AndroidQualityLab>("Android Quality Lab");
         }
 
+        /// <summary>Tracked revision plus the same source-byte fingerprint used by the quality report.</summary>
+        public static string CaptureSourceIdentity()
+        {
+            string root = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+            string head = Git(root, "rev-parse HEAD").Trim();
+            if (head.Length != 40 || !head.All(Uri.IsHexDigit))
+                throw new InvalidOperationException("A Git revision is required for visual evidence.");
+            string fingerprint = Fingerprint(root);
+            if (Git(root, "rev-parse HEAD").Trim() != head)
+                throw new InvalidOperationException("Source revision changed during readback.");
+            return head + ":" + fingerprint;
+        }
+
         /// <summary>Capture actual native memory and source provenance; device and APK gates stay unmeasured.</summary>
         public static string CaptureJson()
         {

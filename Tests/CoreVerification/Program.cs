@@ -163,6 +163,12 @@ internal static class Program
 
     private static void TestCollisionAndMovement()
     {
+        var singleStep = new ArenaSimulation(0xBEEFUL);
+        singleStep.SetMoveInput(10000, 0);
+        singleStep.Step();
+        Require(singleStep.PlayerXmm > 0, "smoke-single-step-moves-player");
+        Require(ArenaSimulation.TickMs == 100, "smoke-simulation-step-is-100-ms");
+
         var world = new ArenaSimulation(42);
         Require(!world.CanStand(7000, 7000), "pillar-blocked");
         Require(!world.CanStand(28000, 0), "arena-outside-blocked");

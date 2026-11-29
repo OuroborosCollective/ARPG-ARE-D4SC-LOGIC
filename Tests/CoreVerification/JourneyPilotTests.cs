@@ -20,8 +20,16 @@ internal static class JourneyPilotTests
         check(station.AtAnyPassage,"journey-aschenzoll-onward-passage-exists-after-recorded-investigation");
         check(station.TryTraversePassage()==null,"journey-missing-map-refuses-travel-without-replacing-progress");
         var maps=Maps();
+        const string archived = "docs/evidence/worldforge-pilot-20261115/restored/journey-pilot-test-save.txt";
+        var historicalSave = File.ReadAllText(archived).TrimEnd('\r', '\n');
+        check(CharacterProgression.TryLoad(historicalSave, maps, out var historical) &&
+            historical.Regions.CurrentRegion(historical.EntryAct) == RegionNetwork.Reise &&
+            historical.Journey.Depth == 1 && historical.Journey.Route.OpenChests == 1,
+            "journey-historical-ac20-route-after-real-chest");
         Sweep(check,maps);
         var w=Enter(maps);
+        check(w.Progression.Regions.CurrentRegion(w.Progression.EntryAct) == RegionNetwork.Reise,
+            "journey-current-region-matches-real-route");
         check(w.InJourney&&!w.InWoodlandRegion&&!w.InAschenzoll&&w.CurrentAreaId==11&&w.Progression.EntryAct==10,"journey-separate-location-preserves-legacy-act");
         check(w.Monsters.Count>=4&&w.CanStand(w.PlayerXmm,w.PlayerZmm)&&!w.AtAnyPassage,"journey-safe-entry-outside-auto-return-radius");
         string initial=w.Progression.SaveString();
@@ -46,6 +54,13 @@ internal static class JourneyPilotTests
         var floorHashes=new List<ulong>();
         for(int depth=1;depth<=4;depth++)
         {
+            string node = "region.seitenhoehle." + depth + ".v1";
+            string previous = depth == 1 ? RegionNetwork.Reise : "region.seitenhoehle." + (depth - 1) + ".v1";
+            var regions = w.Progression.Regions;
+            check(regions.CurrentRegion(w.Progression.EntryAct) == node &&
+                regions.CanTransition(previous, node, 10) && regions.CanTransition(node, previous, 10) &&
+                !regions.CanTransition(node, RegionNetwork.Aschenzoll, 10) &&
+                !regions.CanTransition(node, RegionNetwork.Aschengrenze, 10), "journey-real-cave-node-and-edges-" + depth);
             floorHashes.Add(w.JourneyGeometry.LayoutHash);
             check(w.Progression.Journey.CaveSeed==caveSeed&&w.Progression.Journey.CaveRun==caveRun,"journey-floor-change-keeps-run-"+depth);
             check(!w.JourneyForwardOpen,"journey-forward-needs-real-cleared-floor-"+depth);
@@ -53,6 +68,8 @@ internal static class JourneyPilotTests
             for(int chest=0;chest<w.JourneyGeometry.ChestCount;chest++)
             {w.JourneyGeometry.Chest(chest,out var x,out var z);Walk(w,x,z);check(w.OpenJourneyChest(chest).Accepted&&w.GroundLoot.Single().WeaponBonus==12*depth&&w.TryCollectLoot(),"journey-depth-treasure-real-value-"+depth+"-"+chest);}
             var reloaded=Reload(w,maps);
+            check(reloaded.Progression.Regions.CurrentRegion(reloaded.Progression.EntryAct) == node,
+                "journey-restored-cave-node-" + depth);
             check(reloaded.Progression.SaveString()==w.Progression.SaveString()&&reloaded.JourneyGeometry.LayoutHash==floorHashes[depth-1],"journey-floor-load-preserves-state-"+depth);
             if(depth<4){Walk(w,w.JourneyGeometry.ForwardX,w.JourneyGeometry.ForwardZ);w=Travel(w);}
         }
@@ -65,6 +82,8 @@ internal static class JourneyPilotTests
         Walk(w,w.JourneyGeometry.ReturnX,w.JourneyGeometry.ReturnZ);w=Travel(w);
         ulong oldRouteSeed=w.Progression.Journey.RouteSeed,oldRouteHash=w.JourneyGeometry.LayoutHash;
         Walk(w,w.JourneyGeometry.ReturnX,w.JourneyGeometry.ReturnZ);w=Travel(w);
+        check(w.Progression.Regions.CurrentRegion(w.Progression.EntryAct) == RegionNetwork.Aschenzoll,
+            "journey-retained-world-projects-station-after-exit");
         check(w.InAschenzoll&&w.Progression.Journey.RouteNeedsNewRun&&CharacterProgression.TryLoad(w.Progression.SaveString(),maps,out _),"journey-return-retains-legacy-station-geometry-and-load");
         HunterEncounterTests.Move(w,0,18000);w=Travel(w);
         check(w.Progression.Journey.RouteSeed!=oldRouteSeed&&w.JourneyGeometry.LayoutHash!=oldRouteHash&&w.Progression.Journey.Route.OpenChests==0,"journey-outdoor-external-reentry-changes-routes-and-rewards");

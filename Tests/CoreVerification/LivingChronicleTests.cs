@@ -98,6 +98,16 @@ internal static class LivingChronicleTests
         check(heard != null && heard.Origin == KnowledgeOrigin.Reported &&
               heard.Source == "mara" && heard.SourceSequence == mara.Knowledge(donation.Id).Sequence,
               "chronicle-real-core-meeting-creates-one-hop-reported-knowledge");
+        const string revision = "32b771b32049aa4f63ab8384a88f800a13bbb1a6";
+        var graph = CausalKnowledgeGraph.Build(p.Social.Forge.Archive, revision);
+        string witnessNode = "knowledge:" + heard.SourceSequence;
+        string reportNode = "knowledge:" + heard.Sequence;
+        check(graph.HasEdge(witnessNode, reportNode, "reported-to") &&
+              graph.Why(witnessNode, "npc:ilyan").SequenceEqual(new[] { witnessNode, reportNode, "npc:ilyan" }),
+              "chronicle-graph-traces-real-report-to-direct-knowledge-source");
+        check(graph.Dependents(witnessNode).Contains(reportNode) &&
+              !graph.Dependents(reportNode).Contains(witnessNode),
+              "chronicle-graph-report-direction-is-one-way");
         var beforeGreeting = LivingChronicle.VisibleToPlayer(p);
         check(beforeGreeting.All(e => e.Origin != ChronicleOrigin.Heard),
               "chronicle-npc-report-not-automatically-player-knowledge");
@@ -117,6 +127,26 @@ internal static class LivingChronicleTests
               LivingChronicle.VisibleToPlayer(restored).Any(e => e.EventId == donation.Id &&
                   e.Origin == ChronicleOrigin.Heard && e.SourceNpcId == "ilyan"),
               "chronicle-heard-reference-survives-checked-save");
+        check(CausalKnowledgeGraph.Build(restored.Social.Forge.Archive, revision)
+              .HasEdge(witnessNode, reportNode, "reported-to"),
+              "chronicle-graph-report-provenance-survives-cold-load");
+
+        var resumed = new ArenaSimulation(9902, restored, BigInteger.One, LootCatalog.Version1);
+        Near(resumed, 0);
+        check(resumed.ActOnHunger(HungerAction.HearIlyan).Accepted,
+              "chronicle-road-requires-the-actual-quest-clue");
+        HunterEncounterTests.Move(resumed, 0, ArenaSimulation.PassageZmm);
+        var road = resumed.TryTraversePassage();
+        check(road?.Progression.EntryAct == 3, "chronicle-leaves-village-through-road-passage");
+        HunterEncounterTests.Move(road, 0, ArenaSimulation.ReturnPassageZmm);
+        var back = road.TryTraversePassage();
+        check(back?.Progression.EntryAct == 2, "chronicle-returns-through-actual-village-passage");
+        var recalled = LivingChronicle.VisibleToPlayer(back.Progression)
+            .Where(entry => entry.EventId == donation.Id).ToArray();
+        check(recalled.Length == 2 && recalled.Count(entry => entry.Origin == ChronicleOrigin.Performed) == 1 &&
+              recalled.Any(entry => entry.Origin == ChronicleOrigin.Heard && entry.SourceNpcId == "ilyan" &&
+                  entry.KnowledgeSequence == heard.Sequence && entry.KnowledgeOrigin == KnowledgeOrigin.Reported),
+              "chronicle-return-preserves-one-action-and-one-hearsay-reference");
     }
 
     /// <summary>Two genuine independently stepped Core instances, no test doubles or clock overrides.</summary>

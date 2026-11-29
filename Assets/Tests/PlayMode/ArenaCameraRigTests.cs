@@ -6,6 +6,7 @@ using UnityEngine;
 namespace AreArpg.PlayMode.Tests
 {
     /// <summary>Real Unity camera input boundary; touch samples are explicit test inputs, not device evidence.</summary>
+    [Category("Presentation")]
     public sealed class ArenaCameraRigTests
     {
         private GameObject _hero, _camera;

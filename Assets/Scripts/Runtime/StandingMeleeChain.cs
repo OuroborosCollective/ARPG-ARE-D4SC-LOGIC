@@ -2,7 +2,7 @@ using AreArpg.Core;
 
 namespace AreArpg.UnityClient
 {
-    internal enum MeleeForm { None, Sword, SwordShield, GreatAxe }
+    internal enum MeleeForm { None, Sword, SwordShield, GreatAxe, Greatsword }
 
     // Transient player input, like the touch queue. Only ActivateSkill can spend resources or start a strike.
     internal sealed class StandingMeleeChain
@@ -19,6 +19,7 @@ namespace AreArpg.UnityClient
             // The starting hand is represented by the visible starter sword.
             if (w == null || (w.Family == WeaponFamily.Sword && !w.TwoHanded))
                 return gear.Shield == null ? MeleeForm.Sword : MeleeForm.SwordShield;
+            if (w.Family == WeaponFamily.Sword && w.TwoHanded) return MeleeForm.Greatsword;
             return w.Family == WeaponFamily.Axe && w.TwoHanded ? MeleeForm.GreatAxe : MeleeForm.None;
         }
 
@@ -37,7 +38,7 @@ namespace AreArpg.UnityClient
         {
             var form = Form(w.Progression.Equipment);
             if (!w.CombatV2 || slot > 1 || form == MeleeForm.None) { Clear(); return -1; }
-            int count = form == MeleeForm.Sword ? 4 : 3;
+            int count = form == MeleeForm.Sword || form == MeleeForm.Greatsword ? 4 : 3;
             _stage = !moving && _slot == slot ? (_stage + 1) % count : 0;
             _slot = moving ? -1 : slot;
             _sequence = w.ActionSequence;

@@ -6,6 +6,31 @@ namespace AreArpg.EditMode.Tests
 {
     public sealed class BorderlandArtTests
     {
+        [TestCase("muehle")]
+        [TestCase("aschestrasse")]
+        public void RoadsideConditionRecipesProjectApprovedPassiveArtFromOneSite(string area)
+        {
+            Assert.IsTrue(AreArpg.UnityClient.BorderlandArt.TryRoadsideSocket(area, out var socket));
+            var primary = new System.Collections.Generic.HashSet<string>(System.StringComparer.Ordinal);
+            foreach (AreArpg.UnityClient.SiteAppearance state in System.Enum.GetValues(typeof(AreArpg.UnityClient.SiteAppearance)))
+            {
+                var pieces = new System.Collections.Generic.List<string>();
+                void Read(string key, float x, float z, float yaw, float scale)
+                {
+                    Assert.IsNotNull(AreArpg.UnityClient.BorderlandArt.LoadVisual(key), key);
+                    if (pieces.Count == 0) Assert.AreEqual(socket, new Vector2(x, z));
+                    pieces.Add(key);
+                }
+                AreArpg.UnityClient.BorderlandArt.ConditionPieces(state, socket, false, Read);
+                Assert.AreEqual(2, pieces.Count);
+                Assert.IsTrue(primary.Add(pieces[0]));
+                string first = pieces[0];
+                pieces.Clear();
+                AreArpg.UnityClient.BorderlandArt.ConditionPieces(state, socket, true, Read);
+                CollectionAssert.AreEqual(new[]{ first }, pieces);
+            }
+        }
+
         /// <summary>A detail part of a regional asset: one draw call with a working material. Returns its triangles.</summary>
         private static int AssertRegionalDetail(Renderer detail, string key)
         {

@@ -10,6 +10,7 @@ using UnityEngine.TestTools;
 namespace AreArpg.PlayMode.Tests
 {
     /// <summary>Checks the real chapter-one Unity projection independently of existing gameplay saves.</summary>
+    [Category("RuntimeFlow")]
     public sealed class LootAffixRuntimeTests
     {
         private const string PrimaryKey = "ARE_ARPG_character_ac1";

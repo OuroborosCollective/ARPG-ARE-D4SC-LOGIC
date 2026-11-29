@@ -88,6 +88,7 @@ namespace AreArpg.Core
     public sealed class JourneyState
     {
         public const int GeneratorRevision=1;
+        internal const int MaxFloorCount = 6;
         public bool Active { get; private set; }
         public int Location { get; internal set; } // 0: retained world; 1: connection; 2: optional cave
         public int Depth { get; internal set; }=1;
@@ -130,7 +131,7 @@ namespace AreArpg.Core
         internal static bool TryRead(string token,JourneyMapCatalog maps,CharacterProgression p,out JourneyState state)
         {
             state=null;var f=token.Split(';');if(f.Length<2)return false;var n=JourneyNumbers.Read(f[0],12);
-            if(n==null||n[0]!=GeneratorRevision||n[1]<0||n[1]>2||n[2]<1||n[2]>n[3]||n[3]>n[4]||n[4]<3||n[4]>6||f.Length!=2+(int)n[4]||n[8]<1||n[9]<1||n[10]<0||n[10]>1||n[11]<0||n[11]>1)return false;
+            if(n==null||n[0]!=GeneratorRevision||n[1]<0||n[1]>2||n[2]<1||n[2]>n[3]||n[3]>n[4]||n[4]<3||n[4]>MaxFloorCount||f.Length!=2+(int)n[4]||n[8]<1||n[9]<1||n[10]<0||n[10]>1||n[11]<0||n[11]>1)return false;
             for(int i=5;i<=7;i++)if(n[i]<0||n[i]>ulong.MaxValue)return false;
             if(maps?.Resolve((ulong)n[5])==null||!p.Woodland.Active||!p.Freight.Reported||(n[1]>0&&p.EntryAct!=10)||(n[1]>0&&n[10]!=0)||(n[1]==2&&n[11]!=0)||(n[1]!=2&&n[2]!=1))return false;
             var j=new JourneyState{Active=true,Maps=maps,Location=(int)n[1],Depth=(int)n[2],UnlockedDepth=(int)n[3],FloorCount=(int)n[4],MapHash=(ulong)n[5],RouteSeed=(ulong)n[6],CaveSeed=(ulong)n[7],RouteRun=n[8],CaveRun=n[9],RouteNeedsNewRun=n[10]==1,CaveNeedsNewRun=n[11]==1};j.Build();

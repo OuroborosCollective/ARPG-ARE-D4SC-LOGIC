@@ -5,6 +5,7 @@ using UnityEngine;
 namespace AreArpg.PlayMode.Tests
 {
     /// <summary>Visual-only prefab replacement must never change authoritative gameplay or colliders.</summary>
+    [Category("Presentation")]
     public sealed class PassiveArtVisualsTests
     {
         /// <summary>Keep the explicit development fallback when no reviewed asset is installed.</summary>

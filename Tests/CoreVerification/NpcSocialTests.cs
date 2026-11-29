@@ -13,6 +13,14 @@ internal static class NpcSocialTests
 
     public static void Run(Action<bool, string> require)
     {
+        var firstHelp = new ArenaSimulation(137);
+        firstHelp.Npcs[0].Xmm = 1000;
+        firstHelp.Npcs[0].Zmm = 0;
+        require(firstHelp.InteractNpc(0, NpcAction.Help).Accepted, "smoke-first-help-accepted");
+        require(CharacterProgression.TryLoad(firstHelp.Progression.SaveString(), out var restoredHelp), "smoke-first-help-loads");
+        require(restoredHelp.Social.GetMemory(0).PositivePoints == 8, "smoke-first-help-restores-eight-points");
+        require(restoredHelp.StableHash == firstHelp.Progression.StableHash, "smoke-first-help-save-hash");
+
         var world = new ArenaSimulation(121);
         require(world.Npcs.Count == 3, "npc-first-region-has-three-distinct-people");
         var npc = world.Npcs[0]; npc.Xmm = 1000; npc.Zmm = 0;

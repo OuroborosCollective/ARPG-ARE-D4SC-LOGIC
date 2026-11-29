@@ -1,3 +1,4 @@
+using AreArpg.Core;
 using AreArpg.UnityClient;
 using NUnit.Framework;
 using UnityEngine;
@@ -5,8 +6,35 @@ using UnityEngine;
 namespace AreArpg.PlayMode.Tests
 {
     /// <summary>Native Unity HUD layout checks. No gameplay state or test doubles.</summary>
+    [Category("Presentation")]
     public sealed class ArenaHudLayoutTests
     {
+        [Test]
+        public void ExperienceBarStaysFiniteBeyondDoubleRange()
+        {
+            foreach (var level in new[] { System.Numerics.BigInteger.One, new System.Numerics.BigInteger(42), System.Numerics.BigInteger.Pow(10, 310) })
+            {
+                var p = new CharacterProgression();
+                var floor = CharacterProgression.RequiredExperienceForLevel(level);
+                var span = CharacterProgression.RequiredExperienceForLevel(level + 1) - floor;
+                p.EarnExperience(floor + span * 3 / 4);
+                Assert.IsTrue(CharacterProgression.TryLoad(p.SaveString(), out var loaded));
+                float fraction = ArenaRuntime.ExperienceFraction(loaded);
+                Assert.IsFalse(float.IsNaN(fraction) || float.IsInfinity(fraction));
+                Assert.AreEqual(.75f, fraction, .005f);
+            }
+        }
+
+        [Test]
+        public void QuestChronicleReadsPersistedCoreProgressOnly()
+        {
+            var fresh = CharacterProgression.CreateEntryProfile();
+            var milestones = ArenaRuntime.QuestMilestones(fresh);
+            Assert.Greater(milestones.Count, 4);
+            Assert.IsTrue(milestones.TrueForAll(m => !m.Value), "a fresh profile has completed nothing");
+            Assert.AreEqual(0f, ArenaRuntime.ExperienceFraction(fresh), 1e-6f);
+        }
+
         /// <summary>The entry action has its own visible touch target and is absent from legacy scenes.</summary>
         [Test] public void EntryRationControlIsExplicitAndDoesNotOverlapMovement()
         {

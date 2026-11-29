@@ -2,6 +2,8 @@
 import json
 import os
 import tempfile
+import hashlib
+import subprocess
 import unittest
 import sys
 import time
@@ -9,7 +11,7 @@ from pathlib import Path
 
 from director_bridge import (
     validate_issues, normalize_remote, verify_workspace_readback, parse_probe_output,
-    assert_regular_issue_file, checked,
+    assert_regular_issue_file, checked, expected_snapshot_id, source_blob_digest,
 )
 
 SHA = "a" * 40
@@ -79,6 +81,24 @@ class BridgeContractTests(unittest.TestCase):
                 {"ok": False, "data": clean["data"]}, SHA,
                 "/var/lib/unityarpg/workspaces/ashen")
 
+    def test_snapshot_input_bytes_remain_bound_to_commit_after_workspace_edits(self):
+        with tempfile.TemporaryDirectory() as root:
+            def git(*args):
+                return subprocess.check_output(["git", "-C", root, *args])
+            git("init", "-q")
+            path = Path(root) / "catalog.json"
+            original = b'{"catalog":1}\r\n'
+            path.write_bytes(original)
+            git("add", path.name)
+            git("-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "-qm", "catalog")
+            revision = git("rev-parse", "HEAD").decode().strip()
+            path.write_bytes(b'{"catalog":2}\n')
+            self.assertEqual(hashlib.sha256(original).hexdigest(), source_blob_digest(root, revision, path.name))
+
+    def test_snapshot_digest_matches_hub_wire_format(self):
+        self.assertEqual(expected_snapshot_id(SHA, "b" * 64, "c" * 64),
+                         "014723c4489116ff6fd9945c1fff026f71c8b922dd730394da2d19c4db969927")
+
     def test_untrusted_probe_output_does_not_grant_effects_or_source_truth(self):
         good = {"schema": "ashen.director.mcp-probe.v1",
                 "status": "ADVISORY_ONLY", "execution": "NONE",
@@ -88,18 +108,19 @@ class BridgeContractTests(unittest.TestCase):
                 "issueDigest": "c" * 64}
         stdout = "tools/list 200\n" + json.dumps(good) + "\n"
         self.assertEqual(good, parse_probe_output(
-            stdout, SHA, "world_design", "c" * 64))
+            stdout, SHA, "world_design", "c" * 64, good["snapshotId"]))
         for bad in [
             dict(good, runtimeVerified=True),
             dict(good, sourceRevisionVerified=True),
             dict(good, execution="WRITE"),
             dict(good, status="DEPLOYED"),
             dict(good, department="shaders"),
+            dict(good, snapshotId="e" * 64),
             dict(good, sourceRevisionClaim="d" * 40),
             dict(good, issueDigest="d" * 64),
         ]:
             with self.subTest(bad=bad), self.assertRaises(ValueError):
-                parse_probe_output(json.dumps(bad), SHA, "world_design", "c" * 64)
+                parse_probe_output(json.dumps(bad), SHA, "world_design", "c" * 64, good["snapshotId"])
 
     def test_issue_file_requires_regular_non_symlink_bounded_no_secrets(self):
         with tempfile.TemporaryDirectory() as d:

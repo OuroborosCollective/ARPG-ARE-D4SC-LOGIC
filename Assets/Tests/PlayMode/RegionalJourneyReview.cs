@@ -17,7 +17,32 @@ namespace AreArpg.PlayMode.Tests
         {
             public string area, device, core, placement;
             public int changed, repeated, pixels, placed, vertexMeshes;
+            public string sourceIdentity, unity, gameCameraPngSha256, detailPngSha256, baselinePngSha256;
+            public string renderApi, renderPipeline, qualityLevel, colorSpace, scenePath, sceneGuid, simulationTick, socialClockTick;
+            public int width, height;
+            public Vector3 detailCameraPosition;
+            public Quaternion detailCameraRotation;
+            public float detailCameraFov;
             public float x, y, z;
+        }
+
+        private static string ReviewSourceIdentity()
+        {
+#if UNITY_EDITOR
+            // PlayMode tests cannot reference Assembly-CSharp-Editor directly.
+            var lab = Type.GetType("AreArpg.EditorTools.AndroidQualityLab, Assembly-CSharp-Editor", true);
+            return (string)lab.GetMethod("CaptureSourceIdentity").Invoke(null, null);
+#else
+            return "PLAYER_BUILD_REVISION_UNVERIFIED";
+#endif
+        }
+
+        private static string VerifiedCaptureDigest(Texture2D texture, string path)
+        {
+            var encoded = texture.EncodeToPNG();
+            Assert.IsTrue(encoded.SequenceEqual(File.ReadAllBytes(path)), "Native camera PNG readback: " + path);
+            using (var sha = System.Security.Cryptography.SHA256.Create())
+                return BitConverter.ToString(sha.ComputeHash(encoded)).Replace("-", "").ToLowerInvariant();
         }
 
         private static Texture2D RenderArea(Camera camera, string path)
@@ -51,7 +76,9 @@ namespace AreArpg.PlayMode.Tests
             var output=Environment.GetEnvironmentVariable("ASHEN_REGION_OUTPUT");
             Directory.CreateDirectory(output);
             string Prefix(string name) => System.IO.Path.Combine(output,area+"-"+name+".png");
+            string source = ReviewSourceIdentity();
             var checksum=Game.ComputeWorldHash();var serialized=Game.Progression.SaveString();
+            FrameNote desc = null;
             var skins=Find("Wanderer").GetComponentsInChildren<SkinnedMeshRenderer>();
             Assert.IsTrue(skins.Any(s=>s.sharedMesh && s.sharedMaterials.All(m=>m && m.mainTexture)),area+" character intake");
             var oldLods=QualitySettings.lodBias;
@@ -75,8 +102,22 @@ namespace AreArpg.PlayMode.Tests
                     int changed=0,repeated=0;
                     bool Different(Color32 p, Color32 q) => Math.Max(Math.Abs(p.r-q.r),Math.Max(Math.Abs(p.b-q.b),Math.Abs(p.g-q.g)))>10;
                     for(int i=0;i<a.Length;i++) {if(Different(a[i],b[i])) changed++;if(Different(a[i],c[i])) repeated++;}
-                    var desc=new FrameNote {area=area,device=SystemInfo.graphicsDeviceName,core=checksum.ToString("X16"),placement=key,changed=changed,repeated=repeated,pixels=a.Length,placed=detail.Length,vertexMeshes=detail.Sum(t=>t.GetComponentsInChildren<MeshFilter>(true).Length),x=focus.x,y=focus.y,z=focus.z};
-                    File.WriteAllText(System.IO.Path.Combine(output,area+".json"),JsonUtility.ToJson(desc,true));
+                    var pipeline = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline;
+                    var scenePath = camera.gameObject.scene.path;
+                    string sceneGuid = "";
+#if UNITY_EDITOR
+                    if (!string.IsNullOrEmpty(scenePath)) sceneGuid = UnityEditor.AssetDatabase.AssetPathToGUID(scenePath);
+#endif
+                    desc=new FrameNote {sourceIdentity=source, unity=Application.unityVersion,
+                        renderApi=SystemInfo.graphicsDeviceType.ToString(), renderPipeline=pipeline ? pipeline.GetType().FullName + "/" + pipeline.name : "BuiltIn",
+                        qualityLevel=QualitySettings.names[QualitySettings.GetQualityLevel()], colorSpace=QualitySettings.activeColorSpace.ToString(),
+                        scenePath=scenePath, sceneGuid=sceneGuid, simulationTick=Game.CurrentTick.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                        socialClockTick=Game.Progression.Social.Forge.ProcessedTicks.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                        gameCameraPngSha256=VerifiedCaptureDigest(images[1],Prefix("Spielkamera")),
+                        detailPngSha256=VerifiedCaptureDigest(on,Prefix("Detail")),
+                        baselinePngSha256=VerifiedCaptureDigest(off,Prefix("Bestand")),
+                        width=on.width,height=on.height,detailCameraPosition=camera.transform.position,
+                        detailCameraRotation=camera.transform.rotation,detailCameraFov=camera.fieldOfView,area=area,device=SystemInfo.graphicsDeviceName,core=checksum.ToString("X16"),placement=key,changed=changed,repeated=repeated,pixels=a.Length,placed=detail.Length,vertexMeshes=detail.Sum(t=>t.GetComponentsInChildren<MeshFilter>(true).Length),x=focus.x,y=focus.y,z=focus.z};
                     Assert.IsTrue(changed>100 && changed>repeated*2,area+" isolated pixels "+changed+" control "+repeated);
                 }
                 finally { foreach(var img in images) if(img) UnityEngine.Object.Destroy(img); }
@@ -88,6 +129,8 @@ namespace AreArpg.PlayMode.Tests
                 Assert.AreEqual(oldLods,QualitySettings.lodBias);
             }
             Assert.AreEqual(checksum,Game.ComputeWorldHash());Assert.AreEqual(serialized,Game.Progression.SaveString());
+            Assert.AreEqual(source, ReviewSourceIdentity(), "Source changed during visual review");
+            File.WriteAllText(System.IO.Path.Combine(output,area+".json"),JsonUtility.ToJson(desc,true));
         }
 
         [UnityTest, Category("PrivateArt")]

@@ -86,8 +86,18 @@ internal static class WoodlandTests
         post=Reload(post);HunterEncounterTests.Move(post,0,-18000);w=post.TryTraversePassage();
         require(w!=null&&w.Progression.Woodland.Run==2&&w.Progression.Woodland.Seed!=before.Seed&&w.Monsters.All(m=>!m.IsDead)&&w.GroundLoot.Count==0,"full-exit-reentry-new-run");
         require(w.Progression.Woodland.Choice==CubChoice.Spared&&w.Progression.Rattler.Reported,"new-run-retains-story");
-        var savedStory=w.Progression;
-        savedStory.TravelHunger(2,false);var village=new ArenaSimulation(71,savedStory,1,LootCatalog.Version1);
+        // Take the actual south exit and west footpath, checkpointing both arrivals.
+        Walk(w,0,-48000);Collect(w);Walk(w,0,-48000);
+        var mill = Reload(w.TryTraversePassage());
+        require(mill.Progression.EntryAct == 4 && mill.Progression.Woodland.Choice == CubChoice.Spared,
+            "forest-south-exit-reloads-at-mill-with-cub-decision");
+        HunterEncounterTests.Move(mill,ArenaSimulation.MillShortcutXmm,ArenaSimulation.MillShortcutZmm);
+        var village = Reload(mill.TryTraverseMillShortcut());
+        var returned = village.Progression;
+        require(returned.EntryAct == 2 && returned.Regions.IsUnlocked(RegionNetwork.Waldweg, 2) &&
+            returned.Regions.IsUnlocked(RegionNetwork.Baerenhoehle, 2) && returned.Regions.IsUnlocked(RegionNetwork.Aschenzoll, 2) &&
+            returned.Woodland.ReachedAschenzoll && returned.Woodland.Choice == CubChoice.Spared,
+            "forest-station-and-cave-remain-reachable-from-village-after-reload");
         var mara=village.Npcs.Find(n=>n.Id==SocialLedger.MaraNpcId);mara.Xmm=village.PlayerXmm+1000;mara.Zmm=village.PlayerZmm;
         require(village.ActOnHunger(HungerAction.ReportCubs).Accepted&&!village.ActOnHunger(HungerAction.OrganizeCubProtection).Accepted,"personal-report-and-cooldown-before-organized-protection");
         village.SetMoveInput(0,0);for(int i=0;i<10;i++)village.Step();

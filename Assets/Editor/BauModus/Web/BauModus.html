@@ -107,6 +107,10 @@ button svg{vertical-align:-6px}#tabs svg,#drawer h3 svg,#action svg{width:18px;h
 <header id="top">
   <div id="brand">ASHEN CRYPT<small>Bau-Modus</small></div>
   <select id="area" title="Baugebiet"></select>
+  <select id="condition" aria-label="Gebietszustand im Editor" hidden>
+    <option value="">Grundlayout</option><option value="Ruined">Verfallen</option>
+    <option value="Contested">Umkämpft</option><option value="Secured">Gesichert</option>
+  </select>
   <div id="pill" class="off"><i></i><span id="pilltext">Verbinde mit Unity …</span></div>
   <div class="grow"></div>
   <div id="topbtns">
@@ -315,6 +319,8 @@ $("#tokbtn").onclick = () => { const t = ($("#tok").value || "").trim(); if (!t)
 function applyState(st) {
   S.lastState = st; S.connected = true;
   const was = S.playing; S.playing = st.playing;
+  $("#condition").hidden = S.playing || !["muehle", "aschestrasse"].includes(S.area);
+  if (was !== S.playing) $("#condition").value = "";
   const a = st.areas.find(x => x.key === S.area);
   if (st.playing) setPill("play", "Spiel läuft · zeigt " + (labelOf(st.liveArea) || "kein Baugebiet") + (st.liveArea ? " · " + st.livePieces + " Teile live" : ""));
   else setPill("edit", "Unity-Editor · Vorschau " + (st.previewVisible ? labelOf(st.previewArea) + " · " + st.previewPieces + " Teile" : "aus"));
@@ -339,6 +345,8 @@ async function poll() {
 async function selectArea(key) {
   cancelGhost(true);
   S.area = key; S.selected = null;
+  $("#condition").value = "";
+  $("#condition").hidden = S.playing || !["muehle", "aschestrasse"].includes(key);
   try { localStorage.setItem("bau.area", key); } catch (e) {}
   const a = S.lastState.areas.find(x => x.key === key);
   S.extent = a ? a.extent : 40;
@@ -351,6 +359,17 @@ async function selectArea(key) {
   draw();
 }
 $("#area").onchange = e => selectArea(e.target.value);
+$("#condition").onchange = async e => {
+  const field = e.target;
+  field.disabled = true;
+  try {
+    applyLayout(await api("condition/preview", { area: S.area, revision: S.rev, key: field.value }));
+    await loadMap(true);
+  } catch (err) {
+    toast(err.message, true);
+    await selectArea(S.area);
+  } finally { field.disabled = false; }
+};
 
 function applyLayout(lay) {
   S.layout = lay; S.rev = lay.revision; S.pieces = lay.pieces || []; S.reserved = lay.reserved || []; S.canUndo = lay.canUndo;

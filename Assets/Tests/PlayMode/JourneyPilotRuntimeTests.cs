@@ -133,7 +133,9 @@ namespace AreArpg.PlayMode.Tests
             Assert.IsTrue(Game.InJourneyCave);Assert.AreEqual(4,Game.Progression.Journey.FloorCount);ulong seed=Game.Progression.Journey.CaveSeed;
             for(int d=1;d<=4;d++)
             {
-                Assert.AreEqual(d,Game.Progression.Journey.Depth);JourneyNativeClear();
+                Assert.AreEqual(d,Game.Progression.Journey.Depth);
+                Assert.IsNotNull(Find("ARE_RegionArt_region.seitenhoehle." + d + ".v1"));
+                JourneyNativeClear();
                 Game.JourneyGeometry.Chest(0,out tx,out tz);JourneyNativeWalk(tx,tz);yield return StoryAction(HungerAction.OpenWestChest);Assert.AreEqual(12*d,Game.GroundLoot.Single().WeaponBonus);Assert.IsTrue(Game.TryCollectLoot());DungeonProject();
                 Camera.main.GetComponent<ArenaCameraRig>().SnapToTarget();yield return Capture("journey-cave-floor"+d+".png");
                 typeof(ArenaRuntime).GetMethod("SaveCharacter",Flags,null,Type.EmptyTypes,null).Invoke(_runtime,null);
