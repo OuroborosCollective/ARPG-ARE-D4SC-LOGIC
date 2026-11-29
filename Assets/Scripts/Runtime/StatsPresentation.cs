@@ -87,9 +87,9 @@ namespace AreArpg.UnityClient
             float top = 54f;
             float combatRowH = Mathf.Min(34f, (frameH - top - 10f) / 5f);
             var strike = new CombatStats(p, 0);
-            int cooldown = _game.AttackCooldown(0);
+            int interval = _game.PrimaryAttackIntervalTicks;
 
-            StatRow(right.transform, rows, show, "Dps", new Rect(x0, top, colW, combatRowH), "DPS", StrikeDamagePerSecond(p, cooldown).ToString(),
+            StatRow(right.transform, rows, show, "Dps", new Rect(x0, top, colW, combatRowH), "DPS", StrikeDamagePerSecond(p, interval).ToString(),
                 AshenUiTheme.Ember);
             string[] damageIds = { "Blade", "Force", "Ruin" };
             for (int i = 0; i < DamageSkillSlots.Length; i++)
@@ -104,7 +104,7 @@ namespace AreArpg.UnityClient
             StatRow(right.transform, rows, show, "Hit", new Rect(x1, top + combatRowH, colW, combatRowH), "Treffer", Percent(p.WeaponAccuracyBp),
                 profile.CanMiss && p.WeaponAccuracyBp < 10000 ? AshenUiTheme.Ember : AshenUiTheme.Parchment);
             StatRow(right.transform, rows, show, "Tempo", new Rect(x1, top + 2f * combatRowH, colW, combatRowH), "Tempo",
-                Decimal(1000L / cooldown) + "/s", AshenUiTheme.Parchment);
+                Decimal(1000L / interval) + "/s", AshenUiTheme.Parchment);
             StatRow(right.transform, rows, show, "Reach", new Rect(x1, top + 3f * combatRowH, colW, combatRowH), "Reichweite",
                 Decimal(_game.AttackRange(0) / 10) + " m", AshenUiTheme.Parchment);
             StatRow(right.transform, rows, show, "Block", new Rect(x1, top + 4f * combatRowH, colW, combatRowH), _game.CombatV2 ? "Abwehr" : "Block",
@@ -170,7 +170,8 @@ namespace AreArpg.UnityClient
                     int power = SkillCatalog.Get(0).PowerBp;
                     return SkillName(0) + " im Mittel gegen einen Ghul, mit Krit" + (profile.CanMiss ? " und Fehlschüssen" : "") + ": " +
                            CombatRules.PreviewDamage(stats, power, 0, false) + " / " + CombatRules.PreviewDamage(stats, power, 0, true) +
-                           " je Treffer · " + Decimal(1000L / _game.AttackCooldown(0)) + " Schläge/s";
+                           " je Treffer · " + Decimal(1000L / _game.PrimaryAttackIntervalTicks) + " Schläge/s" +
+                           (_game.CombatV2 ? " · ohne Ausdauerpausen" : "");
                 }
                 case "Blade": return DamageDetail(p, 0);
                 case "Force": return DamageDetail(p, 1);
@@ -187,8 +188,9 @@ namespace AreArpg.UnityClient
                         : profile.Name + " verfehlt nie";
                 case "Tempo":
                 {
-                    int cooldown = _game.AttackCooldown(0);
-                    return "Abklingzeit " + cooldown + " Ticks (" + Decimal(cooldown * 10L) + " s) · " + Decimal(1000L / cooldown) + " Schläge pro Sekunde";
+                    int interval = _game.PrimaryAttackIntervalTicks;
+                    return (_game.CombatV2 ? "Schlagabstand " : "Abklingzeit ") + interval + " Ticks (" + Decimal(interval * 10L) + " s) · " +
+                           Decimal(1000L / interval) + " Schläge pro Sekunde";
                 }
                 case "Reach":
                     return SkillName(0) + " trifft bis " + Decimal(_game.AttackRange(0) / 10) + " m · " + profile.Name;
@@ -224,13 +226,13 @@ namespace AreArpg.UnityClient
             return CombatRules.PreviewDamage(stats, power, enemyKind, false) + " / " + CombatRules.PreviewDamage(stats, power, enemyKind, true);
         }
 
-        /// <summary>Mean strike damage per second against a ghoul, including crits and, for the bow, misses.</summary>
-        private static long StrikeDamagePerSecond(CharacterProgression p, int cooldown)
+        /// <summary>Nominal mean strike damage per second against a ghoul, including crits and, for the bow, misses.</summary>
+        private static long StrikeDamagePerSecond(CharacterProgression p, int interval)
         {
             var stats = new CombatStats(p, 0);
             int power = SkillCatalog.Get(0).PowerBp;
             long normal = CombatRules.PreviewDamage(stats, power, 0, false), crit = CombatRules.PreviewDamage(stats, power, 0, true);
-            return (normal * (10000 - stats.CritChanceBp) + crit * stats.CritChanceBp) / 10000L * p.WeaponAccuracyBp / 10000L * 10L / cooldown;
+            return (normal * (10000 - stats.CritChanceBp) + crit * stats.CritChanceBp) / 10000L * p.WeaponAccuracyBp / 10000L * 10L / interval;
         }
 
         private static int GuardHealing(CharacterProgression p) => SkillCatalog.Get(2).BaseHealing + p.ResolveHealBonus + p.PracticeHealingBonus;

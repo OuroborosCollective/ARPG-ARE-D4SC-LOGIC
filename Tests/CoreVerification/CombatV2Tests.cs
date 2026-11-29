@@ -286,7 +286,13 @@ public static class CombatV2Tests
         var p = CharacterProgression.CreateEntryProfile();
         p.UseCombatV2();
         var receipt = GiveHasteFixture(p, "high");
-        var world = new ArenaSimulation(907, p, 1, LootCatalog.Version3);
+        // This common enemy does not always drop. Choose a real catalog origin that does, then earn it in combat.
+        ulong seed = 907;
+        LootItem expectedDrop;
+        while ((expectedDrop = LootCatalog.Version3.Generate(seed, 1, 5, 1, 0, p.LootOrdinal + 1)) == null && seed < 1907) seed++;
+        check(expectedDrop != null, "haste-checkpoint-has-canonical-drop-origin");
+        Console.WriteLine("HASTE_CHECKPOINT_ORIGIN seed=" + seed + " catalog=3 depth=1 tick=5 enemy=1 kind=0 ordinal=" + (p.LootOrdinal + 1));
+        var world = new ArenaSimulation(seed, p, 1, LootCatalog.Version3);
         check(world.TryEquipWeapon(receipt.KillOrdinal), "haste-checkpoint-equips-real-receipt");
         QuietHasteEncounter(world);
         var target = world.Monsters[0]; target.Xmm = 650; target.Zmm = 0;
@@ -310,14 +316,28 @@ public static class CombatV2Tests
         for (int tick = 0; tick < 12; tick++) before.Step();
         check(before.Progression.LifetimeKills == kills && before.Monsters[0].Health == enemy && before.Impacts.Count == 0,
             "haste-windup-load-does-not-invent-an-impact");
-        for (int tick = 1; tick <= 5; tick++) world.Step();
-        check(target.IsDead && world.ActionPhase == CombatPhase.Recovery && world.GroundLoot.Count == 1,
+        for (int tick = 1; tick <= 5; tick++)
+        {
+            world.Step();
+            foreach (var impact in world.Impacts)
+                Console.WriteLine("HASTE_CHECKPOINT_IMPACT tick=" + world.CurrentTick + " target=" + impact.HasTarget +
+                    " damage=" + impact.TotalDamage + " hits=" + impact.Hits + " kills=" + impact.Kills +
+                    " enemyHealth=" + target.Health + " enemyMax=" + target.MaxHealth + " drops=" + world.GroundLoot.Count);
+        }
+        Console.WriteLine("HASTE_CHECKPOINT_STATE enemy=" + target.Id + " initialHealth=" + enemy + " health=" + target.Health +
+            " maxHealth=" + target.MaxHealth + " phase=" + world.ActionPhase + " actionTick=" + world.ActionTick +
+            " player=" + world.PlayerHealth + " kills=" + p.LifetimeKills + " drops=" + world.GroundLoot.Count);
+        check(target.IsDead && world.ActionPhase == CombatPhase.Recovery && world.GroundLoot.Count == 1 &&
+            world.GroundLoot[0].Item.StableHash == expectedDrop.StableHash,
             "haste-canonical-enemy-dies-once-before-short-recovery-save");
+        int committedHealth = world.PlayerHealth;
+        var trained = p.WeaponMastery.Experience(WeaponFamily.Mace);
         string committed = world.SaveHealthCheckpoint();
         var after = Load(committed);
-        var trained = after.Progression.WeaponMastery.Experience(WeaponFamily.Mace);
         check(after.ActionKind == CombatActionKind.None && after.Monsters[0].IsDead && after.Monsters[0].LootGranted &&
-            after.PlayerHealth == player && after.Progression.LifetimeKills == kills + 1 &&
+            after.PlayerHealth == committedHealth && after.Progression.LifetimeKills == kills + 1 &&
+            after.Progression.WeaponMastery.Experience(WeaponFamily.Mace) == trained && after.GroundLoot.Count == 1 &&
+            after.GroundLoot[0].Item.StableHash == expectedDrop.StableHash &&
             after.Progression.TryGetSection("combat", out var combat) && combat == "2", "haste-recovery-save-keeps-token-two-and-committed-kill");
         int drops = after.GroundLoot.Count;
         for (int tick = 0; tick < 15; tick++) after.Step();
