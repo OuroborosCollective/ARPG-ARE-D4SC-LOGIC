@@ -33,6 +33,20 @@ internal static class JourneyPilotTests
         check(w.InJourney&&!w.InWoodlandRegion&&!w.InAschenzoll&&w.CurrentAreaId==11&&w.Progression.EntryAct==10,"journey-separate-location-preserves-legacy-act");
         check(w.Monsters.Count>=4&&w.CanStand(w.PlayerXmm,w.PlayerZmm)&&!w.AtAnyPassage,"journey-safe-entry-outside-auto-return-radius");
         string initial=w.Progression.SaveString();
+        var routeNetwork = w.Progression.Regions;
+        check(!routeNetwork.Enter(RegionNetwork.Reise, w.Progression.EntryAct) &&
+            !routeNetwork.Clear(RegionNetwork.Reise) && !routeNetwork.EnemiesReturn(RegionNetwork.Reise) &&
+            !routeNetwork.IsCleared(RegionNetwork.Reise) && w.Progression.SaveString() == initial,
+            "journey-active-route-rejects-shadow-region-writes-without-changing-save");
+        var withHistory = Enter(maps, legacyRoute: true).Progression;
+        string historicNetwork = withHistory.Regions.Token();
+        string historicContainer = withHistory.SaveString();
+        check(historicContainer.StartsWith("AC22|") && withHistory.Regions.IsVisited(RegionNetwork.Reise) &&
+            !withHistory.Regions.IsCleared(RegionNetwork.Reise) && !withHistory.Regions.EnemiesReturn(RegionNetwork.Reise) &&
+            !withHistory.Regions.Clear(RegionNetwork.Reise) && !withHistory.Regions.Enter(RegionNetwork.Reise, 10) &&
+            CharacterProgression.TryLoad(historicContainer, maps, out var withHistoryReloaded) &&
+            withHistoryReloaded.Regions.Token() == historicNetwork && withHistoryReloaded.SaveString() == historicContainer,
+            "journey-preserves-legacy-region-section-without-applying-its-return-flag-to-the-current-run");
         check(initial.StartsWith("AC20|")&&CharacterProgression.TryLoad(initial,maps,out var loaded)&&loaded.SaveString()==initial,"journey-exact-save-roundtrip");
         check(!CharacterProgression.TryLoad(initial,out _)&&!CharacterProgression.TryLoad(initial,new JourneyMapCatalog(SyntheticMap(8)),out _),"journey-historical-map-required-no-latest-fallback");
         var clone=Reload(w,maps);
@@ -87,9 +101,11 @@ internal static class JourneyPilotTests
         Walk(w,w.JourneyGeometry.ReturnX,w.JourneyGeometry.ReturnZ);w=Travel(w);
         check(w.Progression.Regions.CurrentRegion(w.Progression.EntryAct) == RegionNetwork.Aschenzoll,
             "journey-retained-world-projects-station-after-exit");
-        check(w.InAschenzoll&&w.Progression.Journey.RouteNeedsNewRun&&CharacterProgression.TryLoad(w.Progression.SaveString(),maps,out _),"journey-return-retains-legacy-station-geometry-and-load");
+        check(w.InAschenzoll&&w.Progression.Journey.RouteNeedsNewRun&&w.Progression.Regions.EnemiesReturn(RegionNetwork.Reise)&&
+            CharacterProgression.TryLoad(w.Progression.SaveString(),maps,out _),"journey-return-retains-legacy-station-geometry-and-load");
         HunterEncounterTests.Move(w,0,18000);w=Travel(w);
-        check(w.Progression.Journey.RouteSeed!=oldRouteSeed&&w.JourneyGeometry.LayoutHash!=oldRouteHash&&w.Progression.Journey.Route.OpenChests==0,"journey-outdoor-external-reentry-changes-routes-and-rewards");
+        check(w.Progression.Journey.RouteSeed!=oldRouteSeed&&w.JourneyGeometry.LayoutHash!=oldRouteHash&&w.Progression.Journey.Route.OpenChests==0&&
+            !w.Progression.Regions.EnemiesReturn(RegionNetwork.Reise),"journey-outdoor-external-reentry-changes-routes-and-rewards");
         Corruption(check,w,maps);
         CompanionMatrix(check,maps);
         var wideMap = ForgedWorldMap.FromBytes(File.ReadAllBytes("Assets/Resources/ARE/JourneyMaps/Wald_256_731906.bytes"));
@@ -127,7 +143,7 @@ internal static class JourneyPilotTests
             new ForgedPoiRecord("arrival",ForgedPoiKind.Waypoint,0,-56000,4000,"exit"),new ForgedPoiRecord("onward",ForgedPoiKind.Waypoint,0,56000,4000,"exit"),
             new ForgedPoiRecord("cave",ForgedPoiKind.DungeonEntrance,-52000,0,4000,"cave"),new ForgedPoiRecord("treasure",ForgedPoiKind.Landmark,48000,0,4000,"treasure"),new ForgedPoiRecord("rest",ForgedPoiKind.Landmark,0,0,4000,"rest")});
     }
-    internal static ArenaSimulation Enter(JourneyMapCatalog maps,CompanionStatus status=CompanionStatus.Unavailable)
+    internal static ArenaSimulation Enter(JourneyMapCatalog maps,CompanionStatus status=CompanionStatus.Unavailable, bool legacyRoute = false)
     {
         var p=status==CompanionStatus.Unavailable?AschenzollTests.Station().Progression:CompanionForgeTests.RescueFixture().Progression;
         if(status!=CompanionStatus.Unavailable)
@@ -141,6 +157,8 @@ internal static class JourneyPilotTests
         }
         p.Woodland.ReachedAschenzoll=true;p.TravelHunger(10,false);p.Social.EnableForge();p.Equipment.Enable(p);
         p.Freight.Clues=7;p.Freight.Choice=FreightChoice.Secured;p.Freight.OriginalCollected=true;p.Freight.Reported=true;
+        if (legacyRoute && (!p.Regions.Enter(RegionNetwork.Reise, 10) || !p.Regions.Clear(RegionNetwork.Reise)))
+            throw new Exception("Could not prepare recorded region history before starting the journey");
         p.AddWeaponUpgrade(2000); // Explicit combat-power fixture; every tested reward below comes from real combat/pickup.
         var w=new ArenaSimulation(71,p,1,LootCatalog.Version1,maps);HunterEncounterTests.Move(w,0,18000);return Travel(w);
     }

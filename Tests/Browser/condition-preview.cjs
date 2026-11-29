@@ -20,7 +20,7 @@ async function main() {
     const shown = new Map();
     const layout = area => ({ area, revision: revisions[area], previewCondition: shown.get(area) || '', pieces: [], reserved: [], canUndo: false });
     const areas = Object.keys(revisions).map(key => ({ key, label: key, extent: 40, pieces: 0 }));
-    let playing = false, held, started, rejectNext = false;
+    let playing = false, held, started, rejectNext = false, failAreaOnce = false;
     const slowRequest = new Promise(resolve => { started = resolve; });
     await page.route('**/*', async route => {
       const req = route.request(), url = new URL(req.url());
@@ -34,7 +34,12 @@ async function main() {
         case 'state': json = { playing, areas, previewArea: 'muehle', liveArea: 'muehle' }; break;
         case 'catalog': json = { categories: [], entries: [], forest: [] }; break;
         case 'layout': json = layout(url.searchParams.get('area')); break;
-        case 'preview': json = layout(data.area); break;
+        case 'preview':
+          if (failAreaOnce) {
+            failAreaOnce = false;
+            return route.fulfill({ status: 503, json: { ok: false, error: 'Fixture area preview busy' } });
+          }
+          json = layout(data.area); break;
         case 'map/info': case 'map/render': json = null; break;
         case 'condition/preview':
           conditionCalls.push(data);
@@ -82,6 +87,13 @@ async function main() {
     await control.selectOption('Secured');
     await page.waitForFunction(() => !document.querySelector('#condition').disabled);
     assert.deepEqual(conditionCalls.at(-1), { area: 'aschestrasse', revision: 19, key: 'Secured' });
+    failAreaOnce = true;
+    await page.locator('#area').selectOption('muehle');
+    await page.waitForFunction(() => S.layout.area === 'muehle' && !document.querySelector('#condition').disabled,
+      null, {timeout: 7000});
+    await control.selectOption('Ruined');
+    await page.evaluate(() => window.conditionCompletion);
+    assert.deepEqual(conditionCalls.at(-1), { area: 'muehle', revision: 4, key: 'Ruined' });
     await page.locator('#area').selectOption('aschengrenze');
     await control.waitFor({state:'hidden'});
     await page.locator('#area').selectOption('muehle');

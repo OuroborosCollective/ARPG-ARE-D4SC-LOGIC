@@ -87,9 +87,12 @@ namespace AreArpg.PlayMode.Tests
             Assert.AreEqual(1200, loadedMind.RelationshipTo("player").Trust);
             Assert.AreEqual(firsthand.Id, loadedMind.Cognition.SocialRecall("player", loadedForge.ProcessedTicks)?.EventId);
 
-            ulong seed = (ulong)typeof(ArenaRuntime).GetField("DemoSeed", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic).GetRawConstantValue();
-            var resumed = new ArenaSimulation(seed, loaded, loaded.UnlockedCryptDepth, LootCatalog.Version2, journeyMaps: NativeJourneyMaps);
-            typeof(ArenaRuntime).GetMethod("InstallNewRun", Flags).Invoke(_runtime, new object[] { resumed, "Ilyan erinnert sich" });
+            var savedTick = Game.CurrentTick;
+            int catalogRevision = Game.LootRevision;
+            yield return ReloadEntryCheckpoint();
+            Assert.AreEqual(savedTick, Game.CurrentTick);
+            Assert.AreEqual(catalogRevision, Game.LootRevision);
+            Assert.AreEqual(token, Game.Progression.SaveString());
             for (int i = 0; i < 12; i++) Game.Step();
             ilyan = Game.Npcs.Single(n => n.Id == 0);
             ilyan.Xmm = Game.PlayerXmm + 900;
@@ -221,13 +224,19 @@ namespace AreArpg.PlayMode.Tests
             typeof(ArenaRuntime).GetMethod("SaveCharacter",Flags,null,System.Type.EmptyTypes,null).Invoke(_runtime,null);
             // Combat v2 adds its own save section, which moves the save into the section container (AC22).
             string token=PlayerPrefs.GetString(_keys[0]);Assert.IsTrue(token.StartsWith(Game.CombatV2?"AC22|":"AC17|"),token.Substring(0,5));
-            Assert.IsTrue(CharacterProgression.TryLoad(token,out var loaded));
+            Assert.IsTrue(CharacterProgression.TryLoad(token, NativeJourneyMaps, out var loaded));
+            Assert.AreEqual(token, loaded.SaveString());
             string controller=mind.Controller.Hash;ulong episode=mind.Known[0].Event.Id;
             ulong hash=Game.ComputeWorldHash();
-            ulong seed=(ulong)typeof(ArenaRuntime).GetField("DemoSeed",System.Reflection.BindingFlags.Static|System.Reflection.BindingFlags.NonPublic).GetRawConstantValue();
-            var resumed=new ArenaSimulation(seed,loaded,loaded.UnlockedCryptDepth,LootCatalog.Version2); // the catalog the game runs on
-            Assert.AreEqual(hash,resumed.ComputeWorldHash());
-            typeof(ArenaRuntime).GetMethod("InstallNewRun",Flags).Invoke(_runtime,new object[]{resumed,"Ilyan erinnert sich"});
+            var savedTick = Game.CurrentTick;
+            int catalogRevision = Game.LootRevision;
+            // Awake reopens the saved slot and selects the catalog for the installed resource banks.
+            // The helper disables Update before a tick can run in the new scene.
+            yield return ReloadEntryCheckpoint();
+            Assert.AreEqual(savedTick, Game.CurrentTick, "Cold boot advanced the village before readback");
+            Assert.AreEqual(catalogRevision, Game.LootRevision, "Cold boot selected another loot revision");
+            Assert.AreEqual(token, Game.Progression.SaveString(), "Cold boot changed canonical save bytes");
+            Assert.AreEqual(hash, Game.ComputeWorldHash());
             for(int tick=0;tick<12;tick++)Game.Step();
             typeof(ArenaRuntime).GetMethod("QueueNpcAction",Flags).Invoke(_runtime,new object[]{NpcAction.Greet});TickOnce();
             Assert.That((string)typeof(ArenaRuntime).GetField("_message",Flags).GetValue(_runtime),Does.Contain("Proviant"));

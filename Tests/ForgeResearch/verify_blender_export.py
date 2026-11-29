@@ -1,5 +1,5 @@
-"""Blender fixture modes: create/create-missing/create-empty SOURCE.blend, create-rig SOURCE.glb,
-or verify/verify-rig OUTPUT for the corresponding conversion."""
+"""Blender fixtures for create/create-missing/create-empty, create-rig, verify/verify-rig,
+and verify-ash-flat NEW_DIRECTORY (full non-node ash conversion and reimport)."""
 import json
 from pathlib import Path
 import shutil
@@ -110,6 +110,48 @@ def create_rig(path):
     finished(bpy.ops.export_scene.gltf(filepath=str(path), export_format='GLB', export_animations=True))
 
 
+def verify_ash_flat(directory):
+    """Save a non-node material, export its ash variant and inspect the delivered PBR factors."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts" / "forge"))
+    from blender_export import export_models
+
+    finished(bpy.ops.wm.read_factory_settings(use_empty=True))
+    finished(bpy.ops.mesh.primitive_cube_add())
+    block = bpy.context.object
+    for name in ("FlatPaint", "DisabledNodes"):
+        material = bpy.data.materials.new(name)
+        if name == "DisabledNodes":
+            material.use_nodes = True
+            nodes = material.node_tree.nodes
+            texture = nodes.new("ShaderNodeTexNoise")
+            shader = nodes.get("Principled BSDF")
+            material.node_tree.links.new(texture.outputs["Color"], shader.inputs["Base Color"])
+            material.use_nodes = False
+        material.diffuse_color = (0.2, 0.4, 0.1, 0.85)
+        material.metallic = 0.61
+        material.roughness = 0.87
+        block.data.materials.append(material)
+    for face in block.data.polygons:
+        face.material_index = face.index % 2
+    directory.mkdir(parents=True)
+    source = directory / "flat.blend"
+    finished(bpy.ops.wm.save_as_mainfile(filepath=str(source)))
+    output = directory / "variant"
+    export_models(source, output, "ash-pbr.v1")
+    verify(output, check_ash_flat)
+
+
+def check_ash_flat(label):
+    assert {m.name for m in bpy.data.materials} == {"FlatPaint", "DisabledNodes"}, label
+    for material in bpy.data.materials:
+        inputs = next(n.inputs for n in material.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
+        rgb = inputs["Base Color"].default_value[:3]
+        assert all(abs(got - expected) < 1e-5 for got, expected in zip(rgb, (0.156, 0.292, 0.07))), (label, rgb)
+        for field, expected in (("Alpha", 0.85), ("Metallic", 0.61), ("Roughness", 0.87)):
+            assert abs(inputs[field].default_value - expected) < 1e-5, (label, field, inputs[field].default_value)
+    print(f"PASS {label}: non-node material color, alpha, metallic and roughness survive ash conversion")
+
+
 def check_rig(label):
     meshes = [obj for obj in bpy.context.scene.objects if obj.type == 'MESH']
     assert len(meshes) == 1, (label, [mesh.name for mesh in meshes])
@@ -193,6 +235,8 @@ if __name__ == "__main__":
     path = Path(argument).resolve()
     if mode == "verify":
         verify(path, check_scene)
+    elif mode == "verify-ash-flat":
+        verify_ash_flat(path)
     elif mode == "create-rig":
         create_rig(path)
     elif mode == "verify-rig":

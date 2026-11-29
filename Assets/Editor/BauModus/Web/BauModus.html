@@ -176,7 +176,7 @@ const ART_MODE = new URLSearchParams(location.search).has("art");
 document.body.classList.toggle("art-view", ART_MODE);
 if (ART_MODE) document.querySelector('meta[name="viewport"]').content = "width=device-width,initial-scale=1";
 const R2 = Math.SQRT2, COS30 = 0.8660254;
-let areaEpoch = 0, conditionEpoch = 0;
+let areaEpoch = 0, conditionEpoch = 0, pendingConditionEpoch = null;
 const S = {
   token: "", areas: [], area: "", extent: 40, cats: [], entries: [], byKey: {}, forestKeys: [],
   layout: null, rev: 0, pieces: [], reserved: [], canUndo: false,
@@ -336,16 +336,17 @@ async function poll() {
   try {
     const st = await api("state");
     applyState(st);
-    if (!dragging && S.area) {
+    if (!dragging && S.area && pendingConditionEpoch !== conditionEpoch) {
       const epoch = conditionEpoch;
       const lay = await api("layout?area=" + encodeURIComponent(S.area));
-      if (epoch !== conditionEpoch || $("#condition").disabled || lay.area !== S.area) return;
+      if (epoch !== conditionEpoch || lay.area !== S.area) return;
       const changedCondition = typeof lay.previewCondition === "string" && lay.previewCondition !== $("#condition").value;
-      if (lay.revision !== S.rev || changedCondition) {
+      if (!S.layout || S.layout.area !== lay.area || lay.revision !== S.rev || changedCondition) {
         applyLayout(lay);
         if (changedCondition && !S.playing) await loadMap(false);
         draw();
       }
+      if (epoch === conditionEpoch) $("#condition").disabled = false;
     }
   } catch (e) { if (e.status === 0 || e.status === 503) setPill("off", "Unity nicht erreichbar oder beschäftigt …"); }
 }
@@ -377,6 +378,7 @@ async function selectArea(key) {
 $("#area").onchange = e => selectArea(e.target.value);
 $("#condition").onchange = async e => {
   const field = e.target, area = S.area, epoch = ++conditionEpoch;
+  pendingConditionEpoch = epoch;
   field.disabled = true;
   try {
     const layout = await api("condition/preview", { area, revision: S.rev, key: field.value });
@@ -395,7 +397,10 @@ $("#condition").onchange = async e => {
     } catch (readbackError) {
       if (epoch === conditionEpoch) toast(readbackError.message, true);
     }
-  } finally { if (epoch === conditionEpoch) field.disabled = false; }
+  } finally {
+    if (pendingConditionEpoch === epoch) pendingConditionEpoch = null;
+    if (epoch === conditionEpoch) field.disabled = false;
+  }
 };
 
 function applyLayout(lay) {

@@ -89,7 +89,20 @@ def apply_ash_materials():
     weights = np.asarray([0.78, 0.73, 0.70], dtype=np.float32)
     for material in sorted(materials, key=lambda item: item.name):
         if not material.use_nodes:
+            # Non-node shading uses these material properties even when an inactive node tree exists.
+            color = tuple(material.diffuse_color)
+            metallic = material.metallic
+            roughness = material.roughness
             material.use_nodes = True
+            tree = material.node_tree
+            tree.nodes.clear()
+            surface = tree.nodes.new("ShaderNodeBsdfPrincipled")
+            output = tree.nodes.new("ShaderNodeOutputMaterial")
+            tree.links.new(surface.outputs["BSDF"], output.inputs["Surface"])
+            surface.inputs["Base Color"].default_value = color
+            surface.inputs["Alpha"].default_value = color[3]
+            surface.inputs["Metallic"].default_value = metallic
+            surface.inputs["Roughness"].default_value = roughness
         nodes = material.node_tree.nodes
         shaders = [node for node in nodes if node.type == "BSDF_PRINCIPLED"]
         if len(shaders) != 1:

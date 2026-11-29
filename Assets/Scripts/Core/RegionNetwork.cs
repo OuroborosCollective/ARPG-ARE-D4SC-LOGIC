@@ -146,7 +146,7 @@ namespace AreArpg.Core
         /// <summary>Enter an unlocked region; a cleared region returns its enemies on the next entry.</summary>
         public bool Enter(string region, int act)
         {
-            if (!IsUnlocked(region, act) || Array.IndexOf(JourneyFloors, region) >= 0) return false;
+            if (!IsUnlocked(region, act) || JourneyOwnsRoute(region) || Array.IndexOf(JourneyFloors, region) >= 0) return false;
             var node = Get(region);
             if (node.ReturnPending) { node.ReturnRun++; node.ReturnPending = false; }
             node.Visited = true;
@@ -155,6 +155,7 @@ namespace AreArpg.Core
 
         public bool Clear(string region)
         {
+            if (JourneyOwnsRoute(region)) return false;
             var node = Read(region);
             if (node == null || !node.Visited) return false;
             node.Cleared = true;
@@ -163,7 +164,11 @@ namespace AreArpg.Core
         }
 
         /// <summary>True while a cleared region still owes a fresh enemy group to the next entry.</summary>
-        public bool EnemiesReturn(string region) { var n = Read(region); return n != null && n.ReturnPending; }
+        public bool EnemiesReturn(string region) => JourneyOwnsRoute(region)
+            ? _owner.Journey.RouteNeedsNewRun : Read(region)?.ReturnPending == true;
+
+        // The active journey owns route visits, clears and regeneration, even with an older AC22 region section.
+        private bool JourneyOwnsRoute(string region) => region == Reise && _owner?.Journey.Active == true;
 
         private JourneyFloor JourneyFloorFor(string region)
         {

@@ -6,7 +6,7 @@ using System.Linq;
 using AreArpg.Core;
 
 /// <summary>Offline scenario fixtures driving the real simulation. Invoked only by --combat-benchmark.</summary>
-internal static class CombatBenchmark
+internal static partial class CombatBenchmark
 {
     private enum Policy { Strike, GuardAndHeal, DodgeCastAndHeal }
     private sealed record Loadout(WeaponDefinition Definition, LootItem Receipt, RegionalRelic Relic);
@@ -37,9 +37,7 @@ internal static class CombatBenchmark
             // The two recruited-hunter controls share a prior kill. Use the fixed-source gear for this pair.
             if (encounter.StartsWith("rattler-hunter", StringComparison.Ordinal) && loadout.Receipt != null) continue;
             checkpoints.TryGetValue(encounter, out string checkpoint);
-            var first = Simulate(loadout, level, encounter, policy, checkpoint);
-            var second = Simulate(loadout, level, encounter, policy, checkpoint);
-            if (first != second) throw new InvalidDataException($"Replay mismatch for {loadout.Definition.Id}/{level}/{encounter}/{policy}");
+            var first = VerifiedSimulation(loadout, level, encounter, policy, checkpoint, 123);
             var item = loadout.Receipt == null ? new WeaponItem(loadout.Definition) : new WeaponItem(loadout.Receipt);
             Console.WriteLine(string.Join(",", loadout.Definition.Id, WeaponMasteryRules.Trains(loadout.Definition.TrainingFamily) ? loadout.Definition.TrainingFamily.ToString() : "none", level,
                 encounter, policy, item.Bonus(WeaponAffix.Power),
@@ -93,7 +91,15 @@ internal static class CombatBenchmark
         return den.Progression.SaveString();
     }
 
-    private static Outcome Simulate(Loadout loadout, int level, string encounter, Policy policy, string scenarioSave)
+    private static Outcome VerifiedSimulation(Loadout loadout, int level, string encounter, Policy policy, string checkpoint, ulong seed)
+    {
+        var first = Simulate(loadout, level, encounter, policy, checkpoint, seed);
+        var second = Simulate(loadout, level, encounter, policy, checkpoint, seed);
+        if (first != second) throw new InvalidDataException($"Replay mismatch for {loadout.Definition.Id}/{level}/{encounter}/{policy}/{seed}");
+        return first;
+    }
+
+    private static Outcome Simulate(Loadout loadout, int level, string encounter, Policy policy, string scenarioSave, ulong seed)
     {
         var progress = new CharacterProgression();
         if (scenarioSave != null && !CharacterProgression.TryLoad(scenarioSave, out progress))
@@ -116,7 +122,7 @@ internal static class CombatBenchmark
             if (progress.WeaponMastery.Level(skill) != level) throw new InvalidDataException("Mastery fixture rejected");
         }
         progress.Crafting.AddPotion(PotionType.Heal, PotionTier.Small);
-        var world = new ArenaSimulation(123, progress, encounter == "ember-warden" ? 2 : 1, LootCatalog.Version4);
+        var world = new ArenaSimulation(seed, progress, encounter == "ember-warden" ? 2 : 1, LootCatalog.Version4);
         bool equipped = loadout.Receipt == null ? world.TrySetRegionalRelicEquipped(loadout.Relic, true)
             : world.TryEquipWeapon(loadout.Receipt.KillOrdinal);
         if (!equipped) throw new InvalidDataException($"Equip failed for {loadout.Definition.Id}/{encounter}");

@@ -45,3 +45,22 @@ The runs recorded 3,336 blocks, 6,667 dodged attacks and 2,374 consumed flasks. 
 ## Persistence boundary
 
 The ordinary Core suite exercises real saves on both sides of a committed heavy strike and a flask effect in the Rattler den. A pre-impact restart returns idle with committed focus and cooldown and no delayed hit. After impact, the enemy retains the injury and receives no second hit. A flask before its effect remains in inventory with no healing. After its effect the player keeps the heal and the flask remains consumed. The canonical character checkpoint stores this progress. Resuming the exact player swing, i-frame or animation tick would require versioning the transient session contract described in `docs/ARCHITECTURE.md`.
+
+## Matched seed and affix sensitivity
+
+A second CLI mode compares two combat seeds (123, 98765) and two actual final-crypt loot receipts for each of the 78 randomly acquired hand items. Each pair uses the same weapon ID, rarity, upgrade points and set of active affix types. At least one affix magnitude differs. Both seed settings use the same receipt pair. Fixed-source regional gear has no random affixes. This test covers the ghoul, ork shaman, crypt boss and Ember Warden. Each starts from the supplied combat seed rather than a checkpoint with a saved RNG state. Each combination uses the same movement and combat policy; a change in combat state can change its next requested input.
+
+With all four mastery builds and three policies, the 14,976 rows took 29,952 simulation executions including exact repeats. The uncompressed CSV digest is `1361c36af5c40c96c3aa957ad1e86294f6508fc5965f57b7f924fc1954496104`. The comparison script checks receipt identity and the four per-affix values before counting a seed pair. For a roll pair it checks the same active types, changed magnitudes, equal rarity and equal upgrade points. TTK comparisons count only victories in both arms.
+
+| Factor changed | Matched pairs | Same win time | Faster victory | Slower victory | Changed outcome | Same non-winning outcome |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| World seed 123 → 98765 | 7,488 | 5,084 | 112 | 712 | 58 | 1,522 |
+| Original → alternate affix roll | 7,488 | 5,682 | 100 | 146 | 18 | 1,542 |
+
+Examples use 100 ms ticks. With the same `axe_1h_newbie.1` roll at level 1 against the ghoul, primary attacks won in 14 ticks under both seeds. With its tactical policy against the crypt boss the same roll took 106 and 125 ticks. At level 25, the reference `axe_1h_newbie.2` against the Ember Warden won at tick 117 under seed 123 and lost at tick 118 under seed 98765. Holding seed 123 fixed for a level-1 tactical Ember Warden run, its two rolls (Power 372 vs. 699 bp and Haste 1313 vs. 1337 bp) took 202 and 174 ticks to win. Those two affixes vary together in this comparison.
+
+```sh
+dotnet Tests/CoreVerification/bin/Release/net8.0/CoreVerification.dll --combat-sensitivity > sensitivity.csv
+python3 docs/evidence/combat-matrix-20261129/compare_sensitivity.py sensitivity.csv
+sha256sum sensitivity.csv
+```

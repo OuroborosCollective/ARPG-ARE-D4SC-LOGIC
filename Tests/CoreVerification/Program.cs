@@ -40,7 +40,8 @@ internal static class Program
             if (args.Length != 0)
             {
                 if (args.Length == 1 && args[0] == "--combat-benchmark") return CombatBenchmark.Run();
-                throw new ArgumentException("Expected no arguments or --combat-benchmark.");
+                if (args.Length == 1 && args[0] == "--combat-sensitivity") return CombatBenchmark.RunSensitivity();
+                throw new ArgumentException("Expected no arguments, --combat-benchmark or --combat-sensitivity.");
             }
             TestMath();
             TestReplay();
