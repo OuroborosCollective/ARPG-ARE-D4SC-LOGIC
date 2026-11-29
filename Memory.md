@@ -1,6 +1,6 @@
 # ARPG-ARE-D4SC-LOGIC — Memory
 
-- 2026-11-29 [#155 / PR #163] Nach einem widerlegten Bericht wird Ilyans eigener Beleg wieder abrufbar und bleibt nach dem Laden erhalten. Auf `39165e4` bestanden 23.873 Core-Prüfungen, 70 Preflights und 1/1 Unity-PlayMode-Tests. [Evidenz](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/pull/163).
+- 2026-11-29 [#155 / PR #163] Widerlegte Berichte geben nur den unmittelbar verdrängten Beleg frei. Bereits vergessene Belege bleiben auch nach dem Laden unabrufbar. Auf `2e3a986` bestanden 23.895 Core-Prüfungen und 70 Preflights. Mit #164 zusammen bestanden 4/4 Unity-PlayMode-Fälle. [Evidenz](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/pull/163).
 
 - 2026-11-28 [#70 / PR #162] Der nördliche Mühlenweg bleibt erkennbar und erklärt die fehlende Verband-Spur. Sichtbarer Verband, Ring, Journalaktion und Core prüfen denselben Ort. Unity-PlayMode bestätigt auf `2b86afb8` den gespeicherten Mühleneintritt und auf `5c5c881` den Hin- und Rückweg mit gerettetem Jäger, Laden und Warten an der Straße. 23.866 Core-Prüfungen und 70 Preflights bestanden. [Nachweise](docs/evidence/quality-sky-20261116/logbook-handoff.md).
 
