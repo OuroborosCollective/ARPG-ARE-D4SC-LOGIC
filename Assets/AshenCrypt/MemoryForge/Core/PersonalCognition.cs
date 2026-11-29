@@ -51,6 +51,7 @@ namespace AshenCrypt.MemoryForge
         private readonly NpcMind _owner;
         private readonly List<ulong> _recent = new List<ulong>();
         private readonly List<KnownMemory> _facts = new List<KnownMemory>();
+        private readonly Dictionary<ulong, KnownMemory> _displacedFacts = new Dictionary<ulong, KnownMemory>();
         private readonly SortedDictionary<ulong, Episode> _episodes = new SortedDictionary<ulong, Episode>();
         private sbyte[] _weights;
         private ulong? _lastOutcome;
@@ -169,15 +170,17 @@ namespace AshenCrypt.MemoryForge
         {
             ulong id = k.Event.Id;
             _recent.Remove(id);
-            bool wasRetainedFact = _facts.RemoveAll(f => f.Event.Id == id) != 0;
+            _facts.RemoveAll(f => f.Event.Id == id);
+            _displacedFacts.TryGetValue(id, out var displaced);
+            _displacedFacts.Remove(id);
             // An accepted acquisition replaces the provenance. Only newly supplied senses
             // may accompany it; an old report must never turn into a witnessed detail.
             _episodes.Remove(id);
             if (k.Origin == KnowledgeOrigin.Refuted)
             {
-                if (!wasRetainedFact) return;
-                k = FindReplacementFact(k);
-                if (k == null) return;
+                if (displaced == null || _owner.Knowledge(displaced.Event.Id) != displaced) return;
+                k = displaced;
+                displaced = null;
             }
             else
             {
@@ -188,28 +191,21 @@ namespace AshenCrypt.MemoryForge
             int same = _facts.FindIndex(f => SameFact(f, k));
             if (same >= 0)
             {
-                if (Rank(_facts[same]) > Rank(k)) return;
+                var previous = _facts[same];
+                if (Rank(previous) > Rank(k)) return;
                 _facts.RemoveAt(same);
+                _displacedFacts.Remove(previous.Event.Id);
+                displaced = previous;
             }
             _facts.Add(k);
+            // Keep one predecessor for each retained, refutable representative. Replay rebuilds this index.
+            if (!k.IsFact && displaced != null) _displacedFacts.Add(k.Event.Id, displaced);
             _facts.Sort((a,b) => Rank(a) != Rank(b) ? Rank(b).CompareTo(Rank(a)) : b.Event.Id.CompareTo(a.Event.Id));
-            if (_facts.Count > FactCapacity) _facts.RemoveAt(FactCapacity);
-        }
-
-        private KnownMemory FindReplacementFact(KnownMemory refuted)
-        {
-            // The knowledge ledger retains independent acquisitions that were masked in the fact index.
-            KnownMemory best = null;
-            int bestRank = -1;
-            foreach (var candidate in _owner.Known)
+            if (_facts.Count > FactCapacity)
             {
-                if (candidate.Origin == KnowledgeOrigin.Refuted || !SameFact(candidate, refuted)) continue;
-                int rank = Rank(candidate);
-                if (rank < bestRank || (rank == bestRank && candidate.Sequence < best.Sequence)) continue;
-                best = candidate;
-                bestRank = rank;
+                _displacedFacts.Remove(_facts[FactCapacity].Event.Id);
+                _facts.RemoveAt(FactCapacity);
             }
-            return best;
         }
 
         internal void Remember(KnownMemory known, EpisodeDetails words, ulong tick)
