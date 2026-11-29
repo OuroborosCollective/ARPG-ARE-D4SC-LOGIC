@@ -254,7 +254,7 @@ namespace AreArpg.UnityClient
         private string WundschlussDetail()
         {
             var p = _game.Progression;
-            if (!p.Healing.Learned) return "Wundschluss ist noch nicht erlernt · Orsel lehrt dich an der Mühle.";
+            if (!p.Healing.Learned) return "Wundschluss ist noch nicht erlernt · Orsel kann es dir beibringen.";
             int staff = HealingRules.StaffBp(p.Equipment.Weapon?.Definition);
             if (staff == 0) return "Wundschluss braucht einen angelegten Stab · Einhand " + Percent(HealingRules.OneHandStaffBp) +
                 ", Zweihand " + Percent(HealingRules.TwoHandStaffBp) + " der Basisheilung vor Rüstung.";
