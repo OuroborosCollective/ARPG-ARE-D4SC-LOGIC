@@ -169,13 +169,21 @@ namespace AshenCrypt.MemoryForge
         {
             ulong id = k.Event.Id;
             _recent.Remove(id);
-            _facts.RemoveAll(f => f.Event.Id == id);
+            bool wasRetainedFact = _facts.RemoveAll(f => f.Event.Id == id) != 0;
             // An accepted acquisition replaces the provenance. Only newly supplied senses
             // may accompany it; an old report must never turn into a witnessed detail.
             _episodes.Remove(id);
-            if (k.Origin == KnowledgeOrigin.Refuted) return;
-            _recent.Add(id);
-            if (_recent.Count > EpisodeCapacity) _recent.RemoveAt(0);
+            if (k.Origin == KnowledgeOrigin.Refuted)
+            {
+                if (!wasRetainedFact) return;
+                k = FindReplacementFact(k);
+                if (k == null) return;
+            }
+            else
+            {
+                _recent.Add(id);
+                if (_recent.Count > EpisodeCapacity) _recent.RemoveAt(0);
+            }
             if (!k.Event.Essential && Rank(k) < 2000) return;
             int same = _facts.FindIndex(f => SameFact(f, k));
             if (same >= 0)
@@ -186,6 +194,22 @@ namespace AshenCrypt.MemoryForge
             _facts.Add(k);
             _facts.Sort((a,b) => Rank(a) != Rank(b) ? Rank(b).CompareTo(Rank(a)) : b.Event.Id.CompareTo(a.Event.Id));
             if (_facts.Count > FactCapacity) _facts.RemoveAt(FactCapacity);
+        }
+
+        private KnownMemory FindReplacementFact(KnownMemory refuted)
+        {
+            // The knowledge ledger retains independent acquisitions that were masked in the fact index.
+            KnownMemory best = null;
+            int bestRank = -1;
+            foreach (var candidate in _owner.Known)
+            {
+                if (candidate.Origin == KnowledgeOrigin.Refuted || !SameFact(candidate, refuted)) continue;
+                int rank = Rank(candidate);
+                if (rank < bestRank || (rank == bestRank && candidate.Sequence < best.Sequence)) continue;
+                best = candidate;
+                bestRank = rank;
+            }
+            return best;
         }
 
         internal void Remember(KnownMemory known, EpisodeDetails words, ulong tick)
