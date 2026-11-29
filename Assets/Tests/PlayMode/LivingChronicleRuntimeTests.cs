@@ -268,6 +268,136 @@ namespace AreArpg.PlayMode.Tests
             yield return null;
         }
 
+        [UnityTest]
+        public IEnumerator LivingRoadRumorReachesVisibleHudAndChronicleThroughRealQueueAndColdReload()
+        {
+            EnterVillageAfterScene();
+            Assert.IsTrue(Game.CombatV2, "Exercise the shipped entry combat contract");
+            var ilyan = Game.Npcs.Single(n => n.Id == 0);
+            // Contact positions are fixtures. Story acceptance, walking, combat, reports and persistence use their real owners.
+            ilyan.Xmm = Game.PlayerXmm + 900;
+            ilyan.Zmm = Game.PlayerZmm;
+            ilyan.InteractionCooldownTicks = 0;
+            Assert.IsTrue(Game.ActOnHunger(HungerAction.HearIlyan).Accepted);
+            MoveStory(0, ArenaSimulation.PassageZmm); TravelStory();
+            Assert.AreEqual(3, Game.Progression.EntryAct);
+            Assert.IsFalse(Game.Progression.Road.Started, "Loading the road must not start the encounter");
+            MoveStory(0, 0);
+            Assert.IsTrue(Game.Progression.Road.Started);
+            for (int tick = 0; tick < 400 && Game.Progression.Road.HunterHealth > 0; tick++) Game.Step();
+            Assert.IsFalse(Game.GameOver);
+            Assert.AreEqual(0, Game.Progression.Road.HunterHealth, "The actual bear must resolve the unattended fight");
+            Assert.AreEqual(0, Game.Progression.Road.PlayerDamage);
+            Assert.AreEqual(HunterEncounter.BearMaximumHealth, Game.Progression.Road.Bear.Health);
+            var roadArchive = Game.Progression.Social.Forge.Archive;
+            var death = roadArchive.Events.Single(e => e.Kind == MemoryKind.Death && e.Target == "hunter");
+            var refusal = roadArchive.Events.Single(e => e.Kind == MemoryKind.Quest && e.Target == "hunter");
+            var witness = roadArchive.Get("road.traveler").Knowledge(refusal.Id);
+            Assert.IsNotNull(witness, "The existing traveler must actually witness the unattended attack");
+            Assert.AreEqual(KnowledgeOrigin.Witnessed, witness.Origin);
+            Assert.IsFalse(LivingChronicle.VisibleToPlayer(Game.Progression)
+                .Any(e => e.EventId == death.Id || e.EventId == refusal.Id));
+
+            MoveStory(0, ArenaSimulation.ReturnPassageZmm); TravelStory();
+            Assert.IsTrue(Game.IsVillage);
+            var world = Game;
+            var traveler = world.Progression.Road;
+            var mara = world.Npcs.Single(n => n.Id == SocialLedger.MaraNpcId);
+            for (int tick = 0; tick < 1500 && mara.Mind.Knowledge(refusal.Id) == null; tick++)
+            {
+                // Arrange the listener only after the traveler has walked through the real region boundary.
+                // StepRoadEncounter still owns its age, sight, range, awareness and original-source checks.
+                if (traveler.TravelerRegion == 2)
+                {
+                    mara.Xmm = traveler.TravelerX + 900;
+                    mara.Zmm = traveler.TravelerZ;
+                }
+                world.Step();
+            }
+            Assert.AreEqual(2, traveler.TravelerRegion);
+            var archive = world.Progression.Social.Forge.Archive;
+            var reported = mara.Mind.Knowledge(refusal.Id);
+            Assert.IsNotNull(reported, "A real village meeting must deliver the eyewitness report");
+            Assert.AreEqual(KnowledgeOrigin.Reported, reported.Origin);
+            Assert.AreEqual("road.traveler", reported.Source);
+            Assert.AreEqual(witness.Sequence, reported.SourceSequence);
+            Assert.AreEqual(SpeechLine.RumorRefused, NpcSpeech.Rumor(world.Progression.Social, mara.Id));
+            Assert.IsFalse(((IReadOnlyList<ChronicleEntry>)CallWorldInteraction("CachedPlayerChronicle"))
+                .Any(e => e.EventId == death.Id || e.EventId == refusal.Id),
+                "An NPC report must not become player knowledge before a conversation");
+
+            if ((bool)WorldRuntimeField("_hungerJournalOpen")) CallWorldInteraction("ToggleStoryJournal");
+            mara.Xmm = world.PlayerXmm + 500;
+            mara.Zmm = world.PlayerZmm;
+            mara.InteractionCooldownTicks = 0;
+            Assert.AreEqual(mara.Id, world.NearestNpc().Id);
+            var meetings = mara.Memory.Meetings;
+            CallWorldInteraction("QueueNpcAction", NpcAction.Greet);
+            Assert.IsFalse(LivingChronicle.VisibleToPlayer(world.Progression).Any(e => e.EventId == refusal.Id),
+                "Queuing input must not invent an accepted conversation");
+            TickOnce();
+            Assert.AreSame(world, Game);
+            Assert.AreEqual(meetings + 1, mara.Memory.Meetings, "The existing runtime queue must accept the greeting");
+            const string spokenText = "Der Reisende sagt, du sahst den Angriff und hast nicht geholfen.";
+            StringAssert.Contains(spokenText, (string)WorldRuntimeField("_message"));
+            var hud = (Text)WorldRuntimeField("_hudMessage");
+            Assert.IsTrue(hud.gameObject.activeInHierarchy, "The real HUD response must be visible outside the journal");
+            StringAssert.Contains(spokenText, hud.text);
+
+            string beforeRead = world.Progression.SaveString();
+            string archiveBeforeRead = archive.Save();
+            ulong hashBeforeRead = world.ComputeWorldHash();
+            CallWorldInteraction("OpenStoryJournal", true);
+            var projected = (IReadOnlyList<ChronicleEntry>)CallWorldInteraction("CachedPlayerChronicle");
+            var heard = projected.Single(e => e.EventId == refusal.Id);
+            Assert.AreEqual(ChronicleOrigin.Heard, heard.Origin);
+            Assert.IsFalse(heard.ConfirmedByPlayer);
+            Assert.AreEqual("chronicle.road.refused", heard.TextKey);
+            Assert.AreEqual(RegionNetwork.Aschenstrasse, heard.RegionId);
+            Assert.AreEqual("mara", heard.SourceNpcId);
+            Assert.AreEqual(KnowledgeOrigin.Reported, heard.KnowledgeOrigin);
+            Assert.AreEqual(reported.Sequence, heard.KnowledgeSequence);
+            Assert.IsFalse(projected.Any(e => e.EventId == death.Id), "Only the actually spoken road line is learned");
+            Assert.AreEqual("Nur berichtet von mara: " + spokenText,
+                (string)CallWorldInteraction("ChronicleStatement", heard), "Resolve the published Fadenwerk text and provenance");
+            Assert.AreSame(projected, CallWorldInteraction("CachedPlayerChronicle"));
+            Assert.AreEqual(beforeRead, world.Progression.SaveString());
+            Assert.AreEqual(archiveBeforeRead, archive.Save());
+            Assert.AreEqual(hashBeforeRead, world.ComputeWorldHash(), "Journal reads cannot advance or rewrite the Core");
+
+            typeof(ArenaRuntime).GetMethod("SaveCharacter", Flags, null, System.Type.EmptyTypes, null).Invoke(_runtime, null);
+            string saveKey = (string)typeof(ArenaRuntime).GetProperty("CharacterSaveKey", Flags).GetValue(_runtime);
+            string checkpoint = PlayerPrefs.GetString(saveKey);
+            Assert.IsTrue(CharacterProgression.TryLoad(checkpoint, NativeJourneyMaps, out var persisted));
+            Assert.AreEqual(checkpoint, persisted.SaveString());
+            ulong savedHash = world.ComputeWorldHash();
+            ulong savedTick = world.CurrentTick;
+            yield return ReloadEntryCheckpoint();
+            Assert.AreNotSame(world, Game);
+            Assert.AreEqual(checkpoint, Game.Progression.SaveString());
+            Assert.AreEqual(savedHash, Game.ComputeWorldHash());
+            Assert.AreEqual(savedTick, Game.CurrentTick);
+            Assert.AreEqual(archiveBeforeRead, Game.Progression.Social.Forge.Archive.Save());
+            Assert.AreEqual(reported.Checksum, Game.Progression.Social.Forge.Archive.Get("mara").Knowledge(refusal.Id).Checksum);
+            CallWorldInteraction("OpenStoryJournal", true);
+            var restored = (IReadOnlyList<ChronicleEntry>)CallWorldInteraction("CachedPlayerChronicle");
+            var restoredHearing = restored.Single(e => e.EventId == refusal.Id);
+            Assert.AreEqual(reported.Sequence, restoredHearing.KnowledgeSequence);
+            Assert.AreEqual(ChronicleOrigin.Heard, restoredHearing.Origin);
+            Assert.IsFalse(restoredHearing.ConfirmedByPlayer);
+            Assert.AreEqual("Nur berichtet von mara: " + spokenText,
+                (string)CallWorldInteraction("ChronicleStatement", restoredHearing));
+            Assert.AreEqual(checkpoint, Game.Progression.SaveString());
+            Assert.AreEqual(savedHash, Game.ComputeWorldHash());
+            TestContext.Out.WriteLine("LIVING_ROAD_CHAIN Unity=" + Application.unityVersion +
+                " event=" + refusal.Id + " death=" + death.Id + " source=road.traveler" +
+                " sourceSequence=" + reported.SourceSequence + " reportSequence=" + reported.Sequence +
+                " speaker=mara origin=Reported key=chronicle.road.refused" +
+                " coldHash=" + savedHash.ToString("X16", CultureInfo.InvariantCulture) +
+                " tick=" + savedTick + " saveBytes=" + System.Text.Encoding.UTF8.GetByteCount(checkpoint));
+            yield return null;
+        }
+
         private static void MeasureChronicleRead(string operation, System.Func<IReadOnlyList<ChronicleEntry>> read)
         {
             const int batches = 20, perBatch = 50;
