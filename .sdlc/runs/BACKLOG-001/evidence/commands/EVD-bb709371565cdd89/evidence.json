@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "id": "EVD-bb709371565cdd89",
+  "run_id": "BACKLOG-001",
+  "task_id": "MOB-001",
+  "command_id": "sdlc_test",
+  "executable": "dotnet",
+  "args": [
+    "run",
+    "--project",
+    "Tests/CoreVerification/CoreVerification.csproj",
+    "--configuration",
+    "Release"
+  ],
+  "cwd": ".",
+  "started_at": "2026-11-29T19:38:20.410Z",
+  "completed_at": "2026-11-29T19:38:37.862Z",
+  "exit_code": 0,
+  "result_status": "passed",
+  "evidence_path": "evidence/commands/EVD-bb709371565cdd89/evidence.json",
+  "stdout_path": "evidence/commands/EVD-bb709371565cdd89/stdout.txt",
+  "stderr_path": "evidence/commands/EVD-bb709371565cdd89/stderr.txt"
+}

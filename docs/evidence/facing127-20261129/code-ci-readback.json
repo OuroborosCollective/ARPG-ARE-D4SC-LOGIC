@@ -1,0 +1,148 @@
+{
+  "schema": "ashen.github-code-ci-readback.v1",
+  "observed_at_utc": "2026-11-29T19:43:21.096106+00:00",
+  "repository": "OuroborosCollective/ARPG-ARE-D4SC-LOGIC",
+  "pull_request": 170,
+  "head": "c2759eeef20b36031cb7a2d324962190cf3f5fdc",
+  "source_tree": "4afbfba1e8f122078928f9ff436d840593f0c425",
+  "synthetic_merge_commit": "30dcd4abc3521c20606506990d052fb058382783",
+  "synthetic_merge_parents": [
+    "90873d0cbf2ca222c497b4767eb5c4a25de898c3",
+    "c2759eeef20b36031cb7a2d324962190cf3f5fdc"
+  ],
+  "run_id": 46302032980,
+  "run_url": "https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/46302032980",
+  "run_conclusion": "success",
+  "jobs": [
+    {
+      "id": 141468888509,
+      "name": "Revision-bound Neural Hub image and offline MCP checks",
+      "conclusion": "success",
+      "checkout_commit_observed_in_log": "c2759eeef20b36031cb7a2d324962190cf3f5fdc",
+      "checkout_tree_from_git_api": "4afbfba1e8f122078928f9ff436d840593f0c425",
+      "source_head_tree_equal": true,
+      "post_run_cleanliness_asserted": true,
+      "cleanliness_check_commands_in_log": 2,
+      "cleanliness_note": "Successful workflow steps enforce clean git status.",
+      "log_sha256": "9cc83e8893f2faa9e01cb15dfeaa546864a9cdc9c5b95551439b7fdad691c97e"
+    },
+    {
+      "id": 141468888671,
+      "name": "Chromium condition preview at the source head",
+      "conclusion": "success",
+      "checkout_commit_observed_in_log": "c2759eeef20b36031cb7a2d324962190cf3f5fdc",
+      "checkout_tree_from_git_api": "4afbfba1e8f122078928f9ff436d840593f0c425",
+      "source_head_tree_equal": true,
+      "post_run_cleanliness_asserted": true,
+      "cleanliness_check_commands_in_log": 2,
+      "cleanliness_note": "Successful workflow steps enforce clean git status.",
+      "log_sha256": "87b05c2f2ebe1cf527c5164d74b3995bf24be0770e52443fc0b0c139da7bdead"
+    },
+    {
+      "id": 141468888725,
+      "name": "core",
+      "conclusion": "success",
+      "checkout_commit_observed_in_log": "30dcd4abc3521c20606506990d052fb058382783",
+      "checkout_tree_from_git_api": "4afbfba1e8f122078928f9ff436d840593f0c425",
+      "source_head_tree_equal": true,
+      "post_run_cleanliness_asserted": false,
+      "cleanliness_check_commands_in_log": 0,
+      "cleanliness_note": "This job does not independently assert post-run git cleanliness.",
+      "log_sha256": "330adc41e31d5f9d5e6b2724a74413237146ad598f773df1b7370e4186827d87"
+    },
+    {
+      "id": 141468888760,
+      "name": "Neural Hub protocol and read-only advisor contracts",
+      "conclusion": "success",
+      "checkout_commit_observed_in_log": "30dcd4abc3521c20606506990d052fb058382783",
+      "checkout_tree_from_git_api": "4afbfba1e8f122078928f9ff436d840593f0c425",
+      "source_head_tree_equal": true,
+      "post_run_cleanliness_asserted": false,
+      "cleanliness_check_commands_in_log": 0,
+      "cleanliness_note": "This job does not independently assert post-run git cleanliness.",
+      "log_sha256": "13b292df5d0fbb11e2deabfe0c74585d38d361503122d715452429981cae48e6"
+    }
+  ],
+  "counts_from_logs": {
+    "core_deterministic_assertions": 25307,
+    "art_forge": {
+      "passed": 39,
+      "failed": 0
+    },
+    "fw_json_assertions": 4,
+    "fadenwerk_assertions": 45,
+    "standalone_sample_assertions": 109,
+    "python_suites": {
+      "preflight": 71,
+      "director": 78,
+      "gateway": 5,
+      "regional_capture_contract": 4,
+      "catalogue_grounding": 4,
+      "neural_bridge": 8
+    },
+    "neural_node_tests": {
+      "passed": 40,
+      "failed": 0
+    },
+    "offline_image_node_tests": {
+      "passed": 40,
+      "failed": 0
+    },
+    "browser_cases": {
+      "condition_preview": 1,
+      "direct_races": 24,
+      "scanning_races": 24,
+      "capacity": 9,
+      "polling_protocol": 13,
+      "poll_limit": 1,
+      "polling_time_limit": 1,
+      "network_time_limit": 1
+    },
+    "forge_research_admission": {
+      "passed": 1722,
+      "failed": 0
+    },
+    "forge_utility_admission": {
+      "passed": 1722,
+      "failed": 0
+    }
+  },
+  "unity_github_workflow": {
+    "id": 46302033033,
+    "conclusion": "skipped",
+    "head": "c2759eeef20b36031cb7a2d324962190cf3f5fdc",
+    "native_unity_execution_proven_by_this_workflow": false
+  },
+  "review_readback": {
+    "inline_threads": 0,
+    "reviews": [
+      {
+        "id": "PRR_kwDOVl22p88AAAABa9qpkQ",
+        "state": "APPROVED",
+        "body": "Gitar has auto-approved this PR ([configure](https://app.gitar.ai?utm_source=github&utm_medium=in_app&utm_campaign=in_app_engagement&utm_content=auto_approval,repo=ARPG-ARE-D4SC-LOGIC,org=OuroborosCollective))",
+        "submitted_at": "2026-11-29T19:39:14Z",
+        "author": {
+          "login": "gitar-bot",
+          "name": "gitar-bot",
+          "email": null,
+          "avatar_url": "https://avatars.githubusercontent.com/in/827041?v=4",
+          "id": null
+        }
+      }
+    ],
+    "coderabbit": "Draft not reviewed",
+    "gitar": "No issues found; medium risk; auto-approved; no rules evaluated; functional validation not enabled."
+  },
+  "pr_state_at_readback": {
+    "draft": true,
+    "merged": false,
+    "head": "c2759eeef20b36031cb7a2d324962190cf3f5fdc"
+  },
+  "limits": [
+    "Evidence applies only to the stated code head and its tree-identical synthetic merge.",
+    "These GitHub jobs do not prove Unity runtime or physical-device acceptance.",
+    "Browser cases use explicit HTTP fixtures.",
+    "The skipped Unity workflow is not a native execution result.",
+    "ForgeResearch rejected partial-domain candidates remain visible in the raw log and extracted JSON."
+  ]
+}

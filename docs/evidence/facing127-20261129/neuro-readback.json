@@ -1,0 +1,86 @@
+{
+  "schema": "ashen.action-facing.advisory-readback.v1",
+  "consultations": [
+    {
+      "stage": "before",
+      "taskSourceRevision": "90873d0cbf2ca222c497b4767eb5c4a25de898c3",
+      "actualHubRevision": "5451b6f8c8ff6aff1d430284eb9f8bbef856fcde",
+      "snapshotId": "ba60025778013f4beb6560069351457aa2036697f18e65520cf108d4c0092887",
+      "advice": {
+        "combat": {
+          "department": "combat",
+          "snapshotId": "ba60025778013f4beb6560069351457aa2036697f18e65520cf108d4c0092887",
+          "execution": "NONE",
+          "authorization": "NONE",
+          "sourceVerification": "SUPPLIED_ISSUE_NOT_INDEPENDENTLY_VERIFIED",
+          "status": "ABSTAIN"
+        },
+        "core_logic": {
+          "department": "core_logic",
+          "snapshotId": "ba60025778013f4beb6560069351457aa2036697f18e65520cf108d4c0092887",
+          "execution": "NONE",
+          "authorization": "NONE",
+          "sourceVerification": "SUPPLIED_ISSUE_NOT_INDEPENDENTLY_VERIFIED",
+          "status": "ABSTAIN"
+        },
+        "testing": {
+          "department": "testing",
+          "snapshotId": "ba60025778013f4beb6560069351457aa2036697f18e65520cf108d4c0092887",
+          "execution": "NONE",
+          "authorization": "NONE",
+          "sourceVerification": "SUPPLIED_ISSUE_NOT_INDEPENDENTLY_VERIFIED",
+          "status": "ABSTAIN"
+        }
+      },
+      "pinUnchanged": true,
+      "paidModelUsed": false,
+      "actualInputs": "Existing snapshotId plus freshly read issue metadata for #127 and #48; no code or diff.",
+      "taskContextSubmittedToAdvisor": false,
+      "readbackSha256": "bbfdae3b5c14321b9ea18cd7169e94ac61842de69f9ede31a11071fc30fc1028",
+      "executionId": "4a60dfb9462c4e6084dafcfc01a5a077",
+      "commandSha256": "781a63c8a8083476dc44074b2707960cc3a110739804d9e156f175e90ea5c447",
+      "exitCode": 0
+    },
+    {
+      "stage": "after",
+      "taskSourceRevision": "c2759eeef20b36031cb7a2d324962190cf3f5fdc",
+      "actualHubRevision": "5451b6f8c8ff6aff1d430284eb9f8bbef856fcde",
+      "snapshotId": "ba60025778013f4beb6560069351457aa2036697f18e65520cf108d4c0092887",
+      "advice": {
+        "combat": {
+          "department": "combat",
+          "snapshotId": "ba60025778013f4beb6560069351457aa2036697f18e65520cf108d4c0092887",
+          "execution": "NONE",
+          "authorization": "NONE",
+          "sourceVerification": "SUPPLIED_ISSUE_NOT_INDEPENDENTLY_VERIFIED",
+          "status": "ABSTAIN"
+        },
+        "core_logic": {
+          "department": "core_logic",
+          "snapshotId": "ba60025778013f4beb6560069351457aa2036697f18e65520cf108d4c0092887",
+          "execution": "NONE",
+          "authorization": "NONE",
+          "sourceVerification": "SUPPLIED_ISSUE_NOT_INDEPENDENTLY_VERIFIED",
+          "status": "ABSTAIN"
+        },
+        "testing": {
+          "department": "testing",
+          "snapshotId": "ba60025778013f4beb6560069351457aa2036697f18e65520cf108d4c0092887",
+          "execution": "NONE",
+          "authorization": "NONE",
+          "sourceVerification": "SUPPLIED_ISSUE_NOT_INDEPENDENTLY_VERIFIED",
+          "status": "ABSTAIN"
+        }
+      },
+      "pinUnchanged": true,
+      "paidModelUsed": false,
+      "actualInputs": "Existing snapshotId plus freshly read issue metadata for #127 and #48; no code or diff.",
+      "taskContextSubmittedToAdvisor": false,
+      "readbackSha256": "f307a4698667309fafb1fdf9d6884fa112607e5e95b6642a34d1ba6384c19e44",
+      "executionId": "2c28d30be3824a59a859fe473cbf841d",
+      "commandSha256": "5559b1710b4dfcc4324c686df539dff86b52e7c8ac06a26ee41c284387528d7b",
+      "exitCode": 0
+    }
+  ],
+  "interpretation": "Actual rule-advisor abstentions are not implementation approval. Separate ChatGPT specialist and Fullstack source reviews are preserved in review.md."
+}

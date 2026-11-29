@@ -1,0 +1,262 @@
+{
+  "schema": "ashen.sdlc.seccomp-execution.v1",
+  "started_at": "2026-11-29T19:38:19.059047+00:00",
+  "expected_head": "c2759eeef20b36031cb7a2d324962190cf3f5fdc",
+  "repository": "/workspace/scratch/db755b8dfe45/ashen-next",
+  "wrapper_sha256": "b6b8836d0b7e884b44d9d6e6d879a88578b72c8eb3aa722080818cb8a93cd64b",
+  "network_attestation_set": true,
+  "collector_started": true,
+  "phase": "collector_completed",
+  "inherited_descriptors": {
+    "before": [
+      {
+        "fd": 0,
+        "kind": "other"
+      },
+      {
+        "fd": 1,
+        "kind": "pipe"
+      },
+      {
+        "fd": 2,
+        "kind": "pipe"
+      }
+    ],
+    "closed_fds": [],
+    "after": [
+      {
+        "fd": 0,
+        "kind": "other"
+      },
+      {
+        "fd": 1,
+        "kind": "pipe"
+      },
+      {
+        "fd": 2,
+        "kind": "pipe"
+      }
+    ]
+  },
+  "af_unix_socket_creation_before_filter": {
+    "result": "denied",
+    "errno": 1
+  },
+  "filter": {
+    "library": "libseccomp.so.2",
+    "library_version": "2.6.0",
+    "rules": [
+      {
+        "syscall": "socket",
+        "number": 41,
+        "deny_when": "domain != AF_UNIX",
+        "errno": 1
+      },
+      {
+        "syscall": "socketpair",
+        "number": 53,
+        "deny_when": "domain != AF_UNIX",
+        "errno": 1
+      },
+      {
+        "syscall": "io_uring_setup",
+        "number": 425,
+        "deny_when": "always",
+        "errno": 1
+      },
+      {
+        "syscall": "io_uring_enter",
+        "number": 426,
+        "deny_when": "always",
+        "errno": 1
+      },
+      {
+        "syscall": "io_uring_register",
+        "number": 427,
+        "deny_when": "always",
+        "errno": 1
+      },
+      {
+        "syscall": "pidfd_getfd",
+        "number": 438,
+        "deny_when": "always",
+        "errno": 1
+      }
+    ],
+    "kernel_before": {
+      "Threads": 1,
+      "NoNewPrivs": 1,
+      "Seccomp": 2,
+      "Seccomp_filters": 1
+    },
+    "kernel_after": {
+      "Threads": 1,
+      "NoNewPrivs": 1,
+      "Seccomp": 2,
+      "Seccomp_filters": 2
+    },
+    "bpf_sha256": "e8fd20ad1efb70c0b57e85d5fee98d97d91ab62f09787abfd2d620471a92a4f6",
+    "pfc_sha256": "d88f0f2fea20cbeea529d63daa1db70a67a66e3e7b61ffdba5f327be43a13e17"
+  },
+  "parent_probes": {
+    "pid": 2,
+    "kernel": {
+      "Threads": 1,
+      "NoNewPrivs": 1,
+      "Seccomp": 2,
+      "Seccomp_filters": 2
+    },
+    "denied_probes": [
+      {
+        "domain": 2,
+        "type": 1,
+        "errno": 1,
+        "result": "creation_denied"
+      },
+      {
+        "domain": 2,
+        "type": 2,
+        "errno": 1,
+        "result": "creation_denied"
+      },
+      {
+        "domain": 10,
+        "type": 1,
+        "errno": 1,
+        "result": "creation_denied"
+      },
+      {
+        "domain": 10,
+        "type": 2,
+        "errno": 1,
+        "result": "creation_denied"
+      },
+      {
+        "domain": 2,
+        "syscall": "socketpair",
+        "errno": 1,
+        "result": "creation_denied"
+      },
+      {
+        "domain": 10,
+        "syscall": "socketpair",
+        "errno": 1,
+        "result": "creation_denied"
+      }
+    ],
+    "af_unix_socket_creation": {
+      "result": "denied",
+      "errno": 1
+    },
+    "af_unix_socketpair_ipc": "passed",
+    "descriptors": [
+      {
+        "fd": 0,
+        "kind": "other"
+      },
+      {
+        "fd": 1,
+        "kind": "pipe"
+      },
+      {
+        "fd": 2,
+        "kind": "pipe"
+      }
+    ]
+  },
+  "exec_child_probes": {
+    "af_unix_socket_creation": {
+      "errno": 1,
+      "result": "denied"
+    },
+    "af_unix_socketpair_ipc": "passed",
+    "denied_probes": [
+      {
+        "domain": 2,
+        "errno": 1,
+        "result": "creation_denied",
+        "type": 1
+      },
+      {
+        "domain": 2,
+        "errno": 1,
+        "result": "creation_denied",
+        "type": 2
+      },
+      {
+        "domain": 10,
+        "errno": 1,
+        "result": "creation_denied",
+        "type": 1
+      },
+      {
+        "domain": 10,
+        "errno": 1,
+        "result": "creation_denied",
+        "type": 2
+      },
+      {
+        "domain": 2,
+        "errno": 1,
+        "result": "creation_denied",
+        "syscall": "socketpair"
+      },
+      {
+        "domain": 10,
+        "errno": 1,
+        "result": "creation_denied",
+        "syscall": "socketpair"
+      }
+    ],
+    "descriptors": [
+      {
+        "fd": 0,
+        "kind": "other"
+      },
+      {
+        "fd": 1,
+        "kind": "pipe"
+      },
+      {
+        "fd": 2,
+        "kind": "pipe"
+      }
+    ],
+    "kernel": {
+      "NoNewPrivs": 1,
+      "Seccomp": 2,
+      "Seccomp_filters": 2,
+      "Threads": 1
+    },
+    "pid": 6
+  },
+  "source_commit": "c2759eeef20b36031cb7a2d324962190cf3f5fdc",
+  "source_tree": "4afbfba1e8f122078928f9ff436d840593f0c425",
+  "git_status_before": "",
+  "authority_before": {
+    "schema_version": 1,
+    "version": 15
+  },
+  "network_attestation_value": "disabled",
+  "command": [
+    "node",
+    ".sdlc/runtime.cjs",
+    "check-task",
+    "BACKLOG-001",
+    "MOB-001"
+  ],
+  "node_executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+  "dotnet_executable": "/workspace/scratch/db30b64ac0ed/dotnet/dotnet",
+  "collector_pid": 14,
+  "collector_exit_code": 0,
+  "authority_after": {
+    "schema_version": 1,
+    "version": 19
+  },
+  "head_after": "c2759eeef20b36031cb7a2d324962190cf3f5fdc",
+  "git_status_after": "M .sdlc/runs/BACKLOG-001/.sdlc-authority-version.json\n M .sdlc/runs/BACKLOG-001/manifest.yaml\n?? .sdlc/runs/BACKLOG-001/evidence/commands/EVD-0554801a423ec465/evidence.json\n?? .sdlc/runs/BACKLOG-001/evidence/commands/EVD-0554801a423ec465/stderr.txt\n?? .sdlc/runs/BACKLOG-001/evidence/commands/EVD-0554801a423ec465/stdout.txt\n?? .sdlc/runs/BACKLOG-001/evidence/commands/EVD-0876e6d23a43ae64/evidence.json\n?? .sdlc/runs/BACKLOG-001/evidence/commands/EVD-0876e6d23a43ae64/stderr.txt\n?? .sdlc/runs/BACKLOG-001/evidence/commands/EVD-0876e6d23a43ae64/stdout.txt\n?? .sdlc/runs/BACKLOG-001/evidence/commands/EVD-9ff61dc997d70bc0/evidence.json\n?? .sdlc/runs/BACKLOG-001/evidence/commands/EVD-9ff61dc997d70bc0/stderr.txt\n?? .sdlc/runs/BACKLOG-001/evidence/commands/EVD-9ff61dc997d70bc0/stdout.txt\n?? .sdlc/runs/BACKLOG-001/evidence/commands/EVD-bb709371565cdd89/evidence.json\n?? .sdlc/runs/BACKLOG-001/evidence/commands/EVD-bb709371565cdd89/stderr.txt\n?? .sdlc/runs/BACKLOG-001/evidence/commands/EVD-bb709371565cdd89/stdout.txt",
+  "stdout_sha256": "e2674bd62ec44c994cc459919d3b2825e4d3cc0f8fcc0353d13061ad8fba8d90",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "completed_at": "2026-11-29T19:38:41.945666+00:00",
+  "duration_seconds": 22.886524940999152
+}
