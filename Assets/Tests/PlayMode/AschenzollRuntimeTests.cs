@@ -52,6 +52,10 @@ namespace AreArpg.PlayMode.Tests
             Assert.That(ArenaRuntime.DisplayChapterName(Game), Does.Contain("Glutklamm"));
             Assert.IsNull(Find("Aschenzoll_EmptyFreightCart"));
             DungeonProject();
+            var published = Resources.Load<AshenFadenwerkText>(AshenFadenwerkText.ResourceName);
+            Assert.IsTrue(published.NordwechselValid);
+            var tracker = (UnityEngine.UI.Text)typeof(ArenaRuntime).GetField("_hudObjective", Flags).GetValue(_runtime);
+            Assert.AreEqual(published.nordwechselObjectives[0], tracker.text, "The regular quest tracker uses the published Warden objective.");
             CaptureNordwechselFrame("glutklamm-causeway");
 
             // Recreate the actual entry runtime and let Awake read PlayerPrefs again.

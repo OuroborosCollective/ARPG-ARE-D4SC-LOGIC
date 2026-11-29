@@ -10,6 +10,7 @@ using UnityEngine.TestTools;
 namespace AreArpg.PlayMode.Tests
 {
     /// <summary>Checks the real chapter-one Unity projection independently of existing gameplay saves.</summary>
+    [Category("Presentation")]
     public sealed class AschengrenzeArrivalTests
     {
         private const string PrimaryKey = "ARE_ARPG_character_ac1";

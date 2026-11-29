@@ -6,6 +6,14 @@ internal static class ProgressionTests
 {
     public static void Run(Action<bool, string> require)
     {
+        var practice = new CharacterProgression();
+        practice.EarnExperience(BigInteger.Pow(10, 50));
+        string practiceSave = practice.SaveString();
+        require(practiceSave.StartsWith("AC5|", StringComparison.Ordinal), "smoke-unsectioned-practice-save-format");
+        require(CharacterProgression.TryLoad(practiceSave, out var restoredPractice), "smoke-practice-save-loads");
+        require(restoredPractice.StableHash == practice.StableHash, "smoke-practice-save-hash");
+        require(restoredPractice.Level > new BigInteger(ulong.MaxValue), "smoke-practice-restored-level-exceeds-uint64");
+
         var progress = new CharacterProgression();
         require(progress.Level == BigInteger.One && progress.TotalExperience == BigInteger.Zero,
             "progression-begins-at-level-one");

@@ -60,3 +60,18 @@ Gemessen wurden 151 Requests bis zur Pollgrenze, 40.007 ms bis zur Zeitgrenze un
 ## Scan-Kapazität und Abbruch (Folgerunde)
 
 `scan-capacity.cjs` verwendet dieselben Pfadargumente mit `--phase red|green` und prüft drei Szenarien in drei Viewports: maximal zwei überlappende Detail-Scans, Zusammenfassung auf die letzte Auswahl, 410-Reaktion sowie Abmeldung des gebundenen Tickets beim Reload. Abbrüche der synthetischen Testserver sind separat von Polls erfasst und prüfen die unveränderte Routen-/Revisions-/Asset-ID-Bindung. Die ursprünglichen Poll-Limits bleiben unverändert; maximal ein zusätzlicher gebundener Abbruchabruf ist zulässig. Diese Tests sind kein Unity-/Live-HTTP-/Gerätenachweis.
+
+## Gebietszustand in der Vorschau
+
+`condition-preview.cjs` bedient das Zustandsfeld im Chromium-Browser. Es prüft die vier Auswahlmöglichkeiten, die Revisionsbindung beim Gebietswechsel, den gelesenen Editorzustand nach einem abgelehnten Vorschlag und das Ausblenden im Play-Modus oder in einem Gebiet ohne Varianten. Die Editor-Antworten kommen im Browsertest aus einer isolierten HTTP-Testfixture. Der Ergebnisbericht auf stdout enthält die Browser-Version, den HTML-Hash und die ausgelösten Variantenanfragen.
+
+```sh
+node Tests/Browser/condition-preview.cjs \
+  --html "$ASHEN_HTML" --playwright "$ASHEN_PLAYWRIGHT_MODULE" --browser "$ASHEN_CHROMIUM_PATH"
+```
+
+## Revisionsgebundener CI-Lauf
+
+Der Job `browser-condition-preview` in `core-checks.yml` verwendet bei Pull Requests die vollständige Head-SHA statt des temporären Merge-Commits. Er installiert ausschließlich auf dem GitHub-Runner Playwright Core **1.62.1** (die oben dokumentierte Referenzversion) und den von dieser Version festgelegten Chromium-Build. Der bestehende Test prüft auch verspätete Kartenbilder nach einem Zustandswechsel. Das Artefakt `ashen-condition-preview-<source-sha>-<attempt>` enthält Bericht, Quellenhashes, Quellcommit und den tatsächlich erzeugten Dependency-Lock.
+
+Die abgefangenen HTTP-Antworten bleiben Testfixtures. Ein bestandener Browserlauf belegt das Verhalten dieser HTML-Revision; Unity, der produktive Gateway und Gerätetests sind getrennte Nachweise.

@@ -69,6 +69,17 @@ public static class AshenFadenwerkEditor
                 description="Ilyans geheime Versorgung, die alte Mühle und die verschwundenen Verletzten. Die bestehenden Spielregeln bleiben verbindlich.",requiredLevel=1,giverNpcId="ilyan" };
             for(int i=0;i<Objectives.Length;i++)q.objectives.Add(new ObjectiveDef {type="custom",targetId="ashen.hunger.stage."+i,count=1,text=Objectives[i]});
             db.quests.Add(q);
+            // The authored Glutklamm quest only supplies text for the three existing Core states.
+            var rift = new QuestDef { id = AshenFadenwerkText.NordwechselQuestId, title = "Der Nordwechsel", giverNpcId = "ilyan" };
+            string[] riftIds = { "warden", "loot", "descent" };
+            string[] riftTexts = {
+                "Glutklamm: Besiege den Ember Warden und seine Wächter.",
+                "Sichere die zurückgelassene Beute in der Glutklamm.",
+                "Folge dem nördlichen Ausgang in die nächste Tiefe."
+            };
+            for (int i = 0; i < riftIds.Length; i++)
+                rift.objectives.Add(new ObjectiveDef { type = "custom", targetId = rift.id + "." + riftIds[i], count = 1, text = riftTexts[i] });
+            db.quests.Add(rift);
             var d=new DialogueDef {id=AuthoredHungerBinding.DialogueId,title="Ilyan / Mühle – gebundene Handlungen",startNodeId="hear_ilyan"};
             for(int i=0;i<7;i++)d.nodes.Add(new DialogueNode {id=AuthoredHungerBinding.ActionId((HungerAction)i),text=Responses[i],
                 choices=new List<DialogueChoice>{new DialogueChoice {text=Labels[i],action="end"}}});
@@ -78,6 +89,29 @@ public static class AshenFadenwerkEditor
     }
     static string Text(string s,string name,int max=2000)
     { if(string.IsNullOrWhiteSpace(s)||s.Length>max)throw new InvalidOperationException(name+": Text fehlt oder ist zu lang.");return s; }
+    private static string[] ReadNordwechselObjectives(FadenwerkDatabase db)
+    {
+        var rifts = db.quests.Where(x => x != null && x.id == AshenFadenwerkText.NordwechselQuestId).ToArray();
+        if (rifts.Length == 0) return null; // Previously published Hunger-only databases remain supported.
+        if (rifts.Length != 1) throw new InvalidOperationException("Nordwechsel-Quest ist doppelt.");
+        FadenwerkAuthoringBridge.ValidateQuestForPublication(db, AshenFadenwerkText.NordwechselQuestId);
+        var rift = rifts[0];
+        if (rift.giverNpcId != "ilyan" || !string.IsNullOrEmpty(rift.turnInNpcId) || rift.repeatable ||
+            rift.requiredLevel != 1 || !string.IsNullOrEmpty(rift.rewardKitId) || rift.prerequisiteQuestIds.Count != 0 ||
+            rift.objectives.Count != 3)
+            throw new InvalidOperationException("Die drei Nordwechsel-Ziele bilden ausschließlich den Core-Verlauf ab.");
+        var ids = new[] { "warden", "loot", "descent" };
+        var riftTexts = new string[ids.Length];
+        for (int i = 0; i < ids.Length; i++)
+        {
+            var objective = rift.objectives[i];
+            if (objective == null || objective.type != "custom" || objective.count != 1 ||
+                objective.targetId != AshenFadenwerkText.NordwechselQuestId + "." + ids[i])
+                throw new InvalidOperationException("Ungültiges Nordwechsel-Ziel: " + ids[i]);
+            riftTexts[i] = Text(objective.text, "Nordwechsel-Ziel");
+        }
+        return riftTexts;
+    }
     public static AshenFadenwerkText Compile(FadenwerkDatabase db)
     {
         if(db==null)throw new InvalidOperationException("Ashen-Datenbank zuerst anbinden.");
@@ -103,6 +137,7 @@ public static class AshenFadenwerkEditor
                 throw new InvalidOperationException("Keine freien Kit-, Flag- oder Questaktionen: Bedingungen und Folgen prüft der Core.");
             labels[i]=Text(c.text,"Handlung",180);responses[i]=Text(n.text,"Rückmeldung");
         }
+        var riftTexts = ReadNordwechselObjectives(db);
         string title=Text(q.title,"Titel",100);
         var result=ScriptableObject.CreateInstance<AshenFadenwerkText>();
         result.name=AshenFadenwerkText.ResourceName;result.title=title;result.objectives=objectives;result.labels=labels;result.responses=responses;
@@ -131,6 +166,8 @@ public static class AshenFadenwerkEditor
         result.chronicleKeys = (string[])keys.Clone();
         result.chronicleTexts = chronicleTexts;
         result.chronicleSourceHash = result.ChronicleContentHash();
+        result.nordwechselObjectives = riftTexts;
+        result.nordwechselSourceHash = result.NordwechselContentHash();
         result.sourceHash=result.ContentHash();
         if (!result.Valid || !result.ChronicleValid)
             throw new InvalidOperationException("Publizierte Chronik-Texte sind nicht pruefsummengebunden");

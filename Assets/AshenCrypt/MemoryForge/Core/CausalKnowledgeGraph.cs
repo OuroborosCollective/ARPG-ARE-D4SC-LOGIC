@@ -47,12 +47,15 @@ namespace AshenCrypt.MemoryForge
         public IReadOnlyList<CausalGraphEdge> Edges { get; }
         public string CanonicalText { get; }
         public string Digest { get; }
+        private readonly ILookup<string, string> outgoing;
 
         private CausalKnowledgeGraph(string revision, CausalGraphNode[] nodes, CausalGraphEdge[] edges)
         {
             SourceRevision = revision;
             Nodes = Array.AsReadOnly(nodes);
             Edges = Array.AsReadOnly(edges);
+            // Preserve canonical edge order for deterministic shortest-path ties.
+            outgoing = edges.ToLookup(edge => edge.FromId, edge => edge.ToId, StringComparer.Ordinal);
             var text = new StringBuilder();
             AppendFields(text, "schema", Schema, revision);
             foreach (var node in nodes)
@@ -122,7 +125,8 @@ namespace AshenCrypt.MemoryForge
                 Edge(EventId(parent), EventId(ev.Id), "causes", ev.Checksum);
             }
 
-            foreach (var known in archive.Acquisitions.OrderBy(k => k.Sequence))
+            var acquisitions = archive.Acquisitions;
+            foreach (var known in acquisitions)
             {
                 if (known.Event == null || !eventMap.TryGetValue(known.Event.Id, out var ev) ||
                     ev.Checksum != known.Event.Checksum || known.LearnedTick < ev.Tick ||
@@ -132,6 +136,19 @@ namespace AshenCrypt.MemoryForge
                 Node(knowledge, "canonical-acquisition", known.Checksum);
                 Edge(EventId(ev.Id), knowledge,
                      "learned-" + known.Origin.ToString().ToLowerInvariant(), known.Checksum);
+                if (known.Origin == KnowledgeOrigin.Reported)
+                {
+                    // Reference the exact direct acquisition used by the archive when the
+                    // report was accepted, even if subsequent encounters change recall.
+                    if (known.SourceSequence == 0 || known.SourceSequence >= known.Sequence ||
+                        known.SourceSequence > (ulong)acquisitions.Count)
+                        throw new InvalidOperationException("Invalid report source sequence");
+                    var source = acquisitions[(int)known.SourceSequence - 1];
+                    if (source.Sequence != known.SourceSequence || source.Event.Id != ev.Id ||
+                        source.Knower != known.Source || !source.IsFact || source.LearnedTick > known.LearnedTick)
+                        throw new InvalidOperationException("Unbound report source");
+                    Edge("knowledge:" + Number(source.Sequence), knowledge, "reported-to", known.Checksum);
+                }
                 // Acquisitions are immutable history; the NPC's current knowledge is
                 // the latest admitted entry. Old rumors and refutations cannot prove
                 // that the NPC still knows the alleged event as a current belief.
@@ -157,6 +174,12 @@ namespace AshenCrypt.MemoryForge
         public bool HasEdge(string from, string to, string relation) =>
             Edges.Any(e => e.FromId == from && e.ToId == to && e.Relation == relation);
 
+        /// <summary>Directly dependent nodes, deduplicated and sorted by ordinal ID.</summary>
+        public IReadOnlyList<string> Dependents(string nodeId) => nodeId == null
+            ? Array.Empty<string>()
+            : Array.AsReadOnly(outgoing[nodeId].Distinct(StringComparer.Ordinal)
+                .OrderBy(id => id, StringComparer.Ordinal).ToArray());
+
         /// <summary>Stable shortest proof path. Empty means that no path is supported.</summary>
         public IReadOnlyList<string> Why(string from, string to)
         {
@@ -176,7 +199,7 @@ namespace AshenCrypt.MemoryForge
                     path.Reverse();
                     return new ReadOnlyCollection<string>(path);
                 }
-                foreach (var next in Edges.Where(e => e.FromId == current).Select(e => e.ToId).Distinct())
+                foreach (var next in outgoing[current])
                     if (visited.Add(next))
                     {
                         previous.Add(next, current);

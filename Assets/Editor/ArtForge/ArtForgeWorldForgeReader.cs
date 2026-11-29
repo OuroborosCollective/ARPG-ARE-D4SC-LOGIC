@@ -29,7 +29,7 @@ namespace AshenCrypt.ArtForge
         public const int MaxJobs = 128, MaxFilesPerJob = 16, MaxReceiptBytes = 262144;
         public const long MaxFileBytes = 16L * 1024 * 1024, MaxReadBytes = 64L * 1024 * 1024;
         const int ReadChunkBytes = 65536;
-        [Serializable] sealed class Receipt { public string schema, jobId, sourceSha256; public ExportFile[] files; }
+        [Serializable] sealed class Receipt { public string schema, jobId, sourceSha256, materialVariant, ownerLicenseEvidenceSha256, sourceExtension, blenderVersion, exporterSha256; public ExportFile[] files; }
         [Serializable] sealed class ExportFile { public string path, sha256; public long size; }
         sealed class Refusal : Exception
         {
@@ -141,6 +141,18 @@ namespace AshenCrypt.ArtForge
             }
             if (ArtGraphContract.Fingerprint(ReadSmallFile(receiptPath, MaxReceiptBytes, ref budget, cancellationToken)) != receiptHash)
                 throw new Refusal("HASH_DRIFT");
+            if (!string.IsNullOrEmpty(receipt.materialVariant) || !string.IsNullOrEmpty(receipt.ownerLicenseEvidenceSha256))
+            {
+                if (!AshenCrypt.WorldForge.EditorTools.WFBlenderIntake.ValidVariantIdentity(jobId, receipt.materialVariant,
+                    receipt.ownerLicenseEvidenceSha256, receipt.sourceExtension, receipt.blenderVersion, receipt.exporterSha256,
+                    receipt.sourceSha256)) throw new Refusal("RECEIPT_INVALID");
+                foreach (var node in nodes)
+                {
+                    node.label += " · Asche";
+                    node.license = new ArtLicense { state = "documented", identifier = "owner-supplied",
+                        evidenceRef = "sha256:" + receipt.ownerLicenseEvidenceSha256 };
+                }
+            }
             return nodes.ToArray(); // All-or-nothing per receipt, never a dangling partial chain.
         }
 

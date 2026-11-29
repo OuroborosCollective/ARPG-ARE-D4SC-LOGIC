@@ -20,7 +20,21 @@ namespace AreArpg.Core
         internal void ChooseHungerSupply(HungerChoice choice) { SupplyChoice = choice; }
 
         /// <summary>Change only the cloned entry checkpoint for a validated adjacent passage.</summary>
-        internal void TravelHunger(int act, bool fromNorth) { EntryAct = act; EntryFromNorth = fromNorth; Road.ResumePlayer = false; Investigation.RestartPlayer(); Woodland.RestartPlayer(); if (act >= 5 && act <= 7) Investigation.Active = true; if (act == 2) ArriveInVillage(); }
+        internal void TravelHunger(int act, bool fromNorth) { RegionalPose = "-"; EntryAct = act; EntryFromNorth = fromNorth; Road.ResumePlayer = false; Investigation.RestartPlayer(); Woodland.RestartPlayer(); if (act >= 5 && act <= 7) Investigation.Active = true; if (act == 2) ArriveInVillage(); }
+
+        // Story gates are also used when the region network is projected after a return to the village.
+        internal bool CanAdvanceHungerFrom(int act)
+        {
+            switch (act)
+            {
+                case 2: return HungerStage >= 1;
+                case 3: return HungerStage >= 2;
+                case 4: return HungerStage == 4;
+                case 5: return Investigation.Approach != SealApproach.Undecided;
+                case 6: return Rattler.Active;
+                default: return false;
+            }
+        }
 
         /// <summary>AC9 leaves every unused AC8/legacy profile byte-stable until the first story action.</summary>
         private string HungerToken()
@@ -76,11 +90,7 @@ namespace AreArpg.Core
         /// <summary>Authored shelter encounter: one patient is missing on the return visit, on every supply branch.</summary>
         public int HungerShelterPatients { get { return Progression.EntryAct != 4 ? 0 :
             Progression.SupplyChoice == HungerChoice.Undecided ? 3 : 2; } }
-        public bool HungerForwardOpen { get { return InNordwechselRift ? CryptCleared && !LootOnGround : InJourney ? JourneyForwardOpen : InWoodlandRegion ? false : InDungeon ? DungeonForwardOpen : Progression.EntryAct == 2 ? Progression.HungerStage >= 1 :
-            Progression.EntryAct == 3 ? Progression.HungerStage >= 2 :
-            Progression.EntryAct == 4 ? Progression.HungerStage == 4 :
-            Progression.EntryAct == 5 ? Progression.Investigation.Approach != SealApproach.Undecided :
-            Progression.EntryAct == 6 && Progression.Rattler.Active; } }
+        public bool HungerForwardOpen { get { return InNordwechselRift ? CryptCleared && !LootOnGround : InJourney ? JourneyForwardOpen : InWoodlandRegion ? false : InDungeon ? DungeonForwardOpen : Progression.CanAdvanceHungerFrom(Progression.EntryAct); } }
 
         /// <summary>Return edges remain open; forward edges require the clue in the actual region.</summary>
         private ArenaSimulation TraverseHunger(bool backwards)
@@ -227,14 +237,17 @@ namespace AreArpg.Core
             return result;
         }
 
+        // Index into the published Nordwechsel quest. Combat, drops and passage state stay in the Core.
+        public int NordwechselObjectiveStage => !InNordwechselRift ? -1 : !CryptCleared ? 0 : LootOnGround ? 1 : 2;
+
         /// <summary>Readable objective derived only from persisted discoveries and the selected branch.</summary>
         public string HungerObjective
         {
             get
             {
                 if (InNordwechselRift)
-                    return !CryptCleared ? "Besiege den Ember Warden und seine Wächter in der Glutklamm." :
-                        LootOnGround ? "Sammle die Beute in der Glutklamm ein." : "Der nördliche Ausgang führt in die nächste Tiefe.";
+                    return NordwechselObjectiveStage == 0 ? "Besiege den Ember Warden und seine Wächter in der Glutklamm." :
+                        NordwechselObjectiveStage == 1 ? "Sammle die Beute in der Glutklamm ein." : "Der nördliche Ausgang führt in die nächste Tiefe.";
                 if (InDungeon) return DungeonObjective;
                 if (InJourney) return JourneyObjective;
                 if (Progression.Woodland.Active && Progression.EntryAct != 5 && Progression.EntryAct != 6 && Progression.EntryAct != 7) return WoodlandObjective;

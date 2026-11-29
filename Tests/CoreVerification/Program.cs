@@ -33,10 +33,16 @@ internal static class Program
         Console.WriteLine("PASS " + name);
     }
 
-    public static int Main()
+    public static int Main(string[] args)
     {
         try
         {
+            if (args.Length != 0)
+            {
+                if (args.Length == 1 && args[0] == "--combat-benchmark") return CombatBenchmark.Run();
+                if (args.Length == 1 && args[0] == "--combat-sensitivity") return CombatBenchmark.RunSensitivity();
+                throw new ArgumentException("Expected no arguments, --combat-benchmark or --combat-sensitivity.");
+            }
             TestMath();
             TestReplay();
             TestCollisionAndMovement();
@@ -81,6 +87,7 @@ internal static class Program
             PracticeRuleTests.Run(Require);
             EntryJourneyTests.Run(Require);
             HungerJourneyTests.Run(Require);
+            BorderlandVisitTests.Run(Require);
             AuthoredHungerTests.Run(Require);
             HunterEncounterTests.Run(Require);
             RoadReportTests.Run(Require);
@@ -163,6 +170,12 @@ internal static class Program
 
     private static void TestCollisionAndMovement()
     {
+        var singleStep = new ArenaSimulation(0xBEEFUL);
+        singleStep.SetMoveInput(10000, 0);
+        singleStep.Step();
+        Require(singleStep.PlayerXmm > 0, "smoke-single-step-moves-player");
+        Require(ArenaSimulation.TickMs == 100, "smoke-simulation-step-is-100-ms");
+
         var world = new ArenaSimulation(42);
         Require(!world.CanStand(7000, 7000), "pillar-blocked");
         Require(!world.CanStand(28000, 0), "arena-outside-blocked");

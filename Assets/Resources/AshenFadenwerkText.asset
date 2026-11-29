@@ -62,3 +62,8 @@ MonoBehaviour:
   - "Du hast die Ersatzversorgung beschlossen."
   - "Du hast die Verletztenbetten untersucht."
   chronicleSourceHash: d099ce6305697ea7dc9d0dfcda1ddc115f35ce56196a6fc25c3c545463166fe6
+  nordwechselObjectives:
+  - "Glutklamm: Besiege den Ember Warden und seine Wächter."
+  - "Sichere die zurückgelassene Beute in der Glutklamm."
+  - "Folge dem nördlichen Ausgang in die nächste Tiefe."
+  nordwechselSourceHash: 2866f44da98dd6838721f2e66b8a3b3beb05a7b9a17be3651314ad7b3cc7a85a

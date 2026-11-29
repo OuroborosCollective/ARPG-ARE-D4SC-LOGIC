@@ -12,8 +12,9 @@ internal static class BauModusPreview
 {
     public const string RootName = "Bau-Modus Vorschau";
     const string AreaKey = "AshenBauModus.PreviewArea";
-    static Transform _root, _layer, _ghost;
+    static Transform _root, _layer, _ghost, _condition;
     static bool _world;
+    static SiteAppearance? _previewCondition;
 
     static BauModusPreview()
     {
@@ -94,7 +95,63 @@ internal static class BauModusPreview
         if (_layer != null) Object.DestroyImmediate(_layer.gameObject);
         _layer = BuildLayer.Build(data, null, _root);
         MarkDontSave(_layer);
+        if (_condition != null && _previewCondition.HasValue) PreviewCondition(data, _previewCondition.Value.ToString());
         return Pieces;
+    }
+
+    public static string VisibleCondition(string area)
+    {
+        return !EditorApplication.isPlaying && Area == area && _condition != null && _previewCondition.HasValue
+            ? _previewCondition.Value.ToString() : "";
+    }
+
+    public static string MapVariant(string area)
+    {
+        string condition = VisibleCondition(area);
+        return condition.Length == 0 ? "" : "-" + condition;
+    }
+
+    public static RoadsideVisualRecipe.Overlay PreviewCondition(BuildLayoutData layout, string selection)
+    {
+        string area = layout.area;
+        if (EditorApplication.isPlayingOrWillChangePlaymode || !BorderlandArt.TryRoadsideSocket(area, out _))
+            throw new System.InvalidOperationException("Gebietsvorschau nur im Edit-Modus an der Straße und Mühle möglich.");
+        SiteAppearance state = default;
+        if (!string.IsNullOrEmpty(selection) && (!System.Enum.TryParse(selection, false, out state) ||
+            state.ToString() != selection || !System.Enum.IsDefined(typeof(SiteAppearance), state)))
+            throw new System.ArgumentException("Unbekannter Gebietszustand.");
+        var overlay = string.IsNullOrEmpty(selection) ? null : RoadsideVisualRecipe.Bake(layout,
+            RoadsideVisualRecipe.LoadMap(area), state, false, RoadsideVisualRecipe.AuthoredSeed(area));
+        if (Area != area || !Visible) Show(area);
+        if (overlay == null)
+        {
+            if (_condition != null) Object.DestroyImmediate(_condition.gameObject);
+            _previewCondition = null;
+            return null;
+        }
+        var next = EditorUtility.CreateGameObjectWithHideFlags(state.ToString(), HideFlags.DontSave).transform;
+        next.SetParent(_root, false);
+        try
+        {
+            RoadsideVisualRecipe.Place(overlay, (key, x, z, yaw, scale) =>
+            {
+                var visual = BorderlandArt.LoadVisual(key);
+                if (visual == null) throw new System.InvalidOperationException("Regionalmodell fehlt: " + key);
+                var part = new GameObject(key).transform;
+                part.SetParent(next, false);
+                part.localPosition = new Vector3(x, 0f, z);
+                part.localRotation = Quaternion.Euler(0f, yaw, 0f);
+                part.localScale = Vector3.one * scale;
+                if (!PassiveArtVisuals.TryBindPrefab(part, visual))
+                    throw new System.InvalidOperationException("Regionalmodell nicht darstellbar: " + key);
+            });
+            MarkDontSave(next);
+        }
+        catch { Object.DestroyImmediate(next.gameObject); throw; }
+        if (_condition != null) Object.DestroyImmediate(_condition.gameObject);
+        _condition = next;
+        _previewCondition = state;
+        return overlay;
     }
 
     public static void Ghost(BuildPiece piece)
@@ -117,7 +174,8 @@ internal static class BauModusPreview
     static void DestroyRoot()
     {
         if (_root != null) Object.DestroyImmediate(_root.gameObject);
-        _root = _layer = _ghost = null;
+        _root = _layer = _ghost = _condition = null;
+        _previewCondition = null;
     }
 
     static void RemoveStaleRoots()

@@ -17,6 +17,7 @@
 *.jks
 # Exception: standalone .NET test project is source-controlled
 !Tests/**/*.csproj
+!Tools/Director/KnowledgeGraph/KnowledgeGraph.csproj
 # Secrets
 .env
 .env.*
@@ -52,6 +53,8 @@ __pycache__/
 # Standalone .NET verification outputs
 Tests/**/bin/
 Tests/**/obj/
+Tools/Director/KnowledgeGraph/bin/
+Tools/Director/KnowledgeGraph/obj/
 .sdlc/tooling/node_modules/
 .sdlc/*.lock
 .sdlc/*.tmp

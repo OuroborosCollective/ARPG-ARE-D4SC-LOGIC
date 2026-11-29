@@ -10,6 +10,13 @@ namespace Fadenwerk.EditorTools
         public static Func<string> ReadState;
         public static Func<string,string> Command;
         public static FadenwerkDatabase Database { get { return FadenwerkEditorData.Database; } }
+        public static void ValidateQuestForPublication(FadenwerkDatabase db, string questId)
+        {
+            var issues = FadenwerkValidator.Run(db, new List<FadenwerkNpc>(), new List<FadenwerkMarker>());
+            foreach (var issue in issues)
+                if (issue.level == "error" && issue.kind == "quest" && issue.id == questId)
+                    throw new InvalidOperationException(issue.message);
+        }
         public static void UseDatabase(FadenwerkDatabase db) { FadenwerkEditorData.SetDatabase(db); }
 
         /// <summary>

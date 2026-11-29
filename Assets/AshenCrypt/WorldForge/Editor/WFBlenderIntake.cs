@@ -7,6 +7,8 @@ using System.Security.Cryptography;
 using UnityEditor;
 using UnityEngine;
 
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("AshenCrypt.WorldForge.Tests")]
+
 namespace AshenCrypt.WorldForge.EditorTools
 {
     public enum WFBlenderJobState { Unknown, Queued, Ready, Failed, Incomplete }
@@ -18,7 +20,11 @@ namespace AshenCrypt.WorldForge.EditorTools
         const string Cli = "/usr/local/bin/worldforge-blender";
 
         [Serializable]
-        class Receipt { public string schema; public string jobId; public ExportFile[] files; }
+        class Receipt
+        {
+            public string schema, jobId, sourceSha256, materialVariant, ownerLicenseEvidenceSha256, sourceExtension, blenderVersion, exporterSha256;
+            public ExportFile[] files;
+        }
         [Serializable]
         class ExportFile { public string path; public long size; public string sha256; }
 
@@ -27,13 +33,26 @@ namespace AshenCrypt.WorldForge.EditorTools
             return id != null && id.Length == 64 && id.All(c => c >= '0' && c <= '9' || c >= 'a' && c <= 'f');
         }
 
+        public static bool ValidVariantIdentity(string jobId, string variant, string licenseHash, string extension,
+            string version, string recipeHash, string sourceHash)
+        {
+            if (string.IsNullOrEmpty(variant) && string.IsNullOrEmpty(licenseHash)) return true;
+            if (variant != "ash-pbr.v1" || !IsJobId(licenseHash) || !IsJobId(recipeHash) || !IsJobId(sourceHash) ||
+                (extension != ".fbx" && extension != ".glb" && extension != ".blend") || string.IsNullOrEmpty(version)) return false;
+            string contract = "worldforge.blender-export.v1/" + version + "/" + recipeHash + "/" +
+                extension + "/" + sourceHash + "/" + variant + "/" + licenseHash;
+            using (var sha = SHA256.Create())
+                return BitConverter.ToString(sha.ComputeHash(System.Text.Encoding.UTF8.GetBytes(contract)))
+                    .Replace("-", "").ToLowerInvariant() == jobId;
+        }
+
         static void ValidateId(string id)
         {
             if (!IsJobId(id)) throw new ArgumentException("Eine Auftrags-ID benötigt genau 64 kleine Hexadezimalzeichen.");
         }
 
         // Run on a background thread. Only the fixed executable receives the chosen path.
-        public static string Submit(string source)
+        public static string Submit(string source, string ashLicenseEvidence = null)
         {
             if (string.IsNullOrEmpty(source) || !source.StartsWith("/", StringComparison.Ordinal) ||
                 source.Any(char.IsControl))
@@ -42,7 +61,10 @@ namespace AshenCrypt.WorldForge.EditorTools
             if (ext != ".blend" && ext != ".fbx" && ext != ".glb")
                 throw new ArgumentException("Unterstützt werden gepackte .blend, eigenständige .fbx und .glb.");
             if (!File.Exists(source)) throw new FileNotFoundException("Quelldatei fehlt.", source);
-            string stdout = RunCli("submit", source);
+            if (ashLicenseEvidence != null && (!Path.IsPathRooted(ashLicenseEvidence) || !File.Exists(ashLicenseEvidence) ||
+                ashLicenseEvidence.Any(char.IsControl))) throw new ArgumentException("Lokaler Lizenzbeleg fehlt.");
+            string stdout = ashLicenseEvidence == null ? RunCli("submit", source) :
+                RunCli("submit", source, "--ash-license", ashLicenseEvidence);
             if (stdout.Length != 65 || stdout[64] != '\n' || !IsJobId(stdout.Substring(0, 64)))
                 throw new InvalidDataException("Der Blender-Dienst lieferte keine gültige Auftrags-ID.");
             return stdout.Substring(0, 64);
@@ -55,12 +77,11 @@ namespace AshenCrypt.WorldForge.EditorTools
             return id;
         }
 
-        static string RunCli(string command, string argument)
+        static string RunCli(params string[] arguments)
         {
             var info = new ProcessStartInfo(Cli) { UseShellExecute = false, CreateNoWindow = true,
                 RedirectStandardOutput = true, RedirectStandardError = true };
-            info.ArgumentList.Add(command);
-            info.ArgumentList.Add(argument);
+            foreach (string argument in arguments) info.ArgumentList.Add(argument);
             using (var process = Process.Start(info))
             {
                 var output = process.StandardOutput.ReadToEndAsync();
@@ -88,10 +109,10 @@ namespace AshenCrypt.WorldForge.EditorTools
         // Poll the receipt and filesystem metadata. Hash FBX bytes only on an explicit import.
         public static bool IsCompleteResult(string folder, string id)
         {
-            return ReadFbxRecord(folder, id) != null;
+            return ReadReceipt(folder, id) != null;
         }
 
-        static ExportFile ReadFbxRecord(string folder, string id)
+        static Receipt ReadReceipt(string folder, string id)
         {
             if (!IsJobId(id)) return null;
             try
@@ -102,9 +123,10 @@ namespace AshenCrypt.WorldForge.EditorTools
                 if (new FileInfo(receiptPath).Length == 0) return null;
                 var receipt = JsonUtility.FromJson<Receipt>(File.ReadAllText(receiptPath));
                 if (receipt == null || receipt.schema != "worldforge.blender-export.v1" ||
-                    receipt.jobId != id || receipt.files == null) return null;
+                    receipt.jobId != id || receipt.files == null || !ValidVariantIdentity(id, receipt.materialVariant,
+                    receipt.ownerLicenseEvidenceSha256, receipt.sourceExtension, receipt.blenderVersion, receipt.exporterSha256,
+                    receipt.sourceSha256)) return null;
                 var seen = new HashSet<string>(StringComparer.Ordinal);
-                ExportFile fbx = null;
                 foreach (var file in receipt.files)
                 {
                     if (file == null || string.IsNullOrEmpty(file.path) || file.path == "receipt.json" ||
@@ -118,9 +140,8 @@ namespace AshenCrypt.WorldForge.EditorTools
                         RejectLink(path);
                     }
                     if (!File.Exists(path) || new FileInfo(path).Length != file.size) return null;
-                    if (file.path == "model.fbx") fbx = file;
                 }
-                return seen.Contains("model.glb") && seen.Contains("model.gltf") ? fbx : null;
+                return seen.Contains("model.glb") && seen.Contains("model.gltf") && seen.Contains("model.fbx") ? receipt : null;
             }
             catch (Exception error) when (error is IOException || error is UnauthorizedAccessException ||
                                           error is ArgumentException)
@@ -142,7 +163,7 @@ namespace AshenCrypt.WorldForge.EditorTools
                 return BitConverter.ToString(hash.ComputeHash(input)).Replace("-", "").ToLowerInvariant();
         }
 
-        static string EnsureFolder(string parent, string name)
+        internal static string EnsureFolder(string parent, string name)
         {
             string folder = parent + "/" + name;
             if (!AssetDatabase.IsValidFolder(folder) && string.IsNullOrEmpty(AssetDatabase.CreateFolder(parent, name)))
@@ -153,13 +174,20 @@ namespace AshenCrypt.WorldForge.EditorTools
 
         public static GameObject ImportFbx(string id)
         {
+            return ImportFbxFromQueue(Root, id);
+        }
+
+        internal static GameObject ImportFbxFromQueue(string queueRoot, string id)
+        {
             ValidateId(id);
-            string results = Path.Combine(Root, "results");
-            RejectLink(Root);
+            string results = Path.Combine(queueRoot, "results");
+            RejectLink(queueRoot);
             RejectLink(results);
             string job = Path.Combine(results, id);
-            var fbx = ReadFbxRecord(job, id);
-            if (fbx == null) throw new InvalidDataException("Der Blender-Export ist unvollständig oder beschädigt.");
+            var receipt = ReadReceipt(job, id);
+            if (receipt == null) throw new InvalidDataException("Der Blender-Export ist unvollständig oder beschädigt.");
+            var files = receipt.files.ToDictionary(file => file.path, StringComparer.Ordinal);
+            var fbx = files["model.fbx"];
             string source = Path.Combine(job, "model.fbx");
 
             string root = EnsureFolder(EnsureFolder("Assets", "PrivateArt"), "WorldForgeBlender");
@@ -191,9 +219,21 @@ namespace AshenCrypt.WorldForge.EditorTools
             {
                 AssetDatabase.ImportAsset(destination, ImportAssetOptions.ForceSynchronousImport);
                 var model = AssetDatabase.LoadAssetAtPath<GameObject>(destination);
-                if (model == null || !(AssetImporter.GetAtPath(destination) is ModelImporter))
+                if (model == null || !(AssetImporter.GetAtPath(destination) is ModelImporter importer))
                     throw new InvalidDataException("Unity konnte das FBX-Modell nicht laden.");
-                return model;
+                byte[] ReadSidecar(string name)
+                {
+                    if (!files.TryGetValue(name, out var entry) || entry.size > 256 * 1024 * 1024)
+                        throw new InvalidDataException("Unbekannte oder zu große Blender-Sidecardatei: " + name);
+                    var bytes = File.ReadAllBytes(Path.Combine(job, name));
+                    using (var sha = SHA256.Create())
+                        if (bytes.LongLength != entry.size || BitConverter.ToString(sha.ComputeHash(bytes))
+                            .Replace("-", "").ToLowerInvariant() != entry.sha256)
+                            throw new InvalidDataException("Sidecar-Prüfsumme weicht ab: " + name);
+                    return bytes;
+                }
+                WFBlenderMaterialBindings.Apply(model, importer, folder, ReadSidecar);
+                return AssetDatabase.LoadAssetAtPath<GameObject>(destination);
             }
             catch
             {

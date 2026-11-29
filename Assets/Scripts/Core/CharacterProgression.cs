@@ -216,7 +216,8 @@ namespace AreArpg.Core
 
         public ulong StableHash { get { return HashText(WeaponMasteryPayload()); } }
         /// <summary>Write the legacy chain, wrapped in the AC22 section container only when a section exists.</summary>
-        public string SaveString() { SyncRegionSection(); SyncContentSection(); SyncCraftSection(); SyncCompanionRecoverySection(); SyncVillageSection(); SyncHousesSection(); SyncEconomySection(); SyncArmorSection(); SyncCombatSection(); SyncHealingSection(); SyncSuppliesSection(); return SectionContainer(WeaponMasteryPayload() + "|" + StableHash.ToString("X16", CultureInfo.InvariantCulture)); }
+        public string SaveString() { CaptureBorderland?.Invoke(); return WrapBorderland(BaseSaveString()); }
+        private string BaseSaveString() { SyncRegionSection(); SyncContentSection(); SyncCraftSection(); SyncCompanionRecoverySection(); SyncVillageSection(); SyncHousesSection(); SyncEconomySection(); SyncArmorSection(); SyncCombatSection(); SyncHealingSection(); SyncSuppliesSection(); return SectionContainer(WeaponMasteryPayload() + "|" + StableHash.ToString("X16", CultureInfo.InvariantCulture)); }
 
         private static bool CanonicalNonNegative(string text, out BigInteger value)
         {
@@ -233,16 +234,16 @@ namespace AreArpg.Core
         /// <summary>restoring carries the weapon skills of an enclosing AC21 checkpoint into the progression this chain
         /// creates, so every saved-health check below already uses the final maximum health.</summary>
         private static bool TryLoadRestoring(string saved, WeaponMasteryState restoring, out CharacterProgression progress,
-            bool insideEquipment = false)
+            bool insideEquipment = false, BorderlandMaps borderland = null)
         {
             progress = null;
             if (string.IsNullOrEmpty(saved)) return false;
             if (saved.StartsWith("AC22|", StringComparison.Ordinal)) return restoring == null && TryLoadSectionContainer(saved, null, out progress);
             if (saved.StartsWith("AC21|", StringComparison.Ordinal)) return restoring == null && TryLoadWeaponMastery(saved, null, out progress);
-            if(saved.StartsWith("AC19|",StringComparison.Ordinal))return TryLoadFreight(saved,restoring,out progress);
-            if(saved.StartsWith("AC18|",StringComparison.Ordinal))return TryLoadCompanion(saved,restoring,out progress);
-            if(saved.StartsWith("AC17|",StringComparison.Ordinal))return TryLoadForge(saved,restoring,out progress);
-            if(saved.StartsWith("AC16|",StringComparison.Ordinal))return TryLoadEquipment(saved,restoring,out progress);
+            if(saved.StartsWith("AC19|",StringComparison.Ordinal))return TryLoadFreight(saved,restoring,out progress,borderland);
+            if(saved.StartsWith("AC18|",StringComparison.Ordinal))return TryLoadCompanion(saved,restoring,out progress,borderland);
+            if(saved.StartsWith("AC17|",StringComparison.Ordinal))return TryLoadForge(saved,restoring,out progress,borderland);
+            if(saved.StartsWith("AC16|",StringComparison.Ordinal))return TryLoadEquipment(saved,restoring,out progress,borderland);
             string[] parts = saved.Split('|');
             bool legacy = parts[0] == "AC1" && parts.Length == 6;
             bool ac2 = parts[0] == "AC2" && parts.Length == 9;
@@ -295,7 +296,7 @@ namespace AreArpg.Core
                 else return false;
             }
             HunterEncounter road = new HunterEncounter();
-            if (ac10 && (!HunterEncounter.TryRead(parts[16], out road) || (!road.Started && !ac11) || !social.ReadRoadSocial(parts[17]) ||
+            if (ac10 && (!HunterEncounter.TryRead(parts[16], out road, borderland) || (!road.Started && !ac11) || !social.ReadRoadSocial(parts[17]) ||
                 (road.ResumePlayer && entryAct != 3))) return false;
             var dungeon = new CryptDungeonState();
             if (ac14 && !CryptDungeonState.TryRead(parts[20], entryAct, out dungeon)) return false;

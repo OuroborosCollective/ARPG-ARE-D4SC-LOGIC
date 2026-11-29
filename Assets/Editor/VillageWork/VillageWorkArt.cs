@@ -63,10 +63,13 @@ namespace AreArpg.EditorTools
 
         internal static void BuildMissing()
         {
-            if (!Installed) return;
-            var missing = Models().Where(w =>
-                AssetDatabase.LoadAssetAtPath<GameObject>(Visuals + w.Key + ".prefab") == null).ToArray();
-            if (missing.Length > 0) Build(missing);
+            if (Installed)
+            {
+                var missing = Models().Where(w =>
+                    AssetDatabase.LoadAssetAtPath<GameObject>(Visuals + w.Key + ".prefab") == null).ToArray();
+                if (missing.Length > 0) Build(missing);
+            }
+            VillageSmithyDecoration.BuildMissing();
         }
 
         private static void Build(ArenaRuntime.VillageWorkplace[] workplaces)
@@ -146,8 +149,6 @@ namespace AreArpg.EditorTools
                 renderer.shadowCastingMode = fire ? ShadowCastingMode.Off : ShadowCastingMode.On;
                 renderer.receiveShadows = !fire;
                 renderer.lightProbeUsage = LightProbeUsage.Off; renderer.reflectionProbeUsage = ReflectionProbeUsage.Off;
-                Mesh mesh = renderer.GetComponent<MeshFilter>().sharedMesh;
-                for (int sub = 0; sub < mesh.subMeshCount; sub++) triangles += (int)(mesh.GetIndexCount(sub) / 3);
             }
             // What the game expects to find, good by good.
             var counts = new StringBuilder();
@@ -179,6 +180,11 @@ namespace AreArpg.EditorTools
                 Object.DestroyImmediate(visual);
                 throw new InvalidOperationException(workplace.Key + ": " + lacking + ".");
             }
+            // Preserve the owner-imported original bucket when the base smithy is rebuilt.
+            try { VillageSmithyDecoration.AddIfInstalled(visual); }
+            catch { Object.DestroyImmediate(visual); throw; }
+            foreach (MeshFilter filter in visual.GetComponentsInChildren<MeshFilter>(true))
+                for (int sub = 0; sub < filter.sharedMesh.subMeshCount; sub++) triangles += (int)(filter.sharedMesh.GetIndexCount(sub) / 3);
             Bounds bounds = visual.GetComponentsInChildren<Renderer>(true).Select(r => r.bounds).Aggregate((a, b) => { a.Encapsulate(b); return a; });
             string prefab = Visuals + workplace.Key + ".prefab";
             PrefabUtility.SaveAsPrefabAsset(visual, prefab, out bool saved);

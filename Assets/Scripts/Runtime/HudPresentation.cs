@@ -445,7 +445,7 @@ namespace AreArpg.UnityClient
                 _hudFlaskText.text = (Application.isMobilePlatform ? "TRANK\n" : "TRANK (Q)\n") + p.Crafting.PotionCount(PotionType.Heal);
             }
             _hudXpFill.fillAmount = ExperienceFraction(p);
-            string objective = ObjectiveText(_game);
+            string objective = PresentedTrackerObjective();
             _hudObjective.text = objective;
             // Show the latest event line only when it adds something beyond the objective itself.
             string message = _message ?? "";

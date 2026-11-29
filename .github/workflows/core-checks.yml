@@ -12,7 +12,7 @@ permissions:
 jobs:
   core:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -20,6 +20,19 @@ jobs:
           dotnet-version: '8.0.x'
       - name: Compile and execute the real shared C# simulation
         run: dotnet run --project Tests/CoreVerification/CoreVerification.csproj --configuration Release
+      - name: Verify revision-bound graph queries on historical saves
+        run: |
+          dotnet build Tools/Director/KnowledgeGraph -c Release
+          inspector=Tools/Director/KnowledgeGraph/bin/Release/net8.0
+          python3 Tools/Director/KnowledgeGraph/verify.py "$inspector/KnowledgeGraph.dll" "$RUNNER_TEMP/camp-replay"
+          mkdir "$RUNNER_TEMP/camp-replay/inspector"
+          cp "$inspector"/{KnowledgeGraph.dll,KnowledgeGraph.deps.json,KnowledgeGraph.runtimeconfig.json,Microsoft.CodeAnalysis.dll,Microsoft.CodeAnalysis.CSharp.dll} "$RUNNER_TEMP/camp-replay/inspector/"
+      - name: Preserve the observed Core camp replay and its independent readback
+        uses: actions/upload-artifact@v4
+        with:
+          name: camp-replay-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/camp-replay/
+          if-no-files-found: error
       - name: Verify read-only Art Forge DAG, provenance, and revision boundaries
         run: dotnet run --project Tests/ArtForgeVerification/ArtForgeVerification.csproj --configuration Release
       - name: Verify real Fadenwerk JSON escaping and roundtrip
@@ -42,6 +55,62 @@ jobs:
         run: python3 -m unittest discover -s Tools/Director -v
       - name: Verify Fadenwerk gateway request policy (not browser or Unity execution)
         run: python3 -m unittest discover -s Tests/FadenwerkGateway -v
+      - name: Record the source for the additional engine-free suites
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/ashen-core-additional-evidence"
+          git rev-parse HEAD > "$RUNNER_TEMP/ashen-core-additional-evidence/source-commit.txt"
+          git rev-parse 'HEAD^{tree}' > "$RUNNER_TEMP/ashen-core-additional-evidence/source-tree.txt"
+          dotnet --info > "$RUNNER_TEMP/ashen-core-additional-evidence/dotnet-info.txt"
+      - name: Verify the real Memory Forge standalone sample
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/ashen-core-additional-evidence/forge-sample"
+          dotnet run --project Tests/ForgeSampleVerification/ForgeSampleVerification.csproj --configuration Release \
+            2>&1 | tee "$RUNNER_TEMP/ashen-core-additional-evidence/forge-sample/run.log"
+      - name: Verify Forge research full-domain admission and utility admission
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/ashen-core-additional-evidence/forge-research"
+          dotnet run --project Tests/ForgeResearch/ForgeResearch.csproj --configuration Release \
+            2>&1 | tee "$RUNNER_TEMP/ashen-core-additional-evidence/forge-research/run.log"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install the two offline Python suite dependencies in the runner only
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/ashen-python-suite"
+          "$RUNNER_TEMP/ashen-python-suite/bin/python" -m pip install \
+            --disable-pip-version-check --no-input --only-binary=:all: \
+            --report "$RUNNER_TEMP/ashen-core-additional-evidence/python-install-report.json" \
+            numpy==2.3.5 Pillow==13.0.0
+          "$RUNNER_TEMP/ashen-python-suite/bin/python" --version \
+            > "$RUNNER_TEMP/ashen-core-additional-evidence/python-version.txt"
+          "$RUNNER_TEMP/ashen-python-suite/bin/python" -m pip freeze \
+            > "$RUNNER_TEMP/ashen-core-additional-evidence/python-packages.txt"
+      - name: Verify regional capture comparison contracts (fixtures, not Unity captures)
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/ashen-core-additional-evidence/region-capture-comparison"
+          "$RUNNER_TEMP/ashen-python-suite/bin/python" -m unittest discover \
+            -s scripts/forge -p 'test_compare_region_captures.py' -v \
+            2>&1 | tee "$RUNNER_TEMP/ashen-core-additional-evidence/region-capture-comparison/run.log"
+      - name: Verify real catalogue grounding geometry (not Unity runtime)
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/ashen-core-additional-evidence/weltferne-grounding"
+          "$RUNNER_TEMP/ashen-python-suite/bin/python" -m unittest discover \
+            -s Tools/Art/weltferne -p 'test_grounding.py' -v \
+            2>&1 | tee "$RUNNER_TEMP/ashen-core-additional-evidence/weltferne-grounding/run.log"
+      - name: Preserve additional engine-free reports and their actual checkout identity
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ashen-core-additional-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/ashen-core-additional-evidence/
+          if-no-files-found: error
+          retention-days: 14
 
   neural-readonly-mcp:
     name: Neural Hub protocol and read-only advisor contracts
@@ -75,3 +144,222 @@ jobs:
       - name: Audit pinned package security advisories
         working-directory: Tools/Director/neural_hub
         run: npm audit --omit=optional --omit=dev --audit-level=high
+
+
+  browser-condition-preview:
+    name: Chromium condition preview at the source head
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      ASHEN_EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.ASHEN_EXPECTED_SHA }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.23.4'
+      - name: Install the pinned browser test dependency in the runner only
+        id: browser_setup
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/ashen-playwright-browsers
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$ASHEN_EXPECTED_SHA"
+          mkdir -p "$RUNNER_TEMP/ashen-browser-evidence" "$RUNNER_TEMP/ashen-browser-tools"
+          npm install --prefix "$RUNNER_TEMP/ashen-browser-tools" --ignore-scripts --no-audit --no-fund --save-exact playwright-core@1.62.1
+          node "$RUNNER_TEMP/ashen-browser-tools/node_modules/playwright-core/cli.js" install --with-deps chromium
+          cp "$RUNNER_TEMP/ashen-browser-tools/package-lock.json" "$RUNNER_TEMP/ashen-browser-evidence/"
+      - name: Exercise condition changes and delayed image replies in Chromium
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/ashen-playwright-browsers
+        run: |
+          set -euo pipefail
+          ASHEN_PLAYWRIGHT_MODULE="$RUNNER_TEMP/ashen-browser-tools/node_modules/playwright-core"
+          export ASHEN_PLAYWRIGHT_MODULE
+          ASHEN_CHROMIUM_PATH="$(node -e 'process.stdout.write(require(process.env.ASHEN_PLAYWRIGHT_MODULE).chromium.executablePath())')"
+          git rev-parse HEAD > "$RUNNER_TEMP/ashen-browser-evidence/source-commit.txt"
+          sha256sum Assets/Editor/BauModus/Web/BauModus.html Tests/Browser/*.cjs \
+            > "$RUNNER_TEMP/ashen-browser-evidence/source-files.sha256"
+          node Tests/Browser/condition-preview.cjs \
+            --html Assets/Editor/BauModus/Web/BauModus.html \
+            --playwright "$ASHEN_PLAYWRIGHT_MODULE" --browser "$ASHEN_CHROMIUM_PATH" \
+            | tee "$RUNNER_TEMP/ashen-browser-evidence/condition-preview.json"
+          test -z "$(git status --porcelain)"
+      - name: Run all documented Art Forge race, capacity, polling and network regressions
+        if: ${{ !cancelled() && steps.browser_setup.outcome == 'success' }}
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/ashen-playwright-browsers
+        run: |
+          set -euo pipefail
+          ASHEN_PLAYWRIGHT_MODULE="$RUNNER_TEMP/ashen-browser-tools/node_modules/playwright-core"
+          export ASHEN_PLAYWRIGHT_MODULE
+          ASHEN_CHROMIUM_PATH="$(node -e 'process.stdout.write(require(process.env.ASHEN_PLAYWRIGHT_MODULE).chromium.executablePath())')"
+          run_browser_suite() {
+            local lane="$1" script="$2"
+            shift 2
+            local out="$RUNNER_TEMP/ashen-browser-evidence/$lane"
+            mkdir -p "$out"
+            local lane_exit=0
+            if node "$script" \
+                --html "$GITHUB_WORKSPACE/Assets/Editor/BauModus/Web/BauModus.html" --out "$out" \
+                --playwright "$ASHEN_PLAYWRIGHT_MODULE" --browser "$ASHEN_CHROMIUM_PATH" \
+                --phase green "$@" 2>&1 | tee "$out/run.log"; then
+              lane_exit=0
+            else
+              lane_exit=$?
+              browser_suites_failed=1
+            fi
+            printf '%s\n' "$lane_exit" > "$out/exit-code.txt"
+          }
+          browser_suites_failed=0
+          run_browser_suite races-direct Tests/Browser/revision-races.cjs
+          run_browser_suite races-with-scanning Tests/Browser/revision-races-scanning.cjs
+          run_browser_suite scan-capacity Tests/Browser/scan-capacity.cjs
+          run_browser_suite polling-protocol Tests/Browser/scan-polling.cjs --suite protocol
+          run_browser_suite polling-poll-limit Tests/Browser/scan-polling.cjs --suite poll-limit
+          run_browser_suite polling-time-limit Tests/Browser/scan-polling.cjs --suite time-limit
+          run_browser_suite network-time-limit Tests/Browser/scan-network-timeout.cjs --suite time-limit
+          test "$(git rev-parse HEAD)" = "$ASHEN_EXPECTED_SHA"
+          test -z "$(git status --porcelain)"
+          exit "$browser_suites_failed"
+      - name: Preserve the browser behavior reports (HTTP fixtures, not Unity runtime)
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ashen-condition-preview-${{ env.ASHEN_EXPECTED_SHA }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/ashen-browser-evidence/
+          if-no-files-found: error
+          retention-days: 14
+
+  neural-image:
+    name: Revision-bound Neural Hub image and offline MCP checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      ASHEN_EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.ASHEN_EXPECTED_SHA }}
+          persist-credentials: false
+      - name: Build the existing Dockerfile from the exact source head
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$ASHEN_EXPECTED_SHA"
+          test -z "$(git status --porcelain)"
+          mkdir -p "$RUNNER_TEMP/ashen-neural-image"
+          docker pull node:22.23.4-bookworm-slim
+          base_image="$(docker image inspect node:22.23.4-bookworm-slim --format '{{index .RepoDigests 0}}')"
+          [[ "$base_image" =~ ^node@sha256:[0-9a-f]{64}$ ]]
+          printf '%s\n' "$base_image" > "$RUNNER_TEMP/ashen-neural-image/base-image.txt"
+          docker build --platform linux/amd64 \
+            --build-arg "NODE_IMAGE=$base_image" \
+            --label "org.opencontainers.image.revision=$ASHEN_EXPECTED_SHA" \
+            --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
+            --iidfile "$RUNNER_TEMP/ashen-neural-image/image-id.txt" \
+            --tag "ashen-neural-hub:sha-$ASHEN_EXPECTED_SHA" \
+            --file Tools/Director/neural_hub/Dockerfile .
+      - name: Run the built image offline with bounded read-only containers
+        run: |
+          set -euo pipefail
+          image_id="$(cat "$RUNNER_TEMP/ashen-neural-image/image-id.txt")"
+          [[ "$image_id" =~ ^sha256:[0-9a-f]{64}$ ]]
+          architecture_sha="$(sha256sum docs/ARCHITECTURE.md | cut -d' ' -f1)"
+          catalog_sha="$(sha256sum Tools/Director/neural_catalog.json | cut -d' ' -f1)"
+          sources_sha="$(sha256sum Tools/Director/neural_hub/upstream_sources.json | cut -d' ' -f1)"
+          printf '%s\n' '{"issues":[{"number":66,"state":"open","title":"CI protocol fixture, not a GitHub issue readback","url":"https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/issues/66"}]}' \
+            > "$RUNNER_TEMP/ashen-neural-image/issues-fixture.json"
+          docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges \
+            --memory 512m --cpus 1 --pids-limit 64 \
+            -e NEURAL_HUB_LOCAL_ONLY=1 -e "ASHEN_REPOSITORY_SHA=$ASHEN_EXPECTED_SHA" \
+            -e "ASHEN_ARCHITECTURE_SHA256=$architecture_sha" -e "ASHEN_CATALOG_SHA256=$catalog_sha" \
+            -e "ASHEN_SOURCES_SHA256=$sources_sha" -e ASHEN_ISSUES_FILE=/tmp/ashen-issues.json \
+            -v "$RUNNER_TEMP/ashen-neural-image/issues-fixture.json:/tmp/ashen-issues.json:ro" \
+            "$image_id" sh -ec 'node --test *.test.mjs; node mcp_canary.mjs; node mcp_modern_canary.mjs; node mcp_probe.mjs world_design' \
+            | tee "$RUNNER_TEMP/ashen-neural-image/offline-checks.log"
+      - name: Export the verified image and its independent identity readback
+        run: |
+          set -euo pipefail
+          image_id="$(cat "$RUNNER_TEMP/ashen-neural-image/image-id.txt")"
+          docker image inspect "$image_id" > "$RUNNER_TEMP/ashen-neural-image/image-inspect.json"
+          test "$(docker image inspect "ashen-neural-hub:sha-$ASHEN_EXPECTED_SHA" --format '{{.Id}}')" = "$image_id"
+          docker save "ashen-neural-hub:sha-$ASHEN_EXPECTED_SHA" | gzip -n \
+            > "$RUNNER_TEMP/ashen-neural-image/ashen-neural-hub.tar.gz"
+          test "$(git rev-parse HEAD)" = "$ASHEN_EXPECTED_SHA"
+          test -z "$(git status --porcelain)"
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib, re, subprocess, tarfile
+          out = pathlib.Path(os.environ["RUNNER_TEMP"]) / "ashen-neural-image"
+          digest = lambda p: hashlib.file_digest(p.open("rb"), "sha256").hexdigest()
+          inspected, = json.loads((out / "image-inspect.json").read_text())
+          revision = os.environ["ASHEN_EXPECTED_SHA"]
+          labels = inspected["Config"]["Labels"]
+          assert inspected["Id"] == (out / "image-id.txt").read_text().strip()
+          assert labels["org.opencontainers.image.revision"] == revision
+          assert labels["org.opencontainers.image.source"] == "https://github.com/" + os.environ["GITHUB_REPOSITORY"]
+          assert inspected["Os"] == "linux" and inspected["Architecture"] == "amd64"
+          with tarfile.open(out / "ashen-neural-hub.tar.gz", "r:gz") as archive:
+              def blob_path(value):
+                  assert re.fullmatch(r"sha256:[0-9a-f]{64}", value), "invalid OCI digest"
+                  return "blobs/sha256/" + value.split(":", 1)[1]
+              def read_member(name):
+                  member, = (item for item in archive.getmembers() if item.name == name)
+                  assert member.isfile() and member.size <= 4 * 1024 * 1024, "invalid image metadata"
+                  return archive.extractfile(member).read()
+              saved, = json.loads(read_member("manifest.json"))
+              assert saved["RepoTags"] == ["ashen-neural-hub:sha-" + revision]
+              config_bytes = read_member(saved["Config"])
+              image_config_digest = "sha256:" + hashlib.sha256(config_bytes).hexdigest()
+              assert saved["Config"] == blob_path(image_config_digest)
+              index = json.loads(read_member("index.json"))
+              assert index["schemaVersion"] == 2
+              descriptor, = index["manifests"]
+              assert descriptor["mediaType"] == "application/vnd.oci.image.manifest.v1+json"
+              archive_manifest_digest = descriptor["digest"]
+              manifest_bytes = read_member(blob_path(archive_manifest_digest))
+              assert len(manifest_bytes) == descriptor["size"]
+              assert "sha256:" + hashlib.sha256(manifest_bytes).hexdigest() == archive_manifest_digest
+              manifest = json.loads(manifest_bytes)
+              assert manifest["schemaVersion"] == 2
+              assert manifest["config"]["digest"] == image_config_digest
+              assert manifest["config"]["size"] == len(config_bytes)
+              assert saved["Layers"] == [blob_path(layer["digest"]) for layer in manifest["layers"]]
+              image_config = json.loads(config_bytes)
+              assert image_config["os"] == inspected["Os"] and image_config["architecture"] == inspected["Architecture"]
+              assert image_config["rootfs"]["diff_ids"] == inspected["RootFS"]["Layers"]
+              for key in ("User", "Env", "Entrypoint", "Cmd", "WorkingDir", "Labels", "ArgsEscaped"):
+                  assert image_config["config"].get(key) == inspected["Config"].get(key), key
+              assert inspected["Id"] in {image_config_digest, archive_manifest_digest}
+          sources = ["Tools/Director/neural_hub/Dockerfile", "Tools/Director/neural_hub/Dockerfile.dockerignore",
+                     "Tools/Director/neural_hub/package-lock.json", "docs/ARCHITECTURE.md",
+                     "Tools/Director/neural_catalog.json", "Tools/Director/neural_hub/upstream_sources.json"]
+          receipt = {
+              "schema": "ashen.neural-hub.ci-image.v1",
+              "sourceRepository": os.environ["GITHUB_REPOSITORY"], "sourceCommit": revision,
+              "sourceTree": subprocess.check_output(["git", "rev-parse", "HEAD^{tree}"], text=True).strip(),
+              "eventCommit": os.environ["GITHUB_SHA"],
+              "runUrl": "https://github.com/" + os.environ["GITHUB_REPOSITORY"] + "/actions/runs/" + os.environ["GITHUB_RUN_ID"],
+              "runAttempt": int(os.environ["GITHUB_RUN_ATTEMPT"]),
+              "baseImage": (out / "base-image.txt").read_text().strip(),
+              "imageId": inspected["Id"], "ociRevision": labels["org.opencontainers.image.revision"],
+              "imageConfigDigest": image_config_digest, "archiveManifestDigest": archive_manifest_digest,
+              "archive": "ashen-neural-hub.tar.gz", "archiveSha256": digest(out / "ashen-neural-hub.tar.gz"),
+              "sourceFiles": {p: digest(pathlib.Path(p)) for p in sources},
+              "offlineChecksSha256": digest(out / "offline-checks.log"),
+              "issueInput": "CI_FIXTURE_NOT_GITHUB_READBACK",
+              "productionDeployed": False, "unityRuntimeVerified": False,
+          }
+          (out / "provenance.json").write_text(json.dumps(receipt, indent=2) + "\n")
+          (out / "SHA256SUMS").write_text("".join(digest(p) + "  " + p.name + "\n"
+              for p in sorted(out.iterdir()) if p.is_file() and p.name != "SHA256SUMS"))
+          PY
+      - name: Preserve the image only after its offline checks and identity verification
+        uses: actions/upload-artifact@v4
+        with:
+          name: ashen-neural-image-${{ env.ASHEN_EXPECTED_SHA }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/ashen-neural-image/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14

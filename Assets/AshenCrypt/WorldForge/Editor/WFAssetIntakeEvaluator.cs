@@ -68,7 +68,7 @@ namespace AshenCrypt.WorldForge.EditorTools
 
         // Gather current editor-runtime name bindings at the authoritative approval boundary.
         // An unreadable binding source must never turn a protected asset into decoration.
-        internal static ISet<string> CollectRuntimeBoundNames()
+        public static ISet<string> CollectRuntimeBoundNames()
         {
             var result = new HashSet<string>(StringComparer.Ordinal);
             const string sourceFolder = "Assets/Scripts/Runtime";

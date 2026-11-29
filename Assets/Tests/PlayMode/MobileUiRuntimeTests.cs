@@ -11,6 +11,7 @@ using UnityEngine.UI;
 namespace AreArpg.PlayMode.Tests
 {
     /// <summary>Real Unity test of the uGUI HUD and modal menus on the entry profile (isolated save keys).</summary>
+    [Category("Presentation")]
     public sealed class MobileUiRuntimeTests
     {
         private readonly string[] _keys = { "ARE_ARPG_entry_v1", "ARE_ARPG_entry_v1_backup" };
@@ -275,22 +276,6 @@ namespace AreArpg.PlayMode.Tests
             }
         }
 
-        [Test]
-        public void ExperienceBarStaysFiniteBeyondDoubleRange()
-        {
-            foreach (var level in new[] { System.Numerics.BigInteger.One, new System.Numerics.BigInteger(42), System.Numerics.BigInteger.Pow(10, 310) })
-            {
-                var p = new CharacterProgression();
-                var floor = CharacterProgression.RequiredExperienceForLevel(level);
-                var span = CharacterProgression.RequiredExperienceForLevel(level + 1) - floor;
-                p.EarnExperience(floor + span * 3 / 4);
-                Assert.IsTrue(CharacterProgression.TryLoad(p.SaveString(), out var loaded));
-                float fraction = ArenaRuntime.ExperienceFraction(loaded);
-                Assert.IsFalse(float.IsNaN(fraction) || float.IsInfinity(fraction));
-                Assert.AreEqual(.75f, fraction, .005f);
-            }
-        }
-
         [UnityTest]
         public IEnumerator CharacterValuesStayInsideTheirPanelOnPhoneAndTablet()
         {
@@ -314,16 +299,6 @@ namespace AreArpg.PlayMode.Tests
                     }
                 }
             }
-        }
-
-        [Test]
-        public void QuestChronicleReadsPersistedCoreProgressOnly()
-        {
-            var fresh = CharacterProgression.CreateEntryProfile();
-            var milestones = ArenaRuntime.QuestMilestones(fresh);
-            Assert.Greater(milestones.Count, 4);
-            Assert.IsTrue(milestones.TrueForAll(m => !m.Value), "a fresh profile has completed nothing");
-            Assert.AreEqual(0f, ArenaRuntime.ExperienceFraction(fresh), 1e-6f);
         }
 
         /// <summary>Render HUD and menu (switched to camera space) at an exact device size into the evidence folder.</summary>

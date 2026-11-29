@@ -10,6 +10,7 @@ using UnityEngine.TestTools;
 namespace AreArpg.PlayMode.Tests
 {
     /// <summary>Verify that displayed camp supply follows real Core mutations in an isolated scene.</summary>
+    [Category("RuntimeFlow")]
     public sealed class SupplyDisputeArrivalTests
     {
         private const string PrimaryKey = "ARE_ARPG_character_ac1";

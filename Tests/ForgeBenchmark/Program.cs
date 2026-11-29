@@ -52,7 +52,7 @@ internal static class Program
     /// The supported world: the three village NPCs with the causal camp decision (two donations, the second one the
     /// cause), a real meeting in which Mara tells Ilyan, and 10,000 ticks of 100 ms. Per-tick timings give p50/p95.
     /// </summary>
-    private static object CausalVillage(ulong seed, int ticks)
+    private static object CausalVillage(ulong seed, int ticks, string graphRevision = null)
     {
         var p = CharacterProgression.CreateEntryProfile(); p.EnterVillage(); p.Social.EnableForge();
         var world = new ArenaSimulation(seed, p, BigInteger.One, LootCatalog.Version1);
@@ -77,6 +77,25 @@ internal static class Program
         // Save and reload: the reloaded profile must write the same bytes and carry the same archive checksum.
         bool reloaded = CharacterProgression.TryLoad(save, out var loaded);
         string reloadedToken = reloaded ? loaded.Social.Forge.Archive.Save() : "";
+        object inspection = null;
+        if (graphRevision != null)
+        {
+            var graph = CausalKnowledgeGraph.Build(archive, graphRevision);
+            var report = archive.Acquisitions.First(k => k.Knower == "ilyan" && k.Origin == KnowledgeOrigin.Reported);
+            string source = "knowledge:" + report.SourceSequence;
+            string recipient = "npc:" + report.Knower;
+            if (graph.Why(source, recipient).Count == 0)
+                throw new InvalidOperationException("Real camp encounter did not yield a graph path.");
+            ulong previousHash = world.ComputeWorldHash();
+            inspection = new {
+                graph.SourceRevision, graph.Digest, nodes = graph.Nodes.Count, edges = graph.Edges.Count,
+                build = Measure("causal-village-graph-build", 30, 5, () => CausalKnowledgeGraph.Build(archive, graphRevision)),
+                why = Measure("causal-village-graph-why", 30, 50, () => graph.Why(source, recipient)),
+                chronicle = Measure("causal-village-visible-chronicle", 30, 50, () => LivingChronicle.VisibleToPlayer(p))
+            };
+            if (previousHash != world.ComputeWorldHash() || save != p.SaveString())
+                throw new InvalidOperationException("Inspection mutated the measured village.");
+        }
         return new
         {
             name = "causal-village-3-npcs", seed, ticks, simulatedSeconds = ticks / 10.0, villageNpcs = world.Npcs.Count,
@@ -88,7 +107,7 @@ internal static class Program
             saveBytes = System.Text.Encoding.UTF8.GetByteCount(save), archiveTokenBytes = System.Text.Encoding.UTF8.GetByteCount(token),
             worldHash = world.ComputeWorldHash().ToString("X16"), archiveChecksum = token.Substring(token.LastIndexOf('.') + 1),
             saveReload = new { loads = reloaded, sameSaveBytes = reloaded && loaded.SaveString() == save, sameArchiveToken = reloadedToken == token },
-            memory = Memory()
+            memory = Memory(), inspection
         };
     }
 
@@ -128,6 +147,12 @@ internal static class Program
         var results = new List<object>(); var registry = ForgeDefaults.CreateRegistry();
         if (args.Contains("--manifest")) { foreach (var c in registry.Versions) Console.WriteLine(c.ArchetypeId + " " + c.Hash); return; }
         string sha = Array.IndexOf(args, "--sha") is int at && at >= 0 && at + 1 < args.Length ? args[at + 1] : "unknown";
+        if (args.Contains("--causal-inspection"))
+        {
+            Console.WriteLine(JsonSerializer.Serialize(CausalVillage(6107, 10000, sha),
+                new JsonSerializerOptions { WriteIndented = true }));
+            return;
+        }
         var guard = registry.BindNew("guard");
         var frame = new ObservationFrame(guard.Archetype.AllowedActions, new[] { new Observation(Feature.Danger, 10000), new Observation(Feature.Hostility, 10000) });
         results.Add(Measure("utility-guard-without-formatting", 40, 100, () => UtilityEvaluator.Evaluate(guard, frame)));

@@ -212,7 +212,7 @@ internal static class BauModusRender
 
     public static string MapPath(string area, int view, bool real, string ext)
     {
-        return Path.Combine(Dir("maps"), area + "-r" + view + (real ? "-echt" : "") + "." + ext);
+        return Path.Combine(Dir("maps"), area + BauModusPreview.MapVariant(area) + "-r" + view + (real ? "-echt" : "") + "." + ext);
     }
 
     public static MapInfo MapMeta(string area, int view, bool real)

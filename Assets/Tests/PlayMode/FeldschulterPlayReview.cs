@@ -189,7 +189,7 @@ namespace AreArpg.PlayMode.Tests
                 UnityEngine.Object.DestroyImmediate(img);
             }
             var position=part.localPosition;var rotation=part.localRotation;var fittedScale=part.localScale;
-            var worldHash=game.ComputeWorldHash();var save=game.Progression.SaveString();
+            var worldHash=game.ComputeWorldHash();var save=game.SaveHealthCheckpoint();
             var metrics=new StringBuilder();metrics.AppendLine("source "+instance+" ordinal "+ordinal+" fullHP "+hp+" ticks "+ticks);
             metrics.AppendLine("left source triangles removed "+omitted+" original vertices "+originalSkin.vertexCount);
             var poseRotations=new List<Quaternion>();
@@ -212,7 +212,7 @@ namespace AreArpg.PlayMode.Tests
             }
             float movement=Quaternion.Angle(poseRotations[1],poseRotations[2]);
             Assert.Greater(movement,4f,"native Bewegung zwischen Lauf und Schlag");
-            Assert.AreEqual(worldHash,game.ComputeWorldHash());Assert.AreEqual(save,game.Progression.SaveString());
+            Assert.AreEqual(worldHash,game.ComputeWorldHash());Assert.AreEqual(save,game.SaveHealthCheckpoint());
             Assert.AreEqual(save,PlayerPrefs.GetString(_keys[0]));
             Assert.IsTrue(CharacterProgression.TryLoad(PlayerPrefs.GetString(_keys[0]),out var read));
             Assert.IsTrue(read.Equipment.FieldPauldronEquipped); Assert.AreEqual(ordinal,read.Equipment.FieldPauldronOrdinal);

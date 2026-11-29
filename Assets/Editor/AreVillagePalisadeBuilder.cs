@@ -280,6 +280,25 @@ namespace AreArpg.EditorTools
             return mesh;
         }
 
+        private static void ValidateHorizonMaterial(Material material, Transform ridge)
+        {
+            Transform ground = ridge.parent != null ? ridge.parent.Find("Ground") : null;
+            Material originalEarth = ground != null ? ground.GetComponent<MeshRenderer>()?.sharedMaterial : null;
+            if (originalEarth != null && material == originalEarth && originalEarth.mainTexture != null)
+                return; // The original palisade builder still requires its reviewed ground albedo.
+
+            Shader ashShader = AssetDatabase.LoadAssetAtPath<Shader>("Assets/Resources/BorderlandGround.shader");
+            if (ashShader == null || material.shader != ashShader)
+                throw new InvalidOperationException("Reviewed horizon ground albedo missing or changed.");
+
+            // The authored ash horizon renders from named channels, not an albedo alias.
+            Texture mask = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/AshenCrypt/BorderlandArt/AshSnowMask.png");
+            if (mask == null || !material.HasProperty("_Mask") || material.GetTexture("_Mask") != mask)
+                throw new InvalidOperationException("Reviewed horizon ash mask missing or changed.");
+            if (material.IsKeywordEnabled("ARE_VILLAGE_EARTH") || material.IsKeywordEnabled("ARE_CLEFT_STONE"))
+                throw new InvalidOperationException("Reviewed horizon ash variant changed.");
+        }
+
         private static void ValidateExisting(Transform walls, Transform forest, Transform ridge)
         {
             if (walls == null || forest == null || ridge == null ||
@@ -298,8 +317,9 @@ namespace AreArpg.EditorTools
                         MeshFilter filter = renderer.GetComponent<MeshFilter>();
                         if (filter == null || filter.sharedMesh == null || renderer.sharedMaterial == null ||
                             renderer.sharedMaterial.shader == null || !renderer.sharedMaterial.shader.isSupported ||
-                            (parent != forest && renderer.sharedMaterial.mainTexture == null))
+                            (parent == walls && renderer.sharedMaterial.mainTexture == null))
                             throw new InvalidOperationException("Perimeter renderer lacks required real geometry/material");
+                        if (parent == ridge) ValidateHorizonMaterial(renderer.sharedMaterial, ridge);
                         tris += filter.sharedMesh.triangles.Length / 3;
                         if (parent == walls) wallRenders++;
                         if (parent == forest) treeRenders++;

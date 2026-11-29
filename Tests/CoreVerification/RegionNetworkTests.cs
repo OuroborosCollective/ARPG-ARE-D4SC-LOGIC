@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.IO;
 using AreArpg.Core;
 
 /// <summary>Region network: stable ids, story-driven unlock, transitions, per-region state and enemy return.</summary>
@@ -14,6 +15,8 @@ internal static class RegionNetworkTests
 
     public static void Run(Action<bool, string> require)
     {
+        HistoricalRegionCheckpoints(require);
+
         // Stable ids follow the story arc and the world bible.
         require(RegionNetwork.Aschengrenze == "region.aschengrenze.v1", "region-id-village");
         require(RegionNetwork.Aschenstrasse == "region.aschenstrasse.v1", "region-id-road");
@@ -113,4 +116,31 @@ internal static class RegionNetworkTests
         require(journey.Regions.Enter(RegionNetwork.Reise, 10), "region-journey-entered-when-active");
         require(journey.Regions.IsVisited(RegionNetwork.Reise), "region-journey-visited");
     }
+
+    private static void HistoricalRegionCheckpoints(Action<bool, string> require)
+    {
+        string fixtureDir = Path.Combine(AppContext.BaseDirectory, "Fixtures");
+        var records = new[] { "causal-migration-current.txt", "region-checkpoints-2f296b2.txt" }
+            .SelectMany(name => File.ReadAllLines(Path.Combine(fixtureDir, name)))
+            .Where(line => line.Length > 0 && line[0] != '#')
+            .Select(line => line.Split('\t')).ToDictionary(row => row[0], row => row[1]);
+        var maps = JourneyPilotTests.Maps();
+        foreach (var sample in new[] {
+            ("AC16-current", RegionNetwork.Aschenstrasse, 0), ("AC9-current", RegionNetwork.AlteMuehle, 0),
+            ("AC11-current", RegionNetwork.AlterSpeicher, 0), ("AC12-current", RegionNetwork.VerborgeneKrypta, 0),
+            ("nest", RegionNetwork.Rattlernest, 3), ("forest", RegionNetwork.Waldweg, 0),
+            ("bear", RegionNetwork.Baerenhoehle, 0), ("AC19-current", RegionNetwork.Aschenzoll, 0),
+            ("journey-cave", "region.seitenhoehle.2.v1", 2)
+        })
+        {
+            string token = records[sample.Item1];
+            require(CharacterProgression.TryLoad(token, maps, out var p), "region-legacy-load-" + sample.Item1);
+            int depth = p.Journey.Location == 2 ? p.Journey.Depth : p.Dungeon.Active ? p.Dungeon.Depth : 0;
+            require(p.Regions.CurrentRegion(p.EntryAct) == sample.Item2 && depth == sample.Item3 &&
+                p.SaveString() == token, "region-legacy-place-depth-and-bytes-" + sample.Item1);
+            if (sample.Item1 == "bear")
+                require(p.Woodland.Choice == CubChoice.Spared, "region-legacy-bear-choice-preserved");
+        }
+    }
+
 }

@@ -155,9 +155,9 @@ namespace AreArpg.Core
             if (ActionKind != CombatActionKind.None) { result.Message = "Noch mitten in einer Bewegung"; return result; }
             if (Cooldowns[slot] > 0) { result.Message = "Ability cooling down"; return result; }
             if (Resource < skill.FocusCost) { result.Message = "Insufficient focus"; return result; }
-            if (Stamina <= 0) { result.Message = "Keine Ausdauer"; return result; }
             var weapon = Progression.Equipment.Weapon?.Definition;
             var timing = slot == 0 ? CombatV2Rules.Primary(weapon) : slot == 1 ? CombatV2Rules.Heavy(weapon) : CombatV2Rules.Ruin;
+            if (Stamina < timing.Stamina) { result.Message = "Nicht genug Ausdauer"; return result; }
             Resource -= skill.FocusCost;
             Cooldowns[slot] = AttackCooldown(slot);
             SpendStamina(timing.Stamina);

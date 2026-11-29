@@ -77,7 +77,7 @@ namespace AreArpg.Core
             string legacy=body+"|"+HashText(body).ToString("X16",CultureInfo.InvariantCulture);
             return "AC17|"+Convert.ToBase64String(Encoding.UTF8.GetBytes(legacy))+"|"+Convert.ToBase64String(Encoding.UTF8.GetBytes(Social.Forge.Token()));
         }
-        private static bool TryLoadForge(string saved,WeaponMasteryState restoring,out CharacterProgression progress)
+        private static bool TryLoadForge(string saved,WeaponMasteryState restoring,out CharacterProgression progress, BorderlandMaps borderland = null)
         {
             progress=null;if(saved.Length>48*1024*1024)return false;
             var f=saved.Split('|');if(f.Length!=4||f[3]!=HashText(string.Join("|",f,0,3)).ToString("X16",CultureInfo.InvariantCulture))return false;
@@ -86,7 +86,7 @@ namespace AreArpg.Core
                 var innerBytes=Convert.FromBase64String(f[1]);var forgeBytes=Convert.FromBase64String(f[2]);
                 if(Convert.ToBase64String(innerBytes)!=f[1]||Convert.ToBase64String(forgeBytes)!=f[2])return false;
                 var utf8=new UTF8Encoding(false,true);string inner=utf8.GetString(innerBytes);
-                if(inner.StartsWith("AC17|",StringComparison.Ordinal)||inner.StartsWith("AC18|",StringComparison.Ordinal)||inner.StartsWith("AC19|",StringComparison.Ordinal)||!TryLoadRestoring(inner,restoring,out var p)||!NpcForgeState.TryRead(utf8.GetString(forgeBytes),out var forge))return false;
+                if(inner.StartsWith("AC17|",StringComparison.Ordinal)||inner.StartsWith("AC18|",StringComparison.Ordinal)||inner.StartsWith("AC19|",StringComparison.Ordinal)||!TryLoadRestoring(inner,restoring,out var p,borderland: borderland)||!NpcForgeState.TryRead(utf8.GetString(forgeBytes),out var forge))return false;
                 if(!ForgeVillageCheckpoint.TryRead(forge.Checkpoint,out var checkpoint)||checkpoint!=null&&checkpoint.Health>CombatRules.HealthCeiling(p))return false;
                 p.Social.Forge=forge;progress=p;return true;
             }

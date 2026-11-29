@@ -20,7 +20,13 @@ Unter **Blender-Export** eine gepackte `.blend`, eine eigenständige `.fbx` oder
 
 Jeder erfolgreiche Auftrag liefert `model.fbx` mit eingebetteten Bildern, `model.glb` und `model.gltf` mit separatem Binärpuffer und gegebenenfalls einem Texturordner. Beim Kopieren der glTF-Ausgabe den Puffer und die referenzierten Bilder mitnehmen. Der Export verwendet die aktive Blender-Szene und die Material- und Animationsfunktionen der jeweiligen Austauschformate. Komplexe Shader und Rigs benötigen eine Sichtprüfung im Zielprogramm.
 
-**FBX-, GLB- und glTF-Ordner öffnen** zeigt die Dateien. **Exportiertes FBX in den Asset-Eingang importieren** übernimmt das geprüfte Modell in `Assets/PrivateArt/WorldForgeBlender/<id>/model.fbx`. Das Modell erscheint zur Einzelprüfung. Eine erneute Auswahl erhält seine Unity-GUID.
+**FBX-, GLB- und glTF-Ordner öffnen** zeigt die Dateien. **Exportiertes FBX in den Asset-Eingang importieren** übernimmt das geprüfte Modell in `Assets/PrivateArt/WorldForgeBlender/<id>/model.fbx`. Für texturierte Materialien prüft der Import zusätzlich die SHA-256 der begleitenden glTF-Datei und ihrer verwendeten Bilder. Er bindet Albedo, Normalen und Metall/Glätte aus dem privaten Unterordner `Pbr/` an die ursprünglichen FBX-Materialplätze. Die Albedotextur verwendet sRGB. Normalen und Metall/Glätte verwenden lineare Daten. Das Modell erscheint zur Einzelprüfung. Eine erneute Auswahl erhält seine Unity-GUID.
+
+**Asche-Materialvariante** erzeugt auf Wunsch eine separate Ableitung aus dem vorhandenen Modell. Im Blender-Export die Variante aktivieren, Modell und eigenen Lizenzbeleg auswählen. Der Worker übernimmt dessen SHA-256 als Herkunftsangabe. Der Auftrag enthält die Materialrezeptur, den Quellhash und den Hash des Exporters. Derselbe Auftrag liefert dieselbe Job-ID. Getrennte Normal-, Metallic- und Emissionskanäle bleiben erhalten. Die Aschetönung gilt für Base Color und eine vorhandene konstante Rauheit. Komplexe oder nicht eindeutig lesbare Base-Color-Graphen führen zu einem fehlgeschlagenen Auftrag. Die Asset-Werkstatt zeigt die abgeleiteten Knoten nach dem Rücklesen. Die Freigabe als Spielinhalt bleibt beim zuständigen Figuren-, Waffen- oder Dekorationskatalog.
+
+```sh
+worldforge-blender submit '/pfad/modell.fbx' --ash-license '/pfad/eigener-lizenzbeleg.pdf'
+```
 
 Über SSH stehen dieselben Aufträge zur Verfügung:
 

@@ -28,6 +28,7 @@ namespace AshenCrypt.WorldForge.EditorTools
         [SerializeField] private DefaultAsset selectedFolder;
         [SerializeField] private string search = "";
         [SerializeField] private bool blenderOpen;
+        private bool blenderAshVariant;
         [SerializeField] private string blenderJob = "";
         private Task<string> blenderSubmit;
         private WFBlenderJobState blenderState;
@@ -232,12 +233,18 @@ namespace AshenCrypt.WorldForge.EditorTools
             if (!blenderOpen) return;
             using (new EditorGUI.DisabledScope(blenderSubmit != null))
             {
+                blenderAshVariant = EditorGUILayout.ToggleLeft("Asche-Materialvariante mit eigenem Lizenzbeleg", blenderAshVariant);
                 if (GUILayout.Button(blenderSubmit == null ? "Datei für FBX-, GLB- und glTF-Export auswählen" :
                     "Quelldatei wird an den Dienst übergeben …"))
                 {
                     string path = EditorUtility.OpenFilePanelWithFilters("Gepackte .blend oder eigenständige .fbx/.glb auswählen",
                         "", new[] {"Blender, FBX, GLB", "blend,fbx,glb"});
-                    if (!string.IsNullOrEmpty(path)) blenderSubmit = Task.Run(() => WFBlenderIntake.Submit(path));
+                    if (!string.IsNullOrEmpty(path))
+                    {
+                        string evidence = blenderAshVariant ? EditorUtility.OpenFilePanel("Lokalen Lizenzbeleg auswählen", "", "") : null;
+                        if (!blenderAshVariant || !string.IsNullOrEmpty(evidence))
+                            blenderSubmit = Task.Run(() => WFBlenderIntake.Submit(path, evidence));
+                    }
                 }
                 string id = EditorGUILayout.TextField("Auftrags-ID", blenderJob).Trim();
                 if (id != blenderJob) SelectBlenderJob(id);

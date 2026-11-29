@@ -1,0 +1,340 @@
+schema_version: 1
+run:
+  id: BACKLOG-001
+  title: Ashen Crypt open issue integration
+  workflow: feature-development
+  status: implementation
+  current_stage: mobile_implementation
+  created_at: 2026-11-29T04:41:02.430Z
+  updated_at: 2026-11-29T04:50:26.389Z
+  created_by: product-owner
+  current_owner: frontend
+  branch: null
+  framework_version: 1.0.1
+request:
+  source: product-owner-prompt
+  file: request.md
+scope:
+  status: draft
+  approved: false
+  approval_reference: null
+affected_applications:
+  backend: false
+  web: false
+  mobile: true
+  database: false
+  shared_packages: false
+design:
+  provided: false
+  references: []
+assumptions: []
+open_questions: []
+decisions: []
+blockers: []
+tasks:
+  - id: PM-001
+    title: Intake and discovery
+    stage: intake
+    role: pm
+    target: null
+    status: completed
+    dependencies: []
+    required_inputs: []
+    required_outputs:
+      - request.md
+      - manifest.yaml
+      - scope.md
+      - assumptions.md
+      - facts.yaml
+      - artifacts/pm/discovery-report.md
+    outputs:
+      - request.md
+      - manifest.yaml
+      - scope.md
+      - assumptions.md
+      - facts.yaml
+      - artifacts/pm/discovery-report.md
+    evidence: []
+    transitions:
+      - from: pending
+        to: ready
+        actor: system
+        reason: Initial task has no dependencies
+        at: 2026-11-29T04:41:02.430Z
+      - from: ready
+        to: running
+        actor: pm
+        reason: Open issue inventory and dependency planning started
+        at: 2026-11-29T04:42:00.914Z
+      - from: running
+        to: awaiting_review
+        actor: pm
+        reason: Read all 18 issue contracts, bind the dependency plan, authority
+          boundaries and actual Director observations
+        at: 2026-11-29T04:48:09.245Z
+      - from: awaiting_review
+        to: completed
+        actor: pm
+        reason: Verified request, scope, all 18 GitHub source IDs, assumptions,
+          dependency plan and readback observations
+        at: 2026-11-29T04:48:18.085Z
+    started_at: 2026-11-29T04:42:00.914Z
+    completed_at: 2026-11-29T04:48:18.085Z
+    commit: null
+    blocker_reason: null
+    failure_reason: null
+  - id: BA-001
+    title: Business requirements
+    stage: requirements
+    role: ba
+    target: null
+    status: completed
+    dependencies:
+      - PM-001
+    required_inputs:
+      - request.md
+      - manifest.yaml
+      - scope.md
+      - assumptions.md
+      - facts.yaml
+      - artifacts/pm/discovery-report.md
+    required_outputs:
+      - artifacts/ba/user-stories.md
+      - artifacts/ba/acceptance-criteria.md
+      - artifacts/ba/business-rules.md
+      - artifacts/ba/validation-rules.md
+      - artifacts/ba/edge-cases.md
+      - artifacts/ba/traceability.md
+      - artifacts/ba/semantic-claims.yaml
+    outputs:
+      - artifacts/ba/user-stories.md
+      - artifacts/ba/acceptance-criteria.md
+      - artifacts/ba/business-rules.md
+      - artifacts/ba/validation-rules.md
+      - artifacts/ba/edge-cases.md
+      - artifacts/ba/traceability.md
+      - artifacts/ba/semantic-claims.yaml
+    evidence:
+      - evidence/commands/EVD-60578d28afef126f/evidence.json
+    transitions:
+      - from: pending
+        to: ready
+        actor: system
+        reason: "Dependencies completed: PM-001"
+        at: 2026-11-29T04:48:18.085Z
+      - from: ready
+        to: running
+        actor: ba
+        reason: Translate the 18 issue contracts into source-linked behavior and
+          acceptance criteria
+        at: 2026-11-29T04:48:20.447Z
+      - from: running
+        to: awaiting_review
+        actor: ba
+        reason: All 18 requested issue sources mapped to individually testable outcomes,
+          validation rules, edge cases and typed claims
+        at: 2026-11-29T04:49:03.022Z
+      - from: awaiting_review
+        to: completed
+        actor: pm
+        reason: Reviewed behavior, verification and exception coverage against all 18
+          inventoried issues
+        at: 2026-11-29T04:50:07.781Z
+    started_at: 2026-11-29T04:48:20.447Z
+    completed_at: 2026-11-29T04:50:07.781Z
+    commit: null
+    blocker_reason: null
+    failure_reason: null
+  - id: PM-002
+    title: Requirements review
+    stage: requirements_review
+    role: pm
+    target: null
+    status: completed
+    dependencies:
+      - BA-001
+    required_inputs:
+      - artifacts/ba/user-stories.md
+      - artifacts/ba/acceptance-criteria.md
+      - artifacts/ba/business-rules.md
+      - artifacts/ba/validation-rules.md
+      - artifacts/ba/edge-cases.md
+      - artifacts/ba/traceability.md
+      - artifacts/ba/semantic-claims.yaml
+    required_outputs:
+      - artifacts/pm/requirements-review.md
+    outputs:
+      - artifacts/pm/requirements-review.md
+    evidence: []
+    transitions:
+      - from: pending
+        to: ready
+        actor: system
+        reason: "Dependencies completed: BA-001"
+        at: 2026-11-29T04:50:07.781Z
+      - from: ready
+        to: running
+        actor: pm
+        reason: Record the requirements and ownership review for the integration team
+        at: 2026-11-29T04:50:09.499Z
+      - from: running
+        to: awaiting_review
+        actor: pm
+        reason: Documented requirements, acceptance sources, authority, operational
+          blocker and evidence boundaries
+        at: 2026-11-29T04:50:24.834Z
+      - from: awaiting_review
+        to: completed
+        actor: pm
+        reason: Requirements review verified against source issues and the passing
+          requirements gate; implementation and release dispositions remain open
+        at: 2026-11-29T04:50:26.389Z
+    started_at: 2026-11-29T04:50:09.499Z
+    completed_at: 2026-11-29T04:50:26.389Z
+    commit: null
+    blocker_reason: null
+    failure_reason: null
+  - id: MOB-001
+    title: Mobile implementation
+    stage: mobile_implementation
+    role: frontend
+    target: mobile
+    status: ready
+    dependencies:
+      - PM-002
+    required_inputs:
+      - artifacts/pm/requirements-review.md
+      - tasks/MOB-001.assignment.yaml
+    required_outputs:
+      - artifacts/mobile/implementation-summary.md
+      - artifacts/mobile/MOB-001-delivery-report.yaml
+    outputs: []
+    evidence: []
+    transitions:
+      - from: pending
+        to: ready
+        actor: system
+        reason: "Dependencies completed: PM-002"
+        at: 2026-11-29T04:50:26.389Z
+    started_at: null
+    completed_at: null
+    commit: null
+    blocker_reason: null
+    failure_reason: null
+  - id: INT-001
+    title: Integration review
+    stage: integration
+    role: pm
+    target: integration
+    status: pending
+    dependencies:
+      - MOB-001
+    required_inputs:
+      - artifacts/mobile/implementation-summary.md
+      - artifacts/mobile/MOB-001-delivery-report.yaml
+    required_outputs:
+      - artifacts/integration/integration-report.md
+    outputs: []
+    evidence: []
+    transitions: []
+    started_at: null
+    completed_at: null
+    commit: null
+    blocker_reason: null
+    failure_reason: null
+  - id: QC-001
+    title: Independent QC
+    stage: qc
+    role: qc
+    target: qc
+    status: pending
+    dependencies:
+      - INT-001
+    required_inputs:
+      - artifacts/integration/integration-report.md
+    required_outputs:
+      - artifacts/qc/test-plan.md
+      - artifacts/qc/test-cases.md
+      - artifacts/qc/execution-results.md
+      - artifacts/qc/requirement-coverage.md
+      - artifacts/qc/defects.md
+      - artifacts/qc/qc-recommendation.md
+    outputs: []
+    evidence: []
+    transitions: []
+    started_at: null
+    completed_at: null
+    commit: null
+    blocker_reason: null
+    failure_reason: null
+  - id: PM-004
+    title: Product Owner delivery package
+    stage: product_owner_review
+    role: pm
+    target: null
+    status: pending
+    dependencies:
+      - QC-001
+    required_inputs:
+      - artifacts/qc/test-plan.md
+      - artifacts/qc/test-cases.md
+      - artifacts/qc/execution-results.md
+      - artifacts/qc/requirement-coverage.md
+      - artifacts/qc/defects.md
+      - artifacts/qc/qc-recommendation.md
+    required_outputs:
+      - final-report.md
+    outputs: []
+    evidence: []
+    transitions: []
+    started_at: null
+    completed_at: null
+    commit: null
+    blocker_reason: null
+    failure_reason: null
+quality_gates:
+  requirements:
+    status: passed
+    evidence:
+      - evidence/commands/EVD-60578d28afef126f/evidence.json
+    history:
+      - status: passed
+        evidence:
+          - evidence/commands/EVD-60578d28afef126f/evidence.json
+        actor: pm
+        reason: Reviewed all 18 issue contracts and verified actual schema, claims
+          coverage, validation and open assumptions; collector confirms
+          configuration only
+        at: 2026-11-29T04:50:06.903Z
+  api_contract:
+    status: not_applicable
+    evidence: []
+  backend:
+    status: not_applicable
+    evidence: []
+  web:
+    status: not_applicable
+    evidence: []
+  mobile:
+    status: pending
+    evidence: []
+  integration:
+    status: pending
+    evidence: []
+  qc:
+    status: pending
+    evidence: []
+defects:
+  blocker: 0
+  critical: 0
+  major: 0
+  minor: 0
+product_owner_review:
+  status: pending
+  decision: null
+  comments: null
+  decided_at: null
+final_result:
+  status: pending
+  completed_at: null
+  report: final-report.md

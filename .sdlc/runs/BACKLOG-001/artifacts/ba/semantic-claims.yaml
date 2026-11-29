@@ -1,0 +1,279 @@
+{
+  "schema_version": 1,
+  "run_id": "BACKLOG-001",
+  "task_id": "BA-001",
+  "producer": "ba",
+  "revision": 1,
+  "claims": [
+    {
+      "id": "CLAIM-062",
+      "source_fact_id": "FACT-062",
+      "subject": "backlog.issue_62",
+      "relation": "equals",
+      "value": {
+        "issue": 62,
+        "source": "https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/issues/62"
+      },
+      "status": "approved",
+      "requirement_ids": [
+        "REQ-062"
+      ],
+      "question_ids": []
+    },
+    {
+      "id": "CLAIM-064",
+      "source_fact_id": "FACT-064",
+      "subject": "backlog.issue_64",
+      "relation": "equals",
+      "value": {
+        "issue": 64,
+        "source": "https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/issues/64"
+      },
+      "status": "approved",
+      "requirement_ids": [
+        "REQ-064"
+      ],
+      "question_ids": []
+    },
+    {
+      "id": "CLAIM-066",
+      "source_fact_id": "FACT-066",
+      "subject": "backlog.issue_66",
+      "relation": "equals",
+      "value": {
+        "issue": 66,
+        "source": "https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/issues/66"
+      },
+      "status": "approved",
+      "requirement_ids": [
+        "REQ-066"
+      ],
+      "question_ids": []
+    },
+    {
+      "id": "CLAIM-069",
+      "source_fact_id": "FACT-069",
+      "subject": "backlog.issue_69",
+      "relation": "equals",
+      "value": {
+        "issue": 69,
+        "source": "https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/issues/69"
+      },
+      "status": "approved",
+      "requirement_ids": [
+        "REQ-069"
+      ],
+      "question_ids": []
+    },
+    {
+      "id": "CLAIM-070",
+      "source_fact_id": "FACT-070",
+      "subject": "backlog.issue_70",
+      "relation": "equals",
+      "value": {
+        "issue": 70,
+        "source": "https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/issues/70"
+      },
+      "status": "approved",
+      "requirement_ids": [
+        "REQ-070"
+      ],
+      "question_ids": []
+    },
+    {
+      "id": "CLAIM-071",
+      "source_fact_id": "FACT-071",
+      "subject": "backlog.issue_71",
+      "relation": "equals",
+      "value": {
+        "issue": 71,
+        "source": "https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/issues/71"
+      },
+      "status": "approved",
+      "requirement_ids": [
+        "REQ-071"
+      ],
+      "question_ids": []
+    },
+    {
+      "id": "CLAIM-072",
+      "source_fact_id": "FACT-072",
+      "subject": "backlog.issue_72",
+      "relation": "equals",
+      "value": {
+        "issue": 72,
+        "source": "https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/issues/72"
+      },
+      "status": "approved",
+      "requirement_ids": [
+        "REQ-072"
+      ],
+      "question_ids": []
+    },
+    {
+      "id": "CLAIM-073",
+      "source_fact_id": "FACT-073",
+      "subject": "backlog.issue_73",
+      "relation": "equals",
+      "value": {
+        "issue": 73,
+        "source": "https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/issues/73"
+      },
+      "status": "approved",
+      "requirement_ids": [
+        "REQ-073"
+      ],
+      "question_ids": []
+    },
+    {
+      "id": "CLAIM-077",
+      "source_fact_id": "FACT-077",
+      "subject": "backlog.issue_77",
+      "relation": "equals",
+      "value": {
+        "issue": 77,
+        "source": "https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/issues/77"
+      },
+      "status": "approved",
+      "requirement_ids": [
+        "REQ-077"
+      ],
+      "question_ids": []
+    },
+    {
+      "id": "CLAIM-099",
+      "source_fact_id": "FACT-099",
+      "subject": "backlog.issue_99",
+      "relation": "equals",
+      "value": {
+        "issue": 99,
+        "source": "https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/issues/99"
+      },
+      "status": "approved",
+      "requirement_ids": [
+        "REQ-099"
+      ],
+      "question_ids": []
+    },
+    {
+      "id": "CLAIM-155",
+      "source_fact_id": "FACT-155",
+      "subject": "backlog.issue_155",
+      "relation": "equals",
+      "value": {
+        "issue": 155,
+        "source": "https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/issues/155"
+      },
+      "status": "approved",
+      "requirement_ids": [
+        "REQ-155"
+      ],
+      "question_ids": []
+    },
+    {
+      "id": "CLAIM-111",
+      "source_fact_id": "FACT-111",
+      "subject": "backlog.issue_111",
+      "relation": "equals",
+      "value": {
+        "issue": 111,
+        "source": "https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/issues/111"
+      },
+      "status": "approved",
+      "requirement_ids": [
+        "REQ-111"
+      ],
+      "question_ids": []
+    },
+    {
+      "id": "CLAIM-100",
+      "source_fact_id": "FACT-100",
+      "subject": "backlog.issue_100",
+      "relation": "equals",
+      "value": {
+        "issue": 100,
+        "source": "https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/issues/100"
+      },
+      "status": "approved",
+      "requirement_ids": [
+        "REQ-100"
+      ],
+      "question_ids": []
+    },
+    {
+      "id": "CLAIM-132",
+      "source_fact_id": "FACT-132",
+      "subject": "backlog.issue_132",
+      "relation": "equals",
+      "value": {
+        "issue": 132,
+        "source": "https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/issues/132"
+      },
+      "status": "approved",
+      "requirement_ids": [
+        "REQ-132"
+      ],
+      "question_ids": []
+    },
+    {
+      "id": "CLAIM-127",
+      "source_fact_id": "FACT-127",
+      "subject": "backlog.issue_127",
+      "relation": "equals",
+      "value": {
+        "issue": 127,
+        "source": "https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/issues/127"
+      },
+      "status": "approved",
+      "requirement_ids": [
+        "REQ-127"
+      ],
+      "question_ids": []
+    },
+    {
+      "id": "CLAIM-048",
+      "source_fact_id": "FACT-048",
+      "subject": "backlog.issue_48",
+      "relation": "equals",
+      "value": {
+        "issue": 48,
+        "source": "https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/issues/48"
+      },
+      "status": "approved",
+      "requirement_ids": [
+        "REQ-048"
+      ],
+      "question_ids": []
+    },
+    {
+      "id": "CLAIM-094",
+      "source_fact_id": "FACT-094",
+      "subject": "backlog.issue_94",
+      "relation": "equals",
+      "value": {
+        "issue": 94,
+        "source": "https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/issues/94"
+      },
+      "status": "approved",
+      "requirement_ids": [
+        "REQ-094"
+      ],
+      "question_ids": []
+    },
+    {
+      "id": "CLAIM-060",
+      "source_fact_id": "FACT-060",
+      "subject": "backlog.issue_60",
+      "relation": "equals",
+      "value": {
+        "issue": 60,
+        "source": "https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/issues/60"
+      },
+      "status": "approved",
+      "requirement_ids": [
+        "REQ-060"
+      ],
+      "question_ids": []
+    }
+  ]
+}

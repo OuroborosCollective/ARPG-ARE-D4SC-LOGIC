@@ -15,6 +15,17 @@ internal static class CryptDungeonTests
         if(!w.ActOnHunger(broken?HungerAction.BreakDungeonSeal:HungerAction.OpenDungeonSeal).Accepted) throw new Exception("Dungeon seal refused");
         HunterEncounterTests.Move(w,0,24000); return w.TryTraversePassage();
     }
+    private static ArenaSimulation ReadArrival(ArenaSimulation arrival, int expectedAct, int depth,
+        Action<bool, string> check)
+    {
+        var reloaded = Reload(arrival);
+        var progress = reloaded.Progression;
+        check(progress.EntryAct == expectedAct && progress.Regions.CurrentRegion(expectedAct) == RegionNetwork.RegionForAct(expectedAct) &&
+            (!reloaded.InDungeon || progress.Dungeon.Depth == depth) && progress.SaveString() == arrival.Progression.SaveString(),
+            "region-passage-saved-arrival-" + expectedAct + "-depth-" + depth);
+        return reloaded;
+    }
+
     internal static ArenaSimulation Reload(ArenaSimulation w)
     {
         if(!CharacterProgression.TryLoad(w.Progression.SaveString(),out var p)) throw new Exception("Dungeon save rejected: "+w.Progression.SaveString());
@@ -175,17 +186,17 @@ internal static class CryptDungeonTests
                 check(game.Progression.Dungeon.Current.Cleared && game.Progression.Dungeon.Current.OpenChests==game.Progression.Dungeon.Current.Layout.ChestMask,"proc-floor-clear-and-available-chests-"+run+"-"+depth);
                 game=Reload(game);
                 if(depth==2 && !game.Progression.Rattler.Active) { WalkFight(game,0,15000); check(game.ActOnHunger(HungerAction.InspectCryptTrace).Accepted && game.ActOnHunger(HungerAction.OpenInnerDoor).Accepted,"proc-second-floor-story-door"); }
-                if(depth<3) { WalkFight(game,0,24000); int hp=game.PlayerHealth; game=game.TryTraversePassage(); check(game!=null && game.Progression.Dungeon.Depth==depth+1 && game.PlayerHealth==hp,"proc-real-stairs-"+run+"-"+depth); }
+                if(depth<3) { WalkFight(game,0,24000); int hp=game.PlayerHealth; game=game.TryTraversePassage(); check(game!=null && game.Progression.Dungeon.Depth==depth+1 && game.PlayerHealth==hp,"proc-real-stairs-"+run+"-"+depth); game=ReadArrival(game, depth == 2 ? 7 : 6, depth+1, check); }
             }
             check(game.Progression.Rattler.Creature.IsDead && !game.GameOver && game.Progression.Items.Any(i=>i.DefinitionId=="crown.shard"),"proc-farmable-rattler-and-catalog-boss-loot-"+run);
             WalkFight(game,game.Progression.Rattler.Creature.Xmm,game.Progression.Rattler.Creature.Zmm);
             check(game.ActOnHunger(HungerAction.InspectRoyalBrand).Accepted==(run==1),"proc-brand-discovery-only-once-"+run);
             var kills=game.Progression.LifetimeKills; var xp=game.Progression.TotalExperience;
-            for(int d=3;d>=1;d--) { WalkFight(game,0,-24000); game=game.TryTraversePassage(); check(game!=null,"proc-return-stairs-"+run+"-"+d); }
+            for(int d=3;d>=1;d--) { WalkFight(game,0,-24000); game=game.TryTraversePassage(); check(game!=null,"proc-return-stairs-"+run+"-"+d); game=ReadArrival(game, d == 1 ? 5 : 6, d-1, check); }
             check(game.Progression.EntryAct==5 && game.Progression.Dungeon.NeedsNewRun && Reload(game).Progression.SaveString()==game.Progression.SaveString(),"proc-run-boundary-saved-"+run);
             if(run==1)
             {
-                for(int act=5;act>=3;act--) { HunterEncounterTests.Move(game,0,-24000); game=game.TryTraversePassage(); }
+                for(int act=5;act>=3;act--) { HunterEncounterTests.Move(game,0,-24000); game=ReadArrival(game.TryTraversePassage(), act-1, 0, check); }
                 var ilyan=game.Npcs.Find(n=>n.Id==0); ilyan.Xmm=game.PlayerXmm+1000; ilyan.Zmm=game.PlayerZmm; ilyan.InteractionCooldownTicks=0;
                 check(game.ActOnHunger(HungerAction.ReportRoyalBrand).Accepted && Reload(game).Progression.Rattler.Reported,"proc-real-ilyan-report-persists");
                 // Completed AC12 profiles can opt into farming at the already-open seal without losing story facts.
@@ -195,7 +206,7 @@ internal static class CryptDungeonTests
                 legacyWorld=Reload(legacyWorld); // A real AC12 load has no hidden AC14 world from this test fixture.
                 check(legacyWorld.ActOnHunger(HungerAction.BeginDungeonRun).Accepted && !legacyWorld.ActOnHunger(HungerAction.BeginDungeonRun).Accepted,"proc-legacy-farming-opt-in-once");
                 check(Reload(legacyWorld).Progression.Rattler.Reported && legacyWorld.Progression.Rattler.BrandExamined && !legacyWorld.Progression.Rattler.Creature.IsDead,"proc-legacy-opt-in-keeps-story-and-loads-living-boss");
-                for(int act=2;act<5;act++) { HunterEncounterTests.Move(game,0,24000); game=game.TryTraversePassage(); }
+                for(int act=2;act<5;act++) { HunterEncounterTests.Move(game,0,24000); game=ReadArrival(game.TryTraversePassage(), act+1, 0, check); }
             }
             HunterEncounterTests.Move(game,0,24000); game=game.TryTraversePassage();
             check(game.Progression.Dungeon.Run==run+1 && game.Progression.Dungeon.Seed!=seed && game.Monsters.All(m=>!m.IsDead) && game.Progression.Dungeon.Current.OpenChests==0,"proc-new-run-new-seed-and-respawns-"+run);

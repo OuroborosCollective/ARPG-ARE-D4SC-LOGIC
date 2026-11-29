@@ -1,5 +1,7 @@
 # ARPG-ARE-D4SC-LOGIC — Memory
 
+- 2026-11-29 [PR #166] Gebiets-, Kampf-/Beutepersistenz und Autorenpfade integriert; Shaderkanäle, Originalanimationen und kanonische Gegner-HP kausal geprüft. Erkenntnis: Testeingaben müssen den Speichervertrag erfüllen; Skips, Gegenproben und Abbrüche behalten ihre tatsächlichen Ergebnisse. Evidence: `9240732b`, 659/659 native Testidentitäten, 24.614 Core-Assertions und [vier grüne CI-Jobs](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/46250708660); Originalexporte und zwei historische Herkunftsbelege geprüft. [Prüfumfang und Abschlussreadback](docs/evidence/backlog-20261129/acceptance.md).
+
 - 2026-11-29 [#70 / Mühlenpfad] Nach der leeren Lagerstätte führt der markierte Pfad von der Mühle nach Aschengrenze. Der gebuchte Vorratsentscheid bleibt nach dem Laden erhalten. Auf `d791b37` bestanden 23.910 Core-Prüfungen, 70 Preflights und 3/3 Unity-PlayMode-Fälle. [Nachweise](docs/evidence/quality-sky-20261116/logbook-handoff.md).
 
 - 2026-11-29 [#155 / PR #163] Widerlegte Berichte geben nur den unmittelbar verdrängten Beleg frei. Bereits vergessene Belege bleiben auch nach dem Laden unabrufbar. Auf `2e3a986` bestanden 23.895 Core-Prüfungen und 70 Preflights. Mit #164 zusammen bestanden 4/4 Unity-PlayMode-Fälle. [Evidenz](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/pull/163).

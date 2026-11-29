@@ -159,13 +159,13 @@ namespace AreArpg.Core
             string legacy=body+"|"+HashText(body).ToString("X16",CultureInfo.InvariantCulture);
             return "AC16|"+Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(legacy))+"|"+Equipment.Token();
         }
-        private static bool TryLoadEquipment(string saved,WeaponMasteryState restoring,out CharacterProgression progress)
+        private static bool TryLoadEquipment(string saved,WeaponMasteryState restoring,out CharacterProgression progress, BorderlandMaps borderland = null)
         {
             progress=null;var f=saved.Split('|');if(f.Length!=4||f[0]!="AC16"||f[3]!=HashText(string.Join("|",f,0,3)).ToString("X16",CultureInfo.InvariantCulture))return false;
             string inner;
             try { var bytes=Convert.FromBase64String(f[1]);if(Convert.ToBase64String(bytes)!=f[1])return false;inner=new System.Text.UTF8Encoding(false,true).GetString(bytes); }
             catch(FormatException){return false;}catch(System.Text.DecoderFallbackException){return false;}
-            if(inner.StartsWith("AC16|",StringComparison.Ordinal)||inner.StartsWith("AC17|",StringComparison.Ordinal)||inner.StartsWith("AC18|",StringComparison.Ordinal)||inner.StartsWith("AC19|",StringComparison.Ordinal)||!TryLoadRestoring(inner,restoring,out var p,insideEquipment: true)||!WeaponEquipment.TryRead(f[2],p,out var equipment))return false;
+            if(inner.StartsWith("AC16|",StringComparison.Ordinal)||inner.StartsWith("AC17|",StringComparison.Ordinal)||inner.StartsWith("AC18|",StringComparison.Ordinal)||inner.StartsWith("AC19|",StringComparison.Ordinal)||!TryLoadRestoring(inner,restoring,out var p,insideEquipment: true, borderland: borderland)||!WeaponEquipment.TryRead(f[2],p,out var equipment))return false;
             p.Equipment=equipment;progress=p;return true;
         }
     }

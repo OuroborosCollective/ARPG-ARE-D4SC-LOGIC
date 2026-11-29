@@ -135,6 +135,28 @@ internal static class AschbeterTests
         var swing = hunt.ActivateSkill(0);
         hunt.Step();
         check(swing.Activated && h.LastSwing == AschbeterSwing.Fatal && h.Mode == AschbeterMode.Fall, "aschbeter-swing-from-behind-is-fatal");
+        // The fatal flank has already committed. Loading a v2 profile during the fall must
+        // keep this lethal wound, settle one reward and preserve that receipt until pickup.
+        var fallCheckpoint = Court(97, false);
+        if (!ApproachFlank(fallCheckpoint) || !fallCheckpoint.ActivateSkill(0).Activated) throw new Exception("Checkpoint flank not reached");
+        fallCheckpoint.Step();
+        fallCheckpoint.Progression.UseCombatV2();
+        ArenaSimulation ReloadCourt(ArenaSimulation world)
+        {
+            if (!CharacterProgression.TryLoad(world.SaveHealthCheckpoint(), out var loaded)) throw new Exception("Court checkpoint rejected");
+            var restored = new ArenaSimulation(97, loaded, 1, LootCatalog.Version1);
+            if (!restored.ResumeHealthCheckpoint()) throw new Exception("Court health restore rejected");
+            return restored;
+        }
+        var afterFall = ReloadCourt(fallCheckpoint);
+        check(afterFall.ActionKind == CombatActionKind.None && afterFall.Aschbeter.Stamina == 0 &&
+            afterFall.GroundLoot.Count == 0, "health-checkpoint-court-keeps-committed-fatal-wound");
+        afterFall.Step(); afterFall.Step();
+        check(afterFall.Progression.AschbeterFallen && afterFall.Kills == 1 && afterFall.GroundLoot.Count == 1,
+            "health-checkpoint-court-settles-one-defeat");
+        var afterDrop = ReloadCourt(afterFall);
+        check(afterDrop.Aschbeter == null && afterDrop.Kills == 1 && afterDrop.GroundLoot.Count == 1 &&
+            afterDrop.GroundLoot[0].Item.InstanceId == afterFall.GroundLoot[0].Item.InstanceId, "health-checkpoint-court-keeps-pending-receipt");
         WaitFor(hunt, () => h.IsDead, 20);
         check(h.IsDead && hunt.Progression.AschbeterFallen && hunt.Kills == kills + 1 && hunt.GroundLoot.Count == loot + 1 &&
             hunt.GroundLoot[hunt.GroundLoot.Count - 1].Zmm == h.Zmm, "aschbeter-falls-and-drops-loot");

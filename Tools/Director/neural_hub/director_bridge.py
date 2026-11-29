@@ -99,7 +99,13 @@ def verify_workspace_readback(data, expected_sha, expected_root):
     return expected_sha
 
 
-def parse_probe_output(stdout, expected_sha, department, issue_digest):
+def expected_snapshot_id(source_sha, architecture_sha256, catalog_sha256):
+    # Wire format shared with readSnapshot in advisory.mjs.
+    identity = [source_sha, architecture_sha256, catalog_sha256, "6000.6.8f1"]
+    return hashlib.sha256(json.dumps(identity, separators=(",", ":")).encode("ascii")).hexdigest()
+
+
+def parse_probe_output(stdout, expected_sha, department, issue_digest, snapshot_id):
     if not SHA.fullmatch(expected_sha) or not DEPARTMENT.fullmatch(department) or not SHA256.fullmatch(issue_digest):
         raise ValueError("INVALID_EXPECTATION")
     if not isinstance(stdout, str) or len(stdout.encode("utf-8")) > MAX_OUTPUT_BYTES:
@@ -114,14 +120,16 @@ def parse_probe_output(stdout, expected_sha, department, issue_digest):
                 "department": department, "issueDigest": issue_digest}
     if not isinstance(data, dict) or any(data.get(k) != v for k, v in required.items()):
         raise ValueError("PROBE_CONTRACT_MISMATCH")
-    if not SHA256.fullmatch(data.get("snapshotId", "")) or data.get("advisorStatus") not in ("PROPOSE", "ABSTAIN"):
+    if not SHA256.fullmatch(snapshot_id) or data.get("snapshotId") != snapshot_id:
+        raise ValueError("SNAPSHOT_DIGEST_MISMATCH")
+    if data.get("advisorStatus") not in ("PROPOSE", "ABSTAIN"):
         raise ValueError("INVALID_PROBE_SNAPSHOT")
     if data.get("advisorStatus") == "ABSTAIN" and data.get("proposal") is not None:
         raise ValueError("UNSUPPORTED_PROPOSAL")
     return data
 
 
-def checked(command, timeout=30, max_bytes=MAX_OUTPUT_BYTES):
+def checked(command, timeout=30, max_bytes=MAX_OUTPUT_BYTES, *, raw=False):
     """Drain both child streams under strict byte/time limits; kill the whole group on failure."""
     if not isinstance(max_bytes, int) or max_bytes < 1 or timeout <= 0:
         raise ValueError("INVALID_COMMAND_LIMITS")
@@ -159,7 +167,8 @@ def checked(command, timeout=30, max_bytes=MAX_OUTPUT_BYTES):
                 process.wait(timeout=remaining)
                 if process.returncode != 0:
                     raise RuntimeError("COMMAND_FAILED:" + command[0] + ":" + str(process.returncode))
-                return bytes(buffers[process.stdout]).decode("utf-8", "strict").strip()
+                output = bytes(buffers[process.stdout])
+                return output if raw else output.decode("utf-8", "strict").strip()
             except BaseException:
                 # start_new_session isolates the Docker CLI and any inherited child pipes.
                 try:
@@ -172,6 +181,11 @@ def checked(command, timeout=30, max_bytes=MAX_OUTPUT_BYTES):
                     process.kill()
                     process.wait()
                 raise
+
+
+def source_blob_digest(checkout, revision, filename):
+    content = checked(["git", "-C", str(checkout), "cat-file", "blob", revision + ":" + filename], raw=True)
+    return hashlib.sha256(content).hexdigest()
 
 
 def cleanup_probe_container(name):
@@ -233,9 +247,9 @@ def main(argv=None):
     if actual_image != a.image_id:
         raise ValueError("DOCKER_IMAGE_DRIFT")
     source_hashes = {
-        "ASHEN_ARCHITECTURE_SHA256": hashlib.sha256((path / "docs/ARCHITECTURE.md").read_bytes()).hexdigest(),
-        "ASHEN_CATALOG_SHA256": hashlib.sha256((path / "Tools/Director/neural_catalog.json").read_bytes()).hexdigest(),
-        "ASHEN_SOURCES_SHA256": hashlib.sha256((path / "Tools/Director/neural_hub/upstream_sources.json").read_bytes()).hexdigest(),
+        "ASHEN_ARCHITECTURE_SHA256": source_blob_digest(path, a.source_sha, "docs/ARCHITECTURE.md"),
+        "ASHEN_CATALOG_SHA256": source_blob_digest(path, a.source_sha, "Tools/Director/neural_catalog.json"),
+        "ASHEN_SOURCES_SHA256": source_blob_digest(path, a.source_sha, "Tools/Director/neural_hub/upstream_sources.json"),
     }
     container_name = "ashen-neural-probe-" + secrets.token_hex(12)
     cmd = ["docker", "run", "--rm", "--name", container_name,
@@ -253,7 +267,9 @@ def main(argv=None):
         output = checked(cmd, timeout=45)
     finally:
         cleanup_probe_container(container_name)
-    result = parse_probe_output(output, a.source_sha, a.department, digest)
+    snapshot_id = expected_snapshot_id(a.source_sha, source_hashes["ASHEN_ARCHITECTURE_SHA256"],
+                                       source_hashes["ASHEN_CATALOG_SHA256"])
+    result = parse_probe_output(output, a.source_sha, a.department, digest, snapshot_id)
     # Independent second read after the tool call; no source or Unity mutation.
     reread = checked(["runuser", "-u", "unityarpg", "--", sys.executable, str(DIRECTOR),
                       "--config", str(CONFIG), ALLOWED_ACTION], timeout=25)

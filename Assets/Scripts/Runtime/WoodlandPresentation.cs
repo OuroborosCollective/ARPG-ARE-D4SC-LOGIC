@@ -25,6 +25,7 @@ namespace AreArpg.UnityClient
         {
             if (_game.ChapterId == 2) return EmberSurfaceHeight(x, z);
             long xMm = (long)(x * 1000), zMm = (long)(z * 1000);
+            if (_game.RegionalMap != null) return BorderlandMaps.HeightMm(_game.RegionalMap, xMm, zMm) / 1000f;
             if (_game.InKilnYard) return KilnLayout.HeightMm(xMm, zMm) / 1000f;
             if (_game.InCourt) return CourtLayout.HeightMm(xMm, zMm) / 1000f;
             if (_game.InJourney) return _game.JourneyGeometry.HeightMm(xMm, zMm) / 1000f;

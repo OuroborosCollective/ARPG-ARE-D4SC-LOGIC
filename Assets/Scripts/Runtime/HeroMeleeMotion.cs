@@ -114,7 +114,8 @@ namespace AreArpg.UnityClient
         internal void Project(ArenaSimulation w, float fraction, bool moving, bool paused)
         {
             var form = StandingMeleeChain.Form(w.Progression.Equipment);
-            if (!w.CombatV2 || w.GameOver || form == MeleeForm.None) { _weight = 0; _swing = false; return; }
+            // Imported greatsword clips own both hands throughout their four-stroke chain.
+            if (!w.CombatV2 || w.GameOver || form == MeleeForm.None || form == MeleeForm.Greatsword) { _weight = 0; _swing = false; return; }
             if (paused) return;
             if (_sequence != w.ActionSequence || form != _form) _swing = false;
             var state = _rig.GetCurrentAnimatorStateInfo(0);

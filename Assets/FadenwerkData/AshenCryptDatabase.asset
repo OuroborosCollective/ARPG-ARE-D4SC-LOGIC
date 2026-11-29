@@ -47,6 +47,31 @@ MonoBehaviour:
     offerText: 
     progressText: 
     completeText: 
+  - id: ashen.nordwechsel
+    title: Der Nordwechsel
+    description: Ilyans Frachtspur führt vom westlichen Nordbogen in die Glutklamm.
+    giverNpcId: ilyan
+    turnInNpcId:
+    requiredLevel: 1
+    repeatable: 0
+    prerequisiteQuestIds: []
+    objectives:
+    - type: custom
+      targetId: ashen.nordwechsel.warden
+      count: 1
+      text: "Glutklamm: Besiege den Ember Warden und seine Wächter."
+    - type: custom
+      targetId: ashen.nordwechsel.loot
+      count: 1
+      text: "Sichere die zurückgelassene Beute in der Glutklamm."
+    - type: custom
+      targetId: ashen.nordwechsel.descent
+      count: 1
+      text: "Folge dem nördlichen Ausgang in die nächste Tiefe."
+    rewardKitId:
+    offerText:
+    progressText:
+    completeText:
   dialogues:
   - id: ashen.hunger.actions
     title: "Ilyan / M\xFChle \u2013 gebundene Handlungen"

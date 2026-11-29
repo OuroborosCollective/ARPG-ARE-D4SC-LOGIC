@@ -215,6 +215,101 @@ namespace AreArpg.EditMode.Tests
             }
         }
 
+        const string SmithyBucketName = "Armory_QuenchBucket";
+        const string SmithyBucketSource = "Assets/Daniel Mistage/Stylized Fantasy Armory/Prefabs/Decorative Props/Bucket/Bucket Parts/Bucket.001.prefab";
+        const string SmithyBucketMaterial = "Assets/PrivateArt/StoreIntake/SmithyBucket.mat";
+
+        static void AssertOriginalSmithyBucket(GameObject room, Transform bucket)
+        {
+            Assert.AreEqual("RoomSmithy", room.name, "Only the smithy carries this decoration");
+            Assert.AreSame(room.transform, bucket.parent, "The original mesh is a flat, direct room child");
+            Assert.AreEqual(1, room.GetComponentsInChildren<Transform>(true).Count(t => t.name == SmithyBucketName));
+            Assert.AreEqual(0, bucket.childCount);
+            Assert.IsTrue(bucket.GetComponents<Component>().All(c => c is Transform || c is MeshFilter || c is MeshRenderer),
+                "The decoration has no behaviour, physics, animation or hidden component");
+            var source = AssetDatabase.LoadAssetAtPath<GameObject>(SmithyBucketSource);
+            Assert.IsNotNull(source, "The installed decoration must retain its exact original source");
+            var filters = source.GetComponentsInChildren<MeshFilter>(true);
+            Assert.AreEqual(1, filters.Length);
+            Assert.IsNotNull(filters[0].sharedMesh);
+            var filter = bucket.GetComponent<MeshFilter>();
+            Assert.IsNotNull(filter);
+            Assert.AreSame(filters[0].sharedMesh, filter.sharedMesh, "No substitute or duplicated mesh");
+            Mesh mesh = filter.sharedMesh;
+            Assert.IsFalse(mesh.isReadable, "The decoration also retains no CPU mesh copy");
+            var renderer = bucket.GetComponent<MeshRenderer>();
+            Assert.IsNotNull(renderer);
+            Assert.AreEqual(1, renderer.sharedMaterials.Length);
+            Material material = renderer.sharedMaterial;
+            Assert.IsNotNull(material);
+            Assert.AreEqual(SmithyBucketMaterial, AssetDatabase.GetAssetPath(material));
+            Assert.AreEqual("Universal Render Pipeline/Lit", material.shader.name);
+            Assert.IsNull(material.GetTexture("_BaseMap"), "The owner-authored bucket uses its plain colour");
+            // Serialized material floats may differ by an ULP; verify every authored channel without rounding.
+            Color colour = material.GetColor("_BaseColor");
+            Assert.AreEqual(.20f, colour.r, 1e-6f, "The owner-authored red channel");
+            Assert.AreEqual(.16f, colour.g, 1e-6f, "The owner-authored green channel");
+            Assert.AreEqual(.13f, colour.b, 1e-6f, "The owner-authored blue channel");
+            Assert.AreEqual(1f, colour.a, 1e-6f, "The owner-authored alpha channel");
+            Assert.AreEqual(.24f, material.GetFloat("_Metallic"), .0001f);
+            Assert.AreEqual(.20f, material.GetFloat("_Smoothness"), .0001f);
+            Bounds bounds = mesh.bounds;
+            float scale = .48f / Mathf.Max(bounds.size.x, bounds.size.y, bounds.size.z);
+            Assert.Less(Vector3.Distance(Vector3.one * scale, bucket.localScale), .0001f);
+            Assert.Less(Quaternion.Angle(Quaternion.identity, bucket.localRotation), .001f);
+            Vector3 expected = new Vector3(-2.9f - bounds.center.x * scale, -bounds.min.y * scale, 2.8f - bounds.center.z * scale);
+            Assert.Less(Vector3.Distance(expected, bucket.localPosition), .0001f);
+            Assert.AreEqual(0f, bucket.localPosition.y + bounds.min.y * scale, .0001f, "The original mesh stands on the room floor");
+            Assert.LessOrEqual(Mathf.Max(bounds.size.x, bounds.size.y, bounds.size.z) * scale, .4801f);
+        }
+
+        static Type SmithyDecorationBuilder()
+        {
+            Type type = AppDomain.CurrentDomain.GetAssemblies()
+                .Select(a => a.GetType("AreArpg.EditorTools.VillageSmithyDecoration")).FirstOrDefault(t => t != null);
+            Assert.IsNotNull(type, "The normal workplace builder must reproduce the owner-imported decoration");
+            return type;
+        }
+
+        [Test]
+        public void SmithyDecorationReusesItsOriginalMeshWithoutDuplicatesOrOtherRooms()
+        {
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(SmithyBucketSource) == null) Assert.Ignore(NotInstalled);
+            var build = SmithyDecorationBuilder().GetMethod("AddIfInstalled", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
+            Assert.IsNotNull(build);
+            var room = new GameObject("RoomSmithy");
+            var other = new GameObject("RoomBarn");
+            try
+            {
+                Assert.IsTrue((bool)build.Invoke(null, new object[] { room }));
+                Transform bucket = room.transform.Find(SmithyBucketName);
+                Assert.IsNotNull(bucket);
+                AssertOriginalSmithyBucket(room, bucket);
+                Material material = bucket.GetComponent<MeshRenderer>().sharedMaterial;
+                Assert.IsFalse((bool)build.Invoke(null, new object[] { room }), "Repeating the preparation preserves existing art");
+                Assert.AreSame(bucket, room.transform.Find(SmithyBucketName));
+                Assert.AreSame(material, bucket.GetComponent<MeshRenderer>().sharedMaterial);
+                AssertOriginalSmithyBucket(room, bucket);
+                Assert.IsFalse((bool)build.Invoke(null, new object[] { other }));
+                Assert.AreEqual(0, other.transform.childCount, "The smithy's decoration never leaks into another room");
+            }
+            finally { UnityEngine.Object.DestroyImmediate(room); UnityEngine.Object.DestroyImmediate(other); }
+        }
+
+        [Test]
+        public void MissingAssetPreparationPreservesTheExistingSmithyDecorationBytes()
+        {
+            const string path = "Assets/Resources/ARE/Visuals/RoomSmithy.prefab";
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (prefab == null || prefab.transform.Find(SmithyBucketName) == null) Assert.Ignore(NotInstalled);
+            AssertOriginalSmithyBucket(prefab, prefab.transform.Find(SmithyBucketName));
+            byte[] before = System.IO.File.ReadAllBytes(path);
+            var build = SmithyDecorationBuilder().GetMethod("BuildMissing", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
+            Assert.IsNotNull(build);
+            build.Invoke(null, null);
+            CollectionAssert.AreEqual(before, System.IO.File.ReadAllBytes(path), "Existing owner authoring stays byte-identical");
+        }
+
         [Test]
         public void PrivateModelsCarryExactlyThePartsTheGameShows()
         {
@@ -228,6 +323,12 @@ namespace AreArpg.EditMode.Tests
                 if (room) Assert.IsTrue(parts.Any(p => p.name == "Shell") && parts.Any(p => p.name == "Furniture"), workplace.Key + " has no shell or no furniture");
                 else Assert.IsTrue(prefab.GetComponent<MeshRenderer>() != null || parts.Any(p => p.name == "Base"), workplace.Key + " has no furniture part");
                 var expected = room ? new HashSet<string> { prefab.name, "Shell", "Furniture" } : new HashSet<string> { prefab.name, "Base" };
+                Transform bucket = prefab.transform.Find(SmithyBucketName);
+                if (workplace.House == VillagePlace.Smithy && bucket != null)
+                {
+                    AssertOriginalSmithyBucket(prefab, bucket);
+                    expected.Add(SmithyBucketName);
+                }
                 // The parts the game switches by name: the three states of the crop, the lamps, the sleepers in the beds.
                 if (workplace.Spot == VillageSpot.Field && !room)
                     foreach (string state in new[] { "Sown", "Grown", "Ripe" })
@@ -328,11 +429,16 @@ namespace AreArpg.EditMode.Tests
                 foreach (MeshRenderer renderer in prefab.GetComponentsInChildren<MeshRenderer>(true))
                 {
                     Assert.AreEqual(1, renderer.sharedMaterials.Length);
-                    if (shared == null) shared = renderer.sharedMaterial;
-                    Assert.AreSame(shared, renderer.sharedMaterial, "All workplaces draw with one material");
+                    if (workplace.House == VillagePlace.Smithy && renderer.name == SmithyBucketName)
+                        AssertOriginalSmithyBucket(prefab, renderer.transform);
+                    else
+                    {
+                        if (shared == null) shared = renderer.sharedMaterial;
+                        Assert.AreSame(shared, renderer.sharedMaterial, "All base workplaces draw with one material");
+                    }
                     Mesh mesh = renderer.GetComponent<MeshFilter>().sharedMesh;
                     Assert.IsNotNull(mesh);
-                    triangles += (int)(mesh.GetIndexCount(0) / 3);
+                    for (int sub = 0; sub < mesh.subMeshCount; sub++) triangles += (int)(mesh.GetIndexCount(sub) / 3);
                     Assert.IsFalse(mesh.isReadable, "No second copy of the mesh for scripts");
                     if (first) { bounds = renderer.bounds; first = false; } else bounds.Encapsulate(renderer.bounds);
                 }

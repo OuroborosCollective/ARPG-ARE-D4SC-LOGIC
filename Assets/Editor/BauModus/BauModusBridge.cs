@@ -66,12 +66,13 @@ public static class BauModusBridge
     [Serializable] class LayoutDto
     {
         public bool ok = true;
-        public string error = "", area = "", message = "";
+        public string error = "", area = "", message = "", previewCondition = "";
         public int revision;
         public bool canUndo;
         public BuildPiece[] pieces;
         public string[] ids;
         public LiveDto live;
+        public RoadsideVisualRecipe.Overlay overlay;
         public ReservedDto[] reserved;
     }
     [Serializable] class GhostDto { public bool ok = true, shown; public string mode = ""; }
@@ -107,6 +108,13 @@ public static class BauModusBridge
         switch (path)
         {
             case "preview": return Preview(q);
+            case "condition/preview":
+                var current = BauModusStore.Load(q.area);
+                if (q.revision != current.revision) return Conflict(current);
+                var projection = BauModusPreview.PreviewCondition(current, q.key);
+                var previewReply = LayoutReply(current, null, "");
+                previewReply.overlay = projection;
+                return Json(previewReply);
             case "ghost": return Ghost(q);
             case "focus": Focus(q.x, q.z, q.view, 26f); return Json(new GhostDto { shown = true, mode = Mode() });
             case "map/render": return MapRender(q);
@@ -207,6 +215,7 @@ public static class BauModusBridge
         var reply = new LayoutDto
         {
             area = data.area, revision = data.revision, pieces = data.pieces.ToArray(), message = message ?? "",
+            previewCondition = BauModusPreview.VisibleCondition(data.area),
             canUndo = BauModusStore.CanUndo(data), live = live ?? CurrentLive(data)
         };
         if (data.area == "aschengrenze")

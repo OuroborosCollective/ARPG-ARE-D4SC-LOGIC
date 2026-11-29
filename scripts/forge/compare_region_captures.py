@@ -1,0 +1,149 @@
+"""Compare private camera captures produced by RegionalJourneyReview (Python 3 + Pillow)."""
+import argparse
+import hashlib
+import io
+import json
+import math
+import re
+import tempfile
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+from PIL import Image, ImageChops, ImageDraw
+
+
+LANDMARKS = "AschepassLandmarksFollowTheRealChapterJourney"
+STORE = "AschepassStoreAndCryptFollowTheSavedInvestigation"
+CASES = dict.fromkeys(("krypta", "aschengrenze", "aschestrasse", "muehle"), LANDMARKS)
+CASES.update(dict.fromkeys(("speicher", "verborgene-krypta"), STORE))
+PNG_FIELDS = {"Spielkamera": "gameCameraPngSha256", "Detail": "detailPngSha256", "Bestand": "baselinePngSha256"}
+CONFIG = ("area", "placement", "unity", "device", "renderApi", "renderPipeline", "qualityLevel", "colorSpace",
+          "scenePath", "sceneGuid", "simulationTick", "socialClockTick", "core", "width", "height",
+          "detailCameraPosition", "detailCameraRotation", "detailCameraFov", "lighting", "lodBias", "x", "y", "z")
+
+
+def sha256(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def read_case(xml, area, marker):
+    data = xml.read_bytes()
+    name = "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests." + CASES[area]
+    cases = [case for case in ET.fromstring(data).iter("test-case") if case.get("fullname") == name]
+    if len(cases) != 1 or cases[0].get("result") != "Passed":
+        raise ValueError(f"Expected one passed {name} in {xml}")
+    if marker not in (cases[0].findtext("output") or "").splitlines():
+        raise ValueError(f"Native test output does not bind this manifest: {xml}")
+    return {"xmlSha256": sha256(data), "case": name}
+
+
+def difference(left, right):
+    """Mirror the capture's max absolute RGB delta > 10 test."""
+    rgb = ImageChops.difference(left, right)
+    r, g, b = rgb.split()
+    peak = ImageChops.lighter(ImageChops.lighter(r, g), b)
+    mask = peak.point(lambda v: 255 if v > 10 else 0)
+    return mask, mask.histogram()[255]
+
+
+def load_capture(directory, area, identity, xml):
+    if not re.fullmatch(r"[0-9a-f]{40}:[0-9a-f]{64}", identity):
+        raise ValueError("Expected a full Git SHA and source-diff SHA256, separated by ':'")
+    data = (directory / f"{area}.json").read_bytes()
+    note = json.loads(data)
+    if note.get("sourceIdentity") != identity or note.get("area") != area:
+        raise ValueError(f"Capture does not match requested revision and area: {directory}")
+    digest = sha256(data)
+    receipt = read_case(xml, area, f"ASHEN_REGION_NOTE {area} {identity} {digest}")
+    config = {key: note[key] for key in CONFIG}
+    if (config["width"], config["height"]) != (960, 600) or note["pixels"] != 960 * 600:
+        raise ValueError("Capture dimensions differ from the native regional camera contract")
+    for field in ("unity", "placement", "device", "renderApi", "renderPipeline", "qualityLevel", "colorSpace"):
+        if not isinstance(config[field], str) or not config[field].strip():
+            raise ValueError(f"Missing native capture condition: {field}")
+    for field, axes in (("detailCameraPosition", "xyz"), ("detailCameraRotation", "xyzw")):
+        coords = config[field]
+        if set(coords) != set(axes) or not all(math.isfinite(coords[a]) for a in axes):
+            raise ValueError(f"Invalid native camera {field}")
+    if not 0 < config["detailCameraFov"] < 180 or not re.fullmatch(r"[0-9a-fA-F]{16}", config["core"]):
+        raise ValueError("Invalid native camera or world identity")
+    if not all(re.fullmatch(r"[0-9]+", config[k]) for k in ("simulationTick", "socialClockTick")):
+        raise ValueError("Missing native clock")
+    light_fields = {"ambientMode", "fogMode", "fogEnabled", "sunEnabled", "ambientLight", "fogColor", "sunColor",
+                    "ambientIntensity", "fogDensity", "fogStart", "fogEnd", "sunIntensity", "sunRotation"}
+    if set(config["lighting"]) != light_fields or not math.isfinite(config["lodBias"]) or config["lodBias"] <= 0:
+        raise ValueError("Missing lighting or LOD readback")
+    if type(note["playModeFrame"]) is not int or note["playModeFrame"] < 0:
+        raise ValueError("Missing native frame readback")
+    images = {}
+    for view, field in PNG_FIELDS.items():
+        png = (directory / f"{area}-{view}.png").read_bytes()
+        if sha256(png) != note[field]:
+            raise ValueError(f"{area}-{view}.png digest mismatch")
+        with Image.open(io.BytesIO(png)) as image:
+            if image.format != "PNG" or image.mode != "RGB" or image.size != (960, 600):
+                raise ValueError(f"Unexpected Unity RGB24 PNG: {view}")
+            images[view] = image.copy()
+    _, count = difference(images["Detail"], images["Bestand"])
+    if count != note["changed"]:
+        raise ValueError(f"Native detail-on/off pixel count disagrees in {directory}")
+    receipt.update(sourceIdentity=identity, manifestSha256=digest, playModeFrame=note["playModeFrame"], images={k: note[v] for k, v in PNG_FIELDS.items()},
+                   detailOnOffChangedPixels=count, sameViewRepeatChangedPixels=note["repeated"])
+    return config, receipt, images["Detail"]
+
+
+def compare(before, after, area, before_source, after_source, before_xml, after_xml, output, roi=None):
+    a, first, left = load_capture(before, area, before_source, before_xml)
+    b, second, right = load_capture(after, area, after_source, after_xml)
+    mismatch = [field for field in CONFIG if a[field] != b[field]]
+    if mismatch:
+        raise ValueError("Capture conditions differ: " + ", ".join(mismatch))
+    if first["manifestSha256"] == second["manifestSha256"] and first["xmlSha256"] == second["xmlSha256"]:
+        raise ValueError("Both arguments refer to the same capture")
+    x, y, w, h = roi or (0, 0, left.width, left.height)
+    if x < 0 or y < 0 or w < 1 or h < 1 or x + w > left.width or y + h > left.height:
+        raise ValueError("ROI outside the captured image")
+    box = (x, y, x + w, y + h)
+    left, right = left.crop(box), right.crop(box)
+    mask, changed = difference(left, right)
+    panel_width = max(w, 180)
+    sheet = Image.new("RGB", (panel_width * 3, h + 30))
+    labels = (f"Before {before_source[:12]}", f"After {after_source[:12]}", "Pixels with RGB delta > 10")
+    for i, (image, label) in enumerate(zip((left, right, mask), labels)):
+        sheet.paste(image, (panel_width * i, 30))
+        ImageDraw.Draw(sheet).text((panel_width * i + 2, 7), label, fill="white")
+    if output.exists():
+        raise ValueError(f"Choose a new output directory: {output}")
+    with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
+        result = Path(tmp) / "comparison"
+        result.mkdir()
+        picture = result / "comparison.png"
+        sheet.save(picture)
+        report = {"schema": "ashen.region-camera-diff.v1", "visualReview": "PENDING", "captureConfig": a,
+                  "before": first, "after": second, "view": "Detail", "roiTopLeftXYWH": [x, y, w, h],
+                  "changedPixels": changed, "comparedPixels": w * h, "maxChannelDeltaThreshold": 10,
+                  "sheetSha256": sha256(picture.read_bytes())}
+        (result / "comparison.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        result.rename(output)
+    return report
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("area", choices=CASES)
+    parser.add_argument("before", type=Path)
+    parser.add_argument("after", type=Path)
+    for which in ("before", "after"):
+        parser.add_argument(f"--{which}-source", required=True, metavar="GIT_SHA:DIFF_SHA256")
+        parser.add_argument(f"--{which}-xml", type=Path, required=True)
+    parser.add_argument("--roi", type=int, nargs=4, metavar=("X", "Y", "WIDTH", "HEIGHT"))
+    parser.add_argument("--output", type=Path, required=True, help="new directory for the private images and report")
+    try:
+        result = compare(**vars(parser.parse_args()))
+    except (KeyError, TypeError, ValueError, OSError, ET.ParseError) as exc:
+        parser.exit(1, f"Region comparison failed: {exc}\n")
+    print(f"{result['changedPixels']}/{result['comparedPixels']} pixels changed. Visual review pending.")
+
+
+if __name__ == "__main__":
+    main()

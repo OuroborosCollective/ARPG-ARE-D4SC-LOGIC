@@ -62,7 +62,8 @@ namespace AreArpg.PlayMode.Tests
             queue.Enqueue(0);TickOnce();animator.Update(.05f);
             Assert.AreNotEqual(attackState,animator.GetCurrentAnimatorStateInfo(0).shortNameHash,
                 "An out-of-range rejected bow attack must not animate");
-            var target=Game.Monsters[0];target.Xmm=Game.PlayerXmm+1400;target.Zmm=Game.PlayerZmm;target.Health=1000;target.MaxHealth=1000;
+            var target=Game.Monsters[0];target.Xmm=Game.PlayerXmm+1400;target.Zmm=Game.PlayerZmm;
+            int healthBeforeShot=target.Health;Assert.Greater(healthBeforeShot,0);
             queue.Enqueue(0);TickOnce();
             // Combat v2 winds a shot up for a few ticks before it lands; the old combat hits in the first tick. The shot's
             // animation starts with the accepted action, so the animator is left alone until this shot has landed or missed.
@@ -70,15 +71,15 @@ namespace AreArpg.PlayMode.Tests
             const int maximumShots = 13;
             for (int shotNumber = 1; shotNumber <= maximumShots; shotNumber++)
             {
-                for(int tick=0;tick<10&&target.Health==1000;tick++)TickOnce();
-                if (target.Health < 1000 || shotNumber == maximumShots) break;
+                for(int tick=0;tick<10&&target.Health==healthBeforeShot;tick++)TickOnce();
+                if (target.Health < healthBeforeShot || shotNumber == maximumShots) break;
                 for(int wait=0;wait<12&&Game.Cooldowns[0]>0;wait++)TickOnce();
                 yield return new WaitForSeconds(.6f); // real time between two shots, as in play; hero actions are spaced in real time
                 target.Xmm=Game.PlayerXmm+1400;target.Zmm=Game.PlayerZmm;
                 animator.ResetTrigger("Melee");animator.Play(idleState,0,0);animator.Update(0);
                 queue.Enqueue(0);TickOnce();
             }
-            Assert.Less(target.Health,1000,"The actual equipped bow must land a Core hit before presentation is inspected");
+            Assert.Less(target.Health,healthBeforeShot,"The actual equipped bow must land a Core hit before presentation is inspected");
             animator.Update(0);
             Assert.IsTrue(animator.GetCurrentAnimatorStateInfo(0).shortNameHash==attackState||
                 animator.IsInTransition(0)&&animator.GetNextAnimatorStateInfo(0).shortNameHash==attackState,
@@ -169,14 +170,28 @@ namespace AreArpg.PlayMode.Tests
             Assert.IsTrue(bowVisual==null,"Inventory switching must remove the old left-hand bow");
             Assert.IsTrue(CharacterProgression.TryLoad(PlayerPrefs.GetString(_keys[0]),out var saved));
             Assert.AreEqual(p.Equipment.Weapon.Definition.Id,saved.Equipment.Weapon.Definition.Id);
+            Assert.IsTrue(saved.TryGetSection("combat.health",out _),"Inventory equip must persist the actual bow damage");
+            var resumed=new ArenaSimulation(saved.HealthCheckpointSeedOr(0),saved,Game.CryptDepth);
+            Assert.IsTrue(resumed.ResumeHealthCheckpoint(),"The inventory checkpoint must restore against the canonical roster");
+            Assert.AreEqual(Game.PlayerHealth,resumed.PlayerHealth);
+            CollectionAssert.AreEqual(Game.Monsters.Select(enemy=>enemy.Id).ToArray(),resumed.Monsters.Select(enemy=>enemy.Id).ToArray());
+            CollectionAssert.AreEqual(Game.Monsters.Select(enemy=>enemy.Health).ToArray(),resumed.Monsters.Select(enemy=>enemy.Health).ToArray());
+            CollectionAssert.AreEqual(Game.Monsters.Select(enemy=>enemy.MaxHealth).ToArray(),resumed.Monsters.Select(enemy=>enemy.MaxHealth).ToArray());
+            CollectionAssert.AreEqual(Game.Monsters.Select(enemy=>enemy.IsDead).ToArray(),resumed.Monsters.Select(enemy=>enemy.IsDead).ToArray());
+            CollectionAssert.AreEqual(Game.Monsters.Select(enemy=>enemy.LootGranted).ToArray(),resumed.Monsters.Select(enemy=>enemy.LootGranted).ToArray());
+            Assert.AreEqual(Game.Kills,resumed.Kills);Assert.AreEqual(p.LifetimeKills,resumed.Progression.LifetimeKills);
+            CollectionAssert.AreEqual(Game.GroundLoot.Select(drop=>drop.Id).ToArray(),resumed.GroundLoot.Select(drop=>drop.Id).ToArray());
             foreach(var enemy in Game.Monsters){enemy.Xmm=20000;enemy.Zmm=20000;}
             // Clear the real bow cooldown through scheduled Core ticks before checking the next accepted melee strike.
             for(int i=0;i<10;i++)TickOnce();
-            target.Xmm=Game.PlayerXmm+1000;target.Zmm=Game.PlayerZmm;target.Health=1000;
+            var meleeTarget=Game.Monsters.FirstOrDefault(enemy=>enemy.Id!=target.Id&&!enemy.IsDead);
+            Assert.IsNotNull(meleeTarget,"Melee uses another living crypt enemy; a bow kill must not be revived");
+            meleeTarget.Xmm=Game.PlayerXmm+1000;meleeTarget.Zmm=Game.PlayerZmm;
+            int healthBeforeMelee=meleeTarget.Health;
             animator.ResetTrigger("Melee");animator.SetFloat("MoveMagnitude",0);animator.Play(idleState,0,0);animator.Update(0);
             queue.Enqueue(0);TickOnce();
-            for(int tick=0;tick<8&&target.Health==1000;tick++)TickOnce(); // combat v2 winds the strike up before it lands
-            Assert.Less(target.Health,1000);
+            for(int tick=0;tick<8&&meleeTarget.Health==healthBeforeMelee;tick++)TickOnce(); // combat v2 winds the strike up before it lands
+            Assert.Less(meleeTarget.Health,healthBeforeMelee);
             hash=Game.ComputeWorldHash();save=p.SaveString();
             animator.Update(0);animator.Update(.15f);
             Assert.AreEqual(attackState,animator.GetCurrentAnimatorStateInfo(0).shortNameHash);

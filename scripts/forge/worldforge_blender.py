@@ -54,22 +54,25 @@ def fingerprint(path, copy_to=None):
     return digest.hexdigest(), size
 
 
-def job_key(extension, source_hash, version, recipe_hash):
-    return hashlib.sha256(f"{SCHEMA}/{version}/{recipe_hash}/{extension}/{source_hash}".encode()).hexdigest()
+def job_key(extension, source_hash, version, recipe_hash, ash_license=None):
+    contract = f"{SCHEMA}/{version}/{recipe_hash}/{extension}/{source_hash}"
+    if ash_license is not None:
+        contract += "/ash-pbr.v1/" + valid_id(ash_license)
+    return hashlib.sha256(contract.encode()).hexdigest()
 
 
-def select_recipe(extension, source_hash, key, archive=RECIPES):
+def select_recipe(extension, source_hash, key, archive=RECIPES, ash_license=None):
     # The installer retains root-owned recipe files and matching Blender bundles. A queued
     # input carries no executable code path: its content key identifies the trusted recipe.
     for path in sorted(archive.glob("*/*.py")):
         version = path.parent.name
         if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version) or not re.fullmatch("[0-9a-f]{64}", path.stem):
             continue
-        if job_key(extension, source_hash, version, path.stem) == key:
+        if job_key(extension, source_hash, version, path.stem, ash_license) == key:
             if path.is_symlink() or fingerprint(path)[0] != path.stem:
                 raise ValueError("Installed export recipe checksum mismatch")
             return version, path
-    if job_key(extension, source_hash, VERSION, fingerprint(EXPORTER)[0]) == key:
+    if job_key(extension, source_hash, VERSION, fingerprint(EXPORTER)[0], ash_license) == key:
         return VERSION, EXPORTER
     raise ValueError("No installed export recipe matches this input and job ID")
 
@@ -80,7 +83,7 @@ def valid_id(key):
     return key
 
 
-def submit(root, source):
+def submit(root, source, ash_license=None):
     ext = source.suffix.lower()
     if ext not in FORMATS or not source.is_file():
         raise ValueError("Select a packed .blend or a self-contained .fbx or .glb model")
@@ -91,7 +94,9 @@ def submit(root, source):
             digest, size = fingerprint(source, out)
         if not size:
             raise ValueError("Empty source")
-        key = job_key(ext, digest, VERSION, fingerprint(EXPORTER)[0])
+        key = job_key(ext, digest, VERSION, fingerprint(EXPORTER)[0], ash_license)
+        if ash_license is not None:
+            (job / "ash-license.sha256").write_text(ash_license, encoding="ascii")
         with lock(root, "publish.lock"):
             result = root / "results" / key
             if result.exists() and not result_intact(result):
@@ -156,6 +161,11 @@ def result_intact(output):
         record = json.loads((output / "receipt.json").read_text(encoding="utf-8"))
         if record["schema"] != SCHEMA or record["jobId"] != output.name:
             return False
+        if "materialVariant" in record or "ownerLicenseEvidenceSha256" in record:
+            if (record.get("materialVariant") != "ash-pbr.v1" or record.get("sourceExtension") not in FORMATS
+                    or job_key(record["sourceExtension"], valid_id(record["sourceSha256"]), record["blenderVersion"],
+                               valid_id(record["exporterSha256"]), valid_id(record["ownerLicenseEvidenceSha256"])) != output.name):
+                return False
         files = set()
         for item in record["files"]:
             path = PurePosixPath(item["path"])
@@ -174,7 +184,7 @@ def result_intact(output):
         return False
 
 
-def receipt(output, key, source_hash, version, recipe):
+def receipt(output, key, source_hash, version, recipe, ash_license=None, source_ext=None):
     files = []
     for path in sorted(output.rglob("*")):
         mode = path.lstat().st_mode
@@ -197,7 +207,8 @@ def receipt(output, key, source_hash, version, recipe):
     with (output / "receipt.json").open("x", encoding="utf-8") as handle:
         json.dump({"schema": SCHEMA, "jobId": key, "blenderVersion": version,
                    "exporterSha256": fingerprint(recipe)[0], "sourceSha256": source_hash,
-                   "files": files}, handle, indent=2)
+                   **({"materialVariant": "ash-pbr.v1", "ownerLicenseEvidenceSha256": ash_license, "sourceExtension": source_ext}
+                      if ash_license is not None else {}), "files": files}, handle, indent=2)
         handle.write("\n")
 
 
@@ -240,7 +251,13 @@ def process(root, job):
             raise ValueError("Expected exactly one regular model source")
         source = sources[0]
         source_hash = fingerprint(source)[0]
-        version, recipe = select_recipe(source.suffix, source_hash, key)
+        license_path = job / "ash-license.sha256"
+        ash_license = None
+        if os.path.lexists(license_path):
+            if license_path.is_symlink() or not license_path.is_file() or license_path.stat().st_size != 64:
+                raise ValueError("Invalid material-variant license reference")
+            ash_license = valid_id(license_path.read_text(encoding="ascii"))
+        version, recipe = select_recipe(source.suffix, source_hash, key, ash_license=ash_license)
         # A hard-killed worker cannot quarantine its input. Limit restarts across service invocations.
         for marker in ATTEMPTS:
             try:
@@ -251,9 +268,12 @@ def process(root, job):
         else:
             raise ValueError("Worker interrupted twice; inspect the source and retry this job explicitly")
         with log_path.open("wb") as log:
-            subprocess.run(sandbox(source, output, version, recipe), stdin=subprocess.DEVNULL, stdout=log,
+            command = sandbox(source, output, version, recipe)
+            if ash_license is not None:
+                command.append("ash-pbr.v1")
+            subprocess.run(command, stdin=subprocess.DEVNULL, stdout=log,
                            stderr=subprocess.STDOUT, check=True, timeout=900)
-        receipt(output, key, source_hash, version, recipe)
+        receipt(output, key, source_hash, version, recipe, ash_license, source.suffix)
         with lock(root, "publish.lock"):
             output.rename(root / "results" / key)
     except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
@@ -277,7 +297,9 @@ def process(root, job):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("submit").add_argument("source", type=Path)
+    submission = commands.add_parser("submit")
+    submission.add_argument("source", type=Path)
+    submission.add_argument("--ash-license", type=Path, help="Create an ash PBR variant and bind its owner-supplied license evidence file")
     for name in ("status", "retry"):
         commands.add_parser(name).add_argument("job_id")
     commands.add_parser("drain")
@@ -290,7 +312,13 @@ def main():
         os.setuid(user.pw_uid)
     prepare(ROOT)
     if args.command == "submit":
-        print(submit(ROOT, args.source))
+        ash_license = None
+        if args.ash_license is not None:
+            if (args.ash_license.is_symlink() or not args.ash_license.is_file()
+                    or not 0 < args.ash_license.stat().st_size <= 16 * 1024 * 1024):
+                raise ValueError("Expected a nonempty local license evidence file up to 16 MiB")
+            ash_license = fingerprint(args.ash_license)[0]
+        print(submit(ROOT, args.source, ash_license))
     elif args.command == "status":
         print(json.dumps(status(ROOT, args.job_id), ensure_ascii=False))
     elif args.command == "retry":

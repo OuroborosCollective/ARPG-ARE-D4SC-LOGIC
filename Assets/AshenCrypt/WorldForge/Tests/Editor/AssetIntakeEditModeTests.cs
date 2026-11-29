@@ -415,6 +415,15 @@ namespace AshenCrypt.WorldForge.Tests
             var guids = AssetDatabase.FindAssets("t:GameObject", new[] {"Assets/PrivateArt"});
             Assert.GreaterOrEqual(guids.Length, 791, "Real private asset set required; no fake 791 fixtures");
             var seen = new HashSet<string>(StringComparer.Ordinal);
+            var categories = new Dictionary<string, int[]>(StringComparer.Ordinal);
+            void Observe(string category, bool isCandidate)
+            {
+                if (!categories.TryGetValue(category, out var counts))
+                    categories.Add(category, counts = new int[2]);
+                counts[0]++;
+                if (!isCandidate) counts[1]++;
+            }
+            var runtimeBindings = WFAssetIntakeEvaluator.CollectRuntimeBoundNames();
             var total = 0; var protectedCount = 0; var reviewCount = 0; var candidateCount = 0;
             foreach (string guid in guids)
             {
@@ -422,7 +431,13 @@ namespace AshenCrypt.WorldForge.Tests
                 string path = AssetDatabase.GUIDToAssetPath(guid);
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
                 if (prefab == null) continue;
-                WFAssetIntakeVerdict verdict = WFAssetIntakeEvaluator.Assess(prefab, path);
+                WFAssetIntakeVerdict verdict = WFAssetIntakeEvaluator.Assess(prefab, path, runtimeBindings);
+                bool candidate = verdict.kind == WFAssetIntakeKind.Spawn || verdict.kind == WFAssetIntakeKind.Poi;
+                if (prefab.GetComponentInChildren<Animator>(true) || prefab.GetComponentInChildren<SkinnedMeshRenderer>(true))
+                    Observe("rigged-or-animated", candidate);
+                if (prefab.GetComponentInChildren<ParticleSystem>(true)) Observe("particle-effect", candidate);
+                if (path.StartsWith("Assets/PrivateArt/WoodlandWeapons/", StringComparison.OrdinalIgnoreCase))
+                    Observe("known-weapon-package", candidate);
                 total++;
                 if (verdict.kind == WFAssetIntakeKind.Protected) protectedCount++;
                 if (verdict.kind == WFAssetIntakeKind.ReviewRequired) reviewCount++;
@@ -436,6 +451,15 @@ namespace AshenCrypt.WorldForge.Tests
                 }
             }
             Assert.GreaterOrEqual(total, 791);
+            foreach (var category in new[]{"rigged-or-animated", "particle-effect", "known-weapon-package"})
+            {
+                if (categories.TryGetValue(category, out var count))
+                {
+                    Debug.Log("[WFAssetIntake] " + category + " withheld from decoration: " + count[1] + "/" + count[0]);
+                    Assert.AreEqual(count[0], count[1], category);
+                }
+                else Debug.Log("[WFAssetIntake] " + category + ": no labelled assets in this checkout");
+            }
             Debug.Log("[WFAssetIntake] real assets=" + total + " protected=" + protectedCount +
                 " review=" + reviewCount + " candidates=" + candidateCount +
                 " real coverage=" + (100f * (protectedCount + reviewCount + candidateCount) / total) + "%");

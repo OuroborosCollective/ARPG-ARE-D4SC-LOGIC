@@ -10,9 +10,12 @@ namespace AreArpg.Core
     {
         private readonly ForgedWorldMap[] _maps;
         public ForgedWorldMap Primary { get; }
-        public JourneyMapCatalog(params ForgedWorldMap[] maps)
+        public BorderlandMaps Borderland { get; }
+        public JourneyMapCatalog(params ForgedWorldMap[] maps) : this(null, maps) { }
+        public JourneyMapCatalog(BorderlandMaps borderland, ForgedWorldMap[] maps)
         {
             if(maps==null||maps.Length==0)throw new ArgumentException("Journey needs authored maps");
+            Borderland = borderland;
             _maps=(ForgedWorldMap[])maps.Clone();Primary=_maps[0];
             var hashes=new HashSet<ulong>();
             foreach(var map in _maps)

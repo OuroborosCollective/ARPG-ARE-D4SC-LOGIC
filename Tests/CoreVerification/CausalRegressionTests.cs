@@ -390,6 +390,24 @@ public static class CausalRegressionTests
         string.Join(";", archive.Events.Select(e => e.Id + ":" + e.Checksum)) + "#" +
         string.Join(";", archive.Acquisitions.Select(k => k.Sequence + ":" + k.Knower + ":" + (int)k.Origin + ":" + k.Checksum));
 
+    private static bool SameNpcPoliciesAndRelationships(MemoryArchive first, MemoryArchive second)
+    {
+        if (first.Minds.Count != second.Minds.Count) return false;
+        foreach (var mind in first.Minds)
+        {
+            var other = second.Get(mind.Id);
+            if (other == null || other.Controller.Hash != mind.Controller.Hash ||
+                other.DecisionState.Action != mind.DecisionState.Action ||
+                other.DecisionState.LastDecision?.CanonicalTrace != mind.DecisionState.LastDecision?.CanonicalTrace)
+                return false;
+            var relation = mind.RelationshipTo("player");
+            var otherRelation = other.RelationshipTo("player");
+            foreach (RelationshipAxis axis in Enum.GetValues(typeof(RelationshipAxis)))
+                if (relation[axis] != otherRelation[axis]) return false;
+        }
+        return true;
+    }
+
     private static void TenThousandTickCausalReplay(Action<bool, string> check)
     {
         var first = Village(6105, out var a);
@@ -414,6 +432,9 @@ public static class CausalRegressionTests
             if (tick % 500 == 499)
             {
                 same &= Ledger(first.Social.Forge.Archive) == Ledger(second.Social.Forge.Archive) && first.SaveString() == second.SaveString();
+                check(SameNpcPoliciesAndRelationships(first.Social.Forge.Archive, second.Social.Forge.Archive) &&
+                      first.Social.Forge.Archive.Minds.Any(m => m.DecisionState.LastDecision != null),
+                      "causal-replay-admitted-decisions-and-player-relationships-at-" + (tick + 1));
                 check(same, "causal-replay-10000-identical-at-" + (tick + 1));
             }
             if (tick == 3333 || tick == 6666)

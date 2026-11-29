@@ -71,7 +71,7 @@ namespace AreArpg.Core
         }
 
         /// <summary>Read the checked base through the existing chain, then attach the validated sections.</summary>
-        private static bool TryLoadSectionContainer(string saved, JourneyMapCatalog maps, out CharacterProgression progress)
+        private static bool TryLoadSectionContainer(string saved, JourneyMapCatalog maps, out CharacterProgression progress, BorderlandMaps borderland = null)
         {
             progress = null;
             if (saved.Length > MaxSaveLength) return false;
@@ -110,7 +110,7 @@ namespace AreArpg.Core
                 catch (DecoderFallbackException) { return false; }
             }
             CharacterProgression p;
-            bool ok = maps == null ? TryLoadRestoring(inner, null, out p) : TryLoadJourney(inner, maps, null, out p);
+            bool ok = maps == null ? TryLoadRestoring(inner, null, out p) : TryLoadJourney(inner, maps, null, out p, borderland);
             if (!ok || p == null) return false;
             foreach (var pair in sections) p._sections[pair.Key] = pair.Value;
             p.RestoreRegionSection();
@@ -118,7 +118,7 @@ namespace AreArpg.Core
             p.RestoreCraftSection();
             p.RestoreCompanionRecoverySection();
             p.RestoreVillageSection();
-            if (!p.RestoreHousesSection() || !p.RestoreEconomySection() || !p.RestoreChronicleSection() || !p.RestoreArmorSection() || !p.RestoreCombatSection() || !p.RestoreHealingSection() || !p.RestoreSuppliesSection() || p.SaveString() != saved) return false;
+            if (!p.RestoreHousesSection() || !p.RestoreEconomySection() || !p.RestoreChronicleSection() || !p.RestoreArmorSection() || !p.RestoreCombatSection() || !p.RestoreHealingSection() || !p.ReadHealthCheckpoint() || !p.RestoreSuppliesSection() || p.SaveString() != saved) return false;
             progress = p;
             return true;
         }

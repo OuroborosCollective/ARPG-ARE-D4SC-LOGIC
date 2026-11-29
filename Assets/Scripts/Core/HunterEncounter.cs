@@ -49,7 +49,7 @@ namespace AreArpg.Core
             return string.Join(",", f.Select(x => Convert.ToString(x, CultureInfo.InvariantCulture)));
         }
 
-        internal static bool TryRead(string token, out HunterEncounter result)
+        internal static bool TryRead(string token, out HunterEncounter result, BorderlandMaps borderland = null)
         {
             result = null;
             string[] f = token.Split(','); if (f.Length != 33) return false;
@@ -64,7 +64,12 @@ namespace AreArpg.Core
             int[] boolean = { 0, 10, 12, 21, 22 };
             foreach (int i in boolean) if (n[i] < 0 || n[i] > 1) return false;
             int[] position = { 8, 9, 14, 15, 16, 17, 23, 24 };
-            foreach (int i in position) if (n[i] < -27000 || n[i] > 27000) return false;
+            foreach (int i in new[] { 8, 14, 16, 23 })
+            {
+                if (BorderlandMaps.InCore(n[i], n[i + 1])) continue;
+                // The traveler only follows the historic authored road and village route.
+                if (i == 14 || borderland == null || !borderland.CanStand(3, n[i], n[i + 1])) return false;
+            }
             for (int i = 0; i < n.Length; i++) if (!position.Contains(i) && (n[i] < 0 || n[i] > int.MaxValue)) return false;
             if (n[1] > 1000000 || n[2] > 700 || n[3] > 80 || n[4] > 12 || n[5] > 3 ||
                 n[6] > BearMaximumHealth || n[7] > 30 || (n[11] != 0 && n[11] != 12) ||
@@ -249,7 +254,12 @@ namespace AreArpg.Core
                         long dx = tx - bear.Xmm, dz = tz - bear.Zmm;
                         long distance = FixedMath.IntegerSqrt(dx * dx + dz * dz);
                         if (distance > 1900)
-                        { long step = Math.Min(430, distance); bear.Xmm += dx * step / distance; bear.Zmm += dz * step / distance; }
+                        {
+                            long step = Math.Min(430, distance);
+                            long x = bear.Xmm + dx * step / distance, z = bear.Zmm + dz * step / distance;
+                            var maps = _journeyMaps?.Borderland;
+                            if (maps == null || maps.CanStand(3, x, z)) { bear.Xmm = x; bear.Zmm = z; }
+                        }
                         else { bear.BossWindupTicks = 8; h.StrikeX = tx; h.StrikeZ = tz; h.StrikePlayer = targetPlayer; }
                     }
                 }

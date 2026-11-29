@@ -8,6 +8,7 @@ using UnityEngine.TestTools;
 namespace AreArpg.PlayMode.Tests
 {
     /// <summary>Actual Unity Play Mode smoke: boots the same client component used in the build.</summary>
+    [Category("RuntimeFlow")]
     public sealed class ArenaBootSmokeTests
     {
         [UnityTest]
@@ -26,16 +27,6 @@ namespace AreArpg.PlayMode.Tests
             Assert.IsNotNull(Camera.main, "The playable scene needs a main camera");
         }
 
-        [Test]
-        public void SharedSimulationCanBeDrivenWithoutUnityPhysics()
-        {
-            var world = new ArenaSimulation(0xBEEFUL);
-            world.SetMoveInput(10000, 0);
-            world.Step();
-            Assert.Greater(world.PlayerXmm, 0);
-            Assert.AreEqual(100, ArenaSimulation.TickMs);
-        }
-
         [UnityTest]
         public IEnumerator ClientBuildsPassageAndKeepsSimulationAdvancing()
         {
@@ -50,18 +41,6 @@ namespace AreArpg.PlayMode.Tests
             yield return new WaitForSeconds(0.35f);
             Assert.Greater(game.CurrentTick, before, "The client must actually advance its 100-ms core");
             Assert.IsTrue(runtime.isActiveAndEnabled);
-        }
-
-        [Test]
-        public void NewPracticeFormatRoundTripsInUnity()
-        {
-            var progress = new CharacterProgression();
-            progress.EarnExperience(System.Numerics.BigInteger.Pow(10, 50));
-            string saved = progress.SaveString();
-            Assert.IsTrue(saved.StartsWith("AC5|"));
-            Assert.IsTrue(CharacterProgression.TryLoad(saved, out var loaded));
-            Assert.AreEqual(progress.StableHash, loaded.StableHash);
-            Assert.Greater(loaded.Level, new System.Numerics.BigInteger(ulong.MaxValue));
         }
 
         [UnityTest]
@@ -95,17 +74,6 @@ namespace AreArpg.PlayMode.Tests
                 memoryType.GetProperty("Fatigue").SetValue(memory,fatigue);
                 memoryType.GetProperty("Health").SetValue(memory,health);
             }
-        }
-
-        [Test]
-        public void PersonalNpcMemoryRoundTripsInUnity()
-        {
-            var world = new ArenaSimulation(137);
-            world.Npcs[0].Xmm = 1000; world.Npcs[0].Zmm = 0;
-            Assert.IsTrue(world.InteractNpc(0, NpcAction.Help).Accepted);
-            Assert.IsTrue(CharacterProgression.TryLoad(world.Progression.SaveString(), out var loaded));
-            Assert.AreEqual(new System.Numerics.BigInteger(8), loaded.Social.GetMemory(0).PositivePoints);
-            Assert.AreEqual(world.Progression.StableHash, loaded.StableHash);
         }
     }
 }

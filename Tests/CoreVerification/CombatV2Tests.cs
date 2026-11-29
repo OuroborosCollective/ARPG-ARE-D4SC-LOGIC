@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using AreArpg.Core;
 
 /// <summary>
@@ -11,11 +12,14 @@ public static class CombatV2Tests
     public static void Run(Action<bool, string> check)
     {
         StandingChainInputs(check);
+        GreatswordUsesFourAcceptedStrokes(check);
         LegacyWorldsKeepInstantCombat(check);
         StrikeLandsOnItsImpactTickOnce(check);
         ImpactsDoNotRepeatAfterDefeat(check);
         WeaponArchetypesSetTheTiming(check);
+        HandProfilesAcrossMasteryLevels(check);
         HeavyStrikeAndRuinCostFocusAndStamina(check);
+        AttacksRequireTheirFullStaminaCost(check);
         StaminaRefillsAfterFiveRestingTicks(check);
         DodgeMovesAndAvoidsOnlyDuringItsUntouchableTicks(check);
         GuardBlocksFromTheFrontForStamina(check);
@@ -24,6 +28,8 @@ public static class CombatV2Tests
         SlotTwoNoLongerHealsForFree(check);
         ArmorProtectsAndHindersHealingBySlot(check);
         CombatAndArmorSurviveTheSave(check);
+        CheckpointsDuringStrikeAndDrinkKeepCommittedEffects(check);
+        OrdinaryArenaHealthCheckpoint(check);
         EnemiesWindUpBeforeTheyHit(check);
         SameInputsGiveTheSameWorld(check);
     }
@@ -59,8 +65,8 @@ public static class CombatV2Tests
             RegionalRelic.R_Rippenschild, RegionalRelic.R_Scharrbeil })
             gear.ClaimRegionalRelic(equippedProgression, id);
         equipped.TrySetRegionalRelicEquipped(RegionalRelic.M_Wehrsaebel, true);
-        check(AreArpg.UnityClient.StandingMeleeChain.Form(gear) == AreArpg.UnityClient.MeleeForm.None,
-            "standing-chain-two-handed-sabre-excluded");
+        check(AreArpg.UnityClient.StandingMeleeChain.Form(gear) == AreArpg.UnityClient.MeleeForm.Greatsword,
+            "standing-chain-two-handed-sabre");
         equipped.TrySetRegionalRelicEquipped(RegionalRelic.M_Lotklinge, true);
         check(AreArpg.UnityClient.StandingMeleeChain.Form(gear) == AreArpg.UnityClient.MeleeForm.Sword,
             "standing-chain-single-hand-lotklinge");
@@ -79,6 +85,25 @@ public static class CombatV2Tests
         equipped.TrySetRegionalRelicEquipped(RegionalRelic.R_Scharrbeil, true);
         check(AreArpg.UnityClient.StandingMeleeChain.Form(gear) == AreArpg.UnityClient.MeleeForm.GreatAxe,
             "standing-chain-two-handed-scharrbeil");
+    }
+
+    private static void GreatswordUsesFourAcceptedStrokes(Action<bool, string> check)
+    {
+        var world = V2World(892, out var progression);
+        progression.Equipment.ClaimRegionalRelic(progression, RegionalRelic.M_Wehrsaebel);
+        check(world.TrySetRegionalRelicEquipped(RegionalRelic.M_Wehrsaebel, true), "greatsword-chain-equipped");
+        var chain = new AreArpg.UnityClient.StandingMeleeChain();
+        for (int stroke = 0; stroke < 5; stroke++)
+        {
+            chain.Observe(world, false);
+            check(world.ActivateSkill(0).Activated, "greatsword-chain-authorized-" + stroke);
+            check(chain.Accept(world, 0, false) == stroke % 4, "greatsword-chain-stage-" + stroke);
+            int duration = world.CurrentActionTiming.Total;
+            for (int tick = 0; tick < duration - 1; tick++) world.Step();
+            check(chain.Buffer(world, 0), "greatsword-chain-buffer-" + stroke);
+            world.Step();
+            check(chain.TakeReady(world) == 0 && chain.TakeReady(world) == -1, "greatsword-chain-consumes-once-" + stroke);
+        }
     }
 
     private static ArenaSimulation V2World(ulong seed, out CharacterProgression p)
@@ -181,6 +206,59 @@ public static class CombatV2Tests
         check(unarmed.Total == 6 && heavy.Startup == 4 && heavy.Recovery == 5 && heavy.Stamina == 18, "combat-v2-unarmed-and-heavy-timing");
     }
 
+    private static void HandProfilesAcrossMasteryLevels(Action<bool, string> check)
+    {
+        var hands = new SortedDictionary<string, WeaponDefinition>(StringComparer.Ordinal);
+        for (int i = 0; i < WeaponCatalog.Count; i++)
+        {
+            var weapon = WeaponCatalog.Get(i);
+            hands.Add(weapon.Id, weapon);
+        }
+        // Use the final crypt's real loot entry point, which contains both newer armories.
+        for (ulong seed = 1; seed <= 2500; seed++)
+        {
+            var receipt = LootCatalog.Version4.GenerateFlagged(seed, 3, 50, 42, 2, seed,
+                LootCatalog.FinalCryptFlag | LootCatalog.BossFlag);
+            if (receipt == null) continue;
+            var weapon = new WeaponItem(receipt).Definition;
+            hands[weapon.Id] = weapon;
+        }
+        int regionalHands = 0;
+        foreach (var id in RegionalRelics.All)
+        {
+            var weapon = RegionalRelics.HandDefinition(id);
+            if (weapon == null) continue;
+            hands.Add(weapon.Id, weapon);
+            regionalHands++;
+        }
+        check(regionalHands >= 24 && hands.Count == WeaponCatalog.Count + 42 + regionalHands,
+            "combat-v2-complete-hand-profile-inventory-" + hands.Count);
+        int shields = 0;
+        foreach (var weapon in hands.Values)
+        {
+            var profile = WeaponProfiles.For(weapon);
+            if (weapon.Family == WeaponFamily.Shield)
+            {
+                shields++;
+                check(!weapon.TwoHanded && profile.DamageBp == 0 &&
+                    weapon.TrainingFamily == WeaponFamily.Shield, "combat-v2-shield-profile-" + weapon.Id);
+                continue;
+            }
+            var primary = CombatV2Rules.Primary(weapon);
+            var heavy = CombatV2Rules.Heavy(weapon);
+            check(primary.Startup >= 2 && primary.Active == 1 && primary.Recovery > 0 &&
+                heavy.Startup > primary.Startup && heavy.Recovery > primary.Recovery &&
+                0 < primary.Stamina && primary.Stamina < heavy.Stamina && heavy.Stamina <= CombatV2Rules.StaminaMax &&
+                weapon.RangeMm > 0 && profile.DamageBp > 0, "combat-v2-offensive-profile-" + weapon.Id);
+            foreach (int level in new[] { 1, 25, 50, 99 })
+            {
+                int expected = weapon.Family == WeaponFamily.Bow ? Math.Min(10000, 6000 + 125 * level) : 10000;
+                check(profile.Accuracy(level) == expected, "combat-v2-profile-accuracy-" + weapon.Id + "-" + level);
+            }
+        }
+        check(shields >= 15, "combat-v2-includes-base-regional-and-both-armory-shields");
+    }
+
     private static void HeavyStrikeAndRuinCostFocusAndStamina(Action<bool, string> check)
     {
         var w = V2World(8, out _);
@@ -197,6 +275,24 @@ public static class CombatV2Tests
         check(target.Health == before, "combat-v2-ruin-six-tick-cast");
         w.Step();
         check(target.Health < before, "combat-v2-ruin-lands-on-the-seventh-tick");
+    }
+
+    private static void AttacksRequireTheirFullStaminaCost(Action<bool, string> check)
+    {
+        var world = V2World(23, out _);
+        world.SetGuard(true);
+        for (int tick = 0; tick < 34; tick++) world.Step();
+        world.SetGuard(false);
+        world.Step();
+        check(world.Stamina == 1 && world.ActionKind == CombatActionKind.None, "combat-v2-one-stamina-after-guard");
+        ulong before = world.ComputeWorldHash();
+        foreach (int slot in new[] { 0, 1, 3 })
+            check(!world.ActivateSkill(slot).Activated && world.ComputeWorldHash() == before,
+                "combat-v2-insufficient-stamina-keeps-focus-cooldowns-and-sequence-" + slot);
+        for (int tick = 0; tick < 7; tick++) world.Step();
+        int available = world.Stamina;
+        check(world.ActivateSkill(1).Activated && world.Stamina == available - CombatV2Rules.Heavy(null).Stamina,
+            "combat-v2-rested-heavy-pays-listed-cost");
     }
 
     private static void StaminaRefillsAfterFiveRestingTicks(Action<bool, string> check)
@@ -373,6 +469,115 @@ public static class CombatV2Tests
               ArmorState.TryRead("1;armor.plate.cuirass;-,armor.plate.cuirass,-,-,-", out _), "armor-section-fails-closed");
         var once = new CharacterProgression();
         check(once.UseCombatV2() && !once.UseCombatV2(), "combat-v2-switch-is-one-way");
+    }
+
+    private static ArenaSimulation LoadDenCheckpoint(ArenaSimulation world)
+    {
+        string persisted = world.Progression.SaveString();
+        if (!CharacterProgression.TryLoad(persisted, out var restored) || restored.SaveString() != persisted)
+            throw new InvalidOperationException("Rattler combat checkpoint rejected");
+        return new ArenaSimulation(123, restored, 1, LootCatalog.Version1);
+    }
+
+    private static void OrdinaryArenaHealthCheckpoint(Action<bool, string> check)
+    {
+        const ulong seed = 428;
+        var profile = CharacterProgression.CreateEntryProfile();
+        profile.UseCombatV2();
+        profile.Equipment.Enable(profile);
+        var world = new ArenaSimulation(seed, profile, 1, LootCatalog.Version2);
+        string initial = profile.SaveString();
+        check(initial == world.SaveHealthCheckpoint(), "healthy-crypt-keeps-existing-checkpoint-bytes");
+        world.ApplyEnvironmentalDamage(230);
+        var knight = world.Monsters[1];
+        knight.Xmm = 650; knight.Zmm = 0;
+        knight.Health = 1;
+        var ghoul = world.Monsters[0];
+        ghoul.Health -= 17;
+        int wounded = world.PlayerHealth, ghoulHealth = ghoul.Health;
+        check(world.ActivateSkill(1).Activated, "health-checkpoint-heavy-accepted");
+
+        ArenaSimulation Load(string token)
+        {
+            if (!CharacterProgression.TryLoad(token, out var saved)) throw new Exception("Health checkpoint rejected");
+            var run = new ArenaSimulation(saved.HealthCheckpointSeedOr(0), saved, 1, LootCatalog.Version2);
+            if (!run.ResumeHealthCheckpoint()) throw new Exception("Wrong health checkpoint owner");
+            return run;
+        }
+        var before = Load(world.SaveHealthCheckpoint());
+        check(before.PlayerHealth == wounded && before.Monsters[1].Health == 1 && before.Monsters[0].Health == ghoulHealth &&
+            before.ActionKind == CombatActionKind.None && before.CurrentTick == 0, "health-checkpoint-windup-reopens-wounded-and-idle");
+        for (int i = 0; i <= world.CurrentActionTiming.Startup; i++) world.Step();
+        check(knight.IsDead && world.GroundLoot.Count == 1 && world.GroundLoot[0].HasFieldPauldron, "health-checkpoint-real-knight-drop");
+        string token = world.SaveHealthCheckpoint();
+        var after = Load(token);
+        check(after.SaveHealthCheckpoint() == token && after.Monsters[1].IsDead && after.Monsters[1].LootGranted &&
+            after.GroundLoot[0].Item.InstanceId == world.GroundLoot[0].Item.InstanceId && after.GroundLoot[0].HasFieldPauldron &&
+            after.GroundSupplies.Count == world.GroundSupplies.Count, "health-checkpoint-identical-signed-loot-and-provisions");
+        check(after.TryCollectLoot() && after.Progression.Equipment.FieldPauldronOwned, "health-checkpoint-one-pickup");
+        int bags = after.GroundSupplies.Count;
+        for (int i = 0; i < bags; i++) check(after.TryCollectLoot(), "health-checkpoint-supply-collected-once");
+        var collected = Load(after.SaveHealthCheckpoint());
+        check(!collected.TryCollectLoot() && collected.Monsters[1].IsDead && collected.Progression.LifetimeKills == 1 &&
+            collected.ActionKind == CombatActionKind.None, "health-checkpoint-no-second-kill-or-drop");
+        collected.ApplyEnvironmentalDamage(50000);
+        check(Load(collected.SaveHealthCheckpoint()).GameOver, "health-checkpoint-defeated-player-stays-defeated");
+        check(CharacterProgression.TryLoad(token, out var malformed) && malformed.TryGetSection("combat.health", out _), "health-checkpoint-versioned-section");
+        malformed.TryGetSection("combat.health", out var raw);
+        var fields = raw.Split(';');
+        fields[7] = "1,0";
+        malformed.SetSection("combat.health", string.Join(";", fields));
+        check(!CharacterProgression.TryLoad(malformed.SaveString(), out _), "health-checkpoint-rejects-partial-roster-even-with-valid-container");
+        check(CharacterProgression.TryLoad(initial, out var old) && old.SaveString() == initial, "health-checkpoint-original-save-still-roundtrips");
+    }
+
+    private static void CheckpointsDuringStrikeAndDrinkKeepCommittedEffects(Action<bool, string> check)
+    {
+        var den = RattlerEncounterTests.Den();
+        den.Progression.UseCombatV2();
+        var creature = den.Progression.Rattler.Creature;
+        for (int i = 0; i < 180; i++)
+        {
+            long x = creature.Xmm - den.PlayerXmm, z = creature.Zmm - den.PlayerZmm;
+            if (x*x + z*z <= 1800L*1800) break;
+            den.SetMoveInput(Math.Sign(x)*10000, Math.Sign(z)*10000);
+            den.Step();
+        }
+        den.SetMoveInput(0, 0);
+        check(den.ActivateSkill(1).Activated, "combat-checkpoint-heavy-started");
+        den.Step();
+        var before = LoadDenCheckpoint(den);
+        check(before.ActionKind == CombatActionKind.None && before.Resource == den.Resource &&
+            before.Cooldowns[1] == den.Cooldowns[1] && before.Progression.Rattler.Creature.Health == creature.Health,
+            "combat-checkpoint-windup-resumes-idle-with-committed-focus-and-cooldown");
+        int originalHealth = creature.Health;
+        for (int i = 0; i < den.CurrentActionTiming.Startup; i++) den.Step();
+        check(creature.Health < originalHealth && den.Impacts.Count == 1, "combat-checkpoint-authoritative-heavy-impact");
+        den.Step();
+        var after = LoadDenCheckpoint(den);
+        int landedHealth = creature.Health;
+        check(den.ActionPhase == CombatPhase.Recovery && after.ActionKind == CombatActionKind.None &&
+            after.Progression.Rattler.Creature.Health == landedHealth, "combat-checkpoint-recovery-keeps-committed-hit");
+        for (int i = 0; i < 8; i++) { before.Step(); after.Step(); }
+        check(before.Progression.Rattler.Creature.Health == originalHealth &&
+            after.Progression.Rattler.Creature.Health == landedHealth && after.Impacts.Count == 0,
+            "combat-checkpoint-no-preimpact-or-second-hit-without-input");
+
+        var drink = RattlerEncounterTests.Den();
+        drink.Progression.UseCombatV2();
+        drink.ApplyEnvironmentalDamage(400);
+        drink.Progression.Crafting.AddPotion(PotionType.Heal, PotionTier.Small);
+        int wounded = drink.PlayerHealth;
+        check(drink.DrinkPotion(PotionType.Heal), "combat-checkpoint-drink-accepted");
+        for (int tick = 0; tick < CombatV2Rules.Drink.Startup; tick++) drink.Step();
+        var preDrink = LoadDenCheckpoint(drink);
+        drink.Step();
+        var postDrink = LoadDenCheckpoint(drink);
+        for (int tick = 0; tick < CombatV2Rules.Drink.Total; tick++) { preDrink.Step(); postDrink.Step(); }
+        check(preDrink.PlayerHealth == wounded && preDrink.Progression.Crafting.PotionCount(PotionType.Heal) == 1,
+            "combat-checkpoint-preeffect-flask-survives-without-heal");
+        check(postDrink.PlayerHealth == wounded + 200 && postDrink.Progression.Crafting.PotionCount(PotionType.Heal) == 0,
+            "combat-checkpoint-posteffect-flask-healed-and-consumed-once");
     }
 
     private static void EnemiesWindUpBeforeTheyHit(Action<bool, string> check)

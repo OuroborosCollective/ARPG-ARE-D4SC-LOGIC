@@ -62,6 +62,44 @@ namespace AreArpg.PlayMode.Tests
             }
         }
 
+        private static RegionalRelic[] LootSetPieces()
+        {
+            return AschenwachtGear.Pieces.Concat(NachtvesperSet.Pieces).Concat(RotfaehrteSet.Pieces)
+                .Concat(RusskantorSet.Pieces).Concat(ThreeOrderSet.All.SelectMany(set => set.Pieces)).ToArray();
+        }
+
+        [Test, Category("PrivateArt")]
+        public void EveryRegionalLootSetPieceLoadsItsEquippedGeometry()
+        {
+            var pieces = LootSetPieces();
+            Assert.AreEqual(48, pieces.Length);
+            foreach (var id in pieces)
+            {
+                var prefab = AuthoredRelicSource(id);
+                Assert.IsNotNull(prefab, "Missing fitted loot prefab " + id);
+                var skins = prefab.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+                var meshes = prefab.GetComponentsInChildren<MeshFilter>(true).Select(filter => filter.sharedMesh)
+                    .Concat(skins.Select(skin => skin.sharedMesh)).ToArray();
+                Assert.IsNotEmpty(meshes, id + " missing mesh");
+                foreach (var mesh in meshes)
+                {
+                    Assert.IsNotNull(mesh, id + " unbound mesh");
+                    Assert.Greater(mesh.vertexCount, 12, id.ToString());
+                    Assert.Greater(mesh.GetIndexCount(0), 24u, id.ToString());
+                }
+                foreach (var renderer in prefab.GetComponentsInChildren<Renderer>(true))
+                {
+                    Assert.IsNotEmpty(renderer.sharedMaterials, id + " missing material");
+                    foreach (var material in renderer.sharedMaterials)
+                        Assert.IsTrue(material && material.shader && material.shader.isSupported &&
+                            material.shader.name != "Hidden/InternalErrorShader", id + " invalid material");
+                }
+                var hand = RegionalRelics.HandDefinition(id);
+                if (hand != null)
+                    Assert.AreSame(prefab, Resources.Load<GameObject>("ARE/Visuals/" + hand.VisualKey), id.ToString());
+            }
+        }
+
         private static void CheckWorkshopCatalog()
         {
             // The workshop's 23 pieces lie in the world. Orsel's staff (M_Heilerstab) is handed over by her and borrows a
@@ -69,10 +107,14 @@ namespace AreArpg.PlayMode.Tests
             // (owner 2026-11-25) come from the private Brennerhof pack, not from the shipped workshop: they are checked apart.
             var catalog=new ArsenalAssetList();
             var kiln=RegionalRelics.All.Where(id=>RegionalRelics.Location(id).StartsWith("Brennerhof",System.StringComparison.Ordinal)).ToList();
-            var all=RegionalRelics.All.Where(id=>!RegionalRelics.GrantedOnly(id)&&!kiln.Contains(id)).ToList();
+            var all=RegionalRelics.All.Where(id => id <= RegionalRelic.G_Schuerhaken).ToList();
+            var granted=RegionalRelics.All.Where(RegionalRelics.GrantedOnly).ToArray();
+            var drops=LootSetPieces();
             Assert.AreEqual(23,all.Count);
             Assert.AreEqual(2,kiln.Count);
-            Assert.AreEqual(26,RegionalRelics.All.Count);
+            CollectionAssert.AreEquivalent(new[] { RegionalRelic.M_Heilerstab }, granted);
+            Assert.AreEqual(48, drops.Distinct().Count());
+            CollectionAssert.AreEquivalent(RegionalRelics.All, all.Concat(granted).Concat(kiln).Concat(drops).ToArray());
             foreach(var id in kiln)
             {
                 var hand=RegionalRelics.HandDefinition(id);

@@ -1,3 +1,6 @@
+using System.Linq;
+using AreArpg.Core;
+using AreArpg.UnityClient;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEditor;
@@ -6,6 +9,70 @@ namespace AreArpg.EditMode.Tests
 {
     public sealed class BorderlandArtTests
     {
+        [TestCase("muehle")]
+        [TestCase("aschestrasse")]
+        public void RoadsideConditionRecipesProjectApprovedPassiveArtFromOneSite(string area)
+        {
+            Assert.IsTrue(AreArpg.UnityClient.BorderlandArt.TryRoadsideSocket(area, out var socket));
+            var primary = new System.Collections.Generic.HashSet<string>(System.StringComparer.Ordinal);
+            foreach (AreArpg.UnityClient.SiteAppearance state in System.Enum.GetValues(typeof(AreArpg.UnityClient.SiteAppearance)))
+            {
+                var pieces = new System.Collections.Generic.List<string>();
+                void Read(string key, float x, float z, float yaw, float scale)
+                {
+                    Assert.IsNotNull(AreArpg.UnityClient.BorderlandArt.LoadVisual(key), key);
+                    if (pieces.Count == 0) Assert.AreEqual(socket, new Vector2(x, z));
+                    pieces.Add(key);
+                }
+                AreArpg.UnityClient.BorderlandArt.ConditionPieces(state, socket, false, Read);
+                Assert.AreEqual(2, pieces.Count);
+                Assert.IsTrue(primary.Add(pieces[0]));
+                string first = pieces[0];
+                pieces.Clear();
+                AreArpg.UnityClient.BorderlandArt.ConditionPieces(state, socket, true, Read);
+                CollectionAssert.AreEqual(new[]{ first }, pieces);
+            }
+        }
+
+        [TestCase("aschestrasse")]
+        [TestCase("muehle")]
+        public void RegionalRecipeRejectsOccupiedSlotsAndReplaysAcrossReload(string area)
+        {
+            var layout = BuildLayer.Load(area);
+            var map = RoadsideVisualRecipe.LoadMap(area);
+            int seed = RoadsideVisualRecipe.AuthoredSeed(area);
+            var simulation = new ArenaSimulation(17, CharacterProgression.CreateEntryProfile());
+            string save = simulation.Progression.SaveString(), source = BuildLayoutRules.ToJson(layout);
+            ulong world = simulation.ComputeWorldHash();
+            var hashes = new System.Collections.Generic.HashSet<string>(System.StringComparer.Ordinal);
+            foreach (SiteAppearance state in System.Enum.GetValues(typeof(SiteAppearance)))
+            {
+                var first = RoadsideVisualRecipe.Bake(layout, map, state, false, seed);
+                Assert.Greater(first.pieces.Length, 0, state + "/" + area);
+                StringAssert.IsMatch("^[a-f0-9]{64}$", first.inputDigest);
+                Assert.IsTrue(hashes.Add(first.overlayDigest));
+                var reordered = layout.Clone();
+                reordered.pieces.Reverse();
+                var reloadedMap = RoadsideVisualRecipe.LoadMap(area);
+                var repeat = RoadsideVisualRecipe.Bake(reordered, reloadedMap, state, false, seed);
+                Assert.AreEqual(JsonUtility.ToJson(first), JsonUtility.ToJson(repeat));
+                Assert.AreNotEqual(first.inputDigest, RoadsideVisualRecipe.Bake(layout,map,state,false,seed+1).inputDigest);
+                var blocked = layout.Clone();
+                blocked.pieces.Add(new BuildPiece { id = "b9900", key = "RoadStone",
+                    x = 0, z = 0, w = 60, d = 60, scale = 1 });
+                blocked.revision++;
+                var rejected = RoadsideVisualRecipe.Bake(blocked,map,state,false,seed);
+                Assert.IsEmpty(rejected.pieces);
+                Assert.IsTrue(rejected.rejected.Any(reason => reason.EndsWith(":occupied")), state.ToString());
+                Assert.AreNotEqual(first.inputDigest, rejected.inputDigest);
+            }
+            Assert.AreEqual(source, BuildLayoutRules.ToJson(layout));
+            Assert.AreEqual(world, simulation.ComputeWorldHash());
+            Assert.AreEqual(save, simulation.Progression.SaveString());
+            Assert.IsTrue(CharacterProgression.TryLoad(save, out var restored));
+            Assert.AreEqual(save, restored.SaveString());
+        }
+
         /// <summary>A detail part of a regional asset: one draw call with a working material. Returns its triangles.</summary>
         private static int AssertRegionalDetail(Renderer detail, string key)
         {

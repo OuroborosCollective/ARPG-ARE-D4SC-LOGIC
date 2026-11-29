@@ -113,6 +113,11 @@ internal static class HungerJourneyTests
             check(reloadedVillage.SaveString() == villageSave && reloadedVillage.EntryAct == 2 &&
                   reloadedVillage.HungerStage == 4 && reloadedVillage.SupplyChoice == mill.Progression.SupplyChoice,
                 "mill-shortcut-destination-reloads-" + decision);
+            var regions = reloadedVillage.Regions;
+            check(regions.CanTransition(RegionNetwork.Aschengrenze, RegionNetwork.AlteMuehle, 2) &&
+                  regions.CanTransition(RegionNetwork.AlteMuehle, RegionNetwork.AlterSpeicher, 2) &&
+                  !regions.IsUnlocked(RegionNetwork.VerborgeneKrypta, 2),
+                "hub-retains-authored-unlocks-after-shortcut-and-reload-" + decision);
             Move(mill, 0, 14400);
             Move(mill, 0, 5000); Move(mill, 0, 24000);
             check(mill.TryTraversePassage()?.Progression.EntryAct == 5, "hunger-missing-patients-open-store-passage");
