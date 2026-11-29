@@ -175,6 +175,78 @@ namespace AreArpg.PlayMode.Tests
             Assert.IsFalse(Game.TryGetWorldStorySite(HungerAction.InspectTrail, out _, out _, out _));
         }
 
+        [UnityTest]
+        public IEnumerator MillShortcutOpensAfterTheBedsAndSavesTheVillageReturn()
+        {
+            EnterVillageAfterScene();
+            StandNearWorldNpc(Game.Npcs.Find(n => n.Id == 0));
+            Assert.IsTrue(Game.ActOnHunger(HungerAction.HearIlyan).Accepted);
+            MoveStory(0, ArenaSimulation.PassageZmm);
+            TravelStory();
+            Assert.AreEqual(3, Game.Progression.EntryAct);
+            MoveStory(ArenaSimulation.AshRoadBandageXmm, ArenaSimulation.AshRoadBandageZmm - 1300);
+            Assert.IsTrue(Game.ActOnHunger(HungerAction.InspectTrail).Accepted);
+            MoveStory(0, ArenaSimulation.PassageZmm);
+            TravelStory();
+            Assert.AreEqual(4, Game.Progression.EntryAct);
+
+            MoveStory(0, 14400);
+            MoveStory(-13800, 14400);
+            CallWorldInteraction("UpdatePresentation", 1f);
+            Camera.main.GetComponent<ArenaCameraRig>().SnapToTarget();
+            var layout = (ArenaHudLayout)CallWorldInteraction("CurrentHudLayout");
+            CallWorldInteraction("RefreshWorldTargets", layout);
+            foreach (object target in (IList)WorldRuntimeField("_worldTargets"))
+                Assert.AreNotEqual("MillShortcut", target.GetType().GetField("Kind").GetValue(target).ToString());
+            Assert.AreEqual(4, Game.Progression.EntryAct, "Approaching the locked way does not carry the player anywhere");
+
+            MoveStory(0, 14400);
+            MoveStory(0, -2000);
+            MoveStory(-4000, -2000);
+            Assert.IsTrue(Game.ActOnHunger(HungerAction.InspectShelter).Accepted);
+            MoveStory(0, -2000);
+            MoveStory(0, ArenaSimulation.ReturnPassageZmm);
+            TravelStory();
+            MoveStory(0, ArenaSimulation.ReturnPassageZmm);
+            TravelStory();
+            Assert.AreEqual(2, Game.Progression.EntryAct);
+            StandNearWorldNpc(Game.Npcs.Find(n => n.Id == 0));
+            Assert.IsTrue(Game.ActOnHunger(HungerAction.Protect).Accepted);
+            MoveStory(0, ArenaSimulation.PassageZmm);
+            TravelStory();
+            MoveStory(0, ArenaSimulation.PassageZmm);
+            TravelStory();
+            Assert.AreEqual(4, Game.Progression.EntryAct);
+            MoveStory(0, 5000);
+            MoveStory(-4000, 5000);
+            Assert.IsTrue(Game.ActOnHunger(HungerAction.InspectBeds).Accepted);
+            Assert.AreEqual(4, Game.Progression.HungerStage);
+
+            MoveStory(-4000, 14400);
+            MoveStory(-13800, 14400);
+            CallWorldInteraction("UpdatePresentation", 1f);
+            Camera.main.GetComponent<ArenaCameraRig>().SnapToTarget();
+            Assert.IsFalse(Game.AtAnyPassage, "The ordinary exits must keep their own triggers");
+            Assert.IsNotNull(Find("OldMill_Shortcut_Waymark"), "The unlocked shortcut needs a physical waymark");
+            var supplies = Game.Progression.Social.Provisions;
+            TapWorldLabel("MillShortcut", 0);
+            Assert.AreEqual(4, Game.Progression.EntryAct, "The selected route waits for the authoritative tick");
+            TickOnce();
+            Assert.AreEqual(2, Game.Progression.EntryAct);
+            Assert.AreEqual(4, Game.Progression.HungerStage);
+            Assert.AreEqual(HungerChoice.Protect, Game.Progression.SupplyChoice);
+            Assert.AreEqual(supplies, Game.Progression.Social.Provisions);
+            Assert.IsFalse(Game.AtAnyPassage);
+            string token = PlayerPrefs.GetString(_keys[0]);
+            Assert.IsTrue(CharacterProgression.TryLoad(token, NativeJourneyMaps, out var saved));
+            Assert.AreEqual(2, saved.EntryAct);
+            Assert.AreEqual(4, saved.HungerStage);
+            Assert.AreEqual(HungerChoice.Protect, saved.SupplyChoice);
+            yield return ReloadEntryCheckpoint();
+            Assert.AreEqual(2, Game.Progression.EntryAct);
+            Assert.AreEqual(HungerChoice.Protect, Game.Progression.SupplyChoice);
+        }
+
         private void StandNearWorldNpc(NpcAgent npc)
         {
             Assert.IsNotNull(npc);

@@ -8,7 +8,7 @@ namespace AreArpg.UnityClient
 {
     public sealed partial class ArenaRuntime
     {
-        private enum WorldTargetKind { Story, Choice, Npc, Vase, CourtTrace, Relic, Loot, Supplies, KilnGate, Hunter, Orsel, Board, Site, HouseDoor }
+        private enum WorldTargetKind { Story, Choice, Npc, Vase, CourtTrace, Relic, Loot, Supplies, KilnGate, Hunter, Orsel, Board, Site, HouseDoor, MillShortcut }
         private sealed class WorldTarget
         {
             public WorldTargetKind Kind;
@@ -141,6 +141,9 @@ namespace AreArpg.UnityClient
             if (_game.AtRoomDoor)
                 AddWorldTarget(WorldTargetKind.HouseDoor, 0, VillagePlaceLayout.RoomDoorXmm(_game.InsidePlace),
                     VillagePlaceLayout.RoomDoorZmm(_game.InsidePlace), "Verlassen", 1.3f);
+            if (_game.CanTakeMillShortcut)
+                AddWorldTarget(WorldTargetKind.MillShortcut, 0, ArenaSimulation.MillShortcutXmm,
+                    ArenaSimulation.MillShortcutZmm, "Abkürzung\nins Dorf", 1.3f);
 
             var road = _game.Progression.Road;
             if (_game.Progression.EntryAct == 3 && !_game.Progression.Companion.HasJoined)
@@ -265,6 +268,11 @@ namespace AreArpg.UnityClient
                     break;
                 case WorldTargetKind.Loot: ProcessPickup(() => _game.TryTakeWorldLoot(target.Loot)); break;
                 case WorldTargetKind.Supplies: ProcessPickup(() => _game.TryTakeWorldSupply(target.Supply)); break;
+                case WorldTargetKind.MillShortcut:
+                    var next = _game.TryTraverseMillShortcut();
+                    if (next == null) _message = "Die Abkürzung ist gerade nicht verfügbar.";
+                    else CommitPassage(next, "Über den Mühlenpfad zurück nach Aschengrenze.");
+                    break;
             }
         }
 
