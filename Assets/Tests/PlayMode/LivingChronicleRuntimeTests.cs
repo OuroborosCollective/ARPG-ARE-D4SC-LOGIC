@@ -7,6 +7,7 @@ using AreArpg.Core;
 using AreArpg.UnityClient;
 using AshenCrypt.MemoryForge;
 using NUnit.Framework;
+using Unity.Profiling;
 using UnityEngine;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
@@ -283,9 +284,46 @@ namespace AreArpg.PlayMode.Tests
             long after = System.GC.GetAllocatedBytesForCurrentThread();
             System.Array.Sort(samples);
             Assert.Greater(rows, 0, "The measured query must read actual player knowledge");
-            // Some Unity Mono versions return zero unconditionally. Preserve that limit.
+            // Some Unity Mono versions return zero unconditionally. Measure GC.Alloc separately
+            // so recording does not affect the latency samples, and never equate event counts with bytes.
             string allocation = before == 0 && after == 0 ? "unavailable" :
                 ((after - before) / (double)(batches * perBatch)).ToString("F1", CultureInfo.InvariantCulture);
+            if (before == 0 && after == 0)
+            {
+                // Unity's synchronous SumAllSamplesInFrame recipe reads GetSample after Stop,
+                // without yielding a frame or including other threads' allocations.
+                using (var recorder = new ProfilerRecorder(ProfilerCategory.Internal, "GC.Alloc", 1,
+                    ProfilerRecorderOptions.SumAllSamplesInFrame | ProfilerRecorderOptions.CollectOnlyOnCurrentThread))
+                {
+                    Assert.IsTrue(recorder.Valid, "GC.Alloc must be available when the Mono byte counter is unsupported");
+                    recorder.Start();
+                    var allocationControl = new byte[4096];
+                    recorder.Stop();
+                    System.GC.KeepAlive(allocationControl);
+                    var control = recorder.Count == 0 ? default(ProfilerRecorderSample) : recorder.GetSample(0);
+                    Assert.Greater(control.Count, 0L, "GC.Alloc must detect a real allocation before a zero count is credible");
+                    var unit = recorder.UnitType;
+                    if (unit == ProfilerMarkerDataUnit.Bytes)
+                        Assert.Greater(control.Value, 0L, "The byte-valued recorder must detect the positive allocation control");
+
+                    recorder.Reset();
+                    recorder.Start();
+                    for (int i = 0; i < batches * perBatch; i++) rows += read().Count;
+                    recorder.Stop();
+                    var sample = recorder.Count == 0 ? default(ProfilerRecorderSample) : recorder.GetSample(0);
+                    if (operation == "native-uncached-chronicle")
+                        Assert.Greater(sample.Count, 0L, "The uncached Chronicle query must provide a real allocation control");
+                    if (unit == ProfilerMarkerDataUnit.Bytes)
+                        allocation = (sample.Value / (double)(batches * perBatch)).ToString("F1", CultureInfo.InvariantCulture);
+                    TestContext.Out.WriteLine("CHRONICLE_GC_ALLOC operation=" + operation +
+                        " operations=" + (batches * perBatch).ToString(CultureInfo.InvariantCulture) +
+                        " allocationEvents=" + sample.Count.ToString(CultureInfo.InvariantCulture) +
+                        " rawValue=" + sample.Value.ToString(CultureInfo.InvariantCulture) + " unit=" + unit +
+                        " controlEvents=" + control.Count.ToString(CultureInfo.InvariantCulture) +
+                        " controlValue=" + control.Value.ToString(CultureInfo.InvariantCulture) +
+                        " bytesPerRead=" + allocation);
+                }
+            }
             TestContext.Out.WriteLine(string.Join(",", operation, (batches * perBatch).ToString(CultureInfo.InvariantCulture),
                 samples[batches / 2].ToString("F3", CultureInfo.InvariantCulture),
                 samples[18].ToString("F3", CultureInfo.InvariantCulture), allocation));
