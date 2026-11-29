@@ -3,7 +3,7 @@
   "run_id": "BACKLOG-001",
   "task_id": "BA-001",
   "producer": "ba",
-  "revision": 1,
+  "revision": 2,
   "claims": [
     {
       "id": "CLAIM-062",
@@ -29,7 +29,7 @@
         "issue": 64,
         "source": "https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/issues/64"
       },
-      "status": "approved",
+      "status": "out_of_scope",
       "requirement_ids": [
         "REQ-064"
       ],

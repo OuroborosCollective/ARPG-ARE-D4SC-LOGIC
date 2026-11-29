@@ -3,7 +3,7 @@ run_id: BACKLOG-001
 task_id: BA-001
 producer: ba
 status: draft
-revision: 1
+revision: 2
 ---
 
 # User stories
@@ -28,3 +28,7 @@ revision: 1
 | REQ-048 | Android player | Playable, responsive prologue through mill | Representative frame times, HUD, authored visual and audio checks and signed ARM64 artifact | must_have |
 | REQ-094 | Authorized developer | Obtain contextual read-only Director advice | Ordinary authenticated discovery, narrow advisor and consult, SHA, origin, VM user, snapshot and issue digest | must_have |
 | REQ-060 | Player | Connected border-region story | Every dependent child has evidence and an accepted outcome | must_have |
+
+## Owner decision and current scope — 2026-11-29
+
+`REQ-064` / `CLAIM-064` is `out_of_scope` following the owner cancellation. GitHub was independently read as `closed/not_planned` at `2026-11-29T17:49:03Z`. The original #64 rows above are retained as history; they no longer require further execution and do not become passed evidence. Other issue requirements remain independently subject to their existing acceptance contracts.

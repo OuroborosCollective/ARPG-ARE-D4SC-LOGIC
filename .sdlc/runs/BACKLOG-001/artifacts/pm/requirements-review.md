@@ -3,7 +3,7 @@ run_id: BACKLOG-001
 task_id: PM-002
 producer: pm
 status: reviewed
-revision: 1
+revision: 2
 ---
 
 # Requirements review
@@ -15,3 +15,11 @@ The dependency chain starts with asset intake and baked regional navigation. The
 On the review baseline the production advisor image was absent. Its registry and the successful local source-bound consultation satisfy distinct observations. A broker redeployment, paid provider calls and new lore would each need their own authority. The previously selected Nordwechsel gives the implementation team an existing story candidate for #77. This review records no owner acceptance or release decision.
 
 The offline collector record at `evidence/commands/EVD-60578d28afef126f/evidence.json` executed the configured `validate-config` command. The full fact/claim comparison, schema checks, issue inventory and human-readable criteria were also reviewed. The requirements gate covers this analysis. Mobile delivery, integrated QC, issue closure, final GitHub checks and merge depend on subsequent evidence.
+
+## Reviewed continuation — 2026-11-29
+
+The owner cancelled further work on issue #64 and explicitly requested closure. The independently read GitHub state is `closed` with `state_reason: not_planned`, closed at `2026-11-29T17:49:03Z`. `FACT-064` and `CLAIM-064` are now `out_of_scope`; the original issue ID, historical requirements and evidence remain preserved. No controlled speed improvement or successful completion of the former timing requirement is claimed. The original intake contained 18 issues; this decision removes #64 from active work without completing the remaining issue contracts or this run.
+
+Continue only two bounded capabilities under `REQ-127`: `combat_stats_projection` corrects the values/skills presentation to the existing active guard and Wundschluss rules; `existing_primary_combo_projection` extends the existing R1 chain to actually available HCAP weapon families without a shield. Preserve the established sword/greataxe IK and `HeavyFallback`, the 100-ms Core, action/resource ownership, legacy behavior and the existing health/enemy save contract. Reuse the current project, runtime and private clips. This is a partial implementation step, not full acceptance of #127, the mobile task or the 18-issue backlog.
+
+The existing Core-to-Unity contract remains the implementation dependency: `CombatActions.cs` owns CombatV2 guard/action admission, healing follows the existing Wundschluss rules, and the Unity stats and existing melee-chain projection consume those owners. No new backend API, gameplay costs, clip ownership or product story is approved here. Reproduce the projection faults, retain legacy and fallback regression coverage, and bind native Unity results independently from managed Core and SDLC configuration checks. The earlier requirements evidence retains its original revision and scope. The mobile, integration and QC gates remain pending; no finalization or full-run acceptance is authorized by this continuation.

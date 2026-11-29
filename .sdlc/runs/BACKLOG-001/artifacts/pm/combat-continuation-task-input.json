@@ -1,0 +1,39 @@
+{
+  "controls": {
+    "api_contract_status": "approved",
+    "gaps": [],
+    "questions": [],
+    "requirements": [
+      {
+        "requirement_id": "REQ-127",
+        "capability": "combat_stats_projection",
+        "required": true,
+        "parameters": {},
+        "source_references": [
+          {
+            "kind": "fact",
+            "reference": "FACT-127"
+          }
+        ]
+      },
+      {
+        "requirement_id": "REQ-127",
+        "capability": "existing_primary_combo_projection",
+        "required": true,
+        "parameters": {},
+        "source_references": [
+          {
+            "kind": "fact",
+            "reference": "FACT-127"
+          }
+        ]
+      }
+    ]
+  },
+  "commandIds": [
+    "sdlc_test",
+    "sdlc_typecheck",
+    "mobile_analyze",
+    "foundation_verify"
+  ]
+}

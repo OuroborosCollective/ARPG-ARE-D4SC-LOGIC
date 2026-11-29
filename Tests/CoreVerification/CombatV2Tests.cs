@@ -13,6 +13,7 @@ public static class CombatV2Tests
     {
         StandingChainInputs(check);
         GreatswordUsesFourAcceptedStrokes(check);
+        ImportedWeaponFamiliesUseFourAcceptedPrimaryStrokes(check);
         LegacyWorldsKeepInstantCombat(check);
         StrikeLandsOnItsImpactTickOnce(check);
         ImpactsDoNotRepeatAfterDefeat(check);
@@ -104,6 +105,94 @@ public static class CombatV2Tests
             world.Step();
             check(chain.TakeReady(world) == 0 && chain.TakeReady(world) == -1, "greatsword-chain-consumes-once-" + stroke);
         }
+    }
+
+    private static void ImportedWeaponFamiliesUseFourAcceptedPrimaryStrokes(Action<bool, string> check)
+    {
+        var profiles = new[]
+        {
+            (WeaponFamily.Dagger, false), (WeaponFamily.Axe, false),
+            (WeaponFamily.Mace, false), (WeaponFamily.Mace, true),
+            (WeaponFamily.Spear, true), (WeaponFamily.Staff, true)
+        };
+        foreach (var profile in profiles)
+        {
+            var world = V2World(893, out var progression);
+            var receipt = GiveImportedChainWeapon(progression, profile.Item1, profile.Item2);
+            string name = profile.Item1 + (profile.Item2 ? "-2h" : "-1h");
+            check(world.TryEquipWeapon(receipt.KillOrdinal), "imported-chain-equipped-" + name);
+            string equippedSave = progression.SaveString();
+            check(CharacterProgression.TryLoad(equippedSave, out var restored) &&
+                restored.SaveString() == equippedSave, "imported-chain-valid-equipment-receipt-" + name);
+            var chain = new AreArpg.UnityClient.StandingMeleeChain();
+            for (int stroke = 0; stroke < 5; stroke++)
+            {
+                chain.Observe(world, false);
+                int staminaBefore = world.Stamina;
+                check(world.ActivateSkill(0).Activated, "imported-chain-core-accepted-" + name + "-" + stroke);
+                var timing = world.CurrentActionTiming;
+                check(world.Stamina == staminaBefore - timing.Stamina,
+                    "imported-chain-core-charges-once-" + name + "-" + stroke);
+                ulong hash = world.ComputeWorldHash();
+                check(chain.Accept(world, 0, false) == stroke % 4,
+                    "imported-chain-four-stroke-index-" + name + "-" + stroke);
+                check(world.ComputeWorldHash() == hash,
+                    "imported-chain-index-is-not-authority-" + name + "-" + stroke);
+                int windowTick = Math.Max(timing.Startup + timing.Active + 1,
+                    timing.Total - AreArpg.UnityClient.StandingMeleeChain.FollowUpWindow);
+                while (world.ActionTick < windowTick - 1) world.Step();
+                check(!chain.Buffer(world, 0), "imported-chain-no-early-buffer-" + name + "-" + stroke);
+                world.Step();
+                hash = world.ComputeWorldHash();
+                check(chain.Buffer(world, 0) && chain.Buffer(world, 0),
+                    "imported-chain-recovery-tap-" + name + "-" + stroke);
+                check(world.ComputeWorldHash() == hash && chain.TakeReady(world) == -1,
+                    "imported-chain-no-early-action-" + name + "-" + stroke);
+                while (world.ActionKind != CombatActionKind.None) world.Step();
+                check(chain.TakeReady(world) == 0 && chain.TakeReady(world) == -1,
+                    "imported-chain-single-follow-up-" + name + "-" + stroke);
+            }
+            // These families already use their fourth imported clip for the heavy attack.
+            // Adding primary chains must leave that independent fallback intact.
+            while (world.Stamina < CombatV2Rules.Heavy(progression.Equipment.Weapon.Definition).Stamina) world.Step();
+            check(world.ActivateSkill(1).Activated && chain.Accept(world, 1, false) == -1,
+                "imported-chain-preserves-heavy-fallback-" + name);
+            while (world.ActionKind != CombatActionKind.None) world.Step();
+            while (world.Stamina < world.MaxStamina) world.Step();
+
+            chain.Observe(world, false);
+            check(world.ActivateSkill(0).Activated && chain.Accept(world, 0, false) == 0,
+                "imported-chain-new-primary-after-heavy-" + name);
+            while (world.ActionTick < world.CurrentActionTiming.Total - 1) world.Step();
+            check(chain.Buffer(world, 0), "imported-chain-interrupt-fixture-" + name);
+            chain.Observe(world, true);
+            world.Step();
+            check(chain.TakeReady(world) == -1, "imported-chain-movement-clears-tap-" + name);
+
+            if (!profile.Item2)
+            {
+                var shield = Give(progression, WeaponFamily.Shield);
+                check(world.TryEquipWeapon(shield.KillOrdinal), "imported-chain-shield-equipped-" + name);
+                chain.Observe(world, false);
+                check(world.ActivateSkill(0).Activated && chain.Accept(world, 0, false) == -1,
+                    "imported-chain-does-not-invent-shield-pose-" + name);
+            }
+        }
+    }
+
+    private static LootItem GiveImportedChainWeapon(CharacterProgression progression, WeaponFamily family, bool twoHanded)
+    {
+        progression.Equipment.Enable(progression);
+        for (ulong seed = 1; seed <= 20000; seed++)
+        {
+            var receipt = LootCatalog.Version3.Generate(seed, 1, 1, 3, 3, progression.LifetimeKills + 1);
+            var weapon = progression.Equipment.ForItem(receipt);
+            if (weapon == null || weapon.Definition.Family != family || weapon.Definition.TwoHanded != twoHanded) continue;
+            progression.RecordKill();
+            if (!progression.CollectItem(receipt)) throw new Exception("Imported-chain equipment receipt rejected");
+            return receipt;
+        }
+        throw new Exception("No catalog weapon for imported chain " + family + "/" + twoHanded);
     }
 
     private static ArenaSimulation V2World(ulong seed, out CharacterProgression p)
