@@ -1,6 +1,8 @@
 """Exercise the read-only CLI on historical game saves using the current Git revision."""
 import hashlib
 import json
+import os
+from collections import Counter
 from pathlib import Path
 import subprocess
 import sys
@@ -26,6 +28,75 @@ def canonical_rows(text):
     return records
 
 
+def learning_content_comparison(train, holdout):
+    """Behavioral content comparison: exclude seed, IDs, ticks, sequences, weights and trace formatting."""
+    train_rows = [fields for fields, _ in canonical_rows(train["dataset"]["canonical"])[1:] if fields[0] == "decision"]
+    holdout_rows = [fields for fields, _ in canonical_rows(holdout["dataset"]["canonical"])[1:] if fields[0] == "decision"]
+    def observation(row):
+        return (row[2], row[8], row[9], row[15])  # role, effective legal/presence masks, immediate features
+    def decision(row):
+        return (*observation(row), row[6], row[7])  # actual and read-only shadow choices
+    train_observations, holdout_observations = set(map(observation, train_rows)), set(map(observation, holdout_rows))
+    train_counts, holdout_counts = Counter(map(decision, train_rows)), Counter(map(decision, holdout_rows))
+    train_by_actor_tick = {(row[1], row[3]): row for row in train_rows}
+    paired = [(train_by_actor_tick[(row[1], row[3])], row) for row in holdout_rows if (row[1], row[3]) in train_by_actor_tick]
+    def outcome_contexts(data):
+        rows = [fields for fields, _ in canonical_rows(data["dataset"]["canonical"])[1:]]
+        decisions = {row[5]: row for row in rows if row[0] == "decision"}
+        roles = {row[1]: row[2] for row in decisions.values()}
+        result = []
+        for row in rows:
+            if row[0] != "outcome":
+                continue
+            captured = decisions[row[4]]
+            target = "self" if row[11] == row[1] else "player" if row[11] == "player" else roles.get(row[11], "unknown-external-target-role")
+            context = (*observation(captured), captured[6], row[7], target)
+            result.append((context, row[6], row[8], row[1], int(row[2])))
+        return result
+    train_labels, holdout_labels = outcome_contexts(train), outcome_contexts(holdout)
+    train_label_counts, holdout_label_counts = Counter(row[0] for row in train_labels), Counter(row[0] for row in holdout_labels)
+    train_effects = {row[:3] for row in train_labels}
+    train_last_tick = max(int(row[3]) for row in train_rows)
+    return {
+        "schema": "ashen.learning-content-comparison.v1", "sourceRevision": holdout["sourceRevision"],
+        "trainSeed": train["seed"], "holdoutSeed": holdout["seed"],
+        "trainReplayProtocol": train.get("replayProtocol"), "holdoutReplayProtocol": holdout.get("replayProtocol"),
+        "trainInputVariant": train.get("inputVariant"), "holdoutInputVariant": holdout.get("inputVariant"),
+        "trainInputSha256": train["inputSha256"], "holdoutInputSha256": holdout["inputSha256"],
+        "trainDatasetSha256": train["dataset"]["sha256"], "holdoutDatasetSha256": holdout["dataset"]["sha256"],
+        "normalization": ["role", "effectiveLegalMask", "presentFeatures", "immediateFeatures", "actualAction", "shadowAction"],
+        "excluded": ["seed", "scenario", "npcId", "tick", "evaluatedTick", "sequence", "personalWeights", "traceText", "sourceMetadata"],
+        "trainDecisionOccurrences": len(train_rows), "holdoutDecisionOccurrences": len(holdout_rows),
+        "trainUniqueDecisionPatterns": len(train_counts), "holdoutUniqueDecisionPatterns": len(holdout_counts),
+        "sharedUniqueDecisionPatterns": len(train_counts.keys() & holdout_counts.keys()),
+        "holdoutNovelDecisionPatterns": len(holdout_counts.keys() - train_counts.keys()),
+        "holdoutOccurrencesSeenInTrain": sum(count for key, count in holdout_counts.items() if key in train_counts),
+        "holdoutNovelDecisionOccurrences": sum(count for key, count in holdout_counts.items() if key not in train_counts),
+        "trainUniqueObservationPatterns": len(train_observations), "holdoutUniqueObservationPatterns": len(holdout_observations),
+        "sharedUniqueObservationPatterns": len(train_observations & holdout_observations),
+        "holdoutNovelObservationPatterns": len(holdout_observations - train_observations),
+        "sameNpcTickPairs": len(paired),
+        "sameNpcTickContentChanges": sum(decision(a) != decision(b) for a, b in paired),
+        "sameNpcTickLegalMaskChanges": sum(a[8] != b[8] for a, b in paired),
+        "sameNpcTickTrustChanges": sum(a[15].split(",")[5] != b[15].split(",")[5] for a, b in paired),
+        "sameNpcTickGratitudeChanges": sum(a[15].split(",")[7] != b[15].split(",")[7] for a, b in paired),
+        "sameNpcTickActualActionChanges": sum(a[6] != b[6] for a, b in paired),
+        "labelledContextNormalization": ["role", "effectiveLegalMask", "presentFeatures", "immediateFeatures", "actualAction", "effectKind", "targetRelationOrRole"],
+        "trainOutcomeOccurrences": len(train_labels), "holdoutOutcomeOccurrences": len(holdout_labels),
+        "trainUniqueLabelledContexts": len(train_label_counts), "holdoutUniqueLabelledContexts": len(holdout_label_counts),
+        "sharedUniqueLabelledContexts": len(train_label_counts.keys() & holdout_label_counts.keys()),
+        "holdoutNovelLabelledContexts": len(holdout_label_counts.keys() - train_label_counts.keys()),
+        "holdoutOutcomesInSeenContexts": sum(count for key, count in holdout_label_counts.items() if key in train_label_counts),
+        "holdoutOutcomesInNovelContexts": sum(count for key, count in holdout_label_counts.items() if key not in train_label_counts),
+        "holdoutNovelContextAndEffectOccurrences": sum(row[:3] not in train_effects for row in holdout_labels),
+        "holdoutNovelOutcomeContextsByNpc": dict(sorted(Counter(row[3] for row in holdout_labels if row[0] not in train_label_counts).items())),
+        "trainLastDecisionTick": train_last_tick,
+        "holdoutOutcomeOccurrencesWithinTrainTickRange": sum(row[4] <= train_last_tick for row in holdout_labels),
+        "holdoutNovelOutcomeOccurrencesWithinTrainTickRange": sum(row[4] <= train_last_tick and row[0] not in train_label_counts for row in holdout_labels),
+        "limits": "One authored village ration-help variant; overlap is reported, not prohibited. No statistical independence or policy generalization claim."
+    }
+
+
 def inspect_learning(run, scratch, evidence_dir, revision):
     """Real replay exports and external measurements; hostile inputs below are explicitly synthetic tests."""
     groups = (("village-hunger", 9902, "Train"), ("hunter-follow-wait", 9903, "Validation"),
@@ -42,6 +113,10 @@ def inspect_learning(run, scratch, evidence_dir, revision):
         assert data["sourceRevision"] == revision and data["sourceBinding"] == "BUILD_DECLARED"
         assert len(data["binarySha256"]) == 64 and data["seed"] == seed and data["scenario"] == scenario
         assert data["partition"] == partition and data["tickMilliseconds"] == 100
+        assert data["replayProtocol"] == "ashen.learning-replay-protocol.v2"
+        expected_variant = "ilyan-ration-help-then-natural-hunger.v1" if seed == 9904 else \
+            "idle-natural-hunger.v1" if seed == 9902 else "hunter-rescue-follow-wait.v1"
+        assert data["inputVariant"] == expected_variant
         assert data["syntheticFixtures"] == "EXCLUDED" and data["success"]
         assert data["coldReloadSameBytes"] and data["exporterOnOffUnchanged"] and data["exportUnchanged"]
         assert sha(data["inputCanonical"]) == data["inputSha256"]
@@ -107,9 +182,19 @@ def inspect_learning(run, scratch, evidence_dir, revision):
         assert shadow["outcomeLabels"] == "UNKNOWN_UNEXECUTED" and "without-personal-cognition" in shadow["scope"]
         physical = data["physicalMetrics"]
         if scenario == "village-hunger":
-            assert physical["ticks"] == 5000 and physical["campRationsDebited"] > 0 and physical["playerDamage"] == 0
+            assert physical["ticks"] == data["scenarioTickBudget"] == (13000 if seed == 9904 else 5000)
+            assert physical["campRationsDebited"] > 0 and physical["playerDamage"] == 0
             assert any(row[5] == "4" and int(row[8]) < 0 and int(row[6]) > 0 for row in outcomes)
             assert not data["delayedOutcomes"]
+            if seed == 9904:
+                assert physical["rationsSharedWithNpc"] == physical["playerProvisionsDebited"] == 1
+                assert data["inputCanonical"].splitlines().count("help:0:0") == 1
+                assert "one-accepted-ilyan-ration-help" in data["successPredicate"]
+                assert any(row[1] == "ilyan" and int(row[15].split(",")[5]) > 0 and int(row[15].split(",")[7]) > 0
+                           and int(row[8]) & (1 << 8) for row in decisions)
+            else:
+                assert physical["rationsSharedWithNpc"] == physical["playerProvisionsDebited"] == 0
+                assert "help:0:0" not in data["inputCanonical"].splitlines()
         else:
             assert physical["bearDamage"] == 6500 and physical["delayedReloads"] == 1
             assert physical["recruits"] == 2 and physical["waits"] == 1
@@ -124,11 +209,17 @@ def inspect_learning(run, scratch, evidence_dir, revision):
         original.write_bytes(first)
         readback = run("verify-learning", original, digest)
         assert json.loads(readback)["receiptSha256"] == digest and json.loads(readback)["replayMatches"]
+        bounded_readback = None
+        if scenario == "hunter-follow-wait":
+            bounded_readback = run("verify-learning", original, digest, managed_heap_limit="2000000")
+            assert json.loads(bounded_readback)["receiptSha256"] == digest and json.loads(bounded_readback)["replayMatches"]
+            print("Verified small learning receipt under a 32 MiB managed heap.")
         performance = run("measure-learning", scenario, str(seed))
         measured = json.loads(performance)
         assert measured["receiptSha256"] == digest and measured["binarySha256"] == data["binarySha256"]
         assert measured["inputSha256"] == data["inputSha256"]
         assert measured["sourceRevision"] == revision and measured["seed"] == seed and measured["scenario"] == scenario
+        assert measured["replayProtocol"] == data["replayProtocol"] and measured["inputVariant"] == expected_variant
         assert not measured["deterministicDataContainsMeasurements"]
         assert all(measured["environment"][field] for field in ("framework", "os", "architecture", "runtimeVersion", "measuredUtc"))
         assert {row["mode"] for row in measured["runs"]} == {"capture-disabled", "capture-enabled"}
@@ -143,6 +234,8 @@ def inspect_learning(run, scratch, evidence_dir, revision):
                      "dataset.txt": dataset["canonical"].encode(), "inputs.txt": data["inputCanonical"].encode(),
                      "authority-trace.txt": data["authorityTrace"].encode(), "final-save.txt": data["finalSave"].encode(),
                      "split-manifest.txt": data["splitCanonical"].encode()}
+            if bounded_readback is not None:
+                files["bounded-memory-readback.json"] = bounded_readback
             for name, content in files.items():
                 (target / name).write_bytes(content)
             (target / "sha256.json").write_text(json.dumps({name: hashlib.sha256(content).hexdigest()
@@ -150,6 +243,39 @@ def inspect_learning(run, scratch, evidence_dir, revision):
         print("Verified real learning replay:", scenario, seed, partition, len(decisions), "decisions", len(outcomes), "outcomes")
     assert len(partitions) == 3 and set(partitions.values()) == {"Train", "Validation", "Holdout"}
     assert len({seed for scenario, seed in partitions}) == len(partitions), "Adjacent same-seed episodes cross sets"
+    train = json.loads(receipts[("village-hunger", 9902)][0])
+    holdout = json.loads(receipts[("village-hunger", 9904)][0])
+    comparison = learning_content_comparison(train, holdout)
+    if evidence_dir:
+        Path(evidence_dir, "learning", "holdout-content-comparison.json").write_text(json.dumps(comparison, sort_keys=True, indent=2) + "\n")
+    assert comparison["holdoutNovelDecisionOccurrences"] > 0 and comparison["holdoutNovelObservationPatterns"] > 0, \
+        "A different seed alone supplied no behavioral holdout novelty"
+    assert comparison["sameNpcTickTrustChanges"] > 0 and comparison["sameNpcTickGratitudeChanges"] > 0
+    assert comparison["sameNpcTickLegalMaskChanges"] > 0
+    assert comparison["holdoutNovelLabelledContexts"] > 0 and comparison["holdoutOutcomesInNovelContexts"] > 0, \
+        "Holdout novelty must include actual outcome-joined contexts, not just unlabelled observations"
+    assert comparison["holdoutNovelOutcomeOccurrencesWithinTrainTickRange"] > 0, \
+        "Additional holdout duration alone must not explain all labelled novelty"
+    print("Holdout content comparison:", json.dumps(comparison, sort_keys=True))
+    if evidence_dir:
+        frozen = {
+            "schema": "ashen.learning-dataset-freeze.v2", "sourceRevision": revision, "sourceBinding": "BUILD_DECLARED",
+            "scope": "MANAGED_CORE_REPLAY", "binarySha256": train["binarySha256"],
+            "replayProtocol": train["replayProtocol"], "splitDigest": train["splitDigest"],
+            "metricsContract": train["metricsContract"], "trainingExecuted": False, "groups": []
+        }
+        for scenario, seed, partition in groups:
+            receipt, _, digest = receipts[(scenario, seed)]
+            item = json.loads(receipt)
+            assert item["binarySha256"] == train["binarySha256"] and item["splitDigest"] == train["splitDigest"]
+            assert item["sourceRevision"] == revision and item["replayProtocol"] == train["replayProtocol"]
+            frozen["groups"].append({"scenario": scenario, "seed": seed, "partition": partition,
+                "inputVariant": item["inputVariant"], "inputSha256": item["inputSha256"],
+                "scenarioTickBudget": item["scenarioTickBudget"],
+                "datasetSha256": item["dataset"]["sha256"], "receiptSha256": digest})
+        payload = (json.dumps(frozen, sort_keys=True, indent=2) + "\n").encode()
+        Path(evidence_dir, "learning", "dataset-freeze.json").write_bytes(payload)
+        Path(evidence_dir, "learning", "dataset-freeze.sha256").write_text(hashlib.sha256(payload).hexdigest() + "  dataset-freeze.json\n")
 
     # Tampered receipts are isolated fixtures. A matching self-computed digest is insufficient: each must fail fresh replay.
     first, original, digest = receipts[("hunter-follow-wait", 9903)]
@@ -307,8 +433,11 @@ def main(dll, evidence_dir=None):
     folder = Path("Assets/Resources/ARE/JourneyMaps")
     maps = [folder / name for name in ("Wald_v1_731904.bytes", "Wald_v1_731905.bytes")]
 
-    def run(save, *args, sha=revision, expected=0, error=None):
-        result = subprocess.run(["dotnet", dll, sha, save, *args], capture_output=True)
+    def run(save, *args, sha=revision, expected=0, error=None, managed_heap_limit=None):
+        environment = None
+        if managed_heap_limit is not None:
+            environment = dict(os.environ, DOTNET_GCHeapHardLimit=managed_heap_limit)
+        result = subprocess.run(["dotnet", dll, sha, save, *args], capture_output=True, env=environment)
         if result.returncode != expected:
             raise RuntimeError(result.stderr.decode() or f"Unexpected exit {result.returncode}: {args}")
         if error is not None:

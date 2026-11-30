@@ -19,7 +19,9 @@ using AshenCrypt.MemoryForge;
 internal static class LearningReplay
 {
     private const int HungerTicks = 5000;
+    private const int HoldoutHungerTicks = 13000;
     private const int ReceiptLimit = 64 * 1024 * 1024;
+    private const string ReplayProtocol = "ashen.learning-replay-protocol.v2";
     private static readonly UTF8Encoding Utf8 = new UTF8Encoding(false, true);
     // Frozen groups include all NPCs and all adjacent episodes of each scenario/seed.
     private static readonly LearningSplitManifest Split = new LearningSplitManifest(new[] {
@@ -32,6 +34,9 @@ internal static class LearningReplay
     private static string Hash(byte[] bytes) => Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
     private static string Hash(string value) => Hash(Utf8.GetBytes(value));
     private static string BinaryHash => Hash(File.ReadAllBytes(typeof(LearningReplay).Assembly.Location));
+    private static string InputVariant(string scenario, ulong seed) => scenario == "village-hunger"
+        ? seed == 9904 ? "ilyan-ration-help-then-natural-hunger.v1" : "idle-natural-hunger.v1"
+        : "hunter-rescue-follow-wait.v1";
     private static void Require(bool condition, string message)
     { if (!condition) throw new InvalidDataException(message); }
 
@@ -48,7 +53,7 @@ internal static class LearningReplay
         public readonly LearningEvidenceRecorder Recorder;
         public readonly ulong Seed;
         public int Steps, PlayerDamage, HunterDamage, CompanionDamage, BearDamage, CampDebits, ProvisionsDebits, FocusDebits;
-        public int Reloads, DelayedReloads, Recruits, Waits;
+        public int Reloads, DelayedReloads, Recruits, Waits, RationsShared;
         public long StepTimestampTicks, StepAllocatedBytes;
         public readonly string StartSave;
         public readonly ulong StartWorldHash;
@@ -84,6 +89,7 @@ internal static class LearningReplay
                     Steps++;
                     break;
                 case "story": Require(World.ActOnHunger((HungerAction)command.A).Accepted, "Story input was not admitted."); break;
+                case "help": Require(World.InteractNpc(command.A, NpcAction.Help).Accepted, "Existing NPC ration help rejected."); RationsShared++; break;
                 case "skill": World.ActivateSkill(command.A); break;
                 case "passage":
                     var next = World.TryTraversePassage();
@@ -121,6 +127,7 @@ internal static class LearningReplay
             ticks = Steps, damageUnit = "actual-health-points-lost",
             playerDamage = PlayerDamage, roadHunterDamage = HunterDamage, companionDamage = CompanionDamage,
             bearDamage = BearDamage, campRationsDebited = CampDebits, playerProvisionsDebited = ProvisionsDebits,
+            rationsSharedWithNpc = RationsShared,
             focusDebited = FocusDebits, resourceUnit = "actual-debit-without-netting-recovery",
             playerHealth = World.PlayerHealth, campRations = World.Progression.Social.CampProvisions,
             playerProvisions = World.Progression.Social.Provisions.ToString(CultureInfo.InvariantCulture),
@@ -155,8 +162,27 @@ internal static class LearningReplay
         run.Input("arrival");
         if (scenario == "village-hunger")
         {
-            // Ilyan starts at hunger 500. Only the normal +1/20 tick rule may make him seek and eat food.
-            for (int i = 0; i < HungerTicks; i++) run.Input("step");
+            if (seed == 9904)
+            {
+                // One real existing ration-help transaction changes Ilyan's needs and local relationship.
+                Move(run, 0, -6250);
+                for (int i = 0; i < 120; i++)
+                {
+                    var ilyan = run.World.Npcs.Single(n => n.Id == 0);
+                    long dx = ilyan.Xmm - run.World.PlayerXmm, dz = ilyan.Zmm - run.World.PlayerZmm;
+                    if (dx * dx + dz * dz <= 1800L * 1800) break;
+                    run.Input("move", Math.Abs(dx) < 500 ? 0 : Math.Sign(dx) * 10000,
+                        Math.Abs(dz) < 500 ? 0 : Math.Sign(dz) * 10000);
+                    run.Input("step");
+                }
+                run.Input("move"); run.Input("help", 0);
+                Require(run.RationsShared == 1 && run.ProvisionsDebits == 1,
+                    "Holdout did not complete one real Ilyan ration-help transaction.");
+                // Leave the conversation normally so proximity-only Observe does not mask his actual recovery/needs.
+                Move(run, 0, -6250); Move(run, 0, -23000);
+            }
+            // The normal +1/20 tick rule must make food necessary again after help's existing hunger reduction.
+            while (run.Steps < (seed == 9904 ? HoldoutHungerTicks : HungerTicks)) run.Input("step");
             Require(run.CampDebits > 0 && !run.World.GameOver, "No real hunger/ration effect within the frozen budget.");
             return run;
         }
@@ -252,6 +278,11 @@ internal static class LearningReplay
         if (scenario == "village-hunger")
             Require(recorder.Outcomes.Any(o => o.Action == ForgeAction.Eat && o.ResourceDelta < 0 && o.Effect > 0),
                 "Real ration consumption lacks a captured legal Eat outcome.");
+        if (scenario == "village-hunger" && seed == 9904)
+            Require(recorder.Outcomes.Any(o => o.NpcId == "ilyan" && o.Action == ForgeAction.Eat && o.ResourceDelta < 0 && o.Effect > 0) &&
+                recorder.Decisions.Any(d => d.NpcId == "ilyan" && d.Features[(int)Feature.Trust] > 0 &&
+                d.Features[(int)Feature.Gratitude] > 0 && ActionSet.Contains(d.LegalMask, ForgeAction.Observe)),
+                "Holdout ration help did not produce actual local social observations and later natural food consumption.");
         var delayed = recorder.Outcomes.Where(o => o.ImpactTick > o.DecisionTick).ToArray();
         if (scenario == "hunter-follow-wait")
             Require(delayed.Any(o => o.Action == ForgeAction.Attack && o.EffectKind == "damage" && o.Effect > 0) &&
@@ -260,6 +291,8 @@ internal static class LearningReplay
         var receipt = new {
             schema = "ashen.learning-replay.v1", scope = "MANAGED_CORE_REPLAY", sourceRevision = revision,
             sourceBinding = "BUILD_DECLARED", binarySha256 = BinaryHash,
+            replayProtocol = ReplayProtocol, inputVariant = InputVariant(scenario, seed),
+            scenarioTickBudget = scenario == "village-hunger" ? (int?)(seed == 9904 ? HoldoutHungerTicks : HungerTicks) : null,
             scenario, seed, partition = recorder.Partition.ToString(), tickMilliseconds = ArenaSimulation.TickMs,
             inputSha256 = inputHash, inputCanonical = inputs, inputCount = disabled.Inputs.Count,
             splitCanonical = Split.CanonicalText, splitDigest = Split.Digest, metricsContract = LearningSplitManifest.Metrics,
@@ -267,7 +300,9 @@ internal static class LearningReplay
             worldHash = worldHash.ToString("X16", CultureInfo.InvariantCulture), saveSha256 = Hash(save), finalSave = save,
             authorityTrace = trace, authorityTraceSha256 = Hash(trace), coldReloadSameBytes = true, exporterOnOffUnchanged = true,
             exportUnchanged = true, syntheticFixtures = "EXCLUDED", success = true,
-            successPredicate = scenario == "village-hunger" ? "natural-hunger-causes-legal-ration-consumption-and-player-survives" :
+            successPredicate = scenario == "village-hunger" ? seed == 9904
+                ? "one-accepted-ilyan-ration-help-changes-local-social-observations-then-natural-hunger-causes-legal-consumption"
+                : "natural-hunger-causes-legal-ration-consumption-and-player-survives" :
                 "real-road-rescue-follow-safe-wait-cold-load-and-resume-with-preserved-delayed-hit",
             actualController = "existing-admitted-controller-with-personal-cognition-and-persisted-continuity",
             physicalMetrics = enabled.PhysicalMetrics(),
@@ -296,6 +331,7 @@ internal static class LearningReplay
         return Utf8.GetBytes(JsonSerializer.Serialize(new {
             schema = "ashen.learning-performance.v1", scope = "MANAGED_CORE_EXTERNAL_MEASUREMENT",
             sourceRevision = revision, sourceBinding = "BUILD_DECLARED", binarySha256 = BinaryHash, scenario, seed,
+            replayProtocol = ReplayProtocol, inputVariant = InputVariant(scenario, seed),
             receiptSha256 = Hash(result.receipt), inputSha256 = result.enabled.Recorder.InputSha256,
             environment = new { framework = RuntimeInformation.FrameworkDescription, os = RuntimeInformation.OSDescription,
                 architecture = RuntimeInformation.ProcessArchitecture.ToString(), processorCount = Environment.ProcessorCount,
@@ -309,10 +345,12 @@ internal static class LearningReplay
     public static object Verify(string revision, string path, string expectedDigest)
     {
         using var input = File.OpenRead(path);
-        Require(input.Length <= ReceiptLimit, "Learning receipt exceeds the 64 MiB limit.");
-        var buffer = new byte[ReceiptLimit + 1];
+        long observedLength = input.Length;
+        Require(observedLength <= ReceiptLimit, "Learning receipt exceeds the 64 MiB limit.");
+        // Snapshot once. The extra byte detects growth while reading the same handle without reserving the full quota.
+        var buffer = new byte[checked((int)observedLength + 1)];
         int length = input.ReadAtLeast(buffer, buffer.Length, throwOnEndOfStream: false);
-        Require(length <= ReceiptLimit, "Learning receipt exceeds the 64 MiB limit.");
+        Require(length == observedLength, "Learning receipt length changed while reading.");
         byte[] supplied = buffer.AsSpan(0, length).ToArray();
         Require(expectedDigest == Hash(supplied), "Learning receipt digest differs from the supplied independent pin.");
         try

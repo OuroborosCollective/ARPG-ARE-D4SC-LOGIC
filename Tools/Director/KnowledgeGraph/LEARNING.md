@@ -29,8 +29,14 @@ source authenticity: retain the clean source/tree, build record and original DLL
 the real scenario again with that binary/revision and compares every receipt byte.
 An attacker who changes the world, inputs, outcome, split or metadata and computes
 a new matching digest still fails that replay comparison. Receipt reads are
-bounded to 64 MiB from the same file handle. Missing required routing provenance,
+bounded to 64 MiB from the same file handle. The verifier snapshots the observed
+file length once and allocates only that length plus one byte; the extra byte
+detects growth and a short read detects truncation. It never reserves the full
+64-MiB quota for a small receipt. Missing required routing provenance,
 unsupported scenario/seed groups and mismatching bytes fail with exit 2.
+The small hunter receipt is also independently verified under a 32-MiB managed
+heap limit; its original readback is retained. This bounds the managed-heap test,
+not the process's total resident or native memory.
 
 ## Frozen scenarios, split and inputs
 
@@ -41,12 +47,53 @@ receipt. It includes the metric definitions and has its own SHA-256.
 | --- | ---: | --- | --- |
 | `village-hunger` | 9902 | Train | Standard village entry, arrival acknowledgement, 5,000 normal 100-ms ticks, natural hunger and legal camp-ration use. |
 | `hunter-follow-wait` | 9903 | Validation | Standard village entry, personal Ilyan conversation, real road passage and full-health bear rescue, preserved delayed hit across cold load, recruitment, following, safe waiting, cold load and resumed following. |
-| `village-hunger` | 9904 | Holdout | Independent seed for the same unmodified hunger/ration protocol. |
+| `village-hunger` | 9904 | Holdout | Approach Ilyan along the existing central lane, share one real player ration through the public `Help` interaction, walk back to the central entry, and observe recovery, normal need growth and later legal camp eating until 13,000 total ticks. |
 
 Every NPC and adjacent episode of one scenario/seed stays in that partition. The
 manifest additionally rejects a seed assigned to different partitions even under
 different scenario names. There is no per-row random split. These are frozen
-groups for future experiments; this delivery trains no policy.
+groups for future experiments; this delivery trains no policy. Replay protocol
+`ashen.learning-replay-protocol.v2` binds three explicit input variants:
+`idle-natural-hunger.v1`, `hunter-rescue-follow-wait.v1`, and
+`ilyan-ration-help-then-natural-hunger.v1`. The first two retain their original
+ordered inputs. The holdout changes actual inputs before any training: one
+accepted ration-help interaction debits one provision and lets the existing owner
+reduce Ilyan's hunger/fatigue, heal him and record his local trust/gratitude. The
+player then walks away along the central lane so proximity-only `Observe` does
+not mask his actual recovery and need actions. The
+13,000-tick budget lets normal hunger grow again after the existing 400-point
+reduction and requires Ilyan's actual later `Eat` outcome. Each village budget is
+explicitly frozen in the receipt and dataset freeze. NPC properties are never
+edited by the driver; the production interaction owns every change.
+
+A prior replay with only a different village seed produced identical behavioral
+rows. A distinct seed proves a different execution group, but does not by itself
+provide unseen behavioral content. The verifier therefore also compares the
+train and holdout decision contents after removing seed, NPC identity, ticks,
+sequences, personal weights, trace text and source metadata. Its signature is
+role, immediate feature values, effective legal/presence masks, actual action and
+read-only shadow action. The holdout must contain new observation and decision
+patterns and actual trust, gratitude and legal-mask differences at matching NPC
+ticks. Repeated familiar patterns remain allowed and are counted explicitly.
+Novel observations alone are insufficient: the verifier joins every actual
+outcome to its original decision and separately compares role, immediate feature
+values, legal/presence masks, actual action, effect kind and target relation/role.
+Self targets normalize to `self`, so a new actor ID cannot fabricate novelty.
+At least one holdout outcome must have a genuinely unseen labelled context;
+numeric effect/resource differences are reported separately as well.
+The report also isolates novel labelled occurrences within the train's tick range
+and requires at least one there, so the longer holdout duration cannot be the sole
+explanation for its labelled novelty.
+
+`holdout-content-comparison.json` reports unique-pattern intersections, holdout
+occurrences already seen in train, novel occurrences and aligned field changes,
+plus the complete shared/novel counts for outcome-joined contexts and effects.
+`dataset-freeze.json` and its SHA-256 bind the complete source/binary/protocol,
+unchanged split membership, metric definitions, each actual input hash and each
+dataset/receipt hash. A consumer must pin this complete freeze, not just the
+split digest. This is one authored village ration-help variant; the report makes no
+statistical independence or generalization claim and does not establish broad
+held-out gameplay coverage.
 
 Both scenarios initialize with the existing `CreateEntryProfile`, `EnterVillage`
 and `EnableForge` path also used by `CampReplay`. The scenario then sends player
@@ -163,7 +210,9 @@ save never contains the recorder. Existing save cancellation rules are preserved
 The deterministic receipt reports the unchanged Utility/personal-controller
 trajectory that actually ran. Scenario success is the named, checked predicate;
 damage is summed actual positive HP loss per input; resource use is summed actual
-debits without subtracting recovery. It also reports host executions, distinct
+debits without subtracting recovery. Accepted ration-help interactions are counted
+separately from autonomous NPC consumption.
+It also reports host executions, distinct
 evaluated ticks per NPC, consecutive selected-action changes per NPC, captured
 outcomes and shadow agreement count. Values of zero remain valid observations.
 
@@ -192,6 +241,8 @@ do not infer that it ran from this learning receipt.
 For each group, the existing verifier output directory receives independent
 `replay-a.json` and `replay-b.json`, `readback.json`, `performance.json`, canonical
 dataset/inputs/split, exact final save, authority trace and a SHA-256 file map.
+The learning output root also contains the behavioral overlap report and complete
+dataset freeze described above.
 The verifier prints actual rejection diagnostics for bad trusted pins and
 self-consistent mutations of source, binary, origin, world, split, dataset,
 delayed action, duplicate settlement, foreign event, wrong target and shadow outcome labels.
