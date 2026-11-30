@@ -46,6 +46,12 @@ Lokale GREEN2-Identitäten für den ausdrücklich oben begrenzten Kandidaten:
 
 Ein neuer Commit oder ein anderes Binary ändert diese revisionsgebundenen Identitäten erwartungsgemäß. `BUILD_DECLARED` und die Binärprüfsumme sind keine Signatur und beweisen allein keinen sauberen Quellbuild. Die vorhandene Core-CI archiviert das genaue Binary samt Abhängigkeiten, Receipt, Pin, Replay-Readback und jetzt auch `camp-observed-graph.json`.
 
+## Tatsächlicher Commit und Prüfung nach der Integration
+
+Der anschließend veröffentlichte und unabhängig zurückgelesene Commit ist `73ae0ffdc714efae64f71e6aa23c930b785d2855`, Tree `df8b3de96adf62a5d18cef8084554451b9fb555d`. Remote-Commit, Branch, lokaler Fetch, identischer vorbereiteter Tree und leerer Arbeitsstand wurden tatsächlich geprüft. Auf dieser Revision bestanden erneut 25.384 Core-Assertions, Build mit 0 Warnungen/Fehlern, 71 Preflights und 78 Director-Tests sowie der vollständige Inspector-Nachlauf in einem isolierten Netz-Namespace. Die sechs Code-/Testdateien blieben unverändert.
+
+Der [Integrationsbericht mit Original-Records](../../../.sdlc/runs/KGRAPH-001/artifacts/integration/integration-report.md) trennt diese neuen Ausführungen vom früheren Kandidaten. Der neue Receipt hat SHA-256 `d43baf503fd649ba748dff7cf1ffa07af3e4edfc870f074a43b54b27e0b0e088`. Die spätere Publikation der QC-/Abschlussunterlagen und deren PR-CI bleiben eigene Revisionsschritte. Drei Leerzeichen am Ende tatsächlicher PASS-Zeilen im ursprünglichen Collector-Log bleiben als Originalbytes erhalten; der getrennte Code-/Dokumentations-/Authority-Whitespace-Check besteht. Kein Log und keine Assertion wird dafür bereinigt oder abgeschaltet.
+
 ## Gemessene Kosten und Grenzen
 
 Der bestehende `ForgeBenchmark --causal-inspection` führt die wirkliche Drei-NPC-Dorfsimulation über 10.000 Ticks aus. Er verwendet zur kontrollierten Begegnung ausdrücklich Fixture-Positionierung; er ist nicht derselbe natürliche Bewegungs-/Begegnungslauf wie der Camp-Receipt. Messung im Managed Host am uncommitteten Kandidaten:

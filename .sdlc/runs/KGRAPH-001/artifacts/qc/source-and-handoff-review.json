@@ -1,0 +1,142 @@
+{
+  "run_id": "KGRAPH-001",
+  "task_id": "QC-001",
+  "executor": "/root/acceptance_audit",
+  "reviewed_at": "2026-11-30T19:18:07.428713+00:00",
+  "source_revision": "73ae0ffdc714efae64f71e6aa23c930b785d2855",
+  "kind": "QC source and handoff inspection; not runtime_collector evidence",
+  "result": "passed",
+  "source_review": [
+    {
+      "target": "Assets canonical owners",
+      "observation": "Committed diff from base and current working-tree status are empty; gameplay, save, migration, quest, controller and TickMs=100 authority unchanged."
+    },
+    {
+      "target": "CampReplay.cs / ObservedCampGraph.cs / Program.cs",
+      "observation": "Observed constructor accepts bytes only through ReadVerified after pin and same-binary real replay; single-handle 64KiB bound; VERIFIED-only lookup/BFS; NPC sink; unsupported controller and Unity edges excluded."
+    },
+    {
+      "target": "CanonicalOwner / SourceRef",
+      "observation": "Exact symbols reviewed against actual owner sources: DonateCampRation/InteractNpc in ArpgSimulation, RecordCampDecision/CampDecisionRecorded in NpcForgeArrival, HearAtRealGreeting in ChronicleKnowledge, PresentedNpcResult in AreArpg.UnityClient/AshenFadenwerkText, NpcMind/Report in NpcMemory, DecisionState in UtilityEvaluator, registry in ControllerRegistry."
+    },
+    {
+      "target": "CausalKnowledgeGraphTests.cs / CausalRegressionTests.cs",
+      "observation": "Canonical archive fixtures exercise reverse NPC creation, ordinal IDs, inclusive event/acquisition quotas and over-limit rejection. Only world A is inspected every500 ticks; independent world B, save/world hashes, policies and cold loads remain compared. Fixed old SHA is expressly SOURCE_ONLY test input."
+    },
+    {
+      "target": "verify.py",
+      "observation": "Untampered reserialization must reproduce original bytes before13 content mutations; each hostile receipt has matching recomputed pin and must fail specifically at independent replay disagreement."
+    },
+    {
+      "target": "Tests/ForgeBenchmark/Program.cs",
+      "observation": "Stopwatch/CPU/RAM measurements reside in external harness; controlled NPC positions are explicit. Incoming measurements cover old dirty candidate, not fresh QC, device, production or numerical SLA."
+    }
+  ],
+  "six_product_hashes": [
+    {
+      "path": "Tests/CoreVerification/CausalKnowledgeGraphTests.cs",
+      "actual_sha256": "16f62a0426e661f84a399c5ff1f26aa620fb26e1c548d85fe4a93ed8dd7852bd",
+      "native_handoff_sha256": "16f62a0426e661f84a399c5ff1f26aa620fb26e1c548d85fe4a93ed8dd7852bd",
+      "committed_bytes_match": true
+    },
+    {
+      "path": "Tests/CoreVerification/CausalRegressionTests.cs",
+      "actual_sha256": "af00008e43a73dca0a2f477d4777c283ed2089100eff6b3e3621ad5838d30ef0",
+      "native_handoff_sha256": "af00008e43a73dca0a2f477d4777c283ed2089100eff6b3e3621ad5838d30ef0",
+      "committed_bytes_match": true
+    },
+    {
+      "path": "Tools/Director/KnowledgeGraph/CampReplay.cs",
+      "actual_sha256": "dcd5180d2f4616b9044873b013a2ad4066ffe89afb54f86ceb8251657e88a2b3",
+      "native_handoff_sha256": "dcd5180d2f4616b9044873b013a2ad4066ffe89afb54f86ceb8251657e88a2b3",
+      "committed_bytes_match": true
+    },
+    {
+      "path": "Tools/Director/KnowledgeGraph/ObservedCampGraph.cs",
+      "actual_sha256": "03d744511f675f1c6d89a24b0cfc04a7f5da43667927231004ddc0a663385ff7",
+      "native_handoff_sha256": "03d744511f675f1c6d89a24b0cfc04a7f5da43667927231004ddc0a663385ff7",
+      "committed_bytes_match": true
+    },
+    {
+      "path": "Tools/Director/KnowledgeGraph/Program.cs",
+      "actual_sha256": "6ff7c5fd2f628287317b53fd3ad92704889e51203ac2a6e169ffca3e13802eda",
+      "native_handoff_sha256": "6ff7c5fd2f628287317b53fd3ad92704889e51203ac2a6e169ffca3e13802eda",
+      "committed_bytes_match": true
+    },
+    {
+      "path": "Tools/Director/KnowledgeGraph/verify.py",
+      "actual_sha256": "4cf4240fa6fa478e8a33332d43dd0425ad8fe806a5d0d609e87e97f7589a2cc7",
+      "native_handoff_sha256": "4cf4240fa6fa478e8a33332d43dd0425ad8fe806a5d0d609e87e97f7589a2cc7",
+      "committed_bytes_match": true
+    }
+  ],
+  "incoming_files": [
+    {
+      "path": "artifacts/integration/inputs/forge-benchmark-candidate.json",
+      "original": "/workspace/scratch/b6310ac69649/evidence/forge-benchmark-candidate.json",
+      "sha256": "5b878584eacf274a27d1a0f45bd556ee29c901b452279199f67019ea973babd4",
+      "copied_bytes_match": true
+    },
+    {
+      "path": "artifacts/integration/inputs/forge-benchmark-environment.json",
+      "original": "/workspace/scratch/b6310ac69649/evidence/forge-benchmark-environment.json",
+      "sha256": "011f26b4e8d2f1c6e3df8bb4adf6bd80af5d06f258958b2c75bfda947d6c88da",
+      "copied_bytes_match": true
+    },
+    {
+      "path": "artifacts/integration/inputs/issue111-inspector-build2.log",
+      "original": "/workspace/scratch/b6310ac69649/evidence/issue111-inspector-build2.log",
+      "sha256": "df6f90a3703e931df8b0c0812fd4793ef8fed5bb6b29cd70fba3f3b2f206d023",
+      "copied_bytes_match": true
+    },
+    {
+      "path": "artifacts/integration/inputs/issue111-inspector-green2.log",
+      "original": "/workspace/scratch/b6310ac69649/evidence/issue111-inspector-green2.log",
+      "sha256": "b08152aaf16c0fa3d87dd3a675ae0546fc8ff991e8b56289cd5330b4f88e57bc",
+      "copied_bytes_match": true
+    },
+    {
+      "path": "artifacts/integration/inputs/issue111-inspector-red.log",
+      "original": "/workspace/scratch/b6310ac69649/evidence/issue111-inspector-red.log",
+      "sha256": "1844a81fb83747bdac981b4d64d88a4908a1c97fa517572be03761d2700a2ed2",
+      "copied_bytes_match": true
+    },
+    {
+      "path": "artifacts/integration/inputs/observed-query-cost.json",
+      "original": "/workspace/scratch/b6310ac69649/evidence/observed-query-cost.json",
+      "sha256": "8c60710561e04de2e944411b42689c483dc6229d7c5675d3a661e6878116fd28",
+      "copied_bytes_match": true
+    },
+    {
+      "path": "artifacts/integration/inputs/source-publication1-readback.json",
+      "original": "/workspace/scratch/b6310ac69649/evidence/source-publication1-readback.json",
+      "sha256": "bf8cc2d4ca3a87778e7921949c44a41e8096c674e106d1bc5ee1f8981df696b0",
+      "copied_bytes_match": true
+    }
+  ],
+  "incoming_measurements_reexecuted_by_qc": false,
+  "reviewed_documents": {
+    "docs/evidence/knowledge-graph111-20261130/acceptance.md": "b82c9bbe2e1d402d8c6c663f812043eb11d8929375c0e79dbb7d5b00de7d541a",
+    ".sdlc/runs/KGRAPH-001/artifacts/integration/integration-report.md": "6cace993077a5015b57c16362a7046c13b4f578fd14c382071fdcd92490cec7e",
+    ".sdlc/runs/KGRAPH-001/tasks/MOB-001.handoff.json": "1231d2d30ee3767f8505286868f6f400b53a03308570e4ab79ce25981bb28a7a",
+    ".sdlc/runs/KGRAPH-001/facts.yaml": "77423877cb68d64523ef08e8b66f330cc2dacd71db1cb1734e9dadbbcbe024fa"
+  },
+  "owner_state_observed": {
+    "status": "pending",
+    "decision": null,
+    "comments": null,
+    "decided_at": null
+  },
+  "final_state_observed": {
+    "status": "pending",
+    "completed_at": null,
+    "report": "final-report.md"
+  },
+  "prior_contribution_disclosure": "This resumed auditor authored the two protective Core test additions and reviewed source before this Full run; production inspector implementation belonged to another agent. Prior results are context only. This activated QC pass made no product edits and freshly executed all stated QC checks.",
+  "boundaries": [
+    "BUILD_DECLARED is not a signature or independent clean-source proof",
+    "MANAGED_CORE_REPLAY is not actual Unity/APK/device execution",
+    "Final PR clean-CI/readback remains a later Root gate",
+    "Owner acceptance, merge and closure pending"
+  ]
+}

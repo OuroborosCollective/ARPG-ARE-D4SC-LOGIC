@@ -1,0 +1,222 @@
+{
+  "kind": "direct_independent_qc_execution",
+  "run_id": "KGRAPH-001",
+  "task_id": "QC-001",
+  "executor": "/root/acceptance_audit",
+  "evidence_owner": "QC direct execution; not a native runtime_collector record",
+  "scope": "Managed Core local committed product validation; no clean remote CI, Unity, APK or device claim",
+  "started_at": "2026-11-30T19:15:59.359865+00:00",
+  "host_network_namespace": "net:[4026532385]",
+  "network_namespace": "net:[4026532312]",
+  "user_namespace": "user:[4026532309]",
+  "network_device_table": "Inter-|   Receive                                                |  Transmit\n face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed\n    lo:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0\n",
+  "route_table": "",
+  "network_policy_attestation": "disabled",
+  "dotnet_executable": "/workspace/scratch/db30b64ac0ed/dotnet/dotnet",
+  "dotnet_sdk": "8.0.428",
+  "source_before": {
+    "source_revision": "73ae0ffdc714efae64f71e6aa23c930b785d2855",
+    "files": [
+      {
+        "path": "Tests/CoreVerification/CausalKnowledgeGraphTests.cs",
+        "actual_sha256": "16f62a0426e661f84a399c5ff1f26aa620fb26e1c548d85fe4a93ed8dd7852bd",
+        "native_handoff_sha256": "16f62a0426e661f84a399c5ff1f26aa620fb26e1c548d85fe4a93ed8dd7852bd",
+        "committed_bytes_match": true
+      },
+      {
+        "path": "Tests/CoreVerification/CausalRegressionTests.cs",
+        "actual_sha256": "af00008e43a73dca0a2f477d4777c283ed2089100eff6b3e3621ad5838d30ef0",
+        "native_handoff_sha256": "af00008e43a73dca0a2f477d4777c283ed2089100eff6b3e3621ad5838d30ef0",
+        "committed_bytes_match": true
+      },
+      {
+        "path": "Tools/Director/KnowledgeGraph/CampReplay.cs",
+        "actual_sha256": "dcd5180d2f4616b9044873b013a2ad4066ffe89afb54f86ceb8251657e88a2b3",
+        "native_handoff_sha256": "dcd5180d2f4616b9044873b013a2ad4066ffe89afb54f86ceb8251657e88a2b3",
+        "committed_bytes_match": true
+      },
+      {
+        "path": "Tools/Director/KnowledgeGraph/ObservedCampGraph.cs",
+        "actual_sha256": "03d744511f675f1c6d89a24b0cfc04a7f5da43667927231004ddc0a663385ff7",
+        "native_handoff_sha256": "03d744511f675f1c6d89a24b0cfc04a7f5da43667927231004ddc0a663385ff7",
+        "committed_bytes_match": true
+      },
+      {
+        "path": "Tools/Director/KnowledgeGraph/Program.cs",
+        "actual_sha256": "6ff7c5fd2f628287317b53fd3ad92704889e51203ac2a6e169ffca3e13802eda",
+        "native_handoff_sha256": "6ff7c5fd2f628287317b53fd3ad92704889e51203ac2a6e169ffca3e13802eda",
+        "committed_bytes_match": true
+      },
+      {
+        "path": "Tools/Director/KnowledgeGraph/verify.py",
+        "actual_sha256": "4cf4240fa6fa478e8a33332d43dd0425ad8fe806a5d0d609e87e97f7589a2cc7",
+        "native_handoff_sha256": "4cf4240fa6fa478e8a33332d43dd0425ad8fe806a5d0d609e87e97f7589a2cc7",
+        "committed_bytes_match": true
+      }
+    ],
+    "assets_diff_from_base_empty": true
+  },
+  "commands": [
+    {
+      "name": "build",
+      "command": [
+        "dotnet",
+        "build",
+        "Tools/Director/KnowledgeGraph",
+        "-c",
+        "Release",
+        "--no-restore"
+      ],
+      "cwd": "/workspace/scratch/b6310ac69649/ashen",
+      "started_at": "2026-11-30T19:15:59.570749+00:00",
+      "completed_at": "2026-11-30T19:16:00.821779+00:00",
+      "expected_exit_code": 0,
+      "actual_exit_code": 0,
+      "stdout": "build.stdout.txt",
+      "stderr": "build.stderr.txt",
+      "stdout_sha256": "e1b1830406309d2202f452912532f648a43a5b6ea843024f43a12e0688fb112a",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "verify",
+      "command": [
+        "python3",
+        "Tools/Director/KnowledgeGraph/verify.py",
+        "/workspace/scratch/b6310ac69649/ashen/Tools/Director/KnowledgeGraph/bin/Release/net8.0/KnowledgeGraph.dll",
+        "/workspace/scratch/b6310ac69649/ashen/.sdlc/runs/KGRAPH-001/artifacts/qc/direct-inspector"
+      ],
+      "cwd": "/workspace/scratch/b6310ac69649/ashen",
+      "started_at": "2026-11-30T19:16:00.821850+00:00",
+      "completed_at": "2026-11-30T19:16:17.256501+00:00",
+      "expected_exit_code": 0,
+      "actual_exit_code": 0,
+      "stdout": "verify.stdout.txt",
+      "stderr": "verify.stderr.txt",
+      "stdout_sha256": "b08152aaf16c0fa3d87dd3a675ae0546fc8ff991e8b56289cd5330b4f88e57bc",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "source-export",
+      "command": [
+        "dotnet",
+        "/workspace/scratch/b6310ac69649/ashen/Tools/Director/KnowledgeGraph/bin/Release/net8.0/KnowledgeGraph.dll",
+        "73ae0ffdc714efae64f71e6aa23c930b785d2855",
+        "Tests/CoreVerification/Fixtures/road-before-meeting-NMF1.txt",
+        "export"
+      ],
+      "cwd": "/workspace/scratch/b6310ac69649/ashen",
+      "started_at": "2026-11-30T19:16:17.256542+00:00",
+      "completed_at": "2026-11-30T19:16:17.419510+00:00",
+      "expected_exit_code": 0,
+      "actual_exit_code": 0,
+      "stdout": "source-export.stdout.txt",
+      "stderr": "source-export.stderr.txt",
+      "stdout_sha256": "879af7ce6a09a0e792546d97d20cf9d5576cf0db84db72181b0d521651be79f5",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "missing-pin",
+      "command": [
+        "dotnet",
+        "/workspace/scratch/b6310ac69649/ashen/Tools/Director/KnowledgeGraph/bin/Release/net8.0/KnowledgeGraph.dll",
+        "73ae0ffdc714efae64f71e6aa23c930b785d2855",
+        "inspect-camp",
+        "/workspace/scratch/b6310ac69649/ashen/.sdlc/runs/KGRAPH-001/artifacts/qc/direct-inspector/camp-replay.json",
+        "export"
+      ],
+      "cwd": "/workspace/scratch/b6310ac69649/ashen",
+      "started_at": "2026-11-30T19:16:17.419592+00:00",
+      "completed_at": "2026-11-30T19:16:17.464996+00:00",
+      "expected_exit_code": 2,
+      "actual_exit_code": 2,
+      "stdout": "missing-pin.stdout.txt",
+      "stderr": "missing-pin.stderr.txt",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "656d62b7c41e4540600646a28546a7a0a7c322d8b707b598a1deda514df5b6ee"
+    }
+  ],
+  "output_audit": {
+    "source_revision": "73ae0ffdc714efae64f71e6aa23c930b785d2855",
+    "source_binding": "BUILD_DECLARED",
+    "scope": "MANAGED_CORE_REPLAY",
+    "nodes": 14,
+    "edges": 14,
+    "unverified_relations": [
+      "displayed-by",
+      "causal-effect-on-controller-choice"
+    ],
+    "receipt_sha256": "d43baf503fd649ba748dff7cf1ffa07af3e4edfc870f074a43b54b27e0b0e088",
+    "observed_graph_digest": "770b76eec205276ad6d1ba5c0a3fe60a6649416a77542265771592e309e61f3e",
+    "export_file_sha256": "5cb7d1753010ea892bedb1aad45de008b79699ea0d0bbc60ffc21fe5c83291a1",
+    "independent_graph_digest_matches": true,
+    "all_independent_proof_checksums_match": true,
+    "controller_evaluated_tick": 12099,
+    "report_learned_tick": 12100,
+    "source_only_output_preserved": true,
+    "inspection_unchanged": true,
+    "cold_reload_same_bytes": true,
+    "missing_pin_rejected_without_stdout": true
+  },
+  "result": "passed",
+  "source_after": {
+    "source_revision": "73ae0ffdc714efae64f71e6aa23c930b785d2855",
+    "files": [
+      {
+        "path": "Tests/CoreVerification/CausalKnowledgeGraphTests.cs",
+        "actual_sha256": "16f62a0426e661f84a399c5ff1f26aa620fb26e1c548d85fe4a93ed8dd7852bd",
+        "native_handoff_sha256": "16f62a0426e661f84a399c5ff1f26aa620fb26e1c548d85fe4a93ed8dd7852bd",
+        "committed_bytes_match": true
+      },
+      {
+        "path": "Tests/CoreVerification/CausalRegressionTests.cs",
+        "actual_sha256": "af00008e43a73dca0a2f477d4777c283ed2089100eff6b3e3621ad5838d30ef0",
+        "native_handoff_sha256": "af00008e43a73dca0a2f477d4777c283ed2089100eff6b3e3621ad5838d30ef0",
+        "committed_bytes_match": true
+      },
+      {
+        "path": "Tools/Director/KnowledgeGraph/CampReplay.cs",
+        "actual_sha256": "dcd5180d2f4616b9044873b013a2ad4066ffe89afb54f86ceb8251657e88a2b3",
+        "native_handoff_sha256": "dcd5180d2f4616b9044873b013a2ad4066ffe89afb54f86ceb8251657e88a2b3",
+        "committed_bytes_match": true
+      },
+      {
+        "path": "Tools/Director/KnowledgeGraph/ObservedCampGraph.cs",
+        "actual_sha256": "03d744511f675f1c6d89a24b0cfc04a7f5da43667927231004ddc0a663385ff7",
+        "native_handoff_sha256": "03d744511f675f1c6d89a24b0cfc04a7f5da43667927231004ddc0a663385ff7",
+        "committed_bytes_match": true
+      },
+      {
+        "path": "Tools/Director/KnowledgeGraph/Program.cs",
+        "actual_sha256": "6ff7c5fd2f628287317b53fd3ad92704889e51203ac2a6e169ffca3e13802eda",
+        "native_handoff_sha256": "6ff7c5fd2f628287317b53fd3ad92704889e51203ac2a6e169ffca3e13802eda",
+        "committed_bytes_match": true
+      },
+      {
+        "path": "Tools/Director/KnowledgeGraph/verify.py",
+        "actual_sha256": "4cf4240fa6fa478e8a33332d43dd0425ad8fe806a5d0d609e87e97f7589a2cc7",
+        "native_handoff_sha256": "4cf4240fa6fa478e8a33332d43dd0425ad8fe806a5d0d609e87e97f7589a2cc7",
+        "committed_bytes_match": true
+      }
+    ],
+    "assets_diff_from_base_empty": true
+  },
+  "candidate_unchanged": true,
+  "executed_binary_sha256": "1fed3538b49ccbed491fba80e31c0a63471794462bc4d0e2603649906992e45e",
+  "completed_at": "2026-11-30T19:16:17.485145+00:00",
+  "files_sha256": {
+    "build.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build.stdout.txt": "e1b1830406309d2202f452912532f648a43a5b6ea843024f43a12e0688fb112a",
+    "camp-observed-graph.json": "5cb7d1753010ea892bedb1aad45de008b79699ea0d0bbc60ffc21fe5c83291a1",
+    "camp-readback.json": "941a08c10eb6b76c2b56b4c4a7a4b76b9c57bf37757bdd3e21754518db38bd84",
+    "camp-replay.json": "d43baf503fd649ba748dff7cf1ffa07af3e4edfc870f074a43b54b27e0b0e088",
+    "camp-replay.sha256": "b7a5c2101c42af1cb4a1c1ff4f71eadeb3874f4533423f7047ab67d37cd2bb7e",
+    "driver-command.json": "56a7f6bf7e1f96e3db5084b53db175907db28868bb01943f8e0de8fc95503dd8",
+    "missing-pin.stderr.txt": "656d62b7c41e4540600646a28546a7a0a7c322d8b707b598a1deda514df5b6ee",
+    "missing-pin.stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "run-direct-inspector.py": "b62816a9e2acd9e0c3c0a5cbf716760659beea569912e044a55c2e697ca6fcc2",
+    "source-export.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source-export.stdout.txt": "879af7ce6a09a0e792546d97d20cf9d5576cf0db84db72181b0d521651be79f5",
+    "verify.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "verify.stdout.txt": "b08152aaf16c0fa3d87dd3a675ae0546fc8ff991e8b56289cd5330b4f88e57bc"
+  }
+}

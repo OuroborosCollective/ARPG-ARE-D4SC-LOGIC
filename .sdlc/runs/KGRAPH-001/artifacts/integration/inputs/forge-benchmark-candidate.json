@@ -1,0 +1,66 @@
+{
+  "name": "causal-village-3-npcs",
+  "seed": 6107,
+  "ticks": 10000,
+  "simulatedSeconds": 1000,
+  "villageNpcs": 3,
+  "cpuMilliseconds": 140,
+  "wallMilliseconds": 134.323143,
+  "tickMicroseconds": {
+    "p50": 9.888,
+    "p95": 13.745,
+    "p99": 46.698,
+    "max": 10576.324,
+    "maxAtTick": 0,
+    "mean": 12.843358099999966
+  },
+  "allocatedBytes": 19891288,
+  "allocatedBytesPerTick": 1989.1288,
+  "events": 5,
+  "acquisitions": 4,
+  "reportedAcquisitions": 1,
+  "saveBytes": 5071,
+  "archiveTokenBytes": 3202,
+  "worldHash": "D610B87E4889B342",
+  "archiveChecksum": "f254e8d3d992b9637e30e86fd3510b5f9a968446ec7b275e73109419d450a084",
+  "saveReload": {
+    "loads": true,
+    "sameSaveBytes": true,
+    "sameArchiveToken": true
+  },
+  "memory": {
+    "managedHeapBytes": 1323448,
+    "workingSetBytes": 49446912,
+    "peakWorkingSetBytes": 49446912
+  },
+  "inspection": {
+    "SourceRevision": "27a506c0f0fe7eefc45f375d342cbed407e4305f",
+    "Digest": "49f501539530c01d0e831efc3242149a8537676bbcf08954f1105f34e9be7968",
+    "nodes": 13,
+    "edges": 12,
+    "build": {
+      "name": "causal-village-graph-build",
+      "operations": 150,
+      "meanMicroseconds": 68.57612666666668,
+      "p50BatchMeanMicroseconds": 64.2082,
+      "p95BatchMeanMicroseconds": 78.8114,
+      "allocatedBytesPerOperation": 32396.746666666666
+    },
+    "why": {
+      "name": "causal-village-graph-why",
+      "operations": 1500,
+      "meanMicroseconds": 2.3701226666666666,
+      "p50BatchMeanMicroseconds": 2.26524,
+      "p95BatchMeanMicroseconds": 2.97278,
+      "allocatedBytesPerOperation": 1112
+    },
+    "chronicle": {
+      "name": "causal-village-visible-chronicle",
+      "operations": 1500,
+      "meanMicroseconds": 0.6400113333333334,
+      "p50BatchMeanMicroseconds": 0.57908,
+      "p95BatchMeanMicroseconds": 1.00388,
+      "allocatedBytesPerOperation": 1432
+    }
+  }
+}

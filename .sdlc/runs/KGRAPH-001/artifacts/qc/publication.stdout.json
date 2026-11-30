@@ -1,0 +1,1 @@
+{"ok":true,"command":"publish-authority","result":{"run_id":"KGRAPH-001","actor":"qc","authority_version":48,"published_paths":["artifacts/qc/test-plan.md","artifacts/qc/test-cases.md","artifacts/qc/execution-results.md","artifacts/qc/requirement-coverage.md","artifacts/qc/defects.md","artifacts/qc/qc-recommendation.md"]},"diagnostics":[]}

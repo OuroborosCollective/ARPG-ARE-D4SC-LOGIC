@@ -1,0 +1,70 @@
+{
+  "kind": "direct_integration_execution",
+  "evidence_owner": "INT-001 direct runner; NOT runtime_collector",
+  "head": "73ae0ffdc714efae64f71e6aa23c930b785d2855",
+  "scope": "Committed candidate; working tree has SDLC execution records only; no Unity or clean CI claim",
+  "started_at": "2026-11-30T19:10:51.567436+00:00",
+  "network_namespace": "net:[4026532380]",
+  "network_device_table": "Inter-|   Receive                                                |  Transmit\n face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed\n    lo:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0\n",
+  "route_table": "",
+  "attestation": "disabled",
+  "source_before": {
+    "Tests/CoreVerification/CausalKnowledgeGraphTests.cs": "16f62a0426e661f84a399c5ff1f26aa620fb26e1c548d85fe4a93ed8dd7852bd",
+    "Tests/CoreVerification/CausalRegressionTests.cs": "af00008e43a73dca0a2f477d4777c283ed2089100eff6b3e3621ad5838d30ef0",
+    "Tools/Director/KnowledgeGraph/CampReplay.cs": "dcd5180d2f4616b9044873b013a2ad4066ffe89afb54f86ceb8251657e88a2b3",
+    "Tools/Director/KnowledgeGraph/ObservedCampGraph.cs": "03d744511f675f1c6d89a24b0cfc04a7f5da43667927231004ddc0a663385ff7",
+    "Tools/Director/KnowledgeGraph/Program.cs": "6ff7c5fd2f628287317b53fd3ad92704889e51203ac2a6e169ffca3e13802eda",
+    "Tools/Director/KnowledgeGraph/verify.py": "4cf4240fa6fa478e8a33332d43dd0425ad8fe806a5d0d609e87e97f7589a2cc7"
+  },
+  "commands": [
+    {
+      "command": [
+        "dotnet",
+        "build",
+        "Tools/Director/KnowledgeGraph",
+        "-c",
+        "Release",
+        "--no-restore"
+      ],
+      "started_at": "2026-11-30T19:10:51.567843+00:00",
+      "completed_at": "2026-11-30T19:10:56.567756+00:00",
+      "exit_code": 0,
+      "stdout": "build.stdout.txt",
+      "stderr": "build.stderr.txt"
+    },
+    {
+      "command": [
+        "python3",
+        "Tools/Director/KnowledgeGraph/verify.py",
+        "Tools/Director/KnowledgeGraph/bin/Release/net8.0/KnowledgeGraph.dll",
+        ".sdlc/runs/KGRAPH-001/artifacts/integration/direct-inspector"
+      ],
+      "started_at": "2026-11-30T19:10:56.567771+00:00",
+      "completed_at": "2026-11-30T19:11:12.172419+00:00",
+      "exit_code": 0,
+      "stdout": "verify.stdout.txt",
+      "stderr": "verify.stderr.txt"
+    }
+  ],
+  "completed_at": "2026-11-30T19:11:12.172434+00:00",
+  "source_after": {
+    "Tests/CoreVerification/CausalKnowledgeGraphTests.cs": "16f62a0426e661f84a399c5ff1f26aa620fb26e1c548d85fe4a93ed8dd7852bd",
+    "Tests/CoreVerification/CausalRegressionTests.cs": "af00008e43a73dca0a2f477d4777c283ed2089100eff6b3e3621ad5838d30ef0",
+    "Tools/Director/KnowledgeGraph/CampReplay.cs": "dcd5180d2f4616b9044873b013a2ad4066ffe89afb54f86ceb8251657e88a2b3",
+    "Tools/Director/KnowledgeGraph/ObservedCampGraph.cs": "03d744511f675f1c6d89a24b0cfc04a7f5da43667927231004ddc0a663385ff7",
+    "Tools/Director/KnowledgeGraph/Program.cs": "6ff7c5fd2f628287317b53fd3ad92704889e51203ac2a6e169ffca3e13802eda",
+    "Tools/Director/KnowledgeGraph/verify.py": "4cf4240fa6fa478e8a33332d43dd0425ad8fe806a5d0d609e87e97f7589a2cc7"
+  },
+  "source_unchanged": true,
+  "binary_sha256": "1fed3538b49ccbed491fba80e31c0a63471794462bc4d0e2603649906992e45e",
+  "files_sha256": {
+    "build.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build.stdout.txt": "4b710ca0dfe7195248aa5d11782e7999d1f05be0e50baee8c5625b212feaf806",
+    "camp-observed-graph.json": "5cb7d1753010ea892bedb1aad45de008b79699ea0d0bbc60ffc21fe5c83291a1",
+    "camp-readback.json": "941a08c10eb6b76c2b56b4c4a7a4b76b9c57bf37757bdd3e21754518db38bd84",
+    "camp-replay.json": "d43baf503fd649ba748dff7cf1ffa07af3e4edfc870f074a43b54b27e0b0e088",
+    "camp-replay.sha256": "b7a5c2101c42af1cb4a1c1ff4f71eadeb3874f4533423f7047ab67d37cd2bb7e",
+    "verify.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "verify.stdout.txt": "b08152aaf16c0fa3d87dd3a675ae0546fc8ff991e8b56289cd5330b4f88e57bc"
+  }
+}

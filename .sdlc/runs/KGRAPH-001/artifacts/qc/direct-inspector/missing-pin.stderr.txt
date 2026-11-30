@@ -1,0 +1,3 @@
+Usage: KnowledgeGraph <full-source-SHA> <save-file> <export|unverified|dependents NODE|why FROM TO> [--map FILE ...]
+       KnowledgeGraph <full-source-SHA> callers QUALIFIED_METHOD | observe-camp | verify-camp RECEIPT SHA256
+       KnowledgeGraph <full-source-SHA> inspect-camp RECEIPT SHA256 <export|unverified|dependents NODE|why FROM TO>
