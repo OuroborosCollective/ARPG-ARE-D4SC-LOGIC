@@ -49,6 +49,10 @@ MonoBehaviour:
   - "chronicle.story.protect"
   - "chronicle.story.replace"
   - "chronicle.story.inspectbeds"
+  - "chronicle.road.rescue"
+  - "chronicle.road.death"
+  - "chronicle.road.refused"
+  - "chronicle.road.theft"
   chronicleTexts:
   - "Du hast eine Ration aus Maras Lager genommen."
   - "Du hast Mara eine echte Ration gebracht."
@@ -61,7 +65,11 @@ MonoBehaviour:
   - "Du hast Ilyan dein Schweigen zugesagt."
   - "Du hast die Ersatzversorgung beschlossen."
   - "Du hast die Verletztenbetten untersucht."
-  chronicleSourceHash: d099ce6305697ea7dc9d0dfcda1ddc115f35ce56196a6fc25c3c545463166fe6
+  - "Der Reisende erzaehlt, du haettest den Jaeger vor dem Baeren gerettet."
+  - "Ein Jaeger wurde auf der Aschestrasse von einem Baeren getoetet."
+  - "Der Reisende sagt, du sahst den Angriff und hast nicht geholfen."
+  - "Der Reisende sah, wie du den toten Jaeger beraubt hast."
+  chronicleSourceHash: fea74a7d2f3cca4aacab70550e1930841b73447d9b8bef37ee802bacad51efaf
   nordwechselObjectives:
   - "Glutklamm: Besiege den Ember Warden und seine Wächter."
   - "Sichere die zurückgelassene Beute in der Glutklamm."
