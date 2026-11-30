@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "id": "EVD-45d6ead870878850",
+  "run_id": "KGRAPH-001",
+  "task_id": "QC-001",
+  "command_id": "mobile_analyze",
+  "executable": "python3",
+  "args": [
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "Tests/Preflight",
+    "-v"
+  ],
+  "cwd": ".",
+  "started_at": "2026-11-30T19:14:45.030Z",
+  "completed_at": "2026-11-30T19:14:45.824Z",
+  "exit_code": 0,
+  "result_status": "passed",
+  "evidence_path": "evidence/commands/EVD-45d6ead870878850/evidence.json",
+  "stdout_path": "evidence/commands/EVD-45d6ead870878850/stdout.txt",
+  "stderr_path": "evidence/commands/EVD-45d6ead870878850/stderr.txt"
+}

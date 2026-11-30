@@ -1,0 +1,1 @@
+{"ok":true,"command":"publish-authority","result":{"run_id":"KGRAPH-001","actor":"frontend","authority_version":27,"published_paths":["artifacts/mobile/implementation-summary.md"]},"diagnostics":[]}

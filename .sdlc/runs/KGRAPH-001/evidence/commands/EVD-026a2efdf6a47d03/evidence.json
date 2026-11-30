@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "id": "EVD-026a2efdf6a47d03",
+  "run_id": "KGRAPH-001",
+  "task_id": "QC-001",
+  "command_id": "sdlc_test",
+  "executable": "dotnet",
+  "args": [
+    "run",
+    "--project",
+    "Tests/CoreVerification/CoreVerification.csproj",
+    "--configuration",
+    "Release"
+  ],
+  "cwd": ".",
+  "started_at": "2026-11-30T19:14:29.789Z",
+  "completed_at": "2026-11-30T19:14:42.723Z",
+  "exit_code": 0,
+  "result_status": "passed",
+  "evidence_path": "evidence/commands/EVD-026a2efdf6a47d03/evidence.json",
+  "stdout_path": "evidence/commands/EVD-026a2efdf6a47d03/stdout.txt",
+  "stderr_path": "evidence/commands/EVD-026a2efdf6a47d03/stderr.txt"
+}

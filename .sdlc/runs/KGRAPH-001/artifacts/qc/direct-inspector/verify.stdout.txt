@@ -1,0 +1,14 @@
+Rejected self-consistent hostile receipt: foreign-revision
+Rejected self-consistent hostile receipt: foreign-binary
+Rejected self-consistent hostile receipt: future-report
+Rejected self-consistent hostile receipt: orphan-source
+Rejected self-consistent hostile receipt: self-parent
+Rejected self-consistent hostile receipt: missing-action
+Rejected self-consistent hostile receipt: missing-witness
+Rejected self-consistent hostile receipt: missing-encounter-report
+Rejected self-consistent hostile receipt: controller-choice
+Rejected self-consistent hostile receipt: controller-mask
+Rejected self-consistent hostile receipt: dialogue-substitution
+Rejected self-consistent hostile receipt: orphan-edge
+Rejected self-consistent hostile receipt: cyclic-edge
+Verified static call sites, revision, save queries, cold reload and independent camp replay.

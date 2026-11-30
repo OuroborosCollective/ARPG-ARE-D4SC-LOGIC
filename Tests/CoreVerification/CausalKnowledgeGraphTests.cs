@@ -114,5 +114,87 @@ internal static class CausalKnowledgeGraphTests
         check(refused, "knowledge-graph-invalid-revision-is-rejected");
         check(world.ComputeWorldHash() == worldBefore && progress.SaveString() == saveBefore,
               "knowledge-graph-both-real-owner-states-unchanged");
+
+        CanonicalOrdering(check);
+        InspectionQuotas(check);
+    }
+
+    private static void CanonicalOrdering(Action<bool, string> check)
+    {
+        // Isolated canonical-API fixtures test inspection order, not a deployed encounter.
+        var registry = ForgeDefaults.CreateRegistry();
+        string[] observers = Enumerable.Range(1, 12).Select(i => "observer" + i.ToString("D2",
+            System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+        MemoryArchive Create(bool reverseSpawnOrder)
+        {
+            var archive = new MemoryArchive();
+            foreach (string observer in reverseSpawnOrder ? observers.Reverse() : observers)
+                archive.Spawn(observer, "guard", registry);
+            var ev = archive.Append(MemoryKind.Theft, "player", "mara", 1, 8000, false,
+                                    "camp.theft", new RelationshipChange());
+            foreach (string observer in observers)
+                if (!archive.Learn(observer, ev.Id, KnowledgeOrigin.Witnessed, observer, 1))
+                    throw new InvalidOperationException("Ordering fixture acquisition was refused.");
+            return archive;
+        }
+
+        var first = CausalKnowledgeGraph.Build(Create(false), SourceRevision);
+        var second = CausalKnowledgeGraph.Build(Create(true), SourceRevision);
+        string[] neighbors = { "knowledge:1", "knowledge:10", "knowledge:11", "knowledge:12",
+                               "knowledge:2", "knowledge:3", "knowledge:4", "knowledge:5",
+                               "knowledge:6", "knowledge:7", "knowledge:8", "knowledge:9" };
+        check(first.Dependents("event:1").SequenceEqual(neighbors),
+              "knowledge-graph-neighbors-follow-ordinal-not-numeric-or-insertion-order");
+        check(first.CanonicalText == second.CanonicalText && first.Digest == second.Digest &&
+              first.Nodes.Select(n => n.Id).SequenceEqual(first.Nodes.Select(n => n.Id).OrderBy(id => id, StringComparer.Ordinal)),
+              "knowledge-graph-canonical-order-ignores-npc-spawn-order");
+        string[] path = { "action:1", "event:1", "knowledge:10", "npc:observer10" };
+        check(first.Why(path[0], path[3]).SequenceEqual(path) &&
+              second.Why(path[0], path[3]).SequenceEqual(path),
+              "knowledge-graph-path-order-is-stable-across-independent-archives");
+    }
+
+    private static void InspectionQuotas(Action<bool, string> check)
+    {
+        // Exercise the real inclusive limits through canonical archive APIs. These bounded
+        // volume fixtures are not a performance or production-runtime claim.
+        var events = new MemoryArchive();
+        var neutral = new RelationshipChange();
+        for (ulong i = 0; i < 20000; i++)
+            events.Append(MemoryKind.Visit, "player", "mara", i, 0, false, "inspection.quota", neutral);
+        var atEventLimit = CausalKnowledgeGraph.Build(events, SourceRevision);
+        check(atEventLimit.Nodes.Count == 20000 && atEventLimit.Edges.Count == 0,
+              "knowledge-graph-admits-exactly-20000-events");
+        events.Append(MemoryKind.Visit, "player", "mara", 20000, 0, false, "inspection.quota", neutral);
+        bool eventLimitRefused = false;
+        try { CausalKnowledgeGraph.Build(events, SourceRevision); }
+        catch (InvalidOperationException) { eventLimitRefused = true; }
+        check(eventLimitRefused && events.Events.Count == 20001,
+              "knowledge-graph-refuses-20001-events-without-truncating-the-archive");
+
+        var acquisitions = new MemoryArchive();
+        var registry = ForgeDefaults.CreateRegistry();
+        string[] observers = { "quota.a", "quota.b", "quota.c", "quota.d" };
+        foreach (string observer in observers) acquisitions.Spawn(observer, "guard", registry);
+        for (ulong i = 0; i < 10000; i++)
+        {
+            var ev = acquisitions.Append(MemoryKind.Visit, "player", "mara", i, 0, false, "inspection.quota", neutral);
+            foreach (string observer in observers)
+                if (!acquisitions.Learn(observer, ev.Id, KnowledgeOrigin.Witnessed, observer, i))
+                    throw new InvalidOperationException("Quota fixture acquisition was refused.");
+        }
+        var atAcquisitionLimit = CausalKnowledgeGraph.Build(acquisitions, SourceRevision);
+        check(acquisitions.Acquisitions.Count == 40000 && atAcquisitionLimit.Nodes.Count == 50004 &&
+              atAcquisitionLimit.Edges.Count == 80000,
+              "knowledge-graph-admits-exactly-40000-acquisitions");
+        acquisitions.Spawn("quota.extra", "guard", registry);
+        if (!acquisitions.Learn("quota.extra", 1, KnowledgeOrigin.Witnessed, "quota.extra", 10000))
+            throw new InvalidOperationException("Over-quota fixture acquisition was refused.");
+        bool acquisitionLimitRefused = false;
+        try { CausalKnowledgeGraph.Build(acquisitions, SourceRevision); }
+        catch (InvalidOperationException) { acquisitionLimitRefused = true; }
+        check(acquisitionLimitRefused && acquisitions.Events.Count == 10000 &&
+              acquisitions.Acquisitions.Count == 40001 && acquisitions.Get("quota.extra").Knowledge(1) != null,
+              "knowledge-graph-refuses-40001-acquisitions-without-truncating-the-archive");
     }
 }

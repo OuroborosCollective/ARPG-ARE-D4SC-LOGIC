@@ -1,0 +1,6 @@
+{
+  "completed_at": "2026-11-30T19:14:47.324344+00:00",
+  "exit_code": 0,
+  "stdout": "collector.stdout.json",
+  "stderr": "collector.stderr.txt"
+}

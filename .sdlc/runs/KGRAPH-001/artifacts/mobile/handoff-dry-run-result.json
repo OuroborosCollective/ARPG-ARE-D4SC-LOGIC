@@ -1,0 +1,1 @@
+{"ok":false,"command":"handoff-task","diagnostics":[{"code":"FAILED","message":"handoff report is invalid: requirement result REQ-008 status documented is incompatible with eligible; transition_request.to expected null but received awaiting_review; transition_policy.allowed_request expected null but received awaiting_review"}]}

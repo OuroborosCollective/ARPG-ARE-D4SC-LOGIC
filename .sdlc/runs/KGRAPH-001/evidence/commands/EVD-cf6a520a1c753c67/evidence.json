@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "id": "EVD-cf6a520a1c753c67",
+  "run_id": "KGRAPH-001",
+  "task_id": "MOB-001",
+  "command_id": "foundation_verify",
+  "executable": "python3",
+  "args": [
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "Tools/Director",
+    "-v"
+  ],
+  "cwd": ".",
+  "started_at": "2026-11-30T18:58:09.077Z",
+  "completed_at": "2026-11-30T18:58:09.347Z",
+  "exit_code": 0,
+  "result_status": "passed",
+  "evidence_path": "evidence/commands/EVD-cf6a520a1c753c67/evidence.json",
+  "stdout_path": "evidence/commands/EVD-cf6a520a1c753c67/stdout.txt",
+  "stderr_path": "evidence/commands/EVD-cf6a520a1c753c67/stderr.txt"
+}

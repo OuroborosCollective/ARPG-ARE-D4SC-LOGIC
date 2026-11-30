@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/b6310ac69649/ashen/Tools/Director/KnowledgeGraph/verify.py", line 162, in <module>
+    main(*sys.argv[1:])
+  File "/workspace/scratch/b6310ac69649/ashen/Tools/Director/KnowledgeGraph/verify.py", line 145, in main
+    observed = inspect_observed(run, original, digest, data, revision)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/b6310ac69649/ashen/Tools/Director/KnowledgeGraph/verify.py", line 15, in inspect_observed
+    exported = inspect("export")
+               ^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/b6310ac69649/ashen/Tools/Director/KnowledgeGraph/verify.py", line 13, in inspect
+    return run("inspect-camp", original, pin, *args, expected=expected)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/b6310ac69649/ashen/Tools/Director/KnowledgeGraph/verify.py", line 106, in run
+    raise RuntimeError(result.stderr.decode() or f"Unexpected exit {result.returncode}: {args}")
+RuntimeError: Could not find file '/workspace/scratch/b6310ac69649/ashen/inspect-camp'.
+

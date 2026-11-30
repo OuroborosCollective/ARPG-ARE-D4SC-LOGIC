@@ -1,0 +1,15 @@
+{
+  "scope": "MANAGED_HOST_CANDIDATE",
+  "baseCommit": "27a506c0f0fe7eefc45f375d342cbed407e4305f",
+  "worktreeClean": false,
+  "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "cpuCount": 9,
+  "loadAverage": [
+    0.123046875,
+    0.2861328125,
+    0.18115234375
+  ],
+  "dotnetSdk": "8.0.428",
+  "benchmarkSha256": "5b878584eacf274a27d1a0f45bd556ee29c901b452279199f67019ea973babd4",
+  "note": "Dirty candidate, graph sourceRevision is caller-declared base. Existing benchmark uses controlled NPC placement; not a Unity or natural encounter receipt."
+}

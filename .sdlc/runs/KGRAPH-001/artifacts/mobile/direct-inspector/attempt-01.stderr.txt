@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/b6310ac69649/ashen/.sdlc/runs/KGRAPH-001/artifacts/mobile/direct-inspector/attempt-01-harness.py", line 46, in <module>
+    'network_interfaces': socket.if_nameindex(),
+                          ^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 1] Operation not permitted

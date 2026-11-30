@@ -1,0 +1,23 @@
+{
+  "kind": "direct_harness_diagnostic_attempt",
+  "evidence_owner": "MOB-001 direct runner; NOT runtime_collector",
+  "description": "Recorded reproduction of the initial metadata-only failure; initial invocation stopped at the same socket.if_nameindex call before any product build or verify command.",
+  "command": [
+    "unshare",
+    "--user",
+    "--map-root-user",
+    "--net",
+    "env",
+    "CODEX_SDLC_NETWORK_POLICY=disabled",
+    "PATH=/workspace/scratch/db30b64ac0ed/dotnet:/opt/codex/runtimes/codex-primary-runtime/dependencies/bin/override:/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin:/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin:/opt/codex/runtimes/codex-primary-runtime/dependencies/bin:/opt/codex/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/home/agent/.local/bin:/opt/codex/runtimes/codex-primary-runtime/dependencies/bin/fallback",
+    "python3",
+    "/workspace/scratch/b6310ac69649/ashen/.sdlc/runs/KGRAPH-001/artifacts/mobile/direct-inspector/attempt-01-harness.py",
+    "net:[4026532382]"
+  ],
+  "started_at": "2026-11-30T18:59:57.989325+00:00",
+  "completed_at": "2026-11-30T18:59:58.048142+00:00",
+  "exit_code": 1,
+  "stdout": "attempt-01.stdout.txt",
+  "stderr": "attempt-01.stderr.txt",
+  "product_commands_executed": []
+}

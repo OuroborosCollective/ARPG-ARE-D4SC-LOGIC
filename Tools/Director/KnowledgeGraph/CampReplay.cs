@@ -91,6 +91,7 @@ internal static class CampReplay
                 "Camp provenance disagrees across Core, Forge, quest, dialogue or region.");
 
         string save = progress.SaveString();
+        ulong beforeInspection = world.ComputeWorldHash();
         Require(CharacterProgression.TryLoad(save, out var loaded) && loaded.SaveString() == save &&
                 LivingChronicle.VisibleToPlayer(loaded).Any(e => e.KnowledgeSequence == known.Sequence &&
                     e.EventId == donation.Id && e.SourceNpcId == known.Knower),
@@ -101,24 +102,58 @@ internal static class CampReplay
         var fadenwerk = "dialogue:" + dialogueId;
         string journal = "chronicle:" + known.Sequence;
         object Link(string from, string relation, string to) => new { from, relation, to };
+        var sourceLinks = new[] {
+            ("action:" + donation.Id, "archived-as", "event:" + donation.Id),
+            ("event:" + donation.Id, "causes", "event:" + quest.Id),
+            ("event:" + donation.Id, "learned-" + witness.Origin.ToString().ToLowerInvariant(), witnessId),
+            (witnessId, "reported-to", reportId),
+            (reportId, "known-by", "npc:" + known.Knower)
+        };
+        Require(sourceLinks.All(link => graph.HasEdge(link.Item1, link.Item3, link.Item2)),
+                "Observed camp links disagree with the canonical archive graph.");
+        var state = listener.Mind.DecisionState;
+        var decision = state.LastDecision;
+        var frame = state.LastObservations;
+        Require(decision != null && frame != null, "The listener has no recorded controller evaluation.");
+        var reproduced = UtilityEvaluator.Evaluate(listener.Mind.Controller, frame);
+        bool prioritiesReproduced = decision.Priorities.Count == reproduced.Priorities.Count &&
+            decision.Priorities.Zip(reproduced.Priorities).All(pair =>
+                pair.First.Action == pair.Second.Action && pair.First.Legal == pair.Second.Legal &&
+                pair.First.Value == pair.Second.Value && pair.First.Contributions == pair.Second.Contributions);
+        bool selectedActionLegal = ActionSet.Contains(frame.LegalActions &
+            listener.Mind.Controller.Archetype.AllowedActions, decision.Action);
+        Require(prioritiesReproduced && selectedActionLegal && state.Action == decision.Action &&
+                state.StartedTick <= state.EvaluatedTick && state.EvaluatedTick <= state.LastTick &&
+                state.LastTick <= world.CurrentTick && world.CurrentTick == (ulong)ticks,
+                "Recorded controller priorities, legal action or tick continuity cannot be reproduced.");
+        // Evaluate is read-only. Decide would mutate continuity and is deliberately never called here.
+        Require(progress.SaveString() == save && world.ComputeWorldHash() == beforeInspection,
+                "Graph/controller inspection changed the owning simulation or save.");
         var receipt = new {
-            schema = "ashen.core-camp-replay.v1", sourceRevision = revision,
+            schema = "ashen.core-camp-replay.v2", sourceRevision = revision, sourceBinding = "BUILD_DECLARED",
             binarySha256 = Digest(File.ReadAllBytes(typeof(CampReplay).Assembly.Location)),
             scope = "MANAGED_CORE_REPLAY", seed = Seed, ticks, startHash,
             worldHash = world.ComputeWorldHash().ToString("X16", CultureInfo.InvariantCulture),
-            saveDigest = Digest(Encoding.UTF8.GetBytes(save)), coldReloadSameBytes = true,
+            saveDigest = Digest(Encoding.UTF8.GetBytes(save)), coldReloadSameBytes = true, inspectionUnchanged = true,
             donationsAccepted, sourceGraphDigest = graph.Digest,
             action = new { donation.Id, donation.Tick, donation.Actor, donation.Target, donation.Context, donation.Checksum },
             campChoice = new { quest.Id, quest.CauseEventId, quest.Tick, quest.Context, quest.Checksum },
-            witness = new { witness.Knower, witness.Sequence, witness.LearnedTick, witness.Checksum },
-            report = new { known.Knower, known.Source, known.Sequence, known.SourceSequence, known.LearnedTick, known.Checksum },
-            greeting = new { greeting.ChronicleSpeakerId, greeting.ChronicleTextKey, greeting.ChronicleEventId, dialogueId },
+            witness = new { witness.Knower, witness.Sequence, witness.LearnedTick, witness.Checksum, origin = witness.Origin.ToString() },
+            report = new { known.Knower, known.Source, known.Sequence, known.SourceSequence, known.LearnedTick, known.Checksum, origin = known.Origin.ToString() },
+            greeting = new { greeting.ChronicleSpeakerId, greeting.ChronicleTextKey, greeting.ChronicleEventId,
+                dialogueId, tick = world.CurrentTick, greeting.Accepted },
             region,
             controller = new {
-                listener.Mind.Controller.ControllerId, listener.Mind.Controller.Hash,
-                listener.Mind.DecisionState.EvaluatedTick,
-                action = listener.Mind.DecisionState.LastDecision?.Action.ToString(),
-                explanation = listener.Mind.DecisionState.LastDecision?.CanonicalTrace,
+                listener.Mind.Controller.ControllerId, listener.Mind.Controller.Hash, listener.Mind.Controller.Version,
+                listener.Mind.Controller.ArchetypeId, state.EvaluatedTick, state.StartedTick, state.NextDecisionTick, state.LastTick,
+                action = decision.Action.ToString(), score = decision.Score, reason = decision.Reason,
+                explanation = decision.CanonicalTrace,
+                legalActions = frame.LegalActions, allowedActions = listener.Mind.Controller.Archetype.AllowedActions,
+                observations = Enumerable.Range(0, (int)Feature.Count)
+                    .Where(i => (frame.PresentFeatures & (1UL << i)) != 0)
+                    .Select(i => new { feature = ((Feature)i).ToString(), value = frame[(Feature)i] }).ToArray(),
+                priorities = decision.Priorities.Select(p => new { Action = p.Action.ToString(), p.Legal, p.Value, p.Contributions }).ToArray(),
+                prioritiesReproduced, selectedActionLegal,
                 causalLinkToDonation = "UNVERIFIED"
             },
             unityDisplay = "UNVERIFIED",
@@ -139,14 +174,27 @@ internal static class CampReplay
 
     public static object Verify(string revision, string path, string expectedDigest)
     {
-        Require(new FileInfo(path).Length <= 64 * 1024, "Receipt exceeds the pilot limit.");
-        var supplied = File.ReadAllBytes(path);
+        var supplied = ReadVerified(revision, path, expectedDigest);
+        return new { schema = "ashen.core-camp-readback.v1", scope = "MANAGED_CORE_REPLAY",
+                     sourceRevision = revision, sourceBinding = "BUILD_DECLARED",
+                     receiptSha256 = Digest(supplied), replayMatches = true };
+    }
+
+    internal static byte[] ReadVerified(string revision, string path, string expectedDigest)
+    {
+        const int limit = 64 * 1024;
+        // Bound the bytes read from the same handle, including a file growing after the length check.
+        using var input = File.OpenRead(path);
+        Require(input.Length <= limit, "Receipt exceeds the pilot limit.");
+        var buffer = new byte[limit + 1];
+        int length = input.ReadAtLeast(buffer, buffer.Length, throwOnEndOfStream: false);
+        Require(length <= limit, "Receipt exceeds the pilot limit.");
+        var supplied = buffer.AsSpan(0, length).ToArray();
         string digest = Digest(supplied);
         Require(expectedDigest == digest, "Receipt digest differs from the supplied independent pin.");
         Require(Observe(revision).AsSpan().SequenceEqual(supplied),
                 "Receipt disagrees with an independently executed Core replay of this binary and revision.");
-        return new { schema = "ashen.core-camp-readback.v1", scope = "MANAGED_CORE_REPLAY",
-                     sourceRevision = revision, receiptSha256 = digest, replayMatches = true };
+        return supplied;
     }
 
     private static void Follow(ArenaSimulation world, NpcAgent target)

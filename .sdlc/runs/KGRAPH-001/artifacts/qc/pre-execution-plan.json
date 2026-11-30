@@ -1,0 +1,140 @@
+{
+  "run_id": "KGRAPH-001",
+  "task_id": "QC-001",
+  "executor": "/root/acceptance_audit",
+  "prepared_at": "2026-11-30T19:14:28.707670+00:00",
+  "source_revision": "73ae0ffdc714efae64f71e6aa23c930b785d2855",
+  "prior_audit_is_context_only": true,
+  "actual_model": null,
+  "actual_reasoning_effort": null,
+  "files": [
+    {
+      "path": "Tests/CoreVerification/CausalKnowledgeGraphTests.cs",
+      "handoff_sha256": "16f62a0426e661f84a399c5ff1f26aa620fb26e1c548d85fe4a93ed8dd7852bd",
+      "actual_sha256": "16f62a0426e661f84a399c5ff1f26aa620fb26e1c548d85fe4a93ed8dd7852bd",
+      "committed_bytes_match": true
+    },
+    {
+      "path": "Tests/CoreVerification/CausalRegressionTests.cs",
+      "handoff_sha256": "af00008e43a73dca0a2f477d4777c283ed2089100eff6b3e3621ad5838d30ef0",
+      "actual_sha256": "af00008e43a73dca0a2f477d4777c283ed2089100eff6b3e3621ad5838d30ef0",
+      "committed_bytes_match": true
+    },
+    {
+      "path": "Tools/Director/KnowledgeGraph/CampReplay.cs",
+      "handoff_sha256": "dcd5180d2f4616b9044873b013a2ad4066ffe89afb54f86ceb8251657e88a2b3",
+      "actual_sha256": "dcd5180d2f4616b9044873b013a2ad4066ffe89afb54f86ceb8251657e88a2b3",
+      "committed_bytes_match": true
+    },
+    {
+      "path": "Tools/Director/KnowledgeGraph/ObservedCampGraph.cs",
+      "handoff_sha256": "03d744511f675f1c6d89a24b0cfc04a7f5da43667927231004ddc0a663385ff7",
+      "actual_sha256": "03d744511f675f1c6d89a24b0cfc04a7f5da43667927231004ddc0a663385ff7",
+      "committed_bytes_match": true
+    },
+    {
+      "path": "Tools/Director/KnowledgeGraph/Program.cs",
+      "handoff_sha256": "6ff7c5fd2f628287317b53fd3ad92704889e51203ac2a6e169ffca3e13802eda",
+      "actual_sha256": "6ff7c5fd2f628287317b53fd3ad92704889e51203ac2a6e169ffca3e13802eda",
+      "committed_bytes_match": true
+    },
+    {
+      "path": "Tools/Director/KnowledgeGraph/verify.py",
+      "handoff_sha256": "4cf4240fa6fa478e8a33332d43dd0425ad8fe806a5d0d609e87e97f7589a2cc7",
+      "actual_sha256": "4cf4240fa6fa478e8a33332d43dd0425ad8fe806a5d0d609e87e97f7589a2cc7",
+      "committed_bytes_match": true
+    }
+  ],
+  "cases": [
+    {
+      "id": "TC-001",
+      "requirement_id": "REQ-001",
+      "acceptance_criteria_id": "AC-001",
+      "target": "Managed Core owners and read-only inspection",
+      "method": "Fresh sdlc_test dual-world and save assertions; source/owner review; fresh inspector inspectionUnchanged/cold reload",
+      "result": "not_tested"
+    },
+    {
+      "id": "TC-002",
+      "requirement_id": "REQ-002",
+      "acceptance_criteria_id": "AC-002",
+      "target": "Source and observed CLI queries",
+      "method": "Fresh direct verify.py invokes export/dependents/why/unverified and validates donation-to-NPC/dialogue/quest paths",
+      "result": "not_tested"
+    },
+    {
+      "id": "TC-003",
+      "requirement_id": "REQ-003",
+      "acceptance_criteria_id": "AC-003",
+      "target": "Receipt pin and independently rerun same-binary replay",
+      "method": "Fresh verify.py correct/wrong pins and content mutations with recomputed pin; direct missing-pin rejection",
+      "result": "not_tested"
+    },
+    {
+      "id": "TC-004",
+      "requirement_id": "REQ-004",
+      "acceptance_criteria_id": "AC-004",
+      "target": "Invalid provenance/causality and bounded inputs",
+      "method": "Fresh verify.py foreign revision, 13 tamper cases and oversized receipt; Core adversarial DAG regressions",
+      "result": "not_tested"
+    },
+    {
+      "id": "TC-005",
+      "requirement_id": "REQ-005",
+      "acceptance_criteria_id": "AC-005",
+      "target": "Canonical bytes/digest/IDs",
+      "method": "Fresh source input-order and ordinal query regression plus repeated observed exports and independent Python graph digest",
+      "result": "not_tested"
+    },
+    {
+      "id": "TC-006",
+      "requirement_id": "REQ-006",
+      "acceptance_criteria_id": "AC-006",
+      "target": "100-ms authority",
+      "method": "Fresh 10000-tick dual-world Core regression with TickMs assertion and source boundary review",
+      "result": "not_tested"
+    },
+    {
+      "id": "TC-007",
+      "requirement_id": "REQ-007",
+      "acceptance_criteria_id": "AC-007",
+      "target": "SOURCE_ONLY / MANAGED_CORE_REPLAY / UNVERIFIED boundaries",
+      "method": "Fresh outputs, boundary queries and owner/source references; inspect BUILD_DECLARED and unsupported controller/Unity claims",
+      "result": "not_tested"
+    },
+    {
+      "id": "TC-008",
+      "requirement_id": "REQ-008",
+      "acceptance_criteria_id": "AC-008",
+      "target": "Pre-QC MOB/INT handoff package",
+      "method": "Read actual integration inputs and collector records, compare original measurement/log bytes, six handoff hashes, chronology and pending Owner state",
+      "result": "not_tested"
+    },
+    {
+      "id": "TC-009",
+      "requirement_id": "REQ-001",
+      "acceptance_criteria_id": "AC-001",
+      "target": "Configured repository regression gates",
+      "method": "Fresh native sdlc_typecheck/mobile_analyze/foundation_verify, inspect exact raw results",
+      "result": "not_tested"
+    },
+    {
+      "id": "TC-010",
+      "requirement_id": "REQ-004",
+      "acceptance_criteria_id": "AC-004",
+      "target": "Graph quotas and adversarial source SCC cases",
+      "method": "Fresh sdlc_test exact quota boundaries and foundation_verify SCC/self-loop/dirty-worktree regressions",
+      "result": "not_tested"
+    }
+  ],
+  "not_tested_outside_scope": [
+    {
+      "target": "Actual Unity display, APK and device",
+      "reason": "Optional UI excluded by approved scope; must remain UNVERIFIED"
+    },
+    {
+      "target": "Final PR head clean remote CI/readback and Owner acceptance",
+      "reason": "Root/PM later gate; not completed by local QC"
+    }
+  ]
+}

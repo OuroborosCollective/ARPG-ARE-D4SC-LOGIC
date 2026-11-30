@@ -1,0 +1,10 @@
+{
+  "schema": "ashen.issue111.git-publication.v1",
+  "sourceCommit": "73ae0ffdc714efae64f71e6aa23c930b785d2855",
+  "tree": "df8b3de96adf62a5d18cef8084554451b9fb555d",
+  "parent": "27a506c0f0fe7eefc45f375d342cbed407e4305f",
+  "branch": "feat/issue111-verified-causal-inspection",
+  "worktreeClean": true,
+  "remoteFetched": true,
+  "optionalTrackingSetup": "not configured: single-branch fetch mapping; explicit remote ref is fetched and independently checked"
+}

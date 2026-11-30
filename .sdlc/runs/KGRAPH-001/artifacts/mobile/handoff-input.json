@@ -1,0 +1,70 @@
+{
+  "requirementOutcomes": [
+    {
+      "requirement_id": "REQ-001",
+      "capability": "read_only_owner_preservation",
+      "status": "implemented"
+    },
+    {
+      "requirement_id": "REQ-002",
+      "capability": "causal_query_operations",
+      "status": "implemented"
+    },
+    {
+      "requirement_id": "REQ-003",
+      "capability": "independent_replay_provenance",
+      "status": "implemented"
+    },
+    {
+      "requirement_id": "REQ-004",
+      "capability": "fail_closed_invalid_evidence",
+      "status": "implemented"
+    },
+    {
+      "requirement_id": "REQ-005",
+      "capability": "canonical_determinism",
+      "status": "implemented"
+    },
+    {
+      "requirement_id": "REQ-006",
+      "capability": "tick_invariant",
+      "status": "implemented"
+    },
+    {
+      "requirement_id": "REQ-007",
+      "capability": "explicit_proof_boundaries",
+      "status": "implemented"
+    },
+    {
+      "requirement_id": "REQ-008",
+      "capability": "forward_reviewable_handoff",
+      "status": "documented"
+    }
+  ],
+  "changedFiles": [
+    {
+      "path": "Tests/CoreVerification/CausalKnowledgeGraphTests.cs",
+      "type": "test"
+    },
+    {
+      "path": "Tests/CoreVerification/CausalRegressionTests.cs",
+      "type": "test"
+    },
+    {
+      "path": "Tools/Director/KnowledgeGraph/CampReplay.cs",
+      "type": "source"
+    },
+    {
+      "path": "Tools/Director/KnowledgeGraph/Program.cs",
+      "type": "source"
+    },
+    {
+      "path": "Tools/Director/KnowledgeGraph/ObservedCampGraph.cs",
+      "type": "source"
+    },
+    {
+      "path": "Tools/Director/KnowledgeGraph/verify.py",
+      "type": "test"
+    }
+  ]
+}

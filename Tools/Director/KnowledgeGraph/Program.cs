@@ -12,7 +12,8 @@ internal static class Program
 {
     private const string Usage =
         "Usage: KnowledgeGraph <full-source-SHA> <save-file> <export|unverified|dependents NODE|why FROM TO> [--map FILE ...]\n" +
-        "       KnowledgeGraph <full-source-SHA> callers QUALIFIED_METHOD | observe-camp | verify-camp RECEIPT SHA256";
+        "       KnowledgeGraph <full-source-SHA> callers QUALIFIED_METHOD | observe-camp | verify-camp RECEIPT SHA256\n" +
+        "       KnowledgeGraph <full-source-SHA> inspect-camp RECEIPT SHA256 <export|unverified|dependents NODE|why FROM TO>";
 
     private static int Main(string[] args)
     {
@@ -37,6 +38,12 @@ internal static class Program
             if (args[1] == "verify-camp" && args.Length == 4)
             {
                 Console.WriteLine(JsonSerializer.Serialize(CampReplay.Verify(args[0], args[2], args[3])));
+                return 0;
+            }
+            if (args[1] == "inspect-camp")
+            {
+                if (args.Length < 5) throw new ArgumentException(Usage);
+                Console.WriteLine(JsonSerializer.Serialize(ObservedCampGraph.Query(args[0], args[2], args[3], args[4..])));
                 return 0;
             }
             if (args.Length < 3) throw new ArgumentException(Usage);

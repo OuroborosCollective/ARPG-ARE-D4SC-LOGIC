@@ -1,0 +1,5 @@
+build actual exit 0 expected 0
+verify actual exit 0 expected 0
+source-export actual exit 0 expected 0
+missing-pin actual exit 2 expected 2
+{"result": "passed", "output_audit": {"source_revision": "73ae0ffdc714efae64f71e6aa23c930b785d2855", "source_binding": "BUILD_DECLARED", "scope": "MANAGED_CORE_REPLAY", "nodes": 14, "edges": 14, "unverified_relations": ["displayed-by", "causal-effect-on-controller-choice"], "receipt_sha256": "d43baf503fd649ba748dff7cf1ffa07af3e4edfc870f074a43b54b27e0b0e088", "observed_graph_digest": "770b76eec205276ad6d1ba5c0a3fe60a6649416a77542265771592e309e61f3e", "export_file_sha256": "5cb7d1753010ea892bedb1aad45de008b79699ea0d0bbc60ffc21fe5c83291a1", "independent_graph_digest_matches": true, "all_independent_proof_checksums_match": true, "controller_evaluated_tick": 12099, "report_learned_tick": 12100, "source_only_output_preserved": true, "inspection_unchanged": true, "cold_reload_same_bytes": true, "missing_pin_rejected_without_stdout": true}, "candidate_unchanged": true}

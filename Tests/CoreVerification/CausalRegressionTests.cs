@@ -431,6 +431,21 @@ public static class CausalRegressionTests
             same &= a.ComputeWorldHash() == b.ComputeWorldHash();
             if (tick % 500 == 499)
             {
+                // Only world A is inspected. World B remains the independently stepped control,
+                // including across the two cold loads below. The fixed SHA is source-only test input.
+                const string inspectionRevision = "27a506c0f0fe7eefc45f375d342cbed407e4305f";
+                ulong beforeTick = a.CurrentTick, beforeHash = a.ComputeWorldHash();
+                string beforeSave = first.SaveString();
+                var inspected = CausalKnowledgeGraph.Build(first.Social.Forge.Archive, inspectionRevision);
+                var cause = first.Social.Forge.Archive.Events.Single(e => e.Context == "camp.decision.replaced");
+                string from = "action:" + cause.CauseEventId, to = "event:" + cause.Id;
+                check(inspected.Why(from, to).Count == 3 && inspected.Dependents(from).Count == 1 &&
+                      inspected.Edges.All(edge => edge.ValidationStatus == "SOURCE_ONLY"),
+                      "causal-replay-one-world-inspection-has-a-source-only-proof-path-at-" + (tick + 1));
+                check(a.CurrentTick == beforeTick && ArenaSimulation.TickMs == 100 &&
+                      a.ComputeWorldHash() == beforeHash && first.SaveString() == beforeSave &&
+                      a.CurrentTick == b.CurrentTick && a.ComputeWorldHash() == b.ComputeWorldHash(),
+                      "causal-replay-one-world-inspection-does-not-change-tick-world-or-save-at-" + (tick + 1));
                 same &= Ledger(first.Social.Forge.Archive) == Ledger(second.Social.Forge.Archive) && first.SaveString() == second.SaveString();
                 check(SameNpcPoliciesAndRelationships(first.Social.Forge.Archive, second.Social.Forge.Archive) &&
                       first.Social.Forge.Archive.Minds.Any(m => m.DecisionState.LastDecision != null),

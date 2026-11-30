@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "run_id": "KGRAPH-001",
+  "task_id": "MOB-001",
+  "assignment_revision": 2,
+  "assignment_sha256": "f17c8bad533093e584c10f626cb84e2755aca9aa3a5ef4fd98a155ff86f26c90",
+  "report_sha256": "cad41b838872217c716bf8b5ef62b912a1f6e33d7f3b993fe0a5bdb9983744b6",
+  "files": [
+    {
+      "path": "Tests/CoreVerification/CausalKnowledgeGraphTests.cs",
+      "repository": "coordinator",
+      "type": "test",
+      "sha256": "16f62a0426e661f84a399c5ff1f26aa620fb26e1c548d85fe4a93ed8dd7852bd"
+    },
+    {
+      "path": "Tests/CoreVerification/CausalRegressionTests.cs",
+      "repository": "coordinator",
+      "type": "test",
+      "sha256": "af00008e43a73dca0a2f477d4777c283ed2089100eff6b3e3621ad5838d30ef0"
+    },
+    {
+      "path": "Tools/Director/KnowledgeGraph/CampReplay.cs",
+      "repository": "coordinator",
+      "type": "source",
+      "sha256": "dcd5180d2f4616b9044873b013a2ad4066ffe89afb54f86ceb8251657e88a2b3"
+    },
+    {
+      "path": "Tools/Director/KnowledgeGraph/ObservedCampGraph.cs",
+      "repository": "coordinator",
+      "type": "source",
+      "sha256": "03d744511f675f1c6d89a24b0cfc04a7f5da43667927231004ddc0a663385ff7"
+    },
+    {
+      "path": "Tools/Director/KnowledgeGraph/Program.cs",
+      "repository": "coordinator",
+      "type": "source",
+      "sha256": "6ff7c5fd2f628287317b53fd3ad92704889e51203ac2a6e169ffca3e13802eda"
+    },
+    {
+      "path": "Tools/Director/KnowledgeGraph/verify.py",
+      "repository": "coordinator",
+      "type": "test",
+      "sha256": "4cf4240fa6fa478e8a33332d43dd0425ad8fe806a5d0d609e87e97f7589a2cc7"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "scope": "MANAGED_HOST_CANDIDATE_SINGLE_PROCESS",
+  "worktreeClean": false,
+  "sourceBinding": "BUILD_DECLARED",
+  "command": [
+    "/workspace/scratch/db30b64ac0ed/dotnet/dotnet",
+    "Tools/Director/KnowledgeGraph/bin/Release/net8.0/KnowledgeGraph.dll",
+    "27a506c0f0fe7eefc45f375d342cbed407e4305f",
+    "inspect-camp",
+    "/workspace/scratch/b6310ac69649/evidence/issue111-inspector-green2/camp-replay.json",
+    "d159dc95393b549e5a30dd647a1dd70a11051cb563cac83aa98e87d0a4e1a94e",
+    "export"
+  ],
+  "exitStatus": 0,
+  "elapsedSeconds": 0.4865203429999383,
+  "userSeconds": 0.409276,
+  "systemSeconds": 0.06583599999999999,
+  "maxRssKiB": 52320,
+  "outputSha256": "7a04633fc21834a9283950095ef82f2fb4a8a579a453b85c65ec8b25fa252ed2",
+  "includes": "process startup, 12100-tick real replay, receipt verification, graph construction, query and JSON export; not per-tick added cost"
+}
