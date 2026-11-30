@@ -1,0 +1,41 @@
+{
+  "files": [
+    "Tests/CoreVerification/CausalKnowledgeGraphTests.cs",
+    "Tests/CoreVerification/CausalRegressionTests.cs",
+    "Tools/Director/KnowledgeGraph/CampReplay.cs",
+    "Tools/Director/KnowledgeGraph/ObservedCampGraph.cs",
+    "Tools/Director/KnowledgeGraph/Program.cs",
+    "Tools/Director/KnowledgeGraph/verify.py",
+    ".sdlc/runs/KGRAPH-001/artifacts/mobile/implementation-summary.md"
+  ],
+  "ownership": [
+    {
+      "path": "Tests/CoreVerification/CausalKnowledgeGraphTests.cs",
+      "task_id": "MOB-001"
+    },
+    {
+      "path": "Tests/CoreVerification/CausalRegressionTests.cs",
+      "task_id": "MOB-001"
+    },
+    {
+      "path": "Tools/Director/KnowledgeGraph/CampReplay.cs",
+      "task_id": "MOB-001"
+    },
+    {
+      "path": "Tools/Director/KnowledgeGraph/ObservedCampGraph.cs",
+      "task_id": "MOB-001"
+    },
+    {
+      "path": "Tools/Director/KnowledgeGraph/Program.cs",
+      "task_id": "MOB-001"
+    },
+    {
+      "path": "Tools/Director/KnowledgeGraph/verify.py",
+      "task_id": "MOB-001"
+    },
+    {
+      "path": ".sdlc/runs/KGRAPH-001/artifacts/mobile/implementation-summary.md",
+      "task_id": "MOB-001"
+    }
+  ]
+}

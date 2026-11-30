@@ -1,9 +1,11 @@
-# Ashen Crypt: source-only causal knowledge graph (first slice, Issue #111)
+# Ashen Crypt: revision-bound knowledge and causality inspection (Issue #111)
 
 ## Identity and authority
 `AshenCrypt.MemoryForge.CausalKnowledgeGraph` is an **opt-in derived inspection** of existing `MemoryArchive.Events` and `MemoryArchive.Acquisitions`. It must never be called as a replacement for the owning `ArenaSimulation`, `MemoryArchive`, `CharacterProgression`, Fadenwerk, NPC controller or Unity Editor. No new save format, clock, runtime queue, graph database or world authority is created.
 
-The current contract is `ashen.knowledge-graph.v1`. `Build(archive, sourceRevision)` accepts an explicitly supplied, full lowercase 40-hex Git SHA. This is *source identity asserted by the caller*, **not independent verification** that a deployed editor or runtime actually uses that SHA. External callers must independently verify the source checkout/receipt before making stronger claims. `CanonicalText` uses ordinal-sorted, length-prefixed nodes/edges and `Digest` is lowercase SHA-256 of its UTF-8 bytes. Graph generation never mutates the owning archive, save, tick or world hash.
+The archive contract remains `ashen.knowledge-graph.v1`. `Build(archive, sourceRevision)` accepts an explicitly supplied, full lowercase 40-hex Git SHA. This is *source identity asserted by the caller*, **not independent verification** that a deployed editor or runtime actually uses that SHA. External callers must independently verify the source checkout/receipt before making stronger claims. `CanonicalText` uses ordinal-sorted, length-prefixed nodes/edges and `Digest` is lowercase SHA-256 of its UTF-8 bytes. Graph generation never mutates the owning archive, save, tick or world hash.
+
+The separate `ashen.observed-knowledge-graph.v1` adapter derives a bounded graph from an independently reproduced `ashen.core-camp-replay.v2` receipt. It is an offline Director tool, not a Core dependency. Its `VERIFIED` status is explicitly scoped to `MANAGED_CORE_REPLAY`; the existing archive graph continues to report `SOURCE_ONLY`. The two views neither share a write path nor promote source references to runtime proof.
 
 ## Available graph relations
 - `action:<eventId> --archived-as--> event:<eventId>`: accepted canonical `camp.theft` or `camp.donation` transaction from the existing Forge archive, not an inferred player intention
@@ -20,7 +22,7 @@ Missing source SHA, parent event, a forward/self parent, future knowledge, orpha
 ## Acceptance and evidence
 `Tests/CoreVerification/CausalKnowledgeGraphTests.cs` executes the existing Core camp theft against real `ArenaSimulation` and then inspects its canonical archive; it also exercises a separate canonical Forge acquisition and negative no-witness case. Tests assert replay-/save-byte stability, world hash unchanged by queries, deterministic canonical graph/digest and invalid revision rejection. The separate Forge acquisition is **test data from real canonical code**, not a claim that a deployed NPC reacted.
 
-Unity 6000.6.8f1 Editor/PlayMode, private assets, APK, physical tablet, production runtime/Director receipts and cross-runtime performance measurements remain separate and **UNVERIFIED** until independently exercised on the final source SHA. A successful .NET Core CI job does not supersede these gates. This first-slice evidence predates the offline queries described below.
+Unity 6000.6.8f1 Editor/PlayMode, private assets, APK, physical tablet, production runtime/Director receipts and cross-runtime performance measurements remain separate and **UNVERIFIED** until independently exercised on the final source SHA. A successful .NET Core CI job does not supersede these gates. No Unity projection integration is made by this tooling change. The original source-graph evidence predates the offline queries described below; the current acceptance record is [Issue #111 inspection acceptance](evidence/knowledge-graph111-20261130/acceptance.md).
 
 ## Inspecting a pinned revision
 
@@ -77,6 +79,52 @@ To check a downloaded receipt, supply its expected digest obtained independently
 dotnet "$inspector_dll" "$revision" verify-camp camp-replay.json "$expected_sha256"
 ```
 
-Readback first checks the supplied bytes against the pinned SHA-256 and then executes the pilot again. The reconstructed receipt must match byte for byte. The Core CI job exercises both cases of tampering (a wrong pin and a modified world hash with its digest recomputed) and archives the exact inspector binary and its dependencies, the receipt, its digest and the successful independent-process readback for its Git SHA and run attempt. This evidence covers the managed Core scenario. It confers no Unity, Android or deployed-broker status.
+Readback first checks the supplied bytes against the pinned SHA-256 and then executes the pilot again. The reconstructed receipt must match byte for byte. The Core CI job exercises wrong pins and rehashed content substitutions, then archives the exact inspector binary and its dependencies, the receipt, its digest, the observed graph and the successful independent-process readback for its Git SHA and run attempt. This evidence covers the managed Core scenario. It confers no Unity, Android or deployed-broker status.
 
 An AC23 roadside checkpoint also requires the matching road and mill bakes. Add `Assets/Resources/ARE/RegionalMaps/region.aschenstrasse.v1.bytes` and `Assets/Resources/ARE/RegionalMaps/region.alte-muehle.v1.bytes` to the journey map files after `--map`. The same Core loader verifies their published hashes and the saved position.
+
+## Verified camp queries and proof contract
+
+Use the exact emitting binary, revision and independently obtained receipt digest. Each query validates the receipt and executes the real pilot again before constructing its read-only view; reading a JSON field labelled `VERIFIED` is not sufficient.
+
+```sh
+dotnet "$inspector_dll" "$revision" inspect-camp camp-replay.json "$expected_sha256" export
+dotnet "$inspector_dll" "$revision" inspect-camp camp-replay.json "$expected_sha256" why action:3 npc:dorn
+dotnet "$inspector_dll" "$revision" inspect-camp camp-replay.json "$expected_sha256" why action:3 quest:camp.decision.replaced
+dotnet "$inspector_dll" "$revision" inspect-camp camp-replay.json "$expected_sha256" dependents action:3
+dotnet "$inspector_dll" "$revision" inspect-camp camp-replay.json "$expected_sha256" unverified
+```
+
+`why` uses breadth-first search over **verified edges only**, with ordinal node/edge order as its deterministic tie-break. Its result includes the path and each traversed proof. An absent, unproved or disconnected path returns `UNVERIFIED` with empty nodes/edges. `dependents` returns directly linked verified targets in ordinal order; it is not a transitive closure. `unverified` lists the explicitly unproved boundaries. The knowing NPC is a sink: sharing an NPC identity cannot turn evidence of knowledge into evidence that the knowledge caused an older decision.
+
+The current seed-9902 pilot produces 14 nodes and 14 edges. Twelve edges are verified in the replay. Two boundaries remain unverified: the report's effect on the controller choice, and Unity's actual display of the dialogue. At tick 44 the second accepted donation is event 3 and the camp-choice consequence is event 5 with parent 3. Mara's direct acquisition is sequence 2. Dorn acquires the report as sequence 4 and greets the player at tick 12,100. Dorn's recorded controller evaluation is from tick 12,099; that earlier choice cannot be attributed to this later report. The graph nevertheless proves the separate paths to the acquired knowledge, camp choice, bound dialogue key and heard chronicle reference. The region edge records where the reference is held, not a donation-caused region transition.
+
+### Canonical owners
+
+| Surface | Owning contract | Derived inspection evidence |
+|---|---|---|
+| Core action and effect | `ArenaSimulation.DonateCampRation` in `Assets/Scripts/Core/ArpgSimulation.cs` | Accepted action and its canonical event ID; no simulated player intention |
+| Persistent event and NPC knowledge | `MemoryArchive`, `NpcMind.Knowledge`, `MemoryArchive.Report` in `Assets/AshenCrypt/MemoryForge/Core/NpcMemory.cs` | Event parent, current admitted acquisition, direct speaker acquisition and report lineage |
+| Quest/camp choice | `ArenaSimulation.RecordCampDecision`, `CharacterProgression.CampDecisionRecorded` in `Assets/Scripts/Core/NpcForgeArrival.cs` | Existing journal event and parent; no new quest interpreter or reward |
+| Admitted NPC policy | `NpcArchetypeControllerRegistry` in `Assets/AshenCrypt/MemoryForge/Core/ControllerRegistry.cs` | Controller ID, version, hash and allowed actions |
+| Recorded decision | `DecisionState`, `UtilityEvaluator` in `Assets/AshenCrypt/MemoryForge/Core/UtilityEvaluator.cs` | Original observation frame, legal actions, decision ticks, reason, score and pure evaluation priorities |
+| Dialogue and player knowledge | `ChronicleFadenwerkBinding` in `Assets/Scripts/Core/AuthoredHungerBinding.cs`; `LivingChronicle.HearAtRealGreeting` in `ChronicleKnowledge.cs` | Accepted greeting, existing dialogue key and heard acquisition reference |
+| World/region | `RegionNetwork` in `Assets/Scripts/Core/RegionNetwork.cs` | Actual current region ID; no WorldForge or map mutation |
+| Runtime projection | `ArenaRuntime.PresentedNpcResult` in `Assets/Scripts/Runtime/AshenFadenwerkText.cs` | Source reference only; actual rendered display remains `UNVERIFIED` |
+| Test/Director inspection | `CampReplay` and `ObservedCampGraph` in `Tools/Director/KnowledgeGraph/` | Reproducible evidence adapter; no new gameplay, save, clock, memory or authentication authority |
+
+The controller receipt re-evaluates the recorded frame with the pure `UtilityEvaluator.Evaluate` function and verifies the unchanged save and world hash. It never calls `Decide` to manufacture a newer response. Allowed policy actions and the actual legal mask remain separate fields. Save parsing, migrations and controller admission remain with their existing production readers. Optional role/need/reward links are not invented when the pilot supplies no owning contract and receipt.
+
+### Export identity and hashing
+
+Every observed node has `Id`, `Kind`, `CanonicalOwner`, `SourceRevision`, `SourceRef`, `ReceiptSha256`, `ProofRef`, `ProofChecksum`, nullable `Tick`/`Sequence`, `ProofType` and `ValidationStatus`. Edges carry the same provenance with `FromId`, `Relation`, `ToId`. IDs derive from canonical event/acquisition IDs, stable NPC and dialogue IDs, or the admitted controller hash and evaluation tick. No wall clock, object instance ID or `GetHashCode()` enters the identity.
+
+`ProofRef` has the form `sha256:<receipt-digest>#/<section>`. `ProofChecksum` is SHA-256 over that section's canonical JSON bytes. The graph digest covers these exact fields: `Contract`, `SourceRevision`, `SourceBinding`, `Scope`, `ReceiptSha256`, `BinarySha256`, `SourceGraphDigest`, `Nodes`, `Edges`. It excludes the query/result wrapper and digest itself. Object keys use ordinal order, arrays preserve their defined order, nodes sort by `Id`, and edges sort by `(FromId, Relation, ToId)`. Canonical encoding is compact UTF-8 without a BOM; strings are unescaped Unicode where JSON permits it and numeric values are owner-provided integers. The independently implemented Python verification recomputes this digest.
+
+`SourceBinding=BUILD_DECLARED` means the SDK-embedded commit is checked against the requested full SHA. It does **not** certify a clean checkout, compiler or signed origin. A local dirty build is still a dirty build. `BinarySha256` identifies the actual executing inspector, while the independent pin and replay establish receipt integrity for that binary. Stronger source attribution requires the actual clean CI checkout, run/attempt, emitting binary and archived evidence to be read back together. The same source built with another SDK may have a different binary and receipt digest; use the emitting binary for verification. Archived v1 receipts retain their original v1 binary; the v2 adapter does not relabel old receipts as new observations.
+
+### Failure, cost and regression boundaries
+
+Receipts larger than 64 KiB fail before unbounded input allocation; the same opened handle is read with a bounded loop. A wrong pin, foreign source/binary, missing action/witness/report, inconsistent parent/tick/controller/dialogue or any other content substitution is rejected by exact replay disagreement even when an attacker recomputes the receipt hash. The derived observed view permits at most 128 nodes and 256 edges. It validates reference existence, nondecreasing ticks and an acyclic verified graph. The separate archive graph retains its 20,000-event/40,000-acquisition limits. Static assembly cycles are reported as SCCs rather than being mistaken for causal cycles.
+
+The extended `KnowledgeGraph/verify.py` first proves that its unmodified receipt reserialization is byte-identical to the producer, then checks 13 rehashed content mutations, independent repeated exports, missing paths, fixed bounds and unchanged save bytes. Core regressions exercise ordinal ordering, quota boundaries and graph queries in only one of two real worlds throughout the existing 10,000-tick replay. Inspection never enters the normal 100-ms tick. The benchmark and full receipt replay have different workloads: the existing three-NPC benchmark uses explicit fixture placement, whereas the camp receipt follows actual movement and meetings. Neither is native Unity frame-time evidence.

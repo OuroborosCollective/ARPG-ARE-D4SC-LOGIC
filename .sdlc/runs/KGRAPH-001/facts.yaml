@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "run_id": "KGRAPH-001",
+  "producer": "pm",
+  "revision": 1,
+  "facts": [
+    {
+      "id": "FACT-001",
+      "subject": "graph.inspection",
+      "relation": "equals",
+      "value": "read_only_existing_canonical_owners",
+      "status": "approved"
+    },
+    {
+      "id": "FACT-002",
+      "subject": "graph.queries",
+      "relation": "set",
+      "value": [
+        "dependents",
+        "export",
+        "unverified",
+        "why"
+      ],
+      "status": "approved"
+    },
+    {
+      "id": "FACT-003",
+      "subject": "graph.observed_proof",
+      "relation": "equals",
+      "value": "independent_receipt_digest_and_same_binary_revision_replay_required",
+      "status": "approved"
+    },
+    {
+      "id": "FACT-004",
+      "subject": "graph.invalid_evidence",
+      "relation": "equals",
+      "value": "fail_closed_for_foreign_revision_tampering_or_invalid_causality",
+      "status": "approved"
+    },
+    {
+      "id": "FACT-005",
+      "subject": "graph.determinism",
+      "relation": "equals",
+      "value": "canonical_sorted_bytes_and_stable_digest_with_existing_ids",
+      "status": "approved"
+    },
+    {
+      "id": "FACT-006",
+      "subject": "simulation.tick_ms",
+      "relation": "equals",
+      "value": 100,
+      "status": "approved"
+    },
+    {
+      "id": "FACT-007",
+      "subject": "graph.proof_boundaries",
+      "relation": "equals",
+      "value": "source_managed_replay_and_unverified_controller_or_unity_are_distinct",
+      "status": "approved"
+    },
+    {
+      "id": "FACT-008",
+      "subject": "delivery.owner_decision",
+      "relation": "equals",
+      "value": "prepare_reviewable_candidate_without_merge_close_or_acceptance",
+      "status": "approved"
+    }
+  ]
+}

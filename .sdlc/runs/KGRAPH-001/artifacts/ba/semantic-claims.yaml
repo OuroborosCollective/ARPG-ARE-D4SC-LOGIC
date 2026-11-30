@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "run_id": "KGRAPH-001",
+  "task_id": "BA-001",
+  "producer": "ba",
+  "revision": 1,
+  "claims": [
+    {
+      "id": "CLAIM-001",
+      "source_fact_id": "FACT-001",
+      "subject": "graph.inspection",
+      "relation": "equals",
+      "value": "read_only_existing_canonical_owners",
+      "status": "approved",
+      "requirement_ids": [
+        "REQ-001"
+      ],
+      "question_ids": []
+    },
+    {
+      "id": "CLAIM-002",
+      "source_fact_id": "FACT-002",
+      "subject": "graph.queries",
+      "relation": "set",
+      "value": [
+        "dependents",
+        "export",
+        "unverified",
+        "why"
+      ],
+      "status": "approved",
+      "requirement_ids": [
+        "REQ-002"
+      ],
+      "question_ids": []
+    },
+    {
+      "id": "CLAIM-003",
+      "source_fact_id": "FACT-003",
+      "subject": "graph.observed_proof",
+      "relation": "equals",
+      "value": "independent_receipt_digest_and_same_binary_revision_replay_required",
+      "status": "approved",
+      "requirement_ids": [
+        "REQ-003"
+      ],
+      "question_ids": []
+    },
+    {
+      "id": "CLAIM-004",
+      "source_fact_id": "FACT-004",
+      "subject": "graph.invalid_evidence",
+      "relation": "equals",
+      "value": "fail_closed_for_foreign_revision_tampering_or_invalid_causality",
+      "status": "approved",
+      "requirement_ids": [
+        "REQ-004"
+      ],
+      "question_ids": []
+    },
+    {
+      "id": "CLAIM-005",
+      "source_fact_id": "FACT-005",
+      "subject": "graph.determinism",
+      "relation": "equals",
+      "value": "canonical_sorted_bytes_and_stable_digest_with_existing_ids",
+      "status": "approved",
+      "requirement_ids": [
+        "REQ-005"
+      ],
+      "question_ids": []
+    },
+    {
+      "id": "CLAIM-006",
+      "source_fact_id": "FACT-006",
+      "subject": "simulation.tick_ms",
+      "relation": "equals",
+      "value": 100,
+      "status": "approved",
+      "requirement_ids": [
+        "REQ-006"
+      ],
+      "question_ids": []
+    },
+    {
+      "id": "CLAIM-007",
+      "source_fact_id": "FACT-007",
+      "subject": "graph.proof_boundaries",
+      "relation": "equals",
+      "value": "source_managed_replay_and_unverified_controller_or_unity_are_distinct",
+      "status": "approved",
+      "requirement_ids": [
+        "REQ-007"
+      ],
+      "question_ids": []
+    },
+    {
+      "id": "CLAIM-008",
+      "source_fact_id": "FACT-008",
+      "subject": "delivery.owner_decision",
+      "relation": "equals",
+      "value": "prepare_reviewable_candidate_without_merge_close_or_acceptance",
+      "status": "approved",
+      "requirement_ids": [
+        "REQ-008"
+      ],
+      "question_ids": []
+    }
+  ]
+}

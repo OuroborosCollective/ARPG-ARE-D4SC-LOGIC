@@ -1,0 +1,136 @@
+schema_version: 1
+kind: delivery_assignment
+assignment_id: ASN-14218695037981288758
+run_id: KGRAPH-001
+task_id: MOB-001
+producer: pm
+revision: 2
+role: frontend
+target: mobile
+stage: mobile_implementation
+scenario: full_task
+facts_revision: 1
+facts_sha256: 77423877cb68d64523ef08e8b66f330cc2dacd71db1cb1734e9dadbbcbe024fa
+task_status: running
+scaffold_status: scaffolded
+dependencies:
+  - task_id: PM-002
+    status: completed
+required_inputs:
+  - path: .sdlc/runs/KGRAPH-001/artifacts/pm/requirements-review.md
+    producer: pm
+    revision: 1
+    exists: true
+    sha256: f3d724450964714fa03e4f0aadf861bd48788c653788fc8843ff25a8a57fb74a
+    status: available
+required_outputs:
+  - path: .sdlc/runs/KGRAPH-001/artifacts/mobile/implementation-summary.md
+    artifact_kind: implementation_summary
+    producer: frontend
+    required: true
+allowed_write_roots:
+  - .
+  - .sdlc/runs/KGRAPH-001/artifacts/mobile
+available_evidence:
+  - evidence_id: EVD-4f19d68fbc44af13
+    command_key: sdlc_test
+    owner: runtime_collector
+    reference: evidence/commands/EVD-4f19d68fbc44af13/evidence.json
+    document_sha256: 804d59021b984aad60da8f261a1199242d6a1b7c91ae53a2384a50e311541b37
+    status: passed
+  - evidence_id: EVD-77d4ba7eac3a2536
+    command_key: sdlc_typecheck
+    owner: runtime_collector
+    reference: evidence/commands/EVD-77d4ba7eac3a2536/evidence.json
+    document_sha256: 7ec17d23a8670efeb9e41ef52e5d016b3b6e5e4bec56d6c51f4926fa71a0389c
+    status: passed
+  - evidence_id: EVD-96a487b046e8f8c8
+    command_key: mobile_analyze
+    owner: runtime_collector
+    reference: evidence/commands/EVD-96a487b046e8f8c8/evidence.json
+    document_sha256: 35016074619b86494d5f0d1f2685e7169e084595c70c4e816e8aba44db73d751
+    status: passed
+  - evidence_id: EVD-cf6a520a1c753c67
+    command_key: foundation_verify
+    owner: runtime_collector
+    reference: evidence/commands/EVD-cf6a520a1c753c67/evidence.json
+    document_sha256: ce8a005b0657d451d7d3c0a0b706d13f14e648212506cbeaa99c924b98f39701
+    status: passed
+evidence_requirements:
+  - command_key: sdlc_test
+    required: true
+    owner: runtime_collector
+  - command_key: sdlc_typecheck
+    required: true
+    owner: runtime_collector
+  - command_key: mobile_analyze
+    required: true
+    owner: runtime_collector
+  - command_key: foundation_verify
+    required: true
+    owner: runtime_collector
+transition_policy:
+  current_status: running
+  allowed_request: awaiting_review
+  unmet_disposition: refuse
+controls:
+  api_contract_status: approved
+  gaps: []
+  questions: []
+  requirements:
+    - requirement_id: REQ-001
+      capability: read_only_owner_preservation
+      required: true
+      parameters: {}
+      source_references:
+        - kind: fact
+          reference: FACT-001
+    - requirement_id: REQ-002
+      capability: causal_query_operations
+      required: true
+      parameters: {}
+      source_references:
+        - kind: fact
+          reference: FACT-002
+    - requirement_id: REQ-003
+      capability: independent_replay_provenance
+      required: true
+      parameters: {}
+      source_references:
+        - kind: fact
+          reference: FACT-003
+    - requirement_id: REQ-004
+      capability: fail_closed_invalid_evidence
+      required: true
+      parameters: {}
+      source_references:
+        - kind: fact
+          reference: FACT-004
+    - requirement_id: REQ-005
+      capability: canonical_determinism
+      required: true
+      parameters: {}
+      source_references:
+        - kind: fact
+          reference: FACT-005
+    - requirement_id: REQ-006
+      capability: tick_invariant
+      required: true
+      parameters: {}
+      source_references:
+        - kind: fact
+          reference: FACT-006
+    - requirement_id: REQ-007
+      capability: explicit_proof_boundaries
+      required: true
+      parameters: {}
+      source_references:
+        - kind: fact
+          reference: FACT-007
+    - requirement_id: REQ-008
+      capability: forward_reviewable_handoff
+      required: true
+      parameters: {}
+      source_references:
+        - kind: fact
+          reference: FACT-008

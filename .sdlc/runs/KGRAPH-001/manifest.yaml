@@ -1,0 +1,615 @@
+schema_version: 1
+run:
+  id: KGRAPH-001
+  title: "Issue 111: bestehenden Kausalgraph-Kandidaten vorwärts integrieren und
+    prüfen"
+  workflow: feature-development
+  status: implementation
+  current_stage: mobile_implementation
+  created_at: 2026-11-30T18:47:46.550Z
+  updated_at: 2026-11-30T19:04:09.292Z
+  created_by: product-owner
+  current_owner: frontend
+  branch: null
+  framework_version: 1.0.1
+request:
+  source: product-owner-prompt
+  file: request.md
+scope:
+  status: draft
+  approved: false
+  approval_reference: null
+affected_applications:
+  backend: false
+  web: false
+  mobile: true
+  database: false
+  shared_packages: false
+design:
+  provided: false
+  references: []
+assumptions: []
+open_questions: []
+decisions: []
+blockers: []
+tasks:
+  - id: PM-001
+    title: Intake and discovery
+    stage: intake
+    role: pm
+    target: null
+    status: completed
+    dependencies: []
+    required_inputs: []
+    required_outputs:
+      - request.md
+      - manifest.yaml
+      - scope.md
+      - assumptions.md
+      - facts.yaml
+      - artifacts/pm/discovery-report.md
+    outputs:
+      - request.md
+      - manifest.yaml
+      - scope.md
+      - assumptions.md
+      - facts.yaml
+      - artifacts/pm/discovery-report.md
+    evidence: []
+    transitions:
+      - from: pending
+        to: ready
+        actor: system
+        reason: Initial task has no dependencies
+        at: 2026-11-30T18:47:46.550Z
+      - from: ready
+        to: running
+        actor: pm
+        reason: Begin forward intake of pre-existing uncommitted candidate; no
+          retrospective authorization
+        at: 2026-11-30T18:47:57.652Z
+      - from: running
+        to: awaiting_review
+        actor: pm
+        reason: Published and reviewed concrete forward scope, approved owner facts, and
+          pre-run provenance
+        at: 2026-11-30T18:50:32.496Z
+      - from: awaiting_review
+        to: completed
+        actor: pm
+        reason: Intake reviewed against existing issue scope; candidate chronology
+          explicit and no material open scope question
+        at: 2026-11-30T18:50:39.002Z
+    started_at: 2026-11-30T18:47:57.652Z
+    completed_at: 2026-11-30T18:50:39.002Z
+    commit: null
+    blocker_reason: null
+    failure_reason: null
+  - id: BA-001
+    title: Business requirements
+    stage: requirements
+    role: ba
+    target: null
+    status: completed
+    dependencies:
+      - PM-001
+    required_inputs:
+      - request.md
+      - manifest.yaml
+      - scope.md
+      - assumptions.md
+      - facts.yaml
+      - artifacts/pm/discovery-report.md
+    required_outputs:
+      - artifacts/ba/user-stories.md
+      - artifacts/ba/acceptance-criteria.md
+      - artifacts/ba/business-rules.md
+      - artifacts/ba/validation-rules.md
+      - artifacts/ba/edge-cases.md
+      - artifacts/ba/traceability.md
+      - artifacts/ba/semantic-claims.yaml
+    outputs:
+      - artifacts/ba/user-stories.md
+      - artifacts/ba/acceptance-criteria.md
+      - artifacts/ba/business-rules.md
+      - artifacts/ba/validation-rules.md
+      - artifacts/ba/edge-cases.md
+      - artifacts/ba/traceability.md
+      - artifacts/ba/semantic-claims.yaml
+    evidence:
+      - evidence/commands/EVD-a4ed68145af3fe54/evidence.json
+    transitions:
+      - from: pending
+        to: ready
+        actor: system
+        reason: "Dependencies completed: PM-001"
+        at: 2026-11-30T18:50:39.002Z
+      - from: ready
+        to: running
+        actor: pm
+        reason: Fresh bounded BA child spawned and waiting; scope/facts ready for
+          forward analysis
+        at: 2026-11-30T18:51:10.096Z
+      - from: running
+        to: awaiting_review
+        actor: ba
+        reason: Seven BA artifacts natively published; eight exact approved fact claims
+          linked to requirements and acceptance criteria; validate-run passed;
+          request independent PM requirements review without implementation
+          acceptance
+        at: 2026-11-30T18:53:19.757Z
+      - from: awaiting_review
+        to: running
+        actor: pm
+        reason: Full requirements gate requires native command evidence; add actual
+          configured preflight suite to reviewed BA handoff without changing
+          scope
+        at: 2026-11-30T18:54:40.597Z
+      - from: running
+        to: awaiting_review
+        actor: ba
+        reason: "Added actual isolated configured mobile_analyze Collector evidence
+          EVD-a4ed68145af3fe54: passed exit 0. This baseline suite supplements
+          the separate semantic PM review and does not itself prove approved
+          facts; no artifact or scope changes."
+        at: 2026-11-30T18:54:57.257Z
+      - from: awaiting_review
+        to: completed
+        actor: pm
+        reason: All BA outputs independently reviewed; requirements semantic consistency
+          and passed native preflight evidence checked
+        at: 2026-11-30T18:55:13.444Z
+    started_at: 2026-11-30T18:51:10.096Z
+    completed_at: 2026-11-30T18:55:13.444Z
+    commit: null
+    blocker_reason: null
+    failure_reason: null
+    agent_dispatches:
+      - plan:
+          schema_version: 1
+          run_id: KGRAPH-001
+          task_id: BA-001
+          role: ba
+          task_revision: 1
+          activation: 1
+          policy_sha256: e3d787e6dd23b327b61a2d8ee5eee30815e6abf453971f8262e98331851dc77f
+          requested: null
+          selected: null
+          fallback_used: false
+          skill: sdlc-ba
+          execution: spawn
+          context: task-only
+          capabilities:
+            source: Current collaboration.spawn_agent advertised tool schema; inherited
+              roles use existing host child via followup_task
+            model_selection: true
+            reasoning_selection: true
+            omitted_reasoning_effort: inherit-parent
+            models:
+              - id: gpt-6.2-sol
+                reasoning_efforts:
+                  - low
+                  - medium
+                  - high
+                  - xhigh
+                  - max
+                  - ultra
+              - id: gpt-6.2-astra
+                reasoning_efforts:
+                  - low
+                  - medium
+                  - high
+                  - xhigh
+                  - max
+                  - ultra
+              - id: gpt-6.1-sol
+                reasoning_efforts:
+                  - low
+                  - medium
+                  - high
+                  - xhigh
+                  - max
+                  - ultra
+              - id: gpt-6.1-terra
+                reasoning_efforts:
+                  - low
+                  - medium
+                  - high
+                  - xhigh
+                  - max
+                  - ultra
+              - id: gpt-6-astra
+                reasoning_efforts:
+                  - low
+                  - medium
+                  - high
+                  - xhigh
+                  - max
+                  - ultra
+              - id: gpt-6-sol
+                reasoning_efforts:
+                  - low
+                  - medium
+                  - high
+                  - xhigh
+                  - max
+                  - ultra
+              - id: gpt-6-luna
+                reasoning_efforts:
+                  - low
+                  - medium
+                  - high
+                  - xhigh
+                  - max
+              - id: gpt-5.6-sol
+                reasoning_efforts:
+                  - low
+                  - medium
+                  - high
+                  - xhigh
+                  - max
+                  - ultra
+              - id: gpt-5.6-terra
+                reasoning_efforts:
+                  - low
+                  - medium
+                  - high
+                  - xhigh
+                  - max
+                  - ultra
+              - id: gpt-5.6-luna
+                reasoning_efforts:
+                  - low
+                  - medium
+                  - high
+                  - xhigh
+                  - max
+              - id: gpt-5.5
+                reasoning_efforts:
+                  - low
+                  - medium
+                  - high
+                  - xhigh
+        agent_id: /root/director_evidence/ba111
+        actual_model: null
+        actual_reasoning_effort: null
+        observation_source: null
+        recorded_at: 2026-11-30T18:51:10.096Z
+  - id: PM-002
+    title: Requirements review
+    stage: requirements_review
+    role: pm
+    target: null
+    status: completed
+    dependencies:
+      - BA-001
+    required_inputs:
+      - artifacts/ba/user-stories.md
+      - artifacts/ba/acceptance-criteria.md
+      - artifacts/ba/business-rules.md
+      - artifacts/ba/validation-rules.md
+      - artifacts/ba/edge-cases.md
+      - artifacts/ba/traceability.md
+      - artifacts/ba/semantic-claims.yaml
+    required_outputs:
+      - artifacts/pm/requirements-review.md
+    outputs:
+      - artifacts/pm/requirements-review.md
+    evidence: []
+    transitions:
+      - from: pending
+        to: ready
+        actor: system
+        reason: "Dependencies completed: BA-001"
+        at: 2026-11-30T18:55:13.444Z
+      - from: ready
+        to: running
+        actor: pm
+        reason: Begin explicit requirements review record after independent BA handoff
+        at: 2026-11-30T18:55:16.879Z
+      - from: running
+        to: awaiting_review
+        actor: pm
+        reason: Recorded reviewed acceptance coverage, actual semantic comparison, scope
+          decision and forward handoff readiness
+        at: 2026-11-30T18:55:37.463Z
+      - from: awaiting_review
+        to: completed
+        actor: pm
+        reason: Requirements review complete, semantic claims exact, actual requirements
+          gate passed and run validator clean
+        at: 2026-11-30T18:55:43.333Z
+    started_at: 2026-11-30T18:55:16.879Z
+    completed_at: 2026-11-30T18:55:43.333Z
+    commit: null
+    blocker_reason: null
+    failure_reason: null
+  - id: MOB-001
+    title: Mobile implementation
+    stage: mobile_implementation
+    role: frontend
+    target: mobile
+    status: awaiting_review
+    dependencies:
+      - PM-002
+    required_inputs:
+      - artifacts/pm/requirements-review.md
+      - tasks/MOB-001.assignment.yaml
+    required_outputs:
+      - artifacts/mobile/implementation-summary.md
+      - artifacts/mobile/MOB-001-delivery-report.yaml
+    outputs:
+      - artifacts/mobile/implementation-summary.md
+      - artifacts/mobile/MOB-001-delivery-report.yaml
+    evidence:
+      - evidence/commands/EVD-4f19d68fbc44af13/evidence.json
+      - evidence/commands/EVD-77d4ba7eac3a2536/evidence.json
+      - evidence/commands/EVD-96a487b046e8f8c8/evidence.json
+      - evidence/commands/EVD-cf6a520a1c753c67/evidence.json
+    transitions:
+      - from: pending
+        to: ready
+        actor: system
+        reason: "Dependencies completed: PM-002"
+        at: 2026-11-30T18:55:43.333Z
+      - from: ready
+        to: running
+        actor: pm
+        reason: Fresh bounded frontend child spawned and waiting with reviewed forward
+          validation assignment
+        at: 2026-11-30T18:56:23.448Z
+      - from: running
+        to: awaiting_review
+        actor: frontend
+        reason: File-backed delivery handoff prepared for independent review
+        at: 2026-11-30T19:03:34.974Z
+    started_at: 2026-11-30T18:56:23.448Z
+    completed_at: null
+    commit: null
+    blocker_reason: null
+    failure_reason: null
+    agent_dispatches:
+      - plan:
+          schema_version: 1
+          run_id: KGRAPH-001
+          task_id: MOB-001
+          role: frontend
+          task_revision: 1
+          activation: 1
+          policy_sha256: e3d787e6dd23b327b61a2d8ee5eee30815e6abf453971f8262e98331851dc77f
+          requested: null
+          selected: null
+          fallback_used: false
+          skill: sdlc-frontend
+          execution: spawn
+          context: task-only
+          capabilities:
+            source: Current collaboration.spawn_agent advertised tool schema; inherited
+              roles use existing host child via followup_task
+            model_selection: true
+            reasoning_selection: true
+            omitted_reasoning_effort: inherit-parent
+            models:
+              - id: gpt-6.2-sol
+                reasoning_efforts:
+                  - low
+                  - medium
+                  - high
+                  - xhigh
+                  - max
+                  - ultra
+              - id: gpt-6.2-astra
+                reasoning_efforts:
+                  - low
+                  - medium
+                  - high
+                  - xhigh
+                  - max
+                  - ultra
+              - id: gpt-6.1-sol
+                reasoning_efforts:
+                  - low
+                  - medium
+                  - high
+                  - xhigh
+                  - max
+                  - ultra
+              - id: gpt-6.1-terra
+                reasoning_efforts:
+                  - low
+                  - medium
+                  - high
+                  - xhigh
+                  - max
+                  - ultra
+              - id: gpt-6-astra
+                reasoning_efforts:
+                  - low
+                  - medium
+                  - high
+                  - xhigh
+                  - max
+                  - ultra
+              - id: gpt-6-sol
+                reasoning_efforts:
+                  - low
+                  - medium
+                  - high
+                  - xhigh
+                  - max
+                  - ultra
+              - id: gpt-6-luna
+                reasoning_efforts:
+                  - low
+                  - medium
+                  - high
+                  - xhigh
+                  - max
+              - id: gpt-5.6-sol
+                reasoning_efforts:
+                  - low
+                  - medium
+                  - high
+                  - xhigh
+                  - max
+                  - ultra
+              - id: gpt-5.6-terra
+                reasoning_efforts:
+                  - low
+                  - medium
+                  - high
+                  - xhigh
+                  - max
+                  - ultra
+              - id: gpt-5.6-luna
+                reasoning_efforts:
+                  - low
+                  - medium
+                  - high
+                  - xhigh
+                  - max
+              - id: gpt-5.5
+                reasoning_efforts:
+                  - low
+                  - medium
+                  - high
+                  - xhigh
+        agent_id: /root/director_evidence/mob111
+        actual_model: null
+        actual_reasoning_effort: null
+        observation_source: null
+        recorded_at: 2026-11-30T18:56:23.448Z
+  - id: INT-001
+    title: Integration review
+    stage: integration
+    role: pm
+    target: integration
+    status: pending
+    dependencies:
+      - MOB-001
+    required_inputs:
+      - artifacts/mobile/implementation-summary.md
+      - artifacts/mobile/MOB-001-delivery-report.yaml
+    required_outputs:
+      - artifacts/integration/integration-report.md
+    outputs: []
+    evidence: []
+    transitions: []
+    started_at: null
+    completed_at: null
+    commit: null
+    blocker_reason: null
+    failure_reason: null
+  - id: QC-001
+    title: Independent QC
+    stage: qc
+    role: qc
+    target: qc
+    status: pending
+    dependencies:
+      - INT-001
+    required_inputs:
+      - artifacts/integration/integration-report.md
+    required_outputs:
+      - artifacts/qc/test-plan.md
+      - artifacts/qc/test-cases.md
+      - artifacts/qc/execution-results.md
+      - artifacts/qc/requirement-coverage.md
+      - artifacts/qc/defects.md
+      - artifacts/qc/qc-recommendation.md
+    outputs: []
+    evidence: []
+    transitions: []
+    started_at: null
+    completed_at: null
+    commit: null
+    blocker_reason: null
+    failure_reason: null
+  - id: PM-004
+    title: Product Owner delivery package
+    stage: product_owner_review
+    role: pm
+    target: null
+    status: pending
+    dependencies:
+      - QC-001
+    required_inputs:
+      - artifacts/qc/test-plan.md
+      - artifacts/qc/test-cases.md
+      - artifacts/qc/execution-results.md
+      - artifacts/qc/requirement-coverage.md
+      - artifacts/qc/defects.md
+      - artifacts/qc/qc-recommendation.md
+    required_outputs:
+      - final-report.md
+    outputs: []
+    evidence: []
+    transitions: []
+    started_at: null
+    completed_at: null
+    commit: null
+    blocker_reason: null
+    failure_reason: null
+quality_gates:
+  requirements:
+    status: passed
+    evidence:
+      - evidence/commands/EVD-a4ed68145af3fe54/evidence.json
+    history:
+      - status: passed
+        evidence:
+          - evidence/commands/EVD-a4ed68145af3fe54/evidence.json
+        actor: pm
+        reason: PM independently reviewed all eight scope facts against BA claims and
+          testable acceptance criteria; actual 71-test preflight collector
+          supports repository readiness without substituting semantic review
+        at: 2026-11-30T18:55:09.625Z
+  api_contract:
+    status: not_applicable
+    evidence: []
+  backend:
+    status: not_applicable
+    evidence: []
+  web:
+    status: not_applicable
+    evidence: []
+  mobile:
+    status: passed
+    evidence:
+      - evidence/commands/EVD-4f19d68fbc44af13/evidence.json
+      - evidence/commands/EVD-77d4ba7eac3a2536/evidence.json
+      - evidence/commands/EVD-96a487b046e8f8c8/evidence.json
+      - evidence/commands/EVD-cf6a520a1c753c67/evidence.json
+    history:
+      - status: passed
+        evidence:
+          - evidence/commands/EVD-4f19d68fbc44af13/evidence.json
+          - evidence/commands/EVD-77d4ba7eac3a2536/evidence.json
+          - evidence/commands/EVD-96a487b046e8f8c8/evidence.json
+          - evidence/commands/EVD-cf6a520a1c753c67/evidence.json
+        actor: pm
+        reason: PM independently read native report, reconciled
+          receipt/assignment/report/file hashes, inspected four actual
+          collectors and fresh direct replay negatives; source chronology and
+          unverified boundaries preserved
+        at: 2026-11-30T19:04:09.292Z
+  integration:
+    status: pending
+    evidence: []
+  qc:
+    status: pending
+    evidence: []
+defects:
+  blocker: 0
+  critical: 0
+  major: 0
+  minor: 0
+product_owner_review:
+  status: pending
+  decision: null
+  comments: null
+  decided_at: null
+final_result:
+  status: pending
+  completed_at: null
+  report: final-report.md

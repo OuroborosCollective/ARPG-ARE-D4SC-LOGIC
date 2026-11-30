@@ -1,0 +1,96 @@
+{
+  "kind": "direct_inspector_execution",
+  "evidence_owner": "MOB-001 direct runner; NOT runtime_collector",
+  "run_id": "KGRAPH-001",
+  "task_id": "MOB-001",
+  "scope": "Forward verification of preexisting uncommitted candidate; no clean source or Unity claim",
+  "started_at": "2026-11-30T18:59:58.078864+00:00",
+  "network_namespace": "net:[4026532312]",
+  "host_network_namespace": "net:[4026532382]",
+  "user_namespace": "user:[4026532305]",
+  "network_interfaces": [
+    "lo"
+  ],
+  "network_device_table": "Inter-|   Receive                                                |  Transmit\n face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed\n    lo:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0\n",
+  "route_table": "",
+  "attestation": "disabled",
+  "dotnet_executable": "/workspace/scratch/db30b64ac0ed/dotnet/dotnet",
+  "sdk_version": "8.0.428",
+  "source_before": {
+    "base_head": "27a506c0f0fe7eefc45f375d342cbed407e4305f",
+    "candidate_git_status": " M Tests/CoreVerification/CausalKnowledgeGraphTests.cs\n M Tests/CoreVerification/CausalRegressionTests.cs\n M Tools/Director/KnowledgeGraph/CampReplay.cs\n M Tools/Director/KnowledgeGraph/Program.cs\n M Tools/Director/KnowledgeGraph/verify.py\n?? Tools/Director/KnowledgeGraph/ObservedCampGraph.cs\n",
+    "candidate_files_sha256": {
+      "Tests/CoreVerification/CausalKnowledgeGraphTests.cs": "16f62a0426e661f84a399c5ff1f26aa620fb26e1c548d85fe4a93ed8dd7852bd",
+      "Tests/CoreVerification/CausalRegressionTests.cs": "af00008e43a73dca0a2f477d4777c283ed2089100eff6b3e3621ad5838d30ef0",
+      "Tools/Director/KnowledgeGraph/CampReplay.cs": "dcd5180d2f4616b9044873b013a2ad4066ffe89afb54f86ceb8251657e88a2b3",
+      "Tools/Director/KnowledgeGraph/Program.cs": "6ff7c5fd2f628287317b53fd3ad92704889e51203ac2a6e169ffca3e13802eda",
+      "Tools/Director/KnowledgeGraph/ObservedCampGraph.cs": "03d744511f675f1c6d89a24b0cfc04a7f5da43667927231004ddc0a663385ff7",
+      "Tools/Director/KnowledgeGraph/verify.py": "4cf4240fa6fa478e8a33332d43dd0425ad8fe806a5d0d609e87e97f7589a2cc7"
+    },
+    "assets_tracked_diff_empty": true
+  },
+  "commands": [
+    {
+      "command": [
+        "dotnet",
+        "build",
+        "Tools/Director/KnowledgeGraph",
+        "-c",
+        "Release",
+        "--no-restore"
+      ],
+      "cwd": "/workspace/scratch/b6310ac69649/ashen",
+      "started_at": "2026-11-30T18:59:59.791906+00:00",
+      "completed_at": "2026-11-30T19:00:00.978725+00:00",
+      "exit_code": 0,
+      "stdout": "build.stdout.txt",
+      "stderr": "build.stderr.txt"
+    },
+    {
+      "command": [
+        "python3",
+        "Tools/Director/KnowledgeGraph/verify.py",
+        "Tools/Director/KnowledgeGraph/bin/Release/net8.0/KnowledgeGraph.dll",
+        "/workspace/scratch/b6310ac69649/ashen/.sdlc/runs/KGRAPH-001/artifacts/mobile/direct-inspector"
+      ],
+      "cwd": "/workspace/scratch/b6310ac69649/ashen",
+      "started_at": "2026-11-30T19:00:00.978779+00:00",
+      "completed_at": "2026-11-30T19:00:17.296616+00:00",
+      "exit_code": 0,
+      "stdout": "verify.stdout.txt",
+      "stderr": "verify.stderr.txt"
+    }
+  ],
+  "source_after": {
+    "base_head": "27a506c0f0fe7eefc45f375d342cbed407e4305f",
+    "candidate_git_status": " M Tests/CoreVerification/CausalKnowledgeGraphTests.cs\n M Tests/CoreVerification/CausalRegressionTests.cs\n M Tools/Director/KnowledgeGraph/CampReplay.cs\n M Tools/Director/KnowledgeGraph/Program.cs\n M Tools/Director/KnowledgeGraph/verify.py\n?? Tools/Director/KnowledgeGraph/ObservedCampGraph.cs\n",
+    "candidate_files_sha256": {
+      "Tests/CoreVerification/CausalKnowledgeGraphTests.cs": "16f62a0426e661f84a399c5ff1f26aa620fb26e1c548d85fe4a93ed8dd7852bd",
+      "Tests/CoreVerification/CausalRegressionTests.cs": "af00008e43a73dca0a2f477d4777c283ed2089100eff6b3e3621ad5838d30ef0",
+      "Tools/Director/KnowledgeGraph/CampReplay.cs": "dcd5180d2f4616b9044873b013a2ad4066ffe89afb54f86ceb8251657e88a2b3",
+      "Tools/Director/KnowledgeGraph/Program.cs": "6ff7c5fd2f628287317b53fd3ad92704889e51203ac2a6e169ffca3e13802eda",
+      "Tools/Director/KnowledgeGraph/ObservedCampGraph.cs": "03d744511f675f1c6d89a24b0cfc04a7f5da43667927231004ddc0a663385ff7",
+      "Tools/Director/KnowledgeGraph/verify.py": "4cf4240fa6fa478e8a33332d43dd0425ad8fe806a5d0d609e87e97f7589a2cc7"
+    },
+    "assets_tracked_diff_empty": true
+  },
+  "candidate_unchanged": true,
+  "completed_at": "2026-11-30T19:00:17.307137+00:00",
+  "executed_binary_sha256": "4c24fc8016ba6a52009188d1251c5bdd037181a2d24d90657d6991e74ec71c50",
+  "files_sha256": {
+    "attempt-01-harness.py": "acc9ed5c3090045ad9f15a115c790ddd346db97b126e07af37bf056eab667cc3",
+    "attempt-01-receipt.json": "611bbd7d2f5b9d81ff14e6725dba91cd04d384d4fa2b9de6abb4040fe6d05602",
+    "attempt-01.stderr.txt": "fa01eaf3c9594d5dcb7c65b84570da9ae39313ba328e37ed3223e0765b571277",
+    "attempt-01.stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build.stdout.txt": "31dca4ecfd39fd585e98b21bda6f01487a445bb813f5f1c66b2c168ad287e573",
+    "camp-observed-graph.json": "7a04633fc21834a9283950095ef82f2fb4a8a579a453b85c65ec8b25fa252ed2",
+    "camp-readback.json": "b655af17da7b12ba6a3323dd68eb19563c2f4b780fca6e63d1aa0a427606a9a2",
+    "camp-replay.json": "d159dc95393b549e5a30dd647a1dd70a11051cb563cac83aa98e87d0a4e1a94e",
+    "camp-replay.sha256": "f5d5fa4982feafb886be5555873983ac15039abf603165cc1d3c4e307156b832",
+    "run-direct-inspector.py": "ff46eca6039e41fd657b0611231b380ad18b71440f89df45d45395c7b40387a3",
+    "verify.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "verify.stdout.txt": "b08152aaf16c0fa3d87dd3a675ae0546fc8ff991e8b56289cd5330b4f88e57bc"
+  },
+  "completed_commands_succeeded": true
+}
