@@ -23,7 +23,9 @@ namespace AreArpg.EditMode.Tests
             Assert.IsTrue(world.CompleteArrivalScene());
             // Explicit test placement/need fixture; the normal host must perform the ration debit.
             var mara = world.Npcs.Single(n => n.Id == 1);
-            mara.Memory.Hunger = 960; mara.Xmm = ArenaSimulation.CampXmm; mara.Zmm = ArenaSimulation.CampZmm;
+            // Fixture-only reflection respects the production setter's assembly boundary.
+            mara.Memory.GetType().GetProperty("Hunger").SetValue(mara.Memory, 960);
+            mara.Xmm = ArenaSimulation.CampXmm; mara.Zmm = ArenaSimulation.CampZmm;
             if (capture) world.LearningEvidence = Recorder();
             return world;
         }

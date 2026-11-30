@@ -83,8 +83,10 @@ namespace AreArpg.PlayMode.Tests
                 var p = CharacterProgression.CreateEntryProfile(); Invoke(p, "TravelHunger", 7, false); p.Social.EnableForge();
                 Set(p.Rattler, "Active", true); Set(p.Companion, "Status", CompanionStatus.Waiting);
                 Set(p.Companion, "Health", CompanionState.MaximumHealth); Set(p.Companion, "Area", 7);
-                Set(p.Companion, "AreaSeed", 0UL); p.Social.Forge.Ensure("hunter", "companion");
+                Set(p.Companion, "AreaSeed", 0UL);
                 var w = new ArenaSimulation(123, p, 1, LootCatalog.Version1);
+                // The normal constructor binds the waiting companion's existing mind.
+                Assert.IsNotNull(p.Social.Forge.Archive.Get("hunter"));
                 Set(p.Companion, "Xmm", w.PlayerXmm + 1000); Set(p.Companion, "Zmm", w.PlayerZmm);
                 p.Rattler.Creature.Xmm = w.PlayerXmm + 500; p.Rattler.Creature.Zmm = w.PlayerZmm;
                 if (capture) w.LearningEvidence = Recorder(123);
