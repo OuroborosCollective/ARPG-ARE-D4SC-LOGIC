@@ -78,6 +78,7 @@ Dorf, Median der drei Läufe: p50 `6,096 µs` an vs. `5,128 µs` aus (+18,9 %), 
 - Drei Host-Läufe sind deskriptiv, keine unabhängige Holdout-Studie; die Host-Last lag mit 1,72–2,09 höher als bei den Vorher-Läufen (1,13–1,16).
 - Keine Unity-Editor-, APK- oder Gerätemessung; die Aussagen gelten für Core und den externen .NET-Harness.
 - Punkt 3 ist nicht implementiert und in keiner Kennzahl enthalten.
+- Der Fast Path ist ein Capture-Gewinn: `CandidateTrace`/`Canonical` wird lazy erzeugt, sodass ein Export die vollständige Kandidatenproposal pro Zeile rekonstruiert.
 - Die Recorder-p95-Ausreißer und die Dorf-Streuung zeigen, dass ohne Punkt 3 keine stabile Promotion möglich ist.
 
 ## SHA256-Bindung
@@ -96,4 +97,4 @@ Dorf, Median der drei Läufe: p50 `6,096 µs` an vs. `5,128 µs` aus (+18,9 %), 
 | `shadow-benchmark-run3.err` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
 | `shadow-benchmark-summary.json` | `e670edc5a06472bc1b1bc9ee67ef4d742ba2a0929d11666998e9746dc2ea1131` |
 | `wolfram-shadow-opt-20261201.json` | `54dd979a99789cf910c86a30139d40d2a125e37c964858af8ce11f1236e56530` |
-| `acceptance.md` | `26b9e50c1fd29fa9bd5a590cf6d9f30a9995cd86e7dac27a5109d4cb363e89a6` |
+| `acceptance.md` | `0c0873cabf098cd51764618c9fb7fcc0c5256dcf92e6659f41270d8d9826e47f` |

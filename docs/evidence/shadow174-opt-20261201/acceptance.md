@@ -25,6 +25,8 @@ Der autoritative `UtilityEvaluator.Decide` wurde nicht verändert.
 
 Nur dann berechnet `ShadowEvaluation.Evaluate` die Kandidatenwerte als `priorities[action].Value + candidateNetwork[action]` mit `checked`-Arithmetik, striktem `>` und derselben Tie-/Reason-/Trace-Semantik. Das Kandidatennetz wird weiterhin real ausgewertet. In allen anderen Fällen — insbesondere bei abweichenden Regeln oder einer Netz-Baseline — läuft der vollständige `UtilityEvaluator.Evaluate`. `ShadowEvaluation.EvaluateReference` erzwingt für Tests immer den vollständigen Pfad. `CandidateTrace` wird im Fast Path erst bei Zugriff/Export erzeugt.
 
+**Trade-off:** Der Fast Path verschiebt die volle Kandidatenauswertung vom Capture in den lazy `CandidateTrace`/`Canonical`-Zugriff. Ein Export rekonstruiert daher pro Zeile die vollständige Kandidatenproposal; die gemessenen Sweep-Gewinne sind Capture-Gewinne, keine Export-Gewinne.
+
 **Nicht enthalten:** Netzwerkpuffer-Pooling/`EvaluateInto`, ein typisierter Recorder-Schlüssel, Recorder-Preallokation oder Chunking. Das ist Punkt 3 und wurde auf ausdrückliche Owner-Entscheidung nicht angefasst.
 
 ## Verhaltensbelege
