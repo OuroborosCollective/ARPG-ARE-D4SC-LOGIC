@@ -206,7 +206,8 @@ namespace AreArpg.Core
             bool changed=mind.DecisionState.LastObservations==null||mind.DecisionState.LastObservations[Feature.Danger]!=frame[Feature.Danger];
             var decision=UtilityEvaluator.Decide(mind.Controller,frame,mind.DecisionState,forge.ProcessedTicks,changed,mind.Cognition);
             LearningEvidence?.CaptureDecision(mind,frame,forge.ProcessedTicks,decision,"ArenaSimulation.StepCompanion");
-            ShadowEvaluation?.Capture(mind,frame,forge.ProcessedTicks,decision,"ArenaSimulation.StepCompanion");
+            if(ShadowEvaluation!=null&&ShadowRotation.ShouldCapture(mind,forge.ProcessedTicks))
+                ShadowEvaluation.Capture(mind,frame,forge.ProcessedTicks,decision,"ArenaSimulation.StepCompanion");
             int oldFatigue=c.Fatigue, oldHealth=c.Health, targetHealth=target?.Health??0;
             if(decision.Action==ForgeAction.Attack&&target!=null)
             {

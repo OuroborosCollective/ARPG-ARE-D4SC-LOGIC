@@ -55,6 +55,12 @@ internal static class ShadowEvaluationTests
             candidates, syntheticFixture: true);
     }
 
+    private static void Shadow(ArenaSimulation world, ShadowEvaluationRecorder recorder, bool everyTick = true)
+    {
+        world.ShadowEvaluation = recorder;
+        world.ShadowRotation = everyTick ? ShadowEvaluationRotation.EveryTick : ShadowEvaluationRotation.ThreeOfHundred;
+    }
+
     private sealed record StateSnapshot(ForgeAction Action, ulong StartedTick, ulong NextDecisionTick, ulong LastTick,
         ulong EvaluatedTick, ObservationFrame LastObservations, Decision LastDecision);
 
@@ -65,7 +71,11 @@ internal static class ShadowEvaluationTests
     {
         check(typeof(ArenaSimulation).GetProperty("ShadowEvaluation") != null,
             "shadow-evaluation-has-explicit-opt-in-host-boundary");
+        check(typeof(ArenaSimulation).GetProperty("ShadowRotation") != null,
+            "shadow-evaluation-has-deterministic-rotation-boundary");
         WolframGoldenVector(check);
+        Rotation(check);
+        Activation(check);
         PureEvaluationDoesNotMutate(check);
         ForbiddenAndEmptyMask(check);
         TieAndHysteresis(check);
@@ -97,6 +107,60 @@ internal static class ShadowEvaluationTests
         check(scores[(int)ForgeAction.Attack] == 8500 && scores[(int)ForgeAction.Rest] == 10000 &&
             scores[(int)ForgeAction.Wait] == 0,
             "shadow-wolfram-golden-vector-q10000-nearest-away");
+    }
+
+    private static void Rotation(Action<bool, string> check)
+    {
+        var archive = new MemoryArchive();
+        var registry = ForgeDefaults.CreateRegistry();
+        var minds = Enumerable.Range(0, 100)
+            .Select(i => archive.Spawn("rotation." + i.ToString("D4"), "guard", registry)).ToArray();
+        int total = 0;
+        bool eachMindOnce = true;
+        foreach (var mind in minds)
+        {
+            int count = 0;
+            for (ulong decision = 0; decision < 33; decision++)
+            {
+                ulong tick = decision * 3;
+                if (!ShadowEvaluationRotation.ThreeOfHundred.IsSelected(mind.Id, mind.Controller.DecisionInterval, tick)) continue;
+                count++; total++;
+            }
+            if (count != 1) eachMindOnce = false;
+        }
+        check(total == 100 && eachMindOnce,
+            "shadow-rotation-3-of-100-captures-each-mind-once-per-33-decisions");
+        check(ShadowEvaluationRotation.EveryTick.ShouldCapture(minds[0], 1) &&
+            ShadowEvaluationRotation.EveryTick.ShouldCapture(minds[0], 2) &&
+            !ShadowEvaluationRotation.ThreeOfHundred.ShouldCapture(minds[0], 1) &&
+            ShadowEvaluationRotation.ThreeOfHundred.IsSelected(minds[0].Id, 3, 0) ==
+            ShadowEvaluationRotation.ThreeOfHundred.IsSelected(minds[0].Id, 3, 99),
+            "shadow-rotation-every-tick-fixture-bypasses-sampling-and-default-is-periodic");
+        check(Reject(() => new ShadowEvaluationRotation(0, 100)) &&
+            Reject(() => new ShadowEvaluationRotation(101, 100)) &&
+            Reject(() => new ShadowEvaluationRotation(1, 0)) &&
+            Reject(() => ShadowEvaluationRotation.ThreeOfHundred.ShouldCapture(null, 0)) &&
+            Reject(() => ShadowEvaluationRotation.ThreeOfHundred.IsSelected("guard", 0, 0)),
+            "shadow-rotation-rejects-invalid-window-and-missing-mind");
+    }
+
+    private static void Activation(Action<bool, string> check)
+    {
+        var sampled = Village(true, everyTick: false);
+        var full = Village(true);
+        check(ReferenceEquals(sampled.ShadowRotation, ShadowEvaluationRotation.ThreeOfHundred) &&
+            ReferenceEquals(full.ShadowRotation, ShadowEvaluationRotation.EveryTick),
+            "shadow-rotation-default-is-3-of-100-and-fixture-is-explicit");
+        for (int i = 0; i < 300; i++)
+        {
+            sampled.Step(); full.Step();
+            check(sampled.ComputeWorldHash() == full.ComputeWorldHash(),
+                "shadow-rotation-activation-does-not-change-authoritative-tick-" + i);
+        }
+        check(sampled.ShadowEvaluation.EvaluatedCount > 0 &&
+            sampled.ShadowEvaluation.EvaluatedCount < full.ShadowEvaluation.EvaluatedCount &&
+            sampled.ShadowEvaluation.EvaluatedCount <= 12,
+            "shadow-rotation-activation-samples-real-village-minds-at-3-of-100");
     }
 
     private static void PureEvaluationDoesNotMutate(Action<bool, string> check)
@@ -328,14 +392,14 @@ internal static class ShadowEvaluationTests
             "shadow-substituted-frame-invalidates-export-not-the-authoritative-step");
     }
 
-    private static ArenaSimulation Village(bool shadow)
+    private static ArenaSimulation Village(bool shadow, bool everyTick = true)
     {
         var profile = CharacterProgression.CreateEntryProfile(); profile.EnterVillage(); profile.Social.EnableForge();
         var world = new ArenaSimulation(71, profile, BigInteger.One, LootCatalog.Version1);
         if (!world.CompleteArrivalScene()) throw new Exception("Shadow village arrival failed");
         var mara = world.Npcs.Single(n => n.Id == 1);
         mara.Memory.Hunger = 960; mara.Xmm = ArenaSimulation.CampXmm; mara.Zmm = ArenaSimulation.CampZmm;
-        if (shadow) world.ShadowEvaluation = Recorder(71, world.Npcs.Select(n => n.Mind));
+        if (shadow) Shadow(world, Recorder(71, world.Npcs.Select(n => n.Mind)), everyTick);
         return world;
     }
 
@@ -365,8 +429,8 @@ internal static class ShadowEvaluationTests
         var b = CompanionForgeTests.RescueFixture(); b.RecruitHunter();
         var off = CompanionForgeTests.RescueFixture(); off.RecruitHunter();
         var hunter = a.Progression.Social.Forge.Archive.Get("hunter");
-        a.ShadowEvaluation = Recorder(73, new[] { hunter });
-        b.ShadowEvaluation = Recorder(73, new[] { b.Progression.Social.Forge.Archive.Get("hunter") });
+        Shadow(a, Recorder(73, new[] { hunter }));
+        Shadow(b, Recorder(73, new[] { b.Progression.Social.Forge.Archive.Get("hunter") }));
         for (int i = 0; i < 60; i++)
         {
             a.Step(); b.Step(); off.Step();
@@ -393,7 +457,7 @@ internal static class ShadowEvaluationTests
         check(firstLoads && secondLoads, "shadow-village-save-load-fixture-is-valid");
         var a = new ArenaSimulation(71, first, BigInteger.One, LootCatalog.Version1);
         var b = new ArenaSimulation(71, second, BigInteger.One, LootCatalog.Version1);
-        a.ShadowEvaluation = Recorder(71, a.Npcs.Select(n => n.Mind));
+        Shadow(a, Recorder(71, a.Npcs.Select(n => n.Mind)));
         for (int i = 0; i < 20; i++)
         {
             a.Step(); b.Step();
@@ -410,8 +474,8 @@ internal static class ShadowEvaluationTests
         var b = CompanionForgeTests.RescueFixture(); b.RecruitHunter();
         var off = CompanionForgeTests.RescueFixture(); off.RecruitHunter();
         var hunterA = a.Progression.Social.Forge.Archive.Get("hunter");
-        a.ShadowEvaluation = Recorder(73, new[] { hunterA });
-        b.ShadowEvaluation = Recorder(73, new[] { b.Progression.Social.Forge.Archive.Get("hunter") });
+        Shadow(a, Recorder(73, new[] { hunterA }));
+        Shadow(b, Recorder(73, new[] { b.Progression.Social.Forge.Archive.Get("hunter") }));
         a.Step(); b.Step(); off.Step();
         check(a.ShadowEvaluation.EvaluatedCount > 0 && a.ComputeWorldHash() == b.ComputeWorldHash() &&
             a.ComputeWorldHash() == off.ComputeWorldHash(),
@@ -443,7 +507,7 @@ internal static class ShadowEvaluationTests
         var ra = new ArenaSimulation(73, loadedA, BigInteger.One, LootCatalog.Version1);
         var rb = new ArenaSimulation(73, loadedB, BigInteger.One, LootCatalog.Version1);
         var roff = new ArenaSimulation(73, loadedOff, BigInteger.One, LootCatalog.Version1);
-        ra.ShadowEvaluation = Recorder(73, new[] { loadedA.Social.Forge.Archive.Get("hunter") });
+        Shadow(ra, Recorder(73, new[] { loadedA.Social.Forge.Archive.Get("hunter") }));
         for (int i = 0; i < 20; i++)
         {
             ra.Step(); rb.Step(); roff.Step();
@@ -470,8 +534,8 @@ internal static class ShadowEvaluationTests
         var ra = new ArenaSimulation(71, la, BigInteger.One, LootCatalog.Version1);
         var rb = new ArenaSimulation(71, lb, BigInteger.One, LootCatalog.Version1);
         var roff = new ArenaSimulation(71, lo, BigInteger.One, LootCatalog.Version1);
-        ra.ShadowEvaluation = Recorder(71, ra.Npcs.Select(n => n.Mind));
-        rb.ShadowEvaluation = Recorder(71, rb.Npcs.Select(n => n.Mind));
+        Shadow(ra, Recorder(71, ra.Npcs.Select(n => n.Mind)));
+        Shadow(rb, Recorder(71, rb.Npcs.Select(n => n.Mind)));
         for (int i = 0; i < 20; i++)
         {
             ra.Step(); rb.Step(); roff.Step();
@@ -489,7 +553,7 @@ internal static class ShadowEvaluationTests
         var p = CharacterProgression.CreateEntryProfile(); p.EnterVillage(); p.Social.EnableForge();
         var village = new ArenaSimulation(71, p, BigInteger.One, LootCatalog.Version1);
         if (!village.CompleteArrivalScene()) throw new Exception("Shadow area-change arrival failed");
-        village.ShadowEvaluation = Recorder(71, village.Npcs.Select(n => n.Mind));
+        Shadow(village, Recorder(71, village.Npcs.Select(n => n.Mind)));
         for (int i = 0; i < 10; i++) village.Step();
         string save = village.Progression.SaveString();
         bool paOk = CharacterProgression.TryLoad(save, out var pa);

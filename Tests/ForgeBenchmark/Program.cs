@@ -339,8 +339,10 @@ internal static class Program
 
     private static object ShadowVillageTicks(int batches = 30, int ticks = 100)
     {
-        var on = ShadowVillageWorld(true); var off = ShadowVillageWorld(false);
+        var on = ShadowVillageWorld(true); var full = ShadowVillageWorld(true); full.ShadowRotation = ShadowEvaluationRotation.EveryTick;
+        var off = ShadowVillageWorld(false);
         var onTiming = MeasureTicks("shadow-village-on-3-npcs", batches, ticks, on.Step);
+        var fullTiming = MeasureTicks("shadow-village-full-3-npcs", batches, ticks, full.Step);
         var offTiming = MeasureTicks("shadow-village-off-3-npcs", batches, ticks, off.Step);
         string onSave = on.Progression.SaveString(); string offSave = off.Progression.SaveString();
         var export = on.ShadowEvaluation.Export(ShadowEvaluationRecorder.Hash(onSave));
@@ -348,10 +350,16 @@ internal static class Program
         {
             name = "shadow-village-3-npcs", batches, ticks, actualWorldNpcs = on.Npcs.Count,
             on = onTiming, off = offTiming,
+            sampling = "3-of-100-default", full = fullTiming,
             overheadP50 = offTiming.p50Microseconds > 0 ? onTiming.p50Microseconds / offTiming.p50Microseconds - 1 : 0,
             overheadP95 = offTiming.p95Microseconds > 0 ? onTiming.p95Microseconds / offTiming.p95Microseconds - 1 : 0,
+            fullOverheadP95 = offTiming.p95Microseconds > 0 ? fullTiming.p95Microseconds / offTiming.p95Microseconds - 1 : 0,
             identicalWorldHash = on.ComputeWorldHash() == off.ComputeWorldHash(), identicalSave = onSave == offSave,
-            evaluations = on.ShadowEvaluation.EvaluatedCount, candidateDifferences = export.CandidateDifferences,
+            identicalFullWorldHash = on.ComputeWorldHash() == full.ComputeWorldHash(),
+            evaluations = on.ShadowEvaluation.EvaluatedCount, fullEvaluations = full.ShadowEvaluation.EvaluatedCount,
+            evaluationRatio = full.ShadowEvaluation.EvaluatedCount > 0
+                ? (double)on.ShadowEvaluation.EvaluatedCount / full.ShadowEvaluation.EvaluatedCount : 0,
+            candidateDifferences = export.CandidateDifferences,
             shadowFault = on.ShadowEvaluation.Fault ?? "none", memory = Memory()
         };
     }
