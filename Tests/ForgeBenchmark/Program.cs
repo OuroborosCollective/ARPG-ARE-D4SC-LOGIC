@@ -14,6 +14,9 @@ using AshenCrypt.MemoryForge;
 /// </summary>
 internal static class Program
 {
+    // Owner decision 2026-12-01: the rotation experiment uses a 13% p95 decision-path gate.
+    private const double ShadowGateThreshold = 0.13;
+
     private sealed record Timing(string name, int operations, double meanMicroseconds, double p50BatchMeanMicroseconds,
         double p95BatchMeanMicroseconds, double p99BatchMeanMicroseconds, double maxBatchMeanMicroseconds,
         double allocatedBytesPerOperation);
@@ -219,6 +222,87 @@ internal static class Program
         };
     }
 
+    /// <summary>All minds keep deciding every sweep; only a deterministic round-robin subset is shadow-evaluated.
+    /// The selection is based on the sweep counter, never on wall-clock time or random state.</summary>
+    private static object ShadowRotation(int count, int sample, string role, int batches = 30)
+    {
+        if (count <= 0 || sample <= 0 || sample > count) throw new ArgumentOutOfRangeException(nameof(sample));
+        var registry = ForgeDefaults.CreateRegistry();
+        var built = ShadowCandidateFor(role);
+        var baseArchive = new MemoryArchive(); var shadowArchive = new MemoryArchive(); var recorderArchive = new MemoryArchive();
+        for (int i = 0; i < count; i++)
+        {
+            string suffix = role + "." + i.ToString("D4");
+            baseArchive.Spawn("base." + suffix, role, registry);
+            shadowArchive.Spawn("shadow." + suffix, role, registry);
+            recorderArchive.Spawn("rec." + suffix, role, registry);
+        }
+        var baseMinds = baseArchive.Minds.ToArray(); var shadowMinds = shadowArchive.Minds.ToArray(); var recorderMinds = recorderArchive.Minds.ToArray();
+        var frame = new ObservationFrame(built.baseline.Archetype.AllowedActions, new[]
+        {
+            new Observation(Feature.Danger, 0), new Observation(Feature.Hostility, 0), new Observation(Feature.AllyDistance, 0)
+        });
+        ulong tick = 0;
+        int shadowSweepIndex = 0, recorderSweepIndex = 0;
+        var selected = new bool[count];
+        Action baseSweep = () => { foreach (var mind in baseMinds) { tick++; UtilityEvaluator.Decide(mind.Controller, frame, mind.DecisionState, tick, true, mind.Cognition); } };
+        Action shadowSweep = () =>
+        {
+            Array.Clear(selected, 0, selected.Length);
+            for (int k = 0; k < sample; k++) selected[(shadowSweepIndex * sample + k) % count] = true;
+            for (int i = 0; i < shadowMinds.Length; i++)
+            {
+                var mind = shadowMinds[i]; tick++;
+                var decision = UtilityEvaluator.Decide(mind.Controller, frame, mind.DecisionState, tick, true, mind.Cognition);
+                if (selected[i]) ShadowEvaluation.Evaluate(built.candidate, mind, frame, decision, tick);
+            }
+            shadowSweepIndex++;
+        };
+        ShadowEvaluationRecorder NewRecorder() => new ShadowEvaluationRecorder(new string('a', 40), "synthetic-shadow-rotation-benchmark-" + role, 1,
+            ShadowEvaluationRecorder.Hash("synthetic-shadow-rotation-benchmark-input"), new[] { built.candidate }, syntheticFixture: true);
+        var recorder = NewRecorder();
+        string owner = role == "companion" ? "ArenaSimulation.StepCompanion" : "ArenaSimulation.StepForgeNpc";
+        Action recorderSweep = () =>
+        {
+            Array.Clear(selected, 0, selected.Length);
+            for (int k = 0; k < sample; k++) selected[(recorderSweepIndex * sample + k) % count] = true;
+            for (int i = 0; i < recorderMinds.Length; i++)
+            {
+                var mind = recorderMinds[i]; tick++;
+                var decision = UtilityEvaluator.Decide(mind.Controller, frame, mind.DecisionState, tick, true, mind.Cognition);
+                if (selected[i]) recorder.Capture(mind, frame, tick, decision, owner);
+            }
+            recorderSweepIndex++;
+        };
+        var baselineTiming = Measure("shadow-rotation-baseline-" + role + "-" + count, batches, 1, baseSweep);
+        var shadowTiming = Measure("shadow-rotation-" + sample + "-of-" + count + "-" + role, batches, 1, shadowSweep, () => shadowSweepIndex = 0);
+        var recorderTiming = Measure("shadow-rotation-recorder-" + sample + "-of-" + count + "-" + role, batches, 1, recorderSweep,
+            () => { recorder = NewRecorder(); recorderSweepIndex = 0; });
+        return new
+        {
+            name = "shadow-rotation-" + sample + "-of-" + count + "-" + role + "-minds", role, minds = count,
+            sampledMinds = sample, sampling = "deterministic-round-robin-sweep-counter", synthetic = true,
+            note = "all minds decide every sweep; only the selected subset is shadow-evaluated",
+            repetitions = batches, baseline = baselineTiming, shadow = shadowTiming, recorder = recorderTiming,
+            shadowOverBaselineP50 = baselineTiming.p50BatchMeanMicroseconds > 0 ? shadowTiming.p50BatchMeanMicroseconds / baselineTiming.p50BatchMeanMicroseconds - 1 : 0,
+            shadowOverBaselineP95 = baselineTiming.p95BatchMeanMicroseconds > 0 ? shadowTiming.p95BatchMeanMicroseconds / baselineTiming.p95BatchMeanMicroseconds - 1 : 0,
+            recorderOverBaselineP95 = baselineTiming.p95BatchMeanMicroseconds > 0 ? recorderTiming.p95BatchMeanMicroseconds / baselineTiming.p95BatchMeanMicroseconds - 1 : 0,
+            gateThreshold = ShadowGateThreshold,
+            shadowGatePassed = baselineTiming.p95BatchMeanMicroseconds > 0 &&
+                shadowTiming.p95BatchMeanMicroseconds / baselineTiming.p95BatchMeanMicroseconds - 1 <= ShadowGateThreshold,
+            recorderGatePassed = baselineTiming.p95BatchMeanMicroseconds > 0 &&
+                recorderTiming.p95BatchMeanMicroseconds / baselineTiming.p95BatchMeanMicroseconds - 1 <= ShadowGateThreshold &&
+                recorder.Fault == null && recorder.EvaluatedCount == batches * sample,
+            gatePassed = baselineTiming.p95BatchMeanMicroseconds > 0 &&
+                shadowTiming.p95BatchMeanMicroseconds / baselineTiming.p95BatchMeanMicroseconds - 1 <= ShadowGateThreshold &&
+                recorderTiming.p95BatchMeanMicroseconds / baselineTiming.p95BatchMeanMicroseconds - 1 <= ShadowGateThreshold &&
+                recorder.Fault == null && recorder.EvaluatedCount == batches * sample,
+            expectedEvaluations = batches * sample, evaluations = recorder.EvaluatedCount,
+            recorderFault = recorder.Fault ?? "none", baselineHash = built.baseline.Hash, candidateHash = built.candidate.Artifact.Hash,
+            memory = Memory()
+        };
+    }
+
     private static ArenaSimulation ShadowVillageWorld(bool shadow)
     {
         var profile = CharacterProgression.CreateEntryProfile(); profile.EnterVillage(); profile.Social.EnableForge();
@@ -277,6 +361,25 @@ internal static class Program
         var results = new List<object>(); var registry = ForgeDefaults.CreateRegistry();
         if (args.Contains("--manifest")) { foreach (var c in registry.Versions) Console.WriteLine(c.ArchetypeId + " " + c.Hash); return; }
         string sha = Array.IndexOf(args, "--sha") is int at && at >= 0 && at + 1 < args.Length ? args[at + 1] : "unknown";
+        if (args.Contains("--shadow-rotation"))
+        {
+            string loadBeforeRotation = HostLoad();
+            var scenarios = new List<object>();
+            // Discard one full scenario so tiered JIT and the first GC phase do not contaminate the measured p95.
+            ShadowRotation(100, 3, "guard", batches: 10);
+            foreach (var role in new[] { "guard", "companion" })
+                foreach (var sample in new[] { 3, 4 }) scenarios.Add(ShadowRotation(100, sample, role, batches: 1000));
+            Console.WriteLine(JsonSerializer.Serialize(new
+            {
+                sourceSha = sha, runtime = RuntimeInformation.FrameworkDescription, os = RuntimeInformation.OSDescription,
+                architecture = RuntimeInformation.ProcessArchitecture.ToString(), processorCount = Environment.ProcessorCount,
+                hostLoadAverage = new { before = loadBeforeRotation, after = HostLoad() },
+                measurement = "Managed .NET host measurements from an external harness; batch-mean/percentile values, not Unity or Android evidence",
+                sampling = "Deterministic round-robin over the sweep counter; all 100 minds decide every sweep, only 3 or 4 selected minds are shadow-evaluated",
+                syntheticScaling = true, scenarios
+            }, new JsonSerializerOptions { WriteIndented = true }));
+            return;
+        }
         if (args.Contains("--shadow-evaluation"))
         {
             string loadBeforeShadow = HostLoad();
