@@ -1,0 +1,159 @@
+{
+  "sourceSha": "257aea0e019c5e1d8c71c485d2c9140d3a3f77d4",
+  "activationRuns": 3,
+  "village": {
+    "name": "shadow-village-3-npcs",
+    "worldNpcs": 3,
+    "sampling": "3-of-100-default",
+    "evaluations": [
+      99
+    ],
+    "fullEvaluations": [
+      3301
+    ],
+    "evaluationRatio": [
+      0.029991
+    ],
+    "evaluationReductionPercent": 97.001,
+    "p95Microseconds": {
+      "sampled": {
+        "median": 13.776,
+        "min": 7.483,
+        "max": 14.441
+      },
+      "full": {
+        "median": 8.607,
+        "min": 8.549,
+        "max": 12.439
+      },
+      "off": {
+        "median": 6.67,
+        "min": 6.523,
+        "max": 6.827
+      }
+    },
+    "overheadP95Percent": {
+      "median": 111.19,
+      "min": 9.61,
+      "max": 116.51
+    },
+    "fullOverheadP95Percent": {
+      "median": 31.06,
+      "min": 26.07,
+      "max": 86.49
+    },
+    "identicalWorldHash": true,
+    "identicalFullWorldHash": true,
+    "identicalSave": true,
+    "candidateDifferences": [
+      99
+    ],
+    "shadowFault": [
+      "none"
+    ],
+    "note": "descriptive only: 3-NPC village has a tiny ~6.6 us denominator and GC spikes; not a 13% gate"
+  },
+  "rotationGate": {
+    "guard-3-of-100": {
+      "shadowOverBaselineP95Percent": {
+        "median": 4.46,
+        "min": 4.22,
+        "max": 4.61
+      },
+      "recorderOverBaselineP95Percent": {
+        "median": 8.25,
+        "min": 7.65,
+        "max": 9.83
+      },
+      "shadowGatePasses": 3,
+      "recorderGatePasses": 3,
+      "combinedGatePasses": 3,
+      "runs": 3,
+      "expectedEvaluations": [
+        3000
+      ],
+      "evaluations": [
+        3000
+      ],
+      "recorderFaults": [
+        "none"
+      ]
+    },
+    "guard-4-of-100": {
+      "shadowOverBaselineP95Percent": {
+        "median": 6.26,
+        "min": 6.07,
+        "max": 6.97
+      },
+      "recorderOverBaselineP95Percent": {
+        "median": 23.78,
+        "min": 8.84,
+        "max": 25.17
+      },
+      "shadowGatePasses": 3,
+      "recorderGatePasses": 1,
+      "combinedGatePasses": 1,
+      "runs": 3,
+      "expectedEvaluations": [
+        4000
+      ],
+      "evaluations": [
+        4000
+      ],
+      "recorderFaults": [
+        "none"
+      ]
+    },
+    "companion-3-of-100": {
+      "shadowOverBaselineP95Percent": {
+        "median": 6.11,
+        "min": 4.37,
+        "max": 7.2
+      },
+      "recorderOverBaselineP95Percent": {
+        "median": 8.79,
+        "min": 7.88,
+        "max": 10.27
+      },
+      "shadowGatePasses": 3,
+      "recorderGatePasses": 3,
+      "combinedGatePasses": 3,
+      "runs": 3,
+      "expectedEvaluations": [
+        3000
+      ],
+      "evaluations": [
+        3000
+      ],
+      "recorderFaults": [
+        "none"
+      ]
+    },
+    "companion-4-of-100": {
+      "shadowOverBaselineP95Percent": {
+        "median": 7.21,
+        "min": 5.88,
+        "max": 7.83
+      },
+      "recorderOverBaselineP95Percent": {
+        "median": 25.84,
+        "min": 9.45,
+        "max": 25.99
+      },
+      "shadowGatePasses": 3,
+      "recorderGatePasses": 1,
+      "combinedGatePasses": 1,
+      "runs": 3,
+      "expectedEvaluations": [
+        4000
+      ],
+      "evaluations": [
+        4000
+      ],
+      "recorderFaults": [
+        "none"
+      ]
+    }
+  },
+  "gateThreshold": 0.13
+}

@@ -1,0 +1,6 @@
+PASS shadow-evaluation-has-deterministic-rotation-boundary
+PASS shadow-rotation-3-of-100-captures-each-mind-once-per-33-decisions
+PASS shadow-rotation-every-tick-fixture-bypasses-sampling-and-default-is-periodic
+PASS shadow-rotation-rejects-invalid-window-and-missing-mind
+PASS shadow-rotation-default-is-3-of-100-and-fixture-is-explicit
+PASS shadow-rotation-activation-samples-real-village-minds-at-3-of-100
