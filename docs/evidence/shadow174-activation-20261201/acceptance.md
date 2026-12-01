@@ -18,13 +18,13 @@ Aktiviert die in PR #209 gemessene 3-von-100-Rotation als deterministische Stand
 | Vollbeobachtungsmodus für bestehende Äquivalenztests | `Tests/CoreVerification/ShadowEvaluationTests.cs` | `shadow-rotation-every-tick-fixture-bypasses-sampling-and-default-is-periodic` |
 | Dorfbenchmark vergleicht Default, `EveryTick` und aus | `Tests/ForgeBenchmark/Program.cs` | `activation-run*.json` |
 
-**Semantik.** `ShouldCapture` prüft zuerst `mind.DecisionState.EvaluatedTick == tick`; dadurch wird keine zwischengespeicherte Entscheidung erneut beobachtet. `IsSelected` teilt den ausgewerteten Tick durch das Controller-Intervall und vergleicht den Entscheidungsindex modulo 33 mit der stabilen FNV-1a-Phase der Mind-ID. Jedes Mind wird genau einmal pro 33 ausgewerteten Entscheidungen erfasst. `EveryTick` überspringt die Prüfung und erhält die bisherige Vollbeobachtungs-Semantik für Fixtures.
+**Semantik.** `ShouldCapture` prüft zuerst `mind.DecisionState.EvaluatedTick == tick`; dadurch wird keine zwischengespeicherte Entscheidung erneut beobachtet. `IsSelected` teilt den ausgewerteten Tick durch das Controller-Intervall und vergleicht den Entscheidungsindex modulo 33 mit der stabilen FNV-1a-Phase der Mind-ID. Im regulären 3-Tick-Kadenz wird jedes Mind einmal pro 33 ausgewerteten Entscheidungen erfasst. Event-getriggerte Off-Cadence-Auswertungen können die Phase verschieben, weil `EvaluatedTick / DecisionInterval` keine separate Evaluationszählung ist. `EveryTick` überspringt die Prüfung und erhält die bisherige Vollbeobachtungs-Semantik für Fixtures.
 
 ## Verhalten
 
 | Prüfung | Ergebnis |
 |---|---|
-| 100 Minds, je 33 Entscheidungen, `ThreeOfHundred` | 100 Captures, jedes Mind genau einmal |
+| 100 Minds, je 33 reguläre Entscheidungen, `ThreeOfHundred` | 100 Captures, jedes Mind genau einmal |
 | 100 Minds, 300 Dorf-Ticks, Default | 9 Evaluierungen |
 | 100 Minds, 300 Dorf-Ticks, `EveryTick` | 301 Evaluierungen |
 | 3-NPC-Dorf, 3.300 Ticks, Default vs. `EveryTick` | 99 vs. 3.301 Evaluierungen (3,0 %) |

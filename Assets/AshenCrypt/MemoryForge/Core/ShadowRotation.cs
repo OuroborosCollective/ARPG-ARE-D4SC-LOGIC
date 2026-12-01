@@ -3,10 +3,11 @@ using System;
 namespace AshenCrypt.MemoryForge
 {
     /// <summary>
-    /// Deterministic sampling for the opt-in shadow observer. The default captures three of every hundred
-    /// evaluated decisions per mind: every mind is observed once per 33 decisions, independent of wall-clock
-    /// time, random state or collection order. Sampling only decides whether the transient observer runs; it
-    /// never changes the authoritative decision, save data or world hash.
+    /// Deterministic sampling for the opt-in shadow observer. The default targets three of every hundred
+    /// evaluated decisions per mind: in the regular decision cadence every mind is observed once per 33
+    /// decisions, independent of wall-clock time, random state or collection order. Event-triggered off-cadence
+    /// evaluations can shift the phase. Sampling only decides whether the transient observer runs; it never
+    /// changes the authoritative decision, save data or world hash.
     /// </summary>
     public sealed class ShadowEvaluationRotation
     {
@@ -32,8 +33,9 @@ namespace AshenCrypt.MemoryForge
         }
 
         /// <summary>True when this mind's stable phase matches the current evaluated decision. The phase is derived
-        /// from the mind ID and the controller's decision interval, so every mind is captured exactly once per
-        /// <see cref="period"/> evaluated decisions without shared mutable state.</summary>
+        /// from the mind ID and the controller's decision interval, so in the regular cadence every mind is captured
+        /// once per <see cref="period"/> evaluated decisions without shared mutable state. Off-cadence event
+        /// evaluations can shift the phase; the 3% rate remains the long-run target.</summary>
         public bool ShouldCapture(NpcMind mind, ulong tick)
         {
             if (mind == null) throw new ArgumentNullException(nameof(mind));
@@ -44,7 +46,7 @@ namespace AshenCrypt.MemoryForge
 
         /// <summary>Pure phase check used by the host and by deterministic tests. The evaluated tick is divided by
         /// the controller interval, so a decision cadence that starts at tick 1 or 2 still yields one capture per
-        /// <see cref="period"/> decisions.</summary>
+        /// <see cref="period"/> on-cadence decisions. Event-triggered evaluations can shift the phase.</summary>
         public bool IsSelected(string mindId, int decisionInterval, ulong evaluatedTick)
         {
             if (mindId == null) throw new ArgumentNullException(nameof(mindId));

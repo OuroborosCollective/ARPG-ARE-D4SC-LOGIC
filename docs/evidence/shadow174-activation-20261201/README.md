@@ -9,11 +9,12 @@
 
 Der opt-in Shadow-Observer erhält eine deterministische Standard-Sampling-Policy:
 
-- `ShadowEvaluationRotation.ThreeOfHundred` ist der Produktionsdefault: **ein Capture pro Mind alle 33 ausgewerteten Entscheidungen** (3 von 100 Entscheidungen).
+- `ShadowEvaluationRotation.ThreeOfHundred` ist der Produktionsdefault: **im regulären Entscheidungs-Kadenz ein Capture pro Mind alle 33 ausgewerteten Entscheidungen** (3 von 100 Entscheidungen). Event-getriggerte Off-Cadence-Auswertungen können die Phase verschieben; die 3-%-Rate bleibt das Langfristziel.
 - Die Phase wird aus der stabilen Mind-ID (FNV-1a) und dem Entscheidungsintervall des Controllers berechnet. Es gibt keinen Zufall, keine Wanduhr und keine veränderliche Reihenfolge.
 - `ShadowEvaluationRotation.EveryTick` bleibt ein expliziter Vollbeobachtungsmodus für diagnostische Fixtures und Äquivalenztests.
 - `ArenaSimulation.ShadowRotation` ist standardmäßig `ThreeOfHundred`; die beiden Capture-Aufrufe in `NpcForgeBehavior` und `NpcForgeCompanion` prüfen die Policy vor dem Observer.
 - Ohne angehängten `ShadowEvaluationRecorder` wird die Policy wegen der `ShadowEvaluation != null`-Kurzschlussprüfung nicht ausgewertet. Der Observer bleibt opt-in; es gibt weiterhin keinen admissiblen #173-Kandidaten und keine automatische Promotion.
+- **Kadenzgrenze:** Die Phase wird aus `EvaluatedTick / DecisionInterval` abgeleitet. Bei einer event-getriggerten Zusatzauswertung zwischen zwei regulären Entscheidungen kann dieselbe Phase zweimal getroffen oder übersprungen werden. Eine exakte Zählung pro Mind würde einen zusätzlichen Evaluationszähler im `DecisionState` erfordern; die Dorfmessung enthält den regulären 3-Tick-Pfad.
 - Entscheidung, Save-Bytes und World-Hash bleiben unverändert; die Policy steuert nur, ob der flüchtige Beobachter läuft.
 
 ## Messung im echten 3-NPC-Dorf
