@@ -47,7 +47,8 @@ namespace AreArpg.Core
             bool changed=state.LastObservations==null||state.LastObservations[Feature.Danger]!=frame[Feature.Danger]||state.LastObservations[Feature.Gratitude]!=frame[Feature.Gratitude];
             var decision=UtilityEvaluator.Decide(npc.Mind.Controller,frame,state,Progression.Social.Forge.ProcessedTicks,changed,npc.Mind.Cognition);
             LearningEvidence?.CaptureDecision(npc.Mind,frame,Progression.Social.Forge.ProcessedTicks,decision,"ArenaSimulation.StepForgeNpc");
-            ShadowEvaluation?.Capture(npc.Mind,frame,Progression.Social.Forge.ProcessedTicks,decision,"ArenaSimulation.StepForgeNpc");
+            if(ShadowEvaluation!=null&&ShadowRotation.ShouldCapture(npc.Mind,Progression.Social.Forge.ProcessedTicks))
+                ShadowEvaluation.Capture(npc.Mind,frame,Progression.Social.Forge.ProcessedTicks,decision,"ArenaSimulation.StepForgeNpc");
             int hunger=memory.Hunger, fatigue=memory.Fatigue, health=memory.Health, playerHealth=PlayerHealth;
             int campBefore=LearningEvidence==null?0:Progression.Social.CampProvisions;
             long foodDistance=DistanceSquared(npc.Xmm,npc.Zmm,CampXmm,CampZmm);

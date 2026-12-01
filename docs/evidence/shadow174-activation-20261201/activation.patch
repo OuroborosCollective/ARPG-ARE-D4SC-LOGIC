@@ -1,0 +1,346 @@
+[1mdiff --git a/Assets/AshenCrypt/MemoryForge/Core/ShadowRotation.cs b/Assets/AshenCrypt/MemoryForge/Core/ShadowRotation.cs[m
+[1mnew file mode 100644[m
+[1mindex 0000000..1f082d9[m
+[1m--- /dev/null[m
+[1m+++ b/Assets/AshenCrypt/MemoryForge/Core/ShadowRotation.cs[m
+[36m@@ -0,0 +1,69 @@[m
+[32m+[m[32musing System;[m
+[32m+[m
+[32m+[m[32mnamespace AshenCrypt.MemoryForge[m
+[32m+[m[32m{[m
+[32m+[m[32m    /// <summary>[m
+[32m+[m[32m    /// Deterministic sampling for the opt-in shadow observer. The default captures three of every hundred[m
+[32m+[m[32m    /// evaluated decisions per mind: every mind is observed once per 33 decisions, independent of wall-clock[m
+[32m+[m[32m    /// time, random state or collection order. Sampling only decides whether the transient observer runs; it[m
+[32m+[m[32m    /// never changes the authoritative decision, save data or world hash.[m
+[32m+[m[32m    /// </summary>[m
+[32m+[m[32m    public sealed class ShadowEvaluationRotation[m
+[32m+[m[32m    {[m
+[32m+[m[32m        public const int Window = 100;[m
+[32m+[m[32m        public const int SamplesPerWindow = 3;[m
+[32m+[m
+[32m+[m[32m        /// <summary>The activated production default: one capture per mind per 33 evaluated decisions.</summary>[m
+[32m+[m[32m        public static readonly ShadowEvaluationRotation ThreeOfHundred = new ShadowEvaluationRotation(SamplesPerWindow, Window);[m
+[32m+[m
+[32m+[m[32m        /// <summary>Explicit full-capture mode for diagnostic fixtures and equivalence tests.</summary>[m
+[32m+[m[32m        public static readonly ShadowEvaluationRotation EveryTick = new ShadowEvaluationRotation(Window, Window);[m
+[32m+[m
+[32m+[m[32m        public int Samples { get; }[m
+[32m+[m[32m        public int WindowSize { get; }[m
+[32m+[m[32m        private readonly int period;[m
+[32m+[m
+[32m+[m[32m        public ShadowEvaluationRotation(int samples, int windowSize)[m
+[32m+[m[32m        {[m
+[32m+[m[32m            if (windowSize <= 0) throw new ArgumentOutOfRangeException(nameof(windowSize));[m
+[32m+[m[32m            if (samples <= 0 || samples > windowSize) throw new ArgumentOutOfRangeException(nameof(samples));[m
+[32m+[m[32m            Samples = samples; WindowSize = windowSize;[m
+[32m+[m[32m            period = Math.Max(1, windowSize / samples);[m
+[32m+[m[32m        }[m
+[32m+[m
+[32m+[m[32m        /// <summary>True when this mind's stable phase matches the current evaluated decision. The phase is derived[m
+[32m+[m[32m        /// from the mind ID and the controller's decision interval, so every mind is captured exactly once per[m
+[32m+[m[32m        /// <see cref="period"/> evaluated decisions without shared mutable state.</summary>[m
+[32m+[m[32m        public bool ShouldCapture(NpcMind mind, ulong tick)[m
+[32m+[m[32m        {[m
+[32m+[m[32m            if (mind == null) throw new ArgumentNullException(nameof(mind));[m
+[32m+[m[32m            if (Samples == WindowSize) return true;[m
+[32m+[m[32m            if (mind.DecisionState.EvaluatedTick != tick) return false;[m
+[32m+[m[32m            return IsSelected(mind.Id, mind.Controller.DecisionInterval, tick);[m
+[32m+[m[32m        }[m
+[32m+[m
+[32m+[m[32m        /// <summary>Pure phase check used by the host and by deterministic tests. The evaluated tick is divided by[m
+[32m+[m[32m        /// the controller interval, so a decision cadence that starts at tick 1 or 2 still yields one capture per[m
+[32m+[m[32m        /// <see cref="period"/> decisions.</summary>[m
+[32m+[m[32m        public bool IsSelected(string mindId, int decisionInterval, ulong evaluatedTick)[m
+[32m+[m[32m        {[m
+[32m+[m[32m            if (mindId == null) throw new ArgumentNullException(nameof(mindId));[m
+[32m+[m[32m            if (decisionInterval <= 0) throw new ArgumentOutOfRangeException(nameof(decisionInterval));[m
+[32m+[m[32m            if (Samples == WindowSize) return true;[m
+[32m+[m[32m            ulong decisionIndex = evaluatedTick / (ulong)decisionInterval;[m
+[32m+[m[32m            return decisionIndex % (ulong)period == (ulong)(Ordinal(mindId) % (uint)period);[m
+[32m+[m[32m        }[m
+[32m+[m
+[32m+[m[32m        private uint Ordinal(string id)[m
+[32m+[m[32m        {[m
+[32m+[m[32m            // FNV-1a over UTF-16 code units: allocation-free, platform-independent and stable across runs.[m
+[32m+[m[32m            uint hash = 2166136261u;[m
+[32m+[m[32m            for (int i = 0; i < id.Length; i++)[m
+[32m+[m[32m            {[m
+[32m+[m[32m                hash ^= id[i];[m
+[32m+[m[32m                hash *= 16777619u;[m
+[32m+[m[32m            }[m
+[32m+[m[32m            return hash % (uint)WindowSize;[m
+[32m+[m[32m        }[m
+[32m+[m[32m    }[m
+[32m+[m[32m}[m
+[1mdiff --git a/Assets/AshenCrypt/MemoryForge/Core/ShadowRotation.cs.meta b/Assets/AshenCrypt/MemoryForge/Core/ShadowRotation.cs.meta[m
+[1mnew file mode 100644[m
+[1mindex 0000000..c741055[m
+[1m--- /dev/null[m
+[1m+++ b/Assets/AshenCrypt/MemoryForge/Core/ShadowRotation.cs.meta[m
+[36m@@ -0,0 +1,11 @@[m
+[32m+[m[32mfileFormatVersion: 2[m
+[32m+[m[32mguid: 0078571b579e4ee5a8ed7dacee59f51c[m
+[32m+[m[32mMonoImporter:[m
+[32m+[m[32m  externalObjects: {}[m
+[32m+[m[32m  serializedVersion: 2[m
+[32m+[m[32m  defaultReferences: [][m
+[32m+[m[32m  executionOrder: 0[m
+[32m+[m[32m  icon: {instanceID: 0}[m
+[32m+[m[32m  userData:[m[41m [m
+[32m+[m[32m  assetBundleName:[m[41m [m
+[32m+[m[32m  assetBundleVariant:[m[41m [m
+[1mdiff --git a/Assets/Scripts/Core/NpcForgeBehavior.cs b/Assets/Scripts/Core/NpcForgeBehavior.cs[m
+[1mindex c534905..32c1bc1 100644[m
+[1m--- a/Assets/Scripts/Core/NpcForgeBehavior.cs[m
+[1m+++ b/Assets/Scripts/Core/NpcForgeBehavior.cs[m
+[36m@@ -47,7 +47,8 @@[m [mnamespace AreArpg.Core[m
+             bool changed=state.LastObservations==null||state.LastObservations[Feature.Danger]!=frame[Feature.Danger]||state.LastObservations[Feature.Gratitude]!=frame[Feature.Gratitude];[m
+             var decision=UtilityEvaluator.Decide(npc.Mind.Controller,frame,state,Progression.Social.Forge.ProcessedTicks,changed,npc.Mind.Cognition);[m
+             LearningEvidence?.CaptureDecision(npc.Mind,frame,Progression.Social.Forge.ProcessedTicks,decision,"ArenaSimulation.StepForgeNpc");[m
+[31m-            ShadowEvaluation?.Capture(npc.Mind,frame,Progression.Social.Forge.ProcessedTicks,decision,"ArenaSimulation.StepForgeNpc");[m
+[32m+[m[32m            if(ShadowEvaluation!=null&&ShadowRotation.ShouldCapture(npc.Mind,Progression.Social.Forge.ProcessedTicks))[m
+[32m+[m[32m                ShadowEvaluation.Capture(npc.Mind,frame,Progression.Social.Forge.ProcessedTicks,decision,"ArenaSimulation.StepForgeNpc");[m
+             int hunger=memory.Hunger, fatigue=memory.Fatigue, health=memory.Health, playerHealth=PlayerHealth;[m
+             int campBefore=LearningEvidence==null?0:Progression.Social.CampProvisions;[m
+             long foodDistance=DistanceSquared(npc.Xmm,npc.Zmm,CampXmm,CampZmm);[m
+[1mdiff --git a/Assets/Scripts/Core/NpcForgeCompanion.cs b/Assets/Scripts/Core/NpcForgeCompanion.cs[m
+[1mindex f806c83..5ca1a3d 100644[m
+[1m--- a/Assets/Scripts/Core/NpcForgeCompanion.cs[m
+[1m+++ b/Assets/Scripts/Core/NpcForgeCompanion.cs[m
+[36m@@ -206,7 +206,8 @@[m [mnamespace AreArpg.Core[m
+             bool changed=mind.DecisionState.LastObservations==null||mind.DecisionState.LastObservations[Feature.Danger]!=frame[Feature.Danger];[m
+             var decision=UtilityEvaluator.Decide(mind.Controller,frame,mind.DecisionState,forge.ProcessedTicks,changed,mind.Cognition);[m
+             LearningEvidence?.CaptureDecision(mind,frame,forge.ProcessedTicks,decision,"ArenaSimulation.StepCompanion");[m
+[31m-            ShadowEvaluation?.Capture(mind,frame,forge.ProcessedTicks,decision,"ArenaSimulation.StepCompanion");[m
+[32m+[m[32m            if(ShadowEvaluation!=null&&ShadowRotation.ShouldCapture(mind,forge.ProcessedTicks))[m
+[32m+[m[32m                ShadowEvaluation.Capture(mind,frame,forge.ProcessedTicks,decision,"ArenaSimulation.StepCompanion");[m
+             int oldFatigue=c.Fatigue, oldHealth=c.Health, targetHealth=target?.Health??0;[m
+             if(decision.Action==ForgeAction.Attack&&target!=null)[m
+             {[m
+[1mdiff --git a/Assets/Scripts/Core/NpcForgeLearningEvidence.cs b/Assets/Scripts/Core/NpcForgeLearningEvidence.cs[m
+[1mindex 66ce865..0b4de4f 100644[m
+[1m--- a/Assets/Scripts/Core/NpcForgeLearningEvidence.cs[m
+[1m+++ b/Assets/Scripts/Core/NpcForgeLearningEvidence.cs[m
+[36m@@ -7,6 +7,7 @@[m [mnamespace AreArpg.Core[m
+     {[m
+         private LearningEvidenceRecorder learningEvidence;[m
+         private ShadowEvaluationRecorder shadowEvaluation;[m
+[32m+[m[32m        private ShadowEvaluationRotation shadowRotation = ShadowEvaluationRotation.ThreeOfHundred;[m
+         /// <summary>External transient replay observer. Absent by default and deliberately excluded from saves/world hashes.</summary>[m
+         public LearningEvidenceRecorder LearningEvidence[m
+         {[m
+[36m@@ -27,5 +28,12 @@[m [mnamespace AreArpg.Core[m
+                 shadowEvaluation = value;[m
+             }[m
+         }[m
+[32m+[m[32m        /// <summary>Deterministic 3-of-100 sampling policy for the opt-in shadow observer. EveryTick is an explicit[m
+[32m+[m[32m        /// full-capture fixture mode; the default never changes authoritative simulation state.</summary>[m
+[32m+[m[32m        public ShadowEvaluationRotation ShadowRotation[m
+[32m+[m[32m        {[m
+[32m+[m[32m            get => shadowRotation;[m
+[32m+[m[32m            set => shadowRotation = value ?? throw new ArgumentNullException(nameof(value));[m
+[32m+[m[32m        }[m
+     }[m
+ }[m
+[1mdiff --git a/Tests/CoreVerification/ShadowEvaluationTests.cs b/Tests/CoreVerification/ShadowEvaluationTests.cs[m
+[1mindex 1ad373b..69fdd1d 100644[m
+[1m--- a/Tests/CoreVerification/ShadowEvaluationTests.cs[m
+[1m+++ b/Tests/CoreVerification/ShadowEvaluationTests.cs[m
+[36m@@ -55,6 +55,12 @@[m [minternal static class ShadowEvaluationTests[m
+             candidates, syntheticFixture: true);[m
+     }[m
+ [m
+[32m+[m[32m    private static void Shadow(ArenaSimulation world, ShadowEvaluationRecorder recorder, bool everyTick = true)[m
+[32m+[m[32m    {[m
+[32m+[m[32m        world.ShadowEvaluation = recorder;[m
+[32m+[m[32m        world.ShadowRotation = everyTick ? ShadowEvaluationRotation.EveryTick : ShadowEvaluationRotation.ThreeOfHundred;[m
+[32m+[m[32m    }[m
+[32m+[m
+     private sealed record StateSnapshot(ForgeAction Action, ulong StartedTick, ulong NextDecisionTick, ulong LastTick,[m
+         ulong EvaluatedTick, ObservationFrame LastObservations, Decision LastDecision);[m
+ [m
+[36m@@ -65,7 +71,11 @@[m [minternal static class ShadowEvaluationTests[m
+     {[m
+         check(typeof(ArenaSimulation).GetProperty("ShadowEvaluation") != null,[m
+             "shadow-evaluation-has-explicit-opt-in-host-boundary");[m
+[32m+[m[32m        check(typeof(ArenaSimulation).GetProperty("ShadowRotation") != null,[m
+[32m+[m[32m            "shadow-evaluation-has-deterministic-rotation-boundary");[m
+         WolframGoldenVector(check);[m
+[32m+[m[32m        Rotation(check);[m
+[32m+[m[32m        Activation(check);[m
+         PureEvaluationDoesNotMutate(check);[m
+         ForbiddenAndEmptyMask(check);[m
+         TieAndHysteresis(check);[m
+[36m@@ -99,6 +109,60 @@[m [minternal static class ShadowEvaluationTests[m
+             "shadow-wolfram-golden-vector-q10000-nearest-away");[m
+     }[m
+ [m
+[32m+[m[32m    private static void Rotation(Action<bool, string> check)[m
+[32m+[m[32m    {[m
+[32m+[m[32m        var archive = new MemoryArchive();[m
+[32m+[m[32m        var registry = ForgeDefaults.CreateRegistry();[m
+[32m+[m[32m        var minds = Enumerable.Range(0, 100)[m
+[32m+[m[32m            .Select(i => archive.Spawn("rotation." + i.ToString("D4"), "guard", registry)).ToArray();[m
+[32m+[m[32m        int total = 0;[m
+[32m+[m[32m        bool eachMindOnce = true;[m
+[32m+[m[32m        foreach (var mind in minds)[m
+[32m+[m[32m        {[m
+[32m+[m[32m            int count = 0;[m
+[32m+[m[32m            for (ulong decision = 0; decision < 33; decision++)[m
+[32m+[m[32m            {[m
+[32m+[m[32m                ulong tick = decision * 3;[m
+[32m+[m[32m                if (!ShadowEvaluationRotation.ThreeOfHundred.IsSelected(mind.Id, mind.Controller.DecisionInterval, tick)) continue;[m
+[32m+[m[32m                count++; total++;[m
+[32m+[m[32m            }[m
+[32m+[m[32m            if (count != 1) eachMindOnce = false;[m
+[32m+[m[32m        }[m
+[32m+[m[32m        check(total == 100 && eachMindOnce,[m
+[32m+[m[32m            "shadow-rotation-3-of-100-captures-each-mind-once-per-33-decisions");[m
+[32m+[m[32m        check(ShadowEvaluationRotation.EveryTick.ShouldCapture(minds[0], 1) &&[m
+[32m+[m[32m            ShadowEvaluationRotation.EveryTick.ShouldCapture(minds[0], 2) &&[m
+[32m+[m[32m            !ShadowEvaluationRotation.ThreeOfHundred.ShouldCapture(minds[0], 1) &&[m
+[32m+[m[32m            ShadowEvaluationRotation.ThreeOfHundred.IsSelected(minds[0].Id, 3, 0) ==[m
+[32m+[m[32m            ShadowEvaluationRotation.ThreeOfHundred.IsSelected(minds[0].Id, 3, 99),[m
+[32m+[m[32m            "shadow-rotation-every-tick-fixture-bypasses-sampling-and-default-is-periodic");[m
+[32m+[m[32m        check(Reject(() => new ShadowEvaluationRotation(0, 100)) &&[m
+[32m+[m[32m            Reject(() => new ShadowEvaluationRotation(101, 100)) &&[m
+[32m+[m[32m            Reject(() => new ShadowEvaluationRotation(1, 0)) &&[m
+[32m+[m[32m            Reject(() => ShadowEvaluationRotation.ThreeOfHundred.ShouldCapture(null, 0)) &&[m
+[32m+[m[32m            Reject(() => ShadowEvaluationRotation.ThreeOfHundred.IsSelected("guard", 0, 0)),[m
+[32m+[m[32m            "shadow-rotation-rejects-invalid-window-and-missing-mind");[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    private static void Activation(Action<bool, string> check)[m
+[32m+[m[32m    {[m
+[32m+[m[32m        var sampled = Village(true, everyTick: false);[m
+[32m+[m[32m        var full = Village(true);[m
+[32m+[m[32m        check(ReferenceEquals(sampled.ShadowRotation, ShadowEvaluationRotation.ThreeOfHundred) &&[m
+[32m+[m[32m            ReferenceEquals(full.ShadowRotation, ShadowEvaluationRotation.EveryTick),[m
+[32m+[m[32m            "shadow-rotation-default-is-3-of-100-and-fixture-is-explicit");[m
+[32m+[m[32m        for (int i = 0; i < 300; i++)[m
+[32m+[m[32m        {[m
+[32m+[m[32m            sampled.Step(); full.Step();[m
+[32m+[m[32m            check(sampled.ComputeWorldHash() == full.ComputeWorldHash(),[m
+[32m+[m[32m                "shadow-rotation-activation-does-not-change-authoritative-tick-" + i);[m
+[32m+[m[32m        }[m
+[32m+[m[32m        check(sampled.ShadowEvaluation.EvaluatedCount > 0 &&[m
+[32m+[m[32m            sampled.ShadowEvaluation.EvaluatedCount < full.ShadowEvaluation.EvaluatedCount &&[m
+[32m+[m[32m            sampled.ShadowEvaluation.EvaluatedCount <= 12,[m
+[32m+[m[32m            "shadow-rotation-activation-samples-real-village-minds-at-3-of-100");[m
+[32m+[m[32m    }[m
+[32m+[m
+     private static void PureEvaluationDoesNotMutate(Action<bool, string> check)[m
+     {[m
+         var archive = new MemoryArchive();[m
+[36m@@ -328,14 +392,14 @@[m [minternal static class ShadowEvaluationTests[m
+             "shadow-substituted-frame-invalidates-export-not-the-authoritative-step");[m
+     }[m
+ [m
+[31m-    private static ArenaSimulation Village(bool shadow)[m
+[32m+[m[32m    private static ArenaSimulation Village(bool shadow, bool everyTick = true)[m
+     {[m
+         var profile = CharacterProgression.CreateEntryProfile(); profile.EnterVillage(); profile.Social.EnableForge();[m
+         var world = new ArenaSimulation(71, profile, BigInteger.One, LootCatalog.Version1);[m
+         if (!world.CompleteArrivalScene()) throw new Exception("Shadow village arrival failed");[m
+         var mara = world.Npcs.Single(n => n.Id == 1);[m
+         mara.Memory.Hunger = 960; mara.Xmm = ArenaSimulation.CampXmm; mara.Zmm = ArenaSimulation.CampZmm;[m
+[31m-        if (shadow) world.ShadowEvaluation = Recorder(71, world.Npcs.Select(n => n.Mind));[m
+[32m+[m[32m        if (shadow) Shadow(world, Recorder(71, world.Npcs.Select(n => n.Mind)), everyTick);[m
+         return world;[m
+     }[m
+ [m
+[36m@@ -365,8 +429,8 @@[m [minternal static class ShadowEvaluationTests[m
+         var b = CompanionForgeTests.RescueFixture(); b.RecruitHunter();[m
+         var off = CompanionForgeTests.RescueFixture(); off.RecruitHunter();[m
+         var hunter = a.Progression.Social.Forge.Archive.Get("hunter");[m
+[31m-        a.ShadowEvaluation = Recorder(73, new[] { hunter });[m
+[31m-        b.ShadowEvaluation = Recorder(73, new[] { b.Progression.Social.Forge.Archive.Get("hunter") });[m
+[32m+[m[32m        Shadow(a, Recorder(73, new[] { hunter }));[m
+[32m+[m[32m        Shadow(b, Recorder(73, new[] { b.Progression.Social.Forge.Archive.Get("hunter") }));[m
+         for (int i = 0; i < 60; i++)[m
+         {[m
+             a.Step(); b.Step(); off.Step();[m
+[36m@@ -393,7 +457,7 @@[m [minternal static class ShadowEvaluationTests[m
+         check(firstLoads && secondLoads, "shadow-village-save-load-fixture-is-valid");[m
+         var a = new ArenaSimulation(71, first, BigInteger.One, LootCatalog.Version1);[m
+         var b = new ArenaSimulation(71, second, BigInteger.One, LootCatalog.Version1);[m
+[31m-        a.ShadowEvaluation = Recorder(71, a.Npcs.Select(n => n.Mind));[m
+[32m+[m[32m        Shadow(a, Recorder(71, a.Npcs.Select(n => n.Mind)));[m
+         for (int i = 0; i < 20; i++)[m
+         {[m
+             a.Step(); b.Step();[m
+[36m@@ -410,8 +474,8 @@[m [minternal static class ShadowEvaluationTests[m
+         var b = CompanionForgeTests.RescueFixture(); b.RecruitHunter();[m
+         var off = CompanionForgeTests.RescueFixture(); off.RecruitHunter();[m
+         var hunterA = a.Progression.Social.Forge.Archive.Get("hunter");[m
+[31m-        a.ShadowEvaluation = Recorder(73, new[] { hunterA });[m
+[31m-        b.ShadowEvaluation = Recorder(73, new[] { b.Progression.Social.Forge.Archive.Get("hunter") });[m
+[32m+[m[32m        Shadow(a, Recorder(73, new[] { hunterA }));[m
+[32m+[m[32m        Shadow(b, Recorder(73, new[] { b.Progression.Social.Forge.Archive.Get("hunter") }));[m
+         a.Step(); b.Step(); off.Step();[m
+         check(a.ShadowEvaluation.EvaluatedCount > 0 && a.ComputeWorldHash() == b.ComputeWorldHash() &&[m
+             a.ComputeWorldHash() == off.ComputeWorldHash(),[m
+[36m@@ -443,7 +507,7 @@[m [minternal static class ShadowEvaluationTests[m
+         var ra = new ArenaSimulation(73, loadedA, BigInteger.One, LootCatalog.Version1);[m
+         var rb = new ArenaSimulation(73, loadedB, BigInteger.One, LootCatalog.Version1);[m
+         var roff = new ArenaSimulation(73, loadedOff, BigInteger.One, LootCatalog.Version1);[m
+[31m-        ra.ShadowEvaluation = Recorder(73, new[] { loadedA.Social.Forge.Archive.Get("hunter") });[m
+[32m+[m[32m        Shadow(ra, Recorder(73, new[] { loadedA.Social.Forge.Archive.Get("hunter") }));[m
+         for (int i = 0; i < 20; i++)[m
+         {[m
+             ra.Step(); rb.Step(); roff.Step();[m
+[36m@@ -470,8 +534,8 @@[m [minternal static class ShadowEvaluationTests[m
+         var ra = new ArenaSimulation(71, la, BigInteger.One, LootCatalog.Version1);[m
+         var rb = new ArenaSimulation(71, lb, BigInteger.One, LootCatalog.Version1);[m
+         var roff = new ArenaSimulation(71, lo, BigInteger.One, LootCatalog.Version1);[m
+[31m-        ra.ShadowEvaluation = Recorder(71, ra.Npcs.Select(n => n.Mind));[m
+[31m-        rb.ShadowEvaluation = Recorder(71, rb.Npcs.Select(n => n.Mind));[m
+[32m+[m[32m        Shadow(ra, Recorder(71, ra.Npcs.Select(n => n.Mind)));[m
+[32m+[m[32m        Shadow(rb, Recorder(71, rb.Npcs.Select(n => n.Mind)));[m
+         for (int i = 0; i < 20; i++)[m
+         {[m
+             ra.Step(); rb.Step(); roff.Step();[m
+[36m@@ -489,7 +553,7 @@[m [minternal static class ShadowEvaluationTests[m
+         var p = CharacterProgression.CreateEntryProfile(); p.EnterVillage(); p.Social.EnableForge();[m
+         var village = new ArenaSimulation(71, p, BigInteger.One, LootCatalog.Version1);[m
+         if (!village.CompleteArrivalScene()) throw new Exception("Shadow area-change arrival failed");[m
+[31m-        village.ShadowEvaluation = Recorder(71, village.Npcs.Select(n => n.Mind));[m
+[32m+[m[32m        Shadow(village, Recorder(71, village.Npcs.Select(n => n.Mind)));[m
+         for (int i = 0; i < 10; i++) village.Step();[m
+         string save = village.Progression.SaveString();[m
+         bool paOk = CharacterProgression.TryLoad(save, out var pa);[m
+[1mdiff --git a/Tests/ForgeBenchmark/Program.cs b/Tests/ForgeBenchmark/Program.cs[m
+[1mindex efdc6da..6750c91 100644[m
+[1m--- a/Tests/ForgeBenchmark/Program.cs[m
+[1m+++ b/Tests/ForgeBenchmark/Program.cs[m
+[36m@@ -339,8 +339,10 @@[m [minternal static class Program[m
+ [m
+     private static object ShadowVillageTicks(int batches = 30, int ticks = 100)[m
+     {[m
+[31m-        var on = ShadowVillageWorld(true); var off = ShadowVillageWorld(false);[m
+[32m+[m[32m        var on = ShadowVillageWorld(true); var full = ShadowVillageWorld(true); full.ShadowRotation = ShadowEvaluationRotation.EveryTick;[m
+[32m+[m[32m        var off = ShadowVillageWorld(false);[m
+         var onTiming = MeasureTicks("shadow-village-on-3-npcs", batches, ticks, on.Step);[m
+[32m+[m[32m        var fullTiming = MeasureTicks("shadow-village-full-3-npcs", batches, ticks, full.Step);[m
+         var offTiming = MeasureTicks("shadow-village-off-3-npcs", batches, ticks, off.Step);[m
+         string onSave = on.Progression.SaveString(); string offSave = off.Progression.SaveString();[m
+         var export = on.ShadowEvaluation.Export(ShadowEvaluationRecorder.Hash(onSave));[m
+[36m@@ -348,10 +350,16 @@[m [minternal static class Program[m
+         {[m
+             name = "shadow-village-3-npcs", batches, ticks, actualWorldNpcs = on.Npcs.Count,[m
+             on = onTiming, off = offTiming,[m
+[32m+[m[32m            sampling = "3-of-100-default", full = fullTiming,[m
+             overheadP50 = offTiming.p50Microseconds > 0 ? onTiming.p50Microseconds / offTiming.p50Microseconds - 1 : 0,[m
+             overheadP95 = offTiming.p95Microseconds > 0 ? onTiming.p95Microseconds / offTiming.p95Microseconds - 1 : 0,[m
+[32m+[m[32m            fullOverheadP95 = offTiming.p95Microseconds > 0 ? fullTiming.p95Microseconds / offTiming.p95Microseconds - 1 : 0,[m
+             identicalWorldHash = on.ComputeWorldHash() == off.ComputeWorldHash(), identicalSave = onSave == offSave,[m
+[31m-            evaluations = on.ShadowEvaluation.EvaluatedCount, candidateDifferences = export.CandidateDifferences,[m
+[32m+[m[32m            identicalFullWorldHash = on.ComputeWorldHash() == full.ComputeWorldHash(),[m
+[32m+[m[32m            evaluations = on.ShadowEvaluation.EvaluatedCount, fullEvaluations = full.ShadowEvaluation.EvaluatedCount,[m
+[32m+[m[32m            evaluationRatio = full.ShadowEvaluation.EvaluatedCount > 0[m
+[32m+[m[32m                ? (double)on.ShadowEvaluation.EvaluatedCount / full.ShadowEvaluation.EvaluatedCount : 0,[m
+[32m+[m[32m            candidateDifferences = export.CandidateDifferences,[m
+             shadowFault = on.ShadowEvaluation.Fault ?? "none", memory = Memory()[m
+         };[m
+     }[m
