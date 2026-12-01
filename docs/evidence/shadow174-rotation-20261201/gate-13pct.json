@@ -1,0 +1,12 @@
+{
+  "ownerDecision": "2026-12-01: raise the previous 10% performance rule gate to 13% for the deterministic shadow-rotation experiment",
+  "metric": "p95BatchMeanMicroseconds / baselineP95BatchMeanMicroseconds - 1",
+  "threshold": 0.13,
+  "comparison": "same run, same 100 synthetic minds, all minds decide every sweep",
+  "scope": {
+    "shadowOnly": "shadow evaluation path, no recorder",
+    "recorderOnly": "decision plus shadow evaluation plus ShadowEvaluationRecorder.Capture",
+    "combined": "both shadowOnly and recorderOnly must be <= threshold, with exact evaluation counts and no recorder fault"
+  },
+  "historicalNote": "The 10% threshold and the NO-GO decision recorded in docs/evidence/shadow174-20261201 and docs/evidence/shadow174-opt-20261201 remain historical evidence and are not rewritten by this gate change."
+}
