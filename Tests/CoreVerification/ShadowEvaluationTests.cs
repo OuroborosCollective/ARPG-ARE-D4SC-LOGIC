@@ -65,6 +65,7 @@ internal static class ShadowEvaluationTests
     {
         check(typeof(ArenaSimulation).GetProperty("ShadowEvaluation") != null,
             "shadow-evaluation-has-explicit-opt-in-host-boundary");
+        WolframGoldenVector(check);
         PureEvaluationDoesNotMutate(check);
         ForbiddenAndEmptyMask(check);
         TieAndHysteresis(check);
@@ -72,6 +73,26 @@ internal static class ShadowEvaluationTests
         VillageTwins(check);
         HunterTwins(check);
         SaveLoadTwins(check);
+    }
+
+    private static void WolframGoldenVector(Action<bool, string> check)
+    {
+        int[] input = new int[2 * (int)Feature.Count];
+        input[(int)Feature.Danger] = 10000;
+        input[(int)Feature.Count + (int)Feature.Hostility] = 10000;
+        int[] output = new int[10 * 2];
+        output[(int)ForgeAction.Attack * 2 + 0] = 10000;
+        output[(int)ForgeAction.Attack * 2 + 1] = 5000;
+        int[] outputBias = new int[10]; outputBias[(int)ForgeAction.Rest] = 10000;
+        var network = new QuantizedNetwork(2, input, new int[2], output, outputBias);
+        var frame = new ObservationFrame(ActionSet.Of(ForgeAction.Wait, ForgeAction.Attack, ForgeAction.Rest), new[]
+        {
+            new Observation(Feature.Danger, 7000), new Observation(Feature.Hostility, 3000)
+        });
+        var scores = network.Evaluate(frame, ActionSet.Of(ForgeAction.Wait, ForgeAction.Attack, ForgeAction.Rest));
+        check(scores[(int)ForgeAction.Attack] == 8500 && scores[(int)ForgeAction.Rest] == 10000 &&
+            scores[(int)ForgeAction.Wait] == 0,
+            "shadow-wolfram-golden-vector-q10000-nearest-away");
     }
 
     private static void PureEvaluationDoesNotMutate(Action<bool, string> check)
