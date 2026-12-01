@@ -75,6 +75,7 @@ internal static class Program
             CausalKnowledgeGraphTests.Run(Require);
             CausalRegressionTests.Run(Require);
             LearningEvidenceTests.Run(Require);
+            OfflineNeuralTests.Run(Require);
             CombatV2Tests.Run(Require);
             HealingCourseTests.Run(Require);
             LivingChronicleTests.Run(Require);

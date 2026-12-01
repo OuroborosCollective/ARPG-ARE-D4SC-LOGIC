@@ -1,0 +1,34 @@
+# Issue #173: offline quantized controller, no automatic promotion
+
+The existing immutable `QuantizedNetwork` and `ControllerArtifact` remain the **only** real inference format. This tool is a separate .NET research executable, not an installed Unity package, game engine module, Save owner, active controller or cloud API. No new framework, wall-clock simulation, API expense or stochastic training.
+
+## Commands
+
+Build with `dotnet build Tools/Director/KnowledgeGraph/KnowledgeGraph.csproj -c Release`. From the project root, on a **committed full 40-digit Git revision** `<SHA>` matching the current checkout and binary, run:
+
+```
+dotnet Tools/Director/KnowledgeGraph/bin/Release/net8.0/KnowledgeGraph.dll <SHA> train-controller > candidate.json
+sha256sum candidate.json
+dotnet Tools/Director/KnowledgeGraph/bin/Release/net8.0/KnowledgeGraph.dll <SHA> verify-controller candidate.json <EXTERNALLY_TRUSTED_SHA256>
+dotnet Tools/Director/KnowledgeGraph/bin/Release/net8.0/KnowledgeGraph.dll <SHA> measure-controller > managed-performance.json
+```
+
+`train-controller` reruns the real original Core scenario script with the recorder disabled and enabled, verifies authoritative Save/world/trace identity, cold-load readback, trusted existing controller identity, effective legal actions and physical committed effects, a SHA-bound frozen split and each input group's source provenance. Every returned byte is derived from these actual deterministic Core executions (not imported claimed rewards). The hash is attached to a NEW immutable inactive `ControllerArtifact` plus a separately checked neural network matrix with 14 canonical feature positions, 2 hidden units, 10 canonical action outputs, exact biases and the existing Q10000 nearest-away rounding. `verify-controller` bounds input to 1 MiB, checks supplied trusted SHA256, then **independently reruns all real input scripts, refits and compares canonical bytes**, rejecting even a forged document with recomputed internal metadata. No registry method is called. No Save is written, no authority code is modified.
+
+`measure-controller` deliberately returns **volatile measurements** separate from deterministic candidate output: native Utility, simple calibrated Utility and integer neural scorer on observed Rest decision frames (warmup 250; 10,000 managed `UtilityEvaluator.Evaluate` calls for each; fixed order). This measures managed process time and managed thread allocations, **not Android, Unity or production RSS**. The measurement time, host and stopwatch are confined to this external command, outside simulator authority and canonical candidate bytes.
+
+## Observed-action-only residual target and scope
+
+The frozen train/validation/holdout groups are named by the existing `LearningReplay` protocol: `village-hunger/9902` train, `hunter-follow-wait/9903` validation, `village-hunger/9904` holdout. No adjacent episodes or NPCs are placed into a different partition. Only one actor/role (`ilyan` / `traveler`) and only **physically settled legal `Rest` action, self-target, `recovery` kind** contribute labels. Recorded nonzero observed recovery 1..4 is mapped to bounded target `effect*1000` in Q10000. It is an arbitrary explicitly documented **local residual magnitude regression target**; it is **NOT general utility reward**, counterfactual action outcome, offline policy gradient or proof that extra neural points improve player experience. A negative/zero/unexecuted/missing-source outcome is never used as a negative label. The many `Wait`/other decision rows are never considered training negatives. The live personal 4x10 cognition and action-continuity owner are not copied as network inputs.
+
+The intentionally narrow integer-only trainer uses fixed exhaustive grid `fatigue_weight,injury_weight = -4000..4000 step 500`, `Rest_bias = 0..5000 step 500`, chooses minimum training **sum absolute residual error** then minimum L1 parameter magnitude then deterministic enumeration order. The input feature normalization is the Core's exact 0..10000, no float normalization, RNG, wall clock or dynamic hyperparameters. Inference uses unchanged native C# per-term rounding and clipping. The simple calibrated Utility comparator is the median observed **training** target, frozen before validation/holdout. No validation/holdout labels influence parameter selection.
+
+Two hidden units are exact identity projections `Fatigue` and `Injury` (clipped relu), all other 14-input values zero-weighted; Rest is the only nonzero output, all other ten-action outputs remain zero. Both hidden and output biases are included and bounded. Versioned candidate preserves existing utility rules and timing exactly. Admission tests check hard permissions and empty action masks; passing these 6 finite guard cases **does not authorize registry activation**. The output itself includes explicit `registeredAsActiveSpawnController=false`, `autoPromote=false`, `promotion=REJECTED_NO_CAUSAL_POLICY_SUPERIORITY` and reports validation overfit rather than declaring success.
+
+## Trust, hashes and fail-closed gates
+
+Bind each run to the **full committed source revision** and exact executable digest. Input SHA256, split digest, each dataset replay hash and source, trainer-spec and frozen dataset digest, controller artifact canonical, network canonical and both hashes, binary identity, integer matrices/biases and admission trace are part of the output. Verify the entire model via a fresh replay and exact byte comparison. Edited/malformed/truncated/oversize JSON, recomputed attacker hashes, wrong source revision and unsupported groups must fail. `QuantizedNetwork` rejects hidden counts outside 1..16, any count/weight/bias mismatch and absolute parameter >40000. The existing native C# `FixedPoint.Multiply` uses checked 64-bit intermediates, nearest-half-away. Unrepresentable floats, NaN and infinity are unsupported inputs; no truncation/softmax/CNN/LSTM adaptation. Independent Wolfram golden and bound checks are in `docs/evidence/neural173/wolfram-oracle.md`.
+
+The historical Guard reference is different and must remain separate: 12/12 training overfit for the faulty narrow guard repair; heldout 21/24, broad 1366/1681 fail. Reviewed neural repair and simpler utility each pass the original *finite* 1722 admission cases; utility originally measured faster in managed C#, not evidence neural superiority or Unity performance.
+
+Noedify is an optional unverified external 2020 extension. No source package, valid seat entitlement or Unity 6 compile/export proof was available in the checked workspace, so **NO-GO** without importing any third-party bytes, and never an automatically activated dependency. Its unknown production performance is not substituted with a fake test. Exact decision matrix and source links are in `docs/evidence/neural173/README.md`.
