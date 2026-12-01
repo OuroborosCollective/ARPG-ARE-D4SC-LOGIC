@@ -13,12 +13,13 @@ namespace AshenCrypt.MemoryForge
         public ulong AllowedActions { get; }
         public ulong ObservableFeatures { get; }
         public ForgeAction Fallback { get; }
-        internal string Canonical => Id+","+ContractText.Number((long)Capabilities)+","+ContractText.Number(AllowedActions)+","+ContractText.Number(ObservableFeatures)+","+ContractText.Number((long)Fallback);
+        internal string Canonical { get; }
         public ArchetypeDefinition(string id,Capability capabilities,ulong actions,ulong observations,ForgeAction fallback=ForgeAction.Wait)
         {
             Id=ContractText.Id(id);Capabilities=capabilities;AllowedActions=actions;ObservableFeatures=observations;Fallback=fallback;
             if(((int)capabilities&~255)!=0||(actions&~ActionSet.Known)!=0||(observations&~((1UL<<(int)Feature.Count)-1))!=0||!ActionSet.Contains(actions,fallback))throw new ArgumentException("Invalid archetype manifest");
             for(int i=0;i<10;i++)if(ActionSet.Contains(actions,(ForgeAction)i)&&(capabilities&ActionSet.Requires((ForgeAction)i))!=ActionSet.Requires((ForgeAction)i))throw new ArgumentException("Action exceeds archetype capabilities");
+            Canonical=Id+","+ContractText.Number((long)Capabilities)+","+ContractText.Number(AllowedActions)+","+ContractText.Number(ObservableFeatures)+","+ContractText.Number((long)Fallback);
         }
     }
     public sealed class UtilityRule
@@ -49,6 +50,7 @@ namespace AshenCrypt.MemoryForge
         public IReadOnlyList<UtilityRule> Rules { get; }
         public string Hash { get; }
         public string Canonical { get; }
+        internal string RulesCanonical { get; }
         public QuantizedNetwork Network { get; }
         public ControllerArtifact(ArchetypeDefinition archetype,string controllerId,int version,IEnumerable<UtilityRule> rules,int decisionInterval=3,int minimumDuration=4,int hysteresis=300,int runtimeVersion=1,int memoryVersion=1,QuantizedNetwork network=null)
         {
@@ -68,7 +70,8 @@ namespace AshenCrypt.MemoryForge
                     if(network.InputWeight(h,(Feature)f)!=0&&(archetype.ObservableFeatures&(1UL<<f))==0)throw new ArgumentException("Unobservable neural input");
             Network=network;
             Rules=new ReadOnlyCollection<UtilityRule>(copy);
-            Canonical="AshenCrypt.ControllerArtifact.v1\n"+archetype.Canonical+"\n"+ControllerId+","+ContractText.Number(version)+","+ContractText.Number(runtimeVersion)+","+ContractText.Number(memoryVersion)+","+ContractText.Number(decisionInterval)+","+ContractText.Number(minimumDuration)+","+ContractText.Number(hysteresis)+"\n"+string.Join("\n",copy.Select(r=>r.Canonical));
+            RulesCanonical=string.Join("\n",copy.Select(r=>r.Canonical));
+            Canonical="AshenCrypt.ControllerArtifact.v1\n"+archetype.Canonical+"\n"+ControllerId+","+ContractText.Number(version)+","+ContractText.Number(runtimeVersion)+","+ContractText.Number(memoryVersion)+","+ContractText.Number(decisionInterval)+","+ContractText.Number(minimumDuration)+","+ContractText.Number(hysteresis)+"\n"+RulesCanonical;
             if(Network!=null)Canonical="AshenCrypt.ControllerArtifact.v2\n"+Canonical+"\n"+Network.Canonical;
             Hash=ContractText.Hash(Canonical);
         }

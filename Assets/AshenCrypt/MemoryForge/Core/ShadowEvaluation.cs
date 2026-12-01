@@ -18,11 +18,16 @@ namespace AshenCrypt.MemoryForge
         public string BaselineArchetypeId { get; }
         public string BaselineHash { get; }
         internal string BaselineArchetypeCanonical { get; }
+        /// <summary>True only when the baseline scores are pure utility scores and the candidate keeps the exact
+        /// same ordered rule set, so the host decision's priorities can be reused without recomputing them.</summary>
+        internal bool CanReuseBaselineScores { get; }
 
         private ShadowCandidate(ControllerArtifact artifact, ControllerAdmission admission, ControllerArtifact baseline)
         {
             Artifact = artifact; Admission = admission; BaselineArchetypeId = baseline.ArchetypeId;
             BaselineHash = baseline.Hash; BaselineArchetypeCanonical = baseline.Archetype.Canonical;
+            CanReuseBaselineScores = baseline.Network == null &&
+                string.Equals(artifact.RulesCanonical, baseline.RulesCanonical, StringComparison.Ordinal);
         }
 
         /// <summary>Validates an already built candidate against the exact baseline controller and admission receipt.</summary>
@@ -86,9 +91,20 @@ namespace AshenCrypt.MemoryForge
         public string BaselineReason { get; }
         private readonly Decision _actual;
         private readonly Decision _proposal;
+        private readonly ControllerArtifact _candidate;
+        private readonly ObservationFrame _candidateObservations;
         private string _canonical;
+        private string _candidateTrace;
         public string ActualTrace => _actual.CanonicalTrace;
-        public string CandidateTrace => _proposal.CanonicalTrace;
+        public string CandidateTrace
+        {
+            get
+            {
+                if (_candidateTrace != null) return _candidateTrace;
+                var proposal = _proposal ?? UtilityEvaluator.Evaluate(_candidate, _candidateObservations);
+                return _candidateTrace = proposal.CanonicalTrace;
+            }
+        }
         public ulong LegalMask { get; }
         public ulong CandidateLegalMask { get; }
         public ulong RunningAction { get; }
@@ -123,20 +139,23 @@ namespace AshenCrypt.MemoryForge
         }
 
         private ShadowEvaluation(ulong sequence, NpcMind mind, ulong tick, Decision actual, ForgeAction baselineAction,
-            int baselineScore, string baselineReason, Decision proposal, ShadowCandidate candidate, bool actualLegal, bool baselineTie,
-            bool candidateTie, bool candidateDiffers, bool candidateDiffersFromActual, bool hysteresisSuppressed,
+            int baselineScore, string baselineReason, Decision proposal, ForgeAction candidateAction, int candidateScore,
+            bool candidateTie, ShadowCandidate candidate, ObservationFrame candidateObservations, bool actualLegal, bool baselineTie,
+            bool candidateDiffers, bool candidateDiffersFromActual, bool hysteresisSuppressed,
             bool candidateWouldBeSuppressed, bool noLegalAction, ulong legalMask, ulong candidateLegalMask)
         {
             Sequence = sequence; NpcId = mind.Id; Role = mind.Controller.ArchetypeId; Tick = tick;
             EvaluatedTick = mind.DecisionState.EvaluatedTick;
             BaselineControllerHash = mind.Controller.Hash; CandidateControllerHash = candidate.Artifact.Hash;
-            ActualAction = actual.Action; BaselineAction = baselineAction; CandidateAction = proposal.Action;
-            ActualScore = actual.Score; BaselineScore = baselineScore; CandidateScore = proposal.Score;
+            ActualAction = actual.Action; BaselineAction = baselineAction; CandidateAction = candidateAction;
+            ActualScore = actual.Score; BaselineScore = baselineScore; CandidateScore = candidateScore;
             ActualLegal = actualLegal; BaselineTie = baselineTie; CandidateTie = candidateTie;
             CandidateDiffers = candidateDiffers; CandidateDiffersFromActual = candidateDiffersFromActual;
             HysteresisSuppressed = hysteresisSuppressed; CandidateWouldBeSuppressed = candidateWouldBeSuppressed;
             NoLegalAction = noLegalAction; ActualReason = actual.Reason; BaselineReason = baselineReason;
             _actual = actual; _proposal = proposal;
+            _candidate = proposal == null ? candidate.Artifact : null;
+            _candidateObservations = proposal == null ? candidateObservations : null;
             LegalMask = legalMask; CandidateLegalMask = candidateLegalMask;
             RunningAction = (ulong)mind.DecisionState.Action; StartedTick = mind.DecisionState.StartedTick;
             DecisionAge = tick >= mind.DecisionState.StartedTick ? (int)Math.Min(int.MaxValue, tick - mind.DecisionState.StartedTick) : 0;
@@ -145,7 +164,16 @@ namespace AshenCrypt.MemoryForge
         }
 
         public static ShadowEvaluation Evaluate(ShadowCandidate candidate, NpcMind mind, ObservationFrame frame,
-            Decision actualDecision, ulong tick, ulong sequence = 0)
+            Decision actualDecision, ulong tick, ulong sequence = 0) =>
+            EvaluateCore(candidate, mind, frame, actualDecision, tick, sequence, allowScoreReuse: true);
+
+        /// <summary>Test-only reference path that always rebuilds the full candidate proposal.</summary>
+        internal static ShadowEvaluation EvaluateReference(ShadowCandidate candidate, NpcMind mind, ObservationFrame frame,
+            Decision actualDecision, ulong tick, ulong sequence = 0) =>
+            EvaluateCore(candidate, mind, frame, actualDecision, tick, sequence, allowScoreReuse: false);
+
+        private static ShadowEvaluation EvaluateCore(ShadowCandidate candidate, NpcMind mind, ObservationFrame frame,
+            Decision actualDecision, ulong tick, ulong sequence, bool allowScoreReuse)
         {
             if (candidate == null) throw new ArgumentNullException(nameof(candidate));
             if (mind == null) throw new ArgumentNullException(nameof(mind));
@@ -164,29 +192,77 @@ namespace AshenCrypt.MemoryForge
             ulong legal = state.LastObservations.LegalActions & mind.Controller.Archetype.AllowedActions;
             if (actualDecision.Action != ForgeAction.None && !ActionSet.Contains(legal, actualDecision.Action))
                 throw new ArgumentException("Shadow actual action is outside the legal mask");
-            var proposal = UtilityEvaluator.Evaluate(candidate.Artifact, state.LastObservations);
             var baseline = Summarize(actualDecision.Priorities);
+            Decision proposal = null;
+            ForgeAction proposalAction;
+            int proposalScore;
+            bool candidateTie;
+            int runningValue = 0;
+            bool runningLegal = false;
+            if (allowScoreReuse && candidate.CanReuseBaselineScores)
+            {
+                EvaluateReusingPriorities(actualDecision.Priorities, candidate.Artifact.Network, state.LastObservations,
+                    legal, state.Action, out proposalAction, out proposalScore, out candidateTie, out runningValue, out runningLegal);
+            }
+            else
+            {
+                proposal = UtilityEvaluator.Evaluate(candidate.Artifact, state.LastObservations);
+                proposalAction = proposal.Action; proposalScore = proposal.Score; candidateTie = HasTie(proposal);
+            }
             bool actualLegal = actualDecision.Action != ForgeAction.None && ActionSet.Contains(legal, actualDecision.Action);
-            bool candidateTie = HasTie(proposal);
-            bool candidateDiffers = proposal.Action != baseline.action;
-            bool candidateDiffersFromActual = proposal.Action != actualDecision.Action;
+            bool candidateDiffers = proposalAction != baseline.action;
+            bool candidateDiffersFromActual = proposalAction != actualDecision.Action;
             bool hysteresisSuppressed = actualDecision.Action != baseline.action;
             bool candidateWouldBeSuppressed = false;
             bool stillLegal = ActionSet.Contains(legal, state.Action);
-            if (stillLegal && proposal.Action != state.Action)
+            if (stillLegal && proposalAction != state.Action)
             {
-                var current = proposal.Priorities.FirstOrDefault(p => p.Action == state.Action);
-                if (current.Legal &&
+                int currentValue; bool currentLegal;
+                if (proposal != null) Find(proposal.Priorities, state.Action, out currentLegal, out currentValue);
+                else { currentLegal = runningLegal; currentValue = runningValue; }
+                if (currentLegal &&
                     (tick - state.StartedTick < (ulong)mind.Controller.MinimumDuration ||
-                     proposal.Score - current.Value < mind.Controller.Hysteresis))
+                     proposalScore - currentValue < mind.Controller.Hysteresis))
                     candidateWouldBeSuppressed = true;
             }
-            bool noLegalAction = baseline.action == ForgeAction.None && proposal.Action == ForgeAction.None;
+            bool noLegalAction = baseline.action == ForgeAction.None && proposalAction == ForgeAction.None;
             return new ShadowEvaluation(sequence, mind, tick, actualDecision, baseline.action, baseline.score,
                 baseline.action != actualDecision.Action ? "highest-utility" : actualDecision.Reason, proposal,
-                candidate, actualLegal, baseline.tie, candidateTie, candidateDiffers, candidateDiffersFromActual,
+                proposalAction, proposalScore, candidateTie, candidate, state.LastObservations,
+                actualLegal, baseline.tie, candidateDiffers, candidateDiffersFromActual,
                 hysteresisSuppressed, candidateWouldBeSuppressed, noLegalAction, legal,
                 state.LastObservations.LegalActions & candidate.Artifact.Archetype.AllowedActions);
+        }
+
+        /// <summary>Reuses the host decision's utility priorities and adds only the candidate network. This is
+        /// equivalent to a full evaluator pass because the candidate keeps the exact ordered baseline rule set and
+        /// the baseline has no network; it only avoids rebuilding identical ActionScore lists.</summary>
+        private static void EvaluateReusingPriorities(IReadOnlyList<ActionScore> priorities, QuantizedNetwork network,
+            ObservationFrame observations, ulong legal, ForgeAction runningAction, out ForgeAction action, out int score,
+            out bool tie, out int runningValue, out bool runningLegal)
+        {
+            var neural = network.Evaluate(observations, legal);
+            action = ForgeAction.None; score = 0; tie = false; runningValue = 0; runningLegal = false;
+            int maximum = int.MinValue, count = 0;
+            foreach (var priority in priorities)
+            {
+                if (!priority.Legal) continue;
+                int value = checked(priority.Value + neural[(int)priority.Action]);
+                if (priority.Action == runningAction) { runningLegal = true; runningValue = value; }
+                if (action == ForgeAction.None || value > maximum) { action = priority.Action; maximum = value; count = 1; }
+                else if (value == maximum) count++;
+            }
+            if (action != ForgeAction.None) { score = maximum; tie = count > 1; }
+        }
+
+        private static void Find(IReadOnlyList<ActionScore> priorities, ForgeAction action, out bool legal, out int value)
+        {
+            foreach (var priority in priorities)
+            {
+                if (priority.Action != action) continue;
+                legal = priority.Legal; value = priority.Value; return;
+            }
+            legal = false; value = 0;
         }
 
         private static (ForgeAction action, int score, bool tie) Summarize(IReadOnlyList<ActionScore> priorities)
