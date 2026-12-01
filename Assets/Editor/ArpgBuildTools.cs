@@ -46,7 +46,7 @@ namespace AreArpg.EditorTools
             PrepareEntryScene();
             ApplyAndroidPlayerSettings();
             if (!Directory.Exists("Builds")) Directory.CreateDirectory("Builds");
-            BuildReportGuard(BuildPipeline.BuildPlayer(new[] { EntryScenePath, ScenePath }, "Builds/ARE-Ashen-Crypt.apk",
+            BuildReportGuard(BuildPlayerPreservingUrpSources(new[] { EntryScenePath, ScenePath }, "Builds/ARE-Ashen-Crypt.apk",
                 BuildTarget.Android, BuildOptions.None));
         }
 
@@ -80,7 +80,7 @@ namespace AreArpg.EditorTools
             required.Add("Assets/Resources/ARE/Visuals/EntryHero.prefab");
             foreach (string path in required)
                 if (AssetDatabase.LoadMainAssetAtPath(path) == null) throw new InvalidDataException("Required asset missing: " + path);
-            var result = BuildPipeline.BuildPlayer(new[] { EntryScenePath, ScenePath }, "Builds/Ashen-Crypt-Schwarzschleier.apk",
+            var result = BuildPlayerPreservingUrpSources(new[] { EntryScenePath, ScenePath }, "Builds/Ashen-Crypt-Schwarzschleier.apk",
                 BuildTarget.Android, BuildOptions.DetailedBuildReport);
             BuildReportGuard(result);
             var packed = new System.Collections.Generic.HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -225,7 +225,7 @@ namespace AreArpg.EditorTools
                 EditorUserBuildSettings.buildAppBundle = true;
                 PlayerSettings.Android.splitApplicationBinary = true;
                 if (!Directory.Exists("Builds")) Directory.CreateDirectory("Builds");
-                BuildReportGuard(BuildPipeline.BuildPlayer(new[] { EntryScenePath, ScenePath }, "Builds/ARE-Ashen-Crypt.aab",
+                BuildReportGuard(BuildPlayerPreservingUrpSources(new[] { EntryScenePath, ScenePath }, "Builds/ARE-Ashen-Crypt.aab",
                     BuildTarget.Android, BuildOptions.None));
             }
             finally
@@ -265,6 +265,14 @@ namespace AreArpg.EditorTools
                     cleaned++;
                 }
             return cleaned;
+        }
+
+        private static UnityEditor.Build.Reporting.BuildReport BuildPlayerPreservingUrpSources(string[] scenes, string output,
+            BuildTarget target, BuildOptions options)
+        {
+            UnityEditor.Build.Reporting.BuildReport report = null;
+            UrpBuildProjectionGuard.Run(() => report = BuildPipeline.BuildPlayer(scenes, output, target, options));
+            return report;
         }
 
         // Fail closed: an emitted APK path alone does not prove that a build succeeded.
