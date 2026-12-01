@@ -1,0 +1,46 @@
+{
+  "tool": "Wolfram Language via Manus Wolfram MCP (WolframLanguageEvaluator)",
+  "date": "2026-12-01",
+  "purpose": "Descriptive before/after reduction and remaining distance to the fixed 10% p95 gate; not a new holdout study.",
+  "inputs": {
+    "oldP95Microseconds": {
+      "guard100": 206.383,
+      "companion100": 228.93
+    },
+    "newP95Microseconds": {
+      "guard100": 129.0,
+      "companion100": 137.71
+    },
+    "oldShadowAllocatedBytesPerOperation": {
+      "guard100": 180000,
+      "companion100": 188800
+    },
+    "newShadowAllocatedBytesPerOperation": {
+      "guard100": 96000,
+      "companion100": 100000
+    },
+    "newRecorderAllocatedBytesPerOperation": {
+      "guard100": 115777.6,
+      "companion100": 120577.6
+    },
+    "newBaselineP95Microseconds": {
+      "guard100": 49.81,
+      "companion100": 55.93
+    }
+  },
+  "results": {
+    "p95ReductionGuard100": 0.3749485180465446,
+    "p95ReductionCompanion100": 0.39846241209103217,
+    "shadowAllocationReductionGuard100": 0.4666666666666667,
+    "shadowAllocationReductionCompanion100": 0.47033898305084746,
+    "recorderAllocationReductionGuard100": 0.35679111111111106,
+    "recorderAllocationReductionCompanion100": 0.3613474576271186,
+    "speedupGuard100": 1.5998682170542635,
+    "speedupCompanion100": 1.6624065064265485,
+    "budgetGuardMicroseconds": 4.981,
+    "budgetCompanionMicroseconds": 5.593,
+    "remainingCutGuard": 0.9613875968992248,
+    "remainingCutCompanion": 0.9593856655290103
+  },
+  "interpretation": "Points 1 and 2 remove about 37-40% of the 100-mind shadow p95 time and about 47% of its allocation, but roughly 96% of the remaining shadow-sweep time would still have to disappear to meet the 10% gate. The excluded point 3 is not included in this claim."
+}

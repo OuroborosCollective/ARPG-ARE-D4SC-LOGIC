@@ -69,6 +69,7 @@ internal static class ShadowEvaluationTests
         PureEvaluationDoesNotMutate(check);
         ForbiddenAndEmptyMask(check);
         TieAndHysteresis(check);
+        FastPathEquivalence(check);
         MissingOrDamagedModel(check);
         VillageTwins(check);
         HunterTwins(check);
@@ -189,6 +190,97 @@ internal static class ShadowEvaluationTests
             hshadow.HysteresisSuppressed && hshadow.BaselineAction == ForgeAction.Rest &&
             hshadow.CandidateAction == ForgeAction.Rest && hshadow.CandidateWouldBeSuppressed,
             "shadow-running-action-and-hysteresis-are-reported-without-redeciding");
+    }
+
+    private static bool SameEvaluation(ShadowEvaluation a, ShadowEvaluation b) =>
+        a.Sequence == b.Sequence && a.NpcId == b.NpcId && a.Role == b.Role && a.Tick == b.Tick &&
+        a.EvaluatedTick == b.EvaluatedTick && a.BaselineControllerHash == b.BaselineControllerHash &&
+        a.CandidateControllerHash == b.CandidateControllerHash && a.ActualAction == b.ActualAction &&
+        a.BaselineAction == b.BaselineAction && a.CandidateAction == b.CandidateAction &&
+        a.ActualScore == b.ActualScore && a.BaselineScore == b.BaselineScore && a.CandidateScore == b.CandidateScore &&
+        a.ActualLegal == b.ActualLegal && a.BaselineTie == b.BaselineTie && a.CandidateTie == b.CandidateTie &&
+        a.CandidateDiffers == b.CandidateDiffers && a.CandidateDiffersFromActual == b.CandidateDiffersFromActual &&
+        a.HysteresisSuppressed == b.HysteresisSuppressed && a.CandidateWouldBeSuppressed == b.CandidateWouldBeSuppressed &&
+        a.NoLegalAction == b.NoLegalAction && a.ActualReason == b.ActualReason && a.BaselineReason == b.BaselineReason &&
+        a.LegalMask == b.LegalMask && a.CandidateLegalMask == b.CandidateLegalMask && a.RunningAction == b.RunningAction &&
+        a.StartedTick == b.StartedTick && a.DecisionAge == b.DecisionAge && a.DecisionInterval == b.DecisionInterval &&
+        a.MinimumDuration == b.MinimumDuration && a.Hysteresis == b.Hysteresis && a.Canonical == b.Canonical &&
+        a.CandidateTrace == b.CandidateTrace;
+
+    private static void FastPathEquivalence(Action<bool, string> check)
+    {
+        var archive = new MemoryArchive();
+        var guard = archive.Spawn("dorn", "guard", ForgeDefaults.CreateRegistry());
+        var guardFrame = new ObservationFrame(ActionSet.Of(ForgeAction.Wait),
+            new[] { new Observation(Feature.Danger, 10000), new Observation(Feature.Hostility, 10000) });
+        var guardDecision = UtilityEvaluator.Decide(guard.Controller, guardFrame, guard.DecisionState, 1,
+            eventChanged: true, cognition: guard.Cognition);
+        var guardCandidate = Candidate(guard.Controller);
+        var fast = ShadowEvaluation.Evaluate(guardCandidate, guard, guardFrame, guardDecision, 1);
+        var reference = ShadowEvaluation.EvaluateReference(guardCandidate, guard, guardFrame, guardDecision, 1);
+        check(guardCandidate.CanReuseBaselineScores && SameEvaluation(fast, reference) &&
+            fast.CandidateAction == ForgeAction.Wait,
+            "shadow-fast-path-matches-full-evaluator-on-guard-frame");
+
+        var tieBaseline = TieBaseline(0);
+        var tieMind = TieMind(tieBaseline);
+        var tieFrame = new ObservationFrame(ActionSet.Of(ForgeAction.Wait, ForgeAction.Rest), Array.Empty<Observation>());
+        var tieDecision = UtilityEvaluator.Decide(tieBaseline, tieFrame, tieMind.DecisionState, 1,
+            eventChanged: true, cognition: tieMind.Cognition);
+        var tieCandidate = Candidate(tieBaseline, restBias: 10000, attackBias: 0);
+        check(SameEvaluation(ShadowEvaluation.Evaluate(tieCandidate, tieMind, tieFrame, tieDecision, 1),
+                ShadowEvaluation.EvaluateReference(tieCandidate, tieMind, tieFrame, tieDecision, 1)) &&
+            tieCandidate.CanReuseBaselineScores,
+            "shadow-fast-path-matches-full-evaluator-on-tie-and-order");
+
+        var hysteresisBaseline = TieBaseline(10000);
+        var hysteresisMind = TieMind(hysteresisBaseline);
+        var zero = new ObservationFrame(ActionSet.Of(ForgeAction.Wait, ForgeAction.Rest), Array.Empty<Observation>());
+        UtilityEvaluator.Decide(hysteresisBaseline, zero, hysteresisMind.DecisionState, 1, eventChanged: true,
+            cognition: hysteresisMind.Cognition);
+        var fatigue = new ObservationFrame(ActionSet.Of(ForgeAction.Wait, ForgeAction.Rest),
+            new[] { new Observation(Feature.Fatigue, 50) });
+        var second = UtilityEvaluator.Decide(hysteresisBaseline, fatigue, hysteresisMind.DecisionState, 2,
+            eventChanged: true, cognition: hysteresisMind.Cognition);
+        var hysteresisCandidate = Candidate(hysteresisBaseline, restBias: 0, attackBias: 0);
+        check(SameEvaluation(ShadowEvaluation.Evaluate(hysteresisCandidate, hysteresisMind, fatigue, second, 2),
+                ShadowEvaluation.EvaluateReference(hysteresisCandidate, hysteresisMind, fatigue, second, 2)) &&
+            hysteresisCandidate.CanReuseBaselineScores,
+            "shadow-fast-path-matches-full-evaluator-on-hysteresis");
+
+        int[] changedRest = new int[(int)Feature.Count]; changedRest[(int)Feature.Fatigue] = 10000;
+        var changedRules = new[]
+        {
+            new UtilityRule(ForgeAction.Wait, 0, 0, new int[(int)Feature.Count]),
+            new UtilityRule(ForgeAction.Rest, 1, 0, changedRest)
+        };
+        var changed = new ControllerArtifact(tieBaseline.Archetype, "shadow.tie.changed", 2, changedRules,
+            decisionInterval: 1, minimumDuration: 0, hysteresis: 300, network: Network(0, 0));
+        var changedAdmission = ControllerAdmission.Run(changed, "shadow-changed-rules", new[]
+        {
+            new RegressionCase(tieFrame, ForgeAction.Wait)
+        });
+        check(ShadowCandidate.TryCreate(tieBaseline, changed, changed.Hash, changedAdmission, out var changedShadow, out _) &&
+            !changedShadow.CanReuseBaselineScores,
+            "shadow-same-action-space-but-different-rules-does-not-reuse-baseline-scores");
+        var changedDecision = UtilityEvaluator.Decide(tieBaseline, fatigue, tieMind.DecisionState, 2,
+            eventChanged: true, cognition: tieMind.Cognition);
+        var changedFast = ShadowEvaluation.Evaluate(changedShadow, tieMind, fatigue, changedDecision, 2);
+        var changedReference = ShadowEvaluation.EvaluateReference(changedShadow, tieMind, fatigue, changedDecision, 2);
+        check(SameEvaluation(changedFast, changedReference) && changedFast.CandidateAction == ForgeAction.Rest &&
+            changedFast.CandidateScore == 50,
+            "shadow-different-rules-still-use-the-full-candidate-evaluator");
+
+        var networkedBaseline = new ControllerArtifact(tieBaseline.Archetype, "shadow.tie.networked", 1, tieBaseline.Rules,
+            decisionInterval: 1, minimumDuration: 0, hysteresis: 300, network: Network(0, 0));
+        var networkedMind = TieMind(networkedBaseline);
+        var networkedDecision = UtilityEvaluator.Decide(networkedBaseline, fatigue, networkedMind.DecisionState, 1,
+            eventChanged: true, cognition: networkedMind.Cognition);
+        var networkedCandidate = Candidate(networkedBaseline, restBias: 0, attackBias: 0);
+        check(!networkedCandidate.CanReuseBaselineScores &&
+            SameEvaluation(ShadowEvaluation.Evaluate(networkedCandidate, networkedMind, fatigue, networkedDecision, 1),
+                ShadowEvaluation.EvaluateReference(networkedCandidate, networkedMind, fatigue, networkedDecision, 1)),
+            "shadow-network-baseline-never-reuses-utility-scores");
     }
 
     private static void MissingOrDamagedModel(Action<bool, string> check)
