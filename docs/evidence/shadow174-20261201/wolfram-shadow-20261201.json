@@ -1,0 +1,40 @@
+{
+  "tool": "Wolfram MCP WolframLanguageEvaluator",
+  "date": "2026-12-01",
+  "source_sha": "7c2979deba99406d4d0222d858a8580c29857500",
+  "purpose": "Independent Q10000 integer-inference golden vector and descriptive p95 ratio/bootstrap check for the shadow benchmark; no candidate-quality promotion.",
+  "golden_vector": {
+    "hidden_count": 2,
+    "hidden_units": ["Danger", "Hostility"],
+    "input": {"Danger": 7000, "Hostility": 3000},
+    "hidden_activations": [7000, 3000],
+    "attack_output_weights": [10000, 5000],
+    "attack_raw_q10000": 8500,
+    "attack_clamped": 8500,
+    "rest_output_bias": 10000,
+    "rest_clamped": 10000,
+    "csharp_test": "shadow-wolfram-golden-vector-q10000-nearest-away",
+    "match": true
+  },
+  "p95_ratios": {
+    "guard_100_minds": {
+      "baseline_p95_microseconds": [52.939, 57.214, 56.706],
+      "shadow_p95_microseconds": [215.556, 206.383, 204.782],
+      "ratios": [4.07178, 3.60721, 3.61129],
+      "mean_ratio": 3.763426666666667,
+      "paired_percentile_bootstrap_95_ci": [3.60721, 4.07178]
+    },
+    "village_3_npcs": {
+      "off_p95_microseconds": [6.671, 13.366, 15.015],
+      "on_p95_microseconds": [14.876, 14.195, 15.057],
+      "ratios": [2.22995, 1.06202, 1.0028],
+      "mean_ratio": 1.43159,
+      "paired_percentile_bootstrap_95_ci": [1.0028, 2.22995]
+    },
+    "bootstrap_iterations": 20000,
+    "bootstrap_seed": 174,
+    "interpretation": "Descriptive three-run check only. Ratios above 1.0 confirm the measured shadow overhead; three runs are not a promotion-grade independent-seed quality study."
+  },
+  "wolfram_output": "golden hidden={7000, 3000} attack=8500 rest=10000; guard p95 ratios={4.07178, 3.60721, 3.61129}; village p95 ratios={2.22995, 1.06202, 1.0028}; guard mean ratio=3.763426666666667; village mean ratio=1.43159; guard bootstrap={3.763426666666667, 3.6072099999999994, 4.07178}; village bootstrap={1.43159, 1.0028, 2.2299499999999997}",
+  "decision": "NO-GO for activation; the golden vector matches, but the measured shadow overhead is above the fixed 10% p95 gate and no admissible #173 candidate exists."
+}

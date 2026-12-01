@@ -14,13 +14,18 @@ using AshenCrypt.MemoryForge;
 /// </summary>
 internal static class Program
 {
-    private sealed record Timing(string name, int operations, double meanMicroseconds, double p50BatchMeanMicroseconds, double p95BatchMeanMicroseconds, double allocatedBytesPerOperation);
+    private sealed record Timing(string name, int operations, double meanMicroseconds, double p50BatchMeanMicroseconds,
+        double p95BatchMeanMicroseconds, double p99BatchMeanMicroseconds, double maxBatchMeanMicroseconds,
+        double allocatedBytesPerOperation);
+    private sealed record TickTiming(string name, int batches, int ticks, double meanMicroseconds, double p50Microseconds,
+        double p95Microseconds, double p99Microseconds, double maxMicroseconds, double allocatedBytesPerTick);
 
-    private static Timing Measure(string name, int batches, int operations, Action action)
+    private static Timing Measure(string name, int batches, int operations, Action action, Action reset = null)
     {
         // Warm up for at least 50 calls and 250 ms, so tiered JIT has promoted the hot paths before measuring.
         long warm = Stopwatch.GetTimestamp();
         for (int i = 0; i < 50 || Stopwatch.GetTimestamp() - warm < Stopwatch.Frequency / 4; i++) action();
+        reset?.Invoke();
         var samples = new double[batches]; long allocated = GC.GetAllocatedBytesForCurrentThread();
         for (int batch = 0; batch < batches; batch++)
         {
@@ -28,7 +33,8 @@ internal static class Program
             samples[batch] = (Stopwatch.GetTimestamp() - start) * 1000000d / Stopwatch.Frequency / operations;
         }
         long bytes = GC.GetAllocatedBytesForCurrentThread() - allocated; Array.Sort(samples);
-        return new Timing(name, batches * operations, samples.Average(), Percentile(samples, .50), Percentile(samples, .95), (double)bytes / (batches * operations));
+        return new Timing(name, batches * operations, samples.Average(), Percentile(samples, .50), Percentile(samples, .95),
+            Percentile(samples, .99), samples[samples.Length - 1], (double)bytes / (batches * operations));
     }
 
     private static double Percentile(double[] sorted, double q) => sorted[Math.Min(sorted.Length - 1, (int)Math.Floor(q * sorted.Length))];
@@ -142,11 +148,152 @@ internal static class Program
             reloadSameToken = loads && restored.Save() == token, memory = Memory() };
     }
 
+    private static QuantizedNetwork ShadowNetwork()
+    {
+        int[] input = new int[2 * (int)Feature.Count];
+        input[(int)Feature.Danger] = 10000;
+        input[(int)Feature.Count + (int)Feature.Hostility] = 10000;
+        int[] hiddenBias = new int[2];
+        int[] output = new int[10 * 2];
+        int[] outputBias = new int[10];
+        outputBias[(int)ForgeAction.Wait] = 10000;
+        return new QuantizedNetwork(2, input, hiddenBias, output, outputBias);
+    }
+
+    private static (ControllerArtifact baseline, ShadowCandidate candidate) ShadowCandidateFor(string role)
+    {
+        var registry = ForgeDefaults.CreateRegistry();
+        var baseline = registry.BindNew(role);
+        var candidate = new ControllerArtifact(baseline.Archetype, baseline.ControllerId + ".shadow.benchmark",
+            baseline.Version + 1, baseline.Rules, baseline.DecisionInterval, baseline.MinimumDuration,
+            baseline.Hysteresis, baseline.RuntimeVersion, baseline.MemoryVersion, ShadowNetwork());
+        var admission = ControllerAdmission.Run(candidate, "shadow-benchmark-safety-v1", new[]
+        {
+            new RegressionCase(new ObservationFrame(ActionSet.Of(ForgeAction.Wait), Array.Empty<Observation>()), ForgeAction.Wait),
+            new RegressionCase(new ObservationFrame(0, Array.Empty<Observation>()), ForgeAction.None)
+        });
+        if (!ShadowCandidate.TryCreate(baseline, candidate, candidate.Hash, admission, out var shadow, out var error))
+            throw new InvalidOperationException("Benchmark shadow candidate rejected: " + error);
+        return (baseline, shadow);
+    }
+
+    /// <summary>Synthetic archive minds, explicitly not world NPCs: same frame and controller per role, scaled 1..100.</summary>
+    private static object ShadowMinds(int count, string role, int batches = 30)
+    {
+        var registry = ForgeDefaults.CreateRegistry();
+        var built = ShadowCandidateFor(role);
+        var baseArchive = new MemoryArchive(); var shadowArchive = new MemoryArchive(); var recorderArchive = new MemoryArchive();
+        for (int i = 0; i < count; i++)
+        {
+            string suffix = role + "." + i.ToString("D4");
+            baseArchive.Spawn("base." + suffix, role, registry);
+            shadowArchive.Spawn("shadow." + suffix, role, registry);
+            recorderArchive.Spawn("rec." + suffix, role, registry);
+        }
+        var baseMinds = baseArchive.Minds.ToArray(); var shadowMinds = shadowArchive.Minds.ToArray(); var recorderMinds = recorderArchive.Minds.ToArray();
+        var frame = new ObservationFrame(built.baseline.Archetype.AllowedActions, new[]
+        {
+            new Observation(Feature.Danger, 0), new Observation(Feature.Hostility, 0), new Observation(Feature.AllyDistance, 0)
+        });
+        ulong tick = 0;
+        Action baseSweep = () => { foreach (var mind in baseMinds) { tick++; UtilityEvaluator.Decide(mind.Controller, frame, mind.DecisionState, tick, true, mind.Cognition); } };
+        Action shadowSweep = () => { foreach (var mind in shadowMinds) { tick++; var decision = UtilityEvaluator.Decide(mind.Controller, frame, mind.DecisionState, tick, true, mind.Cognition); ShadowEvaluation.Evaluate(built.candidate, mind, frame, decision, tick); } };
+        ShadowEvaluationRecorder NewRecorder() => new ShadowEvaluationRecorder(new string('a', 40), "synthetic-shadow-benchmark-" + role, 1,
+            ShadowEvaluationRecorder.Hash("synthetic-shadow-benchmark-input"), new[] { built.candidate }, syntheticFixture: true);
+        var recorder = NewRecorder();
+        string owner = role == "companion" ? "ArenaSimulation.StepCompanion" : "ArenaSimulation.StepForgeNpc";
+        Action recorderSweep = () => { foreach (var mind in recorderMinds) { tick++; var decision = UtilityEvaluator.Decide(mind.Controller, frame, mind.DecisionState, tick, true, mind.Cognition); recorder.Capture(mind, frame, tick, decision, owner); } };
+        var baselineTiming = Measure("shadow-baseline-" + role + "-" + count, batches, 1, baseSweep);
+        var shadowTiming = Measure("shadow-evaluate-" + role + "-" + count, batches, 1, shadowSweep);
+        var recorderTiming = Measure("shadow-recorder-" + role + "-" + count, batches, 1, recorderSweep, () => recorder = NewRecorder());
+        return new
+        {
+            name = "shadow-evaluator-" + role + "-" + count + "-minds", role, minds = count, synthetic = true,
+            note = "synthetic archive minds; not world NPCs; one sweep = one decision per mind",
+            repetitions = batches, baseline = baselineTiming, shadow = shadowTiming, recorder = recorderTiming,
+            shadowOverBaselineP50 = baselineTiming.p50BatchMeanMicroseconds > 0 ? shadowTiming.p50BatchMeanMicroseconds / baselineTiming.p50BatchMeanMicroseconds - 1 : 0,
+            shadowOverBaselineP95 = baselineTiming.p95BatchMeanMicroseconds > 0 ? shadowTiming.p95BatchMeanMicroseconds / baselineTiming.p95BatchMeanMicroseconds - 1 : 0,
+            recorderOverBaselineP95 = baselineTiming.p95BatchMeanMicroseconds > 0 ? recorderTiming.p95BatchMeanMicroseconds / baselineTiming.p95BatchMeanMicroseconds - 1 : 0,
+            baselineHash = built.baseline.Hash, candidateHash = built.candidate.Artifact.Hash,
+            evaluations = recorder.EvaluatedCount, recorderFault = recorder.Fault ?? "none", memory = Memory()
+        };
+    }
+
+    private static ArenaSimulation ShadowVillageWorld(bool shadow)
+    {
+        var profile = CharacterProgression.CreateEntryProfile(); profile.EnterVillage(); profile.Social.EnableForge();
+        var world = new ArenaSimulation(71, profile, BigInteger.One, LootCatalog.Version1);
+        if (!world.CompleteArrivalScene()) throw new InvalidOperationException("Shadow benchmark arrival failed");
+        var mara = world.Npcs.Single(n => n.Id == 1);
+        mara.Memory.Hunger = 960; mara.Xmm = ArenaSimulation.CampXmm; mara.Zmm = ArenaSimulation.CampZmm;
+        if (shadow)
+        {
+            var candidates = world.Npcs.Select(n => n.Mind.Controller).GroupBy(c => c.ArchetypeId, StringComparer.Ordinal)
+                .Select(g => ShadowCandidateFor(g.Key).candidate).ToArray();
+            world.ShadowEvaluation = new ShadowEvaluationRecorder(new string('a', 40), "synthetic-shadow-village", 71,
+                ShadowEvaluationRecorder.Hash("synthetic-shadow-village-input"), candidates, syntheticFixture: true);
+        }
+        return world;
+    }
+
+    private static TickTiming MeasureTicks(string name, int batches, int ticks, Action step)
+    {
+        for (int warm = 0; warm < 300; warm++) step();
+        var samples = new double[batches * ticks];
+        long allocated = GC.GetAllocatedBytesForCurrentThread(); int index = 0;
+        for (int batch = 0; batch < batches; batch++)
+            for (int tick = 0; tick < ticks; tick++)
+            {
+                long start = Stopwatch.GetTimestamp(); step();
+                samples[index++] = (Stopwatch.GetTimestamp() - start) * 1000000d / Stopwatch.Frequency;
+            }
+        long bytes = GC.GetAllocatedBytesForCurrentThread() - allocated;
+        Array.Sort(samples);
+        return new TickTiming(name, batches, ticks, samples.Average(), Percentile(samples, .50), Percentile(samples, .95),
+            Percentile(samples, .99), samples[samples.Length - 1], (double)bytes / samples.Length);
+    }
+
+    private static object ShadowVillageTicks(int batches = 30, int ticks = 100)
+    {
+        var on = ShadowVillageWorld(true); var off = ShadowVillageWorld(false);
+        var onTiming = MeasureTicks("shadow-village-on-3-npcs", batches, ticks, on.Step);
+        var offTiming = MeasureTicks("shadow-village-off-3-npcs", batches, ticks, off.Step);
+        string onSave = on.Progression.SaveString(); string offSave = off.Progression.SaveString();
+        var export = on.ShadowEvaluation.Export(ShadowEvaluationRecorder.Hash(onSave));
+        return new
+        {
+            name = "shadow-village-3-npcs", batches, ticks, actualWorldNpcs = on.Npcs.Count,
+            on = onTiming, off = offTiming,
+            overheadP50 = offTiming.p50Microseconds > 0 ? onTiming.p50Microseconds / offTiming.p50Microseconds - 1 : 0,
+            overheadP95 = offTiming.p95Microseconds > 0 ? onTiming.p95Microseconds / offTiming.p95Microseconds - 1 : 0,
+            identicalWorldHash = on.ComputeWorldHash() == off.ComputeWorldHash(), identicalSave = onSave == offSave,
+            evaluations = on.ShadowEvaluation.EvaluatedCount, candidateDifferences = export.CandidateDifferences,
+            shadowFault = on.ShadowEvaluation.Fault ?? "none", memory = Memory()
+        };
+    }
+
     private static void Main(string[] args)
     {
         var results = new List<object>(); var registry = ForgeDefaults.CreateRegistry();
         if (args.Contains("--manifest")) { foreach (var c in registry.Versions) Console.WriteLine(c.ArchetypeId + " " + c.Hash); return; }
         string sha = Array.IndexOf(args, "--sha") is int at && at >= 0 && at + 1 < args.Length ? args[at + 1] : "unknown";
+        if (args.Contains("--shadow-evaluation"))
+        {
+            string loadBeforeShadow = HostLoad();
+            var scenarios = new List<object>();
+            foreach (var role in new[] { "guard", "companion" })
+                foreach (var count in new[] { 1, 10, 50, 100 }) scenarios.Add(ShadowMinds(count, role));
+            var village = ShadowVillageTicks();
+            Console.WriteLine(JsonSerializer.Serialize(new
+            {
+                sourceSha = sha, runtime = RuntimeInformation.FrameworkDescription, os = RuntimeInformation.OSDescription,
+                architecture = RuntimeInformation.ProcessArchitecture.ToString(), processorCount = Environment.ProcessorCount,
+                hostLoadAverage = new { before = loadBeforeShadow, after = HostLoad() },
+                measurement = "Managed .NET host measurements from an external harness; batch-mean/percentile and per-tick values, not Unity or Android evidence",
+                syntheticScaling = true, scenarios, village
+            }, new JsonSerializerOptions { WriteIndented = true }));
+            return;
+        }
         if (args.Contains("--causal-inspection"))
         {
             Console.WriteLine(JsonSerializer.Serialize(CausalVillage(6107, 10000, sha),

@@ -1,0 +1,455 @@
+{
+  "sourceSha": "7c2979deba99406d4d0222d858a8580c29857500",
+  "runtime": ".NET 8.0.34",
+  "os": "Ubuntu 24.04.5 LTS",
+  "architecture": "Arm64",
+  "processorCount": 6,
+  "hostLoadAverage": {
+    "before": "1.16 0.89 0.60 1/471 10001",
+    "after": "1.13 0.90 0.61 2/469 10004"
+  },
+  "measurement": "Managed .NET host measurements from an external harness; batch-mean/percentile and per-tick values, not Unity or Android evidence",
+  "syntheticScaling": true,
+  "scenarios": [
+    {
+      "name": "shadow-evaluator-guard-1-minds",
+      "role": "guard",
+      "minds": 1,
+      "synthetic": true,
+      "note": "synthetic archive minds; not world NPCs; one sweep = one decision per mind",
+      "repetitions": 30,
+      "baseline": {
+        "name": "shadow-baseline-guard-1",
+        "operations": 30,
+        "meanMicroseconds": 1.8568666666666667,
+        "p50BatchMeanMicroseconds": 0.657,
+        "p95BatchMeanMicroseconds": 10.101,
+        "p99BatchMeanMicroseconds": 19.52,
+        "maxBatchMeanMicroseconds": 19.52,
+        "allocatedBytesPerOperation": 504
+      },
+      "shadow": {
+        "name": "shadow-evaluate-guard-1",
+        "operations": 30,
+        "meanMicroseconds": 2.2613333333333334,
+        "p50BatchMeanMicroseconds": 1.813,
+        "p95BatchMeanMicroseconds": 2.552,
+        "p99BatchMeanMicroseconds": 12.16,
+        "maxBatchMeanMicroseconds": 12.16,
+        "allocatedBytesPerOperation": 1800
+      },
+      "recorder": {
+        "name": "shadow-recorder-guard-1",
+        "operations": 30,
+        "meanMicroseconds": 2.569833333333334,
+        "p50BatchMeanMicroseconds": 2.142,
+        "p95BatchMeanMicroseconds": 4.628,
+        "p99BatchMeanMicroseconds": 8.919,
+        "maxBatchMeanMicroseconds": 8.919,
+        "allocatedBytesPerOperation": 1989.8666666666666
+      },
+      "shadowOverBaselineP50": 1.759512937595129,
+      "shadowOverBaselineP95": -0.7473517473517474,
+      "recorderOverBaselineP95": -0.5418275418275418,
+      "baselineHash": "eabad422b8127f050594eb2327901652b3fc79286827e7051fc609c10c5a189c",
+      "candidateHash": "ec93098d869c98ceaadde4229064c6ce78db91a52222bfe48801c51cd2ad4dd9",
+      "evaluations": 30,
+      "recorderFault": "none",
+      "memory": {
+        "managedHeapBytes": 51154344,
+        "workingSetBytes": 114462720,
+        "peakWorkingSetBytes": 114462720
+      }
+    },
+    {
+      "name": "shadow-evaluator-guard-10-minds",
+      "role": "guard",
+      "minds": 10,
+      "synthetic": true,
+      "note": "synthetic archive minds; not world NPCs; one sweep = one decision per mind",
+      "repetitions": 30,
+      "baseline": {
+        "name": "shadow-baseline-guard-10",
+        "operations": 30,
+        "meanMicroseconds": 5.191933333333334,
+        "p50BatchMeanMicroseconds": 5.309,
+        "p95BatchMeanMicroseconds": 5.621,
+        "p99BatchMeanMicroseconds": 7.623,
+        "maxBatchMeanMicroseconds": 7.623,
+        "allocatedBytesPerOperation": 5040
+      },
+      "shadow": {
+        "name": "shadow-evaluate-guard-10",
+        "operations": 30,
+        "meanMicroseconds": 19.3708,
+        "p50BatchMeanMicroseconds": 19.077,
+        "p95BatchMeanMicroseconds": 20.004,
+        "p99BatchMeanMicroseconds": 24.566,
+        "maxBatchMeanMicroseconds": 24.566,
+        "allocatedBytesPerOperation": 18000
+      },
+      "recorder": {
+        "name": "shadow-recorder-guard-10",
+        "operations": 30,
+        "meanMicroseconds": 21.64766666666667,
+        "p50BatchMeanMicroseconds": 20.635,
+        "p95BatchMeanMicroseconds": 32.59,
+        "p99BatchMeanMicroseconds": 36.168,
+        "maxBatchMeanMicroseconds": 36.168,
+        "allocatedBytesPerOperation": 20059.466666666667
+      },
+      "shadowOverBaselineP50": 2.5933320776040687,
+      "shadowOverBaselineP95": 2.558797367016545,
+      "recorderOverBaselineP95": 4.797900729407579,
+      "baselineHash": "eabad422b8127f050594eb2327901652b3fc79286827e7051fc609c10c5a189c",
+      "candidateHash": "ec93098d869c98ceaadde4229064c6ce78db91a52222bfe48801c51cd2ad4dd9",
+      "evaluations": 300,
+      "recorderFault": "none",
+      "memory": {
+        "managedHeapBytes": 48405672,
+        "workingSetBytes": 116756480,
+        "peakWorkingSetBytes": 116756480
+      }
+    },
+    {
+      "name": "shadow-evaluator-guard-50-minds",
+      "role": "guard",
+      "minds": 50,
+      "synthetic": true,
+      "note": "synthetic archive minds; not world NPCs; one sweep = one decision per mind",
+      "repetitions": 30,
+      "baseline": {
+        "name": "shadow-baseline-guard-50",
+        "operations": 30,
+        "meanMicroseconds": 24.0775,
+        "p50BatchMeanMicroseconds": 23.812,
+        "p95BatchMeanMicroseconds": 24.64,
+        "p99BatchMeanMicroseconds": 31.376,
+        "maxBatchMeanMicroseconds": 31.376,
+        "allocatedBytesPerOperation": 25200
+      },
+      "shadow": {
+        "name": "shadow-evaluate-guard-50",
+        "operations": 30,
+        "meanMicroseconds": 95.69806666666666,
+        "p50BatchMeanMicroseconds": 94.957,
+        "p95BatchMeanMicroseconds": 102.26,
+        "p99BatchMeanMicroseconds": 109.341,
+        "maxBatchMeanMicroseconds": 109.341,
+        "allocatedBytesPerOperation": 90000
+      },
+      "recorder": {
+        "name": "shadow-recorder-guard-50",
+        "operations": 30,
+        "meanMicroseconds": 106.45873333333336,
+        "p50BatchMeanMicroseconds": 104.295,
+        "p95BatchMeanMicroseconds": 124.652,
+        "p99BatchMeanMicroseconds": 126.588,
+        "maxBatchMeanMicroseconds": 126.588,
+        "allocatedBytesPerOperation": 99703.73333333334
+      },
+      "shadowOverBaselineP50": 2.98777927095582,
+      "shadowOverBaselineP95": 3.150162337662338,
+      "recorderOverBaselineP95": 4.058928571428571,
+      "baselineHash": "eabad422b8127f050594eb2327901652b3fc79286827e7051fc609c10c5a189c",
+      "candidateHash": "ec93098d869c98ceaadde4229064c6ce78db91a52222bfe48801c51cd2ad4dd9",
+      "evaluations": 1500,
+      "recorderFault": "none",
+      "memory": {
+        "managedHeapBytes": 55591736,
+        "workingSetBytes": 130007040,
+        "peakWorkingSetBytes": 139493376
+      }
+    },
+    {
+      "name": "shadow-evaluator-guard-100-minds",
+      "role": "guard",
+      "minds": 100,
+      "synthetic": true,
+      "note": "synthetic archive minds; not world NPCs; one sweep = one decision per mind",
+      "repetitions": 30,
+      "baseline": {
+        "name": "shadow-baseline-guard-100",
+        "operations": 30,
+        "meanMicroseconds": 48.09756666666667,
+        "p50BatchMeanMicroseconds": 47.753,
+        "p95BatchMeanMicroseconds": 52.939,
+        "p99BatchMeanMicroseconds": 53.924,
+        "maxBatchMeanMicroseconds": 53.924,
+        "allocatedBytesPerOperation": 50400
+      },
+      "shadow": {
+        "name": "shadow-evaluate-guard-100",
+        "operations": 30,
+        "meanMicroseconds": 212.9914,
+        "p50BatchMeanMicroseconds": 191.613,
+        "p95BatchMeanMicroseconds": 215.556,
+        "p99BatchMeanMicroseconds": 789.083,
+        "maxBatchMeanMicroseconds": 789.083,
+        "allocatedBytesPerOperation": 180000
+      },
+      "recorder": {
+        "name": "shadow-recorder-guard-100",
+        "operations": 30,
+        "meanMicroseconds": 571.0534333333333,
+        "p50BatchMeanMicroseconds": 225.402,
+        "p95BatchMeanMicroseconds": 2304.619,
+        "p99BatchMeanMicroseconds": 2308.935,
+        "maxBatchMeanMicroseconds": 2308.935,
+        "allocatedBytesPerOperation": 199777.6
+      },
+      "shadowOverBaselineP50": 3.0125855967164368,
+      "shadowOverBaselineP95": 3.0717807287632937,
+      "recorderOverBaselineP95": 42.53348193203499,
+      "baselineHash": "eabad422b8127f050594eb2327901652b3fc79286827e7051fc609c10c5a189c",
+      "candidateHash": "ec93098d869c98ceaadde4229064c6ce78db91a52222bfe48801c51cd2ad4dd9",
+      "evaluations": 3000,
+      "recorderFault": "none",
+      "memory": {
+        "managedHeapBytes": 58866272,
+        "workingSetBytes": 142024704,
+        "peakWorkingSetBytes": 166805504
+      }
+    },
+    {
+      "name": "shadow-evaluator-companion-1-minds",
+      "role": "companion",
+      "minds": 1,
+      "synthetic": true,
+      "note": "synthetic archive minds; not world NPCs; one sweep = one decision per mind",
+      "repetitions": 30,
+      "baseline": {
+        "name": "shadow-baseline-companion-1",
+        "operations": 30,
+        "meanMicroseconds": 0.5815,
+        "p50BatchMeanMicroseconds": 0.509,
+        "p95BatchMeanMicroseconds": 1.231,
+        "p99BatchMeanMicroseconds": 1.28,
+        "maxBatchMeanMicroseconds": 1.28,
+        "allocatedBytesPerOperation": 544
+      },
+      "shadow": {
+        "name": "shadow-evaluate-companion-1",
+        "operations": 30,
+        "meanMicroseconds": 2.1902333333333335,
+        "p50BatchMeanMicroseconds": 2.035,
+        "p95BatchMeanMicroseconds": 2.798,
+        "p99BatchMeanMicroseconds": 2.806,
+        "maxBatchMeanMicroseconds": 2.806,
+        "allocatedBytesPerOperation": 1888
+      },
+      "recorder": {
+        "name": "shadow-recorder-companion-1",
+        "operations": 30,
+        "meanMicroseconds": 2.6104666666666665,
+        "p50BatchMeanMicroseconds": 2.313,
+        "p95BatchMeanMicroseconds": 3.692,
+        "p99BatchMeanMicroseconds": 4.464,
+        "maxBatchMeanMicroseconds": 4.464,
+        "allocatedBytesPerOperation": 2085.866666666667
+      },
+      "shadowOverBaselineP50": 2.9980353634577606,
+      "shadowOverBaselineP95": 1.2729488220958567,
+      "recorderOverBaselineP95": 1.9991876523151908,
+      "baselineHash": "d13a9b2dbeca77faa8afb7fad14b86bef3fd319bc092529f06a4ea89d08da844",
+      "candidateHash": "cba878b3b6fc6f122d1c61e9dee332370d30436e67a074fe908f30b22d814570",
+      "evaluations": 30,
+      "recorderFault": "none",
+      "memory": {
+        "managedHeapBytes": 102943360,
+        "workingSetBytes": 176721920,
+        "peakWorkingSetBytes": 176721920
+      }
+    },
+    {
+      "name": "shadow-evaluator-companion-10-minds",
+      "role": "companion",
+      "minds": 10,
+      "synthetic": true,
+      "note": "synthetic archive minds; not world NPCs; one sweep = one decision per mind",
+      "repetitions": 30,
+      "baseline": {
+        "name": "shadow-baseline-companion-10",
+        "operations": 30,
+        "meanMicroseconds": 5.2467,
+        "p50BatchMeanMicroseconds": 5.424,
+        "p95BatchMeanMicroseconds": 5.76,
+        "p99BatchMeanMicroseconds": 5.941,
+        "maxBatchMeanMicroseconds": 5.941,
+        "allocatedBytesPerOperation": 5440
+      },
+      "shadow": {
+        "name": "shadow-evaluate-companion-10",
+        "operations": 30,
+        "meanMicroseconds": 21.66096666666667,
+        "p50BatchMeanMicroseconds": 21.366,
+        "p95BatchMeanMicroseconds": 22.211,
+        "p99BatchMeanMicroseconds": 27.495,
+        "maxBatchMeanMicroseconds": 27.495,
+        "allocatedBytesPerOperation": 18880
+      },
+      "recorder": {
+        "name": "shadow-recorder-companion-10",
+        "operations": 30,
+        "meanMicroseconds": 31.778766666666666,
+        "p50BatchMeanMicroseconds": 29.908,
+        "p95BatchMeanMicroseconds": 41,
+        "p99BatchMeanMicroseconds": 68.135,
+        "maxBatchMeanMicroseconds": 68.135,
+        "allocatedBytesPerOperation": 21019.466666666667
+      },
+      "shadowOverBaselineP50": 2.9391592920353977,
+      "shadowOverBaselineP95": 2.856076388888889,
+      "recorderOverBaselineP95": 6.118055555555556,
+      "baselineHash": "d13a9b2dbeca77faa8afb7fad14b86bef3fd319bc092529f06a4ea89d08da844",
+      "candidateHash": "cba878b3b6fc6f122d1c61e9dee332370d30436e67a074fe908f30b22d814570",
+      "evaluations": 300,
+      "recorderFault": "none",
+      "memory": {
+        "managedHeapBytes": 53910448,
+        "workingSetBytes": 112308224,
+        "peakWorkingSetBytes": 176259072
+      }
+    },
+    {
+      "name": "shadow-evaluator-companion-50-minds",
+      "role": "companion",
+      "minds": 50,
+      "synthetic": true,
+      "note": "synthetic archive minds; not world NPCs; one sweep = one decision per mind",
+      "repetitions": 30,
+      "baseline": {
+        "name": "shadow-baseline-companion-50",
+        "operations": 30,
+        "meanMicroseconds": 26.069300000000005,
+        "p50BatchMeanMicroseconds": 25.772,
+        "p95BatchMeanMicroseconds": 26.806,
+        "p99BatchMeanMicroseconds": 31.188,
+        "maxBatchMeanMicroseconds": 31.188,
+        "allocatedBytesPerOperation": 27200
+      },
+      "shadow": {
+        "name": "shadow-evaluate-companion-50",
+        "operations": 30,
+        "meanMicroseconds": 107.84853333333332,
+        "p50BatchMeanMicroseconds": 107.314,
+        "p95BatchMeanMicroseconds": 113.304,
+        "p99BatchMeanMicroseconds": 114.461,
+        "maxBatchMeanMicroseconds": 114.461,
+        "allocatedBytesPerOperation": 94400
+      },
+      "recorder": {
+        "name": "shadow-recorder-companion-50",
+        "operations": 30,
+        "meanMicroseconds": 152.37203333333335,
+        "p50BatchMeanMicroseconds": 148.545,
+        "p95BatchMeanMicroseconds": 177.705,
+        "p99BatchMeanMicroseconds": 188.602,
+        "maxBatchMeanMicroseconds": 188.602,
+        "allocatedBytesPerOperation": 104503.73333333334
+      },
+      "shadowOverBaselineP50": 3.1639764085053548,
+      "shadowOverBaselineP95": 3.226814892188316,
+      "recorderOverBaselineP95": 5.629299410579721,
+      "baselineHash": "d13a9b2dbeca77faa8afb7fad14b86bef3fd319bc092529f06a4ea89d08da844",
+      "candidateHash": "cba878b3b6fc6f122d1c61e9dee332370d30436e67a074fe908f30b22d814570",
+      "evaluations": 1500,
+      "recorderFault": "none",
+      "memory": {
+        "managedHeapBytes": 58263416,
+        "workingSetBytes": 116928512,
+        "peakWorkingSetBytes": 176259072
+      }
+    },
+    {
+      "name": "shadow-evaluator-companion-100-minds",
+      "role": "companion",
+      "minds": 100,
+      "synthetic": true,
+      "note": "synthetic archive minds; not world NPCs; one sweep = one decision per mind",
+      "repetitions": 30,
+      "baseline": {
+        "name": "shadow-baseline-companion-100",
+        "operations": 30,
+        "meanMicroseconds": 52.037266666666675,
+        "p50BatchMeanMicroseconds": 51.643,
+        "p95BatchMeanMicroseconds": 57.123,
+        "p99BatchMeanMicroseconds": 59.93,
+        "maxBatchMeanMicroseconds": 59.93,
+        "allocatedBytesPerOperation": 54400
+      },
+      "shadow": {
+        "name": "shadow-evaluate-companion-100",
+        "operations": 30,
+        "meanMicroseconds": 229.85763333333338,
+        "p50BatchMeanMicroseconds": 214.35,
+        "p95BatchMeanMicroseconds": 228.921,
+        "p99BatchMeanMicroseconds": 624.095,
+        "maxBatchMeanMicroseconds": 624.095,
+        "allocatedBytesPerOperation": 188800
+      },
+      "recorder": {
+        "name": "shadow-recorder-companion-100",
+        "operations": 30,
+        "meanMicroseconds": 304.04890000000006,
+        "p50BatchMeanMicroseconds": 299.962,
+        "p95BatchMeanMicroseconds": 330.165,
+        "p99BatchMeanMicroseconds": 336.064,
+        "maxBatchMeanMicroseconds": 336.064,
+        "allocatedBytesPerOperation": 209377.6
+      },
+      "shadowOverBaselineP50": 3.150610925004357,
+      "shadowOverBaselineP95": 3.0075101097631425,
+      "recorderOverBaselineP95": 4.7798960138648185,
+      "baselineHash": "d13a9b2dbeca77faa8afb7fad14b86bef3fd319bc092529f06a4ea89d08da844",
+      "candidateHash": "cba878b3b6fc6f122d1c61e9dee332370d30436e67a074fe908f30b22d814570",
+      "evaluations": 3000,
+      "recorderFault": "none",
+      "memory": {
+        "managedHeapBytes": 61995464,
+        "workingSetBytes": 120602624,
+        "peakWorkingSetBytes": 176259072
+      }
+    }
+  ],
+  "village": {
+    "name": "shadow-village-3-npcs",
+    "batches": 30,
+    "ticks": 100,
+    "actualWorldNpcs": 3,
+    "on": {
+      "name": "shadow-village-on-3-npcs",
+      "batches": 30,
+      "ticks": 100,
+      "meanMicroseconds": 26.076166333333337,
+      "p50Microseconds": 7.351,
+      "p95Microseconds": 14.876,
+      "p99Microseconds": 22.794,
+      "maxMicroseconds": 44869.961,
+      "allocatedBytesPerTick": 3853.6266666666666
+    },
+    "off": {
+      "name": "shadow-village-off-3-npcs",
+      "batches": 30,
+      "ticks": 100,
+      "meanMicroseconds": 5.362275333333325,
+      "p50Microseconds": 5.178,
+      "p95Microseconds": 6.671,
+      "p99Microseconds": 7.836,
+      "maxMicroseconds": 45.71,
+      "allocatedBytesPerTick": 2421.3333333333335
+    },
+    "overheadP50": 0.41966010042487456,
+    "overheadP95": 1.2299505321540996,
+    "identicalWorldHash": true,
+    "identicalSave": true,
+    "evaluations": 3301,
+    "candidateDifferences": 3300,
+    "shadowFault": "none",
+    "memory": {
+      "managedHeapBytes": 25474824,
+      "workingSetBytes": 110170112,
+      "peakWorkingSetBytes": 176259072
+    }
+  }
+}
