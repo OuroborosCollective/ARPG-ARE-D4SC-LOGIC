@@ -1,0 +1,113 @@
+{
+  "sourceSha": "b97cc830d712b3ea74811b1dfce408f5345164b4",
+  "runtime": ".NET 8.0.34",
+  "os": "Ubuntu 24.04.5 LTS",
+  "architecture": "Arm64",
+  "processorCount": 6,
+  "hostLoadAverage": [
+    {
+      "before": "0.52 0.37 0.21 1/553 19312",
+      "after": "0.55 0.38 0.21 1/553 19313"
+    },
+    {
+      "before": "0.59 0.39 0.22 1/548 19341",
+      "after": "0.59 0.39 0.22 1/553 19353"
+    },
+    {
+      "before": "0.62 0.40 0.22 1/552 19385",
+      "after": "0.62 0.40 0.22 1/553 19387"
+    },
+    {
+      "before": "0.65 0.41 0.22 1/547 19415",
+      "after": "0.68 0.42 0.23 1/538 19426"
+    },
+    {
+      "before": "0.68 0.42 0.23 1/538 19458",
+      "after": "0.71 0.43 0.23 1/538 19460"
+    }
+  ],
+  "runs": 5,
+  "batchesPerRun": 1000,
+  "sampling": "deterministic round-robin over the sweep counter; all 100 minds decide every sweep; only the selected subset is shadow-evaluated",
+  "gate": {
+    "metric": "p95BatchMeanMicroseconds / baselineP95 - 1",
+    "threshold": 0.13,
+    "scope": "combined gate requires shadow and recorder; shadow-only and recorder-only are also reported",
+    "ownerDecision": "2026-12-01: raise the previous 10% threshold to 13% for the rotation experiment",
+    "historicalNote": "The 10% threshold and NO-GO decision in docs/evidence/shadow174-20261201 remain historical and are not rewritten."
+  },
+  "scenarios": [
+    {
+      "role": "guard",
+      "sampledMinds": 3,
+      "runs": 5,
+      "shadowOverheadMedian": 0.04834188294971287,
+      "shadowOverheadMin": 0.039228812424688675,
+      "shadowOverheadMax": 0.054628880907159116,
+      "recorderOverheadMedian": 0.08467808106777519,
+      "recorderOverheadMin": 0.06853677606361686,
+      "recorderOverheadMax": 0.10659991229352417,
+      "shadowPasses": 5,
+      "recorderPasses": 5,
+      "combinedPasses": 5,
+      "evaluationsPerRun": 3000,
+      "expectedEvaluationsPerRun": 3000,
+      "allEvaluationCountsExact": true,
+      "allRecorderFaultsNone": true
+    },
+    {
+      "role": "guard",
+      "sampledMinds": 4,
+      "runs": 5,
+      "shadowOverheadMedian": 0.06520622967653589,
+      "shadowOverheadMin": 0.057721908671113376,
+      "shadowOverheadMax": 0.06995636854884357,
+      "recorderOverheadMedian": 0.2597212728791676,
+      "recorderOverheadMin": 0.11071049840933189,
+      "recorderOverheadMax": 0.2735089544881977,
+      "shadowPasses": 5,
+      "recorderPasses": 1,
+      "combinedPasses": 1,
+      "evaluationsPerRun": 4000,
+      "expectedEvaluationsPerRun": 4000,
+      "allEvaluationCountsExact": true,
+      "allRecorderFaultsNone": true
+    },
+    {
+      "role": "companion",
+      "sampledMinds": 3,
+      "runs": 5,
+      "shadowOverheadMedian": 0.04353068853249731,
+      "shadowOverheadMin": 0.026816536864399554,
+      "shadowOverheadMax": 0.05373614284505379,
+      "recorderOverheadMedian": 0.08426457263666576,
+      "recorderOverheadMin": 0.07209451161503466,
+      "recorderOverheadMax": 0.10247986258192565,
+      "shadowPasses": 5,
+      "recorderPasses": 5,
+      "combinedPasses": 5,
+      "evaluationsPerRun": 3000,
+      "expectedEvaluationsPerRun": 3000,
+      "allEvaluationCountsExact": true,
+      "allRecorderFaultsNone": true
+    },
+    {
+      "role": "companion",
+      "sampledMinds": 4,
+      "runs": 5,
+      "shadowOverheadMedian": 0.06358179787828044,
+      "shadowOverheadMin": 0.04882655790318258,
+      "shadowOverheadMax": 0.07561793045664023,
+      "recorderOverheadMedian": 0.22836404243439445,
+      "recorderOverheadMin": 0.12287710617812242,
+      "recorderOverheadMax": 0.26567518503002363,
+      "shadowPasses": 5,
+      "recorderPasses": 1,
+      "combinedPasses": 1,
+      "evaluationsPerRun": 4000,
+      "expectedEvaluationsPerRun": 4000,
+      "allEvaluationCountsExact": true,
+      "allRecorderFaultsNone": true
+    }
+  ]
+}
