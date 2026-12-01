@@ -73,6 +73,9 @@ internal static class ShadowEvaluationTests
         VillageTwins(check);
         HunterTwins(check);
         SaveLoadTwins(check);
+        HunterDeathAndReloadTwins(check);
+        VillageRestartTwins(check);
+        AreaChangeDoesNotLeakShadow(check);
     }
 
     private static void WolframGoldenVector(Action<bool, string> check)
@@ -307,5 +310,112 @@ internal static class ShadowEvaluationTests
         check(a.Progression.SaveString() == b.Progression.SaveString() &&
             a.ShadowEvaluation.EvaluatedCount > 0,
             "shadow-save-load-preserves-native-bytes-and-shadow-records");
+    }
+
+    private static void HunterDeathAndReloadTwins(Action<bool, string> check)
+    {
+        var a = CompanionForgeTests.RescueFixture(); a.RecruitHunter();
+        var b = CompanionForgeTests.RescueFixture(); b.RecruitHunter();
+        var off = CompanionForgeTests.RescueFixture(); off.RecruitHunter();
+        var hunterA = a.Progression.Social.Forge.Archive.Get("hunter");
+        a.ShadowEvaluation = Recorder(73, new[] { hunterA });
+        b.ShadowEvaluation = Recorder(73, new[] { b.Progression.Social.Forge.Archive.Get("hunter") });
+        a.Step(); b.Step(); off.Step();
+        check(a.ShadowEvaluation.EvaluatedCount > 0 && a.ComputeWorldHash() == b.ComputeWorldHash() &&
+            a.ComputeWorldHash() == off.ComputeWorldHash(),
+            "shadow-hunter-death-fixture-captures-before-lethal-hit");
+        foreach (var world in new[] { a, b, off })
+        {
+            var c = world.Progression.Companion;
+            c.Status = CompanionStatus.Waiting; c.Health = 40;
+            c.Xmm = c.PreviousXmm = 5000; c.Zmm = c.PreviousZmm = 9000;
+            world.Monsters.Add(new MonsterState { Id = 92, Kind = 0, Xmm = 6000, Zmm = 9000, Health = 10000, MaxHealth = 10000 });
+        }
+        a.Step(); b.Step(); off.Step();
+        check(a.Progression.Companion.Status == CompanionStatus.Dead && a.Progression.Companion.Health == 0 &&
+            a.ComputeWorldHash() == b.ComputeWorldHash() && a.ComputeWorldHash() == off.ComputeWorldHash(),
+            "shadow-hunter-death-does-not-change-authoritative-death");
+        for (int i = 0; i < 10; i++)
+        {
+            a.Step(); b.Step(); off.Step();
+            check(a.ComputeWorldHash() == b.ComputeWorldHash() && a.ComputeWorldHash() == off.ComputeWorldHash(),
+                "shadow-dead-hunter-does-not-change-authoritative-tick-" + i);
+        }
+        string save = a.Progression.SaveString();
+        check(save == b.Progression.SaveString() && save == off.Progression.SaveString(),
+            "shadow-hunter-death-save-bytes-match");
+        bool loadedAok = CharacterProgression.TryLoad(save, out var loadedA);
+        bool loadedBok = CharacterProgression.TryLoad(save, out var loadedB);
+        bool loadedOffOk = CharacterProgression.TryLoad(save, out var loadedOff);
+        check(loadedAok && loadedBok && loadedOffOk, "shadow-hunter-death-save-loads");
+        var ra = new ArenaSimulation(73, loadedA, BigInteger.One, LootCatalog.Version1);
+        var rb = new ArenaSimulation(73, loadedB, BigInteger.One, LootCatalog.Version1);
+        var roff = new ArenaSimulation(73, loadedOff, BigInteger.One, LootCatalog.Version1);
+        ra.ShadowEvaluation = Recorder(73, new[] { loadedA.Social.Forge.Archive.Get("hunter") });
+        for (int i = 0; i < 20; i++)
+        {
+            ra.Step(); rb.Step(); roff.Step();
+            check(ra.ComputeWorldHash() == rb.ComputeWorldHash() && ra.ComputeWorldHash() == roff.ComputeWorldHash(),
+                "shadow-dead-hunter-reload-does-not-change-authoritative-tick-" + i);
+        }
+        check(ra.Progression.Companion.Status == CompanionStatus.Dead &&
+            ra.Progression.SaveString() == rb.Progression.SaveString(),
+            "shadow-dead-hunter-reload-keeps-death-and-native-bytes");
+    }
+
+    private static void VillageRestartTwins(Action<bool, string> check)
+    {
+        var a = Village(true); var b = Village(true); var off = Village(false);
+        for (int i = 0; i < 30; i++) { a.Step(); b.Step(); off.Step(); }
+        a.PrepareVillagePlayerRestart(); b.PrepareVillagePlayerRestart(); off.PrepareVillagePlayerRestart();
+        string save = a.Progression.SaveString();
+        check(save == b.Progression.SaveString() && save == off.Progression.SaveString(),
+            "shadow-village-restart-save-bytes-match");
+        bool laOk = CharacterProgression.TryLoad(save, out var la);
+        bool lbOk = CharacterProgression.TryLoad(save, out var lb);
+        bool loOk = CharacterProgression.TryLoad(save, out var lo);
+        check(laOk && lbOk && loOk, "shadow-village-restart-save-loads");
+        var ra = new ArenaSimulation(71, la, BigInteger.One, LootCatalog.Version1);
+        var rb = new ArenaSimulation(71, lb, BigInteger.One, LootCatalog.Version1);
+        var roff = new ArenaSimulation(71, lo, BigInteger.One, LootCatalog.Version1);
+        ra.ShadowEvaluation = Recorder(71, ra.Npcs.Select(n => n.Mind));
+        rb.ShadowEvaluation = Recorder(71, rb.Npcs.Select(n => n.Mind));
+        for (int i = 0; i < 20; i++)
+        {
+            ra.Step(); rb.Step(); roff.Step();
+            check(ra.ComputeWorldHash() == rb.ComputeWorldHash() && ra.ComputeWorldHash() == roff.ComputeWorldHash(),
+                "shadow-village-restart-does-not-change-authoritative-tick-" + i);
+        }
+        check(ra.Progression.SaveString() == rb.Progression.SaveString() &&
+            ra.Progression.SaveString() == roff.Progression.SaveString() &&
+            ra.ShadowEvaluation.EvaluatedCount > 0,
+            "shadow-village-restart-preserves-native-bytes-and-shadow-records");
+    }
+
+    private static void AreaChangeDoesNotLeakShadow(Action<bool, string> check)
+    {
+        var p = CharacterProgression.CreateEntryProfile(); p.EnterVillage(); p.Social.EnableForge();
+        var village = new ArenaSimulation(71, p, BigInteger.One, LootCatalog.Version1);
+        if (!village.CompleteArrivalScene()) throw new Exception("Shadow area-change arrival failed");
+        village.ShadowEvaluation = Recorder(71, village.Npcs.Select(n => n.Mind));
+        for (int i = 0; i < 10; i++) village.Step();
+        string save = village.Progression.SaveString();
+        bool paOk = CharacterProgression.TryLoad(save, out var pa);
+        bool pbOk = CharacterProgression.TryLoad(save, out var pb);
+        check(paOk && pbOk, "shadow-area-change-save-loads");
+        pa.DiscoverHungerClue(); pa.TravelHunger(3, false);
+        pb.DiscoverHungerClue(); pb.TravelHunger(3, false);
+        var a = new ArenaSimulation(73, pa, BigInteger.One, LootCatalog.Version1);
+        var b = new ArenaSimulation(73, pb, BigInteger.One, LootCatalog.Version1);
+        check(a.ShadowEvaluation == null && b.ShadowEvaluation == null,
+            "shadow-area-change-requires-new-explicit-opt-in");
+        for (int i = 0; i < 20; i++)
+        {
+            a.Step(); b.Step();
+            check(a.ComputeWorldHash() == b.ComputeWorldHash(),
+                "shadow-area-change-does-not-change-authoritative-tick-" + i);
+        }
+        check(a.Progression.SaveString() == b.Progression.SaveString(),
+            "shadow-area-change-preserves-native-bytes");
     }
 }
