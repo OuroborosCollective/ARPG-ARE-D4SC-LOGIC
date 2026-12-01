@@ -45,7 +45,7 @@ namespace AreArpg.Core
             int applied=Math.Max(1,(int)((long)amount*(10000-Math.Min(3500,CompanionBonus(WeaponAffix.Ward)+(CompanionShield?.Definition.BasePower??0)))/10000));
             int priorHealth=c.Health;
             c.Health=Math.Max(0,c.Health-applied);
-            LearnCreatureHit(source,priorHealth-c.Health,committed);
+            LearnCreatureHit(source,priorHealth-c.Health,committed,"hunter");
             if(c.Health>0)
             {
                 // A non-lethal defeat withdraws the companion for one to two game days instead of killing them.

@@ -236,7 +236,7 @@ namespace AreArpg.Core
                             {
                                 int priorHealth = h.HunterHealth;
                                 h.HunterHealth = Math.Max(0, h.HunterHealth - 140);
-                                LearnCreatureHit(bear,priorHealth-h.HunterHealth,committed:true);
+                                LearnCreatureHit(bear,priorHealth-h.HunterHealth,committed:true,targetId:"hunter");
                                 if (h.HunterHealth == 0)
                                 {
                                     bool saw = TravelerSees(HunterEncounter.HunterX, HunterEncounter.HunterZ);

@@ -1,0 +1,36 @@
+{
+  "schema": "ashen.knowledge-graph.topology-oracle.v1",
+  "tool": "Wolfram Language kernel via Wolfram MCP (offline oracle only; not a runtime authority)",
+  "checkedAt": "2026-12-01",
+  "candidateRevision": "88b469c766ad2d3cec47e4827f491c66174d7a7e",
+  "observedGraphDigest": "d659122ad305c98f2fd71b6de27f879036caf74197c35a138e1d24fb0812a758",
+  "observedGraphFile": "camp-observed-graph-88b469c.json",
+  "observedGraphFileSha256": "ce9184dc1bc5f3c7831df0385e2c9cd2d74c354bc811cbc6cf1b3af2dc15cf2e",
+  "contract": "ashen.observed-knowledge-graph.v1",
+  "scope": "MANAGED_CORE_REPLAY",
+  "nodeCount": 14,
+  "edgeCount": 14,
+  "verifiedEdgeCount": 12,
+  "unverifiedEdgeCount": 2,
+  "fullGraph": {
+    "acyclic": true,
+    "cycles": [],
+    "topologicalOrderLength": 14,
+    "weaklyConnectedComponents": 1
+  },
+  "verifiedSubgraph": {
+    "acyclic": true,
+    "cycles": []
+  },
+  "reachabilityFromAction3": {
+    "reachableNodeCount": 12,
+    "reachesNpc": true,
+    "reachesQuest": true,
+    "reachesDialogue": true,
+    "reachesRegion": true,
+    "reachesProjectionReference": true
+  },
+  "allEdgeReferencesExist": true,
+  "conclusion": "The exported observed graph is a finite DAG. Every SCC is therefore a singleton. Action:3 reaches the knowing NPC, the camp-choice quest, the bound dialogue, the region and the Unity projection reference. The two UNVERIFIED boundaries (controller effect and actual Unity display) remain excluded from the verified causal path.",
+  "limits": "Topology only. This does not prove Unity rendering, controller causality, Android runtime behavior or deployment. The final PR head is rebuilt and re-exported by CI; its digest is revision-bound and therefore differs from this candidate digest."
+}

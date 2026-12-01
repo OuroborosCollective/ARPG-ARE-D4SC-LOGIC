@@ -13,6 +13,8 @@ internal static class Program
     private const string Usage =
         "Usage: KnowledgeGraph <full-source-SHA> <save-file> <export|unverified|dependents NODE|why FROM TO> [--map FILE ...]\n" +
         "       KnowledgeGraph <full-source-SHA> callers QUALIFIED_METHOD | observe-camp | verify-camp RECEIPT SHA256\n" +
+        "       KnowledgeGraph <full-source-SHA> <observe-learning|measure-learning> SCENARIO SEED | verify-learning RECEIPT SHA256\n" +
+        "       KnowledgeGraph <full-source-SHA> train-controller | measure-controller | verify-controller RECEIPT SHA256\n" +
         "       KnowledgeGraph <full-source-SHA> inspect-camp RECEIPT SHA256 <export|unverified|dependents NODE|why FROM TO>";
 
     private static int Main(string[] args)
@@ -30,6 +32,21 @@ internal static class Program
             if (version == null || !version.EndsWith("+" + args[0], StringComparison.Ordinal))
                 throw new InvalidDataException("Requested revision differs from the CLI build revision.");
 
+            if (args[1] == "train-controller" && args.Length == 2)
+            {
+                Console.OpenStandardOutput().Write(OfflineNeuralTrainer.Train(args[0]));
+                return 0;
+            }
+            if (args[1] == "measure-controller" && args.Length == 2)
+            {
+                Console.WriteLine(JsonSerializer.Serialize(OfflineNeuralTrainer.Measure(args[0])));
+                return 0;
+            }
+            if (args[1] == "verify-controller" && args.Length == 4)
+            {
+                Console.WriteLine(JsonSerializer.Serialize(OfflineNeuralTrainer.Verify(args[0], args[2], args[3])));
+                return 0;
+            }
             if (args[1] == "observe-camp" && args.Length == 2)
             {
                 Console.OpenStandardOutput().Write(CampReplay.Observe(args[0]));
@@ -38,6 +55,21 @@ internal static class Program
             if (args[1] == "verify-camp" && args.Length == 4)
             {
                 Console.WriteLine(JsonSerializer.Serialize(CampReplay.Verify(args[0], args[2], args[3])));
+                return 0;
+            }
+            if ((args[1] == "observe-learning" || args[1] == "measure-learning") && args.Length == 4)
+            {
+                if (!ulong.TryParse(args[3], System.Globalization.NumberStyles.None,
+                        System.Globalization.CultureInfo.InvariantCulture, out ulong seed) ||
+                    seed.ToString(System.Globalization.CultureInfo.InvariantCulture) != args[3])
+                    throw new ArgumentException("Learning replay requires a canonical unsigned seed.");
+                Console.OpenStandardOutput().Write(args[1] == "observe-learning"
+                    ? LearningReplay.Observe(args[0], args[2], seed) : LearningReplay.Measure(args[0], args[2], seed));
+                return 0;
+            }
+            if (args[1] == "verify-learning" && args.Length == 4)
+            {
+                Console.WriteLine(JsonSerializer.Serialize(LearningReplay.Verify(args[0], args[2], args[3])));
                 return 0;
             }
             if (args[1] == "inspect-camp")

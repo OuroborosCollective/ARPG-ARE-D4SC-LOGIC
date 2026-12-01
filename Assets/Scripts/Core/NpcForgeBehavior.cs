@@ -46,7 +46,9 @@ namespace AreArpg.Core
             var state=npc.Mind.DecisionState;
             bool changed=state.LastObservations==null||state.LastObservations[Feature.Danger]!=frame[Feature.Danger]||state.LastObservations[Feature.Gratitude]!=frame[Feature.Gratitude];
             var decision=UtilityEvaluator.Decide(npc.Mind.Controller,frame,state,Progression.Social.Forge.ProcessedTicks,changed,npc.Mind.Cognition);
+            LearningEvidence?.CaptureDecision(npc.Mind,frame,Progression.Social.Forge.ProcessedTicks,decision,"ArenaSimulation.StepForgeNpc");
             int hunger=memory.Hunger, fatigue=memory.Fatigue, health=memory.Health, playerHealth=PlayerHealth;
+            int campBefore=LearningEvidence==null?0:Progression.Social.CampProvisions;
             long foodDistance=DistanceSquared(npc.Xmm,npc.Zmm,CampXmm,CampZmm);
             switch(decision.Action)
             {
@@ -78,6 +80,10 @@ namespace AreArpg.Core
                 case ForgeAction.SeekFood: effect=foodDistance.CompareTo(DistanceSquared(npc.Xmm,npc.Zmm,CampXmm,CampZmm)); break;
             }
             npc.Mind.Cognition.RecordOutcome(decision.Action,Progression.Social.Forge.ProcessedTicks,effect);
+            LearningEvidence?.CaptureOutcome(npc.Mind,decision.Action,Progression.Social.Forge.ProcessedTicks,effect,
+                decision.Action==ForgeAction.Eat?"hunger-reduction":decision.Action==ForgeAction.Rest?"recovery":
+                decision.Action==ForgeAction.Attack?"damage":decision.Action==ForgeAction.SeekFood?"food-approach":"escape",
+                Progression.Social.CampProvisions-campBefore,targetId:decision.Action==ForgeAction.Attack?"player":npc.Mind.Id);
             return true;
         }
     }

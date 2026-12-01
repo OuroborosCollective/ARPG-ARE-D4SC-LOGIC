@@ -205,6 +205,7 @@ namespace AreArpg.Core
             var frame=new ObservationFrame(actions,new[]{new Observation(Feature.Danger,target!=null?10000:0),new Observation(Feature.Hostility,target!=null?10000:0),new Observation(Feature.Injury,(CompanionState.MaximumHealth-c.Health)*10000/CompanionState.MaximumHealth),new Observation(Feature.AllyDistance,(int)Math.Min(10000,FixedMath.IntegerSqrt(ally))),new Observation(Feature.Fatigue,c.Fatigue*10),new Observation(Feature.Trust,FixedPoint.Clamp(mind.RelationshipTo("player").Trust))});
             bool changed=mind.DecisionState.LastObservations==null||mind.DecisionState.LastObservations[Feature.Danger]!=frame[Feature.Danger];
             var decision=UtilityEvaluator.Decide(mind.Controller,frame,mind.DecisionState,forge.ProcessedTicks,changed,mind.Cognition);
+            LearningEvidence?.CaptureDecision(mind,frame,forge.ProcessedTicks,decision,"ArenaSimulation.StepCompanion");
             int oldFatigue=c.Fatigue, oldHealth=c.Health, targetHealth=target?.Health??0;
             if(decision.Action==ForgeAction.Attack&&target!=null)
             {
@@ -231,6 +232,9 @@ namespace AreArpg.Core
             if(decision.Action==ForgeAction.Flee&&target!=null)
                 effect=DistanceSquared(c.Xmm,c.Zmm,target.Xmm,target.Zmm).CompareTo(best);
             mind.Cognition.RecordOutcome(decision.Action,forge.ProcessedTicks,effect);
+            LearningEvidence?.CaptureOutcome(mind,decision.Action,forge.ProcessedTicks,effect,
+                decision.Action==ForgeAction.Attack?"damage":decision.Action==ForgeAction.Rest?"recovery":
+                decision.Action==ForgeAction.Follow?"follow-approach":"escape",targetId:decision.Action==ForgeAction.Attack?target?.Mind?.Id:mind.Id);
         }
     }
     public sealed partial class SocialLedger
