@@ -1,0 +1,290 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Numerics;
+using AreArpg.Core;
+using AshenCrypt.MemoryForge;
+
+internal static class ShadowEvaluationTests
+{
+    private const string Revision = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+
+    private static string Hash(string text) => ShadowEvaluationRecorder.Hash(text);
+
+    private static bool Reject(Action operation)
+    {
+        try { operation(); return false; }
+        catch (ArgumentException) { return true; }
+        catch (InvalidOperationException) { return true; }
+    }
+
+    private static QuantizedNetwork Network(int restBias = 10000, int attackBias = 10000, int waitBias = 0)
+    {
+        int[] input = new int[2 * (int)Feature.Count];
+        input[0 * (int)Feature.Count + (int)Feature.Danger] = 10000;
+        input[1 * (int)Feature.Count + (int)Feature.Hostility] = 10000;
+        int[] hiddenBias = new int[2];
+        int[] output = new int[10 * 2];
+        output[(int)ForgeAction.Attack * 2 + 0] = attackBias;
+        int[] outputBias = new int[10];
+        outputBias[(int)ForgeAction.Rest] = restBias;
+        outputBias[(int)ForgeAction.Wait] = waitBias;
+        return new QuantizedNetwork(2, input, hiddenBias, output, outputBias);
+    }
+
+    private static ShadowCandidate Candidate(ControllerArtifact baseline, int restBias = 10000, int attackBias = 10000, int waitBias = 0)
+    {
+        var candidate = new ControllerArtifact(baseline.Archetype, baseline.ControllerId + ".shadow", baseline.Version + 1,
+            baseline.Rules, baseline.DecisionInterval, baseline.MinimumDuration, baseline.Hysteresis,
+            baseline.RuntimeVersion, baseline.MemoryVersion, Network(restBias, attackBias, waitBias));
+        var admission = ControllerAdmission.Run(candidate, "shadow-safety-v1", new[]
+        {
+            new RegressionCase(new ObservationFrame(ActionSet.Of(ForgeAction.Wait), Array.Empty<Observation>()), ForgeAction.Wait),
+            new RegressionCase(new ObservationFrame(0, Array.Empty<Observation>()), ForgeAction.None)
+        });
+        if (!ShadowCandidate.TryCreate(baseline, candidate, candidate.Hash, admission, out var shadow, out var error))
+            throw new Exception("Synthetic shadow candidate rejected: " + error);
+        return shadow;
+    }
+
+    private static ShadowEvaluationRecorder Recorder(ulong seed, IEnumerable<NpcMind> minds)
+    {
+        var candidates = minds.Select(m => m.Controller).GroupBy(c => c.ArchetypeId, StringComparer.Ordinal)
+            .Select(g => Candidate(g.First(), restBias: 0, waitBias: 10000)).ToArray();
+        return new ShadowEvaluationRecorder(Revision, "synthetic-shadow-tests", seed, Hash("synthetic-shadow-input-v1"),
+            candidates, syntheticFixture: true);
+    }
+
+    private sealed record StateSnapshot(ForgeAction Action, ulong StartedTick, ulong NextDecisionTick, ulong LastTick,
+        ulong EvaluatedTick, ObservationFrame LastObservations, Decision LastDecision);
+
+    private static StateSnapshot Snapshot(DecisionState state) => new StateSnapshot(state.Action, state.StartedTick,
+        state.NextDecisionTick, state.LastTick, state.EvaluatedTick, state.LastObservations, state.LastDecision);
+
+    public static void Run(Action<bool, string> check)
+    {
+        check(typeof(ArenaSimulation).GetProperty("ShadowEvaluation") != null,
+            "shadow-evaluation-has-explicit-opt-in-host-boundary");
+        PureEvaluationDoesNotMutate(check);
+        ForbiddenAndEmptyMask(check);
+        TieAndHysteresis(check);
+        MissingOrDamagedModel(check);
+        VillageTwins(check);
+        HunterTwins(check);
+        SaveLoadTwins(check);
+    }
+
+    private static void PureEvaluationDoesNotMutate(Action<bool, string> check)
+    {
+        var archive = new MemoryArchive();
+        var mind = archive.Spawn("hunter", "companion", ForgeDefaults.CreateRegistry());
+        var frame = new ObservationFrame(ActionSet.Of(ForgeAction.Wait, ForgeAction.Rest, ForgeAction.Follow),
+            new[] { new Observation(Feature.AllyDistance, 0), new Observation(Feature.Danger, 0) });
+        var decision = UtilityEvaluator.Decide(mind.Controller, frame, mind.DecisionState, 1, eventChanged: true, cognition: mind.Cognition);
+        var candidate = Candidate(mind.Controller);
+        var before = Snapshot(mind.DecisionState);
+        var shadow = ShadowEvaluation.Evaluate(candidate, mind, frame, decision, 1);
+        var after = Snapshot(mind.DecisionState);
+        check(before == after, "shadow-pure-evaluate-does-not-mutate-decision-state");
+        check(shadow.ActualAction == decision.Action && shadow.BaselineAction == ForgeAction.Follow &&
+            shadow.CandidateAction == ForgeAction.Rest && shadow.CandidateDiffers &&
+            shadow.CandidateLegalMask == (ActionSet.Of(ForgeAction.Wait, ForgeAction.Rest, ForgeAction.Follow) & mind.Controller.Archetype.AllowedActions),
+            "shadow-reports-baseline-intent-candidate-proposal-and-legal-mask");
+        check(shadow.Canonical.StartsWith("shadow,", StringComparison.Ordinal) &&
+            shadow.Canonical.Contains(shadow.CandidateControllerHash),
+            "shadow-row-is-deterministic-and-self-describing");
+    }
+
+    private static void ForbiddenAndEmptyMask(Action<bool, string> check)
+    {
+        var archive = new MemoryArchive();
+        var mind = archive.Spawn("dorn", "guard", ForgeDefaults.CreateRegistry());
+        var waitOnly = new ObservationFrame(ActionSet.Of(ForgeAction.Wait),
+            new[] { new Observation(Feature.Danger, 10000), new Observation(Feature.Hostility, 10000) });
+        var decision = UtilityEvaluator.Decide(mind.Controller, waitOnly, mind.DecisionState, 1, eventChanged: true, cognition: mind.Cognition);
+        var candidate = Candidate(mind.Controller);
+        var shadow = ShadowEvaluation.Evaluate(candidate, mind, waitOnly, decision, 1);
+        check(shadow.CandidateAction == ForgeAction.Wait && !shadow.CandidateDiffers &&
+            shadow.CandidateLegalMask == ActionSet.Of(ForgeAction.Wait),
+            "shadow-forbidden-high-scored-action-cannot-win");
+
+        var empty = new ObservationFrame(0, Array.Empty<Observation>());
+        var none = UtilityEvaluator.Decide(mind.Controller, empty, mind.DecisionState, 2, eventChanged: true, cognition: mind.Cognition);
+        var emptyShadow = ShadowEvaluation.Evaluate(candidate, mind, empty, none, 2);
+        check(none.Action == ForgeAction.None && emptyShadow.NoLegalAction &&
+            emptyShadow.BaselineAction == ForgeAction.None && emptyShadow.CandidateAction == ForgeAction.None &&
+            emptyShadow.BaselineTie == false && emptyShadow.CandidateTie == false,
+            "shadow-empty-mask-has-no-invented-proposal");
+    }
+
+    private static ControllerArtifact TieBaseline(int restWeight)
+    {
+        var archetype = new ArchetypeDefinition("shadowtie", Capability.Needs,
+            ActionSet.Of(ForgeAction.Wait, ForgeAction.Rest), (1UL << (int)Feature.Count) - 1, ForgeAction.Wait);
+        int[] rest = new int[(int)Feature.Count]; rest[(int)Feature.Fatigue] = restWeight;
+        var rules = new[]
+        {
+            new UtilityRule(ForgeAction.Wait, 0, 0, new int[(int)Feature.Count]),
+            new UtilityRule(ForgeAction.Rest, 1, 0, rest)
+        };
+        return new ControllerArtifact(archetype, "shadow.tie", 1, rules, decisionInterval: 1, minimumDuration: 0, hysteresis: 300);
+    }
+
+    private static NpcMind TieMind(ControllerArtifact baseline)
+    {
+        var registry = new NpcArchetypeControllerRegistry();
+        var frame = new ObservationFrame(ActionSet.Of(ForgeAction.Wait, ForgeAction.Rest), Array.Empty<Observation>());
+        var admission = ControllerAdmission.Run(baseline, "shadow-tie", new[] { new RegressionCase(frame, ForgeAction.Wait) });
+        registry.Register(baseline, baseline.Hash, admission);
+        var archive = new MemoryArchive();
+        return archive.Spawn("tie", "shadowtie", registry);
+    }
+
+    private static void TieAndHysteresis(Action<bool, string> check)
+    {
+        var baseline = TieBaseline(0);
+        var mind = TieMind(baseline);
+        var frame = new ObservationFrame(ActionSet.Of(ForgeAction.Wait, ForgeAction.Rest), Array.Empty<Observation>());
+        var decision = UtilityEvaluator.Decide(baseline, frame, mind.DecisionState, 1, eventChanged: true, cognition: mind.Cognition);
+        var candidate = Candidate(baseline, restBias: 10000, attackBias: 0);
+        var shadow = ShadowEvaluation.Evaluate(candidate, mind, frame, decision, 1);
+        check(decision.Action == ForgeAction.Wait && shadow.BaselineTie && shadow.CandidateTie == false &&
+            shadow.CandidateAction == ForgeAction.Rest,
+            "shadow-tie-preserves-strict-rule-order-and-reports-both-ties");
+
+        var hysteresis = TieBaseline(10000);
+        var hmind = TieMind(hysteresis);
+        var zero = new ObservationFrame(ActionSet.Of(ForgeAction.Wait, ForgeAction.Rest), Array.Empty<Observation>());
+        var first = UtilityEvaluator.Decide(hysteresis, zero, hmind.DecisionState, 1, eventChanged: true, cognition: hmind.Cognition);
+        var fatigue = new ObservationFrame(ActionSet.Of(ForgeAction.Wait, ForgeAction.Rest),
+            new[] { new Observation(Feature.Fatigue, 50) });
+        var second = UtilityEvaluator.Decide(hysteresis, fatigue, hmind.DecisionState, 2, eventChanged: true, cognition: hmind.Cognition);
+        var hcandidate = Candidate(hysteresis, restBias: 0, attackBias: 0);
+        var hshadow = ShadowEvaluation.Evaluate(hcandidate, hmind, fatigue, second, 2);
+        check(first.Action == ForgeAction.Wait && second.Action == ForgeAction.Wait && second.Reason == "hysteresis" &&
+            hshadow.HysteresisSuppressed && hshadow.BaselineAction == ForgeAction.Rest &&
+            hshadow.CandidateAction == ForgeAction.Rest && hshadow.CandidateWouldBeSuppressed,
+            "shadow-running-action-and-hysteresis-are-reported-without-redeciding");
+    }
+
+    private static void MissingOrDamagedModel(Action<bool, string> check)
+    {
+        var baseline = ForgeDefaults.CreateRegistry().BindNew("guard");
+        var good = Candidate(baseline);
+        var candidateArtifact = good.Artifact;
+        var admission = good.Admission;
+        check(!ShadowCandidate.TryCreate(null, candidateArtifact, candidateArtifact.Hash, admission, out _, out var missingBaseline) &&
+            missingBaseline == "missing-baseline", "shadow-rejects-missing-baseline-controller");
+        check(!ShadowCandidate.TryCreate(baseline, candidateArtifact, "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff", admission, out _, out var badHash) &&
+            badHash == "hash-mismatch", "shadow-rejects-damaged-hash");
+        var noNetwork = new ControllerArtifact(baseline.Archetype, "ashen.guard.shadow.nonet", 2, baseline.Rules,
+            baseline.DecisionInterval, baseline.MinimumDuration, baseline.Hysteresis,
+            baseline.RuntimeVersion, baseline.MemoryVersion);
+        var noNetworkAdmission = ControllerAdmission.Run(noNetwork, "shadow-no-network", new[]
+        {
+            new RegressionCase(new ObservationFrame(ActionSet.Of(ForgeAction.Wait), Array.Empty<Observation>()), ForgeAction.Wait)
+        });
+        check(!ShadowCandidate.TryCreate(baseline, noNetwork, noNetwork.Hash, noNetworkAdmission, out _, out var noModel) &&
+            noModel == "missing-network", "shadow-rejects-missing-network");
+        check(Reject(() => new ShadowEvaluationRecorder(Revision, "synthetic-shadow-tests", 1, Hash("input"),
+            Array.Empty<ShadowCandidate>(), syntheticFixture: true)),
+            "shadow-recorder-rejects-empty-candidate-set");
+
+        var archive = new MemoryArchive();
+        var guard = archive.Spawn("dorn", "guard", ForgeDefaults.CreateRegistry());
+        var frame = new ObservationFrame(ActionSet.Of(ForgeAction.Wait, ForgeAction.Rest), Array.Empty<Observation>());
+        var recorder = new ShadowEvaluationRecorder(Revision, "synthetic-shadow-tests", 1, Hash("input"),
+            new[] { good }, syntheticFixture: true);
+        var decision = UtilityEvaluator.Decide(guard.Controller, frame, guard.DecisionState, 1, eventChanged: true, cognition: guard.Cognition);
+        check(recorder.Capture(guard, frame, 1, decision, "ArenaSimulation.StepForgeNpc"), "shadow-recorder-captures-real-host-decision");
+        var merchant = archive.Spawn("mara", "merchant", ForgeDefaults.CreateRegistry());
+        var merchantFrame = new ObservationFrame(ActionSet.Of(ForgeAction.Wait, ForgeAction.Rest), Array.Empty<Observation>());
+        var merchantDecision = UtilityEvaluator.Decide(merchant.Controller, merchantFrame, merchant.DecisionState, 1, eventChanged: true, cognition: merchant.Cognition);
+        check(!recorder.Capture(merchant, merchantFrame, 1, merchantDecision, "ArenaSimulation.StepForgeNpc") &&
+            recorder.Fault == null && recorder.SkippedArchetypes == 1,
+            "shadow-missing-role-candidate-is-skipped-without-mutating-the-host");
+        var export = recorder.Export(Hash("save"));
+        check(export.EvaluationCount == 1 && export.SkippedArchetypes == 1 && export.Digest == ShadowEvaluationRecorder.Hash(export.CanonicalText),
+            "shadow-export-is-bounded-and-sha256-covered");
+        var tampered = new ObservationFrame(ActionSet.Of(ForgeAction.Wait, ForgeAction.Rest), Array.Empty<Observation>());
+        check(!recorder.Capture(guard, tampered, 2, decision, "ArenaSimulation.StepForgeNpc") &&
+            recorder.Fault == "invalid-shadow-origin" && Reject(() => recorder.Export(Hash("save"))),
+            "shadow-substituted-frame-invalidates-export-not-the-authoritative-step");
+    }
+
+    private static ArenaSimulation Village(bool shadow)
+    {
+        var profile = CharacterProgression.CreateEntryProfile(); profile.EnterVillage(); profile.Social.EnableForge();
+        var world = new ArenaSimulation(71, profile, BigInteger.One, LootCatalog.Version1);
+        if (!world.CompleteArrivalScene()) throw new Exception("Shadow village arrival failed");
+        var mara = world.Npcs.Single(n => n.Id == 1);
+        mara.Memory.Hunger = 960; mara.Xmm = ArenaSimulation.CampXmm; mara.Zmm = ArenaSimulation.CampZmm;
+        if (shadow) world.ShadowEvaluation = Recorder(71, world.Npcs.Select(n => n.Mind));
+        return world;
+    }
+
+    private static void VillageTwins(Action<bool, string> check)
+    {
+        var a = Village(true); var b = Village(true); var off = Village(false);
+        for (int i = 0; i < 30; i++)
+        {
+            a.Step(); b.Step(); off.Step();
+            check(a.ComputeWorldHash() == b.ComputeWorldHash() && a.ComputeWorldHash() == off.ComputeWorldHash(),
+                "shadow-village-does-not-change-authoritative-tick-" + i);
+        }
+        string save = a.Progression.SaveString();
+        var one = a.ShadowEvaluation.Export(Hash(save));
+        var two = b.ShadowEvaluation.Export(Hash(save));
+        check(save == b.Progression.SaveString() && save == off.Progression.SaveString() &&
+            one.CanonicalText == two.CanonicalText && one.Digest == two.Digest,
+            "shadow-village-independent-replay-save-and-export-bytes-match");
+        check(a.ShadowEvaluation.EvaluatedCount > 0 && one.CandidateDifferences > 0 &&
+            a.Npcs.All(n => n.Mind.DecisionState.LastDecision != null),
+            "shadow-village-records-real-dorf-npc-candidate-differences");
+    }
+
+    private static void HunterTwins(Action<bool, string> check)
+    {
+        var a = CompanionForgeTests.RescueFixture(); a.RecruitHunter();
+        var b = CompanionForgeTests.RescueFixture(); b.RecruitHunter();
+        var off = CompanionForgeTests.RescueFixture(); off.RecruitHunter();
+        var hunter = a.Progression.Social.Forge.Archive.Get("hunter");
+        a.ShadowEvaluation = Recorder(73, new[] { hunter });
+        b.ShadowEvaluation = Recorder(73, new[] { b.Progression.Social.Forge.Archive.Get("hunter") });
+        for (int i = 0; i < 60; i++)
+        {
+            a.Step(); b.Step(); off.Step();
+            check(a.ComputeWorldHash() == b.ComputeWorldHash() && a.ComputeWorldHash() == off.ComputeWorldHash(),
+                "shadow-hunter-does-not-change-authoritative-tick-" + i);
+        }
+        string save = a.Progression.SaveString();
+        var one = a.ShadowEvaluation.Export(Hash(save));
+        check(save == b.Progression.SaveString() && save == off.Progression.SaveString() &&
+            one.CanonicalText == b.ShadowEvaluation.Export(Hash(save)).CanonicalText,
+            "shadow-hunter-independent-replay-save-and-export-bytes-match");
+        check(a.ShadowEvaluation.EvaluatedCount > 0 && one.CandidateDifferences > 0 &&
+            a.Progression.Companion.Status == b.Progression.Companion.Status,
+            "shadow-hunter-records-follow-wait-attack-candidate-without-changing-state");
+    }
+
+    private static void SaveLoadTwins(Action<bool, string> check)
+    {
+        var source = Village(true);
+        for (int i = 0; i < 30; i++) source.Step();
+        string save = source.Progression.SaveString();
+        bool firstLoads = CharacterProgression.TryLoad(save, out var first);
+        bool secondLoads = CharacterProgression.TryLoad(save, out var second);
+        check(firstLoads && secondLoads, "shadow-village-save-load-fixture-is-valid");
+        var a = new ArenaSimulation(71, first, BigInteger.One, LootCatalog.Version1);
+        var b = new ArenaSimulation(71, second, BigInteger.One, LootCatalog.Version1);
+        a.ShadowEvaluation = Recorder(71, a.Npcs.Select(n => n.Mind));
+        for (int i = 0; i < 20; i++)
+        {
+            a.Step(); b.Step();
+            check(a.ComputeWorldHash() == b.ComputeWorldHash(), "shadow-save-load-does-not-change-authoritative-tick-" + i);
+        }
+        check(a.Progression.SaveString() == b.Progression.SaveString() &&
+            a.ShadowEvaluation.EvaluatedCount > 0,
+            "shadow-save-load-preserves-native-bytes-and-shadow-records");
+    }
+}

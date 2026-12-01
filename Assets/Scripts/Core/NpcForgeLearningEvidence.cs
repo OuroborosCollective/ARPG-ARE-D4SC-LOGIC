@@ -6,6 +6,7 @@ namespace AreArpg.Core
     public sealed partial class ArenaSimulation
     {
         private LearningEvidenceRecorder learningEvidence;
+        private ShadowEvaluationRecorder shadowEvaluation;
         /// <summary>External transient replay observer. Absent by default and deliberately excluded from saves/world hashes.</summary>
         public LearningEvidenceRecorder LearningEvidence
         {
@@ -14,6 +15,16 @@ namespace AreArpg.Core
             {
                 if (value != null && value.Seed != _runSeed) throw new ArgumentException("Learning evidence belongs to another world seed");
                 learningEvidence = value;
+            }
+        }
+        /// <summary>External transient shadow observer. Absent by default and deliberately excluded from saves/world hashes.</summary>
+        public ShadowEvaluationRecorder ShadowEvaluation
+        {
+            get => shadowEvaluation;
+            set
+            {
+                if (value != null && value.Seed != _runSeed) throw new ArgumentException("Shadow evaluation belongs to another world seed");
+                shadowEvaluation = value;
             }
         }
     }
