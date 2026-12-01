@@ -10,7 +10,7 @@ A small local offline integer fit on **real committed Core replays** produced a 
 |---|---:|---:|---:|---:|---:|
 | Train, village hunger seed 9902 | 15,000 | 206 | 667000 | 157000 | 151468 |
 | Validation, hunter seed 9903 | 286 | 78 | 312000 | **0** | **3406** |
-| Holdout, Ilyan help seed 9904 | 39,000 | 80 | 230000 | 90000 | 83975 |
+| Holdout, village hunger seed 9904 | 39,000 | 80 | 230000 | 90000 | 83975 |
 
 These are sums of absolute **local recovery-magnitude** residuals measured in the defined Q10000 target units, not game wins/losses or a generalized reward. Native Utility residual is 0 by construction. The train and holdout histories contain many highly correlated `Rest` repetitions; no claim of statistically independent samples. Train's only actual `Eat` outcome and validation's zero `Eat` outcomes rule out a defensible general food-policy training set. The simple baseline is fitted to the train median, not a holdout-chosen constant. No neural promotion or registry mutation occurs.
 
