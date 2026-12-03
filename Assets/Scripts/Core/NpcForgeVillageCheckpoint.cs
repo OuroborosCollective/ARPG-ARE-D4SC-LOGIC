@@ -53,7 +53,7 @@ namespace AreArpg.Core
     {
         private void BindForge()
         {
-            var forge=Progression.Social.Forge;if(forge==null)return;
+            var forge=Progression.Social.Forge;if(forge==null){RestoreAnnouncedBlows();return;}
             foreach(var npc in Npcs)npc.Mind=forge.Archive.Get(NpcForgeState.Identity(npc.Id));
             if(Progression.EntryAct==2&&ForgeVillageCheckpoint.TryRead(forge.Checkpoint,out var c)&&c!=null&&c.Seed==_runSeed)
             {
@@ -67,6 +67,8 @@ namespace AreArpg.Core
             forge.Capture=CaptureForgeVillage;
             BindCompanion();
             BindForgePopulation();
+            // Last, once player and companion stand where the save left them: every world is entered through here.
+            RestoreAnnouncedBlows();
         }
         /// <summary>Explicit player restart preserves the village clock, actors and memories in the next saved checkpoint.</summary>
         public void PrepareVillagePlayerRestart()

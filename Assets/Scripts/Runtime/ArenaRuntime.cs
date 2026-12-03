@@ -926,7 +926,14 @@ namespace AreArpg.UnityClient
         {
             foreach (Transform visual in _npcVisuals.Values) if (visual != null) Destroy(visual.gameObject);
             _npcVisuals.Clear();
-            foreach (Transform warning in _npcBlowWarnings.Values) if (warning != null) Destroy(warning.gameObject);
+            foreach (Transform warning in _npcBlowWarnings.Values)
+            {
+                if (warning == null) continue;
+                // Shape gave the disc a material of its own; it has no other owner and goes with the disc.
+                Renderer discRenderer = warning.GetComponent<Renderer>();
+                if (discRenderer != null && discRenderer.sharedMaterial != null) Destroy(discRenderer.sharedMaterial);
+                Destroy(warning.gameObject);
+            }
             _npcBlowWarnings.Clear();
             // The original private NPC prefabs refer to a missing legacy controller GUID.
             // Reuse the existing imported, humanoid MoveMagnitude-capable controller solely for presentation.

@@ -18,10 +18,8 @@ namespace AreArpg.Core
         /// <summary>Existing ordinary-monster combat can target the nearer living party actor.</summary>
         private bool StepMonsterAgainstCompanion(MonsterState enemy)
         {
+            if(!CompanionIsNearerTarget(enemy,out long distance2))return false;
             var c=Progression.Companion;
-            if(!CompanionPresent||c.Health<=0||c.Status==CompanionStatus.Dead||enemy.Kind>=3)return false;
-            long distance2=DistanceSquared(enemy.Xmm,enemy.Zmm,c.Xmm,c.Zmm);
-            if(distance2>=DistanceSquared(enemy.Xmm,enemy.Zmm,PlayerXmm,PlayerZmm)||distance2>FixedMath.Square(14000)||!CombatSight(enemy.Xmm,enemy.Zmm,c.Xmm,c.Zmm))return false;
             if(!ForgeCreatureMayAttack(enemy,c.Xmm,c.Zmm))return true;
             // Combat v2: a creature attacks the companion from its role's range, as it does the player; a ranged one
             // announces from afar instead of walking up to melee distance first.
@@ -46,6 +44,32 @@ namespace AreArpg.Core
                 DamageCompanion(enemy,enemy.Kind>=2?105:enemy.Kind==1?60:40);
             }
             return true;
+        }
+        /// <summary>An ordinary creature goes for the companion when he is alive, in sight, within 14 m and nearer than the player.</summary>
+        private bool CompanionIsNearerTarget(MonsterState enemy,out long distance2)
+        {
+            distance2=0;var c=Progression.Companion;
+            if(!CompanionPresent||c.Health<=0||c.Status==CompanionStatus.Dead||enemy.Kind>=3)return false;
+            distance2=DistanceSquared(enemy.Xmm,enemy.Zmm,c.Xmm,c.Zmm);
+            return distance2<DistanceSquared(enemy.Xmm,enemy.Zmm,PlayerXmm,PlayerZmm)&&distance2<=FixedMath.Square(14000)&&CombatSight(enemy.Xmm,enemy.Zmm,c.Xmm,c.Zmm);
+        }
+        /// <summary>
+        /// Combat v2: the saved worlds keep a creature's attack cooldown but not its windup counter. A blow that was
+        /// still announced when the world was saved is read back from the cooldown, so it lands on the tick it was
+        /// due instead of leaving the creature standing idle. It is aimed, as when it was announced, at the nearer
+        /// of player and companion.
+        /// </summary>
+        private void RestoreAnnouncedBlows()
+        {
+            if(!CombatV2)return;
+            foreach(MonsterState enemy in Monsters)
+            {
+                // The bear and the Rattler save their own windup.
+                if(enemy.IsDead||enemy.Kind==4||enemy.Kind==5||enemy.BossWindupTicks>0)continue;
+                int left=CombatV2Rules.EnemyWindupTicksLeft(enemy.Role,enemy.Kind,enemy.AttackCooldownTicks);
+                if(left==0)continue;
+                enemy.BossWindupTicks=left;enemy.WindupAtCompanion=CompanionIsNearerTarget(enemy,out _);
+            }
         }
         /// <summary>Combat v2: an announced blow aimed at the companion lands only if he is still in reach and in sight.</summary>
         private void StrikeCompanionInReach(MonsterState enemy,long reachMm)

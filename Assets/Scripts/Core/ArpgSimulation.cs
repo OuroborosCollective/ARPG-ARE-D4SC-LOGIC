@@ -108,9 +108,17 @@ namespace AreArpg.Core
         /// <summary>
         /// Combat v2: ticks the creature still stands after its blow (issue #127). Derived from the attack cooldown,
         /// which the worlds save, so the pause comes back with a save instead of living in an unsaved counter.
-        /// Legacy creatures keep moving while their cooldown runs; the value says nothing about them.
+        /// Legacy creatures keep moving while their cooldown runs; the value says nothing about them. The bear and
+        /// the Rattler rest in their own encounters for the whole cooldown, one tick more than an ordinary creature.
         /// </summary>
-        public int RecoveryTicksLeft { get { return BossWindupTicks == 0 ? Math.Max(0, AttackCooldownTicks - 1) : 0; } }
+        public int RecoveryTicksLeft
+        {
+            get
+            {
+                if (BossWindupTicks != 0) return 0;
+                return Kind == 4 || Kind == 5 ? AttackCooldownTicks : Math.Max(0, AttackCooldownTicks - 1);
+            }
+        }
         /// <summary>Combat v2: the running windup is the ember warden's pulse, not a melee swing; false in legacy worlds.</summary>
         public bool PulseWindup;
         /// <summary>Combat v2: the running windup is aimed at the companion, not at the player; false in legacy worlds.</summary>
@@ -648,6 +656,9 @@ namespace AreArpg.Core
                         continue;
                     }
                 }
+                // Combat v2: after his blow a hostile villager stands until his cooldown has run out, the opening to
+                // hit back, as a creature stands through its recovery. One who calmed down goes about his day.
+                if (CombatV2 && hostile && npc.AttackCooldownTicks > 0) { npc.Behavior = NpcBehavior.Attack; continue; }
                 if(StepForgeNpc(npc,distance,hostile)){if(GameOver)break;continue;}
                 if (hostile && distance < FixedMath.Square(14000))
                 {

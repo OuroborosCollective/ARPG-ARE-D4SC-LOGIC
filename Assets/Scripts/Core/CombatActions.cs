@@ -68,12 +68,21 @@ namespace AreArpg.Core
                 default: return 11;
             }
         }
+        /// <summary>
+        /// Warning ticks still to run for a creature whose attack cooldown reads <paramref name="cooldownTicks"/>.
+        /// Announcing a blow sets the cooldown to windup + impact + recovery and both count down together, so a
+        /// cooldown above impact + recovery belongs to a blow that is still announced. The worlds save the cooldown
+        /// only; a blow that was half announced when the world was saved is read back from it.
+        /// </summary>
+        public static int EnemyWindupTicksLeft(MonsterRole role, int kind, int cooldownTicks)
+        { return Math.Max(0, cooldownTicks - 1 - EnemyRecoveryTicks(role, kind)); }
         public const long EnemyImpactReachMm = 2100;
         /// <summary>Hostile villagers announce their blow for the issue's five warning ticks too (owner, 2026-12-03).</summary>
         public const int VillagerWindupTicks = 5;
         /// <summary>
-        /// The villager's pause after his blow, the legacy 15 ticks. An announced blow sets his attack cooldown to
-        /// warning + pause; the village checkpoint saves that cooldown, so a cooldown above the pause is a running warning.
+        /// Ticks from a villager's blow until he acts again, the legacy 15. An announced blow sets his attack cooldown
+        /// to warning + this value; the village checkpoint saves that cooldown, so a cooldown above this value is a
+        /// running warning. Under combat v2 he stands while the rest of it runs: fourteen ticks, acting on the fifteenth.
         /// </summary>
         public const int VillagerRecoveryTicks = 15;
         /// <summary>Tracking speeds of the two authored beasts under combat v2 (issue #127 section 4): 3.9 and 3.6 m/s.</summary>
@@ -89,7 +98,10 @@ namespace AreArpg.Core
             switch (role)
             {
                 case MonsterRole.None: return kind >= 2 ? 230 : kind == 1 ? 280 : 320;
-                case MonsterRole.Melee: return 320;
+                case MonsterRole.Melee:
+                    // The table's melee row is the ork grunt; another family's melee profile keeps its role pace.
+                    if (family == MonsterFamily.Ork) return 320;
+                    break;
                 case MonsterRole.Shield: return 240;
                 case MonsterRole.Ranged:
                     if (family == MonsterFamily.Ork) return 260;
@@ -466,7 +478,26 @@ namespace AreArpg.Core
         {
             if (CombatVersion >= 2) return false;
             CombatVersion = 2;
+            // A legacy creature strikes at once and then waits out a cooldown of up to 17 ticks. Under combat v2 a
+            // cooldown above impact + recovery belongs to a blow that is still announced, so what a legacy world
+            // left behind is cut to the pause after a blow: the creature has struck, it does not strike again out
+            // of an old number.
+            foreach (MonsterState creature in SavedWorldCreatures())
+                creature.AttackCooldownTicks = Math.Min(creature.AttackCooldownTicks,
+                    1 + CombatV2Rules.EnemyRecoveryTicks(creature.Role, creature.Kind));
             return true;
+        }
+
+        /// <summary>Every creature a saved world keeps: the three crypt floors, the forest, the journey's route and caves.</summary>
+        private IEnumerable<MonsterState> SavedWorldCreatures()
+        {
+            for (int depth = 1; depth <= 3; depth++)
+                foreach (MonsterState creature in Dungeon.Floor(depth).Monsters) yield return creature;
+            foreach (MonsterState creature in Woodland.Monsters) yield return creature;
+            if (!Journey.Active) yield break;
+            foreach (MonsterState creature in Journey.Route.Monsters) yield return creature;
+            for (int depth = 1; depth <= Journey.FloorCount; depth++)
+                foreach (MonsterState creature in Journey.CaveFloor(depth).Monsters) yield return creature;
         }
 
         private void SyncCombatSection()

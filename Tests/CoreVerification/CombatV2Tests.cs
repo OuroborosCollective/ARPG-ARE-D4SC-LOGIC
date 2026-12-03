@@ -1068,6 +1068,11 @@ public static class CombatV2Tests
         EnemyTableRow(check, "ork-warrior", () => MonsterCatalog.Spawn("ork.warrior", 1, 0, 0, 1), 1000, 240, 8, 9);
         EnemyTableRow(check, "centaur-archer", () => MonsterCatalog.Spawn("centaur.archer", 1, 0, 0, 1), 5000, 340, 7, 14);
         EnemyTableRow(check, "centaur-charger", () => MonsterCatalog.Spawn("centaur.charger", 1, 0, 0, 1), 1000, 350, 8, 9);
+        // The table names the ork grunt for 3.2 m/s, not every melee profile. Another family's keeps its role pace.
+        var unnamed = MonsterCatalog.Spawn("ork.grunt", 1, 0, 0, 1);
+        check(unnamed.Role == MonsterRole.Melee && unnamed.Family == MonsterFamily.Ork, "combat-v2-table-setup-ork-grunt-is-an-ork-melee-profile");
+        check(CombatV2Rules.EnemyChaseSpeedMmPerTick(MonsterRole.Melee, MonsterFamily.Undead, unnamed.Kind) ==
+            MonsterRoles.SpeedMmPerTick(MonsterRole.Melee, MonsterFamily.Undead), "combat-v2-table-unnamed-melee-family-keeps-its-role-pace");
     }
 
     /// <summary>Owner decision 2026-12-03: hostile villagers get the issue's five warning ticks under combat v2 as well.</summary>
@@ -1115,6 +1120,21 @@ public static class CombatV2Tests
         down.Memory.Health = 0; down.Memory.RecoveryTicks = 50;
         for (int i = 0; i < 8; i++) felled.Step();
         check(felled.PlayerHealth == fhp && down.Behavior == NpcBehavior.Downed, "combat-v2-downed-villager-drops-his-announced-blow");
+        // After his blow the villager stands until his cooldown has run out, the opening to hit back, even when
+        // the player walks away. The rhythm is the legacy one: he acts again fifteen ticks after the blow.
+        var pause = V2World(55, out _);
+        var rester = pause.Npcs[2];
+        rester.Xmm = pause.PlayerXmm + 1000; rester.Zmm = pause.PlayerZmm;
+        pause.InteractNpc(2, NpcAction.Attack);
+        for (int i = 0; i < 6; i++) pause.Step();
+        check(rester.AttackCooldownTicks == CombatV2Rules.VillagerRecoveryTicks, "combat-v2-villager-setup-blow-is-spent");
+        long stayX = rester.Xmm, stayZ = rester.Zmm;
+        pause.SetMoveInput(-10000, 0);
+        bool still = true;
+        for (int i = 0; i < CombatV2Rules.VillagerRecoveryTicks - 1; i++) { pause.Step(); still &= rester.Xmm == stayX && rester.Zmm == stayZ; }
+        check(still, "combat-v2-villager-stands-through-his-pause");
+        pause.Step();
+        check(rester.Xmm != stayX || rester.Zmm != stayZ, "combat-v2-villager-moves-again-after-his-pause");
     }
 
     /// <summary>Issue #127 section 4: the bear tracks at 3.9 m/s (8/1/16), the Rattler at 3.6 m/s (10/1/14), under combat v2.</summary>
@@ -1135,6 +1155,8 @@ public static class CombatV2Tests
             r.StrikeX = 9000; r.StrikeZ = 8000; m.BossWindupTicks = 1; m.AttackCooldownTicks = 0;
             den.Step();
             check(m.BossWindupTicks == 0 && m.AttackCooldownTicks == 14, "combat-v2-table-rattler-setup-swing-is-spent-" + v2);
+            // The Rattler's encounter rests for its whole cooldown, one tick more than an ordinary creature's.
+            if (v2) check(m.RecoveryTicksLeft == 14, "combat-v2-table-rattler-reports-its-whole-pause");
             long restX = m.Xmm, restZ = m.Zmm;
             bool rested = true;
             for (int i = 0; i < 14; i++) { den.Step(); rested &= m.Xmm == restX && m.Zmm == restZ; }
@@ -1171,7 +1193,8 @@ public static class CombatV2Tests
         }
         road.SetMoveInput(0, 0);
         stoodAfterSwipe = bear.BossWindupTicks > 0;
-        while (bear.BossWindupTicks > 0) road.Step();
+        for (int i = 0; i < 20 && bear.BossWindupTicks > 0; i++) road.Step();
+        if (bear.BossWindupTicks > 0) throw new Exception("The bear's swipe did not resolve");
         long restX = bear.Xmm, restZ = bear.Zmm;
         for (int i = 0; i < 16; i++) { road.Step(); stoodAfterSwipe &= bear.Xmm == restX && bear.Zmm == restZ; }
         return fastest;
@@ -1298,7 +1321,8 @@ public static class CombatV2Tests
         int id = creature.Id;
         crypt.Step();
         check(creature.BossWindupTicks > 0, "combat-v2-save-setup-creature-announces-in-the-crypt");
-        while (creature.BossWindupTicks > 0) crypt.Step();
+        for (int i = 0; i < 20 && creature.BossWindupTicks > 0; i++) crypt.Step();
+        check(creature.BossWindupTicks == 0, "combat-v2-save-setup-creature-spends-its-blow");
         // The blow is spent; the creature now stands through its recovery. Save and load right here.
         var loaded = CryptDungeonTests.Reload(crypt);
         check(loaded.CombatV2, "combat-v2-save-setup-loaded-world-keeps-combat-v2");
@@ -1315,6 +1339,44 @@ public static class CombatV2Tests
         for (int kind = 0; kind <= 3; kind++)
             fits &= CombatV2Rules.EnemyWindupTicks(MonsterRole.None, kind) + 1 + CombatV2Rules.EnemyRecoveryTicks(MonsterRole.None, kind) <= 17;
         check(fits, "combat-v2-legacy-swing-fits-the-cooldown-a-save-accepts");
+
+        // A save taken while the blow is still announced brings the blow back as well. While a swing is announced
+        // the saved cooldown and the warning count down together, so the warning is read back from the cooldown.
+        var winding = CryptDungeonTests.Enter();
+        winding.Progression.UseCombatV2();
+        var swinger = winding.Monsters[0];
+        swinger.Xmm = swinger.PreviousXmm = winding.PlayerXmm + 1000; swinger.Zmm = swinger.PreviousZmm = winding.PlayerZmm;
+        swinger.AttackCooldownTicks = 0;
+        winding.Step();
+        winding.Step();
+        int left = swinger.BossWindupTicks;
+        check(left == CombatV2Rules.EnemyWindupTicks(MonsterRole.None, swinger.Kind) - 1, "combat-v2-save-setup-one-tick-into-the-creature-warning");
+        var resumed = CryptDungeonTests.Reload(winding);
+        var again = resumed.Monsters.Find(m => m.Id == swinger.Id);
+        check(again.BossWindupTicks == left, "combat-v2-announced-blow-survives-save-and-load");
+        int resumedHp = resumed.PlayerHealth;
+        for (int i = 0; i < left - 1; i++) resumed.Step();
+        check(resumed.PlayerHealth == resumedHp, "combat-v2-loaded-creature-keeps-warning-until-the-blow-is-due");
+        resumed.Step();
+        check(resumed.PlayerHealth < resumedHp, "combat-v2-loaded-creature-lands-the-saved-blow-on-its-tick");
+
+        // A legacy save holds plain cooldowns: up to 17 ticks after a blow that already landed. Switching that
+        // character to combat v2 must not read such a number as a blow that is still to come.
+        var legacyCrypt = CryptDungeonTests.Enter();
+        var struck = legacyCrypt.Monsters[0];
+        struck.Xmm = struck.PreviousXmm = legacyCrypt.PlayerXmm + 1000; struck.Zmm = struck.PreviousZmm = legacyCrypt.PlayerZmm;
+        struck.AttackCooldownTicks = 0;
+        int legacyHp = legacyCrypt.PlayerHealth;
+        legacyCrypt.Step();
+        check(!legacyCrypt.CombatV2 && legacyCrypt.PlayerHealth < legacyHp && struck.AttackCooldownTicks >= 12,
+            "combat-v2-save-setup-legacy-creature-struck-at-once");
+        if (!CharacterProgression.TryLoad(legacyCrypt.Progression.SaveString(), out var migrated)) throw new Exception("Legacy dungeon save rejected");
+        check(migrated.UseCombatV2(), "combat-v2-save-setup-legacy-save-switches-to-combat-v2");
+        var afterSwitch = new ArenaSimulation(123, migrated, 1, LootCatalog.Version1);
+        var rested = afterSwitch.Monsters.Find(m => m.Id == struck.Id);
+        check(rested.BossWindupTicks == 0, "combat-v2-switched-legacy-cooldown-is-not-an-announced-blow");
+        check(rested.AttackCooldownTicks > 0 && rested.RecoveryTicksLeft <= CombatV2Rules.EnemyRecoveryTicks(MonsterRole.None, rested.Kind),
+            "combat-v2-switched-legacy-cooldown-is-at-most-one-recovery-pause");
     }
 
     /// <summary>
@@ -1451,8 +1513,8 @@ public static class CombatV2Tests
         check(pulsing.BossWindupTicks == 8 && pulse.PulseAnnounced(pulsing), "combat-v2-warden-pulse-is-announced-as-a-pulse");
         var legacy = WardenAnnounces(false, true, out var old);
         check(old.BossWindupTicks == 8 && legacy.PulseAnnounced(old), "combat-v2-legacy-warden-warning-stays-a-pulse");
-        while (pulsing.BossWindupTicks > 0) pulse.Step();
-        check(!pulse.PulseAnnounced(pulsing), "combat-v2-no-pulse-is-announced-once-it-has-resolved");
+        for (int i = 0; i < 8; i++) pulse.Step();
+        check(pulsing.BossWindupTicks == 0 && !pulse.PulseAnnounced(pulsing), "combat-v2-no-pulse-is-announced-once-it-has-resolved");
 
         // A blow announced at the companion is aimed at the companion, one at the player at the player.
         var fight = CompanionFight(true, 1000, out var companion, out var ghoul);
