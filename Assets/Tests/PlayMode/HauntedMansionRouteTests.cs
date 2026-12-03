@@ -30,6 +30,17 @@ namespace AreArpg.PlayMode.Tests
         private bool Gate() => (bool)typeof(ArenaRuntime).GetMethod("QueueResourceLand", Hidden).Invoke(_runtime, null);
         private ResourceLandExpedition Land => Field<ResourceLandExpedition>("_resourceLand");
 
+        /// <summary>
+        /// The route is written when the hero rests, not on every step. Give the runtime its quiet frames: the
+        /// route gets written, and the picture settles on the tick's position.
+        /// </summary>
+        private IEnumerator Rest()
+        {
+            for (int i = 0; i < 120 && Field<bool>("_resourceUnsaved"); i++) yield return null;
+            Assert.IsFalse(Field<bool>("_resourceUnsaved"), "A resting hero's route is written to storage.");
+            yield return new WaitForSeconds(.25f);
+        }
+
         [OneTimeSetUp]
         public void RequireProvisionedMansion() => ResourceLandPlayTests.RequireWildwood();
 
@@ -186,12 +197,138 @@ namespace AreArpg.PlayMode.Tests
             Assert.IsTrue(importer.flipGreenChannel, "The original Unreal tangent-space Y is converted exactly once on import.");
         }
 
+        private static void AssertUsableTangents(Mesh mesh)
+        {
+            Assert.IsNotNull(mesh);
+            Assert.IsTrue(mesh.HasVertexAttribute(UnityEngine.Rendering.VertexAttribute.Tangent));
+            var tangents = mesh.tangents;
+            Assert.AreEqual(mesh.vertexCount, tangents.Length, "Every mesh vertex needs one tangent.");
+            var referenced = Enumerable.Range(0, mesh.subMeshCount)
+                .SelectMany(i => mesh.GetIndices(i)).Distinct().ToArray();
+            int unusable = referenced.Count(i =>
+                i < 0 || i >= tangents.Length ||
+                new Vector3(tangents[i].x, tangents[i].y, tangents[i].z).sqrMagnitude <= 0.000001f);
+            Assert.AreEqual(0, unusable,
+                "The imported tangent channel exists but contains zero vectors; tangent-space normal maps cannot shade this mesh.");
+        }
+
         [Test]
         public void BothBrickSlotsBindTheAcquiredNormalMap()
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/PrivateArt/Ressourcenland/Mansion/Mansion_Eingang.prefab");
             Assert.IsNotNull(prefab);
             AssertBrickNormals(prefab.GetComponent<MeshRenderer>());
+            AssertUsableTangents(prefab.GetComponent<MeshFilter>().sharedMesh);
+        }
+
+        private static int CountChanged(Color32[] before, Color32[] after, int threshold)
+        {
+            Assert.AreEqual(before.Length, after.Length);
+            int changed = 0;
+            for (int i = 0; i < before.Length; i++)
+                if (Mathf.Abs(before[i].r - after[i].r) + Mathf.Abs(before[i].g - after[i].g) +
+                    Mathf.Abs(before[i].b - after[i].b) > threshold) changed++;
+            return changed;
+        }
+
+        [UnityTest]
+        public IEnumerator BrickNormalShaderAffectsLitQuad()
+        {
+            const string materialPath = "Assets/PrivateArt/Ressourcenland/Mansion/Materialien/MI_Bricks_External_Wall.mat";
+            var source = AssetDatabase.LoadAssetAtPath<Material>(materialPath);
+            Assert.IsNotNull(source);
+            var originalNormal = source.GetTexture("_BumpMap");
+            Assert.IsNotNull(originalNormal);
+            TestContext.WriteLine("Pipeline: " +
+                (UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline
+                    ? UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline.GetType().FullName
+                    : "built-in"));
+            TestContext.WriteLine("Source shader=" + source.shader.name + " supported=" + source.shader.isSupported +
+                " passes=" + source.passCount + " normalKeyword=" + source.IsKeywordEnabled("_NORMALMAP") +
+                " keywords=" + string.Join(",", source.shaderKeywords));
+
+            var oldSun = RenderSettings.sun;
+            var oldAmbientMode = RenderSettings.ambientMode;
+            var oldAmbientLight = RenderSettings.ambientLight;
+            var quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            var cameraObject = new GameObject("QA brick normal camera");
+            var lightObject = new GameObject("QA brick normal sun");
+            var material = new Material(source);
+            var flat = new Texture2D(8, 8, TextureFormat.RGBA32, false, true);
+            var strong = new Texture2D(8, 8, TextureFormat.RGBA32, false, true);
+            try
+            {
+                quad.name = "QA brick normal quad";
+                quad.transform.position = Vector3.zero;
+                var quadRenderer = quad.GetComponent<MeshRenderer>();
+                quadRenderer.sharedMaterial = material;
+
+                var camera = cameraObject.AddComponent<Camera>();
+                camera.clearFlags = CameraClearFlags.SolidColor;
+                camera.backgroundColor = new Color(0.08f, 0.08f, 0.08f, 1f);
+                camera.orthographic = true;
+                camera.orthographicSize = 0.65f;
+                camera.nearClipPlane = 0.1f;
+                camera.farClipPlane = 20f;
+                camera.transform.position = new Vector3(0f, 0f, -3f);
+                camera.transform.rotation = Quaternion.identity;
+
+                var light = lightObject.AddComponent<Light>();
+                light.type = LightType.Directional;
+                light.intensity = 2f;
+                light.shadows = LightShadows.None;
+                light.transform.rotation = Quaternion.Euler(25f, 35f, 0f);
+                RenderSettings.sun = light;
+                RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+                RenderSettings.ambientLight = new Color(0.03f, 0.03f, 0.03f, 1f);
+
+                var flatPixels = Enumerable.Repeat(new Color32(128, 128, 255, 255), 64).ToArray();
+                var strongPixels = new Color32[64];
+                for (int i = 0; i < strongPixels.Length; i++)
+                    strongPixels[i] = ((i + i / 8) & 1) == 0
+                        ? new Color32(255, 128, 255, 255)
+                        : new Color32(0, 128, 255, 255);
+                flat.SetPixels32(flatPixels); flat.Apply(false, false);
+                strong.SetPixels32(strongPixels); strong.Apply(false, false);
+
+                material.EnableKeyword("_NORMALMAP");
+                material.SetFloat("_BumpScale", 1f);
+                material.SetTexture("_BumpMap", flat);
+                yield return null;
+                var flatView = Photograph(camera, "shaderdiagnose-normal-flach");
+
+                material.SetTexture("_BumpMap", strong);
+                yield return null;
+                var strongView = Photograph(camera, "shaderdiagnose-normal-extrem");
+
+                material.SetTexture("_BumpMap", originalNormal);
+                material.SetFloat("_BumpScale", 8f);
+                yield return null;
+                var importedView = Photograph(camera, "shaderdiagnose-normal-original");
+
+                int syntheticChanged = CountChanged(flatView, strongView, 8);
+                int importedChanged = CountChanged(flatView, importedView, 8);
+                TestContext.WriteLine("Runtime normal keyword=" + material.IsKeywordEnabled("_NORMALMAP") +
+                    " keywords=" + string.Join(",", material.shaderKeywords) +
+                    " syntheticChanged=" + syntheticChanged + "/" + flatView.Length +
+                    " importedChanged=" + importedChanged + "/" + flatView.Length);
+                Assert.Greater(syntheticChanged, 40,
+                    "URP/Lit must visibly evaluate an extreme tangent-space normal on the neutral quad.");
+                Assert.Greater(importedChanged, 40,
+                    "The acquired brick normal must visibly affect the neutral URP/Lit quad.");
+            }
+            finally
+            {
+                RenderSettings.sun = oldSun;
+                RenderSettings.ambientMode = oldAmbientMode;
+                RenderSettings.ambientLight = oldAmbientLight;
+                Object.Destroy(quad);
+                Object.Destroy(cameraObject);
+                Object.Destroy(lightObject);
+                Object.Destroy(material);
+                Object.Destroy(flat);
+                Object.Destroy(strong);
+            }
         }
 
         private void CheckMansionView()
@@ -205,6 +342,8 @@ namespace AreArpg.PlayMode.Tests
             Assert.AreEqual(1772, mesh.vertexCount);
             Assert.AreEqual(5, mesh.subMeshCount);
             Assert.IsTrue(mesh.HasVertexAttribute(UnityEngine.Rendering.VertexAttribute.Normal));
+            Assert.IsTrue(mesh.HasVertexAttribute(UnityEngine.Rendering.VertexAttribute.Tangent));
+            AssertUsableTangents(mesh);
             Assert.IsTrue(mesh.HasVertexAttribute(UnityEngine.Rendering.VertexAttribute.TexCoord0));
             Assert.IsTrue(mesh.HasVertexAttribute(UnityEngine.Rendering.VertexAttribute.TexCoord1));
             Assert.IsTrue(renderer.enabled && renderer.bounds.size.sqrMagnitude > 1);
@@ -225,28 +364,92 @@ namespace AreArpg.PlayMode.Tests
                 camera.transform.LookAt(renderer.bounds.center);
                 var after = Photograph(camera, "vorplatz-augensicht");
                 var original = renderer.sharedMaterials;
+                var slotPixels = new int[original.Length];
+                for (int slot = 0; slot < original.Length; slot++)
+                {
+                    var highlighted = (Material[])original.Clone();
+                    try
+                    {
+                        highlighted[slot] = new Material(original[slot]);
+                        highlighted[slot].SetTexture("_BaseMap", null);
+                        highlighted[slot].SetColor("_BaseColor", Color.magenta);
+                        highlighted[slot].SetColor("_Color", Color.magenta);
+                        highlighted[slot].EnableKeyword("_EMISSION");
+                        highlighted[slot].SetColor("_EmissionColor", Color.magenta * 8f);
+                        renderer.sharedMaterials = highlighted;
+                        var slotView = Photograph(camera, "vorplatz-materialslot-" + slot);
+                        for (int i = 0; i < after.Length; i++)
+                            if (Mathf.Abs(after[i].r - slotView[i].r) + Mathf.Abs(after[i].g - slotView[i].g) +
+                                Mathf.Abs(after[i].b - slotView[i].b) > 24) slotPixels[slot]++;
+                        TestContext.WriteLine("Material slot " + slot + " (" + original[slot].name + ") visible pixels: " +
+                            slotPixels[slot] + " / " + after.Length);
+                    }
+                    finally
+                    {
+                        renderer.sharedMaterials = original;
+                        if (highlighted[slot] != original[slot]) Object.Destroy(highlighted[slot]);
+                    }
+                }
+                Assert.IsTrue(slotPixels.Any(p => p > 40), "At least one material slot must affect the visible entrance.");
+                int visibleBrickPixels = 0;
+                for (int i = 0; i < original.Length; i++)
+                    if (original[i].name.StartsWith("MI_Bricks_External_", System.StringComparison.Ordinal))
+                        visibleBrickPixels += slotPixels[i];
+                TestContext.WriteLine("Visible brick-slot pixels: " + visibleBrickPixels);
+                Assert.Greater(visibleBrickPixels, 40, "A brick material slot must be visible from the verified entrance view.");
+
+                var lights = Object.FindObjectsByType<Light>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+                foreach (var light in lights)
+                    TestContext.WriteLine("Runtime light " + light.name + ": type=" + light.type +
+                        ", enabled=" + light.enabled + ", active=" + light.gameObject.activeInHierarchy +
+                        ", intensity=" + light.intensity + ", forward=" + light.transform.forward +
+                        ", cullingMask=" + light.cullingMask + ", renderingLayerMask=" + light.renderingLayerMask);
+                TestContext.WriteLine("RenderSettings.sun=" + (RenderSettings.sun ? RenderSettings.sun.name : "<null>"));
+
                 var comparison = (Material[])original.Clone();
+                GameObject diagnosticSun = null;
                 try
                 {
                     for (int i = 0; i < original.Length; i++)
                     {
                         if (!original[i].name.StartsWith("MI_Bricks_External_", System.StringComparison.Ordinal)) continue;
                         comparison[i] = new Material(original[i]);
-                        comparison[i].SetTexture("_BumpMap", null);
-                        comparison[i].DisableKeyword("_NORMALMAP");
+                        comparison[i].SetFloat("_BumpScale", 0f);
                     }
                     renderer.sharedMaterials = comparison;
-                    var withoutBrickNormals = Photograph(camera, "vorplatz-ohne-ziegelnormalen");
+                    var flatBrickNormals = Photograph(camera, "vorplatz-ziegelnormalen-staerke0");
                     int shaded = 0;
                     for (int i = 0; i < after.Length; i++)
-                        if (Mathf.Abs(after[i].r - withoutBrickNormals[i].r) + Mathf.Abs(after[i].g - withoutBrickNormals[i].g) +
-                            Mathf.Abs(after[i].b - withoutBrickNormals[i].b) > 4) shaded++;
-                    TestContext.WriteLine("Brick normal-map shading pixels: " + shaded + " / " + after.Length);
+                        if (Mathf.Abs(after[i].r - flatBrickNormals[i].r) + Mathf.Abs(after[i].g - flatBrickNormals[i].g) +
+                            Mathf.Abs(after[i].b - flatBrickNormals[i].b) > 4) shaded++;
+                    TestContext.WriteLine("Brick normal-map strength 1 versus 0 pixels: " + shaded + " / " + after.Length);
+
+                    diagnosticSun = new GameObject("MOB-001 Diagnostic Sun");
+                    var testLight = diagnosticSun.AddComponent<Light>();
+                    testLight.type = LightType.Directional;
+                    testLight.intensity = 2f;
+                    testLight.color = Color.white;
+                    testLight.shadows = LightShadows.None;
+                    diagnosticSun.transform.rotation = Quaternion.Euler(38f, 142f, 0f);
+
+                    var diagnosticFlat = Photograph(camera, "vorplatz-diagnosesonne-normalen0");
+                    for (int i = 0; i < comparison.Length; i++)
+                        if (comparison[i] != original[i]) comparison[i].SetFloat("_BumpScale", 8f);
+                    renderer.sharedMaterials = comparison;
+                    var diagnosticStrong = Photograph(camera, "vorplatz-diagnosesonne-normalen8");
+                    int diagnosticShaded = 0;
+                    for (int i = 0; i < diagnosticFlat.Length; i++)
+                        if (Mathf.Abs(diagnosticStrong[i].r - diagnosticFlat[i].r) +
+                            Mathf.Abs(diagnosticStrong[i].g - diagnosticFlat[i].g) +
+                            Mathf.Abs(diagnosticStrong[i].b - diagnosticFlat[i].b) > 4) diagnosticShaded++;
+                    TestContext.WriteLine("Diagnostic sun brick-normal strength 8 versus 0 pixels: " +
+                        diagnosticShaded + " / " + after.Length);
                     Assert.Greater(shaded, 40, "The original brick normals must affect the visible entrance.");
                 }
                 finally
                 {
                     renderer.sharedMaterials = original;
+                    if (diagnosticSun) Object.Destroy(diagnosticSun);
                     for (int i = 0; i < comparison.Length; i++) if (comparison[i] != original[i]) Object.Destroy(comparison[i]);
                 }
                 renderer.enabled = false;
@@ -299,6 +502,10 @@ namespace AreArpg.PlayMode.Tests
             StepLand(-8553, -10000); StepLand(1701, 10000);
             Assert.AreEqual(447723, Land.Xmm); Assert.AreEqual(549880, Land.Zmm); Assert.AreEqual(64211, Land.Ymm);
             Assert.IsFalse(Land.CanStand(452968, 559225), "The Mansion building stays solid.");
+            string walking = PlayerPrefs.GetString(Slot);
+            Assert.IsTrue(CharacterProgression.TryLoad(walking, out _));
+            Assert.AreNotEqual(_runtime.Simulation.Progression.SaveString(), walking, "Steps alone do not write storage.");
+            yield return Rest();
             Assert.IsTrue(Gate());
             Assert.IsFalse(Gate());
             for (int i = 0; i < 180 && !Token().Contains("|mansion|"); i++) yield return null;
@@ -306,7 +513,7 @@ namespace AreArpg.PlayMode.Tests
             yield return null;
             CheckMansionView();
             for (int i = 0; i < 5; i++) StepLand(0, 10000);
-            yield return null;
+            yield return Rest();
             Assert.That(Token(), Does.EndWith("|mansion|447723|552980"));
             Assert.IsFalse(Gate(), "Inside the forecourt the gate can only be used at its physical opening.");
             for (int i = 0; i < 3; i++) StepLand(0, 10000);
@@ -317,7 +524,7 @@ namespace AreArpg.PlayMode.Tests
             Assert.AreEqual(wallPrimary, PlayerPrefs.GetString(Slot));
             Assert.AreEqual(wallBackup, PlayerPrefs.GetString(Keys[1]), "A rejected movement cannot rotate the backup.");
             for (int i = 0; i < 3; i++) StepLand(0, -10000);
-            yield return null;
+            yield return Rest();
             long x = Land.Xmm, y = Land.Ymm, z = Land.Zmm;
             var hero = Field<Transform>("_hero").position;
             string inside = PlayerPrefs.GetString(Slot);
@@ -337,6 +544,7 @@ namespace AreArpg.PlayMode.Tests
             Assert.IsFalse(Gate());
             for (int i = 0; i < 5; i++) StepLand(0, -10000);
             Assert.AreEqual(447723, Land.Xmm); Assert.AreEqual(549880, Land.Zmm);
+            yield return Rest();
             Assert.IsTrue(Gate());
             for (int i = 0; i < 180 && !Token().Contains("|wildwood|"); i++) yield return null;
             Assert.That(Token(), Does.EndWith("|wildwood|447723|549880"));

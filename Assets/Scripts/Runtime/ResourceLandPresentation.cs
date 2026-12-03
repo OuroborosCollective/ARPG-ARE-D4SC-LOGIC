@@ -20,6 +20,11 @@ namespace AreArpg.UnityClient
         private Quaternion _resourceDepartureRotation;
         private bool _resourceRequested, _resourceBusy, _resourceSunWasEnabled, _resourceHudWasEnabled;
         private float _resourceAccumulator, _resourceFarPlane;
+        // The route in memory is always current. It is written to storage at fixed points, never while walking:
+        // writing PlayerPrefs stalls a frame, and ten writes a second made the walk stutter.
+        private bool _resourceUnsaved;
+        // Where the hero stood one tick ago, so the picture can glide between two ticks instead of jumping.
+        private long _resourcePreviousXmm, _resourcePreviousZmm, _resourcePreviousYmm;
         private Transform _resourceSign, _mansionEntrance;
         private bool? _mansionRequest;
         private readonly ArenaHudTouchCapture _resourceTouch = new ArenaHudTouchCapture();
@@ -116,7 +121,6 @@ namespace AreArpg.UnityClient
             if (_resourceTouch.IsCaptured && !fingerPresent) _resourceTouch.Reset();
             if (_scriptedMove.HasValue) { x = _scriptedMove.Value.x; z = _scriptedMove.Value.z; }
             else CameraRelativeMove(ref x, ref z);
-            long previousX = _resourceLand.Xmm, previousZ = _resourceLand.Zmm;
             _resourceAccumulator += Mathf.Min(Time.deltaTime, .25f);
             for (int i = 0; i < CatchUpLimit && _resourceAccumulator >= TickSeconds; i++)
             {
@@ -124,14 +128,18 @@ namespace AreArpg.UnityClient
                 StepResourceLand(x, z);
                 if (_storageFault) break;
             }
+            // The hero has come to rest: the first quiet frame writes the stretch he just walked.
+            if (_resourceUnsaved && x == 0 && z == 0 && !_storageFault) SaveCharacter();
             ShowResourceLandHero();
-            AnimateActor(_hero, _resourceLand.Xmm - previousX, _resourceLand.Zmm - previousZ);
+            // The step of the last tick, not of this frame: the walk cycle holds between two ticks.
+            AnimateActor(_hero, _resourceLand.Xmm - _resourcePreviousXmm, _resourceLand.Zmm - _resourcePreviousZmm);
             return true;
         }
 
         private void StepResourceLand(long x, long z)
         {
             bool phaseChanged = false;
+            _resourcePreviousXmm = _resourceLand.Xmm; _resourcePreviousZmm = _resourceLand.Zmm; _resourcePreviousYmm = _resourceLand.Ymm;
             if (_mansionRequest.HasValue)
             {
                 bool enter = _mansionRequest.Value;
@@ -139,7 +147,10 @@ namespace AreArpg.UnityClient
                 if (_mansionEntrance != null) phaseChanged = _resourceLand.TrySetMansion(enter);
             }
             bool moved = _resourceLand.TryMove(x, z, _game.Progression.MoveSpeedBp);
-            if (phaseChanged || moved) SaveCharacter();
+            // Entering or leaving the forecourt is a fixed point and is written at once. A step only marks the
+            // route as unsaved; it is written when the hero rests, when the app pauses or quits, and on the way home.
+            if (phaseChanged) SaveCharacter();
+            else if (moved) _resourceUnsaved = true;
         }
 
         private IEnumerator EnterResourceLand()
@@ -244,6 +255,7 @@ namespace AreArpg.UnityClient
             _resourceTouch.Reset();
             _resourceAccumulator = 0f;
             _resourceLand = layout;
+            _resourcePreviousXmm = layout.Xmm; _resourcePreviousZmm = layout.Zmm; _resourcePreviousYmm = layout.Ymm;
             if (!resuming) SaveCharacter();
             ShowResourceLandHero();
             _hero.rotation = Quaternion.Euler(0, 90, 0);
@@ -253,8 +265,12 @@ namespace AreArpg.UnityClient
 
         private void ShowResourceLandHero()
         {
-            _hero.position = ResourceLandOffset + new Vector3(_resourceLand.Xmm * .001f,
-                1.05f + _resourceLand.Ymm * .001f, _resourceLand.Zmm * .001f);
+            // Between two ticks the hero glides from where he stood to where he stands, as in the village.
+            float alpha = Mathf.Clamp01(_resourceAccumulator / TickSeconds);
+            _hero.position = ResourceLandOffset + new Vector3(
+                Mathf.Lerp(_resourcePreviousXmm, _resourceLand.Xmm, alpha) * .001f,
+                1.05f + Mathf.Lerp(_resourcePreviousYmm, _resourceLand.Ymm, alpha) * .001f,
+                Mathf.Lerp(_resourcePreviousZmm, _resourceLand.Zmm, alpha) * .001f);
         }
 
         private IEnumerator ReturnFromResourceLand()

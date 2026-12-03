@@ -170,6 +170,10 @@ namespace AreArpg.PlayMode.Tests
                 scripted.SetValue(runtime, (10000L, 0L));
                 while (Time.realtimeSinceStartup < deadline && excursion.Xmm < 5600) yield return null;
                 scripted.SetValue(runtime, null);
+                // The route is written when the hero rests, not on every step; the picture settles with it.
+                for (int i = 0; i < 120 && (bool)Read(runtime, "_resourceUnsaved"); i++) yield return null;
+                Assert.IsFalse((bool)Read(runtime, "_resourceUnsaved"), "A resting hero's route is written to storage.");
+                yield return new WaitForSeconds(.25f);
                 Assert.Greater(excursion.Xmm, 5400);
                 Assert.Greater(hero.position.x, before.x + .6f);
                 Assert.AreEqual(1.05f + excursion.Ymm * .001f, hero.position.y, .003f);

@@ -193,6 +193,8 @@ namespace AreArpg.UnityClient
         private void SaveCharacter()
         {
             if (_game != null) SaveCharacter(_game.Progression);
+            // Whatever asked for it, this wrote the current Wildwood route too.
+            _resourceUnsaved = false;
         }
 
         /// <summary>Verify the stored checkpoint before permitting a world transition.</summary>
