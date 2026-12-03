@@ -90,17 +90,24 @@ jobs:
           image_id="$(cat "$evidence_dir/image-id.txt")"
           # This preparation container has network access and makes no offline attestation.
           # The declared checks below still execute their exact project.yaml commands.
+          restore_status=0
           docker run --rm --read-only --cap-drop ALL --security-opt no-new-privileges \
             --user "$(id -u):$(id -g)" --workdir /work \
             --tmpfs /tmp:rw,noexec,nosuid,size=256m \
+            -e XDG_RUNTIME_DIR=/tmp/ashen-runtime \
             -e DOTNET_CLI_HOME=/tmp/ashen-dotnet -e DOTNET_CLI_TELEMETRY_OPTOUT=1 \
             -e DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE=true \
             -e NUGET_PACKAGES=/dependencies/nuget -e NUGET_HTTP_CACHE_PATH=/tmp/nuget-http \
             -v "$GITHUB_WORKSPACE:/work:ro" \
             -v "$work_dir/obj:/work/Tests/CoreVerification/obj:rw" \
             -v "$work_dir/nuget:/dependencies/nuget:rw" \
-            "$image_id" dotnet restore Tests/CoreVerification/CoreVerification.csproj \
-            > "$evidence_dir/restore.stdout.txt" 2> "$evidence_dir/restore.stderr.txt"
+            "$image_id" sh -c 'mkdir -m 700 "$XDG_RUNTIME_DIR" && exec dotnet restore Tests/CoreVerification/CoreVerification.csproj' \
+            > "$evidence_dir/restore.stdout.txt" 2> "$evidence_dir/restore.stderr.txt" || restore_status=$?
+          if [ "$restore_status" -ne 0 ]; then
+            cat "$evidence_dir/restore.stdout.txt"
+            cat "$evidence_dir/restore.stderr.txt" >&2
+            exit "$restore_status"
+          fi
           test -f "$work_dir/obj/project.assets.json"
           test -z "$(find "$work_dir/bin" -mindepth 1 -print -quit)"
           git diff --exit-code
@@ -154,6 +161,13 @@ jobs:
             receipt.addresses=os.networkInterfaces();
             if (JSON.stringify(receipt.interfaces)!=='["lo"]') throw new Error('Unexpected non-loopback interface');
             if (process.env.CODEX_SDLC_NETWORK_POLICY!=='disabled') throw new Error('Missing enforcing-harness attestation');
+            // .NET 8.0.32+ stores user-scoped mutexes here; the image home stays read-only.
+            const runtimeDirectory='/tmp/ashen-runtime';
+            if (process.env.XDG_RUNTIME_DIR!==runtimeDirectory) throw new Error('Unexpected .NET mutex directory');
+            fs.mkdirSync(runtimeDirectory,{mode:0o700});
+            const runtimeDirectoryStat=fs.statSync(runtimeDirectory);
+            if (runtimeDirectoryStat.uid!==process.getuid() || (runtimeDirectoryStat.mode & 0o777)!==0o700) throw new Error('Runtime directory must be private and user-owned');
+            receipt.runtimeDirectory={path:runtimeDirectory,uid:runtimeDirectoryStat.uid,mode:'0700'};
             receipt.nodeVersion=process.version;
             receipt.dotnetVersion=execFileSync('dotnet',['--version'],{cwd:'/work',encoding:'utf8'}).trim();
             receipt.pythonVersion=execFileSync('python3',['--version'],{encoding:'utf8'}).trim();
@@ -264,6 +278,7 @@ jobs:
             --tmpfs /tmp:rw,noexec,nosuid,size=256m \
             -e CODEX_SDLC_NETWORK_POLICY=disabled -e GIT_OPTIONAL_LOCKS=0 \
             -e PYTHONDONTWRITEBYTECODE=1 \
+            -e XDG_RUNTIME_DIR=/tmp/ashen-runtime \
             -e DOTNET_CLI_HOME=/tmp/ashen-dotnet -e DOTNET_CLI_TELEMETRY_OPTOUT=1 \
             -e DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE=true \
             -e NUGET_PACKAGES=/dependencies/nuget -e NUGET_HTTP_CACHE_PATH=/tmp/nuget-http \
