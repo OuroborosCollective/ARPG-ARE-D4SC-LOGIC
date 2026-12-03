@@ -216,6 +216,107 @@ class WindowsArtifactTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             steam.pack_candidate(self.candidate, SHA, self.candidate / "player/bad.zip")
 
+    def test_exact_unity_directstorage_dlls_are_retained_and_checked_as_x64(self):
+        for name in ("dstorage.dll", "dstoragecore.dll"):
+            path = self.candidate / "player" / name
+            path.write_bytes(pe_fixture(0x14c))
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "PE|x64"):
+                steam.seal_candidate(self.candidate, SHA)
+            path.write_bytes(pe_fixture())
+        manifest = steam.seal_candidate(self.candidate, SHA)
+        self.assertTrue({"dstorage.dll", "dstoragecore.dll"} <= {row["path"] for row in manifest["files"]})
+        output = self.root / "directstorage-fixture.zip"
+        steam.pack_candidate(self.candidate, SHA, output)
+        with zipfile.ZipFile(output) as bundle:
+            for name in ("dstorage.dll", "dstoragecore.dll"):
+                self.assertEqual(pe_fixture(), bundle.read(name))
+
+    def diagnostic_fixture(self):
+        backup = self.candidate / "player/AshenCrypt_BackUpThisFolder_ButDontShipItWithYourGame"
+        (backup / "x86_64").mkdir(parents=True)
+        (backup / "x86_64/lib_burst_generated.txt").write_bytes(b"DIAGNOSTIC FIXTURE - NEVER SHIP\n")
+        (backup / "empty-directory").mkdir()
+        return backup
+
+    def test_explicit_stage_preserves_diagnostics_and_binds_before_after_hashes(self):
+        original_report = (self.candidate / "build-report.json").read_bytes()
+        before = steam.player_inventory(self.candidate / "player")
+        backup = self.diagnostic_fixture()
+        with self.assertRaises(ValueError):
+            steam.seal_candidate(self.candidate, SHA)
+        result = steam.stage_candidate(self.candidate, SHA)
+        retained = self.candidate / "nonshipping" / backup.name
+        self.assertFalse(backup.exists())
+        self.assertEqual(b"DIAGNOSTIC FIXTURE - NEVER SHIP\n", (retained / "x86_64/lib_burst_generated.txt").read_bytes())
+        self.assertTrue((retained / "empty-directory").is_dir())
+        self.assertEqual(before, steam.player_inventory(self.candidate / "player"))
+        self.assertEqual(original_report, (self.candidate / "build-report.json").read_bytes())
+        self.assertEqual(result["shippingBeforeSha256"], result["shippingAfterSha256"])
+        self.assertEqual(result["backupBeforeSha256"], result["backupAfterSha256"])
+        self.assertEqual(hashlib.sha256(Path(steam.__file__).read_bytes()).hexdigest(), result["packager"]["scriptSha256"])
+        self.assertFalse(result["runtimeVerified"])
+        self.assertEqual(result, steam.stage_candidate(self.candidate, SHA))
+        manifest = steam.seal_candidate(self.candidate, SHA)
+        self.assertEqual(steam.sha256_file(self.candidate / "staging-report.json"), manifest["stagingReportSha256"])
+        with self.assertRaisesRegex(ValueError, "sealed"):
+            steam.stage_candidate(self.candidate, SHA)
+        output = self.root / "staged-fixture.zip"
+        steam.pack_candidate(self.candidate, SHA, output)
+        with zipfile.ZipFile(output) as bundle:
+            self.assertIn("evidence/staging-report.json", bundle.namelist())
+            self.assertIn("evidence/staging-plan.json", bundle.namelist())
+            self.assertFalse(any("nonshipping" in name or "lib_burst_generated" in name for name in bundle.namelist()))
+            for name in ("staging-plan.json", "staging-report.json"):
+                self.assertNotIn(b"DIAGNOSTIC FIXTURE", bundle.read("evidence/" + name))
+                self.assertNotIn(b"lib_burst_generated", bundle.read("evidence/" + name))
+
+    def test_stage_refuses_unknown_player_files_before_moving_the_backup(self):
+        backup = self.diagnostic_fixture()
+        unexpected = self.candidate / "player/unknown.dll"
+        unexpected.write_bytes(pe_fixture())
+        with self.assertRaises(ValueError):
+            steam.stage_candidate(self.candidate, SHA)
+        self.assertTrue(backup.is_dir())
+        self.assertTrue(unexpected.is_file())
+        self.assertFalse((self.candidate / "nonshipping").exists())
+
+    def test_stage_preserves_existing_archives_and_rejects_diagnostic_links(self):
+        backup = self.diagnostic_fixture()
+        existing = self.candidate / "nonshipping"
+        existing.mkdir()
+        with self.assertRaises(ValueError):
+            steam.stage_candidate(self.candidate, SHA)
+        self.assertTrue(backup.is_dir())
+        existing.rmdir()
+        pending = self.candidate / "staging-plan.json"
+        pending.write_text("{}", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "incomplete"):
+            steam.stage_candidate(self.candidate, SHA)
+        self.assertEqual("{}", pending.read_text())
+        self.assertTrue(backup.is_dir())
+        pending.unlink()
+        (backup / "link").symlink_to(self.candidate / "player/AshenCrypt.exe")
+        with self.assertRaisesRegex(ValueError, "link|reparse"):
+            steam.stage_candidate(self.candidate, SHA)
+        self.assertTrue(backup.is_dir())
+
+    def test_stage_receipt_and_preserved_diagnostics_remain_bound_after_seal(self):
+        backup = self.diagnostic_fixture()
+        steam.stage_candidate(self.candidate, SHA)
+        steam.seal_candidate(self.candidate, SHA)
+        path = self.candidate / "nonshipping" / backup.name / "x86_64/lib_burst_generated.txt"
+        original = path.read_bytes()
+        path.write_bytes(b"changed diagnostic fixture")
+        with self.assertRaises(ValueError):
+            steam.verify_candidate(self.candidate, SHA)
+        path.write_bytes(original)
+        receipt = self.candidate / "staging-report.json"
+        data = json.loads(receipt.read_text())
+        data["runtimeVerified"] = True
+        receipt.write_text(json.dumps(data), encoding="utf-8")
+        with self.assertRaises(ValueError):
+            steam.verify_candidate(self.candidate, SHA)
+
 
 class SteamReadbackPreparationTests(unittest.TestCase):
     def test_ids_reject_placeholders_booleans_and_invalid_ranges(self):

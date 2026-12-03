@@ -49,9 +49,16 @@ if ($LASTEXITCODE -ne 0) { throw "Windows-Build fehlgeschlagen; Log prüfen." }
 
 Alternativ im geöffneten Windows-x64-Editor: **ARE ARPG → Steam Playtest → 1. Build Windows x64 candidate**. Ohne `ARE_WINDOWS_CANDIDATE_DIR` ist `Builds/Windows64/<Commit>` der Standard. Ein anderer Kandidatenpfad muss absolut sein; innerhalb des Projekts ist nur ein Unterverzeichnis von `Builds` erlaubt. Symlinks/Junctions und nicht leere Kandidatenverzeichnisse werden abgelehnt. Nach einem gescheiterten Build dessen Verzeichnis zur Diagnose erhalten und für einen neuen Versuch einen neuen leeren Pfad wählen.
 
-Der erfolgreiche Builder erzeugt `player/AshenCrypt.exe` mit Begleitdateien sowie `build-report.json`. Er prüft Unitys BuildReport, unveränderten Commit, Paket-Lock-Hash, saubere getrackte Quellen und identische private Eingaben vor/nach dem Build. Danach:
+Der erfolgreiche Builder erzeugt `player/AshenCrypt.exe` mit Begleitdateien sowie `build-report.json`. Er prüft Unitys BuildReport, unveränderten Commit, Paket-Lock-Hash, saubere getrackte Quellen und identische private Eingaben vor/nach dem Build. Den ursprünglichen Build-Commit in `$AshenSha` beibehalten, auch wenn das Verpackungswerkzeug später aus einer neueren Revision ausgeführt wird. Danach:
 
 ```powershell
+$AshenBackup = Join-Path $env:ARE_WINDOWS_CANDIDATE_DIR "player\AshenCrypt_BackUpThisFolder_ButDontShipItWithYourGame"
+if (Test-Path $AshenBackup) {
+  & $AshenPython $AshenVerifier stage `
+    --candidate $env:ARE_WINDOWS_CANDIDATE_DIR --source-sha $AshenSha
+  if ($LASTEXITCODE -ne 0) { throw "Diagnoseablage nicht bestätigt; Kandidat und Staging-Berichte prüfen." }
+}
+
 & $AshenPython $AshenVerifier seal `
   --candidate $env:ARE_WINDOWS_CANDIDATE_DIR --source-sha $AshenSha
 if ($LASTEXITCODE -ne 0) { throw "Versiegelung fehlgeschlagen." }
@@ -66,9 +73,13 @@ if ($LASTEXITCODE -ne 0) { throw "Artefaktprüfung fehlgeschlagen." }
 if ($LASTEXITCODE -ne 0) { throw "ZIP-Prüfung fehlgeschlagen." }
 ```
 
-`seal` schreibt das Dateiverzeichnis mit Größen und SHA-256-Hashes in `manifest.json`; eine vorhandene Versiegelung wird geprüft statt ersetzt. `verify` liest die Dateien erneut. Geprüft werden unter anderem Windows-x64-PE-Header, erforderliche Mono-/Spiel-Dateien, BuildReport und sichere Dateipfade. Quellcode, Zugangsdaten, Debugdateien oder unerwartete Player-Dateien führen zum Abbruch und müssen untersucht werden.
+`stage` verschiebt ausschließlich den exakt benannten Ordner `AshenCrypt_BackUpThisFolder_ButDontShipItWithYourGame` aus `player` nach `candidate/nonshipping/`. Vorher werden BuildReport und alle übrigen Player-Dateien geprüft; anschließend werden die erhaltenen Diagnosebytes und die übrigen Playerbytes unabhängig erneut gehasht. `staging-plan.json` und `staging-report.json` binden die übereinstimmenden Vorher-/Nachher-Hashes, Größen, den ursprünglichen Build-Commit und den Hash des tatsächlich ausgeführten Python-Skripts. `packager.gitHead` beschreibt dessen Checkout; `scriptMatchesGitHead` unterscheidet bytegleiche Commit-Versionen von lokalen Skriptänderungen. Ohne ermittelbare Git-Herkunft bleiben diese beiden Git-Angaben `null`.
 
-`pack` erstellt ausschließlich ein **neues** ZIP außerhalb von `player`, mit dem Player im ZIP-Wurzelverzeichnis und Manifest/BuildReport unter `evidence/`. Es liest das fertige Archiv zur Hashprüfung erneut. Das ZIP kann unabhängig von Steam an Windows-Tester gegeben werden. Exitcode `0` dieser drei Befehle bedeutet Artefaktprüfung; die erzeugte Evidence behält `runtimeVerified: false` und `steamReadbackVerified: false`. Eine PE-Prüfung führt das Spiel nicht aus.
+Vorhandene Archive werden nicht zusammengeführt oder überschrieben. Ein Plan ohne abgeschlossenen Bericht bedeutet eine unvollständige Transaktion: Diagnoseablage und Berichte erhalten und untersuchen. Andere unerwartete Dateien werden weder verschoben noch gelöscht. Der unversiegelte, vollständig abgeschlossene `stage`-Schritt kann erneut geprüft werden; ein bereits versiegelter Kandidat wird nicht erneut umgebaut.
+
+`seal` schreibt das Dateiverzeichnis mit Größen und SHA-256-Hashes in `manifest.json`; eine vorhandene Versiegelung wird geprüft statt ersetzt. `verify` liest die Dateien erneut und prüft bei gestagten Kandidaten auch die erhaltene Diagnoseablage und beide Staging-Berichte. Geprüft werden unter anderem Windows-x64-PE-Header, erforderliche Mono-/Spiel-Dateien, BuildReport und sichere Dateipfade. Quellcode, Zugangsdaten, Debugdateien oder unerwartete Player-Dateien führen zum Abbruch und müssen untersucht werden. Die exakt benannten `dstorage.dll` und `dstoragecore.dll` sind zulässige Player-Abhängigkeiten und werden ebenfalls als x64-PE-Dateien geprüft. Sie bleiben im ZIP: Unity dokumentiert in [UUM-131992](https://issuetracker.unity.com/issues/19483/dstoragedll-and-dstoragecoredll-are-present-when-enable-directstorage-setting-is-disabled), dass sie auch bei deaktiviertem DirectStorage enthalten sein können und ihr Entfernen den Playerstart verhindern kann.
+
+`pack` erstellt ausschließlich ein **neues** ZIP außerhalb von `player`, mit dem Player im ZIP-Wurzelverzeichnis und Manifest/BuildReport sowie gegebenenfalls den beiden kleinen Staging-Berichten unter `evidence/`. Die private Diagnoseablage wird nicht verpackt; die Berichte enthalten deren Hash, Größe und kanonischen Ordnernamen, keine Diagnoseinhalte oder einzelnen Diagnosepfade. Das fertige Archiv wird zur Hashprüfung erneut gelesen. Das ZIP kann unabhängig von Steam an Windows-Tester gegeben werden. Exitcode `0` dieser Befehle bedeutet Artefaktprüfung; die erzeugte Evidence behält `runtimeVerified: false` und `steamReadbackVerified: false`. Eine PE-Prüfung führt das Spiel nicht aus.
 
 Unity beschreibt `-buildTarget`, `-executeMethod` und die Prozessargumente in der [Editor-CLI-Referenz](https://docs.unity.com/en-us/engine/6000.6/manual/unity-editor/command-line-arguments/editor).
 
