@@ -17,6 +17,26 @@ namespace AreArpg.PlayMode.Tests
         private const string Zone = "Assets/PrivateArt/Ressourcenland/Ressourcenland_Wildwood.unity";
         private const string TestSlot = "ARE_QA_Ressourcenland_v1";
         private static readonly string[] SlotKeys = { TestSlot, TestSlot + "_backup" };
+        private Scene _villageUnderTest;
+        private ArenaRuntime _runtimeUnderTest;
+
+        /// <summary>
+        /// A run that fails in the middle can leave the Wildwood load or a scene behind. Wait for a pending load,
+        /// then unload Wildwood and the test village and wait for both, so that later tests start clean.
+        /// </summary>
+        [UnityTearDown]
+        public IEnumerator UnloadWhatTheRunLeftBehind()
+        {
+            for (int i = 0; i < 900 && _runtimeUnderTest != null && (bool)Read(_runtimeUnderTest, "_resourceBusy"); i++) yield return null;
+            foreach (Scene left in new[] { SceneManager.GetSceneByPath(Zone), _villageUnderTest })
+            {
+                if (!left.IsValid() || !left.isLoaded || SceneManager.sceneCount < 2) continue;
+                AsyncOperation unload = SceneManager.UnloadSceneAsync(left);
+                if (unload != null) yield return unload;
+            }
+            _runtimeUnderTest = null;
+            _villageUnderTest = default;
+        }
         [OneTimeSetUp]
         public void RequireProvisionedWildwood() => RequireWildwood();
 
@@ -98,10 +118,12 @@ namespace AreArpg.PlayMode.Tests
                 PlayerPrefs.SetString(SlotKeys[0], fixture.SaveString());
                 PlayerPrefs.DeleteKey(SlotKeys[1]);
                 village = SceneManager.CreateScene("AshenEntry");
+                _villageUnderTest = village;
                 SceneManager.SetActiveScene(village);
                 var host = new GameObject("ARE Ressourcenland PlayMode");
                 host.SetActive(false);
                 var runtime = host.AddComponent<ArenaRuntime>();
+                _runtimeUnderTest = runtime;
 #if UNITY_EDITOR
                 typeof(ArenaRuntime).GetField("EditorTestSaveKey", Hidden).SetValue(runtime, TestSlot);
 #endif
@@ -161,6 +183,26 @@ namespace AreArpg.PlayMode.Tests
                 Assert.AreEqual(4, landmarks.GetComponentsInChildren<MeshRenderer>().Length);
                 var excursion = (ResourceLandExpedition)Read(runtime, "_resourceLand");
                 var hero = (Transform)Read(runtime, "_hero");
+                // The camera keeps its village controls on the route: a right drag on free ground turns it, and the
+                // expedition's own panels are not free ground.
+                var rig = (ArenaCameraRig)Read(runtime, "_cameraRig");
+                Assert.IsNotNull(rig);
+                var shown = new ArenaHudLayout(1920, 1080, new Rect(0, 0, 1920, 1080));
+                var orbit = typeof(ArenaRuntime).GetMethod("HandleResourceLandOrbit", Hidden);
+                Vector2 free = new Vector2(960, 800), dragged = new Vector2(1060, 800);
+                Vector2 onPanel = new Vector2(shown.StatusPanelRect.center.x * shown.Scale, 1080 - shown.StatusPanelRect.center.y * shown.Scale);
+                float yaw = rig.Yaw;
+                orbit.Invoke(runtime, new object[] { shown, onPanel, true, true });
+                orbit.Invoke(runtime, new object[] { shown, free, false, true });
+                Assert.AreEqual(yaw, rig.Yaw, "A drag that starts on the status panel turns nothing.");
+                orbit.Invoke(runtime, new object[] { shown, free, true, true });
+                orbit.Invoke(runtime, new object[] { shown, dragged, false, true });
+                orbit.Invoke(runtime, new object[] { shown, dragged, false, false });
+                Assert.AreNotEqual(yaw, rig.Yaw, "A right drag on free ground turns the camera in Wildwood.");
+                var panelAt = typeof(ArenaRuntime).GetMethod("ResourceLandPanelAt", BindingFlags.Static | BindingFlags.NonPublic);
+                Assert.IsTrue((bool)panelAt.Invoke(null, new object[] { shown, shown.ContextActionRect.center, false }));
+                Assert.IsTrue((bool)panelAt.Invoke(null, new object[] { shown, shown.MoveRect.center, true }));
+                Assert.IsFalse((bool)panelAt.Invoke(null, new object[] { shown, shown.MoveRect.center, false }), "The move pad exists for fingers only.");
                 Vector3 before = hero.position;
                 string atSpawn = SavedRoute(runtime, parked);
                 Assert.That(atSpawn, Does.EndWith("|wildwood|4723|299880"));
@@ -208,7 +250,7 @@ namespace AreArpg.PlayMode.Tests
                 for (int i = 0; i < SlotKeys.Length; i++)
                     if (had[i]) PlayerPrefs.SetString(SlotKeys[i], saved[i]); else PlayerPrefs.DeleteKey(SlotKeys[i]);
                 PlayerPrefs.Save();
-                if (village.IsValid() && village.isLoaded) SceneManager.UnloadSceneAsync(village);
+                // The scenes are unloaded, and waited for, in the teardown.
             }
         }
     }

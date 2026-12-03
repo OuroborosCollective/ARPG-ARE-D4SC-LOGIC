@@ -106,12 +106,24 @@ namespace AreArpg.UnityClient
             if (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow)) z += 10000;
             if (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow)) z -= 10000;
             var layout = CurrentHudLayout();
+            // The camera keeps its village controls on the long route: wheel zoom, right-drag orbit, touch orbit and pinch.
+            if (!Application.isMobilePlatform)
+            {
+                HandleResourceLandZoom(layout, Input.mousePosition, Input.mouseScrollDelta.y);
+                HandleResourceLandOrbit(layout, Input.mousePosition, Input.GetMouseButtonDown(1), Input.GetMouseButton(1));
+            }
+            else _orbitMouseHeld = false;
+            if (_cameraRig != null) _cameraRig.BeginTouchFrame();
             bool fingerPresent = false;
             for (int i = 0; i < Input.touchCount; i++)
             {
                 var touch = Input.GetTouch(i);
+                bool insideSafeArea = layout.IsWithinSafeArea(touch.position);
                 Vector2 point = layout.ToGuiTouch(touch.position);
-                var control = layout.IsWithinSafeArea(touch.position) && layout.MoveRect.Contains(point)
+                // The rig sees every finger; one that starts on a panel of the expedition does not start a gesture.
+                if (_cameraRig != null)
+                    _cameraRig.ObserveTouch(touch.fingerId, touch.phase, point, insideSafeArea && !ResourceLandPanelAt(layout, point, true));
+                var control = insideSafeArea && layout.MoveRect.Contains(point)
                     ? ArenaHudControl.Move : ArenaHudControl.None;
                 if (!_resourceTouch.TryMove(touch.fingerId, touch.phase, point, layout, control, out Vector2 direction)) continue;
                 fingerPresent = true;
@@ -119,6 +131,7 @@ namespace AreArpg.UnityClient
                 z = (long)(direction.y * 10000f);
             }
             if (_resourceTouch.IsCaptured && !fingerPresent) _resourceTouch.Reset();
+            if (_cameraRig != null) _cameraRig.EndTouchFrame();
             if (_scriptedMove.HasValue) { x = _scriptedMove.Value.x; z = _scriptedMove.Value.z; }
             else CameraRelativeMove(ref x, ref z);
             _resourceAccumulator += Mathf.Min(Time.deltaTime, .25f);
@@ -134,6 +147,36 @@ namespace AreArpg.UnityClient
             // The step of the last tick, not of this frame: the walk cycle holds between two ticks.
             AnimateActor(_hero, _resourceLand.Xmm - _resourcePreviousXmm, _resourceLand.Zmm - _resourcePreviousZmm);
             return true;
+        }
+
+        /// <summary>The expedition draws its own three panels; the move pad exists for fingers only.</summary>
+        private static bool ResourceLandPanelAt(ArenaHudLayout layout, Vector2 point, bool touch)
+        {
+            return layout.StatusPanelRect.Contains(point) || layout.ContextActionRect.Contains(point) ||
+                (touch && layout.MoveRect.Contains(point));
+        }
+
+        private void HandleResourceLandZoom(ArenaHudLayout layout, Vector2 screenPosition, float steps)
+        {
+            if (_cameraRig == null || steps == 0f || !layout.IsWithinSafeArea(screenPosition) ||
+                ResourceLandPanelAt(layout, layout.ToGuiTouch(screenPosition), false)) return;
+            _cameraRig.ZoomSteps(steps);
+        }
+
+        /// <summary>Right-drag orbit as in the village; a drag that starts on a panel turns nothing.</summary>
+        private void HandleResourceLandOrbit(ArenaHudLayout layout, Vector2 screenPosition, bool pressed, bool held)
+        {
+            if (!held || _cameraRig == null) { _orbitMouseHeld = false; return; }
+            Vector2 point = layout.ToGuiTouch(screenPosition);
+            if (pressed)
+            {
+                _orbitMouseHeld = layout.IsWithinSafeArea(screenPosition) && !ResourceLandPanelAt(layout, point, false);
+                _orbitMouse = point;
+                return;
+            }
+            if (!_orbitMouseHeld) return;
+            _cameraRig.Orbit(point - _orbitMouse);
+            _orbitMouse = point;
         }
 
         private void StepResourceLand(long x, long z)
