@@ -107,6 +107,8 @@ namespace AreArpg.Core
         public int BossPulseCooldownTicks;
         /// <summary>Combat v2: ticks the creature stands after its blow (issue #127); always 0 in legacy worlds.</summary>
         public int RecoveryTicks;
+        /// <summary>Combat v2: the running windup is the ember warden's pulse, not a melee swing; false in legacy worlds.</summary>
+        public bool PulseWindup;
         public bool IsDead { get { return Health <= 0; } }
     }
 
@@ -769,9 +771,10 @@ namespace AreArpg.Core
                 EnsureCreatureMind(enemy);
                 if (enemy.AttackCooldownTicks > 0) enemy.AttackCooldownTicks--;
                 if (enemy.BossPulseCooldownTicks > 0) enemy.BossPulseCooldownTicks--;
-                if (CombatV2 && enemy.Role == MonsterRole.None && enemy.Kind != 3 && enemy.BossWindupTicks > 0)
+                if (CombatV2 && enemy.Role == MonsterRole.None && !enemy.PulseWindup && enemy.BossWindupTicks > 0)
                 {
                     // Combat v2: a legacy melee swing was announced; it lands only if the player is still in reach.
+                    // The ember warden's swing between two pulses is such a swing too; only his pulse resolves below.
                     enemy.BossWindupTicks--;
                     if (enemy.BossWindupTicks == 0)
                     {
@@ -804,6 +807,7 @@ namespace AreArpg.Core
                 {
                     // A committed pulse resolves after eight ticks even if its target has left aggro range.
                     enemy.BossWindupTicks--;
+                    if (enemy.BossWindupTicks == 0) enemy.PulseWindup = false;
                     if (enemy.BossWindupTicks == 0 && distance2 <= FixedMath.Square(EmberPulseRadiusMm) &&
                         CombatSight(enemy.Xmm, enemy.Zmm, PlayerXmm, PlayerZmm))
                         ReceiveCreatureHit(enemy, 190, committed: true);
@@ -816,6 +820,7 @@ namespace AreArpg.Core
                 {
                     enemy.BossWindupTicks = 8;
                     enemy.BossPulseCooldownTicks = 55;
+                    enemy.PulseWindup = CombatV2;
                     continue;
                 }
                 if (distance2 > FixedMath.Square(MonsterRoles.AttackRangeMm(enemy.Role)))
@@ -1085,7 +1090,8 @@ namespace AreArpg.Core
                 Mix(ref h, (ulong)enemy.Health); Mix(ref h, (ulong)enemy.MaxHealth);
                 Mix(ref h, (ulong)enemy.AttackCooldownTicks); Mix(ref h, enemy.LootGranted ? 1UL : 0UL);
                 Mix(ref h, (ulong)enemy.BossWindupTicks); Mix(ref h, (ulong)enemy.BossPulseCooldownTicks);
-                if (CombatV2) Mix(ref h, (ulong)enemy.RecoveryTicks); // v2 only: legacy worlds keep their golden hashes
+                // v2 only: legacy worlds keep their golden hashes
+                if (CombatV2) { Mix(ref h, (ulong)enemy.RecoveryTicks); Mix(ref h, enemy.PulseWindup ? 1UL : 0UL); }
             }
             Mix(ref h, (ulong)GroundLoot.Count);
             foreach (LootState loot in GroundLoot)

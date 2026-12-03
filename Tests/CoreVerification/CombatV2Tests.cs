@@ -42,6 +42,7 @@ public static class CombatV2Tests
         EnemiesFollowTheIssueTable(check);
         HostileVillagersAnnounceTheirBlow(check);
         BearAndRattlerFollowTheIssueTable(check);
+        EmberWardenSwingIsNotAPulse(check);
         SameInputsGiveTheSameWorld(check);
     }
 
@@ -1168,6 +1169,41 @@ public static class CombatV2Tests
         long restX = bear.Xmm, restZ = bear.Zmm;
         for (int i = 0; i < 16; i++) { road.Step(); stoodAfterSwipe &= bear.Xmm == restX && bear.Zmm == restZ; }
         return fastest;
+    }
+
+    /// <summary>
+    /// Issue #127 section 4 (ember warden: keep the pulse apart from other attacks). Between two pulses the warden's
+    /// melee swing is the heavy boss blow of the table (9/1/6), not a second pulse.
+    /// </summary>
+    private static void EmberWardenSwingIsNotAPulse(Action<bool, string> check)
+    {
+        int heavyLoss = BossBlowLoss(2, false, out int heavyWindup, out int heavyRecovery);
+        int swingLoss = BossBlowLoss(3, false, out int swingWindup, out int swingRecovery);
+        int pulseLoss = BossBlowLoss(3, true, out int pulseWindup, out int pulseRecovery);
+        check(heavyWindup == 9 && heavyRecovery == 6 && heavyLoss > 0, "combat-v2-warden-setup-heavy-boss-blow-is-nine-one-six");
+        check(swingWindup == 9, "combat-v2-warden-swing-winds-up-nine-ticks");
+        check(swingLoss == heavyLoss, "combat-v2-warden-swing-costs-the-heavy-boss-blow-not-a-pulse");
+        check(swingRecovery == 6, "combat-v2-warden-stands-six-ticks-after-its-swing");
+        check(pulseWindup == 8 && pulseLoss > heavyLoss && pulseRecovery == 0, "combat-v2-warden-pulse-stays-an-eight-tick-pulse");
+    }
+
+    /// <summary>Health a boss of the ember rift takes from the player with one announced attack next to him.</summary>
+    private static int BossBlowLoss(int kind, bool pulseReady, out int windup, out int recovery)
+    {
+        var p = new CharacterProgression();
+        p.UseCombatV2();
+        var w = new ArenaSimulation(61, p, new System.Numerics.BigInteger(2));
+        foreach (var m in w.Monsters) { m.Xmm = 20000; m.Zmm = 20000; m.AttackCooldownTicks = 100000; }
+        var boss = w.Monsters[2];
+        boss.Kind = kind; boss.Xmm = w.PlayerXmm + 1000; boss.Zmm = w.PlayerZmm;
+        boss.AttackCooldownTicks = 0; boss.BossPulseCooldownTicks = pulseReady ? 0 : 40;
+        boss.Health = boss.MaxHealth = 50000;
+        int hp = w.PlayerHealth;
+        w.Step();
+        windup = boss.BossWindupTicks;
+        for (int i = 0; i < windup; i++) w.Step();
+        recovery = boss.RecoveryTicks;
+        return hp - w.PlayerHealth;
     }
 
     private static MonsterState LegacyCreature(int kind)
