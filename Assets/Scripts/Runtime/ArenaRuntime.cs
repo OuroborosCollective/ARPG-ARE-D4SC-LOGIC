@@ -20,7 +20,19 @@ namespace AreArpg.UnityClient
             return Resources.Load<TextAsset>("ARE/GearBanks/schwarz") != null ? LootCatalog.Version4 : LootCatalog.Version3;
         }
         private bool _regionalSaveSlot;
-        private string LegacyCharacterKey => _entryProfile ? "ARE_ARPG_entry_v1" : "ARE_ARPG_character_ac1";
+#if UNITY_EDITOR
+        [System.NonSerialized] internal string EditorTestSaveKey;
+#endif
+        private string LegacyCharacterKey
+        {
+            get
+            {
+#if UNITY_EDITOR
+                if (!string.IsNullOrEmpty(EditorTestSaveKey)) return EditorTestSaveKey;
+#endif
+                return _entryProfile ? "ARE_ARPG_entry_v1" : "ARE_ARPG_character_ac1";
+            }
+        }
         private string CharacterSaveKey => _regionalSaveSlot ? LegacyCharacterKey + "_regional_v1" : LegacyCharacterKey;
         private string CharacterBackupKey { get { return CharacterSaveKey + "_backup"; } }
         private const int CatchUpLimit = 5;
@@ -106,7 +118,7 @@ namespace AreArpg.UnityClient
             if(!_storageFault&&saved!=null)saved.Social.EnableForge();
             // Combat v2 (issue #127, owner 2026-11-23): new games start with it; an older save moves over once, explicitly.
             bool combatMoved = !_storageFault && saved != null && _entryProfile && saved.UseCombatV2() && hadSave;
-            _game = new ArenaSimulation(saved?.HealthCheckpointSeedOr(DemoSeed) ?? DemoSeed, saved,
+            _game = new ArenaSimulation(saved?.ResourceLandRoute?.VillageSeed ?? saved?.HealthCheckpointSeedOr(DemoSeed) ?? DemoSeed, saved,
                 saved != null ? saved.UnlockedCryptDepth : System.Numerics.BigInteger.One, InstalledEquipmentCatalog(), _journeyMaps);
             if (!_storageFault && !_game.ResumeHealthCheckpoint())
             {
@@ -133,6 +145,7 @@ namespace AreArpg.UnityClient
             if (_entryProfile) WorldHorizon.Attach(this, _hero);
             InitializePostProcessing();
             BuildHud();
+            ResumeResourceLand();
         }
 
         /// <summary>Load only the selected entry or legacy slot through the existing verified persistence contract.</summary>
@@ -297,6 +310,7 @@ namespace AreArpg.UnityClient
             RenderSettings.fogMode = FogMode.Exponential;
             RenderSettings.fogDensity = 0.014f;
             BuildChapterScenery();
+            RefreshResourceLandGate();
             BuildPlacedLayer();
             BuildVillageEconomy();
             BuildRegionalDetails();
@@ -1187,6 +1201,7 @@ namespace AreArpg.UnityClient
             RegisterActorMotion(_hero);
             _passageAnnounced = false;
             BuildChapterScenery();
+            RefreshResourceLandGate();
             BuildPlacedLayer();
             BuildVillageEconomy();
             BuildRegionalDetails();
@@ -1262,6 +1277,7 @@ namespace AreArpg.UnityClient
         private void Update()
         {
             if (_storageFault) { UpdateHud(); return; }
+            if (PollResourceLand()) return;
             _regionFade = Mathf.Max(0f, _regionFade - Time.deltaTime / 0.75f);
             PollInputs();
             // The modal menu pauses the deterministic simulation; no ticks accumulate while it is open.
@@ -1599,6 +1615,7 @@ namespace AreArpg.UnityClient
                 if (_villageBoardOpen && DrawVillageBoard(layout)) return;
                 if (_sitePanelOpen && DrawVillageSite(layout)) return;
                 if (_orselPanelOpen && DrawOrselPanel(layout)) return;
+                if (DrawResourceLandHud(layout)) return;
                 DrawRoadHud(layout);
                 DrawRattlerHud(layout);
                 if (DrawHungerJournal(layout)) { DrawSpeechSubtitle(layout); return; }

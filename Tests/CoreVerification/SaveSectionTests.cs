@@ -40,8 +40,57 @@ internal static class SaveSectionTests
         require(again.TryGetSection("probe", out var probe) && probe == label, "section-migration-keeps-section-" + label);
     }
 
+    private const string RouteSection = "resource-land.v1";
+    private const string WildwoodLayout = "89bc34e0d93826747bf5df91f2cd248a7f97df3e7cedb21941e3d7666a06e43d";
+    private const string MansionRoute = "wildwood.haunted-mansion|";
+
+    private static string WithRoute(string original, string token)
+    {
+        string[] fields = original.Split('|');
+        bool wrapped = fields[0] == "AC22";
+        string inner = wrapped ? fields[2] : Encode(original);
+        var sections = new System.Collections.Generic.List<string>();
+        if (wrapped)
+            for (int i = 4; i < fields.Length - 1; i++) sections.Add(fields[i]);
+        sections.Add(RouteSection + "=" + Encode(token));
+        sections.Sort(StringComparer.Ordinal);
+        return Rechecksum("AC22|1|" + inner + "|" + sections.Count.ToString(CultureInfo.InvariantCulture) + "|" +
+            string.Join("|", sections) + "|");
+    }
+
+    private static void ResourceLandCheckpoints(Action<bool, string> require)
+    {
+        var village = CharacterProgression.CreateEntryProfile();
+        require(village.EnterVillage(), "mansion-create-village");
+        village.SetSection("other-owner", "untouched");
+        string parked = village.SaveString();
+        string prefix = MansionRoute + WildwoodLayout + "|0000000000002687|69|20000|0|";
+        string approach = prefix + "mansion|447723|549880";
+        string atMansion = WithRoute(parked, approach);
+        require(!CharacterProgression.TryLoad(WithRoute(parked, "unknown-route"), out _),
+            "mansion-rejects-unknown-route-in-checksummed-container");
+        require(CharacterProgression.TryLoad(atMansion, out var loaded) && loaded.SaveString() == atMansion &&
+            loaded.TryGetSection(RouteSection, out var read) && read == approach &&
+            loaded.TryGetSection("other-owner", out var other) && other == "untouched" &&
+            loaded.ResourceLandRoute.Value.ParkedTick == 69, "mansion-approach-canonical-roundtrip");
+        require(CharacterProgression.TryLoad(parked, out var legacy) && legacy.SaveString() == parked &&
+            !legacy.TryGetSection(RouteSection, out _), "mansion-unentered-legacy-save-byte-identical");
+        string[] bad = { approach.Replace(MansionRoute, "another-route|"), approach.Replace(WildwoodLayout, "wrong-revision"),
+            prefix + "outside|447723|549880", prefix + "wildwood|+4723|299880", prefix + "wildwood|04723|299880",
+            prefix + "wildwood|0|299880", prefix + "wildwood|4723|599700", prefix + "wildwood|452968|559225",
+            prefix + "mansion|4723|299880", approach.Replace("|69|", "|069|"), approach.Replace("|69|", "|18446744073709551616|"),
+            approach.Replace("0000000000002687", "2687"), approach.Replace("|20000|0|", "|12000|0|"),
+            approach + "|surplus", prefix + "wildwood|2147483648|299880" };
+        for (int i = 0; i < bad.Length; i++)
+            require(!CharacterProgression.TryLoad(WithRoute(parked, bad[i]), out _), "mansion-rejects-invalid-route-" + i);
+        require(!CharacterProgression.TryLoad(WithRoute(CharacterProgression.CreateEntryProfile().SaveString(), approach), out _),
+            "mansion-rejects-route-outside-village-story");
+        require(ArenaSimulation.TickMs == 100, "mansion-keeps-ten-hertz");
+    }
+
     public static void Run(Action<bool, string> require)
     {
+        ResourceLandCheckpoints(require);
         // Without a section the checkpoint stays byte-identical to the existing chain, so old saves and
         // their tests are untouched until a system actually contributes a section.
         var fresh = new CharacterProgression();

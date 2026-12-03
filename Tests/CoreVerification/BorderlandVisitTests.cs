@@ -14,6 +14,7 @@ internal static class BorderlandVisitTests
         var road = Read("RegionalMaps/" + RegionNetwork.Aschenstrasse);
         var mill = Read("RegionalMaps/" + RegionNetwork.AlteMuehle);
         var maps = new JourneyMapCatalog(new BorderlandMaps(road, mill), new[] { Read("JourneyMaps/Wald_v1_731904") });
+        MansionSectionInsideRegionalSave(check, maps);
         FollowingAndWaiting(check, maps);
         var start = HunterEncounterTests.Road();
         var old = start.Progression.SaveString();
@@ -76,6 +77,23 @@ internal static class BorderlandVisitTests
                     CharacterProgression.TryLoad(roadReturn.Progression.SaveString(), maps, out _), "regional-return-passage-reloads");
             }
         }
+    }
+
+    private static void MansionSectionInsideRegionalSave(Action<bool, string> check, JourneyMapCatalog maps)
+    {
+        var village = CharacterProgression.CreateEntryProfile();
+        check(village.EnterVillage(), "regional-mansion-village");
+        village.BorderlandUsed = true;
+        string parked = village.SaveString();
+        var route = new ResourceLandRouteState(true, 447723, 549880, 73, 69, 20000, 0);
+        village.ResourceLandRoute = route;
+        string active = village.SaveString();
+        check(active.StartsWith("AC23|", StringComparison.Ordinal) &&
+            CharacterProgression.TryLoad(active, maps, out var resumed) &&
+            resumed.ResourceLandRoute.HasValue && resumed.ResourceLandRoute.Value.Token() == route.Token() &&
+            resumed.SaveString() == active, "regional-mansion-route-survives-the-ac23-envelope");
+        village.ResourceLandRoute = null;
+        check(village.SaveString() == parked, "regional-mansion-return-preserves-the-ac23-checkpoint");
     }
 
     private static void FollowingAndWaiting(Action<bool, string> check, JourneyMapCatalog maps)
