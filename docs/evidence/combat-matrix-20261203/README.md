@@ -1,0 +1,59 @@
+# Combat v2 encounter benchmark after the enemy table of issue #127
+
+Rerun of the existing Core benchmark (`--combat-benchmark`, unchanged harness) on the source of commit
+`ab86c6696b1427f0229c0e8404029c2ff0b9f215` with a clean tree. The commit that adds this folder changes documentation
+only. The earlier run stays in `docs/evidence/combat-matrix-20261129/`.
+
+## Reproduction
+
+```sh
+dotnet build Tests/CoreVerification/CoreVerification.csproj --configuration Release
+dotnet Tests/CoreVerification/bin/Release/net8.0/CoreVerification.dll --combat-benchmark > encounters.csv
+gzip -dc docs/evidence/combat-matrix-20261203/encounters.csv.gz | cmp - encounters.csv
+```
+
+Uncompressed CSV, SHA-256 `01701aa279417b6dbf454ac335efb5332696bf57af171a6a7c312b1988a340d7`, 14,040 scenario rows.
+Same seed (123), same three scripted policies and the same 600-tick ceiling as before.
+
+## Three states compared
+
+| State | CSV SHA-256 (first 16) | Wins | Defeats | Timeouts |
+| --- | --- | ---: | ---: | ---: |
+| Stored run of 29 Nov | `dfdd7c6da91e77b5` | 11,063 | 2,817 | 160 |
+| main `cb3ff3d0`, rerun | `1b2ca0fb482491e9` | 11,063 | 2,817 | 160 |
+| `ab86c669` (enemy table) | `01701aa279417b6d` | 11,315 | 2,565 | 160 |
+
+The stored run and main differ in bytes but not in outcomes; the stored file predates the Haste recovery change.
+
+## What moved from main to the enemy table
+
+29 of 39 opponent-and-policy groups have the same number of wins. The ten that changed:
+
+| Opponent, policy | Wins on main | Wins now | Attempts |
+| --- | ---: | ---: | ---: |
+| Ember warden, strike | 160 | 357 | 408 |
+| Ember warden, dodge, cast and heal | 407 | 408 | 408 |
+| Ember warden, guard and heal | 16 | 0 | 408 |
+| Crypt boss, guard and heal | 16 | 7 | 408 |
+| Rattler, dodge, cast and heal | 314 | 366 | 408 |
+| Rattler, guard and heal | 2 | 5 | 408 |
+| Rattler, strike | 29 | 32 | 408 |
+| Rattler with waiting hunter, dodge, cast and heal | 52 | 82 | 96 |
+| Rattler with following hunter, strike | 95 | 96 | 96 |
+| Road bear, dodge, cast and heal | 374 | 364 | 408 |
+
+Median ticks of winning runs changed by at most three for every opponent except the Rattler (229 to 253) and the
+Rattler with a waiting hunter (249 to 266).
+
+## Reading and limits
+
+- The largest change is the ember warden under the strike policy. It fits the repaired fault (his melee swing no
+  longer resolves as a pulse), but his chase speed and recovery pause changed in the same commits and the three
+  effects were not measured separately.
+- Two movements are recorded without an explanation: the guard-and-heal policy wins less often against the crypt
+  boss and the ember warden, and the road bear yields ten fewer wins to the dodge policy although it tracks more
+  slowly. Neither was investigated.
+- These are outcomes of three fixed scripts on one seed in single-opponent scenarios. They show the direction of the
+  change. They are not a balance verdict, set no thresholds and replace no play test.
+- The matched seed and affix sensitivity mode was not rerun.
+- Core only. Nothing here was executed in Unity or on a device.
