@@ -72,12 +72,17 @@ namespace AreArpg.PlayMode.Tests
 
         private IEnumerator ShutDown()
         {
-            if (_runtime) Object.Destroy(_runtime.gameObject);
-            yield return null;
-            for (int i = 0; i < 600 && SceneManager.GetSceneByPath(Zone).isLoaded; i++) yield return null;
-            Assert.IsFalse(SceneManager.GetSceneByPath(Zone).isLoaded);
-            SceneManager.SetActiveScene(_previous);
-            if (_village.IsValid() && _village.isLoaded) yield return SceneManager.UnloadSceneAsync(_village);
+            while (_runtime && Field<bool>("_resourceBusy")) yield return null;
+            if (_runtime)
+            {
+                Scene zone = Field<Scene>("_resourceScene");
+                Object.Destroy(_runtime.gameObject);
+                yield return null;
+                while (zone.IsValid() && zone.isLoaded) yield return null;
+            }
+            if (!_village.IsValid() || !_village.isLoaded) yield break;
+            if (_previous.IsValid() && _previous.isLoaded) SceneManager.SetActiveScene(_previous);
+            yield return SceneManager.UnloadSceneAsync(_village);
         }
 
         [UnityTearDown]
@@ -178,8 +183,9 @@ namespace AreArpg.PlayMode.Tests
         {
             const string normalPath = "Assets/PrivateArt/Ressourcenland/Mansion/Texturen/T_Bricks01_N.png";
             string[] brickGuids = { "db67137c4d968550e943091fff08a166", "eb13223d274bfbfc5b91ba82025b5b69" };
-            var bricks = renderer.sharedMaterials.Where(m => brickGuids.Contains(AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(m)))).ToArray();
-            Assert.AreEqual(2, bricks.Length);
+            string MaterialGuid(Material material) => AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(material));
+            var bricks = renderer.sharedMaterials.Where(m => brickGuids.Contains(MaterialGuid(m))).ToArray();
+            CollectionAssert.AreEquivalent(brickGuids, bricks.Select(MaterialGuid).ToArray());
             foreach (var brick in bricks)
             {
                 var normal = brick.GetTexture("_BumpMap");
@@ -449,7 +455,11 @@ namespace AreArpg.PlayMode.Tests
                 finally
                 {
                     renderer.sharedMaterials = original;
-                    if (diagnosticSun) Object.Destroy(diagnosticSun);
+                    if (diagnosticSun)
+                    {
+                        diagnosticSun.SetActive(false);
+                        Object.Destroy(diagnosticSun);
+                    }
                     for (int i = 0; i < comparison.Length; i++) if (comparison[i] != original[i]) Object.Destroy(comparison[i]);
                 }
                 renderer.enabled = false;
@@ -518,9 +528,12 @@ namespace AreArpg.PlayMode.Tests
             Assert.IsFalse(Gate(), "Inside the forecourt the gate can only be used at its physical opening.");
             for (int i = 0; i < 3; i++) StepLand(0, 10000);
             Assert.AreEqual(554840, Land.Zmm);
+            yield return Rest();
             string wallPrimary = PlayerPrefs.GetString(Slot), wallBackup = PlayerPrefs.GetString(Keys[1]);
             StepLand(0, 10000);
             Assert.AreEqual(554840, Land.Zmm, "The next full tick would cross the 6500-mm building blocker.");
+            Assert.IsFalse(Field<bool>("_resourceUnsaved"), "A rejected movement cannot schedule a save.");
+            yield return Rest();
             Assert.AreEqual(wallPrimary, PlayerPrefs.GetString(Slot));
             Assert.AreEqual(wallBackup, PlayerPrefs.GetString(Keys[1]), "A rejected movement cannot rotate the backup.");
             for (int i = 0; i < 3; i++) StepLand(0, -10000);

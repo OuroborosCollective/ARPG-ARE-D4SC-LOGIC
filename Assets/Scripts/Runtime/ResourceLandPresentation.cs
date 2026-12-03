@@ -19,6 +19,7 @@ namespace AreArpg.UnityClient
         private Vector3 _resourceDeparturePosition;
         private Quaternion _resourceDepartureRotation;
         private bool _resourceRequested, _resourceBusy, _resourceSunWasEnabled, _resourceHudWasEnabled;
+        private bool _resourceOwnerDestroyed;
         private float _resourceAccumulator, _resourceFarPlane;
         // The route in memory is always current. It is written to storage at fixed points, never while walking:
         // writing PlayerPrefs stalls a frame, and ten writes a second made the walk stutter.
@@ -214,7 +215,17 @@ namespace AreArpg.UnityClient
 
             _resourceDepartureScene = SceneManager.GetActiveScene();
             _resourceDepartureRotation = _hero.rotation;
-            var load = SceneManager.LoadSceneAsync(SceneUtility.GetBuildIndexByScenePath(ResourceLandScenePath), LoadSceneMode.Additive);
+            _resourceScene = default;
+            SceneManager.sceneLoaded += CaptureResourceLandScene;
+            AsyncOperation load = null;
+            try
+            {
+                load = SceneManager.LoadSceneAsync(SceneUtility.GetBuildIndexByScenePath(ResourceLandScenePath), LoadSceneMode.Additive);
+            }
+            finally
+            {
+                if (load == null) SceneManager.sceneLoaded -= CaptureResourceLandScene;
+            }
             if (load == null)
             {
                 FailResourceLand("Das Ressourcenland konnte nicht geladen werden.");
@@ -253,9 +264,9 @@ namespace AreArpg.UnityClient
                 if (departurePost && post != null) post.renderPostProcessing = true;
                 if (showHud && _hudCanvas != null) _hudCanvas.enabled = true;
             }
-            _resourceScene = SceneManager.GetSceneByPath(ResourceLandScenePath);
             if (!_resourceScene.IsValid() || !_resourceScene.isLoaded)
             {
+                SceneManager.sceneLoaded -= CaptureResourceLandScene;
                 FailResourceLand("Das Ressourcenland konnte nicht geladen werden.");
                 yield break;
             }
@@ -382,12 +393,24 @@ namespace AreArpg.UnityClient
             return metres + " m " + north + east;
         }
 
+        private void CaptureResourceLandScene(Scene scene, LoadSceneMode mode)
+        {
+            if (mode != LoadSceneMode.Additive || scene.path != ResourceLandScenePath) return;
+            SceneManager.sceneLoaded -= CaptureResourceLandScene;
+            _resourceScene = scene;
+            // Unity can finish the additive load after the coroutine's owner is gone.
+            if (_resourceOwnerDestroyed) DisposeResourceLand();
+        }
+
         private void DisposeResourceLand()
         {
-            if (!_resourceScene.IsValid() || !_resourceScene.isLoaded) return;
-            if (_resourceDepartureScene.IsValid() && _resourceDepartureScene.isLoaded)
+            _resourceOwnerDestroyed = true;
+            if (!_resourceScene.IsValid() || !_resourceScene.isLoaded || SceneManager.sceneCount <= 1) return;
+            if (SceneManager.GetActiveScene() == _resourceScene &&
+                _resourceDepartureScene.IsValid() && _resourceDepartureScene.isLoaded)
                 SceneManager.SetActiveScene(_resourceDepartureScene);
-            if (SceneManager.sceneCount > 1) SceneManager.UnloadSceneAsync(_resourceScene);
+            foreach (GameObject root in _resourceScene.GetRootGameObjects()) root.SetActive(false);
+            SceneManager.UnloadSceneAsync(_resourceScene);
         }
     }
 }
