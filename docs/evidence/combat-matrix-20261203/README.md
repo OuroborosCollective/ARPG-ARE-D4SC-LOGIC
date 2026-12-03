@@ -1,8 +1,9 @@
 # Combat v2 encounter benchmark after the enemy table of issue #127
 
-Rerun of the existing Core benchmark (`--combat-benchmark`, unchanged harness) on the source of commit
-`20797574c29a7890b59617a5b0973a70a7245d40` with a clean tree. The commits that add or refresh this folder change
-documentation only. The earlier run stays in `docs/evidence/combat-matrix-20261129/`.
+Rerun of the existing Core benchmark (`--combat-benchmark`, unchanged harness) with a clean tree. The stored file was
+produced from commit `20797574c29a7890b59617a5b0973a70a7245d40` and reproduced byte for byte from
+`a13b9281e4b31ed5aed5ac559382e9a604757df8`, the last commit of this change that touches code. The commits that add or
+refresh this folder change documentation only. The earlier run stays in `docs/evidence/combat-matrix-20261129/`.
 
 The file was first stored from commit `ab86c6696b1427f0229c0e8404029c2ff0b9f215` (CSV SHA-256
 `01701aa279417b6dbf454ac335efb5332696bf57af171a6a7c312b1988a340d7`). The review fixes that followed took two counters
@@ -11,11 +12,19 @@ every row is identical between the two runs; all counts and tables below hold fo
 
 ## Reproduction
 
+The CSV holds a `world_hash` column, so it only reproduces from the recorded source. Build that commit in a worktree
+of its own and compare with the stored file of the checkout you came from:
+
 ```sh
+git worktree add --detach ../arpg-matrix a13b9281e4b31ed5aed5ac559382e9a604757df8
+cd ../arpg-matrix
 dotnet build Tests/CoreVerification/CoreVerification.csproj --configuration Release
 dotnet Tests/CoreVerification/bin/Release/net8.0/CoreVerification.dll --combat-benchmark > encounters.csv
-gzip -dc docs/evidence/combat-matrix-20261203/encounters.csv.gz | cmp - encounters.csv
+gzip -dc ../ARPG-ARE-D4SC-LOGIC/docs/evidence/combat-matrix-20261203/encounters.csv.gz | cmp - encounters.csv
 ```
+
+Adjust the last path to the name of your checkout. A later revision may change the hash column again and then no
+longer matches this file; that does not make the file wrong.
 
 Uncompressed CSV, SHA-256 `f002f9fadbc63f86e4df2c2a251956b6349ba5cb94f69f6ec239414b55d93e0a`, 14,040 scenario rows.
 Same seed (123), same three scripted policies and the same 600-tick ceiling as before.
@@ -27,7 +36,7 @@ Same seed (123), same three scripted policies and the same 600-tick ceiling as b
 | Stored run of 29 Nov | `dfdd7c6da91e77b5` | 11,063 | 2,817 | 160 |
 | main `cb3ff3d0`, rerun | `1b2ca0fb482491e9` | 11,063 | 2,817 | 160 |
 | `ab86c669` (enemy table) | `01701aa279417b6d` | 11,315 | 2,565 | 160 |
-| `20797574` (after the review fixes, stored here) | `f002f9fadbc63f86` | 11,315 | 2,565 | 160 |
+| `20797574` and `a13b9281` (after the review fixes, stored here) | `f002f9fadbc63f86` | 11,315 | 2,565 | 160 |
 
 The stored run and main differ in bytes but not in outcomes; the stored file predates the Haste recovery change.
 
