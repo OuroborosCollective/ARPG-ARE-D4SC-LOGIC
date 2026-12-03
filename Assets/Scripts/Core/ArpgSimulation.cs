@@ -883,6 +883,28 @@ namespace AreArpg.Core
             SaveDungeonPlayer(); SaveWoodlandPlayer();
         }
 
+        /// <summary>
+        /// True while the ember warden's running warning is his pulse, the attack that covers
+        /// <see cref="EmberPulseRadiusMm"/>. Under combat v2 he also swings between two pulses; that warning is an
+        /// ordinary swing with a swing's reach. For the presentation, so that the ring it draws matches the attack.
+        /// </summary>
+        public bool PulseAnnounced(MonsterState enemy)
+        {
+            return ChapterId == 2 && enemy.Kind == 3 && !enemy.IsDead && enemy.BossWindupTicks > 0 &&
+                (!CombatV2 || enemy.PulseWindup);
+        }
+        /// <summary>
+        /// Where a creature's running warning is aimed: at the companion when the blow was committed to him, else at
+        /// the player. False while nothing is announced. For the presentation, so that the body faces whom it will hit.
+        /// </summary>
+        public bool AnnouncedBlowTarget(MonsterState enemy, out long xMm, out long zMm)
+        {
+            xMm = PlayerXmm; zMm = PlayerZmm;
+            if (enemy.BossWindupTicks <= 0) return false;
+            if (enemy.WindupAtCompanion) { xMm = Progression.Companion.Xmm; zMm = Progression.Companion.Zmm; }
+            return true;
+        }
+
         private MonsterState NearestMonster(long maxDistanceMm)
         {
             long bestDistance2 = FixedMath.Square(maxDistanceMm);

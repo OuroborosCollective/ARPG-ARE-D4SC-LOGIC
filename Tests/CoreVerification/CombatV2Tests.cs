@@ -46,6 +46,7 @@ public static class CombatV2Tests
         EnemiesAnnounceTheirBlowAtTheCompanion(check);
         RecoveryPauseSurvivesSaveAndLoad(check);
         AnnouncedVillagerBlowIsSavedAndNeedsSight(check);
+        WarningsNameTheirAttackAndTarget(check);
         SameInputsGiveTheSameWorld(check);
     }
 
@@ -1433,6 +1434,55 @@ public static class CombatV2Tests
             typeof(ArenaSimulation).GetProperty(name).GetSetMethod(true).Invoke(world, new object[] { x });
         foreach (string name in new[] { "PlayerZmm", "PrevPlayerZmm" })
             typeof(ArenaSimulation).GetProperty(name).GetSetMethod(true).Invoke(world, new object[] { z });
+    }
+
+    /// <summary>
+    /// Review findings on PR #212: the picture has to announce what the Core is going to do. Which attack a warning
+    /// stands for and whom it is aimed at are answered here, by the Core; the Unity side only projects the answer.
+    /// </summary>
+    private static void WarningsNameTheirAttackAndTarget(Action<bool, string> check)
+    {
+        // The ember warden's pulse is drawn as a four-metre ring. Under combat v2 he also swings between two pulses;
+        // that warning is an ordinary swing and must not be drawn as the ring.
+        var swing = WardenAnnounces(true, false, out var swinging);
+        check(swinging.BossWindupTicks == 9, "combat-v2-warning-setup-warden-swings");
+        check(!swing.PulseAnnounced(swinging), "combat-v2-warden-swing-is-not-announced-as-a-pulse");
+        var pulse = WardenAnnounces(true, true, out var pulsing);
+        check(pulsing.BossWindupTicks == 8 && pulse.PulseAnnounced(pulsing), "combat-v2-warden-pulse-is-announced-as-a-pulse");
+        var legacy = WardenAnnounces(false, true, out var old);
+        check(old.BossWindupTicks == 8 && legacy.PulseAnnounced(old), "combat-v2-legacy-warden-warning-stays-a-pulse");
+        while (pulsing.BossWindupTicks > 0) pulse.Step();
+        check(!pulse.PulseAnnounced(pulsing), "combat-v2-no-pulse-is-announced-once-it-has-resolved");
+
+        // A blow announced at the companion is aimed at the companion, one at the player at the player.
+        var fight = CompanionFight(true, 1000, out var companion, out var ghoul);
+        check(!fight.AnnouncedBlowTarget(ghoul, out _, out _), "combat-v2-no-warning-has-no-target");
+        fight.Step();
+        check(ghoul.BossWindupTicks > 0 && (companion.Xmm != fight.PlayerXmm || companion.Zmm != fight.PlayerZmm),
+            "combat-v2-warning-setup-companion-stands-apart-from-the-player");
+        check(fight.AnnouncedBlowTarget(ghoul, out long aimX, out long aimZ) && aimX == companion.Xmm && aimZ == companion.Zmm,
+            "combat-v2-warning-at-the-companion-is-aimed-at-the-companion");
+        var duel = V2World(72, out _);
+        var foe = duel.Monsters[0];
+        foe.Kind = 0; foe.Xmm = duel.PlayerXmm + 1000; foe.Zmm = duel.PlayerZmm; foe.AttackCooldownTicks = 0; foe.Health = foe.MaxHealth = 5000;
+        duel.Step();
+        check(duel.AnnouncedBlowTarget(foe, out long atX, out long atZ) && atX == duel.PlayerXmm && atZ == duel.PlayerZmm,
+            "combat-v2-warning-at-the-player-is-aimed-at-the-player");
+    }
+
+    /// <summary>The ember warden beside the player in his rift, having just announced: a pulse if one is ready, else his swing.</summary>
+    private static ArenaSimulation WardenAnnounces(bool v2, bool pulseReady, out MonsterState warden)
+    {
+        var p = new CharacterProgression();
+        if (v2) p.UseCombatV2();
+        var w = new ArenaSimulation(61, p, new System.Numerics.BigInteger(2));
+        foreach (var m in w.Monsters) { m.Xmm = 20000; m.Zmm = 20000; m.AttackCooldownTicks = 100000; }
+        warden = w.Monsters[2];
+        warden.Xmm = w.PlayerXmm + 1000; warden.Zmm = w.PlayerZmm;
+        warden.AttackCooldownTicks = 0; warden.BossPulseCooldownTicks = pulseReady ? 0 : 40;
+        warden.Health = warden.MaxHealth = 50000;
+        w.Step();
+        return w;
     }
 
     private static MonsterState LegacyCreature(int kind)
