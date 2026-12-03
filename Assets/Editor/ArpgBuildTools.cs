@@ -12,6 +12,17 @@ namespace AreArpg.EditorTools
         private const string ScenePath = "Assets/Scenes/Arena.unity";
         private const string EntryScenePath = "Assets/Scenes/AshenEntry.unity";
 
+        private static string[] EntryBuildScenes()
+        {
+            const string wildwood = "Assets/PrivateArt/Ressourcenland/Ressourcenland_Wildwood.unity";
+            const string heights = "Assets/Resources/ARE/ResourceLand/Wildwood.bytes";
+            bool hasScene = File.Exists(wildwood);
+            bool hasLayout = File.Exists(heights);
+            if (hasScene != hasLayout)
+                throw new InvalidDataException("Install both the Wildwood scene and its matching terrain data.");
+            return hasScene ? new[] { EntryScenePath, ScenePath, wildwood } : new[] { EntryScenePath, ScenePath };
+        }
+
         /// <summary>Open the explicit two-act profile without replacing the legacy scene or its saves.</summary>
         [MenuItem("ARE ARPG/1. Open Ashen Crypt Entry")]
         public static void PrepareEntryScene()
@@ -23,8 +34,7 @@ namespace AreArpg.EditorTools
                 EditorSceneManager.SaveScene(scene, EntryScenePath);
             }
             else EditorSceneManager.OpenScene(EntryScenePath, OpenSceneMode.Single);
-            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(EntryScenePath, true),
-                new EditorBuildSettingsScene(ScenePath, true) };
+            EditorBuildSettings.scenes = Array.ConvertAll(EntryBuildScenes(), path => new EditorBuildSettingsScene(path, true));
         }
 
         /// <summary>Explicitly rebuild the legacy demo scene when that editor command is chosen.</summary>
@@ -46,7 +56,7 @@ namespace AreArpg.EditorTools
             PrepareEntryScene();
             ApplyAndroidPlayerSettings();
             if (!Directory.Exists("Builds")) Directory.CreateDirectory("Builds");
-            BuildReportGuard(BuildPlayerPreservingUrpSources(new[] { EntryScenePath, ScenePath }, "Builds/ARE-Ashen-Crypt.apk",
+            BuildReportGuard(BuildPlayerPreservingUrpSources(EntryBuildScenes(), "Builds/ARE-Ashen-Crypt.apk",
                 BuildTarget.Android, BuildOptions.None));
         }
 
@@ -80,7 +90,7 @@ namespace AreArpg.EditorTools
             required.Add("Assets/Resources/ARE/Visuals/EntryHero.prefab");
             foreach (string path in required)
                 if (AssetDatabase.LoadMainAssetAtPath(path) == null) throw new InvalidDataException("Required asset missing: " + path);
-            var result = BuildPlayerPreservingUrpSources(new[] { EntryScenePath, ScenePath }, "Builds/Ashen-Crypt-Schwarzschleier.apk",
+            var result = BuildPlayerPreservingUrpSources(EntryBuildScenes(), "Builds/Ashen-Crypt-Schwarzschleier.apk",
                 BuildTarget.Android, BuildOptions.DetailedBuildReport);
             BuildReportGuard(result);
             var packed = new System.Collections.Generic.HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -225,7 +235,7 @@ namespace AreArpg.EditorTools
                 EditorUserBuildSettings.buildAppBundle = true;
                 PlayerSettings.Android.splitApplicationBinary = true;
                 if (!Directory.Exists("Builds")) Directory.CreateDirectory("Builds");
-                BuildReportGuard(BuildPlayerPreservingUrpSources(new[] { EntryScenePath, ScenePath }, "Builds/ARE-Ashen-Crypt.aab",
+                BuildReportGuard(BuildPlayerPreservingUrpSources(EntryBuildScenes(), "Builds/ARE-Ashen-Crypt.aab",
                     BuildTarget.Android, BuildOptions.None));
             }
             finally

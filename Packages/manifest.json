@@ -1,5 +1,6 @@
 {
   "dependencies": {
+    "com.unity.editorcoroutines": "6.6.0",
     "com.unity.memoryprofiler": "1.2.1",
     "com.unity.mobile.android-logcat": "1.4.7",
     "com.unity.nuget.newtonsoft-json": "3.2.2",

@@ -1,17 +1,35 @@
 """Unity asset GUID integrity checked without an Editor or synthetic runtime."""
 from pathlib import Path
 import re
+from tempfile import TemporaryDirectory
 import unittest
 
 ASSETS = Path(__file__).resolve().parents[2] / "Assets"
 GUID = re.compile(r"(?m)^guid: ([0-9a-f]{32})$")
 
 
+def imported_paths(root):
+    # Unity excludes a name ending in "~" and all descendants of such a folder.
+    for path in root.rglob("*"):
+        if not any(part.endswith("~") for part in path.relative_to(root).parts):
+            yield path
+
+
 class TestUnityAssetMetadata(unittest.TestCase):
+    def test_tilde_archives_are_outside_unity_import(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "Source~").mkdir()
+            (root / "Source~" / "Archived.cs").touch()
+            (root / "Playable~Variant").mkdir()
+            script = root / "Playable~Variant" / "Live.cs"
+            script.touch()
+            self.assertEqual(set(imported_paths(root)), {script.parent, script})
+
     def test_every_asset_and_folder_has_a_unique_guid(self):
         self.assertTrue(ASSETS.is_dir(), "Assets directory missing")
         seen = {}
-        for asset in sorted(ASSETS.rglob("*")):
+        for asset in sorted(imported_paths(ASSETS)):
             if asset.name.endswith(".meta"):
                 self.assertTrue(Path(str(asset)[:-5]).exists(), f"orphan metadata: {asset}")
                 continue
@@ -33,7 +51,7 @@ class TestUnityAssetMetadata(unittest.TestCase):
                 self.assertIn("AssemblyDefinitionImporter:", content, f"assembly importer missing: {rel}")
 
     def test_asset_count_is_not_silently_zero(self):
-        self.assertGreaterEqual(sum(1 for p in ASSETS.rglob("*") if not p.name.endswith(".meta")), 14)
+        self.assertGreaterEqual(sum(1 for p in imported_paths(ASSETS) if not p.name.endswith(".meta")), 14)
 
 
 if __name__ == "__main__":

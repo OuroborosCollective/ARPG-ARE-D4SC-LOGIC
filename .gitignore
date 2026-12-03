@@ -87,3 +87,7 @@ Tools/Director/KnowledgeGraph/obj/
 /Assets/Resources/ARE/SchwarzIcons.meta
 /Assets/Resources/ARE/GearBanks/
 /Assets/Resources/ARE/GearBanks.meta
+
+# Owner-provisioned Wildwood art and terrain samples
+/Assets/Resources/ARE/ResourceLand/
+/Assets/Resources/ARE/ResourceLand.meta
