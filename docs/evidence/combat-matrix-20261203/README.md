@@ -1,8 +1,13 @@
 # Combat v2 encounter benchmark after the enemy table of issue #127
 
 Rerun of the existing Core benchmark (`--combat-benchmark`, unchanged harness) on the source of commit
-`ab86c6696b1427f0229c0e8404029c2ff0b9f215` with a clean tree. The commit that adds this folder changes documentation
-only. The earlier run stays in `docs/evidence/combat-matrix-20261129/`.
+`20797574c29a7890b59617a5b0973a70a7245d40` with a clean tree. The commits that add or refresh this folder change
+documentation only. The earlier run stays in `docs/evidence/combat-matrix-20261129/`.
+
+The file was first stored from commit `ab86c6696b1427f0229c0e8404029c2ff0b9f215` (CSV SHA-256
+`01701aa279417b6dbf454ac335efb5332696bf57af171a6a7c312b1988a340d7`). The review fixes that followed took two counters
+no world saves out of the v2 world hash, so the `world_hash` column changed in all 14,040 rows. Every other column of
+every row is identical between the two runs; all counts and tables below hold for both.
 
 ## Reproduction
 
@@ -12,16 +17,17 @@ dotnet Tests/CoreVerification/bin/Release/net8.0/CoreVerification.dll --combat-b
 gzip -dc docs/evidence/combat-matrix-20261203/encounters.csv.gz | cmp - encounters.csv
 ```
 
-Uncompressed CSV, SHA-256 `01701aa279417b6dbf454ac335efb5332696bf57af171a6a7c312b1988a340d7`, 14,040 scenario rows.
+Uncompressed CSV, SHA-256 `f002f9fadbc63f86e4df2c2a251956b6349ba5cb94f69f6ec239414b55d93e0a`, 14,040 scenario rows.
 Same seed (123), same three scripted policies and the same 600-tick ceiling as before.
 
-## Three states compared
+## States compared
 
 | State | CSV SHA-256 (first 16) | Wins | Defeats | Timeouts |
 | --- | --- | ---: | ---: | ---: |
 | Stored run of 29 Nov | `dfdd7c6da91e77b5` | 11,063 | 2,817 | 160 |
 | main `cb3ff3d0`, rerun | `1b2ca0fb482491e9` | 11,063 | 2,817 | 160 |
 | `ab86c669` (enemy table) | `01701aa279417b6d` | 11,315 | 2,565 | 160 |
+| `20797574` (after the review fixes, stored here) | `f002f9fadbc63f86` | 11,315 | 2,565 | 160 |
 
 The stored run and main differ in bytes but not in outcomes; the stored file predates the Haste recovery change.
 
