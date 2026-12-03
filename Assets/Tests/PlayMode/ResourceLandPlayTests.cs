@@ -252,10 +252,14 @@ namespace AreArpg.PlayMode.Tests
                 var zoneRoots = zone.GetRootGameObjects();
                 Assert.AreEqual(156, zoneRoots.Single(r => r.name == "Wildwood").GetComponentsInChildren<MeshCollider>().Length);
                 var landmarks = zoneRoots.Single(r => r.name == "Bauwerke").transform;
-                Assert.IsNotNull(landmarks.Find("DungeonForge_Stollenmund"));
-                Assert.IsNotNull(landmarks.Find("Ravenhold_Raeuberposten"));
-                Assert.IsNotNull(landmarks.Find("HauntedMansion_Seitenpfad"));
-                Assert.AreEqual(4, landmarks.GetComponentsInChildren<MeshRenderer>().Length);
+                foreach (string name in new[] { "DungeonForge_Stollenmund", "Ravenhold_Raeuberposten", "HauntedMansion_Seitenpfad" })
+                {
+                    var landmark = landmarks.Find(name);
+                    Assert.IsNotNull(landmark, name + " must be present in Wildwood.");
+                    Assert.IsTrue(landmark.GetComponentsInChildren<MeshRenderer>()
+                        .Any(mesh => mesh.enabled && mesh.GetComponent<MeshFilter>()?.sharedMesh != null),
+                        name + " must have visible mesh geometry.");
+                }
                 var excursion = (ResourceLandExpedition)Read(runtime, "_resourceLand");
                 var hero = (Transform)Read(runtime, "_hero");
                 // The camera keeps its village controls on the route: a right drag on free ground turns it, and the
