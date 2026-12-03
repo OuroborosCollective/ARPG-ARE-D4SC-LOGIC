@@ -105,6 +105,47 @@ namespace AreArpg.Core
         // The ember-warden's countdown is part of the authoritative replay state.
         public int BossWindupTicks;
         public int BossPulseCooldownTicks;
+        /// <summary>
+        /// Combat v2: ticks the creature still stands after its blow (issue #127). Derived from the attack cooldown,
+        /// which the worlds save, so the pause comes back with a save instead of living in an unsaved counter.
+        /// Legacy creatures keep moving while their cooldown runs; the value says nothing about them. The bear and
+        /// the Rattler rest in their own encounters for the whole cooldown, one tick more than an ordinary creature.
+        /// </summary>
+        public int RecoveryTicksLeft
+        {
+            get
+            {
+                if (BossWindupTicks != 0) return 0;
+                return Kind == 4 || Kind == 5 ? AttackCooldownTicks : Math.Max(0, AttackCooldownTicks - 1);
+            }
+        }
+        /// <summary>Combat v2: the running windup is the ember warden's pulse, not a melee swing; false in legacy worlds.</summary>
+        public bool PulseWindup;
+        /// <summary>Combat v2: the running windup is aimed at the companion, not at the player; false in legacy worlds.</summary>
+        public bool WindupAtCompanion;
+
+        /// <summary>Added to the saved cooldown of a creature whose announced blow is aimed at the companion.</summary>
+        internal const int SavedCompanionTarget = 32;
+        /// <summary>The longest cooldown a saved world accepts: a legacy creature's 17 ticks after its blow.</summary>
+        internal const int LongestSavedCooldown = 17;
+        /// <summary>
+        /// The one number the saved worlds keep for a creature's attack: its cooldown, plus the target mark while a
+        /// blow at the companion is announced. Legacy worlds never set the mark, so their saves stay as they were.
+        /// </summary>
+        internal int SavedCooldown { get { return AttackCooldownTicks + (WindupAtCompanion ? SavedCompanionTarget : 0); } }
+        /// <summary>
+        /// Read that number back from a save, which is untrusted: the cooldown must be within the legacy limit, and
+        /// the target mark is only valid on a cooldown that belongs to a blow still being announced.
+        /// </summary>
+        internal bool TryReadSavedCooldown(long saved)
+        {
+            bool atCompanion = saved >= SavedCompanionTarget;
+            long cooldown = atCompanion ? saved - SavedCompanionTarget : saved;
+            if (cooldown < 0 || cooldown > LongestSavedCooldown) return false;
+            if (atCompanion && CombatV2Rules.EnemyWindupTicksLeft(Role, Kind, (int)cooldown) == 0) return false;
+            AttackCooldownTicks = (int)cooldown; WindupAtCompanion = atCompanion;
+            return true;
+        }
         public bool IsDead { get { return Health <= 0; } }
     }
 
@@ -598,11 +639,15 @@ namespace AreArpg.Core
             foreach (NpcAgent npc in Npcs)
             {
                 npc.PreviousXmm = npc.Xmm; npc.PreviousZmm = npc.Zmm;
+                // Combat v2: a cooldown above the pause after a blow is a running warning (see NpcAgent.WindupTicks).
+                bool winding = CombatV2 && npc.WindupTicks > 0;
                 if (npc.AttackCooldownTicks > 0) npc.AttackCooldownTicks--;
                 if (npc.InteractionCooldownTicks > 0) npc.InteractionCooldownTicks--;
                 if (npc.Memory.Health == 0)
                 {
                     npc.Behavior = NpcBehavior.Downed;
+                    // Knocked down while he swings: the announced blow is dropped, and with it its pause.
+                    if (winding) npc.AttackCooldownTicks = 0;
                     if (npc.Memory.RecoveryTicks > 0) npc.Memory.RecoveryTicks--;
                     if (npc.Memory.RecoveryTicks == 0)
                     { npc.Memory.Health = NpcMemory.MaxHealth / 4; npc.Memory.Fatigue = 800; }
@@ -611,6 +656,32 @@ namespace AreArpg.Core
                 if (CurrentTick % 20 == 0) npc.Memory.Hunger = Math.Min(1000, npc.Memory.Hunger + 1);
                 long distance = DistanceSquared(npc.Xmm, npc.Zmm, PlayerXmm, PlayerZmm);
                 bool hostile = npc.Mood == NpcDisposition.Hostile;
+                if (winding)
+                {
+                    // Combat v2: an announced blow resolves after its warning ticks. The villager stands while he swings;
+                    // the blow lands only if the player is still in reach, and a villager who calmed down lets it drop.
+                    if (!hostile) npc.AttackCooldownTicks = 0;
+                    else
+                    {
+                        npc.Behavior = NpcBehavior.Attack;
+                        // The warning has run out on this tick; what is left of the cooldown is the pause after the blow.
+                        // Like a creature's announced blow it needs reach and sight when it lands, so it stops at a wall.
+                        if (npc.WindupTicks == 0 && distance <= FixedMath.Square(CombatV2Rules.EnemyImpactReachMm) &&
+                            CombatSight(npc.Xmm, npc.Zmm, PlayerXmm, PlayerZmm))
+                        {
+                            // A remembering villager chose this attack when the warning began; the damage that got
+                            // through is credited to that decision, as it is for a creature's announced blow.
+                            int prior = PlayerHealth;
+                            ReceiveHit(40, true, npc.Xmm, npc.Zmm);
+                            LearnHit(npc.Mind, prior - PlayerHealth, committed: true, targetId: "player");
+                        }
+                        if (GameOver) break;
+                        continue;
+                    }
+                }
+                // Combat v2: after his blow a hostile villager stands until his cooldown has run out, the opening to
+                // hit back, as a creature stands through its recovery. One who calmed down goes about his day.
+                if (CombatV2 && hostile && npc.AttackCooldownTicks > 0) { npc.Behavior = NpcBehavior.Attack; continue; }
                 if(StepForgeNpc(npc,distance,hostile)){if(GameOver)break;continue;}
                 if (hostile && distance < FixedMath.Square(14000))
                 {
@@ -625,7 +696,10 @@ namespace AreArpg.Core
                         npc.Behavior = NpcBehavior.Attack;
                         if (distance > FixedMath.Square(1500)) MoveNpc(npc, PlayerXmm, PlayerZmm, 240);
                         else if (npc.AttackCooldownTicks == 0)
-                        { ReceiveHit(40, true, npc.Xmm, npc.Zmm); npc.AttackCooldownTicks = 15; }
+                        {
+                            if (CombatV2) npc.AttackCooldownTicks = CombatV2Rules.VillagerWindupTicks + CombatV2Rules.VillagerRecoveryTicks;
+                            else { ReceiveHit(40, true, npc.Xmm, npc.Zmm); npc.AttackCooldownTicks = 15; }
+                        }
                     }
                 }
                 else if (npc.Memory.Hunger >= 700)
@@ -746,21 +820,35 @@ namespace AreArpg.Core
                 EnsureCreatureMind(enemy);
                 if (enemy.AttackCooldownTicks > 0) enemy.AttackCooldownTicks--;
                 if (enemy.BossPulseCooldownTicks > 0) enemy.BossPulseCooldownTicks--;
-                if (CombatV2 && enemy.Role == MonsterRole.None && enemy.Kind != 3 && enemy.BossWindupTicks > 0)
+                if (CombatV2 && enemy.Role == MonsterRole.None && !enemy.PulseWindup && enemy.BossWindupTicks > 0)
                 {
                     // Combat v2: a legacy melee swing was announced; it lands only if the player is still in reach.
+                    // The ember warden's swing between two pulses is such a swing too; only his pulse resolves below.
                     enemy.BossWindupTicks--;
-                    if (enemy.BossWindupTicks == 0 && CombatSight(enemy.Xmm, enemy.Zmm, PlayerXmm, PlayerZmm) &&
-                        DistanceSquared(PlayerXmm, PlayerZmm, enemy.Xmm, enemy.Zmm) <= FixedMath.Square(CombatV2Rules.EnemyImpactReachMm))
-                        ReceiveCreatureHit(enemy, enemy.Kind >= 2 ? 105 : (enemy.Kind == 1 ? 60 : 40), committed: true);
+                    if (enemy.BossWindupTicks == 0)
+                    {
+                        // Hit or miss, the swing is spent: the creature stands through its recovery, the opening to
+                        // punish. The cooldown set with the windup runs out exactly at the end of that pause.
+                        if (enemy.WindupAtCompanion)
+                        { enemy.WindupAtCompanion = false; StrikeCompanionInReach(enemy, CombatV2Rules.EnemyImpactReachMm); }
+                        else if (CombatSight(enemy.Xmm, enemy.Zmm, PlayerXmm, PlayerZmm) &&
+                            DistanceSquared(PlayerXmm, PlayerZmm, enemy.Xmm, enemy.Zmm) <= FixedMath.Square(CombatV2Rules.EnemyImpactReachMm))
+                            ReceiveCreatureHit(enemy, enemy.Kind >= 2 ? 105 : (enemy.Kind == 1 ? 60 : 40), committed: true);
+                    }
                     continue;
                 }
+                // Combat v2: after the blow the creature stands while its cooldown runs. The cooldown is saved with the
+                // world, so a save taken during the pause brings the creature back still standing.
+                if (CombatV2 && enemy.BossWindupTicks == 0 && enemy.AttackCooldownTicks > 0) continue;
                 if (enemy.Role != MonsterRole.None && enemy.BossWindupTicks > 0)
                 {
                     // A running announcement always resolves, even if the player breaks line of sight, so a stale
                     // windup can never resume later. The monster stands still; leaving the radius avoids the hit.
                     enemy.BossWindupTicks--;
-                    if (enemy.BossWindupTicks == 0 &&
+                    // Combat v2: the role's blow is spent on this tick, hit or miss; its recovery pause runs on the cooldown.
+                    if (enemy.BossWindupTicks == 0 && enemy.WindupAtCompanion)
+                    { enemy.WindupAtCompanion = false; StrikeCompanionInReach(enemy, MonsterRoles.ImpactRadiusMm(enemy.Role)); }
+                    else if (enemy.BossWindupTicks == 0 &&
                         CombatSight(enemy.Xmm, enemy.Zmm, PlayerXmm, PlayerZmm) &&
                         DistanceSquared(PlayerXmm, PlayerZmm, enemy.Xmm, enemy.Zmm) <= FixedMath.Square(MonsterRoles.ImpactRadiusMm(enemy.Role)))
                         ReceiveCreatureHit(enemy, MonsterRoles.AttackDamage(enemy.Role), committed: true);
@@ -772,6 +860,7 @@ namespace AreArpg.Core
                 {
                     // A committed pulse resolves after eight ticks even if its target has left aggro range.
                     enemy.BossWindupTicks--;
+                    if (enemy.BossWindupTicks == 0) enemy.PulseWindup = false;
                     if (enemy.BossWindupTicks == 0 && distance2 <= FixedMath.Square(EmberPulseRadiusMm) &&
                         CombatSight(enemy.Xmm, enemy.Zmm, PlayerXmm, PlayerZmm))
                         ReceiveCreatureHit(enemy, 190, committed: true);
@@ -784,19 +873,21 @@ namespace AreArpg.Core
                 {
                     enemy.BossWindupTicks = 8;
                     enemy.BossPulseCooldownTicks = 55;
+                    enemy.PulseWindup = CombatV2;
                     continue;
                 }
                 if (distance2 > FixedMath.Square(MonsterRoles.AttackRangeMm(enemy.Role)))
                 {
                     long distance = Math.Max(1, FixedMath.IntegerSqrt(distance2));
-                    long speed = enemy.Role != MonsterRole.None ? MonsterRoles.SpeedMmPerTick(enemy.Role, enemy.Family) : (enemy.Kind >= 2 ? 190 : MonsterSpeedMmPerTick);
+                    long speed = CombatV2 ? CombatV2Rules.EnemyChaseSpeedMmPerTick(enemy.Role, enemy.Family, enemy.Kind) :
+                        enemy.Role != MonsterRole.None ? MonsterRoles.SpeedMmPerTick(enemy.Role, enemy.Family) : (enemy.Kind >= 2 ? 190 : MonsterSpeedMmPerTick);
                     long nx = enemy.Xmm + (PlayerXmm - enemy.Xmm) * speed / distance;
                     long nz = enemy.Zmm + (PlayerZmm - enemy.Zmm) * speed / distance;
                     if (CanStand(nx, nz)) { enemy.Xmm = nx; enemy.Zmm = nz; }
                     else if (CanStand(nx, enemy.Zmm)) enemy.Xmm = nx;
                     else if (CanStand(enemy.Xmm, nz)) enemy.Zmm = nz;
                 }
-                else if (enemy.Role != MonsterRole.None && MonsterRoles.TelegraphTicks(enemy.Role) > 0)
+                else if (!CombatV2 && enemy.Role != MonsterRole.None && MonsterRoles.TelegraphTicks(enemy.Role) > 0)
                 {
                     if (enemy.AttackCooldownTicks == 0)
                     {
@@ -824,6 +915,28 @@ namespace AreArpg.Core
             }
             if (CombatV2) AdvanceCombatAfterTick();
             SaveDungeonPlayer(); SaveWoodlandPlayer();
+        }
+
+        /// <summary>
+        /// True while the ember warden's running warning is his pulse, the attack that covers
+        /// <see cref="EmberPulseRadiusMm"/>. Under combat v2 he also swings between two pulses; that warning is an
+        /// ordinary swing with a swing's reach. For the presentation, so that the ring it draws matches the attack.
+        /// </summary>
+        public bool PulseAnnounced(MonsterState enemy)
+        {
+            return ChapterId == 2 && enemy.Kind == 3 && !enemy.IsDead && enemy.BossWindupTicks > 0 &&
+                (!CombatV2 || enemy.PulseWindup);
+        }
+        /// <summary>
+        /// Where a creature's running warning is aimed: at the companion when the blow was committed to him, else at
+        /// the player. False while nothing is announced. For the presentation, so that the body faces whom it will hit.
+        /// </summary>
+        public bool AnnouncedBlowTarget(MonsterState enemy, out long xMm, out long zMm)
+        {
+            xMm = PlayerXmm; zMm = PlayerZmm;
+            if (enemy.BossWindupTicks <= 0) return false;
+            if (enemy.WindupAtCompanion) { xMm = Progression.Companion.Xmm; zMm = Progression.Companion.Zmm; }
+            return true;
         }
 
         private MonsterState NearestMonster(long maxDistanceMm)
@@ -1051,6 +1164,8 @@ namespace AreArpg.Core
                 Mix(ref h, (ulong)enemy.Health); Mix(ref h, (ulong)enemy.MaxHealth);
                 Mix(ref h, (ulong)enemy.AttackCooldownTicks); Mix(ref h, enemy.LootGranted ? 1UL : 0UL);
                 Mix(ref h, (ulong)enemy.BossWindupTicks); Mix(ref h, (ulong)enemy.BossPulseCooldownTicks);
+                // v2 only: legacy worlds keep their golden hashes
+                if (CombatV2) Mix(ref h, (enemy.PulseWindup ? 1UL : 0UL) | (enemy.WindupAtCompanion ? 2UL : 0UL));
             }
             Mix(ref h, (ulong)GroundLoot.Count);
             foreach (LootState loot in GroundLoot)

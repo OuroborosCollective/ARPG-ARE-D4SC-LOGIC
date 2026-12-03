@@ -81,6 +81,9 @@ namespace AreArpg.UnityClient
                     Vector3 target = _hero != null ? _hero.position : visual.position;
                     if (unannounced && enemy.LastImmediateStrikeTarget is { } strike)
                         target = new Vector3(strike.Xmm * .001f, 0f, strike.Zmm * .001f);
+                    // The Core names whom an announced blow is aimed at; a blow committed to the companion faces him.
+                    else if (announced && enemy.WindupAtCompanion && _game.AnnouncedBlowTarget(enemy, out long aimX, out long aimZ))
+                        target = new Vector3(aimX * .001f, 0f, aimZ * .001f);
                     Vector3 facing = target - visual.position;
                     facing.y = 0f;
                     if (facing.sqrMagnitude > .0001f) visual.rotation = Quaternion.LookRotation(facing);

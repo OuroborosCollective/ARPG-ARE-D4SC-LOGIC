@@ -39,6 +39,14 @@ public static class CombatV2Tests
         CheckpointsDuringStrikeAndDrinkKeepCommittedEffects(check);
         OrdinaryArenaHealthCheckpoint(check);
         EnemiesWindUpBeforeTheyHit(check);
+        EnemiesFollowTheIssueTable(check);
+        HostileVillagersAnnounceTheirBlow(check);
+        BearAndRattlerFollowTheIssueTable(check);
+        EmberWardenSwingIsNotAPulse(check);
+        EnemiesAnnounceTheirBlowAtTheCompanion(check);
+        RecoveryPauseSurvivesSaveAndLoad(check);
+        AnnouncedVillagerBlowIsSavedAndNeedsSight(check);
+        WarningsNameTheirAttackAndTarget(check);
         SameInputsGiveTheSameWorld(check);
     }
 
@@ -173,7 +181,7 @@ public static class CombatV2Tests
             check(world.ActivateSkill(slot).Activated && world.CurrentTick == ended && world.ActionSequence == 2,
                 "haste-next-real-action-at-effective-end-" + sample.Item1 + "-" + slot);
         }
-        check(CombatV2Rules.Revision == 2, "haste-action-rule-revision-is-explicit");
+        check(CombatV2Rules.Revision == 3, "haste-action-rule-revision-is-explicit"); // 3 since the enemy table of issue #127
     }
 
     private static void HasteKeepsTwoTickRecoveryInputs(Action<bool, string> check)
@@ -1008,6 +1016,582 @@ public static class CombatV2Tests
         int lhp = legacy.PlayerHealth;
         legacy.Step();
         check(legacy.PlayerHealth < lhp, "combat-v2-legacy-ghoul-still-hits-at-once");
+    }
+
+    /// <summary>Issue #127 section 4: chase speed and a committed recovery pause after the blow, under combat v2 only.</summary>
+    private static void EnemiesFollowTheIssueTable(Action<bool, string> check)
+    {
+        // A ghoul out of reach closes at 3.2 m/s (320 mm per tick) instead of the legacy 2.6 m/s.
+        var chase = V2World(31, out _);
+        var runner = chase.Monsters[0];
+        // A creature starts without a cooldown; the fixture's parking value would read as a running recovery pause.
+        runner.Kind = 0; runner.Xmm = chase.PlayerXmm + 8000; runner.Zmm = chase.PlayerZmm; runner.Health = runner.MaxHealth = 5000;
+        runner.AttackCooldownTicks = 0;
+        long before = runner.Xmm;
+        chase.Step();
+        check(before - runner.Xmm == 320, "combat-v2-ghoul-chases-at-320-mm-per-tick");
+        // After its impact tick the ghoul stands for eleven ticks, even when the player walks away.
+        var w = V2World(32, out _);
+        var ghoul = w.Monsters[0];
+        ghoul.Kind = 0; ghoul.Xmm = w.PlayerXmm + 1000; ghoul.Zmm = w.PlayerZmm; ghoul.AttackCooldownTicks = 0; ghoul.Health = ghoul.MaxHealth = 5000;
+        for (int i = 0; i < 6; i++) w.Step(); // one tick to commit, five windup ticks, the blow lands on the sixth
+        long restX = ghoul.Xmm, restZ = ghoul.Zmm;
+        w.SetMoveInput(-10000, 0);
+        bool stood = true;
+        for (int i = 0; i < 11; i++) { w.Step(); stood &= ghoul.Xmm == restX && ghoul.Zmm == restZ; }
+        check(stood, "combat-v2-ghoul-stands-through-eleven-recovery-ticks");
+        w.Step();
+        check(ghoul.Xmm != restX, "combat-v2-ghoul-moves-again-after-recovery");
+        // Legacy worlds keep the old pace.
+        var legacy = new ArenaSimulation(31);
+        foreach (var m in legacy.Monsters) { m.Xmm = 20000; m.Zmm = 20000; m.AttackCooldownTicks = 100000; }
+        var old = legacy.Monsters[0];
+        old.Kind = 0; old.Xmm = legacy.PlayerXmm + 8000; old.Zmm = legacy.PlayerZmm;
+        long oldBefore = old.Xmm;
+        legacy.Step();
+        check(oldBefore - old.Xmm == ArenaSimulation.MonsterSpeedMmPerTick, "combat-v2-legacy-ghoul-keeps-260-mm-per-tick");
+        // New enemy rules change v2 replay hashes, so the rule revision is raised with them.
+        check(CombatV2Rules.Revision == 3, "combat-v2-enemy-table-rule-revision-is-three");
+
+        // Every row of the issue's table: chase speed, windup and recovery ticks, and at least five warning ticks.
+        EnemyTableRow(check, "ghoul", () => LegacyCreature(0), 1000, 320, 5, 11);
+        EnemyTableRow(check, "knight", () => LegacyCreature(1), 1000, 280, 6, 10);
+        EnemyTableRow(check, "heavy-boss", () => LegacyCreature(2), 1000, 230, 9, 6);
+        EnemyTableRow(check, "ork-grunt", () => MonsterCatalog.Spawn("ork.grunt", 1, 0, 0, 1), 1000, 320, 5, 11);
+        EnemyTableRow(check, "shield-bearer", () =>
+        {
+            var bearer = MonsterCatalog.Spawn("ork.grunt", 1, 0, 0, 1);
+            bearer.Role = MonsterRole.Shield; bearer.Family = MonsterFamily.Human;
+            return bearer;
+        }, 1000, 240, 6, 10);
+        EnemyTableRow(check, "ork-shaman", () => MonsterCatalog.Spawn("ork.shaman", 1, 0, 0, 1), 5000, 260, 7, 14);
+        EnemyTableRow(check, "ork-warrior", () => MonsterCatalog.Spawn("ork.warrior", 1, 0, 0, 1), 1000, 240, 8, 9);
+        EnemyTableRow(check, "centaur-archer", () => MonsterCatalog.Spawn("centaur.archer", 1, 0, 0, 1), 5000, 340, 7, 14);
+        EnemyTableRow(check, "centaur-charger", () => MonsterCatalog.Spawn("centaur.charger", 1, 0, 0, 1), 1000, 350, 8, 9);
+        // The table names the ork grunt for 3.2 m/s, not every melee profile. Another family's keeps its role pace.
+        var unnamed = MonsterCatalog.Spawn("ork.grunt", 1, 0, 0, 1);
+        check(unnamed.Role == MonsterRole.Melee && unnamed.Family == MonsterFamily.Ork, "combat-v2-table-setup-ork-grunt-is-an-ork-melee-profile");
+        check(CombatV2Rules.EnemyChaseSpeedMmPerTick(MonsterRole.Melee, MonsterFamily.Undead, unnamed.Kind) ==
+            MonsterRoles.SpeedMmPerTick(MonsterRole.Melee, MonsterFamily.Undead), "combat-v2-table-unnamed-melee-family-keeps-its-role-pace");
+    }
+
+    /// <summary>Owner decision 2026-12-03: hostile villagers get the issue's five warning ticks under combat v2 as well.</summary>
+    private static void HostileVillagersAnnounceTheirBlow(Action<bool, string> check)
+    {
+        // The brave guard, provoked next to the player, announces for five ticks and hits on the fifth.
+        var w = V2World(51, out _);
+        var guard = w.Npcs[2];
+        guard.Xmm = w.PlayerXmm + 1000; guard.Zmm = w.PlayerZmm;
+        check(w.InteractNpc(2, NpcAction.Attack).Accepted, "combat-v2-villager-setup-guard-is-provoked");
+        int hp = w.PlayerHealth;
+        w.Step();
+        check(guard.Behavior == NpcBehavior.Attack && w.PlayerHealth == hp, "combat-v2-villager-announces-instead-of-hitting-at-once");
+        for (int i = 0; i < 4; i++) w.Step();
+        check(w.PlayerHealth == hp, "combat-v2-villager-warns-five-ticks");
+        w.Step();
+        check(w.PlayerHealth < hp, "combat-v2-villager-hits-on-its-impact-tick");
+        // Stepping out of reach during the warning avoids the blow; the guard stands while he swings.
+        var away = V2World(52, out _);
+        var swinger = away.Npcs[2];
+        swinger.Xmm = away.PlayerXmm + 1000; swinger.Zmm = away.PlayerZmm;
+        away.InteractNpc(2, NpcAction.Attack);
+        int ahp = away.PlayerHealth;
+        away.Step();
+        long standX = swinger.Xmm;
+        away.SetMoveInput(-10000, 0);
+        for (int i = 0; i < 5; i++) away.Step();
+        check(away.PlayerHealth == ahp && swinger.Xmm == standX, "combat-v2-villager-blow-misses-a-player-who-stepped-away");
+        // A raised guard facing the villager blocks the announced blow.
+        var blocked = V2World(53, out _);
+        var front = blocked.Npcs[2];
+        front.Xmm = blocked.PlayerXmm; front.Zmm = blocked.PlayerZmm + 1000;
+        blocked.InteractNpc(2, NpcAction.Attack);
+        blocked.SetGuard(true);
+        int blocksBefore = blocked.BlockedAttacks;
+        for (int i = 0; i < 6; i++) blocked.Step();
+        check(blocked.BlockedAttacks == blocksBefore + 1, "combat-v2-villager-blow-can-be-guarded");
+        // A villager knocked down while he winds up never lands the announced blow.
+        var felled = V2World(54, out _);
+        var down = felled.Npcs[2];
+        down.Xmm = felled.PlayerXmm + 1000; down.Zmm = felled.PlayerZmm;
+        felled.InteractNpc(2, NpcAction.Attack);
+        int fhp = felled.PlayerHealth;
+        felled.Step();
+        down.Memory.Health = 0; down.Memory.RecoveryTicks = 50;
+        for (int i = 0; i < 8; i++) felled.Step();
+        check(felled.PlayerHealth == fhp && down.Behavior == NpcBehavior.Downed, "combat-v2-downed-villager-drops-his-announced-blow");
+        // After his blow the villager stands until his cooldown has run out, the opening to hit back, even when
+        // the player walks away. The rhythm is the legacy one: he acts again fifteen ticks after the blow.
+        var pause = V2World(55, out _);
+        var rester = pause.Npcs[2];
+        rester.Xmm = pause.PlayerXmm + 1000; rester.Zmm = pause.PlayerZmm;
+        pause.InteractNpc(2, NpcAction.Attack);
+        for (int i = 0; i < 6; i++) pause.Step();
+        check(rester.AttackCooldownTicks == CombatV2Rules.VillagerRecoveryTicks, "combat-v2-villager-setup-blow-is-spent");
+        long stayX = rester.Xmm, stayZ = rester.Zmm;
+        pause.SetMoveInput(-10000, 0);
+        bool still = true;
+        for (int i = 0; i < CombatV2Rules.VillagerRecoveryTicks - 1; i++) { pause.Step(); still &= rester.Xmm == stayX && rester.Zmm == stayZ; }
+        check(still, "combat-v2-villager-stands-through-his-pause");
+        pause.Step();
+        check(rester.Xmm != stayX || rester.Zmm != stayZ, "combat-v2-villager-moves-again-after-his-pause");
+    }
+
+    /// <summary>Issue #127 section 4: the bear tracks at 3.9 m/s (8/1/16), the Rattler at 3.6 m/s (10/1/14), under combat v2.</summary>
+    private static void BearAndRattlerFollowTheIssueTable(Action<bool, string> check)
+    {
+        check(BearTopSpeed(true, out bool stood) is >= 388 and <= 390, "combat-v2-table-bear-tracks-at-390-mm-per-tick");
+        check(stood, "combat-v2-table-bear-stands-sixteen-ticks-after-its-swipe");
+        check(BearTopSpeed(false, out _) is >= 428 and <= 430, "combat-v2-table-legacy-bear-keeps-430-mm-per-tick");
+
+        foreach (bool v2 in new[] { true, false })
+        {
+            var den = RattlerEncounterTests.Den();
+            if (v2) den.Progression.UseCombatV2();
+            var r = den.Progression.Rattler; var m = r.Creature;
+            // A remembered trail far to the side keeps it walking; the forced swing ends on the next tick.
+            m.Xmm = m.PreviousXmm = 0; m.Zmm = m.PreviousZmm = 8000;
+            r.MemoryTicks = 300; r.TargetX = 9000; r.TargetZ = 8000;
+            r.StrikeX = 9000; r.StrikeZ = 8000; m.BossWindupTicks = 1; m.AttackCooldownTicks = 0;
+            den.Step();
+            check(m.BossWindupTicks == 0 && m.AttackCooldownTicks == 14, "combat-v2-table-rattler-setup-swing-is-spent-" + v2);
+            // The Rattler's encounter rests for its whole cooldown, one tick more than an ordinary creature's.
+            if (v2) check(m.RecoveryTicksLeft == 14, "combat-v2-table-rattler-reports-its-whole-pause");
+            long restX = m.Xmm, restZ = m.Zmm;
+            bool rested = true;
+            for (int i = 0; i < 14; i++) { den.Step(); rested &= m.Xmm == restX && m.Zmm == restZ; }
+            long fromX = m.Xmm, fromZ = m.Zmm;
+            den.Step();
+            long pace = FixedMath.IntegerSqrt(FixedMath.Square(m.Xmm - fromX) + FixedMath.Square(m.Zmm - fromZ));
+            if (v2)
+            {
+                check(rested, "combat-v2-table-rattler-stands-fourteen-ticks-after-its-strike");
+                check(pace is >= 358 and <= 360, "combat-v2-table-rattler-tracks-at-360-mm-per-tick");
+            }
+            else
+            {
+                check(!rested, "combat-v2-table-legacy-rattler-keeps-moving-after-its-strike");
+                check(pace is >= 378 and <= 380, "combat-v2-table-legacy-rattler-keeps-380-mm-per-tick");
+            }
+        }
+    }
+
+    /// <summary>Fastest bear step while it closes on its target, and whether it stood sixteen ticks after the swipe.</summary>
+    private static long BearTopSpeed(bool v2, out bool stoodAfterSwipe)
+    {
+        var road = HunterEncounterTests.Road();
+        if (v2) road.Progression.UseCombatV2();
+        var bear = road.Progression.Road.Bear;
+        long fastest = 0;
+        for (int t = 0; t < 400 && bear.BossWindupTicks == 0; t++)
+        {
+            long dx = -road.PlayerXmm, dz = -road.PlayerZmm;
+            road.SetMoveInput(Math.Abs(dx) < 500 ? 0 : Math.Sign(dx) * 10000, Math.Abs(dz) < 500 ? 0 : Math.Sign(dz) * 10000);
+            long bx = bear.Xmm, bz = bear.Zmm;
+            road.Step();
+            fastest = Math.Max(fastest, FixedMath.IntegerSqrt(FixedMath.Square(bear.Xmm - bx) + FixedMath.Square(bear.Zmm - bz)));
+        }
+        road.SetMoveInput(0, 0);
+        stoodAfterSwipe = bear.BossWindupTicks > 0;
+        for (int i = 0; i < 20 && bear.BossWindupTicks > 0; i++) road.Step();
+        if (bear.BossWindupTicks > 0) throw new Exception("The bear's swipe did not resolve");
+        long restX = bear.Xmm, restZ = bear.Zmm;
+        for (int i = 0; i < 16; i++) { road.Step(); stoodAfterSwipe &= bear.Xmm == restX && bear.Zmm == restZ; }
+        return fastest;
+    }
+
+    /// <summary>
+    /// Issue #127 section 4 (ember warden: keep the pulse apart from other attacks). Between two pulses the warden's
+    /// melee swing is the heavy boss blow of the table (9/1/6), not a second pulse.
+    /// </summary>
+    private static void EmberWardenSwingIsNotAPulse(Action<bool, string> check)
+    {
+        int heavyLoss = BossBlowLoss(2, false, out int heavyWindup, out int heavyRecovery);
+        int swingLoss = BossBlowLoss(3, false, out int swingWindup, out int swingRecovery);
+        int pulseLoss = BossBlowLoss(3, true, out int pulseWindup, out int pulseRecovery);
+        check(heavyWindup == 9 && heavyRecovery == 6 && heavyLoss > 0, "combat-v2-warden-setup-heavy-boss-blow-is-nine-one-six");
+        check(swingWindup == 9, "combat-v2-warden-swing-winds-up-nine-ticks");
+        check(swingLoss == heavyLoss, "combat-v2-warden-swing-costs-the-heavy-boss-blow-not-a-pulse");
+        check(swingRecovery == 6, "combat-v2-warden-stands-six-ticks-after-its-swing");
+        check(pulseWindup == 8 && pulseLoss > heavyLoss && pulseRecovery == 0, "combat-v2-warden-pulse-stays-an-eight-tick-pulse");
+    }
+
+    /// <summary>Health a boss of the ember rift takes from the player with one announced attack next to him.</summary>
+    private static int BossBlowLoss(int kind, bool pulseReady, out int windup, out int recovery)
+    {
+        var p = new CharacterProgression();
+        p.UseCombatV2();
+        var w = new ArenaSimulation(61, p, new System.Numerics.BigInteger(2));
+        foreach (var m in w.Monsters) { m.Xmm = 20000; m.Zmm = 20000; m.AttackCooldownTicks = 100000; }
+        var boss = w.Monsters[2];
+        boss.Kind = kind; boss.Xmm = w.PlayerXmm + 1000; boss.Zmm = w.PlayerZmm;
+        boss.AttackCooldownTicks = 0; boss.BossPulseCooldownTicks = pulseReady ? 0 : 40;
+        boss.Health = boss.MaxHealth = 50000;
+        int hp = w.PlayerHealth;
+        w.Step();
+        windup = boss.BossWindupTicks;
+        for (int i = 0; i < windup; i++) w.Step();
+        recovery = boss.RecoveryTicksLeft;
+        return hp - w.PlayerHealth;
+    }
+
+    /// <summary>
+    /// Owner instruction 2026-12-03: a creature that goes for the companion follows the same table under combat v2 —
+    /// it closes at the table speed, announces its blow, hits only a companion still in reach and stands afterwards.
+    /// </summary>
+    private static void EnemiesAnnounceTheirBlowAtTheCompanion(Action<bool, string> check)
+    {
+        var w = CompanionFight(true, 1000, out var c, out var ghoul);
+        int hp = c.Health, playerHp = w.PlayerHealth;
+        w.Step();
+        check(c.Health == hp, "combat-v2-companion-creature-announces-instead-of-hitting-at-once");
+        for (int i = 0; i < 4; i++) w.Step();
+        check(c.Health == hp, "combat-v2-companion-creature-warns-five-ticks");
+        w.Step();
+        check(c.Health < hp && w.PlayerHealth == playerHp, "combat-v2-companion-creature-hits-the-companion-on-its-impact-tick");
+        check(ghoul.RecoveryTicksLeft == 11, "combat-v2-companion-creature-stands-eleven-ticks-afterwards");
+
+        var far = CompanionFight(true, 4000, out _, out var runner);
+        long from = runner.Xmm;
+        far.Step();
+        check(from - runner.Xmm == 320, "combat-v2-companion-creature-closes-at-320-mm-per-tick");
+
+        // The companion leaves the swing's reach during the warning: the blow is spent on empty ground.
+        var gone = CompanionFight(true, 1000, out var safe, out _);
+        int safeHp = safe.Health;
+        gone.Step();
+        safe.Xmm = safe.PreviousXmm = safe.Xmm - 6000;
+        for (int i = 0; i < 6; i++) gone.Step();
+        check(safe.Health == safeHp, "combat-v2-companion-out-of-reach-is-not-hit");
+
+        // Review finding on PR #212: a ranged creature keeps its role's range against the companion as well. The
+        // ork shaman announces from five metres instead of first walking up to melee distance.
+        var ranged = CompanionFight(true, 1000, out var mark, out var bystander);
+        ranged.Monsters.Remove(bystander);
+        var shaman = MonsterCatalog.Spawn("ork.shaman", 93, mark.Xmm + 5000, mark.Zmm, 1);
+        ranged.Monsters.Add(shaman);
+        int markHp = mark.Health;
+        long castFrom = shaman.Xmm;
+        ranged.Step();
+        check(shaman.Xmm == castFrom && shaman.WindupAtCompanion && shaman.BossWindupTicks == CombatV2Rules.EnemyWindupTicks(MonsterRole.Ranged, shaman.Kind),
+            "combat-v2-ranged-creature-announces-at-the-companion-from-its-range");
+        for (int i = 0; i < CombatV2Rules.EnemyWindupTicks(MonsterRole.Ranged, shaman.Kind); i++) ranged.Step();
+        check(mark.Health < markHp, "combat-v2-ranged-blow-reaches-the-companion-from-its-range");
+
+        // Legacy worlds keep the immediate blow and the old pace.
+        var legacy = CompanionFight(false, 1000, out var old, out _);
+        int oldHp = old.Health;
+        legacy.Step();
+        check(old.Health < oldHp, "combat-v2-legacy-creature-still-hits-the-companion-at-once");
+        var legacyFar = CompanionFight(false, 4000, out _, out var walker);
+        long walkFrom = walker.Xmm;
+        legacyFar.Step();
+        check(walkFrom - walker.Xmm == ArenaSimulation.MonsterSpeedMmPerTick, "combat-v2-legacy-creature-keeps-260-mm-per-tick-toward-the-companion");
+    }
+
+    /// <summary>The recruited hunter waits at a fixed spot; one tough ghoul stands the given distance east of him.</summary>
+    private static ArenaSimulation CompanionFight(bool v2, long distance, out CompanionState companion, out MonsterState ghoul)
+    {
+        var w = CompanionForgeTests.RescueFixture();
+        if (!w.RecruitHunter().Accepted) throw new Exception("RecruitHunter refused");
+        if (v2) w.Progression.UseCombatV2();
+        companion = w.Progression.Companion;
+        companion.Status = CompanionStatus.Waiting; companion.Health = 800;
+        companion.Xmm = companion.PreviousXmm = 5000; companion.Zmm = companion.PreviousZmm = 9000;
+        ghoul = new MonsterState { Id = 92, Kind = 0, Xmm = 5000 + distance, Zmm = 9000, Health = 10000, MaxHealth = 10000 };
+        w.Monsters.Add(ghoul);
+        return w;
+    }
+
+    /// <summary>
+    /// Review finding on PR #212: a save taken while a creature recovers from its blow must not free it on load.
+    /// The procedural crypt saves its creatures, so the pause has to come back with the save.
+    /// </summary>
+    private static void RecoveryPauseSurvivesSaveAndLoad(Action<bool, string> check)
+    {
+        var crypt = CryptDungeonTests.Enter();
+        crypt.Progression.UseCombatV2();
+        // Only values a real save may hold: the crypt refuses cooldowns above 17, health above the layout's and
+        // creatures inside walls, so the fixture moves one creature to open ground and changes nothing else.
+        var creature = crypt.Monsters[0];
+        long nearX = crypt.PlayerXmm + 1000, nearZ = crypt.PlayerZmm;
+        check(crypt.CanStand(nearX, nearZ), "combat-v2-save-setup-open-ground-beside-the-player");
+        creature.Xmm = creature.PreviousXmm = nearX; creature.Zmm = creature.PreviousZmm = nearZ;
+        creature.AttackCooldownTicks = 0;
+        int id = creature.Id;
+        crypt.Step();
+        check(creature.BossWindupTicks > 0, "combat-v2-save-setup-creature-announces-in-the-crypt");
+        for (int i = 0; i < 20 && creature.BossWindupTicks > 0; i++) crypt.Step();
+        check(creature.BossWindupTicks == 0, "combat-v2-save-setup-creature-spends-its-blow");
+        // The blow is spent; the creature now stands through its recovery. Save and load right here.
+        var loaded = CryptDungeonTests.Reload(crypt);
+        check(loaded.CombatV2, "combat-v2-save-setup-loaded-world-keeps-combat-v2");
+        var same = loaded.Monsters.Find(m => m.Id == id);
+        check(same != null && same.Xmm == creature.Xmm && same.Zmm == creature.Zmm, "combat-v2-save-setup-creature-returns-at-its-place");
+        long restX = same.Xmm, restZ = same.Zmm;
+        loaded.SetMoveInput(-10000, 0);
+        bool stood = true;
+        for (int i = 0; i < 5; i++) { loaded.Step(); stood &= same.Xmm == restX && same.Zmm == restZ; }
+        check(stood, "combat-v2-recovery-pause-survives-save-and-load");
+        // The pause is read from the saved cooldown, and the crypt, the woodland and the journey refuse a cooldown
+        // above 17. A table row whose whole swing ran longer would turn every save during that swing into a refused one.
+        bool fits = true;
+        for (int kind = 0; kind <= 3; kind++)
+            fits &= CombatV2Rules.EnemyWindupTicks(MonsterRole.None, kind) + 1 + CombatV2Rules.EnemyRecoveryTicks(MonsterRole.None, kind) <= 17;
+        check(fits, "combat-v2-legacy-swing-fits-the-cooldown-a-save-accepts");
+
+        // A save taken while the blow is still announced brings the blow back as well. While a swing is announced
+        // the saved cooldown and the warning count down together, so the warning is read back from the cooldown.
+        var winding = CryptDungeonTests.Enter();
+        winding.Progression.UseCombatV2();
+        var swinger = winding.Monsters[0];
+        swinger.Xmm = swinger.PreviousXmm = winding.PlayerXmm + 1000; swinger.Zmm = swinger.PreviousZmm = winding.PlayerZmm;
+        swinger.AttackCooldownTicks = 0;
+        winding.Step();
+        winding.Step();
+        int left = swinger.BossWindupTicks;
+        check(left == CombatV2Rules.EnemyWindupTicks(MonsterRole.None, swinger.Kind) - 1, "combat-v2-save-setup-one-tick-into-the-creature-warning");
+        var resumed = CryptDungeonTests.Reload(winding);
+        var again = resumed.Monsters.Find(m => m.Id == swinger.Id);
+        check(again.BossWindupTicks == left, "combat-v2-announced-blow-survives-save-and-load");
+        int resumedHp = resumed.PlayerHealth;
+        for (int i = 0; i < left - 1; i++) resumed.Step();
+        check(resumed.PlayerHealth == resumedHp, "combat-v2-loaded-creature-keeps-warning-until-the-blow-is-due");
+        resumed.Step();
+        check(resumed.PlayerHealth < resumedHp, "combat-v2-loaded-creature-lands-the-saved-blow-on-its-tick");
+
+        // The blow keeps the target it was announced at. The companion may have moved behind the player since, so
+        // the target is saved with the cooldown instead of being guessed from who stands nearer after the load.
+        var aimed = CryptDungeonTests.Enter();
+        aimed.Progression.UseCombatV2();
+        var archer = aimed.Monsters[0];
+        archer.Xmm = archer.PreviousXmm = aimed.PlayerXmm + 1000; archer.Zmm = archer.PreviousZmm = aimed.PlayerZmm;
+        archer.AttackCooldownTicks = 0;
+        aimed.Step();
+        check(archer.BossWindupTicks > 0 && !archer.WindupAtCompanion, "combat-v2-save-setup-creature-announces-at-the-player");
+        archer.WindupAtCompanion = true; // as if the companion had been the nearer one when the blow was announced
+        var aimedAgain = CryptDungeonTests.Reload(aimed).Monsters.Find(m => m.Id == archer.Id);
+        check(aimedAgain.BossWindupTicks == archer.BossWindupTicks && aimedAgain.WindupAtCompanion,
+            "combat-v2-announced-blow-keeps-its-target-across-save-and-load");
+        // The target mark belongs to a running warning only. A save that carries it on a spent or idle cooldown is refused.
+        archer.WindupAtCompanion = false;
+        for (int i = 0; i < 20 && archer.BossWindupTicks > 0; i++) aimed.Step();
+        check(archer.BossWindupTicks == 0, "combat-v2-save-setup-aimed-blow-is-spent");
+        archer.WindupAtCompanion = true;
+        check(!CharacterProgression.TryLoad(aimed.Progression.SaveString(), out _), "combat-v2-save-refuses-a-target-mark-without-a-warning");
+        archer.WindupAtCompanion = false;
+
+        // A legacy save holds plain cooldowns: up to 17 ticks after a blow that already landed. Switching that
+        // character to combat v2 must not read such a number as a blow that is still to come.
+        var legacyCrypt = CryptDungeonTests.Enter();
+        var struck = legacyCrypt.Monsters[0];
+        struck.Xmm = struck.PreviousXmm = legacyCrypt.PlayerXmm + 1000; struck.Zmm = struck.PreviousZmm = legacyCrypt.PlayerZmm;
+        struck.AttackCooldownTicks = 0;
+        int legacyHp = legacyCrypt.PlayerHealth;
+        legacyCrypt.Step();
+        check(!legacyCrypt.CombatV2 && legacyCrypt.PlayerHealth < legacyHp && struck.AttackCooldownTicks >= 12,
+            "combat-v2-save-setup-legacy-creature-struck-at-once");
+        if (!CharacterProgression.TryLoad(legacyCrypt.Progression.SaveString(), out var migrated)) throw new Exception("Legacy dungeon save rejected");
+        check(migrated.UseCombatV2(), "combat-v2-save-setup-legacy-save-switches-to-combat-v2");
+        var afterSwitch = new ArenaSimulation(123, migrated, 1, LootCatalog.Version1);
+        var rested = afterSwitch.Monsters.Find(m => m.Id == struck.Id);
+        check(rested.BossWindupTicks == 0, "combat-v2-switched-legacy-cooldown-is-not-an-announced-blow");
+        check(rested.AttackCooldownTicks > 0 && rested.RecoveryTicksLeft <= CombatV2Rules.EnemyRecoveryTicks(MonsterRole.None, rested.Kind),
+            "combat-v2-switched-legacy-cooldown-is-at-most-one-recovery-pause");
+    }
+
+    /// <summary>
+    /// The act-2 village with remembering villagers: Dorn the guard, struck by the player who stands beside him,
+    /// has just announced his blow.
+    /// </summary>
+    private static ArenaSimulation GuardAnnouncesInTheVillage(out NpcAgent dorn)
+    {
+        var profile = CharacterProgression.CreateEntryProfile();
+        profile.EnterVillage();
+        profile.Social.EnableForge();
+        profile.UseCombatV2();
+        var world = new ArenaSimulation(77, profile, 1, LootCatalog.Version1);
+        if (!world.CompleteArrivalScene()) throw new Exception("Village arrival scene refused");
+        dorn = world.Npcs.Find(n => n.Id == 2);
+        dorn.Xmm = world.PlayerXmm + 1000; dorn.Zmm = world.PlayerZmm;
+        if (!world.InteractNpc(2, NpcAction.Attack).Accepted) throw new Exception("The guard was not provoked");
+        for (int i = 0; i < 30 && dorn.WindupTicks == 0; i++) world.Step();
+        return world;
+    }
+
+    /// <summary>
+    /// Review findings on PR #212 about the villager's announced blow: a save taken during the warning must bring
+    /// the blow back (the village checkpoint keeps the attack cooldown, so the warning is read from it), and the
+    /// blow needs sight when it lands, like a creature's.
+    /// </summary>
+    private static void AnnouncedVillagerBlowIsSavedAndNeedsSight(Action<bool, string> check)
+    {
+        var world = GuardAnnouncesInTheVillage(out var dorn);
+        check(world.CombatV2 && dorn.Mind != null && dorn.WindupTicks == CombatV2Rules.VillagerWindupTicks,
+            "combat-v2-village-setup-remembering-guard-announces");
+        world.Step();
+        int left = dorn.WindupTicks;
+        check(left == CombatV2Rules.VillagerWindupTicks - 1, "combat-v2-village-setup-one-tick-into-the-warning");
+        if (!CharacterProgression.TryLoad(world.Progression.SaveString(), out var saved)) throw new Exception("Village save rejected");
+        var loaded = new ArenaSimulation(77, saved, 1, LootCatalog.Version1);
+        var same = loaded.Npcs.Find(n => n.Id == 2);
+        check(same.Xmm == dorn.Xmm && same.Zmm == dorn.Zmm && loaded.PlayerXmm == world.PlayerXmm && loaded.PlayerZmm == world.PlayerZmm,
+            "combat-v2-village-setup-save-returns-guard-and-player");
+        check(same.WindupTicks == left, "combat-v2-villager-warning-survives-save-and-load");
+        int hp = loaded.PlayerHealth;
+        for (int i = 0; i < left - 1; i++) loaded.Step();
+        check(loaded.PlayerHealth == hp, "combat-v2-loaded-villager-keeps-warning-until-the-blow-is-due");
+        loaded.Step();
+        check(loaded.PlayerHealth < hp, "combat-v2-loaded-villager-lands-the-saved-blow-on-its-tick");
+
+        // During the warning the player slips round a house corner: still within the swing's reach, but out of sight.
+        var walled = GuardAnnouncesInTheVillage(out var blind);
+        long guardX = 0, guardZ = 0, hideX = 0, hideZ = 0, margin = ArenaSimulation.PlayerRadiusMm + 50, inset = margin + 150;
+        bool corner = false;
+        for (int i = 0; i < EntryWorldLayout.BuildingCount && !corner; i++)
+        {
+            var house = EntryWorldLayout.Building(i);
+            // East of the house just below its north-east corner, and north of it just west of the same corner.
+            guardX = house.X + house.HalfWidth + margin; guardZ = house.Z + house.HalfDepth - inset;
+            hideX = house.X + house.HalfWidth - inset; hideZ = house.Z + house.HalfDepth + margin;
+            long apart = (guardX - hideX) * (guardX - hideX) + (guardZ - hideZ) * (guardZ - hideZ);
+            corner = EntryWorldLayout.CanStand(guardX, guardZ) && EntryWorldLayout.CanStand(hideX, hideZ) &&
+                !EntryWorldLayout.HasSight(guardX, guardZ, hideX, hideZ) &&
+                apart <= CombatV2Rules.EnemyImpactReachMm * CombatV2Rules.EnemyImpactReachMm;
+        }
+        check(corner, "combat-v2-village-setup-house-corner-within-reach-blocks-sight");
+        blind.Xmm = blind.PreviousXmm = guardX; blind.Zmm = blind.PreviousZmm = guardZ;
+        PlacePlayer(walled, hideX, hideZ);
+        int hidden = walled.PlayerHealth;
+        for (int i = 0; i < CombatV2Rules.VillagerWindupTicks; i++) walled.Step();
+        // The blow was spent (the pause after it has begun), not called off; it just found nobody it could see.
+        check(blind.AttackCooldownTicks == CombatV2Rules.VillagerRecoveryTicks, "combat-v2-village-setup-blow-behind-the-corner-was-spent");
+        check(walled.PlayerHealth == hidden, "combat-v2-villager-blow-does-not-pass-a-wall");
+
+        // A remembering villager decides to attack when the warning begins and sees the result five ticks later.
+        // The blow that lands is credited to that decision, as a creature's announced blow is.
+        var taught = GuardAnnouncesInTheVillage(out var pupil);
+        int before = pupil.Mind.Cognition.Weight(AshenCrypt.MemoryForge.ForgeAction.Attack, 2), health = taught.PlayerHealth;
+        for (int i = 0; i < CombatV2Rules.VillagerWindupTicks; i++) taught.Step();
+        check(taught.PlayerHealth < health, "combat-v2-village-setup-remembering-guard-lands-his-blow");
+        check(pupil.Mind.Cognition.Weight(AshenCrypt.MemoryForge.ForgeAction.Attack, 2) > before,
+            "combat-v2-villager-learns-from-the-blow-that-landed");
+
+        // The checkpoint is read from a save file, so its cooldown is untrusted. It may hold a running warning, never more.
+        string fullWarning = WithGuardCooldown(world.Progression.Social.Forge.Token().Split(':')[3],
+            CombatV2Rules.VillagerRecoveryTicks + CombatV2Rules.VillagerWindupTicks);
+        check(ForgeVillageCheckpoint.TryRead(fullWarning, out var accepted) && accepted != null, "combat-v2-village-checkpoint-accepts-a-full-warning");
+        check(!ForgeVillageCheckpoint.TryRead(WithGuardCooldown(fullWarning, CombatV2Rules.VillagerRecoveryTicks + CombatV2Rules.VillagerWindupTicks + 1), out _),
+            "combat-v2-village-checkpoint-refuses-a-cooldown-beyond-any-warning");
+        // A legacy village knows no warnings. A save that claims one there is cut back to the plain pause, so nothing
+        // shows a warning that no rule would ever resolve.
+        var legacyProfile = CharacterProgression.CreateEntryProfile();
+        legacyProfile.EnterVillage();
+        legacyProfile.Social.EnableForge();
+        var legacyVillage = new ArenaSimulation(77, legacyProfile, 1, LootCatalog.Version1);
+        if (!legacyVillage.CompleteArrivalScene()) throw new Exception("Legacy village arrival scene refused");
+        legacyVillage.Step();
+        if (!CharacterProgression.TryLoad(legacyVillage.Progression.SaveString(), out var legacySaved)) throw new Exception("Legacy village save rejected");
+        legacySaved.Social.Forge.Checkpoint = WithGuardCooldown(legacySaved.Social.Forge.Checkpoint,
+            CombatV2Rules.VillagerRecoveryTicks + CombatV2Rules.VillagerWindupTicks);
+        var legacyLoaded = new ArenaSimulation(77, legacySaved, 1, LootCatalog.Version1);
+        var legacyGuard = legacyLoaded.Npcs.Find(n => n.Id == 2);
+        check(!legacyLoaded.CombatV2 && legacyLoaded.CurrentTick == legacyVillage.CurrentTick, "combat-v2-village-setup-legacy-checkpoint-was-read");
+        check(legacyGuard.WindupTicks == 0 && legacyGuard.AttackCooldownTicks == CombatV2Rules.VillagerRecoveryTicks,
+            "combat-v2-legacy-village-never-holds-a-warning");
+    }
+
+    /// <summary>Test fixture only: the same village checkpoint with another attack cooldown for the guard (villager 2).</summary>
+    private static string WithGuardCooldown(string checkpoint, long cooldown)
+    {
+        byte[] bytes = Convert.FromBase64String(checkpoint);
+        // 108 bytes of header (version, seed, tick, random state, player), then nine 64-bit values per villager; the fifth is the cooldown.
+        Array.Copy(BitConverter.GetBytes(cooldown), 0, bytes, 108 + (2 * 9 + 4) * 8, 8);
+        return Convert.ToBase64String(bytes);
+    }
+
+    /// <summary>Test fixture only: put the player somewhere without walking him there.</summary>
+    private static void PlacePlayer(ArenaSimulation world, long x, long z)
+    {
+        foreach (string name in new[] { "PlayerXmm", "PrevPlayerXmm" })
+            typeof(ArenaSimulation).GetProperty(name).GetSetMethod(true).Invoke(world, new object[] { x });
+        foreach (string name in new[] { "PlayerZmm", "PrevPlayerZmm" })
+            typeof(ArenaSimulation).GetProperty(name).GetSetMethod(true).Invoke(world, new object[] { z });
+    }
+
+    /// <summary>
+    /// Review findings on PR #212: the picture has to announce what the Core is going to do. Which attack a warning
+    /// stands for and whom it is aimed at are answered here, by the Core; the Unity side only projects the answer.
+    /// </summary>
+    private static void WarningsNameTheirAttackAndTarget(Action<bool, string> check)
+    {
+        // The ember warden's pulse is drawn as a four-metre ring. Under combat v2 he also swings between two pulses;
+        // that warning is an ordinary swing and must not be drawn as the ring.
+        var swing = WardenAnnounces(true, false, out var swinging);
+        check(swinging.BossWindupTicks == 9, "combat-v2-warning-setup-warden-swings");
+        check(!swing.PulseAnnounced(swinging), "combat-v2-warden-swing-is-not-announced-as-a-pulse");
+        var pulse = WardenAnnounces(true, true, out var pulsing);
+        check(pulsing.BossWindupTicks == 8 && pulse.PulseAnnounced(pulsing), "combat-v2-warden-pulse-is-announced-as-a-pulse");
+        var legacy = WardenAnnounces(false, true, out var old);
+        check(old.BossWindupTicks == 8 && legacy.PulseAnnounced(old), "combat-v2-legacy-warden-warning-stays-a-pulse");
+        for (int i = 0; i < 8; i++) pulse.Step();
+        check(pulsing.BossWindupTicks == 0 && !pulse.PulseAnnounced(pulsing), "combat-v2-no-pulse-is-announced-once-it-has-resolved");
+
+        // A blow announced at the companion is aimed at the companion, one at the player at the player.
+        var fight = CompanionFight(true, 1000, out var companion, out var ghoul);
+        check(!fight.AnnouncedBlowTarget(ghoul, out _, out _), "combat-v2-no-warning-has-no-target");
+        fight.Step();
+        check(ghoul.BossWindupTicks > 0 && (companion.Xmm != fight.PlayerXmm || companion.Zmm != fight.PlayerZmm),
+            "combat-v2-warning-setup-companion-stands-apart-from-the-player");
+        check(fight.AnnouncedBlowTarget(ghoul, out long aimX, out long aimZ) && aimX == companion.Xmm && aimZ == companion.Zmm,
+            "combat-v2-warning-at-the-companion-is-aimed-at-the-companion");
+        var duel = V2World(72, out _);
+        var foe = duel.Monsters[0];
+        foe.Kind = 0; foe.Xmm = duel.PlayerXmm + 1000; foe.Zmm = duel.PlayerZmm; foe.AttackCooldownTicks = 0; foe.Health = foe.MaxHealth = 5000;
+        duel.Step();
+        check(duel.AnnouncedBlowTarget(foe, out long atX, out long atZ) && atX == duel.PlayerXmm && atZ == duel.PlayerZmm,
+            "combat-v2-warning-at-the-player-is-aimed-at-the-player");
+    }
+
+    /// <summary>The ember warden beside the player in his rift, having just announced: a pulse if one is ready, else his swing.</summary>
+    private static ArenaSimulation WardenAnnounces(bool v2, bool pulseReady, out MonsterState warden)
+    {
+        var p = new CharacterProgression();
+        if (v2) p.UseCombatV2();
+        var w = new ArenaSimulation(61, p, new System.Numerics.BigInteger(2));
+        foreach (var m in w.Monsters) { m.Xmm = 20000; m.Zmm = 20000; m.AttackCooldownTicks = 100000; }
+        warden = w.Monsters[2];
+        warden.Xmm = w.PlayerXmm + 1000; warden.Zmm = w.PlayerZmm;
+        warden.AttackCooldownTicks = 0; warden.BossPulseCooldownTicks = pulseReady ? 0 : 40;
+        warden.Health = warden.MaxHealth = 50000;
+        w.Step();
+        return w;
+    }
+
+    private static MonsterState LegacyCreature(int kind)
+    { return new MonsterState { Id = 1, Kind = kind, Health = 5000, MaxHealth = 5000 }; }
+
+    /// <summary>One table row under combat v2: speed toward a distant player, then the announced blow and the pause after it.</summary>
+    private static void EnemyTableRow(Action<bool, string> check, string name, Func<MonsterState> make, long reach, int chase, int windup, int recovery)
+    {
+        var far = V2World(41, out _);
+        far.Monsters.Clear();
+        var runner = make();
+        runner.Xmm = far.PlayerXmm + 8000; runner.Zmm = far.PlayerZmm;
+        far.Monsters.Add(runner);
+        long from = runner.Xmm;
+        far.Step();
+        check(from - runner.Xmm == chase, "combat-v2-table-chase-" + name);
+        var near = V2World(42, out _);
+        near.Monsters.Clear();
+        var m = make();
+        m.Xmm = near.PlayerXmm + reach; m.Zmm = near.PlayerZmm; m.AttackCooldownTicks = 0;
+        near.Monsters.Add(m);
+        near.Step();
+        check(m.BossWindupTicks == windup, "combat-v2-table-windup-" + name);
+        check(windup >= 5, "combat-v2-table-warns-at-least-five-ticks-" + name);
+        for (int i = 0; i < windup; i++) near.Step();
+        check(m.BossWindupTicks == 0 && m.RecoveryTicksLeft == recovery, "combat-v2-table-recovery-" + name);
     }
 
     private static void SameInputsGiveTheSameWorld(Action<bool, string> check)
