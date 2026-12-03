@@ -2,6 +2,8 @@
 
 ## itch.io-Seite
 
+**Entwurfsstand:** [ashen-krypt-aschenlande](https://arelogic.itch.io/ashen-krypt-aschenlande) wurde als Draft angelegt. Die Seite ist **noch nicht veröffentlicht** und enthält **noch keinen Build-Upload**.
+
 **Titel:** Ashen Krypt – Aschenlande: Windows-Test
 
 **Kurzbeschreibung:** Kostenloser früher Windows-Test eines Dark-Fantasy-Action-RPGs. Erkunde Krypten, kämpfe und sammle Beute.
@@ -13,6 +15,8 @@ Die Krypta wartet. Stelle dich ihren Bewohnern und finde deinen Weg durch die As
 **Ashen Krypt – Aschenlande** ist ein unabhängiges Einzelspieler-Action-RPG von Ouroboros Collective, entwickelt mit Unity 6. Erkunde Krypten, nutze deine Kampfaktionen und sammle Beute, um deinen Charakter weiterzuentwickeln. Dein Fortschritt wird lokal gespeichert und verbindet deine nächsten Expeditionen.
 
 Dieser **kostenlose frühe Test für Windows mit 64 Bit** begleitet die laufende Entwicklung. Inhalte und Funktionen können sich noch verändern. Wir freuen uns über konkrete Fehlerberichte und Erfahrungen mit Steuerung, Darstellung und Spielablauf.
+
+**Preis: 0,00 € mit freiwilligen Spenden.** Der Download ist ohne Spende möglich; es gibt keine Pflichtzahlung.
 
 ### Installation
 
@@ -56,7 +60,7 @@ Dieser **kostenlose frühe Test für Windows mit 64 Bit** begleitet die laufende
 | Classification | Games |
 | Kind of project | Downloadable |
 | Release status | In development |
-| Pricing | No payments |
+| Pricing | 0,00 € or donate – freiwillige Spenden, Mindestpreis 0,00 € |
 | Plattform des Uploads | Windows |
 | Genre | Role Playing |
 | Passende Tags | Action RPG, Dark Fantasy, Singleplayer |
