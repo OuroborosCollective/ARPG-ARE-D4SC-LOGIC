@@ -23,7 +23,9 @@ namespace AreArpg.Core
             long distance2=DistanceSquared(enemy.Xmm,enemy.Zmm,c.Xmm,c.Zmm);
             if(distance2>=DistanceSquared(enemy.Xmm,enemy.Zmm,PlayerXmm,PlayerZmm)||distance2>FixedMath.Square(14000)||!CombatSight(enemy.Xmm,enemy.Zmm,c.Xmm,c.Zmm))return false;
             if(!ForgeCreatureMayAttack(enemy,c.Xmm,c.Zmm))return true;
-            if(distance2>FixedMath.Square(1650))
+            // Combat v2: a creature attacks the companion from its role's range, as it does the player; a ranged one
+            // announces from afar instead of walking up to melee distance first.
+            if(distance2>FixedMath.Square(CombatV2?MonsterRoles.AttackRangeMm(enemy.Role):1650))
             {
                 // Combat v2: the same table speed as toward the player (issue #127 section 4).
                 long distance=Math.Max(1,FixedMath.IntegerSqrt(distance2)),speed=CombatV2?CombatV2Rules.EnemyChaseSpeedMmPerTick(enemy.Role,enemy.Family,enemy.Kind):enemy.Kind>=2?190:MonsterSpeedMmPerTick;

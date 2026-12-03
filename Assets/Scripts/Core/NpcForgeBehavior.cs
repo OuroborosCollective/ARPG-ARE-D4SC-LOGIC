@@ -62,7 +62,7 @@ namespace AreArpg.Core
                     else if(npc.AttackCooldownTicks==0)
                     {
                         // Combat v2 announces the blow first; StepNpcs resolves it after the warning ticks.
-                        if(CombatV2)npc.WindupTicks=CombatV2Rules.VillagerWindupTicks;
+                        if(CombatV2)npc.AttackCooldownTicks=CombatV2Rules.VillagerWindupTicks+CombatV2Rules.VillagerRecoveryTicks;
                         else{ReceiveDamage(40);npc.AttackCooldownTicks=15;}
                     }
                     break;

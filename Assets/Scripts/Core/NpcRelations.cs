@@ -240,8 +240,12 @@ namespace AreArpg.Core
         public AshenCrypt.MemoryForge.NpcMind Mind { get; internal set; }
         public long Xmm, Zmm, PreviousXmm, PreviousZmm;
         public int AttackCooldownTicks, InteractionCooldownTicks, PatrolIndex;
-        /// <summary>Combat v2: remaining warning ticks of an announced blow; always 0 in legacy worlds.</summary>
-        public int WindupTicks;
+        /// <summary>
+        /// Combat v2: remaining warning ticks of an announced blow. Read from the attack cooldown, which the village
+        /// checkpoint saves, so a warning comes back with a save. Always 0 in legacy worlds: their cooldown never
+        /// exceeds the pause after a blow.
+        /// </summary>
+        public int WindupTicks { get { return Math.Max(0, AttackCooldownTicks - CombatV2Rules.VillagerRecoveryTicks); } }
         public NpcBehavior Behavior;
 
         internal NpcAgent(int id, NpcMemory memory, long x, long z)

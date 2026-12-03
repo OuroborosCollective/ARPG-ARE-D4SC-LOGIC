@@ -71,6 +71,11 @@ namespace AreArpg.Core
         public const long EnemyImpactReachMm = 2100;
         /// <summary>Hostile villagers announce their blow for the issue's five warning ticks too (owner, 2026-12-03).</summary>
         public const int VillagerWindupTicks = 5;
+        /// <summary>
+        /// The villager's pause after his blow, the legacy 15 ticks. An announced blow sets his attack cooldown to
+        /// warning + pause; the village checkpoint saves that cooldown, so a cooldown above the pause is a running warning.
+        /// </summary>
+        public const int VillagerRecoveryTicks = 15;
         /// <summary>Tracking speeds of the two authored beasts under combat v2 (issue #127 section 4): 3.9 and 3.6 m/s.</summary>
         public const long BearTrackSpeedMmPerTick = 390, RattlerTrackSpeedMmPerTick = 360;
 
