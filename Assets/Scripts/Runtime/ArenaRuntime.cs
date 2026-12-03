@@ -45,6 +45,7 @@ namespace AreArpg.UnityClient
         private readonly Dictionary<int, Transform> _lootVisuals = new Dictionary<int, Transform>();
         private readonly HashSet<int> _stationaryLootVisuals = new HashSet<int>();
         private readonly Dictionary<int, Transform> _npcVisuals = new Dictionary<int, Transform>();
+        private readonly Dictionary<int, Transform> _npcBlowWarnings = new Dictionary<int, Transform>();
         private readonly Dictionary<Transform, Animator[]> _actorAnimations = new Dictionary<Transform, Animator[]>();
         private readonly Queue<KeyValuePair<int, NpcAction>> _pendingNpcActions = new Queue<KeyValuePair<int, NpcAction>>();
         private Animator[] _heroMeleeAnimations = new Animator[0];
@@ -894,11 +895,46 @@ namespace AreArpg.UnityClient
             if (npc != null) _pendingNpcActions.Enqueue(new KeyValuePair<int, NpcAction>(npc.Id, action));
         }
 
+        /// <summary>
+        /// Combat v2: a villager's announced blow is shown while the Core counts its warning ticks. He turns to the
+        /// player, and the ground his blow reaches is marked with the same red disc the bear and the Rattler use.
+        /// Presentation only: the Core alone decides whether the blow lands.
+        /// </summary>
+        private void ProjectVillagerWarning(NpcAgent npc, Transform visual, float x, float z)
+        {
+            _npcBlowWarnings.TryGetValue(npc.Id, out Transform disc);
+            if (npc.Memory.Health <= 0 || npc.WindupTicks <= 0)
+            {
+                if (disc != null && disc.gameObject.activeSelf) disc.gameObject.SetActive(false);
+                return;
+            }
+            var toPlayer = new Vector3((_game.PlayerXmm - npc.Xmm) / 1000f, 0f, (_game.PlayerZmm - npc.Zmm) / 1000f);
+            if (toPlayer.sqrMagnitude > .001f) visual.rotation = Quaternion.LookRotation(toPlayer);
+            if (disc == null)
+            {
+                float width = CombatV2Rules.EnemyImpactReachMm * .002f;
+                disc = Shape(PrimitiveType.Cylinder, "ARE_Villager_Blow_Warning_" + npc.Id, Vector3.zero,
+                    new Vector3(width, .012f, width), new Color(.9f, .12f, .06f));
+                _npcBlowWarnings[npc.Id] = disc;
+            }
+            disc.position = new Vector3(x, .04f + WalkSurfaceHeight(x, z), z);
+            if (!disc.gameObject.activeSelf) disc.gameObject.SetActive(true);
+        }
+
         /// <summary>Rebuild the three existing social actors from their Core identities and persistent memories.</summary>
         private void BuildNpcVisuals()
         {
             foreach (Transform visual in _npcVisuals.Values) if (visual != null) Destroy(visual.gameObject);
             _npcVisuals.Clear();
+            foreach (Transform warning in _npcBlowWarnings.Values)
+            {
+                if (warning == null) continue;
+                // Shape gave the disc a material of its own; it has no other owner and goes with the disc.
+                Renderer discRenderer = warning.GetComponent<Renderer>();
+                if (discRenderer != null && discRenderer.sharedMaterial != null) Destroy(discRenderer.sharedMaterial);
+                Destroy(warning.gameObject);
+            }
+            _npcBlowWarnings.Clear();
             // The original private NPC prefabs refer to a missing legacy controller GUID.
             // Reuse the existing imported, humanoid MoveMagnitude-capable controller solely for presentation.
             var sharedNpcLocomotion = _entryProfile
@@ -1454,6 +1490,7 @@ namespace AreArpg.UnityClient
                     var direction=new Vector3((_game.PlayerXmm-npc.Xmm)/1000f,0f,(_game.PlayerZmm-npc.Zmm)/1000f);
                     if(direction.sqrMagnitude>.001f)visual.rotation=Quaternion.LookRotation(direction);
                 }
+                ProjectVillagerWarning(npc, visual, npcX, npcZ);
                 if (_sceneActive && npc.Memory.Health > 0 && _hero != null)
                 {
                     // During the paused arrival scene everyone stands still and listens to the conversation at the hero.
@@ -1492,7 +1529,8 @@ namespace AreArpg.UnityClient
             MonsterState windingWarden = null;
             foreach (MonsterState enemy in _game.Monsters)
             {
-                if (_game.ChapterId == 2 && enemy.Kind == 3 && !enemy.IsDead && enemy.BossWindupTicks > 0)
+                // Only the pulse gets the pulse ring. The warden's swing between two pulses shows like any other swing.
+                if (_game.PulseAnnounced(enemy))
                     windingWarden = enemy;
                 Transform visual;
                 if (!_monsterVisuals.TryGetValue(enemy.Id, out visual) || visual == null) continue;

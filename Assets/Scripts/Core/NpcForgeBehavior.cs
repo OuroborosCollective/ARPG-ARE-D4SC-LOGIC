@@ -59,7 +59,13 @@ namespace AreArpg.Core
                 case ForgeAction.Attack:
                     npc.Behavior=NpcBehavior.Attack;
                     if(distance>FixedMath.Square(1500))MoveNpc(npc,PlayerXmm,PlayerZmm,240);
-                    else if(npc.AttackCooldownTicks==0){ReceiveDamage(40);npc.AttackCooldownTicks=15;}break;
+                    else if(npc.AttackCooldownTicks==0)
+                    {
+                        // Combat v2 announces the blow first; StepNpcs resolves it after the warning ticks.
+                        if(CombatV2)npc.AttackCooldownTicks=CombatV2Rules.VillagerWindupTicks+CombatV2Rules.VillagerRecoveryTicks;
+                        else{ReceiveDamage(40);npc.AttackCooldownTicks=15;}
+                    }
+                    break;
                 case ForgeAction.SeekFood:npc.Behavior=NpcBehavior.SeekFood;MoveNpc(npc,CampXmm,CampZmm,170);break;
                 case ForgeAction.Eat:
                     npc.Behavior=Progression.Social.EatAtCamp(memory)?NpcBehavior.Eat:NpcBehavior.Wait;break;

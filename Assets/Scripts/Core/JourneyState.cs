@@ -23,7 +23,7 @@ namespace AreArpg.Core
         internal string Token()
         {
             string head=JourneyNumbers.Join(Visited?1:0,OpenChests,X,Z,PreviousX,PreviousZ,DirectionX,DirectionZ,Health,Resource,Kills,Tick,Rng0,Rng1,Cooldowns[0],Cooldowns[1],Cooldowns[2],Cooldowns[3]);
-            string monsters=string.Join("/",Monsters.Select(m=>JourneyNumbers.Join(m.Xmm,m.Zmm,m.PreviousXmm,m.PreviousZmm,m.Health,m.AttackCooldownTicks,m.LootGranted?1:0)));
+            string monsters=string.Join("/",Monsters.Select(m=>JourneyNumbers.Join(m.Xmm,m.Zmm,m.PreviousXmm,m.PreviousZmm,m.Health,m.SavedCooldown,m.LootGranted?1:0)));
             string loot=string.Join("/",Loot.Select(l=>JourneyNumbers.Join(l.Id,l.Xmm,l.Zmm,l.WeaponBonus)+","+(l.Item==null?"-":l.Item.Token())));
             return head+"~"+monsters+"~"+loot;
         }
@@ -47,9 +47,9 @@ namespace AreArpg.Core
             {
                 var n=JourneyNumbers.Read(ms[i],7);var m=Monsters[i];if(n==null)return false;
                 for(int j=0;j<4;j++)if(n[j]<-positionLimit||n[j]>positionLimit)return false;
-                if(!Geometry.CanStand((long)n[0],(long)n[1])||!Geometry.CanStand((long)n[2],(long)n[3])||n[4]<0||n[4]>m.MaxHealth||n[5]<0||n[5]>17||n[6]<0||n[6]>1||(n[4]==0)!=(n[6]==1))return false;
+                if(!Geometry.CanStand((long)n[0],(long)n[1])||!Geometry.CanStand((long)n[2],(long)n[3])||n[4]<0||n[4]>m.MaxHealth||n[5]<0||n[5]>MonsterState.SavedCompanionTarget+MonsterState.LongestSavedCooldown||n[6]<0||n[6]>1||(n[4]==0)!=(n[6]==1))return false;
                 if(!Visited&&(n[0]!=m.Xmm||n[1]!=m.Zmm||n[2]!=m.PreviousXmm||n[3]!=m.PreviousZmm||n[4]!=m.MaxHealth||n[5]!=0||n[6]!=0))return false;
-                m.Xmm=(long)n[0];m.Zmm=(long)n[1];m.PreviousXmm=(long)n[2];m.PreviousZmm=(long)n[3];m.Health=(int)n[4];m.AttackCooldownTicks=(int)n[5];m.LootGranted=n[6]==1;
+                m.Xmm=(long)n[0];m.Zmm=(long)n[1];m.PreviousXmm=(long)n[2];m.PreviousZmm=(long)n[3];m.Health=(int)n[4];if(!m.TryReadSavedCooldown((long)n[5]))return false;m.LootGranted=n[6]==1;
             }
             if(!Visited&&(OpenChests!=0||X!=0||Z!=0||PreviousX!=0||PreviousZ!=0||Health!=0||Resource!=100||Kills!=0||Tick!=0||Rng0!=0||Rng1!=0||DirectionX!=0||DirectionZ!=0||Cooldowns.Any(c=>c!=0)||f[2].Length!=0))return false;
             var ids=new HashSet<int>();

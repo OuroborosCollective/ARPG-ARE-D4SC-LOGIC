@@ -63,8 +63,13 @@ namespace AreArpg.Core
             forge.Archive.Perceive(enemy.Mind.Id,e.Id,KnowledgeOrigin.Self,forge.ProcessedTicks,new EpisodeDetails("harm","","actual-hit"));
         }
         private void LearnCreatureHit(MonsterState enemy, int damage, bool committed = false, string targetId = "player")
+        { LearnHit(enemy.Mind, damage, committed, targetId); }
+        /// <summary>
+        /// Credit the damage an attack really did to the mind that chose it. A committed blow was decided ticks ago,
+        /// when its warning began; it is settled against that decision instead of the current tick.
+        /// </summary>
+        private void LearnHit(AshenCrypt.MemoryForge.NpcMind mind, int damage, bool committed, string targetId)
         {
-            var mind = enemy.Mind;
             var forge = Progression.Social.Forge;
             if (mind == null || forge == null || damage <= 0) return;
             if (committed && forge.ProcessedTicks > mind.DecisionState.LastTick)
