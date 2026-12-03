@@ -69,6 +69,8 @@ namespace AreArpg.Core
             }
         }
         public const long EnemyImpactReachMm = 2100;
+        /// <summary>Hostile villagers announce their blow for the issue's five warning ticks too (owner, 2026-12-03).</summary>
+        public const int VillagerWindupTicks = 5;
 
         /// <summary>
         /// Chase speed toward the player under combat v2 (issue #127 section 4, target column): ghoul and ork grunt 3.2 m/s,

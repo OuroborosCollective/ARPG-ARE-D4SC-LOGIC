@@ -240,6 +240,8 @@ namespace AreArpg.Core
         public AshenCrypt.MemoryForge.NpcMind Mind { get; internal set; }
         public long Xmm, Zmm, PreviousXmm, PreviousZmm;
         public int AttackCooldownTicks, InteractionCooldownTicks, PatrolIndex;
+        /// <summary>Combat v2: remaining warning ticks of an announced blow; always 0 in legacy worlds.</summary>
+        public int WindupTicks;
         public NpcBehavior Behavior;
 
         internal NpcAgent(int id, NpcMemory memory, long x, long z)

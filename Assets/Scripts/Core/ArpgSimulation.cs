@@ -605,6 +605,7 @@ namespace AreArpg.Core
                 if (npc.Memory.Health == 0)
                 {
                     npc.Behavior = NpcBehavior.Downed;
+                    npc.WindupTicks = 0;
                     if (npc.Memory.RecoveryTicks > 0) npc.Memory.RecoveryTicks--;
                     if (npc.Memory.RecoveryTicks == 0)
                     { npc.Memory.Health = NpcMemory.MaxHealth / 4; npc.Memory.Fatigue = 800; }
@@ -613,6 +614,23 @@ namespace AreArpg.Core
                 if (CurrentTick % 20 == 0) npc.Memory.Hunger = Math.Min(1000, npc.Memory.Hunger + 1);
                 long distance = DistanceSquared(npc.Xmm, npc.Zmm, PlayerXmm, PlayerZmm);
                 bool hostile = npc.Mood == NpcDisposition.Hostile;
+                if (CombatV2 && npc.WindupTicks > 0)
+                {
+                    // Combat v2: an announced blow resolves after its warning ticks. The villager stands while he swings;
+                    // the blow lands only if the player is still in reach, and a villager who calmed down lets it drop.
+                    if (!hostile) npc.WindupTicks = 0;
+                    else
+                    {
+                        npc.Behavior = NpcBehavior.Attack;
+                        if (--npc.WindupTicks == 0)
+                        {
+                            npc.AttackCooldownTicks = 15;
+                            if (distance <= FixedMath.Square(CombatV2Rules.EnemyImpactReachMm)) ReceiveHit(40, true, npc.Xmm, npc.Zmm);
+                        }
+                        if (GameOver) break;
+                        continue;
+                    }
+                }
                 if(StepForgeNpc(npc,distance,hostile)){if(GameOver)break;continue;}
                 if (hostile && distance < FixedMath.Square(14000))
                 {
@@ -627,7 +645,10 @@ namespace AreArpg.Core
                         npc.Behavior = NpcBehavior.Attack;
                         if (distance > FixedMath.Square(1500)) MoveNpc(npc, PlayerXmm, PlayerZmm, 240);
                         else if (npc.AttackCooldownTicks == 0)
-                        { ReceiveHit(40, true, npc.Xmm, npc.Zmm); npc.AttackCooldownTicks = 15; }
+                        {
+                            if (CombatV2) npc.WindupTicks = CombatV2Rules.VillagerWindupTicks;
+                            else { ReceiveHit(40, true, npc.Xmm, npc.Zmm); npc.AttackCooldownTicks = 15; }
+                        }
                     }
                 }
                 else if (npc.Memory.Hunger >= 700)
@@ -1046,6 +1067,7 @@ namespace AreArpg.Core
                 Mix(ref h, (ulong)npc.PreviousXmm); Mix(ref h, (ulong)npc.PreviousZmm);
                 Mix(ref h, (ulong)npc.Behavior); Mix(ref h, (ulong)npc.PatrolIndex);
                 Mix(ref h, (ulong)npc.AttackCooldownTicks); Mix(ref h, (ulong)npc.InteractionCooldownTicks);
+                if (CombatV2) Mix(ref h, (ulong)npc.WindupTicks); // v2 only: legacy worlds keep their golden hashes
             }
             foreach (int cooldown in Cooldowns) Mix(ref h, (ulong)cooldown);
             Mix(ref h, (ulong)Monsters.Count);

@@ -40,6 +40,7 @@ public static class CombatV2Tests
         OrdinaryArenaHealthCheckpoint(check);
         EnemiesWindUpBeforeTheyHit(check);
         EnemiesFollowTheIssueTable(check);
+        HostileVillagersAnnounceTheirBlow(check);
         SameInputsGiveTheSameWorld(check);
     }
 
@@ -1059,6 +1060,53 @@ public static class CombatV2Tests
         EnemyTableRow(check, "ork-warrior", () => MonsterCatalog.Spawn("ork.warrior", 1, 0, 0, 1), 1000, 240, 8, 9);
         EnemyTableRow(check, "centaur-archer", () => MonsterCatalog.Spawn("centaur.archer", 1, 0, 0, 1), 5000, 340, 7, 14);
         EnemyTableRow(check, "centaur-charger", () => MonsterCatalog.Spawn("centaur.charger", 1, 0, 0, 1), 1000, 350, 8, 9);
+    }
+
+    /// <summary>Owner decision 2026-12-03: hostile villagers get the issue's five warning ticks under combat v2 as well.</summary>
+    private static void HostileVillagersAnnounceTheirBlow(Action<bool, string> check)
+    {
+        // The brave guard, provoked next to the player, announces for five ticks and hits on the fifth.
+        var w = V2World(51, out _);
+        var guard = w.Npcs[2];
+        guard.Xmm = w.PlayerXmm + 1000; guard.Zmm = w.PlayerZmm;
+        check(w.InteractNpc(2, NpcAction.Attack).Accepted, "combat-v2-villager-setup-guard-is-provoked");
+        int hp = w.PlayerHealth;
+        w.Step();
+        check(guard.Behavior == NpcBehavior.Attack && w.PlayerHealth == hp, "combat-v2-villager-announces-instead-of-hitting-at-once");
+        for (int i = 0; i < 4; i++) w.Step();
+        check(w.PlayerHealth == hp, "combat-v2-villager-warns-five-ticks");
+        w.Step();
+        check(w.PlayerHealth < hp, "combat-v2-villager-hits-on-its-impact-tick");
+        // Stepping out of reach during the warning avoids the blow; the guard stands while he swings.
+        var away = V2World(52, out _);
+        var swinger = away.Npcs[2];
+        swinger.Xmm = away.PlayerXmm + 1000; swinger.Zmm = away.PlayerZmm;
+        away.InteractNpc(2, NpcAction.Attack);
+        int ahp = away.PlayerHealth;
+        away.Step();
+        long standX = swinger.Xmm;
+        away.SetMoveInput(-10000, 0);
+        for (int i = 0; i < 5; i++) away.Step();
+        check(away.PlayerHealth == ahp && swinger.Xmm == standX, "combat-v2-villager-blow-misses-a-player-who-stepped-away");
+        // A raised guard facing the villager blocks the announced blow.
+        var blocked = V2World(53, out _);
+        var front = blocked.Npcs[2];
+        front.Xmm = blocked.PlayerXmm; front.Zmm = blocked.PlayerZmm + 1000;
+        blocked.InteractNpc(2, NpcAction.Attack);
+        blocked.SetGuard(true);
+        int blocksBefore = blocked.BlockedAttacks;
+        for (int i = 0; i < 6; i++) blocked.Step();
+        check(blocked.BlockedAttacks == blocksBefore + 1, "combat-v2-villager-blow-can-be-guarded");
+        // A villager knocked down while he winds up never lands the announced blow.
+        var felled = V2World(54, out _);
+        var down = felled.Npcs[2];
+        down.Xmm = felled.PlayerXmm + 1000; down.Zmm = felled.PlayerZmm;
+        felled.InteractNpc(2, NpcAction.Attack);
+        int fhp = felled.PlayerHealth;
+        felled.Step();
+        down.Memory.Health = 0; down.Memory.RecoveryTicks = 50;
+        for (int i = 0; i < 8; i++) felled.Step();
+        check(felled.PlayerHealth == fhp && down.Behavior == NpcBehavior.Downed, "combat-v2-downed-villager-drops-his-announced-blow");
     }
 
     private static MonsterState LegacyCreature(int kind)
