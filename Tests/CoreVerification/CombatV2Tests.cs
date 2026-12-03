@@ -1360,6 +1360,27 @@ public static class CombatV2Tests
         resumed.Step();
         check(resumed.PlayerHealth < resumedHp, "combat-v2-loaded-creature-lands-the-saved-blow-on-its-tick");
 
+        // The blow keeps the target it was announced at. The companion may have moved behind the player since, so
+        // the target is saved with the cooldown instead of being guessed from who stands nearer after the load.
+        var aimed = CryptDungeonTests.Enter();
+        aimed.Progression.UseCombatV2();
+        var archer = aimed.Monsters[0];
+        archer.Xmm = archer.PreviousXmm = aimed.PlayerXmm + 1000; archer.Zmm = archer.PreviousZmm = aimed.PlayerZmm;
+        archer.AttackCooldownTicks = 0;
+        aimed.Step();
+        check(archer.BossWindupTicks > 0 && !archer.WindupAtCompanion, "combat-v2-save-setup-creature-announces-at-the-player");
+        archer.WindupAtCompanion = true; // as if the companion had been the nearer one when the blow was announced
+        var aimedAgain = CryptDungeonTests.Reload(aimed).Monsters.Find(m => m.Id == archer.Id);
+        check(aimedAgain.BossWindupTicks == archer.BossWindupTicks && aimedAgain.WindupAtCompanion,
+            "combat-v2-announced-blow-keeps-its-target-across-save-and-load");
+        // The target mark belongs to a running warning only. A save that carries it on a spent or idle cooldown is refused.
+        archer.WindupAtCompanion = false;
+        for (int i = 0; i < 20 && archer.BossWindupTicks > 0; i++) aimed.Step();
+        check(archer.BossWindupTicks == 0, "combat-v2-save-setup-aimed-blow-is-spent");
+        archer.WindupAtCompanion = true;
+        check(!CharacterProgression.TryLoad(aimed.Progression.SaveString(), out _), "combat-v2-save-refuses-a-target-mark-without-a-warning");
+        archer.WindupAtCompanion = false;
+
         // A legacy save holds plain cooldowns: up to 17 ticks after a blow that already landed. Switching that
         // character to combat v2 must not read such a number as a blow that is still to come.
         var legacyCrypt = CryptDungeonTests.Enter();

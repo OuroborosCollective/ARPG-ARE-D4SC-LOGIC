@@ -123,6 +123,29 @@ namespace AreArpg.Core
         public bool PulseWindup;
         /// <summary>Combat v2: the running windup is aimed at the companion, not at the player; false in legacy worlds.</summary>
         public bool WindupAtCompanion;
+
+        /// <summary>Added to the saved cooldown of a creature whose announced blow is aimed at the companion.</summary>
+        internal const int SavedCompanionTarget = 32;
+        /// <summary>The longest cooldown a saved world accepts: a legacy creature's 17 ticks after its blow.</summary>
+        internal const int LongestSavedCooldown = 17;
+        /// <summary>
+        /// The one number the saved worlds keep for a creature's attack: its cooldown, plus the target mark while a
+        /// blow at the companion is announced. Legacy worlds never set the mark, so their saves stay as they were.
+        /// </summary>
+        internal int SavedCooldown { get { return AttackCooldownTicks + (WindupAtCompanion ? SavedCompanionTarget : 0); } }
+        /// <summary>
+        /// Read that number back from a save, which is untrusted: the cooldown must be within the legacy limit, and
+        /// the target mark is only valid on a cooldown that belongs to a blow still being announced.
+        /// </summary>
+        internal bool TryReadSavedCooldown(long saved)
+        {
+            bool atCompanion = saved >= SavedCompanionTarget;
+            long cooldown = atCompanion ? saved - SavedCompanionTarget : saved;
+            if (cooldown < 0 || cooldown > LongestSavedCooldown) return false;
+            if (atCompanion && CombatV2Rules.EnemyWindupTicksLeft(Role, Kind, (int)cooldown) == 0) return false;
+            AttackCooldownTicks = (int)cooldown; WindupAtCompanion = atCompanion;
+            return true;
+        }
         public bool IsDead { get { return Health <= 0; } }
     }
 

@@ -56,19 +56,18 @@ namespace AreArpg.Core
         /// <summary>
         /// Combat v2: the saved worlds keep a creature's attack cooldown but not its windup counter. A blow that was
         /// still announced when the world was saved is read back from the cooldown, so it lands on the tick it was
-        /// due instead of leaving the creature standing idle. It is aimed, as when it was announced, at the nearer
-        /// of player and companion.
+        /// due instead of leaving the creature standing idle. Its target was saved with the cooldown and stays
+        /// what it was. A legacy world announces nothing and drops a target mark a save may claim.
         /// </summary>
         private void RestoreAnnouncedBlows()
         {
-            if(!CombatV2)return;
             foreach(MonsterState enemy in Monsters)
             {
                 // The bear and the Rattler save their own windup.
                 if(enemy.IsDead||enemy.Kind==4||enemy.Kind==5||enemy.BossWindupTicks>0)continue;
-                int left=CombatV2Rules.EnemyWindupTicksLeft(enemy.Role,enemy.Kind,enemy.AttackCooldownTicks);
-                if(left==0)continue;
-                enemy.BossWindupTicks=left;enemy.WindupAtCompanion=CompanionIsNearerTarget(enemy,out _);
+                int left=CombatV2?CombatV2Rules.EnemyWindupTicksLeft(enemy.Role,enemy.Kind,enemy.AttackCooldownTicks):0;
+                enemy.BossWindupTicks=left;
+                if(left==0)enemy.WindupAtCompanion=false;
             }
         }
         /// <summary>Combat v2: an announced blow aimed at the companion lands only if he is still in reach and in sight.</summary>

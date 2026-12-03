@@ -43,7 +43,7 @@ namespace AreArpg.Core
             var floors = new List<string>();
             foreach (var floor in _floors)
             {
-                string monsters = string.Join("/", floor.Monsters.Select(m => Numbers(m.Xmm,m.Zmm,m.Health,m.AttackCooldownTicks,m.LootGranted?1:0)));
+                string monsters = string.Join("/", floor.Monsters.Select(m => Numbers(m.Xmm,m.Zmm,m.Health,m.SavedCooldown,m.LootGranted?1:0)));
                 string loot = string.Join("/", floor.Loot.Select(l => Numbers(l.Id,l.Xmm,l.Zmm,l.WeaponBonus) + "," + (l.Item == null ? "-" : l.Item.Token())));
                 floors.Add(floor.OpenChests.ToString(CultureInfo.InvariantCulture)+"~"+monsters+"~"+loot);
             }
@@ -76,9 +76,9 @@ namespace AreArpg.Core
                     var m=floor.Monsters[i]; var v=ms[i].Split(',');
                     if(v.Length!=5 || !Number(v[0],-25000,25000,out var x) || !Number(v[1],-25000,25000,out var z) ||
                         !floor.Layout.CanStand(x,z) || !Number(v[2],0,m.MaxHealth,out var hp) ||
-                        !Number(v[3],0,17,out var cd) || !Number(v[4],0,1,out var granted) || (hp==0)!=(granted==1)) return false;
+                        !Number(v[3],0,MonsterState.SavedCompanionTarget+MonsterState.LongestSavedCooldown,out var cd) || !Number(v[4],0,1,out var granted) || (hp==0)!=(granted==1)) return false;
                     if(d>unlocked && (x!=m.Xmm || z!=m.Zmm || hp!=m.MaxHealth || cd!=0)) return false;
-                    m.Xmm=m.PreviousXmm=x; m.Zmm=m.PreviousZmm=z; m.Health=(int)hp; m.AttackCooldownTicks=(int)cd; m.LootGranted=granted==1;
+                    m.Xmm=m.PreviousXmm=x; m.Zmm=m.PreviousZmm=z; m.Health=(int)hp; if(!m.TryReadSavedCooldown((long)cd)) return false; m.LootGranted=granted==1;
                 }
                 if(d>unlocked && (chests!=0 || f[2].Length!=0)) return false;
                 if(d<unlocked && !floor.Cleared) return false;
