@@ -255,7 +255,7 @@ namespace AreArpg.Core
                         long distance = FixedMath.IntegerSqrt(dx * dx + dz * dz);
                         if (distance > 1900)
                         {
-                            long step = Math.Min(430, distance);
+                            long step = Math.Min(CombatV2 ? CombatV2Rules.BearTrackSpeedMmPerTick : 430, distance);
                             long x = bear.Xmm + dx * step / distance, z = bear.Zmm + dz * step / distance;
                             var maps = _journeyMaps?.Borderland;
                             if (maps == null || maps.CanStand(3, x, z)) { bear.Xmm = x; bear.Zmm = z; }

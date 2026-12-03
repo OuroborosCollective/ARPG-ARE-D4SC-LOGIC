@@ -41,6 +41,7 @@ public static class CombatV2Tests
         EnemiesWindUpBeforeTheyHit(check);
         EnemiesFollowTheIssueTable(check);
         HostileVillagersAnnounceTheirBlow(check);
+        BearAndRattlerFollowTheIssueTable(check);
         SameInputsGiveTheSameWorld(check);
     }
 
@@ -1107,6 +1108,66 @@ public static class CombatV2Tests
         down.Memory.Health = 0; down.Memory.RecoveryTicks = 50;
         for (int i = 0; i < 8; i++) felled.Step();
         check(felled.PlayerHealth == fhp && down.Behavior == NpcBehavior.Downed, "combat-v2-downed-villager-drops-his-announced-blow");
+    }
+
+    /// <summary>Issue #127 section 4: the bear tracks at 3.9 m/s (8/1/16), the Rattler at 3.6 m/s (10/1/14), under combat v2.</summary>
+    private static void BearAndRattlerFollowTheIssueTable(Action<bool, string> check)
+    {
+        check(BearTopSpeed(true, out bool stood) is >= 388 and <= 390, "combat-v2-table-bear-tracks-at-390-mm-per-tick");
+        check(stood, "combat-v2-table-bear-stands-sixteen-ticks-after-its-swipe");
+        check(BearTopSpeed(false, out _) is >= 428 and <= 430, "combat-v2-table-legacy-bear-keeps-430-mm-per-tick");
+
+        foreach (bool v2 in new[] { true, false })
+        {
+            var den = RattlerEncounterTests.Den();
+            if (v2) den.Progression.UseCombatV2();
+            var r = den.Progression.Rattler; var m = r.Creature;
+            // A remembered trail far to the side keeps it walking; the forced swing ends on the next tick.
+            m.Xmm = m.PreviousXmm = 0; m.Zmm = m.PreviousZmm = 8000;
+            r.MemoryTicks = 300; r.TargetX = 9000; r.TargetZ = 8000;
+            r.StrikeX = 9000; r.StrikeZ = 8000; m.BossWindupTicks = 1; m.AttackCooldownTicks = 0;
+            den.Step();
+            check(m.BossWindupTicks == 0 && m.AttackCooldownTicks == 14, "combat-v2-table-rattler-setup-swing-is-spent-" + v2);
+            long restX = m.Xmm, restZ = m.Zmm;
+            bool rested = true;
+            for (int i = 0; i < 14; i++) { den.Step(); rested &= m.Xmm == restX && m.Zmm == restZ; }
+            long fromX = m.Xmm, fromZ = m.Zmm;
+            den.Step();
+            long pace = FixedMath.IntegerSqrt(FixedMath.Square(m.Xmm - fromX) + FixedMath.Square(m.Zmm - fromZ));
+            if (v2)
+            {
+                check(rested, "combat-v2-table-rattler-stands-fourteen-ticks-after-its-strike");
+                check(pace is >= 358 and <= 360, "combat-v2-table-rattler-tracks-at-360-mm-per-tick");
+            }
+            else
+            {
+                check(!rested, "combat-v2-table-legacy-rattler-keeps-moving-after-its-strike");
+                check(pace is >= 378 and <= 380, "combat-v2-table-legacy-rattler-keeps-380-mm-per-tick");
+            }
+        }
+    }
+
+    /// <summary>Fastest bear step while it closes on its target, and whether it stood sixteen ticks after the swipe.</summary>
+    private static long BearTopSpeed(bool v2, out bool stoodAfterSwipe)
+    {
+        var road = HunterEncounterTests.Road();
+        if (v2) road.Progression.UseCombatV2();
+        var bear = road.Progression.Road.Bear;
+        long fastest = 0;
+        for (int t = 0; t < 400 && bear.BossWindupTicks == 0; t++)
+        {
+            long dx = -road.PlayerXmm, dz = -road.PlayerZmm;
+            road.SetMoveInput(Math.Abs(dx) < 500 ? 0 : Math.Sign(dx) * 10000, Math.Abs(dz) < 500 ? 0 : Math.Sign(dz) * 10000);
+            long bx = bear.Xmm, bz = bear.Zmm;
+            road.Step();
+            fastest = Math.Max(fastest, FixedMath.IntegerSqrt(FixedMath.Square(bear.Xmm - bx) + FixedMath.Square(bear.Zmm - bz)));
+        }
+        road.SetMoveInput(0, 0);
+        stoodAfterSwipe = bear.BossWindupTicks > 0;
+        while (bear.BossWindupTicks > 0) road.Step();
+        long restX = bear.Xmm, restZ = bear.Zmm;
+        for (int i = 0; i < 16; i++) { road.Step(); stoodAfterSwipe &= bear.Xmm == restX && bear.Zmm == restZ; }
+        return fastest;
     }
 
     private static MonsterState LegacyCreature(int kind)
