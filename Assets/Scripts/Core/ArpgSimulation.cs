@@ -109,6 +109,8 @@ namespace AreArpg.Core
         public int RecoveryTicks;
         /// <summary>Combat v2: the running windup is the ember warden's pulse, not a melee swing; false in legacy worlds.</summary>
         public bool PulseWindup;
+        /// <summary>Combat v2: the running windup is aimed at the companion, not at the player; false in legacy worlds.</summary>
+        public bool WindupAtCompanion;
         public bool IsDead { get { return Health <= 0; } }
     }
 
@@ -780,7 +782,9 @@ namespace AreArpg.Core
                     {
                         // Hit or miss, the swing is spent: the creature stands through its recovery, the opening to punish.
                         enemy.RecoveryTicks = CombatV2Rules.EnemyRecoveryTicks(enemy.Role, enemy.Kind);
-                        if (CombatSight(enemy.Xmm, enemy.Zmm, PlayerXmm, PlayerZmm) &&
+                        if (enemy.WindupAtCompanion)
+                        { enemy.WindupAtCompanion = false; StrikeCompanionInReach(enemy, CombatV2Rules.EnemyImpactReachMm); }
+                        else if (CombatSight(enemy.Xmm, enemy.Zmm, PlayerXmm, PlayerZmm) &&
                             DistanceSquared(PlayerXmm, PlayerZmm, enemy.Xmm, enemy.Zmm) <= FixedMath.Square(CombatV2Rules.EnemyImpactReachMm))
                             ReceiveCreatureHit(enemy, enemy.Kind >= 2 ? 105 : (enemy.Kind == 1 ? 60 : 40), committed: true);
                     }
@@ -795,7 +799,9 @@ namespace AreArpg.Core
                     // Combat v2: the role's blow is spent on this tick, hit or miss, and its recovery pause begins.
                     if (enemy.BossWindupTicks == 0 && CombatV2)
                         enemy.RecoveryTicks = CombatV2Rules.EnemyRecoveryTicks(enemy.Role, enemy.Kind);
-                    if (enemy.BossWindupTicks == 0 &&
+                    if (enemy.BossWindupTicks == 0 && enemy.WindupAtCompanion)
+                    { enemy.WindupAtCompanion = false; StrikeCompanionInReach(enemy, MonsterRoles.ImpactRadiusMm(enemy.Role)); }
+                    else if (enemy.BossWindupTicks == 0 &&
                         CombatSight(enemy.Xmm, enemy.Zmm, PlayerXmm, PlayerZmm) &&
                         DistanceSquared(PlayerXmm, PlayerZmm, enemy.Xmm, enemy.Zmm) <= FixedMath.Square(MonsterRoles.ImpactRadiusMm(enemy.Role)))
                         ReceiveCreatureHit(enemy, MonsterRoles.AttackDamage(enemy.Role), committed: true);
@@ -1091,7 +1097,7 @@ namespace AreArpg.Core
                 Mix(ref h, (ulong)enemy.AttackCooldownTicks); Mix(ref h, enemy.LootGranted ? 1UL : 0UL);
                 Mix(ref h, (ulong)enemy.BossWindupTicks); Mix(ref h, (ulong)enemy.BossPulseCooldownTicks);
                 // v2 only: legacy worlds keep their golden hashes
-                if (CombatV2) { Mix(ref h, (ulong)enemy.RecoveryTicks); Mix(ref h, enemy.PulseWindup ? 1UL : 0UL); }
+                if (CombatV2) { Mix(ref h, (ulong)enemy.RecoveryTicks); Mix(ref h, (enemy.PulseWindup ? 1UL : 0UL) | (enemy.WindupAtCompanion ? 2UL : 0UL)); }
             }
             Mix(ref h, (ulong)GroundLoot.Count);
             foreach (LootState loot in GroundLoot)

@@ -43,6 +43,7 @@ public static class CombatV2Tests
         HostileVillagersAnnounceTheirBlow(check);
         BearAndRattlerFollowTheIssueTable(check);
         EmberWardenSwingIsNotAPulse(check);
+        EnemiesAnnounceTheirBlowAtTheCompanion(check);
         SameInputsGiveTheSameWorld(check);
     }
 
@@ -1204,6 +1205,60 @@ public static class CombatV2Tests
         for (int i = 0; i < windup; i++) w.Step();
         recovery = boss.RecoveryTicks;
         return hp - w.PlayerHealth;
+    }
+
+    /// <summary>
+    /// Owner instruction 2026-12-03: a creature that goes for the companion follows the same table under combat v2 —
+    /// it closes at the table speed, announces its blow, hits only a companion still in reach and stands afterwards.
+    /// </summary>
+    private static void EnemiesAnnounceTheirBlowAtTheCompanion(Action<bool, string> check)
+    {
+        var w = CompanionFight(true, 1000, out var c, out var ghoul);
+        int hp = c.Health, playerHp = w.PlayerHealth;
+        w.Step();
+        check(c.Health == hp, "combat-v2-companion-creature-announces-instead-of-hitting-at-once");
+        for (int i = 0; i < 4; i++) w.Step();
+        check(c.Health == hp, "combat-v2-companion-creature-warns-five-ticks");
+        w.Step();
+        check(c.Health < hp && w.PlayerHealth == playerHp, "combat-v2-companion-creature-hits-the-companion-on-its-impact-tick");
+        check(ghoul.RecoveryTicks == 11, "combat-v2-companion-creature-stands-eleven-ticks-afterwards");
+
+        var far = CompanionFight(true, 4000, out _, out var runner);
+        long from = runner.Xmm;
+        far.Step();
+        check(from - runner.Xmm == 320, "combat-v2-companion-creature-closes-at-320-mm-per-tick");
+
+        // The companion leaves the swing's reach during the warning: the blow is spent on empty ground.
+        var gone = CompanionFight(true, 1000, out var safe, out _);
+        int safeHp = safe.Health;
+        gone.Step();
+        safe.Xmm = safe.PreviousXmm = safe.Xmm - 6000;
+        for (int i = 0; i < 6; i++) gone.Step();
+        check(safe.Health == safeHp, "combat-v2-companion-out-of-reach-is-not-hit");
+
+        // Legacy worlds keep the immediate blow and the old pace.
+        var legacy = CompanionFight(false, 1000, out var old, out _);
+        int oldHp = old.Health;
+        legacy.Step();
+        check(old.Health < oldHp, "combat-v2-legacy-creature-still-hits-the-companion-at-once");
+        var legacyFar = CompanionFight(false, 4000, out _, out var walker);
+        long walkFrom = walker.Xmm;
+        legacyFar.Step();
+        check(walkFrom - walker.Xmm == ArenaSimulation.MonsterSpeedMmPerTick, "combat-v2-legacy-creature-keeps-260-mm-per-tick-toward-the-companion");
+    }
+
+    /// <summary>The recruited hunter waits at a fixed spot; one tough ghoul stands the given distance east of him.</summary>
+    private static ArenaSimulation CompanionFight(bool v2, long distance, out CompanionState companion, out MonsterState ghoul)
+    {
+        var w = CompanionForgeTests.RescueFixture();
+        if (!w.RecruitHunter().Accepted) throw new Exception("RecruitHunter refused");
+        if (v2) w.Progression.UseCombatV2();
+        companion = w.Progression.Companion;
+        companion.Status = CompanionStatus.Waiting; companion.Health = 800;
+        companion.Xmm = companion.PreviousXmm = 5000; companion.Zmm = companion.PreviousZmm = 9000;
+        ghoul = new MonsterState { Id = 92, Kind = 0, Xmm = 5000 + distance, Zmm = 9000, Health = 10000, MaxHealth = 10000 };
+        w.Monsters.Add(ghoul);
+        return w;
     }
 
     private static MonsterState LegacyCreature(int kind)

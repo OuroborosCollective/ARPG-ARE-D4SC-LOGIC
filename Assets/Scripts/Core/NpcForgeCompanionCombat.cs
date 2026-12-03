@@ -25,9 +25,17 @@ namespace AreArpg.Core
             if(!ForgeCreatureMayAttack(enemy,c.Xmm,c.Zmm))return true;
             if(distance2>FixedMath.Square(1650))
             {
-                long distance=Math.Max(1,FixedMath.IntegerSqrt(distance2)),speed=enemy.Kind>=2?190:MonsterSpeedMmPerTick;
+                // Combat v2: the same table speed as toward the player (issue #127 section 4).
+                long distance=Math.Max(1,FixedMath.IntegerSqrt(distance2)),speed=CombatV2?CombatV2Rules.EnemyChaseSpeedMmPerTick(enemy.Role,enemy.Family,enemy.Kind):enemy.Kind>=2?190:MonsterSpeedMmPerTick;
                 long nx=enemy.Xmm+(c.Xmm-enemy.Xmm)*speed/distance,nz=enemy.Zmm+(c.Zmm-enemy.Zmm)*speed/distance;
                 if(CanStand(nx,nz)){enemy.Xmm=nx;enemy.Zmm=nz;}else if(CanStand(nx,enemy.Zmm))enemy.Xmm=nx;else if(CanStand(enemy.Xmm,nz))enemy.Zmm=nz;
+            }
+            else if(enemy.AttackCooldownTicks==0&&CombatV2)
+            {
+                // Combat v2: the blow at the companion is announced like one at the player; Step resolves it.
+                int windup=CombatV2Rules.EnemyWindupTicks(enemy.Role,enemy.Kind);
+                enemy.BossWindupTicks=windup;enemy.WindupAtCompanion=true;
+                enemy.AttackCooldownTicks=windup+1+CombatV2Rules.EnemyRecoveryTicks(enemy.Role,enemy.Kind);
             }
             else if(enemy.AttackCooldownTicks==0)
             {
@@ -36,6 +44,14 @@ namespace AreArpg.Core
                 DamageCompanion(enemy,enemy.Kind>=2?105:enemy.Kind==1?60:40);
             }
             return true;
+        }
+        /// <summary>Combat v2: an announced blow aimed at the companion lands only if he is still in reach and in sight.</summary>
+        private void StrikeCompanionInReach(MonsterState enemy,long reachMm)
+        {
+            var c=Progression.Companion;
+            if(!CompanionPresent||c.Health<=0||c.Status==CompanionStatus.Dead)return;
+            if(DistanceSquared(enemy.Xmm,enemy.Zmm,c.Xmm,c.Zmm)>FixedMath.Square(reachMm)||!CombatSight(enemy.Xmm,enemy.Zmm,c.Xmm,c.Zmm))return;
+            DamageCompanion(enemy,enemy.Kind>=2?105:enemy.Kind==1?60:40,committed:true);
         }
         private void DamageCompanion(MonsterState source,int amount,bool committed=false)
         {
