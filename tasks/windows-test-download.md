@@ -3,8 +3,8 @@
 ## Current requested outcome
 
 Produce the Ashen Crypt Windows x64 standalone test build, package the verified
-candidate as a ZIP and make that download available through `arelogic.space`
-and `ashenkrypt.de`.
+candidate as a free public test ZIP and make that download available through
+`arelogic.space`, `ashenkrypt.de`, and `itch.io`.
 
 ## Acceptance requirements
 
@@ -14,11 +14,16 @@ and `ashenkrypt.de`.
   regression/native outcomes separately from portable fixture checks.
 - Both website links must resolve to the intended ZIP. Record the served byte
   count and SHA-256; a successful page response alone is not download evidence.
+- Publish an itch.io project offering the same Windows ZIP without a required
+  payment. Verify the downloadable bytes against the packaged candidate and
+  record the actual public project URL; an editor draft is not publication.
 - Label the deliverable as a test build. Windows hardware launch/input behavior
   remains unverified until the actual downloaded candidate is exercised on
   Windows and its observations are recorded.
 - Retain failures, skipped checks and unresolved evidence boundaries in the
   delivery record.
+- Keep publication access failures and missing authentication explicit until
+  the real website and itch.io downloads can be verified.
 
 ## Deferred scope
 

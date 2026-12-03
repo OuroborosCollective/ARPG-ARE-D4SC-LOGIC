@@ -89,7 +89,9 @@ jobs:
             fs.writeFileSync('/evidence/before-files.json',JSON.stringify(inventory(runRoot),null,2)+'\n');
             const before = read();
             if (before.workflow_profile?.name === 'compact') throw new Error('This collector is scoped to the existing Full run');
-            if (before.run.id !== 'STEAM-001' || before.tasks.find(t=>t.id==='BA-001')?.status !== 'blocked' || before.quality_gates.requirements.status !== 'blocked') throw new Error('Expected blocked requirements task/gate');
+            // Legitimate PM/BA transitions may advance this task; collection must preserve its actual state.
+            const requirementsTasks = before.tasks.filter(t => t.id === 'BA-001');
+            if (before.run.id !== 'STEAM-001' || requirementsTasks.length !== 1 || requirementsTasks[0].role !== 'ba' || requirementsTasks[0].stage !== 'requirements' || !before.quality_gates.requirements) throw new Error('Expected the existing requirements task/gate contract');
             receipt.beforeStates = states(before);
             run(['validate-run','STEAM-001'], 'validate-before');
             run(['ready','STEAM-001'], 'ready-before');

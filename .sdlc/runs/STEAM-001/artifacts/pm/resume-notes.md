@@ -1,98 +1,80 @@
+---
+run_id: "STEAM-001"
+task_id: "PM-002"
+producer: pm
+status: draft
+revision: 2
+---
+
 # Requirements review and resume notes
 
-## Current owner steering
+## Current checkpoint
 
-The current target is the Windows test ZIP on `arelogic.space` and
-`ashenkrypt.de`; Steam operations are deferred. See scope revision 2,
-`artifacts/pm/facts-revision-2.proposed.yaml`, and the repository request
-`tasks/windows-test-download.md`. The reviewed BA package below describes the
-original scope and must be revised through a genuine resume before requirements
-approval. No gate or task state was changed to conceal that work.
+The current owner direction is the free Windows x64 test ZIP on `arelogic.space`,
+`ashenkrypt.de`, and `itch.io`. All live Steam setup/account/payment/login/upload/
+branch/publication actions are deferred. Canonical facts revision 2, scope
+revision 3, current assumptions/discovery revision 2, and all seven BA revision-2
+artifacts now describe that same scope. The requirements review is recorded in
+`artifacts/pm/requirements-review.md` with the reviewed input digests.
 
-## Reviewed result
+The independent BA package contains eight exact approved fact/claim pairs,
+six requirements and twelve observable acceptance criteria. PM read all seven
+files, checked the exact rule/claim/requirement links, and used public CLI
+validation and gate operations. The requirements gate is passed. BA-001 was
+completed only after its actual activation-2 handoff and independent review.
+Task and later-stage statuses are read from the manifest, not inferred here.
 
-PM read all seven BA artifacts and accepted their substantive coverage: six
-unchanged fact/claim pairs, five requirements, nine observable acceptance
-criteria, compatible rule links and complete traceability. The runtime's
-`validate-run STEAM-001` reports valid. This is document/authority validation,
-not executable or runtime evidence. Formal requirements approval remains
-blocked; `PM-002` has not started.
+## Original failure remains historical evidence
 
-The BA child was actually launched and activated through `agent-plan` and
-`activate-task`. The manifest preserves its real agent identifier. Actual model
-and reasoning effort were not reported by the host and remain null.
-
-## Open blocker
-
-`BLK-2ac668bc6af5` blocks `BA-001`; the requirements gate is blocked.
-
-The actual command
+The earlier command
 `node .sdlc/runtime.cjs check-task STEAM-001 BA-001 --command sdlc_validate --json`
-exited 3 with `PROHIBITED: network policy is not attested for disabled execution`.
-No collector evidence record was produced. `CODEX_SDLC_NETWORK_POLICY` is
-unset. Attempting actual isolation with `unshare --net -- true` failed with
-`Operation not permitted`. An environment variable must not claim enforcement
-that the harness has not provided.
+really exited 3 with `PROHIBITED: network policy is not attested for disabled execution`.
+It produced no collector evidence. Local `unshare` and `bwrap` network isolation
+also failed before the payload; Docker/Podman were unavailable. No local
+attestation was fabricated. The earlier failed completion request and blocked
+quality-gate history are retained. The exact original notes are preserved as
+`artifacts/pm/history/revision-1/resume-notes.txt`.
 
-A later actual `bwrap --unshare-user --unshare-net ... /bin/true` probe also
-failed before the payload ran: `NETLINK_ROUTE socket: Operation not permitted`.
-Docker and Podman are not installed locally. The prepared
-`.github/workflows/sdlc-collector.yml` instead runs the existing collector in a
-real `docker --network none` container on a GitHub-hosted Ubuntu runner. It
-preserves lifecycle/gate states and uploads the runtime-produced records plus
-independent Docker/network readback. It has not been executed by this local
-preparation; merely adding the workflow does not resolve the blocker.
+## Actual recovery and causal limits
 
-The runtime also refused `BA-001 awaiting_review -> completed` because the
-requirements gate is not passed. Its accepted state sequence is therefore
-`running -> awaiting_review -> blocked`. No completion was forced.
+GitHub Actions run `47089385867`, job `144193953851`, on
+`0b6f85a13c13419ac38dd879532c0e01884db7df` executed the actual declared collector
+inside Docker with network mode `none`, only loopback, read-only root/source,
+dropped capabilities and exit 0. The independent isolation/container readback
+and exact before-inventory are retained in `evidence/ci/47089385867/`; the runtime
+created `EVD-bb7a5c277591bf67`. Authentic returned bytes were imported after the
+before-inventory matched, and PM checked the evidence/harness digests.
 
-## Required resume order
+PM used `transition --resolve-blocker BLK-2ac668bc6af5` for the legal
+`blocked -> ready` recovery, then `agent-plan`, actual child spawn and
+`activate-task` for activation 2. Child
+`/root/sdlc_windows_resume/ba_windows_itch` authored the revised requirements and
+atomically published them under actor `ba`. Both dispatches and all prior
+transitions remain. Host-unreported actual model/effort values remain null.
+No code or previous native result is attributed to this later dispatch.
 
-These are future operations. Supply actual host capability/dispatch JSON and
-the collector's returned evidence path; the placeholders are not evidence.
+`EVD-bb7a5c277591bf67` proves configuration validity on unchanged configuration
+inputs. It does not execute BA requirements, a Windows player, a publisher or a
+website download. New BA semantics were independently reviewed; later product
+gates require their own appropriate real evidence. The collector did not
+advance task or gate states.
 
-1. Provide an actually network-isolated execution harness and its legitimate
-   policy attestation. Recheck the run and its source state.
-2. Resolve only the concrete environment blocker:
+## Concrete remaining delivery work
 
-   ```sh
-   node .sdlc/runtime.cjs validate-run STEAM-001 --json
-   node .sdlc/runtime.cjs transition STEAM-001 BA-001 ready --actor pm --resolve-blocker BLK-2ac668bc6af5 --reason "Verified network isolation and harness attestation are available" --json
-   node .sdlc/runtime.cjs agent-plan STEAM-001 BA-001 --json < actual-host-capabilities.json
-   ```
+- Create a truthful implementation assignment/review boundary for existing
+  committed source; the automatic handoff limitation on committed-only changes
+  remains. Do not manufacture changes to fit that helper.
+- Reconcile real native build, package lock, declared private inputs, candidate
+  and final ZIP bytes with their actual revisions, including a distinct packager
+  revision when applicable. Collect applicable declared implementation checks.
+- Complete authenticated publication access and actual delivery on both websites
+  and itch.io; verify each publicly downloaded ZIP's byte count and SHA-256.
+  No public download or itch.io project URL is proven by this checkpoint.
+- Keep Windows-hardware launch/input unverified until the actual downloaded
+  candidate is exercised on Windows. The honest test-build label must retain
+  this boundary even if public download succeeds first.
+- Complete integration, independent QC and the final Product Owner review with
+  actual evidence. Those stages are not waived by a requirements gate.
 
-3. Perform a real bounded BA spawn for this new activation, then record and
-   activate it using its new, unchanged plan and actual returned agent ID:
-
-   ```sh
-   node .sdlc/runtime.cjs activate-task STEAM-001 BA-001 --reason "Fresh BA resume dispatch after environment repair" --json < actual-dispatch.json
-   node .sdlc/runtime.cjs check-task STEAM-001 BA-001 --command sdlc_validate --json
-   node .sdlc/runtime.cjs validate-run STEAM-001 --json
-   ```
-
-4. Review the current BA package and successful collector result. Record the
-   requirements gate with that real run-relative evidence path, then use
-   separate `BA-001 running -> awaiting_review -> completed` transitions.
-   Proceed to the newly ready `PM-002`; produce its canonical requirements
-   review before its own handoff. Do not reuse the previous dispatch for a new
-   activation.
-
-## Delivery remains pending
-
-`MOB-001`, `INT-001`, `QC-001` and `PM-004` have not started. Their gates and final
-human acceptance remain pending. Local preflight additionally found `dotnet`
-unavailable for `sdlc_test` and `sdlc_typecheck`. Windows compilation/build,
-candidate-specific Windows hardware smoke, CI and public ZIP/download
-byte-identity checks are still evidence obligations for the current scope.
-Native runs performed outside this local workspace must be read back on their
-actual revision before being cited. Steam delivery evidence is deferred rather
-than marked passed.
-
-The prior implementation commit is contextual source evidence, not a new
-task-owned dirty diff. Automatic `handoff-task` does not accept committed-only
-changes as newly assigned work. Preserve that limitation and obtain a legitimate
-reviewed handoff; do not manufacture changes or rewrite provenance. The existing
-`mobile` application mapping does not waive Windows build evidence or imply an
-Android build. No project, policy, workflow, existing run or credential files
-were changed by this intake.
+The `mobile` mapping remains the existing Unity project root. No Android build,
+Steam delivery, production rollout or human final acceptance is implied.

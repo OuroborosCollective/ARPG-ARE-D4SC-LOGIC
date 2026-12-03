@@ -1,0 +1,202 @@
+{
+  "schema": "ashen.sdlc-isolation.v1",
+  "evidenceKind": "HARNESS_AND_COLLECTOR_EXECUTION",
+  "status": "collector-executed-gates-unchanged",
+  "commands": [
+    {
+      "args": [
+        "validate-run",
+        "STEAM-001"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "error": null
+    },
+    {
+      "args": [
+        "ready",
+        "STEAM-001"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "error": null
+    },
+    {
+      "args": [
+        "evidence",
+        "STEAM-001",
+        "BA-001",
+        "sdlc_validate"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "error": null
+    },
+    {
+      "args": [
+        "validate-run",
+        "STEAM-001"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "error": null
+    }
+  ],
+  "windowsRuntimeVerified": false,
+  "interfaces": [
+    "lo"
+  ],
+  "addresses": {
+    "lo": [
+      {
+        "address": "127.0.0.1",
+        "netmask": "255.0.0.0",
+        "family": "IPv4",
+        "mac": "00:00:00:00:00:00",
+        "internal": true,
+        "cidr": "127.0.0.1/8"
+      },
+      {
+        "address": "::1",
+        "netmask": "ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff",
+        "family": "IPv6",
+        "mac": "00:00:00:00:00:00",
+        "internal": true,
+        "cidr": "::1/128",
+        "scopeid": 0
+      }
+    ]
+  },
+  "nodeVersion": "v24.16.0",
+  "gitVersion": "git version 2.39.5",
+  "sourceSha": "0b6f85a13c13419ac38dd879532c0e01884db7df",
+  "toolingLockSha256": "96e426c7ed692b6f337589c0c00494a8ff56192227200802c43a8b8e3ba86873",
+  "beforeManifestSha256": "191bf57b8cc69c991fe84000cbeb7703067a86a2adbc1416fed2dce0f4dfd0dd",
+  "beforeStates": {
+    "run": "blocked",
+    "tasks": [
+      [
+        "PM-001",
+        "completed"
+      ],
+      [
+        "BA-001",
+        "blocked"
+      ],
+      [
+        "PM-002",
+        "pending"
+      ],
+      [
+        "MOB-001",
+        "pending"
+      ],
+      [
+        "INT-001",
+        "pending"
+      ],
+      [
+        "QC-001",
+        "pending"
+      ],
+      [
+        "PM-004",
+        "pending"
+      ]
+    ],
+    "gates": [
+      [
+        "requirements",
+        "blocked"
+      ],
+      [
+        "api_contract",
+        "not_applicable"
+      ],
+      [
+        "backend",
+        "not_applicable"
+      ],
+      [
+        "web",
+        "not_applicable"
+      ],
+      [
+        "mobile",
+        "pending"
+      ],
+      [
+        "integration",
+        "pending"
+      ],
+      [
+        "qc",
+        "pending"
+      ]
+    ]
+  },
+  "afterStates": {
+    "run": "blocked",
+    "tasks": [
+      [
+        "PM-001",
+        "completed"
+      ],
+      [
+        "BA-001",
+        "blocked"
+      ],
+      [
+        "PM-002",
+        "pending"
+      ],
+      [
+        "MOB-001",
+        "pending"
+      ],
+      [
+        "INT-001",
+        "pending"
+      ],
+      [
+        "QC-001",
+        "pending"
+      ],
+      [
+        "PM-004",
+        "pending"
+      ]
+    ],
+    "gates": [
+      [
+        "requirements",
+        "blocked"
+      ],
+      [
+        "api_contract",
+        "not_applicable"
+      ],
+      [
+        "backend",
+        "not_applicable"
+      ],
+      [
+        "web",
+        "not_applicable"
+      ],
+      [
+        "mobile",
+        "pending"
+      ],
+      [
+        "integration",
+        "pending"
+      ],
+      [
+        "qc",
+        "pending"
+      ]
+    ]
+  },
+  "afterManifestSha256": "0bb87a1bed134683f48cb8dacfa85bd4cbfa06d2fed3a46f308063e70d6c806d"
+}

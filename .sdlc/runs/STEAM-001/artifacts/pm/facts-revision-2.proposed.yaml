@@ -1,6 +1,6 @@
-# Proposed replacement only. Canonical facts.yaml remains revision 1 until a
-# genuine BA resume can replace facts and all dependent claims coherently.
-# Approved means the direction was explicitly requested; it is not delivery success.
+# Preparation record adopted through publish-authority as canonical facts revision 2.
+# Canonical facts.yaml is authoritative; this file preserves the reviewed proposal.
+# Approved records owner direction, never delivery success.
 schema_version: 1
 run_id: STEAM-001
 producer: pm
@@ -39,10 +39,15 @@ facts:
   - id: FACT-007
     subject: delivery.windows_download_hosts
     relation: set
-    value: [arelogic.space, ashenkrypt.de]
+    value: [arelogic.space, ashenkrypt.de, itch.io]
     status: approved
   - id: FACT-008
     subject: delivery.windows_download_format
     relation: equals
     value: zip
+    status: approved
+  - id: FACT-009
+    subject: delivery.windows_test_price
+    relation: equals
+    value: 0
     status: approved

@@ -1,81 +1,72 @@
+---
+run_id: "STEAM-001"
+task_id: "PM-001"
+producer: pm
+status: draft
+revision: 2
+---
+
 # Isolated collector handoff
 
-## Implemented, not yet executed
+## Authentic execution and import
 
-`.github/workflows/sdlc-collector.yml` runs for PR changes to this run or the
-collector/workflow configuration; manual dispatch is also declared. For this
-new workflow, a PR update is the initial execution path. No push or remote
-execution was performed during preparation.
+The original preparation became a real execution in GitHub Actions run
+`47089385867`, job `144193953851`, on source
+`0b6f85a13c13419ac38dd879532c0e01884db7df`. It completed successfully and emitted
+actual runtime-produced evidence `EVD-bb7a5c277591bf67` for the declared command
+`node .sdlc/runtime.cjs validate-config`. The preserved harness receipt records
+all four CLI invocations with exit 0. No task, gate or approval was advanced by
+the harness.
 
-The runner checks out the exact PR head without persisting Git credentials,
-restores codex-sdlc 1.0.1 with the existing npm lockfile and ignored scripts,
-and prepares the official Node 24.16.0 image. Node 24 satisfies the installed
-runtime's declared engine requirement. Network access is available only for
-these preparation steps. The actual collector uses `docker run --network none`,
-all capabilities dropped and a read-only root/repository. The runtime needs
-sibling staging directories beside the active run, so a separate temporary
-Runs parent contains the writable STEAM-001 copy; all other source runs are
-overlaid read-only. Only that temporary parent, the evidence folder and `/tmp`
-are writable. The source checkout is not modified. No host home, Docker socket
-or token is passed into the container.
+The actual Docker readback confirms image
+`sha256:07c9c5f1cef94575d08504d0ee152ab92cc697218b1df7a897996513337a6ac2`,
+network mode `none`, only loopback, read-only root/source, dropped capabilities,
+and container exit 0. The installed runtime received a legitimate policy
+attestation from that isolated container. The local coordinator environment
+remains network-capable and is not given a false disabled-network attestation.
 
-Inside, the wrapper checks that only loopback exists, records its actual
-interfaces/source/lock identity, validates the run through the CLI, and requires
-the existing blocked BA task and requirements gate. It invokes only the
-declared `evidence STEAM-001 BA-001 sdlc_validate` command and revalidates the run.
-It rejects any changed lifecycle/gate status. The runtime alone produces command
-evidence; the wrapper's separate JSON is a harness receipt, not a substitute.
-Host-side `docker inspect` verifies the actual image, NetworkMode `none`, dropped
-capabilities, read-only root, absence of passed tokens and container exit code.
+The returned UTF-8 frames were decoded byte-for-byte, checked for length and
+SHA-256, and imported only after the before-inventory matched all existing run
+files. Harness readback remains separate from command evidence. The PM then
+independently checked these digests:
 
-The Full runtime permits command evidence without completing a blocked task.
-No transition, blocker-resolution, quality-gate or approval command is included.
-If the actual CLI or isolation readback fails, the workflow fails and retains
-that result. Existing CI gates and policy files remain unchanged.
+| File | SHA-256 |
+| --- | --- |
+| `evidence/commands/EVD-bb7a5c277591bf67/evidence.json` | `9d1cac9816dde0c67d416c6c053156a55321d1565ba1275833ef0e674ea5054c` |
+| `evidence/ci/47089385867/isolation-receipt.json` | `28a5a13d9cfea8ff2767b9a2796007a46648757538bbe27b6ee5e77fb6f6fb72` |
+| `evidence/ci/47089385867/container-readback.json` | `b8e34e3690e914f0e5b551ec37d0a75423e50778d0c75c45af088abef0fd8c57` |
 
-## Required readback and resumption
+The original preparation instructions are preserved unchanged at
+`artifacts/pm/history/revision-1/offline-collector-handoff.txt`.
 
-1. Publish the reviewed files through the normal branch/PR path; observe this
-   workflow on that exact head. Download its `ashen-sdlc-collector-<sha>-<attempt>`
-   artifact, including hidden authority metadata.
-2. Verify Docker/readback receipts, the real collector exit/evidence, and the
-   before/after manifest fingerprints. A passed `sdlc_validate` proves project
-   configuration validity only, not Windows execution or product acceptance.
-3. Before importing runtime-produced run records, require that the coordinator
-   still matches every entry in `before-files.json`, including the manifest and
-   authority version. Bind the readback to the recorded CI source SHA. On drift,
-   rerun against current authority; do not hand-merge evidence references or
-   statuses. Generated run records are in `authority-runs/STEAM-001/` inside the
-   artifact, not the unchanged source checkout.
-4. PM may then resolve `BLK-2ac668bc6af5` through the CLI based on the actual
-   isolated execution. Obtain a fresh BA plan/dispatch for the new activation,
-   publish facts revision 2 and a coherent revised BA package for the Windows
-   download scope, and perform the normal review transitions. Do not retain the
-   original Steam acceptance package as though it reviewed the new scope.
+## Genuine resumption
 
-Windows-hardware smoke and public download identity remain separate gates.
-Steam remains deferred. No final acceptance is recorded here.
+PM used the public runtime transition with `--resolve-blocker BLK-2ac668bc6af5`
+to move BA-001 from blocked to ready. It then published canonical facts revision
+2 and scope revision 3, obtained a new actual host plan, spawned
+`/root/sdlc_windows_resume/ba_windows_itch`, and activated the task through
+`activate-task`. Activation 2 and its real agent ID are recorded in the manifest;
+unreported actual model/effort values remain null. The earlier failed collector
+and original gate history were not rewritten.
 
-## If only job logs are retrievable
+The current distribution request includes both websites and itch.io; Steam is
+deferred. The new BA package requires independent semantic review. The declared
+configuration command and its configuration/runtime/policy inputs are unchanged
+from the CI source; this evidence remains configuration evidence only.
 
-The final log-export step reads the actual runtime delta and selected harness
-files. It emits `ASHEN_SDLC_FILE_BEGIN` metadata with path, byte count and SHA-256,
-then `ASHEN_SDLC_DATA` base64 chunks and a matching `ASHEN_SDLC_FILE_END` digest.
-It first validates UTF-8 and bounds the output size. This is a byte transport of
-existing files, not a reconstruction of command reports.
+## Future collector readback
 
-Decode only complete frames, verify both length and SHA-256, and retain the CI
-job/source identity. Import only the validated `.sdlc/runs/STEAM-001/` runtime
-delta after the full before-inventory matches; keep `harness/` files as separate
-readback evidence. A truncated, masked or digest-mismatched log cannot substitute
-for the artifact. Missing bytes must not be re-created manually.
+The Full 1.0.1 runtime permits regular `evidence STEAM-001 BA-001 sdlc_validate`
+in later BA states. Only Compact requires a running task. A later harness may
+accept those real Full states while preserving exact source identity, CLI
+validation, network isolation, and unchanged before/after lifecycle and gate
+states. This must not become a helper that advances a gate.
 
-## Primary references
+Before importing another returned authority delta, require the coordinator to
+match every entry in its fresh before-inventory. On drift, rerun against current
+authority; never hand-merge evidence references or recreate missing bytes.
+Check full frames, byte counts and digests, and retain the actual CI job/source.
+A truncated, masked or digest-mismatched log cannot substitute for the artifact.
 
-- Docker network isolation: https://docs.docker.com/engine/network/drivers/none/
-- GitHub container limitations (job `container.options` does not accept
-  `--network`; this workflow uses a normal Docker run step):
-  https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax
-- Installed runtime: `.sdlc/tooling/node_modules/codex-sdlc/package.json`
-  declares `>=24.16.0 <25`; its `dist/commands.js` requires an attestation from
-  the enforcing harness, not a policy bypass.
+Windows hardware smoke and all three public download identities remain separate
+obligations. No final acceptance or publication is recorded by the collector.

@@ -1,0 +1,49 @@
+{
+  "schema": "ashen.sdlc-container-readback.v1",
+  "containerId": "10ce011788af880e16f71c23a50cf2dabd454102bc10b025d6f96478c144b741",
+  "imageId": "sha256:07c9c5f1cef94575d08504d0ee152ab92cc697218b1df7a897996513337a6ac2",
+  "networkMode": "none",
+  "readOnlyRoot": true,
+  "capDrop": [
+    "ALL"
+  ],
+  "securityOpt": [
+    "no-new-privileges"
+  ],
+  "mounts": [
+    {
+      "destination": "/work",
+      "writable": false
+    },
+    {
+      "destination": "/work/.sdlc/runs",
+      "writable": true
+    },
+    {
+      "destination": "/work/.sdlc/runs/ASHEN-001",
+      "writable": false
+    },
+    {
+      "destination": "/work/.sdlc/runs/ASHEN-102",
+      "writable": false
+    },
+    {
+      "destination": "/work/.sdlc/runs/BACKLOG-001",
+      "writable": false
+    },
+    {
+      "destination": "/work/.sdlc/runs/KGRAPH-001",
+      "writable": false
+    },
+    {
+      "destination": "/work/.sdlc/runs/NORD-001",
+      "writable": false
+    },
+    {
+      "destination": "/evidence",
+      "writable": true
+    }
+  ],
+  "exitCode": 0,
+  "rawInspectSha256": "78ac4452ca496aea4de257bbb32947b8c0eee742566978d094b2684bf8a0c008"
+}

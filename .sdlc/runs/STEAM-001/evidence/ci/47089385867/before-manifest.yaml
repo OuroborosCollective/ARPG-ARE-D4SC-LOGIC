@@ -1,0 +1,368 @@
+schema_version: 1
+run:
+  id: STEAM-001
+  title: Windows and Steam Playtest delivery
+  workflow: feature-development
+  status: blocked
+  current_stage: requirements
+  created_at: 2026-12-03T10:10:09.129Z
+  updated_at: 2026-12-03T10:15:13.014Z
+  created_by: product-owner
+  current_owner: ba
+  branch: null
+  framework_version: 1.0.1
+request:
+  source: product-owner-prompt
+  file: request.md
+scope:
+  status: draft
+  approved: false
+  approval_reference: null
+affected_applications:
+  backend: false
+  web: false
+  mobile: true
+  database: false
+  shared_packages: false
+design:
+  provided: false
+  references: []
+assumptions: []
+open_questions: []
+decisions: []
+blockers:
+  - id: BLK-2ac668bc6af5
+    task_id: BA-001
+    description: Collector check-task refused disabled-network execution without
+      attestation; local network namespace creation is not permitted. Resume in
+      an actually network-isolated harness, collect fresh declared evidence,
+      then review the requirements gate.
+    status: open
+tasks:
+  - id: PM-001
+    title: Intake and discovery
+    stage: intake
+    role: pm
+    target: null
+    status: completed
+    dependencies: []
+    required_inputs: []
+    required_outputs:
+      - request.md
+      - manifest.yaml
+      - scope.md
+      - assumptions.md
+      - facts.yaml
+      - artifacts/pm/discovery-report.md
+    outputs:
+      - request.md
+      - manifest.yaml
+      - scope.md
+      - assumptions.md
+      - facts.yaml
+      - artifacts/pm/discovery-report.md
+    evidence: []
+    transitions:
+      - from: pending
+        to: ready
+        actor: system
+        reason: Initial task has no dependencies
+        at: 2026-12-03T10:10:09.129Z
+      - from: ready
+        to: running
+        actor: pm
+        reason: Begin genuine intake after implementation work already exists; no
+          retrospective dispatch or evidence.
+        at: 2026-12-03T10:10:46.299Z
+      - from: running
+        to: awaiting_review
+        actor: pm
+        reason: Recorded generic request, six explicit outcome facts, scope, assumptions
+          and observed prerequisite limits; prior code provenance remains
+          explicit.
+        at: 2026-12-03T10:10:58.335Z
+      - from: awaiting_review
+        to: completed
+        actor: pm
+        reason: Reviewed intake outputs against authorized request and source state;
+          completion applies only to intake, not implementation or runtime.
+        at: 2026-12-03T10:10:59.382Z
+    started_at: 2026-12-03T10:10:46.299Z
+    completed_at: 2026-12-03T10:10:59.382Z
+    commit: null
+    blocker_reason: null
+    failure_reason: null
+  - id: BA-001
+    title: Business requirements
+    stage: requirements
+    role: ba
+    target: null
+    status: blocked
+    dependencies:
+      - PM-001
+    required_inputs:
+      - request.md
+      - manifest.yaml
+      - scope.md
+      - assumptions.md
+      - facts.yaml
+      - artifacts/pm/discovery-report.md
+    required_outputs:
+      - artifacts/ba/user-stories.md
+      - artifacts/ba/acceptance-criteria.md
+      - artifacts/ba/business-rules.md
+      - artifacts/ba/validation-rules.md
+      - artifacts/ba/edge-cases.md
+      - artifacts/ba/traceability.md
+      - artifacts/ba/semantic-claims.yaml
+    outputs:
+      - artifacts/ba/user-stories.md
+      - artifacts/ba/acceptance-criteria.md
+      - artifacts/ba/business-rules.md
+      - artifacts/ba/validation-rules.md
+      - artifacts/ba/edge-cases.md
+      - artifacts/ba/traceability.md
+      - artifacts/ba/semantic-claims.yaml
+    evidence: []
+    transitions:
+      - from: pending
+        to: ready
+        actor: system
+        reason: "Dependencies completed: PM-001"
+        at: 2026-12-03T10:10:59.382Z
+      - from: ready
+        to: running
+        actor: pm
+        reason: Independent BA child actually spawned; reviewed intake dependencies and
+          inputs.
+        at: 2026-12-03T10:11:26.829Z
+      - from: running
+        to: awaiting_review
+        actor: ba
+        reason: Independent BA produced all seven artifacts with six unchanged
+          facts/claims, five requirements and nine observable acceptance
+          criteria.
+        at: 2026-12-03T10:14:20.512Z
+      - from: awaiting_review
+        to: blocked
+        actor: pm
+        reason: Collector check-task refused disabled-network execution without
+          attestation; local network namespace creation is not permitted. Resume
+          in an actually network-isolated harness, collect fresh declared
+          evidence, then review the requirements gate.
+        at: 2026-12-03T10:15:13.014Z
+    started_at: 2026-12-03T10:11:26.829Z
+    completed_at: null
+    commit: null
+    blocker_reason: Collector check-task refused disabled-network execution without
+      attestation; local network namespace creation is not permitted. Resume in
+      an actually network-isolated harness, collect fresh declared evidence,
+      then review the requirements gate.
+    failure_reason: null
+    agent_dispatches:
+      - plan:
+          schema_version: 1
+          run_id: STEAM-001
+          task_id: BA-001
+          role: ba
+          task_revision: 1
+          activation: 1
+          policy_sha256: e3d787e6dd23b327b61a2d8ee5eee30815e6abf453971f8262e98331851dc77f
+          requested: null
+          selected: null
+          fallback_used: false
+          skill: sdlc-ba
+          execution: spawn
+          context: task-only
+          capabilities:
+            source: Current collaboration.spawn_agent tool schema
+            model_selection: true
+            reasoning_selection: true
+            omitted_reasoning_effort: inherit-parent
+            models:
+              - id: gpt-6.2-astra
+                reasoning_efforts:
+                  - low
+                  - medium
+                  - high
+                  - xhigh
+                  - max
+                  - ultra
+                default_reasoning_effort: low
+              - id: gpt-6.2-sol
+                reasoning_efforts:
+                  - low
+                  - medium
+                  - high
+                  - xhigh
+                  - max
+                  - ultra
+                default_reasoning_effort: medium
+        agent_id: /root/artifact_steam_tooling/steam_ba
+        actual_model: null
+        actual_reasoning_effort: null
+        observation_source: null
+        recorded_at: 2026-12-03T10:11:26.829Z
+  - id: PM-002
+    title: Requirements review
+    stage: requirements_review
+    role: pm
+    target: null
+    status: pending
+    dependencies:
+      - BA-001
+    required_inputs:
+      - artifacts/ba/user-stories.md
+      - artifacts/ba/acceptance-criteria.md
+      - artifacts/ba/business-rules.md
+      - artifacts/ba/validation-rules.md
+      - artifacts/ba/edge-cases.md
+      - artifacts/ba/traceability.md
+      - artifacts/ba/semantic-claims.yaml
+    required_outputs:
+      - artifacts/pm/requirements-review.md
+    outputs: []
+    evidence: []
+    transitions: []
+    started_at: null
+    completed_at: null
+    commit: null
+    blocker_reason: null
+    failure_reason: null
+  - id: MOB-001
+    title: Mobile implementation
+    stage: mobile_implementation
+    role: frontend
+    target: mobile
+    status: pending
+    dependencies:
+      - PM-002
+    required_inputs:
+      - artifacts/pm/requirements-review.md
+      - tasks/MOB-001.assignment.yaml
+    required_outputs:
+      - artifacts/mobile/implementation-summary.md
+      - artifacts/mobile/MOB-001-delivery-report.yaml
+    outputs: []
+    evidence: []
+    transitions: []
+    started_at: null
+    completed_at: null
+    commit: null
+    blocker_reason: null
+    failure_reason: null
+  - id: INT-001
+    title: Integration review
+    stage: integration
+    role: pm
+    target: integration
+    status: pending
+    dependencies:
+      - MOB-001
+    required_inputs:
+      - artifacts/mobile/implementation-summary.md
+      - artifacts/mobile/MOB-001-delivery-report.yaml
+    required_outputs:
+      - artifacts/integration/integration-report.md
+    outputs: []
+    evidence: []
+    transitions: []
+    started_at: null
+    completed_at: null
+    commit: null
+    blocker_reason: null
+    failure_reason: null
+  - id: QC-001
+    title: Independent QC
+    stage: qc
+    role: qc
+    target: qc
+    status: pending
+    dependencies:
+      - INT-001
+    required_inputs:
+      - artifacts/integration/integration-report.md
+    required_outputs:
+      - artifacts/qc/test-plan.md
+      - artifacts/qc/test-cases.md
+      - artifacts/qc/execution-results.md
+      - artifacts/qc/requirement-coverage.md
+      - artifacts/qc/defects.md
+      - artifacts/qc/qc-recommendation.md
+    outputs: []
+    evidence: []
+    transitions: []
+    started_at: null
+    completed_at: null
+    commit: null
+    blocker_reason: null
+    failure_reason: null
+  - id: PM-004
+    title: Product Owner delivery package
+    stage: product_owner_review
+    role: pm
+    target: null
+    status: pending
+    dependencies:
+      - QC-001
+    required_inputs:
+      - artifacts/qc/test-plan.md
+      - artifacts/qc/test-cases.md
+      - artifacts/qc/execution-results.md
+      - artifacts/qc/requirement-coverage.md
+      - artifacts/qc/defects.md
+      - artifacts/qc/qc-recommendation.md
+    required_outputs:
+      - final-report.md
+    outputs: []
+    evidence: []
+    transitions: []
+    started_at: null
+    completed_at: null
+    commit: null
+    blocker_reason: null
+    failure_reason: null
+quality_gates:
+  requirements:
+    status: blocked
+    evidence: []
+    history:
+      - status: blocked
+        evidence: []
+        actor: pm
+        reason: BA artifacts substantively reviewed and schema-valid; Full workflow
+          collector evidence unavailable because disabled-network execution is
+          not attested. No passing evidence fabricated.
+        at: 2026-12-03T10:15:11.809Z
+  api_contract:
+    status: not_applicable
+    evidence: []
+  backend:
+    status: not_applicable
+    evidence: []
+  web:
+    status: not_applicable
+    evidence: []
+  mobile:
+    status: pending
+    evidence: []
+  integration:
+    status: pending
+    evidence: []
+  qc:
+    status: pending
+    evidence: []
+defects:
+  blocker: 0
+  critical: 0
+  major: 0
+  minor: 0
+product_owner_review:
+  status: pending
+  decision: null
+  comments: null
+  decided_at: null
+final_result:
+  status: pending
+  completed_at: null
+  report: final-report.md

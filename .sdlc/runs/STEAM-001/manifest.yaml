@@ -3,12 +3,12 @@ run:
   id: STEAM-001
   title: Windows and Steam Playtest delivery
   workflow: feature-development
-  status: blocked
-  current_stage: requirements
+  status: implementation
+  current_stage: mobile_implementation
   created_at: 2026-12-03T10:10:09.129Z
-  updated_at: 2026-12-03T10:15:13.014Z
+  updated_at: 2026-12-03T11:01:28.443Z
   created_by: product-owner
-  current_owner: ba
+  current_owner: frontend
   branch: null
   framework_version: 1.0.1
 request:
@@ -37,7 +37,7 @@ blockers:
       attestation; local network namespace creation is not permitted. Resume in
       an actually network-isolated harness, collect fresh declared evidence,
       then review the requirements gate.
-    status: open
+    status: resolved
 tasks:
   - id: PM-001
     title: Intake and discovery
@@ -97,7 +97,7 @@ tasks:
     stage: requirements
     role: ba
     target: null
-    status: blocked
+    status: completed
     dependencies:
       - PM-001
     required_inputs:
@@ -123,7 +123,8 @@ tasks:
       - artifacts/ba/edge-cases.md
       - artifacts/ba/traceability.md
       - artifacts/ba/semantic-claims.yaml
-    evidence: []
+    evidence:
+      - evidence/commands/EVD-bb7a5c277591bf67/evidence.json
     transitions:
       - from: pending
         to: ready
@@ -151,8 +152,40 @@ tasks:
           in an actually network-isolated harness, collect fresh declared
           evidence, then review the requirements gate.
         at: 2026-12-03T10:15:13.014Z
+      - from: blocked
+        to: ready
+        actor: pm
+        reason: Execution prerequisite genuinely resolved by network-isolated GitHub
+          Actions run 47089385867 on 0b6f85a13c13419ac38dd879532c0e01884db7df,
+          authentic collector EVD-bb7a5c277591bf67 and Docker network none
+          readback. Requirements require fresh BA work for latest owner
+          direction; no gate or runtime success implied.
+        at: 2026-12-03T10:53:29.417Z
+      - from: ready
+        to: running
+        actor: pm
+        reason: Genuine BA child /root/sdlc_windows_resume/ba_windows_itch was spawned
+          waiting; resume authorized owner scope with canonical facts revision 2
+          and scope revision 3 including itch.io. No retrospective dispatch.
+        at: 2026-12-03T10:55:04.361Z
+      - from: running
+        to: awaiting_review
+        actor: ba
+        reason: "Actual activation-2 BA child published all seven revision-2 artifacts:
+          eight exact approved fact/claim pairs, six requirements and twelve
+          observable criteria for the free three-channel Windows ZIP; it
+          explicitly requested PM review only."
+        at: 2026-12-03T11:00:18.845Z
+      - from: awaiting_review
+        to: completed
+        actor: pm
+        reason: Independent PM review confirms the coherent revision-2 BA package and
+          passed requirements gate with real configuration collector evidence.
+          This completes analysis only; implementation, runtime, public
+          downloads, QC and human acceptance remain pending.
+        at: 2026-12-03T11:00:26.247Z
     started_at: 2026-12-03T10:11:26.829Z
-    completed_at: null
+    completed_at: 2026-12-03T11:00:26.247Z
     commit: null
     blocker_reason: Collector check-task refused disabled-network execution without
       attestation; local network namespace creation is not permitted. Resume in
@@ -203,12 +236,55 @@ tasks:
         actual_reasoning_effort: null
         observation_source: null
         recorded_at: 2026-12-03T10:11:26.829Z
+      - plan:
+          schema_version: 1
+          run_id: STEAM-001
+          task_id: BA-001
+          role: ba
+          task_revision: 5
+          activation: 2
+          policy_sha256: e3d787e6dd23b327b61a2d8ee5eee30815e6abf453971f8262e98331851dc77f
+          requested: null
+          selected: null
+          fallback_used: false
+          skill: sdlc-ba
+          execution: spawn
+          context: task-only
+          capabilities:
+            source: Current collaboration.spawn_agent tool schema
+            model_selection: true
+            reasoning_selection: true
+            omitted_reasoning_effort: inherit-parent
+            models:
+              - id: gpt-6.2-astra
+                reasoning_efforts:
+                  - low
+                  - medium
+                  - high
+                  - xhigh
+                  - max
+                  - ultra
+                default_reasoning_effort: low
+              - id: gpt-6.2-sol
+                reasoning_efforts:
+                  - low
+                  - medium
+                  - high
+                  - xhigh
+                  - max
+                  - ultra
+                default_reasoning_effort: medium
+        agent_id: /root/sdlc_windows_resume/ba_windows_itch
+        actual_model: null
+        actual_reasoning_effort: null
+        observation_source: null
+        recorded_at: 2026-12-03T10:55:04.361Z
   - id: PM-002
     title: Requirements review
     stage: requirements_review
     role: pm
     target: null
-    status: pending
+    status: completed
     dependencies:
       - BA-001
     required_inputs:
@@ -221,11 +297,40 @@ tasks:
       - artifacts/ba/semantic-claims.yaml
     required_outputs:
       - artifacts/pm/requirements-review.md
-    outputs: []
+    outputs:
+      - artifacts/pm/requirements-review.md
     evidence: []
-    transitions: []
-    started_at: null
-    completed_at: null
+    transitions:
+      - from: pending
+        to: ready
+        actor: system
+        reason: "Dependencies completed: BA-001"
+        at: 2026-12-03T11:00:26.247Z
+      - from: ready
+        to: running
+        actor: pm
+        reason: BA-001 completed through genuine activation-2 review. Begin canonical PM
+          requirements review for approved Windows ZIP on both websites and
+          itch.io, with Steam deferred.
+        at: 2026-12-03T11:00:28.487Z
+      - from: running
+        to: awaiting_review
+        actor: pm
+        reason: Canonical PM requirements review published with exact reviewed facts/BA
+          digests, six requirement coverage rows, explicit owner scope, real
+          configuration evidence and concrete remaining
+          implementation/publication/runtime/QC obligations.
+        at: 2026-12-03T11:01:26.127Z
+      - from: awaiting_review
+        to: completed
+        actor: pm
+        reason: Requirements review is complete and the genuine requirements gate is
+          passed; current artifacts reconcile with approved facts and preserve
+          delivery evidence boundaries. No implementation, public-download,
+          Windows-hardware, QC or final-acceptance completion is claimed.
+        at: 2026-12-03T11:01:28.443Z
+    started_at: 2026-12-03T11:00:28.487Z
+    completed_at: 2026-12-03T11:01:28.443Z
     commit: null
     blocker_reason: null
     failure_reason: null
@@ -234,7 +339,7 @@ tasks:
     stage: mobile_implementation
     role: frontend
     target: mobile
-    status: pending
+    status: ready
     dependencies:
       - PM-002
     required_inputs:
@@ -245,7 +350,12 @@ tasks:
       - artifacts/mobile/MOB-001-delivery-report.yaml
     outputs: []
     evidence: []
-    transitions: []
+    transitions:
+      - from: pending
+        to: ready
+        actor: system
+        reason: "Dependencies completed: PM-002"
+        at: 2026-12-03T11:01:28.443Z
     started_at: null
     completed_at: null
     commit: null
@@ -324,8 +434,9 @@ tasks:
     failure_reason: null
 quality_gates:
   requirements:
-    status: blocked
-    evidence: []
+    status: passed
+    evidence:
+      - evidence/commands/EVD-bb7a5c277591bf67/evidence.json
     history:
       - status: blocked
         evidence: []
@@ -334,6 +445,19 @@ quality_gates:
           collector evidence unavailable because disabled-network execution is
           not attested. No passing evidence fabricated.
         at: 2026-12-03T10:15:11.809Z
+      - status: passed
+        evidence:
+          - evidence/commands/EVD-bb7a5c277591bf67/evidence.json
+        actor: pm
+        reason: "Independently reviewed all seven revision-2 BA artifacts: exact eight
+          fact/claim pairs, six requirements, twelve observable criteria,
+          compatible crosslinks, explicit owner scope and preserved history.
+          EVD-bb7a5c277591bf67 is authentic isolated configuration evidence on
+          unchanged project/runtime/policy inputs; it is not Windows,
+          publication or BA-semantic execution evidence. Windows hardware and
+          all three public download readbacks remain separate unverified
+          delivery obligations."
+        at: 2026-12-03T11:00:21.059Z
   api_contract:
     status: not_applicable
     evidence: []

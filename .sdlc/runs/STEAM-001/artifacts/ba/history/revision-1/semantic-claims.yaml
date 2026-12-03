@@ -1,0 +1,54 @@
+schema_version: 1
+run_id: STEAM-001
+task_id: BA-001
+producer: ba
+revision: 1
+claims:
+  - id: CLAIM-001
+    source_fact_id: FACT-001
+    subject: playtest.windows_support
+    relation: equals
+    value: true
+    status: approved
+    requirement_ids: [REQ-001]
+    question_ids: []
+  - id: CLAIM-002
+    source_fact_id: FACT-002
+    subject: playtest.steam_distribution
+    relation: equals
+    value: true
+    status: approved
+    requirement_ids: [REQ-003, REQ-004]
+    question_ids: []
+  - id: CLAIM-003
+    source_fact_id: FACT-003
+    subject: integration.uploader_source
+    relation: equals
+    value: https://github.com/JamesVeug/UnityBuildUploader
+    status: approved
+    requirement_ids: [REQ-003]
+    question_ids: []
+  - id: CLAIM-004
+    source_fact_id: FACT-004
+    subject: playtest.steam_setup
+    relation: equals
+    value: true
+    status: approved
+    requirement_ids: [REQ-004]
+    question_ids: []
+  - id: CLAIM-005
+    source_fact_id: FACT-005
+    subject: delivery.verified_evidence_required
+    relation: equals
+    value: true
+    status: approved
+    requirement_ids: [REQ-001, REQ-002, REQ-003, REQ-004, REQ-005]
+    question_ids: []
+  - id: CLAIM-006
+    source_fact_id: FACT-006
+    subject: integration.preserve_existing_runtime_contracts
+    relation: equals
+    value: true
+    status: approved
+    requirement_ids: [REQ-001, REQ-005]
+    question_ids: []

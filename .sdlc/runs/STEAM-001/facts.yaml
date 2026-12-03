@@ -1,7 +1,7 @@
 schema_version: 1
 run_id: STEAM-001
 producer: pm
-revision: 1
+revision: 2
 facts:
   - id: FACT-001
     subject: playtest.windows_support
@@ -11,17 +11,17 @@ facts:
   - id: FACT-002
     subject: playtest.steam_distribution
     relation: equals
-    value: true
+    value: false
     status: approved
   - id: FACT-003
     subject: integration.uploader_source
     relation: equals
     value: https://github.com/JamesVeug/UnityBuildUploader
-    status: approved
+    status: out_of_scope
   - id: FACT-004
     subject: playtest.steam_setup
     relation: equals
-    value: true
+    value: false
     status: approved
   - id: FACT-005
     subject: delivery.verified_evidence_required
@@ -32,4 +32,19 @@ facts:
     subject: integration.preserve_existing_runtime_contracts
     relation: equals
     value: true
+    status: approved
+  - id: FACT-007
+    subject: delivery.windows_download_hosts
+    relation: set
+    value: [arelogic.space, ashenkrypt.de, itch.io]
+    status: approved
+  - id: FACT-008
+    subject: delivery.windows_download_format
+    relation: equals
+    value: zip
+    status: approved
+  - id: FACT-009
+    subject: delivery.windows_test_price
+    relation: equals
+    value: 0
     status: approved

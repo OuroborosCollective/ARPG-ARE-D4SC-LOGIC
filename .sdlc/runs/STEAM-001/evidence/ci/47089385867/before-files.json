@@ -1,0 +1,19 @@
+{
+  ".sdlc-authority-version.json": "cdb4fa186bf651a91b5dabf0654b238cba89c4b17f7cffb137c7a1d8869ab076",
+  "artifacts/ba/acceptance-criteria.md": "ef74e305e4e063a8d36a044a46e8276c723eed85cd48049a9ce8be2d1df3c479",
+  "artifacts/ba/business-rules.md": "effdf8d2357357bddcf75feaeb74d7ccfe866aa3dfeed3b7ccaef21a3c182189",
+  "artifacts/ba/edge-cases.md": "7dec6c2fbd26e07febdb6ec93749dd25a4d334c86b3579cf1eae4b80936df59f",
+  "artifacts/ba/semantic-claims.yaml": "bf7153b84dbda18125f328783acd2cd8fbe7b4d63d761d3a4f27606e7039dc14",
+  "artifacts/ba/traceability.md": "7cb113677fdb1c8bea586c8d5d4d30c74939ea0d901b4f0308aaf4b9a5c84bc9",
+  "artifacts/ba/user-stories.md": "424d497b3ad488bb645ae261bbb136133a5f63b2b1c577a240a393172c3c1ddf",
+  "artifacts/ba/validation-rules.md": "96d9ab3a09c77be68a2d410d09a34028297715f5f353fd3fca9892604aabca4e",
+  "artifacts/pm/discovery-report.md": "125d4a5723ef0b92b46a481c3bde3d8b9a1dc5369bfdf7031faa8b86893a106c",
+  "artifacts/pm/facts-revision-2.proposed.yaml": "4934292d1bfc4d1180307fee56e16e5c89b3f2948366bb1b88f4bfcfe9058df3",
+  "artifacts/pm/offline-collector-handoff.md": "58318356a7dfbd456a08f3983c20aa17ec07354c9af9d6527bd2fcec7d5ecc06",
+  "artifacts/pm/resume-notes.md": "4579d8a03406e4cfd5596238f0bf82e3e7cb3823bf548140a3c2472abc7adabb",
+  "assumptions.md": "ec9241637a89b9ee364994928be2176742b48e0d81958be32537a8d7c45f33be",
+  "facts.yaml": "998184f2ff6f852e4f457c4141daf795ab170aa3b2b79ae093b3924b17666609",
+  "manifest.yaml": "191bf57b8cc69c991fe84000cbeb7703067a86a2adbc1416fed2dce0f4dfd0dd",
+  "request.md": "41689cfa1a2cb8773a5dfb402b19072aea45de28d531d273493cea526a8c9dc1",
+  "scope.md": "5c68d90c4c0b8fd6c3e88f73572987e9537a4be57d3e4b97a9af74d6c77b9853"
+}
