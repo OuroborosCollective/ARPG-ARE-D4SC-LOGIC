@@ -148,7 +148,9 @@ namespace AreArpg.UnityClient
             var data = Resources.Load<TextAsset>(ResourceLandLayout);
             ResourceLandExpedition layout = null;
             try { if (data != null) layout = new ResourceLandExpedition(data.bytes); }
-            catch (Exception e) when (e is IOException || e is ArgumentException)
+            // The layout refuses foreign or damaged bytes with InvalidDataException, which is not an IOException.
+            // Without it the coroutine would end here and leave _resourceBusy set, freezing the village.
+            catch (Exception e) when (e is InvalidDataException || e is IOException || e is ArgumentException)
             { Debug.LogError("Ressourcenland input rejected: " + e.Message); }
             if (layout == null)
             {

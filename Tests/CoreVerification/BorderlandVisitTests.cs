@@ -15,6 +15,7 @@ internal static class BorderlandVisitTests
         var mill = Read("RegionalMaps/" + RegionNetwork.AlteMuehle);
         var maps = new JourneyMapCatalog(new BorderlandMaps(road, mill), new[] { Read("JourneyMaps/Wald_v1_731904") });
         MansionSectionInsideRegionalSave(check, maps);
+        WildwoodLayoutRejectsForeignBytes(check);
         FollowingAndWaiting(check, maps);
         var start = HunterEncounterTests.Road();
         var old = start.Progression.SaveString();
@@ -94,6 +95,25 @@ internal static class BorderlandVisitTests
             resumed.SaveString() == active, "regional-mansion-route-survives-the-ac23-envelope");
         village.ResourceLandRoute = null;
         check(village.SaveString() == parked, "regional-mansion-return-preserves-the-ac23-checkpoint");
+    }
+
+    /// <summary>
+    /// The Wildwood layout checks its bytes against the pinned hash first, so every foreign, damaged or empty file is
+    /// refused with InvalidDataException. The Unity entry path has to treat exactly that type as a refused input.
+    /// </summary>
+    private static void WildwoodLayoutRejectsForeignBytes(Action<bool, string> check)
+    {
+        foreach (var sample in new[] { ("empty", new byte[0]), ("foreign", Encoding.ASCII.GetBytes("not a Wildwood layout")), ("zeroed", new byte[4096]) })
+        {
+            string thrown = "none";
+            try { new ResourceLandExpedition(sample.Item2); }
+            catch (InvalidDataException) { thrown = "InvalidDataException"; }
+            catch (Exception other) { thrown = other.GetType().Name; }
+            check(thrown == "InvalidDataException", "regional-mansion-layout-refuses-" + sample.Item1 + "-bytes-as-invalid-data");
+        }
+        bool nullRefused = false;
+        try { new ResourceLandExpedition(null); } catch (ArgumentNullException) { nullRefused = true; }
+        check(nullRefused, "regional-mansion-layout-refuses-missing-bytes");
     }
 
     private static void FollowingAndWaiting(Action<bool, string> check, JourneyMapCatalog maps)
