@@ -42,11 +42,32 @@ namespace AreArpg.Core
         /// <summary>
         /// Enemies that used to hit at once (issue #127 phase-4 table): ghouls and plain melee 5/1/11, knights 6/1/10, the
         /// heavy crypt boss 9/1/6. The blow lands only within reach of the swing, so a step back or a dodge avoids it.
+        /// Role enemies follow the same table: shield bearers 6/1/10, shamans and archers 7/1/14, ork warriors and
+        /// centaur chargers 8/1/9, grunts (and the swarm, which the table does not name) 5/1/11. Every windup is at
+        /// least the five warning ticks of the issue's reaction budget.
         /// </summary>
         public static int EnemyWindupTicks(MonsterRole role, int kind)
-        { return role != MonsterRole.None ? 5 : kind == 1 ? 6 : kind >= 2 ? 9 : 5; }
+        {
+            switch (role)
+            {
+                case MonsterRole.None: return kind == 1 ? 6 : kind >= 2 ? 9 : 5;
+                case MonsterRole.Shield: return 6;
+                case MonsterRole.Ranged: return 7;
+                case MonsterRole.Elite: return 8;
+                default: return 5;
+            }
+        }
         public static int EnemyRecoveryTicks(MonsterRole role, int kind)
-        { return role != MonsterRole.None ? 11 : kind == 1 ? 10 : kind >= 2 ? 6 : 11; }
+        {
+            switch (role)
+            {
+                case MonsterRole.None: return kind == 1 ? 10 : kind >= 2 ? 6 : 11;
+                case MonsterRole.Shield: return 10;
+                case MonsterRole.Ranged: return 14;
+                case MonsterRole.Elite: return 9;
+                default: return 11;
+            }
+        }
         public const long EnemyImpactReachMm = 2100;
 
         /// <summary>

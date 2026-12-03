@@ -768,6 +768,9 @@ namespace AreArpg.Core
                     // A running announcement always resolves, even if the player breaks line of sight, so a stale
                     // windup can never resume later. The monster stands still; leaving the radius avoids the hit.
                     enemy.BossWindupTicks--;
+                    // Combat v2: the role's blow is spent on this tick, hit or miss, and its recovery pause begins.
+                    if (enemy.BossWindupTicks == 0 && CombatV2)
+                        enemy.RecoveryTicks = CombatV2Rules.EnemyRecoveryTicks(enemy.Role, enemy.Kind);
                     if (enemy.BossWindupTicks == 0 &&
                         CombatSight(enemy.Xmm, enemy.Zmm, PlayerXmm, PlayerZmm) &&
                         DistanceSquared(PlayerXmm, PlayerZmm, enemy.Xmm, enemy.Zmm) <= FixedMath.Square(MonsterRoles.ImpactRadiusMm(enemy.Role)))
@@ -805,7 +808,7 @@ namespace AreArpg.Core
                     else if (CanStand(nx, enemy.Zmm)) enemy.Xmm = nx;
                     else if (CanStand(enemy.Xmm, nz)) enemy.Zmm = nz;
                 }
-                else if (enemy.Role != MonsterRole.None && MonsterRoles.TelegraphTicks(enemy.Role) > 0)
+                else if (!CombatV2 && enemy.Role != MonsterRole.None && MonsterRoles.TelegraphTicks(enemy.Role) > 0)
                 {
                     if (enemy.AttackCooldownTicks == 0)
                     {

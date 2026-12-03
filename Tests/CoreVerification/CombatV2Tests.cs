@@ -1043,6 +1043,48 @@ public static class CombatV2Tests
         check(oldBefore - old.Xmm == ArenaSimulation.MonsterSpeedMmPerTick, "combat-v2-legacy-ghoul-keeps-260-mm-per-tick");
         // New enemy rules change v2 replay hashes, so the rule revision is raised with them.
         check(CombatV2Rules.Revision == 3, "combat-v2-enemy-table-rule-revision-is-three");
+
+        // Every row of the issue's table: chase speed, windup and recovery ticks, and at least five warning ticks.
+        EnemyTableRow(check, "ghoul", () => LegacyCreature(0), 1000, 320, 5, 11);
+        EnemyTableRow(check, "knight", () => LegacyCreature(1), 1000, 280, 6, 10);
+        EnemyTableRow(check, "heavy-boss", () => LegacyCreature(2), 1000, 230, 9, 6);
+        EnemyTableRow(check, "ork-grunt", () => MonsterCatalog.Spawn("ork.grunt", 1, 0, 0, 1), 1000, 320, 5, 11);
+        EnemyTableRow(check, "shield-bearer", () =>
+        {
+            var bearer = MonsterCatalog.Spawn("ork.grunt", 1, 0, 0, 1);
+            bearer.Role = MonsterRole.Shield; bearer.Family = MonsterFamily.Human;
+            return bearer;
+        }, 1000, 240, 6, 10);
+        EnemyTableRow(check, "ork-shaman", () => MonsterCatalog.Spawn("ork.shaman", 1, 0, 0, 1), 5000, 260, 7, 14);
+        EnemyTableRow(check, "ork-warrior", () => MonsterCatalog.Spawn("ork.warrior", 1, 0, 0, 1), 1000, 240, 8, 9);
+        EnemyTableRow(check, "centaur-archer", () => MonsterCatalog.Spawn("centaur.archer", 1, 0, 0, 1), 5000, 340, 7, 14);
+        EnemyTableRow(check, "centaur-charger", () => MonsterCatalog.Spawn("centaur.charger", 1, 0, 0, 1), 1000, 350, 8, 9);
+    }
+
+    private static MonsterState LegacyCreature(int kind)
+    { return new MonsterState { Id = 1, Kind = kind, Health = 5000, MaxHealth = 5000 }; }
+
+    /// <summary>One table row under combat v2: speed toward a distant player, then the announced blow and the pause after it.</summary>
+    private static void EnemyTableRow(Action<bool, string> check, string name, Func<MonsterState> make, long reach, int chase, int windup, int recovery)
+    {
+        var far = V2World(41, out _);
+        far.Monsters.Clear();
+        var runner = make();
+        runner.Xmm = far.PlayerXmm + 8000; runner.Zmm = far.PlayerZmm;
+        far.Monsters.Add(runner);
+        long from = runner.Xmm;
+        far.Step();
+        check(from - runner.Xmm == chase, "combat-v2-table-chase-" + name);
+        var near = V2World(42, out _);
+        near.Monsters.Clear();
+        var m = make();
+        m.Xmm = near.PlayerXmm + reach; m.Zmm = near.PlayerZmm; m.AttackCooldownTicks = 0;
+        near.Monsters.Add(m);
+        near.Step();
+        check(m.BossWindupTicks == windup, "combat-v2-table-windup-" + name);
+        check(windup >= 5, "combat-v2-table-warns-at-least-five-ticks-" + name);
+        for (int i = 0; i < windup; i++) near.Step();
+        check(m.BossWindupTicks == 0 && m.RecoveryTicks == recovery, "combat-v2-table-recovery-" + name);
     }
 
     private static void SameInputsGiveTheSameWorld(Action<bool, string> check)
