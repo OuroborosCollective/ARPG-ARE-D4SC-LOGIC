@@ -1,5 +1,14 @@
 # Requirements review and resume notes
 
+## Current owner steering
+
+The current target is the Windows test ZIP on `arelogic.space` and
+`ashenkrypt.de`; Steam operations are deferred. See scope revision 2,
+`artifacts/pm/facts-revision-2.proposed.yaml`, and the repository request
+`tasks/windows-test-download.md`. The reviewed BA package below describes the
+original scope and must be revised through a genuine resume before requirements
+approval. No gate or task state was changed to conceal that work.
+
 ## Reviewed result
 
 PM read all seven BA artifacts and accepted their substantive coverage: six
@@ -24,6 +33,15 @@ No collector evidence record was produced. `CODEX_SDLC_NETWORK_POLICY` is
 unset. Attempting actual isolation with `unshare --net -- true` failed with
 `Operation not permitted`. An environment variable must not claim enforcement
 that the harness has not provided.
+
+A later actual `bwrap --unshare-user --unshare-net ... /bin/true` probe also
+failed before the payload ran: `NETLINK_ROUTE socket: Operation not permitted`.
+Docker and Podman are not installed locally. The prepared
+`.github/workflows/sdlc-collector.yml` instead runs the existing collector in a
+real `docker --network none` container on a GitHub-hosted Ubuntu runner. It
+preserves lifecycle/gate states and uploads the runtime-produced records plus
+independent Docker/network readback. It has not been executed by this local
+preparation; merely adding the workflow does not resolve the blocker.
 
 The runtime also refused `BA-001 awaiting_review -> completed` because the
 requirements gate is not passed. Its accepted state sequence is therefore
@@ -65,8 +83,11 @@ the collector's returned evidence path; the placeholders are not evidence.
 `MOB-001`, `INT-001`, `QC-001` and `PM-004` have not started. Their gates and final
 human acceptance remain pending. Local preflight additionally found `dotnet`
 unavailable for `sdlc_test` and `sdlc_typecheck`. Windows compilation/build,
-candidate-specific Windows smoke, CI, authenticated Steam provenance and tester
-installation/launch are still evidence obligations.
+candidate-specific Windows hardware smoke, CI and public ZIP/download
+byte-identity checks are still evidence obligations for the current scope.
+Native runs performed outside this local workspace must be read back on their
+actual revision before being cited. Steam delivery evidence is deferred rather
+than marked passed.
 
 The prior implementation commit is contextual source evidence, not a new
 task-owned dirty diff. Automatic `handoff-task` does not accept committed-only

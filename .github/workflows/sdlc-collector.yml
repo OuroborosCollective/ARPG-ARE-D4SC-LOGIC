@@ -1,0 +1,212 @@
+name: SDLC isolated requirements collector
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/sdlc-collector.yml'
+      - '.sdlc/runs/STEAM-001/**'
+      - '.sdlc/project.yaml'
+      - '.sdlc/runtime.cjs'
+      - '.sdlc/tooling/package*.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  collect:
+    name: Collect declared validation without advancing gates
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      ASHEN_EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.ASHEN_EXPECTED_SHA }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.16.0'
+      - name: Restore the pinned collector before isolation
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$ASHEN_EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$(git rev-parse HEAD)" = "$ASHEN_EXPECTED_SHA"
+          npm ci --prefix .sdlc/tooling --ignore-scripts --no-audit --no-fund
+          git diff --exit-code -- .sdlc/tooling/package.json .sdlc/tooling/package-lock.json
+          test "$(node .sdlc/runtime.cjs --version)" = '1.0.1'
+          mkdir -p "$RUNNER_TEMP/ashen-sdlc-collector"
+          docker pull node:24.16.0-bookworm
+          docker image inspect node:24.16.0-bookworm > "$RUNNER_TEMP/ashen-sdlc-collector/image-inspect.json"
+          docker image inspect node:24.16.0-bookworm --format '{{.Id}}' > "$RUNNER_TEMP/ashen-sdlc-collector/image-id.txt"
+      - name: Prepare the bounded collector entry point
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/ashen-sdlc-collector/entry.cjs" <<'NODE'
+          const fs = require('node:fs');
+          const os = require('node:os');
+          const crypto = require('node:crypto');
+          const {spawnSync, execFileSync} = require('node:child_process');
+          const YAML = require('/work/.sdlc/tooling/node_modules/yaml');
+          const runRoot = '/work/.sdlc/runs/STEAM-001';
+          const manifestPath = runRoot + '/manifest.yaml';
+          const hash = data => crypto.createHash('sha256').update(data).digest('hex');
+          const read = () => YAML.parse(fs.readFileSync(manifestPath, 'utf8'));
+          const states = m => ({run:m.run.status, tasks:m.tasks.map(t=>[t.id,t.status]), gates:Object.entries(m.quality_gates).map(([id,g])=>[id,g.status])});
+          function inventory(directory, prefix='', result={}) {
+            for(const name of fs.readdirSync(directory).sort()) {
+              const path=directory+'/'+name, relative=prefix+name, stat=fs.lstatSync(path);
+              if(stat.isDirectory()) inventory(path,relative+'/',result);
+              else if(stat.isFile()) result[relative]=hash(fs.readFileSync(path));
+              else throw new Error('Unsupported run filesystem entry');
+            }
+            return result;
+          }
+          const receipt = {schema:'ashen.sdlc-isolation.v1', evidenceKind:'HARNESS_AND_COLLECTOR_EXECUTION', status:'failed', commands:[], windowsRuntimeVerified:false};
+          let exitCode = 1;
+          function run(args, name) {
+            const result = spawnSync(process.execPath, ['.sdlc/runtime.cjs', ...args, '--json'], {cwd:'/work', encoding:'utf8', timeout:120000, maxBuffer:8*1024*1024});
+            fs.writeFileSync('/evidence/' + name + '.stdout.txt', result.stdout || '');
+            fs.writeFileSync('/evidence/' + name + '.stderr.txt', result.stderr || '');
+            receipt.commands.push({args, exitCode:result.status, signal:result.signal, error:result.error ? result.error.code : null});
+            if (result.status !== 0 || result.error) throw new Error('Declared runtime command failed: ' + name);
+          }
+          try {
+            receipt.interfaces = fs.readdirSync('/sys/class/net').sort();
+            receipt.addresses = os.networkInterfaces();
+            if (JSON.stringify(receipt.interfaces) !== '["lo"]') throw new Error('Unexpected non-loopback network interface');
+            if (process.env.CODEX_SDLC_NETWORK_POLICY !== 'disabled') throw new Error('Missing container policy attestation');
+            receipt.nodeVersion = process.version;
+            receipt.gitVersion = execFileSync('git', ['--version'], {encoding:'utf8'}).trim();
+            receipt.sourceSha = execFileSync('git', ['rev-parse','HEAD'], {cwd:'/work',encoding:'utf8'}).trim();
+            if (receipt.sourceSha !== process.env.ASHEN_EXPECTED_SHA) throw new Error('Source revision mismatch');
+            receipt.toolingLockSha256 = hash(fs.readFileSync('/work/.sdlc/tooling/package-lock.json'));
+            receipt.beforeManifestSha256 = hash(fs.readFileSync(manifestPath));
+            fs.copyFileSync(manifestPath, '/evidence/before-manifest.yaml');
+            fs.writeFileSync('/evidence/before-files.json',JSON.stringify(inventory(runRoot),null,2)+'\n');
+            const before = read();
+            if (before.workflow_profile?.name === 'compact') throw new Error('This collector is scoped to the existing Full run');
+            if (before.run.id !== 'STEAM-001' || before.tasks.find(t=>t.id==='BA-001')?.status !== 'blocked' || before.quality_gates.requirements.status !== 'blocked') throw new Error('Expected blocked requirements task/gate');
+            receipt.beforeStates = states(before);
+            run(['validate-run','STEAM-001'], 'validate-before');
+            run(['ready','STEAM-001'], 'ready-before');
+            // Full-mode evidence is collected without resolving a blocker or approving a gate.
+            run(['evidence','STEAM-001','BA-001','sdlc_validate'], 'collector');
+            run(['validate-run','STEAM-001'], 'validate-after');
+            receipt.afterStates = states(read());
+            if (JSON.stringify(receipt.beforeStates) !== JSON.stringify(receipt.afterStates)) throw new Error('Collector unexpectedly changed lifecycle/gate states');
+            receipt.afterManifestSha256 = hash(fs.readFileSync(manifestPath));
+            receipt.status = 'collector-executed-gates-unchanged';
+            exitCode = 0;
+          } catch (error) { receipt.error = error.message; }
+          finally {
+            fs.writeFileSync('/evidence/isolation-receipt.json', JSON.stringify(receipt,null,2)+'\n');
+            process.exitCode = exitCode;
+          }
+          NODE
+      - name: Execute the real collector with networking disabled
+        shell: bash
+        run: |
+          set -euo pipefail
+          evidence_dir="$RUNNER_TEMP/ashen-sdlc-collector"
+          image_id="$(cat "$evidence_dir/image-id.txt")"
+          [[ "$image_id" =~ ^sha256:[0-9a-f]{64}$ ]]
+          # The runtime creates sibling staging directories. Only this temporary
+          # parent is writable; other existing runs are overlaid read-only.
+          authority_dir="$evidence_dir/authority-runs"
+          mkdir -p "$authority_dir"
+          cp -a .sdlc/runs/STEAM-001 "$authority_dir/STEAM-001"
+          readonly_runs=()
+          for run_path in "$GITHUB_WORKSPACE/.sdlc/runs"/*; do
+            run_id="$(basename "$run_path")"
+            [[ "$run_id" =~ ^[A-Z][A-Z0-9]*-[0-9]+$ ]]
+            test -d "$run_path"
+            if [ "$run_id" != 'STEAM-001' ]; then
+              mkdir -p "$authority_dir/$run_id"
+              readonly_runs+=(-v "$run_path:/work/.sdlc/runs/$run_id:ro")
+            fi
+          done
+          container_name="ashen-sdlc-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          trap 'docker rm -f "$container_name" >/dev/null 2>&1 || true' EXIT
+          collector_status=0
+          docker run --name "$container_name" --network none --read-only \
+            --cap-drop ALL --security-opt no-new-privileges \
+            --memory 768m --cpus 1 --pids-limit 96 \
+            --user "$(id -u):$(id -g)" --workdir /work \
+            --tmpfs /tmp:rw,noexec,nosuid,size=64m \
+            -e CODEX_SDLC_NETWORK_POLICY=disabled -e GIT_OPTIONAL_LOCKS=0 \
+            -e "ASHEN_EXPECTED_SHA=$ASHEN_EXPECTED_SHA" \
+            -v "$GITHUB_WORKSPACE:/work:ro" \
+            -v "$authority_dir:/work/.sdlc/runs:rw" \
+            "${readonly_runs[@]}" \
+            -v "$evidence_dir:/evidence:rw" \
+            "$image_id" node /evidence/entry.cjs || collector_status=$?
+          docker inspect "$container_name" > "$evidence_dir/container-inspect.json"
+          node - "$evidence_dir/container-inspect.json" "$image_id" <<'NODE'
+          const fs=require('node:fs'), crypto=require('node:crypto'), path=require('node:path');
+          const inspected=fs.readFileSync(process.argv[2]);
+          const [item]=JSON.parse(inspected.toString('utf8'));
+          if(item.Image!==process.argv[3] || item.HostConfig.NetworkMode!=='none' || !item.HostConfig.ReadonlyRootfs || item.HostConfig.Privileged || !item.HostConfig.CapDrop.includes('ALL')) throw new Error('Container isolation readback mismatch');
+          const env=item.Config.Env || [];
+          if(env.some(v=>/^[^=]*(?:TOKEN|PASSWORD|SECRET|API_KEY|PRIVATE_KEY)=/i.test(v))) throw new Error('Unexpected secret environment variable in collector container');
+          if(item.Mounts.some(m=>m.RW && !['/evidence','/work/.sdlc/runs','/tmp'].includes(m.Destination))) throw new Error('Unexpected writable mount');
+          const readback={schema:'ashen.sdlc-container-readback.v1',containerId:item.Id,imageId:item.Image,networkMode:item.HostConfig.NetworkMode,readOnlyRoot:item.HostConfig.ReadonlyRootfs,capDrop:item.HostConfig.CapDrop,securityOpt:item.HostConfig.SecurityOpt,mounts:item.Mounts.map(m=>({destination:m.Destination,writable:m.RW})),exitCode:item.State.ExitCode,rawInspectSha256:crypto.createHash('sha256').update(inspected).digest('hex')};
+          fs.writeFileSync(path.join(path.dirname(process.argv[2]),'container-readback.json'),JSON.stringify(readback,null,2)+'\n');
+          if(item.State.ExitCode!==0) throw new Error('Collector container did not complete successfully');
+          NODE
+          exit "$collector_status"
+      - name: Expose exact generated UTF-8 bytes for log-only retrieval
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          node - "$RUNNER_TEMP/ashen-sdlc-collector" <<'NODE'
+          const fs=require('node:fs'), path=require('node:path'), crypto=require('node:crypto');
+          const root=process.argv[2], run=path.join(root,'authority-runs','STEAM-001');
+          const beforePath=path.join(root,'before-files.json');
+          if(!fs.existsSync(beforePath)) { console.log('ASHEN_SDLC_LOG_EXPORT: collector snapshot unavailable; no runtime files reconstructed.'); process.exit(0); }
+          const before=JSON.parse(fs.readFileSync(beforePath,'utf8')), after={};
+          const hash=data=>crypto.createHash('sha256').update(data).digest('hex');
+          function walk(directory,prefix='') {
+            for(const name of fs.readdirSync(directory).sort()) {
+              const full=path.join(directory,name), relative=prefix+name, stat=fs.lstatSync(full);
+              if(stat.isDirectory()) walk(full,relative+'/');
+              else if(stat.isFile()) after[relative]=hash(fs.readFileSync(full));
+              else throw new Error('Unsupported runtime output entry');
+            }
+          }
+          walk(run);
+          if(Object.keys(before).some(name=>!(name in after))) throw new Error('Collector removed a pre-existing run file');
+          const changed=Object.keys(after).filter(name=>after[name]!==before[name]).sort();
+          const allowed=/^(?:manifest\.yaml|\.sdlc-authority-version\.json|evidence\/commands\/EVD-[0-9a-f]{16}(?:-[0-9]+)?\/(?:evidence\.json|stdout\.txt|stderr\.txt))$/;
+          if(changed.some(name=>!allowed.test(name))) throw new Error('Collector changed an unexpected run file');
+          const entries=changed.map(name=>({label:'.sdlc/runs/STEAM-001/'+name,file:path.join(run,name)}));
+          for(const name of ['before-manifest.yaml','before-files.json','isolation-receipt.json','container-readback.json','collector.stdout.txt','collector.stderr.txt','image-id.txt']) {
+            const file=path.join(root,name); if(fs.existsSync(file)) entries.push({label:'harness/'+name,file});
+          }
+          let total=0;
+          for(const entry of entries) {
+            const bytes=fs.readFileSync(entry.file);
+            new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+            total+=bytes.length;
+            if(bytes.length>128*1024 || total>512*1024) throw new Error('Log transport bound exceeded; retain the raw artifact');
+            const metadata={path:entry.label,size:bytes.length,sha256:hash(bytes),encoding:'base64',origin:'existing-output-bytes'};
+            console.log('ASHEN_SDLC_FILE_BEGIN '+JSON.stringify(metadata));
+            const encoded=bytes.toString('base64');
+            for(let offset=0;offset<encoded.length;offset+=2048) console.log('ASHEN_SDLC_DATA '+encoded.slice(offset,offset+2048));
+            console.log('ASHEN_SDLC_FILE_END '+metadata.sha256);
+          }
+          NODE
+      - name: Preserve authentic collector output and unchanged gate state
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ashen-sdlc-collector-${{ env.ASHEN_EXPECTED_SHA }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/ashen-sdlc-collector/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14

@@ -1,0 +1,48 @@
+# Proposed replacement only. Canonical facts.yaml remains revision 1 until a
+# genuine BA resume can replace facts and all dependent claims coherently.
+# Approved means the direction was explicitly requested; it is not delivery success.
+schema_version: 1
+run_id: STEAM-001
+producer: pm
+revision: 2
+facts:
+  - id: FACT-001
+    subject: playtest.windows_support
+    relation: equals
+    value: true
+    status: approved
+  - id: FACT-002
+    subject: playtest.steam_distribution
+    relation: equals
+    value: false
+    status: approved
+  - id: FACT-003
+    subject: integration.uploader_source
+    relation: equals
+    value: https://github.com/JamesVeug/UnityBuildUploader
+    status: out_of_scope
+  - id: FACT-004
+    subject: playtest.steam_setup
+    relation: equals
+    value: false
+    status: approved
+  - id: FACT-005
+    subject: delivery.verified_evidence_required
+    relation: equals
+    value: true
+    status: approved
+  - id: FACT-006
+    subject: integration.preserve_existing_runtime_contracts
+    relation: equals
+    value: true
+    status: approved
+  - id: FACT-007
+    subject: delivery.windows_download_hosts
+    relation: set
+    value: [arelogic.space, ashenkrypt.de]
+    status: approved
+  - id: FACT-008
+    subject: delivery.windows_download_format
+    relation: equals
+    value: zip
+    status: approved
