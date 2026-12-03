@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "id": "EVD-059c68a75ca1db2c",
+  "run_id": "STEAM-001",
+  "task_id": "MOB-001",
+  "command_id": "sdlc_validate",
+  "executable": "node",
+  "args": [
+    ".sdlc/runtime.cjs",
+    "validate-config"
+  ],
+  "cwd": ".",
+  "started_at": "2026-12-03T12:14:40.160Z",
+  "completed_at": "2026-12-03T12:14:40.461Z",
+  "exit_code": 0,
+  "result_status": "passed",
+  "evidence_path": "evidence/commands/EVD-059c68a75ca1db2c/evidence.json",
+  "stdout_path": "evidence/commands/EVD-059c68a75ca1db2c/stdout.txt",
+  "stderr_path": "evidence/commands/EVD-059c68a75ca1db2c/stderr.txt"
+}

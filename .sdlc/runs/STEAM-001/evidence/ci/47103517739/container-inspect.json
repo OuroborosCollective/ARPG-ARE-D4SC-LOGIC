@@ -1,0 +1,343 @@
+[
+    {
+        "Id": "089d3c522560f9950db18911891fd9ded697884aea64d4318ec2f9590f0133c3",
+        "Created": "2026-12-03T12:14:25.386833348Z",
+        "Path": "node",
+        "Args": [
+            "/collector/entry.cjs"
+        ],
+        "State": {
+            "Status": "exited",
+            "Running": false,
+            "Paused": false,
+            "Restarting": false,
+            "OOMKilled": false,
+            "Dead": false,
+            "Pid": 0,
+            "ExitCode": 0,
+            "Error": "",
+            "StartedAt": "2026-12-03T12:14:25.40680678Z",
+            "FinishedAt": "2026-12-03T12:14:41.070797612Z"
+        },
+        "Image": "sha256:e31ecbb55498f1ba176d224fe26366227ad93d4299ff20374f3b651e73a5984f",
+        "ResolvConfPath": "/var/lib/docker/containers/089d3c522560f9950db18911891fd9ded697884aea64d4318ec2f9590f0133c3/resolv.conf",
+        "HostnamePath": "/var/lib/docker/containers/089d3c522560f9950db18911891fd9ded697884aea64d4318ec2f9590f0133c3/hostname",
+        "HostsPath": "/var/lib/docker/containers/089d3c522560f9950db18911891fd9ded697884aea64d4318ec2f9590f0133c3/hosts",
+        "LogPath": "/var/lib/docker/containers/089d3c522560f9950db18911891fd9ded697884aea64d4318ec2f9590f0133c3/089d3c522560f9950db18911891fd9ded697884aea64d4318ec2f9590f0133c3-json.log",
+        "Name": "/ashen-sdlc-mob-47103517739-1",
+        "RestartCount": 0,
+        "Driver": "overlay2",
+        "Platform": "linux",
+        "MountLabel": "",
+        "ProcessLabel": "",
+        "AppArmorProfile": "docker-default",
+        "ExecIDs": null,
+        "HostConfig": {
+            "Binds": [
+                "/home/runner/work/_temp/ashen-sdlc-mob-collector:/evidence:rw",
+                "/home/runner/work/ARPG-ARE-D4SC-LOGIC/ARPG-ARE-D4SC-LOGIC:/work:ro",
+                "/home/runner/work/ARPG-ARE-D4SC-LOGIC/ARPG-ARE-D4SC-LOGIC/.sdlc/runs/BACKLOG-001:/work/.sdlc/runs/BACKLOG-001:ro",
+                "/home/runner/work/ARPG-ARE-D4SC-LOGIC/ARPG-ARE-D4SC-LOGIC/.sdlc/runs/KGRAPH-001:/work/.sdlc/runs/KGRAPH-001:ro",
+                "/home/runner/work/_temp/ashen-sdlc-mob-work/bin:/work/Tests/CoreVerification/bin:rw",
+                "/home/runner/work/_temp/ashen-sdlc-mob-work/entry.cjs:/collector/entry.cjs:ro",
+                "/home/runner/work/_temp/ashen-sdlc-mob-work/nuget:/dependencies/nuget:ro",
+                "/home/runner/work/_temp/ashen-sdlc-mob-collector/authority-runs:/work/.sdlc/runs:rw",
+                "/home/runner/work/ARPG-ARE-D4SC-LOGIC/ARPG-ARE-D4SC-LOGIC/.sdlc/runs/ASHEN-001:/work/.sdlc/runs/ASHEN-001:ro",
+                "/home/runner/work/ARPG-ARE-D4SC-LOGIC/ARPG-ARE-D4SC-LOGIC/.sdlc/runs/ASHEN-102:/work/.sdlc/runs/ASHEN-102:ro",
+                "/home/runner/work/ARPG-ARE-D4SC-LOGIC/ARPG-ARE-D4SC-LOGIC/.sdlc/runs/NORD-001:/work/.sdlc/runs/NORD-001:ro",
+                "/home/runner/work/_temp/ashen-sdlc-mob-work/obj:/work/Tests/CoreVerification/obj:rw"
+            ],
+            "ContainerIDFile": "",
+            "LogConfig": {
+                "Type": "json-file",
+                "Config": {}
+            },
+            "NetworkMode": "none",
+            "PortBindings": {},
+            "RestartPolicy": {
+                "Name": "no",
+                "MaximumRetryCount": 0
+            },
+            "AutoRemove": false,
+            "VolumeDriver": "",
+            "VolumesFrom": null,
+            "ConsoleSize": [
+                0,
+                0
+            ],
+            "CapAdd": null,
+            "CapDrop": [
+                "ALL"
+            ],
+            "CgroupnsMode": "private",
+            "Dns": [],
+            "DnsOptions": [],
+            "DnsSearch": [],
+            "ExtraHosts": null,
+            "GroupAdd": null,
+            "IpcMode": "private",
+            "Cgroup": "",
+            "Links": null,
+            "OomScoreAdj": 0,
+            "PidMode": "",
+            "Privileged": false,
+            "PublishAllPorts": false,
+            "ReadonlyRootfs": true,
+            "SecurityOpt": [
+                "no-new-privileges"
+            ],
+            "Tmpfs": {
+                "/tmp": "rw,noexec,nosuid,size=256m"
+            },
+            "UTSMode": "",
+            "UsernsMode": "",
+            "ShmSize": 67108864,
+            "Runtime": "runc",
+            "Isolation": "",
+            "CpuShares": 0,
+            "Memory": 4294967296,
+            "NanoCpus": 2000000000,
+            "CgroupParent": "",
+            "BlkioWeight": 0,
+            "BlkioWeightDevice": [],
+            "BlkioDeviceReadBps": [],
+            "BlkioDeviceWriteBps": [],
+            "BlkioDeviceReadIOps": [],
+            "BlkioDeviceWriteIOps": [],
+            "CpuPeriod": 0,
+            "CpuQuota": 0,
+            "CpuRealtimePeriod": 0,
+            "CpuRealtimeRuntime": 0,
+            "CpusetCpus": "",
+            "CpusetMems": "",
+            "Devices": [],
+            "DeviceCgroupRules": null,
+            "DeviceRequests": null,
+            "MemoryReservation": 0,
+            "MemorySwap": 8589934592,
+            "MemorySwappiness": null,
+            "OomKillDisable": null,
+            "PidsLimit": 512,
+            "Ulimits": [],
+            "CpuCount": 0,
+            "CpuPercent": 0,
+            "IOMaximumIOps": 0,
+            "IOMaximumBandwidth": 0,
+            "MaskedPaths": [
+                "/proc/asound",
+                "/proc/acpi",
+                "/proc/interrupts",
+                "/proc/kcore",
+                "/proc/keys",
+                "/proc/latency_stats",
+                "/proc/timer_list",
+                "/proc/timer_stats",
+                "/proc/sched_debug",
+                "/proc/scsi",
+                "/sys/firmware",
+                "/sys/devices/virtual/powercap"
+            ],
+            "ReadonlyPaths": [
+                "/proc/bus",
+                "/proc/fs",
+                "/proc/irq",
+                "/proc/sys",
+                "/proc/sysrq-trigger"
+            ]
+        },
+        "GraphDriver": {
+            "Data": {
+                "ID": "089d3c522560f9950db18911891fd9ded697884aea64d4318ec2f9590f0133c3",
+                "LowerDir": "/var/lib/docker/overlay2/4e25dac1bdc4cfafad3aa9310509a81c4472f87d0591eee4a4a30d86b7fa54e1-init/diff:/var/lib/docker/overlay2/ai3gcwziyiicmwuqatrw28vgi/diff:/var/lib/docker/overlay2/2fuqktna5r7thl65ie7gdbq0e/diff:/var/lib/docker/overlay2/a6bb0831b9719f2a0f6926e1ce5e6705eea7f4d1d828c5f718078ea304201f9f/diff:/var/lib/docker/overlay2/b57d94610b29153924d7bff3d987910f47b5099192997ad63c90663a77974442/diff:/var/lib/docker/overlay2/51ca270cff00e13987c096aea520597cf627fd74661afc0d6b3aca4fe7adbaf6/diff:/var/lib/docker/overlay2/789ab86e72bebc1591226c49b2f141dcdceeeed677005a536bca2234fb71cb0c/diff:/var/lib/docker/overlay2/fccc2650d56e639a518a766d83bbab6e3d853ded3f458280af533eaf6451c0d6/diff:/var/lib/docker/overlay2/4bf51c30c79e53719891504a0209be174a564932d347216d13960aefb1f1e880/diff:/var/lib/docker/overlay2/b785209ef16230d56d5fcab3af56c822df9f14191214f87e2e0d95e4a2c52058/diff:/var/lib/docker/overlay2/40195d321c419186cd94f394993e4ebdc314a7ff0d8abddeb29bef96e53a1306/diff:/var/lib/docker/overlay2/3dccfea8f5e58ab198b4ea33edc6a50f3bb0e35c0fc10a9c55764e299ac185b7/diff:/var/lib/docker/overlay2/278eae97f31815239703647a1cfd666a82479310cecb6a6864efffa3606b08aa/diff:/var/lib/docker/overlay2/6142cb0d6882853025d5d1e9867ba2f21a8883d427ec76f52617ee27eb31b44b/diff",
+                "MergedDir": "/var/lib/docker/overlay2/4e25dac1bdc4cfafad3aa9310509a81c4472f87d0591eee4a4a30d86b7fa54e1/merged",
+                "UpperDir": "/var/lib/docker/overlay2/4e25dac1bdc4cfafad3aa9310509a81c4472f87d0591eee4a4a30d86b7fa54e1/diff",
+                "WorkDir": "/var/lib/docker/overlay2/4e25dac1bdc4cfafad3aa9310509a81c4472f87d0591eee4a4a30d86b7fa54e1/work"
+            },
+            "Name": "overlay2"
+        },
+        "Mounts": [
+            {
+                "Type": "bind",
+                "Source": "/home/runner/work/ARPG-ARE-D4SC-LOGIC/ARPG-ARE-D4SC-LOGIC/.sdlc/runs/NORD-001",
+                "Destination": "/work/.sdlc/runs/NORD-001",
+                "Mode": "ro",
+                "RW": false,
+                "Propagation": "rprivate"
+            },
+            {
+                "Type": "bind",
+                "Source": "/home/runner/work/_temp/ashen-sdlc-mob-work/obj",
+                "Destination": "/work/Tests/CoreVerification/obj",
+                "Mode": "rw",
+                "RW": true,
+                "Propagation": "rprivate"
+            },
+            {
+                "Type": "bind",
+                "Source": "/home/runner/work/_temp/ashen-sdlc-mob-collector",
+                "Destination": "/evidence",
+                "Mode": "rw",
+                "RW": true,
+                "Propagation": "rprivate"
+            },
+            {
+                "Type": "bind",
+                "Source": "/home/runner/work/ARPG-ARE-D4SC-LOGIC/ARPG-ARE-D4SC-LOGIC",
+                "Destination": "/work",
+                "Mode": "ro",
+                "RW": false,
+                "Propagation": "rprivate"
+            },
+            {
+                "Type": "bind",
+                "Source": "/home/runner/work/ARPG-ARE-D4SC-LOGIC/ARPG-ARE-D4SC-LOGIC/.sdlc/runs/BACKLOG-001",
+                "Destination": "/work/.sdlc/runs/BACKLOG-001",
+                "Mode": "ro",
+                "RW": false,
+                "Propagation": "rprivate"
+            },
+            {
+                "Type": "bind",
+                "Source": "/home/runner/work/ARPG-ARE-D4SC-LOGIC/ARPG-ARE-D4SC-LOGIC/.sdlc/runs/KGRAPH-001",
+                "Destination": "/work/.sdlc/runs/KGRAPH-001",
+                "Mode": "ro",
+                "RW": false,
+                "Propagation": "rprivate"
+            },
+            {
+                "Type": "bind",
+                "Source": "/home/runner/work/_temp/ashen-sdlc-mob-work/nuget",
+                "Destination": "/dependencies/nuget",
+                "Mode": "ro",
+                "RW": false,
+                "Propagation": "rprivate"
+            },
+            {
+                "Type": "bind",
+                "Source": "/home/runner/work/ARPG-ARE-D4SC-LOGIC/ARPG-ARE-D4SC-LOGIC/.sdlc/runs/ASHEN-001",
+                "Destination": "/work/.sdlc/runs/ASHEN-001",
+                "Mode": "ro",
+                "RW": false,
+                "Propagation": "rprivate"
+            },
+            {
+                "Type": "bind",
+                "Source": "/home/runner/work/_temp/ashen-sdlc-mob-work/bin",
+                "Destination": "/work/Tests/CoreVerification/bin",
+                "Mode": "rw",
+                "RW": true,
+                "Propagation": "rprivate"
+            },
+            {
+                "Type": "bind",
+                "Source": "/home/runner/work/_temp/ashen-sdlc-mob-work/entry.cjs",
+                "Destination": "/collector/entry.cjs",
+                "Mode": "ro",
+                "RW": false,
+                "Propagation": "rprivate"
+            },
+            {
+                "Type": "bind",
+                "Source": "/home/runner/work/_temp/ashen-sdlc-mob-collector/authority-runs",
+                "Destination": "/work/.sdlc/runs",
+                "Mode": "rw",
+                "RW": true,
+                "Propagation": "rprivate"
+            },
+            {
+                "Type": "bind",
+                "Source": "/home/runner/work/ARPG-ARE-D4SC-LOGIC/ARPG-ARE-D4SC-LOGIC/.sdlc/runs/ASHEN-102",
+                "Destination": "/work/.sdlc/runs/ASHEN-102",
+                "Mode": "ro",
+                "RW": false,
+                "Propagation": "rprivate"
+            }
+        ],
+        "Config": {
+            "Hostname": "089d3c522560",
+            "Domainname": "",
+            "User": "1001:1001",
+            "AttachStdin": false,
+            "AttachStdout": true,
+            "AttachStderr": true,
+            "Tty": false,
+            "OpenStdin": false,
+            "StdinOnce": false,
+            "Env": [
+                "GIT_OPTIONAL_LOCKS=0",
+                "PYTHONDONTWRITEBYTECODE=1",
+                "XDG_RUNTIME_DIR=/tmp/ashen-runtime",
+                "DOTNET_CLI_HOME=/tmp/ashen-dotnet",
+                "DOTNET_CLI_TELEMETRY_OPTOUT=1",
+                "CODEX_SDLC_NETWORK_POLICY=disabled",
+                "DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE=true",
+                "NUGET_PACKAGES=/dependencies/nuget",
+                "NUGET_HTTP_CACHE_PATH=/tmp/nuget-http",
+                "ASHEN_EXPECTED_SHA=4cbe2b9345ea6793514de4d11d8d09bdc6e57b0b",
+                "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "APP_UID=1654",
+                "ASPNETCORE_HTTP_PORTS=8080",
+                "DOTNET_RUNNING_IN_CONTAINER=true",
+                "DOTNET_VERSION=8.0.34",
+                "ASPNET_VERSION=8.0.34",
+                "DOTNET_GENERATE_ASPNET_CERTIFICATE=false",
+                "DOTNET_NOLOGO=true",
+                "DOTNET_SDK_VERSION=8.0.428",
+                "DOTNET_USE_POLLING_FILE_WATCHER=true",
+                "VSTEST_ARTIFACTS_BASE_DIRECTORY=/tmp",
+                "NUGET_XMLDOC_MODE=skip",
+                "POWERSHELL_DISTRIBUTION_CHANNEL=PSDocker-DotnetSDK-Debian-12"
+            ],
+            "Cmd": [
+                "node",
+                "/collector/entry.cjs"
+            ],
+            "Image": "sha256:e31ecbb55498f1ba176d224fe26366227ad93d4299ff20374f3b651e73a5984f",
+            "Volumes": null,
+            "WorkingDir": "/work",
+            "Entrypoint": null,
+            "OnBuild": null,
+            "Labels": {
+                "org.opencontainers.image.revision": "4cbe2b9345ea6793514de4d11d8d09bdc6e57b0b"
+            }
+        },
+        "NetworkSettings": {
+            "Bridge": "",
+            "SandboxID": "",
+            "SandboxKey": "",
+            "Ports": {},
+            "HairpinMode": false,
+            "LinkLocalIPv6Address": "",
+            "LinkLocalIPv6PrefixLen": 0,
+            "SecondaryIPAddresses": null,
+            "SecondaryIPv6Addresses": null,
+            "EndpointID": "",
+            "Gateway": "",
+            "GlobalIPv6Address": "",
+            "GlobalIPv6PrefixLen": 0,
+            "IPAddress": "",
+            "IPPrefixLen": 0,
+            "IPv6Gateway": "",
+            "MacAddress": "",
+            "Networks": {
+                "none": {
+                    "IPAMConfig": null,
+                    "Links": null,
+                    "Aliases": null,
+                    "MacAddress": "",
+                    "DriverOpts": null,
+                    "GwPriority": 0,
+                    "NetworkID": "257eaa957d6b6a38b721e59095fb2f4fcf6e5b7b0e87be00c0e222fd855ca016",
+                    "EndpointID": "",
+                    "Gateway": "",
+                    "IPAddress": "",
+                    "IPPrefixLen": 0,
+                    "IPv6Gateway": "",
+                    "GlobalIPv6Address": "",
+                    "GlobalIPv6PrefixLen": 0,
+                    "DNSNames": null
+                }
+            }
+        }
+    }
+]

@@ -1,0 +1,65 @@
+{
+  "schema": "ashen.sdlc-mob-container-readback.v1",
+  "containerId": "089d3c522560f9950db18911891fd9ded697884aea64d4318ec2f9590f0133c3",
+  "imageId": "sha256:e31ecbb55498f1ba176d224fe26366227ad93d4299ff20374f3b651e73a5984f",
+  "networkMode": "none",
+  "readOnlyRoot": true,
+  "capDrop": [
+    "ALL"
+  ],
+  "securityOpt": [
+    "no-new-privileges"
+  ],
+  "mounts": [
+    {
+      "destination": "/work/.sdlc/runs/NORD-001",
+      "writable": false
+    },
+    {
+      "destination": "/work/Tests/CoreVerification/obj",
+      "writable": true
+    },
+    {
+      "destination": "/evidence",
+      "writable": true
+    },
+    {
+      "destination": "/work",
+      "writable": false
+    },
+    {
+      "destination": "/work/.sdlc/runs/BACKLOG-001",
+      "writable": false
+    },
+    {
+      "destination": "/work/.sdlc/runs/KGRAPH-001",
+      "writable": false
+    },
+    {
+      "destination": "/dependencies/nuget",
+      "writable": false
+    },
+    {
+      "destination": "/work/.sdlc/runs/ASHEN-001",
+      "writable": false
+    },
+    {
+      "destination": "/work/Tests/CoreVerification/bin",
+      "writable": true
+    },
+    {
+      "destination": "/collector/entry.cjs",
+      "writable": false
+    },
+    {
+      "destination": "/work/.sdlc/runs",
+      "writable": true
+    },
+    {
+      "destination": "/work/.sdlc/runs/ASHEN-102",
+      "writable": false
+    }
+  ],
+  "exitCode": 0,
+  "rawInspectSha256": "3a4b2c07ecadd5009732744e8f04fe6d9353f9493f5fee3e29f8d61301ccbd77"
+}

@@ -1,0 +1,259 @@
+{
+  "schema": "ashen.sdlc-mob-isolation.v1",
+  "evidenceKind": "HARNESS_AND_COLLECTOR_EXECUTION",
+  "status": "five-commands-executed-gates-unchanged",
+  "commands": [
+    {
+      "args": [
+        "validate-run",
+        "STEAM-001"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "error": null
+    },
+    {
+      "args": [
+        "check-task",
+        "STEAM-001",
+        "MOB-001"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "error": null
+    },
+    {
+      "args": [
+        "validate-run",
+        "STEAM-001"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "error": null
+    }
+  ],
+  "windowsRuntimeVerified": false,
+  "publicDownloadsVerified": false,
+  "interfaces": [
+    "lo"
+  ],
+  "addresses": {
+    "lo": [
+      {
+        "address": "127.0.0.1",
+        "netmask": "255.0.0.0",
+        "family": "IPv4",
+        "mac": "00:00:00:00:00:00",
+        "internal": true,
+        "cidr": "127.0.0.1/8"
+      },
+      {
+        "address": "::1",
+        "netmask": "ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff",
+        "family": "IPv6",
+        "mac": "00:00:00:00:00:00",
+        "internal": true,
+        "cidr": "::1/128",
+        "scopeid": 0
+      }
+    ]
+  },
+  "runtimeDirectory": {
+    "path": "/tmp/ashen-runtime",
+    "uid": 1001,
+    "mode": "0700"
+  },
+  "nodeVersion": "v24.16.0",
+  "dotnetVersion": "8.0.428",
+  "pythonVersion": "Python 3.11.2",
+  "gitVersion": "git version 2.39.5",
+  "containerHome": "/home/ashen-collector",
+  "sourceSha": "4cbe2b9345ea6793514de4d11d8d09bdc6e57b0b",
+  "toolingLockSha256": "96e426c7ed692b6f337589c0c00494a8ff56192227200802c43a8b8e3ba86873",
+  "projectSha256": "4921323beb41ef0533e16d26d05bbe560f9700c8ab0ccb6b2c09ed64fbf249ea",
+  "coreProjectSha256": "14048babecf69f70242b4bc0994608479cf9b20e3bc979a41be36fd36e6b3852",
+  "restoredAssetsSha256": "159caa42885eeb4b37c97f89090059dd237da97aaea68837b66d5312ece081d2",
+  "assignmentSha256": "4d4401bbef89db36e4a2e0bebb874b90c7d05c8421155903518e28e36c8012d0",
+  "beforeStates": {
+    "run": "implementation",
+    "tasks": [
+      [
+        "PM-001",
+        "completed"
+      ],
+      [
+        "BA-001",
+        "completed"
+      ],
+      [
+        "PM-002",
+        "completed"
+      ],
+      [
+        "MOB-001",
+        "running"
+      ],
+      [
+        "INT-001",
+        "pending"
+      ],
+      [
+        "QC-001",
+        "pending"
+      ],
+      [
+        "PM-004",
+        "pending"
+      ]
+    ],
+    "gates": [
+      [
+        "requirements",
+        "passed"
+      ],
+      [
+        "api_contract",
+        "not_applicable"
+      ],
+      [
+        "backend",
+        "not_applicable"
+      ],
+      [
+        "web",
+        "not_applicable"
+      ],
+      [
+        "mobile",
+        "pending"
+      ],
+      [
+        "integration",
+        "pending"
+      ],
+      [
+        "qc",
+        "pending"
+      ]
+    ]
+  },
+  "beforeManifestSha256": "831630bec303343b67935c8eee1a46ecf42a4bd651e329f80b985a13aa19760b",
+  "afterStates": {
+    "run": "implementation",
+    "tasks": [
+      [
+        "PM-001",
+        "completed"
+      ],
+      [
+        "BA-001",
+        "completed"
+      ],
+      [
+        "PM-002",
+        "completed"
+      ],
+      [
+        "MOB-001",
+        "running"
+      ],
+      [
+        "INT-001",
+        "pending"
+      ],
+      [
+        "QC-001",
+        "pending"
+      ],
+      [
+        "PM-004",
+        "pending"
+      ]
+    ],
+    "gates": [
+      [
+        "requirements",
+        "passed"
+      ],
+      [
+        "api_contract",
+        "not_applicable"
+      ],
+      [
+        "backend",
+        "not_applicable"
+      ],
+      [
+        "web",
+        "not_applicable"
+      ],
+      [
+        "mobile",
+        "pending"
+      ],
+      [
+        "integration",
+        "pending"
+      ],
+      [
+        "qc",
+        "pending"
+      ]
+    ]
+  },
+  "newEvidence": [
+    {
+      "id": "EVD-1ab61355d29e56cb",
+      "commandId": "sdlc_test",
+      "path": "evidence/commands/EVD-1ab61355d29e56cb/evidence.json",
+      "status": "passed",
+      "exitCode": 0,
+      "sha256": "2179041ac4e66169aa130b213340c462c4b714dbd99e79b86fd31faae241c734",
+      "stdoutSha256": "131ec7ec87f08b8d4f0e6ba2ad2e12525b9c82191be290700a3181bffdeb4e81",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "EVD-afb65bc3c47f8d84",
+      "commandId": "sdlc_typecheck",
+      "path": "evidence/commands/EVD-afb65bc3c47f8d84/evidence.json",
+      "status": "passed",
+      "exitCode": 0,
+      "sha256": "abef13816100cce3e1dd6ca28af878fd4dc63d49a3dec77fcd60740cb610f363",
+      "stdoutSha256": "7e9907175f31f3b9c2486f323d30e795ce10f747e010bfd7da2753327efb3c12",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "EVD-8fbea75e94993079",
+      "commandId": "mobile_analyze",
+      "path": "evidence/commands/EVD-8fbea75e94993079/evidence.json",
+      "status": "passed",
+      "exitCode": 0,
+      "sha256": "0c7d6fe54413093714311c364ab7cffe26086670c6a8c0de6c4785cf003d9f2b",
+      "stdoutSha256": "40b6d7ea596fbbaef066f0a731f1e3958c881a094e39bd4a62084621192a6698",
+      "stderrSha256": "6f1dd9d4c475cce0da0c849bf940827d33ef244d82f88efb661e87e9437279b3"
+    },
+    {
+      "id": "EVD-ec1d8d1466dadba7",
+      "commandId": "foundation_verify",
+      "path": "evidence/commands/EVD-ec1d8d1466dadba7/evidence.json",
+      "status": "passed",
+      "exitCode": 0,
+      "sha256": "bc2ceddb185af0736c8dd3b3b4e77b69222454c052679072f61fb6e7eb578faa",
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "b295559e9e9e88f0c64f328387962cd87dc2d74efcce30e97f254baadfdfb8d6"
+    },
+    {
+      "id": "EVD-059c68a75ca1db2c",
+      "commandId": "sdlc_validate",
+      "path": "evidence/commands/EVD-059c68a75ca1db2c/evidence.json",
+      "status": "passed",
+      "exitCode": 0,
+      "sha256": "91dcc67cd6dab1d70d2a80f69de86b325c1e1fba3ca4e5699fc6238d943a32ad",
+      "stdoutSha256": "0f136d5ab417411db0f3af364b68efb7052b0e1d288c61bd5b51c15c31640df9",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "afterManifestSha256": "afcc44f20ca78ac03a620ae06ec3f67b22327d03c926db667978a3b3cc7f0ed9",
+  "authorityUnchangedExceptNewEvidence": true,
+  "remainingCommands": []
+}
