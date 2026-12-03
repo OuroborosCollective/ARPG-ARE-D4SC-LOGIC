@@ -19,6 +19,7 @@ namespace AreArpg.PlayMode.Tests
         private static readonly string[] SlotKeys = { TestSlot, TestSlot + "_backup" };
         private Scene _villageUnderTest;
         private ArenaRuntime _runtimeUnderTest;
+        private System.Action _restoreVillageFixture;
 
         /// <summary>
         /// A run that fails in the middle can leave the Wildwood load or a scene behind. Wait for a pending load,
@@ -27,7 +28,8 @@ namespace AreArpg.PlayMode.Tests
         [UnityTearDown]
         public IEnumerator UnloadWhatTheRunLeftBehind()
         {
-            for (int i = 0; i < 900 && _runtimeUnderTest != null && (bool)Read(_runtimeUnderTest, "_resourceBusy"); i++) yield return null;
+            while (_runtimeUnderTest != null && (bool)Read(_runtimeUnderTest, "_resourceBusy"))
+                yield return null;
             foreach (Scene left in new[] { SceneManager.GetSceneByPath(Zone), _villageUnderTest })
             {
                 if (!left.IsValid() || !left.isLoaded || SceneManager.sceneCount < 2) continue;
@@ -36,6 +38,8 @@ namespace AreArpg.PlayMode.Tests
             }
             _runtimeUnderTest = null;
             _villageUnderTest = default;
+            _restoreVillageFixture?.Invoke();
+            _restoreVillageFixture = null;
         }
         [OneTimeSetUp]
         public void RequireProvisionedWildwood() => RequireWildwood();
@@ -206,11 +210,25 @@ namespace AreArpg.PlayMode.Tests
                 Vector3 before = hero.position;
                 string atSpawn = SavedRoute(runtime, parked);
                 Assert.That(atSpawn, Does.EndWith("|wildwood|4723|299880"));
+                string checkpointBeforeWalking = PlayerPrefs.GetString(TestSlot);
                 ulong tick = game.CurrentTick;
                 float deadline = Time.realtimeSinceStartup + 8;
                 var scripted = typeof(ArenaRuntime).GetField("_scriptedMove", Hidden);
                 scripted.SetValue(runtime, (10000L, 0L));
                 while (Time.realtimeSinceStartup < deadline && excursion.Xmm < 5600) yield return null;
+                Assert.IsTrue((bool)Read(runtime, "_resourceUnsaved"), "Movement marks the route dirty.");
+                Assert.AreEqual(checkpointBeforeWalking, PlayerPrefs.GetString(TestSlot), "Walking leaves the stored checkpoint alone.");
+                var accumulator = typeof(ArenaRuntime).GetField("_resourceAccumulator", Hidden);
+                object remainder = accumulator.GetValue(runtime);
+                long previousX = (long)Read(runtime, "_resourcePreviousXmm");
+                Assert.Less(previousX, excursion.Xmm);
+                try
+                {
+                    accumulator.SetValue(runtime, .05f);
+                    typeof(ArenaRuntime).GetMethod("ShowResourceLandHero", Hidden).Invoke(runtime, null);
+                    Assert.AreEqual(2048f + (previousX + excursion.Xmm) * .0005f, hero.position.x, .001f);
+                }
+                finally { accumulator.SetValue(runtime, remainder); }
                 scripted.SetValue(runtime, null);
                 // The route is written when the hero rests, not on every step; the picture settles with it.
                 for (int i = 0; i < 120 && (bool)Read(runtime, "_resourceUnsaved"); i++) yield return null;
@@ -242,15 +260,32 @@ namespace AreArpg.PlayMode.Tests
                 Assert.AreEqual(ResourceLandExpedition.EntranceXmm, game.PlayerXmm);
                 Assert.Greater(loadingFrames, 0, "The player can see the transition.");
                 Assert.Zero(expensiveFrames, "The village must stop rendering while the entrance streams.");
+
+                Assert.IsTrue(Queue(runtime), "Begin another real additive load to simulate an interrupted test.");
+                typeof(ArenaRuntime).GetMethod("PollResourceLand", Hidden).Invoke(runtime, null);
+                Assert.IsTrue((bool)Read(runtime, "_resourceBusy"));
+                IEnumerator cleanup = UnloadWhatTheRunLeftBehind();
+                // Advance the teardown without letting Unity advance its scene-load coroutine.
+                for (int i = 0; i <= 900; i++)
+                {
+                    Assert.IsTrue(cleanup.MoveNext());
+                    Assert.IsNull(cleanup.Current, "Teardown must wait while the scene load is pending.");
+                }
+                yield return cleanup;
+                Assert.IsFalse(SceneManager.GetSceneByPath(Zone).isLoaded);
+                Assert.IsFalse(village.isLoaded);
             }
             finally
             {
-                if (previous.IsValid() && previous.isLoaded) SceneManager.SetActiveScene(previous);
-                for (int i = 0; i < roots.Length; i++) if (roots[i] != null) roots[i].SetActive(active[i]);
-                for (int i = 0; i < SlotKeys.Length; i++)
-                    if (had[i]) PlayerPrefs.SetString(SlotKeys[i], saved[i]); else PlayerPrefs.DeleteKey(SlotKeys[i]);
-                PlayerPrefs.Save();
-                // The scenes are unloaded, and waited for, in the teardown.
+                // A pending load can still change the active scene and save a checkpoint.
+                _restoreVillageFixture = () =>
+                {
+                    if (previous.IsValid() && previous.isLoaded) SceneManager.SetActiveScene(previous);
+                    for (int i = 0; i < roots.Length; i++) if (roots[i] != null) roots[i].SetActive(active[i]);
+                    for (int i = 0; i < SlotKeys.Length; i++)
+                        if (had[i]) PlayerPrefs.SetString(SlotKeys[i], saved[i]); else PlayerPrefs.DeleteKey(SlotKeys[i]);
+                    PlayerPrefs.Save();
+                };
             }
         }
     }
