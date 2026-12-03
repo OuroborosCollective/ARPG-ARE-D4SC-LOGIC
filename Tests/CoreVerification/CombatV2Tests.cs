@@ -39,6 +39,7 @@ public static class CombatV2Tests
         CheckpointsDuringStrikeAndDrinkKeepCommittedEffects(check);
         OrdinaryArenaHealthCheckpoint(check);
         EnemiesWindUpBeforeTheyHit(check);
+        EnemiesFollowTheIssueTable(check);
         SameInputsGiveTheSameWorld(check);
     }
 
@@ -173,7 +174,7 @@ public static class CombatV2Tests
             check(world.ActivateSkill(slot).Activated && world.CurrentTick == ended && world.ActionSequence == 2,
                 "haste-next-real-action-at-effective-end-" + sample.Item1 + "-" + slot);
         }
-        check(CombatV2Rules.Revision == 2, "haste-action-rule-revision-is-explicit");
+        check(CombatV2Rules.Revision == 3, "haste-action-rule-revision-is-explicit"); // 3 since the enemy table of issue #127
     }
 
     private static void HasteKeepsTwoTickRecoveryInputs(Action<bool, string> check)
@@ -1008,6 +1009,40 @@ public static class CombatV2Tests
         int lhp = legacy.PlayerHealth;
         legacy.Step();
         check(legacy.PlayerHealth < lhp, "combat-v2-legacy-ghoul-still-hits-at-once");
+    }
+
+    /// <summary>Issue #127 section 4: chase speed and a committed recovery pause after the blow, under combat v2 only.</summary>
+    private static void EnemiesFollowTheIssueTable(Action<bool, string> check)
+    {
+        // A ghoul out of reach closes at 3.2 m/s (320 mm per tick) instead of the legacy 2.6 m/s.
+        var chase = V2World(31, out _);
+        var runner = chase.Monsters[0];
+        runner.Kind = 0; runner.Xmm = chase.PlayerXmm + 8000; runner.Zmm = chase.PlayerZmm; runner.Health = runner.MaxHealth = 5000;
+        long before = runner.Xmm;
+        chase.Step();
+        check(before - runner.Xmm == 320, "combat-v2-ghoul-chases-at-320-mm-per-tick");
+        // After its impact tick the ghoul stands for eleven ticks, even when the player walks away.
+        var w = V2World(32, out _);
+        var ghoul = w.Monsters[0];
+        ghoul.Kind = 0; ghoul.Xmm = w.PlayerXmm + 1000; ghoul.Zmm = w.PlayerZmm; ghoul.AttackCooldownTicks = 0; ghoul.Health = ghoul.MaxHealth = 5000;
+        for (int i = 0; i < 6; i++) w.Step(); // one tick to commit, five windup ticks, the blow lands on the sixth
+        long restX = ghoul.Xmm, restZ = ghoul.Zmm;
+        w.SetMoveInput(-10000, 0);
+        bool stood = true;
+        for (int i = 0; i < 11; i++) { w.Step(); stood &= ghoul.Xmm == restX && ghoul.Zmm == restZ; }
+        check(stood, "combat-v2-ghoul-stands-through-eleven-recovery-ticks");
+        w.Step();
+        check(ghoul.Xmm != restX, "combat-v2-ghoul-moves-again-after-recovery");
+        // Legacy worlds keep the old pace.
+        var legacy = new ArenaSimulation(31);
+        foreach (var m in legacy.Monsters) { m.Xmm = 20000; m.Zmm = 20000; m.AttackCooldownTicks = 100000; }
+        var old = legacy.Monsters[0];
+        old.Kind = 0; old.Xmm = legacy.PlayerXmm + 8000; old.Zmm = legacy.PlayerZmm;
+        long oldBefore = old.Xmm;
+        legacy.Step();
+        check(oldBefore - old.Xmm == ArenaSimulation.MonsterSpeedMmPerTick, "combat-v2-legacy-ghoul-keeps-260-mm-per-tick");
+        // New enemy rules change v2 replay hashes, so the rule revision is raised with them.
+        check(CombatV2Rules.Revision == 3, "combat-v2-enemy-table-rule-revision-is-three");
     }
 
     private static void SameInputsGiveTheSameWorld(Action<bool, string> check)

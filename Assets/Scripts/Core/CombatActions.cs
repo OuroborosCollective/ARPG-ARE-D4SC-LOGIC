@@ -22,7 +22,7 @@ namespace AreArpg.Core
     /// </summary>
     public static class CombatV2Rules
     {
-        public const int Revision = 2;
+        public const int Revision = 3;
         public const int StaminaMax = 100, StaminaRegenPerTick = 6, StaminaRegenDelayTicks = 5;
         public static readonly ActionTiming Dodge = new ActionTiming(1, 3, 4, 25);
         public const long DodgeSpeedMmPerTick = 350;
@@ -48,6 +48,30 @@ namespace AreArpg.Core
         public static int EnemyRecoveryTicks(MonsterRole role, int kind)
         { return role != MonsterRole.None ? 11 : kind == 1 ? 10 : kind >= 2 ? 6 : 11; }
         public const long EnemyImpactReachMm = 2100;
+
+        /// <summary>
+        /// Chase speed toward the player under combat v2 (issue #127 section 4, target column): ghoul and ork grunt 3.2 m/s,
+        /// knight 2.8, shield bearer 2.4, heavy boss and ember warden 2.3, ork shaman 2.6, ork warrior 2.4, centaur archer
+        /// 3.4, centaur charger 3.5. Anything the table does not name keeps its role speed.
+        /// </summary>
+        public static long EnemyChaseSpeedMmPerTick(MonsterRole role, MonsterFamily family, int kind)
+        {
+            switch (role)
+            {
+                case MonsterRole.None: return kind >= 2 ? 230 : kind == 1 ? 280 : 320;
+                case MonsterRole.Melee: return 320;
+                case MonsterRole.Shield: return 240;
+                case MonsterRole.Ranged:
+                    if (family == MonsterFamily.Ork) return 260;
+                    if (family == MonsterFamily.Centaur) return 340;
+                    break;
+                case MonsterRole.Elite:
+                    if (family == MonsterFamily.Ork) return 240;
+                    if (family == MonsterFamily.Centaur) return 350;
+                    break;
+            }
+            return MonsterRoles.SpeedMmPerTick(role, family);
+        }
 
         /// <summary>Primary strike of the carried weapon (issue #127 table; one-handed mace like the one-handed axe).</summary>
         public static ActionTiming Primary(WeaponDefinition weapon)

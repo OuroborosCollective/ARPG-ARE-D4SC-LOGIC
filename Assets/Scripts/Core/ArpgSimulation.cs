@@ -105,6 +105,8 @@ namespace AreArpg.Core
         // The ember-warden's countdown is part of the authoritative replay state.
         public int BossWindupTicks;
         public int BossPulseCooldownTicks;
+        /// <summary>Combat v2: ticks the creature stands after its blow (issue #127); always 0 in legacy worlds.</summary>
+        public int RecoveryTicks;
         public bool IsDead { get { return Health <= 0; } }
     }
 
@@ -750,11 +752,17 @@ namespace AreArpg.Core
                 {
                     // Combat v2: a legacy melee swing was announced; it lands only if the player is still in reach.
                     enemy.BossWindupTicks--;
-                    if (enemy.BossWindupTicks == 0 && CombatSight(enemy.Xmm, enemy.Zmm, PlayerXmm, PlayerZmm) &&
-                        DistanceSquared(PlayerXmm, PlayerZmm, enemy.Xmm, enemy.Zmm) <= FixedMath.Square(CombatV2Rules.EnemyImpactReachMm))
-                        ReceiveCreatureHit(enemy, enemy.Kind >= 2 ? 105 : (enemy.Kind == 1 ? 60 : 40), committed: true);
+                    if (enemy.BossWindupTicks == 0)
+                    {
+                        // Hit or miss, the swing is spent: the creature stands through its recovery, the opening to punish.
+                        enemy.RecoveryTicks = CombatV2Rules.EnemyRecoveryTicks(enemy.Role, enemy.Kind);
+                        if (CombatSight(enemy.Xmm, enemy.Zmm, PlayerXmm, PlayerZmm) &&
+                            DistanceSquared(PlayerXmm, PlayerZmm, enemy.Xmm, enemy.Zmm) <= FixedMath.Square(CombatV2Rules.EnemyImpactReachMm))
+                            ReceiveCreatureHit(enemy, enemy.Kind >= 2 ? 105 : (enemy.Kind == 1 ? 60 : 40), committed: true);
+                    }
                     continue;
                 }
+                if (CombatV2 && enemy.RecoveryTicks > 0) { enemy.RecoveryTicks--; continue; }
                 if (enemy.Role != MonsterRole.None && enemy.BossWindupTicks > 0)
                 {
                     // A running announcement always resolves, even if the player breaks line of sight, so a stale
@@ -789,7 +797,8 @@ namespace AreArpg.Core
                 if (distance2 > FixedMath.Square(MonsterRoles.AttackRangeMm(enemy.Role)))
                 {
                     long distance = Math.Max(1, FixedMath.IntegerSqrt(distance2));
-                    long speed = enemy.Role != MonsterRole.None ? MonsterRoles.SpeedMmPerTick(enemy.Role, enemy.Family) : (enemy.Kind >= 2 ? 190 : MonsterSpeedMmPerTick);
+                    long speed = CombatV2 ? CombatV2Rules.EnemyChaseSpeedMmPerTick(enemy.Role, enemy.Family, enemy.Kind) :
+                        enemy.Role != MonsterRole.None ? MonsterRoles.SpeedMmPerTick(enemy.Role, enemy.Family) : (enemy.Kind >= 2 ? 190 : MonsterSpeedMmPerTick);
                     long nx = enemy.Xmm + (PlayerXmm - enemy.Xmm) * speed / distance;
                     long nz = enemy.Zmm + (PlayerZmm - enemy.Zmm) * speed / distance;
                     if (CanStand(nx, nz)) { enemy.Xmm = nx; enemy.Zmm = nz; }
@@ -1051,6 +1060,7 @@ namespace AreArpg.Core
                 Mix(ref h, (ulong)enemy.Health); Mix(ref h, (ulong)enemy.MaxHealth);
                 Mix(ref h, (ulong)enemy.AttackCooldownTicks); Mix(ref h, enemy.LootGranted ? 1UL : 0UL);
                 Mix(ref h, (ulong)enemy.BossWindupTicks); Mix(ref h, (ulong)enemy.BossPulseCooldownTicks);
+                if (CombatV2) Mix(ref h, (ulong)enemy.RecoveryTicks); // v2 only: legacy worlds keep their golden hashes
             }
             Mix(ref h, (ulong)GroundLoot.Count);
             foreach (LootState loot in GroundLoot)
