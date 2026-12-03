@@ -118,6 +118,14 @@ namespace AreArpg.PlayMode.Tests
                 yield return null;
                 Assert.AreEqual(tab, _runtime.MenuTab);
                 Assert.IsNotNull(Child(menu.transform, "Window"));
+                if (tab == ArenaRuntime.MenuSettings && !Application.isMobilePlatform)
+                {
+                    string help = Child(menu.transform, "Help").GetComponent<Text>().text;
+                    StringAssert.Contains("3 halten: Schutz", help);
+                    StringAssert.Contains("Leertaste: ausweichen", help);
+                    StringAssert.Contains("Q: Trank", help);
+                    StringAssert.Contains("X: Heilkunst", help);
+                }
                 yield return CaptureUi("ui-menu-" + ArenaRuntime.MenuTitles[tab].ToLowerInvariant() + ".png", 1920, 1080);
                 yield return CaptureUi("ui-menu-" + ArenaRuntime.MenuTitles[tab].ToLowerInvariant() + "-phone.png", 2400, 1080);
             }

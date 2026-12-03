@@ -12,7 +12,7 @@ namespace AreArpg.EditorTools
         private const string ScenePath = "Assets/Scenes/Arena.unity";
         private const string EntryScenePath = "Assets/Scenes/AshenEntry.unity";
 
-        private static string[] EntryBuildScenes()
+        internal static string[] EntryBuildScenes()
         {
             const string wildwood = "Assets/PrivateArt/Ressourcenland/Ressourcenland_Wildwood.unity";
             const string heights = "Assets/Resources/ARE/ResourceLand/Wildwood.bytes";
@@ -277,7 +277,7 @@ namespace AreArpg.EditorTools
             return cleaned;
         }
 
-        private static UnityEditor.Build.Reporting.BuildReport BuildPlayerPreservingUrpSources(string[] scenes, string output,
+        internal static UnityEditor.Build.Reporting.BuildReport BuildPlayerPreservingUrpSources(string[] scenes, string output,
             BuildTarget target, BuildOptions options)
         {
             UnityEditor.Build.Reporting.BuildReport report = null;

@@ -1,5 +1,12 @@
 {
   "dependencies": {
+    "com.veugeljame.builduploader": {
+      "version": "https://github.com/JamesVeug/UnityBuildUploader.git#1ef2c8056d90253250e064096d21fb31235e12c8",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {},
+      "hash": "1ef2c8056d90253250e064096d21fb31235e12c8"
+    },
     "com.ouroboros.fadenwerk": {
       "version": "file:com.ouroboros.fadenwerk",
       "depth": 0,

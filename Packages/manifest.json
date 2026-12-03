@@ -1,5 +1,6 @@
 {
   "dependencies": {
+    "com.veugeljame.builduploader": "https://github.com/JamesVeug/UnityBuildUploader.git#1ef2c8056d90253250e064096d21fb31235e12c8",
     "com.unity.editorcoroutines": "6.6.0",
     "com.unity.memoryprofiler": "1.2.1",
     "com.unity.mobile.android-logcat": "1.4.7",

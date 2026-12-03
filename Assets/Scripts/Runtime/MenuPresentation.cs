@@ -562,7 +562,9 @@ namespace AreArpg.UnityClient
             AshenUiTheme.Place(help.rectTransform, new Rect(16f, 92f, colW - 32f, size.y - 108f));
             help.text = Application.isMobilePlatform
                 ? "<b><color=#F3E5C8>Touch</color></b>\nLinks unten ziehen: bewegen\nRechts unten: Klinge und Fertigkeiten\nFreie Fläche ziehen: Kamera drehen\nZwei Finger: Kamera zoomen\nOben rechts: Held, Tasche, Quests, Optionen"
-                : "<b><color=#F3E5C8>Tastatur und Maus</color></b>\nWASD: bewegen    1–4: Fertigkeiten    E: aufheben\nF / V / B / H: grüßen, versorgen, angreifen, ausrauben\nK: Held    I: Tasche    L: Quests    O: Begleiter\nF8: Optionen    J: Spuren\nRechte Maustaste ziehen: Kamera drehen    Mausrad: Zoom\nEsc: Menü schließen";
+                : "<b><color=#F3E5C8>Tastatur und Maus</color></b>\nWASD / Pfeile: bewegen    E: aufheben" +
+                    (_game.CombatV2 ? "\n1 / 2 / 4: Fertigkeiten    3 halten: Schutz\nLeertaste: ausweichen    Q: Trank    X: Heilkunst (erlernt)" : "\n1–4: Fertigkeiten") +
+                    "\nF / V / B / H: grüßen, versorgen, angreifen, ausrauben\nK: Held    I: Tasche    L: Quests    O: Begleiter\nP: Fähigkeiten    U: Werte    F8: Optionen    J: Spuren\nRechte Maustaste ziehen: Kamera drehen    Mausrad: Zoom\nEsc: Menü schließen";
         }
 
         /// <summary>Keep the portrait camera aimed while the character screen is visible.</summary>
