@@ -1,0 +1,113 @@
+schema_version: 1
+kind: delivery_assignment
+assignment_id: ASN-13914562565378831819
+run_id: STEAM-001
+task_id: MOB-001
+producer: pm
+revision: 1
+role: frontend
+target: mobile
+stage: mobile_implementation
+scenario: full_task
+facts_revision: 2
+facts_sha256: 86250a1d68ab2dcca6eb7ebb58554c26eb5dee9d70afeb20f6188390ab38f5e0
+task_status: running
+scaffold_status: scaffolded
+dependencies:
+  - task_id: PM-002
+    status: completed
+required_inputs:
+  - path: .sdlc/runs/STEAM-001/artifacts/pm/requirements-review.md
+    producer: pm
+    revision: 1
+    exists: true
+    sha256: cd08dcee97b313e18a70925c0e80e583d28cd1c4a35e467970b21cdb21a4f9e6
+    status: available
+required_outputs:
+  - path: .sdlc/runs/STEAM-001/artifacts/mobile/implementation-summary.md
+    artifact_kind: implementation_summary
+    producer: frontend
+    required: true
+allowed_write_roots:
+  - .
+  - .sdlc/runs/STEAM-001/artifacts/mobile
+available_evidence: []
+evidence_requirements:
+  - command_key: sdlc_test
+    required: true
+    owner: runtime_collector
+  - command_key: sdlc_typecheck
+    required: true
+    owner: runtime_collector
+  - command_key: mobile_analyze
+    required: true
+    owner: runtime_collector
+  - command_key: foundation_verify
+    required: true
+    owner: runtime_collector
+  - command_key: sdlc_validate
+    required: true
+    owner: runtime_collector
+transition_policy:
+  current_status: running
+  allowed_request: awaiting_review
+  unmet_disposition: refuse
+controls:
+  api_contract_status: approved
+  gaps: []
+  questions: []
+  requirements:
+    - requirement_id: REQ-001
+      capability: windows_player_build_provenance
+      required: true
+      parameters: {}
+      source_references:
+        - kind: fact
+          reference: FACT-001
+        - kind: fact
+          reference: FACT-005
+    - requirement_id: REQ-002
+      capability: verified_windows_zip
+      required: true
+      parameters: {}
+      source_references:
+        - kind: fact
+          reference: FACT-005
+        - kind: fact
+          reference: FACT-008
+    - requirement_id: REQ-003
+      capability: steam_distribution_deferred
+      required: true
+      parameters: {}
+      source_references:
+        - kind: fact
+          reference: FACT-002
+    - requirement_id: REQ-004
+      capability: steam_setup_deferred
+      required: true
+      parameters: {}
+      source_references:
+        - kind: fact
+          reference: FACT-004
+    - requirement_id: REQ-005
+      capability: preserved_runtime_contracts
+      required: true
+      parameters: {}
+      source_references:
+        - kind: fact
+          reference: FACT-005
+        - kind: fact
+          reference: FACT-006
+    - requirement_id: REQ-006
+      capability: public_test_downloads
+      required: true
+      parameters: {}
+      source_references:
+        - kind: fact
+          reference: FACT-005
+        - kind: fact
+          reference: FACT-007
+        - kind: fact
+          reference: FACT-008
+        - kind: fact
+          reference: FACT-009
