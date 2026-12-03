@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -14,7 +15,7 @@ namespace AreArpg.EditMode.Tests
     /// <summary>Input-validation fixtures and a real local subprocess. No Steam runtime is simulated.</summary>
     public sealed class SteamPlaytestUploadTests
     {
-        private string root, project, sdk, candidate, config;
+        private string root, project, sdk, candidate, config, directoryLink;
 
         private static Type Adapter()
         {
@@ -26,7 +27,7 @@ namespace AreArpg.EditMode.Tests
 
         private static object Call(string method, params object[] arguments)
         {
-            try { return Adapter().GetMethod(method, BindingFlags.Public | BindingFlags.Static).Invoke(null, arguments); }
+            try { return Adapter().GetMethod(method, BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, arguments); }
             catch (TargetInvocationException error)
             {
                 ExceptionDispatchInfo.Capture(error.InnerException).Throw();
@@ -52,6 +53,8 @@ namespace AreArpg.EditMode.Tests
         [TearDown]
         public void RemoveInputValidationFixture()
         {
+            if (directoryLink != null && Directory.Exists(directoryLink)) Directory.Delete(directoryLink);
+            directoryLink = null;
             if (Directory.Exists(root)) Directory.Delete(root, true);
         }
 
@@ -146,10 +149,104 @@ namespace AreArpg.EditMode.Tests
         }
 
         [Test]
-        public void ReportDestinationsCannotBeDirectories()
+        public void AttemptRootCannotBeAFile()
         {
-            Directory.CreateDirectory(Path.Combine(candidate, "upload-attempt.json"));
-            Assert.Throws<InvalidDataException>(() => Call("ValidateCandidateDirectory", candidate));
+            string retained = Path.Combine(candidate, "attempts");
+            File.WriteAllText(retained, "FILE SYSTEM FIXTURE — retain these bytes");
+            Assert.Throws<InvalidDataException>(() => Call("ReserveAttemptDirectory", candidate, Guid.NewGuid().ToString("N")));
+            Assert.AreEqual("FILE SYSTEM FIXTURE — retain these bytes", File.ReadAllText(retained));
+        }
+
+        [Test]
+        public void SeparateAttemptDirectoriesPreservePreviousAndLegacyEvidence()
+        {
+            byte[] legacy = Encoding.UTF8.GetBytes("LEGACY FILE SYSTEM FIXTURE — no Steam result");
+            foreach (string name in new[] { "upload-attempt.json", "upload-report.txt" })
+                File.WriteAllBytes(Path.Combine(candidate, name), legacy);
+
+            string first = (string)Call("ReserveAttemptDirectory", candidate, Guid.NewGuid().ToString("N"));
+            WriteFixtureAttempt(first, "first");
+            byte[] firstAttempt = File.ReadAllBytes(Path.Combine(first, "upload-attempt.json"));
+            byte[] firstReport = File.ReadAllBytes(Path.Combine(first, "upload-report.txt"));
+            string second = (string)Call("ReserveAttemptDirectory", candidate, Guid.NewGuid().ToString("N"));
+            WriteFixtureAttempt(second, "second");
+
+            Assert.AreNotEqual(first, second);
+            foreach (string path in new[] { first, second })
+            {
+                Assert.AreEqual(Path.Combine(candidate, "attempts"), Path.GetDirectoryName(path));
+                Assert.IsTrue(Guid.TryParseExact(Path.GetFileName(path), "N", out _));
+            }
+            Assert.AreEqual(2, Directory.GetDirectories(Path.Combine(candidate, "attempts")).Length);
+            CollectionAssert.AreEqual(firstAttempt, File.ReadAllBytes(Path.Combine(first, "upload-attempt.json")));
+            CollectionAssert.AreEqual(firstReport, File.ReadAllBytes(Path.Combine(first, "upload-report.txt")));
+            foreach (string name in new[] { "upload-attempt.json", "upload-report.txt" })
+                CollectionAssert.AreEqual(legacy, File.ReadAllBytes(Path.Combine(candidate, name)));
+            Assert.IsFalse(Directory.Exists(Path.Combine(candidate, "player", "attempts")));
+        }
+
+        [Test]
+        public void AttemptDirectoryAndFileCollisionsCannotBeReused()
+        {
+            string id = Guid.NewGuid().ToString("N");
+            string first = (string)Call("ReserveAttemptDirectory", candidate, id);
+            Assert.Throws<IOException>(() => Call("ReserveAttemptDirectory", candidate, id));
+            CollectionAssert.AreEqual(new[] { Path.Combine(first, "attempt.reservation") }, Directory.GetFileSystemEntries(first));
+
+            string occupiedId = Guid.NewGuid().ToString("N");
+            string occupied = Path.Combine(candidate, "attempts", occupiedId);
+            File.WriteAllText(occupied, "FILE SYSTEM FIXTURE — preserve collision");
+            Assert.Throws<IOException>(() => Call("ReserveAttemptDirectory", candidate, occupiedId));
+            Assert.AreEqual("FILE SYSTEM FIXTURE — preserve collision", File.ReadAllText(occupied));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void AttemptRootAndAttemptDirectoryRejectLinks(bool linkAtAttempt)
+        {
+            string target = Path.Combine(root, "retained-link-target");
+            Directory.CreateDirectory(target);
+            string retained = Path.Combine(target, "keep.txt");
+            File.WriteAllText(retained, "FILE SYSTEM FIXTURE — preserve linked target");
+            string id = Guid.NewGuid().ToString("N");
+            string attempts = Path.Combine(candidate, "attempts");
+            if (linkAtAttempt) Directory.CreateDirectory(attempts);
+            directoryLink = linkAtAttempt ? Path.Combine(attempts, id) : attempts;
+            CreateDirectoryLink(target, directoryLink);
+
+            Assert.Throws<InvalidDataException>(() => Call("ReserveAttemptDirectory", candidate, id));
+            CollectionAssert.AreEqual(new[] { retained }, Directory.GetFileSystemEntries(target));
+            Assert.AreEqual("FILE SYSTEM FIXTURE — preserve linked target", File.ReadAllText(retained));
+        }
+
+        private static void WriteFixtureAttempt(string directory, string label)
+        {
+            Type type = Adapter().GetNestedType("Attempt", BindingFlags.NonPublic);
+            object state = Activator.CreateInstance(type, true);
+            type.GetField("status").SetValue(state, "file-system-fixture-only-" + label);
+            Call("WriteAttempt", directory, state);
+            Call("WriteReport", directory, "FILE SYSTEM FIXTURE " + label + " — no Steam request or result", null);
+        }
+
+        private static void CreateDirectoryLink(string target, string link)
+        {
+            // Exercise a real junction/symlink. The fixture never contacts Steam or runs a player.
+            foreach (string path in new[] { target, link })
+                Assert.That(path.IndexOfAny(new[] { '"', '\r', '\n', '%', '!' }), Is.EqualTo(-1));
+            bool windows = UnityEngine.Application.platform == UnityEngine.RuntimePlatform.WindowsEditor;
+            var start = new ProcessStartInfo(windows ? "cmd.exe" : "/bin/ln",
+                windows ? "/c mklink /J \"" + link + "\" \"" + target + "\"" : "-s \"" + target + "\" \"" + link + "\"")
+            {
+                UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true
+            };
+            using (var process = Process.Start(start))
+            {
+                var output = process.StandardOutput.ReadToEndAsync();
+                var error = process.StandardError.ReadToEndAsync();
+                if (!process.WaitForExit(10000)) { process.Kill(); Assert.Fail("Fixture link creation timed out."); }
+                Assert.AreEqual(0, process.ExitCode, output.GetAwaiter().GetResult() + error.GetAwaiter().GetResult());
+            }
+            Assert.IsTrue((new DirectoryInfo(link).Attributes & FileAttributes.ReparsePoint) != 0);
         }
 
         [UnityTest]

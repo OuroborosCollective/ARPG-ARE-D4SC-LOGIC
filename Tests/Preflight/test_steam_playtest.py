@@ -47,7 +47,9 @@ def candidate_fixture(root):
         "unityVersion": "6000.6.8f1", "target": "StandaloneWindows64",
         "scriptingBackend": "Mono2x", "result": "Succeeded", "totalErrors": 0,
         "outputPath": "player/AshenCrypt.exe", "packageLockSha256": LOCK,
-        "scenes": ["Assets/Scenes/AshenEntry.unity", "Assets/Scenes/Arena.unity"],
+        "buildInputsSha256": "1" * 64, "settingsProjectionReceiptSha256": "2" * 64,
+        "scenes": ["Assets/Scenes/AshenEntry.unity", "Assets/Scenes/Arena.unity",
+                   "Assets/PrivateArt/Ressourcenland/Ressourcenland_Wildwood.unity"],
     }
     (candidate / "build-report.json").write_text(json.dumps(report), encoding="utf-8")
     return candidate
@@ -128,6 +130,39 @@ class WindowsArtifactTests(unittest.TestCase):
                 file.write_bytes(data)
                 with self.assertRaisesRegex(ValueError, "PE|x64"):
                     steam.seal_candidate(self.candidate, SHA)
+
+    def test_report_requires_private_input_provenance_digests(self):
+        path = self.candidate / "build-report.json"
+        original = json.loads(path.read_text(encoding="utf-8"))
+        for key in ("buildInputsSha256", "settingsProjectionReceiptSha256"):
+            for value in (None, "", "0" * 63, "A" * 64):
+                changed = dict(original)
+                changed[key] = value
+                path.write_text(json.dumps(changed), encoding="utf-8")
+                with self.subTest(key=key, value=value), self.assertRaisesRegex(ValueError, "provenance"):
+                    steam.seal_candidate(self.candidate, SHA)
+                self.assertFalse((self.candidate / "manifest.json").exists())
+        path.write_text(json.dumps(original), encoding="utf-8")
+        manifest = steam.seal_candidate(self.candidate, SHA)
+        self.assertEqual(original["buildInputsSha256"], manifest["buildInputsSha256"])
+
+    def test_two_scene_report_cannot_be_sealed_or_verified(self):
+        path = self.candidate / "build-report.json"
+        original = path.read_bytes()
+        incomplete = json.loads(original)
+        incomplete["scenes"] = incomplete["scenes"][:2]
+        path.write_text(json.dumps(incomplete), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "scene"):
+            steam.seal_candidate(self.candidate, SHA)
+        self.assertFalse((self.candidate / "manifest.json").exists())
+
+        path.write_bytes(original)
+        steam.seal_candidate(self.candidate, SHA)
+        sealed = (self.candidate / "manifest.json").read_bytes()
+        path.write_text(json.dumps(incomplete), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "scene"):
+            steam.verify_candidate(self.candidate, SHA)
+        self.assertEqual(sealed, (self.candidate / "manifest.json").read_bytes())
 
     def test_staging_rejects_credentials_debug_and_project_material(self):
         for name in (".env", "steam_appid.txt", "upload.log", "private.key", "credentials.json",

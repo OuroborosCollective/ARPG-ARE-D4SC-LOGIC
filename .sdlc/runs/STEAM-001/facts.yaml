@@ -1,0 +1,35 @@
+schema_version: 1
+run_id: STEAM-001
+producer: pm
+revision: 1
+facts:
+  - id: FACT-001
+    subject: playtest.windows_support
+    relation: equals
+    value: true
+    status: approved
+  - id: FACT-002
+    subject: playtest.steam_distribution
+    relation: equals
+    value: true
+    status: approved
+  - id: FACT-003
+    subject: integration.uploader_source
+    relation: equals
+    value: https://github.com/JamesVeug/UnityBuildUploader
+    status: approved
+  - id: FACT-004
+    subject: playtest.steam_setup
+    relation: equals
+    value: true
+    status: approved
+  - id: FACT-005
+    subject: delivery.verified_evidence_required
+    relation: equals
+    value: true
+    status: approved
+  - id: FACT-006
+    subject: integration.preserve_existing_runtime_contracts
+    relation: equals
+    value: true
+    status: approved

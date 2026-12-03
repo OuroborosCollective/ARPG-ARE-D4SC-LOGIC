@@ -95,7 +95,7 @@ namespace AreArpg.EditorTools
             string previousSdk = null, previousUser = null;
             bool previousEnabled = false, previousSkipNumbers = false, previousOpenFolders = false;
             AuthStatus previousLogin = AuthStatus.Unknown;
-            string candidate = null;
+            string candidate = null, attemptDirectory = null;
             Configuration configuration = null;
             UploadTask uploadTask = null;
             Attempt attempt = null;
@@ -113,12 +113,14 @@ namespace AreArpg.EditorTools
                     ? Path.Combine(projectRoot, "Builds", "Windows64", sha) : configuredCandidate);
                 configuration = ReadConfiguration(Environment.GetEnvironmentVariable("ARE_STEAM_CONFIG"), projectRoot, candidate);
                 string manifestHash = HashFile(Path.Combine(candidate, "manifest.json"));
+                attemptDirectory = ReserveAttemptDirectory(candidate, Guid.NewGuid().ToString("N"));
+                Debug.Log("Steam Playtest attempt evidence: " + attemptDirectory);
                 attempt = new Attempt {
                     sourceSha = sha, manifestSha256 = manifestHash, mode = preview ? "preview" : "upload",
                     playtestAppId = configuration.PlaytestAppId, windowsDepotId = configuration.WindowsDepotId,
                     status = "validating-candidate"
                 };
-                WriteAttempt(candidate, attempt);
+                WriteAttempt(attemptDirectory, attempt);
                 await VerifyCandidateAsync(projectRoot, candidate, sha);
 
                 // Uploading an existing player needs no script reload. Keep the wrapper and its final
@@ -151,7 +153,7 @@ namespace AreArpg.EditorTools
                 }
 
                 attempt.status = "checking-steam-login";
-                WriteAttempt(candidate, attempt);
+                WriteAttempt(attemptDirectory, attempt);
                 SteamSDK.InvalidateLoginStatus();
                 if (await SteamSDK.ProbeLoginAsync() != AuthStatus.Authorized)
                     throw new InvalidOperationException("SteamCMD has no verified cached login for the configured build account. Complete Steam Guard authentication on this build host first.");
@@ -170,11 +172,11 @@ namespace AreArpg.EditorTools
                 uploadTask.SetBuildDescription("Ashen Crypt source=" + sha + ";manifest=" + manifestHash);
                 uploadTask.SetDryRun(preview);
                 attempt.status = "transport-running";
-                WriteAttempt(candidate, attempt);
+                WriteAttempt(attemptDirectory, attempt);
                 await uploadTask.StartAsync(false);
 
                 string report = uploadTask.Report == null ? "No transport report was produced." : uploadTask.Report.GetReport();
-                WriteReport(candidate, report, configuration.BuildUsername);
+                WriteReport(attemptDirectory, report, configuration.BuildUsername);
                 attempt.transportReportedSuccess = uploadTask.IsSuccessful && uploadTask.Report != null && uploadTask.Report.Successful;
                 attempt.completionLineObserved = Regex.IsMatch(report, @"\bSuccessfully finished AppID " +
                     configuration.PlaytestAppId.ToString(CultureInfo.InvariantCulture) + @"\b", RegexOptions.CultureInvariant);
@@ -187,7 +189,7 @@ namespace AreArpg.EditorTools
                 await RequireRevisionAsync(projectRoot, sha);
                 attempt.candidateVerifiedAfterTransport = true;
                 attempt.status = "transport-complete-readback-unverified";
-                WriteAttempt(candidate, attempt);
+                WriteAttempt(attemptDirectory, attempt);
                 Debug.Log("Steam Playtest " + (preview ? "preview" : "upload") +
                     " transport completed. Independent Steam readback and Windows client acceptance remain unverified. No branch was promoted.");
             }
@@ -197,9 +199,9 @@ namespace AreArpg.EditorTools
                 {
                     attempt.status = "failed-readback-unverified";
                     attempt.error = Redact(error.Message, configuration?.BuildUsername);
-                    WriteAttempt(candidate, attempt);
+                    WriteAttempt(attemptDirectory, attempt);
                     if (uploadTask?.Report != null)
-                        WriteReport(candidate, uploadTask.Report.GetReport(), configuration?.BuildUsername);
+                        WriteReport(attemptDirectory, uploadTask.Report.GetReport(), configuration?.BuildUsername);
                 }
                 throw;
             }
@@ -248,13 +250,34 @@ namespace AreArpg.EditorTools
             string data = Path.Combine(candidate, "player", "AshenCrypt_Data");
             if (!Directory.Exists(data)) throw new InvalidDataException("Candidate is missing player/AshenCrypt_Data.");
             RejectReparsePoints(data);
-            foreach (string output in new[] { "upload-report.txt", "upload-attempt.json" })
-            {
-                string file = Path.Combine(candidate, output);
-                if (File.Exists(file)) RejectReparsePoints(file);
-                if (Directory.Exists(file)) throw new InvalidDataException("An upload report path is occupied by a directory.");
-            }
             return candidate;
+        }
+
+        /// <summary>Reserve new per-operation evidence without replacing any previous or legacy reports.</summary>
+        public static string ReserveAttemptDirectory(string candidateRoot, string attemptId)
+        {
+            if (!Guid.TryParseExact(attemptId, "N", out Guid id) || attemptId != id.ToString("N"))
+                throw new InvalidDataException("An attempt requires one canonical GUID directory name.");
+            string candidate = ValidateCandidateDirectory(candidateRoot);
+            string attempts = Path.Combine(candidate, "attempts");
+            RejectReparsePoints(attempts);
+            if (File.Exists(attempts)) throw new InvalidDataException("The attempts directory is occupied by a file.");
+            Directory.CreateDirectory(attempts);
+            RejectReparsePoints(attempts);
+            string result = Path.Combine(attempts, attemptId);
+            RejectReparsePoints(result);
+            if (File.Exists(result) || Directory.Exists(result))
+                throw new IOException("Attempt evidence already exists; it must not be reused.");
+
+            Directory.CreateDirectory(result);
+            RejectReparsePoints(result);
+            if (Directory.GetFileSystemEntries(result).Length != 0)
+                throw new IOException("Attempt reservation is not empty.");
+            // CreateNew decides ownership even if concurrent callers both observed no directory.
+            // Keep the reservation; a failed caller must not delete another attempt's evidence.
+            using (new FileStream(Path.Combine(result, "attempt.reservation"), FileMode.CreateNew,
+                FileAccess.Write, FileShare.None)) { }
+            return result;
         }
 
         /// <summary>Strict nonsecret config. Authentication remains in SteamCMD's external credential cache.</summary>
@@ -334,7 +357,7 @@ namespace AreArpg.EditorTools
             var start = new ProcessStartInfo {
                 FileName = executable, WorkingDirectory = workingDirectory,
                 // Unity's Mono versions do not consistently consume ArgumentList. Quote the
-                // Arguments string using the native C argv convention; no shell interprets it.
+                // Arguments string for the editor host's parser; no shell interprets it.
                 Arguments = string.Join(" ", arguments.Select(QuoteProcessArgument)),
                 UseShellExecute = false, CreateNoWindow = true,
                 RedirectStandardOutput = true, RedirectStandardError = true
@@ -362,6 +385,10 @@ namespace AreArpg.EditorTools
         {
             if (argument == null || argument.Any(char.IsControl))
                 throw new InvalidDataException("Process arguments cannot contain control characters.");
+            // Mono's Unix process launcher uses g_shell_parse_argv, whose double-quoted
+            // parser consumes every backslash escape. Windows C argv keeps ordinary ones.
+            if (Application.platform != RuntimePlatform.WindowsEditor)
+                return "\"" + argument.Replace("\\", "\\\\").Replace("\"", "\\\"") + "\"";
             var result = new StringBuilder("\"");
             int slashes = 0;
             foreach (char character in argument)
@@ -417,17 +444,17 @@ namespace AreArpg.EditorTools
 
         private static string Redact(string text, string username) => string.IsNullOrEmpty(username) ? text : text.Replace(username, "<steam-build-user>");
 
-        private static void WriteReport(string candidate, string report, string username)
+        private static void WriteReport(string attemptDirectory, string report, string username)
         {
-            string path = Path.Combine(candidate, "upload-report.txt");
+            string path = Path.Combine(attemptDirectory, "upload-report.txt");
             RejectReparsePoints(path);
             File.WriteAllText(path, Redact(report, username), Utf8);
         }
 
-        private static void WriteAttempt(string candidate, Attempt attempt)
+        private static void WriteAttempt(string attemptDirectory, Attempt attempt)
         {
             attempt.observedAtUtc = DateTime.UtcNow.ToString("O", CultureInfo.InvariantCulture);
-            string path = Path.Combine(candidate, "upload-attempt.json");
+            string path = Path.Combine(attemptDirectory, "upload-attempt.json");
             RejectReparsePoints(path);
             File.WriteAllText(path, JsonUtility.ToJson(attempt, true) + "\n", Utf8);
         }

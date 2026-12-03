@@ -35,8 +35,8 @@ REQUIRED = (
     "AshenCrypt_Data/Managed/AreArpg.Runtime.dll",
     "MonoBleedingEdge/EmbedRuntime/mono-2.0-bdwgc.dll",
 )
-SCENES = ["Assets/Scenes/AshenEntry.unity", "Assets/Scenes/Arena.unity"]
-WILDWOOD = "Assets/PrivateArt/Ressourcenland/Ressourcenland_Wildwood.unity"
+SCENES = ["Assets/Scenes/AshenEntry.unity", "Assets/Scenes/Arena.unity",
+          "Assets/PrivateArt/Ressourcenland/Ressourcenland_Wildwood.unity"]
 FORBIDDEN_SUFFIXES = {".cs", ".unity", ".prefab", ".meta", ".pem", ".key",
                       ".pfx", ".p12", ".keystore", ".jks", ".log", ".pdb",
                       ".mdb", ".zip", ".apk", ".aab", ".vdf"}
@@ -185,11 +185,15 @@ def inspect_candidate(candidate, source_sha):
         raise ValueError("Windows BuildReport schema, revision, version, backend or result mismatch")
     if type(report.get("totalErrors")) is not int or report["totalErrors"] != 0:
         raise ValueError("Windows BuildReport must report zero errors")
-    if report.get("scenes") not in (SCENES, SCENES + [WILDWOOD]):
+    if report.get("scenes") != SCENES:
         raise ValueError("Windows BuildReport has an unexpected scene list")
     lock_hash = report.get("packageLockSha256")
     if not isinstance(lock_hash, str) or re.fullmatch(r"[0-9a-f]{64}", lock_hash) is None:
         raise ValueError("Windows BuildReport has no package-lock SHA256")
+    for key in ("buildInputsSha256", "settingsProjectionReceiptSha256"):
+        value = report.get(key)
+        if not isinstance(value, str) or re.fullmatch(r"[0-9a-f]{64}", value) is None:
+            raise ValueError("Windows BuildReport has no private input provenance: " + key)
     output = report.get("outputPath")
     expected_output = candidate / "player/AshenCrypt.exe"
     if output != "player/AshenCrypt.exe" and output != str(expected_output):
@@ -198,6 +202,8 @@ def inspect_candidate(candidate, source_sha):
         "schema": "ashen.windows-manifest.v1", "sourceSha": source_sha,
         "unityVersion": UNITY_VERSION, "target": "StandaloneWindows64",
         "scriptingBackend": "Mono2x", "packageLockSha256": lock_hash,
+        "buildInputsSha256": report["buildInputsSha256"],
+        "settingsProjectionReceiptSha256": report["settingsProjectionReceiptSha256"],
         "buildReportSha256": sha256_file(report_path),
         "files": player_inventory(candidate / "player"),
         "evidenceKind": "ARTIFACT_BYTES_AND_REPORTED_BUILD_RESULT",

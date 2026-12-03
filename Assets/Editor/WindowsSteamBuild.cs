@@ -19,6 +19,7 @@ namespace AreArpg.EditorTools
         public const string UnityVersion = "6000.6.8f1";
         public const string Executable = "AshenCrypt.exe";
         public const string CandidateVariable = "ARE_WINDOWS_CANDIDATE_DIR";
+        public const string PrivateInputsVariable = "ARE_WINDOWS_PRIVATE_INPUTS";
         private static readonly Regex Commit = new Regex(@"\A[0-9a-f]{40}\z");
 
         [Serializable]
@@ -26,6 +27,7 @@ namespace AreArpg.EditorTools
         {
             public string schema = "ashen.windows-build.v1";
             public string sourceSha, sourceTreeSha, unityVersion, packageLockSha256;
+            public string buildInputsSha256, settingsProjectionReceiptSha256;
             public string target = "StandaloneWindows64", scriptingBackend = "Mono2x";
             public string result, outputPath = "player/AshenCrypt.exe";
             public string companyName, productName;
@@ -54,7 +56,6 @@ namespace AreArpg.EditorTools
             string expected = Environment.GetEnvironmentVariable("ARE_BUILD_SOURCE_SHA");
             if (!string.IsNullOrEmpty(expected) && !string.Equals(expected, sha, StringComparison.Ordinal))
                 throw new InvalidOperationException("ARE_BUILD_SOURCE_SHA differs from the checked-out commit.");
-            RequireCleanSources(root);
 
             // A public source-only checkout is not the provisioned game intended for Steam testers.
             string[] scenes = ArpgBuildTools.EntryBuildScenes();
@@ -66,27 +67,35 @@ namespace AreArpg.EditorTools
 
             string candidate = CandidateDirectory(root, sha, Environment.GetEnvironmentVariable(CandidateVariable));
             ReserveCandidate(candidate);
-            string player = Path.Combine(candidate, "player");
-            Directory.CreateDirectory(player);
-            string lockHash = HashFile(Path.Combine(root, "Packages/packages-lock.json"));
-            BuildReport native = ArpgBuildTools.BuildPlayerPreservingUrpSources(scenes,
-                Path.Combine(player, Executable), BuildTarget.StandaloneWindows64, BuildOptions.DetailedBuildReport);
-            if (native == null) throw new InvalidOperationException("Unity returned no Windows BuildReport.");
-            var report = new Report {
-                sourceSha = sha, sourceTreeSha = Git(root, "rev-parse HEAD^{tree}"),
-                unityVersion = Application.unityVersion, packageLockSha256 = lockHash,
-                companyName = PlayerSettings.companyName, productName = PlayerSettings.productName,
-                scenes = scenes, result = native.summary.result.ToString(),
-                totalErrors = checked((int)native.summary.totalErrors),
-                totalWarnings = checked((int)native.summary.totalWarnings), totalSize = native.summary.totalSize
-            };
-            if (native.summary.result != BuildResult.Succeeded || native.summary.totalErrors != 0)
-                throw new InvalidOperationException("Windows build failed: " + native.summary.result);
-            if (Git(root, "rev-parse HEAD") != sha || HashFile(Path.Combine(root, "Packages/packages-lock.json")) != lockHash)
-                throw new InvalidOperationException("Source or package lock changed during the Windows build.");
-            RequireCleanSources(root);
-            File.WriteAllText(Path.Combine(candidate, "build-report.json"), JsonUtility.ToJson(report, true) + "\n", new UTF8Encoding(false));
-            Debug.Log("Windows candidate built. Seal and verify with scripts/ci/steam_playtest.py before upload: " + candidate);
+            using (var inputs = WindowsBuildInputs.Begin(root, sha, Environment.GetEnvironmentVariable(PrivateInputsVariable)))
+            {
+                string player = Path.Combine(candidate, "player");
+                Directory.CreateDirectory(player);
+                string lockHash = HashFile(Path.Combine(root, "Packages/packages-lock.json"));
+                BuildReport native = ArpgBuildTools.BuildPlayerPreservingUrpSources(scenes,
+                    Path.Combine(player, Executable), BuildTarget.StandaloneWindows64, BuildOptions.DetailedBuildReport);
+                if (native == null) throw new InvalidOperationException("Unity returned no Windows BuildReport.");
+                var report = new Report {
+                    sourceSha = sha, sourceTreeSha = Git(root, "rev-parse HEAD^{tree}"),
+                    unityVersion = Application.unityVersion, packageLockSha256 = lockHash,
+                    companyName = PlayerSettings.companyName, productName = PlayerSettings.productName,
+                    scenes = scenes, result = native.summary.result.ToString(),
+                    totalErrors = checked((int)native.summary.totalErrors),
+                    totalWarnings = checked((int)native.summary.totalWarnings), totalSize = native.summary.totalSize
+                };
+                if (native.summary.result != BuildResult.Succeeded || native.summary.totalErrors != 0)
+                    throw new InvalidOperationException("Windows build failed: " + native.summary.result);
+                if (Git(root, "rev-parse HEAD") != sha || HashFile(Path.Combine(root, "Packages/packages-lock.json")) != lockHash)
+                    throw new InvalidOperationException("Source or package lock changed during the Windows build.");
+                // The input transaction checks every tracked source and the actual declared private
+                // asset/generated-setting bytes again. Only literal Unity settings projections may be restored.
+                inputs.Complete();
+                report.buildInputsSha256 = inputs.InputManifestSha256;
+                report.settingsProjectionReceiptSha256 = inputs.ReceiptSha256;
+                File.WriteAllText(Path.Combine(candidate, "build-report.json"), JsonUtility.ToJson(report, true) + "\n", new UTF8Encoding(false));
+                Debug.Log("Private Windows input provenance: " + inputs.EvidenceDirectory);
+                Debug.Log("Windows candidate built. Seal and verify with scripts/ci/steam_playtest.py before upload: " + candidate);
+            }
         }
 
         public static void ValidateProfile(BuildTarget target, ScriptingImplementation backend, string company, string product)
@@ -130,13 +139,6 @@ namespace AreArpg.EditorTools
             if (File.Exists(candidate) || (Directory.Exists(candidate) && Directory.GetFileSystemEntries(candidate).Length != 0))
                 throw new IOException("Candidate directory must be empty. Preserve the previous candidate and choose a new output directory.");
             Directory.CreateDirectory(candidate);
-        }
-
-        private static void RequireCleanSources(string root)
-        {
-            if (Git(root, "status --porcelain --untracked-files=no").Length != 0 ||
-                Git(root, "ls-files --others --exclude-standard -- Assets Packages ProjectSettings").Length != 0)
-                throw new InvalidOperationException("Commit source changes and resolve generated settings before a revision-bound Windows build. Private ignored art stays local.");
         }
 
         private static string Git(string root, string arguments)
