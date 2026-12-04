@@ -129,6 +129,27 @@ namespace AreArpg.Core
         /// <summary>The longest cooldown a saved world accepts: a legacy creature's 17 ticks after its blow.</summary>
         internal const int LongestSavedCooldown = 17;
         /// <summary>
+        /// The longest cooldown a creature of this role can hold (#223, role creatures in the crypt): its role cooldown
+        /// under combat v1 or its whole swing under combat v2. Legacy creatures keep the 17 above.
+        /// </summary>
+        internal static int LongestSavedCooldownFor(MonsterRole role, int kind)
+        {
+            if (role == MonsterRole.None) return LongestSavedCooldown;
+            return Math.Max(MonsterRoles.AttackCooldownTicks(role),
+                CombatV2Rules.EnemyWindupTicks(role, kind) + 1 + CombatV2Rules.EnemyRecoveryTicks(role, kind));
+        }
+        /// <summary>The longest cooldown any creature can hold; it stays below the companion mark.</summary>
+        internal static int LongestSavedCooldownOfAnyRole
+        {
+            get
+            {
+                int longest = LongestSavedCooldown;
+                foreach (MonsterRole role in Enum.GetValues(typeof(MonsterRole)))
+                    for (int kind = 0; kind <= 3; kind++) longest = Math.Max(longest, LongestSavedCooldownFor(role, kind));
+                return longest;
+            }
+        }
+        /// <summary>
         /// The one number the saved worlds keep for a creature's attack: its cooldown, plus the target mark while a
         /// blow at the companion is announced. Legacy worlds never set the mark, so their saves stay as they were.
         /// </summary>
@@ -141,7 +162,7 @@ namespace AreArpg.Core
         {
             bool atCompanion = saved >= SavedCompanionTarget;
             long cooldown = atCompanion ? saved - SavedCompanionTarget : saved;
-            if (cooldown < 0 || cooldown > LongestSavedCooldown) return false;
+            if (cooldown < 0 || cooldown > LongestSavedCooldownFor(Role, Kind)) return false;
             if (atCompanion && CombatV2Rules.EnemyWindupTicksLeft(Role, Kind, (int)cooldown) == 0) return false;
             AttackCooldownTicks = (int)cooldown; WindupAtCompanion = atCompanion;
             return true;
@@ -811,6 +832,7 @@ namespace AreArpg.Core
             StepCompanion();
             StepRattler();
             StepInvestigation();
+            StepRoomNetwork();
             StepAschbeter();
             if (GameOver) { SaveDungeonPlayer(); SaveWoodlandPlayer(); return; }
 

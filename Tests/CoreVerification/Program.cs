@@ -115,6 +115,7 @@ internal static class Program
             SaveSectionTests.Run(Require);
             RegionNetworkTests.Run(Require);
             DungeonBuilderTests.Run(Require);
+            CryptRoomNetworkTests.Run(Require);
             QuestContentTests.Run(Require);
             MonsterRoleTests.Run(Require);
             MonsterTacticsTests.Run(Require);

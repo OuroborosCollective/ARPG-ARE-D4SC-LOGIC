@@ -65,11 +65,20 @@ namespace AreArpg.Core
     public static class DungeonBuilderV2
     {
         /// <summary>Build the revision-2 room network for one depth. Same seed and depth give the same layout.</summary>
-        public static DungeonBlueprint Build(ulong seed, int depth)
+        public static DungeonBlueprint Build(ulong seed, int depth) { return Build(seed, depth, 8, 5); }
+
+        /// <summary>
+        /// The same network with 7..9 rooms, the size the crypt below the mill can place on its 13 x 13 cell floor
+        /// (issue #223). Same seed and depth give the same layout; the guarantees of <see cref="Build(ulong,int)"/> hold.
+        /// </summary>
+        public static DungeonBlueprint BuildCompact(ulong seed, int depth) { return Build(seed, depth, 7, 3); }
+
+        private static DungeonBlueprint Build(ulong seed, int depth, int minimumRooms, int roomSpan)
         {
             if (depth < 1 || depth > 3) throw new ArgumentOutOfRangeException(nameof(depth));
             var rng = new DeterministicRng(seed ^ ((ulong)depth * 0x9E3779B97F4A7C15UL));
-            int count = 8 + (int)(rng.Next64() % 5UL); // 8..12 rooms: room for entrance, end, key, gate and three special rooms
+            // Build: 8..12 rooms. Compact: 7..9. Room for entrance, end, key, gate and three special rooms either way.
+            int count = minimumRooms + (int)(rng.Next64() % (ulong)roomSpan);
             var b = new DungeonBlueprint
             {
                 Depth = depth,

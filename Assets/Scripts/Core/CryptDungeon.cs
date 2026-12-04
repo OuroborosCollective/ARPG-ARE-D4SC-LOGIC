@@ -37,6 +37,23 @@ namespace AreArpg.Core
             return result;
         }
 
+        /// <summary>
+        /// Room network of the crypt (revision 2, issue #223): the key opens the gate to the north hall, the shrine heals
+        /// once like a small healing draught while the player is hurt, and the trap plates strike after their warning.
+        /// </summary>
+        private void StepRoomNetwork()
+        {
+            if(!InDungeon || GameOver) return;
+            var floor=Progression.Dungeon.Current; var map=floor.Layout;
+            if(map.Revision!=2) return;
+            long touch=FixedMath.Square(CryptDungeonLayout.TouchRadiusMm);
+            if(!floor.KeyTaken && DistanceSquared(PlayerXmm,PlayerZmm,map.KeyXmm,map.KeyZmm)<=touch) floor.KeyTaken=true;
+            if(map.HasShrine && !floor.ShrineUsed && PlayerHealth<MaxPlayerHealth && DistanceSquared(PlayerXmm,PlayerZmm,map.ShrineXmm,map.ShrineZmm)<=touch)
+            { floor.ShrineUsed=true; PlayerHealth=System.Math.Min(MaxPlayerHealth,PlayerHealth+CryptDungeonLayout.ShrineHeal); }
+            if(map.TrapStrikes(CurrentTick) && map.OnTrapPlates(PlayerXmm,PlayerZmm)) ReceiveEnvironmentalDamage(CryptDungeonLayout.TrapDamage);
+            floor.RefreshGate();
+        }
+
         private void SaveDungeonPlayer()
         { if(InDungeon) { Progression.Dungeon.Tick=CurrentTick; SaveInvestigationPlayer(); } }
 
@@ -67,6 +84,8 @@ namespace AreArpg.Core
                 var d=Progression.Dungeon;
                 if(d.Depth==3) return !Progression.Rattler.Creature.IsDead ? "Ebene III: Erkunde die Kammern und besiege den MaulwurfRattler im Nordsaal." :
                     !Progression.Rattler.BrandExamined ? RattlerObjective : "Der Rattler ist besiegt. Sichere deine Beute. Ein neuer Run beginnt nach dem Rueckzug in den Speicher und erneutem Abstieg.";
+                if(!d.Current.Cleared && d.Current.Layout.HasKey && !d.Current.KeyTaken)
+                    return "Ebene "+d.Depth+"/3: Der Nordsaal ist verriegelt. Finde den Schluessel in der Schuetzenkammer; Schrein, Fallenkammer und Schatzkammer liegen am Weg.";
                 if(!d.Current.Cleared) return "Ebene "+d.Depth+"/3: Erkunde die Seitenkammern und besiege die Waechter. Halte nach Truhen mit optionaler Beute Ausschau.";
                 if(LootOnGround) return "Sichere die gefallene Beute, bevor du die Ebene verlaesst.";
                 if(d.Depth==2 && !Progression.Rattler.Active) return "Untersuche den frischen Verband im Nordsaal und oeffne den Riegel zur dritten Ebene.";

@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace AreArpg.Core
 {
     /// <summary>Seeded rooms and orthogonal corridors, revision 1. Core and rendering share integer geometry.</summary>
-    public sealed class CryptDungeonLayout
+    public sealed partial class CryptDungeonLayout
     {
         public const int CellMm=4000, MinCell=-6, MaxCell=6;
         private readonly bool[,] _cells=new bool[13,13];
@@ -70,6 +70,7 @@ namespace AreArpg.Core
         {
             if(x < -25000 || x > 25000 || z < -25000 || z > 25000) return false;
             long r=ArenaSimulation.PlayerRadiusMm;
+            if(HasGate && !GateOpen && (OnGate(x-r,z-r) || OnGate(x+r,z-r) || OnGate(x-r,z+r) || OnGate(x+r,z+r))) return false;
             return Inside(x-r,z-r) && Inside(x+r,z-r) && Inside(x-r,z+r) && Inside(x+r,z+r);
         }
         public bool HasSight(long ax,long az,long bx,long bz)
@@ -119,13 +120,14 @@ namespace AreArpg.Core
         /// <summary>True if both positions lie on the floor in one and the same cell.</summary>
         public bool SameCell(long ax,long az,long bx,long bz) { return Inside(ax,az) && Inside(bx,bz) && CellOf(ax)==CellOf(bx) && CellOf(az)==CellOf(bz); }
         private static readonly int[] StepX={1,-1,0,0}, StepZ={0,0,1,-1};
+        private static bool OnGate(long x,long z) { return x>=-26000 && x<26000 && z>=-26000 && z<26000 && CellOf(x)==GateCellX && CellOf(z)==GateCellZ; }
         private static int CellOf(long v) { return (int)((v+26000)/CellMm)-6; }
         public bool HasChest(int index) { return index>=0 && index<2 && (ChestMask&(1<<index))!=0; }
         public void Chest(int index,out long x,out long z) { x=_chests[index].x; z=_chests[index].z; }
         public MonsterState Monster(int index)
         {
             var m=_spawns[index];
-            return new MonsterState {Id=m.Id,Kind=m.Kind,Xmm=m.Xmm,Zmm=m.Zmm,PreviousXmm=m.Xmm,PreviousZmm=m.Zmm,Health=m.Health,MaxHealth=m.MaxHealth};
+            return new MonsterState {Id=m.Id,Kind=m.Kind,Family=m.Family,Role=m.Role,Xmm=m.Xmm,Zmm=m.Zmm,PreviousXmm=m.Xmm,PreviousZmm=m.Zmm,Health=m.Health,MaxHealth=m.MaxHealth};
         }
     }
 }
