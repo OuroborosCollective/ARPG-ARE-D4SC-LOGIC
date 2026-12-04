@@ -43,7 +43,7 @@ namespace AshenCrypt.WorldForge.EditorTools
 
         internal sealed class CloudImportPlan
         {
-            public string Bundle, Name, ManifestSha, Project;
+            public string Bundle, Name, ManifestSha, Project, DirectorRoot;
             public CloudImportFile[] Files;
         }
 
@@ -78,19 +78,27 @@ namespace AshenCrypt.WorldForge.EditorTools
             catch (DirectoryNotFoundException) { return null; }
         }
 
-        private static void RejectCloudLinks(string fullPath)
+        private static bool SameCloudPath(string left, string right) =>
+            string.Equals(Path.GetFullPath(left), Path.GetFullPath(right),
+                Path.DirectorySeparatorChar == '\\' ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
+
+        private static void RejectCloudLinks(string fullPath, string trustedRoot)
         {
-            for (string part = fullPath; !string.IsNullOrEmpty(part); part = Path.GetDirectoryName(part))
+            for (string part = Path.GetFullPath(fullPath); part != null; part = Path.GetDirectoryName(part))
+            {
                 if ((CloudAttributes(part) & FileAttributes.ReparsePoint) == FileAttributes.ReparsePoint)
                     throw new IOException("Symbolischer Link im Cloud-Eingang: " + part);
+                if (SameCloudPath(part, trustedRoot)) return;
+            }
+            throw new InvalidDataException("Pfad außerhalb des Cloud-Vertrauensbereichs: " + fullPath);
         }
 
-        private static string RequireCloudChild(string root, string path)
+        private static string RequireCloudChild(string trustedRoot, string root, string path)
         {
             if (string.IsNullOrEmpty(path) || !Path.IsPathRooted(path) || path != Path.GetFullPath(path) ||
                 Path.GetDirectoryName(path) != Path.GetFullPath(root))
                 throw new InvalidDataException("Der Director lieferte einen Pfad außerhalb seines Cloud-Katalogs.");
-            RejectCloudLinks(path);
+            RejectCloudLinks(path, trustedRoot);
             return path;
         }
 
@@ -100,9 +108,9 @@ namespace AshenCrypt.WorldForge.EditorTools
             return BitConverter.ToString(sha.ComputeHash(source)).Replace("-", "").ToLowerInvariant();
         }
 
-        private static byte[] ReadCloudBytes(string path, int maxBytes)
+        private static byte[] ReadCloudBytes(string trustedRoot, string path, int maxBytes)
         {
-            RejectCloudLinks(path);
+            RejectCloudLinks(path, trustedRoot);
             using var file = File.OpenRead(path);
             if (file.Length <= 0 || file.Length > maxBytes) throw new InvalidDataException("Unzulässige Cloud-Dateigröße: " + path);
             var bytes = new byte[(int)file.Length];
@@ -117,10 +125,10 @@ namespace AshenCrypt.WorldForge.EditorTools
             return bytes;
         }
 
-        private static byte[] ReadCloudBytes(string path, int maxBytes, string expectedHash)
+        private static byte[] ReadCloudBytes(string trustedRoot, string path, int maxBytes, string expectedHash)
         {
             if (!IsCloudHex(expectedHash, 64)) throw new InvalidDataException("Cloud-SHA-256 fehlt oder ist ungültig.");
-            byte[] bytes = ReadCloudBytes(path, maxBytes);
+            byte[] bytes = ReadCloudBytes(trustedRoot, path, maxBytes);
             using var buffer = new MemoryStream(bytes, false);
             if (CloudHash(buffer) != expectedHash)
                 throw new InvalidDataException("Cloud-SHA-256 stimmt nicht: " + path);
@@ -129,17 +137,17 @@ namespace AshenCrypt.WorldForge.EditorTools
 
         private static byte[] ReadCloudPreview(string directorHome, JObject response)
         {
-            string path = RequireCloudChild(Path.Combine(directorHome, "asset-catalog", "previews"), CloudString(response, "previewPath"));
+            string path = RequireCloudChild(directorHome, Path.Combine(directorHome, "asset-catalog", "previews"), CloudString(response, "previewPath"));
             if (Path.GetExtension(path) != ".png" && Path.GetExtension(path) != ".jpg" && Path.GetExtension(path) != ".jpeg")
                 throw new InvalidDataException("Unbekanntes Format für die Cloud-Vorschau.");
-            return ReadCloudBytes(path, 6 * 1024 * 1024, CloudString(response, "sha256"));
+            return ReadCloudBytes(directorHome, path, 6 * 1024 * 1024, CloudString(response, "sha256"));
         }
 
         private static string CloudFilePath(string folder, string relative) => Path.Combine(folder, "source", relative);
 
-        private static void VerifyCloudFile(string path, CloudImportFile expected)
+        private static void VerifyCloudFile(string trustedRoot, string path, CloudImportFile expected)
         {
-            RejectCloudLinks(path);
+            RejectCloudLinks(path, trustedRoot);
             using var stream = File.OpenRead(path);
             if (stream.Length != expected.Bytes || CloudHash(stream) != expected.Sha)
                 throw new InvalidDataException("Dateigröße oder SHA-256 weicht vom Cloud-Beleg ab: " + expected.Path);
@@ -188,7 +196,7 @@ namespace AshenCrypt.WorldForge.EditorTools
         internal static CloudImportPlan ReadCloudImport(string directorHome, JObject stage, JObject selection, CancellationToken token)
         {
             RequireCloudSelection(stage, selection);
-            string bundle = RequireCloudChild(Path.Combine(directorHome, "asset-catalog", "staged"), CloudString(stage, "bundlePath"));
+            string bundle = RequireCloudChild(directorHome, Path.Combine(directorHome, "asset-catalog", "staged"), CloudString(stage, "bundlePath"));
             string bundleName = Path.GetFileName(bundle);
             string assetId = CloudString(stage, "assetId");
             string version = CloudString(stage, "version");
@@ -198,7 +206,7 @@ namespace AshenCrypt.WorldForge.EditorTools
 
             string manifestSha = CloudString(stage, "manifestSha256");
             var manifest = ReadCloudJson(new UTF8Encoding(false, true).GetString(
-                ReadCloudBytes(Path.Combine(bundle, "manifest.json"), CloudManifestLimit, manifestSha)));
+                ReadCloudBytes(directorHome, Path.Combine(bundle, "manifest.json"), CloudManifestLimit, manifestSha)));
             RequireCloudSelection(manifest, selection);
             if (CloudString(manifest, "schema") != CloudSchema || !IsCloudUuid(CloudString(manifest, "projectId")) ||
                 manifest.Properties().Any(field => !JToken.DeepEquals(field.Value, stage[field.Name])) ||
@@ -228,7 +236,7 @@ namespace AshenCrypt.WorldForge.EditorTools
                 if (total > CloudBundleLimit) throw new InvalidDataException("Cloud-Paket überschreitet die Importgröße.");
                 var file = new CloudImportFile { Path = relative, Sha = sha, Bytes = bytes, Selected = sourceId == assetId && sourceVersion == version };
                 string path = CloudFilePath(bundle, relative);
-                VerifyCloudFile(path, file);
+                VerifyCloudFile(directorHome, path, file);
                 if (assetPath != relative)
                 {
                     file.Guid = ReadCloudMetaGuid(path);
@@ -251,7 +259,7 @@ namespace AshenCrypt.WorldForge.EditorTools
                 throw new InvalidDataException("Dateisumme oder Auswahl im Cloud-Quellbeleg ist unvollständig.");
             return new CloudImportPlan
             {
-                Bundle = bundle, Name = bundleName, ManifestSha = manifestSha,
+                DirectorRoot = directorHome, Bundle = bundle, Name = bundleName, ManifestSha = manifestSha,
                 Project = CloudString(manifest, "projectId"), Files = files.Values.ToArray()
             };
         }
@@ -275,11 +283,11 @@ namespace AshenCrypt.WorldForge.EditorTools
         private static string AbsoluteCloudProjectPath(string assetsPath, string projectPath) =>
             Path.Combine(assetsPath, projectPath.Substring("Assets/".Length));
 
-        private static JObject ReadCloudImportReceipt(string folder)
+        private static JObject ReadCloudImportReceipt(string trustedRoot, string folder)
         {
             string path = Path.Combine(folder, UnityImportReceipt);
             if (!CloudAttributes(path).HasValue) return null;
-            var receipt = ReadCloudJson(Encoding.UTF8.GetString(ReadCloudBytes(path, CloudManifestLimit)));
+            var receipt = ReadCloudJson(Encoding.UTF8.GetString(ReadCloudBytes(trustedRoot, path, CloudManifestLimit)));
             if (CloudString(receipt, "schema") != UnityImportSchema || !IsCloudHex(CloudString(receipt, "manifestSha256"), 64) ||
                 !(receipt["metadata"] is JArray metadata) || metadata.Count > 400)
                 throw new InvalidDataException("Ungültiger lokaler Cloud-Importbeleg: " + path);
@@ -299,9 +307,9 @@ namespace AshenCrypt.WorldForge.EditorTools
             return nativeSha;
         }
 
-        private static string VerifyCloudMeta(string path, CloudImportFile meta, string expectedSha = null)
+        private static string VerifyCloudMeta(string trustedRoot, string path, CloudImportFile meta, string expectedSha = null)
         {
-            RejectCloudLinks(path);
+            RejectCloudLinks(path, trustedRoot);
             if (ReadCloudMetaGuid(path) != meta.Guid)
                 throw new InvalidDataException("Unity-Metadatei hat eine andere GUID: " + path);
             using var stream = File.OpenRead(path);
@@ -326,10 +334,10 @@ namespace AshenCrypt.WorldForge.EditorTools
                 throw new IOException("Vorhandene Unity-GUID hat keinen gültigen Cloud-Importpfad: " + indexedPath);
 
             string folder = AbsoluteCloudProjectPath(assetsPath, prefix + previousName);
-            var receipt = ReadCloudImportReceipt(folder);
+            var receipt = ReadCloudImportReceipt(assetsPath, folder);
             string ownerSha = CloudString(receipt, "manifestSha256");
             string manifestPath = Path.Combine(folder, "manifest.json");
-            var bytes = receipt == null ? ReadCloudBytes(manifestPath, CloudManifestLimit) : ReadCloudBytes(manifestPath, CloudManifestLimit, ownerSha);
+            var bytes = receipt == null ? ReadCloudBytes(assetsPath, manifestPath, CloudManifestLimit) : ReadCloudBytes(assetsPath, manifestPath, CloudManifestLimit, ownerSha);
             var manifest = ReadCloudJson(Encoding.UTF8.GetString(bytes));
             var files = manifest["files"] as JArray;
             if (CloudString(manifest, "schema") != CloudSchema || CloudString(manifest, "projectId") != plan.Project ||
@@ -341,8 +349,8 @@ namespace AshenCrypt.WorldForge.EditorTools
                 CloudString(row, "path") == file.Path && CloudString(row, "sha256") == file.Sha && CloudInteger(row, "bytes") == file.Bytes);
 
             string physicalPath = AbsoluteCloudProjectPath(assetsPath, indexedPath);
-            VerifyCloudFile(physicalPath, source);
-            VerifyCloudMeta(physicalPath + ".meta", meta, RecordedCloudMetaHash(receipt, ownerSha, meta, indexedPath));
+            VerifyCloudFile(assetsPath, physicalPath, source);
+            VerifyCloudMeta(assetsPath, physicalPath + ".meta", meta, RecordedCloudMetaHash(receipt, ownerSha, meta, indexedPath));
         }
 
         private static Dictionary<string, string> FindCloudReuse(CloudImportPlan plan, string assetsPath, string assetFolder)
@@ -372,7 +380,7 @@ namespace AshenCrypt.WorldForge.EditorTools
             foreach (var meta in CloudProjectMetaFiles(assetsPath))
             {
                 string guid = ReadCloudMetaGuid(meta);
-                if (guid != null && expected.TryGetValue(guid, out string path) && meta != path)
+                if (guid != null && expected.TryGetValue(guid, out string path) && !SameCloudPath(meta, path))
                     throw new IOException("Vorhandene Unity-Metadatei belegt dieselbe GUID: " + meta);
             }
             return reuse;
@@ -381,10 +389,10 @@ namespace AshenCrypt.WorldForge.EditorTools
         private static string CloudProjectedPath(string assetFolder, Dictionary<string, string> reuse, string relative) =>
             reuse.TryGetValue(relative, out string indexedPath) ? indexedPath : assetFolder + "/source/" + relative;
 
-        private static void VerifyCloudImportTree(CloudImportPlan plan, string folder, string assetFolder,
+        private static void VerifyCloudImportTree(string assetsPath, CloudImportPlan plan, string folder, string assetFolder,
             Dictionary<string, string> reuse, JObject receipt, bool exactSource)
         {
-            ReadCloudBytes(Path.Combine(folder, "manifest.json"), CloudManifestLimit, plan.ManifestSha);
+            ReadCloudBytes(assetsPath, Path.Combine(folder, "manifest.json"), CloudManifestLimit, plan.ManifestSha);
             foreach (var file in plan.Files)
             {
                 string path = CloudFilePath(folder, file.Path);
@@ -394,8 +402,8 @@ namespace AshenCrypt.WorldForge.EditorTools
                         throw new IOException("Gemeinsam verwendete Cloud-Datei ist im Ziel doppelt vorhanden: " + file.Path);
                     continue;
                 }
-                if (file.Guid == null || exactSource) VerifyCloudFile(path, file);
-                else VerifyCloudMeta(path, file, RecordedCloudMetaHash(receipt, plan.ManifestSha, file,
+                if (file.Guid == null || exactSource) VerifyCloudFile(assetsPath, path, file);
+                else VerifyCloudMeta(assetsPath, path, file, RecordedCloudMetaHash(receipt, plan.ManifestSha, file,
                     assetFolder + "/source/" + file.Path.Substring(0, file.Path.Length - 5)));
             }
         }
@@ -420,10 +428,10 @@ namespace AshenCrypt.WorldForge.EditorTools
             string root = Path.Combine(assetsPath, "PrivateArt", "CloudCatalog");
             string destination = Path.Combine(root, plan.Name);
             string assetFolder = CloudAssetRoot + "/" + plan.Name;
-            RejectCloudLinks(destination);
-            RejectCloudLinks(destination + ".meta");
-            RejectCloudLinks(root + ".meta");
-            RejectCloudLinks(Path.GetDirectoryName(root) + ".meta");
+            RejectCloudLinks(destination, assetsPath);
+            RejectCloudLinks(destination + ".meta", assetsPath);
+            RejectCloudLinks(root + ".meta", assetsPath);
+            RejectCloudLinks(Path.GetDirectoryName(root) + ".meta", assetsPath);
             bool existed = Directory.Exists(destination);
             if (!existed && (CloudAttributes(destination).HasValue || CloudAttributes(destination + ".meta").HasValue))
                 throw new IOException("Der private Cloud-Zielpfad oder seine Metadatei ist bereits belegt.");
@@ -434,10 +442,10 @@ namespace AshenCrypt.WorldForge.EditorTools
             try
             {
                 var reuse = FindCloudReuse(plan, assetsPath, assetFolder);
-                var receipt = existed ? ReadCloudImportReceipt(destination) : null;
+                var receipt = existed ? ReadCloudImportReceipt(assetsPath, destination) : null;
                 if (existed)
                 {
-                    VerifyCloudImportTree(plan, destination, assetFolder, reuse, receipt, false);
+                    VerifyCloudImportTree(assetsPath, plan, destination, assetFolder, reuse, receipt, false);
                 }
                 else
                 {
@@ -445,27 +453,27 @@ namespace AshenCrypt.WorldForge.EditorTools
                     pending = Path.Combine(root, Guid.NewGuid().ToString("N") + "~");
                     Directory.CreateDirectory(pending);
                     string manifest = Path.Combine(plan.Bundle, "manifest.json");
-                    RejectCloudLinks(manifest);
+                    RejectCloudLinks(manifest, plan.DirectorRoot);
                     File.Copy(manifest, Path.Combine(pending, "manifest.json"));
                     foreach (var file in plan.Files)
                     {
                         if (reuse.ContainsKey(file.Path)) continue;
                         string target = CloudFilePath(pending, file.Path);
                         string source = CloudFilePath(plan.Bundle, file.Path);
-                        RejectCloudLinks(source);
+                        RejectCloudLinks(source, plan.DirectorRoot);
                         Directory.CreateDirectory(Path.GetDirectoryName(target));
                         File.Copy(source, target);
                     }
-                    VerifyCloudImportTree(plan, pending, assetFolder, reuse, null, true);
+                    VerifyCloudImportTree(assetsPath, plan, pending, assetFolder, reuse, null, true);
                     if (CloudAttributes(destination + ".meta").HasValue) throw new IOException("Eine Unity-Metadatei belegt inzwischen das Cloud-Importziel.");
                     Directory.Move(pending, destination);
                     moved = true;
                 }
 
                 AssetDatabase.ImportAsset(assetFolder, ImportAssetOptions.ForceSynchronousImport | ImportAssetOptions.ImportRecursive);
-                ReadCloudBytes(Path.Combine(destination, "manifest.json"), CloudManifestLimit, plan.ManifestSha);
+                ReadCloudBytes(assetsPath, Path.Combine(destination, "manifest.json"), CloudManifestLimit, plan.ManifestSha);
                 foreach (var file in plan.Files.Where(file => file.Guid == null))
-                    VerifyCloudFile(AbsoluteCloudProjectPath(assetsPath, CloudProjectedPath(assetFolder, reuse, file.Path)), file);
+                    VerifyCloudFile(assetsPath, AbsoluteCloudProjectPath(assetsPath, CloudProjectedPath(assetFolder, reuse, file.Path)), file);
                 var metadata = new JArray();
                 foreach (var meta in plan.Files.Where(file => file.Guid != null))
                 {
@@ -473,7 +481,7 @@ namespace AshenCrypt.WorldForge.EditorTools
                     if (AssetDatabase.AssetPathToGUID(path) != meta.Guid || AssetDatabase.GUIDToAssetPath(meta.Guid) != path)
                         throw new IOException("Unity registrierte die Cloud-GUID nicht am erwarteten Pfad: " + path);
                     // Track the actual Unity metadata independently from the already verified source bytes.
-                    string nativeSha = VerifyCloudMeta(AbsoluteCloudProjectPath(assetsPath, path + ".meta"), meta,
+                    string nativeSha = VerifyCloudMeta(assetsPath, AbsoluteCloudProjectPath(assetsPath, path + ".meta"), meta,
                         receipt == null ? null : RecordedCloudMetaHash(receipt, plan.ManifestSha, meta, path));
                     metadata.Add(new JObject
                     {
