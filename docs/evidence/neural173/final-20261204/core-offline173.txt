@@ -1,0 +1,21 @@
+PASS offline173-nearest-half-ties-away-plus-minus-05-15
+PASS offline173-extreme-raw-product-and-checked-rounding
+PASS offline173-repeated-integer-fit-same-network-bytes
+PASS offline173-dense-matrix-canonical-feature-order
+PASS offline173-output-action-order-and-bias
+PASS offline173-residual-clamped-and-valid
+PASS offline173-hard-legal-mask-precedes-network
+PASS offline173-new-immutable-artifact-not-registered
+PASS offline173-candidate-cannot-override-illegal-action
+PASS offline173-empty-unobserved-data-rejected
+PASS offline173-out-of-range-input-rejected
+PASS offline173-unobserved-zero-effect-not-labeled
+PASS offline173-unsupported-hidden-dimensions-rejected
+PASS offline173-out-of-range-parameters-rejected-no-truncation
+PASS offline173-native-network-round-half-up-at-both-layers
+PASS offline173-native-network-round-minus-one-point-five-away
+PASS offline173-native-hidden-and-output-are-clamped-at-upper-bound
+PASS offline173-extreme-rest-still-masked-under-hard-ban
+PASS offline173-wrong-dense-matrix-dimensions-rejected
+PASS offline173-measured-only-actual-action-loss-three-baselines
+ALL PASS: 26137 deterministic core assertions

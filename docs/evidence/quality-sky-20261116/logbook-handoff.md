@@ -770,3 +770,11 @@ Stand 2026-12-03. Eingang `c665150a922fe0ac9b907f7f386f045b51f53d53`. Ausgeführ
 ## Katalogprüfung am 4. Dezember 2026
 
 2026-12-04 [PR #215 · Arelogic-Katalog] Der öffentliche Stand `bee46410` integriert den Katalog in Director und World Forge. Die fünf Katalogtests bestanden im unabhängigen Lauf. Beide neuen Editor-Dateien und beide Python-Worker stimmen bytegenau mit den dokumentierten SHA-256-Werten überein. [Core-CI](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/47227561782) bestanden, lizenzierter Unity-Smoke übersprungen. Der private Welttransfer liegt außerhalb dieses PR.
+
+## Offline-Controller, Issue #173, am 4. Dezember 2026
+
+Die Abschlussbelege für den Offline-Kandidaten liefen auf dem veröffentlichten Main `f99fe0b87bbe918e4b48301818305b7bcb69e26b`. Der H2-Kandidat entstand in zwei getrennten Prozessen byte-identisch, SHA-256 `dccd4db2b5f76d9df39000eea8d66b67460d8ea6e00de7c838788d1eb2916e8f`. Der Readback mit frischem Replay bestand. Ein falscher Hash, ein manipuliertes und neu gehashtes Gewicht und eine fremde Revision wurden abgelehnt. Die Fehlerwerte entsprechen dem Pilot: Auf der Validierung liegt das Netz mit 3406 hinter der kalibrierten Utility mit 0. Der Kandidat bleibt abgelehnt, nicht registriert und inaktiv. Noedify bleibt No-Go.
+
+Ausgeführt: 26.137 Core-Assertions, davon 20 `offline173`-Prüfungen, das historische Guard-Experiment mit 1.722/1.722 Admissions, 86 Director- und 73 Preflight-Tests. [Belege und Prüfsummen](../neural173/final-20261204/README.md).
+
+Grenzen: kein Unity-, APK- oder Gerätelauf; die Zeitmessung gilt nur für den VPS-Prozess. Der Nachtrag im DOCX-Logbuch und im privaten Evidenz-Logbuch steht aus.

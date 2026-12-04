@@ -31,3 +31,5 @@ These are sums of absolute **local recovery-magnitude** residuals measured in th
 | Determinism / safe activation | Existing Runtime | Explicit separate gate required | Byte reproducible offline export, **inactive** | Unverified and inactive |
 
 Exact current source SHA, full candidate file SHA, repeated independent verifier receipts, measured CPU/GC and all test counts must be finalized only after publishing this source to GitHub and rerunning on that committed SHA; earlier exploratory numbers are evidence of an uncommitted pilot, **not an immutable release**. Preserve all original RED/environment failures. Historical Guard research must be separately rerun; the 1722 finite admission cases neither prove neural superiority nor represent physical NPC training actions. Also no native Unity 6 or device run is inferred from real .NET tests. Links to the final receipts and independent readback are added as a distinct later file/commit when available.
+
+Final receipts on the published source `f99fe0b8`: [final-20261204](final-20261204/README.md).
