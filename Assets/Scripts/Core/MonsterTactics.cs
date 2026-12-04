@@ -137,8 +137,9 @@ namespace AreArpg.Core
         }
 
         /// <summary>
-        /// Out of sight in the crypt, a role creature follows the player round walls when the floor path is at most
-        /// PursuitCells long. Returns true if it moved.
+        /// Out of sight in the crypt, a role creature that last chose to attack follows the player round walls when the
+        /// floor path is at most PursuitCells long; a creature that never engaged the player does not track it through
+        /// walls. An archer cannot pace here: its retreat never gives up the line of sight. Returns true if it moved.
         /// </summary>
         private bool PursueOutOfSight(MonsterState enemy)
         {
@@ -146,10 +147,6 @@ namespace AreArpg.Core
             // A creature whose mind last chose to wait or to flee is not dragged after the player (review of PR #222).
             // Without the forge there is no mind and the creature follows.
             if (enemy.Mind != null && enemy.Mind.DecisionState.Action != AshenCrypt.MemoryForge.ForgeAction.Attack) return false;
-            // An archer within its reach needs no closer approach; out of sight it holds instead of pacing between a
-            // wall corner and its retreat (review of PR #222).
-            if (enemy.Role == MonsterRole.Ranged &&
-                DistanceSquared(enemy.Xmm, enemy.Zmm, PlayerXmm, PlayerZmm) <= FixedMath.Square(MonsterRoles.AttackRangeMm(MonsterRole.Ranged))) return false;
             var layout = Progression.Dungeon.Current.Layout;
             long speed = CombatV2Rules.EnemyChaseSpeedMmPerTick(enemy.Role, enemy.Family, enemy.Kind);
             // In the player's own cell only a wall corner blocks the line: step straight in instead of idling.

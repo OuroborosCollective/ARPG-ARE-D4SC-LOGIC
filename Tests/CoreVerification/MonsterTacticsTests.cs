@@ -139,6 +139,9 @@ internal static class MonsterTacticsTests
         require(PursuitInCrypt(MonsterRole.Swarm, out bool found) && found, "tactics-crypt-role-creature-follows-round-walls");
         require(!PursuitInCrypt(MonsterRole.None, out found) && found, "tactics-crypt-legacy-creature-does-not-follow-out-of-sight");
         require(!PursuitInCrypt(MonsterRole.Swarm, out found, v2: false) && found, "tactics-crypt-combat-v1-role-creature-does-not-follow");
+        // CodeRabbit on PR #222: a hidden archer inside its reach follows the bounded path too, instead of holding.
+        require(PursuitInCrypt(MonsterRole.Ranged, out found, maxDistanceMm: MonsterRoles.AttackRangeMm(MonsterRole.Ranged)) && found,
+            "tactics-crypt-hidden-archer-in-reach-follows-round-walls");
 
         // Review of PR #222, three reproduced stalls of the out-of-sight pursuit.
         // An archer retreating round a wall corner must not pace between retreat and pursuit for ever.
@@ -176,7 +179,7 @@ internal static class MonsterTacticsTests
     }
 
     /// <summary>Place one creature on a floor cell two or three steps from the player without sight; true if it moved.</summary>
-    private static bool PursuitInCrypt(MonsterRole role, out bool found, bool v2 = true)
+    private static bool PursuitInCrypt(MonsterRole role, out bool found, bool v2 = true, long maxDistanceMm = long.MaxValue)
     {
         found = false;
         var w = CryptDungeonTests.Enter();
@@ -191,7 +194,7 @@ internal static class MonsterTacticsTests
                     {
                         long pxm = px * (long)CryptDungeonLayout.CellMm, pzm = pz * (long)CryptDungeonLayout.CellMm;
                         long cx = x * (long)CryptDungeonLayout.CellMm, cz = z * (long)CryptDungeonLayout.CellMm;
-                        if (Math.Abs(x - px) + Math.Abs(z - pz) < 2 || !layout.CanStand(pxm, pzm) || !layout.CanStand(cx, cz) ||
+                        if (Math.Abs(x - px) + Math.Abs(z - pz) < 2 || Distance(cx, cz, pxm, pzm) > maxDistanceMm || !layout.CanStand(pxm, pzm) || !layout.CanStand(cx, cz) ||
                             layout.HasSight(cx, cz, pxm, pzm) || !layout.PathStep(cx, cz, pxm, pzm, MonsterTactics.PursuitCells, out _, out _)) continue;
                         found = true;
                         SetPlayer(w, pxm, pzm);
