@@ -531,8 +531,25 @@ def execute(config_path, args):
     fail("UNKNOWN_CLOUD_CATALOG_ACTION")
 
 
+def bind_director_lifetime(parent_pid):
+    # The catalog runs on the Linux Director host. The kernel also releases
+    # the worker's file locks when the Director is killed during a transfer.
+    import ctypes
+    import signal
+
+    pr_set_pdeathsig = 1
+    libc = ctypes.CDLL(None, use_errno=True)
+    if libc.prctl(pr_set_pdeathsig, signal.SIGKILL, 0, 0, 0) != 0:
+        raise OSError(ctypes.get_errno(), "cannot bind catalog worker lifetime")
+    if os.getppid() != parent_pid:
+        # The Director may already have exited before prctl was installed.
+        sys.exit(1)
+
+
 def main():
     try:
+        if len(sys.argv) == 3:
+            bind_director_lifetime(int(sys.argv[2]))
         args = json.load(sys.stdin)
         data = execute(Path(sys.argv[1]), args)
         result = {"ok": True, "action": "asset_catalog", "data": data}

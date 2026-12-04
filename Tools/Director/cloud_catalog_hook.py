@@ -1,6 +1,7 @@
 """Register the catalog in the installed Director's existing stdio MCP adapter."""
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -54,7 +55,7 @@ def call(args):
         return blocked("CLOUD_CATALOG_NOT_CONFIGURED")
     try:
         runtime = json.loads(config.read_bytes())["python"]
-        completed = subprocess.run([runtime, str(root / "scripts" / "cloud_catalog.py"), str(config)],
+        completed = subprocess.run([runtime, str(root / "scripts" / "cloud_catalog.py"), str(config), str(os.getpid())],
                                    input=json.dumps(args), capture_output=True, text=True, check=True,
                                    timeout={"refresh": 900, "stage": 180}.get(args["action"], 45))
         if len(completed.stdout) > 1024 * 1024:

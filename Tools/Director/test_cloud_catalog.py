@@ -1,6 +1,10 @@
 """Offline contract fixtures. The installed Director is verified separately with real Cloud assets."""
 
 import json
+import os
+import select
+import subprocess
+import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -22,6 +26,32 @@ WOOD = {
 
 
 class CatalogTests(unittest.TestCase):
+    @unittest.skipUnless(sys.platform == "linux", "the catalog service runs on Linux")
+    def test_worker_stops_when_its_director_exits(self):
+        # Keep worker stdin open in this test so EOF cannot end the worker.
+        worker = str(Path(__file__).with_name("cloud_catalog.py").resolve())
+        parent_code = (
+            "import os, subprocess, sys\n"
+            "child = subprocess.Popen([sys.executable, sys.argv[1], 'unused', str(os.getpid())])\n"
+            "print(child.pid, flush=True)\n"
+            "sys.stdin.readline()\n"
+        )
+        with subprocess.Popen([sys.executable, "-c", parent_code, worker],
+                              stdin=subprocess.PIPE, stdout=subprocess.PIPE) as parent:
+            pid = int(parent.stdout.readline())
+            try:
+                parent.kill()
+                parent.wait(timeout=3)
+                # The worker inherited stdout. Its exit closes the final writer.
+                ready, _, _ = select.select([parent.stdout], [], [], 3)
+                self.assertTrue(ready, "worker survived its director")
+                self.assertEqual(parent.stdout.read(), b"")
+            finally:
+                try:
+                    os.kill(pid, 9)
+                except ProcessLookupError:
+                    pass
+
     def test_index_preserves_provenance_without_exposing_preview_credentials(self):
         value = record(WOOD)
         self.assertEqual(value["packageFolder"], "SomePack")
