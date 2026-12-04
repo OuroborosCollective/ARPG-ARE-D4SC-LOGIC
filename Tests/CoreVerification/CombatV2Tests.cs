@@ -181,7 +181,7 @@ public static class CombatV2Tests
             check(world.ActivateSkill(slot).Activated && world.CurrentTick == ended && world.ActionSequence == 2,
                 "haste-next-real-action-at-effective-end-" + sample.Item1 + "-" + slot);
         }
-        check(CombatV2Rules.Revision == 3, "haste-action-rule-revision-is-explicit"); // 3 since the enemy table of issue #127
+        check(CombatV2Rules.Revision == 4, "haste-action-rule-revision-is-explicit"); // 3 since the enemy table of issue #127, 4 since the role tactics
     }
 
     private static void HasteKeepsTwoTickRecoveryInputs(Action<bool, string> check)
@@ -1051,7 +1051,7 @@ public static class CombatV2Tests
         legacy.Step();
         check(oldBefore - old.Xmm == ArenaSimulation.MonsterSpeedMmPerTick, "combat-v2-legacy-ghoul-keeps-260-mm-per-tick");
         // New enemy rules change v2 replay hashes, so the rule revision is raised with them.
-        check(CombatV2Rules.Revision == 3, "combat-v2-enemy-table-rule-revision-is-three");
+        check(CombatV2Rules.Revision >= 3, "combat-v2-enemy-table-rule-revision-is-at-least-three");
 
         // Every row of the issue's table: chase speed, windup and recovery ticks, and at least five warning ticks.
         EnemyTableRow(check, "ghoul", () => LegacyCreature(0), 1000, 320, 5, 11);
@@ -1586,6 +1586,10 @@ public static class CombatV2Tests
         near.Monsters.Clear();
         var m = make();
         m.Xmm = near.PlayerXmm + reach; m.Zmm = near.PlayerZmm; m.AttackCooldownTicks = 0;
+        // Role tactics (#221) decide where and when a role creature strikes; the table values are read where the
+        // tactic strikes at once: a shield bearer in the player's front, an elite on its patience tick.
+        if (m.Role == MonsterRole.Shield) { m.Xmm = near.PlayerXmm; m.Zmm = near.PlayerZmm + reach; }
+        if (m.Role == MonsterRole.Elite) m.Id = MonsterTactics.ElitePatienceTicks - 1;
         near.Monsters.Add(m);
         near.Step();
         check(m.BossWindupTicks == windup, "combat-v2-table-windup-" + name);

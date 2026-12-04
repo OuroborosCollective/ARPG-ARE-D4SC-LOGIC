@@ -80,6 +80,46 @@ namespace AreArpg.Core
             for(long i=0;i<=steps;i++) if(!CanStand(ax+(bx-ax)*i/steps,az+(bz-az)*i/steps)) return false;
             return true;
         }
+        /// <summary>
+        /// Centre of the next floor cell on a shortest path from one position toward another, if the target cell is at
+        /// most maxCells steps away. False in the same cell, beyond the limit or without a path. Neighbours are tried in
+        /// a fixed order (+x, -x, +z, -z), so equal paths always resolve the same way. Used by the role tactics (#221).
+        /// </summary>
+        public bool PathStep(long fromX,long fromZ,long toX,long toZ,int maxCells,out long stepX,out long stepZ)
+        {
+            stepX=fromX; stepZ=fromZ;
+            if(maxCells<1 || !Inside(fromX,fromZ) || !Inside(toX,toZ)) return false;
+            int fx=CellOf(fromX),fz=CellOf(fromZ),tx=CellOf(toX),tz=CellOf(toZ);
+            if(fx==tx && fz==tz) return false;
+            var dist=new int[13,13];
+            for(int a=0;a<13;a++) for(int b=0;b<13;b++) dist[a,b]=-1;
+            var queue=new Queue<(int x,int z)>();
+            dist[tx+6,tz+6]=0; queue.Enqueue((tx,tz));
+            while(queue.Count>0)
+            {
+                var c=queue.Dequeue(); int d=dist[c.x+6,c.z+6];
+                if(d>=maxCells) continue;
+                for(int k=0;k<4;k++)
+                {
+                    int nx=c.x+StepX[k],nz=c.z+StepZ[k];
+                    if(!IsFloor(nx,nz) || dist[nx+6,nz+6]>=0) continue;
+                    dist[nx+6,nz+6]=d+1; queue.Enqueue((nx,nz));
+                }
+            }
+            int here=dist[fx+6,fz+6];
+            if(here<1) return false;
+            for(int k=0;k<4;k++)
+            {
+                int nx=fx+StepX[k],nz=fz+StepZ[k];
+                if(!IsFloor(nx,nz) || dist[nx+6,nz+6]!=here-1) continue;
+                stepX=nx*(long)CellMm; stepZ=nz*(long)CellMm; return true;
+            }
+            return false;
+        }
+        /// <summary>True if both positions lie on the floor in one and the same cell.</summary>
+        public bool SameCell(long ax,long az,long bx,long bz) { return Inside(ax,az) && Inside(bx,bz) && CellOf(ax)==CellOf(bx) && CellOf(az)==CellOf(bz); }
+        private static readonly int[] StepX={1,-1,0,0}, StepZ={0,0,1,-1};
+        private static int CellOf(long v) { return (int)((v+26000)/CellMm)-6; }
         public bool HasChest(int index) { return index>=0 && index<2 && (ChestMask&(1<<index))!=0; }
         public void Chest(int index,out long x,out long z) { x=_chests[index].x; z=_chests[index].z; }
         public MonsterState Monster(int index)
