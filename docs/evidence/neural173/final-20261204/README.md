@@ -16,10 +16,11 @@ Umgebung: .NET SDK 8.0.318 (in Unity 6000.6.8f1 enthalten), Laufzeit .NET 8.0.21
 | Manipuliert und neu gehasht | [candidate-tampered.json](candidate-tampered.json): `hiddenBias[0]` von 0 auf 1, mit seinem eigenen SHA-256 `7fc371af715a66c71ba1a0f931d993a55a48f9e7169044ca72867031e0971175` | Exit 2: `candidate mismatches source-pinned independent trainer and replay` ([verify-tampered.txt](verify-tampered.txt)) |
 | Fremde Revision | `candidate.json` mit dem echten SHA-256, Revision `0000000000000000000000000000000000000000` | Exit 2: `Requested revision differs from the CLI build revision.` ([verify-otherrev.txt](verify-otherrev.txt)) |
 
-Jede `verify-*.txt` enthält den vollständigen Befehl, den Exit-Status und die Ausgabe des Laufs.
 | Core-Suite | `Tests/CoreVerification` | 26.137 Assertions bestanden, darunter 20 `offline173`-Prüfungen ([core-offline173.txt](core-offline173.txt)) |
 | Historisches Guard-Experiment | `Tests/ForgeResearch` | Neural- und Utility-Admission je 1.722/1.722, Teil-Reparatur 21/24 und 1.366/1.681, Voll-Reparatur 1.681/1.681 ([forge-research.json](forge-research.json)) |
 | Director / Preflight | `unittest` in `Tools/Director` und `Tests/Preflight` | 86 bzw. 73 Tests OK (ein Preflight übersprungen) |
+
+Jede `verify-*.txt` enthält den vollständigen Befehl, den Exit-Status und die Ausgabe des Laufs.
 
 Die Fehlerwerte im Kandidaten stimmen mit dem Pilot überein:
 
