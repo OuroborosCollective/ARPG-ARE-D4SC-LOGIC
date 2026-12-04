@@ -1,6 +1,6 @@
 # Krypta unter der Mühle als Raumnetz v2 (Issue #223)
 
-Stand 4. Dezember 2026, Code-Commit `55b5029` (auf der Rollen-Taktik aus #221). Owner-Entscheidung vom selben Tag: den vorhandenen `DungeonBuilderV2` an die Krypta anschließen, Raumarten bestimmen die Gegnergruppen, alte Spielstände bleiben auf Revision 1.
+Stand 4. Dezember 2026, Code-Commit `2dc67e8` auf Main `48dfba1d` (mit der Rollen-Taktik aus #221). Owner-Entscheidung vom selben Tag: den vorhandenen `DungeonBuilderV2` an die Krypta anschließen, Raumarten bestimmen die Gegnergruppen, alte Spielstände bleiben auf Revision 1.
 
 ## Was neu ist
 
@@ -25,10 +25,12 @@ Stand 4. Dezember 2026, Code-Commit `55b5029` (auf der Rollen-Taktik aus #221). 
 
 ## Prüfung
 
-- Core: 26.180 Assertions. Neu in `CryptRoomNetworkTests`: 120 Seeds × 3 Ebenen auf Determinismus, Anker, Tor als einzigen Zugang, Schlüssel ohne Tor erreichbar, begehbare Story-Orte, Kreaturen, Truhen und Schrein, Gruppen; Spielstand-Rundlauf mit Token 3, altes Token 2 unverändert, manipulierte Flags abgelehnt; Schlüssel öffnet das Tor und übersteht das Speichern; Schrein wartet, heilt einmal; Falle warnt fünf Ticks und trifft nur auf ihrem Tick.
+- Core: 26.188 Assertions. Neu in `CryptRoomNetworkTests`: 120 Seeds × 3 Ebenen auf Determinismus, Anker, Tor als einzigen Zugang, Schlüssel ohne Tor erreichbar, begehbare Story-Orte, Kreaturen, Truhen und Schrein, Gruppen; Spielstand-Rundlauf mit Token 3, altes Token 2 unverändert, manipulierte Flags abgelehnt; Schlüssel öffnet das Tor und übersteht das Speichern; Schrein wartet, heilt einmal; Falle warnt fünf Ticks und trifft nur auf ihrem Tick.
 - Die bestehenden Tests, die über `CryptDungeonTests.Enter` in die Krypta gehen (Krypta, Beute, letzte Ebene), laufen jetzt über das Raumnetz, weil neue Läufe es nutzen. Ihr Wegläufer holt bei geschlossenem Tor zuerst den Schlüssel. Die Speichertests für Legacy-Kreaturen laufen über die feste erste Krypta (`EnterFixed`), wie sie alte Spielstände halten.
 - Unity-Compile-Replay: MemoryForge, WorldForge.Core, Core, Runtime und PlayMode-Tests ohne Fehler. Der PlayMode-Test der Krypta holt bei geschlossenem Tor ebenfalls zuerst den Schlüssel und prüft Tor- und Schlüsselanzeige.
-- Kampfmatrix auf `55b5029`: bytegleich zu #221 (SHA-256 `884eb8d2…`). Die Arena-Begegnungen sind unberührt.
+- Kampfmatrix auf `dd03f53`: bytegleich zu #221 (SHA-256 `884eb8d2…`). Die Arena-Begegnungen sind unberührt.
+- Positions-Durchlauf (das Prüfprogramm aus dem Review von #222, auf Revision 2 umgestellt): Seeds 123, 5 und 2024, je Rolle 11.886 bis 17.254 Paare aus Held und Kreatur, 150 Ticks. Keine Kreatur pendelt, keine bleibt bei anfänglicher Sicht ohne Schlag stehen. Wer ohne Sicht beginnt und keinen Weg von höchstens drei Zellen hat, bleibt gewollt stehen (66 bis 116 Paare). Verwundete Kreaturen mit Geist fliehen und bleiben dann stehen. Der erste Durchlauf zeigte tausende Stillstände; sie kamen daher, dass das Prüfprogramm eine Welt für alle Paare wiederverwendete und der Held auf den neuen Fallenplatten starb. Mit zurückgesetzten Lebenspunkten je Paar verschwanden sie.
+- Die drei Regressionsfälle aus dem Review von #222 laufen auf der festen ersten Krypta (`EnterFixed`), auf deren Koordinaten sie gefunden wurden.
 
 ## Grenzen
 
