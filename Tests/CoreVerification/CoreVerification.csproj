@@ -10,14 +10,18 @@
     <None Update="Fixtures/road-before-meeting-*.txt" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Fixtures/causal-legacy-*.txt" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Fixtures/causal-migration-*.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Fixtures/region-checkpoints-*.txt" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Fixtures/economy-ac22-v1*.txt" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="../../Assets/Scripts/Core/Journey*.cs" LinkBase="Core" />
     <Compile Include="../../Assets/AshenCrypt/WorldForge/Core/*.cs" LinkBase="WorldForge" />
     <Compile Include="../../Assets/Scripts/Core/AuthoredHungerBinding.cs" Link="AuthoredHungerBinding.cs" />
     <Compile Include="../../Assets/AshenCrypt/MemoryForge/Core/**/*.cs" LinkBase="MemoryForge" />
+    <Compile Include="../../Tools/Director/KnowledgeGraph/OfflineNeuralMath.cs" Link="OfflineNeuralMath.cs" />
     <Compile Include="../../Assets/Scripts/Core/NpcForge*.cs" LinkBase="Core" />
     <Compile Include="../../Assets/Scripts/Core/Chronicle*.cs" LinkBase="Core" />
     <Compile Include="../../Assets/Scripts/Core/ArpgSimulation.cs" Link="ArpgSimulation.cs" />
+    <Compile Include="../../Assets/Scripts/Runtime/StandingMeleeChain.cs" Link="Presentation/StandingMeleeChain.cs" />
+    <Compile Include="../../Assets/Scripts/Core/CombatHealthCheckpoint.cs" Link="CombatHealthCheckpoint.cs" />
     <Compile Include="../../Assets/Scripts/Core/CombatActions.cs" Link="CombatActions.cs" />
     <Compile Include="../../Assets/Scripts/Core/ArmorRules.cs" Link="ArmorRules.cs" />
     <Compile Include="../../Assets/Scripts/Core/HealingCourse.cs" Link="HealingCourse.cs" />
@@ -27,6 +31,7 @@
     <Compile Include="../../Assets/Scripts/Core/ResourceLand*.cs" LinkBase="Core" />
     <Compile Include="../../Assets/Scripts/Core/SaveSections.cs" Link="SaveSections.cs" />
     <Compile Include="../../Assets/Scripts/Core/RegionalRelics.cs" Link="RegionalRelics.cs" />
+    <Compile Include="../../Assets/Scripts/Core/BorderlandVisit.cs" Link="BorderlandVisit.cs" />
     <Compile Include="../../Assets/Scripts/Core/RegionNetwork.cs" Link="RegionNetwork.cs" />
     <Compile Include="../../Assets/Scripts/Core/DungeonBuilderV2.cs" Link="DungeonBuilderV2.cs" />
     <Compile Include="../../Assets/Scripts/Core/QuestContent.cs" Link="QuestContent.cs" />
@@ -61,6 +66,7 @@
     <Compile Include="../../Assets/Scripts/Core/NachtvesperSet.cs" Link="NachtvesperSet.cs" />
     <Compile Include="../../Assets/Scripts/Core/HunterCantorSets.cs" Link="HunterCantorSets.cs" />
     <Compile Include="../../Assets/Scripts/Core/ThreeOrderSet.cs" Link="ThreeOrderSet.cs" />
+    <Compile Include="../../Assets/Scripts/Core/WorldInteraction.cs" Link="WorldInteraction.cs" />
     <Compile Include="../../Assets/Scripts/Core/HungerJourney.cs" Link="HungerJourney.cs" />
     <Compile Include="../../Assets/Scripts/Core/HunterEncounter.cs" Link="HunterEncounter.cs" />
     <Compile Include="../../Assets/Scripts/Core/CryptDungeon.cs" Link="CryptDungeon.cs" />
