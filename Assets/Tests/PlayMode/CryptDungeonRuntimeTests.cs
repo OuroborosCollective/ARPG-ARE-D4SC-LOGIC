@@ -34,7 +34,7 @@ namespace AreArpg.PlayMode.Tests
             typeof(ArenaRuntime).GetMethod("UpdateHud",Flags).Invoke(_runtime,null);
         }
         private static (int,int) DungeonCell(long x,long z) { return ((int)((x+26000)/4000)-6,(int)((z+26000)/4000)-6); }
-        private void DungeonWalk(long x,long z)
+        private void DungeonWalk(long x,long z,bool fetchingKey=false)
         {
             var start=DungeonCell(Game.PlayerXmm,Game.PlayerZmm); var end=DungeonCell(x,z);
             var before=new Dictionary<(int,int),(int,int)> { [start]=start }; var queue=new Queue<(int,int)>(); queue.Enqueue(start);
@@ -43,6 +43,12 @@ namespace AreArpg.PlayMode.Tests
                 var p=queue.Dequeue();
                 foreach(var n in new[]{(p.Item1-1,p.Item2),(p.Item1+1,p.Item2),(p.Item1,p.Item2-1),(p.Item1,p.Item2+1)})
                     if(!before.ContainsKey(n) && Game.CanStand(n.Item1*4000,n.Item2*4000)) { before[n]=p; queue.Enqueue(n); }
+            }
+            if(!before.ContainsKey(end))
+            {
+                // Room network (#223): behind the closed gate of the north hall, fetch the key first.
+                var floor=Game.Progression.Dungeon.Current;
+                if(floor.Layout.HasKey && !floor.KeyTaken && !fetchingKey) { DungeonWalk(floor.Layout.KeyXmm,floor.Layout.KeyZmm,true); DungeonWalk(x,z); return; }
             }
             Assert.IsTrue(before.ContainsKey(end),"Real movement route exists");
             var path=new List<(int,int)>(); var node=end;
@@ -91,8 +97,14 @@ namespace AreArpg.PlayMode.Tests
                 Assert.AreEqual(depth<3,Find("ARE_World_Passage")!=null);
                 DungeonProject(); yield return DungeonOverview("dungeon-run1-floor"+depth+".png");
                 if(depth==1) { Camera.main.GetComponent<ArenaCameraRig>().SnapToTarget(); yield return Capture("dungeon-run1-entry-gameplay.png"); }
+                if(map.Revision==2) Assert.IsTrue(Find("Dungeon_Room_Gate").activeSelf,"Closed gate to the north hall is shown (#223)");
                 for(int room=1;room<map.RoomCount;room++) { map.Room(room,out var x,out var z); DungeonWalk(x,z); }
                 foreach(var enemy in Game.Monsters.ToArray()) if(!enemy.IsDead) DungeonWalk(enemy.Xmm,enemy.Zmm);
+                if(map.Revision==2)
+                {
+                    DungeonProject();
+                    Assert.IsFalse(Find("Dungeon_Room_Gate").activeSelf,"Opened gate is hidden"); Assert.IsFalse(Find("Dungeon_Room_Key").activeSelf,"Taken key is hidden");
+                }
                 for(int i=0;i<2;i++)
                 {
                     Assert.AreEqual(map.HasChest(i),Find("Dungeon_Chest_"+i)!=null,"Seed decides chest presence");

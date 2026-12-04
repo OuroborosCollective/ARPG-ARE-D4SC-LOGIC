@@ -26,6 +26,16 @@ internal static class CryptDungeonTests
         return reloaded;
     }
 
+    /// <summary>The fixed first crypt (layout revision 1) that saves from before the room network (#223) still hold.</summary>
+    internal static ArenaSimulation EnterFixed(ulong seed=123)
+    {
+        var w=Enter(seed:seed); var d=w.Progression.Dungeon;
+        typeof(CryptDungeonState).GetProperty("LayoutRevision").SetValue(d,1);
+        typeof(CryptDungeonState).GetMethod("BuildFloors",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance).Invoke(d,null);
+        var fixedCrypt=Reload(w);
+        if(fixedCrypt.Progression.Dungeon.LayoutRevision!=1) throw new Exception("Fixed crypt fixture did not load as revision 1");
+        return fixedCrypt;
+    }
     internal static ArenaSimulation Reload(ArenaSimulation w)
     {
         if(!CharacterProgression.TryLoad(w.Progression.SaveString(),out var p)) throw new Exception("Dungeon save rejected: "+w.Progression.SaveString());
@@ -48,7 +58,7 @@ internal static class CryptDungeonTests
         return payload+"|"+hash.ToString("X16",System.Globalization.CultureInfo.InvariantCulture);
     }
     private static (int,int) Cell(long x,long z) { return ((int)((x+26000)/4000)-6,(int)((z+26000)/4000)-6); }
-    internal static void WalkFight(ArenaSimulation w,long x,long z)
+    internal static void WalkFight(ArenaSimulation w,long x,long z,bool fetchingKey=false)
     {
         var start=Cell(w.PlayerXmm,w.PlayerZmm); var end=Cell(x,z);
         var before=new Dictionary<(int,int),(int,int)> { [start]=start }; var queue=new Queue<(int,int)>(); queue.Enqueue(start);
@@ -57,6 +67,12 @@ internal static class CryptDungeonTests
             var p=queue.Dequeue();
             foreach(var n in new[]{(p.Item1-1,p.Item2),(p.Item1+1,p.Item2),(p.Item1,p.Item2-1),(p.Item1,p.Item2+1)})
                 if(!before.ContainsKey(n) && w.CanStand(n.Item1*4000,n.Item2*4000)) { before[n]=p; queue.Enqueue(n); }
+        }
+        if(!before.ContainsKey(end) && w.InDungeon)
+        {
+            // Room network (#223): behind the closed gate of the north hall, fetch the key first.
+            var floor=w.Progression.Dungeon.Current;
+            if(floor.Layout.HasKey && !floor.KeyTaken && !fetchingKey) { WalkFight(w,floor.Layout.KeyXmm,floor.Layout.KeyZmm,true); WalkFight(w,x,z); return; }
         }
         if(!before.ContainsKey(end)) throw new Exception("No test walking route to "+x+","+z);
         var path=new List<(int,int)>(); var node=end;
@@ -146,6 +162,8 @@ internal static class CryptDungeonTests
             var waiting=Enter().Progression; waiting.Dungeon.Begin(seed); waiting.Dungeon.Depth=waiting.Dungeon.UnlockedDepth=2;
             foreach(var m in waiting.Dungeon.Floor(1).Monsters) { m.Health=0; m.LootGranted=true; }
             waiting.Investigation.TraceFound=true; waiting.Investigation.SavedX=0; waiting.Investigation.SavedZ=15000;
+            // Standing at the inner door means the gate of the north hall is behind the player (#223).
+            waiting.Dungeon.Floor(2).KeyTaken=true; waiting.Dungeon.Floor(2).RefreshGate();
             var door=new ArenaSimulation(123,waiting,1,LootCatalog.Version1);
             check(door.ActOnHunger(HungerAction.OpenInnerDoor).Accepted && CharacterProgression.TryLoad(door.Progression.SaveString(),out _),"proc-door-checkpoint-before-first-boss-entry-"+seed);
         }

@@ -1309,7 +1309,8 @@ public static class CombatV2Tests
     /// </summary>
     private static void RecoveryPauseSurvivesSaveAndLoad(Action<bool, string> check)
     {
-        var crypt = CryptDungeonTests.Enter();
+        // Legacy crypt creatures: the fixed first crypt that old saves hold (new runs lay the room network, #223).
+        var crypt = CryptDungeonTests.EnterFixed();
         crypt.Progression.UseCombatV2();
         // Only values a real save may hold: the crypt refuses cooldowns above 17, health above the layout's and
         // creatures inside walls, so the fixture moves one creature to open ground and changes nothing else.
@@ -1342,7 +1343,7 @@ public static class CombatV2Tests
 
         // A save taken while the blow is still announced brings the blow back as well. While a swing is announced
         // the saved cooldown and the warning count down together, so the warning is read back from the cooldown.
-        var winding = CryptDungeonTests.Enter();
+        var winding = CryptDungeonTests.EnterFixed();
         winding.Progression.UseCombatV2();
         var swinger = winding.Monsters[0];
         swinger.Xmm = swinger.PreviousXmm = winding.PlayerXmm + 1000; swinger.Zmm = swinger.PreviousZmm = winding.PlayerZmm;
@@ -1362,7 +1363,7 @@ public static class CombatV2Tests
 
         // The blow keeps the target it was announced at. The companion may have moved behind the player since, so
         // the target is saved with the cooldown instead of being guessed from who stands nearer after the load.
-        var aimed = CryptDungeonTests.Enter();
+        var aimed = CryptDungeonTests.EnterFixed();
         aimed.Progression.UseCombatV2();
         var archer = aimed.Monsters[0];
         archer.Xmm = archer.PreviousXmm = aimed.PlayerXmm + 1000; archer.Zmm = archer.PreviousZmm = aimed.PlayerZmm;
@@ -1383,7 +1384,7 @@ public static class CombatV2Tests
 
         // A legacy save holds plain cooldowns: up to 17 ticks after a blow that already landed. Switching that
         // character to combat v2 must not read such a number as a blow that is still to come.
-        var legacyCrypt = CryptDungeonTests.Enter();
+        var legacyCrypt = CryptDungeonTests.EnterFixed();
         var struck = legacyCrypt.Monsters[0];
         struck.Xmm = struck.PreviousXmm = legacyCrypt.PlayerXmm + 1000; struck.Zmm = struck.PreviousZmm = legacyCrypt.PlayerZmm;
         struck.AttackCooldownTicks = 0;

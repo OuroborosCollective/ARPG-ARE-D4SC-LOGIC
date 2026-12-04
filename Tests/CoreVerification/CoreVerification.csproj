@@ -34,6 +34,7 @@
     <Compile Include="../../Assets/Scripts/Core/BorderlandVisit.cs" Link="BorderlandVisit.cs" />
     <Compile Include="../../Assets/Scripts/Core/RegionNetwork.cs" Link="RegionNetwork.cs" />
     <Compile Include="../../Assets/Scripts/Core/DungeonBuilderV2.cs" Link="DungeonBuilderV2.cs" />
+    <Compile Include="../../Assets/Scripts/Core/CryptDungeonLayoutV2.cs" Link="CryptDungeonLayoutV2.cs" />
     <Compile Include="../../Assets/Scripts/Core/QuestContent.cs" Link="QuestContent.cs" />
     <Compile Include="../../Assets/Scripts/Core/MonsterRoles.cs" Link="MonsterRoles.cs" />
     <Compile Include="../../Assets/Scripts/Core/MonsterTactics.cs" Link="MonsterTactics.cs" />

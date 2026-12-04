@@ -12,9 +12,15 @@ namespace AreArpg.Core
         public readonly MonsterState[] Monsters;
         public readonly List<LootState> Loot = new List<LootState>();
         public int OpenChests { get; internal set; }
-        internal CryptDungeonFloor(int depth, ulong seed)
-        { Layout=new CryptDungeonLayout(seed,depth); Monsters = Enumerable.Range(0,Layout.MonsterCount).Select(Layout.Monster).ToArray(); }
+        /// <summary>Room network (revision 2): the key from the key room has been taken; it opens the gate to the north hall.</summary>
+        public bool KeyTaken { get; internal set; }
+        /// <summary>Room network (revision 2): the shrine of this floor has healed once.</summary>
+        public bool ShrineUsed { get; internal set; }
+        internal CryptDungeonFloor(int depth, ulong seed, int revision = 1)
+        { Layout=CryptDungeonLayout.Create(seed,depth,revision); Monsters = Enumerable.Range(0,Layout.MonsterCount).Select(Layout.Monster).ToArray(); RefreshGate(); }
         public bool Cleared { get { return Monsters.All(m => m.IsDead); } }
+        /// <summary>The gate to the north hall opens with the key, or once the floor is cleared.</summary>
+        internal void RefreshGate() { Layout.GateOpen = !Layout.HasGate || KeyTaken || Cleared; }
     }
 
     /// <summary>Three persistent floors. Items retain the shipped catalog receipt; chests drop ordinary upgrade fragments.</summary>
@@ -27,13 +33,15 @@ namespace AreArpg.Core
         public ulong Seed { get; private set; }
         public BigInteger Run { get; private set; } = BigInteger.One;
         public bool NeedsNewRun { get; internal set; }
+        /// <summary>1: the fixed rooms of the first crypt (saves before issue #223). 2: the room network of new runs.</summary>
+        public int LayoutRevision { get; private set; } = 1;
         private CryptDungeonFloor[] _floors;
-        public CryptDungeonState(ulong seed=0) { Seed=seed; BuildFloors(); }
-        private void BuildFloors() { _floors=Enumerable.Range(1,3).Select(d=>new CryptDungeonFloor(d,Seed)).ToArray(); }
-        internal void Begin(ulong seed) { Active=true; Seed=seed; BuildFloors(); }
+        public CryptDungeonState(ulong seed=0, int layoutRevision=1) { Seed=seed; LayoutRevision=layoutRevision; BuildFloors(); }
+        private void BuildFloors() { _floors=Enumerable.Range(1,3).Select(d=>new CryptDungeonFloor(d,Seed,LayoutRevision)).ToArray(); }
+        internal void Begin(ulong seed) { Active=true; Seed=seed; LayoutRevision=2; BuildFloors(); }
         internal void NextRun()
         {
-            Seed=new DeterministicRng(Seed).Next64(); Run++; Depth=UnlockedDepth=1; Tick=0; NeedsNewRun=false; BuildFloors();
+            Seed=new DeterministicRng(Seed).Next64(); Run++; Depth=UnlockedDepth=1; Tick=0; NeedsNewRun=false; LayoutRevision=2; BuildFloors();
         }
         public CryptDungeonFloor Floor(int depth) { return _floors[depth-1]; }
         public CryptDungeonFloor Current { get { return Floor(Depth); } }
@@ -45,9 +53,10 @@ namespace AreArpg.Core
             {
                 string monsters = string.Join("/", floor.Monsters.Select(m => Numbers(m.Xmm,m.Zmm,m.Health,m.SavedCooldown,m.LootGranted?1:0)));
                 string loot = string.Join("/", floor.Loot.Select(l => Numbers(l.Id,l.Xmm,l.Zmm,l.WeaponBonus) + "," + (l.Item == null ? "-" : l.Item.Token())));
-                floors.Add(floor.OpenChests.ToString(CultureInfo.InvariantCulture)+"~"+monsters+"~"+loot);
+                string flags = LayoutRevision==2 ? "~"+(floor.KeyTaken?"1":"0")+(floor.ShrineUsed?"1":"0") : "";
+                floors.Add(floor.OpenChests.ToString(CultureInfo.InvariantCulture)+"~"+monsters+"~"+loot+flags);
             }
-            return "2;"+Depth+";"+UnlockedDepth+";"+Tick.ToString(CultureInfo.InvariantCulture)+";"+Seed.ToString(CultureInfo.InvariantCulture)+";"+Run.ToString(CultureInfo.InvariantCulture)+";"+(NeedsNewRun?"1":"0")+";"+string.Join("^",floors);
+            return (LayoutRevision==2?"3;":"2;")+Depth+";"+UnlockedDepth+";"+Tick.ToString(CultureInfo.InvariantCulture)+";"+Seed.ToString(CultureInfo.InvariantCulture)+";"+Run.ToString(CultureInfo.InvariantCulture)+";"+(NeedsNewRun?"1":"0")+";"+string.Join("^",floors);
         }
         private static string Numbers(params long[] values)
         { return string.Join(",", values.Select(n => n.ToString(CultureInfo.InvariantCulture))); }
@@ -59,27 +68,38 @@ namespace AreArpg.Core
         internal static bool TryRead(string token, int act, out CryptDungeonState result)
         {
             result=null; var p=token.Split(';');
-            if(p.Length!=8 || p[0]!="2" || !Number(p[1],1,3,out var depth) || !Number(p[2],depth,3,out var unlocked) ||
+            if(p.Length!=8 || (p[0]!="2" && p[0]!="3") || !Number(p[1],1,3,out var depth) || !Number(p[2],depth,3,out var unlocked) ||
                 !Unsigned(p[3],out var tick) || !Unsigned(p[4],out var seed) ||
                 !BigInteger.TryParse(p[5],NumberStyles.None,CultureInfo.InvariantCulture,out var run) || run<1 || run.ToString(CultureInfo.InvariantCulture)!=p[5] ||
                 (p[6]!="0" && p[6]!="1") || ((act==6 || act==7) && p[6]!="0") || (act==7 && depth!=3) || (act==6 && depth==3)) return false;
-            var r=new CryptDungeonState(seed) { Active=true,Depth=(int)depth,UnlockedDepth=(int)unlocked,Tick=tick,Run=run,NeedsNewRun=p[6]=="1" };
+            int revision=p[0]=="3"?2:1;
+            var r=new CryptDungeonState(seed,revision) { Active=true,Depth=(int)depth,UnlockedDepth=(int)unlocked,Tick=tick,Run=run,NeedsNewRun=p[6]=="1" };
             var floors=p[7].Split('^'); if(floors.Length!=3) return false;
             for(int d=1;d<=3;d++)
             {
                 var f=floors[d-1].Split('~'); var floor=r.Floor(d);
-                if(f.Length!=3 || !Number(f[0],0,3,out var chests) || (chests & ~floor.Layout.ChestMask)!=0) return false;
+                if(f.Length!=(revision==2?4:3) || !Number(f[0],0,3,out var chests) || (chests & ~floor.Layout.ChestMask)!=0) return false;
                 floor.OpenChests=(int)chests;
+                if(revision==2)
+                {
+                    // Key and shrine of the room network; read first, so the gate is open for creatures saved inside it.
+                    if(f[3].Length!=2 || (f[3][0]!='0' && f[3][0]!='1') || (f[3][1]!='0' && f[3][1]!='1') ||
+                        (!floor.Layout.HasShrine && f[3][1]=='1') || (d>unlocked && f[3]!="00")) return false;
+                    floor.KeyTaken=f[3][0]=='1'; floor.ShrineUsed=f[3][1]=='1';
+                    floor.Layout.GateOpen=true;
+                }
                 var ms=f[1].Split('/'); if(ms.Length!=floor.Monsters.Length) return false;
                 for(int i=0;i<floor.Monsters.Length;i++)
                 {
                     var m=floor.Monsters[i]; var v=ms[i].Split(',');
                     if(v.Length!=5 || !Number(v[0],-25000,25000,out var x) || !Number(v[1],-25000,25000,out var z) ||
                         !floor.Layout.CanStand(x,z) || !Number(v[2],0,m.MaxHealth,out var hp) ||
-                        !Number(v[3],0,MonsterState.SavedCompanionTarget+MonsterState.LongestSavedCooldown,out var cd) || !Number(v[4],0,1,out var granted) || (hp==0)!=(granted==1)) return false;
+                        !Number(v[3],0,MonsterState.SavedCompanionTarget+MonsterState.LongestSavedCooldownOfAnyRole,out var cd) || !Number(v[4],0,1,out var granted) || (hp==0)!=(granted==1)) return false;
                     if(d>unlocked && (x!=m.Xmm || z!=m.Zmm || hp!=m.MaxHealth || cd!=0)) return false;
                     m.Xmm=m.PreviousXmm=x; m.Zmm=m.PreviousZmm=z; m.Health=(int)hp; if(!m.TryReadSavedCooldown((long)cd)) return false; m.LootGranted=granted==1;
                 }
+                floor.RefreshGate();
+                if(revision==2 && !floor.Layout.GateOpen && floor.Monsters.Any(m=>!floor.Layout.CanStand(m.Xmm,m.Zmm))) return false;
                 if(d>unlocked && (chests!=0 || f[2].Length!=0)) return false;
                 if(d<unlocked && !floor.Cleared) return false;
                 var ids=new HashSet<int>();

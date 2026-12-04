@@ -143,9 +143,9 @@ internal static class MonsterTacticsTests
         require(PursuitInCrypt(MonsterRole.Ranged, out found, maxDistanceMm: MonsterRoles.AttackRangeMm(MonsterRole.Ranged)) && found,
             "tactics-crypt-hidden-archer-in-reach-follows-round-walls");
 
-        // Review of PR #222, three reproduced stalls of the out-of-sight pursuit.
+        // Review of PR #222, three reproduced stalls of the out-of-sight pursuit, on the fixed first crypt they were found in.
         // An archer retreating round a wall corner must not pace between retreat and pursuit for ever.
-        var pace = CryptDungeonTests.Enter(false, 123); pace.Progression.UseCombatV2(); pace.Monsters.Clear();
+        var pace = CryptDungeonTests.EnterFixed(123); pace.Progression.UseCombatV2(); pace.Monsters.Clear();
         var pacer = new MonsterState { Id = 101, Kind = 0, Family = MonsterFamily.Undead, Role = MonsterRole.Ranged,
             Xmm = 10130, Zmm = -16370, PreviousXmm = 10130, PreviousZmm = -16370, Health = 5000, MaxHealth = 5000 };
         pace.Monsters.Add(pacer);
@@ -153,7 +153,7 @@ internal static class MonsterTacticsTests
             "tactics-review-archer-fixture-on-the-floor");
         require(StrikesWithin(pace, pacer, 10630, -13870, 150), "tactics-review-archer-does-not-pace-at-a-wall-corner");
         // A wounded creature whose mind chose to flee is not dragged back after the player once it is out of sight.
-        var flee = CryptDungeonTests.Enter(false, 123); flee.Progression.UseCombatV2(); flee.Progression.Social.EnableForge(); flee.Monsters.Clear();
+        var flee = CryptDungeonTests.EnterFixed(123); flee.Progression.UseCombatV2(); flee.Progression.Social.EnableForge(); flee.Monsters.Clear();
         var coward = new MonsterState { Id = 102, Kind = 0, Family = MonsterFamily.Undead, Role = MonsterRole.Melee,
             Xmm = -4700, Zmm = 2300, PreviousXmm = -4700, PreviousZmm = 2300, Health = 300, MaxHealth = 5000 };
         flee.Monsters.Add(coward);
@@ -169,7 +169,7 @@ internal static class MonsterTacticsTests
         }
         require(backTowards == 0, "tactics-review-fleeing-creature-is-not-pulled-back-out-of-sight");
         // A creature in the player's own cell but behind a wall corner closes in instead of idling.
-        var corner = CryptDungeonTests.Enter(false, 5); corner.Progression.UseCombatV2(); corner.Monsters.Clear();
+        var corner = CryptDungeonTests.EnterFixed(5); corner.Progression.UseCombatV2(); corner.Monsters.Clear();
         var bearer = new MonsterState { Id = 103, Kind = 1, Family = MonsterFamily.Undead, Role = MonsterRole.Shield,
             Xmm = -4870, Zmm = -870, PreviousXmm = -4870, PreviousZmm = -870, Health = 5000, MaxHealth = 5000 };
         corner.Monsters.Add(bearer);

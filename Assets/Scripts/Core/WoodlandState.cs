@@ -72,7 +72,7 @@ namespace AreArpg.Core
             var ms=f[13].Split('/'); if(ms.Length!=w.Monsters.Length) return false;
             for(int i=0;i<ms.Length;i++)
             {
-                var m=w.Monsters[i];var n=ms[i].Split(',');if(n.Length!=5||!N(n[0],-41000,41000,out var x)||!N(n[1],-53000,53000,out var z)||!w.Layout.CanStand(x,z)||!N(n[2],0,m.MaxHealth,out var hp)||!N(n[3],0,MonsterState.SavedCompanionTarget+MonsterState.LongestSavedCooldown,out var cd)||(n[4]!=(hp==0?"1":"0"))) return false;
+                var m=w.Monsters[i];var n=ms[i].Split(',');if(n.Length!=5||!N(n[0],-41000,41000,out var x)||!N(n[1],-53000,53000,out var z)||!w.Layout.CanStand(x,z)||!N(n[2],0,m.MaxHealth,out var hp)||!N(n[3],0,MonsterState.SavedCompanionTarget+MonsterState.LongestSavedCooldownOfAnyRole,out var cd)||(n[4]!=(hp==0?"1":"0"))) return false;
                 m.Xmm=m.PreviousXmm=x;m.Zmm=m.PreviousZmm=z;m.Health=(int)hp;if(!m.TryReadSavedCooldown((long)cd))return false;m.LootGranted=hp==0;
             }
             var ids=new HashSet<int>();var ordinals=new HashSet<BigInteger>(collected.Select(i=>i.KillOrdinal).Concat(dungeonLoot.Where(l=>l.Item!=null).Select(l=>l.Item.KillOrdinal)));

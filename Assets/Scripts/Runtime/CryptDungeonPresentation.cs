@@ -8,6 +8,8 @@ namespace AreArpg.UnityClient
     {
         private readonly Transform[] _dungeonLids = new Transform[2];
         private Transform _dungeonGate;
+        // Room network (#223): gate to the north hall, key, shrine glow and the trap plates' warning.
+        private Transform _roomGate, _roomKey, _roomShrineGlow, _roomTrapWarning;
         private readonly List<Light> _dungeonLights = new List<Light>();
         private bool _dungeonDressed;
         private int _dungeonFlames;
@@ -88,6 +90,7 @@ namespace AreArpg.UnityClient
                 DungeonPortal("Dungeon_Portal_Return",new Vector3(0,0,-25.35f),0);
                 if(d.Depth<3) DungeonPortal("Dungeon_Portal_World",new Vector3(0,0,25.35f),180);
             }
+            BuildRoomNetwork(map,dressed);
             _dungeonGate=ChapterShape(PrimitiveType.Cube,"Dungeon_Descent_Gate",new Vector3(0,1.4f,22),new Vector3(3.9f,2.8f,.35f),new Color(.31f,.32f,.35f),
                 dressed && PassiveArtVisuals.Has("DungeonGate")?"DungeonGate":"CryptDoor");
             if(d.Depth==1)
@@ -292,9 +295,43 @@ namespace AreArpg.UnityClient
             }
         }
 
+        /// <summary>Gate, key, shrine and trap plates of the room network; nothing for the fixed first crypt.</summary>
+        private void BuildRoomNetwork(CryptDungeonLayout map,bool dressed)
+        {
+            _roomGate=_roomKey=_roomShrineGlow=_roomTrapWarning=null;
+            if(map.Revision!=2) return;
+            float cell=CryptDungeonLayout.CellMm/1000f;
+            _roomGate=ChapterShape(PrimitiveType.Cube,"Dungeon_Room_Gate",new Vector3(CryptDungeonLayout.GateCellX*cell,1.4f,CryptDungeonLayout.GateCellZ*cell),
+                new Vector3(3.9f,2.8f,.35f),new Color(.31f,.32f,.35f),dressed && PassiveArtVisuals.Has("DungeonGate")?"DungeonGate":"CryptDoor");
+            var keyAt=new Vector3(map.KeyXmm/1000f,0,map.KeyZmm/1000f);
+            ChapterShape(PrimitiveType.Cube,"Dungeon_Room_Key_Plinth",keyAt+Vector3.up*.4f,new Vector3(.6f,.8f,.6f),new Color(.30f,.29f,.27f),"AshStoneFloor");
+            _roomKey=ChapterShape(PrimitiveType.Cube,"Dungeon_Room_Key",keyAt+Vector3.up*.9f,new Vector3(.5f,.1f,.16f),new Color(.95f,.74f,.28f));
+            if(map.HasShrine)
+            {
+                var shrineAt=new Vector3(map.ShrineXmm/1000f,0,map.ShrineZmm/1000f);
+                ChapterShape(PrimitiveType.Cylinder,"Dungeon_Room_Shrine",shrineAt+Vector3.up*.05f,new Vector3(1.3f,.05f,1.3f),new Color(.36f,.35f,.33f),"AshStoneFloor");
+                _roomShrineGlow=ChapterShape(PrimitiveType.Cylinder,"Dungeon_Room_Shrine_Glow",shrineAt+Vector3.up*.11f,new Vector3(1.0f,.02f,1.0f),new Color(.45f,.85f,.95f));
+            }
+            if(map.HasTrap)
+            {
+                for(int dx=-1;dx<=1;dx++) for(int dz=-1;dz<=1;dz++)
+                {
+                    int x=map.TrapCellX+dx,z=map.TrapCellZ+dz;
+                    if(map.IsFloor(x,z)) ChapterShape(PrimitiveType.Cube,"Dungeon_Trap_Plate",new Vector3(x*cell,.03f,z*cell),new Vector3(cell*.9f,.04f,cell*.9f),new Color(.22f,.21f,.20f));
+                }
+                _roomTrapWarning=ChapterShape(PrimitiveType.Cube,"Dungeon_Trap_Warning",new Vector3(map.TrapCellX*cell,.06f,map.TrapCellZ*cell),
+                    new Vector3(cell*2.9f,.02f,cell*2.9f),new Color(.9f,.18f,.08f));
+            }
+        }
+
         private void UpdateDungeonPresentation()
         {
             if(!_game.InDungeon) return;
+            var floor=_game.Progression.Dungeon.Current;
+            if(_roomGate!=null) _roomGate.gameObject.SetActive(!floor.Layout.GateOpen);
+            if(_roomKey!=null) _roomKey.gameObject.SetActive(!floor.KeyTaken);
+            if(_roomShrineGlow!=null) _roomShrineGlow.gameObject.SetActive(!floor.ShrineUsed);
+            if(_roomTrapWarning!=null) _roomTrapWarning.gameObject.SetActive(floor.Layout.TrapWarning(_game.CurrentTick));
             if(_dungeonGate!=null) _dungeonGate.gameObject.SetActive(!_game.DungeonForwardOpen);
             for(int i=0;i<2;i++) if(_dungeonLids[i]!=null)
                 _dungeonLids[i].localRotation=Quaternion.Euler((_game.Progression.Dungeon.Current.OpenChests&(1<<i))!=0?-65:0,0,0);
