@@ -14,7 +14,8 @@ dotnet Tests/CoreVerification/bin/Release/net8.0/CoreVerification.dll --combat-b
 gzip -dc <your checkout>/docs/evidence/combat-matrix-20261204/encounters.csv.gz | cmp - encounters.csv
 ```
 
-`2f8b36f` is the commit of this change that touches code; later commits of the change touch documentation only.
+The file was produced from `2f8b36f` and reproduced byte for byte from `0cbfdd4`, which fixes three pursuit stalls found
+in the independent review; that fix concerns the crypt only, so the arena benchmark does not move.
 Uncompressed CSV, SHA-256 `884eb8d2086d3ead1aa085925a621c8bf2060f5e4bbef5b09751ea776ffd8f47`, 14,040 rows.
 
 Main `8c5d310c` reproduced the stored file of 3 December byte for byte (SHA-256 `f002f9fadbc63f86…`), so the
