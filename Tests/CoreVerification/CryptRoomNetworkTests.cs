@@ -38,7 +38,7 @@ internal static class CryptRoomNetworkTests
         require(compact.Signature() == DungeonBuilderV2.BuildCompact(77UL, 2).Signature() && compact.RoomCount >= 7 && compact.RoomCount <= 9 &&
                 compact.SpecialRoomCount == 3, "roomnet-compact-network-is-deterministic-with-three-special-rooms");
 
-        bool anchors = true, gateOnly = true, keyFree = true, standable = true, groups = true, determinism = true, lanes = true;
+        bool anchors = true, gateOnly = true, keyFree = true, standable = true, groups = true, determinism = true, lanes = true, reachable = true, corners = true;
         for (ulong seed = 1; seed <= 120; seed++)
             for (int depth = 1; depth <= 3; depth++)
             {
@@ -56,6 +56,19 @@ internal static class CryptRoomNetworkTests
                              Enumerable.Range(0, 2).Where(map.HasChest).All(i => { map.Chest(i, out long cx, out long cz); return map.CanStand(cx, cz); });
                 var creatures = Enumerable.Range(0, map.MonsterCount).Select(map.Monster).ToList();
                 standable &= creatures.All(m => map.CanStand(m.Xmm, m.Zmm));
+                // Review of PR #224: every creature, chest, the shrine and the trap room can be reached, so a floor can
+                // always be cleared; outside the hall without the gate, inside it once the gate is open.
+                map.GateOpen = false;
+                bool hallSide(long x, long z) { map.GateOpen = true; bool open = Reach(map, 0, -20000, x, z); map.GateOpen = false; return open && !Reach(map, 0, -20000, x, z); }
+                reachable &= creatures.All(m => Reach(map, 0, -20000, m.Xmm, m.Zmm) || hallSide(m.Xmm, m.Zmm)) &&
+                             Enumerable.Range(0, 2).Where(map.HasChest).All(i => { map.Chest(i, out long cx, out long cz); return Reach(map, 0, -20000, cx, cz); }) &&
+                             (!map.HasShrine || Reach(map, 0, -20000, map.ShrineXmm, map.ShrineZmm)) &&
+                             (!map.HasTrap || Reach(map, 0, -20000, map.TrapCellX * (long)CryptDungeonLayout.CellMm, map.TrapCellZ * (long)CryptDungeonLayout.CellMm));
+                // The gate blocks by the whole body: standing just short of the gate cell with the radius reaching into it.
+                long nearGate = CryptDungeonLayout.GateCellZ * (long)CryptDungeonLayout.CellMm - CryptDungeonLayout.CellMm / 2 - 200;
+                corners &= !map.CanStand(0, nearGate) && map.CanStand(0, nearGate - ArenaSimulation.PlayerRadiusMm);
+                map.GateOpen = true;
+                corners &= map.CanStand(0, nearGate);
                 groups &= creatures.Count >= 4 && creatures.Count <= CryptDungeonLayout.MaximumCreatures &&
                           creatures.All(m => m.Role != MonsterRole.None && m.Family == MonsterFamily.Undead && (m.Kind == 0 || m.Kind == 1)) &&
                           creatures.Select(m => m.Id).Distinct().Count() == creatures.Count && creatures.All(m => m.Id >= 100 + depth * 10 && m.Id < 110 + depth * 10) &&
@@ -68,6 +81,8 @@ internal static class CryptRoomNetworkTests
         require(lanes, "roomnet-story-places-stay-standable");
         require(standable, "roomnet-creatures-chests-and-shrine-stand-on-the-floor");
         require(groups, "roomnet-room-kinds-give-role-groups-at-most-eight");
+        require(reachable, "roomnet-every-creature-chest-shrine-and-trap-can-be-reached");
+        require(corners, "roomnet-closed-gate-blocks-the-whole-body");
 
         // Role creatures hold longer cooldowns than legacy ones (an archer 22 ticks); a save keeps them, below the companion mark.
         require(MonsterState.LongestSavedCooldownFor(MonsterRole.Ranged, 0) == 22 && MonsterState.LongestSavedCooldownFor(MonsterRole.None, 0) == 17 &&
@@ -92,6 +107,18 @@ internal static class CryptRoomNetworkTests
         parts[7] = string.Join("^", floors);
         require(!CryptDungeonState.TryRead(string.Join(";", parts), 6, out _), "roomnet-key-of-a-locked-floor-rejected");
         require(!CryptDungeonState.TryRead(token.Substring(0, token.Length - 2) + "2" + token.Substring(token.Length - 1), 6, out _), "roomnet-bad-flag-rejected");
+
+        // Review of PR #224: no save puts a creature into the shut gate or the player into the shut hall.
+        var gateParts = d.Token().Split(';'); var gateFloors = gateParts[7].Split('^'); var f1 = gateFloors[0].Split('~');
+        var f1Monsters = f1[1].Split('/'); var firstLiving = f1Monsters[1].Split(',');
+        firstLiving[0] = "0"; firstLiving[1] = (CryptDungeonLayout.GateCellZ * CryptDungeonLayout.CellMm).ToString();
+        f1Monsters[1] = string.Join(",", firstLiving); f1[1] = string.Join("/", f1Monsters); gateFloors[0] = string.Join("~", f1); gateParts[7] = string.Join("^", gateFloors);
+        require(!d.Current.KeyTaken && !CryptDungeonState.TryRead(string.Join(";", gateParts), 6, out _), "roomnet-creature-in-the-shut-gate-rejected");
+        var shut = CryptDungeonTests.Enter().Progression;
+        shut.Investigation.SavedX = 0; shut.Investigation.SavedZ = 15000;
+        require(!CharacterProgression.TryLoad(shut.SaveString(), out _), "roomnet-player-in-the-shut-hall-rejected");
+        shut.Dungeon.Current.KeyTaken = true; shut.Dungeon.Current.RefreshGate();
+        require(CharacterProgression.TryLoad(shut.SaveString(), out _), "roomnet-player-in-the-open-hall-loads");
 
         // Key, gate, shrine and trap in the running crypt.
         var floor = d.Current; var lay = floor.Layout;
@@ -133,6 +160,12 @@ internal static class CryptRoomNetworkTests
             require(hits == 1 && quiet == CryptDungeonLayout.TrapPeriodTicks - 1, "roomnet-trap-strikes-on-the-plates-only-on-its-tick");
         }
         require(CryptDungeonTests.Enter().DungeonObjective.Contains("Schluessel"), "roomnet-objective-names-the-key");
+        var third = CryptDungeonTests.Enter().Progression;
+        third.Dungeon.Depth = third.Dungeon.UnlockedDepth = 3;
+        foreach (var depth in new[] { 1, 2 }) foreach (var m in third.Dungeon.Floor(depth).Monsters) { m.Health = 0; m.LootGranted = true; }
+        third.Investigation.TraceFound = true; third.Rattler.Active = true; third.Rattler.RestartDungeonRun(); third.TravelHunger(7, false);
+        var thirdWorld = new ArenaSimulation(123, third, 1, LootCatalog.Version1);
+        require(thirdWorld.DungeonObjective.Contains("Schluessel") && thirdWorld.DungeonObjective.Contains("Rattler"), "roomnet-floor-three-objective-names-key-and-rattler");
     }
 
     private static void Teleport(ArenaSimulation w, long x, long z)

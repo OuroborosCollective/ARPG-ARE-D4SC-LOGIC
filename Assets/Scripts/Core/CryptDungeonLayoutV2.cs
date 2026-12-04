@@ -169,6 +169,17 @@ namespace AreArpg.Core
             return Math.Abs(CellOf(x) - TrapCellX) <= 1 && Math.Abs(CellOf(z) - TrapCellZ) <= 1;
         }
 
+        /// <summary>
+        /// True for a position on the hall side of a closed gate: the north hall and the descent, which only the gate
+        /// opens. A saved player there would be shut in for good (review of PR #224).
+        /// </summary>
+        public bool BehindClosedGate(long x, long z)
+        {
+            if (!HasGate || GateOpen || !Inside(x, z)) return false;
+            int cx = CellOf(x), cz = CellOf(z);
+            return InHallRing(cx, cz) && !(cx == GateCellX && cz == GateCellZ);
+        }
+
         private static bool InHallRing(int x, int z) { return x >= HallX - HallHalfWidth - 1 && x <= HallX + HallHalfWidth + 1 && z >= HallZ - 2 && z <= HallZ + 2; }
 
         /// <summary>Carve a shortest corridor between two cells that keeps off the ring around the north hall.</summary>

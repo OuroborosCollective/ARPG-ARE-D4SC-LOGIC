@@ -82,6 +82,8 @@ namespace AreArpg.Core
             get
             {
                 var d=Progression.Dungeon;
+                if(d.Depth==3 && !Progression.Rattler.Creature.IsDead && d.Current.Layout.HasKey && !d.Current.KeyTaken && !d.Current.Cleared)
+                    return "Ebene III: Der Nordsaal mit dem MaulwurfRattler ist verriegelt. Finde den Schluessel in der Schuetzenkammer.";
                 if(d.Depth==3) return !Progression.Rattler.Creature.IsDead ? "Ebene III: Erkunde die Kammern und besiege den MaulwurfRattler im Nordsaal." :
                     !Progression.Rattler.BrandExamined ? RattlerObjective : "Der Rattler ist besiegt. Sichere deine Beute. Ein neuer Run beginnt nach dem Rueckzug in den Speicher und erneutem Abstieg.";
                 if(!d.Current.Cleared && d.Current.Layout.HasKey && !d.Current.KeyTaken)

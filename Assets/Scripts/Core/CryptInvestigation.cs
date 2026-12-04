@@ -49,6 +49,8 @@ namespace AreArpg.Core
                 n[7] < -27000 || n[7] > 27000 || n[8] < -27000 || n[8] > 27000 ||
                 n[9] < 0 || n[9] > int.MaxValue || n[10] < 0 || n[10] > 100) return false;
             if (n[6] != 0 && !(dungeonLayout != null ? dungeonLayout.CanStand(n[7], n[8]) : ArenaSimulation.CanStandInInvestigation(act, (SealApproach)n[2], n[7], n[8], innerOpen))) return false;
+            // Room network (#223): nobody stands in the north hall while its gate is still shut.
+            if (n[6] != 0 && dungeonLayout != null && dungeonLayout.BehindClosedGate(n[7], n[8])) return false;
             for (int i = 11; i < 15; i++) if (n[i] < 0 || n[i] > 300) return false;
             var r = new CryptInvestigation { Active = true, Clues = (int)n[1], Approach = (SealApproach)n[2],
                 TraceFound = n[3] == 1, Reported = n[4] == 1, TrapTicks = (int)n[5], SavedAct = (int)n[6],

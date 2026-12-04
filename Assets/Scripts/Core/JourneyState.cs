@@ -47,7 +47,7 @@ namespace AreArpg.Core
             {
                 var n=JourneyNumbers.Read(ms[i],7);var m=Monsters[i];if(n==null)return false;
                 for(int j=0;j<4;j++)if(n[j]<-positionLimit||n[j]>positionLimit)return false;
-                if(!Geometry.CanStand((long)n[0],(long)n[1])||!Geometry.CanStand((long)n[2],(long)n[3])||n[4]<0||n[4]>m.MaxHealth||n[5]<0||n[5]>MonsterState.SavedCompanionTarget+MonsterState.LongestSavedCooldown||n[6]<0||n[6]>1||(n[4]==0)!=(n[6]==1))return false;
+                if(!Geometry.CanStand((long)n[0],(long)n[1])||!Geometry.CanStand((long)n[2],(long)n[3])||n[4]<0||n[4]>m.MaxHealth||n[5]<0||n[5]>MonsterState.SavedCompanionTarget+MonsterState.LongestSavedCooldownOfAnyRole||n[6]<0||n[6]>1||(n[4]==0)!=(n[6]==1))return false;
                 if(!Visited&&(n[0]!=m.Xmm||n[1]!=m.Zmm||n[2]!=m.PreviousXmm||n[3]!=m.PreviousZmm||n[4]!=m.MaxHealth||n[5]!=0||n[6]!=0))return false;
                 m.Xmm=(long)n[0];m.Zmm=(long)n[1];m.PreviousXmm=(long)n[2];m.PreviousZmm=(long)n[3];m.Health=(int)n[4];if(!m.TryReadSavedCooldown((long)n[5]))return false;m.LootGranted=n[6]==1;
             }

@@ -34,7 +34,7 @@ namespace AreArpg.PlayMode.Tests
             typeof(ArenaRuntime).GetMethod("UpdateHud",Flags).Invoke(_runtime,null);
         }
         private static (int,int) DungeonCell(long x,long z) { return ((int)((x+26000)/4000)-6,(int)((z+26000)/4000)-6); }
-        private void DungeonWalk(long x,long z)
+        private void DungeonWalk(long x,long z,bool fetchingKey=false)
         {
             var start=DungeonCell(Game.PlayerXmm,Game.PlayerZmm); var end=DungeonCell(x,z);
             var before=new Dictionary<(int,int),(int,int)> { [start]=start }; var queue=new Queue<(int,int)>(); queue.Enqueue(start);
@@ -48,7 +48,7 @@ namespace AreArpg.PlayMode.Tests
             {
                 // Room network (#223): behind the closed gate of the north hall, fetch the key first.
                 var floor=Game.Progression.Dungeon.Current;
-                if(floor.Layout.HasKey && !floor.KeyTaken) { DungeonWalk(floor.Layout.KeyXmm,floor.Layout.KeyZmm); DungeonWalk(x,z); return; }
+                if(floor.Layout.HasKey && !floor.KeyTaken && !fetchingKey) { DungeonWalk(floor.Layout.KeyXmm,floor.Layout.KeyZmm,true); DungeonWalk(x,z); return; }
             }
             Assert.IsTrue(before.ContainsKey(end),"Real movement route exists");
             var path=new List<(int,int)>(); var node=end;

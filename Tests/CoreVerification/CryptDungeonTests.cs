@@ -58,7 +58,7 @@ internal static class CryptDungeonTests
         return payload+"|"+hash.ToString("X16",System.Globalization.CultureInfo.InvariantCulture);
     }
     private static (int,int) Cell(long x,long z) { return ((int)((x+26000)/4000)-6,(int)((z+26000)/4000)-6); }
-    internal static void WalkFight(ArenaSimulation w,long x,long z)
+    internal static void WalkFight(ArenaSimulation w,long x,long z,bool fetchingKey=false)
     {
         var start=Cell(w.PlayerXmm,w.PlayerZmm); var end=Cell(x,z);
         var before=new Dictionary<(int,int),(int,int)> { [start]=start }; var queue=new Queue<(int,int)>(); queue.Enqueue(start);
@@ -72,7 +72,7 @@ internal static class CryptDungeonTests
         {
             // Room network (#223): behind the closed gate of the north hall, fetch the key first.
             var floor=w.Progression.Dungeon.Current;
-            if(floor.Layout.HasKey && !floor.KeyTaken) { WalkFight(w,floor.Layout.KeyXmm,floor.Layout.KeyZmm); WalkFight(w,x,z); return; }
+            if(floor.Layout.HasKey && !floor.KeyTaken && !fetchingKey) { WalkFight(w,floor.Layout.KeyXmm,floor.Layout.KeyZmm,true); WalkFight(w,x,z); return; }
         }
         if(!before.ContainsKey(end)) throw new Exception("No test walking route to "+x+","+z);
         var path=new List<(int,int)>(); var node=end;
@@ -162,6 +162,8 @@ internal static class CryptDungeonTests
             var waiting=Enter().Progression; waiting.Dungeon.Begin(seed); waiting.Dungeon.Depth=waiting.Dungeon.UnlockedDepth=2;
             foreach(var m in waiting.Dungeon.Floor(1).Monsters) { m.Health=0; m.LootGranted=true; }
             waiting.Investigation.TraceFound=true; waiting.Investigation.SavedX=0; waiting.Investigation.SavedZ=15000;
+            // Standing at the inner door means the gate of the north hall is behind the player (#223).
+            waiting.Dungeon.Floor(2).KeyTaken=true; waiting.Dungeon.Floor(2).RefreshGate();
             var door=new ArenaSimulation(123,waiting,1,LootCatalog.Version1);
             check(door.ActOnHunger(HungerAction.OpenInnerDoor).Accepted && CharacterProgression.TryLoad(door.Progression.SaveString(),out _),"proc-door-checkpoint-before-first-boss-entry-"+seed);
         }
