@@ -779,6 +779,13 @@ Ausgeführt: 26.137 Core-Assertions, davon 20 `offline173`-Prüfungen, das histo
 
 Grenzen: kein Unity-, APK- oder Gerätelauf; die Zeitmessung gilt nur für den VPS-Prozess. Der Nachtrag im DOCX-Logbuch und im privaten Evidenz-Logbuch steht aus.
 
+## Keine Controller-Aktivierung, Issues #175 und #176, am 4. Dezember 2026
+
+#175 erlaubt eine neue Controller-Version nur mit nachgewiesenem Mehrwert aus Teil 3 und einer Owner-Freigabe; im negativen Fall verlangt es eine dokumentierte Entscheidung. #173 lieferte keinen Kandidaten mit Mehrwert, #174 keine Aktivierung. Deshalb wird nichts aktiviert, zugewiesen oder migriert. Die Release-v1-Utility bleibt einziger Spawn-Controller, der Shadow-Observer bleibt opt-in. Das Handbuch #176 ist mit dieser Entscheidung abgeschlossen, weil alle vier Teile entschieden sind.
+
+Ausgeführt: 26.137 Core-Assertions auf Main `8c5d310c0dac72fea873c1fb8c97d846c6e5f9c9`, darunter die Manifest-, Migrations-, `offline173`- und Shadow-Grenzprüfungen. [Entscheidung und Wiederaufnahmebedingung](../neural175-20261204/decision.md).
+
+Grenzen: Kein Code geändert, kein Unity-, APK- oder Gerätelauf. Der Nachtrag im DOCX-Logbuch und im privaten Evidenz-Logbuch steht aus.
 ## Rollen-Taktik, Issue #221, am 4. Dezember 2026
 
 Owner-Entscheidung vom 4. Dezember: Rollen-Taktik statt Angriffsmarken oder lernender Gegner. Unter Kampf v2 kämpfen Gegner mit Rolle jetzt nach ihrer Rolle. Fernkämpfer weichen zurück, wenn der Held näher als 4 m kommt; an einer Wand schießen sie trotzdem. Schildträger laufen gerade an und treten ab 4 m Nähe vor den Helden. Ein Schwarm verteilt sich auf die Himmelsrichtungen um den Helden. Elite wartet in Reichweite auf die Erholung nach einem Angriff oder einen Trank, höchstens 20 Ticks. In der Krypta folgt ein Rollen-Gegner ohne Sicht dem Helden höchstens drei Zellen weit um Wände. Legacy-Kreaturen und Kampf v1 bleiben unverändert. Es gibt keine neuen Schadens-, Lebens- oder Zeitwerte. Die Regelrevision von Kampf v2 steigt von 3 auf 4.
