@@ -11,10 +11,12 @@ Umgebung: .NET SDK 8.0.318 (in Unity 6000.6.8f1 enthalten), Laufzeit .NET 8.0.21
 | Prüfung | Befehl | Ergebnis |
 |---|---|---|
 | Kandidat zweimal erzeugen | `KnowledgeGraph <SHA> train-controller`, zwei getrennte Prozesse | Beide Ausgaben byte-identisch, 5.473 Bytes, SHA-256 `dccd4db2b5f76d9df39000eea8d66b67460d8ea6e00de7c838788d1eb2916e8f` ([candidate.json](candidate.json)) |
-| Echter Readback | `verify-controller candidate.json <SHA-256>` | Exit 0: frische Replays und Fit ergeben dieselben Bytes, `runtimeAdmitted: false` ([verify-genuine.json](verify-genuine.json)) |
-| Falscher vertrauter Hash | gleiche Datei, fremder SHA-256 | Exit 2: `trusted candidate SHA256 mismatch` ([verify-wronghash.txt](verify-wronghash.txt)) |
-| Manipuliert und neu gehasht | `hiddenBias[0]` von 0 auf 1, passender neuer SHA-256 | Exit 2: `candidate mismatches source-pinned independent trainer and replay` ([verify-tampered.txt](verify-tampered.txt)) |
-| Fremde Revision | gleiche Datei, Revision `0000…` | Exit 2: `Requested revision differs from the CLI build revision.` ([verify-otherrev.txt](verify-otherrev.txt)) |
+| Echter Readback | `verify-controller candidate.json dccd4db2…16e8f` | Exit 0: frische Replays und Fit ergeben dieselben Bytes, `runtimeAdmitted: false` ([verify-genuine.txt](verify-genuine.txt)) |
+| Falscher vertrauter Hash | `candidate.json` mit dem fremden SHA-256 `2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881` (SHA-256 von `x`) | Exit 2: `trusted candidate SHA256 mismatch` ([verify-wronghash.txt](verify-wronghash.txt)) |
+| Manipuliert und neu gehasht | [candidate-tampered.json](candidate-tampered.json): `hiddenBias[0]` von 0 auf 1, mit seinem eigenen SHA-256 `7fc371af715a66c71ba1a0f931d993a55a48f9e7169044ca72867031e0971175` | Exit 2: `candidate mismatches source-pinned independent trainer and replay` ([verify-tampered.txt](verify-tampered.txt)) |
+| Fremde Revision | `candidate.json` mit dem echten SHA-256, Revision `0000000000000000000000000000000000000000` | Exit 2: `Requested revision differs from the CLI build revision.` ([verify-otherrev.txt](verify-otherrev.txt)) |
+
+Jede `verify-*.txt` enthält den vollständigen Befehl, den Exit-Status und die Ausgabe des Laufs.
 | Core-Suite | `Tests/CoreVerification` | 26.137 Assertions bestanden, darunter 20 `offline173`-Prüfungen ([core-offline173.txt](core-offline173.txt)) |
 | Historisches Guard-Experiment | `Tests/ForgeResearch` | Neural- und Utility-Admission je 1.722/1.722, Teil-Reparatur 21/24 und 1.366/1.681, Voll-Reparatur 1.681/1.681 ([forge-research.json](forge-research.json)) |
 | Director / Preflight | `unittest` in `Tools/Director` und `Tests/Preflight` | 86 bzw. 73 Tests OK (ein Preflight übersprungen) |
@@ -47,11 +49,12 @@ Nichts davon lief in Unity, als APK oder auf einem Gerät. Die Zeitwerte gelten 
 
 ```
 dccd4db2b5f76d9df39000eea8d66b67460d8ea6e00de7c838788d1eb2916e8f  candidate.json
+7fc371af715a66c71ba1a0f931d993a55a48f9e7169044ca72867031e0971175  candidate-tampered.json
 2610551e2237477c895013d7d89989aa820928b7abbe132be3fe49f32f20d29c  core-offline173.txt
 aadd8f520a0f2e84578dba16e895fe101445ea25c0e802780a5293cd035fd123  forge-research.json
 2689b05ec0fc8f4ae0e33175c24c0a5af5b4427e516845feaea01a603f8d25a4  measure.json
-02012bec78606f56d496994f7e754ce8ca7fed30caee2441bc028456580ec7c0  verify-genuine.json
-dd0e081813398bb5f405f450bae9a5e8a53bc1fddf99a33267aebfdb8c528f6e  verify-otherrev.txt
-fc5e21baf3fefb7eb3b6c3d950073251f53cbab95b7705e6c79794b7284862cc  verify-tampered.txt
-59fc574bea4c056fe2493db86ada81e198157e308ba9c19389f92dfaa35647eb  verify-wronghash.txt
+c5a622505eb39eea0b755f69157203de1c4a39b8435134347106f2f81a684012  verify-genuine.txt
+f94ea582f3d63eaa90bc3483201ad70c31833e3e6bb34dc0e984fd4030e071e9  verify-otherrev.txt
+5ca1a0f8fa441fae9fb3af99460685d85d59432616e23a56ccf12197429d3e4a  verify-tampered.txt
+18487dca3555761cf65f25d0a3ac7fd8ee3b914bc071211bbe09f4c9470ba564  verify-wronghash.txt
 ```

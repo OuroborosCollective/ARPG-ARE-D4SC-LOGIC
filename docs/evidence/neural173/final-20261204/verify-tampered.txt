@@ -1,1 +1,3 @@
-Invalid offline learning provenance: candidate mismatches source-pinned independent trainer and replay
+command: KnowledgeGraph f99fe0b87bbe918e4b48301818305b7bcb69e26b verify-controller candidate-tampered.json 7fc371af715a66c71ba1a0f931d993a55a48f9e7169044ca72867031e0971175
+exit: 2
+stderr: Invalid offline learning provenance: candidate mismatches source-pinned independent trainer and replay
