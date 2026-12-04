@@ -41,6 +41,11 @@ Arbeite auf Deutsch. Die Steueroberfläche nutzt den bestehenden VPS-Director un
 
 ## Harte Grenzen
 
+- Kopiere gekaufte Assets ausschließlich in den autorisierten privaten Asset-Eingang und die freigegebene Editor-Arbeitskopie.
+- Geheimnisse und Anmeldedaten niemals ausgeben.
+- Keine Lizenzentscheidung erfinden. Staging dient der Bereitstellung. Über die Eignung entscheidet die bestehende Editor-Prüfung anhand der Lizenz.
+- Keine bezahlten Modelle aktivieren oder API- und Billing-Rechte ändern.
+
 - Ashen Crypt ist eigenstaendig, **keine** Aurion-Engine-Kopplung. Bestehende C#-Core-Autoritaet und 100-ms-Simulation unveraendert; keine `DateTime.Now`, `Math.random`, `UnityEngine.Random`, ungesaete RNG oder Wall-Clock als Core-Input.
 - Keine zweite Quest-, NPC-, Inventory-, Save- oder Unity-MCP-Authority. Neue Frameworks als Adapter erst nach Kompatibilitaetsnachweis bewerten.
 - **Kein** vorgetaeuschter Android- oder Editor-Befund. Eine statische Pruefung ist keine Editor-/Build-/Device-Evidence. Ein gruenes Pluginpaket ist kein Unity-PlayMode.

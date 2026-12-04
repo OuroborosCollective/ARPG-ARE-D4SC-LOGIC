@@ -1,8 +1,13 @@
 """Offline contract fixtures. The installed Director is verified separately with real Cloud assets."""
 
 import json
+import os
+import select
+import subprocess
+import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 import unittest
 
 from cloud_catalog import Catalog, CatalogError, SCHEMA, asset_key, record, safe_relative, search_rows, write_json
@@ -22,6 +27,104 @@ WOOD = {
 
 
 class CatalogTests(unittest.TestCase):
+    @unittest.skipUnless(sys.platform == "linux", "the catalog service runs on Linux")
+    def test_worker_stops_when_its_director_exits(self):
+        # Keep worker stdin open in this test so EOF cannot end the worker.
+        worker = str(Path(__file__).with_name("cloud_catalog.py").resolve())
+        parent_code = (
+            "import os, subprocess, sys\n"
+            "child = subprocess.Popen([sys.executable, sys.argv[1], 'unused', str(os.getpid())])\n"
+            "print(child.pid, flush=True)\n"
+            "sys.stdin.readline()\n"
+        )
+        with subprocess.Popen([sys.executable, "-c", parent_code, worker],
+                              stdin=subprocess.PIPE, stdout=subprocess.PIPE) as parent:
+            pid = int(parent.stdout.readline())
+            try:
+                parent.kill()
+                parent.wait(timeout=3)
+                # The worker inherited stdout. Its exit closes the final writer.
+                ready, _, _ = select.select([parent.stdout], [], [], 3)
+                self.assertTrue(ready, "worker survived its director")
+                self.assertEqual(parent.stdout.read(), b"")
+            finally:
+                try:
+                    os.kill(pid, 9)
+                except ProcessLookupError:
+                    pass
+
+    def test_working_directory_reaps_interrupted_transfers_only(self):
+        from cloud_catalog import catalog_workspace
+        with TemporaryDirectory() as root:
+            directory = Path(root)
+            interrupted = directory / ".transfer-abandoned"
+            interrupted.mkdir()
+            (interrupted / "partial").touch()
+            published = directory / "published-bundle"
+            published.mkdir()
+            with catalog_workspace(directory) as first:
+                with catalog_workspace(directory) as second:
+                    self.assertTrue(first.is_dir())
+                    self.assertTrue(second.is_dir())
+                    self.assertFalse(interrupted.exists())
+                    self.assertTrue(published.exists())
+            self.assertFalse(first.exists())
+            self.assertFalse(second.exists())
+
+    def test_stage_dependency_graph_and_identity_limits(self):
+        root = (WOOD["assetId"], VERSION)
+        row = record(WOOD)
+
+        class FixtureCloud:
+            count = 1
+            changed = False
+            conflict = False
+
+            def details(self, key):
+                return {**row, "assetId": key[0], "updated": "changed" if self.changed else row["updated"]}
+
+            def dependencies(self, key):
+                return [(f"{i + 2:024x}", VERSION) for i in range(self.count)] if key == root else []
+
+            def files(self, key, dataset):
+                name = key[0] + ".png"
+                if self.conflict:
+                    name = "texture.png" if key == root else "texture.PNG"
+                return [(dataset, SimpleNamespace(path=name, has_bytes=True))]
+
+            def download(self, key, dataset, item, path, limit):
+                path.write_bytes(b"fixture")
+                if self.change_during_download:
+                    self.changed = True
+                return 7
+
+        with TemporaryDirectory() as working:
+            config = {"schema": SCHEMA, "projectId": PROJECT, "organizationId": ORG, "organizationNumber": "1234567"}
+            path = Path(working) / "cloud-assets.json"
+            write_json(path, config)
+            catalog = Catalog(path)
+            write_json(catalog.snapshot, {**config, "assets": [row]})
+            client = FixtureCloud()
+            catalog.cloud = client
+            client.change_during_download = False
+            args = {"assetId": root[0], "version": VERSION, "updated": row["updated"], "execute": True}
+            first = catalog.stage(args)
+            self.assertEqual((first["dependencyCount"], len(first["files"]), first["bytes"]), (1, 2, 14))
+            self.assertEqual(first, catalog.stage(args))
+            client.change_during_download = True
+            with self.assertRaisesRegex(CatalogError, "CHANGED_DURING_DOWNLOAD"):
+                catalog.stage(args)
+            client.change_during_download = client.changed = False
+            client.conflict = True
+            with self.assertRaisesRegex(CatalogError, "SOURCE_PATH_CONFLICT"):
+                catalog.stage(args)
+            client.conflict = False
+            client.count = 80
+            self.assertEqual(catalog.stage(args)["dependencyCount"], 80)
+            client.count = 81
+            with self.assertRaisesRegex(CatalogError, "DEPENDENCY_LIMIT_EXCEEDED"):
+                catalog.stage(args)
+
     def test_index_preserves_provenance_without_exposing_preview_credentials(self):
         value = record(WOOD)
         self.assertEqual(value["packageFolder"], "SomePack")

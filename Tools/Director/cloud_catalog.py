@@ -1,9 +1,11 @@
 """Private Unity Cloud catalog and version-bound asset intake for the existing Director."""
 
+import contextlib
 import hashlib
 import json
 import os
 import re
+import shutil
 import sys
 import tempfile
 from collections import Counter, deque
@@ -297,6 +299,37 @@ def search_rows(rows, query, category, package, offset, limit):
     return len(ranked), [hit[4] for hit in ranked[offset:offset + limit]]
 
 
+@contextlib.contextmanager
+def catalog_workspace(directory):
+    import fcntl
+
+    # Serialize allocation and cleanup. Each active transfer keeps a separate
+    # directory lock which the kernel drops even on timeout or SIGKILL.
+    with (directory / ".allocation.lock").open("a") as guard:
+        fcntl.flock(guard, fcntl.LOCK_EX)
+        for abandoned in directory.glob(".transfer-*"):
+            with contextlib.ExitStack() as cleanup:
+                fd = os.open(abandoned, os.O_DIRECTORY | os.O_NOFOLLOW)
+                cleanup.callback(os.close, fd)
+                try:
+                    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                except BlockingIOError:
+                    continue
+                shutil.rmtree(abandoned)
+        working = Path(tempfile.mkdtemp(prefix=".transfer-", dir=directory))
+        active = os.open(working, os.O_DIRECTORY | os.O_NOFOLLOW)
+        try:
+            fcntl.flock(active, fcntl.LOCK_EX)
+            fcntl.flock(guard, fcntl.LOCK_UN)
+            yield working
+        finally:
+            fcntl.flock(guard, fcntl.LOCK_EX)
+            try:
+                shutil.rmtree(working)
+            finally:
+                os.close(active)
+
+
 class Catalog:
     def __init__(self, config_path):
         if not config_path.is_file():
@@ -419,7 +452,7 @@ class Catalog:
         name = f"{key[0]}-{key[1]}-{hashlib.sha256(row['updated'].encode()).hexdigest()[:16]}"
         dest = directory / (name + safe_relative(file.path).suffix.casefold())
         if not dest.is_file():
-            with tempfile.TemporaryDirectory(dir=directory) as folder:
+            with catalog_workspace(directory) as folder:
                 tmp = Path(folder) / dest.name
                 self.client().download(key, dataset, file, tmp, MAX_PREVIEW_BYTES)
                 with tmp.open("rb") as stream:
@@ -446,6 +479,7 @@ class Catalog:
                 continue
             visited.add(current)
             if len(visited) > MAX_DEPENDENCIES:
+            if len(visited) - 1 > MAX_DEPENDENCIES:
                 fail("CLOUD_ASSET_DEPENDENCY_LIMIT_EXCEEDED")
             if current not in inspected:
                 inspected[current] = client.details(current)
@@ -475,7 +509,7 @@ class Catalog:
         identity = [[*k, inspected[k]["updated"]] for k in sorted(inspected)]
         name = f"{key[0]}-{key[1]}-{hashlib.sha256(json.dumps(identity).encode()).hexdigest()[:20]}"
         destination = directory / name
-        with tempfile.TemporaryDirectory(dir=directory) as working:
+        with catalog_workspace(directory) as working:
             temp = Path(working) / "bundle"
             temp.mkdir(mode=0o700)
             bundle_files = []
@@ -531,8 +565,25 @@ def execute(config_path, args):
     fail("UNKNOWN_CLOUD_CATALOG_ACTION")
 
 
+def bind_director_lifetime(parent_pid):
+    # The catalog runs on the Linux Director host. The kernel also releases
+    # the worker's file locks when the Director is killed during a transfer.
+    import ctypes
+    import signal
+
+    pr_set_pdeathsig = 1
+    libc = ctypes.CDLL(None, use_errno=True)
+    if libc.prctl(pr_set_pdeathsig, signal.SIGKILL, 0, 0, 0) != 0:
+        raise OSError(ctypes.get_errno(), "cannot bind catalog worker lifetime")
+    if os.getppid() != parent_pid:
+        # The Director may already have exited before prctl was installed.
+        sys.exit(1)
+
+
 def main():
     try:
+        if len(sys.argv) == 3:
+            bind_director_lifetime(int(sys.argv[2]))
         args = json.load(sys.stdin)
         data = execute(Path(sys.argv[1]), args)
         result = {"ok": True, "action": "asset_catalog", "data": data}
