@@ -778,3 +778,11 @@ Die Abschlussbelege für den Offline-Kandidaten liefen auf dem veröffentlichten
 Ausgeführt: 26.137 Core-Assertions, davon 20 `offline173`-Prüfungen, das historische Guard-Experiment mit 1.722/1.722 Admissions, 86 Director- und 73 Preflight-Tests. [Belege und Prüfsummen](../neural173/final-20261204/README.md).
 
 Grenzen: kein Unity-, APK- oder Gerätelauf; die Zeitmessung gilt nur für den VPS-Prozess. Der Nachtrag im DOCX-Logbuch und im privaten Evidenz-Logbuch steht aus.
+
+## Rollen-Taktik, Issue #221, am 4. Dezember 2026
+
+Owner-Entscheidung vom 4. Dezember: Rollen-Taktik statt Angriffsmarken oder lernender Gegner. Unter Kampf v2 kämpfen Gegner mit Rolle jetzt nach ihrer Rolle. Fernkämpfer weichen zurück, wenn der Held näher als 4 m kommt; an einer Wand schießen sie trotzdem. Schildträger laufen gerade an und treten ab 4 m Nähe vor den Helden. Ein Schwarm verteilt sich auf die Himmelsrichtungen um den Helden. Elite wartet in Reichweite auf die Erholung nach einem Angriff oder einen Trank, höchstens 20 Ticks. In der Krypta folgt ein Rollen-Gegner ohne Sicht dem Helden höchstens drei Zellen weit um Wände. Legacy-Kreaturen und Kampf v1 bleiben unverändert. Es gibt keine neuen Schadens-, Lebens- oder Zeitwerte. Die Regelrevision von Kampf v2 steigt von 3 auf 4.
+
+Ausgeführt: Jede Taktik war zuerst rot. 26.156 Core-Assertions bestanden auf `2f8b36f`. Die Tabellentests aus #127 lesen ihre Werte jetzt dort, wo die Taktik sofort zuschlägt. Unitys eigene Compiler-Aufrufe übersetzten Core, Runtime und PlayMode-Tests ohne Fehler; das native Prüfprojekt existierte nicht mehr, deshalb kamen die Antwortdateien aus dem Haupteditor, MemoryForge und WorldForge.Core wurden aus dem Checkout mitgebaut. Die Kampfmatrix reproduzierte main bytegenau. Mit der Taktik ändert sich kein Ausgang; Elite-Gegner treffen das Blocken-und-Heilen-Skript etwa halb so oft. [Matrix und Grenzen](../combat-matrix-20261204/README.md).
+
+Grenzen: Im Spiel werden bisher keine Rollen-Gegner gespawnt. Sichtbar wird die Taktik erst mit dem Raumnetz v2 der Krypta. Kein Unity-PlayMode-, APK- oder Gerätelauf. Der Nachtrag im DOCX-Logbuch und im privaten Evidenz-Logbuch steht aus.
