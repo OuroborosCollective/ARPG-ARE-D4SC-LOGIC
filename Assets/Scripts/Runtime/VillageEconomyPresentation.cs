@@ -159,6 +159,7 @@ namespace AreArpg.UnityClient
             foreach (VillageWorkplace workplace in VillageWorkplaces)
                 if (workplace.Spot == VillageSpot.Board) BuildWorkplace(workplace);
             BuildHouseSigns();
+            BuildWarmVillageWindows();
             BuildVillageSites();
             _villageNeedPending = true;
             UpdateVillageEconomy(0f);

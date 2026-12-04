@@ -455,7 +455,8 @@ namespace AreArpg.Core
                 Heals.Add(r);
                 return;
             }
-            int amount = HealingRules.Healing(WundschlussBaseHealing, staff, Progression.WornHealingEfficiencyBp);
+            int baseHealing = WundschlussBaseHealing;
+            int amount = HealingRules.Healing(baseHealing, staff, Progression.WornHealingEfficiencyBp);
             int restored = 0;
             if (target == HealTargetKind.Self)
             {

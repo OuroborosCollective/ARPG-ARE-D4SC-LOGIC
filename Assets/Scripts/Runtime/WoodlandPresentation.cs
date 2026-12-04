@@ -21,17 +21,7 @@ namespace AreArpg.UnityClient
             _chapterScenery.Add(owner.transform);
             return _woodlandFallbackMaterial;
         }
-        private float GroundHeight(float x, float z)
-        {
-            if (_game.ChapterId == 2) return EmberSurfaceHeight(x, z);
-            long xMm = (long)(x * 1000), zMm = (long)(z * 1000);
-            if (_game.RegionalMap != null) return BorderlandMaps.HeightMm(_game.RegionalMap, xMm, zMm) / 1000f;
-            if (_game.InKilnYard) return KilnLayout.HeightMm(xMm, zMm) / 1000f;
-            if (_game.InCourt) return CourtLayout.HeightMm(xMm, zMm) / 1000f;
-            if (_game.InJourney) return _game.JourneyGeometry.HeightMm(xMm, zMm) / 1000f;
-            if (_game.InForest) return _game.Progression.Woodland.Layout.HeightMm(xMm, zMm) / 1000f;
-            return 0f;
-        }
+        private float GroundHeight(float x,float z) => _game.Progression.EntryAct==10 && !_game.InJourney ? FjordRoute.HeightMm((long)(x*1000f),(long)(z*1000f))*.001f : _game.ChapterId==1 && _game.Progression.EntryAct==1 && !_game.InCourt && !_game.InKilnYard && !_game.InJourney && !_game.InDungeon ? ArenaSimulation.OssuaryHeightMm((long)(z*1000))/1000f : _game.InKilnYard?KilnLayout.HeightMm((long)(x*1000),(long)(z*1000))/1000f:_game.InCourt?CourtLayout.HeightMm((long)(x*1000),(long)(z*1000))/1000f:_game.InJourney?_game.JourneyGeometry.HeightMm((long)(x*1000),(long)(z*1000))/1000f:_game.InForest?_game.Progression.Woodland.Layout.HeightMm((long)(x*1000),(long)(z*1000))/1000f:0f;
         private HungerAction[] WoodlandActions()
         {
             var w=_game.Progression.Woodland; int act=_game.Progression.EntryAct;
@@ -178,7 +168,8 @@ namespace AreArpg.UnityClient
                 }
                 for (int side=-1;side<=1;side+=2)
                     for (int i=0;i<8;i++)
-                        RockFace("BearCave_RockWall",side*11,-16+i*4,3.2f,3.8f+.35f*(i%3),5.2f,(i%2)*180+side*6);
+                        if(side<0 || i!=2) RockFace("BearCave_RockWall",side*11,-16+i*4,3.2f,3.8f+.35f*(i%3),5.2f,(i%2)*180+side*6);
+                RockFace("BearCave_GalleryRock",34.9f,-14.5f,2.1f,4.2f,4.6f,19);
                 for (int i=0;i<5;i++)
                     RockFace("BearCave_BackWall",-9.2f+i*4.6f,16,5.6f,4.2f+.35f*(i%2),4f,(i%2)*180-5);
 

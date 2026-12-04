@@ -18,24 +18,16 @@ namespace AreArpg.Core
         /// <summary>Existing ordinary-monster combat can target the nearer living party actor.</summary>
         private bool StepMonsterAgainstCompanion(MonsterState enemy)
         {
-            if(!CompanionIsNearerTarget(enemy,out long distance2))return false;
             var c=Progression.Companion;
+            if(!CompanionPresent||c.Health<=0||c.Status==CompanionStatus.Dead||enemy.Kind>=3)return false;
+            long distance2=DistanceSquared(enemy.Xmm,enemy.Zmm,c.Xmm,c.Zmm);
+            if(distance2>=DistanceSquared(enemy.Xmm,enemy.Zmm,PlayerXmm,PlayerZmm)||distance2>FixedMath.Square(14000)||AtCaveRefuge(c.Xmm,c.Zmm)||!WatchSight(enemy,c.Xmm,c.Zmm))return false;
             if(!ForgeCreatureMayAttack(enemy,c.Xmm,c.Zmm))return true;
-            // Combat v2: a creature attacks the companion from its role's range, as it does the player; a ranged one
-            // announces from afar instead of walking up to melee distance first.
-            if(distance2>FixedMath.Square(CombatV2?MonsterRoles.AttackRangeMm(enemy.Role):1650))
+            if(distance2>FixedMath.Square(1650))
             {
-                // Combat v2: the same table speed as toward the player (issue #127 section 4).
-                long distance=Math.Max(1,FixedMath.IntegerSqrt(distance2)),speed=CombatV2?CombatV2Rules.EnemyChaseSpeedMmPerTick(enemy.Role,enemy.Family,enemy.Kind):enemy.Kind>=2?190:MonsterSpeedMmPerTick;
+                long distance=Math.Max(1,FixedMath.IntegerSqrt(distance2)),speed=enemy.Kind>=2?190:MonsterSpeedMmPerTick;
                 long nx=enemy.Xmm+(c.Xmm-enemy.Xmm)*speed/distance,nz=enemy.Zmm+(c.Zmm-enemy.Zmm)*speed/distance;
-                if(CanStand(nx,nz)){enemy.Xmm=nx;enemy.Zmm=nz;}else if(CanStand(nx,enemy.Zmm))enemy.Xmm=nx;else if(CanStand(enemy.Xmm,nz))enemy.Zmm=nz;
-            }
-            else if(enemy.AttackCooldownTicks==0&&CombatV2)
-            {
-                // Combat v2: the blow at the companion is announced like one at the player; Step resolves it.
-                int windup=CombatV2Rules.EnemyWindupTicks(enemy.Role,enemy.Kind);
-                enemy.BossWindupTicks=windup;enemy.WindupAtCompanion=true;
-                enemy.AttackCooldownTicks=windup+1+CombatV2Rules.EnemyRecoveryTicks(enemy.Role,enemy.Kind);
+                if(WatchMovementAllowed(enemy,nx,nz)){enemy.Xmm=nx;enemy.Zmm=nz;}else if(WatchMovementAllowed(enemy,nx,enemy.Zmm))enemy.Xmm=nx;else if(WatchMovementAllowed(enemy,enemy.Xmm,nz))enemy.Zmm=nz;
             }
             else if(enemy.AttackCooldownTicks==0)
             {
@@ -45,39 +37,6 @@ namespace AreArpg.Core
             }
             return true;
         }
-        /// <summary>An ordinary creature goes for the companion when he is alive, in sight, within 14 m and nearer than the player.</summary>
-        private bool CompanionIsNearerTarget(MonsterState enemy,out long distance2)
-        {
-            distance2=0;var c=Progression.Companion;
-            if(!CompanionPresent||c.Health<=0||c.Status==CompanionStatus.Dead||enemy.Kind>=3)return false;
-            distance2=DistanceSquared(enemy.Xmm,enemy.Zmm,c.Xmm,c.Zmm);
-            return distance2<DistanceSquared(enemy.Xmm,enemy.Zmm,PlayerXmm,PlayerZmm)&&distance2<=FixedMath.Square(14000)&&CombatSight(enemy.Xmm,enemy.Zmm,c.Xmm,c.Zmm);
-        }
-        /// <summary>
-        /// Combat v2: the saved worlds keep a creature's attack cooldown but not its windup counter. A blow that was
-        /// still announced when the world was saved is read back from the cooldown, so it lands on the tick it was
-        /// due instead of leaving the creature standing idle. Its target was saved with the cooldown and stays
-        /// what it was. A legacy world announces nothing and drops a target mark a save may claim.
-        /// </summary>
-        private void RestoreAnnouncedBlows()
-        {
-            foreach(MonsterState enemy in Monsters)
-            {
-                // The bear and the Rattler save their own windup.
-                if(enemy.IsDead||enemy.Kind==4||enemy.Kind==5||enemy.BossWindupTicks>0)continue;
-                int left=CombatV2?CombatV2Rules.EnemyWindupTicksLeft(enemy.Role,enemy.Kind,enemy.AttackCooldownTicks):0;
-                enemy.BossWindupTicks=left;
-                if(left==0)enemy.WindupAtCompanion=false;
-            }
-        }
-        /// <summary>Combat v2: an announced blow aimed at the companion lands only if he is still in reach and in sight.</summary>
-        private void StrikeCompanionInReach(MonsterState enemy,long reachMm)
-        {
-            var c=Progression.Companion;
-            if(!CompanionPresent||c.Health<=0||c.Status==CompanionStatus.Dead)return;
-            if(DistanceSquared(enemy.Xmm,enemy.Zmm,c.Xmm,c.Zmm)>FixedMath.Square(reachMm)||!CombatSight(enemy.Xmm,enemy.Zmm,c.Xmm,c.Zmm))return;
-            DamageCompanion(enemy,enemy.Kind>=2?105:enemy.Kind==1?60:40,committed:true);
-        }
         private void DamageCompanion(MonsterState source,int amount,bool committed=false)
         {
             var c=Progression.Companion;if(!CompanionPresent||c.Health<=0||amount<=0)return;
@@ -86,7 +45,7 @@ namespace AreArpg.Core
             int applied=Math.Max(1,(int)((long)amount*(10000-Math.Min(3500,CompanionBonus(WeaponAffix.Ward)+(CompanionShield?.Definition.BasePower??0)))/10000));
             int priorHealth=c.Health;
             c.Health=Math.Max(0,c.Health-applied);
-            LearnCreatureHit(source,priorHealth-c.Health,committed,"hunter");
+            LearnCreatureHit(source,priorHealth-c.Health,committed);
             if(c.Health>0)
             {
                 // A non-lethal defeat withdraws the companion for one to two game days instead of killing them.

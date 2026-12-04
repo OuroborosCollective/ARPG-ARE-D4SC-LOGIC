@@ -24,11 +24,12 @@ namespace AreArpg.Core
         public static bool CanStandInWoodland(int act,WoodlandLayout map,long x,long z)
         {
             if(act==8)return map.CanStand(x,z);
+            if(act==10 && x< -14000)return FjordRoute.CanStand(x,z);
+            if(act==9 && x>10000 || act==10 && x>14000)return RegionalCourt.For(act).Allows(x,z);
             if(act==9)return Math.Abs(x)<=10000&&z>=-20000&&z<=14000;
             return act==10&&Math.Abs(x)<=14000&&z>=-20000&&z<=20000;
         }
-        private bool CombatSight(long ax,long az,long bx,long bz) => RegionalMap != null ?
-            _journeyMaps.Borderland.HasSight(Progression.EntryAct, ax, az, bx, bz) : InKilnYard ? KilnHasSight(ax, az, bx, bz) : InJourney?JourneyGeometry.HasSight(ax,az,bx,bz):Progression.EntryAct==2?EntryWorldLayout.HasSight(ax,az,bx,bz):InForest?Progression.Woodland.Layout.HasSight(ax,az,bx,bz):!InDungeon||Progression.Dungeon.Current.Layout.HasSight(ax,az,bx,bz);
+        private bool CombatSight(long ax,long az,long bx,long bz) => InKilnYard ? KilnHasSight(ax, az, bx, bz) : InJourney?JourneyGeometry.HasSight(ax,az,bx,bz):Progression.EntryAct==2?EntryWorldLayout.HasSight(ax,az,bx,bz):Progression.EntryAct==10?FjordRoute.HasSight(ax,az,bx,bz):InForest?Progression.Woodland.Layout.HasSight(ax,az,bx,bz):!InDungeon||Progression.Dungeon.Current.Layout.HasSight(ax,az,bx,bz);
         private void InitializeWoodland()
         {
             var w=Progression.Woodland;
@@ -55,7 +56,7 @@ namespace AreArpg.Core
         private ArenaSimulation TraverseWoodland()
         {
             int target=WoodlandPassage,from=Progression.EntryAct;
-            if(target==0||GameOver||LootOnGround)return null;
+            if(target==0||GameOver||TravelLootPending)return null;
             SaveWoodlandPlayer();
             if(!CharacterProgression.TryLoad(Progression.SaveString(),_journeyMaps,out var p))return null;
             var w=p.Woodland;
@@ -99,9 +100,14 @@ namespace AreArpg.Core
         /// <summary>Test/event hook for environmental damage that bypasses the shield block.</summary>
         internal void ApplyEnvironmentalDamage(int amount) { ReceiveEnvironmentalDamage(amount); }
 
-        private void ApplyProtectedDamage(int amount)
+        private void ApplyProtectedDamage(int amount) => PlayerHealth = Math.Max(0, PlayerHealth - DamageAfterProtection(amount));
+
+        internal int DamageAfterProtection(int amount)
         {
-            int protection=Math.Min(6000,Progression.WornProtectionBp+(Progression.Woodland.ArmorCrafted?1000:0)+Progression.Crafting.DefenseBonusBp+Progression.Village.BuffetDefenseBp+Progression.Equipment.Bonus(WeaponAffix.Ward)+(Progression.Equipment.Shield?.Definition.BasePower??0)); PlayerHealth=Math.Max(0,PlayerHealth-Math.Max(1,amount*(10000-protection)/10000));
+            int protection = Math.Min(6000, Progression.WornProtectionBp + (Progression.Woodland.ArmorCrafted ? 1000 : 0) +
+                Progression.Crafting.DefenseBonusBp + Progression.Village.BuffetDefenseBp + Progression.Equipment.Bonus(WeaponAffix.Ward) +
+                (Progression.Equipment.Shield?.Definition.BasePower ?? 0));
+            return Math.Max(1, amount * (10000 - protection) / 10000);
         }
 
         /// <summary>Drink the highest available potion of a type; a heal potion raises the actual player health.</summary>

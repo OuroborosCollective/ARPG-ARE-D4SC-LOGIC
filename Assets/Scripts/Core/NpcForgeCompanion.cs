@@ -44,41 +44,20 @@ namespace AreArpg.Core
         internal string Token()
         {
             object[] values={2,(int)Status,Health,Hunger,Fatigue,Area,AreaSeed,Xmm,Zmm,PreviousXmm,PreviousZmm,AttackCooldown,AttackFlash,TargetId,TotalExperience,_practice[0],_practice[1],_practice[2],_practice[3],WeaponOrdinal,ShieldOrdinal,LastPracticeTick,AreaDepth};
-            if(LifetimeKills>0||Area>10){values[0]=Area==CharacterProgression.NordwechselAct?5:Area>10?4:3;values=values.Concat(new object[]{LifetimeKills}).ToArray();}
+            if(LifetimeKills>0||Area>10){values[0]=Area>10?4:3;values=values.Concat(new object[]{LifetimeKills}).ToArray();}
             return string.Join(",",values.Select(x=>Convert.ToString(x,CultureInfo.InvariantCulture)));
         }
-        internal static bool TryRead(string token,CharacterProgression p,out CompanionState state, BorderlandMaps borderland = null)
+        internal static bool TryRead(string token,CharacterProgression p,out CompanionState state)
         {
             state=null;var f=token.Split(',');bool legacy=f.Length==22&&f[0]=="1";
             bool journey=f.Length==24&&f[0]=="4"&&p.Journey.Active;
-            bool rift=f.Length==24 && f[0]=="5" && p.EntryAct==CharacterProgression.NordwechselAct;
-            bool attributed=f.Length==24&&(f[0]=="3"||journey||rift);
+            bool attributed=f.Length==24&&(f[0]=="3"||journey);
             if(!legacy&&!attributed&&(f.Length!=23||f[0]!="2")||p.Social.Forge==null||!p.Road.Rescued)return false;
             var n=new BigInteger[f.Length];for(int i=0;i<n.Length;i++)if(!BigInteger.TryParse(f[i],NumberStyles.AllowLeadingSign,CultureInfo.InvariantCulture,out n[i])||n[i].ToString(CultureInfo.InvariantCulture)!=f[i])return false;
-            if(n[1]<1||n[1]>3||n[2]<0||n[2]>MaximumHealth||(n[1]==3)!=(n[2]==0)||n[3]<0||n[3]>1000||n[4]<0||n[4]>1000||n[5]<2||n[5]>(rift?CharacterProgression.NordwechselAct:journey?12:10)||n[6]<0||n[6]>ulong.MaxValue)return false;
-            if(rift && (n[5]!=CharacterProgression.NordwechselAct || n[6]!=0)) return false;
-            long positionLimit = journey && n[5] == 11 ? p.Journey.Route.Geometry.PositionLimitMm : journey ? 70000L : 60000L;
-            bool regional = borderland != null && (n[5] == 3 || n[5] == 4);
-            if (regional) positionLimit = 128000;
-            bool outerRoute = false;
-            for (int i = 7; i <= 10; i++)
-            {
-                if (n[i] < -positionLimit || n[i] > positionLimit) return false;
-                if (n[i] < -70000 || n[i] > 70000) outerRoute = true;
-            }
-            if (regional)
-            {
-                for (int i = 7; i <= 9; i += 2)
-                    if (!BorderlandMaps.InCore((long)n[i], (long)n[i + 1]) &&
-                        !borderland.CanStand((int)n[5], (long)n[i], (long)n[i + 1])) return false;
-            }
-            else if (outerRoute)
-            {
-                // A waiting hunter can remain on a previous route run. Check that run against the retained map.
-                var layout = (ulong)n[6] == p.Journey.RouteSeed ? p.Journey.Route.Geometry :
-                    new JourneyRouteLayout(p.Journey.Maps.Resolve(p.Journey.MapHash), (ulong)n[6]);
-                if (!layout.CanStand((long)n[7], (long)n[8]) || !layout.CanStand((long)n[9], (long)n[10])) return false;
-            }
+            if(n[1]<1||n[1]>3||n[2]<0||n[2]>MaximumHealth||(n[1]==3)!=(n[2]==0)||n[3]<0||n[3]>1000||n[4]<0||n[4]>1000||n[5]<2||n[5]>(journey?12:10)||n[6]<0||n[6]>ulong.MaxValue)return false;
+            int limit=n[5]==10?FjordRoute.SaveBoundMm:journey?70000:60000;
+            for(int i=7;i<=10;i++)if(n[i]< -limit||n[i]>limit)return false;
+            if(n[5]==10)for(int i=7;i<=9;i+=2)if((BigInteger.Abs(n[i])>60000||BigInteger.Abs(n[i+1])>60000)&&!FjordRoute.CanStand((long)n[i],(long)n[i+1]))return false;
             if(n[11]<0||n[11]>100||n[12]<0||n[12]>3||n[13]<-1||n[13]>int.MaxValue)return false;
             for(int i=14;i<=21;i++)if(n[i]<0)return false;
             if(n[14]!=n[15]+n[16]+n[17]+n[18]||n[21]>p.Social.Forge.ProcessedTicks)return false;
@@ -90,7 +69,7 @@ namespace AreArpg.Core
                 c.AreaSeed=p.Dungeon.Seed;c.AreaDepth=p.Dungeon.Depth;
             }
             else if(!legacy){if(n[22]<0||n[22]>(journey?6:3))return false;c.AreaDepth=(int)n[22];}
-            if(attributed){if(n[23]<(journey||rift?0:1)||n[23]>p.LootOrdinal)return false;c.LifetimeKills=n[23];}
+            if(attributed){if(n[23]<(journey?0:1)||n[23]>p.LootOrdinal)return false;c.LifetimeKills=n[23];}
             if(c.AreaDepth>0&&c.Area!=6&&c.Area!=7&&!(journey&&c.Area==12))return false;
             if(journey&&(c.Area<11||c.Area==11&&c.AreaDepth!=0||c.Area==12&&(c.AreaDepth<1||c.AreaDepth>p.Journey.FloorCount)))return false;
             foreach(var ordinal in new[]{c.WeaponOrdinal,c.ShieldOrdinal})if(ordinal>0&&(!p.Items.Any(x=>x.KillOrdinal==ordinal)||ordinal==p.Equipment.Weapon?.Ordinal||ordinal==p.Equipment.Shield?.Ordinal))return false;
@@ -114,14 +93,14 @@ namespace AreArpg.Core
             string prior=body+"|"+HashText(body).ToString("X16",CultureInfo.InvariantCulture);
             return "AC18|"+Convert.ToBase64String(Encoding.UTF8.GetBytes(prior))+"|"+Companion.Token();
         }
-        private static bool TryLoadCompanion(string saved,WeaponMasteryState restoring,out CharacterProgression progress, BorderlandMaps borderland = null)
+        private static bool TryLoadCompanion(string saved,WeaponMasteryState restoring,out CharacterProgression progress)
         {
             progress=null;var f=saved.Split('|');if(f.Length!=4||f[3]!=HashText(string.Join("|",f,0,3)).ToString("X16",CultureInfo.InvariantCulture))return false;
             try
             {
                 byte[] bytes=Convert.FromBase64String(f[1]);if(Convert.ToBase64String(bytes)!=f[1])return false;
                 string inner=new UTF8Encoding(false,true).GetString(bytes);
-                if(!inner.StartsWith("AC17|",StringComparison.Ordinal)||!TryLoadRestoring(inner,restoring,out var p,borderland: borderland)||!CompanionState.TryRead(f[2],p,out var c,borderland))return false;
+                if(!inner.StartsWith("AC17|",StringComparison.Ordinal)||!TryLoadRestoring(inner,restoring,out var p)||!CompanionState.TryRead(f[2],p,out var c))return false;
                 p.Companion=c;progress=p;return true;
             }
             catch(Exception e) when(e is FormatException||e is ArgumentException||e is OverflowException){return false;}
@@ -170,7 +149,7 @@ namespace AreArpg.Core
         {
             var c=Progression.Companion;var r=new SocialResult();
             if(GameOver||!CompanionPresent||c.Status!=CompanionStatus.Following||DistanceSquared(PlayerXmm,PlayerZmm,c.Xmm,c.Zmm)>FixedMath.Square(3500))return r;
-            if(InJourney||!(Progression.EntryAct==2||Progression.EntryAct==3||Progression.EntryAct==4||Progression.EntryAct==10)||Monsters.Any(e=>!e.IsDead&&DistanceSquared(c.Xmm,c.Zmm,e.Xmm,e.Zmm)<FixedMath.Square(14000)))
+            if(InJourney||!(Progression.EntryAct==2||Progression.EntryAct==3||Progression.EntryAct==4||Progression.EntryAct==10)||Monsters.Any(e=>!e.IsDead&&WatchCanEngage(e)&&DistanceSquared(c.Xmm,c.Zmm,e.Xmm,e.Zmm)<FixedMath.Square(14000)))
             {r.Text="Bringe den Jäger zuerst an einen sicheren Ort im Dorf, an der Straße, der Mühle oder der Handelsstation.";return r;}
             c.Status=CompanionStatus.Waiting;c.TargetId=-1;r.Accepted=true;r.SpeakerId=3;r.Text="Jäger: Ich warte hier auf dich.";return r;
         }
@@ -195,9 +174,9 @@ namespace AreArpg.Core
             MonsterState target=null;long best=FixedMath.Square(14000);
             foreach(var enemy in Monsters.OrderBy(e=>e.Id))
             {
-                if(enemy.IsDead||enemy.Kind==4)continue;
+                if(enemy.IsDead||enemy.Kind==4||!WatchCanEngage(enemy)||AtCaveRefuge(c.Xmm,c.Zmm))continue;
                 long d=DistanceSquared(c.Xmm,c.Zmm,enemy.Xmm,enemy.Zmm);
-                if(d<best&&CombatSight(c.Xmm,c.Zmm,enemy.Xmm,enemy.Zmm)){target=enemy;best=d;}
+                if(d<best&&WatchSight(enemy,c.Xmm,c.Zmm)){target=enemy;best=d;}
             }
             c.TargetId=target?.Id??-1;
             long ally=DistanceSquared(c.Xmm,c.Zmm,PlayerXmm,PlayerZmm);
@@ -205,9 +184,6 @@ namespace AreArpg.Core
             var frame=new ObservationFrame(actions,new[]{new Observation(Feature.Danger,target!=null?10000:0),new Observation(Feature.Hostility,target!=null?10000:0),new Observation(Feature.Injury,(CompanionState.MaximumHealth-c.Health)*10000/CompanionState.MaximumHealth),new Observation(Feature.AllyDistance,(int)Math.Min(10000,FixedMath.IntegerSqrt(ally))),new Observation(Feature.Fatigue,c.Fatigue*10),new Observation(Feature.Trust,FixedPoint.Clamp(mind.RelationshipTo("player").Trust))});
             bool changed=mind.DecisionState.LastObservations==null||mind.DecisionState.LastObservations[Feature.Danger]!=frame[Feature.Danger];
             var decision=UtilityEvaluator.Decide(mind.Controller,frame,mind.DecisionState,forge.ProcessedTicks,changed,mind.Cognition);
-            LearningEvidence?.CaptureDecision(mind,frame,forge.ProcessedTicks,decision,"ArenaSimulation.StepCompanion");
-            if(ShadowEvaluation!=null&&ShadowRotation.ShouldCapture(mind,forge.ProcessedTicks))
-                ShadowEvaluation.Capture(mind,frame,forge.ProcessedTicks,decision,"ArenaSimulation.StepCompanion");
             int oldFatigue=c.Fatigue, oldHealth=c.Health, targetHealth=target?.Health??0;
             if(decision.Action==ForgeAction.Attack&&target!=null)
             {
@@ -234,9 +210,6 @@ namespace AreArpg.Core
             if(decision.Action==ForgeAction.Flee&&target!=null)
                 effect=DistanceSquared(c.Xmm,c.Zmm,target.Xmm,target.Zmm).CompareTo(best);
             mind.Cognition.RecordOutcome(decision.Action,forge.ProcessedTicks,effect);
-            LearningEvidence?.CaptureOutcome(mind,decision.Action,forge.ProcessedTicks,effect,
-                decision.Action==ForgeAction.Attack?"damage":decision.Action==ForgeAction.Rest?"recovery":
-                decision.Action==ForgeAction.Follow?"follow-approach":"escape",targetId:decision.Action==ForgeAction.Attack?target?.Mind?.Id:mind.Id);
         }
     }
     public sealed partial class SocialLedger

@@ -41,19 +41,6 @@ namespace AreArpg.UnityClient
         private static Rect HungerActionRect(ArenaHudLayout layout, int index)
         { var panel = HungerPanel(layout); return new Rect(panel.x + 15f, panel.y + 220f + index * 44f, 530f, 40f); }
 
-        private void OpenStoryJournal(bool showChronicle = false)
-        {
-            _hungerJournalOpen = true;
-            _chroniclePageOpen = showChronicle;
-            _chroniclePage = 0;
-        }
-
-        private void ToggleStoryJournal()
-        {
-            if (_hungerJournalOpen) _hungerJournalOpen = false;
-            else OpenStoryJournal();
-        }
-
         /// <summary>Expose actions relevant to the current chapter; the Core independently enforces distance and state.</summary>
         private HungerAction[] HungerActions()
         {
@@ -68,8 +55,12 @@ namespace AreArpg.UnityClient
         private HungerAction[] StoryActions()
         {
             var p = _game.Progression;
-            if (_game.InNordwechselRift) return Array.Empty<HungerAction>();
-            if (_game.InCourt) return _game.NearCourtTrace.HasValue ? new[] { HungerAction.ReadCourtTrace } : new HungerAction[0];
+            if (_game.InCourt)
+            {
+                bool trace = _game.NearCourtTrace.HasValue;
+                if (_game.CanSpeakToSerach) return trace ? new[] { HungerAction.SpeakToSerach, HungerAction.ReadCourtTrace } : new[] { HungerAction.SpeakToSerach };
+                return trace ? new[] { HungerAction.ReadCourtTrace } : new HungerAction[0];
+            }
             if (_game.InKilnYard)
                 return _game.NearKilnGate ? new[] { HungerAction.OpenKilnGate } :
                     _game.NearKilnVase.HasValue ? new[] { HungerAction.BreakKilnVase } : new HungerAction[0];
@@ -79,8 +70,7 @@ namespace AreArpg.UnityClient
             var woodland=WoodlandActions(); if(woodland!=null)return woodland;
             if (p.Investigation.Active) return InvestigationActions();
             if (p.EntryAct == 2 && p.HungerStage == 0) return new[] { HungerAction.HearIlyan };
-            if (_game.TryGetWorldStorySite(HungerAction.InspectTrail, out _, out _, out _))
-                return new[] { HungerAction.InspectTrail };
+            if (p.EntryAct == 3 && p.HungerStage == 1) return new[] { HungerAction.InspectTrail };
             if (p.EntryAct == 4 && p.HungerStage == 2) return new[] { HungerAction.InspectShelter };
             if (p.EntryAct == 2 && p.HungerStage == 3 && p.SupplyChoice == HungerChoice.Undecided)
                 return new[] { HungerAction.Reveal, HungerAction.Protect, HungerAction.Replace };
@@ -109,6 +99,7 @@ namespace AreArpg.UnityClient
                 case HungerAction.StoreBandage: return "AM WESTLICHEN VERBAND: Stoff und Knoten untersuchen";
                 case HungerAction.StoreTracks: return "AN DER SCHLEIFSPUR: Fugen und Staub untersuchen";
                 case HungerAction.InspectSeal: return "AM SIEGEL: Mechanismus und Gefahr untersuchen";
+                case HungerAction.SpeakToSerach: return "Mit Serach sprechen";
                 case HungerAction.ReadCourtTrace: return "SPUR: " + (_game.NearCourtTrace.HasValue ? _game.NearCourtTrace.Value.Title : "Untersuchen");
                 case HungerAction.OpenKilnGate: return KilnYard.OnLatchSide(_game.PlayerXmm, _game.PlayerZmm) ? "AM GITTER: Riegel zurückziehen" : "AM GITTER: Untersuchen";
                 case HungerAction.BreakKilnVase: return "VASE: Zerschlagen";
@@ -149,7 +140,7 @@ namespace AreArpg.UnityClient
             if (!StoryJournalAvailable) return false;
             bool consumed = false;
             if (Input.GetKeyDown(KeyCode.J) || (_hungerJournalOpen && Input.GetKeyDown(KeyCode.Escape)))
-            { ToggleStoryJournal(); consumed = true; }
+            { _hungerJournalOpen = !_hungerJournalOpen; consumed = true; }
             var actions = HungerActions();
             for (int i = 0; i < Input.touchCount; i++)
             {
@@ -157,7 +148,7 @@ namespace AreArpg.UnityClient
                 if (touch.phase != TouchPhase.Began || !layout.IsWithinSafeArea(touch.position)) continue;
                 Vector2 point = layout.ToGuiTouch(touch.position);
                 if (HungerToggleRect(layout).Contains(point))
-                { ToggleStoryJournal(); consumed = true; }
+                { _hungerJournalOpen = !_hungerJournalOpen; consumed = true; }
                 else if (_hungerJournalOpen)
                 {
                     if (ChronicleTabRect(layout).Contains(point)) _chroniclePageOpen = !_chroniclePageOpen;
@@ -184,7 +175,7 @@ namespace AreArpg.UnityClient
             if (!StoryJournalAvailable) return false;
             string toggle = _hungerJournalOpen ? "SCHLIESSEN" : (Application.isMobilePlatform ? "SPUREN" : "SPUREN (J)");
             if (Application.isMobilePlatform) GUI.Box(HungerToggleRect(layout), toggle);
-            else if (GUI.Button(HungerToggleRect(layout), toggle)) ToggleStoryJournal();
+            else if (GUI.Button(HungerToggleRect(layout), toggle)) _hungerJournalOpen = !_hungerJournalOpen;
             if (!_hungerJournalOpen) return false;
             Rect panel = HungerPanel(layout);
             if (_chroniclePageOpen)
@@ -192,10 +183,7 @@ namespace AreArpg.UnityClient
                 DrawChroniclePage(layout, panel);
                 return true;
             }
-            string title = _game.InNordwechselRift ? "GLUTKLAMM · TIEFE " + _game.CryptDepth :
-                _game.InJourney ? _game.ChapterName : _game.InDungeon ? "KRYPTA - RUN " + _game.Progression.Dungeon.Run + " / EBENE " + _game.Progression.Dungeon.Depth :
-                _game.InAschenzoll ? "ASCHENZOLL — DIE TRANSPORTSPUR" : (AuthoredHunger!=null?AuthoredHunger.title:"HUNGER HINTER DEN MAUERN");
-            GUI.Box(panel, title);
+            GUI.Box(panel, _game.InJourney ? _game.ChapterName : _game.InDungeon ? "KRYPTA - RUN " + _game.Progression.Dungeon.Run + " / EBENE " + _game.Progression.Dungeon.Depth : _game.InAschenzoll ? "ASCHENZOLL — DIE TRANSPORTSPUR" : (AuthoredHunger!=null?AuthoredHunger.title:"HUNGER HINTER DEN MAUERN"));
             if (Application.isMobilePlatform) GUI.Box(ChronicleTabRect(layout), "CHRONIK");
             else if (GUI.Button(ChronicleTabRect(layout), "CHRONIK")) _chroniclePageOpen = true;
             GUI.Label(new Rect(panel.x + 15, panel.y + 30, 530, 70), PresentedHungerObjective(), _smallStyle);
@@ -288,7 +276,9 @@ namespace AreArpg.UnityClient
         {
             if (key == "MillHouse" || key == "MillWheel")
             {
-                if (!PassiveArtVisuals.TryBindGroundedPrefab(host, BorderlandArt.LoadVisual(key), 0f)) return;
+                var wheel = key == "MillWheel" ? Resources.Load<GameObject>("ARE/Visuals/OldMillWaterwheel") : null;
+                if (!PassiveArtVisuals.TryBindGroundedPrefab(host, wheel, 0f) &&
+                    !PassiveArtVisuals.TryBindGroundedPrefab(host, BorderlandArt.LoadVisual(key), 0f)) return;
             }
             else if (!PassiveArtVisuals.TryBindGrounded(host, key, 0f)) return;
             Transform art = host.GetChild(host.childCount - 1);
@@ -344,9 +334,8 @@ namespace AreArpg.UnityClient
                 for (int z = -24; z <= 24; z += 8)
                     ProjectRoadStone(ChapterShape(PrimitiveType.Cube, "AshRoad_Boundary", new Vector3(side * 28.5f, 1.2f, z),
                         new Vector3(1, 2.4f, 8), new Color(.26f, .28f, .27f), "AshStoneWall"), slate);
-            _worldPassage = ChapterShape(PrimitiveType.Cylinder, "ARE_World_Passage",
-                new Vector3(ArenaSimulation.PassageXmm * .001f, .03f, ArenaSimulation.PassageZmm * .001f),
-                new Vector3(3.6f, .02f, 3.6f), mill ? new Color(.25f, .68f, .72f) : new Color(.82f, .56f, .28f));
+            _worldPassage = ChapterShape(PrimitiveType.Cylinder, "ARE_World_Passage", new Vector3(0, .03f, 24),
+                new Vector3(3.6f, .02f, 3.6f), new Color(.25f, .68f, .72f));
             _returnPassage = ChapterShape(PrimitiveType.Cylinder, "ARE_Return_Passage", new Vector3(0, .03f, -24),
                 new Vector3(3.6f, .02f, 3.6f), new Color(.58f, .62f, .69f));
             var roadside = RefugeScenery.Create(mill);
@@ -354,11 +343,9 @@ namespace AreArpg.UnityClient
             _refugeFlora = roadside.GetComponent<RefugeScenery>();
             if (!mill)
             {
-                float bandageX = ArenaSimulation.AshRoadBandageXmm * .001f;
-                float bandageZ = ArenaSimulation.AshRoadBandageZmm * .001f;
-                ChapterShape(PrimitiveType.Cube, "AshRoad_Trail_Marker", new Vector3(bandageX + .05f, .8f, bandageZ),
+                ChapterShape(PrimitiveType.Cube, "AshRoad_Trail_Marker", new Vector3(1.7f, .8f, -2),
                     new Vector3(.18f, 1.6f, .18f), new Color(.4f, .3f, .2f));
-                ChapterShape(PrimitiveType.Cube, "AshRoad_Bandage", new Vector3(bandageX, AshRoadBandageHeight, bandageZ),
+                ChapterShape(PrimitiveType.Cube, "AshRoad_Bandage", new Vector3(1.65f, 1.1f, -2),
                     new Vector3(.75f, .25f, .08f), new Color(.8f, .75f, .64f));
                 return;
             }
@@ -387,15 +374,6 @@ namespace AreArpg.UnityClient
             }
             ChapterShape(PrimitiveType.Cube, "OldMill_Torn_Bandage", new Vector3(-4, .32f, 5),
                 new Vector3(.7f, .02f, .2f), new Color(.82f, .78f, .65f));
-            float shortcutX = ArenaSimulation.MillShortcutXmm * .001f;
-            float shortcutZ = ArenaSimulation.MillShortcutZmm * .001f;
-            ChapterShape(PrimitiveType.Cube, "OldMill_Shortcut_Waymark", new Vector3(shortcutX, .8f, shortcutZ),
-                new Vector3(.18f, 1.6f, .18f), new Color(.33f, .24f, .16f));
-            ChapterShape(PrimitiveType.Cube, "OldMill_Shortcut_Plaque", new Vector3(shortcutX, 1.3f, shortcutZ),
-                new Vector3(.9f, .34f, .16f), new Color(.64f, .49f, .29f));
-            for (int i = 1; i <= 3; i++)
-                ProjectRoadStone(ChapterShape(PrimitiveType.Cube, "OldMill_Shortcut_Paving", new Vector3(shortcutX + i * 1.6f, -.055f, shortcutZ),
-                    new Vector3(1.45f, .1f, 1.4f), new Color(.4f, .38f, .34f)), slate);
         }
     }
 }

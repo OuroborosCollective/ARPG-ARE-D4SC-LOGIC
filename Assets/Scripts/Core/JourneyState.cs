@@ -23,7 +23,7 @@ namespace AreArpg.Core
         internal string Token()
         {
             string head=JourneyNumbers.Join(Visited?1:0,OpenChests,X,Z,PreviousX,PreviousZ,DirectionX,DirectionZ,Health,Resource,Kills,Tick,Rng0,Rng1,Cooldowns[0],Cooldowns[1],Cooldowns[2],Cooldowns[3]);
-            string monsters=string.Join("/",Monsters.Select(m=>JourneyNumbers.Join(m.Xmm,m.Zmm,m.PreviousXmm,m.PreviousZmm,m.Health,m.SavedCooldown,m.LootGranted?1:0)));
+            string monsters=string.Join("/",Monsters.Select(m=>JourneyNumbers.Join(m.Xmm,m.Zmm,m.PreviousXmm,m.PreviousZmm,m.Health,m.AttackCooldownTicks,m.LootGranted?1:0)));
             string loot=string.Join("/",Loot.Select(l=>JourneyNumbers.Join(l.Id,l.Xmm,l.Zmm,l.WeaponBonus)+","+(l.Item==null?"-":l.Item.Token())));
             return head+"~"+monsters+"~"+loot;
         }
@@ -47,9 +47,9 @@ namespace AreArpg.Core
             {
                 var n=JourneyNumbers.Read(ms[i],7);var m=Monsters[i];if(n==null)return false;
                 for(int j=0;j<4;j++)if(n[j]<-positionLimit||n[j]>positionLimit)return false;
-                if(!Geometry.CanStand((long)n[0],(long)n[1])||!Geometry.CanStand((long)n[2],(long)n[3])||n[4]<0||n[4]>m.MaxHealth||n[5]<0||n[5]>MonsterState.SavedCompanionTarget+MonsterState.LongestSavedCooldown||n[6]<0||n[6]>1||(n[4]==0)!=(n[6]==1))return false;
+                if(!Geometry.CanStand((long)n[0],(long)n[1])||!Geometry.CanStand((long)n[2],(long)n[3])||n[4]<0||n[4]>m.MaxHealth||n[5]<0||n[5]>17||n[6]<0||n[6]>1||(n[4]==0)!=(n[6]==1))return false;
                 if(!Visited&&(n[0]!=m.Xmm||n[1]!=m.Zmm||n[2]!=m.PreviousXmm||n[3]!=m.PreviousZmm||n[4]!=m.MaxHealth||n[5]!=0||n[6]!=0))return false;
-                m.Xmm=(long)n[0];m.Zmm=(long)n[1];m.PreviousXmm=(long)n[2];m.PreviousZmm=(long)n[3];m.Health=(int)n[4];if(!m.TryReadSavedCooldown((long)n[5]))return false;m.LootGranted=n[6]==1;
+                m.Xmm=(long)n[0];m.Zmm=(long)n[1];m.PreviousXmm=(long)n[2];m.PreviousZmm=(long)n[3];m.Health=(int)n[4];m.AttackCooldownTicks=(int)n[5];m.LootGranted=n[6]==1;
             }
             if(!Visited&&(OpenChests!=0||X!=0||Z!=0||PreviousX!=0||PreviousZ!=0||Health!=0||Resource!=100||Kills!=0||Tick!=0||Rng0!=0||Rng1!=0||DirectionX!=0||DirectionZ!=0||Cooldowns.Any(c=>c!=0)||f[2].Length!=0))return false;
             var ids=new HashSet<int>();
@@ -88,7 +88,6 @@ namespace AreArpg.Core
     public sealed class JourneyState
     {
         public const int GeneratorRevision=1;
-        internal const int MaxFloorCount = 6;
         public bool Active { get; private set; }
         public int Location { get; internal set; } // 0: retained world; 1: connection; 2: optional cave
         public int Depth { get; internal set; }=1;
@@ -131,7 +130,7 @@ namespace AreArpg.Core
         internal static bool TryRead(string token,JourneyMapCatalog maps,CharacterProgression p,out JourneyState state)
         {
             state=null;var f=token.Split(';');if(f.Length<2)return false;var n=JourneyNumbers.Read(f[0],12);
-            if(n==null||n[0]!=GeneratorRevision||n[1]<0||n[1]>2||n[2]<1||n[2]>n[3]||n[3]>n[4]||n[4]<3||n[4]>MaxFloorCount||f.Length!=2+(int)n[4]||n[8]<1||n[9]<1||n[10]<0||n[10]>1||n[11]<0||n[11]>1)return false;
+            if(n==null||n[0]!=GeneratorRevision||n[1]<0||n[1]>2||n[2]<1||n[2]>n[3]||n[3]>n[4]||n[4]<3||n[4]>6||f.Length!=2+(int)n[4]||n[8]<1||n[9]<1||n[10]<0||n[10]>1||n[11]<0||n[11]>1)return false;
             for(int i=5;i<=7;i++)if(n[i]<0||n[i]>ulong.MaxValue)return false;
             if(maps?.Resolve((ulong)n[5])==null||!p.Woodland.Active||!p.Freight.Reported||(n[1]>0&&p.EntryAct!=10)||(n[1]>0&&n[10]!=0)||(n[1]==2&&n[11]!=0)||(n[1]!=2&&n[2]!=1))return false;
             var j=new JourneyState{Active=true,Maps=maps,Location=(int)n[1],Depth=(int)n[2],UnlockedDepth=(int)n[3],FloorCount=(int)n[4],MapHash=(ulong)n[5],RouteSeed=(ulong)n[6],CaveSeed=(ulong)n[7],RouteRun=n[8],CaveRun=n[9],RouteNeedsNewRun=n[10]==1,CaveNeedsNewRun=n[11]==1};j.Build();
@@ -160,29 +159,20 @@ namespace AreArpg.Core
         }
         private static string EncodeJourney(string s)=>Convert.ToBase64String(Encoding.UTF8.GetBytes(s));
         private static string DecodeJourney(string s){var bytes=Convert.FromBase64String(s);if(Convert.ToBase64String(bytes)!=s)throw new FormatException();return new UTF8Encoding(false,true).GetString(bytes);}
-        public static bool TryLoad(string saved, JourneyMapCatalog maps, out CharacterProgression progress)
+        public static bool TryLoad(string saved,JourneyMapCatalog maps,out CharacterProgression progress)=>TryLoadJourney(saved,maps,null,out progress);
+        private static bool TryLoadJourney(string saved,JourneyMapCatalog maps,WeaponMasteryState restoring,out CharacterProgression progress)
         {
-            if (saved != null && saved.StartsWith("AC23|", StringComparison.Ordinal))
-                return TryLoadBorderland(saved, maps, out progress);
-            if (!TryLoadJourney(saved, maps, null, out progress)) return false;
-            // The freight and region evidence live outside the nested AC15 story record.
-            if (progress.EntryAct != NordwechselAct || progress.HasNordwechselCheckpoint) return true;
-            progress = null;
-            return false;
-        }
-        private static bool TryLoadJourney(string saved,JourneyMapCatalog maps,WeaponMasteryState restoring,out CharacterProgression progress, BorderlandMaps borderland = null)
-        {
-            progress=null;if(saved!=null&&saved.StartsWith("AC22|",StringComparison.Ordinal))return restoring==null&&TryLoadSectionContainer(saved,maps,out progress,borderland);
-            if(saved!=null&&saved.StartsWith("AC21|",StringComparison.Ordinal))return restoring==null&&TryLoadWeaponMastery(saved,maps,out progress,borderland);
-            if(saved==null||!saved.StartsWith("AC20|",StringComparison.Ordinal))return TryLoadRestoring(saved,restoring,out progress,borderland: borderland);
+            progress=null;if(saved!=null&&saved.StartsWith("AC22|",StringComparison.Ordinal))return restoring==null&&TryLoadSectionContainer(saved,maps,out progress);
+            if(saved!=null&&saved.StartsWith("AC21|",StringComparison.Ordinal))return restoring==null&&TryLoadWeaponMastery(saved,maps,out progress);
+            if(saved==null||!saved.StartsWith("AC20|",StringComparison.Ordinal))return TryLoadRestoring(saved,restoring,out progress);
             if(saved.Length>64*1024*1024)return false;
             var f=saved.Split('|');if(f.Length!=5||f[4]!=HashText(string.Join("|",f,0,4)).ToString("X16",CultureInfo.InvariantCulture))return false;
             try
             {
                 string inner=DecodeJourney(f[1]);
-                if(!inner.StartsWith("AC19|",StringComparison.Ordinal)||!TryLoadRestoring(inner,restoring,out var p,borderland: borderland)||p.Companion.HasJoined||!JourneyState.TryRead(DecodeJourney(f[2]),maps,p,out var j))return false;
+                if(!inner.StartsWith("AC19|",StringComparison.Ordinal)||!TryLoadRestoring(inner,restoring,out var p)||p.Companion.HasJoined||!JourneyState.TryRead(DecodeJourney(f[2]),maps,p,out var j))return false;
                 p.Journey=j;string c=DecodeJourney(f[3]);
-                if(c!="-"){if(!CompanionState.TryRead(c,p,out var companion,borderland))return false;p.Companion=companion;}
+                if(c!="-"){if(!CompanionState.TryRead(c,p,out var companion))return false;p.Companion=companion;}
                 if(p.SaveString()!=saved)return false;
                 progress=p;return true;
             }

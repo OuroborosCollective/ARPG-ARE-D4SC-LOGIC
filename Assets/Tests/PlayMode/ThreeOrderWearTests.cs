@@ -14,9 +14,6 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest]
         public IEnumerator ThreeOrdersBindToTheAnimatedHero()
         {
-            if (ThreeOrderSet.All.SelectMany(set => set.Pieces)
-                .All(id => Resources.Load<GameObject>("ARE/Visuals/Werkarsenal/" + id) == null))
-                Assert.Ignore("Requires the private Three Orders armour overlay");
             var hero = Find("Wanderer");
             Assert.IsNotNull(hero);
             var animator = hero.GetComponentsInChildren<Animator>(true).First(a => a.isHuman && a.avatar && a.avatar.isValid);

@@ -4,7 +4,7 @@ using System.Globalization;
 namespace AreArpg.Core
 {
     public enum HungerChoice { Undecided = 0, Reveal = 1, Protect = 2, Replace = 3 }
-    public enum HungerAction { HearIlyan = 0, InspectTrail = 1, InspectShelter = 2, Reveal = 3, Protect = 4, Replace = 5, InspectBeds = 6, StoreBandage = 7, StoreTracks = 8, InspectSeal = 9, OpenSeal = 10, BreakSeal = 11, InspectCryptTrace = 12, ReportCrypt = 13, OpenInnerDoor = 14, ToggleSneak = 15, InspectRoyalBrand = 16, ReportRoyalBrand = 17, OpenDungeonSeal = 18, BreakDungeonSeal = 19, OpenWestChest = 20, OpenEastChest = 21, BeginDungeonRun = 22, AcceptTransportLead = 23, ForestChest0 = 24, ForestChest1 = 25, ForestChest2 = 26, ForestChest3 = 27, InspectCubs = 28, SpareCubs = 29, SkinCubs = 30, ReportCubs = 31, OrganizeCubProtection = 32, CraftPeltArmor = 33, InspectFreightNotice = 34, InspectFreightCage = 35, ReadFreightManifest = 36, SecureFreight = 37, ReleaseFreight = 38, TakeFreightOriginal = 39, InspectFreightArrival = 40, ReportFreightEvidence = 41, ClaimRegionalRelic = 42, ReadCourtTrace = 43, OpenKilnGate = 44, BreakKilnVase = 45 }
+    public enum HungerAction { HearIlyan = 0, InspectTrail = 1, InspectShelter = 2, Reveal = 3, Protect = 4, Replace = 5, InspectBeds = 6, StoreBandage = 7, StoreTracks = 8, InspectSeal = 9, OpenSeal = 10, BreakSeal = 11, InspectCryptTrace = 12, ReportCrypt = 13, OpenInnerDoor = 14, ToggleSneak = 15, InspectRoyalBrand = 16, ReportRoyalBrand = 17, OpenDungeonSeal = 18, BreakDungeonSeal = 19, OpenWestChest = 20, OpenEastChest = 21, BeginDungeonRun = 22, AcceptTransportLead = 23, ForestChest0 = 24, ForestChest1 = 25, ForestChest2 = 26, ForestChest3 = 27, InspectCubs = 28, SpareCubs = 29, SkinCubs = 30, ReportCubs = 31, OrganizeCubProtection = 32, CraftPeltArmor = 33, InspectFreightNotice = 34, InspectFreightCage = 35, ReadFreightManifest = 36, SecureFreight = 37, ReleaseFreight = 38, TakeFreightOriginal = 39, InspectFreightArrival = 40, ReportFreightEvidence = 41, ClaimRegionalRelic = 42, ReadCourtTrace = 43, OpenKilnGate = 44, BreakKilnVase = 45, SpeakToSerach = 46 }
 
     public sealed partial class CharacterProgression
     {
@@ -20,21 +20,7 @@ namespace AreArpg.Core
         internal void ChooseHungerSupply(HungerChoice choice) { SupplyChoice = choice; }
 
         /// <summary>Change only the cloned entry checkpoint for a validated adjacent passage.</summary>
-        internal void TravelHunger(int act, bool fromNorth) { RegionalPose = "-"; EntryAct = act; EntryFromNorth = fromNorth; Road.ResumePlayer = false; Investigation.RestartPlayer(); Woodland.RestartPlayer(); if (act >= 5 && act <= 7) Investigation.Active = true; if (act == 2) ArriveInVillage(); }
-
-        // Story gates are also used when the region network is projected after a return to the village.
-        internal bool CanAdvanceHungerFrom(int act)
-        {
-            switch (act)
-            {
-                case 2: return HungerStage >= 1;
-                case 3: return HungerStage >= 2;
-                case 4: return HungerStage == 4;
-                case 5: return Investigation.Approach != SealApproach.Undecided;
-                case 6: return Rattler.Active;
-                default: return false;
-            }
-        }
+        internal void TravelHunger(int act, bool fromNorth) { EntryAct = act; EntryFromNorth = fromNorth; Road.ResumePlayer = false; Investigation.RestartPlayer(); Woodland.RestartPlayer(); if (act >= 5 && act <= 7) Investigation.Active = true; if (act == 2) ArriveInVillage(); }
 
         /// <summary>AC9 leaves every unused AC8/legacy profile byte-stable until the first story action.</summary>
         private string HungerToken()
@@ -48,14 +34,10 @@ namespace AreArpg.Core
         {
             act = 0; north = false; stage = 0; choice = HungerChoice.Undecided;
             string[] f = text.Split(',');
-            if (f.Length != 5 || f[0] != "1" || f[2].Length != 1 || f[3].Length != 1 || f[4].Length != 1) return false;
-            bool rift = woodland && f[1] == NordwechselAct.ToString(CultureInfo.InvariantCulture);
-            if (rift) act = NordwechselAct;
-            else if (woodland && f[1] == "10") act = 10;
-            else if (f[1].Length == 1 && f[1][0] >= '2' && f[1][0] <= '9') act = f[1][0] - '0';
-            else return false;
-            stage = f[3][0] - '0'; int decision = f[4][0] - '0';
-            if ((!rift && act > (woodland ? 10 : rattler ? 7 : extended ? 6 : 4)) || (rift && f[2] != "0") || (f[2] != "0" && f[2] != "1") || stage < 1 || stage > 4 ||
+            if (f.Length != 5 || f[0] != "1" || (f[1].Length != 1 && !(woodland && f[1] == "10")) || f[2].Length != 1 ||
+                f[3].Length != 1 || f[4].Length != 1) return false;
+            act = f[1] == "10" ? 10 : f[1][0] - '0'; stage = f[3][0] - '0'; int decision = f[4][0] - '0';
+            if (act < 2 || act > (woodland ? 10 : rattler ? 7 : extended ? 6 : 4) || (f[2] != "0" && f[2] != "1") || stage < 1 || stage > 4 ||
                 decision < 0 || decision > 3 || (act == 4 && (stage < 2 || (f[2] == "1" && (!extended || stage != 4)))) ||
                 (act >= 5 && stage != 4) || ((act == 7 || (act == 6 && !rattler)) && f[2] == "1") ||
                 (stage < 3 && decision != 0) || (stage == 4 && decision == 0)) return false;
@@ -67,36 +49,23 @@ namespace AreArpg.Core
     public sealed partial class ArenaSimulation
     {
         public const long ReturnPassageZmm = -24000L;
-        public const long AshRoadBandageXmm = 1650L;
-        public const long AshRoadBandageZmm = -2000L;
-        public const long MillShortcutXmm = -14500L;
-        public const long MillShortcutZmm = 14400L;
-        public bool AtReturnPassage { get { return !InJourney && !InWoodlandRegion && !InNordwechselRift && Progression.EntryAct >= 3 &&
+        public bool AtReturnPassage { get { return !InJourney && !InWoodlandRegion && Progression.EntryAct >= 3 &&
             DistanceSquared(PlayerXmm, PlayerZmm, 0, ReturnPassageZmm) <= FixedMath.Square(PassageRadiusMm); } }
-        public bool AtAnyPassage { get { return AtNordwechsel || AtJourneyPassage || AtWoodlandPassage || AtWorldPassage || AtReturnPassage; } }
-        public bool CanTakeMillShortcut => !InJourney && Progression.EntryAct == 4 && Progression.HungerStage == 4 &&
-            !GameOver && !LootOnGround &&
-            DistanceSquared(PlayerXmm, PlayerZmm, MillShortcutXmm, MillShortcutZmm) <= FixedMath.Square(PassageRadiusMm);
-
-        /// <summary>The optional footpath returns to the existing village checkpoint after the beds have been inspected.</summary>
-        public ArenaSimulation TryTraverseMillShortcut()
-        {
-            if (!CanTakeMillShortcut || !CharacterProgression.TryLoad(Progression.SaveString(), _journeyMaps, out var next))
-                return null;
-            next.TravelHunger(2, fromNorth: true);
-            return PreparePassageArrival(new ArenaSimulation(_runSeed, next, CryptDepth, _lootCatalog, _journeyMaps));
-        }
-
+        public bool AtAnyPassage { get { return AtJourneyPassage || AtWoodlandPassage || AtWorldPassage || AtReturnPassage; } }
         /// <summary>Authored shelter encounter: one patient is missing on the return visit, on every supply branch.</summary>
         public int HungerShelterPatients { get { return Progression.EntryAct != 4 ? 0 :
             Progression.SupplyChoice == HungerChoice.Undecided ? 3 : 2; } }
-        public bool HungerForwardOpen { get { return InNordwechselRift ? CryptCleared && !LootOnGround : InJourney ? JourneyForwardOpen : InWoodlandRegion ? false : InDungeon ? DungeonForwardOpen : Progression.CanAdvanceHungerFrom(Progression.EntryAct); } }
+        public bool HungerForwardOpen { get { return InJourney ? JourneyForwardOpen : InWoodlandRegion ? false : InDungeon ? DungeonForwardOpen : Progression.EntryAct == 2 ? Progression.HungerStage >= 1 :
+            Progression.EntryAct == 3 ? Progression.HungerStage >= 2 :
+            Progression.EntryAct == 4 ? Progression.HungerStage == 4 :
+            Progression.EntryAct == 5 ? Progression.Investigation.Approach != SealApproach.Undecided :
+            Progression.EntryAct == 6 && Progression.Rattler.Active; } }
 
         /// <summary>Return edges remain open; forward edges require the clue in the actual region.</summary>
         private ArenaSimulation TraverseHunger(bool backwards)
         {
             if (InDungeon) return TraverseDungeon(backwards);
-            if (GameOver || LootOnGround || (backwards ? Progression.EntryAct < 3 : !HungerForwardOpen)) return null;
+            if (GameOver || TravelLootPending || (backwards ? Progression.EntryAct < 3 : !HungerForwardOpen)) return null;
             if (!CharacterProgression.TryLoad(Progression.SaveString(), _journeyMaps, out var next)) return null;
             if (Progression.EntryAct == 5 && !backwards && next.Dungeon.Active && next.Dungeon.NeedsNewRun)
             {
@@ -145,6 +114,7 @@ namespace AreArpg.Core
         public SocialResult ActOnHunger(HungerAction action)
         {
             if (action == HungerAction.ClaimRegionalRelic) return ClaimRegionalRelic();
+            if (action == HungerAction.SpeakToSerach) return SpeakToSerach();
             if (action == HungerAction.ReadCourtTrace) return ReadCourtTrace(); // reading changes no rule and is not a story deed
             if (action == HungerAction.OpenKilnGate) return OpenKilnGate(); // the Brennerhof keeps its own state, no story deed
             if (action == HungerAction.BreakKilnVase) return BreakKilnVase();
@@ -172,7 +142,8 @@ namespace AreArpg.Core
                 Progression.DiscoverHungerClue();
                 result.Text = "Ilyan: Ich bringe Verwundeten heimlich Essen. Folge der Aschestrasse zur alten Muehle.";
             }
-            else if (action == HungerAction.InspectTrail && TryGetWorldStorySite(action, out _, out _, out _))
+            else if (action == HungerAction.InspectTrail && Progression.EntryAct == 3 && stage == 1 &&
+                DistanceSquared(PlayerXmm, PlayerZmm, 0, -2000) <= FixedMath.Square(NpcInteractionRadiusMm))
             {
                 Progression.DiscoverHungerClue();
                 result.Text = "Ein Verband haengt am Wegzeichen. Fussspuren fuehren nach Norden zur Muehle.";
@@ -237,17 +208,11 @@ namespace AreArpg.Core
             return result;
         }
 
-        // Index into the published Nordwechsel quest. Combat, drops and passage state stay in the Core.
-        public int NordwechselObjectiveStage => !InNordwechselRift ? -1 : !CryptCleared ? 0 : LootOnGround ? 1 : 2;
-
         /// <summary>Readable objective derived only from persisted discoveries and the selected branch.</summary>
         public string HungerObjective
         {
             get
             {
-                if (InNordwechselRift)
-                    return NordwechselObjectiveStage == 0 ? "Besiege den Ember Warden und seine Wächter in der Glutklamm." :
-                        NordwechselObjectiveStage == 1 ? "Sammle die Beute in der Glutklamm ein." : "Der nördliche Ausgang führt in die nächste Tiefe.";
                 if (InDungeon) return DungeonObjective;
                 if (InJourney) return JourneyObjective;
                 if (Progression.Woodland.Active && Progression.EntryAct != 5 && Progression.EntryAct != 6 && Progression.EntryAct != 7) return WoodlandObjective;

@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "run_id": "ASHEN-105",
+  "producer": "pm",
+  "revision": 1,
+  "facts": [
+    {
+      "id": "FACT-001",
+      "subject": "world.interior.exterior_horizon",
+      "relation": "equals",
+      "value": false,
+      "status": "approved"
+    },
+    {
+      "id": "FACT-002",
+      "subject": "world.outdoor.horizon_alignment",
+      "relation": "equals",
+      "value": "world_direction_of_reachable_neighbor",
+      "status": "approved"
+    },
+    {
+      "id": "FACT-003",
+      "subject": "world.outdoor.lighting",
+      "relation": "equals",
+      "value": {
+        "permanent_night": true,
+        "rising_full_moon": true,
+        "intermittent_cloud_cover": true,
+        "stars": true
+      },
+      "status": "approved"
+    },
+    {
+      "id": "FACT-004",
+      "subject": "world.local_lighting",
+      "relation": "equals",
+      "value": {
+        "red_embers": true,
+        "torches": true,
+        "fire": true,
+        "warm_houses": true
+      },
+      "status": "approved"
+    },
+    {
+      "id": "FACT-005",
+      "subject": "encounters.placement",
+      "relation": "equals",
+      "value": {
+        "inhabited_villages_safe": true,
+        "hostiles_outside_villages": true,
+        "procedural_caves_included": true
+      },
+      "status": "approved"
+    },
+    {
+      "id": "FACT-006",
+      "subject": "encounters.combat_tuning",
+      "relation": "equals",
+      "value": "challenging_winnable_soulslike",
+      "status": "approved"
+    },
+    {
+      "id": "FACT-007",
+      "subject": "encounters.farming",
+      "relation": "equals",
+      "value": {
+        "precalculate": true,
+        "enter_leave_reenter_caves": true
+      },
+      "status": "approved"
+    },
+    {
+      "id": "FACT-008",
+      "subject": "world.playable_route",
+      "relation": "equals",
+      "value": {
+        "human_territory": true,
+        "red_villages": true,
+        "castle_road": true,
+        "modular_castle": true
+      },
+      "status": "approved"
+    }
+  ]
+}

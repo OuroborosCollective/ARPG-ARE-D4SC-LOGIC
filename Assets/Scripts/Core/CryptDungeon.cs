@@ -42,7 +42,7 @@ namespace AreArpg.Core
 
         private ArenaSimulation TraverseDungeon(bool backwards)
         {
-            if(GameOver || LootOnGround || (!backwards && !DungeonForwardOpen)) return null;
+            if(GameOver || (LootOnGround && !(CombatV2 && backwards)) || (!backwards && !DungeonForwardOpen)) return null;
             if(!CharacterProgression.TryLoad(Progression.SaveString(),_journeyMaps,out var p)) return null;
             int depth=p.Dungeon.Depth+(backwards?-1:1);
             if(depth==0) { p.TravelHunger(5,true); p.Dungeon.NeedsNewRun=true; }

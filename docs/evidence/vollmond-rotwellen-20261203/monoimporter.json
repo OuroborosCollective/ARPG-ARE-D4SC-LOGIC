@@ -1,0 +1,61 @@
+{
+  "urspruenglicherMerge": "0a7f00a0f1f4f67649633a9c0c8de6e383eccee6",
+  "versionierteImporter": {
+    "Assets/Editor/FjordBaukunst.cs.meta": {
+      "guid": "dd59cf75f75de878aa67c4db2d661c54",
+      "before": "09e3323e08843b8786d8525dab90cd183f08a4017454d50035b0925c8c97254a",
+      "after": "6a60ebb0185dc441508958c7d94f5034ac945648e0d3c06a48ab3727ab755541"
+    },
+    "Assets/Editor/FjordProofReadback.cs.meta": {
+      "guid": "dd1c8ffbab2051499b3703501aaeaa7b",
+      "before": "4e3920c6a7ba480df68bd01edb8ca028f0dbb26df19e22004ca2c8d641a4eee0",
+      "after": "f3cd3a68bc7b9b8e856f23d59a4070e11ef22b9d6786efc6092eeb1721ad4484"
+    },
+    "Assets/Scripts/Core/FjordRoute.cs.meta": {
+      "guid": "ac14026fc5754f70eae85d9d0f49c679",
+      "before": "a38d0efa1d3a414fef7bf778c419acbdfef86a3bbf652fbabcb77d0de80ffecd",
+      "after": "653eb980b315c8cbde79e5912f731111d0cd5168b4b29222189d30bb71ddcae0"
+    },
+    "Assets/Scripts/Core/RegionalCourt.cs.meta": {
+      "guid": "94e1619bc6117b65a85a07f5b8a9527b",
+      "before": "0267dbff715e6eb6e8b8cb13a405b06193f95baeb8a9386f6d8e62a8d12fe887",
+      "after": "ce941387a065132997815d8872fe1429f89d4e77917873972b06a611a9bf5889"
+    },
+    "Assets/Scripts/Runtime/FjordPresentation.cs.meta": {
+      "guid": "6c9b6b36b5c4d56c0880a83b511c2b04",
+      "before": "c2b0c2da74f9be353d045309cf7a02a7f2dfe3423eb8b8908de18ff24bbf8325",
+      "after": "aa0a53877958983cc7da9e793f85061f7efd319868e9d2c58303581d28da2b0d"
+    },
+    "Assets/Tests/PlayMode/FloorCheck.cs.meta": {
+      "guid": "ee6edffe41d6e52e9997572eb2a1a0f3",
+      "before": "6c7f56496480ccf1eb0fc9daf003a0deeae3032762253fffa2190b46249e2aad",
+      "after": "f060bbf32ba3ee77939a652089ddc54a0ea7a1cb9b5c04931f050ee01b7ffa91"
+    },
+    "Assets/Tests/PlayMode/FriedhofGehprobe.cs.meta": {
+      "guid": "9a5085c824ce8df689ac9f93d9cb4594",
+      "before": "677eb9c75b9b23884b2247264a1b98d760435eb9768704d1f02766fb1b02d780",
+      "after": "5e9e979bc6fbf0a87cbfb294bb06893de24d07a4a6a77bfdb15b85445220a377"
+    },
+    "Assets/Tests/PlayMode/NightDesignCheck.cs.meta": {
+      "guid": "97a3bd3e4533ab9eca5761aa3af6b756",
+      "before": "6d26131f755c02549144b125d4eb17f437a11177624a45f8f6afe0ee53028310",
+      "after": "d33cb1d30f406ddad1017321e78bcd5415251f3a929a4346e0af5e06252bc7a3"
+    },
+    "Assets/Tests/PlayMode/RegionenGehprobe.cs.meta": {
+      "guid": "3c3ce894b94f16592bf1c8fab561920c",
+      "before": "93fb53ff9644e4246100d76f6756ebe6148efe198936b1ebd01601fd388ac1bd",
+      "after": "8640c69d7895bb3431cc3fc4def30f4a974a253a9529fbadae02a799c65498e0"
+    },
+    "Assets/Tests/PlayMode/RotwellenKlippenburgTests.cs.meta": {
+      "guid": "31b79ec5b24e928b6abb3477eb6692c4",
+      "before": "d6ebb28c9bfed45b72546d6c265b2eb986ed31284016b2745f74f64699711751",
+      "after": "aba4cbbdfb078cd5cd0f88ff73902d3759a14c434f360f4ed0cc87ac260cc103"
+    },
+    "Assets/Tests/PlayMode/WeltgestaltungFoto.cs.meta": {
+      "guid": "8d0d51d962f22bf27bfb7069ce76db04",
+      "before": "695f48313e341805dcc2c4d3cf3e302a61b70c61f6f2329b5307b7bffd13d40e",
+      "after": "55bf5df06874d0db153167271eeba4363e38e4e5759c4f8f59c72929d1290887"
+    }
+  },
+  "nativePruefung": "Unity 6000.6.8f1: 18/18 MonoImporter, MonoScript, GUID und localID 11500000. monoimporter-native.json SHA-256 6bb0072f6909f56931655117ebfaf49ed1921be0ddee1b4608f60bde5c30d5d9. Mobile-Preflight 66/66, EVD-8bae4c08df71e9b9."
+}

@@ -9,33 +9,45 @@ namespace AreArpg.UnityClient
     /// <summary>Read-only outer terrain and distant pines. The authored village and road floors own their foreground.</summary>
     public sealed class BorderlandLandscape : MonoBehaviour
     {
+        private RegionalCourt _court;
         private Mesh _pine;
         private Material _foliage;
 
-        public static ForgedWorldMap Build(Transform chapter, string region, ForgedWorldMap map = null)
+        public static void Build(Transform chapter, string region, RegionalCourt court = null)
         {
-            if (map == null)
-            {
-                var bytes = Resources.Load<TextAsset>("ARE/RegionalMaps/" + region);
-                if (bytes == null) return null;
-                map = ForgedWorldMap.FromBytes(bytes.bytes);
-            }
+            var bytes = Resources.Load<TextAsset>("ARE/RegionalMaps/" + region);
             var ground = WorldSurfacePresentation.AshSnow;
-            if (ground == null) return null;
+            if (bytes == null || ground == null) return;
             var root = new GameObject("WorldForge_" + region);
             root.transform.SetParent(chapter, false);
             var landscape = root.AddComponent<BorderlandLandscape>();
+            var map = ForgedWorldMap.FromBytes(bytes.bytes);
             bool forest = region == RegionNetwork.Waldweg;
             var centre = new Vector2(forest ? 46 : 28, forest ? 58 : 28);
+            landscape._court=court;
             landscape.BuildTerrain(map, centre, ground);
             landscape.BuildGroves(map, centre);
-            return map;
         }
 
-        private static float Surface(ForgedWorldMap map, Vector2 centre, float x, float z)
+        private float FjordDistance(float x,float z)
         {
-            if (BorderlandMaps.IsRegional(map.ContentHash)) return BorderlandMaps.HeightMm(map, Mathf.RoundToInt(x * 1000), Mathf.RoundToInt(z * 1000)) * .001f;
+            if(_court==null || _court.Act!=10)return float.PositiveInfinity;
+            // Keep the water surface and the grade of every authoritatively walkable parcel visible.
+            float distance=Mathf.Max(Mathf.Max(-119-x,x+63),Mathf.Max(-43-z,z-30));
+            foreach(var tile in FjordRoute.Floors)distance=Mathf.Min(distance,
+                Mathf.Max(Mathf.Max(tile.West-x,x-tile.East),Mathf.Max(tile.South-z,z-tile.North)));
+            return distance;
+        }
+
+        private float Surface(ForgedWorldMap map, Vector2 centre, float x, float z)
+        {
             float rim = Mathf.Max(Mathf.Abs(x) - centre.x, Mathf.Abs(z) - centre.y);
+            if(_court!=null) {
+                float east=Mathf.Max(_court.Threshold-4-x,x-_court.End-4);
+                float north=Mathf.Abs(z-_court.Centre)-_court.HalfDepth-4;
+                rim=Mathf.Min(rim,Mathf.Max(east,north));
+            }
+            rim=Mathf.Min(rim,FjordDistance(x,z)-8f);
             return -.37f + Mathf.SmoothStep(0, 1, Mathf.Clamp01(rim / 24f)) *
                 (.35f + map.HeightMm(Mathf.RoundToInt(x * 1000), Mathf.RoundToInt(z * 1000)) * .001f);
         }
@@ -91,6 +103,8 @@ namespace AreArpg.UnityClient
             {
                 float x = anchor.Xmm * .001f, z = anchor.Zmm * .001f;
                 if (Mathf.Abs(x) < centre.x + 4 && Mathf.Abs(z) < centre.y + 4) continue;
+                if(_court!=null && x>=_court.Threshold-4 && x<=_court.End+5 && Mathf.Abs(z-_court.Centre)<=_court.HalfDepth+4)continue;
+                if(FjordDistance(x,z)<5f)continue;
                 float height = Surface(map, centre, x, z);
                 float size = .89f + (index % 11) * .049f;
                 batches[(x >= 0 ? 1 : 0) + (z >= 0 ? 2 : 0)].Add(

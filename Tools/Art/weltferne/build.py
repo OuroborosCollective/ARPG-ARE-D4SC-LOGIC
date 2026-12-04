@@ -129,7 +129,7 @@ def small(b,k):
 
 def make_landmark(k):
     b=Builder()
-    if k in ("bell","kiln","village","mill","granary","toll","crypt_crown","abbey","aqueduct","road_shrine"):
+    if k in ("fjord_keep","bell","kiln","village","mill","granary","toll","crypt_crown","abbey","aqueduct","road_shrine"):
         architecture.draw(b,k)
     elif k in ('court_wall','forest_margin','mill_bank','freight_margin'):
         import exterior_dressing

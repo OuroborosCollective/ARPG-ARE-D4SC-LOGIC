@@ -1,0 +1,916 @@
+{
+  "schema_version": 1,
+  "kind": "delivery_report",
+  "assignment_id": "ASN-9352061335363094429",
+  "assignment_revision": 2,
+  "run_id": "ASHEN-105",
+  "task_id": "MOB-001",
+  "revision": 2,
+  "role": "frontend",
+  "producer": "frontend",
+  "target": "mobile",
+  "stage": "mobile_implementation",
+  "scenario": "full_task",
+  "disposition": "proceed",
+  "transition_request": {
+    "from": "running",
+    "to": "awaiting_review"
+  },
+  "artifacts": [
+    {
+      "path": ".sdlc/runs/ASHEN-105/artifacts/mobile/implementation-summary.md",
+      "artifact_kind": "implementation_summary",
+      "producer": "frontend",
+      "status": "produced",
+      "revision": 1,
+      "sha256": "ddbf69c2bd2076a9f4ef20a8b43b36d883319c3bae8d2dc4ee8ee488769b3d94"
+    }
+  ],
+  "writes": [
+    {
+      "path": "Assets/Editor/ExtraArt.cs.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/Editor/FjordBaukunst.cs",
+      "type": "source"
+    },
+    {
+      "path": "Assets/Editor/FjordBaukunst.cs.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/Editor/FjordProofReadback.cs",
+      "type": "source"
+    },
+    {
+      "path": "Assets/Editor/FjordProofReadback.cs.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/Editor/Furnish.cs.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/Editor/Grabhain.cs.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/Editor/MarketHorizon.cs.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/Editor/OssuaryAuthoring.cs.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/Editor/RegionsAuthoring.cs.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/Editor/Threshold.cs.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/AschengrenzeCloudPilot/Dorfumbau/Dunkles Ried.mat",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/AschengrenzeCloudPilot/Dorfumbau/Dunkles Ried.mat.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/AschengrenzeCloudPilot/Dorfumbau/Statische Modelle/Materials/MI_Hay_01a.mat",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/AschengrenzeCloudPilot/Dorfumbau/Statische Modelle/Materials/MI_Hay_01a.mat.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/AschengrenzeCloudPilot/Dorfumbau/Statische Modelle/SM_HouseBuilding_001_b.fbx",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/AschengrenzeCloudPilot/Dorfumbau/Statische Modelle/SM_HouseBuilding_001_b.fbx.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/AschengrenzeCloudPilot/Dorfumbau/Statische Modelle/SM_HouseBuilding_003_b.fbx",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/AschengrenzeCloudPilot/Dorfumbau/Statische Modelle/SM_HouseBuilding_003_b.fbx.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/CloudCatalog/6b119df547482a8c99ea0727-d817b600-7d85-4d98-859b-f2908921d002-0365447bf689f7fd0f82.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/CloudCatalog/6b119df547482a8c99ea0727-d817b600-7d85-4d98-859b-f2908921d002-0365447bf689f7fd0f82/source.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/CloudCatalog/6b119df547482a8c99ea0727-d817b600-7d85-4d98-859b-f2908921d002-0365447bf689f7fd0f82/source/Assets.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/CloudCatalog/6b119df547482a8c99ea0727-d817b600-7d85-4d98-859b-f2908921d002-0365447bf689f7fd0f82/source/Assets/Hivemind.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/CloudCatalog/6b119df547482a8c99ea0727-d817b600-7d85-4d98-859b-f2908921d002-0365447bf689f7fd0f82/source/Assets/Hivemind/ModularVikingVillage.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/CloudCatalog/6b119df547482a8c99ea0727-d817b600-7d85-4d98-859b-f2908921d002-0365447bf689f7fd0f82/source/Assets/Hivemind/ModularVikingVillage/HDRP.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/CloudCatalog/6b119df547482a8c99ea0727-d817b600-7d85-4d98-859b-f2908921d002-0365447bf689f7fd0f82/source/Assets/Hivemind/ModularVikingVillage/HDRP/Art.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/CloudCatalog/6b119df547482a8c99ea0727-d817b600-7d85-4d98-859b-f2908921d002-0365447bf689f7fd0f82/source/Assets/Hivemind/ModularVikingVillage/HDRP/Art/Textures.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/CloudCatalog/6b119df547482a8c99ea0727-d817b600-7d85-4d98-859b-f2908921d002-0365447bf689f7fd0f82/source/Assets/Hivemind/ModularVikingVillage/HDRP/Art/Textures/TT_Hay_01a.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/CloudCatalog/6b119df547482a8c99ea0727-d817b600-7d85-4d98-859b-f2908921d002-0365447bf689f7fd0f82/source/Assets/Hivemind/ModularVikingVillage/HDRP/Art/Textures/TT_Hay_01a/T_Hay_01a_A.PNG",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/CloudCatalog/6b119df547482a8c99ea0727-d817b600-7d85-4d98-859b-f2908921d002-0365447bf689f7fd0f82/source/Assets/Hivemind/ModularVikingVillage/HDRP/Art/Textures/TT_Hay_01a/T_Hay_01a_A.PNG.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Basaltk\u00fcste und Klippenhang.asset",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Basaltk\u00fcste und Klippenhang.asset.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Bernsteinglut.mat",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Bernsteinglut.mat.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Hafenweg-Bernsteinglut.asset",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Hafenweg-Bernsteinglut.asset.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Hafenweg-Dunkles Messing.asset",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Hafenweg-Dunkles Messing.asset.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Hafenweg-Geb\u00fcrstetes Holz.asset",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Hafenweg-Geb\u00fcrstetes Holz.asset.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Hafenweg-Geschnitztes Holz.asset",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Hafenweg-Geschnitztes Holz.asset.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Hafenweg-Krappfarbener Marktstoff.asset",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Hafenweg-Krappfarbener Marktstoff.asset.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Hafenweg-Leinen.asset",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Hafenweg-Leinen.asset.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Hafenweg-MI_FCK_Cobble_Floor.asset",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Hafenweg-MI_FCK_Cobble_Floor.asset.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Hafenweg-MI_FCK_Fort_Stone_Wall.asset",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Hafenweg-MI_FCK_Fort_Stone_Wall.asset.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Hafenweg-Mondgraues Schlosspflaster.asset",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Hafenweg-Mondgraues Schlosspflaster.asset.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Hafenweg-Nachtwasser.asset",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Hafenweg-Nachtwasser.asset.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Hafenweg-Schwarzbraune Balken.asset",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Hafenweg-Schwarzbraune Balken.asset.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Hafenweg-Wing10.asset",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Hafenweg-Wing10.asset.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Hafenweg-Wing3.asset",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Hafenweg-Wing3.asset.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Mondgraues Schlosspflaster.mat",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Mondgraues Schlosspflaster.mat.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Nachtwasser.mat",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Nachtwasser.mat.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Rittersaal-Bernsteinglut.asset",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Rittersaal-Bernsteinglut.asset.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Rittersaal-Blaugrauer Dachschiefer.asset",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Rittersaal-Blaugrauer Dachschiefer.asset.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Rittersaal-Dunkles Messing.asset",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Rittersaal-Dunkles Messing.asset.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Rittersaal-Geb\u00fcrstetes Holz.asset",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Rittersaal-Geb\u00fcrstetes Holz.asset.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Rittersaal-Krappfarbener Marktstoff.asset",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Rittersaal-Krappfarbener Marktstoff.asset.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Rittersaal-Leinen.asset",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Rittersaal-Leinen.asset.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Rittersaal-MI_FCK_Cobble_Floor.asset",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Rittersaal-MI_FCK_Cobble_Floor.asset.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Rittersaal-MI_FCK_Fort_Stone_Wall.asset",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Rittersaal-MI_FCK_Fort_Stone_Wall.asset.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Vorburg-Bernsteinglut.asset",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Vorburg-Bernsteinglut.asset.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Vorburg-Blaugrauer Dachschiefer.asset",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Vorburg-Blaugrauer Dachschiefer.asset.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Vorburg-Dunkles Messing.asset",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Vorburg-Dunkles Messing.asset.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Vorburg-Geb\u00fcrstetes Holz.asset",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Vorburg-Geb\u00fcrstetes Holz.asset.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Vorburg-Krappfarbener Marktstoff.asset",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Vorburg-Krappfarbener Marktstoff.asset.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Vorburg-Leinen.asset",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Vorburg-Leinen.asset.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Vorburg-MI_FCK_Cobble_Floor.asset",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Vorburg-MI_FCK_Cobble_Floor.asset.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Vorburg-MI_FCK_Fort_Stone_Wall.asset",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/PrivateArt/Klippenburg/Vorburg-MI_FCK_Fort_Stone_Wall.asset.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/Resources/ARE/Visuals/FjordCastleRoute.prefab",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/Resources/ARE/Visuals/FjordCastleRoute.prefab.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/Resources/AmberCasement.shader",
+      "type": "source"
+    },
+    {
+      "path": "Assets/Resources/AmberCasement.shader.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/Resources/AshenWorldSky.shader",
+      "type": "source"
+    },
+    {
+      "path": "Assets/Resources/Weltferne/fjord_bailey.bytes",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/Resources/Weltferne/fjord_bailey.bytes.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/Resources/Weltferne/fjord_harbour.bytes",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/Resources/Weltferne/fjord_harbour.bytes.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/Resources/Weltferne/fjord_road.bytes",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/Resources/Weltferne/fjord_road.bytes.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/Resources/Weltferne/fjord_village.bytes",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/Resources/Weltferne/fjord_village.bytes.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/Resources/Weltferne/freight.bytes",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/Scripts/Core/ArpgSimulation.cs",
+      "type": "source"
+    },
+    {
+      "path": "Assets/Scripts/Core/CharacterProgression.cs",
+      "type": "source"
+    },
+    {
+      "path": "Assets/Scripts/Core/CombatActions.cs",
+      "type": "source"
+    },
+    {
+      "path": "Assets/Scripts/Core/CryptDungeon.cs",
+      "type": "source"
+    },
+    {
+      "path": "Assets/Scripts/Core/FjordRoute.cs",
+      "type": "source"
+    },
+    {
+      "path": "Assets/Scripts/Core/FjordRoute.cs.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/Scripts/Core/HungerJourney.cs",
+      "type": "source"
+    },
+    {
+      "path": "Assets/Scripts/Core/JourneySimulation.cs",
+      "type": "source"
+    },
+    {
+      "path": "Assets/Scripts/Core/NpcForgeCompanion.cs",
+      "type": "source"
+    },
+    {
+      "path": "Assets/Scripts/Core/NpcForgeCompanionCombat.cs",
+      "type": "source"
+    },
+    {
+      "path": "Assets/Scripts/Core/NpcForgePopulation.cs",
+      "type": "source"
+    },
+    {
+      "path": "Assets/Scripts/Core/NpcForgeVillageCheckpoint.cs",
+      "type": "source"
+    },
+    {
+      "path": "Assets/Scripts/Core/RattlerEncounter.cs",
+      "type": "source"
+    },
+    {
+      "path": "Assets/Scripts/Core/RegionalCourt.cs.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/Scripts/Core/ResourceLandEncounters.cs",
+      "type": "source"
+    },
+    {
+      "path": "Assets/Scripts/Core/ResourceLandEncounters.cs.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/Scripts/Core/ResourceLandExpedition.cs",
+      "type": "source"
+    },
+    {
+      "path": "Assets/Scripts/Core/ResourceLandRouteState.cs",
+      "type": "source"
+    },
+    {
+      "path": "Assets/Scripts/Core/SaveSections.cs",
+      "type": "source"
+    },
+    {
+      "path": "Assets/Scripts/Core/SupplyDrops.cs",
+      "type": "source"
+    },
+    {
+      "path": "Assets/Scripts/Core/WoodlandJourney.cs",
+      "type": "source"
+    },
+    {
+      "path": "Assets/Scripts/Core/WoodlandState.cs",
+      "type": "source"
+    },
+    {
+      "path": "Assets/Scripts/Core/WorldSkyClock.cs",
+      "type": "source"
+    },
+    {
+      "path": "Assets/Scripts/Core/WorldWatchCheckpoint.cs",
+      "type": "source"
+    },
+    {
+      "path": "Assets/Scripts/Core/WorldWatchCheckpoint.cs.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/Scripts/Core/WorldWatchPost.cs",
+      "type": "source"
+    },
+    {
+      "path": "Assets/Scripts/Core/WorldWatchPost.cs.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/Scripts/Core/WorldWatchSimulation.cs",
+      "type": "source"
+    },
+    {
+      "path": "Assets/Scripts/Core/WorldWatchSimulation.cs.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/Scripts/Core/WorldWatchSupplies.cs",
+      "type": "source"
+    },
+    {
+      "path": "Assets/Scripts/Core/WorldWatchSupplies.cs.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/Scripts/Runtime/ArenaRuntime.cs",
+      "type": "source"
+    },
+    {
+      "path": "Assets/Scripts/Runtime/AschenzollPresentation.cs",
+      "type": "source"
+    },
+    {
+      "path": "Assets/Scripts/Runtime/BorderlandLandscape.cs",
+      "type": "source"
+    },
+    {
+      "path": "Assets/Scripts/Runtime/FjordPresentation.cs",
+      "type": "source"
+    },
+    {
+      "path": "Assets/Scripts/Runtime/FjordPresentation.cs.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/Scripts/Runtime/HudPresentation.cs",
+      "type": "source"
+    },
+    {
+      "path": "Assets/Scripts/Runtime/OutdoorBackdrop.cs",
+      "type": "source"
+    },
+    {
+      "path": "Assets/Scripts/Runtime/ResourceLandPresentation.cs",
+      "type": "source"
+    },
+    {
+      "path": "Assets/Scripts/Runtime/VillageEconomyPresentation.cs",
+      "type": "source"
+    },
+    {
+      "path": "Assets/Scripts/Runtime/VillageLightPresentation.cs",
+      "type": "source"
+    },
+    {
+      "path": "Assets/Scripts/Runtime/WatchActorPresentation.cs",
+      "type": "source"
+    },
+    {
+      "path": "Assets/Scripts/Runtime/WatchActorPresentation.cs.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/Scripts/Runtime/WildwoodCombatPresentation.cs",
+      "type": "source"
+    },
+    {
+      "path": "Assets/Scripts/Runtime/WildwoodCombatPresentation.cs.meta",
+      "type": "generated"
+    },
+    {
+      "path": "Assets/Scripts/Runtime/WoodlandPresentation.cs",
+      "type": "source"
+    },
+    {
+      "path": "Assets/Scripts/Runtime/WorldHorizon.cs",
+      "type": "source"
+    },
+    {
+      "path": "Assets/Scripts/Runtime/WorldHorizonSite.cs",
+      "type": "source"
+    },
+    {
+      "path": "Assets/Scripts/Runtime/WorldSkyPresentation.cs",
+      "type": "source"
+    },
+    {
+      "path": "Assets/Tests/EditMode/WorldHorizonTests.cs",
+      "type": "test"
+    },
+    {
+      "path": "Assets/Tests/EditMode/WorldSkyEditModeTests.cs",
+      "type": "test"
+    },
+    {
+      "path": "Assets/Tests/PlayMode/BorderlandRegionPlayTests.cs",
+      "type": "test"
+    },
+    {
+      "path": "Assets/Tests/PlayMode/EntryJourneyRuntimeTests.cs",
+      "type": "test"
+    },
+    {
+      "path": "Assets/Tests/PlayMode/FloorCheck.cs.meta",
+      "type": "test"
+    },
+    {
+      "path": "Assets/Tests/PlayMode/FriedhofGehprobe.cs.meta",
+      "type": "test"
+    },
+    {
+      "path": "Assets/Tests/PlayMode/HauntedMansionRouteTests.cs",
+      "type": "test"
+    },
+    {
+      "path": "Assets/Tests/PlayMode/NightDesignCheck.cs",
+      "type": "test"
+    },
+    {
+      "path": "Assets/Tests/PlayMode/NightDesignCheck.cs.meta",
+      "type": "test"
+    },
+    {
+      "path": "Assets/Tests/PlayMode/NightWorldAcceptanceTests.cs",
+      "type": "test"
+    },
+    {
+      "path": "Assets/Tests/PlayMode/NightWorldAcceptanceTests.cs.meta",
+      "type": "test"
+    },
+    {
+      "path": "Assets/Tests/PlayMode/RegionenGehprobe.cs.meta",
+      "type": "test"
+    },
+    {
+      "path": "Assets/Tests/PlayMode/ResourceLandPlayTests.cs",
+      "type": "test"
+    },
+    {
+      "path": "Assets/Tests/PlayMode/RotwellenKlippenburgTests.cs",
+      "type": "test"
+    },
+    {
+      "path": "Assets/Tests/PlayMode/RotwellenKlippenburgTests.cs.meta",
+      "type": "test"
+    },
+    {
+      "path": "Assets/Tests/PlayMode/VillageLightIslandsPlayModeTests.cs",
+      "type": "test"
+    },
+    {
+      "path": "Assets/Tests/PlayMode/WeltgestaltungFoto.cs.meta",
+      "type": "test"
+    },
+    {
+      "path": "Assets/Tests/PlayMode/WildwoodFarmPlayTests.cs",
+      "type": "test"
+    },
+    {
+      "path": "Assets/Tests/PlayMode/WildwoodFarmPlayTests.cs.meta",
+      "type": "test"
+    },
+    {
+      "path": "Assets/Tests/PlayMode/WorldSkyPlayModeTests.cs",
+      "type": "test"
+    },
+    {
+      "path": "Tests/Art/verify_fjord_bearings.py",
+      "type": "test"
+    },
+    {
+      "path": "Tests/CoreVerification/AschbeterTests.cs",
+      "type": "test"
+    },
+    {
+      "path": "Tests/CoreVerification/CoreVerification.csproj",
+      "type": "test"
+    },
+    {
+      "path": "Tests/CoreVerification/FjordRouteTests.cs",
+      "type": "test"
+    },
+    {
+      "path": "Tests/CoreVerification/HealingCourseTests.cs",
+      "type": "test"
+    },
+    {
+      "path": "Tests/CoreVerification/NightWorldAcceptanceTests.cs",
+      "type": "test"
+    },
+    {
+      "path": "Tests/CoreVerification/Program.cs",
+      "type": "test"
+    },
+    {
+      "path": "Tests/CoreVerification/ResourceLandVestibuleTests.cs",
+      "type": "test"
+    },
+    {
+      "path": "Tests/CoreVerification/WatchEncounterTests.cs",
+      "type": "test"
+    },
+    {
+      "path": "Tests/CoreVerification/WildwoodFightTests.cs",
+      "type": "test"
+    },
+    {
+      "path": "Tests/CoreVerification/WorldHorizonSiteTests.cs",
+      "type": "test"
+    },
+    {
+      "path": "Tools/Art/weltferne/architecture.py",
+      "type": "source"
+    },
+    {
+      "path": "Tools/Art/weltferne/build.py",
+      "type": "source"
+    },
+    {
+      "path": "Tools/Art/weltferne/footing-index.json",
+      "type": "generated"
+    },
+    {
+      "path": "Tools/Art/weltferne/ground_anchors.py",
+      "type": "source"
+    },
+    {
+      "path": "Tools/Art/weltferne/world_catalog.py",
+      "type": "source"
+    },
+    {
+      "path": ".sdlc/runs/ASHEN-105/artifacts/mobile/implementation-summary.md",
+      "type": "artifact"
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "EVD-d2eeab5d41bbaaaf",
+      "command_key": "sdlc_test",
+      "owner": "runtime_collector",
+      "reference": "evidence/commands/EVD-d2eeab5d41bbaaaf/evidence.json",
+      "document_sha256": "d39cd8c690acd0480c1b9ae43ac7eff9564b422ddb5b412f3125a27fada11814",
+      "status": "passed"
+    },
+    {
+      "evidence_id": "EVD-daa7041472edddde",
+      "command_key": "sdlc_typecheck",
+      "owner": "runtime_collector",
+      "reference": "evidence/commands/EVD-daa7041472edddde/evidence.json",
+      "document_sha256": "836c8d587b2c60d8dce345738b56055d8f3b74e3ae4bc2f2d347c74d49d50476",
+      "status": "passed"
+    },
+    {
+      "evidence_id": "EVD-db4b43cc943ba87d",
+      "command_key": "mobile_analyze",
+      "owner": "runtime_collector",
+      "reference": "evidence/commands/EVD-db4b43cc943ba87d/evidence.json",
+      "document_sha256": "550f99887c03e2ffe8250f38550d433d4b08ab3e20060152d38bb873136a795e",
+      "status": "passed"
+    },
+    {
+      "evidence_id": "EVD-967e764cb04af191",
+      "command_key": "foundation_verify",
+      "owner": "runtime_collector",
+      "reference": "evidence/commands/EVD-967e764cb04af191/evidence.json",
+      "document_sha256": "2c464ece28d6d036cf75c9f58e1dd2e26446514cb8e257b684f9cef963e11b94",
+      "status": "passed"
+    },
+    {
+      "evidence_id": "EVD-5772e554a4167dc4",
+      "command_key": "sdlc_validate",
+      "owner": "runtime_collector",
+      "reference": "evidence/commands/EVD-5772e554a4167dc4/evidence.json",
+      "document_sha256": "735acc1f87b6ebb69118502cbaed394a55db17d43a78bcc26db0afe96693dff3",
+      "status": "passed"
+    }
+  ],
+  "observations": {
+    "api_contract_status": "approved",
+    "gaps": [],
+    "questions": [],
+    "requirement_results": [
+      {
+        "requirement_id": "REQ-001",
+        "capability": "enclosed_interiors",
+        "required": true,
+        "status": "implemented"
+      },
+      {
+        "requirement_id": "REQ-002",
+        "capability": "directional_neighbor_horizons",
+        "required": true,
+        "status": "implemented"
+      },
+      {
+        "requirement_id": "REQ-003",
+        "capability": "permanent_moonlit_night",
+        "required": true,
+        "status": "implemented"
+      },
+      {
+        "requirement_id": "REQ-004",
+        "capability": "local_fire_and_house_lights",
+        "required": true,
+        "status": "implemented"
+      },
+      {
+        "requirement_id": "REQ-005",
+        "capability": "danger_zones_and_village_safety",
+        "required": true,
+        "status": "implemented"
+      },
+      {
+        "requirement_id": "REQ-006",
+        "capability": "recoverable_soulslike_encounters",
+        "required": true,
+        "status": "implemented"
+      },
+      {
+        "requirement_id": "REQ-007",
+        "capability": "procedural_cave_reentry_and_rewards",
+        "required": true,
+        "status": "implemented"
+      },
+      {
+        "requirement_id": "REQ-008",
+        "capability": "rotwellen_road_and_modular_castle",
+        "required": true,
+        "status": "implemented"
+      }
+    ]
+  }
+}

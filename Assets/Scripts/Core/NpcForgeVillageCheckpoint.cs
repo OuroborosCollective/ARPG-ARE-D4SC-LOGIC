@@ -39,7 +39,7 @@ namespace AreArpg.Core
                     for(int i=0;i<3;i++)
                     {
                         var n=new long[9];for(int j=0;j<9;j++)n[j]=r.ReadInt64();
-                        if(!Position(n[0],n[1])||!Position(n[2],n[3])||n[4]<0||n[4]>CombatV2Rules.VillagerRecoveryTicks+CombatV2Rules.VillagerWindupTicks||n[5]<0||n[5]>10||n[6]<0||n[6]>1||n[7]<0||n[7]>8||n[8]!=i)return false;
+                        if(!Position(n[0],n[1])||!Position(n[2],n[3])||n[4]<0||n[4]>15||n[5]<0||n[5]>10||n[6]<0||n[6]>1||n[7]<0||n[7]>8||n[8]!=i)return false;
                         c.People[i]=n;
                     }
                     checkpoint=c;return c.Token()==token;
@@ -53,7 +53,8 @@ namespace AreArpg.Core
     {
         private void BindForge()
         {
-            var forge=Progression.Social.Forge;if(forge==null){RestoreAnnouncedBlows();return;}
+            BindWatchPosts();
+            var forge=Progression.Social.Forge;if(forge==null)return;
             foreach(var npc in Npcs)npc.Mind=forge.Archive.Get(NpcForgeState.Identity(npc.Id));
             if(Progression.EntryAct==2&&ForgeVillageCheckpoint.TryRead(forge.Checkpoint,out var c)&&c!=null&&c.Seed==_runSeed)
             {
@@ -61,14 +62,12 @@ namespace AreArpg.Core
                 _directionXbp=c.DirectionX;_directionZbp=c.DirectionZ;PlayerHealth=Math.Min(MaxPlayerHealth,c.Health);Resource=c.Resource;Array.Copy(c.Cooldowns,Cooldowns,4);
                 foreach(var npc in Npcs)
                 {
-                    var n=c.People[npc.Id];npc.Xmm=n[0];npc.Zmm=n[1];npc.PreviousXmm=n[2];npc.PreviousZmm=n[3];npc.AttackCooldownTicks=CombatV2?(int)n[4]:Math.Min(CombatV2Rules.VillagerRecoveryTicks,(int)n[4]);npc.InteractionCooldownTicks=(int)n[5];npc.PatrolIndex=(int)n[6];npc.Behavior=(NpcBehavior)n[7];
+                    var n=c.People[npc.Id];npc.Xmm=n[0];npc.Zmm=n[1];npc.PreviousXmm=n[2];npc.PreviousZmm=n[3];npc.AttackCooldownTicks=(int)n[4];npc.InteractionCooldownTicks=(int)n[5];npc.PatrolIndex=(int)n[6];npc.Behavior=(NpcBehavior)n[7];
                 }
             }
             forge.Capture=CaptureForgeVillage;
             BindCompanion();
             BindForgePopulation();
-            // Last, once player and companion stand where the save left them: every world is entered through here.
-            RestoreAnnouncedBlows();
         }
         /// <summary>Explicit player restart preserves the village clock, actors and memories in the next saved checkpoint.</summary>
         public void PrepareVillagePlayerRestart()

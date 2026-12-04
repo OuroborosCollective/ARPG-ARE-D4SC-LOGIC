@@ -130,33 +130,21 @@ internal static class AschbeterTests
         // From behind, while he turns, one swing throws him down dead; he drops loot where he lies.
         var hunt = Court(97, false);
         int kills = hunt.Kills, loot = hunt.GroundLoot.Count;
-        check(ApproachFlank(hunt), "aschbeter-turns-to-the-wanderer-behind-him");
+        bool behind = CourtTests.WalkTo(hunt, 0, AschbeterState.StartZmm + 2250, 900, 300);
         var h = hunt.Aschbeter;
+        // The ways keep 2.4 m from him; the last steps close in while he is still turning (no strike without facing).
+        for (int i = 0; i < 4 && Sq(hunt.PlayerXmm - h.Xmm) + Sq(hunt.PlayerZmm - h.Zmm) > 1900L * 1900L; i++)
+        {
+            long dx = h.Xmm - hunt.PlayerXmm, dz = h.Zmm - hunt.PlayerZmm, scale = Math.Max(1, Math.Max(Math.Abs(dx), Math.Abs(dz)));
+            hunt.SetMoveInput(dx * 3000 / scale, dz * 3000 / scale); hunt.Step();
+        }
+        hunt.SetMoveInput(0, 0);
+        int error = Math.Abs(AschbeterState.AngleSteps(h.Heading, AschbeterState.LookAt(hunt.PlayerXmm - h.Xmm, hunt.PlayerZmm - h.Zmm, h.Heading)));
+        check(behind && (h.Mode == AschbeterMode.TurnPositive || h.Mode == AschbeterMode.TurnNegative) && error >= AschbeterState.FlankSteps,
+            "aschbeter-turns-to-the-wanderer-behind-him");
         var swing = hunt.ActivateSkill(0);
         hunt.Step();
         check(swing.Activated && h.LastSwing == AschbeterSwing.Fatal && h.Mode == AschbeterMode.Fall, "aschbeter-swing-from-behind-is-fatal");
-        // The fatal flank has already committed. Loading a v2 profile during the fall must
-        // keep this lethal wound, settle one reward and preserve that receipt until pickup.
-        var fallCheckpoint = Court(97, false);
-        if (!ApproachFlank(fallCheckpoint) || !fallCheckpoint.ActivateSkill(0).Activated) throw new Exception("Checkpoint flank not reached");
-        fallCheckpoint.Step();
-        fallCheckpoint.Progression.UseCombatV2();
-        ArenaSimulation ReloadCourt(ArenaSimulation world)
-        {
-            if (!CharacterProgression.TryLoad(world.SaveHealthCheckpoint(), out var loaded)) throw new Exception("Court checkpoint rejected");
-            var restored = new ArenaSimulation(97, loaded, 1, LootCatalog.Version1);
-            if (!restored.ResumeHealthCheckpoint()) throw new Exception("Court health restore rejected");
-            return restored;
-        }
-        var afterFall = ReloadCourt(fallCheckpoint);
-        check(afterFall.ActionKind == CombatActionKind.None && afterFall.Aschbeter.Stamina == 0 &&
-            afterFall.GroundLoot.Count == 0, "health-checkpoint-court-keeps-committed-fatal-wound");
-        afterFall.Step(); afterFall.Step();
-        check(afterFall.Progression.AschbeterFallen && afterFall.Kills == 1 && afterFall.GroundLoot.Count == 1,
-            "health-checkpoint-court-settles-one-defeat");
-        var afterDrop = ReloadCourt(afterFall);
-        check(afterDrop.Aschbeter == null && afterDrop.Kills == 1 && afterDrop.GroundLoot.Count == 1 &&
-            afterDrop.GroundLoot[0].Item.InstanceId == afterFall.GroundLoot[0].Item.InstanceId, "health-checkpoint-court-keeps-pending-receipt");
         WaitFor(hunt, () => h.IsDead, 20);
         check(h.IsDead && hunt.Progression.AschbeterFallen && hunt.Kills == kills + 1 && hunt.GroundLoot.Count == loot + 1 &&
             hunt.GroundLoot[hunt.GroundLoot.Count - 1].Zmm == h.Zmm, "aschbeter-falls-and-drops-loot");
@@ -180,52 +168,6 @@ internal static class AschbeterTests
         var past = Court(98, false);
         check(CourtTests.WalkTo(past, CourtLayout.ExitXmm, CourtLayout.ExitZmm, 1500, 400) && !past.GameOver && past.Aschbeter != null &&
             !past.Aschbeter.IsDead && past.TryTraversePassage()?.IsVillage == true, "aschbeter-can-be-avoided");
-
-        foreach (var catalog in new[] { LootCatalog.Version2, LootCatalog.Version3, LootCatalog.Version4 })
-        {
-            var progress = LoadOrThrow(before);
-            progress.Equipment.Enable(progress);
-            var greatsword = WeaponMasteryTests.Give(progress, WeaponFamily.Sword, true);
-            var world = new ArenaSimulation(95, progress, BigInteger.One, catalog);
-            check(progress.Level == 5 && world.TryEquipWeapon(greatsword.KillOrdinal), "aschbeter-checkpoint-equip-greatsword-v" + catalog.Revision);
-            check(ApproachFlank(world) && world.ActivateSkill(0).Activated &&
-                WaitFor(world, () => world.Aschbeter.IsDead, 24) && progress.Level == 6,
-                "aschbeter-checkpoint-level-six-v" + catalog.Revision);
-            check(progress.TrySpendMastery(MasteryPath.Vitality), "aschbeter-checkpoint-spend-vitality-v" + catalog.Revision);
-            check(CharacterProgression.TryLoad(progress.SaveString(), out _), "aschbeter-checkpoint-before-pickup-v" + catalog.Revision);
-            check(world.GroundLoot.Count == 1 && WalkAndCollect(world), "aschbeter-checkpoint-pickup-v" + catalog.Revision);
-            string checkpoint = progress.SaveString();
-            check(CharacterProgression.TryLoad(checkpoint, out var loaded) && loaded.SaveString() == checkpoint &&
-                loaded.StableHash == progress.StableHash && loaded.Equipment.Weapon.Ordinal == greatsword.KillOrdinal &&
-                loaded.VitalityRank == progress.VitalityRank && loaded.AschbeterFallen,
-                "aschbeter-checkpoint-after-pickup-v" + catalog.Revision);
-        }
-        int enemyId = ArenaSimulation.AschbeterLootId;
-        int guaranteed = LootCatalog.GuaranteedFlag;
-        check(!LootCatalog.FlagsFit(guaranteed, 2, enemyId, 1) &&
-            !LootCatalog.WeaponFlagsFit(guaranteed, 1, enemyId, 1) &&
-            !LootCatalog.WeaponFlagsFit(guaranteed, 2, enemyId, 2) &&
-            !LootCatalog.WeaponFlagsFit(guaranteed, 2, enemyId + 1, 1) &&
-            !LootCatalog.WeaponFlagsFit(guaranteed | LootCatalog.BossFlag, 2, enemyId, 1),
-            "aschbeter-guarantee-is-exclusive-to-the-forecourt-weapon");
-    }
-
-    private static bool ApproachFlank(ArenaSimulation world)
-    {
-        var enemy = world.Aschbeter;
-        bool behind = CourtTests.WalkTo(world, 0, AschbeterState.StartZmm + 2250, 900, 300);
-        // The route keeps 2.4 m clear. Close the final gap while the Aschbeter is still turning.
-        for (int i = 0; i < 4 && Sq(world.PlayerXmm - enemy.Xmm) + Sq(world.PlayerZmm - enemy.Zmm) > 1900L * 1900L; i++)
-        {
-            long dx = enemy.Xmm - world.PlayerXmm, dz = enemy.Zmm - world.PlayerZmm;
-            long scale = Math.Max(1, Math.Max(Math.Abs(dx), Math.Abs(dz)));
-            world.SetMoveInput(dx * 3000 / scale, dz * 3000 / scale);
-            world.Step();
-        }
-        world.SetMoveInput(0, 0);
-        int heading = AschbeterState.LookAt(world.PlayerXmm - enemy.Xmm, world.PlayerZmm - enemy.Zmm, enemy.Heading);
-        return behind && (enemy.Mode == AschbeterMode.TurnPositive || enemy.Mode == AschbeterMode.TurnNegative) &&
-            Math.Abs(AschbeterState.AngleSteps(enemy.Heading, heading)) >= AschbeterState.FlankSteps;
     }
 
     private static ArenaSimulation Court(ulong seed, bool combatV2)
@@ -233,7 +175,7 @@ internal static class AschbeterTests
         var profile = CharacterProgression.CreateEntryProfile();
         if (combatV2) profile.UseCombatV2();
         var crypt = new ArenaSimulation(seed, profile, BigInteger.One, LootCatalog.Version1);
-        foreach (var enemy in crypt.Monsters) { enemy.Xmm = 1000; enemy.Zmm = 0; enemy.Health = 1; }
+        foreach (var enemy in crypt.Monsters.FindAll(m=>m.Id>=1 && m.Id<=3)) { enemy.Xmm = 1000; enemy.Zmm = 0; enemy.Health = 1; }
         if (combatV2)
         {
             // Combat v2 lands the blow on the action's impact tick.

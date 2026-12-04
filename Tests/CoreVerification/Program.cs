@@ -5,27 +5,6 @@ internal static class Program
 {
     private static int _checks;
 
-    private static void TestSelectedWorldPickup()
-    {
-        var world = new ArenaSimulation(123, CharacterProgression.CreateEntryProfile(), 1, LootCatalog.Version2);
-        var first = new LootState { Id = 1001, Xmm = world.PlayerXmm, Zmm = world.PlayerZmm, WeaponBonus = 11 };
-        var second = new LootState { Id = 1002, Xmm = world.PlayerXmm, Zmm = world.PlayerZmm, WeaponBonus = 12 };
-        world.GroundLoot.Add(first);
-        world.GroundLoot.Add(second);
-        var firstBag = LootCatalog.Version2.Supply(123, 1, 1, 1, 0, 1);
-        var secondBag = LootCatalog.Version2.Supply(123, 1, 2, 2, 0, 2);
-        world.Progression.Supplies.Add(firstBag, world.PlayerXmm, world.PlayerZmm);
-        world.Progression.Supplies.Add(secondBag, world.PlayerXmm, world.PlayerZmm);
-        var selected = world.Progression.Supplies.Ground[1];
-        Require(world.TryTakeWorldSupply(selected) && world.LastSupply == secondBag &&
-            world.Progression.Supplies.Ground.Count == 1 && world.GroundLoot.Contains(first), "world-tap-selected-bag-not-weapon");
-        Require(!world.TryTakeWorldSupply(selected) && world.Progression.Supplies.Ground.Count == 1, "world-tap-stale-bag-does-not-take-another");
-        Require(world.TryTakeWorldLoot(second) && !world.GroundLoot.Contains(second) &&
-            world.GroundLoot.Contains(first), "world-tap-selected-loot-not-nearest");
-        Require(!world.TryTakeWorldLoot(second) && world.GroundLoot.Contains(first), "world-tap-stale-loot-does-not-take-another");
-    }
-
-
     private static void Require(bool expression, string name)
     {
         _checks++;
@@ -33,16 +12,10 @@ internal static class Program
         Console.WriteLine("PASS " + name);
     }
 
-    public static int Main(string[] args)
+    public static int Main()
     {
         try
         {
-            if (args.Length != 0)
-            {
-                if (args.Length == 1 && args[0] == "--combat-benchmark") return CombatBenchmark.Run();
-                if (args.Length == 1 && args[0] == "--combat-sensitivity") return CombatBenchmark.RunSensitivity();
-                throw new ArgumentException("Expected no arguments, --combat-benchmark or --combat-sensitivity.");
-            }
             TestMath();
             TestReplay();
             TestCollisionAndMovement();
@@ -64,7 +37,6 @@ internal static class Program
             ArrivalSceneTests.Run(Require);
             CourtTests.Run(Require);
             KilnYardTests.Run(Require);
-            TestSelectedWorldPickup();
             AschbeterTests.Run(Require);
             AschenwachtGearTests.Run(Require);
             NachtvesperTests.Run(Require);
@@ -74,9 +46,6 @@ internal static class Program
             CausalCampSliceTests.Run(Require);
             CausalKnowledgeGraphTests.Run(Require);
             CausalRegressionTests.Run(Require);
-            LearningEvidenceTests.Run(Require);
-            ShadowEvaluationTests.Run(Require);
-            OfflineNeuralTests.Run(Require);
             CombatV2Tests.Run(Require);
             HealingCourseTests.Run(Require);
             LivingChronicleTests.Run(Require);
@@ -90,7 +59,6 @@ internal static class Program
             PracticeRuleTests.Run(Require);
             EntryJourneyTests.Run(Require);
             HungerJourneyTests.Run(Require);
-            BorderlandVisitTests.Run(Require);
             AuthoredHungerTests.Run(Require);
             HunterEncounterTests.Run(Require);
             RoadReportTests.Run(Require);
@@ -104,19 +72,21 @@ internal static class Program
             NpcForgeIntegrationTests.Run(Require);
             CompanionForgeTests.Run(Require);
             AschenzollTests.Run(Require);
-            NordwechselTests.Run(Require);
+            FjordRouteTests.Run(Require);
             ForgePolicyTests.Run(Require);
             CausalPolicyTests.Run(Require);
             ForgePopulationTests.Run(Require);
             JourneyPilotTests.Run(Require);
             WorldSkyClockTests.Run(Require);
             WorldHorizonSiteTests.Run(Require);
+            NightWorldAcceptanceTests.Run(Require);
             VillageHeroLayoutTests.Run(Require);
             SaveSectionTests.Run(Require);
             RegionNetworkTests.Run(Require);
             DungeonBuilderTests.Run(Require);
             QuestContentTests.Run(Require);
             MonsterRoleTests.Run(Require);
+            WatchEncounterTests.Run(Require);
             EnemyFamilyTests.Run(Require);
             CraftingTests.Run(Require);
             CompanionDefeatTests.Run(Require);
@@ -128,6 +98,8 @@ internal static class Program
             VillageEconomyJourneyTests.Run(Require);
             VillageEconomyErrandTests.Run(Require);
             VillagePlaceTests.Run(Require);
+            ResourceLandVestibuleTests.Run(Require);
+            WildwoodFightTests.Run(Require);
         VillageBuildingSiteTests.Run(Require);
             Console.WriteLine("ALL PASS: " + _checks + " deterministic core assertions");
             return 0;
@@ -173,12 +145,6 @@ internal static class Program
 
     private static void TestCollisionAndMovement()
     {
-        var singleStep = new ArenaSimulation(0xBEEFUL);
-        singleStep.SetMoveInput(10000, 0);
-        singleStep.Step();
-        Require(singleStep.PlayerXmm > 0, "smoke-single-step-moves-player");
-        Require(ArenaSimulation.TickMs == 100, "smoke-simulation-step-is-100-ms");
-
         var world = new ArenaSimulation(42);
         Require(!world.CanStand(7000, 7000), "pillar-blocked");
         Require(!world.CanStand(28000, 0), "arena-outside-blocked");

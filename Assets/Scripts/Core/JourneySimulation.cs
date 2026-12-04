@@ -56,7 +56,7 @@ namespace AreArpg.Core
         }
         private ArenaSimulation TraverseJourney()
         {
-            int passage=JourneyPassage;if(passage==0||LootOnGround||_journeyMaps==null)return null;
+            int passage=JourneyPassage;if(passage==0||(TravelLootPending && !(CombatV2 && InJourneyCave && passage==-1))||_journeyMaps==null)return null;
             if(passage==3&&!JourneyForwardOpen)return null;
             SaveJourneyPlayer();SaveWoodlandPlayer();
             if(!CharacterProgression.TryLoad(Progression.SaveString(),_journeyMaps,out var p))return null;

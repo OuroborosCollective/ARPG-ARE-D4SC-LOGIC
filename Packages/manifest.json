@@ -1,5 +1,9 @@
 {
   "dependencies": {
+    "com.besty.unity-skills": "file:/var/lib/unityarpg/.local/share/are-arpg/unity-skills-3.0.0/SkillsForUnity",
+    "com.unity.ai.assistant": "2.21.0-pre.2",
+    "com.unity.ai.inference": "2.6.1",
+    "com.unity.cloud.gltfast": "6.21.0",
     "com.unity.editorcoroutines": "6.6.0",
     "com.unity.memoryprofiler": "1.2.1",
     "com.unity.mobile.android-logcat": "1.4.7",
@@ -14,17 +18,17 @@
     "com.unity.test-framework": "1.8.0",
     "com.unity.ugui": "2.6.0",
     "com.unity.modules.ai": "1.0.0",
-    "com.unity.modules.androidjni": "1.0.0",
     "com.unity.modules.animation": "1.0.0",
     "com.unity.modules.audio": "1.0.0",
     "com.unity.modules.imgui": "1.0.0",
     "com.unity.modules.particlesystem": "1.0.0",
     "com.unity.modules.physics": "1.0.0",
-    "com.unity.modules.ui": "1.0.0",
     "com.unity.modules.terrain": "1.0.0",
-    "com.unity.modules.terrainphysics": "1.0.0"
+    "com.unity.modules.terrainphysics": "1.0.0",
+    "com.unity.modules.ui": "1.0.0"
   },
   "testables": [
-    "com.ouroboros.fadenwerk"
+    "com.ouroboros.fadenwerk",
+    "com.besty.unity-skills"
   ]
 }

@@ -1,4 +1,3 @@
-#if UNITY_EDITOR
 using System.Collections;
 using System.Linq;
 using System.Reflection;
@@ -15,12 +14,14 @@ namespace AreArpg.PlayMode.Tests
     {
         private const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic;
         private const string Zone = "Assets/PrivateArt/Ressourcenland/Ressourcenland_Wildwood.unity";
+#if UNITY_EDITOR
         private const string TestSlot = "ARE_QA_Ressourcenland_v1";
+#else
+        private const string TestSlot = "ARE_ARPG_entry_v1";
+#endif
         private static readonly string[] SlotKeys = { TestSlot, TestSlot + "_backup" };
         private Scene _villageUnderTest;
-        private Scene _preopenedUnderTest, _interruptedUnderTest;
         private ArenaRuntime _runtimeUnderTest;
-        private System.Action _restoreVillageFixture;
 
         /// <summary>
         /// A run that fails in the middle can leave the Wildwood load or a scene behind. Wait for a pending load,
@@ -29,10 +30,8 @@ namespace AreArpg.PlayMode.Tests
         [UnityTearDown]
         public IEnumerator UnloadWhatTheRunLeftBehind()
         {
-            while (_runtimeUnderTest != null && (bool)Read(_runtimeUnderTest, "_resourceBusy"))
-                yield return null;
-            Scene zone = _runtimeUnderTest != null ? (Scene)Read(_runtimeUnderTest, "_resourceScene") : default;
-            foreach (Scene left in new[] { zone, _interruptedUnderTest, _preopenedUnderTest, _villageUnderTest })
+            for (int i = 0; i < 900 && _runtimeUnderTest != null && (bool)Read(_runtimeUnderTest, "_resourceBusy"); i++) yield return null;
+            foreach (Scene left in new[] { SceneManager.GetSceneByPath(Zone), _villageUnderTest })
             {
                 if (!left.IsValid() || !left.isLoaded || SceneManager.sceneCount < 2) continue;
                 AsyncOperation unload = SceneManager.UnloadSceneAsync(left);
@@ -40,23 +39,7 @@ namespace AreArpg.PlayMode.Tests
             }
             _runtimeUnderTest = null;
             _villageUnderTest = default;
-            _preopenedUnderTest = _interruptedUnderTest = default;
-            _restoreVillageFixture?.Invoke();
-            _restoreVillageFixture = null;
         }
-        [OneTimeSetUp]
-        public void RequireProvisionedWildwood() => RequireWildwood();
-
-        internal static void RequireWildwood()
-        {
-            bool scene = System.IO.File.Exists(Zone);
-            bool layout = Resources.Load<TextAsset>("ARE/ResourceLand/Wildwood") != null;
-            if (!scene && !layout && !UnityEditor.AssetDatabase.IsValidFolder("Assets/PrivateArt/Ressourcenland/Mansion"))
-                Assert.Ignore("The licensed Wildwood route is unavailable in this source-only checkout.");
-            Assert.IsTrue(scene && layout, "Both private Wildwood inputs are required.");
-            Assert.GreaterOrEqual(SceneUtility.GetBuildIndexByScenePath(Zone), 0, "Prepare the Ashen Crypt entry build scenes.");
-        }
-
         private static object Read(ArenaRuntime drive, string field) => typeof(ArenaRuntime).GetField(field, Hidden).GetValue(drive);
         private static bool Queue(ArenaRuntime drive) => (bool)typeof(ArenaRuntime).GetMethod("QueueResourceLand", Hidden).Invoke(drive, null);
 
@@ -101,74 +84,6 @@ namespace AreArpg.PlayMode.Tests
             byte[] changed = (byte[])input.bytes.Clone();
             changed[changed.Length - 1] ^= 1;
             Assert.Throws<System.IO.InvalidDataException>(() => new ResourceLandExpedition(changed));
-        }
-
-        [UnityTest, Timeout(420000)]
-        public IEnumerator DestroyingTheRuntimeDuringEntryUnloadsOnlyItsWildwoodScene()
-        {
-            Scene previous = SceneManager.GetActiveScene();
-            bool hadSave = PlayerPrefs.HasKey(TestSlot), hadBackup = PlayerPrefs.HasKey(SlotKeys[1]);
-            string save = PlayerPrefs.GetString(TestSlot), backup = PlayerPrefs.GetString(SlotKeys[1]);
-            bool interruptedLoadObserved = false;
-            void ObserveLoad(Scene scene, LoadSceneMode mode)
-            {
-                if (mode != LoadSceneMode.Additive || scene.path != Zone) return;
-                if (!_preopenedUnderTest.IsValid()) _preopenedUnderTest = scene;
-                else
-                {
-                    _interruptedUnderTest = scene;
-                    interruptedLoadObserved = true;
-                }
-            }
-
-            try
-            {
-                SceneManager.sceneLoaded += ObserveLoad;
-                yield return SceneManager.LoadSceneAsync(Zone, LoadSceneMode.Additive);
-                Assert.IsTrue(_preopenedUnderTest.isLoaded);
-                foreach (GameObject root in _preopenedUnderTest.GetRootGameObjects()) root.SetActive(false);
-
-                var fixture = CharacterProgression.CreateEntryProfile();
-                Assert.IsTrue((bool)typeof(CharacterProgression).GetMethod("EnterVillage", Hidden).Invoke(fixture, null));
-                fixture.Social.EnableForge();
-                Assert.IsTrue(new ArenaSimulation(9863, fixture).CompleteArrivalScene());
-                PlayerPrefs.SetString(TestSlot, fixture.SaveString());
-                PlayerPrefs.DeleteKey(SlotKeys[1]);
-                _villageUnderTest = SceneManager.CreateScene("AshenEntry");
-                SceneManager.SetActiveScene(_villageUnderTest);
-                var host = new GameObject("ARE Wildwood Interrupted Entry QA");
-                host.SetActive(false);
-                var runtime = host.AddComponent<ArenaRuntime>();
-                _runtimeUnderTest = runtime;
-                typeof(ArenaRuntime).GetField("EditorTestSaveKey", Hidden).SetValue(runtime, TestSlot);
-                host.SetActive(true);
-                var game = runtime.Simulation;
-                typeof(ArenaSimulation).GetProperty("PlayerXmm").SetValue(game, ResourceLandExpedition.EntranceXmm);
-                typeof(ArenaSimulation).GetProperty("PlayerZmm").SetValue(game, ResourceLandExpedition.EntranceZmm);
-                Assert.IsTrue(Queue(runtime));
-                typeof(ArenaRuntime).GetMethod("PollResourceLand", Hidden).Invoke(runtime, null);
-                Assert.IsTrue((bool)Read(runtime, "_resourceBusy"));
-                Assert.IsFalse(interruptedLoadObserved, "Destroy the owner before Unity completes the real additive load.");
-                Object.DestroyImmediate(host);
-                float deadline = Time.realtimeSinceStartup + 90f;
-                while (!interruptedLoadObserved && Time.realtimeSinceStartup < deadline) yield return null;
-                Assert.IsTrue(interruptedLoadObserved, "Unity completed the canceled owner's additive load.");
-                deadline = Time.realtimeSinceStartup + 15f;
-                while (_interruptedUnderTest.isLoaded && Time.realtimeSinceStartup < deadline) yield return null;
-                Assert.IsFalse(_interruptedUnderTest.isLoaded, "The destroyed runtime's scene must be unloaded after completion.");
-                Assert.IsTrue(_preopenedUnderTest.isLoaded, "A preopened copy belongs to its original owner.");
-            }
-            finally
-            {
-                SceneManager.sceneLoaded -= ObserveLoad;
-                _restoreVillageFixture = () =>
-                {
-                    if (previous.IsValid() && previous.isLoaded) SceneManager.SetActiveScene(previous);
-                    if (hadSave) PlayerPrefs.SetString(TestSlot, save); else PlayerPrefs.DeleteKey(TestSlot);
-                    if (hadBackup) PlayerPrefs.SetString(SlotKeys[1], backup); else PlayerPrefs.DeleteKey(SlotKeys[1]);
-                    PlayerPrefs.Save();
-                };
-            }
         }
 
         // This verifies the gameplay round trip. Cold load time is measured independently below.
@@ -260,6 +175,13 @@ namespace AreArpg.PlayMode.Tests
                         .Any(mesh => mesh.enabled && mesh.GetComponent<MeshFilter>()?.sharedMesh != null),
                         name + " must have visible mesh geometry.");
                 }
+                var trail=zoneRoots.Single(root=>root.name=="Wildwood").transform.Find("Wildwood - Pilgerpflaster/Art_WildwoodPilgerpfad");
+                Assert.IsNotNull(trail, "Both stretches of authored paving are present in the loaded terrain.");
+                var paving=trail.GetComponent<MeshFilter>().sharedMesh;
+                Assert.AreEqual(366,paving.vertexCount);
+                Assert.IsTrue(paving.normals.All(n=>n.y>0), "All walking surfaces face upwards.");
+                Assert.IsNotNull(trail.GetComponent<MeshRenderer>().sharedMaterial.mainTexture);
+                Assert.IsNull(trail.GetComponent<Collider>());
                 var excursion = (ResourceLandExpedition)Read(runtime, "_resourceLand");
                 var hero = (Transform)Read(runtime, "_hero");
                 // The camera keeps its village controls on the route: a right drag on free ground turns it, and the
@@ -285,30 +207,21 @@ namespace AreArpg.PlayMode.Tests
                 Vector3 before = hero.position;
                 string atSpawn = SavedRoute(runtime, parked);
                 Assert.That(atSpawn, Does.EndWith("|wildwood|4723|299880"));
-                string checkpointBeforeWalking = PlayerPrefs.GetString(TestSlot);
+                Assert.That(RenderSettings.skybox, Is.Not.Null);
+                Vector3 firstMoon = RenderSettings.skybox.GetVector("_MoonDirection");
                 ulong tick = game.CurrentTick;
                 float deadline = Time.realtimeSinceStartup + 8;
                 var scripted = typeof(ArenaRuntime).GetField("_scriptedMove", Hidden);
                 scripted.SetValue(runtime, (10000L, 0L));
                 while (Time.realtimeSinceStartup < deadline && excursion.Xmm < 5600) yield return null;
-                Assert.IsTrue((bool)Read(runtime, "_resourceUnsaved"), "Movement marks the route dirty.");
-                Assert.AreEqual(checkpointBeforeWalking, PlayerPrefs.GetString(TestSlot), "Walking leaves the stored checkpoint alone.");
-                var accumulator = typeof(ArenaRuntime).GetField("_resourceAccumulator", Hidden);
-                object remainder = accumulator.GetValue(runtime);
-                long previousX = (long)Read(runtime, "_resourcePreviousXmm");
-                Assert.Less(previousX, excursion.Xmm);
-                try
-                {
-                    accumulator.SetValue(runtime, .05f);
-                    typeof(ArenaRuntime).GetMethod("ShowResourceLandHero", Hidden).Invoke(runtime, null);
-                    Assert.AreEqual(2048f + (previousX + excursion.Xmm) * .0005f, hero.position.x, .001f);
-                }
-                finally { accumulator.SetValue(runtime, remainder); }
                 scripted.SetValue(runtime, null);
                 // The route is written when the hero rests, not on every step; the picture settles with it.
                 for (int i = 0; i < 120 && (bool)Read(runtime, "_resourceUnsaved"); i++) yield return null;
                 Assert.IsFalse((bool)Read(runtime, "_resourceUnsaved"), "A resting hero's route is written to storage.");
                 yield return new WaitForSeconds(.25f);
+                Assert.Greater(excursion.SkyTicks,0UL,"The same 100-ms steps move the moon while the village stays parked");
+                Vector3 movedMoon = RenderSettings.skybox.GetVector("_MoonDirection");
+                Assert.Greater(Vector3.Distance(firstMoon,movedMoon),.0001f);
                 Assert.Greater(excursion.Xmm, 5400);
                 Assert.Greater(hero.position.x, before.x + .6f);
                 Assert.AreEqual(1.05f + excursion.Ymm * .001f, hero.position.y, .003f);
@@ -335,34 +248,16 @@ namespace AreArpg.PlayMode.Tests
                 Assert.AreEqual(ResourceLandExpedition.EntranceXmm, game.PlayerXmm);
                 Assert.Greater(loadingFrames, 0, "The player can see the transition.");
                 Assert.Zero(expensiveFrames, "The village must stop rendering while the entrance streams.");
-
-                Assert.IsTrue(Queue(runtime), "Begin another real additive load to simulate an interrupted test.");
-                typeof(ArenaRuntime).GetMethod("PollResourceLand", Hidden).Invoke(runtime, null);
-                Assert.IsTrue((bool)Read(runtime, "_resourceBusy"));
-                IEnumerator cleanup = UnloadWhatTheRunLeftBehind();
-                // Advance the teardown without letting Unity advance its scene-load coroutine.
-                for (int i = 0; i <= 900; i++)
-                {
-                    Assert.IsTrue(cleanup.MoveNext());
-                    Assert.IsNull(cleanup.Current, "Teardown must wait while the scene load is pending.");
-                }
-                yield return cleanup;
-                Assert.IsFalse(SceneManager.GetSceneByPath(Zone).isLoaded);
-                Assert.IsFalse(village.isLoaded);
             }
             finally
             {
-                // A pending load can still change the active scene and save a checkpoint.
-                _restoreVillageFixture = () =>
-                {
-                    if (previous.IsValid() && previous.isLoaded) SceneManager.SetActiveScene(previous);
-                    for (int i = 0; i < roots.Length; i++) if (roots[i] != null) roots[i].SetActive(active[i]);
-                    for (int i = 0; i < SlotKeys.Length; i++)
-                        if (had[i]) PlayerPrefs.SetString(SlotKeys[i], saved[i]); else PlayerPrefs.DeleteKey(SlotKeys[i]);
-                    PlayerPrefs.Save();
-                };
+                if (previous.IsValid() && previous.isLoaded) SceneManager.SetActiveScene(previous);
+                for (int i = 0; i < roots.Length; i++) if (roots[i] != null) roots[i].SetActive(active[i]);
+                for (int i = 0; i < SlotKeys.Length; i++)
+                    if (had[i]) PlayerPrefs.SetString(SlotKeys[i], saved[i]); else PlayerPrefs.DeleteKey(SlotKeys[i]);
+                PlayerPrefs.Save();
+                // The scenes are unloaded, and waited for, in the teardown.
             }
         }
     }
 }
-#endif

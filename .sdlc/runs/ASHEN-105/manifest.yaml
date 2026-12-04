@@ -1,0 +1,539 @@
+schema_version: 1
+run:
+  id: ASHEN-105
+  title: Dauernacht, Reviere und Schlossweg
+  workflow: feature-development
+  status: product_owner_review
+  current_stage: product_owner_review
+  created_at: 2026-12-03T21:30:59.896Z
+  updated_at: 2026-12-03T22:52:30.515Z
+  created_by: product-owner
+  current_owner: product-owner
+  branch: null
+  framework_version: 1.0.1
+request:
+  source: product-owner-prompt
+  file: request.md
+scope:
+  status: draft
+  approved: false
+  approval_reference: null
+affected_applications:
+  backend: false
+  web: false
+  mobile: true
+  database: false
+  shared_packages: false
+design:
+  provided: false
+  references: []
+assumptions: []
+open_questions: []
+decisions:
+  - id: DEC-FINALIZE-d815514822
+    topic: Product Owner delivery package
+    status: pending
+    decision: Delivery package prepared for Product Owner review
+    requested_by: pm
+    approved_by: null
+    affected_tasks:
+      - PM-001
+      - BA-001
+      - PM-002
+      - MOB-001
+      - INT-001
+      - QC-001
+      - PM-004
+    action: product-owner-review
+    requested_at: 2026-12-03T22:52:30.515Z
+    decided_at: null
+    consumed_at: null
+    consumed_by_transition: null
+    transition:
+      from: qc
+      to: product_owner_review
+      actor: pm
+      at: 2026-12-03T22:52:30.515Z
+blockers: []
+tasks:
+  - id: PM-001
+    title: Intake and discovery
+    stage: intake
+    role: pm
+    target: null
+    status: completed
+    dependencies: []
+    required_inputs: []
+    required_outputs:
+      - request.md
+      - manifest.yaml
+      - scope.md
+      - assumptions.md
+      - facts.yaml
+      - artifacts/pm/discovery-report.md
+    outputs:
+      - request.md
+      - manifest.yaml
+      - scope.md
+      - assumptions.md
+      - facts.yaml
+      - artifacts/pm/discovery-report.md
+    evidence: []
+    transitions:
+      - from: pending
+        to: ready
+        actor: system
+        reason: Initial task has no dependencies
+        at: 2026-12-03T21:30:59.896Z
+      - from: ready
+        to: running
+        actor: pm
+        reason: Auftrag datiert und mit dem privaten Haupteditor abgeglichen
+        at: 2026-12-03T21:31:36.756Z
+      - from: running
+        to: awaiting_review
+        actor: pm
+        reason: Acht Owner-Anforderungen als Fakten festgehalten. Reiseanker,
+          Innenraumrisiken und Basissignaturen liegen zur Prüfung vor.
+        at: 2026-12-03T21:35:16.296Z
+      - from: awaiting_review
+        to: completed
+        actor: pm
+        reason: Unabhängiger PM-Abgleich mit dem Auftrag abgeschlossen und fachlich
+          freigegeben, Umfang und Entwurfsentscheidungen erfasst.
+        at: 2026-12-03T21:36:37.220Z
+    started_at: 2026-12-03T21:31:36.756Z
+    completed_at: 2026-12-03T21:36:37.220Z
+    commit: null
+    blocker_reason: null
+    failure_reason: null
+  - id: BA-001
+    title: Business requirements
+    stage: requirements
+    role: ba
+    target: null
+    status: completed
+    dependencies:
+      - PM-001
+    required_inputs:
+      - request.md
+      - manifest.yaml
+      - scope.md
+      - assumptions.md
+      - facts.yaml
+      - artifacts/pm/discovery-report.md
+    required_outputs:
+      - artifacts/ba/user-stories.md
+      - artifacts/ba/acceptance-criteria.md
+      - artifacts/ba/business-rules.md
+      - artifacts/ba/validation-rules.md
+      - artifacts/ba/edge-cases.md
+      - artifacts/ba/traceability.md
+      - artifacts/ba/semantic-claims.yaml
+    outputs:
+      - artifacts/ba/user-stories.md
+      - artifacts/ba/acceptance-criteria.md
+      - artifacts/ba/business-rules.md
+      - artifacts/ba/validation-rules.md
+      - artifacts/ba/edge-cases.md
+      - artifacts/ba/traceability.md
+      - artifacts/ba/semantic-claims.yaml
+    evidence:
+      - evidence/commands/EVD-006b70c0944fc247/evidence.json
+    transitions:
+      - from: pending
+        to: ready
+        actor: system
+        reason: "Dependencies completed: PM-001"
+        at: 2026-12-03T21:36:37.220Z
+      - from: ready
+        to: running
+        actor: ba
+        reason: Anforderungen und prüfbare Kriterien mit Laufzeitquellen und
+          Revisionsbasis binden.
+        at: 2026-12-03T21:36:38.788Z
+      - from: running
+        to: awaiting_review
+        actor: ba
+        reason: Sieben BA-Unterlagen veröffentlicht. ACH-001 bis ACH-008 mit Fakten,
+          Kriterien und Prüfumfang an PM übergeben.
+        at: 2026-12-03T21:37:02.549Z
+      - from: awaiting_review
+        to: completed
+        actor: pm
+        reason: PM bestätigt nach eigenem Abgleich acht Anforderungen, überprüfbare
+          Kriterien und Fakt-Claim-Zuordnungen. Produktnachweise bleiben offen.
+        at: 2026-12-03T21:39:02.977Z
+    started_at: 2026-12-03T21:36:38.788Z
+    completed_at: 2026-12-03T21:39:02.977Z
+    commit: null
+    blocker_reason: null
+    failure_reason: null
+  - id: PM-002
+    title: Requirements review
+    stage: requirements_review
+    role: pm
+    target: null
+    status: completed
+    dependencies:
+      - BA-001
+    required_inputs:
+      - artifacts/ba/user-stories.md
+      - artifacts/ba/acceptance-criteria.md
+      - artifacts/ba/business-rules.md
+      - artifacts/ba/validation-rules.md
+      - artifacts/ba/edge-cases.md
+      - artifacts/ba/traceability.md
+      - artifacts/ba/semantic-claims.yaml
+    required_outputs:
+      - artifacts/pm/requirements-review.md
+    outputs:
+      - artifacts/pm/requirements-review.md
+    evidence: []
+    transitions:
+      - from: pending
+        to: ready
+        actor: system
+        reason: "Dependencies completed: BA-001"
+        at: 2026-12-03T21:39:02.977Z
+      - from: ready
+        to: running
+        actor: pm
+        reason: Geprüfte Kriterien, Basisnachweise und offene Produktbelege in den
+          technischen Auftrag übertragen.
+        at: 2026-12-03T21:39:05.010Z
+      - from: running
+        to: awaiting_review
+        actor: pm
+        reason: Fachreview mit derselben Revision und nativer roter Vorprobe gebunden.
+        at: 2026-12-03T21:41:03.921Z
+      - from: awaiting_review
+        to: completed
+        actor: pm
+        reason: Prüfziele und lokale Core-Verträge für die Unity-Umsetzung fachlich
+          eingeordnet. Produkt-QA folgt.
+        at: 2026-12-03T21:41:05.024Z
+    started_at: 2026-12-03T21:39:05.010Z
+    completed_at: 2026-12-03T21:41:05.024Z
+    commit: null
+    blocker_reason: null
+    failure_reason: null
+  - id: MOB-001
+    title: Mobile implementation
+    stage: mobile_implementation
+    role: frontend
+    target: mobile
+    status: completed
+    dependencies:
+      - PM-002
+    required_inputs:
+      - artifacts/pm/requirements-review.md
+      - tasks/MOB-001.assignment.yaml
+    required_outputs:
+      - artifacts/mobile/implementation-summary.md
+      - artifacts/mobile/MOB-001-delivery-report.yaml
+    outputs:
+      - artifacts/mobile/implementation-summary.md
+      - artifacts/mobile/MOB-001-delivery-report.yaml
+    evidence:
+      - evidence/commands/EVD-a54f6f269b56a90b/evidence.json
+      - evidence/commands/EVD-b3e55dc908d34907/evidence.json
+      - evidence/commands/EVD-c6230388de594264/evidence.json
+      - evidence/commands/EVD-7f23465ca009534c/evidence.json
+      - evidence/commands/EVD-81df45169175468a/evidence.json
+      - evidence/commands/EVD-8bae4c08df71e9b9/evidence.json
+      - evidence/commands/EVD-d2eeab5d41bbaaaf/evidence.json
+      - evidence/commands/EVD-daa7041472edddde/evidence.json
+      - evidence/commands/EVD-db4b43cc943ba87d/evidence.json
+      - evidence/commands/EVD-967e764cb04af191/evidence.json
+      - evidence/commands/EVD-5772e554a4167dc4/evidence.json
+    transitions:
+      - from: pending
+        to: ready
+        actor: system
+        reason: "Dependencies completed: PM-002"
+        at: 2026-12-03T21:41:05.024Z
+      - from: ready
+        to: running
+        actor: pm
+        reason: Der PM koordiniert bereits gestartete Umsetzungen durch
+          /root/night_look, /root/night_wildwood, /root/night_castle und
+          /root/night_encounters. /root/night_qa führt die unabhängigen nativen
+          Prüfungen aus. Der hostseitige Teamstand ist gelesen, Ausgaben und
+          Produkt-Gates sind offen.
+        at: 2026-12-03T21:42:55.901Z
+      - from: running
+        to: awaiting_review
+        actor: frontend
+        reason: 196 Produktpfade nach Commit und privatem SHA-Readback erhoben, acht
+          Fähigkeitsbelege hinterlegt, fünf Collector-Prüfungen nach regulärem
+          Importergrün bestanden.
+        at: 2026-12-03T22:48:09.413Z
+      - from: awaiting_review
+        to: completed
+        actor: pm
+        reason: Mobil-/Unity-Umsetzung am privaten Haupteditor
+          ae1db89f75d05f0c667a91bf295d41c108ec1335 geprüft. Separater
+          Integrationsauftrag übernimmt den erneuten Hauptlauf.
+        at: 2026-12-03T22:48:13.472Z
+    started_at: 2026-12-03T21:42:55.901Z
+    completed_at: 2026-12-03T22:48:13.472Z
+    commit: null
+    blocker_reason: null
+    failure_reason: null
+  - id: INT-001
+    title: Integration review
+    stage: integration
+    role: pm
+    target: integration
+    status: completed
+    dependencies:
+      - MOB-001
+    required_inputs:
+      - artifacts/mobile/implementation-summary.md
+      - artifacts/mobile/MOB-001-delivery-report.yaml
+    required_outputs:
+      - artifacts/integration/integration-report.md
+    outputs:
+      - artifacts/integration/integration-report.md
+    evidence:
+      - evidence/commands/EVD-17abf88531893f4f/evidence.json
+      - evidence/commands/EVD-17100cd74d3c981b/evidence.json
+      - evidence/commands/EVD-1bba378e519b862d/evidence.json
+      - evidence/commands/EVD-dbc7b2fc7674e0d2/evidence.json
+      - evidence/commands/EVD-600f400a97882dbb/evidence.json
+    transitions:
+      - from: pending
+        to: ready
+        actor: system
+        reason: "Dependencies completed: MOB-001"
+        at: 2026-12-03T22:48:13.472Z
+      - from: ready
+        to: running
+        actor: pm
+        reason: Nach dem privaten Merge und dem eigenständigen Metadatencommit erneute
+          Endprüfung im Haupteditor.
+        at: 2026-12-03T22:48:15.604Z
+      - from: running
+        to: awaiting_review
+        actor: pm
+        reason: Vollständiger Integrationslauf und Richtungs-/Referenzbelege des
+          geschützten Haupteditors liegen vor.
+        at: 2026-12-03T22:49:55.417Z
+      - from: awaiting_review
+        to: completed
+        actor: pm
+        reason: Revisionstreue lokale Integration geprüft; unabhängige QC übernimmt.
+        at: 2026-12-03T22:49:59.606Z
+    started_at: 2026-12-03T22:48:15.604Z
+    completed_at: 2026-12-03T22:49:59.606Z
+    commit: null
+    blocker_reason: null
+    failure_reason: null
+  - id: QC-001
+    title: Independent QC
+    stage: qc
+    role: qc
+    target: qc
+    status: completed
+    dependencies:
+      - INT-001
+    required_inputs:
+      - artifacts/integration/integration-report.md
+    required_outputs:
+      - artifacts/qc/test-plan.md
+      - artifacts/qc/test-cases.md
+      - artifacts/qc/execution-results.md
+      - artifacts/qc/requirement-coverage.md
+      - artifacts/qc/defects.md
+      - artifacts/qc/qc-recommendation.md
+    outputs:
+      - artifacts/qc/test-plan.md
+      - artifacts/qc/test-cases.md
+      - artifacts/qc/execution-results.md
+      - artifacts/qc/requirement-coverage.md
+      - artifacts/qc/defects.md
+      - artifacts/qc/qc-recommendation.md
+    evidence:
+      - evidence/commands/EVD-ac891acdfe2bbf39/evidence.json
+      - evidence/commands/EVD-904db01d75a0564a/evidence.json
+      - evidence/commands/EVD-a1f62c235d3414eb/evidence.json
+      - evidence/commands/EVD-1534b434cb4c834e/evidence.json
+    transitions:
+      - from: pending
+        to: ready
+        actor: system
+        reason: "Dependencies completed: INT-001"
+        at: 2026-12-03T22:49:59.606Z
+      - from: ready
+        to: running
+        actor: qc
+        reason: Unabhängige Rolle night_qa hat die fachlichen Ergebnisse bereits
+          verifiziert. Vollständige Prüfdokumente und erneute Endmessung werden
+          am selben Git-Stand zusammengeführt.
+        at: 2026-12-03T22:50:04.946Z
+      - from: running
+        to: awaiting_review
+        actor: qc
+        reason: Unabhängige Prüfung und erneute Collector-Messungen abgeschlossen.
+          Ergebnisse und bekannte Grenzen sind dokumentiert.
+        at: 2026-12-03T22:51:41.392Z
+      - from: awaiting_review
+        to: completed
+        actor: pm
+        reason: Unabhängige QC empfiehlt lokale Integration; Grenzen im abschließenden
+          Bericht.
+        at: 2026-12-03T22:51:45.950Z
+    started_at: 2026-12-03T22:50:04.946Z
+    completed_at: 2026-12-03T22:51:45.950Z
+    commit: null
+    blocker_reason: null
+    failure_reason: null
+  - id: PM-004
+    title: Product Owner delivery package
+    stage: product_owner_review
+    role: pm
+    target: null
+    status: completed
+    dependencies:
+      - QC-001
+    required_inputs:
+      - artifacts/qc/test-plan.md
+      - artifacts/qc/test-cases.md
+      - artifacts/qc/execution-results.md
+      - artifacts/qc/requirement-coverage.md
+      - artifacts/qc/defects.md
+      - artifacts/qc/qc-recommendation.md
+    required_outputs:
+      - final-report.md
+    outputs:
+      - final-report.md
+    evidence: []
+    transitions:
+      - from: pending
+        to: ready
+        actor: system
+        reason: "Dependencies completed: QC-001"
+        at: 2026-12-03T22:51:45.950Z
+      - from: ready
+        to: running
+        actor: pm
+        reason: Prüfbericht für den menschlichen Product Owner bereitstellen.
+        at: 2026-12-03T22:51:48.133Z
+      - from: running
+        to: awaiting_review
+        actor: pm
+        reason: Der Abschlussbericht für den Product Owner ist bereit, mit Bildquellen,
+          echten Laufbelegen und klarer Geräte- und Erfahrungsgrenze.
+        at: 2026-12-03T22:52:26.082Z
+      - from: awaiting_review
+        to: completed
+        actor: pm
+        reason: Die Zusammenstellung ist geliefert. Die menschliche Produktentscheidung
+          bleibt offen.
+        at: 2026-12-03T22:52:28.326Z
+    started_at: 2026-12-03T22:51:48.133Z
+    completed_at: 2026-12-03T22:52:28.326Z
+    commit: null
+    blocker_reason: null
+    failure_reason: null
+quality_gates:
+  requirements:
+    status: passed
+    evidence:
+      - evidence/commands/EVD-006b70c0944fc247/evidence.json
+    history:
+      - status: passed
+        evidence:
+          - evidence/commands/EVD-006b70c0944fc247/evidence.json
+        actor: pm
+        reason: Unabhängiger PM-Abgleich aller acht Kriterien mit Fakten und Reiseanker
+          bestätigt. Validierung der Projektregeln in einem isolierten
+          Netzwerk-Namensraum erfolgreich. Produktwirkung wird separat gemessen.
+        at: 2026-12-03T21:39:00.391Z
+  api_contract:
+    status: not_applicable
+    evidence: []
+  backend:
+    status: not_applicable
+    evidence: []
+  web:
+    status: not_applicable
+    evidence: []
+  mobile:
+    status: passed
+    evidence:
+      - evidence/commands/EVD-d2eeab5d41bbaaaf/evidence.json
+      - evidence/commands/EVD-daa7041472edddde/evidence.json
+      - evidence/commands/EVD-db4b43cc943ba87d/evidence.json
+      - evidence/commands/EVD-967e764cb04af191/evidence.json
+      - evidence/commands/EVD-5772e554a4167dc4/evidence.json
+    history:
+      - status: passed
+        evidence:
+          - evidence/commands/EVD-d2eeab5d41bbaaaf/evidence.json
+          - evidence/commands/EVD-daa7041472edddde/evidence.json
+          - evidence/commands/EVD-db4b43cc943ba87d/evidence.json
+          - evidence/commands/EVD-967e764cb04af191/evidence.json
+          - evidence/commands/EVD-5772e554a4167dc4/evidence.json
+        actor: pm
+        reason: Zuteilung, tatsächliche Inhaltsliste, Bericht und fünf aktuelle
+          Collector-Belege vom installierten Repository-Prüfer ohne Diagnose
+          abgeglichen. Zusätzliche Unity-Belege und bestätigter Folgecommit
+          liegen vor.
+        at: 2026-12-03T22:48:11.443Z
+  integration:
+    status: passed
+    evidence:
+      - evidence/commands/EVD-17abf88531893f4f/evidence.json
+      - evidence/commands/EVD-17100cd74d3c981b/evidence.json
+      - evidence/commands/EVD-1bba378e519b862d/evidence.json
+      - evidence/commands/EVD-dbc7b2fc7674e0d2/evidence.json
+      - evidence/commands/EVD-600f400a97882dbb/evidence.json
+    history:
+      - status: passed
+        evidence:
+          - evidence/commands/EVD-17abf88531893f4f/evidence.json
+          - evidence/commands/EVD-17100cd74d3c981b/evidence.json
+          - evidence/commands/EVD-1bba378e519b862d/evidence.json
+          - evidence/commands/EVD-dbc7b2fc7674e0d2/evidence.json
+          - evidence/commands/EVD-600f400a97882dbb/evidence.json
+        actor: pm
+        reason: Alle fünf Integrationschecks auf dem finalen Stand bestanden.
+          Dateiabgleich und nativer Prüflauf sind im Integrationsbericht
+          nachrechenbar.
+        at: 2026-12-03T22:49:57.485Z
+  qc:
+    status: passed
+    evidence:
+      - evidence/commands/EVD-ac891acdfe2bbf39/evidence.json
+      - evidence/commands/EVD-904db01d75a0564a/evidence.json
+      - evidence/commands/EVD-a1f62c235d3414eb/evidence.json
+      - evidence/commands/EVD-1534b434cb4c834e/evidence.json
+    history:
+      - status: passed
+        evidence:
+          - evidence/commands/EVD-ac891acdfe2bbf39/evidence.json
+          - evidence/commands/EVD-904db01d75a0564a/evidence.json
+          - evidence/commands/EVD-a1f62c235d3414eb/evidence.json
+          - evidence/commands/EVD-1534b434cb4c834e/evidence.json
+        actor: pm
+        reason: QC-Freigabe für AC-001 bis AC-008 aus realen Spielwegen, nativen Läufen,
+          nachweislich behobenen Fehlern und vier eigenen
+          Collector-Bestätigungen. Hardware und menschliches Empfinden separat
+          ausgewiesen.
+        at: 2026-12-03T22:51:43.575Z
+defects:
+  blocker: 0
+  critical: 0
+  major: 0
+  minor: 0
+product_owner_review:
+  status: ready
+  decision: null
+  comments: null
+  decided_at: null
+final_result:
+  status: ready
+  completed_at: null
+  report: final-report.md

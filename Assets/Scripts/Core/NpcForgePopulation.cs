@@ -62,26 +62,15 @@ namespace AreArpg.Core
             var e=forge.Archive.Append(MemoryKind.Assault,attacker,enemy.Mind.Id,forge.ProcessedTicks,8000,false,"combat.actual-hit",new RelationshipChange(hostility:10000,fear:1000));
             forge.Archive.Perceive(enemy.Mind.Id,e.Id,KnowledgeOrigin.Self,forge.ProcessedTicks,new EpisodeDetails("harm","","actual-hit"));
         }
-        private void LearnCreatureHit(MonsterState enemy, int damage, bool committed = false, string targetId = "player")
-        { LearnHit(enemy.Mind, damage, committed, targetId); }
-        /// <summary>
-        /// Credit the damage an attack really did to the mind that chose it. A committed blow was decided ticks ago,
-        /// when its warning began; it is settled against that decision instead of the current tick.
-        /// </summary>
-        private void LearnHit(AshenCrypt.MemoryForge.NpcMind mind, int damage, bool committed, string targetId)
+        private void LearnCreatureHit(MonsterState enemy, int damage, bool committed = false)
         {
+            var mind = enemy.Mind;
             var forge = Progression.Social.Forge;
             if (mind == null || forge == null || damage <= 0) return;
             if (committed && forge.ProcessedTicks > mind.DecisionState.LastTick)
-            {
                 mind.Cognition.SettleCommittedOutcome(ForgeAction.Attack, forge.ProcessedTicks, damage);
-                LearningEvidence?.CaptureCommittedOutcome(mind,ForgeAction.Attack,mind.DecisionState.LastTick,forge.ProcessedTicks,damage,"damage",targetId);
-            }
             else
-            {
                 mind.Cognition.RecordOutcome(ForgeAction.Attack, forge.ProcessedTicks, damage);
-                LearningEvidence?.CaptureOutcome(mind,ForgeAction.Attack,forge.ProcessedTicks,damage,"damage",targetId:targetId);
-            }
         }
         private void ReceiveCreatureHit(MonsterState enemy, int amount, bool committed = false)
         {
@@ -97,20 +86,15 @@ namespace AreArpg.Core
             if(enemy.Kind<=1&&injury>=7500)legal|=ActionSet.Of(ForgeAction.Flee);
             var relation=enemy.Mind.RelationshipTo("player");
             var frame=new ObservationFrame(legal,new[]{new Observation(Feature.Danger,10000),new Observation(Feature.Hostility,10000),new Observation(Feature.Injury,injury),new Observation(Feature.Fear,relation.Fear)});
-            var decision=UtilityEvaluator.Decide(enemy.Mind.Controller,frame,enemy.Mind.DecisionState,Progression.Social.Forge.ProcessedTicks,cognition:enemy.Mind.Cognition);
-            LearningEvidence?.CaptureDecision(enemy.Mind,frame,Progression.Social.Forge.ProcessedTicks,decision,"ArenaSimulation.ForgeCreatureMayAttack");
-            var action=decision.Action;
+            var action=UtilityEvaluator.Decide(enemy.Mind.Controller,frame,enemy.Mind.DecisionState,Progression.Social.Forge.ProcessedTicks,cognition:enemy.Mind.Cognition).Action;
             if(action==ForgeAction.Flee)
             {
                 long before=DistanceSquared(enemy.Xmm,enemy.Zmm,targetX,targetZ);
                 long dx=enemy.Xmm-targetX,dz=enemy.Zmm-targetZ;if(dx==0&&dz==0)dx=1000;
                 long distance=Math.Max(1,FixedMath.IntegerSqrt(dx*dx+dz*dz)),nx=enemy.Xmm+dx*MonsterSpeedMmPerTick/distance,nz=enemy.Zmm+dz*MonsterSpeedMmPerTick/distance;
-                if(CanStand(nx,nz)){enemy.Xmm=nx;enemy.Zmm=nz;}else if(CanStand(nx,enemy.Zmm))enemy.Xmm=nx;else if(CanStand(enemy.Xmm,nz))enemy.Zmm=nz;
+                if(WatchMovementAllowed(enemy,nx,nz)){enemy.Xmm=nx;enemy.Zmm=nz;}else if(WatchMovementAllowed(enemy,nx,enemy.Zmm))enemy.Xmm=nx;else if(WatchMovementAllowed(enemy,enemy.Xmm,nz))enemy.Zmm=nz;
                 if(DistanceSquared(enemy.Xmm,enemy.Zmm,targetX,targetZ)>before)
-                {
                     enemy.Mind.Cognition.RecordOutcome(action,Progression.Social.Forge.ProcessedTicks,1);
-                    LearningEvidence?.CaptureOutcome(enemy.Mind,action,Progression.Social.Forge.ProcessedTicks,1,"escape");
-                }
             }
             return action==ForgeAction.Attack;
         }

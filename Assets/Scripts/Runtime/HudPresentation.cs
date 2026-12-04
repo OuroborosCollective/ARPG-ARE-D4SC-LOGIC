@@ -376,6 +376,7 @@ namespace AreArpg.UnityClient
         /// <summary>Current quest objective for the tracker; Core-owned texts first.</summary>
         public static string ObjectiveText(ArenaSimulation game)
         {
+            if (game.AtCaveRefuge(game.PlayerXmm,game.PlayerZmm)) return "Geschützter Treppenabsatz. Der Rückweg ist offen. Für einen neuen Lauf verlasse die Höhle ganz und kehre zurück. Sichere lose Beute vorher.";
             if (game.Progression.HungerStage > 0) return game.HungerObjective;
             if (game.InKilnYard) return KilnYard.Objective + " Funde: " + KilnYard.FoundCount(game.Progression) + "/2.";
             if (game.InCourt) return CourtLore.Objective + " Spuren: " + CourtLore.Count(game.Progression.CourtTraces) + "/" + CourtLore.Traces.Length + ".";
@@ -414,9 +415,9 @@ namespace AreArpg.UnityClient
             bool over = _game.GameOver;
             bool menuOpen = MenuOpen;
             _hudDefeat.SetActive(!_storageFault && over);
-            _hudGameplay.SetActive(!_storageFault && !over && !menuOpen && !_hungerJournalOpen && !_sceneActive && _worldConversation == null);
+            _hudGameplay.SetActive(!_storageFault && !over && !menuOpen && !_hungerJournalOpen && !_sceneActive);
             var fade = _hudFade.color; fade.a = _regionFade; fade.r = fade.g = fade.b = 0f; _hudFade.color = fade;
-            if (_storageFault || over || menuOpen || _hungerJournalOpen || _sceneActive || _worldConversation != null) return;
+            if (_storageFault || over || menuOpen || _hungerJournalOpen || _sceneActive) return;
 
             var p = _game.Progression;
             _hudLevel.text = p.Level.ToString();
@@ -441,17 +442,16 @@ namespace AreArpg.UnityClient
             if (combatV2)
             {
                 _hudStaminaFill.fillAmount = Mathf.Clamp01(_game.Stamina / (float)_game.MaxStamina);
-                _hudDodgeFace.color = _game.Stamina >= _game.DodgeStaminaCost ? Color.white : new Color(0.55f, 0.55f, 0.65f, 1f);
+                _hudDodgeFace.color = _game.Stamina >= CombatV2Rules.Dodge.Stamina ? Color.white : new Color(0.55f, 0.55f, 0.65f, 1f);
                 _hudFlaskText.text = (Application.isMobilePlatform ? "TRANK\n" : "TRANK (Q)\n") + p.Crafting.PotionCount(PotionType.Heal);
             }
             _hudXpFill.fillAmount = ExperienceFraction(p);
-            string objective = PresentedTrackerObjective();
+            string objective = ObjectiveText(_game);
             _hudObjective.text = objective;
             // Show the latest event line only when it adds something beyond the objective itself.
             string message = _message ?? "";
             bool redundant = message.Length > 12 && objective.Contains(message.Substring(message.IndexOf(':') + 1).Trim().Split('.')[0]);
-            bool millNeedsClue = p.EntryAct == 3 && _game.AtWorldPassage && !_game.HungerForwardOpen;
-            _hudMessage.text = millNeedsClue ? "Alte Mühle: Erst den Verband am Wegzeichen untersuchen." : redundant ? "" : message;
+            _hudMessage.text = redundant ? "" : message;
             _hudMenuBadge.SetActive(p.UnspentMasteryPoints > BigInteger.Zero);
 
             bool campOpen = _game.CampPanelVisible;

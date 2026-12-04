@@ -49,6 +49,7 @@ _HOUSES=(("longhouse",-2.06,1.65,5.55,6.65,.31,-.13),
          ("front-house",-.73,-2.66,3.96,3.34,.20,.07))
 
 _SUPPORTS={
+    "fjord_keep":_rect("keep-plinth",0,0,7.72,5.12,0),
     "village":tuple(p for name,x,y,w,d,f,a in _HOUSES
                     for p in _rect(name,x,y,w/2-.055,d/2-.055,-.16,a)),
     "bell":_rect("bell-keep",0,0,3.45,3.45,0)

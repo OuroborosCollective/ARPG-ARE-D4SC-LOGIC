@@ -21,7 +21,8 @@ namespace AreArpg.Core
         {
             if (simulation == null) throw new ArgumentNullException(nameof(simulation));
             var forge = simulation.Progression.Social.Forge;
-            return PhaseTicks(forge != null ? forge.ProcessedTicks : simulation.CurrentTick);
+            ulong parked = PhaseTicks(forge != null ? forge.ProcessedTicks : simulation.CurrentTick);
+            return simulation.ActiveResourceLand == null ? parked : PhaseTicks(parked + simulation.ActiveResourceLand.SkyTicks);
         }
     }
 }

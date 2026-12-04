@@ -1,0 +1,49 @@
+{
+  "project": "are-arpg-village-palisade-clean-native-20261116",
+  "basis": "a029b0b2fe9a5f11ca2d2bd4a3f6b644f5b52fc6",
+  "unity": "6000.6.8f1",
+  "renderer": "llvmpipe / Mesa, OpenGL Core",
+  "testlauf_vorher": {
+    "file": "/var/lib/unityarpg/.local/share/are-arpg/schiefernest-20261204/before/test.xml",
+    "sha256": "3f4abfdef63b914f2a73591fc7ef6b7188e1ae62ad2283472d62ef4706ddfa4c",
+    "tests": {
+      "SchiefernestTideChapelWalk": "Failed"
+    }
+  },
+  "regionaler_zwischenstand": {
+    "file": "/var/lib/unityarpg/.local/share/are-arpg/schiefernest-20261204/architektur/test.xml",
+    "sha256": "7f3b004df8285f309207387bc2b159e5a6a064538999c31ca477e29c677fddff",
+    "tests": {
+      "NeueRegionalhoefeAmSpielweg": "Passed",
+      "RattlerDenUsesBlindCombatAndPersistsTheRoyalBrand": "Passed",
+      "SchiefernestTideChapelWalk": "Passed"
+    }
+  },
+  "finaler_testlauf": {
+    "file": "/var/lib/unityarpg/.local/share/are-arpg/schiefernest-20261204/final/test.xml",
+    "sha256": "e07b1e3eeb7db35d4c3b1021f9b40fb4e2be9ce6c3129c0c7e2665a6812a3646",
+    "tests": {
+      "RattlerDenUsesBlindCombatAndPersistsTheRoyalBrand": "Passed",
+      "SchiefernestTideChapelWalk": "Passed"
+    }
+  },
+  "privater_core": {
+    "exit": 0,
+    "ergebnis": "ALL PASS: 24348 deterministic core assertions",
+    "sha256": "513eca97c5abb0661dd62a582fab4351ae7ecc333c4e77d0033956816ff3aff9",
+    "red_exit": 1,
+    "red_log_sha256": "933f5fd88bf81f55cba7f4e3c80c2c07840a249ac07af108b9a465ccf537e289"
+  },
+  "quelle_patch": "6f89cb2f93dddef38f6162e63296f5352d8e0412770c8dbb7ef90df93e531eea",
+  "dateimanifest_sha256": "bf31fb6000d8262a4683eb5ef0b3dfd657b2162c4524af39d9ed7e76d2c5c3de",
+  "prefab_sha256": "95614692bb9c7b0b4b5bd331365f36df43370e7cc328ae59ab9bd9f71bab0a23",
+  "native_meshmessung": "SCHIEFERNEST_COST renderers=38 triangles=111906 materials=23",
+  "bilder": {
+    "/var/lib/unityarpg/.local/share/are-arpg/schiefernest-20261204/before/Schwelle.png": "2e5b5d9691a5d8c3e950a3f58d3587a14b32d26284c5644609f4b0241635759e",
+    "/var/lib/unityarpg/.local/share/are-arpg/schiefernest-20261204/final/Apsis.png": "32f466755a87c213e4a837b2f2904f818f22274ed636a9b075af3bcf58e501c5",
+    "/var/lib/unityarpg/.local/share/are-arpg/schiefernest-20261204/final/Kultbild.png": "390edb35442ad7d0816effdad46d5dead46063354bd6881dc6e10bc36b3595cb",
+    "/var/lib/unityarpg/.local/share/are-arpg/schiefernest-20261204/final/Schwelle.png": "eacdc54247886f6f74d25e5f71119297ed1556cb661293de5860bb8aa6f12a5d",
+    "/var/lib/unityarpg/.local/share/are-arpg/schiefernest-20261204/final/Spielkamera.png": "748cb3aacc0a6c0722d39eb94b00060a248d96aa098bf0a6bc0bc89620d08e32",
+    "/var/lib/unityarpg/.local/share/are-arpg/schiefernest-20261204/Gezeitenkapelle-Vergleich.jpg": "442af46162e68f997f45d4b666a6bb6ce3e83f82ba5962211d4a1960ea5ede26"
+  }
+}

@@ -15,6 +15,7 @@ internal static class WorldHorizonSiteTests
             string actual = WorldHorizonSite.For(game);
             string label = expected ?? "interior-" + game.InsidePlace;
             require(actual == expected, "horizon-selects-" + label);
+            require(WorldHorizonSite.IsOutdoors(game) == (expected != null), "sky-agrees-with-physically-walked-" + label);
             require(game.ComputeWorldHash() == before, "horizon-preserves-world-hash-" + label);
             if (actual != null) sites.Add(actual);
         }
@@ -48,15 +49,15 @@ internal static class WorldHorizonSiteTests
         WoodlandTests.Walk(forest, -36000, 0);
         WoodlandTests.Collect(forest);
         WoodlandTests.Walk(forest, -36000, 0);
-        At(forest.TryTraversePassage(), "bear");
+        At(forest.TryTraversePassage(), null);
         At(AschenzollTests.Station(), "freight");
-        At(RattlerEncounterTests.Door(), "hidden_crypt");
-        At(RattlerEncounterTests.Den(), "nest");
+        At(RattlerEncounterTests.Door(), null);
+        At(RattlerEncounterTests.Den(), null);
 
         var dungeon = CryptDungeonTests.Enter();
         for (int depth = 1; depth <= 3; ++depth)
         {
-            At(dungeon, "under_" + depth);
+            At(dungeon, null);
             if (depth == 3) break;
             CryptDungeonTests.ClearFloor(dungeon);
             if (depth == 2)
@@ -70,7 +71,7 @@ internal static class WorldHorizonSiteTests
         }
         var underMillEntrance = CryptDungeonTests.Enter();
         CryptDungeonTests.WalkFight(underMillEntrance, 0, -24000);
-        At(underMillEntrance.TryTraversePassage(), "granary");
+        At(underMillEntrance.TryTraversePassage(), null);
 
         var journey = JourneyPilotTests.Enter(JourneyPilotTests.Maps());
         At(journey, "forest_road");
@@ -80,12 +81,12 @@ internal static class WorldHorizonSiteTests
         journey = journey.TryTraversePassage();
         for (int depth = 1; depth <= 4; ++depth)
         {
-            At(journey, "side_" + depth);
+            At(journey, null);
             if (depth == 4) break;
             JourneyPilotTests.ClearAndCollect(journey);
             JourneyPilotTests.Walk(journey, journey.JourneyGeometry.ForwardX, journey.JourneyGeometry.ForwardZ);
             journey = journey.TryTraversePassage();
         }
-        require(sites.Count == 20, "twenty-distinct-horizons-outside-the-opening-crypt");
+        require(sites.SetEquals(new[] { "forecourt", "bellcourt", "kiln", "village", "ash_road", "mill", "west_forest", "freight", "forest_road" }), "only-nine-known-outdoor-sites-on-the-original-routes");
     }
 }

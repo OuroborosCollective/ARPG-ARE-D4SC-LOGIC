@@ -105,47 +105,6 @@ namespace AreArpg.Core
         // The ember-warden's countdown is part of the authoritative replay state.
         public int BossWindupTicks;
         public int BossPulseCooldownTicks;
-        /// <summary>
-        /// Combat v2: ticks the creature still stands after its blow (issue #127). Derived from the attack cooldown,
-        /// which the worlds save, so the pause comes back with a save instead of living in an unsaved counter.
-        /// Legacy creatures keep moving while their cooldown runs; the value says nothing about them. The bear and
-        /// the Rattler rest in their own encounters for the whole cooldown, one tick more than an ordinary creature.
-        /// </summary>
-        public int RecoveryTicksLeft
-        {
-            get
-            {
-                if (BossWindupTicks != 0) return 0;
-                return Kind == 4 || Kind == 5 ? AttackCooldownTicks : Math.Max(0, AttackCooldownTicks - 1);
-            }
-        }
-        /// <summary>Combat v2: the running windup is the ember warden's pulse, not a melee swing; false in legacy worlds.</summary>
-        public bool PulseWindup;
-        /// <summary>Combat v2: the running windup is aimed at the companion, not at the player; false in legacy worlds.</summary>
-        public bool WindupAtCompanion;
-
-        /// <summary>Added to the saved cooldown of a creature whose announced blow is aimed at the companion.</summary>
-        internal const int SavedCompanionTarget = 32;
-        /// <summary>The longest cooldown a saved world accepts: a legacy creature's 17 ticks after its blow.</summary>
-        internal const int LongestSavedCooldown = 17;
-        /// <summary>
-        /// The one number the saved worlds keep for a creature's attack: its cooldown, plus the target mark while a
-        /// blow at the companion is announced. Legacy worlds never set the mark, so their saves stay as they were.
-        /// </summary>
-        internal int SavedCooldown { get { return AttackCooldownTicks + (WindupAtCompanion ? SavedCompanionTarget : 0); } }
-        /// <summary>
-        /// Read that number back from a save, which is untrusted: the cooldown must be within the legacy limit, and
-        /// the target mark is only valid on a cooldown that belongs to a blow still being announced.
-        /// </summary>
-        internal bool TryReadSavedCooldown(long saved)
-        {
-            bool atCompanion = saved >= SavedCompanionTarget;
-            long cooldown = atCompanion ? saved - SavedCompanionTarget : saved;
-            if (cooldown < 0 || cooldown > LongestSavedCooldown) return false;
-            if (atCompanion && CombatV2Rules.EnemyWindupTicksLeft(Role, Kind, (int)cooldown) == 0) return false;
-            AttackCooldownTicks = (int)cooldown; WindupAtCompanion = atCompanion;
-            return true;
-        }
         public bool IsDead { get { return Health <= 0; } }
     }
 
@@ -192,7 +151,6 @@ namespace AreArpg.Core
         public const long PassageXmm = 0L;
         public const long PassageZmm = 24000L;
         public const long PassageRadiusMm = 1800L;
-        public const long EmberPulseRadiusMm = 4000L;
         public const long CampXmm = -4500L;
         public const long CampZmm = -6000L;
         public const long NpcInteractionRadiusMm = 2400L;
@@ -218,17 +176,10 @@ namespace AreArpg.Core
             if (AtJourneyPassage) return TraverseJourney();
             if (AtWoodlandPassage) return TraverseWoodland();
             if (!AtAnyPassage || GameOver) return null;
-            ArenaSimulation next = AtNordwechsel ? EnterNordwechsel()
-                : InNordwechselRift ? TryAdvanceCrypt()
-                : Progression.EntryAct >= 2 ? TraverseHunger(AtReturnPassage)
+            ArenaSimulation next = Progression.EntryAct >= 2 ? TraverseHunger(AtReturnPassage)
                 : InKilnYard ? TryLeaveKilnYard()
                 : InCourt && AtKilnSideGate ? TryEnterKilnYard()
                 : Progression.EntryAct == 1 && !InCourt ? TryEnterCourt() : TryAdvanceCrypt();
-            return PreparePassageArrival(next);
-        }
-
-        private ArenaSimulation PreparePassageArrival(ArenaSimulation next)
-        {
             if (next == null) return null;
             next.PlayerHealth = Math.Min(PlayerHealth, next.MaxPlayerHealth);
             next.Resource = Resource;
@@ -244,7 +195,7 @@ namespace AreArpg.Core
                 next.PlayerZmm = next.PrevPlayerZmm = KilnYard.CourtReturnZmm;
             }
             else
-                next.PlayerZmm = next.PrevPlayerZmm = next.InCourt ? CourtLayout.SpawnZmm : next.Progression.HungerStage > 0 && !next.InNordwechselRift ?
+                next.PlayerZmm = next.PrevPlayerZmm = next.InCourt ? CourtLayout.SpawnZmm : next.Progression.HungerStage > 0 ?
                     (next.Progression.EntryFromNorth ? 21000L : -21000L) : -23000L;
             next.BindCompanion(true);
             next.SaveRoadPlayer(); next.SaveInvestigationPlayer(); next.SaveDungeonPlayer();
@@ -256,10 +207,10 @@ namespace AreArpg.Core
         private readonly LootCatalog _lootCatalog;
         public System.Numerics.BigInteger CryptDepth { get; private set; }
         public int ChapterId { get { return CryptDepth.IsOne ? 1 : 2; } }
-        public string ChapterName { get { return InJourney ? (InJourneyCave ? "Seitenhöhle – Ebene " + Progression.Journey.Depth : "Waldweg jenseits von Aschenzoll") : InWoodlandRegion ? (InForest ? "Der Wald nach Aschenzoll" : Progression.EntryAct == 9 ? "Die Bärenhöhle" : "Aschenzoll – Frachtplatz") : InDungeon ? "Krypta unter der Muehle - Ebene " + Progression.Dungeon.Depth : Progression.EntryAct == 7 ? "Das Rattlernest" : Progression.EntryAct == 6 ? "Die verborgene Krypta" : Progression.EntryAct == 5 ? "Der alte Speicher" : Progression.EntryAct == 4 ? "Die alte Muehle" : Progression.EntryAct == 3 ? "Die Aschestrasse" : InKilnYard ? KilnYard.Title : InCourt ? (PlayerZmm >= CourtLayout.BellCourtZmm ? "Aschenwacht – Der Glockenhof" : "Aschenwacht – Der entweihte Vorhof") : Progression.EntryAct == 2 ? (InsidePlace != VillagePlace.None ? VillagePlaceLayout.Name(InsidePlace) + " von Aschengrenze" : "Die Aschengrenze") : (ChapterId == 1 ? "Ashen Crypt" : "Ember Rift"); } }
+        public string ChapterName { get { return InJourney ? (InJourneyCave ? "Seitenhöhle – Ebene " + Progression.Journey.Depth : "Waldweg jenseits von Aschenzoll") : InWoodlandRegion ? (InForest ? "Der Wald nach Aschenzoll" : Progression.EntryAct == 9 ? "Die Bärenhöhle" : FjordRoute.Title(FjordPlace)) : InDungeon ? "Krypta unter der Muehle - Ebene " + Progression.Dungeon.Depth : Progression.EntryAct == 7 ? "Das Rattlernest" : Progression.EntryAct == 6 ? "Die verborgene Krypta" : Progression.EntryAct == 5 ? "Der alte Speicher" : Progression.EntryAct == 4 ? "Die alte Muehle" : Progression.EntryAct == 3 ? "Die Aschestrasse" : InKilnYard ? KilnYard.Title : InCourt ? (PlayerZmm >= CourtLayout.BellCourtZmm ? "Aschenwacht – Der Glockenhof" : "Aschenwacht – Der entweihte Vorhof") : Progression.EntryAct == 2 ? (InsidePlace != VillagePlace.None ? VillagePlaceLayout.Name(InsidePlace) + " von Aschengrenze" : "Die Aschengrenze") : (ChapterId == 1 ? "Ashen Crypt" : "Ember Rift"); } }
         /// <summary>Legacy chapter one or the explicit entry's second act hosts the existing social scene.</summary>
         public bool IsVillage { get { return Progression.EntryAct == 2 || (Progression.EntryAct == 0 && ChapterId == 1); } }
-        public bool CryptCleared { get { return !GameOver && Monsters.TrueForAll(m => m.IsDead); } }
+        public bool CryptCleared { get { return !GameOver && Monsters.TrueForAll(m => m.IsDead || WorldWatchPost.Find(m.Id)!=null); } }
         private long _directionXbp;
         private long _directionZbp;
         private int _nextLootId = 1;
@@ -279,14 +230,15 @@ namespace AreArpg.Core
         /// <summary>Enemy attacks that reached the player, and how many of them a shield blocked; feedback only.</summary>
         public int IncomingAttacks { get; private set; }
         public int BlockedAttacks { get; private set; }
+        /// <summary>The named spear knight occupies the second guardian slot in the entry crypt.</summary>
+        public MonsterState EntryAschenvogt { get; private set; }
         public readonly List<MonsterState> Monsters = new List<MonsterState>();
         public readonly List<LootState> GroundLoot = new List<LootState>();
         public readonly List<NpcAgent> Npcs = new List<NpcAgent>();
         public readonly int[] Cooldowns = new int[4];
 
         public ArenaSimulation(ulong seed, CharacterProgression progression = null)
-            : this(seed, progression, progression?.EntryAct == CharacterProgression.NordwechselAct ?
-                  progression.UnlockedCryptDepth : System.Numerics.BigInteger.One) { }
+            : this(seed, progression, System.Numerics.BigInteger.One) { }
 
         public ArenaSimulation(ulong seed, CharacterProgression progression,
             System.Numerics.BigInteger cryptDepth)
@@ -307,16 +259,11 @@ namespace AreArpg.Core
             _journeyMaps = journeyMaps;
             CryptDepth = cryptDepth;
             Progression = progression ?? new CharacterProgression();
+            Progression.Supplies.EnterArea(SupplyArea);
             if (Progression.Journey.Active && journeyMaps?.Resolve(Progression.Journey.MapHash) == null)
                 throw new InvalidOperationException("Exact authored journey map unavailable");
-            if (InNordwechselRift)
-            {
-                if (cryptDepth != Progression.UnlockedCryptDepth || !Progression.HasNordwechselCheckpoint)
-                    throw new ArgumentException("Nordwechsel requires the reported station and its unlocked depth.", nameof(progression));
-            }
-            else if (Progression.EntryAct > 0 && !cryptDepth.IsOne)
-                throw new ArgumentOutOfRangeException(nameof(cryptDepth), "The prologue requires its depth-one checkpoint.");
-            Progression.Supplies.EnterArea(SupplyArea);
+            if (Progression.EntryAct > 0 && !cryptDepth.IsOne)
+                throw new ArgumentOutOfRangeException(nameof(cryptDepth), "Entry revision 1 uses its own two-act checkpoint.");
             PlayerHealth = MaxPlayerHealth;
             _rng = new DeterministicRng(InJourney ? JourneySeed : InForest ? Progression.Woodland.Seed : InDungeon ? Progression.Dungeon.Seed : seed);
             if (InJourney) { InitializeJourney(); Progression.JourneyCapture = SaveJourneyPlayer; BindForge(); return; }
@@ -328,13 +275,12 @@ namespace AreArpg.Core
                 Npcs.Add(new NpcAgent(2, Progression.Social.GetMemory(2), -6500, -3500));
             }
             else if (Progression.EntryAct == 0) Npcs.Add(new NpcAgent(0, Progression.Social.GetMemory(0), -2000, -21000));
-            if (Progression.EntryAct >= 2 && !InNordwechselRift)
+            if (Progression.EntryAct >= 2)
             {
                 PlayerZmm = PrevPlayerZmm = Progression.HungerStage > 0 ? (Progression.EntryFromNorth ? 21000L : -21000L) : -23000L;
                 if (InWoodlandRegion) { InitializeWoodland(); BindForge(); return; }
                 InitializeRoadEncounter();
                 InitializeInvestigation();
-                InitializeBorderlandVisit();
                 if (InDungeon)
                 {
                     CurrentTick = Progression.Dungeon.Tick;
@@ -363,28 +309,24 @@ namespace AreArpg.Core
                 BindForge();
                 return;
             }
-            if (InNordwechselRift) PlayerZmm = PrevPlayerZmm = -23000L;
-            AddCryptRoster(Monsters, cryptDepth);
-            BindForge();
-        }
-
-        internal static void AddCryptRoster(List<MonsterState> roster, System.Numerics.BigInteger cryptDepth)
-        {
             // Fixed bounds preserve finite combat arithmetic even for astronomical depth.
             int depthScale = (int)System.Numerics.BigInteger.Min(cryptDepth - 1, 10000);
-            if (cryptDepth.IsOne)
+            if (ChapterId == 1)
             {
-                roster.Add(NewMonster(1, 0, 3600, 2400, 320));
-                roster.Add(NewMonster(2, 1, -4800, 2400, 650));
-                roster.Add(NewMonster(3, 2, 0, 8000, 2400));
+                Monsters.Add(NewMonster(1, 0, 3600, 2400, 320));
+                var knight = NewMonster(2, 1, -4800, 2400, 650);
+                if (Progression.EntryAct == 1) EntryAschenvogt = knight;
+                Monsters.Add(knight);
+                Monsters.Add(NewMonster(3, 2, 0, 8000, 2400));
             }
             else
             {
                 // New chapter: ash hunter, ember knight and a distinct channeling boss.
-                roster.Add(NewMonster(1, 0, -5000, 5500, 420 + depthScale * 25));
-                roster.Add(NewMonster(2, 1, 6000, 4500, 770 + depthScale * 55));
-                roster.Add(NewMonster(3, 3, 0, 12000, 2800 + depthScale * 200));
+                Monsters.Add(NewMonster(1, 0, -5000, 5500, 420 + depthScale * 25));
+                Monsters.Add(NewMonster(2, 1, 6000, 4500, 770 + depthScale * 55));
+                Monsters.Add(NewMonster(3, 3, 0, 12000, 2800 + depthScale * 200));
             }
+            BindForge();
         }
 
         /// <summary>
@@ -393,7 +335,7 @@ namespace AreArpg.Core
         /// </summary>
         public ArenaSimulation TryEnterCourt()
         {
-            if (Progression.EntryAct != 1 || InCourt || !CryptCleared || LootOnGround ||
+            if (Progression.EntryAct != 1 || InCourt || !CryptCleared || TravelLootPending ||
                 CryptDepth != Progression.UnlockedCryptDepth) return null;
             CharacterProgression nextProgress;
             if (!CharacterProgression.TryLoad(Progression.SaveString(), _journeyMaps, out nextProgress)) return null;
@@ -404,8 +346,8 @@ namespace AreArpg.Core
         /// <summary>Advance only after victory and all loot pickup; permanent character is reused.</summary>
         public ArenaSimulation TryAdvanceCrypt()
         {
-            if (Progression.EntryAct >= 2 && !InNordwechselRift) return null;
-            if (!CryptCleared || LootOnGround || (InNordwechselRift && !AtWorldPassage) ||
+            if (Progression.EntryAct >= 2) return null; // Story travel uses adjacent, location-gated passages instead.
+            if (!CryptCleared || TravelLootPending ||
                 CryptDepth != Progression.UnlockedCryptDepth) return null;
             CharacterProgression nextProgress;
             if (!CharacterProgression.TryLoad(Progression.SaveString(), _journeyMaps, out nextProgress)) return null;
@@ -415,11 +357,6 @@ namespace AreArpg.Core
                 return new ArenaSimulation(_runSeed, nextProgress, CryptDepth, _lootCatalog, _journeyMaps);
             }
             if (!nextProgress.TryUnlockNextCryptDepth(CryptDepth)) return null;
-            if (InNordwechselRift)
-            {
-                nextProgress.Regions.Clear(RegionNetwork.Glutklamm);
-                nextProgress.Regions.Enter(RegionNetwork.Glutklamm, nextProgress.EntryAct);
-            }
             return new ArenaSimulation(_runSeed, nextProgress,
                 nextProgress.UnlockedCryptDepth, _lootCatalog, _journeyMaps);
         }
@@ -602,7 +539,6 @@ namespace AreArpg.Core
                 if (action == NpcAction.Greet)
                 {
                     result.FollowupSpeech = NpcSpeech.Rumor(Progression.Social, id);
-                    LivingChronicle.HearRoadAtRealGreeting(Progression, npc.Mind, result.FollowupSpeech);
                     if (result.FollowupSpeech == SpeechLine.None && npc.Mind != null)
                     {
                         var forge = Progression.Social.Forge;
@@ -639,15 +575,11 @@ namespace AreArpg.Core
             foreach (NpcAgent npc in Npcs)
             {
                 npc.PreviousXmm = npc.Xmm; npc.PreviousZmm = npc.Zmm;
-                // Combat v2: a cooldown above the pause after a blow is a running warning (see NpcAgent.WindupTicks).
-                bool winding = CombatV2 && npc.WindupTicks > 0;
                 if (npc.AttackCooldownTicks > 0) npc.AttackCooldownTicks--;
                 if (npc.InteractionCooldownTicks > 0) npc.InteractionCooldownTicks--;
                 if (npc.Memory.Health == 0)
                 {
                     npc.Behavior = NpcBehavior.Downed;
-                    // Knocked down while he swings: the announced blow is dropped, and with it its pause.
-                    if (winding) npc.AttackCooldownTicks = 0;
                     if (npc.Memory.RecoveryTicks > 0) npc.Memory.RecoveryTicks--;
                     if (npc.Memory.RecoveryTicks == 0)
                     { npc.Memory.Health = NpcMemory.MaxHealth / 4; npc.Memory.Fatigue = 800; }
@@ -656,32 +588,6 @@ namespace AreArpg.Core
                 if (CurrentTick % 20 == 0) npc.Memory.Hunger = Math.Min(1000, npc.Memory.Hunger + 1);
                 long distance = DistanceSquared(npc.Xmm, npc.Zmm, PlayerXmm, PlayerZmm);
                 bool hostile = npc.Mood == NpcDisposition.Hostile;
-                if (winding)
-                {
-                    // Combat v2: an announced blow resolves after its warning ticks. The villager stands while he swings;
-                    // the blow lands only if the player is still in reach, and a villager who calmed down lets it drop.
-                    if (!hostile) npc.AttackCooldownTicks = 0;
-                    else
-                    {
-                        npc.Behavior = NpcBehavior.Attack;
-                        // The warning has run out on this tick; what is left of the cooldown is the pause after the blow.
-                        // Like a creature's announced blow it needs reach and sight when it lands, so it stops at a wall.
-                        if (npc.WindupTicks == 0 && distance <= FixedMath.Square(CombatV2Rules.EnemyImpactReachMm) &&
-                            CombatSight(npc.Xmm, npc.Zmm, PlayerXmm, PlayerZmm))
-                        {
-                            // A remembering villager chose this attack when the warning began; the damage that got
-                            // through is credited to that decision, as it is for a creature's announced blow.
-                            int prior = PlayerHealth;
-                            ReceiveHit(40, true, npc.Xmm, npc.Zmm);
-                            LearnHit(npc.Mind, prior - PlayerHealth, committed: true, targetId: "player");
-                        }
-                        if (GameOver) break;
-                        continue;
-                    }
-                }
-                // Combat v2: after his blow a hostile villager stands until his cooldown has run out, the opening to
-                // hit back, as a creature stands through its recovery. One who calmed down goes about his day.
-                if (CombatV2 && hostile && npc.AttackCooldownTicks > 0) { npc.Behavior = NpcBehavior.Attack; continue; }
                 if(StepForgeNpc(npc,distance,hostile)){if(GameOver)break;continue;}
                 if (hostile && distance < FixedMath.Square(14000))
                 {
@@ -696,10 +602,7 @@ namespace AreArpg.Core
                         npc.Behavior = NpcBehavior.Attack;
                         if (distance > FixedMath.Square(1500)) MoveNpc(npc, PlayerXmm, PlayerZmm, 240);
                         else if (npc.AttackCooldownTicks == 0)
-                        {
-                            if (CombatV2) npc.AttackCooldownTicks = CombatV2Rules.VillagerWindupTicks + CombatV2Rules.VillagerRecoveryTicks;
-                            else { ReceiveHit(40, true, npc.Xmm, npc.Zmm); npc.AttackCooldownTicks = 15; }
-                        }
+                        { ReceiveHit(40, true, npc.Xmm, npc.Zmm); npc.AttackCooldownTicks = 15; }
                     }
                 }
                 else if (npc.Memory.Hunger >= 700)
@@ -744,17 +647,45 @@ namespace AreArpg.Core
             }
             if (InKilnYard) return CanStandInKilnYard(x, z);
             if (InCourt) return CourtLayout.CanStand(x, z);
-            if (RegionalMap != null) return _journeyMaps.Borderland.CanStand(Progression.EntryAct, x, z);
+            if (ChapterId == 1 && Progression.EntryAct == 1 && !InDungeon)
+            {
+                if (z < -27000) return OssuaryCanStand(x, z);
+                if (Math.Abs(Math.Abs(x)-15500)<1250 && (Math.Abs(z+14000)<1250 || Math.Abs(z)<1250 || Math.Abs(z-14000)<1250)) return false;
+            }
+            if (!InDungeon && Progression.EntryAct == 7 && x > ArenaLimitMm)
+                return CanStandInRattlerDen(x, z);
+            if (!InDungeon && x > ArenaLimitMm && (ChapterId==2 && Progression.EntryAct==0 || Progression.EntryAct>=2 && Progression.EntryAct<=4))
+                return RegionalCourt.For(ChapterId==2 && Progression.EntryAct==0 ? 11 : Progression.EntryAct).Allows(x,z);
             if (x < -ArenaLimitMm || x > ArenaLimitMm || z < -ArenaLimitMm || z > ArenaLimitMm) return false;
             if (InDungeon) return Progression.Dungeon.Current.Layout.CanStand(x, z) && (z <= 21000 || DungeonForwardOpen);
             if (Progression.EntryAct == 2) return EntryWorldLayout.CanStand(x, z);
-            if (!InNordwechselRift && Progression.EntryAct >= 5) return CanStandInInvestigation(Progression.EntryAct, Progression.Investigation.Approach, x, z, Progression.Rattler.Active);
-            if (!InNordwechselRift && Progression.EntryAct >= 3) return CanStandInHungerRegion(Progression.EntryAct, x, z);
+            if (Progression.EntryAct >= 5) return CanStandInInvestigation(Progression.EntryAct, Progression.Investigation.Approach, x, z, Progression.Rattler.Active);
+            if (Progression.EntryAct >= 3) return CanStandInHungerRegion(Progression.EntryAct, x, z);
             long[] coordinates = { -7000, 7000 };
             foreach (long px in coordinates)
                 foreach (long pz in coordinates)
                     if (DistanceSquared(x, z, px, pz) < FixedMath.Square(1200 + PlayerRadiusMm))
                         return false;
+            return true;
+        }
+
+        public static long OssuaryHeightMm(long z)
+        {
+            long descent = Math.Max(0, Math.Min(18000, -27000-z));
+            long second = Math.Max(0, Math.Min(18000, -81000-z));
+            return -(descent + second) / 3;
+        }
+
+        private static readonly long[] OssuaryStations = {-52000,-64000,-76000,-105000,-117000,-129000};
+
+        internal static bool OssuaryCanStand(long x, long z)
+        {
+            if (z < -137000) return false;
+            if (z > -45000 || (z <= -81000 && z > -99000)) return Math.Abs(x) <= 3400;
+            long halfWidth = z > -81000 ? 16500 : 20500;
+            if (Math.Abs(x) > halfWidth) return false;
+            foreach (long station in OssuaryStations)
+                if (Math.Abs(z-station)<1800 && Math.Abs(Math.Abs(x)-10500)<2100) return false;
             return true;
         }
 
@@ -800,7 +731,7 @@ namespace AreArpg.Core
             if (GameOver) { StepRoadEncounter(); SaveInvestigationPlayer(); SaveDungeonPlayer(); SaveWoodlandPlayer(); return; }
             if (CombatV2) { AdvanceCombatBeforeMove(); MovePlayerV2(); }
             else MovePlayer();
-            if (RegionalMap != null && !BorderlandMaps.InCore(PlayerXmm, PlayerZmm)) Progression.BorderlandUsed = true;
+            SelectCaveAttackers();
             StepFreight();
             CalmVillagers();
             StepNpcs();
@@ -817,77 +748,66 @@ namespace AreArpg.Core
             foreach (MonsterState enemy in Monsters)
             {
                 if (enemy.IsDead || enemy.Kind == 4 || enemy.Kind == 5) continue;
+                if (!WatchCanEngage(enemy) || !HasCaveOpening(enemy)) { WithdrawWatch(enemy); continue; }
                 EnsureCreatureMind(enemy);
                 if (enemy.AttackCooldownTicks > 0) enemy.AttackCooldownTicks--;
                 if (enemy.BossPulseCooldownTicks > 0) enemy.BossPulseCooldownTicks--;
-                if (CombatV2 && enemy.Role == MonsterRole.None && !enemy.PulseWindup && enemy.BossWindupTicks > 0)
+                if (CombatV2 && enemy.Role == MonsterRole.None && enemy.Kind != 3 && enemy.BossWindupTicks > 0)
                 {
                     // Combat v2: a legacy melee swing was announced; it lands only if the player is still in reach.
-                    // The ember warden's swing between two pulses is such a swing too; only his pulse resolves below.
                     enemy.BossWindupTicks--;
-                    if (enemy.BossWindupTicks == 0)
-                    {
-                        // Hit or miss, the swing is spent: the creature stands through its recovery, the opening to
-                        // punish. The cooldown set with the windup runs out exactly at the end of that pause.
-                        if (enemy.WindupAtCompanion)
-                        { enemy.WindupAtCompanion = false; StrikeCompanionInReach(enemy, CombatV2Rules.EnemyImpactReachMm); }
-                        else if (CombatSight(enemy.Xmm, enemy.Zmm, PlayerXmm, PlayerZmm) &&
-                            DistanceSquared(PlayerXmm, PlayerZmm, enemy.Xmm, enemy.Zmm) <= FixedMath.Square(CombatV2Rules.EnemyImpactReachMm))
-                            ReceiveCreatureHit(enemy, enemy.Kind >= 2 ? 105 : (enemy.Kind == 1 ? 60 : 40), committed: true);
-                    }
+                    if (enemy.BossWindupTicks == 0 && WatchSight(enemy, PlayerXmm, PlayerZmm) &&
+                        DistanceSquared(PlayerXmm, PlayerZmm, enemy.Xmm, enemy.Zmm) <= FixedMath.Square(CombatV2Rules.EnemyImpactReachMm))
+                        ReceiveCreatureHit(enemy, enemy.Kind >= 2 ? 105 : (enemy.Kind == 1 ? 60 : 40), committed: true);
                     continue;
                 }
-                // Combat v2: after the blow the creature stands while its cooldown runs. The cooldown is saved with the
-                // world, so a save taken during the pause brings the creature back still standing.
-                if (CombatV2 && enemy.BossWindupTicks == 0 && enemy.AttackCooldownTicks > 0) continue;
                 if (enemy.Role != MonsterRole.None && enemy.BossWindupTicks > 0)
                 {
                     // A running announcement always resolves, even if the player breaks line of sight, so a stale
                     // windup can never resume later. The monster stands still; leaving the radius avoids the hit.
                     enemy.BossWindupTicks--;
-                    // Combat v2: the role's blow is spent on this tick, hit or miss; its recovery pause runs on the cooldown.
-                    if (enemy.BossWindupTicks == 0 && enemy.WindupAtCompanion)
-                    { enemy.WindupAtCompanion = false; StrikeCompanionInReach(enemy, MonsterRoles.ImpactRadiusMm(enemy.Role)); }
-                    else if (enemy.BossWindupTicks == 0 &&
-                        CombatSight(enemy.Xmm, enemy.Zmm, PlayerXmm, PlayerZmm) &&
+                    if (enemy.BossWindupTicks == 0 &&
+                        WatchSight(enemy, PlayerXmm, PlayerZmm) &&
                         DistanceSquared(PlayerXmm, PlayerZmm, enemy.Xmm, enemy.Zmm) <= FixedMath.Square(MonsterRoles.ImpactRadiusMm(enemy.Role)))
-                        ReceiveCreatureHit(enemy, MonsterRoles.AttackDamage(enemy.Role), committed: true);
+                        ReceiveCreatureHit(enemy, WorldWatchPost.Find(enemy.Id)?.StrikeDamage ?? MonsterRoles.AttackDamage(enemy.Role), committed: true);
                     continue;
                 }
+                // A committed pulse already has a target and saved decision. Do not
+                // replace its frame or start another attack before the outcome settles.
+                bool committedPulse=ChapterId==2 && enemy.Kind==3 && enemy.BossWindupTicks>0;
+                if(!committedPulse && StepMonsterAgainstCompanion(enemy))continue;
                 long distance2 = DistanceSquared(enemy.Xmm, enemy.Zmm, PlayerXmm, PlayerZmm);
-                bool emberWarden = ChapterId == 2 && enemy.Kind == 3;
-                if (emberWarden && enemy.BossWindupTicks > 0)
+                if (distance2 > FixedMath.Square(14000) || !WatchSight(enemy, PlayerXmm, PlayerZmm)) continue;
+                if(!committedPulse && !ForgeCreatureMayAttack(enemy,PlayerXmm,PlayerZmm))continue;
+                if (ChapterId == 2 && enemy.Kind == 3)
                 {
-                    // A committed pulse resolves after eight ticks even if its target has left aggro range.
-                    enemy.BossWindupTicks--;
-                    if (enemy.BossWindupTicks == 0) enemy.PulseWindup = false;
-                    if (enemy.BossWindupTicks == 0 && distance2 <= FixedMath.Square(EmberPulseRadiusMm) &&
-                        CombatSight(enemy.Xmm, enemy.Zmm, PlayerXmm, PlayerZmm))
-                        ReceiveCreatureHit(enemy, 190, committed: true);
-                    continue;
-                }
-                if (StepMonsterAgainstCompanion(enemy)) continue;
-                if (distance2 > FixedMath.Square(14000) || !CombatSight(enemy.Xmm, enemy.Zmm, PlayerXmm, PlayerZmm)) continue;
-                if (!ForgeCreatureMayAttack(enemy,PlayerXmm,PlayerZmm)) continue;
-                if (emberWarden && enemy.BossPulseCooldownTicks == 0 && distance2 <= FixedMath.Square(10000))
-                {
-                    enemy.BossWindupTicks = 8;
-                    enemy.BossPulseCooldownTicks = 55;
-                    enemy.PulseWindup = CombatV2;
-                    continue;
+                    // Explicit 8-tick warning (800 ms) before an avoidable fire shockwave.
+                    if (enemy.BossWindupTicks > 0)
+                    {
+                        enemy.BossWindupTicks--;
+                        if (enemy.BossWindupTicks == 0 &&
+                            DistanceSquared(PlayerXmm, PlayerZmm, enemy.Xmm, enemy.Zmm) <= FixedMath.Square(4000))
+                            ReceiveCreatureHit(enemy, 190, committed: true);
+                        continue;
+                    }
+                    if (enemy.BossPulseCooldownTicks == 0 && distance2 <= FixedMath.Square(10000))
+                    {
+                        enemy.BossWindupTicks = 8;
+                        enemy.BossPulseCooldownTicks = 55;
+                        continue;
+                    }
                 }
                 if (distance2 > FixedMath.Square(MonsterRoles.AttackRangeMm(enemy.Role)))
                 {
                     long distance = Math.Max(1, FixedMath.IntegerSqrt(distance2));
-                    long speed = CombatV2 ? CombatV2Rules.EnemyChaseSpeedMmPerTick(enemy.Role, enemy.Family, enemy.Kind) :
-                        enemy.Role != MonsterRole.None ? MonsterRoles.SpeedMmPerTick(enemy.Role, enemy.Family) : (enemy.Kind >= 2 ? 190 : MonsterSpeedMmPerTick);
+                    long speed = enemy.Role != MonsterRole.None ? MonsterRoles.SpeedMmPerTick(enemy.Role, enemy.Family) : (enemy.Kind >= 2 ? 190 : MonsterSpeedMmPerTick);
                     long nx = enemy.Xmm + (PlayerXmm - enemy.Xmm) * speed / distance;
                     long nz = enemy.Zmm + (PlayerZmm - enemy.Zmm) * speed / distance;
-                    if (CanStand(nx, nz)) { enemy.Xmm = nx; enemy.Zmm = nz; }
-                    else if (CanStand(nx, enemy.Zmm)) enemy.Xmm = nx;
-                    else if (CanStand(enemy.Xmm, nz)) enemy.Zmm = nz;
+                    if (WatchMovementAllowed(enemy,nx,nz)) { enemy.Xmm = nx; enemy.Zmm = nz; }
+                    else if (WatchMovementAllowed(enemy,nx,enemy.Zmm)) enemy.Xmm = nx;
+                    else if (WatchMovementAllowed(enemy,enemy.Xmm,nz)) enemy.Zmm = nz;
                 }
-                else if (!CombatV2 && enemy.Role != MonsterRole.None && MonsterRoles.TelegraphTicks(enemy.Role) > 0)
+                else if (enemy.Role != MonsterRole.None && MonsterRoles.TelegraphTicks(enemy.Role) > 0)
                 {
                     if (enemy.AttackCooldownTicks == 0)
                     {
@@ -917,37 +837,15 @@ namespace AreArpg.Core
             SaveDungeonPlayer(); SaveWoodlandPlayer();
         }
 
-        /// <summary>
-        /// True while the ember warden's running warning is his pulse, the attack that covers
-        /// <see cref="EmberPulseRadiusMm"/>. Under combat v2 he also swings between two pulses; that warning is an
-        /// ordinary swing with a swing's reach. For the presentation, so that the ring it draws matches the attack.
-        /// </summary>
-        public bool PulseAnnounced(MonsterState enemy)
-        {
-            return ChapterId == 2 && enemy.Kind == 3 && !enemy.IsDead && enemy.BossWindupTicks > 0 &&
-                (!CombatV2 || enemy.PulseWindup);
-        }
-        /// <summary>
-        /// Where a creature's running warning is aimed: at the companion when the blow was committed to him, else at
-        /// the player. False while nothing is announced. For the presentation, so that the body faces whom it will hit.
-        /// </summary>
-        public bool AnnouncedBlowTarget(MonsterState enemy, out long xMm, out long zMm)
-        {
-            xMm = PlayerXmm; zMm = PlayerZmm;
-            if (enemy.BossWindupTicks <= 0) return false;
-            if (enemy.WindupAtCompanion) { xMm = Progression.Companion.Xmm; zMm = Progression.Companion.Zmm; }
-            return true;
-        }
-
         private MonsterState NearestMonster(long maxDistanceMm)
         {
             long bestDistance2 = FixedMath.Square(maxDistanceMm);
             MonsterState target = null;
             foreach (MonsterState enemy in Monsters)
             {
-                if (enemy.IsDead || (enemy.Kind == 4 && !Progression.Road.Started)) continue;
+                if (enemy.IsDead || !WatchCanEngage(enemy) || (enemy.Kind == 4 && !Progression.Road.Started)) continue;
                 long d2 = DistanceSquared(PlayerXmm, PlayerZmm, enemy.Xmm, enemy.Zmm);
-                if (d2 <= bestDistance2 && CombatSight(PlayerXmm, PlayerZmm, enemy.Xmm, enemy.Zmm)) { bestDistance2 = d2; target = enemy; }
+                if (d2 <= bestDistance2 && WatchSight(enemy, PlayerXmm, PlayerZmm)) { bestDistance2 = d2; target = enemy; }
             }
             return target;
         }
@@ -1016,7 +914,7 @@ namespace AreArpg.Core
                 LootItem item = catalog == null ? null : catalog.GenerateFlagged(lootSeed, lootDepth, CurrentTick, enemy.Id, enemy.Kind, Progression.LootOrdinal, flags);
                 if (!second || item != null)
                 {
-                    var drop = new LootState { Id = place ? enemy.Id : _nextLootId++, Xmm = enemy.Xmm, Zmm = enemy.Zmm,
+                    var drop = new LootState { Id = place || WorldWatchPost.Find(enemy.Id)!=null ? enemy.Id : _nextLootId++, Xmm = enemy.Xmm, Zmm = enemy.Zmm,
                         WeaponBonus = enemy.Kind >= 2 ? 34 : (enemy.Kind == 1 ? 17 : 8), Item = item };
                     drop.HasFieldPauldron = pauldron && drop.Item != null;
                     GroundLoot.Add(drop);
@@ -1075,8 +973,8 @@ namespace AreArpg.Core
             if (skill.Target == SkillTarget.Area)
             {
                 foreach (MonsterState enemy in Monsters)
-                    if (!enemy.IsDead && DistanceSquared(PlayerXmm, PlayerZmm, enemy.Xmm, enemy.Zmm) <= FixedMath.Square(range) &&
-                        CombatSight(PlayerXmm, PlayerZmm, enemy.Xmm, enemy.Zmm))
+                    if (!enemy.IsDead && WatchCanEngage(enemy) && DistanceSquared(PlayerXmm, PlayerZmm, enemy.Xmm, enemy.Zmm) <= FixedMath.Square(range) &&
+                        WatchSight(enemy, PlayerXmm, PlayerZmm))
                         DealDamage(enemy, skill.PowerBp, slot, result);
             }
             else DealDamage(nearest, skill.PowerBp, slot, result);
@@ -1090,16 +988,14 @@ namespace AreArpg.Core
         }
 
         /// <summary>Collect reachable drops through the canonical progression owner, preserving legacy rewards.</summary>
-        public bool TryCollectLoot() => CollectLoot(null, null, true);
-
-        private bool CollectLoot(LootState selectedLoot, SupplyDrop selectedSupply, bool firstReachable)
+        public bool TryCollectLoot()
         {
             LastSupply = null; LastLoot = null; LastGearFind = RegionalRelic.None;
             if (GameOver) return false;
             for (int i = 0; i < GroundLoot.Count; i++)
             {
                 LootState item = GroundLoot[i];
-                if ((!firstReachable && !ReferenceEquals(item, selectedLoot)) || !Near(item.Xmm, item.Zmm, PickupRadiusMm)) continue;
+                if (DistanceSquared(PlayerXmm, PlayerZmm, item.Xmm, item.Zmm) > FixedMath.Square(PickupRadiusMm)) continue;
                 if (item.Item != null)
                 {
                     if (!Progression.CollectItem(item.Item)) return false;
@@ -1119,9 +1015,7 @@ namespace AreArpg.Core
                 SaveWoodlandPlayer();
                 return true;
             }
-            if (firstReachable) return TryCollectSupply();
-            int supplyIndex = SupplyIndex(selectedSupply);
-            return supplyIndex >= 0 && Near(selectedSupply.Xmm, selectedSupply.Zmm, PickupRadiusMm) && CollectSupply(supplyIndex);
+            return TryCollectSupply();
         }
 
         // Stable FNV-1a over every field that currently affects future simulation outcomes.
@@ -1129,7 +1023,6 @@ namespace AreArpg.Core
         public ulong ComputeWorldHash()
         {
             ulong h = 14695981039346656037UL;
-            if (Progression.BorderlandUsed) { Mix(ref h, BorderlandMaps.RoadHash); Mix(ref h, BorderlandMaps.MillHash); }
             Mix(ref h, CurrentTick); Mix(ref h, _rng.S0); Mix(ref h, _rng.S1);
             byte[] depthBytes = CryptDepth.ToByteArray();
             Mix(ref h, (ulong)depthBytes.Length);
@@ -1164,8 +1057,6 @@ namespace AreArpg.Core
                 Mix(ref h, (ulong)enemy.Health); Mix(ref h, (ulong)enemy.MaxHealth);
                 Mix(ref h, (ulong)enemy.AttackCooldownTicks); Mix(ref h, enemy.LootGranted ? 1UL : 0UL);
                 Mix(ref h, (ulong)enemy.BossWindupTicks); Mix(ref h, (ulong)enemy.BossPulseCooldownTicks);
-                // v2 only: legacy worlds keep their golden hashes
-                if (CombatV2) Mix(ref h, (enemy.PulseWindup ? 1UL : 0UL) | (enemy.WindupAtCompanion ? 2UL : 0UL));
             }
             Mix(ref h, (ulong)GroundLoot.Count);
             foreach (LootState loot in GroundLoot)
@@ -1184,6 +1075,7 @@ namespace AreArpg.Core
             MixCombatV2(ref h); // armor and combat v2 only when present: legacy worlds keep their golden hashes
             MixHealing(ref h); // Orsel's course only when present
             MixSupplies(ref h); // supply bags only while some lie on the ground
+            MixWatchState(ref h);
             MixAschbeter(ref h); // the Aschbeter only while he stands in Aschenwacht
             return h;
         }

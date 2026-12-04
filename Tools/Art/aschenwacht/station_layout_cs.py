@@ -9,7 +9,10 @@ grid = json.load(open(sys.argv[1]))
 out = sys.argv[2]
 spawn = (float(sys.argv[3]), float(sys.argv[4]))
 exit_ = (float(sys.argv[5]), float(sys.argv[6]))
+exec(compile(open(__file__.replace("station_layout_cs.py", "ossuary_grid.py")).read(), "ossuary_grid.py", "exec"))
+extend(grid)
 r = grid["report"]
+r.update(min_x=r["min_x"]-84, cols=r["cols"]+336, height_cols=r["height_cols"]+168)
 
 
 def mm(v):

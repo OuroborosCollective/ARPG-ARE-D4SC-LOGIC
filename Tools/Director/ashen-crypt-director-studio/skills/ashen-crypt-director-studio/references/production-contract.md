@@ -12,3 +12,11 @@ Der bestehende Editor- und Director-Host verbleibt `$DIRECTOR_HOME`. Dieses Chat
 44 Eintraege `official-unity-catalog.json`; 29 Eintraege `gamedev-catalog.json`; 15 `spec-workflow-catalog.json`. Damals alle Hashes lokal geprueft, heute erneut pruefen. 6 echte lokale Director-Aktionen; nicht noch einmal importieren.
 
 Spezielle Host-Validatoren: `scripts/integration_audit.py`, `scripts/validate_quest_graph.py`, `scripts/validate_world_descriptor.py`, `scripts/asset_intake.py`. Diese Skripte laufen *nur* wenn der aktuelle Host sie wirklich ausfuehrt; nicht im ChatGPT-Skill-ZIP enthalten und nicht als bereits ausgefuehrt angeben.
+
+## Arelogic-Cloud-Katalog
+
+Der bestehende stdio-Launcher bietet die Aktion `asset_catalog` an. Die Implementierung liegt in `Tools/Director/cloud_catalog.py` und `Tools/Director/cloud_catalog_hook.py`. Der Hook ergänzt die Werkzeugliste und leitet nur diese Aktion weiter. Die Hostkonfiguration `cloud-assets.json` gehört in das permanente Director-Verzeichnis. Sie bindet Unity-Organisation und Projekt an den vorhandenen, revisionsgeprüften Unity-Cloud-Transport und dessen private Anmeldung.
+
+`refresh` paginiert Unity Cloud und ersetzt den Index erst nach vollständig gelesener Antwortfolge. Die Abfrage zeigt den Zeitpunkt der gespeicherten Sicht. Kategorien beruhen auf Namen, Typen, Tags und Dateipfaden. Qualitätswerte sind nur vorhanden, wenn Unity sie liefert. Das Suchergebnis bewahrt Asset-ID, Cloud-Version und Änderungsmarke für die anschließende Abfrage. Ein fehlgeschlagener Abruf bleibt ein Fehler.
+
+`stage` verlangt eine ausdrückliche Auswahl mit `execute=true`. Es löst Abhängigkeiten über deren konkrete Cloud-Versionen auf, speichert ausschließlich unterstützte Quell- und Metadateien im privaten Director-Verzeichnis und schreibt ihren SHA-256-Nachweis. Die vorhandene World-Forge-Prüfung bleibt beim Import ins private Editor-Verzeichnis aktiv. Der Katalog, Vorschaubilder, Quell- und Lizenzdateien bleiben auf dem autorisierten Host.

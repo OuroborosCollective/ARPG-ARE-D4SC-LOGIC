@@ -10,12 +10,9 @@ namespace AreArpg.Core
     {
         private readonly ForgedWorldMap[] _maps;
         public ForgedWorldMap Primary { get; }
-        public BorderlandMaps Borderland { get; }
-        public JourneyMapCatalog(params ForgedWorldMap[] maps) : this(null, maps) { }
-        public JourneyMapCatalog(BorderlandMaps borderland, ForgedWorldMap[] maps)
+        public JourneyMapCatalog(params ForgedWorldMap[] maps)
         {
             if(maps==null||maps.Length==0)throw new ArgumentException("Journey needs authored maps");
-            Borderland = borderland;
             _maps=(ForgedWorldMap[])maps.Clone();Primary=_maps[0];
             var hashes=new HashSet<ulong>();
             foreach(var map in _maps)
@@ -125,6 +122,15 @@ namespace AreArpg.Core
                 AddMonster(1103+i,i,c.x,c.z,450+i*200);
                 candidates.RemoveAll(p=>FixedMath.Square(p.x-c.x)+FixedMath.Square(p.z-c.z)<FixedMath.Square(3000));
             }
+            // A second walking shoulder opens along sparsely wooded stretches of the existing authored route.
+            var path=(bool[,])Cells.Clone();
+            for(int z=2;z<Size-2;z++)for(int x=2;x<Size-2;x++) {
+                if(!path[x,z] || path[x+1,z] || !valid[x+1,z])continue;
+                bool clear=true;
+                for(int offset=250;offset<CellMm;offset+=250)
+                    if(!Map.CanStand(Centre(x)+offset,Centre(z),700)){clear=false;break;}
+                if(clear)Cells[x+1,z]=true;
+            }
             if(Spawns.Any(m=>!CanStand(m.Xmm,m.Zmm)))throw new InvalidOperationException("Authored encounter anchor blocked");
         }
         private void Join(long ax,long az,long bx,long bz,bool[,] valid,DeterministicRng rng)
@@ -176,6 +182,9 @@ namespace AreArpg.Core
             Join(rooms[1],rooms[4],rng);Cells[6,0]=Cells[6,12]=true;
             for(int i=1;i<rooms.Count;i++)AddMonster(1200+depth*10+i,i==rooms.Count-1?1:0,Centre(rooms[i].x),Centre(rooms[i].z),EnemyHealth+(i==rooms.Count-1?180:0));
             for(int i=0;i<depth-1;i++){var r=rooms[1+i%3];AddMonster(1205+depth*10+i,0,Centre(r.x)+(i<3?-1000:1000),Centre(r.z)+1000,EnemyHealth);}
+            int side=depth%2==0?2:10;
+            for(int z=3;z<=7;z++)Cells[side,z]=true;
+            for(int x=side-1;x<=side+1;x++)for(int z=2;z<=4;z++)Cells[x,z]=true;
             Chests.Add((Centre(rooms[2].x)+1000,Centre(rooms[2].z)));Chests.Add((Centre(rooms[3].x)+1000,Centre(rooms[3].z)));
         }
         private void Join((int x,int z)a,(int x,int z)b,DeterministicRng rng)

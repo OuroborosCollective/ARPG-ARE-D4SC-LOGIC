@@ -1,0 +1,380 @@
+{
+  "belege": {
+    "Ashen-Crypt-Dauernacht.jpg": "28cedc492ee8a0177d59d96fb795c78399c6452a0f358abb28abbe45431e2c93",
+    "Klippenburg-Burghof.png": "a4bc420e8c865b78af02bb3010a836210388eb7d8dca5b6484e07f8cd75995dd",
+    "Klippenburg-Offene-Saalpforte.png": "f04bb660c6ce125bce802e3fea9ac3cbb4c79dc9710cf81017654610df1eb524",
+    "Klippenburg-Rittersaal.png": "8aace48aac9cde1a2764b5751ced9f0ad75f0027b11d7d6ae6b2617ce54d9ff9",
+    "Klippenburg-Torstrasse.png": "4e7d1f2173b4dfaf1733e392a528e3e5d69c329fa7e7c0ef1ca2e77ecb9a64fd",
+    "Mondlicht-und-Herrenhaus.jpg": "93a76ef6b2789503c300a03976b9a8c19c55d666ebef8ec690184358a247aaf3",
+    "Nachher-Aschengrenze.png": "53bb5835da4fecfa65b5857edd9666718f49ea373538036259612fb701bdb91d",
+    "Nachher-Mond.png": "9fccf735391c16d1d8062d24f9c1277791ab6ff84e7f2431673cf8b079684995",
+    "Rotwellen-und-Klippenburg.jpg": "deb809d904d0552dfb8d10b7543f5ed1ef06b2ae21f7b2ece37cb9c041f70004",
+    "Rotwellen-von-Sueden.png": "8039d21f207c04d0b8868db08142b4d188e241dbe336a2e9e66f8f1dbefcd4e2",
+    "Vollmond-ueber-Aschengrenze.jpg": "728717f67e5558ef1751abe58673ca410d6a71a3c9c17988cdd1fb92432cee3d",
+    "Vorher-Aschengrenze.png": "1c03cbaeb99677d85f70f73099d0f193136e5beb76a26af2124069643f01ba3b",
+    "Wildwood-Herrenhaus-Wache.jpg": "7a1f6d8d4d9d5ebf3427facdfa419f9d5cb46386e1e1141ec0c487f91adfbbdd",
+    "alte-nachbarpeilungen.json": "70400b27098595fb85bb6a0e55a60b0a88fe3d5d391a01a6508b27ed08b384b2",
+    "baseline.xml": "6b6fefe99f85598aeea14fec304db9b3414d69ddcf4ced3e4bfb13432ce98eba",
+    "combined-core-final.log": "005e3bbce5c3c826bdfb24c633b3567de7e49b05f8d96dbaf4aeaf2f8fee525e",
+    "journey-final.xml": "2d8a3232d07b4d7e039a3bc09d7b5f51be0204887edb64820b6a766804083761",
+    "live-editor-assemblies.json": "a78ef769b90d27fd791be2a4f970d06941920abda0c5cb2fe3742e01ae6ed124",
+    "main-core-final.log": "005e3bbce5c3c826bdfb24c633b3567de7e49b05f8d96dbaf4aeaf2f8fee525e",
+    "main-editor-readback.json": "881461713130c0c9d24d1c22083f30f21a39efb9c099c1d5048bcc1d6790efd3",
+    "nacht-peilungen.json": "a49c2045f70fa45915aa51a14388c735f078b05e4fbab2d5db1f29e729a7a704",
+    "night-art-deps.txt": "095c327e3fb7ef6047ba2426d0bdcd6ddc96768c7e81ee6fc642b064ed44f201",
+    "night-edit-final.xml": "d535cd2b11fc8ed8032d80db574f5301f49e770d7c81bd64edfe18ff0c30b81f",
+    "portal-before.xml": "83c3b9465a412208dfe443078b3393afe9d9c77e7c6d8a9f85d7be20f09b7491",
+    "qa-native-red.xml": "973abf4087de6615e550dca8662c46ae27908192cfad406059a0e23526492d0a",
+    "qa-red.log": "0086a577c5b61aa05be86726afe34ad1f8b25a243c114270f63d683f5bcfa8eb",
+    "schlosstor.xml": "c7a6d8787d3e1e615bb0260c891973ea7d10e45c4676cc57bafc5bd6ffe2558f",
+    "weltferne-fjord.json": "a2fb1423aac075874d020032103d0a89ad7b68d2bc2eea87aa7ed05875f7f3ce"
+  },
+  "burgkampfOhneRuestung": [
+    {
+      "hits": 5,
+      "hitsToDefeatPlayer": 10,
+      "hp": 395,
+      "id": 14014,
+      "measuredIncoming": 130,
+      "noncritical": 84,
+      "role": "Shield",
+      "starterHp": 1200,
+      "warningTicks": 4
+    },
+    {
+      "hits": 4,
+      "hitsToDefeatPlayer": 12,
+      "hp": 365,
+      "id": 14015,
+      "measuredIncoming": 105,
+      "noncritical": 117,
+      "role": "Ranged",
+      "starterHp": 1200,
+      "warningTicks": 6
+    },
+    {
+      "hits": 6,
+      "hitsToDefeatPlayer": 8,
+      "hp": 425,
+      "id": 14016,
+      "measuredIncoming": 155,
+      "noncritical": 84,
+      "role": "Shield",
+      "starterHp": 1200,
+      "warningTicks": 4
+    },
+    {
+      "hits": 4,
+      "hitsToDefeatPlayer": 10,
+      "hp": 365,
+      "id": 14017,
+      "measuredIncoming": 120,
+      "noncritical": 117,
+      "role": "Ranged",
+      "starterHp": 1200,
+      "warningTicks": 6
+    },
+    {
+      "hits": 6,
+      "hitsToDefeatPlayer": 7,
+      "hp": 575,
+      "id": 14018,
+      "measuredIncoming": 195,
+      "noncritical": 96,
+      "role": "Elite",
+      "starterHp": 1200,
+      "warningTicks": 8
+    }
+  ],
+  "gemeinsameSzenenUndModelle": {
+    "Assets/PrivateArt/Ressourcenland/Ressourcenland_Wildwood.unity": {
+      "metaSha256": "124a6da263291b97153e2052cf3a0be8b9ac8c4b1b30b80c8fa50940f0275abb",
+      "sha256": "1f97677899ea6449f6a40fb3691b5672742fe5d4bcaee393f606bbc8e1afcc54"
+    },
+    "Assets/Resources/ARE/ResourceLand/Wildwood.bytes": {
+      "metaSha256": "313ebe827e3cdc2ad551664fe87d27f694c11345d014daf6c1cec38f7c72f518",
+      "sha256": "89bc34e0d93826747bf5df91f2cd248a7f97df3e7cedb21941e3d7666a06e43d"
+    },
+    "Assets/Resources/ARE/Visuals/EntryEnemy0.prefab": {
+      "metaSha256": "a1316c2931dac53bced92b303863d9846012f061ac52595950570d329f803bee",
+      "sha256": "33cedde197152bef6fc9fed82d590a9e6fdc615c898837fffb65dcf4af709ac4"
+    },
+    "Assets/Resources/ARE/Visuals/EntryEnemy1.prefab": {
+      "metaSha256": "ef762177de2214be8e3a8b09c382444d0ce7faeacc1930547f9daf063632c1c4",
+      "sha256": "2443c9f55b6c492ef77e1683ac8f7f1578cdf55a8d8969d2b518a9d29692812a"
+    },
+    "Assets/Resources/ARE/Visuals/EntryEnemy2.prefab": {
+      "metaSha256": "1901939ee957930af1d91a0f7af842a04d804302ab3ac791456641722f478add",
+      "sha256": "1dbaf429918843083d033bf4732c00da3a8afb267be0b5d0ab71584b0803bfd8"
+    },
+    "Assets/Resources/ARE/Visuals/OldMillLantern.prefab": {
+      "metaSha256": "c28378f2a9c9df24e9880013a9c63fe3cfd392ca51942ccfa452560c0b4fa983",
+      "sha256": "033b4b4aefb8ab835acbc693f09b75780c8895f523c5be42eb0194b6451b8d20"
+    }
+  },
+  "geprueft": {
+    "erneutAmFertigenBurgtor": [
+      "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.FjordhafenBisKlippenburg",
+      "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.NightFjordWalkPreservesTheEnclosedHallAndWorldBearings"
+    ],
+    "hauptprojektCore": 24346,
+    "nativeEditMode": [
+      "AreArpg.EditMode.Tests.WorldHorizonTests.AuthoredPlateBuildsOneMeshWithBakedColors(\"old_crypt\")",
+      "AreArpg.EditMode.Tests.WorldHorizonTests.AuthoredPlateBuildsOneMeshWithBakedColors(\"forecourt\")",
+      "AreArpg.EditMode.Tests.WorldHorizonTests.AuthoredPlateBuildsOneMeshWithBakedColors(\"kiln\")",
+      "AreArpg.EditMode.Tests.WorldHorizonTests.AuthoredPlateBuildsOneMeshWithBakedColors(\"bellcourt\")",
+      "AreArpg.EditMode.Tests.WorldHorizonTests.AuthoredPlateBuildsOneMeshWithBakedColors(\"village\")",
+      "AreArpg.EditMode.Tests.WorldHorizonTests.AuthoredPlateBuildsOneMeshWithBakedColors(\"ash_road\")",
+      "AreArpg.EditMode.Tests.WorldHorizonTests.AuthoredPlateBuildsOneMeshWithBakedColors(\"mill\")",
+      "AreArpg.EditMode.Tests.WorldHorizonTests.AuthoredPlateBuildsOneMeshWithBakedColors(\"granary\")",
+      "AreArpg.EditMode.Tests.WorldHorizonTests.AuthoredPlateBuildsOneMeshWithBakedColors(\"hidden_crypt\")",
+      "AreArpg.EditMode.Tests.WorldHorizonTests.AuthoredPlateBuildsOneMeshWithBakedColors(\"nest\")",
+      "AreArpg.EditMode.Tests.WorldHorizonTests.AuthoredPlateBuildsOneMeshWithBakedColors(\"west_forest\")",
+      "AreArpg.EditMode.Tests.WorldHorizonTests.AuthoredPlateBuildsOneMeshWithBakedColors(\"bear\")",
+      "AreArpg.EditMode.Tests.WorldHorizonTests.AuthoredPlateBuildsOneMeshWithBakedColors(\"freight\")",
+      "AreArpg.EditMode.Tests.WorldHorizonTests.AuthoredPlateBuildsOneMeshWithBakedColors(\"fjord_harbour\")",
+      "AreArpg.EditMode.Tests.WorldHorizonTests.AuthoredPlateBuildsOneMeshWithBakedColors(\"fjord_village\")",
+      "AreArpg.EditMode.Tests.WorldHorizonTests.AuthoredPlateBuildsOneMeshWithBakedColors(\"fjord_road\")",
+      "AreArpg.EditMode.Tests.WorldHorizonTests.AuthoredPlateBuildsOneMeshWithBakedColors(\"fjord_bailey\")",
+      "AreArpg.EditMode.Tests.WorldHorizonTests.AuthoredPlateBuildsOneMeshWithBakedColors(\"forest_road\")",
+      "AreArpg.EditMode.Tests.WorldHorizonTests.AuthoredPlateBuildsOneMeshWithBakedColors(\"side_1\")",
+      "AreArpg.EditMode.Tests.WorldHorizonTests.AuthoredPlateBuildsOneMeshWithBakedColors(\"side_2\")",
+      "AreArpg.EditMode.Tests.WorldHorizonTests.AuthoredPlateBuildsOneMeshWithBakedColors(\"side_3\")",
+      "AreArpg.EditMode.Tests.WorldHorizonTests.AuthoredPlateBuildsOneMeshWithBakedColors(\"side_4\")",
+      "AreArpg.EditMode.Tests.WorldHorizonTests.AuthoredPlateBuildsOneMeshWithBakedColors(\"under_1\")",
+      "AreArpg.EditMode.Tests.WorldHorizonTests.AuthoredPlateBuildsOneMeshWithBakedColors(\"under_2\")",
+      "AreArpg.EditMode.Tests.WorldHorizonTests.AuthoredPlateBuildsOneMeshWithBakedColors(\"under_3\")",
+      "AreArpg.EditMode.Tests.WorldSkyEditModeTests.MobileSkyShaderImportsWithMoonCloudAndStarControls"
+    ],
+    "nativePlayMode": [
+      "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.CryptInvestigationOpensSafelyAndReportsLocally",
+      "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.FjordhafenBisKlippenburg",
+      "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.HungerJourneyReturnsAndPersistsReplacement",
+      "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.NightDesignCameraSurvey",
+      "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.NightFjordWalkPreservesTheEnclosedHallAndWorldBearings",
+      "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.NightOpeningCryptSuppressesEveryOutdoorProjection",
+      "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.OutsideIsMoonlitFromFreshSave",
+      "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.RecordedOrbitRendersALunarDiscStarsAndCloudTransit",
+      "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.SkyDisposalRestoresLightingOutsideShader",
+      "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.SkyRebindsAfterSameAreaRebuildAndKeepsInteriorLight",
+      "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.SnowAshAndBloodcapUseTheSavedSkyAndReducedEffects",
+      "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.VillageSkyProjectsCoreTicksWithoutWritingAnyRules",
+      "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.VillageTorchesFollowTheSavedDuskOnAMobileLightBudget",
+      "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.WoodlandUsesApprovedArtHillsRealTravelAndPersistentCubs",
+      "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.WorldForgePilotWalksFightsSavesAndRegeneratesItsFourFloorSideCave",
+      "AreArpg.PlayMode.Tests.HauntedMansionRouteTests.PlaceMansionCandleOnceAndRestoreItAfterRestart",
+      "AreArpg.PlayMode.Tests.HauntedMansionRouteTests.WalkToTheMansionRestartAtTheEntranceAndReturnToTheVillage",
+      "AreArpg.PlayMode.Tests.HauntedMansionRouteTests.WildwoodMansionGuardUsesThePurchasedFloorAndSurvivesSceneReload",
+      "AreArpg.PlayMode.Tests.HauntedMansionRouteTests.WildwoodNightFarmPersistsDamageCoinsAndPhysicalReentry",
+      "AreArpg.PlayMode.Tests.ResourceLandPlayTests.ExistingVillageLoadsWildwoodMovesHeroAndReturns"
+    ],
+    "pilotCore": 24346,
+    "vorher": {
+      "baseline.xml": [
+        {
+          "result": "Passed",
+          "test": "NightDesignCameraSurvey"
+        },
+        {
+          "result": "Failed",
+          "test": "OutsideIsMoonlitFromFreshSave"
+        }
+      ],
+      "portal-before.xml": [
+        {
+          "result": "Failed",
+          "test": "NightFjordWalkPreservesTheEnclosedHallAndWorldBearings"
+        }
+      ],
+      "qa-native-red.xml": [
+        {
+          "result": "Failed",
+          "test": "NightFjordWalkPreservesTheEnclosedHallAndWorldBearings"
+        },
+        {
+          "result": "Failed",
+          "test": "NightOpeningCryptSuppressesEveryOutdoorProjection"
+        }
+      ]
+    }
+  },
+  "geraetepruefung": "PlayMode mit nativem Linux-Unity-Editor; keine neue Messung auf Android-Hardware.",
+  "gitBasis": "dee256d3649250b6b1af82b335dfbeb154a99955",
+  "haupteditor": {
+    "assemblies": {
+      "AreArpg.Core": {
+        "path": "Library/ScriptAssemblies/AreArpg.Core.dll",
+        "sha256": "1788ef0806c0d15b6e451769a4a0e8e6eddca978f51722024a249ea291dc27a7",
+        "symbol": "FjordRoute"
+      },
+      "AreArpg.PlayMode.Tests": {
+        "path": "Library/ScriptAssemblies/AreArpg.PlayMode.Tests.dll",
+        "sha256": "64744e77286da3df6a6ed109fd0418261b929df2fa28c15ead741a529b849f70",
+        "symbol": "NightFjordWalkPreservesTheEnclosedHallAndWorldBearings"
+      },
+      "AreArpg.Runtime": {
+        "path": "Library/ScriptAssemblies/AreArpg.Runtime.dll",
+        "sha256": "ed0eb4f72109d1c384dbe6b806765fd976c35c0e617b0862d0c117a64d726aca",
+        "symbol": "RefreshFjordRooms"
+      },
+      "Assembly-CSharp-Editor": {
+        "path": "Library/ScriptAssemblies/Assembly-CSharp-Editor.dll",
+        "sha256": "6e5f8af006e55dccdfc6d5d801b8bf6cfa67b2ffc421ddf43e38784413edf40e",
+        "symbol": "FjordBaukunst"
+      }
+    },
+    "geaenderteDateien": 184,
+    "unityAbhaengigkeiten": 145
+  },
+  "kompassPruefungen": [
+    {
+      "istGrad": 3.487,
+      "ort": "ash_road",
+      "sollGrad": 0,
+      "ziel": "mill"
+    },
+    {
+      "istGrad": 181.017,
+      "ort": "ash_road",
+      "sollGrad": 180,
+      "ziel": "village"
+    },
+    {
+      "istGrad": 4.022,
+      "ort": "bellcourt",
+      "sollGrad": 0,
+      "ziel": "village"
+    },
+    {
+      "istGrad": 2.763,
+      "ort": "forecourt",
+      "sollGrad": 0,
+      "ziel": "bell"
+    },
+    {
+      "istGrad": 89.713,
+      "ort": "forecourt",
+      "sollGrad": 90,
+      "ziel": "kiln"
+    },
+    {
+      "istGrad": 178.004,
+      "ort": "forest_road",
+      "sollGrad": 180,
+      "ziel": "toll"
+    },
+    {
+      "istGrad": 181.876,
+      "ort": "kiln",
+      "sollGrad": 180,
+      "ziel": "bell"
+    },
+    {
+      "istGrad": 314.998,
+      "ort": "mill",
+      "sollGrad": 311.987,
+      "ziel": "dead_oak"
+    },
+    {
+      "istGrad": 1.222,
+      "ort": "mill",
+      "sollGrad": 0,
+      "ziel": "granary"
+    },
+    {
+      "istGrad": 182.962,
+      "ort": "mill",
+      "sollGrad": 180,
+      "ziel": "road_shrine"
+    },
+    {
+      "istGrad": 184.875,
+      "ort": "village",
+      "sollGrad": 180,
+      "ziel": "bell"
+    },
+    {
+      "istGrad": 350.921,
+      "ort": "village",
+      "sollGrad": 0,
+      "ziel": "road_shrine"
+    },
+    {
+      "istGrad": 268.499,
+      "ort": "west_forest",
+      "sollGrad": 270,
+      "ziel": "bear_den"
+    },
+    {
+      "istGrad": 178.088,
+      "ort": "west_forest",
+      "sollGrad": 180,
+      "ziel": "mill"
+    },
+    {
+      "istGrad": 0.007,
+      "ort": "west_forest",
+      "sollGrad": 0,
+      "ziel": "toll"
+    },
+    {
+      "istGrad": 270.012,
+      "ort": "freight",
+      "sollGrad": 270,
+      "ziel": "village"
+    },
+    {
+      "istGrad": 270.019,
+      "ort": "fjord_harbour",
+      "sollGrad": 270,
+      "ziel": "village"
+    },
+    {
+      "istGrad": 90.004,
+      "ort": "fjord_harbour",
+      "sollGrad": 90,
+      "ziel": "toll"
+    },
+    {
+      "istGrad": 0.002,
+      "ort": "fjord_village",
+      "sollGrad": 0,
+      "ziel": "fjord_keep"
+    },
+    {
+      "istGrad": 90.004,
+      "ort": "fjord_village",
+      "sollGrad": 90,
+      "ziel": "toll"
+    },
+    {
+      "istGrad": 0.002,
+      "ort": "fjord_road",
+      "sollGrad": 0,
+      "ziel": "fjord_keep"
+    },
+    {
+      "istGrad": 180.016,
+      "ort": "fjord_road",
+      "sollGrad": 180,
+      "ziel": "village"
+    },
+    {
+      "istGrad": 180.014,
+      "ort": "fjord_bailey",
+      "sollGrad": 180,
+      "ziel": "village"
+    }
+  ],
+  "privateArbeitskopie": "Haupteditor auf dem VPS, inklusive privater Änderungen",
+  "projekt": "Ashen Crypt / ARE-D4SC",
+  "stand": "2026-12-03",
+  "torwacheImGespieltenKampf": {
+    "id": 14014,
+    "landedPlayerStrikes": 5,
+    "realDodges": 1,
+    "startingHP": 1200,
+    "survivingHP": 1070
+  },
+  "unity": "6000.6.8f1"
+}

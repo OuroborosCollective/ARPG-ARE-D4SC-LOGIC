@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "id": "EVD-a1f62c235d3414eb",
+  "run_id": "ASHEN-105",
+  "task_id": "QC-001",
+  "command_id": "foundation_verify",
+  "executable": "python3",
+  "args": [
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "Tools/Director",
+    "-v"
+  ],
+  "cwd": ".",
+  "started_at": "2026-12-03T22:50:30.337Z",
+  "completed_at": "2026-12-03T22:50:30.595Z",
+  "exit_code": 0,
+  "result_status": "passed",
+  "evidence_path": "evidence/commands/EVD-a1f62c235d3414eb/evidence.json",
+  "stdout_path": "evidence/commands/EVD-a1f62c235d3414eb/stdout.txt",
+  "stderr_path": "evidence/commands/EVD-a1f62c235d3414eb/stderr.txt"
+}

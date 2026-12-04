@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="2" result="Passed" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-04 00:40:05Z" end-time="2026-12-04 00:40:21Z" duration="16.0665222">
+  <test-suite type="TestSuite" id="1292" name="ARE Ashen Crypt" fullname="ARE Ashen Crypt" runstate="Runnable" testcasecount="256" result="Passed" start-time="2026-12-04 00:40:05Z" end-time="2026-12-04 00:40:21Z" duration="16.066522" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <test-suite type="Assembly" id="1278" name="AreArpg.PlayMode.Tests.dll" fullname="/var/lib/unityarpg/workspaces/are-arpg-forges-20261114/Schiefernest-Pruefung/Library/ScriptAssemblies/AreArpg.PlayMode.Tests.dll" runstate="Runnable" testcasecount="253" result="Passed" start-time="2026-12-04 00:40:05Z" end-time="2026-12-04 00:40:21Z" duration="16.035180" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="1607449" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestSuite" id="1279" name="AreArpg" fullname="AreArpg" runstate="Runnable" testcasecount="253" result="Passed" start-time="2026-12-04 00:40:05Z" end-time="2026-12-04 00:40:21Z" duration="16.023950" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1280" name="PlayMode" fullname="AreArpg.PlayMode" runstate="Runnable" testcasecount="253" result="Passed" start-time="2026-12-04 00:40:05Z" end-time="2026-12-04 00:40:21Z" duration="16.017649" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1281" name="Tests" fullname="AreArpg.PlayMode.Tests" runstate="Runnable" testcasecount="253" result="Passed" start-time="2026-12-04 00:40:05Z" end-time="2026-12-04 00:40:21Z" duration="16.015331" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1045" name="EntryJourneyRuntimeTests" fullname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" runstate="Runnable" testcasecount="151" result="Passed" start-time="2026-12-04 00:40:05Z" end-time="2026-12-04 00:40:21Z" duration="16.008846" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1149" name="RattlerDenUsesBlindCombatAndPersistsTheRoyalBrand" fullname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.RattlerDenUsesBlindCombatAndPersistsTheRoyalBrand" methodname="RattlerDenUsesBlindCombatAndPersistsTheRoyalBrand" classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" runstate="Runnable" seed="2048208913" result="Passed" start-time="2026-12-04 00:40:05Z" end-time="2026-12-04 00:40:12Z" duration="6.288278" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1156" name="SchiefernestTideChapelWalk" fullname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.SchiefernestTideChapelWalk" methodname="SchiefernestTideChapelWalk" classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" runstate="Runnable" seed="1785389843" result="Passed" start-time="2026-12-04 00:40:12Z" end-time="2026-12-04 00:40:21Z" duration="9.667559" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="Category" value="PrivateArt" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[SCHIEFERNEST_COST renderers=38 triangles=111906 materials=23
+Saving results to: /var/lib/unityarpg/.config/unity3d/OuroborosCollective/ARE Ashen Crypt/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="3" result="Passed" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-04 00:21:41Z" end-time="2026-12-04 00:27:33Z" duration="351.8263596">
+  <test-suite type="TestSuite" id="1292" name="ARE Ashen Crypt" fullname="ARE Ashen Crypt" runstate="Runnable" testcasecount="256" result="Passed" start-time="2026-12-04 00:21:41Z" end-time="2026-12-04 00:27:33Z" duration="351.826360" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <test-suite type="Assembly" id="1278" name="AreArpg.PlayMode.Tests.dll" fullname="/var/lib/unityarpg/workspaces/are-arpg-forges-20261114/Schiefernest-Pruefung/Library/ScriptAssemblies/AreArpg.PlayMode.Tests.dll" runstate="Runnable" testcasecount="253" result="Passed" start-time="2026-12-04 00:21:41Z" end-time="2026-12-04 00:27:33Z" duration="351.806980" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="1548400" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestSuite" id="1279" name="AreArpg" fullname="AreArpg" runstate="Runnable" testcasecount="253" result="Passed" start-time="2026-12-04 00:21:41Z" end-time="2026-12-04 00:27:33Z" duration="351.802977" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1280" name="PlayMode" fullname="AreArpg.PlayMode" runstate="Runnable" testcasecount="253" result="Passed" start-time="2026-12-04 00:21:41Z" end-time="2026-12-04 00:27:33Z" duration="351.800593" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1281" name="Tests" fullname="AreArpg.PlayMode.Tests" runstate="Runnable" testcasecount="253" result="Passed" start-time="2026-12-04 00:21:41Z" end-time="2026-12-04 00:27:33Z" duration="351.792425" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1045" name="EntryJourneyRuntimeTests" fullname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" runstate="Runnable" testcasecount="151" result="Passed" start-time="2026-12-04 00:21:41Z" end-time="2026-12-04 00:27:33Z" duration="351.753431" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1153" name="NeueRegionalhoefeAmSpielweg" fullname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.NeueRegionalhoefeAmSpielweg" methodname="NeueRegionalhoefeAmSpielweg" classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" runstate="Runnable" seed="1917701118" result="Passed" start-time="2026-12-04 00:21:41Z" end-time="2026-12-04 00:27:25Z" duration="343.701365" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="Category" value="PrivateArt" />
+                  <property name="Timeout" value="900000" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[REGION_COST act=2 renderers=50 triangles=288325 materials=22
+REGION_WALKED 2 Zimmermannsmarkt
+REGION_COST act=3 renderers=19 triangles=15312 materials=11
+REGION_WALKED 3 Verfallene Wegwacht
+REGION_COST act=4 renderers=117 triangles=212219 materials=17
+REGION_WALKED 4 Radmacherhof
+REGION_COST act=5 renderers=38 triangles=77219 materials=10
+REGION_WALKED 5 Gewoelbelager
+REGION_COST act=6 renderers=21 triangles=41019 materials=15
+REGION_WALKED 6 Halle der Stifter
+REGION_COST act=7 renderers=37 triangles=130152 materials=19
+REGION_WALKED 7 Schiefernest
+REGION_COST act=9 renderers=20 triangles=19683 materials=6
+REGION_WALKED 9 Baerengalerie
+REGION_COST act=10 renderers=115 triangles=198268 materials=19
+REGION_WALKED 10 Zollkai
+REGION_COST act=11 renderers=24 triangles=56328 materials=12
+REGION_WALKED 11 Schlackenschmiede
+]]></output>
+              </test-case>
+              <test-case id="1149" name="RattlerDenUsesBlindCombatAndPersistsTheRoyalBrand" fullname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.RattlerDenUsesBlindCombatAndPersistsTheRoyalBrand" methodname="RattlerDenUsesBlindCombatAndPersistsTheRoyalBrand" classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" runstate="Runnable" seed="1512431816" result="Passed" start-time="2026-12-04 00:27:25Z" end-time="2026-12-04 00:27:29Z" duration="4.232640" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1156" name="SchiefernestTideChapelWalk" fullname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.SchiefernestTideChapelWalk" methodname="SchiefernestTideChapelWalk" classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" runstate="Runnable" seed="654963190" result="Passed" start-time="2026-12-04 00:27:29Z" end-time="2026-12-04 00:27:33Z" duration="3.750171" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="Category" value="PrivateArt" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[SCHIEFERNEST_COST renderers=20 triangles=121221 materials=17
+Saving results to: /var/lib/unityarpg/.config/unity3d/OuroborosCollective/ARE Ashen Crypt/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

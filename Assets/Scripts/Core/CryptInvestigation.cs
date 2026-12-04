@@ -125,6 +125,7 @@ namespace AreArpg.Core
         internal static bool CanStandInInvestigation(int act, SealApproach approach, long x, long z, bool innerOpen = false)
         {
             if (act == 7) return CanStandInRattlerDen(x, z);
+            if ((act==5 || act==6) && x>12000-PlayerRadiusMm) return RegionalCourt.For(act).Allows(x,z);
             if (x < -12000 + PlayerRadiusMm || x > 12000 - PlayerRadiusMm || z < -ArenaLimitMm || z > ArenaLimitMm) return false;
             for (int i = 0; i < 2; i++)
             {

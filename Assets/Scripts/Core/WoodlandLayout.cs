@@ -38,6 +38,9 @@ namespace AreArpg.Core
                 if(rng.Next64()%4!=0) mask|=1<<i;
             }
             ChestMask=mask;
+            // Eastern ridge trail links the mill and customs clearings, independent of loot and spawns.
+            for(int x=0;x<=8;x++){Paint(x,-11,1);Paint(x,11,1);}
+            for(int z=-11;z<=11;z++)Paint(8,z,1);
         }
         private void Paint(int x,int z,int radius)
         { for(int a=x-radius;a<=x+radius;a++) for(int b=z-radius;b<=z+radius;b++) if(a>=-10&&a<=10&&b>=-13&&b<=13) _floor[a+10,b+13]=true; }

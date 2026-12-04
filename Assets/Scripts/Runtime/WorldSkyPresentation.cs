@@ -31,22 +31,17 @@ namespace AreArpg.UnityClient
         private static readonly int EmberGainId = Shader.PropertyToID("_AREEmberGain");
         private static readonly int WorldTintId = Shader.PropertyToID("_AshenWorldTint");
 
-        private static bool IsOutdoorSkyArea(int area)
-        {
-            // Village, Ash Road, woodland, Aschenzoll and the onward forest road.
-            // Mill, storehouse, crypt, rattler den, caves and legacy scenes keep their authored light.
-            return area == 2 || area == 3 || area == 8 || area == 10 || area == 11;
-        }
-
         private void InitializeWorldSky()
         {
             var shader = Resources.Load<Shader>("AshenWorldSky");
             if (shader == null || !shader.isSupported)
             {
-                Debug.LogWarning("ARE WorldSky: reviewed URP shader unavailable; retaining the existing backdrop.");
-                return;
+                Debug.LogWarning("ARE WorldSky: sky shader unavailable; using the night fog colour.");
             }
-            _worldSkyMaterial = new Material(shader) { name = "ARE day-night sky (presentation only)" };
+            else _worldSkyMaterial = new Material(shader) { name = "ARE Vollmond" };
+            _worldSkyOriginalReflections = RenderSettings.reflectionIntensity;
+            if (_camera != null) _worldSkyOriginalBackground = _camera.backgroundColor;
+            if (_sun != null) _worldSkyOriginalSunEnabled = _sun.enabled;
             _worldSkyOriginalMaterial = RenderSettings.skybox;
             _worldSkyOriginalSun = RenderSettings.sun;
             if (_sun != null)
@@ -68,102 +63,162 @@ namespace AreArpg.UnityClient
             RefreshWorldSky();
         }
 
+        private bool _worldSkyOriginalSunEnabled;
+        private float _worldSkyOriginalReflections;
+        private Color _worldSkyOriginalBackground;
+        private ArenaSimulation _worldSkyGame;
+        private string _worldSkySite;
+        private Light _worldSkyBoundLight;
+        private bool _worldSkyInExpedition;
+        private readonly System.Collections.Generic.List<Renderer> _hiddenExterior = new System.Collections.Generic.List<Renderer>();
+        private readonly System.Collections.Generic.List<Terrain> _hiddenResourceTerrain = new System.Collections.Generic.List<Terrain>();
+
+        private readonly System.Collections.Generic.List<Renderer> _resourceExteriorRenderers = new System.Collections.Generic.List<Renderer>();
+        private readonly System.Collections.Generic.List<Terrain> _resourceExteriorTerrains = new System.Collections.Generic.List<Terrain>();
+
+        private void RegisterResourceExterior(GameObject[] importedRoots)
+        {
+            _resourceExteriorRenderers.Clear();
+            _resourceExteriorTerrains.Clear();
+            Transform mansion = _mansionEntrance != null ? _mansionEntrance.parent : null;
+            // Collect only the incoming scene's authored geometry, before runtime actors and their telegraphs spawn.
+            foreach (var root in importedRoots)
+            {
+                foreach (var renderer in root.GetComponentsInChildren<Renderer>(true))
+                    if (mansion == null || !renderer.transform.IsChildOf(mansion)) _resourceExteriorRenderers.Add(renderer);
+                _resourceExteriorTerrains.AddRange(root.GetComponentsInChildren<Terrain>(true));
+            }
+        }
+
+        private void RestoreExteriorGeometry()
+        {
+            foreach (var renderer in _hiddenExterior) if (renderer != null) renderer.forceRenderingOff = false;
+            foreach (var terrain in _hiddenResourceTerrain) if (terrain != null) terrain.enabled = true;
+            _hiddenExterior.Clear();
+            _hiddenResourceTerrain.Clear();
+        }
+
+        private void HideExteriorRenderer(Renderer renderer)
+        {
+            if (renderer.forceRenderingOff) return;
+            renderer.forceRenderingOff = true;
+            _hiddenExterior.Add(renderer);
+        }
+
+        private void RebindSkyGeometry(bool outside)
+        {
+            RestoreExteriorGeometry();
+            _worldSkyBackdrops = FindObjectsByType<OutdoorBackdrop>(FindObjectsSortMode.None);
+            foreach (var backdrop in _worldSkyBackdrops)
+            {
+                backdrop.SetSkyDomeVisible(false);
+                if (!outside || _game.ActiveResourceLand != null || _game.FjordPlace != FjordPlace.None)
+                    foreach (var renderer in backdrop.GetComponentsInChildren<Renderer>(true)) HideExteriorRenderer(renderer);
+            }
+            // The western route has continuous local architecture. Hide the remote toll-yard terrain when it
+            // would cross its neighbouring district, and all exterior relief when an interior owns the frame.
+            if (!outside || _game.FjordPlace != FjordPlace.None || _game.ActiveResourceLand != null)
+                foreach (var land in FindObjectsByType<BorderlandLandscape>(FindObjectsSortMode.None))
+                    foreach (var renderer in land.GetComponentsInChildren<Renderer>(true)) HideExteriorRenderer(renderer);
+            if (_game.ActiveResourceLand == null || outside || !_resourceScene.isLoaded || _mansionEntrance == null) return;
+            foreach (var renderer in _resourceExteriorRenderers)
+                if (renderer != null) HideExteriorRenderer(renderer);
+            foreach (var terrain in _resourceExteriorTerrains)
+                if (terrain != null && terrain.enabled) { terrain.enabled = false; _hiddenResourceTerrain.Add(terrain); }
+        }
+
         private void RefreshWorldSky()
         {
-            if (_game == null || _worldSkyMaterial == null) return;
-            int area = _game.CurrentAreaId;
-            // A room inside a village house has no sky; it counts as a place of its own, so entering and leaving switch the sky.
-            VillagePlace room = _game.InsidePlace;
-            // The bell court shares the crypt's area but lies under the open sky.
-            bool outdoors = _entryProfile && (IsOutdoorSkyArea(area) || _game.InCourt || _game.InKilnYard) && room == VillagePlace.None;
+            if (_game == null || !_worldSkyOriginalCaptured) return;
+            bool outdoors = WorldHorizonSite.IsOutdoors(_game);
+            string site = WorldHorizonSite.For(_game);
+            bool expedition = _game.ActiveResourceLand != null;
+            int area = _game.CurrentAreaId + 1000 * (int)_game.InsidePlace;
+            bool changed = _worldSkyGame != _game || _worldSkyArea != area || _worldSkySite != site ||
+                _worldSkyOutdoor != outdoors || _worldSkyInExpedition != expedition || _worldSkyBoundLight != _sun;
             bool reduced = _atmosphere != null && _atmosphere.ReducedEffects;
-            ulong phase = WorldSkyClock.CurrentPhaseTicks(_game);
-            if (room != VillagePlace.None) area = 1000 + (int)room;
-            if (area != _worldSkyArea)
+            if (changed)
             {
-                _worldSkyArea = area;
+                if (_worldSkyBoundLight != null && _worldSkyBoundLight != _sun) _worldSkyBoundLight.enabled = false;
+                _worldSkyGame = _game; _worldSkySite = site; _worldSkyArea = area;
+                _worldSkyInExpedition = expedition; _worldSkyOutdoor = outdoors; _worldSkyBoundLight = _sun;
                 _worldSkyPhase = ulong.MaxValue;
-                _worldSkyBackdrops = FindObjectsOfType<OutdoorBackdrop>();
-                foreach (var backdrop in _worldSkyBackdrops)
-                    backdrop.SetSkyDomeVisible(!outdoors);
+                RebindSkyGeometry(outdoors);
+                if (_cameraRig != null) _cameraRig.OutdoorFogAllowed = outdoors;
             }
             if (!outdoors)
             {
-                Shader.SetGlobalFloat(EmberGainId, reduced ? .28f : .80f);
-                if (_worldSkyOutdoor)
+                if (changed || RenderSettings.skybox != null || RenderSettings.sun != null || (_sun != null && _sun.enabled) ||
+                    (_camera != null && _camera.clearFlags != CameraClearFlags.SolidColor))
                 {
-                    RenderSettings.skybox = _worldSkyOriginalMaterial;
-                    RenderSettings.sun = _sun;
-                    if (_camera != null) _camera.clearFlags = _worldSkyOriginalClear;
-                    if (_sun != null) _sun.transform.rotation = _worldSkyOriginalSunRotation;
-                    ApplyEntryLighting();
+                    RenderSettings.skybox = null;
+                    RenderSettings.sun = null;
+                    RenderSettings.reflectionIntensity = 0f;
+                    if (_sun != null) _sun.enabled = false;
+                    if (_camera != null)
+                    {
+                        _camera.clearFlags = CameraClearFlags.SolidColor;
+                        _camera.backgroundColor = new Color(.035f,.032f,.045f);
+                    }
+                    RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+                    if (expedition || _game.FjordPlace == FjordPlace.Hall)
+                    {
+                        RenderSettings.ambientLight = new Color(.34f,.31f,.33f);
+                        RenderSettings.fogColor = new Color(.075f,.061f,.081f);
+                        RenderSettings.fog = false;
+                    }
                     ApplyFlatWorldSkyProbe();
                     Shader.SetGlobalColor(WorldTintId, Color.clear);
-                    _worldSkyOutdoor = false;
                 }
+                Shader.SetGlobalFloat(EmberGainId, reduced ? .28f : 1f);
                 RefreshHeroLight(0f);
                 return;
             }
-            if (!_worldSkyOutdoor || RenderSettings.sun != _sun)
-            {
-                RenderSettings.skybox = _worldSkyMaterial;
-                RenderSettings.sun = _sun;
-                if (_camera != null) _camera.clearFlags = CameraClearFlags.Skybox;
-                _worldSkyOutdoor = true;
-            }
-            if (phase == _worldSkyPhase && reduced == _worldSkyReduced && _villageLightGlow >= 0f) return;
+            if (_sun != null && !_sun.enabled) _sun.enabled = true;
+            if (RenderSettings.sun != _sun) RenderSettings.sun = _sun;
+            if (RenderSettings.skybox != _worldSkyMaterial) RenderSettings.skybox = _worldSkyMaterial;
+            var clear = _worldSkyMaterial != null ? CameraClearFlags.Skybox : CameraClearFlags.SolidColor;
+            if (_camera != null && _camera.clearFlags != clear) _camera.clearFlags = clear;
+            ulong phase = WorldSkyClock.CurrentPhaseTicks(_game);
+            if (!changed && phase == _worldSkyPhase && reduced == _worldSkyReduced && _villageLightGlow >= 0f) return;
             _worldSkyPhase = phase;
             _worldSkyReduced = reduced;
-
-            // Noon at the start of a fresh save; a full orbit costs exactly 14,400 Core ticks.
-            float time = phase / (float)WorldSkyClock.TicksPerDay;
-            float angle = time * Mathf.PI * 2f;
-            float altitude = Mathf.Cos(angle);
-            float daylight = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.23f, 0.38f, altitude));
-            Shader.SetGlobalFloat(EmberGainId, reduced ? .28f : Mathf.Lerp(1.50f, .70f, daylight));
-            Vector3 direction = new Vector3(Mathf.Sin(angle) * 0.84f, altitude, Mathf.Cos(angle) * 0.46f).normalized;
-
-            _worldSkyMaterial.SetVector("_SunDirection", new Vector4(direction.x, direction.y, direction.z, 0));
-            _worldSkyMaterial.SetFloat("_Daylight", daylight);
-            _worldSkyMaterial.SetFloat("_CloudPhase", angle);
-            _worldSkyMaterial.SetFloat("_CloudAmount", reduced ? 0.0f : 0.72f);
-            _worldSkyMaterial.SetFloat("_StarAmount", reduced ? 0.0f : 1.0f);
-            _worldSkyMaterial.SetColor("_SunColor", Color.Lerp(
-                new Color(1.0f, 0.44f, 0.19f), new Color(1.0f, 0.84f, 0.54f), daylight));
-
+            // The eastern moon is already visible on a new save. Later it sets and crosses the horizon again;
+            // low ambient starlight and the lamps keep the path legible throughout that part of the orbit.
+            float angle = 2f * Mathf.PI * (phase / (float)WorldSkyClock.TicksPerDay);
+            float degrees = 24f + 32f * Mathf.Sin(angle - .318f);
+            float elevation = degrees * Mathf.Deg2Rad;
+            float azimuth = .62f + angle;
+            float c = Mathf.Cos(elevation);
+            Vector3 moon = new Vector3(c * Mathf.Sin(azimuth), Mathf.Sin(elevation), c * Mathf.Cos(azimuth));
+            if (_worldSkyMaterial != null)
+            {
+                _worldSkyMaterial.SetVector("_MoonDirection", new Vector4(moon.x,moon.y,moon.z,0f));
+                _worldSkyMaterial.SetFloat("_Daylight",0f);
+                _worldSkyMaterial.SetFloat("_CloudPhase",angle);
+                _worldSkyMaterial.SetFloat("_CloudAmount",reduced ? 0f : .94f);
+                _worldSkyMaterial.SetFloat("_StarAmount",reduced ? .55f : 1f);
+            }
             if (_sun != null)
             {
-                // One existing directional proxy follows the sun by day and the visible moon at night.
-                Vector3 lightDirection = daylight <= 0f ? -direction : direction;
-                // The visible disc keeps its solar position; the single shadow proxy stays high enough
-                // to read the ground at dawn/dusk without adding another mobile light.
-                lightDirection.y = Mathf.Max(lightDirection.y, .50f);
-                _sun.transform.rotation = Quaternion.LookRotation(-lightDirection.normalized, Vector3.forward);
-                Color daylightTint = Color.Lerp(new Color(1.0f, .68f, .45f),
-                                                 new Color(1.0f, .92f, .76f), daylight);
-                // Night: a cold moon that still draws dark, worn clothes out of the dark (owner brief 2026-11-24:
-                // cold moonlight against warm light islands).
-                _sun.color = Color.Lerp(new Color(.42f, .56f, .86f), daylightTint,
-                                        Mathf.Clamp01(daylight * 4f));
-                _sun.intensity = Mathf.Lerp(0.66f, 1.50f, daylight);
+                _sun.transform.rotation = Quaternion.LookRotation(-moon,Vector3.up);
+                _sun.color = new Color(.62f,.72f,.96f);
+                _sun.intensity = Mathf.Lerp(.85f,1.08f,moon.y) * Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(-1f,12f,degrees));
+                _sun.shadows = LightShadows.Soft;
             }
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
-            RenderSettings.ambientLight = Color.Lerp(new Color(0.26f, 0.30f, 0.40f),
-                                                      new Color(0.47f, 0.46f, 0.45f), daylight);
+            RenderSettings.ambientLight = new Color(.31f,.35f,.45f);
+            RenderSettings.reflectionIntensity = .32f;
             ApplyFlatWorldSkyProbe();
-            foreach (var backdrop in _worldSkyBackdrops)
-                if (backdrop != null) backdrop.SetDaylight(daylight);
-            RefreshVillageLights(daylight, reduced);
-            RefreshHeroLight(VillageLightGlow(daylight));
-            // Unlit ground dressing follows the same daylight as the lit world around it.
-            Color tint = Color.Lerp(new Color(.20f, .24f, .34f), Color.white, Mathf.SmoothStep(0f, 1f, daylight));
-            tint.a = 1f;
-            Shader.SetGlobalColor(WorldTintId, tint);
+            Shader.SetGlobalFloat(EmberGainId,reduced ? .28f : 1.50f);
+            foreach (var backdrop in _worldSkyBackdrops) if (backdrop != null) backdrop.SetDaylight(0f);
+            RefreshVillageLights(0f,reduced);
+            RefreshHeroLight(1f);
+            Shader.SetGlobalColor(WorldTintId,new Color(.28f,.33f,.46f,1f));
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Exponential;
-            RenderSettings.fogColor = Color.Lerp(new Color(0.10f, 0.13f, 0.20f),
-                                                  new Color(0.48f, 0.53f, 0.56f), daylight);
-            RenderSettings.fogDensity = Mathf.Lerp(0.0030f, 0.0018f, daylight);
+            RenderSettings.fogColor = new Color(.10f,.12f,.17f);
+            RenderSettings.fogDensity = expedition ? .0045f : .003f;
         }
 
         private static void ApplyFlatWorldSkyProbe()
@@ -178,12 +233,11 @@ namespace AreArpg.UnityClient
         {
             if (_worldSkyOriginalCaptured)
             {
-                if (RenderSettings.skybox == _worldSkyMaterial)
-                    RenderSettings.skybox = _worldSkyOriginalMaterial;
-                if (RenderSettings.sun == _sun)
-                    RenderSettings.sun = _worldSkyOriginalSun;
-                if (_camera != null && _camera.clearFlags == CameraClearFlags.Skybox)
-                    _camera.clearFlags = _worldSkyOriginalClear;
+                RestoreExteriorGeometry();
+                RenderSettings.skybox = _worldSkyOriginalMaterial;
+                RenderSettings.sun = _worldSkyOriginalSun;
+                RenderSettings.reflectionIntensity = _worldSkyOriginalReflections;
+                if (_camera != null) { _camera.clearFlags = _worldSkyOriginalClear; _camera.backgroundColor = _worldSkyOriginalBackground; }
                 RenderSettings.ambientMode = _worldSkyOriginalAmbientMode;
                 RenderSettings.ambientLight = _worldSkyOriginalAmbientLight;
                 RenderSettings.ambientProbe = _worldSkyOriginalAmbientProbe;
@@ -193,6 +247,7 @@ namespace AreArpg.UnityClient
                 RenderSettings.fogDensity = _worldSkyOriginalFogDensity;
                 if (_sun != null)
                 {
+                    _sun.enabled = _worldSkyOriginalSunEnabled;
                     _sun.transform.rotation = _worldSkyOriginalSunRotation;
                     _sun.color = _worldSkyOriginalSunColor;
                     _sun.intensity = _worldSkyOriginalSunIntensity;

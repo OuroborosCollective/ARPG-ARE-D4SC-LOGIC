@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "run_id": "ASHEN-105",
+  "task_id": "BA-001",
+  "producer": "ba",
+  "revision": 1,
+  "claims": [
+    {
+      "id": "CLAIM-001",
+      "source_fact_id": "FACT-001",
+      "subject": "world.interior.exterior_horizon",
+      "relation": "equals",
+      "value": false,
+      "status": "approved",
+      "requirement_ids": [
+        "REQ-001"
+      ],
+      "question_ids": []
+    },
+    {
+      "id": "CLAIM-002",
+      "source_fact_id": "FACT-002",
+      "subject": "world.outdoor.horizon_alignment",
+      "relation": "equals",
+      "value": "world_direction_of_reachable_neighbor",
+      "status": "approved",
+      "requirement_ids": [
+        "REQ-002"
+      ],
+      "question_ids": []
+    },
+    {
+      "id": "CLAIM-003",
+      "source_fact_id": "FACT-003",
+      "subject": "world.outdoor.lighting",
+      "relation": "equals",
+      "value": {
+        "permanent_night": true,
+        "rising_full_moon": true,
+        "intermittent_cloud_cover": true,
+        "stars": true
+      },
+      "status": "approved",
+      "requirement_ids": [
+        "REQ-003"
+      ],
+      "question_ids": []
+    },
+    {
+      "id": "CLAIM-004",
+      "source_fact_id": "FACT-004",
+      "subject": "world.local_lighting",
+      "relation": "equals",
+      "value": {
+        "red_embers": true,
+        "torches": true,
+        "fire": true,
+        "warm_houses": true
+      },
+      "status": "approved",
+      "requirement_ids": [
+        "REQ-004"
+      ],
+      "question_ids": []
+    },
+    {
+      "id": "CLAIM-005",
+      "source_fact_id": "FACT-005",
+      "subject": "encounters.placement",
+      "relation": "equals",
+      "value": {
+        "inhabited_villages_safe": true,
+        "hostiles_outside_villages": true,
+        "procedural_caves_included": true
+      },
+      "status": "approved",
+      "requirement_ids": [
+        "REQ-005"
+      ],
+      "question_ids": []
+    },
+    {
+      "id": "CLAIM-006",
+      "source_fact_id": "FACT-006",
+      "subject": "encounters.combat_tuning",
+      "relation": "equals",
+      "value": "challenging_winnable_soulslike",
+      "status": "approved",
+      "requirement_ids": [
+        "REQ-006"
+      ],
+      "question_ids": []
+    },
+    {
+      "id": "CLAIM-007",
+      "source_fact_id": "FACT-007",
+      "subject": "encounters.farming",
+      "relation": "equals",
+      "value": {
+        "precalculate": true,
+        "enter_leave_reenter_caves": true
+      },
+      "status": "approved",
+      "requirement_ids": [
+        "REQ-007"
+      ],
+      "question_ids": []
+    },
+    {
+      "id": "CLAIM-008",
+      "source_fact_id": "FACT-008",
+      "subject": "world.playable_route",
+      "relation": "equals",
+      "value": {
+        "human_territory": true,
+        "red_villages": true,
+        "castle_road": true,
+        "modular_castle": true
+      },
+      "status": "approved",
+      "requirement_ids": [
+        "REQ-008"
+      ],
+      "question_ids": []
+    }
+  ]
+}

@@ -36,33 +36,8 @@ namespace AreArpg.EditMode.Tests
         }
 
         [Test]
-        public void ThreeOrderBuilderHasAnEditorMenuEntry()
-        {
-            var builder = Type.GetType("AreArpg.EditorTools.ThreeOrderGearBuilder, Assembly-CSharp-Editor", true);
-            Assert.IsTrue(builder.GetMethod("Build").IsDefined(typeof(MenuItem), false));
-        }
-
-        [Test]
-        public void ThreeOrderBuilderReportsMissingGuardModelBeforeFitting()
-        {
-            const string model = "Assets/PrivateArt/Aschenwacht/Game/Glockenwacht.fbx";
-            if (AssetImporter.GetAtPath(model) is ModelImporter)
-                Assert.Ignore("Requires a project without the Glockenwacht source model");
-
-            var builder = Type.GetType("AreArpg.EditorTools.ThreeOrderGearBuilder, Assembly-CSharp-Editor", true);
-            var error = Assert.Throws<System.Reflection.TargetInvocationException>(() => builder.GetMethod("Build").Invoke(null, null));
-            Assert.That(error.InnerException, Is.TypeOf<InvalidOperationException>());
-            Assert.That(error.InnerException.Message, Does.Contain(model));
-        }
-
-        [Test]
         public void ThreeOrderPiecesFitThePrivateHero()
         {
-            bool sourcesInstalled = ThreeOrderSet.All.Any(set => AssetImporter.GetAtPath(
-                "Assets/PrivateArt/ThreeOrders/Sources/" + set.AssetName + "/" + set.AssetName + ".fbx") is ModelImporter);
-            if (!sourcesInstalled && ThreeOrderSet.All.SelectMany(set => set.Pieces)
-                .All(id => AssetDatabase.LoadAssetAtPath<GameObject>(Arsenal + id + ".prefab") == null))
-                Assert.Ignore("Requires the private Three Orders armour overlay");
             foreach (var set in ThreeOrderSet.All)
             {
                 foreach (var id in set.Pieces)

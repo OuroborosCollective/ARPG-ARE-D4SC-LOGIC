@@ -45,6 +45,9 @@ namespace AreArpg.Core
                 if(Roll(rng,4)!=0) mask|=1<<i;
             }
             ChestMask=mask;
+            // A burial vault branches from the western chamber on each occupied floor.
+            for(int x=-5;x<=-3;x++)for(int z=-5;z<=-3;z++)_cells[x+6,z+6]=true;
+            for(int z=-4;z<=_rooms[2].z;z++)_cells[2,z+6]=true;
         }
         private static int Roll(DeterministicRng rng,int count) { return (int)(rng.Next64()%(ulong)count); }
         private void AddRoom(int x,int z,int hx,int hz)

@@ -19,11 +19,10 @@ namespace AreArpg.UnityClient
             if (Resources.Load<TextAsset>("ARE/GearBanks/glut") == null) return LootCatalog.Version2;
             return Resources.Load<TextAsset>("ARE/GearBanks/schwarz") != null ? LootCatalog.Version4 : LootCatalog.Version3;
         }
-        private bool _regionalSaveSlot;
 #if UNITY_EDITOR
         [System.NonSerialized] internal string EditorTestSaveKey;
 #endif
-        private string LegacyCharacterKey
+        private string CharacterSaveKey
         {
             get
             {
@@ -33,7 +32,6 @@ namespace AreArpg.UnityClient
                 return _entryProfile ? "ARE_ARPG_entry_v1" : "ARE_ARPG_character_ac1";
             }
         }
-        private string CharacterSaveKey => _regionalSaveSlot ? LegacyCharacterKey + "_regional_v1" : LegacyCharacterKey;
         private string CharacterBackupKey { get { return CharacterSaveKey + "_backup"; } }
         private const int CatchUpLimit = 5;
         private const float TickSeconds = ArenaSimulation.TickMs / 1000f;
@@ -47,22 +45,15 @@ namespace AreArpg.UnityClient
         // Read-only projection index; SocialLedger exclusively owns the stock.
         private readonly List<Transform> _campRationVisuals = new List<Transform>();
         private Light _sun;
-        private LineRenderer _bossWarning;
-        private Material _bossWarningMaterial;
-        private const float DaisZ = 12f;
-        private const float DaisRadius = 2.25f;
-        private const float DaisCenterHeight = .22f;
-        private const float DaisHalfHeight = .33f;
+        private Transform _bossWarning;
+        private bool _bossWarningVisible;
         private readonly Dictionary<int, Transform> _monsterVisuals = new Dictionary<int, Transform>();
         private readonly Dictionary<int, Transform> _lootVisuals = new Dictionary<int, Transform>();
         private readonly HashSet<int> _stationaryLootVisuals = new HashSet<int>();
         private readonly Dictionary<int, Transform> _npcVisuals = new Dictionary<int, Transform>();
-        private readonly Dictionary<int, Transform> _npcBlowWarnings = new Dictionary<int, Transform>();
         private readonly Dictionary<Transform, Animator[]> _actorAnimations = new Dictionary<Transform, Animator[]>();
         private readonly Queue<KeyValuePair<int, NpcAction>> _pendingNpcActions = new Queue<KeyValuePair<int, NpcAction>>();
         private Animator[] _heroMeleeAnimations = new Animator[0];
-        private readonly StandingMeleeChain _meleeChain = new StandingMeleeChain();
-        private EntryWeaponGrip _chainGrip;
         private readonly Queue<int> _pendingSkills = new Queue<int>();
         private bool _pendingPickup;
         // Combat v2 (issue #127): dodge and flask are queued like skills; SCHUTZ is held by a finger, a mouse or key 3.
@@ -106,8 +97,6 @@ namespace AreArpg.UnityClient
             try { _journeyMaps=LoadJourneyMaps(); }
             catch (Exception e) when(e is FormatException || e is ArgumentException) { Debug.LogError("Journey map validation failed: "+e.Message); }
             CharacterProgression saved;
-            // An older player can continue its last compatible checkpoint without overwriting a regional visit.
-            _regionalSaveSlot = PlayerPrefs.HasKey(LegacyCharacterKey + "_regional_v1") || PlayerPrefs.HasKey(LegacyCharacterKey + "_regional_v1_backup");
             bool hadSave = !string.IsNullOrEmpty(PlayerPrefs.GetString(CharacterSaveKey, "")) ||
                 !string.IsNullOrEmpty(PlayerPrefs.GetString(CharacterBackupKey, ""));
             if (!TryLoadCharacter(out saved))
@@ -119,13 +108,8 @@ namespace AreArpg.UnityClient
             if(!_storageFault&&saved!=null)saved.Social.EnableForge();
             // Combat v2 (issue #127, owner 2026-11-23): new games start with it; an older save moves over once, explicitly.
             bool combatMoved = !_storageFault && saved != null && _entryProfile && saved.UseCombatV2() && hadSave;
-            _game = new ArenaSimulation(saved?.ResourceLandRoute?.VillageSeed ?? saved?.HealthCheckpointSeedOr(DemoSeed) ?? DemoSeed, saved,
+            _game = new ArenaSimulation(DemoSeed, saved,
                 saved != null ? saved.UnlockedCryptDepth : System.Numerics.BigInteger.One, InstalledEquipmentCatalog(), _journeyMaps);
-            if (!_storageFault && !_game.ResumeHealthCheckpoint())
-            {
-                _storageFault = true;
-                Debug.LogError("Combat health checkpoint does not match the loaded encounter.");
-            }
             if (!_storageFault) _game.Progression.Equipment.Enable(_game.Progression);
             _savedWeaponLevels = WeaponLevelSum(_game.Progression);
             if (_game.IsVillage)
@@ -155,19 +139,17 @@ namespace AreArpg.UnityClient
             saved = null;
             string primary = PlayerPrefs.GetString(CharacterSaveKey, "");
             string backup = PlayerPrefs.GetString(CharacterBackupKey, "");
-            if (!_regionalSaveSlot && string.IsNullOrEmpty(primary) && string.IsNullOrEmpty(backup))
+            if (string.IsNullOrEmpty(primary) && string.IsNullOrEmpty(backup))
             {
                 saved = _entryProfile ? CharacterProgression.CreateEntryProfile() : new CharacterProgression();
                 return true;
             }
-            if ((!_regionalSaveSlot || primary.StartsWith("AC23|", StringComparison.Ordinal)) &&
-                CharacterProgression.TryLoad(primary, _journeyMaps, out saved)) return true;
+            if (CharacterProgression.TryLoad(primary, _journeyMaps, out saved)) return true;
             // A failed journey checkpoint (AC20, also inside an AC21 weapon-skill wrapper) may only fall back to another
             // journey checkpoint that validates against the bound map catalog. An older backup would silently drop
             // journey progress and later overwrite it.
             bool journeyCheckpoint = CharacterProgression.MayHoldJourneyProgress(primary);
-            if ((!_regionalSaveSlot || backup.StartsWith("AC23|", StringComparison.Ordinal)) &&
-                (!journeyCheckpoint || CharacterProgression.MayHoldJourneyProgress(backup)) &&
+            if ((!journeyCheckpoint || CharacterProgression.MayHoldJourneyProgress(backup)) &&
                 CharacterProgression.TryLoad(backup, _journeyMaps, out saved)) return true;
             saved = null;
             return false;
@@ -202,40 +184,24 @@ namespace AreArpg.UnityClient
         private void SaveCharacter(CharacterProgression progress)
         {
             if (_storageFault || progress == null) return;
-            string next = _game != null && ReferenceEquals(progress, _game.Progression) ? _game.SaveHealthCheckpoint() : progress.SaveString();
-            WriteCharacterCheckpoint(progress, next);
-        }
-
-        private void WriteCharacterCheckpoint(CharacterProgression progress, string next)
-        {
-            if (next.StartsWith("AC23|", StringComparison.Ordinal)) _regionalSaveSlot = true;
+            if (_game != null && ReferenceEquals(progress,_game.Progression) && _game.ActiveResourceLand != null)
+                _game.ActiveResourceLand.RecordSkyAtCheckpoint();
+            _savedWeaponLevels = WeaponLevelSum(progress);
             string primary = PlayerPrefs.GetString(CharacterSaveKey, "");
-            string backup = PlayerPrefs.GetString(CharacterBackupKey, "");
-            bool rotate = CharacterProgression.TryLoad(primary, _journeyMaps, out _);
-            if (rotate)
+            CharacterProgression previous;
+            if (CharacterProgression.TryLoad(primary, _journeyMaps, out previous))
                 PlayerPrefs.SetString(CharacterBackupKey, primary);
+            string next = progress.SaveString();
             PlayerPrefs.SetString(CharacterSaveKey, next);
             PlayerPrefs.Save();
-            string persisted = PlayerPrefs.GetString(CharacterSaveKey, "");
-            if (!string.Equals(persisted, next, StringComparison.Ordinal) ||
-                !CharacterProgression.TryLoad(persisted, _journeyMaps, out var verified) ||
-                verified.StableHash != progress.StableHash)
+            CharacterProgression verified;
+            string readback = PlayerPrefs.GetString(CharacterSaveKey, "");
+            if (!string.Equals(next, readback, StringComparison.Ordinal) ||
+                !CharacterProgression.TryLoad(readback, _journeyMaps, out verified) || verified.StableHash != progress.StableHash)
             {
                 _storageFault = true;
-                // A later restart must not enter a destination that this transition failed to verify.
-                RestoreCheckpointSlot(CharacterSaveKey, primary);
-                if (rotate) RestoreCheckpointSlot(CharacterBackupKey, backup);
-                PlayerPrefs.Save();
                 Debug.LogError("ARPG character save readback failed; no further overwrites allowed.");
-                return;
             }
-            _savedWeaponLevels = WeaponLevelSum(progress);
-        }
-
-        private static void RestoreCheckpointSlot(string key, string checkpoint)
-        {
-            if (string.IsNullOrEmpty(checkpoint)) PlayerPrefs.DeleteKey(key);
-            else PlayerPrefs.SetString(key, checkpoint);
         }
 
         private void OnApplicationPause(bool paused)
@@ -261,7 +227,6 @@ namespace AreArpg.UnityClient
         /// <summary>Discard interrupted gestures without changing chosen zoom or character progression.</summary>
         private void ReleasePresentationTouches()
         {
-            _meleeChain.Clear();
             _movementTouch.Reset();
             _orbitMouseHeld = false;
             if (_cameraRig != null) _cameraRig.ClearTouches();
@@ -374,26 +339,20 @@ namespace AreArpg.UnityClient
             _cameraRig = _camera.GetComponent<ArenaCameraRig>();
             if (_cameraRig == null) _cameraRig = _camera.gameObject.AddComponent<ArenaCameraRig>();
             _cameraRig.Configure(_hero, _entryProfile);
+            RefreshOutdoorFog();
             InitializeAtmosphere();
+        }
+
+        private void RefreshOutdoorFog()
+        {
+            if (_cameraRig == null) return;
+            _cameraRig.OutdoorFogAllowed = WorldHorizonSite.IsOutdoors(_game);
         }
 
         /// <summary>Lighting is presentation only, with a warm village and readable cool vault.</summary>
         private void ApplyEntryLighting()
         {
-            if (_sun == null) return;
-            if (_game.ChapterId == 2)
-            {
-                _sun.color = new Color(1f, .52f, .31f);
-                _sun.intensity = 1.35f;
-                if (_entryProfile) _sun.shadows = LightShadows.Soft;
-                return;
-            }
-            if (!_entryProfile)
-            {
-                _sun.color = new Color(.65f, .76f, 1f);
-                _sun.intensity = 1.15f;
-                return;
-            }
+            if (!_entryProfile || _sun == null) return;
             bool warm = _game.IsVillage || _game.Progression.EntryAct == 5;
             _sun.color = warm ? new Color(1f, .91f, .76f) : new Color(.63f, .73f, 1f);
             _sun.intensity = _game.IsVillage ? 1.6f : _game.Progression.EntryAct >= 5 ? 1.2f : .9f;
@@ -418,10 +377,7 @@ namespace AreArpg.UnityClient
                         if (parameter.name == "Melee" && parameter.type == AnimatorControllerParameterType.Trigger)
                         { melee.Add(animator); break; }
                 _heroMeleeAnimations = melee.ToArray();
-                _chainGrip = null;
-                foreach (var animator in _heroMeleeAnimations)
-                    if (EntryWeaponGrip.TryAttach(animator)) _chainGrip = animator.GetComponent<EntryWeaponGrip>();
-                if (_shieldVisual != null) _chainGrip?.FitShield(_shieldVisual);
+                foreach (var animator in _heroMeleeAnimations) EntryWeaponGrip.TryAttach(animator);
             }
             RegisterFace(root);
         }
@@ -463,8 +419,63 @@ namespace AreArpg.UnityClient
         }
 
         /// <summary>Only changes projection. Core collision rules remain canonical and unchanged.</summary>
+        private void BuildRegionalCourt(RegionalCourt court)
+        {
+            var root=new GameObject(court.Name).transform;
+            _chapterScenery.Add(root);
+            if(PassiveArtVisuals.TryBind(root,"RegionWing"+court.Act)) {
+                if (court.Act == 7) LightTideChapel(root);
+                if(court.Act==5 || court.Act==6 || court.Act==7 || court.Act==9 || court.Act==11){
+                    var lamp=new GameObject("Regional firelight").AddComponent<Light>();
+                    lamp.transform.SetParent(root,false);
+                    lamp.transform.position=new Vector3(court.PropX(1),3.7f,court.PropZ(1)-1.4f);
+                    lamp.color=new Color(1f,.65f,.34f);lamp.range=court.HalfDepth*1.8f;
+                    lamp.intensity=4.5f;lamp.shadows=LightShadows.None;
+                }
+                return;
+            }
+            Color stone=new Color(.32f,.29f,.26f);
+            void Floor(int start,int end,float width) => ChapterShape(PrimitiveType.Cube,court.Name+" Boden",new Vector3((start+end)*.5f,-.08f,court.Centre),new Vector3(end-start,.16f,width),stone);
+            if (court.Act == 7) {
+                void ChapelFloor(float west, float east, float south, float north) =>
+                    ChapterShape(PrimitiveType.Cube, "Gezeitenkapelle Boden", new Vector3((west+east)/2,-.08f,(south+north)/2),
+                        new Vector3(east-west,.16f,north-south),stone);
+                ChapelFloor(RegionalCourt.ChapelDoorWest, RegionalCourt.ChapelDoorEast, court.Centre+court.HalfDepth, RegionalCourt.ChapelSouth);
+                ChapelFloor(RegionalCourt.ChapelWest, RegionalCourt.ChapelEast, RegionalCourt.ChapelSouth, RegionalCourt.ChapelNorth);
+            }
+            Floor(court.Threshold,court.Hall,5);
+            Floor(court.Hall,court.End,2*court.HalfDepth);
+            for(int i=0;i<2;i++)
+                ChapterShape(PrimitiveType.Cube,court.Name+" Sockel",new Vector3(court.PropX(i),1,court.PropZ(i)),new Vector3(court.PropWidth,2,court.PropDepth),stone);
+        }
+
+        private void LightTideChapel(Transform root)
+        {
+            var chapel = root.Find("Art_RegionWing7/Gezeitenkapelle");
+            if (chapel == null) return;
+            void Lamp(string name, Vector3 position, Color color, float range, float intensity)
+            {
+                var lamp = new GameObject(name).AddComponent<Light>();
+                lamp.transform.SetParent(chapel,false);
+                lamp.transform.localPosition = position;
+                lamp.type = LightType.Point;
+                lamp.shadows = LightShadows.None;
+                lamp.color = color; lamp.range = range; lamp.intensity = intensity;
+            }
+            var brazier = new Vector3(15.6f,1.7f,6.1f);
+            Lamp("Glut am Durchgang", brazier+Vector3.up*.6f, new Color(1f,.60f,.31f),14,9);
+            Lamp("Lichtspalt über dem Chor", new Vector3(21.3f,5.5f,20.2f), new Color(.65f,.85f,1f),18,12);
+            bool reduced = _atmosphere != null && _atmosphere.ReducedEffects;
+            var embers = Resources.Load<Material>(KilnKit+"Glutflug");
+            var dust = Resources.Load<Material>(KilnKit+"Ascheflug");
+            if (embers) KilnParticles(chapel,brazier,embers,reduced?1.5f:4,new Color(1,.58f,.25f),.035f,.09f,.35f,.7f,2);
+            if (dust) KilnParticles(chapel,new Vector3(24,1.2f,23.2f),dust,reduced?1:2.5f,new Color(.63f,.86f,.87f,.7f),.035f,.09f,.12f,.4f,3.5f);
+        }
+
         private void BuildChapterScenery()
         {
+            _worldSkyArea = int.MinValue; // Rebind replacement scenery even at the same saved tick.
+            RefreshOutdoorFog();
             ClearRegionalWorld();
             foreach (Transform part in _chapterScenery)
                 if (part != null) Destroy(part.gameObject);
@@ -472,12 +483,15 @@ namespace AreArpg.UnityClient
             _woodlandFallbackMaterial=null;
             _woodlandChunks.Clear(); _woodlandPortals.Clear();
             _campRationVisuals.Clear();
-            _worldPassage = null;
             _returnPassage = null;
             _investigationGate = _innerGate = _cryptWarning = _cryptDebris = null;
-            if (_game.ChapterId == 2) { BuildArenaScenery(); return; }
             // Inside a village house nothing of the village is shown: the room itself is put up with the village economy.
             if (_game.InsidePlace != VillagePlace.None) { BuildVillageRoomScenery(); return; }
+            if (!_game.InJourney && !_game.InDungeon && !_game.InKilnYard && !_game.InCourt) {
+                int act=_game.Progression.EntryAct;
+                var court=RegionalCourt.For(_game.ChapterId==2 && act==0 ? 11 : act);
+                if(court!=null) BuildRegionalCourt(court);
+            }
             // Aschenwacht brings its own distant slate ridge; the village's backdrop ring would cut through its walls.
             if (_entryProfile && _game.Progression.EntryAct >= 2 && _game.Progression.EntryAct <= 4)
                 _chapterScenery.Add(OutdoorBackdrop.Create(_game.Progression.EntryAct));
@@ -491,24 +505,17 @@ namespace AreArpg.UnityClient
             if (_game.Progression.EntryAct == 2) { BuildEntryVillageFallback(); return; }
             if (_game.InKilnYard) { BuildKilnFallback(); return; }
             if (_game.InCourt) { BuildCourtFallback(); return; }
-            BuildArenaScenery();
-        }
-
-        private void BuildArenaScenery()
-        {
-            bool ember = _game.ChapterId == 2;
             _worldPassage = ChapterShape(PrimitiveType.Cylinder, "ARE_World_Passage",
                 new Vector3(ArenaSimulation.PassageXmm / 1000f, 0.02f, ArenaSimulation.PassageZmm / 1000f),
                 new Vector3(3.6f, 0.02f, 3.6f), new Color(0.25f, 0.68f, 0.72f));
             _worldPassage.gameObject.SetActive(false);
-            if (!ember)
-            {
-                ChapterShape(PrimitiveType.Cube, "Passage_Arch", new Vector3(0f, 3.2f, 24f),
-                    new Vector3(5.2f, 0.55f, 0.65f), new Color(0.27f, 0.29f, 0.30f));
-                foreach (int side in new[] { -1, 1 })
-                    ChapterShape(PrimitiveType.Cube, "Passage_Stone", new Vector3(side * 2.6f, 1.5f, 24f),
-                        new Vector3(0.65f, 3f, 0.65f), new Color(0.27f, 0.29f, 0.30f));
-            }
+            ChapterShape(PrimitiveType.Cube, "Passage_Arch", new Vector3(0f, 3.2f, 24f),
+                new Vector3(5.2f, 0.55f, 0.65f), new Color(0.27f, 0.29f, 0.30f));
+            foreach (int side in new[] { -1, 1 })
+                ChapterShape(PrimitiveType.Cube, "Passage_Stone", new Vector3(side * 2.6f, 1.5f, 24f),
+                    new Vector3(0.65f, 3f, 0.65f), new Color(0.27f, 0.29f, 0.30f));
+
+            bool ember = _game.ChapterId == 2;
             if (_game.IsVillage) ChapterShape(PrimitiveType.Cube, "ARE_Camp_Supply", new Vector3(ArenaSimulation.CampXmm / 1000f, 0.4f, ArenaSimulation.CampZmm / 1000f),
                 new Vector3(1.1f, 0.8f, 0.8f), new Color(0.44f, 0.31f, 0.18f));
             if (_game.IsVillage)
@@ -526,6 +533,11 @@ namespace AreArpg.UnityClient
             RenderSettings.fogColor = ember ? new Color(0.21f, 0.07f, 0.055f) :
                 new Color(0.055f, 0.067f, 0.09f);
             RenderSettings.fogDensity = ember ? 0.022f : 0.014f;
+            if (_sun != null)
+            {
+                _sun.color = ember ? new Color(1f, 0.52f, 0.31f) : new Color(0.65f, 0.76f, 1f);
+                _sun.intensity = ember ? 1.35f : 1.15f;
+            }
 
             if (!ember)
             {
@@ -577,7 +589,7 @@ namespace AreArpg.UnityClient
                         new Color(1f, 0.31f, 0.09f));
                 }
             ChapterShape(PrimitiveType.Cylinder, "Ember_Rift_Boss_Dais",
-                new Vector3(0f, DaisCenterHeight, DaisZ), new Vector3(2f * DaisRadius, DaisHalfHeight, 2f * DaisRadius),
+                new Vector3(0f, 0.22f, 12f), new Vector3(4.5f, 0.33f, 4.5f),
                 new Color(0.38f, 0.15f, 0.13f));
             ChapterShape(PrimitiveType.Cube, "Ember_Rift_Gate",
                 new Vector3(0f, 3.2f, 24f), new Vector3(7f, 0.8f, 0.9f),
@@ -588,63 +600,6 @@ namespace AreArpg.UnityClient
             ChapterShape(PrimitiveType.Cube, "Ember_Rift_Gate_Right",
                 new Vector3(3.5f, 1.4f, 24f), new Vector3(0.85f, 3.6f, 0.85f),
                 new Color(0.24f, 0.20f, 0.19f));
-            BuildEmberRiftRim();
-        }
-
-        // The authored cylinder uses unit radius .5 and extends one unit above its centre.
-        private static float EmberSurfaceHeight(float x, float z)
-        {
-            float dz = z - DaisZ;
-            if (x * x + dz * dz <= DaisRadius * DaisRadius) return DaisCenterHeight + DaisHalfHeight;
-            return Mathf.Abs(x) <= 5f && Mathf.Abs(z) <= 26f ? -.04f : -.12f;
-        }
-
-        private void ProjectBossWarning(MonsterState warden)
-        {
-            if (warden == null)
-            {
-                if (_bossWarning != null && _bossWarning.gameObject.activeSelf) _bossWarning.gameObject.SetActive(false);
-                return;
-            }
-            const int segments = 64;
-            if (_bossWarning == null)
-            {
-                _bossWarning = new GameObject("Ember_Warden_Telegraph").AddComponent<LineRenderer>();
-                _bossWarning.loop = true;
-                _bossWarning.positionCount = segments;
-                _bossWarning.widthMultiplier = .18f;
-                _bossWarning.generateLightingData = true;
-                _bossWarning.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                _bossWarning.receiveShadows = false;
-                _bossWarningMaterial = Material(new Color(1f, .52f, .12f));
-                if (_bossWarningMaterial.HasProperty("_EmissionColor"))
-                {
-                    _bossWarningMaterial.EnableKeyword("_EMISSION");
-                    _bossWarningMaterial.SetColor("_EmissionColor", new Color(1f, .25f, .035f));
-                }
-                _bossWarning.sharedMaterial = _bossWarningMaterial;
-                _bossWarning.useWorldSpace = false;
-                _bossWarning.gameObject.SetActive(false);
-            }
-            Vector3 center = new Vector3(warden.Xmm * .001f, 0f, warden.Zmm * .001f);
-            if (_bossWarning.gameObject.activeSelf && _bossWarning.transform.position == center) return;
-            _bossWarning.transform.position = center;
-            float radius = ArenaSimulation.EmberPulseRadiusMm * .001f;
-            for (int i = 0; i < segments; i++)
-            {
-                float angle = 2f * Mathf.PI * i / segments;
-                float x = radius * Mathf.Cos(angle), z = radius * Mathf.Sin(angle);
-                _bossWarning.SetPosition(i, new Vector3(x, EmberSurfaceHeight(center.x + x, center.z + z) + .12f, z));
-            }
-            _bossWarning.gameObject.SetActive(true);
-        }
-
-        private void ClearBossWarning()
-        {
-            if (_bossWarning != null) Destroy(_bossWarning.gameObject);
-            if (_bossWarningMaterial != null) Destroy(_bossWarningMaterial);
-            _bossWarning = null;
-            _bossWarningMaterial = null;
         }
 
         /// <summary>
@@ -778,13 +733,14 @@ namespace AreArpg.UnityClient
             string key = _game.IsVillage ? "EntryVillageWorld" : _game.InKilnYard ? "EntryKilnWorld" : _game.InCourt ? "EntryCourtWorld" : "EntryCryptWorld";
             if (!PassiveArtVisuals.TryBind(root.transform, key)) { Destroy(root); return false; }
             _chapterScenery.Add(root.transform);
-            if (_game.InCourt) { AddCourtFireLights(root.transform); AddCourtAshPlain(root.transform); AddKilnSideGate(root.transform); }
+            if (_game.InCourt) { PlaceSerach(root.transform); AddCourtFireLights(root.transform); AddCourtAshPlain(root.transform); AddKilnSideGate(root.transform); }
             if (_game.InKilnYard) { AddCourtAshPlain(root.transform); AddKilnYard(root.transform); }
             if (_game.IsVillage)
             {
                 var floor = root.transform.Find("Art_EntryVillageWorld/Ground");
                 if (floor != null) WorldSurfacePresentation.DressVillageSoil(floor.GetComponent<MeshRenderer>());
                 CollectWalkSurfaces(root.transform);
+                MarketGoodsPresentation.Dress(root.transform);
             }
             else _walkSurfaces.Clear();
             var passage = new GameObject("ARE_World_Passage");
@@ -801,6 +757,21 @@ namespace AreArpg.UnityClient
             RenderSettings.ambientLight = _game.IsVillage || _game.InCourt || _game.InKilnYard ? new Color(0.47f, 0.48f, 0.5f) : new Color(0.26f, 0.30f, 0.36f);
             RenderSettings.fogColor = _game.IsVillage ? new Color(0.24f, 0.28f, 0.29f) : new Color(0.045f, 0.055f, 0.07f);
             RenderSettings.fogDensity = _game.IsVillage ? 0.007f : 0.012f;
+            if (key == "EntryCryptWorld")
+            {
+                // Reflected slate light keeps the ribs and the stair edges legible below the roof.
+                RenderSettings.ambientLight = new Color(.59f,.61f,.65f);
+                ApplyFlatWorldSkyProbe();
+                foreach (float z in new[]{-121f,-104f,-73f,-53f,-35f,0f,17f})
+                {
+                    var niche = new GameObject("Ossuary architectural light");
+                    niche.transform.SetParent(root.transform, false);
+                    niche.transform.localPosition = new Vector3(z < -40f ? 5f : -3f, 4f + ArenaSimulation.OssuaryHeightMm((long)(z*1000))*.001f, z);
+                    var lamp=niche.AddComponent<Light>();
+                    lamp.type=LightType.Point; lamp.range=23f; lamp.intensity=7f; lamp.shadows=LightShadows.None;
+                    lamp.color=z < -90f ? new Color(.40f,.69f,1f) : new Color(1f,.52f,.22f);
+                }
+            }
             if (!_game.IsVillage && !_game.InKilnYard)
                 foreach (int x in new[] { -7, 7 })
                     foreach (int z in new[] { -7, 7 })
@@ -824,6 +795,9 @@ namespace AreArpg.UnityClient
         /// <summary>Without the private sets: a plain floor under Aschenwacht's walkable area and the passage at the tower door.</summary>
         private void BuildCourtFallback()
         {
+            var pilgrimSite = new GameObject("Aschenwacht_Pilgerweg").transform;
+            _chapterScenery.Add(pilgrimSite);
+            PlaceSerach(pilgrimSite);
             ChapterShape(PrimitiveType.Cube, "Aschenwacht_FallbackFloor", new Vector3(0f, -.05f, 12f), new Vector3(86f, .1f, 120f), new Color(.30f, .30f, .32f));
             _worldPassage = ChapterShape(PrimitiveType.Cylinder, "ARE_World_Passage",
                 new Vector3(CourtLayout.ExitXmm / 1000f, .03f, CourtLayout.ExitZmm / 1000f), new Vector3(3.6f, .02f, 3.6f), new Color(.25f, .68f, .72f));
@@ -873,9 +847,21 @@ namespace AreArpg.UnityClient
             Transform root = Shape(primitive, "Enemy_" + monster.Id,
                 new Vector3(monster.Xmm / 1000f, scale.y * 0.6f, monster.Zmm / 1000f), scale, color);
             _monsterVisuals.Add(monster.Id, root);
-            if (!_entryProfile || !PassiveArtVisuals.TryBindGrounded(root, "EntryEnemy" + monster.Kind, 0f))
-                PassiveArtVisuals.TryBind(root, "Enemy" + monster.Kind);
-            BindRoleArt(root, monster.Role);
+            if (monster == _game.EntryAschenvogt && PassiveArtVisuals.TryBindGrounded(root, "Aschenvogt_II", 0f))
+            {
+                var rig = root.GetComponentInChildren<Animator>();
+                _vogtPresentation = rig.gameObject.AddComponent<AschenvogtPresentation>();
+                _vogtPresentation.Bind(rig);
+            }
+            else
+            {
+                if(!BindHumanWatch(root,monster))
+                {
+                    if (!_entryProfile || !PassiveArtVisuals.TryBindGrounded(root, "EntryEnemy" + monster.Kind, 0f))
+                        PassiveArtVisuals.TryBind(root, "Enemy" + monster.Kind);
+                    BindRoleArt(root, monster.Role);
+                }
+            }
             RegisterActorMotion(root);
             // The blockout crown marks the earlier stand-in only; a figure with clips of its own is the Ember Warden already.
             if (monster.Kind == 3 && EnemyClipsOf(monster.Id, root).Controllers.Length == 0)
@@ -911,46 +897,11 @@ namespace AreArpg.UnityClient
             if (npc != null) _pendingNpcActions.Enqueue(new KeyValuePair<int, NpcAction>(npc.Id, action));
         }
 
-        /// <summary>
-        /// Combat v2: a villager's announced blow is shown while the Core counts its warning ticks. He turns to the
-        /// player, and the ground his blow reaches is marked with the same red disc the bear and the Rattler use.
-        /// Presentation only: the Core alone decides whether the blow lands.
-        /// </summary>
-        private void ProjectVillagerWarning(NpcAgent npc, Transform visual, float x, float z)
-        {
-            _npcBlowWarnings.TryGetValue(npc.Id, out Transform disc);
-            if (npc.Memory.Health <= 0 || npc.WindupTicks <= 0)
-            {
-                if (disc != null && disc.gameObject.activeSelf) disc.gameObject.SetActive(false);
-                return;
-            }
-            var toPlayer = new Vector3((_game.PlayerXmm - npc.Xmm) / 1000f, 0f, (_game.PlayerZmm - npc.Zmm) / 1000f);
-            if (toPlayer.sqrMagnitude > .001f) visual.rotation = Quaternion.LookRotation(toPlayer);
-            if (disc == null)
-            {
-                float width = CombatV2Rules.EnemyImpactReachMm * .002f;
-                disc = Shape(PrimitiveType.Cylinder, "ARE_Villager_Blow_Warning_" + npc.Id, Vector3.zero,
-                    new Vector3(width, .012f, width), new Color(.9f, .12f, .06f));
-                _npcBlowWarnings[npc.Id] = disc;
-            }
-            disc.position = new Vector3(x, .04f + WalkSurfaceHeight(x, z), z);
-            if (!disc.gameObject.activeSelf) disc.gameObject.SetActive(true);
-        }
-
         /// <summary>Rebuild the three existing social actors from their Core identities and persistent memories.</summary>
         private void BuildNpcVisuals()
         {
             foreach (Transform visual in _npcVisuals.Values) if (visual != null) Destroy(visual.gameObject);
             _npcVisuals.Clear();
-            foreach (Transform warning in _npcBlowWarnings.Values)
-            {
-                if (warning == null) continue;
-                // Shape gave the disc a material of its own; it has no other owner and goes with the disc.
-                Renderer discRenderer = warning.GetComponent<Renderer>();
-                if (discRenderer != null && discRenderer.sharedMaterial != null) Destroy(discRenderer.sharedMaterial);
-                Destroy(warning.gameObject);
-            }
-            _npcBlowWarnings.Clear();
             // The original private NPC prefabs refer to a missing legacy controller GUID.
             // Reuse the existing imported, humanoid MoveMagnitude-capable controller solely for presentation.
             var sharedNpcLocomotion = _entryProfile
@@ -983,7 +934,6 @@ namespace AreArpg.UnityClient
             if (_game.CombatV2) _game.SetGuard(false); // any panel or scene that takes the input lowers the guard
             if (_game.GameOver)
             {
-                ResetWorldInteractions();
                 ReleasePresentationTouches();
                 for (int i = 0; i < Input.touchCount; i++)
                 {
@@ -1008,7 +958,6 @@ namespace AreArpg.UnityClient
             if (_villageBoardOpen && PollVillageBoardInput(layout)) return;
             if (_sitePanelOpen && PollVillageSiteInput(layout)) return;
             if (_orselPanelOpen && PollOrselInput(layout)) return;
-            if (PollWorldConversation(layout)) return;
             if (PollMenuInput()) return;
             if (PollRoadInput(layout)) { ReleasePresentationTouches(); return; }
             if (PollHungerInput(layout)) { ReleasePresentationTouches(); return; }
@@ -1051,14 +1000,6 @@ namespace AreArpg.UnityClient
                         nearNpc, campOpen, hasMastery, canTakeRation, canDonate)
                     : ArenaHudControl.None;
 
-                if (control == ArenaHudControl.None && touch.phase == TouchPhase.Began && insideSafeArea &&
-                    !layout.BlocksCameraGesture(guiPoint, false, nearNpc, campOpen, hasMastery, canTakeRation, canDonate) &&
-                    TryTapWorldTarget(touch.position, guiPoint))
-                {
-                    if (_worldConversation != null) break;
-                    continue;
-                }
-
                 if (_cameraRig != null)
                     _cameraRig.ObserveTouch(touch.fingerId, touch.phase, guiPoint,
                         insideSafeArea && !layout.BlocksCameraGesture(guiPoint, false,
@@ -1092,9 +1033,6 @@ namespace AreArpg.UnityClient
             {
                 ArenaHudControl clicked = layout.HitTest(layout.ToGuiTouch(Input.mousePosition), false,
                     nearNpc, campOpen, hasMastery, canTakeRation, canDonate);
-                if (clicked == ArenaHudControl.None &&
-                    !layout.BlocksCameraGesture(layout.ToGuiTouch(Input.mousePosition), false, nearNpc, campOpen, hasMastery, canTakeRation, canDonate))
-                    TryTapWorldTarget(Input.mousePosition, layout.ToGuiTouch(Input.mousePosition));
                 if (_game.CombatV2 && clicked == ArenaHudControl.Skill2) _guardMouse = true;
                 else if (clicked != ArenaHudControl.Move) RouteHudControl(clicked);
             }
@@ -1104,7 +1042,7 @@ namespace AreArpg.UnityClient
             // Release if the OS dropped the tracked finger without Ended/Canceled.
             if (_movementTouch.IsCaptured && !capturedFingerPresent) _movementTouch.Reset();
             if (_cameraRig != null) _cameraRig.EndTouchFrame();
-            if (MenuOpen || _worldConversation != null) { _game.SetMoveInput(0, 0); return; }
+            if (MenuOpen) { _game.SetMoveInput(0, 0); return; }
 
             if (_scriptedMove.HasValue) { x = _scriptedMove.Value.x; z = _scriptedMove.Value.z; }
             else CameraRelativeMove(ref x, ref z);
@@ -1182,13 +1120,12 @@ namespace AreArpg.UnityClient
             if(_game.InJourney)_game.RestartJourneyPlayer();
             else
             {
-                _game.RestartBorderlandPlayer();
                 _game.Progression.Road.RestartPlayer();
                 _game.Progression.Investigation.RestartPlayer();
                 _game.Progression.Woodland.RestartPlayer();
                 _game.PrepareVillagePlayerRestart();
             }
-            WriteCharacterCheckpoint(_game.Progression, _game.Progression.SaveString());
+            SaveCharacter();
             if (_storageFault) return;
             InstallNewRun(new ArenaSimulation(DemoSeed, _game.Progression, _game.CryptDepth, InstalledEquipmentCatalog(), _journeyMaps),
                 "Crypt restarted - character progression retained.");
@@ -1199,31 +1136,21 @@ namespace AreArpg.UnityClient
         {
             if (_storageFault || (_game.Progression.EntryAct < 2 && !_game.CryptCleared) || !_game.AtAnyPassage)
                 return;
-            if (_game.LootOnGround)
+            if (_game.PassageLootPending)
             {
                 _message = "Deine Beute liegt noch hier. Sichere sie vor dem Durchgang.";
                 return;
             }
-            if (_game.AtNordwechsel && !_game.NordwechselOpen)
-            {
-                _message = _game.HungerObjective;
-                return;
-            }
             ArenaSimulation next = _game.TryTraversePassage();
             if (next == null) return;
-            CommitPassage(next, next.InKilnYard ? KilnYard.Arrival : next.InCourt && _game.InKilnYard ? "Zurück im Vorhof von Aschenwacht." :
+            // Commit and read back the new checkpoint before changing the active world.
+            SaveCharacter(next.Progression);
+            if (_storageFault) return;
+            InstallNewRun(next, next.InKilnYard ? KilnYard.Arrival : next.InCourt && _game.InKilnYard ? "Zurück im Vorhof von Aschenwacht." :
                 next.InCourt ? CourtLore.Arrival :
                 next.Progression.HungerStage > 0 ? next.HungerObjective : next.Progression.EntryAct == 2 ?
                 "AKT II: Folge dem Dorfweg zu Ilyan, Mara und Dorn. Zwei Rationen fehlen." :
                 "Du betrittst " + next.ChapterName + ". Der Weg fuehrt tiefer.");
-        }
-
-        private void CommitPassage(ArenaSimulation next, string message)
-        {
-            // Commit and read back the new checkpoint before changing the active world.
-            SaveCharacter(next.Progression);
-            if (_storageFault) return;
-            InstallNewRun(next, message);
             _regionFade = 1f;
             float heroX = next.PlayerXmm / 1000f, heroZ = next.PlayerZmm / 1000f;
             _hero.position = new Vector3(heroX, 1.05f + GroundHeight(heroX, heroZ) + WalkSurfaceHeight(heroX, heroZ), heroZ);
@@ -1233,7 +1160,6 @@ namespace AreArpg.UnityClient
         /// <summary>Install an already-created Core world, discard queued old-world inputs and rebuild projections.</summary>
         private void InstallNewRun(ArenaSimulation next, string message)
         {
-            ResetWorldInteractions();
             _game = next;
             _actorAnimations.Clear();
             RegisterActorMotion(_hero);
@@ -1264,7 +1190,9 @@ namespace AreArpg.UnityClient
             _hungerJournalOpen = false;
             ReleasePresentationTouches();
             _accumulator = 0f;
-            ClearBossWarning();
+            if (_bossWarning != null) Destroy(_bossWarning.gameObject);
+            _bossWarning = null;
+            _bossWarningVisible = false;
             foreach (Transform t in _monsterVisuals.Values) if (t != null) Destroy(t.gameObject);
             foreach (Transform t in _lootVisuals.Values) if (t != null) Destroy(t.gameObject);
             _monsterVisuals.Clear();
@@ -1275,38 +1203,8 @@ namespace AreArpg.UnityClient
             _shownLevel = System.Numerics.BigInteger.MinusOne;
             foreach (MonsterState monster in _game.Monsters) SpawnMonster(monster);
             BuildNpcVisuals();
-            _message = message + " / " + DisplayChapterName(next);
+            _message = message + " / " + next.ChapterName;
             RebuildAtmosphere();
-            RefreshPostProcessing();
-        }
-
-        private void ProcessPickup(Func<bool> collect = null)
-        {
-            bool hadFieldPauldron = _game.Progression.Equipment.FieldPauldronOwned;
-            bool pickedUp = collect == null ? _game.TryCollectLoot() : collect();
-            _message = pickedUp ? PickupMessage() : "Keine Beute in Reichweite.";
-            if (!hadFieldPauldron && _game.Progression.Equipment.FieldPauldronOwned)
-            {
-                _message = "Feldschulter der Heilerin geborgen. Du kannst sie in der Tasche anlegen.";
-                _selectedItem = _game.Progression.Items.Count;
-                _inventoryPage = _selectedItem / InventoryPageSize;
-            }
-            if (pickedUp && _game.LastGearFind != RegionalRelic.None)
-            {
-                // Aschenwacht's rare gear and the Nachtvesper ride on ordinary loot (owner 2026-11-26).
-                var found = _game.LastGearFind;
-                _message = "Unter der Beute: " + RegionalRelics.Name(found) + "! Anlegen kannst du es in der Tasche.";
-                int index = OwnedRegionalRelics().IndexOf(found);
-                _selectedItem = _game.Progression.Items.Count + (_game.Progression.Equipment.FieldPauldronOwned ? 1 : 0) + index;
-                _inventoryPage = _selectedItem / InventoryPageSize;
-            }
-            if (collect == null && !pickedUp && _game.CanClaimRegionalRelic)
-            {
-                var regional = TakeRegionalRelic();
-                pickedUp = regional.Accepted;
-                _message = regional.Text;
-            }
-            if (pickedUp) SaveCharacter();
         }
 
         /// <summary>Consume ordered player requests on the established 100-ms tick, then interpolate presentation.</summary>
@@ -1319,18 +1217,12 @@ namespace AreArpg.UnityClient
             _regionFade = Mathf.Max(0f, _regionFade - Time.deltaTime / 0.75f);
             PollInputs();
             // The modal menu pauses the deterministic simulation; no ticks accumulate while it is open.
-            if (SimulationPaused) _meleeChain.Clear();
             if (!SimulationPaused) _accumulator += Mathf.Min(Time.deltaTime, 0.25f);
             int steps = 0;
             while (!SimulationPaused && _accumulator >= TickSeconds && steps < CatchUpLimit)
             {
                 _accumulator -= TickSeconds;
                 steps++;
-                var worldInteraction = _pendingWorldInteraction;
-                _pendingWorldInteraction = null;
-                var previousWorld = _game;
-                worldInteraction?.Invoke();
-                if (_storageFault || _game != previousWorld) break;
                 ProcessCompanionAction();
                 if (_storageFault) break;
                 ProcessVillageGift();
@@ -1354,6 +1246,7 @@ namespace AreArpg.UnityClient
                         boundId != null ? AuthoredHungerBinding.Execute(_game, boundId) : _game.ActOnHunger(action);
                     _pendingHungerAction = -1;
                     _message = PresentedStoryResult(action, story);
+                    if (action == HungerAction.SpeakToSerach && story.Accepted) GreetAtCourt();
                     _atmosphere.AcceptedSpeech(story);
                     if (story.Accepted) SaveCharacter();
                     if (_storageFault) break;
@@ -1394,14 +1287,9 @@ namespace AreArpg.UnityClient
                     _message = spent ? "Meisterschaft verteilt: " + MasteryName(path) : "Keine Meisterschaftspunkte frei.";
                     if (spent) SaveCharacter();
                 }
-                bool moving = _moveWorldX != 0 || _moveWorldZ != 0;
-                _meleeChain.Observe(_game, moving || _pendingDodge || _pendingHeal || _pendingFlask);
-                int followUp = _meleeChain.TakeReady(_game);
-                while (followUp >= 0 || _pendingSkills.Count > 0)
+                while (_pendingSkills.Count > 0)
                 {
-                    int slot = followUp >= 0 ? followUp : _pendingSkills.Dequeue();
-                    followUp = -1;
-                    if (_meleeChain.Buffer(_game, slot)) continue;
+                    int slot = _pendingSkills.Dequeue();
                     System.Numerics.BigInteger previousRank = _game.Progression.PracticeLevel(slot);
                     SkillResult outcome = _game.ActivateSkill(slot);
                     _atmosphere.Skill(outcome, slot, _game);
@@ -1416,7 +1304,7 @@ namespace AreArpg.UnityClient
                 {
                     _pendingDodge = false;
                     if (_game.StartDodge(_moveWorldX, _moveWorldZ)) PresentDodge();
-                    else _message = _game.Stamina < _game.DodgeStaminaCost ? "Zu erschöpft zum Ausweichen." : "Erst die laufende Bewegung beenden.";
+                    else _message = _game.Stamina < CombatV2Rules.Dodge.Stamina ? "Zu erschöpft zum Ausweichen." : "Erst die laufende Bewegung beenden.";
                 }
                 if (_pendingFlask)
                 {
@@ -1433,8 +1321,32 @@ namespace AreArpg.UnityClient
                 }
                 if (_pendingPickup)
                 {
+                    bool hadFieldPauldron = _game.Progression.Equipment.FieldPauldronOwned;
+                    bool pickedUp = _game.TryCollectLoot();
+                    _message = pickedUp ? PickupMessage() : "Keine Beute in Reichweite.";
+                    if (!hadFieldPauldron && _game.Progression.Equipment.FieldPauldronOwned)
+                    {
+                        _message = "Feldschulter der Heilerin geborgen. Du kannst sie in der Tasche anlegen.";
+                        _selectedItem = _game.Progression.Items.Count;
+                        _inventoryPage = _selectedItem / InventoryPageSize;
+                    }
+                    if (pickedUp && _game.LastGearFind != RegionalRelic.None)
+                    {
+                        // Aschenwacht's rare gear and the Nachtvesper ride on ordinary loot (owner 2026-11-26).
+                        var found = _game.LastGearFind;
+                        _message = "Unter der Beute: " + RegionalRelics.Name(found) + "! Anlegen kannst du es in der Tasche.";
+                        int index = OwnedRegionalRelics().IndexOf(found);
+                        _selectedItem = _game.Progression.Items.Count + (_game.Progression.Equipment.FieldPauldronOwned ? 1 : 0) + index;
+                        _inventoryPage = _selectedItem / InventoryPageSize;
+                    }
+                    if (!pickedUp && _game.CanClaimRegionalRelic)
+                    {
+                        var regional = TakeRegionalRelic();
+                        pickedUp = regional.Accepted;
+                        _message = regional.Text;
+                    }
+                    if (pickedUp) SaveCharacter();
                     _pendingPickup = false;
-                    ProcessPickup();
                 }
                 long oldX = _game.PlayerXmm, oldZ = _game.PlayerZmm; int oldHealth = _game.PlayerHealth;
                 int potionsBefore = _game.Progression.Crafting.PotionCount(PotionType.Heal), blockedBefore = _game.BlockedAttacks;
@@ -1460,8 +1372,6 @@ namespace AreArpg.UnityClient
             UpdateRattlerPresentation();
             UpdateVillageEconomy(SimulationPaused ? 0f : Time.deltaTime);
             UpdatePresentation(Mathf.Clamp01(_accumulator / TickSeconds));
-            RefreshWorldTargets(CurrentHudLayout());
-            UpdateWorldCamera();
             UpdateHud();
             UpdateMenu();
         }
@@ -1487,8 +1397,6 @@ namespace AreArpg.UnityClient
             UpdateHeroClips();
             foreach (var rig in _heroMeleeAnimations)
                 HcapHeroProjection.Bind(rig)?.Project(_game, alpha, SimulationPaused);
-            if (_chainGrip != null)
-                _chainGrip.ProjectChain(_game, alpha, _moveWorldX != 0 || _moveWorldZ != 0, SimulationPaused);
             for (int index = 0; index < _campRationVisuals.Count; index++)
             {
                 Transform ration = _campRationVisuals[index];
@@ -1508,7 +1416,6 @@ namespace AreArpg.UnityClient
                     var direction=new Vector3((_game.PlayerXmm-npc.Xmm)/1000f,0f,(_game.PlayerZmm-npc.Zmm)/1000f);
                     if(direction.sqrMagnitude>.001f)visual.rotation=Quaternion.LookRotation(direction);
                 }
-                ProjectVillagerWarning(npc, visual, npcX, npcZ);
                 if (_sceneActive && npc.Memory.Health > 0 && _hero != null)
                 {
                     // During the paused arrival scene everyone stands still and listens to the conversation at the hero.
@@ -1524,15 +1431,11 @@ namespace AreArpg.UnityClient
             UpdateWoodlandPresentation();
             UpdateEquipmentPresentation();
             if (_worldPassage != null)
-            {
-                int act = _game.Progression.EntryAct;
-                bool open = (act >= 2 ? _game.HungerForwardOpen : _game.CryptCleared) && !_game.LootOnGround;
-                _worldPassage.gameObject.SetActive(act == 3 || open);
-            }
-            if ((_game.Progression.EntryAct < 2 || _game.InNordwechselRift) && _game.CryptCleared && !_passageAnnounced)
+                _worldPassage.gameObject.SetActive((_game.Progression.EntryAct >= 2 ? _game.HungerForwardOpen : _game.CryptCleared) && !_game.PassageLootPending);
+            if (_game.Progression.EntryAct < 2 && !_game.Progression.InCourt && _game.CryptCleared && !_passageAnnounced)
             {
                 _passageAnnounced = true;
-                _message = !_game.LootOnGround ? "Ein Luftzug streicht durch den Nordbogen. Folge dem Weg." :
+                _message = !_game.PassageLootPending ? "Ein Luftzug streicht durch den Nordbogen. Folge dem Weg." :
                     "Die Krypta wird still. Sichere deine Beute; der Nordbogen fuehrt weiter.";
             }
             if (_hero != null)
@@ -1544,12 +1447,26 @@ namespace AreArpg.UnityClient
                 HoldTargetFacing();
             }
             UpdateHeroCameraContext();
-            MonsterState windingWarden = null;
             foreach (MonsterState enemy in _game.Monsters)
             {
-                // Only the pulse gets the pulse ring. The warden's swing between two pulses shows like any other swing.
-                if (_game.PulseAnnounced(enemy))
-                    windingWarden = enemy;
+                // The warning ring is presentation of real BossWindupTicks, not client-owned damage.
+                if (enemy.Kind == 3 && enemy.BossWindupTicks > 0)
+                {
+                    if (!_bossWarningVisible)
+                    {
+                        if (_bossWarning == null)
+                            _bossWarning = Shape(PrimitiveType.Cylinder, "Ember_Warden_Telegraph",
+                                new Vector3(enemy.Xmm / 1000f, 0.025f, enemy.Zmm / 1000f),
+                                new Vector3(8f, 0.015f, 8f), new Color(0.95f, 0.12f, 0.05f));
+                        _bossWarningVisible = true;
+                    }
+                    if (_bossWarning != null)
+                    {
+                        _bossWarning.gameObject.SetActive(true);
+                        _bossWarning.position = new Vector3(enemy.Xmm / 1000f, 0.025f, enemy.Zmm / 1000f);
+                    }
+                }
+                else if (_bossWarning != null) _bossWarning.gameObject.SetActive(false);
                 Transform visual;
                 if (!_monsterVisuals.TryGetValue(enemy.Id, out visual) || visual == null) continue;
                 if (enemy.IsDead)
@@ -1565,10 +1482,10 @@ namespace AreArpg.UnityClient
                     visual.position = new Vector3(x, visual.localScale.y * 0.6f + GroundHeight(x,z), z);
                     AnimateActor(visual, enemy.Xmm - enemy.PreviousXmm, enemy.Zmm - enemy.PreviousZmm);
                     ApplyHitReaction(enemy.Id, visual);
-                    UpdateEnemyClips(enemy, visual);
+                    if (enemy == _game.EntryAschenvogt && _vogtPresentation) _vogtPresentation.Project(enemy, _game, visual);
+                    else UpdateEnemyClips(enemy, visual);
                 }
             }
-            ProjectBossWarning(windingWarden);
             UpdateLootPresentation();
             foreach (LootState item in _game.GroundLoot)
             {
@@ -1624,7 +1541,6 @@ namespace AreArpg.UnityClient
         public static string DisplayChapterName(ArenaSimulation game)
         {
             if (game == null) throw new ArgumentNullException(nameof(game));
-            if (game.InNordwechselRift) return "Glutklamm";
             // In a house of the village the Core names the room; out in the village the display keeps its short name.
             return game.IsVillage && game.InsidePlace == VillagePlace.None ? "Die Aschengrenze" : game.ChapterName;
         }
@@ -1651,7 +1567,6 @@ namespace AreArpg.UnityClient
             GUI.skin = AshenGuiSkin();
             try
             {
-                if (DrawWorldConversation(layout)) return;
                 if (_villageBoardOpen && DrawVillageBoard(layout)) return;
                 if (_sitePanelOpen && DrawVillageSite(layout)) return;
                 if (_orselPanelOpen && DrawOrselPanel(layout)) return;
@@ -1663,7 +1578,6 @@ namespace AreArpg.UnityClient
                 if (DrawVillageSite(layout)) return;
                 if (DrawOrselPanel(layout)) return;
                 DrawVillageDoorHint(layout);
-                DrawWorldTargets();
                 DrawSpeechSubtitle(layout);
             }
             finally

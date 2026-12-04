@@ -65,11 +65,6 @@ namespace AreArpg.UnityClient
                 }
             }
             // One visible action per executed ability, even when two abilities resolve in the same tick.
-            int stage = _meleeChain.Accept(_game, slot, _moveWorldX != 0 || _moveWorldZ != 0);
-            if (stage >= 0 && _chainGrip != null) _chainGrip.BeginChain(_game, stage);
-            if (stage >= 0)
-                foreach (var rig in _heroMeleeAnimations)
-                    HcapHeroProjection.Bind(rig)?.Accept(_game.ActionSequence, stage);
             _heroActions.Enqueue(slot == 2 ? "Guard" : slot == 3 ? "Cast" : "Melee");
             PumpHeroActions();
         }
@@ -123,24 +118,10 @@ namespace AreArpg.UnityClient
             }
         }
 
-        /// <summary>Project the Core's accepted attack direction after movement facing; legacy keeps its finite hold.</summary>
+        /// <summary>Keep the hero turned to the accepted target while its action plays, after movement facing was applied.</summary>
         private void HoldTargetFacing()
         {
-            if (_hero == null) return;
-            if (_game != null && _game.CombatV2)
-            {
-                if (!_game.GameOver &&
-                    (_game.ActionKind == CombatActionKind.Strike ||
-                     _game.ActionKind == CombatActionKind.HeavyStrike ||
-                     _game.ActionKind == CombatActionKind.Ruin))
-                {
-                    var facing = new Vector3(_game.FacingXbp, 0f, _game.FacingZbp);
-                    if (facing.sqrMagnitude > .0001f)
-                        _hero.rotation = Quaternion.LookRotation(facing);
-                }
-                return;
-            }
-            if (Time.time < _faceTargetUntil && _faceTarget.sqrMagnitude > .0001f)
+            if (_hero != null && Time.time < _faceTargetUntil && _faceTarget.sqrMagnitude > .0001f)
                 _hero.rotation = Quaternion.LookRotation(_faceTarget);
         }
 

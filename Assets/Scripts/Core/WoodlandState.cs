@@ -47,7 +47,7 @@ namespace AreArpg.Core
             var pendingShoulder = Loot.Find(l => l.HasFieldPauldron);
             return string.Join(";",new[] {pendingShoulder == null ? "1" : "2",Seed.ToString(CultureInfo.InvariantCulture),Run.ToString(CultureInfo.InvariantCulture),Tick.ToString(CultureInfo.InvariantCulture),NeedsNewRun?"1":"0",HasRun?"1":"0",ReachedAschenzoll?"1":"0",((int)Choice).ToString(CultureInfo.InvariantCulture),CubsInspected?"1":"0",CubsReported?"1":"0",ProtectionOrganized?"1":"0",ArmorCrafted?"1":"0",
                 Numbers(SavedAct,SavedX,SavedZ,SavedHealth,SavedResource,SavedCooldowns[0],SavedCooldowns[1],SavedCooldowns[2],SavedCooldowns[3],Rng0,Rng1),
-                string.Join("/",Monsters.Select(m=>Numbers(m.Xmm,m.Zmm,m.Health,m.SavedCooldown,m.LootGranted?1:0))),
+                string.Join("/",Monsters.Select(m=>Numbers(m.Xmm,m.Zmm,m.Health,m.AttackCooldownTicks,m.LootGranted?1:0))),
                 string.Join("/",Loot.Select(l=>Numbers(l.Id,l.Xmm,l.Zmm,l.WeaponBonus)+","+(l.Item==null?"-":l.Item.Token()))),OpenChests.ToString(CultureInfo.InvariantCulture)}) +
                 (pendingShoulder == null ? "" : ";" + pendingShoulder.Id.ToString(CultureInfo.InvariantCulture));
         }
@@ -61,19 +61,21 @@ namespace AreArpg.Core
                 !BigInteger.TryParse(f[2],NumberStyles.None,CultureInfo.InvariantCulture,out var run)||run<1||run.ToString(CultureInfo.InvariantCulture)!=f[2]) return false;
             for(int i=4;i<=11;i++) if(!N(f[i],0,i==7?2:1,out _)) return false;
             var w=new WoodlandState(seed) { Active=true,Run=run,Tick=tick,NeedsNewRun=f[4]=="1",HasRun=f[5]=="1",ReachedAschenzoll=f[6]=="1",Choice=(CubChoice)int.Parse(f[7],CultureInfo.InvariantCulture),CubsInspected=f[8]=="1",CubsReported=f[9]=="1",ProtectionOrganized=f[10]=="1",ArmorCrafted=f[11]=="1" };
-            bool pastForest = act == 10 || act == CharacterProgression.NordwechselAct;
-            if((act>=8&&(!w.HasRun||(!pastForest&&w.NeedsNewRun)))||(!w.HasRun&&(w.NeedsNewRun||run!=1||tick!=0||w.ReachedAschenzoll||w.CubsInspected))||
-                (w.Choice!=CubChoice.Undecided&&!w.CubsInspected)||(w.CubsReported&&w.Choice!=CubChoice.Spared)||(w.ProtectionOrganized&&!w.CubsReported)||(w.ArmorCrafted&&w.Choice!=CubChoice.Skinned)||(pastForest&&!w.ReachedAschenzoll)) return false;
+            if((act>=8&&(!w.HasRun||(act!=10&&w.NeedsNewRun)))||(!w.HasRun&&(w.NeedsNewRun||run!=1||tick!=0||w.ReachedAschenzoll||w.CubsInspected))||
+                (w.Choice!=CubChoice.Undecided&&!w.CubsInspected)||(w.CubsReported&&w.Choice!=CubChoice.Spared)||(w.ProtectionOrganized&&!w.CubsReported)||(w.ArmorCrafted&&w.Choice!=CubChoice.Skinned)||(act==10&&!w.ReachedAschenzoll)) return false;
             var c=f[12].Split(','); if(c.Length!=11) return false; var v=new long[9];
-            for(int i=0;i<9;i++) if(!N(c[i],i==1||i==2?-53000:0,i==1||i==2?53000:i==0?10:i==3?int.MaxValue:i==4?100:300,out v[i])) return false;
+            for(int i=0;i<9;i++){
+                long coordinateBound=act==10 && v[0]==10 ? FjordRoute.SaveBoundMm : 53000;
+                if(!N(c[i],i==1||i==2?-coordinateBound:0,i==1||i==2?coordinateBound:i==0?10:i==3?int.MaxValue:i==4?100:300,out v[i]))return false;
+            }
             if(!U(c[9],out w.Rng0)||!U(c[10],out w.Rng1)||(v[0]!=0&&(v[0]!=act||act<8||(w.Rng0|w.Rng1)==0||!ArenaSimulation.CanStandInWoodland(act,w.Layout,v[1],v[2])))) return false;
             w.SavedAct=(int)v[0];w.SavedX=v[1];w.SavedZ=v[2];w.SavedHealth=(int)v[3];w.SavedResource=(int)v[4];for(int i=0;i<4;i++)w.SavedCooldowns[i]=(int)v[5+i];
             if(!N(f[15],0,15,out var open)||(open&~w.Layout.ChestMask)!=0) return false;w.OpenChests=(int)open;
             var ms=f[13].Split('/'); if(ms.Length!=w.Monsters.Length) return false;
             for(int i=0;i<ms.Length;i++)
             {
-                var m=w.Monsters[i];var n=ms[i].Split(',');if(n.Length!=5||!N(n[0],-41000,41000,out var x)||!N(n[1],-53000,53000,out var z)||!w.Layout.CanStand(x,z)||!N(n[2],0,m.MaxHealth,out var hp)||!N(n[3],0,MonsterState.SavedCompanionTarget+MonsterState.LongestSavedCooldown,out var cd)||(n[4]!=(hp==0?"1":"0"))) return false;
-                m.Xmm=m.PreviousXmm=x;m.Zmm=m.PreviousZmm=z;m.Health=(int)hp;if(!m.TryReadSavedCooldown((long)cd))return false;m.LootGranted=hp==0;
+                var m=w.Monsters[i];var n=ms[i].Split(',');if(n.Length!=5||!N(n[0],-41000,41000,out var x)||!N(n[1],-53000,53000,out var z)||!w.Layout.CanStand(x,z)||!N(n[2],0,m.MaxHealth,out var hp)||!N(n[3],0,17,out var cd)||(n[4]!=(hp==0?"1":"0"))) return false;
+                m.Xmm=m.PreviousXmm=x;m.Zmm=m.PreviousZmm=z;m.Health=(int)hp;m.AttackCooldownTicks=(int)cd;m.LootGranted=hp==0;
             }
             var ids=new HashSet<int>();var ordinals=new HashSet<BigInteger>(collected.Select(i=>i.KillOrdinal).Concat(dungeonLoot.Where(l=>l.Item!=null).Select(l=>l.Item.KillOrdinal)));
             if(f[14].Length>0)foreach(var drop in f[14].Split('/'))

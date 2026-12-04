@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "id": "EVD-ac891acdfe2bbf39",
+  "run_id": "ASHEN-105",
+  "task_id": "QC-001",
+  "command_id": "sdlc_test",
+  "executable": "dotnet",
+  "args": [
+    "run",
+    "--project",
+    "Tests/CoreVerification/CoreVerification.csproj",
+    "--configuration",
+    "Release"
+  ],
+  "cwd": ".",
+  "started_at": "2026-12-03T22:50:12.895Z",
+  "completed_at": "2026-12-03T22:50:23.925Z",
+  "exit_code": 0,
+  "result_status": "passed",
+  "evidence_path": "evidence/commands/EVD-ac891acdfe2bbf39/evidence.json",
+  "stdout_path": "evidence/commands/EVD-ac891acdfe2bbf39/stdout.txt",
+  "stderr_path": "evidence/commands/EVD-ac891acdfe2bbf39/stderr.txt"
+}

@@ -5,11 +5,15 @@ using System.Security.Cryptography;
 namespace AreArpg.Core
 {
     /// <summary>A bounded excursion using the authored Wildwood heights in integer millimetres.</summary>
-    public sealed class ResourceLandExpedition
+    public sealed partial class ResourceLandExpedition
     {
         public const long EntranceXmm = 20000, EntranceZmm = 0;
         public const long MansionApproachXmm = 447723, MansionApproachZmm = 549880;
         private const long PassageRadiusMm = 2600, ForecourtRadiusMm = 14000;
+        private const long MansionRootXmm = 452968, MansionRootZmm = 559225;
+        private const long MansionDoorXmm = 455414, MansionDoorZmm = 558705;
+        private const long MansionCos10000 = 9781, MansionSin10000 = 2079;
+        private const long MansionCorridorRadiusMm = 1200;
         private const int EastEdgeMm = 649740, NorthEdgeMm = 599760;
         private const int Columns = 417, Rows = 385;
         private readonly int[] _x = new int[Columns], _z = new int[Rows];
@@ -22,7 +26,72 @@ namespace AreArpg.Core
         public long ReturnXmm => _spawnX;
         public long ReturnZmm => _spawnZ;
         public bool InMansion { get; private set; }
+        public ulong SkyTicks { get; private set; }
+
+        public void AdvanceSkyTick()
+        {
+            if (_village == null) return;
+            SkyTicks = WorldSkyClock.PhaseTicks(SkyTicks + 1);
+        }
+
+        // A quiet sky tick is visible immediately. The next existing save point captures the phase once,
+        // along with the actual route, so the primary slot and its backup are never rotated by idle frames.
+        public void RecordSkyAtCheckpoint() => Remember();
         public bool AtMansionApproach => Within(Xmm, Zmm, MansionApproachXmm, MansionApproachZmm);
+        public bool CanReceiveMansionCandle => _village != null && !InMansion && AtMansionApproach &&
+            !_village.Progression.MansionCandleReceived && Within(Xmm, Zmm, 446923, 550680, 1700);
+        public bool CanPlaceMansionCandle => _village != null && InMansion &&
+            _village.Progression.MansionCandleReceived && !_village.Progression.MansionCandlePlaced &&
+            Within(Xmm, Zmm, 456393, 562634, 1200);
+
+        public bool AtMansionTraveler => _village != null && InMansion && Within(Xmm, Zmm, 459873, 574552, 1600);
+        public bool CanHearMansionTraveler => AtMansionTraveler && _village.Progression.MansionCandlePlaced &&
+            !_village.Progression.MansionTravelerHeard;
+        public bool CanTakeMansionBowl => _village != null && InMansion && _village.Progression.MansionTravelerHeard &&
+            !_village.Progression.MansionBowlTaken && Within(Xmm, Zmm, 460300, 575580, 1700);
+
+        // The acquired open book on the reading table at the back of the west library.
+        public const int MansionGuestBookXmm = 451373, MansionGuestBookZmm = 599047;
+        public bool AtMansionGuestBook => _village != null && UnderMansionRoof &&
+            Within(Xmm, Zmm, MansionGuestBookXmm, MansionGuestBookZmm, 1500);
+        public bool CanInspectMansionGuestBook => AtMansionGuestBook && ActiveEncounterIndex < 0 &&
+            _village.Progression.MansionBowlTaken && !_village.Progression.MansionGuestBookMatched;
+
+        public bool TryInspectMansionGuestBook()
+        {
+            if (!CanInspectMansionGuestBook) return false;
+            _village.Progression.MarkMansionGuestBookMatched();
+            return true;
+        }
+
+        public bool TryHearMansionTraveler()
+        {
+            if (!CanHearMansionTraveler) return false;
+            _village.Progression.MarkMansionTravelerHeard();
+            return true;
+        }
+
+        public bool TryTakeMansionBowl()
+        {
+            if (!CanTakeMansionBowl) return false;
+            _village.Progression.MarkMansionBowlTaken();
+            return true;
+        }
+
+        public bool TryReceiveMansionCandle()
+        {
+            if (!CanReceiveMansionCandle) return false;
+            _village.Progression.MarkMansionCandleReceived();
+            return true;
+        }
+
+        public bool TryPlaceMansionCandle()
+        {
+            if (!CanPlaceMansionCandle) return false;
+            _village.Progression.MarkMansionCandlePlaced();
+            return true;
+        }
+
         private readonly int _spawnX, _spawnZ;
 
         public long Xmm { get; private set; }
@@ -69,15 +138,49 @@ namespace AreArpg.Core
 
         public bool CanStand(long x, long z) => ValidPosition(x, z, InMansion);
 
+        // The Mansion route also contains the approach outside the front door. The imported hall faces local +Z.
+        public bool UnderMansionRoof => InMansion && MansionPassage(Xmm, Zmm) &&
+            (Xmm - MansionRootXmm) * MansionSin10000 + (Zmm - MansionRootZmm) * MansionCos10000 >= 0;
+
+        private static bool MansionPassage(long x, long z)
+        {
+            long dx = x - MansionRootXmm, dz = z - MansionRootZmm;
+            long localX = (dx * MansionCos10000 - dz * MansionSin10000) / 10000;
+            long localZ = (dx * MansionSin10000 + dz * MansionCos10000) / 10000;
+            if (localX >= 400 && localX <= 4600 && localZ >= -300 && localZ <= 25500) return true;
+            if (localX >= 400 && localX <= 11800 && localZ >= 18500 && localZ <= 25500) return true;
+            if (localX >= 400 && localX <= 11800 && localZ >= 25500 && localZ <= 37500) return true;
+            if (localX >= -9000 && localX <= 400 && localZ >= 33000 && localZ <= 39000) return true;
+            if (localX >= -11000 && localX <= -9000 && localZ >= 34000 && localZ <= 35000) return true;
+            if (localX >= -22000 && localX <= -11000 && localZ >= 33000 && localZ <= 39000) return true;
+            if (localX >= -24000 && localX <= -22000 && localZ >= 34000 && localZ <= 35000) return true;
+            if (localX >= -35000 && localX <= -24000 && localZ >= 33000 && localZ <= 39000) return true;
+            if (localX >= -37000 && localX <= -35000 && localZ >= 33000 && localZ <= 35000) return true;
+            if (localX >= -46000 && localX <= -37000 && localZ >= 32000 && localZ <= 39000) return true;
+
+            long segmentX = MansionDoorXmm - MansionApproachXmm;
+            long segmentZ = MansionDoorZmm - MansionApproachZmm;
+            long pointX = x - MansionApproachXmm;
+            long pointZ = z - MansionApproachZmm;
+            long lengthSquared = segmentX * segmentX + segmentZ * segmentZ;
+            long projection = pointX * segmentX + pointZ * segmentZ;
+            if (projection < 0 || projection > lengthSquared) return false;
+            long cross = pointX * segmentZ - pointZ * segmentX;
+            return cross * cross <= MansionCorridorRadiusMm * MansionCorridorRadiusMm * lengthSquared;
+        }
+
         internal static bool ValidPosition(long x, long z, bool mansion)
         {
             if (x < ArenaSimulation.PlayerRadiusMm || x > EastEdgeMm - ArenaSimulation.PlayerRadiusMm ||
                 z < ArenaSimulation.PlayerRadiusMm || z > NorthEdgeMm - ArenaSimulation.PlayerRadiusMm ||
-                (mansion && !Within(x, z, MansionApproachXmm, MansionApproachZmm, ForecourtRadiusMm))) return false;
+                (mansion && !Within(x, z, MansionApproachXmm, MansionApproachZmm, ForecourtRadiusMm) &&
+                    !MansionPassage(x, z))) return false;
             foreach (var b in Buildings)
             {
                 long dx = x - b.X, dz = z - b.Z;
-                if (dx * dx + dz * dz < (long)b.Radius * b.Radius) return false;
+                if (dx * dx + dz * dz < (long)b.Radius * b.Radius &&
+                    !(mansion && b.X == MansionRootXmm && b.Z == MansionRootZmm && MansionPassage(x, z)))
+                    return false;
             }
             return true;
         }
@@ -94,6 +197,7 @@ namespace AreArpg.Core
                 Xmm = state.Xmm;
                 Zmm = state.Zmm;
                 InMansion = state.InMansion;
+                SkyTicks = state.SkyTicks;
             }
             else if (!CanDepart(game)) return false;
             _village = game;
@@ -106,12 +210,12 @@ namespace AreArpg.Core
         {
             if (_village != null)
                 _village.Progression.ResourceLandRoute = new ResourceLandRouteState(InMansion, (int)Xmm, (int)Zmm,
-                    _village.ResourceLandWorldSeed, _village.CurrentTick, (int)_village.PlayerXmm, (int)_village.PlayerZmm);
+                    _village.ResourceLandWorldSeed, _village.CurrentTick, (int)_village.PlayerXmm, (int)_village.PlayerZmm, SkyTicks);
         }
 
         public bool TrySetMansion(bool enter)
         {
-            if (_village == null || !AtMansionApproach || InMansion == enter) return false;
+            if (_village == null || !AtMansionApproach || InMansion == enter || ActiveEncounterIndex >= 0) return false;
             InMansion = enter;
             Remember();
             return true;
@@ -119,9 +223,12 @@ namespace AreArpg.Core
 
         public bool TryReturn()
         {
-            if (_village == null || InMansion || !AtReturn) return false;
+            if (_village == null || InMansion || !AtReturn || ActiveEncounterIndex >= 0) return false;
+            if (Fight != null) _village.ReturnFromWildwood(Fight.HeroHealth);
+            _village.Progression.WildwoodFight = null;
             _village.Progression.ResourceLandRoute = null;
             _village.ActiveResourceLand = null;
+            SkyTicks = 0;
             _village = null;
             return true;
         }
@@ -170,7 +277,11 @@ namespace AreArpg.Core
         }
 
         /// <summary>Advance exactly one game tick with the usual normalized directional input.</summary>
-        public void Step(long xbp, long zbp, long moveSpeedBp) => TryMove(xbp, zbp, moveSpeedBp);
+        public void Step(long xbp, long zbp, long moveSpeedBp)
+        {
+            MoveEncounterPlayer(xbp, zbp, moveSpeedBp, false);
+            StepEncounters(false, false);
+        }
 
         public bool TryMove(long xbp, long zbp, long moveSpeedBp)
         {

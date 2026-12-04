@@ -13,7 +13,7 @@ namespace AshenCrypt.WorldForge.EditorTools
     /// Source scanning happens only when requested; import notifications update known paths.
     /// Neither import nor suggestions commit world content.
     /// </summary>
-    public sealed class WFAssetIntakeWindow : EditorWindow
+    public sealed partial class WFAssetIntakeWindow : EditorWindow
     {
         private sealed class Entry
         {
@@ -28,7 +28,6 @@ namespace AshenCrypt.WorldForge.EditorTools
         [SerializeField] private DefaultAsset selectedFolder;
         [SerializeField] private string search = "";
         [SerializeField] private bool blenderOpen;
-        private bool blenderAshVariant;
         [SerializeField] private string blenderJob = "";
         private Task<string> blenderSubmit;
         private WFBlenderJobState blenderState;
@@ -57,6 +56,8 @@ namespace AshenCrypt.WorldForge.EditorTools
         {
             if (active == this) active = null;
             changedPaths.Clear();
+            StopCloudRequest();
+            ClearCloudPreview();
         }
 
         public static void QueueChanged(IEnumerable<string> paths)
@@ -69,7 +70,10 @@ namespace AshenCrypt.WorldForge.EditorTools
                      path.EndsWith(".obj", StringComparison.OrdinalIgnoreCase) ||
                      path.EndsWith(".glb", StringComparison.OrdinalIgnoreCase) ||
                      path.EndsWith(".gltf", StringComparison.OrdinalIgnoreCase)))
+                {
                     active.changedPaths.Add(path);
+                    active.cloudModelMeasurements.Remove(path);
+                }
         }
 
         private bool InScope(string path)
@@ -80,6 +84,7 @@ namespace AshenCrypt.WorldForge.EditorTools
 
         private void Update()
         {
+            UpdateCloudCatalog();
             if (blenderSubmit != null && blenderSubmit.IsCompleted)
             {
                 var completed = blenderSubmit;
@@ -233,18 +238,12 @@ namespace AshenCrypt.WorldForge.EditorTools
             if (!blenderOpen) return;
             using (new EditorGUI.DisabledScope(blenderSubmit != null))
             {
-                blenderAshVariant = EditorGUILayout.ToggleLeft("Asche-Materialvariante mit eigenem Lizenzbeleg", blenderAshVariant);
                 if (GUILayout.Button(blenderSubmit == null ? "Datei für FBX-, GLB- und glTF-Export auswählen" :
                     "Quelldatei wird an den Dienst übergeben …"))
                 {
                     string path = EditorUtility.OpenFilePanelWithFilters("Gepackte .blend oder eigenständige .fbx/.glb auswählen",
                         "", new[] {"Blender, FBX, GLB", "blend,fbx,glb"});
-                    if (!string.IsNullOrEmpty(path))
-                    {
-                        string evidence = blenderAshVariant ? EditorUtility.OpenFilePanel("Lokalen Lizenzbeleg auswählen", "", "") : null;
-                        if (!blenderAshVariant || !string.IsNullOrEmpty(evidence))
-                            blenderSubmit = Task.Run(() => WFBlenderIntake.Submit(path, evidence));
-                    }
+                    if (!string.IsNullOrEmpty(path)) blenderSubmit = Task.Run(() => WFBlenderIntake.Submit(path));
                 }
                 string id = EditorGUILayout.TextField("Auftrags-ID", blenderJob).Trim();
                 if (id != blenderJob) SelectBlenderJob(id);
@@ -302,6 +301,7 @@ namespace AshenCrypt.WorldForge.EditorTools
         {
             EditorGUILayout.LabelField("World Forge – Asset-Eingang", EditorStyles.boldLabel);
             DrawBlender();
+            DrawCloudCatalog();
             EditorGUILayout.HelpBox("Nur Freigabe nach Vorschau. Figuren, Effekte und geschützte Pakete bleiben gesperrt. " +
                                     "Keine automatischen Platzierungen, keine zweite Spielautorität.", MessageType.Info);
             biome = (BiomeProfile)EditorGUILayout.ObjectField("BiomeProfile", biome, typeof(BiomeProfile), false);
@@ -359,8 +359,13 @@ namespace AshenCrypt.WorldForge.EditorTools
                 selected.verdict.size.ToString("F2") +
                 " m | Freihalteradius: " + selected.verdict.clearanceRadius.ToString("F2") + " m",
                 selected.verdict.kind == WFAssetIntakeKind.Protected ? MessageType.Warning : MessageType.Info);
-            Texture image = AssetPreview.GetAssetPreview(selected.source);
-            if (image == null) image = AssetPreview.GetMiniThumbnail(selected.source);
+            Texture image = null;
+            if (!selected.path.StartsWith(CloudAssetRoot + "/", StringComparison.Ordinal) ||
+                selected.verdict.kind != WFAssetIntakeKind.Protected)
+            {
+                image = AssetPreview.GetAssetPreview(selected.source);
+                if (image == null) image = AssetPreview.GetMiniThumbnail(selected.source);
+            }
             if (image != null) GUILayout.Label(image, GUILayout.Width(100), GUILayout.Height(90));
             if (IsApproved(selected.guid)) EditorGUILayout.LabelField("Bereits bestätigt", EditorStyles.boldLabel);
             if (IsRejected(selected.guid))

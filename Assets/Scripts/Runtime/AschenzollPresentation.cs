@@ -41,14 +41,16 @@ namespace AreArpg.UnityClient
         private void BuildFreightScenery()
         {
             _chapterScenery.Add(OutdoorBackdrop.Create(10));
+            BuildFjordScenery();
             var verge=ChapterShape(PrimitiveType.Cube,"Aschenzoll_ForestVerge",new Vector3(0,-.32f,0),new Vector3(57,.3f,57),new Color(.23f,.27f,.2f));
             FreightGroundMaterial(verge,"OutdoorGround",new Vector2(14,14));
             var vegetation=new GameObject("Aschenzoll_TreeLine").transform;_chapterScenery.Add(vegetation);
             var sceneryRng=new DeterministicRng(17010);
             for(int side=-1;side<=1;side+=2)for(int i=0;i<4;i++)
             {
-                PlantWoodland(vegetation,i%2==0?"WoodlandTreeA":"WoodlandTreeB",side*(21+i%2*3),-17+i*12,6.5f+i%3,sceneryRng);
-                PlantWoodland(vegetation,"WoodlandShrub",side*18,-13+i*10,1.1f,sceneryRng);
+                if(side<0 && i==1)continue; // Leave the ferry access clear.
+                PlantWoodland(vegetation,i%2==0?"WoodlandTreeA":"WoodlandTreeB",(side>0?47:side*21)+side*(i%2*3),-17+i*12,6.5f+i%3,sceneryRng);
+                PlantWoodland(vegetation,"WoodlandShrub",(side>0?46:side*18),-13+i*10,1.1f,sceneryRng);
             }
             _freightCart=new GameObject("Aschenzoll_EmptyFreightCart").transform;_chapterScenery.Add(_freightCart);
             var wood=new Color(.34f,.24f,.15f);var iron=new Color(.25f,.28f,.3f);
@@ -83,7 +85,6 @@ namespace AreArpg.UnityClient
             FreightSign("Freight_DeskSign","Frachtpult",new Vector3(-5,1.2f,-1));
             FreightSign("Freight_CageSign","Rückfracht 17",new Vector3(17.5f,1.2f,-4));
             FreightSign("Freight_UpperSign","Obere Rampe",new Vector3(17.5f,1.2f,16.5f));
-            BuildNordbogen();
             UpdateFreightPresentation();
         }
         private static void FreightGroundMaterial(Transform floor,string key,Vector2 tiling)
@@ -101,6 +102,7 @@ namespace AreArpg.UnityClient
         }
         private void UpdateFreightPresentation()
         {
+            RefreshFjordRooms();
             if(!_game.InAschenzoll || _freightCart==null)return;
             var f=_game.Progression.Freight;
             _freightCart.position=new Vector3(FreightState.CargoX/1000f,0,f.CargoZ/1000f);

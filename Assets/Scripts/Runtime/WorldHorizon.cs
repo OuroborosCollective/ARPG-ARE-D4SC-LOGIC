@@ -91,7 +91,8 @@ namespace AreArpg.UnityClient
             var asset = ((ResourceRequest)operation).asset as TextAsset;
             try
             {
-                if (this != null && _loading == _wanted)
+                if (this != null && _arena != null && _arena.isActiveAndEnabled &&
+                    _loading == _wanted && _loading == WorldHorizonSite.For(_arena.Simulation))
                 {
                     if (asset != null)
                     {
@@ -166,7 +167,7 @@ namespace AreArpg.UnityClient
             var mesh = _filter.sharedMesh;
             _filter.sharedMesh = null;
             Destroy(mesh);
-            SetGenericRidges(true);
+            SetGenericRidges(WorldHorizonSite.IsOutdoors(_arena != null ? _arena.Simulation : null));
         }
 
         private void SetGenericRidges(bool visible)

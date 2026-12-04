@@ -61,7 +61,7 @@ namespace AreArpg.UnityClient
                     ChapterShape(PrimitiveType.Cube, "RattlerDen_Floor", new Vector3(x, -.06f, z), new Vector3(6, .12f, 6), new Color(.27f, .30f, .27f), "AshStoneFloor");
             for (int side = -1; side <= 1; side += 2)
                 for (int z = -24; z <= 18; z += 6)
-                    ChapterShape(PrimitiveType.Cube, "RattlerDen_Wall", new Vector3(side * 12.5f, 1.5f, z), new Vector3(1, 3, 6), new Color(.25f, .29f, .27f), "AshStoneWall");
+                    if(side<0 || z!=-6) ChapterShape(PrimitiveType.Cube, "RattlerDen_Wall", new Vector3(side * 12.5f, 1.5f, z), new Vector3(1, 3, 6), new Color(.25f, .29f, .27f), "AshStoneWall");
             for (int x = -9; x <= 9; x += 6)
                 ChapterShape(PrimitiveType.Cube, "RattlerDen_NorthWall", new Vector3(x, 1.5f, 21), new Vector3(6, 3, 1), new Color(.25f, .29f, .27f), "AshStoneWall");
             ChapterShape(PrimitiveType.Cylinder, "RattlerDen_FeedingTrace", new Vector3(0, .02f, 8), new Vector3(2, .01f, 2), new Color(.23f, .10f, .08f));

@@ -18,6 +18,11 @@ namespace AreArpg.Core
         public int Rations { get; }
         public BigInteger KillOrdinal { get; }
 
+        internal bool WasDroppedBy(int enemyId,int kind)
+        {
+            var fields=_context.Split(',');
+            return fields[4]==enemyId.ToString(CultureInfo.InvariantCulture) && fields[5]==kind.ToString(CultureInfo.InvariantCulture);
+        }
         internal SupplyBag(string context, int flags, int coins, int rations, BigInteger killOrdinal)
         { _context = context; _flags = flags; Coins = coins; Rations = rations; KillOrdinal = killOrdinal; }
 
@@ -176,10 +181,10 @@ namespace AreArpg.Core
     public sealed partial class ArenaSimulation
     {
         /// <summary>The supply bags lying in this area (loot revision 2).</summary>
-        public IReadOnlyList<SupplyDrop> GroundSupplies { get { return Progression.Supplies.Ground; } }
+        public IReadOnlyList<SupplyDrop> GroundSupplies { get { return ActiveSupplies; } }
 
         /// <summary>Weapons or bags still lie on the ground: the ways out of the area stay closed until they are taken.</summary>
-        public bool LootOnGround { get { return GroundLoot.Count != 0 || Progression.Supplies.Ground.Count != 0; } }
+        public bool LootOnGround { get { return GroundLoot.Count != 0 || ActiveSupplies.Count != 0; } }
 
         /// <summary>The bag the last <see cref="TryCollectLoot"/> took, or null; presentation only.</summary>
         public SupplyBag LastSupply { get; private set; }
@@ -211,27 +216,24 @@ namespace AreArpg.Core
         private void DropSupply(ulong seed, BigInteger depth, int enemyId, int kind, int flags, long x, long z)
         {
             SupplyBag bag = _lootCatalog.Supply(seed, depth, CurrentTick, enemyId, kind, Progression.LootOrdinal, flags);
-            if (bag != null) Progression.Supplies.Add(bag, x, z);
+            if (bag == null) return;
+            if (WorldWatchPost.Find(enemyId)!=null) AddWatchSupply(enemyId,bag,x,z);
+            else Progression.Supplies.Add(bag, x, z);
         }
 
         /// <summary>Take the first bag within reach: its coins and rations reach the character exactly once.</summary>
         private bool TryCollectSupply()
         {
-            IReadOnlyList<SupplyDrop> ground = Progression.Supplies.Ground;
+            IReadOnlyList<SupplyDrop> ground = ActiveSupplies;
             for (int i = 0; i < ground.Count; i++)
             {
                 if (DistanceSquared(PlayerXmm, PlayerZmm, ground[i].Xmm, ground[i].Zmm) > FixedMath.Square(PickupRadiusMm)) continue;
-                return CollectSupply(i);
+                LastSupply = TakeActiveSupply(i);
+                Progression.Social.TakeSupplies(LastSupply.Coins, LastSupply.Rations);
+                SaveWoodlandPlayer();
+                return true;
             }
             return false;
-        }
-
-        private bool CollectSupply(int index)
-        {
-            LastSupply = Progression.Supplies.TakeAt(index);
-            Progression.Social.TakeSupplies(LastSupply.Coins, LastSupply.Rations);
-            SaveWoodlandPlayer();
-            return true;
         }
 
         private void MixSupplies(ref ulong h)

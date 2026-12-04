@@ -10,7 +10,8 @@
       "Core- und Replay-Verifikation",
       "NPC/Quest/World Design",
       "Android QA/Release-Gates",
-      "Asset- und Plugin-Integrationspruefung"
+      "Asset- und Plugin-Integrationspruefung",
+      "Arelogic-Assetkatalog und gezielter Unity-Import"
     ],
     "category": "Developer Tools",
     "composerIcon": "./assets/logo.svg",
@@ -24,5 +25,5 @@
   "keywords": [],
   "name": "ashen-crypt-director-studio",
   "skills": "./skills",
-  "version": "1.3.1"
+  "version": "1.4.0"
 }

@@ -27,12 +27,12 @@ namespace AreArpg.PlayMode.Tests
             Assert.AreEqual(ArenaRuntime.VillageLightBudget, lights.Length, "Exactly the budgeted torch lights exist");
             foreach (var light in lights)
             {
-                Assert.IsFalse(light.enabled, "Torches are unlit in daylight");
+                Assert.IsTrue(light.enabled, "Village torches are alight from the first step outdoors");
                 Assert.AreEqual(LightShadows.None, light.shadows, "Torch lights never cast mobile shadows");
                 Assert.AreEqual(LightType.Point, light.type);
             }
             foreach (var part in root.GetComponentsInChildren<Collider>(true)) Assert.Fail("Torch art must stay passive: " + part.name);
-            yield return Capture("village-light-islands-day.png");
+            yield return Capture("village-light-islands-moonrise.png");
 
             var forge = Game.Progression.Social.Forge;
             Assert.IsNotNull(forge);
@@ -59,7 +59,7 @@ namespace AreArpg.PlayMode.Tests
 
                 counter.SetValue(forge, 3600UL);
                 refresh.Invoke(_runtime, null);
-                yield return Capture("village-light-islands-dusk.png");
+                yield return Capture("village-light-islands-rising.png");
 
                 // The reduced-effects preference halves the dynamic light cost.
                 var atmosphere = _runtime.GetComponentInChildren<AshenAtmosphere>();

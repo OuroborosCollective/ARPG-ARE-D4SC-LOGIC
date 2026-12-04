@@ -1,0 +1,337 @@
+using System;
+using System.Globalization;
+
+namespace AreArpg.Core
+{
+    public sealed class WildwoodEncounter
+    {
+        public readonly string Name, Art;
+        public readonly int HomeX, HomeZ, Kind, MaxHealth, Damage, Coins, Rations, Experience, AlertMm;
+        public readonly bool Mansion;
+
+        internal WildwoodEncounter(string name, string art, int x, int z, int kind, int hp, int damage,
+            int coins, int rations, int xp, bool mansion = false)
+        {
+            Name = name; Art = art; HomeX = x; HomeZ = z; Kind = kind; MaxHealth = hp; Damage = damage;
+            Coins = coins; Rations = rations; Experience = xp; Mansion = mansion; AlertMm = mansion ? 3600 : 6500;
+        }
+    }
+
+    [Flags]
+    public enum WildwoodCombatEvent
+    {
+        None = 0, Spotted = 1, Swing = 2, Dodge = 4, HurtGuard = 8, HurtHero = 16, Reward = 32, Routed = 64, Retreated = 128
+    }
+
+    public sealed partial class ResourceLandExpedition
+    {
+        // Guard posts sit on walkable branches of the pinned height field. The short leash keeps patrols out of settlements and dialogue.
+        internal static readonly WildwoodEncounter[] Watch = {
+            new WildwoodEncounter("Aschstreuner", "EntryEnemy0", 26423, 316620, 0, 320, 95, 4, 1, 110),
+            new WildwoodEncounter("Grabenplünderer", "EntryEnemy1", 37583, 431320, 1, 390, 118, 6, 1, 155),
+            new WildwoodEncounter("Wurzelwächter", "EntryEnemy2", 115083, 478440, 2, 440, 136, 8, 1, 210),
+            new WildwoodEncounter("Köhlerwache", "EntryEnemy1", 235983, 521840, 1, 530, 150, 8, 2, 230),
+            new WildwoodEncounter("Moorhenker", "EntryEnemy2", 328363, 552840, 2, 615, 172, 10, 2, 290),
+            new WildwoodEncounter("Hüter der Seitenkammer", "EntryEnemy1", 467829, 576717, 1, 630, 185, 12, 1, 330, true)
+        };
+        // A streamed-out projection can be rebound without paying, healing, resetting its watch or taking the village exit.
+        public bool SuspendForSceneReload(ArenaSimulation owner)
+        {
+            if (owner == null || !ReferenceEquals(_village, owner) || !ReferenceEquals(owner.ActiveResourceLand, this)) return false;
+            Remember(); owner.ActiveResourceLand = null; _village = null; return true;
+        }
+
+        public int EncounterCount => Watch.Length;
+        public WildwoodEncounter EncounterAt(int i) => Watch[i];
+        private WildwoodFightState Fight => _village?.Progression.WildwoodFight;
+        public int ActiveEncounterIndex => Fight?.Active ?? -1;
+        public int ExpeditionHealth => Fight?.HeroHealth ?? _village?.PlayerHealth ?? 0;
+        public int ExpeditionStamina => Fight?.Stamina ?? CombatV2Rules.StaminaMax;
+        public int EncounterWindup => Fight?.Windup ?? 0;
+        public int EncounterHealth(int i) => Fight?.Health[i] ?? Watch[i].MaxHealth;
+        public int EncounterX(int i) => ActiveEncounterIndex == i ? Fight.X : Watch[i].HomeX;
+        public int EncounterZ(int i) => ActiveEncounterIndex == i ? Fight.Z : Watch[i].HomeZ;
+        public long EncounterHeight(int i) => HeightAt(EncounterX(i), EncounterZ(i));
+
+        public int NearestEncounter()
+        {
+            int best = -1; long bestSquared = long.MaxValue;
+            for (int i = 0; i < Watch.Length; i++)
+            {
+                var w = Watch[i];
+                if (w.Mansion != InMansion || EncounterHealth(i) == 0) continue;
+                long dx = Xmm - EncounterX(i), dz = Zmm - EncounterZ(i);
+                long d = dx * dx + dz * dz;
+                if (d < bestSquared) { best = i; bestSquared = d; }
+            }
+            return best;
+        }
+
+        private bool Sheltered(long x, long z) => Within(x, z, _spawnX, _spawnZ, 6000) ||
+            Within(x, z, MansionApproachXmm, MansionApproachZmm, 6500) ||
+            Within(x, z, 446923, 550680, 3300) || Within(x, z, 456393, 562634, 3200) ||
+            Within(x, z, 459873, 574552, 3000) || Within(x, z, 460300, 575580, 3000);
+
+        private bool GuardSight(long fromX, long fromZ, long toX, long toZ)
+        {
+            long dx = toX - fromX, dz = toZ - fromZ;
+            int steps = (int)(Math.Max(Math.Abs(dx), Math.Abs(dz)) / 250) + 1;
+            for (int i = 1; i <= steps; i++)
+                if (!CanStand(fromX + dx * i / steps, fromZ + dz * i / steps)) return false;
+            return true;
+        }
+
+        private void Approach(WildwoodFightState s)
+        {
+            long dx = Xmm - s.X, dz = Zmm - s.Z;
+            long length = FixedMath.IntegerSqrt(dx * dx + dz * dz);
+            if (length <= 1350) return;
+            int step = Watch[s.Active].Mansion ? 240 : 320;
+            long tx = s.X + dx * step / length, tz = s.Z + dz * step / length;
+            if (!CanStand(tx, tz) || Sheltered(tx, tz)) return;
+            if (Math.Abs(HeightAt((int)tx, (int)tz) - HeightAt(s.X, s.Z)) * 100 > step * 40 + 200) return;
+            s.X = (int)tx; s.Z = (int)tz;
+        }
+
+        // The normal stick still steers during action recovery. The roll owns its burst, so stick and roll never move twice.
+        public bool MoveEncounterPlayer(long x, long z, long speedBp, bool requestDodge)
+        {
+            var s = Fight;
+            if (s != null && s.Active >= 0)
+            {
+                if (s.Action == 2 || (requestDodge && s.Action == 0 && s.Stamina >= CombatV2Rules.Dodge.Stamina))
+                {
+                    if (s.ActionAge < CombatV2Rules.Dodge.Startup + CombatV2Rules.Dodge.Active) return false;
+                    speedBp = speedBp * CombatV2Rules.SlowSteeringBp / 10000;
+                }
+                else if (s.Action == 1)
+                    speedBp = speedBp * CombatV2Rules.SlowSteeringBp / 10000;
+            }
+            return TryMove(x, z, speedBp);
+        }
+
+        private void AimRoll(WildwoodFightState s, long x, long z)
+        {
+            x = FixedMath.Clamp(x, -10000, 10000); z = FixedMath.Clamp(z, -10000, 10000);
+            if (x * x + z * z < 40000) { x = Xmm - s.X; z = Zmm - s.Z; }
+            if (x == 0 && z == 0) z = 10000;
+            // Sub-millimetre separation can otherwise round the length of a small diagonal vector to one axis unit.
+            x *= 1000; z *= 1000;
+            long length = FixedMath.IntegerSqrt(x * x + z * z);
+            s.RollX = (int)(x * 10000 / length); s.RollZ = (int)(z * 10000 / length);
+        }
+
+        private void MoveRoll(WildwoodFightState s)
+        {
+            if (s.RollX == 0 && s.RollZ == 0) AimRoll(s, 0, 0); // a checkpoint written by the earlier stationary-roll revision
+            long dx = s.RollX * CombatV2Rules.DodgeSpeedMmPerTick / 10000L;
+            long dz = s.RollZ * CombatV2Rules.DodgeSpeedMmPerTick / 10000L;
+            if (!TryStep(dx, dz) && dz != 0 && !TryStep(dx, 0) && dx != 0) TryStep(0, dz);
+        }
+
+        /// <summary>One expedition tick. Its player, terrain, targets and character rewards all belong to the bound route.</summary>
+        public WildwoodCombatEvent StepEncounters(bool strike, bool dodge, long steerX = 0, long steerZ = 0)
+        {
+            if (_village == null) return WildwoodCombatEvent.None;
+            var s = Fight;
+            var events = WildwoodCombatEvent.None;
+            if (s == null || s.Active < 0)
+            {
+                if (Sheltered(Xmm, Zmm)) return events;
+                int next = NearestEncounter();
+                if (next < 0) return events;
+                var w = Watch[next];
+                if (!Within(Xmm, Zmm, w.HomeX, w.HomeZ, w.AlertMm) || !GuardSight(w.HomeX, w.HomeZ, Xmm, Zmm)) return events;
+                if (s == null)
+                {
+                    s = new WildwoodFightState(_village.PlayerHealth, _village.ResourceLandWorldSeed ^ _village.CurrentTick ^ 0x57494C44574F4F44UL);
+                    _village.Progression.WildwoodFight = s;
+                }
+                s.Active = next; s.X = w.HomeX; s.Z = w.HomeZ;
+                events |= WildwoodCombatEvent.Spotted;
+            }
+            var guard = Watch[s.Active];
+            // Breaking sight or reaching the edge cancels a committed blow. Wounds and earned supplies survive retreat.
+            if (guard.Mansion != InMansion || Sheltered(Xmm, Zmm) ||
+                !Within(Xmm, Zmm, guard.HomeX, guard.HomeZ, guard.AlertMm + (guard.Mansion ? 600 : 1800)) ||
+                !GuardSight(s.X, s.Z, Xmm, Zmm))
+            {
+                s.Release(); return events | WildwoodCombatEvent.Retreated;
+            }
+            var timing = CombatV2Rules.Primary(_village.Progression.Equipment.Weapon?.Definition);
+            if (s.Action == 0)
+            {
+                if (dodge && s.Stamina >= CombatV2Rules.Dodge.Stamina)
+                {
+                    s.Begin(2, CombatV2Rules.Dodge.Stamina); AimRoll(s, steerX, steerZ); events |= WildwoodCombatEvent.Dodge;
+                }
+                else if (strike && s.Stamina >= timing.Stamina) { s.Begin(1, timing.Stamina); events |= WildwoodCombatEvent.Swing; }
+            }
+            if (s.RegenDelay > 0) s.RegenDelay--;
+            else s.Stamina = Math.Min(CombatV2Rules.StaminaMax, s.Stamina + CombatV2Rules.StaminaRegenPerTick);
+            bool evading = false;
+            if (s.Action != 0)
+            {
+                s.ActionAge++;
+                var t = s.Action == 1 ? timing : CombatV2Rules.Dodge;
+                if (s.Action == 1 && s.ActionAge == t.Startup + 1 && Within(Xmm, Zmm, s.X, s.Z, _village.AttackRange(0)))
+                {
+                    events |= HitWatch(s, guard);
+                    if (s.Health[s.Active] == 0) { s.Release(); return events; }
+                }
+                evading = s.Action == 2 && s.ActionAge > t.Startup && s.ActionAge <= t.Startup + t.Active;
+                if (evading) MoveRoll(s);
+                if (s.ActionAge >= t.Total) { s.Action = s.ActionAge = s.RollX = s.RollZ = 0; }
+            }
+            if (s.Windup > 0)
+            {
+                if (--s.Windup == 0)
+                {
+                    s.Cooldown = CombatV2Rules.EnemyRecoveryTicks(MonsterRole.None, guard.Kind);
+                    if (!evading && Within(Xmm, Zmm, s.X, s.Z, CombatV2Rules.EnemyImpactReachMm) &&
+                        Within(Xmm, Zmm, s.AimX, s.AimZ, 1400))
+                    {
+                        s.HeroHealth = Math.Max(0, s.HeroHealth - _village.DamageAfterProtection(guard.Damage));
+                        events |= WildwoodCombatEvent.HurtHero;
+                        if (s.HeroHealth == 0)
+                        {
+                            s.Release(); s.HeroHealth = Math.Max(1, _village.MaxPlayerHealth / 2);
+                            Xmm = _spawnX; Zmm = _spawnZ; InMansion = false; Remember();
+                            return events | WildwoodCombatEvent.Routed;
+                        }
+                    }
+                    s.AimX = s.AimZ = 0;
+                }
+            }
+            else
+            {
+                if (s.Cooldown > 0) s.Cooldown--;
+                Approach(s);
+                if (s.Cooldown == 0 && Within(Xmm, Zmm, s.X, s.Z, CombatV2Rules.EnemyImpactReachMm))
+                {
+                    s.Windup = CombatV2Rules.EnemyWindupTicks(MonsterRole.None, guard.Kind);
+                    s.AimX = (int)Xmm; s.AimZ = (int)Zmm;
+                }
+            }
+            return events;
+        }
+
+        private WildwoodCombatEvent HitWatch(WildwoodFightState s, WildwoodEncounter guard)
+        {
+            var p = _village.Progression;
+            if (p.WeaponAccuracyBp < 10000 && s.Rng.NextBasisPoints() >= p.WeaponAccuracyBp) return WildwoodCombatEvent.None;
+            long damage = CombatRules.Damage(new CombatStats(p, 0), SkillCatalog.Get(0).PowerBp, guard.Kind, s.Rng, out _);
+            int effective = (int)Math.Min(s.Health[s.Active], damage);
+            s.Health[s.Active] -= effective;
+            s.HeroHealth = Math.Min(_village.MaxPlayerHealth, s.HeroHealth + (int)((long)effective * p.Equipment.Bonus(WeaponAffix.Siphon) / 10000));
+            p.RecordPractice(0, PracticeRules.ExperienceFromEffectiveAmount(effective));
+            p.RecordWeaponPractice(effective);
+            if (s.Health[s.Active] > 0) return WildwoodCombatEvent.HurtGuard;
+            p.RecordKill(); p.EarnExperience(guard.Experience); p.Social.TakeSupplies(guard.Coins, guard.Rations);
+            return WildwoodCombatEvent.HurtGuard | WildwoodCombatEvent.Reward;
+        }
+    }
+
+    internal sealed class WildwoodFightState
+    {
+        internal int Active = -1, HeroHealth, X, Z, Windup, Cooldown, AimX, AimZ, Action, ActionAge, RegenDelay, RollX, RollZ;
+        internal int Stamina = CombatV2Rules.StaminaMax;
+        internal readonly int[] Health = new int[ResourceLandExpedition.Watch.Length];
+        internal readonly DeterministicRng Rng;
+        internal WildwoodFightState(int heroHealth, ulong seed)
+        {
+            HeroHealth = heroHealth; Rng = new DeterministicRng(seed);
+            for (int i = 0; i < Health.Length; i++) Health[i] = ResourceLandExpedition.Watch[i].MaxHealth;
+        }
+        internal void Begin(int action, int cost)
+        {
+            Action = action; ActionAge = 0; Stamina -= cost; RegenDelay = CombatV2Rules.StaminaRegenDelayTicks + 1;
+        }
+        internal void Release()
+        {
+            Active = -1; X = Z = Windup = Cooldown = AimX = AimZ = Action = ActionAge = RegenDelay = RollX = RollZ = 0;
+            Stamina = CombatV2Rules.StaminaMax;
+        }
+        internal string Token()
+        {
+            var c = CultureInfo.InvariantCulture;
+            var values = new[] { HeroHealth, Active, X, Z, Windup, Cooldown, AimX, AimZ, Action, ActionAge, Stamina, RegenDelay };
+            string direction = RollX == 0 && RollZ == 0 ? "" : "," + RollX.ToString(c) + "," + RollZ.ToString(c);
+            return string.Join(",", Array.ConvertAll(values, v => v.ToString(c))) + direction + "|" +
+                string.Join(",", Array.ConvertAll(Health, v => v.ToString(c))) + "|" + Rng.S0.ToString("X16", c) + "|" + Rng.S1.ToString("X16", c);
+        }
+        internal static bool TryRead(string token, ResourceLandRouteState route, CharacterProgression p, out WildwoodFightState state)
+        {
+            state = null;
+            if (string.IsNullOrEmpty(token) || token.Length > 240) return false;
+            string[] parts = token.Split('|');
+            if (parts.Length != 4) return false;
+            var c = CultureInfo.InvariantCulture; var v = new int[12]; var fields = parts[0].Split(','); var hp = parts[1].Split(',');
+            if ((fields.Length != v.Length && fields.Length != v.Length + 2) || hp.Length != ResourceLandExpedition.Watch.Length ||
+                !ulong.TryParse(parts[2], NumberStyles.AllowHexSpecifier, c, out ulong a) ||
+                !ulong.TryParse(parts[3], NumberStyles.AllowHexSpecifier, c, out ulong b) || (a | b) == 0) return false;
+            for (int i = 0; i < v.Length; i++) if (!int.TryParse(fields[i], NumberStyles.AllowLeadingSign, c, out v[i])) return false;
+            if (v[0] < 1 || v[0] > CombatRules.MaximumHealth(p) || v[1] < -1 || v[1] >= hp.Length ||
+                v[4] < 0 || v[4] > 9 || v[5] < 0 || v[5] > 11 || v[8] < 0 || v[8] > 2 || v[9] < 0 ||
+                (v[8] == 0) != (v[9] == 0) || v[10] < 0 || v[10] > CombatV2Rules.StaminaMax ||
+                v[11] < 0 || v[11] > CombatV2Rules.StaminaRegenDelayTicks) return false;
+            if (v[8] != 0 && v[9] >= (v[8] == 1 ? CombatV2Rules.Primary(p.Equipment.Weapon?.Definition) : CombatV2Rules.Dodge).Total) return false;
+            var s = new WildwoodFightState(v[0], 0) { Active = v[1], X = v[2], Z = v[3], Windup = v[4], Cooldown = v[5],
+                AimX = v[6], AimZ = v[7], Action = v[8], ActionAge = v[9], Stamina = v[10], RegenDelay = v[11] };
+            if (fields.Length > v.Length)
+            {
+                if (s.Action != 2 || !int.TryParse(fields[12], NumberStyles.AllowLeadingSign, c, out s.RollX) ||
+                    !int.TryParse(fields[13], NumberStyles.AllowLeadingSign, c, out s.RollZ) ||
+                    Math.Abs((long)s.RollX) > 10000 || Math.Abs((long)s.RollZ) > 10000) return false;
+                long direction = (long)s.RollX * s.RollX + (long)s.RollZ * s.RollZ;
+                if (direction < 9997L * 9997 || direction > 10002L * 10002) return false;
+            }
+            s.Rng.Restore(a, b);
+            for (int i = 0; i < hp.Length; i++) if (!int.TryParse(hp[i], NumberStyles.None, c, out s.Health[i]) ||
+                s.Health[i] < 0 || s.Health[i] > ResourceLandExpedition.Watch[i].MaxHealth) return false;
+            if (s.Active < 0)
+            {
+                if (s.X != 0 || s.Z != 0 || s.Windup != 0 || s.Cooldown != 0 || s.Action != 0 || s.Stamina != CombatV2Rules.StaminaMax || s.RegenDelay != 0) return false;
+            }
+            else
+            {
+                var guard = ResourceLandExpedition.Watch[s.Active];
+                if (guard.Mansion != route.InMansion || s.Health[s.Active] == 0 || !ResourceLandExpedition.ValidPosition(s.X, s.Z, guard.Mansion)) return false;
+                long dx = s.X - guard.HomeX, dz = s.Z - guard.HomeZ, limit = guard.AlertMm + (guard.Mansion ? 600 : 1800);
+                if (dx * dx + dz * dz > limit * limit || s.Windup > CombatV2Rules.EnemyWindupTicks(MonsterRole.None, guard.Kind) ||
+                    s.Cooldown > CombatV2Rules.EnemyRecoveryTicks(MonsterRole.None, guard.Kind)) return false;
+            }
+            if (s.Windup > 0)
+            {
+                if (s.Cooldown != 0 || !ResourceLandExpedition.ValidPosition(s.AimX, s.AimZ, route.InMansion)) return false;
+                long dx = (long)s.AimX - s.X, dz = (long)s.AimZ - s.Z;
+                if (dx * dx + dz * dz > CombatV2Rules.EnemyImpactReachMm * CombatV2Rules.EnemyImpactReachMm) return false;
+            }
+            else if (s.AimX != 0 || s.AimZ != 0) return false;
+            if (s.Token() != token) return false;
+            state = s; return true;
+        }
+    }
+
+    public sealed partial class CharacterProgression
+    {
+        private const string WildwoodFightSection = "wildwood-watch.v1";
+        internal WildwoodFightState WildwoodFight { get; set; }
+        private void SyncWildwoodFight()
+        {
+            if (WildwoodFight == null) _sections.Remove(WildwoodFightSection);
+            else SetSection(WildwoodFightSection, WildwoodFight.Token());
+        }
+        private bool RestoreWildwoodFight(ResourceLandRouteState? route)
+        {
+            if (!_sections.TryGetValue(WildwoodFightSection, out var raw)) return true;
+            if (!route.HasValue || !WildwoodFightState.TryRead(raw, route.Value, this, out var s)) return false;
+            WildwoodFight = s; return true;
+        }
+    }
+
+    public sealed partial class ArenaSimulation
+    {
+        internal void ReturnFromWildwood(int remainingHealth) => PlayerHealth = Math.Max(1, Math.Min(MaxPlayerHealth, remainingHealth));
+    }
+}

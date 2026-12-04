@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "id": "EVD-c6230388de594264",
+  "run_id": "ASHEN-105",
+  "task_id": "MOB-001",
+  "command_id": "mobile_analyze",
+  "executable": "python3",
+  "args": [
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "Tests/Preflight",
+    "-v"
+  ],
+  "cwd": ".",
+  "started_at": "2026-12-03T22:36:56.771Z",
+  "completed_at": "2026-12-03T22:36:58.422Z",
+  "exit_code": 1,
+  "result_status": "failed",
+  "evidence_path": "evidence/commands/EVD-c6230388de594264/evidence.json",
+  "stdout_path": "evidence/commands/EVD-c6230388de594264/stdout.txt",
+  "stderr_path": "evidence/commands/EVD-c6230388de594264/stderr.txt"
+}

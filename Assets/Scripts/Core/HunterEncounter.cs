@@ -49,7 +49,7 @@ namespace AreArpg.Core
             return string.Join(",", f.Select(x => Convert.ToString(x, CultureInfo.InvariantCulture)));
         }
 
-        internal static bool TryRead(string token, out HunterEncounter result, BorderlandMaps borderland = null)
+        internal static bool TryRead(string token, out HunterEncounter result)
         {
             result = null;
             string[] f = token.Split(','); if (f.Length != 33) return false;
@@ -64,11 +64,10 @@ namespace AreArpg.Core
             int[] boolean = { 0, 10, 12, 21, 22 };
             foreach (int i in boolean) if (n[i] < 0 || n[i] > 1) return false;
             int[] position = { 8, 9, 14, 15, 16, 17, 23, 24 };
-            foreach (int i in new[] { 8, 14, 16, 23 })
-            {
-                if (BorderlandMaps.InCore(n[i], n[i + 1])) continue;
-                // The traveler only follows the historic authored road and village route.
-                if (i == 14 || borderland == null || !borderland.CanStand(3, n[i], n[i + 1])) return false;
+            for(int i=0;i<position.Length;i+=2) {
+                int col=position[i];long x=n[col],z=n[col+1];
+                if(x>=-27000 && x<=27000 && z>=-27000 && z<=27000)continue;
+                if(!RegionalCourt.For(3).Allows(x,z))return false;
             }
             for (int i = 0; i < n.Length; i++) if (!position.Contains(i) && (n[i] < 0 || n[i] > int.MaxValue)) return false;
             if (n[1] > 1000000 || n[2] > 700 || n[3] > 80 || n[4] > 12 || n[5] > 3 ||
@@ -236,7 +235,7 @@ namespace AreArpg.Core
                             {
                                 int priorHealth = h.HunterHealth;
                                 h.HunterHealth = Math.Max(0, h.HunterHealth - 140);
-                                LearnCreatureHit(bear,priorHealth-h.HunterHealth,committed:true,targetId:"hunter");
+                                LearnCreatureHit(bear,priorHealth-h.HunterHealth,committed:true);
                                 if (h.HunterHealth == 0)
                                 {
                                     bool saw = TravelerSees(HunterEncounter.HunterX, HunterEncounter.HunterZ);
@@ -254,12 +253,7 @@ namespace AreArpg.Core
                         long dx = tx - bear.Xmm, dz = tz - bear.Zmm;
                         long distance = FixedMath.IntegerSqrt(dx * dx + dz * dz);
                         if (distance > 1900)
-                        {
-                            long step = Math.Min(CombatV2 ? CombatV2Rules.BearTrackSpeedMmPerTick : 430, distance);
-                            long x = bear.Xmm + dx * step / distance, z = bear.Zmm + dz * step / distance;
-                            var maps = _journeyMaps?.Borderland;
-                            if (maps == null || maps.CanStand(3, x, z)) { bear.Xmm = x; bear.Zmm = z; }
-                        }
+                        { long step = Math.Min(430, distance); bear.Xmm += dx * step / distance; bear.Zmm += dz * step / distance; }
                         else { bear.BossWindupTicks = 8; h.StrikeX = tx; h.StrikeZ = tz; h.StrikePlayer = targetPlayer; }
                     }
                 }

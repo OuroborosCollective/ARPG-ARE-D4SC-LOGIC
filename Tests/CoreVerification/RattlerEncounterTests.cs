@@ -55,6 +55,15 @@ internal static class RattlerEncounterTests
         check(old.StartsWith("AC11|") && Reload(door).Progression.SaveString() == old, "rattler-unused-ac11-byte-stable");
         check(door.ActOnHunger(HungerAction.OpenInnerDoor).Accepted && door.HungerForwardOpen && door.CanStand(0, 21000), "rattler-explicit-inner-door-opens-authority");
         check(!door.ActOnHunger(HungerAction.OpenInnerDoor).Accepted && !door.ActOnHunger(HungerAction.InspectRoyalBrand).Accepted, "rattler-no-repeat-door-or-remote-brand");
+        var chapel = Den();
+        check(chapel.CanStand(18500,4500) && chapel.CanStand(29500,18000), "schiefernest-door-and-east-aisle");
+        check(!chapel.CanStand(24500,4500) && !chapel.CanStand(32000,18000) && !door.CanStand(18500,4500), "schiefernest-walls-and-chapter-isolation");
+        HunterEncounterTests.Move(chapel,0,-6000);
+        HunterEncounterTests.Move(chapel,18500,-6000);
+        HunterEncounterTests.Move(chapel,18500,10000);
+        HunterEncounterTests.Move(chapel,29500,18000);
+        HunterEncounterTests.Move(chapel,18500,10000);
+        HunterEncounterTests.Move(chapel,18500,-6000);
         var quiet = Den(); check(quiet.Progression.EntryAct == 7 && quiet.Monsters.Count == 1, "rattler-one-real-combat-entity");
         check(quiet.Progression.SaveString().StartsWith("AC12|") && Reload(quiet).Progression.SaveString() == quiet.Progression.SaveString(), "rattler-ac12-checkpoint");
         quiet.ActOnHunger(HungerAction.ToggleSneak); HunterEncounterTests.Move(quiet, 0, 0);

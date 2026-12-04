@@ -173,12 +173,7 @@ namespace AreArpg.UnityClient
         private SocialResult TakeRegionalRelic()
         {
             _game.TryGetClaimableRegionalRelic(out var id);
-            return TakeRegionalRelic(id);
-        }
-
-        private SocialResult TakeRegionalRelic(RegionalRelic id)
-        {
-            var result = _game.ClaimWorldRelic(id);
+            var result = _game.ActOnHunger(HungerAction.ClaimRegionalRelic);
             if (result.Accepted)
             {
                 var owned = OwnedRegionalRelics();

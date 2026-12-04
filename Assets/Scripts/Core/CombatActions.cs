@@ -16,13 +16,13 @@ namespace AreArpg.Core
     }
 
     /// <summary>
-    /// Combat v2 rule table (issue #127, revision 2): the start values of the issue's tables, as integer ticks of
+    /// Combat v2 rule table (issue #127, first revision): the start values of the issue's tables, as integer ticks of
     /// 100 ms. Weapon archetypes come from <see cref="WeaponDefinition.Family"/> and <see cref="WeaponDefinition.TwoHanded"/>;
     /// damage still comes from the existing weapon profiles and skills. Values are calibration candidates, not tested balance.
     /// </summary>
     public static class CombatV2Rules
     {
-        public const int Revision = 3;
+        public const int Revision = 1;
         public const int StaminaMax = 100, StaminaRegenPerTick = 6, StaminaRegenDelayTicks = 5;
         public static readonly ActionTiming Dodge = new ActionTiming(1, 3, 4, 25);
         public const long DodgeSpeedMmPerTick = 350;
@@ -42,78 +42,12 @@ namespace AreArpg.Core
         /// <summary>
         /// Enemies that used to hit at once (issue #127 phase-4 table): ghouls and plain melee 5/1/11, knights 6/1/10, the
         /// heavy crypt boss 9/1/6. The blow lands only within reach of the swing, so a step back or a dodge avoids it.
-        /// Role enemies follow the same table: shield bearers 6/1/10, shamans and archers 7/1/14, ork warriors and
-        /// centaur chargers 8/1/9, grunts (and the swarm, which the table does not name) 5/1/11. Every windup is at
-        /// least the five warning ticks of the issue's reaction budget.
         /// </summary>
         public static int EnemyWindupTicks(MonsterRole role, int kind)
-        {
-            switch (role)
-            {
-                case MonsterRole.None: return kind == 1 ? 6 : kind >= 2 ? 9 : 5;
-                case MonsterRole.Shield: return 6;
-                case MonsterRole.Ranged: return 7;
-                case MonsterRole.Elite: return 8;
-                default: return 5;
-            }
-        }
+        { return role != MonsterRole.None ? 5 : kind == 1 ? 6 : kind >= 2 ? 9 : 5; }
         public static int EnemyRecoveryTicks(MonsterRole role, int kind)
-        {
-            switch (role)
-            {
-                case MonsterRole.None: return kind == 1 ? 10 : kind >= 2 ? 6 : 11;
-                case MonsterRole.Shield: return 10;
-                case MonsterRole.Ranged: return 14;
-                case MonsterRole.Elite: return 9;
-                default: return 11;
-            }
-        }
-        /// <summary>
-        /// Warning ticks still to run for a creature whose attack cooldown reads <paramref name="cooldownTicks"/>.
-        /// Announcing a blow sets the cooldown to windup + impact + recovery and both count down together, so a
-        /// cooldown above impact + recovery belongs to a blow that is still announced. The worlds save the cooldown
-        /// only; a blow that was half announced when the world was saved is read back from it.
-        /// </summary>
-        public static int EnemyWindupTicksLeft(MonsterRole role, int kind, int cooldownTicks)
-        { return Math.Max(0, cooldownTicks - 1 - EnemyRecoveryTicks(role, kind)); }
+        { return role != MonsterRole.None ? 11 : kind == 1 ? 10 : kind >= 2 ? 6 : 11; }
         public const long EnemyImpactReachMm = 2100;
-        /// <summary>Hostile villagers announce their blow for the issue's five warning ticks too (owner, 2026-12-03).</summary>
-        public const int VillagerWindupTicks = 5;
-        /// <summary>
-        /// Ticks from a villager's blow until he acts again, the legacy 15. An announced blow sets his attack cooldown
-        /// to warning + this value; the village checkpoint saves that cooldown, so a cooldown above this value is a
-        /// running warning. Under combat v2 he stands while the rest of it runs: fourteen ticks, acting on the fifteenth.
-        /// </summary>
-        public const int VillagerRecoveryTicks = 15;
-        /// <summary>Tracking speeds of the two authored beasts under combat v2 (issue #127 section 4): 3.9 and 3.6 m/s.</summary>
-        public const long BearTrackSpeedMmPerTick = 390, RattlerTrackSpeedMmPerTick = 360;
-
-        /// <summary>
-        /// Chase speed toward the player under combat v2 (issue #127 section 4, target column): ghoul and ork grunt 3.2 m/s,
-        /// knight 2.8, shield bearer 2.4, heavy boss and ember warden 2.3, ork shaman 2.6, ork warrior 2.4, centaur archer
-        /// 3.4, centaur charger 3.5. Anything the table does not name keeps its role speed.
-        /// </summary>
-        public static long EnemyChaseSpeedMmPerTick(MonsterRole role, MonsterFamily family, int kind)
-        {
-            switch (role)
-            {
-                case MonsterRole.None: return kind >= 2 ? 230 : kind == 1 ? 280 : 320;
-                case MonsterRole.Melee:
-                    // The table's melee row is the ork grunt; another family's melee profile keeps its role pace.
-                    if (family == MonsterFamily.Ork) return 320;
-                    break;
-                case MonsterRole.Shield: return 240;
-                case MonsterRole.Ranged:
-                    if (family == MonsterFamily.Ork) return 260;
-                    if (family == MonsterFamily.Centaur) return 340;
-                    break;
-                case MonsterRole.Elite:
-                    if (family == MonsterFamily.Ork) return 240;
-                    if (family == MonsterFamily.Centaur) return 350;
-                    break;
-            }
-            return MonsterRoles.SpeedMmPerTick(role, family);
-        }
 
         /// <summary>Primary strike of the carried weapon (issue #127 table; one-handed mace like the one-handed axe).</summary>
         public static ActionTiming Primary(WeaponDefinition weapon)
@@ -137,18 +71,6 @@ namespace AreArpg.Core
         {
             var p = Primary(weapon);
             return new ActionTiming(p.Startup + 2, p.Active, p.Recovery + 2, (p.Stamina * 3 + 1) / 2);
-        }
-
-        /// <summary>Haste eases only recovery; two ticks retain the observable follow-up and dodge window.</summary>
-        public static ActionTiming Primary(WeaponDefinition weapon, int hasteBp) => WithHaste(Primary(weapon), hasteBp);
-
-        /// <summary>Build the full heavy timing first, then apply the carried Haste once.</summary>
-        public static ActionTiming Heavy(WeaponDefinition weapon, int hasteBp) => WithHaste(Heavy(weapon), hasteBp);
-
-        private static ActionTiming WithHaste(ActionTiming basis, int hasteBp)
-        {
-            int recovery = (int)Math.Max(2L, ((long)basis.Recovery * (10000 - hasteBp) + 9999) / 10000);
-            return new ActionTiming(basis.Startup, basis.Active, recovery, basis.Stamina);
         }
 
         /// <summary>Stamina a blocked hit costs: a quarter of its damage, eased by the shield level like the old block curve.</summary>
@@ -188,11 +110,6 @@ namespace AreArpg.Core
         /// <summary>Strike results that landed during the last <see cref="Step"/>; the presentation reads them after the tick.</summary>
         public readonly List<SkillResult> Impacts = new List<SkillResult>();
         public ActionTiming CurrentActionTiming => _timing;
-        /// <summary>Nominal primary interval from action and cooldown; stamina exhaustion can add resting ticks.</summary>
-        public int PrimaryAttackIntervalTicks => CombatV2
-            ? Math.Max(AttackCooldown(0), CombatV2Rules.Primary(Progression.Equipment.Weapon?.Definition,
-                Progression.Equipment.Bonus(WeaponAffix.Haste)).Total)
-            : AttackCooldown(0);
         private ActionTiming _timing;
         private long _dodgeXbp, _dodgeZbp;
         private PotionType _drinkType;
@@ -224,7 +141,7 @@ namespace AreArpg.Core
                 if (Aschbeter != null && !Aschbeter.IsDead &&
                     DistanceSquared(Aschbeter.Xmm, Aschbeter.Zmm, PlayerXmm, PlayerZmm) <= FixedMath.Square(AschbeterState.DetectMm)) return true;
                 foreach (var m in Monsters)
-                    if (!m.IsDead && (m.Kind != 4 || Progression.Road.Started) &&
+                    if (!m.IsDead && WatchCanEngage(m) && (m.Kind != 4 || Progression.Road.Started) &&
                         DistanceSquared(m.Xmm, m.Zmm, PlayerXmm, PlayerZmm) <= FixedMath.Square(CombatV2Rules.CombatRadiusMm)) return true;
                 return false;
             }
@@ -238,10 +155,9 @@ namespace AreArpg.Core
             if (ActionKind != CombatActionKind.None) { result.Message = "Noch mitten in einer Bewegung"; return result; }
             if (Cooldowns[slot] > 0) { result.Message = "Ability cooling down"; return result; }
             if (Resource < skill.FocusCost) { result.Message = "Insufficient focus"; return result; }
+            if (Stamina <= 0) { result.Message = "Keine Ausdauer"; return result; }
             var weapon = Progression.Equipment.Weapon?.Definition;
-            int haste = Progression.Equipment.Bonus(WeaponAffix.Haste);
-            var timing = slot == 0 ? CombatV2Rules.Primary(weapon, haste) : slot == 1 ? CombatV2Rules.Heavy(weapon, haste) : CombatV2Rules.Ruin;
-            if (Stamina < timing.Stamina) { result.Message = "Nicht genug Ausdauer"; return result; }
+            var timing = slot == 0 ? CombatV2Rules.Primary(weapon) : slot == 1 ? CombatV2Rules.Heavy(weapon) : CombatV2Rules.Ruin;
             Resource -= skill.FocusCost;
             Cooldowns[slot] = AttackCooldown(slot);
             SpendStamina(timing.Stamina);
@@ -268,15 +184,14 @@ namespace AreArpg.Core
         /// <summary>Dodge toward a direction (or step back without one): 2.8 m over 8 ticks, ticks 2–4 untouchable.</summary>
         public bool StartDodge(long directionXbp, long directionZbp)
         {
-            int cost = DodgeStaminaCost;
-            if (!CombatV2 || GameOver || Stamina < cost) return false;
+            if (!CombatV2 || GameOver || Stamina < DodgeStaminaCost) return false;
             // A dodge may cut an attack's or a spell's recovery short, never its windup or impact.
             if (ActionKind != CombatActionKind.None &&
                 !((IsAttack(ActionKind) || ActionKind == CombatActionKind.Cast) && ActionPhase == CombatPhase.Recovery)) return false;
             if (directionXbp == 0 && directionZbp == 0) { directionXbp = -FacingXbp; directionZbp = -FacingZbp; }
             long length = Math.Max(1, FixedMath.IntegerSqrt(FixedMath.Square(directionXbp) + FixedMath.Square(directionZbp)));
             _dodgeXbp = directionXbp * 10000 / length; _dodgeZbp = directionZbp * 10000 / length;
-            SpendStamina(cost);
+            SpendStamina(DodgeStaminaCost);
             BeginAction(CombatActionKind.Dodge, CombatV2Rules.Dodge, -1);
             return true;
         }
@@ -454,13 +369,7 @@ namespace AreArpg.Core
             if (Progression.Armor.HasAny) { Mix(ref h, 0x41524D4F52UL); Mix(ref h, Progression.Armor.StableHash); }
             if (!CombatV2) return;
             Mix(ref h, 0x434F4D42415432UL); // "COMBAT2"
-            Mix(ref h, CombatV2Rules.Revision); // Rule identity changes v2 replay hashes; the save token remains "2".
             Mix(ref h, (ulong)ActionKind); Mix(ref h, (ulong)(ActionSlot + 1)); Mix(ref h, (ulong)ActionTick); Mix(ref h, ActionSequence);
-            if (ActionKind != CombatActionKind.None)
-            {
-                Mix(ref h, (ulong)_timing.Startup); Mix(ref h, (ulong)_timing.Active);
-                Mix(ref h, (ulong)_timing.Recovery); Mix(ref h, (ulong)_timing.Stamina);
-            }
             Mix(ref h, (ulong)Stamina); Mix(ref h, _staminaSpent ? _staminaSpentTick + 1 : 0UL); Mix(ref h, GuardHeld ? 1UL : 0UL); Mix(ref h, _guardReleased ? 1UL : 0UL);
             Mix(ref h, (ulong)FacingXbp); Mix(ref h, (ulong)FacingZbp); Mix(ref h, (ulong)_dodgeXbp); Mix(ref h, (ulong)_dodgeZbp);
             Mix(ref h, (ulong)_drinkType); Mix(ref h, (ulong)DodgedAttacks);
@@ -478,26 +387,7 @@ namespace AreArpg.Core
         {
             if (CombatVersion >= 2) return false;
             CombatVersion = 2;
-            // A legacy creature strikes at once and then waits out a cooldown of up to 17 ticks. Under combat v2 a
-            // cooldown above impact + recovery belongs to a blow that is still announced, so what a legacy world
-            // left behind is cut to the pause after a blow: the creature has struck, it does not strike again out
-            // of an old number.
-            foreach (MonsterState creature in SavedWorldCreatures())
-                creature.AttackCooldownTicks = Math.Min(creature.AttackCooldownTicks,
-                    1 + CombatV2Rules.EnemyRecoveryTicks(creature.Role, creature.Kind));
             return true;
-        }
-
-        /// <summary>Every creature a saved world keeps: the three crypt floors, the forest, the journey's route and caves.</summary>
-        private IEnumerable<MonsterState> SavedWorldCreatures()
-        {
-            for (int depth = 1; depth <= 3; depth++)
-                foreach (MonsterState creature in Dungeon.Floor(depth).Monsters) yield return creature;
-            foreach (MonsterState creature in Woodland.Monsters) yield return creature;
-            if (!Journey.Active) yield break;
-            foreach (MonsterState creature in Journey.Route.Monsters) yield return creature;
-            for (int depth = 1; depth <= Journey.FloorCount; depth++)
-                foreach (MonsterState creature in Journey.CaveFloor(depth).Monsters) yield return creature;
         }
 
         private void SyncCombatSection()

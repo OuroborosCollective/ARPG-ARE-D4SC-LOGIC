@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "id": "EVD-69ac978f1ef5a1b8",
+  "run_id": "ASHEN-103",
+  "task_id": "MOB-001",
+  "command_id": "sdlc_typecheck",
+  "executable": "dotnet",
+  "args": [
+    "build",
+    "Tests/CoreVerification/CoreVerification.csproj",
+    "--configuration",
+    "Release",
+    "--no-restore"
+  ],
+  "cwd": ".",
+  "started_at": "2026-12-03T03:58:36.788Z",
+  "completed_at": "2026-12-03T03:58:37.759Z",
+  "exit_code": 0,
+  "result_status": "passed",
+  "evidence_path": "evidence/commands/EVD-69ac978f1ef5a1b8/evidence.json",
+  "stdout_path": "evidence/commands/EVD-69ac978f1ef5a1b8/stdout.txt",
+  "stderr_path": "evidence/commands/EVD-69ac978f1ef5a1b8/stderr.txt"
+}

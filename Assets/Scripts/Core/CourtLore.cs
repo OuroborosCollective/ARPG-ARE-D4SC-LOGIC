@@ -25,6 +25,7 @@ namespace AreArpg.Core
     public static class CourtLore
     {
         public const string Contract = "AshenCrypt.Lore.Aschenwacht.v1";
+        public const long SerachXmm = 1490, SerachZmm = 57020;
         public const long TraceRadiusMm = 2400L;
 
         public const string Prologue = "AKT I: Du erwachst in der alten Krypta unter Aschenwacht. Über dir schweigt die Glocke, und die Toten " +
@@ -58,7 +59,7 @@ namespace AreArpg.Core
                 "Zwei steinerne Wächter bewachen die Treppe zum Tor. Sie sollten Pilger hereinlassen und die Asche draußen halten. In ihren Augen " +
                 "glimmt nur noch ein Rest der alten Glut."),
             new CourtTrace(6, -400L, 58000L, TraceRadiusMm, "Die letzte Wache",
-                "Ein Glockenwächter in voller Rüstung und ein Dochtpilger mit seiner Laterne stehen reglos auf dem Pilgerweg, grau von Asche. Sie " +
+                "Ein Glockenwächter in voller Rüstung steht reglos am Pilgerweg. Neben ihm trägt Serach Vey eine Laterne. Beide " +
                 "stehen noch dort, wo sie standen, als die Glocke verstummte."),
             new CourtTrace(7, -1600L, 59200L, TraceRadiusMm, "Die schweigende Glocke",
                 "Oben im Turm hängt die Glocke von Aschenwacht. Ihr Klöppel ist herausgebrochen. Solange sie läutete, blieb der Ascheregen " +
@@ -105,6 +106,16 @@ namespace AreArpg.Core
                 }
                 return best;
             }
+        }
+
+        public bool CanSpeakToSerach => InCourt && !GameOver &&
+            DistanceSquared(PlayerXmm, PlayerZmm, CourtLore.SerachXmm, CourtLore.SerachZmm) <= FixedMath.Square(NpcInteractionRadiusMm);
+
+        private SocialResult SpeakToSerach()
+        {
+            return CanSpeakToSerach
+                ? new SocialResult { Accepted = true, Text = "Serach Vey: „Halt. Nicht wegen des Zauns. Nicht wegen der Gräber. Wegen der Flamme.“" }
+                : new SocialResult { Text = "Hier ist Serach außer Hörweite." };
         }
 
         private SocialResult ReadCourtTrace()

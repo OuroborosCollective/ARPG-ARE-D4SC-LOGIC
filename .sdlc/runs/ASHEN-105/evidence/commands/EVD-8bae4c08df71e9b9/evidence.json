@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "id": "EVD-8bae4c08df71e9b9",
+  "run_id": "ASHEN-105",
+  "task_id": "MOB-001",
+  "command_id": "mobile_analyze",
+  "executable": "python3",
+  "args": [
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "Tests/Preflight",
+    "-v"
+  ],
+  "cwd": ".",
+  "started_at": "2026-12-03T22:41:56.161Z",
+  "completed_at": "2026-12-03T22:41:58.685Z",
+  "exit_code": 0,
+  "result_status": "passed",
+  "evidence_path": "evidence/commands/EVD-8bae4c08df71e9b9/evidence.json",
+  "stdout_path": "evidence/commands/EVD-8bae4c08df71e9b9/stdout.txt",
+  "stderr_path": "evidence/commands/EVD-8bae4c08df71e9b9/stderr.txt"
+}

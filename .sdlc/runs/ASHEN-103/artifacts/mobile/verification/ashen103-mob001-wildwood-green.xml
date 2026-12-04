@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="2" result="Passed" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-03 04:06:18Z" end-time="2026-12-03 04:07:24Z" duration="66.4290798">
+  <test-suite type="TestSuite" id="1276" name="ARE Ashen Crypt" fullname="ARE Ashen Crypt" runstate="Runnable" testcasecount="240" result="Passed" start-time="2026-12-03 04:06:18Z" end-time="2026-12-03 04:07:24Z" duration="66.429080" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <test-suite type="Assembly" id="1262" name="AreArpg.PlayMode.Tests.dll" fullname="/var/lib/unityarpg/workspaces/are-arpg-village-palisade-clean-native-20261116/Library/ScriptAssemblies/AreArpg.PlayMode.Tests.dll" runstate="Runnable" testcasecount="237" result="Passed" start-time="2026-12-03 04:06:18Z" end-time="2026-12-03 04:07:24Z" duration="66.395923" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="2531327" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestSuite" id="1263" name="AreArpg" fullname="AreArpg" runstate="Runnable" testcasecount="237" result="Passed" start-time="2026-12-03 04:06:18Z" end-time="2026-12-03 04:07:24Z" duration="66.375065" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1264" name="PlayMode" fullname="AreArpg.PlayMode" runstate="Runnable" testcasecount="237" result="Passed" start-time="2026-12-03 04:06:18Z" end-time="2026-12-03 04:07:24Z" duration="66.356478" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1265" name="Tests" fullname="AreArpg.PlayMode.Tests" runstate="Runnable" testcasecount="237" result="Passed" start-time="2026-12-03 04:06:18Z" end-time="2026-12-03 04:07:24Z" duration="66.331602" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1235" name="ResourceLandPlayTests" fullname="AreArpg.PlayMode.Tests.ResourceLandPlayTests" classname="AreArpg.PlayMode.Tests.ResourceLandPlayTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-03 04:06:18Z" end-time="2026-12-03 04:07:24Z" duration="66.296002" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1237" name="ExistingVillageLoadsWildwoodMovesHeroAndReturns" fullname="AreArpg.PlayMode.Tests.ResourceLandPlayTests.ExistingVillageLoadsWildwoodMovesHeroAndReturns" methodname="ExistingVillageLoadsWildwoodMovesHeroAndReturns" classname="AreArpg.PlayMode.Tests.ResourceLandPlayTests" runstate="Runnable" seed="1943585725" result="Passed" start-time="2026-12-03 04:06:18Z" end-time="2026-12-03 04:07:24Z" duration="66.242488" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="Timeout" value="420000" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[ResourceLandLoadTimeMs=7047
+LoadingFrames=34 FullWorldFrames=0 LongestFrameMs=3712
+]]></output>
+              </test-case>
+              <test-case id="1236" name="WildwoodFixedTicksReplayAndRejectTheBoundary" fullname="AreArpg.PlayMode.Tests.ResourceLandPlayTests.WildwoodFixedTicksReplayAndRejectTheBoundary" methodname="WildwoodFixedTicksReplayAndRejectTheBoundary" classname="AreArpg.PlayMode.Tests.ResourceLandPlayTests" runstate="Runnable" seed="595262132" result="Passed" start-time="2026-12-03 04:07:24Z" end-time="2026-12-03 04:07:24Z" duration="0.019719" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: /var/lib/unityarpg/.config/unity3d/OuroborosCollective/ARE Ashen Crypt/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

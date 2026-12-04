@@ -116,7 +116,7 @@ namespace AreArpg.UnityClient
             {
                 var rock = new GameObject("Outdoor_Rocks_" + side);
                 rock.transform.SetParent(transform, false);
-                rock.transform.position = new Vector3(side * 39f, 0, act == 4 ? 18 : -9);
+                rock.transform.position = new Vector3((side>0?68f:act==10?-76f:-39f), 0, act == 4 ? 18 : -9);
                 if (!PassiveArtVisuals.TryBindGrounded(rock.transform, "AshRocks", 0))
                 { Destroy(rock); continue; }
                 var renderers = rock.GetComponentsInChildren<Renderer>();
@@ -132,7 +132,7 @@ namespace AreArpg.UnityClient
                     bounds.Encapsulate(renderer.bounds);
                     renderer.shadowCastingMode = ShadowCastingMode.Off;
                 }
-                rock.transform.position += new Vector3(side * 39f - bounds.center.x, .2f - bounds.min.y,
+                rock.transform.position += new Vector3((side>0?68f:act==10?-76f:-39f) - bounds.center.x, .2f - bounds.min.y,
                     (act == 4 ? 18 : -9) - bounds.center.z);
             }
         }
@@ -144,12 +144,15 @@ namespace AreArpg.UnityClient
             {
                 // Square inner edge matches the existing ground without entering the movement area.
                 float radius = 27.5f / Mathf.Max(Mathf.Abs(x), Mathf.Abs(z));
-                return new Vector3(x * radius, -.13f, z * radius);
+                return new Vector3(x * radius, act==10 && (x<0 || z>0)?-.68f:-.13f, z * radius);
             }
             float wave = .5f + .27f * Mathf.Sin(angle * 5 + act * .7f) + .18f * Mathf.Sin(angle * 9 - act);
             float radiusOut = ring == 1 ? 57 : ring == 2 ? 110 : ring == 3 ? 185 : 235;
             float height = ring == 1 ? .2f + 2 * wave * Mathf.Abs(x) :
                 ring == 2 ? 2 + 6 * wave : ring == 3 ? 5 + 12 * wave : 2;
+            if(ring==1 && x>0){ radiusOut=78; height=-.2f; }
+            // The western fjord and the northern castle extend the station foreground.
+            if(act==10 && (x<0 || z>0)){radiusOut+=ring==1?165f:175f;if(ring==1)height=-.68f;}
             return new Vector3(x * radiusOut, height, z * radiusOut);
         }
 

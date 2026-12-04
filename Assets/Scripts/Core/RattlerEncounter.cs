@@ -73,6 +73,7 @@ namespace AreArpg.Core
         {
             // Direct bounds instead of Math.Abs: long.MinValue from a damaged save must be rejected, not throw.
             const long halfWidth = 12000 - PlayerRadiusMm;
+            if(x>halfWidth)return RegionalCourt.For(7).Allows(x,z);
             return x >= -halfWidth && x <= halfWidth && z >= -ArenaLimitMm && z <= 20500 - PlayerRadiusMm;
         }
 
@@ -89,9 +90,8 @@ namespace AreArpg.Core
         {
             if (Progression.EntryAct != 7 || GameOver) return;
             var r = Progression.Rattler; var m = r.Creature; if (m.IsDead) return;
+            if (!WatchCanEngage(m) || !HasCaveOpening(m)) { r.MemoryTicks=0; WithdrawWatch(m); return; }
             if (r.MemoryTicks > 0) r.MemoryTicks--;
-            // Combat v2: the fourteen ticks after its strike are a pause in which it neither moves nor strikes again.
-            bool recovering = CombatV2 && m.AttackCooldownTicks > 0;
             if (m.AttackCooldownTicks > 0) m.AttackCooldownTicks--;
             bool moved = PlayerXmm != PrevPlayerXmm || PlayerZmm != PrevPlayerZmm;
             long playerDistance=DistanceSquared(m.Xmm,m.Zmm,PlayerXmm,PlayerZmm);
@@ -112,7 +112,6 @@ namespace AreArpg.Core
                 }
                 return;
             }
-            if (recovering) return;
             // A lost trail returns to the authored feeding place, never to an unseen moving player.
             if(r.MemoryTicks>0&&!ForgeCreatureMayAttack(m,r.TargetX,r.TargetZ))return;
             if (r.MemoryTicks == 0) { r.TargetX = 0; r.TargetZ = InDungeon ? 17000 : 8000; }
@@ -122,9 +121,9 @@ namespace AreArpg.Core
             { r.StrikeX = r.TargetX; r.StrikeZ = r.TargetZ; m.BossWindupTicks = 10; return; }
             if (d2 <= FixedMath.Square(400)) return;
             long distance = Math.Max(1, FixedMath.IntegerSqrt(d2));
-            long step = Math.Min(CombatV2 ? CombatV2Rules.RattlerTrackSpeedMmPerTick : 380, distance);
+            long step = Math.Min(380, distance);
             long nx = m.Xmm + dx * step / distance, nz = m.Zmm + dz * step / distance;
-            if (InDungeon ? CanStand(nx, nz) : CanStandInRattlerDen(nx, nz)) { m.Xmm = nx; m.Zmm = nz; }
+            if (InDungeon ? WatchMovementAllowed(m,nx,nz) : CanStandInRattlerDen(nx, nz)) { m.Xmm = nx; m.Zmm = nz; }
         }
 
         private void FinishRattler(SkillResult result,bool playerCredit=true)
