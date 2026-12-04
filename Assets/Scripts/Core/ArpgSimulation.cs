@@ -867,8 +867,16 @@ namespace AreArpg.Core
                     continue;
                 }
                 if (StepMonsterAgainstCompanion(enemy)) continue;
-                if (distance2 > FixedMath.Square(14000) || !CombatSight(enemy.Xmm, enemy.Zmm, PlayerXmm, PlayerZmm)) continue;
+                if (distance2 > FixedMath.Square(14000)) continue;
+                bool roleTactics = CombatV2 && enemy.Role != MonsterRole.None;
+                if (!CombatSight(enemy.Xmm, enemy.Zmm, PlayerXmm, PlayerZmm))
+                {
+                    // Combat v2 role tactics (#221): in the crypt a role creature follows a close player round walls.
+                    if (roleTactics) PursueOutOfSight(enemy);
+                    continue;
+                }
                 if (!ForgeCreatureMayAttack(enemy,PlayerXmm,PlayerZmm)) continue;
+                if (roleTactics && StepRoleTactic(enemy, distance2)) continue;
                 if (emberWarden && enemy.BossPulseCooldownTicks == 0 && distance2 <= FixedMath.Square(10000))
                 {
                     enemy.BossWindupTicks = 8;

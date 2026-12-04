@@ -117,6 +117,7 @@ internal static class Program
             DungeonBuilderTests.Run(Require);
             QuestContentTests.Run(Require);
             MonsterRoleTests.Run(Require);
+            MonsterTacticsTests.Run(Require);
             EnemyFamilyTests.Run(Require);
             CraftingTests.Run(Require);
             CompanionDefeatTests.Run(Require);

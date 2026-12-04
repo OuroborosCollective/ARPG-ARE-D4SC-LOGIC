@@ -36,6 +36,7 @@
     <Compile Include="../../Assets/Scripts/Core/DungeonBuilderV2.cs" Link="DungeonBuilderV2.cs" />
     <Compile Include="../../Assets/Scripts/Core/QuestContent.cs" Link="QuestContent.cs" />
     <Compile Include="../../Assets/Scripts/Core/MonsterRoles.cs" Link="MonsterRoles.cs" />
+    <Compile Include="../../Assets/Scripts/Core/MonsterTactics.cs" Link="MonsterTactics.cs" />
     <Compile Include="../../Assets/Scripts/Core/MonsterCatalog.cs" Link="MonsterCatalog.cs" />
     <Compile Include="../../Assets/Scripts/Core/CraftingRules.cs" Link="CraftingRules.cs" />
     <Compile Include="../../Assets/Scripts/Core/CraftingState.cs" Link="CraftingState.cs" />

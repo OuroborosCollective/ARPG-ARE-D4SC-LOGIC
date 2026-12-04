@@ -22,7 +22,7 @@ namespace AreArpg.Core
     /// </summary>
     public static class CombatV2Rules
     {
-        public const int Revision = 3;
+        public const int Revision = 4;
         public const int StaminaMax = 100, StaminaRegenPerTick = 6, StaminaRegenDelayTicks = 5;
         public static readonly ActionTiming Dodge = new ActionTiming(1, 3, 4, 25);
         public const long DodgeSpeedMmPerTick = 350;

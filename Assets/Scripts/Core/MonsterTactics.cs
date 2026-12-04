@@ -1,0 +1,173 @@
+using System;
+
+namespace AreArpg.Core
+{
+    /// <summary>
+    /// Role tactics under combat v2 (issue #221, owner decision of 4 December 2026). Only creatures with an explicit
+    /// role use them; legacy creatures (role None) and combat v1 keep their exact rules. Damage, health and timings
+    /// still come from the role table (#74) and the enemy table (#127). The distances and tick counts here are
+    /// calibration candidates, not tested balance.
+    /// </summary>
+    public static class MonsterTactics
+    {
+        /// <summary>An archer closer than this backs off instead of shooting from point-blank range.</summary>
+        public const long RangedRetreatMm = 4000L;
+        /// <summary>Distance from the player of the spot a shield bearer or a swarm creature takes, inside melee reach.</summary>
+        public const long RingMm = 1300L;
+        /// <summary>Shield bearers and swarm creatures charge straight in and take their spot only from this close.</summary>
+        public const long EngageMm = 4000L;
+        /// <summary>How close to its spot a creature must be before it strikes from there.</summary>
+        public const long SpotToleranceMm = 400L;
+        /// <summary>The longest an elite in reach waits for an opening before it strikes anyway.</summary>
+        public const int ElitePatienceTicks = 20;
+        /// <summary>A swarm creature in reach that has not reached its spot still bites on these ticks.</summary>
+        public const int SwarmPatienceTicks = 10;
+        /// <summary>Out of sight, a role creature in the crypt follows the player over at most this many floor cells.</summary>
+        public const int PursuitCells = 3;
+        /// <summary>Creatures farther away than this neither see nor follow the player (the existing aggro radius).</summary>
+        public const long AggroMm = 14000L;
+
+        private static readonly long[] DirX = { 10000, 7071, 0, -7071, -10000, -7071, 0, 7071 };
+        private static readonly long[] DirZ = { 0, 7071, 10000, 7071, 0, -7071, -10000, -7071 };
+
+        /// <summary>The nearest of eight compass directions to a vector; ties take the lower index.</summary>
+        public static int Octant(long dx, long dz)
+        {
+            int best = 0;
+            long bestDot = long.MinValue;
+            for (int i = 0; i < 8; i++)
+            {
+                long dot = checked(dx * DirX[i] + dz * DirZ[i]);
+                if (dot > bestDot) { bestDot = dot; best = i; }
+            }
+            return best;
+        }
+
+        /// <summary>Unit vector of a compass direction in basis points.</summary>
+        public static void Direction(int octant, out long xBp, out long zBp)
+        {
+            int k = ((octant % 8) + 8) % 8;
+            xBp = DirX[k]; zBp = DirZ[k];
+        }
+    }
+
+    public sealed partial class ArenaSimulation
+    {
+        /// <summary>
+        /// True while the player cannot answer at once: the recovery of an attack or a cast, or a drink. An elite
+        /// waits for this opening (combat v2 role tactics).
+        /// </summary>
+        public bool PlayerOpening
+        {
+            get
+            {
+                if (ActionKind == CombatActionKind.Drink) return true;
+                return (IsAttack(ActionKind) || ActionKind == CombatActionKind.Cast) && ActionPhase == CombatPhase.Recovery;
+            }
+        }
+
+        /// <summary>
+        /// One tick of a role creature's tactic against the player, after the aggro, sight and mind checks. Returns
+        /// true when the tactic used the tick (moved or held); false lets the ordinary chase or windup run.
+        /// </summary>
+        private bool StepRoleTactic(MonsterState enemy, long distance2)
+        {
+            bool inReach = distance2 <= FixedMath.Square(MonsterRoles.AttackRangeMm(enemy.Role));
+            long speed = CombatV2Rules.EnemyChaseSpeedMmPerTick(enemy.Role, enemy.Family, enemy.Kind);
+            switch (enemy.Role)
+            {
+                case MonsterRole.Ranged:
+                    // Back off from a close player; pinned against a wall, the archer shoots after all.
+                    return distance2 < FixedMath.Square(MonsterTactics.RangedRetreatMm) && StepCreatureAway(enemy, PlayerXmm, PlayerZmm, speed);
+                case MonsterRole.Elite:
+                    // Hold in reach until the player opens up, at most ElitePatienceTicks.
+                    if (!inReach) return false;
+                    return !PlayerOpening && (CurrentTick + (ulong)enemy.Id) % MonsterTactics.ElitePatienceTicks != 0;
+                case MonsterRole.Shield:
+                case MonsterRole.Swarm:
+                    if (distance2 > FixedMath.Square(MonsterTactics.EngageMm) || !TacticSpot(enemy, out long spotX, out long spotZ)) return false;
+                    bool atSpot = DistanceSquared(enemy.Xmm, enemy.Zmm, spotX, spotZ) <= FixedMath.Square(MonsterTactics.SpotToleranceMm);
+                    bool swarmBites = enemy.Role == MonsterRole.Swarm && (CurrentTick + (ulong)enemy.Id) % MonsterTactics.SwarmPatienceTicks == 0;
+                    if (atSpot || (inReach && swarmBites)) return false;
+                    return MoveCreatureToward(enemy, spotX, spotZ, speed);
+                default:
+                    return false;
+            }
+        }
+
+        /// <summary>
+        /// The spot a shield bearer or a swarm creature takes: shield bearers step into the player's front, the
+        /// creatures of a swarm spread over the eight compass directions around the player. False if the spot is not
+        /// standable; the creature then approaches directly.
+        /// </summary>
+        private bool TacticSpot(MonsterState enemy, out long spotX, out long spotZ)
+        {
+            long dirX, dirZ;
+            if (enemy.Role == MonsterRole.Shield)
+            {
+                dirX = FacingXbp; dirZ = FacingZbp;
+                if (dirX == 0 && dirZ == 0) MonsterTactics.Direction(MonsterTactics.Octant(enemy.Xmm - PlayerXmm, enemy.Zmm - PlayerZmm), out dirX, out dirZ);
+            }
+            else
+            {
+                // Living swarm creatures near the player, in id order; the first one keeps its own side.
+                int count = 0, index = 0;
+                MonsterState first = null;
+                foreach (MonsterState other in Monsters)
+                {
+                    if (other.IsDead || other.Role != MonsterRole.Swarm ||
+                        DistanceSquared(other.Xmm, other.Zmm, PlayerXmm, PlayerZmm) > FixedMath.Square(MonsterTactics.AggroMm)) continue;
+                    count++;
+                    if (other.Id < enemy.Id) index++;
+                    if (first == null || other.Id < first.Id) first = other;
+                }
+                if (count == 0 || first == null) { spotX = spotZ = 0; return false; }
+                int baseOctant = MonsterTactics.Octant(first.Xmm - PlayerXmm, first.Zmm - PlayerZmm);
+                MonsterTactics.Direction(baseOctant + index * 8 / count, out dirX, out dirZ);
+            }
+            spotX = PlayerXmm + dirX * MonsterTactics.RingMm / 10000;
+            spotZ = PlayerZmm + dirZ * MonsterTactics.RingMm / 10000;
+            return CanStand(spotX, spotZ);
+        }
+
+        /// <summary>
+        /// Out of sight in the crypt, a role creature follows the player round walls when the floor path is at most
+        /// PursuitCells long. Returns true if it moved.
+        /// </summary>
+        private bool PursueOutOfSight(MonsterState enemy)
+        {
+            if (!InDungeon) return false;
+            if (!Progression.Dungeon.Current.Layout.PathStep(enemy.Xmm, enemy.Zmm, PlayerXmm, PlayerZmm,
+                    MonsterTactics.PursuitCells, out long stepX, out long stepZ)) return false;
+            return MoveCreatureToward(enemy, stepX, stepZ, CombatV2Rules.EnemyChaseSpeedMmPerTick(enemy.Role, enemy.Family, enemy.Kind));
+        }
+
+        /// <summary>Walk toward a point without overshooting it, sliding along walls like the ordinary chase.</summary>
+        private bool MoveCreatureToward(MonsterState enemy, long targetX, long targetZ, long speed)
+        {
+            long dx = targetX - enemy.Xmm, dz = targetZ - enemy.Zmm;
+            long distance = FixedMath.IntegerSqrt(FixedMath.Square(dx) + FixedMath.Square(dz));
+            if (distance == 0) return false;
+            long step = Math.Min(speed, distance);
+            return TryCreatureStep(enemy, enemy.Xmm + dx * step / distance, enemy.Zmm + dz * step / distance);
+        }
+
+        /// <summary>Step directly away from a point. Returns false if walls leave no way back.</summary>
+        private bool StepCreatureAway(MonsterState enemy, long fromX, long fromZ, long speed)
+        {
+            long dx = enemy.Xmm - fromX, dz = enemy.Zmm - fromZ;
+            if (dx == 0 && dz == 0) dz = -1;
+            long distance = Math.Max(1, FixedMath.IntegerSqrt(FixedMath.Square(dx) + FixedMath.Square(dz)));
+            return TryCreatureStep(enemy, enemy.Xmm + dx * speed / distance, enemy.Zmm + dz * speed / distance);
+        }
+
+        private bool TryCreatureStep(MonsterState enemy, long nx, long nz)
+        {
+            long x = enemy.Xmm, z = enemy.Zmm;
+            if (CanStand(nx, nz)) { enemy.Xmm = nx; enemy.Zmm = nz; }
+            else if (CanStand(nx, enemy.Zmm)) enemy.Xmm = nx;
+            else if (CanStand(enemy.Xmm, nz)) enemy.Zmm = nz;
+            return enemy.Xmm != x || enemy.Zmm != z;
+        }
+    }
+}
