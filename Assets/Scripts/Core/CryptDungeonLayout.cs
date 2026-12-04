@@ -116,6 +116,8 @@ namespace AreArpg.Core
             }
             return false;
         }
+        /// <summary>True if both positions lie on the floor in one and the same cell.</summary>
+        public bool SameCell(long ax,long az,long bx,long bz) { return Inside(ax,az) && Inside(bx,bz) && CellOf(ax)==CellOf(bx) && CellOf(az)==CellOf(bz); }
         private static readonly int[] StepX={1,-1,0,0}, StepZ={0,0,1,-1};
         private static int CellOf(long v) { return (int)((v+26000)/CellMm)-6; }
         public bool HasChest(int index) { return index>=0 && index<2 && (ChestMask&(1<<index))!=0; }

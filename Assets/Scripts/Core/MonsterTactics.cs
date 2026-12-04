@@ -77,8 +77,14 @@ namespace AreArpg.Core
             switch (enemy.Role)
             {
                 case MonsterRole.Ranged:
-                    // Back off from a close player; pinned against a wall, the archer shoots after all.
-                    return distance2 < FixedMath.Square(MonsterTactics.RangedRetreatMm) && StepCreatureAway(enemy, PlayerXmm, PlayerZmm, speed);
+                    // Back off from a close player, but only as far as the player stays in sight; pinned against a wall
+                    // or at a corner that would break the line, the archer shoots after all.
+                    if (distance2 >= FixedMath.Square(MonsterTactics.RangedRetreatMm)) return false;
+                    long fromX = enemy.Xmm, fromZ = enemy.Zmm;
+                    if (!StepCreatureAway(enemy, PlayerXmm, PlayerZmm, speed)) return false;
+                    if (CombatSight(enemy.Xmm, enemy.Zmm, PlayerXmm, PlayerZmm)) return true;
+                    enemy.Xmm = fromX; enemy.Zmm = fromZ;
+                    return false;
                 case MonsterRole.Elite:
                     // Hold in reach until the player opens up, at most ElitePatienceTicks.
                     if (!inReach) return false;
@@ -137,9 +143,19 @@ namespace AreArpg.Core
         private bool PursueOutOfSight(MonsterState enemy)
         {
             if (!InDungeon) return false;
-            if (!Progression.Dungeon.Current.Layout.PathStep(enemy.Xmm, enemy.Zmm, PlayerXmm, PlayerZmm,
-                    MonsterTactics.PursuitCells, out long stepX, out long stepZ)) return false;
-            return MoveCreatureToward(enemy, stepX, stepZ, CombatV2Rules.EnemyChaseSpeedMmPerTick(enemy.Role, enemy.Family, enemy.Kind));
+            // A creature whose mind last chose to wait or to flee is not dragged after the player (review of PR #222).
+            // Without the forge there is no mind and the creature follows.
+            if (enemy.Mind != null && enemy.Mind.DecisionState.Action != AshenCrypt.MemoryForge.ForgeAction.Attack) return false;
+            // An archer within its reach needs no closer approach; out of sight it holds instead of pacing between a
+            // wall corner and its retreat (review of PR #222).
+            if (enemy.Role == MonsterRole.Ranged &&
+                DistanceSquared(enemy.Xmm, enemy.Zmm, PlayerXmm, PlayerZmm) <= FixedMath.Square(MonsterRoles.AttackRangeMm(MonsterRole.Ranged))) return false;
+            var layout = Progression.Dungeon.Current.Layout;
+            long speed = CombatV2Rules.EnemyChaseSpeedMmPerTick(enemy.Role, enemy.Family, enemy.Kind);
+            // In the player's own cell only a wall corner blocks the line: step straight in instead of idling.
+            if (layout.SameCell(enemy.Xmm, enemy.Zmm, PlayerXmm, PlayerZmm)) return MoveCreatureToward(enemy, PlayerXmm, PlayerZmm, speed);
+            if (!layout.PathStep(enemy.Xmm, enemy.Zmm, PlayerXmm, PlayerZmm, MonsterTactics.PursuitCells, out long stepX, out long stepZ)) return false;
+            return MoveCreatureToward(enemy, stepX, stepZ, speed);
         }
 
         /// <summary>Walk toward a point without overshooting it, sliding along walls like the ordinary chase.</summary>

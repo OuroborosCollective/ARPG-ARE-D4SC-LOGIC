@@ -100,7 +100,8 @@ internal static class MonsterTacticsTests
         for (int i = 0; i < 30 && elite.BossWindupTicks == 0; i++)
         {
             e.Step();
-            if (elite.BossWindupTicks > 0) committedInRecovery = e.ActionPhase == CombatPhase.Recovery || e.ActionKind == CombatActionKind.None;
+            // Review of PR #222: the strike must come from the opening, not from the patience tick.
+            if (elite.BossWindupTicks > 0) committedInRecovery = e.PlayerOpening && (e.CurrentTick + (ulong)elite.Id) % MonsterTactics.ElitePatienceTicks != 0;
         }
         require(committedInRecovery, "tactics-elite-strikes-into-the-recovery-of-the-players-attack");
         var patient = V2(36);
@@ -128,19 +129,58 @@ internal static class MonsterTacticsTests
             "tactics-crypt-path-step-moves-closer-on-the-floor");
         require(!floor.PathStep(ex, ez, ex, ez, 8, out _, out _), "tactics-crypt-path-step-none-in-the-same-cell");
         require(!floor.PathStep(hx, hz, ex, ez, 0, out _, out _), "tactics-crypt-path-step-respects-the-limit");
+        int length = FloorSteps(floor, hx, hz, ex, ez);
+        require(length >= 2 && floor.PathStep(hx, hz, ex, ez, length, out long bx, out long bz) && !floor.PathStep(hx, hz, ex, ez, length - 1, out _, out _) &&
+                floor.IsFloor(Cell(bx), Cell(bz)) && bx % CryptDungeonLayout.CellMm == 0 && bz % CryptDungeonLayout.CellMm == 0 &&
+                FloorSteps(floor, bx, bz, ex, ez) == length - 1, "tactics-crypt-path-step-is-a-floor-cell-one-step-closer-within-the-bound");
 
         // In the real crypt a role creature out of sight but close on the floor walks round the wall toward the
         // player; a legacy creature on the same spot stays where it is.
         require(PursuitInCrypt(MonsterRole.Swarm, out bool found) && found, "tactics-crypt-role-creature-follows-round-walls");
         require(!PursuitInCrypt(MonsterRole.None, out found) && found, "tactics-crypt-legacy-creature-does-not-follow-out-of-sight");
+        require(!PursuitInCrypt(MonsterRole.Swarm, out found, v2: false) && found, "tactics-crypt-combat-v1-role-creature-does-not-follow");
+
+        // Review of PR #222, three reproduced stalls of the out-of-sight pursuit.
+        // An archer retreating round a wall corner must not pace between retreat and pursuit for ever.
+        var pace = CryptDungeonTests.Enter(false, 123); pace.Progression.UseCombatV2(); pace.Monsters.Clear();
+        var pacer = new MonsterState { Id = 101, Kind = 0, Family = MonsterFamily.Undead, Role = MonsterRole.Ranged,
+            Xmm = 10130, Zmm = -16370, PreviousXmm = 10130, PreviousZmm = -16370, Health = 5000, MaxHealth = 5000 };
+        pace.Monsters.Add(pacer);
+        require(pace.Progression.Dungeon.Current.Layout.CanStand(10130, -16370) && pace.Progression.Dungeon.Current.Layout.CanStand(10630, -13870),
+            "tactics-review-archer-fixture-on-the-floor");
+        require(StrikesWithin(pace, pacer, 10630, -13870, 150), "tactics-review-archer-does-not-pace-at-a-wall-corner");
+        // A wounded creature whose mind chose to flee is not dragged back after the player once it is out of sight.
+        var flee = CryptDungeonTests.Enter(false, 123); flee.Progression.UseCombatV2(); flee.Progression.Social.EnableForge(); flee.Monsters.Clear();
+        var coward = new MonsterState { Id = 102, Kind = 0, Family = MonsterFamily.Undead, Role = MonsterRole.Melee,
+            Xmm = -4700, Zmm = 2300, PreviousXmm = -4700, PreviousZmm = 2300, Health = 300, MaxHealth = 5000 };
+        flee.Monsters.Add(coward);
+        SetPlayer(flee, -11700, 1300);
+        var fleeMap = flee.Progression.Dungeon.Current.Layout;
+        int backTowards = 0;
+        for (int i = 0; i < 150 && !flee.GameOver; i++)
+        {
+            bool seen = fleeMap.HasSight(coward.Xmm, coward.Zmm, flee.PlayerXmm, flee.PlayerZmm);
+            long d0 = Distance(coward.Xmm, coward.Zmm, flee.PlayerXmm, flee.PlayerZmm);
+            flee.SetMoveInput(0, 0); flee.Step();
+            if (!seen && Distance(coward.Xmm, coward.Zmm, flee.PlayerXmm, flee.PlayerZmm) < d0) backTowards++;
+        }
+        require(backTowards == 0, "tactics-review-fleeing-creature-is-not-pulled-back-out-of-sight");
+        // A creature in the player's own cell but behind a wall corner closes in instead of idling.
+        var corner = CryptDungeonTests.Enter(false, 5); corner.Progression.UseCombatV2(); corner.Monsters.Clear();
+        var bearer = new MonsterState { Id = 103, Kind = 1, Family = MonsterFamily.Undead, Role = MonsterRole.Shield,
+            Xmm = -4870, Zmm = -870, PreviousXmm = -4870, PreviousZmm = -870, Health = 5000, MaxHealth = 5000 };
+        corner.Monsters.Add(bearer);
+        require(corner.Progression.Dungeon.Current.Layout.CanStand(-4870, -870) && corner.Progression.Dungeon.Current.Layout.CanStand(-5870, -7870),
+            "tactics-review-corner-fixture-on-the-floor");
+        require(StrikesWithin(corner, bearer, -5870, -7870, 150), "tactics-review-creature-in-the-players-cell-closes-in");
     }
 
     /// <summary>Place one creature on a floor cell two or three steps from the player without sight; true if it moved.</summary>
-    private static bool PursuitInCrypt(MonsterRole role, out bool found)
+    private static bool PursuitInCrypt(MonsterRole role, out bool found, bool v2 = true)
     {
         found = false;
         var w = CryptDungeonTests.Enter();
-        w.Progression.UseCombatV2();
+        if (v2) w.Progression.UseCombatV2();
         var layout = w.Progression.Dungeon.Current.Layout;
         w.Monsters.Clear();
         // Search a player cell and a creature cell two or three floor steps apart with a wall between them.
@@ -164,8 +204,40 @@ internal static class MonsterTacticsTests
         if (!found) return false;
         var m = w.Monsters[0];
         long x0 = m.Xmm, z0 = m.Zmm;
+        layout.PathStep(x0, z0, w.PlayerXmm, w.PlayerZmm, MonsterTactics.PursuitCells, out long tx, out long tz);
         w.Step();
-        return m.Xmm != x0 || m.Zmm != z0;
+        bool moved = m.Xmm != x0 || m.Zmm != z0;
+        if (moved && Distance(m.Xmm, m.Zmm, tx, tz) >= Distance(x0, z0, tx, tz)) throw new Exception("Pursuit did not move toward its path step");
+        return moved;
+    }
+
+    private static int Cell(long v) { return (int)((v + 26000) / CryptDungeonLayout.CellMm) - 6; }
+
+    /// <summary>Floor steps between the cells of two positions (breadth-first over IsFloor), or -1.</summary>
+    private static int FloorSteps(CryptDungeonLayout map, long ax, long az, long bx, long bz)
+    {
+        var start = (Cell(ax), Cell(az)); var goal = (Cell(bx), Cell(bz));
+        var dist = new System.Collections.Generic.Dictionary<(int, int), int> { [start] = 0 };
+        var queue = new System.Collections.Generic.Queue<(int, int)>(); queue.Enqueue(start);
+        while (queue.Count > 0)
+        {
+            var c = queue.Dequeue();
+            if (c == goal) return dist[c];
+            foreach (var n in new[] { (c.Item1 + 1, c.Item2), (c.Item1 - 1, c.Item2), (c.Item1, c.Item2 + 1), (c.Item1, c.Item2 - 1) })
+                if (!dist.ContainsKey(n) && map.IsFloor(n.Item1, n.Item2)) { dist[n] = dist[c] + 1; queue.Enqueue(n); }
+        }
+        return -1;
+    }
+
+    /// <summary>Hold the player at a point and report whether the creature winds up a blow within the ticks.</summary>
+    private static bool StrikesWithin(ArenaSimulation w, MonsterState m, long px, long pz, int ticks)
+    {
+        for (int i = 0; i < ticks && !w.GameOver; i++)
+        {
+            SetPlayer(w, px, pz); w.SetMoveInput(0, 0); w.Step();
+            if (m.BossWindupTicks > 0) return true;
+        }
+        return false;
     }
 
     private static void SetPlayer(ArenaSimulation w, long x, long z)
