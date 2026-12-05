@@ -837,3 +837,13 @@ Ein zweites unabhängiges Review auf dem umgebauten Stand fand keinen Verstoß m
 Ausgeführt: 26.267 Core-Assertions. Ein stehender Held verliert gegen vier Ghule 1.920 und gegen sechs 1.880 LP in 300 Ticks (Main: 2.720 und 4.080); es laufen nie mehr als zwei Warnungen zugleich. Sechs Ghule neben zehn unbeteiligten kommen je 41- bis 42-mal dran. Die Kampfmatrix ist bis auf den Hash identisch. Unitys Compiler-Aufrufe übersetzten Core, Runtime und PlayMode-Tests ohne Fehler. [Messung und Grenzen](../attack-tokens-20261205/README.md).
 
 Grenzen: Kein Unity-PlayMode-, APK- oder Gerätelauf. Ob Gruppen damit zu leicht werden, muss ein Spieltest zeigen. Stagger/Poise, Bossphasen und waffenabhängiger Schutz bleiben offen. Das DOCX-Logbuch liegt in der ChatGPT-Bibliothek des Owners und war aus dieser Sitzung nicht erreichbar; der Nachtrag dort steht aus. Nach dem Vertrag für Rundeneinträge ist die Runde deshalb hier revisionsgebunden festgehalten. Das private Evidenz-Logbuch trägt nach Freigabe des Owners den Eintrag `20261205-issue-runden-taktik-raumnetz-bonus-gruppenregel` für die Runden vom 4. und 5. Dezember (Journal-Commits `51dd6934` und `294cdbc0`, zurückgelesen und bytegleich).
+
+## Textur-Audit, Issue #229, am 5. Dezember 2026
+
+Auftrag des Owners: ein Test, der jede sichtbare Fläche gegen ihre Stufe prüft (Ferne 256², Nebenwege und kleine Dinge 512², Hauptwege, Wände, nahe zentrale Objekte und Figuren 1024²) und Low-Poly- sowie verwaschene, strukturlose Flächen durchfallen lässt. Nachgereicht: Grasbüschel sind passive Streu-Assets und ausgenommen. Entfernung geht vor Größe, wie in der Vorgabe formuliert.
+
+Umsetzung in PR #230 als expliziter PlayMode-Test je Gebiet über die echten Story-Wege mit Bericht je Lauf unter `Logs/TextureAudit/`. Ein eigenes unabhängiges Review auf `9b77b2e` fand elf Punkte, CodeRabbit auf `48df855` weitere 17; berechtigte sind in `48df855` und `39cac3c` behoben, jeweils mit Tests, die gegen den alten Stand rot waren. Ein paralleler CodeRabbit-Autofix (`0de1d94`) ist per Merge `bb80ee3` verzeichnet, übernommen wurde die im Haupteditor geprüfte Fassung.
+
+Ausgeführt im Haupteditor (Unity 6000.6.8f1, private Kunst): 36 Detektor-Tests grün auf `39cac3c`; sieben Gesamtläufe, der letzte in einem Lauf über alle 15 Gebiete: 4609 von 11460 Flächen bestehen nicht. Für 14 Gebiete stimmt er mit dem vorigen Lauf Zahl für Zahl überein. [Regeln, Ergebnis und Grenzen](../texture-audit-20261205/README.md).
+
+Grenzen: Geprüft wird beim Eintreffen; ausgeblendete Renderer und Flächen über 300 m sind ungeprüft. Ember Rift, Dorf-Innenräume, Krypta-Ebenen 2–4 und Seitenhöhle Ebenen 2–4 fehlen. Kein Gerätelauf. Das DOCX-Logbuch des Owners war nicht erreichbar; der Nachtrag dort steht aus.
