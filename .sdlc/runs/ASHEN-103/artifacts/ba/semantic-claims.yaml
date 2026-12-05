@@ -1,0 +1,56 @@
+schema_version: 1
+run_id: ASHEN-103
+task_id: BA-001
+producer: ba
+revision: 2
+claims:
+- id: CLAIM-001
+  source_fact_id: FACT-008
+  subject: haunted_mansion.current_state
+  relation: equals
+  value:
+    partial_entrance_present: true
+    playable_route_proven: false
+    full_pack_accepted: false
+  status: approved
+  requirement_ids:
+  - REQ-001
+  - REQ-002
+  question_ids: []
+- id: CLAIM-002
+  source_fact_id: FACT-010
+  subject: haunted_mansion.authority
+  relation: equals
+  value:
+    tick_ms: 100
+    tick_hz: 10
+    seeded_randomness_only: true
+  status: approved
+  requirement_ids:
+  - REQ-004
+  question_ids: []
+- id: CLAIM-003
+  source_fact_id: FACT-011
+  subject: haunted_mansion.cleanup
+  relation: equals
+  value:
+    live_replacement: true
+    reverse_reference_check: true
+    runtime_proof: true
+    recovery_backup: true
+  status: approved
+  requirement_ids:
+  - REQ-005
+  question_ids: []
+- id: CLAIM-004
+  source_fact_id: FACT-012
+  subject: haunted_mansion.persistence
+  relation: equals
+  value:
+    save_load_required: true
+    stable_identities: true
+    no_duplication: true
+  status: approved
+  requirement_ids:
+  - REQ-003
+  question_ids: []

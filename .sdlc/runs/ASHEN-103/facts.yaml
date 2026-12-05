@@ -1,0 +1,65 @@
+schema_version: 1
+run_id: ASHEN-103
+producer: pm
+revision: 3
+facts:
+  - id: FACT-001
+    subject: workspace.revision
+    relation: equals
+    value: dee256d3649250b6b1af82b335dfbeb154a99955
+    status: approved
+  - id: FACT-002
+    subject: unity.editor
+    relation: equals
+    value: {version: 6000.6.8f1, build_revision: 237b6593792b}
+    status: approved
+  - id: FACT-003
+    subject: haunted_mansion.source_asset
+    relation: equals
+    value: {fab_id: 914acc405d8e4b3d9efc291a718ff1c4}
+    status: approved
+  - id: FACT-004
+    subject: haunted_mansion.source_manifest
+    relation: equals
+    value: {files: 1395, uasset: 1390, umap: 5}
+    status: approved
+  - id: FACT-005
+    subject: haunted_mansion.partial_module
+    relation: equals
+    value: {files: 41, bytes: 78927819}
+    status: approved
+  - id: FACT-006
+    subject: haunted_mansion.entrance_mesh
+    relation: equals
+    value: {vertices: 1772, triangles: 1977, submeshes: 5, uv_channels: 2, convex_hulls: 9}
+    status: approved
+  - id: FACT-007
+    subject: resource_land.scene_sha256
+    relation: equals
+    value: b3c1e6339c6873ccf35e7596516db75796c723d537d39ccaec975f08ed3f737d
+    status: approved
+  - id: FACT-008
+    subject: haunted_mansion.current_state
+    relation: equals
+    value: {partial_entrance_present: true, playable_route_proven: false, full_pack_accepted: false}
+    status: approved
+  - id: FACT-009
+    subject: sdlc.preflight
+    relation: equals
+    value: {framework: 1.0.1, dotnet_sdk: 8.0.134, passed: true}
+    status: approved
+  - id: FACT-010
+    subject: haunted_mansion.authority
+    relation: equals
+    value: {tick_ms: 100, tick_hz: 10, seeded_randomness_only: true}
+    status: approved
+  - id: FACT-011
+    subject: haunted_mansion.cleanup
+    relation: equals
+    value: {live_replacement: true, reverse_reference_check: true, runtime_proof: true, recovery_backup: true}
+    status: approved
+  - id: FACT-012
+    subject: haunted_mansion.persistence
+    relation: equals
+    value: {save_load_required: true, stable_identities: true, no_duplication: true}
+    status: approved
