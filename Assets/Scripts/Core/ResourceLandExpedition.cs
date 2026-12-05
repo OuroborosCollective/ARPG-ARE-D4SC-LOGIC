@@ -5,7 +5,7 @@ using System.Security.Cryptography;
 namespace AreArpg.Core
 {
     /// <summary>A bounded excursion using the authored Wildwood heights in integer millimetres.</summary>
-    public sealed class ResourceLandExpedition
+    public sealed partial class ResourceLandExpedition
     {
         public const long EntranceXmm = 20000, EntranceZmm = 0;
         public const long MansionApproachXmm = 447723, MansionApproachZmm = 549880;
@@ -262,7 +262,7 @@ namespace AreArpg.Core
 
         public bool TrySetMansion(bool enter)
         {
-            if (_village == null || !AtMansionApproach || InMansion == enter) return false;
+            if (_village == null || !AtMansionApproach || InMansion == enter || ActiveEncounterIndex >= 0) return false;
             InMansion = enter;
             Remember();
             return true;
@@ -270,7 +270,9 @@ namespace AreArpg.Core
 
         public bool TryReturn()
         {
-            if (_village == null || InMansion || !AtReturn) return false;
+            if (_village == null || InMansion || !AtReturn || ActiveEncounterIndex >= 0) return false;
+            if (Fight != null) _village.ReturnFromWildwood(Fight.HeroHealth);
+            _village.Progression.WildwoodFight = null;
             _village.Progression.ResourceLandRoute = null;
             _village.ActiveResourceLand = null;
             SkyTicks = 0;
@@ -322,7 +324,11 @@ namespace AreArpg.Core
         }
 
         /// <summary>Advance exactly one game tick with the usual normalized directional input.</summary>
-        public void Step(long xbp, long zbp, long moveSpeedBp) => TryMove(xbp, zbp, moveSpeedBp);
+        public void Step(long xbp, long zbp, long moveSpeedBp)
+        {
+            MoveEncounterPlayer(xbp, zbp, moveSpeedBp, false);
+            StepEncounters(false, false);
+        }
 
         public bool TryMove(long xbp, long zbp, long moveSpeedBp)
         {

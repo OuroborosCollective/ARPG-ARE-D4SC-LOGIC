@@ -129,6 +129,7 @@ namespace AreArpg.UnityClient
 
         private bool PollResourceLand()
         {
+            if (WaitForWildwoodScene()) return true;
             if (Input.GetKeyDown(KeyCode.J)) QueueResourceLand();
             if (Input.GetKeyDown(KeyCode.E) && !QueueMansionCandle()) QueueMansionTraveler();
             if (_resourceRequested && !_resourceBusy)
@@ -141,6 +142,8 @@ namespace AreArpg.UnityClient
             }
             if (_resourceBusy) return true;
             if (_resourceLand == null) return false;
+            if (Input.GetKeyDown(KeyCode.Space)) QueueWildwoodStrike();
+            if (Input.GetKeyDown(KeyCode.LeftShift) || Input.GetKeyDown(KeyCode.RightShift)) QueueWildwoodDodge();
 
             long x = 0, z = 0;
             if (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow)) x -= 10000;
@@ -162,6 +165,7 @@ namespace AreArpg.UnityClient
                 var touch = Input.GetTouch(i);
                 bool insideSafeArea = layout.IsWithinSafeArea(touch.position);
                 Vector2 point = layout.ToGuiTouch(touch.position);
+                if (insideSafeArea) TryWildwoodTouch(layout, point, touch.phase);
                 // The rig sees every finger; one that starts on a panel of the expedition does not start a gesture.
                 if (_cameraRig != null)
                     _cameraRig.ObserveTouch(touch.fingerId, touch.phase, point, insideSafeArea && !ResourceLandControlsAt(layout, point, true));
@@ -184,7 +188,8 @@ namespace AreArpg.UnityClient
                 if (_storageFault) break;
             }
             // The hero has come to rest: the first quiet frame writes the stretch he just walked.
-            if (_resourceUnsaved && x == 0 && z == 0 && !_storageFault) SaveCharacter();
+            // An engaged guard keeps the fight in memory; its fixed points (spotting, hits, rewards) save at once.
+            if (_resourceUnsaved && x == 0 && z == 0 && _resourceLand.ActiveEncounterIndex < 0 && !_storageFault) SaveCharacter();
             ShowResourceLandHero();
             RefreshWorldSky();
             FollowHeroLight();
@@ -202,7 +207,7 @@ namespace AreArpg.UnityClient
 
         private bool ResourceLandControlsAt(ArenaHudLayout layout, Vector2 point, bool touch)
         {
-            return ResourceLandPanelAt(layout, point, touch) ||
+            return ResourceLandPanelAt(layout, point, touch) || WildwoodControlAt(layout, point) ||
                 ((CanTalkToMansionLanternkeeper || ShowMansionHandover || ShowMansionTraveler) && MansionTalkRect(layout).Contains(point));
         }
 
@@ -231,9 +236,9 @@ namespace AreArpg.UnityClient
 
         private void StepResourceLand(long x, long z)
         {
-            // One sky tick per live fixed step; never while another scene owns the frame.
-            if (_resourceScene.IsValid() && _resourceScene.isLoaded && SceneManager.GetActiveScene() == _resourceScene)
-                _resourceLand.AdvanceSkyTick();
+            // One sky tick per live fixed step; never while another scene owns the frame, and nothing else ticks then either.
+            if (!LiveWildwoodScene) return;
+            _resourceLand.AdvanceSkyTick();
             bool phaseChanged = false;
             _resourcePreviousXmm = _resourceLand.Xmm; _resourcePreviousZmm = _resourceLand.Zmm; _resourcePreviousYmm = _resourceLand.Ymm;
             if (_mansionRequest.HasValue)
@@ -266,7 +271,9 @@ namespace AreArpg.UnityClient
                     phaseChanged = true;
                 }
             }
-            bool moved = _resourceLand.TryMove(x, z, _game.Progression.MoveSpeedBp);
+            bool moved = _resourceLand.MoveEncounterPlayer(x, z, _game.Progression.MoveSpeedBp, _wildwoodDodge);
+            phaseChanged |= AdvanceWildwoodCombat(x, z);
+            moved |= _resourceLand.Xmm != _resourcePreviousXmm || _resourceLand.Zmm != _resourcePreviousZmm;
             // Entering or leaving the forecourt is a fixed point and is written at once. A step only marks the
             // route as unsaved; it is written when the hero rests, when the app pauses or quits, and on the way home.
             if (phaseChanged) SaveCharacter();
@@ -397,6 +404,7 @@ namespace AreArpg.UnityClient
             _resourceTouch.Reset();
             _resourceAccumulator = 0f;
             _resourceLand = layout;
+            CreateWildwoodViews();
             _resourcePreviousXmm = layout.Xmm; _resourcePreviousZmm = layout.Zmm; _resourcePreviousYmm = layout.Ymm;
             if (!resuming) SaveCharacter();
             ShowResourceLandHero();
@@ -409,6 +417,7 @@ namespace AreArpg.UnityClient
         private void ShowResourceLandHero()
         {
             // Between two ticks the hero glides from where he stood to where he stands, as in the village.
+            InterpolateWildwood();
             float alpha = Mathf.Clamp01(_resourceAccumulator / TickSeconds);
             _hero.position = ResourceLandOffset + new Vector3(
                 Mathf.Lerp(_resourcePreviousXmm, _resourceLand.Xmm, alpha) * .001f,
@@ -460,6 +469,7 @@ namespace AreArpg.UnityClient
                 yield break;
             }
             SaveCharacter();
+            ReleaseWildwoodViews();
             _resourceLand = null;
             _resourceExteriorRenderers.Clear();
             _resourceExteriorTerrains.Clear();
@@ -493,6 +503,7 @@ namespace AreArpg.UnityClient
             }
             if (_resourceLand != null)
             {
+                DrawWildwoodCombat(layout);
                 // Under the roof a straight-line bearing would point through walls; the way out leads back through the vestibule.
                 string approach = ResourceBearing(ResourceLandExpedition.MansionApproachXmm, ResourceLandExpedition.MansionApproachZmm);
                 string status = !_resourceLand.InMansion
@@ -553,6 +564,7 @@ namespace AreArpg.UnityClient
         private void DisposeResourceLand()
         {
             _resourceOwnerDestroyed = true;
+            ReleaseWildwoodViews();
             ClearMansionBindings();
             _resourceExteriorRenderers.Clear();
             _resourceExteriorTerrains.Clear();
