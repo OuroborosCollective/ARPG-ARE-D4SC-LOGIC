@@ -73,10 +73,11 @@ namespace AreArpg.PlayMode.Tests
         /// <summary>Visible luminance deviation (after the colour tint) below this: the structure is too dark to be seen.</summary>
         public const float MinimumVisibleDeviation = 0.008f;
         /// <summary>
-        /// Deviation of a normal map's slope channel (0..1) from which its relief carries the structure on its own:
-        /// smooth stone albedo with real relief in the normal map is not a flat surface.
+        /// Relative brightness change per unit of normal-map slope-channel deviation (0..1): the slope is twice the channel
+        /// deviation, and under the 50° moonlight a slope s changes the lit brightness of ground by about 0.8·s.
+        /// Relief and colour contrast add up (root of squares) to the structure a surface shows.
         /// </summary>
-        public const float MinimumNormalRelief = 0.04f;
+        public const float ReliefLight = 1.6f;
         /// <summary>On flat-faced shapes, bends from this angle up are intended edges (chamfers, octagonal columns), not steps of a rounding.</summary>
         public const float FacetMaxBend = 35f;
         /// <summary>Flat-face clusters smaller than this share of the area do not count as large flat faces.</summary>
@@ -535,15 +536,17 @@ namespace AreArpg.PlayMode.Tests
                 faults.Add("Textur nicht auslesbar");
                 return faults;
             }
-            bool relief = normal.Read && normal.Contrast >= MinimumNormalRelief;
-            int detail = relief ? Mathf.Max(content.EffectiveSize, Mathf.Min(normal.EffectiveSize, content.Size)) : content.EffectiveSize;
+            float relief = normal.Read ? normal.Contrast * ReliefLight : 0f;
+            int detail = relief >= MinimumContrast / 2f ? Mathf.Max(content.EffectiveSize, Mathf.Min(normal.EffectiveSize, content.Size)) : content.EffectiveSize;
             if (detail < required / 2)
                 faults.Add("verwaschen: echtes Detail nur bis " + detail + " px (hochskaliert oder weich)");
             float relative = RelativeContrast(content);
-            if (relative < MinimumContrast && !relief)
-                faults.Add("strukturlos: Kontrast " + Format(relative) + " < " + Format(MinimumContrast));
-            else if (content.Contrast * tint < MinimumVisibleDeviation)
-                faults.Add("strukturlos: zu dunkel eingefärbt, sichtbare Abweichung " + Format(content.Contrast * tint) + " < " + Format(MinimumVisibleDeviation));
+            float structure = Mathf.Sqrt(relative * relative + relief * relief);
+            float visible = tint * Mathf.Sqrt(content.Contrast * content.Contrast + content.MeanLuminance * relief * content.MeanLuminance * relief);
+            if (structure < MinimumContrast)
+                faults.Add("strukturlos: Struktur " + Format(structure) + " < " + Format(MinimumContrast) + " (Farbe " + Format(relative) + ", Relief " + Format(relief) + ")");
+            else if (visible < MinimumVisibleDeviation)
+                faults.Add("strukturlos: zu dunkel eingefärbt, sichtbare Abweichung " + Format(visible) + " < " + Format(MinimumVisibleDeviation));
             float target = DensityTarget(tier);
             if (texelsPerMetre > 0 && texelsPerMetre < target)
                 faults.Add("gestreckt: " + Mathf.FloorToInt(texelsPerMetre) + " px/m < " + Mathf.RoundToInt(target) + " px/m");

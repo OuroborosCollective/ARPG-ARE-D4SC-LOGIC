@@ -453,7 +453,7 @@ namespace AreArpg.PlayMode.Tests
             md.AppendLine("Stand " + report.Utc + " · Unity " + report.Unity + (report.BuildTarget != null ? " · Ziel " + report.BuildTarget : "") +
                 " · private Kunst " + (report.PrivateArt ? "geladen" : "fehlt (öffentlicher Ersatz)"));
             md.AppendLine().AppendLine("Regel (Owner, 5.12.2026): Hauptwege, Wände, nahe zentrale Objekte und Figuren ≥ 1024², Nebenwege und kleine Dinge ≥ 512², ferne Flächen ≥ 256². " +
-                "Zusätzlich: echtes Detail mindestens halbe Stufengröße, relativer Kontrast ≥ " + TextureAudit.Format(TextureAudit.MinimumContrast) + " (oder Normal-Map-Relief ≥ " + TextureAudit.Format(TextureAudit.MinimumNormalRelief) + ")" +
+                "Zusätzlich: echtes Detail mindestens halbe Stufengröße, relativer Kontrast ≥ " + TextureAudit.Format(TextureAudit.MinimumContrast) + " (Farbkontrast und Normal-Map-Relief zusammen)" +
                 ", Texeldichte ≥ 128/64/32 px/m (6,5-m-Spielkamera auf dem Tab A9), keine Platzhalter-Grundkörper, Blockformen oder kantig gestuften Rundungen " +
                 "(≤ 15°/22,5°/30° je Facette; Fasen und Achtecke ab 35° gelten als gewollte Kanten). Grasbüschel sind als passive Streu-Assets ausgenommen (Owner, 5.12.2026).");
             md.AppendLine().AppendLine(report.Note).AppendLine();

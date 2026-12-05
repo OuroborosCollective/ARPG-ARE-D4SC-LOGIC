@@ -98,10 +98,16 @@ namespace AreArpg.PlayMode.Tests
             float[] slopes = PinkNoise(256, 10, .1f);
             var relief = TextureAudit.Measure(Texture(slopes, 256), false, true);
             Assert.IsTrue(relief.Read);
-            Assert.Greater(relief.Contrast, TextureAudit.MinimumNormalRelief);
+            Assert.Greater(relief.Contrast * TextureAudit.ReliefLight, TextureAudit.MinimumContrast);
             Assert.IsEmpty(TextureAudit.TextureFaults(smooth, 1f, 0f, SurfaceTier.Far, relief), "smooth stone with real relief is not flat");
             var flatNormal = TextureAudit.Measure(Texture(Enumerable.Repeat(.5f, 64 * 64).ToArray(), 64), false, true);
             Assert.That(TextureAudit.TextureFaults(smooth, 1f, 0f, SurfaceTier.Far, flatNormal), Has.Some.StartsWith("strukturlos"), "a flat normal map adds nothing");
+            // Mild colour and mild relief add up: 0.06 colour contrast with a 0.025 slope deviation (0.04 lit) gives 0.072.
+            TextureContent mild = TextureAudit.Analyse(PinkNoise(256, 11, .03f), 256, 256);
+            var mildRelief = TextureAudit.Measure(Texture(PinkNoise(256, 12, .025f), 256), false, true);
+            Assert.That(TextureAudit.TextureFaults(mild, 1f, 0f, SurfaceTier.Far, mildRelief), Has.Some.StartsWith("strukturlos"));
+            var fairRelief = TextureAudit.Measure(Texture(PinkNoise(256, 13, .05f), 256), false, true);
+            Assert.IsEmpty(TextureAudit.TextureFaults(mild, 1f, 0f, SurfaceTier.Far, fairRelief), "0.06 colour with 0.08 lit relief reads as structure");
         }
 
         [Test]
