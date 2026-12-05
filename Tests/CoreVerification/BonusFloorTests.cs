@@ -10,41 +10,26 @@ internal static class BonusFloorTests
 {
     public static void Run(Action<bool, string> require)
     {
-        // Chance and guarantee over many played runs: a run counts once the Rattler fell in it, reaching floor IV resets.
+        // Chance over many runs: 12 % per new run and nothing else (owner decision of 5 December 2026: no guarantee).
         var state = new CryptDungeonState(0xC0FFEEUL, 2);
         state.Begin(0xC0FFEEUL);
-        int runs = 20000, bonusRuns = 0, longestDry = 0, dry = 0, rolled = 0, rolledBonus = 0;
+        int runs = 20000, bonusRuns = 0, longestDry = 0, dry = 0;
         var sequence = new System.Text.StringBuilder();
         for (int i = 0; i < runs; i++)
         {
-            bool guaranteed = state.RunsWithoutBonus >= CryptDungeonState.BonusGuaranteeRuns;
-            if (!guaranteed) { rolled++; if (state.BonusFloor) rolledBonus++; }
-            if (guaranteed && !state.BonusFloor) { require(false, "bonus-guarantee-holds"); return; }
-            if (state.BonusFloor) { bonusRuns++; dry = 0; state.UnlockedDepth = 4; } else longestDry = Math.Max(longestDry, ++dry);
+            if (state.BonusFloor) { bonusRuns++; dry = 0; } else longestDry = Math.Max(longestDry, ++dry);
             if (i < 200) sequence.Append(state.BonusFloor ? '1' : '0');
-            state.NextRun(completed: true);
-            if (state.FloorCount != (state.BonusFloor ? 4 : 3) || state.RunsWithoutBonus != dry) { require(false, "bonus-count-follows-the-played-runs"); return; }
+            if (state.FloorCount != (state.BonusFloor ? 4 : 3)) { require(false, "bonus-floor-count-follows-the-decision"); return; }
+            state.NextRun();
         }
-        double rate = (double)rolledBonus / rolled;
-        require(longestDry <= CryptDungeonState.BonusGuaranteeRuns, "bonus-never-more-than-eight-played-runs-without");
-        require(rate > 0.105 && rate < 0.135, "bonus-chance-is-twelve-percent-per-rolled-run");
+        double rate = (double)bonusRuns / runs;
+        require(rate > 0.105 && rate < 0.135, "bonus-chance-is-twelve-percent-per-run");
+        require(longestDry > 8, "bonus-has-no-guarantee");
         var again = new CryptDungeonState(0xC0FFEEUL, 2); again.Begin(0xC0FFEEUL);
         var replay = new System.Text.StringBuilder();
-        for (int i = 0; i < 200; i++) { replay.Append(again.BonusFloor ? '1' : '0'); if (again.BonusFloor) again.UnlockedDepth = 4; again.NextRun(completed: true); }
+        for (int i = 0; i < 200; i++) { replay.Append(again.BonusFloor ? '1' : '0'); again.NextRun(); }
         require(replay.ToString() == sequence.ToString(), "bonus-decision-is-reproducible");
-        Console.WriteLine("BONUS_FLOOR runs=" + runs + " bonus=" + bonusRuns + " rolledRate=" + rate.ToString("0.0000", System.Globalization.CultureInfo.InvariantCulture) + " longestDry=" + longestDry);
-        // Entering and leaving does not earn the guarantee: abandoned runs never count.
-        var idle = new CryptDungeonState(7UL, 2); idle.Begin(7UL);
-        for (int i = 0; i < 60; i++) idle.NextRun(completed: false);
-        require(idle.RunsWithoutBonus == 0, "bonus-abandoned-runs-do-not-count");
-        // A guaranteed bonus floor that was not reached stays guaranteed.
-        var owed = new CryptDungeonState(9UL, 2); owed.Begin(9UL);
-        for (int guard = 0; owed.RunsWithoutBonus < CryptDungeonState.BonusGuaranteeRuns && guard < 400; guard++) owed.NextRun(completed: !owed.BonusFloor);
-        require(owed.RunsWithoutBonus == CryptDungeonState.BonusGuaranteeRuns && owed.BonusFloor, "bonus-ninth-played-run-is-guaranteed");
-        owed.NextRun(completed: true);
-        require(owed.BonusFloor && owed.RunsWithoutBonus == CryptDungeonState.BonusGuaranteeRuns, "bonus-unreached-guarantee-stays");
-        owed.UnlockedDepth = 4; owed.NextRun(completed: true);
-        require(owed.RunsWithoutBonus == 0, "bonus-reaching-floor-four-resets-the-count");
+        Console.WriteLine("BONUS_FLOOR runs=" + runs + " bonus=" + bonusRuns + " rate=" + rate.ToString("0.0000", System.Globalization.CultureInfo.InvariantCulture) + " longestDry=" + longestDry);
 
         // Floor IV: room network with the ember warden in the hall and the pedestal beside him.
         bool layoutOk = true;
@@ -107,7 +92,7 @@ internal static class BonusFloorTests
             .Invoke(partyBelow, new object[] { partyBelow.Monsters.First(m => !m.IsDead), 1000000, false });
         require(left.Companion.Status == CompanionStatus.Dead && left.Companion.AreaDepth == 4 && CharacterProgression.TryLoad(left.SaveString(), out _),
             "bonus-fixture-hunter-fell-on-floor-four");
-        for (int guard = 0; left.Dungeon.BonusFloor && guard < 64; guard++) left.Dungeon.NextRun(completed: false);
+        for (int guard = 0; left.Dungeon.BonusFloor && guard < 64; guard++) left.Dungeon.NextRun();
         left.Rattler.RestartDungeonRun(); left.TravelHunger(6, false);
         require(!left.Dungeon.BonusFloor && left.Dungeon.FloorCount == 3 && left.Companion.AreaDepth == 4 && CharacterProgression.TryLoad(left.SaveString(), out _),
             "bonus-hunter-left-on-floor-four-keeps-the-next-run-loadable");
@@ -213,22 +198,20 @@ internal static class BonusFloorTests
             "bonus-token-three-loads-without-bonus-floor");
         require(older != null && CryptDungeonState.TryRead(older.Token(), 7, out var resaved) && resaved.Token() == older.Token() && !resaved.BonusFloor,
             "bonus-token-three-stays-loadable-after-the-next-save");
-        // Forged counts: above the range, a full count on a run without bonus floor, more than the runs played.
+        // The tenth field held a guarantee count for a few hours on main; it is written as 0, read tolerantly and ignored.
+        require(p4[9] == "0", "bonus-token-writes-no-count");
+        var counted = (string[])p4.Clone(); counted[9] = "5";
+        require(CryptDungeonState.TryRead(string.Join(";", counted), 7, out var fromCount) && fromCount.BonusFloor && fromCount.Token() == v4,
+            "bonus-token-with-an-old-count-loads-and-drops-it");
         var tooMany = (string[])p4.Clone(); tooMany[9] = "9";
-        require(!CryptDungeonState.TryRead(string.Join(";", tooMany), 7, out _), "bonus-count-above-the-guarantee-refused");
-        var plainParts = plain.Progression.Dungeon.Token().Split(';'); plainParts[9] = "8";
-        require(!CryptDungeonState.TryRead(string.Join(";", plainParts), 7, out _), "bonus-full-count-without-bonus-floor-refused");
-        var firstRun = CryptDungeonTests.Enter().Progression.Dungeon.Token().Split(';');
-        require(firstRun[5] == "1" && firstRun[9] == "0", "bonus-first-run-starts-the-count-at-zero");
-        firstRun[9] = "1";
-        require(!CryptDungeonState.TryRead(string.Join(";", firstRun), 6, out _), "bonus-count-beyond-the-runs-played-refused");
+        require(!CryptDungeonState.TryRead(string.Join(";", tooMany), 7, out _), "bonus-token-count-out-of-range-refused");
     }
 
     /// <summary>Floor III of a run with or without the bonus floor, all three floors and the Rattler beaten.</summary>
     private static ArenaSimulation Third(bool bonus, CharacterProgression start = null)
     {
         var p = start ?? CryptDungeonTests.Enter().Progression;
-        for (int guard = 0; p.Dungeon.BonusFloor != bonus && guard < 64; guard++) p.Dungeon.NextRun(completed: false);
+        for (int guard = 0; p.Dungeon.BonusFloor != bonus && guard < 64; guard++) p.Dungeon.NextRun();
         if (p.Dungeon.BonusFloor != bonus) throw new Exception("No run with bonus=" + bonus);
         p.Dungeon.Depth = p.Dungeon.UnlockedDepth = 3;
         foreach (var depth in new[] { 1, 2, 3 }) foreach (var m in p.Dungeon.Floor(depth).Monsters) { m.Health = 0; m.LootGranted = true; }

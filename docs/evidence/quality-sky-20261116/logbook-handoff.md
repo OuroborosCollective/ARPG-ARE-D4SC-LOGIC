@@ -819,3 +819,7 @@ Eine zweite Codex-Runde auf den Korrekturen fand zwei weitere Punkte: Ein auf Eb
 Ausgeführt: 26.239 Core-Assertions, darunter 44 neue Prüfungen; über 20.000 durchgespielte Läufe würfelte der Generator 11,45 % und ließ nie mehr als acht Läufe ohne Bonus-Etage. Unitys Compiler-Aufrufe übersetzten Core, Runtime und PlayMode-Tests ohne Fehler; die Kampfmatrix ist bytegleich. [Abnahme](../bonus-floor-20261205/README.md).
 
 Grenzen: Kronenstein, Einsetzen, Wiedererweckung und Begleiter (#186) sowie der Rückkehranker (#189) sind offen; #188 bleibt deshalb offen. Kein Unity-PlayMode-, APK- oder Gerätelauf. Der Nachtrag im DOCX-Logbuch und im privaten Evidenz-Logbuch steht aus.
+
+## Bonus-Etage ohne Garantie, Issue #188, am 5. Dezember 2026
+
+Nach dem Merge der Bonus-Etage hat der Owner entschieden: keine Garantie. Die vierte Etage hängt nur an den 12 % pro neuem Lauf. Der Zähler für durchgespielte Läufe ist wieder entfernt; das Zählerfeld im Dungeon-Token 4 wird als 0 geschrieben und beim Lesen geduldet. Über 20.000 Läufe eines Seeds fielen 11,55 % Bonusläufe an, die längste Folge ohne Fund war 59 Läufe lang. 26.234 Core-Assertions. Kein Unity-, APK- oder Gerätelauf.

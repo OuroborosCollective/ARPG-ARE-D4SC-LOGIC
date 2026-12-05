@@ -100,8 +100,7 @@ namespace AreArpg.Core
             if (!CharacterProgression.TryLoad(Progression.SaveString(), _journeyMaps, out var next)) return null;
             if (Progression.EntryAct == 5 && !backwards && next.Dungeon.Active && next.Dungeon.NeedsNewRun)
             {
-                // The run that ends counts toward the bonus floor's guarantee if the Rattler fell in it (#188).
-                next.Dungeon.NextRun(next.Rattler.Creature.IsDead); next.Rattler.RestartDungeonRun();
+                next.Dungeon.NextRun(); next.Rattler.RestartDungeonRun();
             }
             next.TravelHunger(Progression.EntryAct + (backwards ? -1 : 1), backwards);
             return new ArenaSimulation(_runSeed, next, CryptDepth, _lootCatalog, _journeyMaps);
