@@ -4,12 +4,11 @@ Stand 5. Dezember 2026, Code-Commits `39012c8`, `0e222b6` und die zweite Review-
 
 ## Regel im Generator
 
-- Beim Anlegen eines Raumnetz-Laufs (`CryptDungeonState.Begin`, `NextRun`) fällt die Entscheidung `DecideBonus`: Bonus, wenn der Zähler `RunsWithoutBonus` acht erreicht hat, sonst mit 12 % aus einem eigenen, an den Lauf-Seed gebundenen Zufallsstrom.
-- Der Zähler zählt **durchgespielte Läufe ohne Fund**: Ein Lauf zählt, wenn der Rattler in ihm gefallen ist. Betreten und Verlassen zählt nicht. Erreicht der Held die vierte Etage, fällt der Zähler auf 0. Eine Bonus-Etage, die erzeugt, aber nicht erreicht wurde, verbraucht die Garantie nicht; der nächste Lauf hat sie wieder.
-- Diese Auslegung von „nach acht Läufen ohne Fund“ habe ich nach dem Review gewählt, weil sonst achtmal Betreten und Verlassen die Garantie erschleicht. Der Owner kann sie ändern.
-- Die Entscheidung wird gespeichert (Dungeon-Token `4`, Felder 9 und 10) und beim Laden nie neu ausgewürfelt. Läufe der festen ersten Krypta (Token `2`) und Raumnetz-Läufe aus Token `3` haben keine Bonus-Etage; ihr Zähler beginnt bei 0.
+- Beim Anlegen eines Raumnetz-Laufs (`CryptDungeonState.Begin`, `NextRun`) fällt die Entscheidung `DecideBonus`: Bonus mit 12 % aus einem eigenen, an den Lauf-Seed gebundenen Zufallsstrom. Sonst entscheidet nichts.
+- **Keine Garantie.** Der Owner hat am 5. Dezember nach dem ersten Merge entschieden: nur die 12 % pro Lauf, keine Obergrenze für Läufe ohne Fund. Der zuerst gebaute Zähler (durchgespielte Läufe, sicher nach acht) ist wieder entfernt.
+- Die Entscheidung wird gespeichert (Dungeon-Token `4`, Feld 9) und beim Laden nie neu ausgewürfelt. Feld 10 trug für einige Stunden den Zähler; es wird jetzt als 0 geschrieben, beim Lesen im alten Bereich 0 bis 8 geduldet und nicht ausgewertet. Läufe der festen ersten Krypta (Token `2`) und Raumnetz-Läufe aus Token `3` haben keine Bonus-Etage.
 
-Gemessen über 20.000 durchgespielte Läufe eines Seeds: 3.442 Bonusläufe (17,2 % mit Garantie), gewürfelte Quote 11,45 % (Soll 12 %), längste Folge ohne Bonus-Etage acht Läufe.
+Gemessen über 20.000 Läufe eines Seeds: 2.309 Bonusläufe (11,55 %, Soll 12 %), längste Folge ohne Bonus-Etage 59 Läufe.
 
 ## Im Spiel
 
@@ -22,7 +21,7 @@ Gemessen über 20.000 durchgespielte Läufe eines Seeds: 3.442 Bonusläufe (17,2
 
 ## Prüfung
 
-- Core: 26.239 Assertions. Neu in `BonusFloorTests` (44 Prüfungen, mit den Regressionsfällen aus den Reviews): Garantie und Quote über 20.000 Läufe, reproduzierbare Folge, Ebene IV mit Glutwächter, Sockel und begehbaren Spawns über 60 Seeds, kein Abstieg ohne Bonuslauf, Abstieg nach dem Rattler, Speichern und Laden auf Ebene III und IV, Sockel nur aus der Nähe, Text mit Einlass und Schlusszeile, gespeichertes Lesen, angekündigter Puls des Glutwächters, Token 3 ohne Bonus-Etage, gefälschte Zähler abgelehnt.
+- Core: 26.234 Assertions nach dem Entfernen der Garantie (vorher 26.239). Neu in `BonusFloorTests` (44 Prüfungen, mit den Regressionsfällen aus den Reviews): Garantie und Quote über 20.000 Läufe, reproduzierbare Folge, Ebene IV mit Glutwächter, Sockel und begehbaren Spawns über 60 Seeds, kein Abstieg ohne Bonuslauf, Abstieg nach dem Rattler, Speichern und Laden auf Ebene III und IV, Sockel nur aus der Nähe, Text mit Einlass und Schlusszeile, gespeichertes Lesen, angekündigter Puls des Glutwächters, Token 3 ohne Bonus-Etage, gefälschte Zähler abgelehnt.
 - Unity-Compile-Replay: Core, Runtime und PlayMode-Tests ohne Fehler.
 - Kampfmatrix bytegleich zu main (SHA-256 `884eb8d2…`); der Puls gilt nur auf der Bonus-Etage zusätzlich.
 
