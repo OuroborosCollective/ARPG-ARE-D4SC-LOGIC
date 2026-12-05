@@ -120,6 +120,3 @@ Tools/Director/KnowledgeGraph/obj/
 /Assets/_Recovery.meta
 /DataStore/
 /.utmp/
-# WorldForge default output (rebuildable); the authored WorldForgeData folders stay tracked
-/Assets/WorldForgeData/Generated/
-/Assets/WorldForgeData/Generated.meta
