@@ -22,6 +22,15 @@ namespace AreArpg.EditMode.Tests
         }
 
         [Test]
+        public void AmberWindowShaderImportsForUrpWithoutErrors()
+        {
+            var shader = Resources.Load<Shader>("AmberCasement");
+            Assert.IsNotNull(shader, "The leaded amber windows must be a real imported shader");
+            Assert.IsTrue(shader.isSupported, "The shader must compile for the active graphics API");
+            Assert.IsFalse(UnityEditor.ShaderUtil.ShaderHasError(shader), "The shader must import without compile errors");
+        }
+
+        [Test]
         public void TorchesAreDarkByDayAndFullyLitAtNight()
         {
             Assert.AreEqual(0f, AreArpg.UnityClient.ArenaRuntime.VillageLightGlow(1f), 1e-5f);

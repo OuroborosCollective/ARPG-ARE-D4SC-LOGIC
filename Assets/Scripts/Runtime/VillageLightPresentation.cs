@@ -33,6 +33,7 @@ namespace AreArpg.UnityClient
 
         private readonly List<VillageTorch> _villageTorches = new List<VillageTorch>();
         private Material _villageFlameMaterial, _villagePostMaterial;
+        private Material _villageWindowMaterial;
         private Mesh _villageFlameMesh;
         private float _villageLightGlow;
 
@@ -163,11 +164,51 @@ namespace AreArpg.UnityClient
             }
         }
 
+        // House positions and dimensions also drive the imported village. Unfinished lots stay dark.
+        private void BuildWarmVillageWindows()
+        {
+            var shader = Resources.Load<Shader>("AmberCasement");
+            if (shader == null || !shader.isSupported) return;
+            if (_villageWindowMaterial == null) _villageWindowMaterial = new Material(shader) { name = "Village amber glass" };
+            if (_villageFlameMesh == null) _villageFlameMesh = FlameQuad();
+            for (int i = 0; i < AreArpg.Core.EntryWorldLayout.BuildingCount; i++)
+            {
+                var house = AreArpg.Core.EntryWorldLayout.Building(i);
+                if (!house.Id.StartsWith("home-",System.StringComparison.Ordinal)) continue;
+                bool built = true;
+                for (int j=1; j<=AreArpg.Core.VillagePlaceLayout.PlaceCount; j++)
+                {
+                    var place=(AreArpg.Core.VillagePlace)j;
+                    if (house.Id == AreArpg.Core.VillagePlaceLayout.House(place)) built = _game.Progression.Houses.Built(place);
+                }
+                if (!built) continue;
+                // The side wall faces the lane. Each pair of leaded panes is co-planar with its projecting timber sill.
+                float towardRoad = house.X < 0 ? 1f : -1f;
+                float x = house.X*.001f + towardRoad*(house.HalfWidth*.001f+.035f);
+                for (int k=-1; k<=1; k+=2)
+                {
+                    float z=house.Z*.001f + k*1.35f;
+                    var pane = new GameObject("Amber window " + house.Id + " " + k);
+                    pane.transform.SetParent(_villageWork,false);
+                    pane.transform.position=OnGround(new Vector2(x,z),1.37f);
+                    pane.transform.rotation=Quaternion.LookRotation(Vector3.right*towardRoad);
+                    pane.transform.localScale=new Vector3(.66f,.88f,1f);
+                    pane.AddComponent<MeshFilter>().sharedMesh=_villageFlameMesh;
+                    var renderer=pane.AddComponent<MeshRenderer>();
+                    renderer.sharedMaterial=_villageWindowMaterial;
+                    renderer.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+                    renderer.receiveShadows=false;
+                }
+            }
+        }
+
         private void DisposeVillageLights()
         {
             _villageTorches.Clear();
             if (_villageFlameMaterial != null) Destroy(_villageFlameMaterial);
             if (_villagePostMaterial != null) Destroy(_villagePostMaterial);
+            if (_villageWindowMaterial != null) Destroy(_villageWindowMaterial);
+            _villageWindowMaterial = null;
             if (_villageFlameMesh != null) Destroy(_villageFlameMesh);
             _villageFlameMaterial = _villagePostMaterial = null; _villageFlameMesh = null;
         }
