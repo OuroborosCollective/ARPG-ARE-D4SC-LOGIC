@@ -513,21 +513,70 @@ namespace AreArpg.PlayMode.Tests
         }
 
         [Test]
-        public void GrassTuftsAreScatterAndStayOutOfTheAudit()
+        public void SmallVegetationStaysOutButGroundWallsAndTreesStayIn()
         {
+            // Owner 2026-12-05: small mushrooms, shrubs, flowers and growths need no texture work; ground, walls, statues do.
             var grid = WalkGrid.Build((x, z) => true, Rect.MinMaxRect(-10f, -10f, 10f, 10f), 0, 0, new[] { (0L, 4000L) });
             var clump = new GameObject("Ash_Flora_3"); _made.Add(clump);
             GameObject tuft = Primitive(PrimitiveType.Sphere, new Vector3(.4f, .3f, .4f));
             tuft.name = "Art_AshFloraGrass"; tuft.transform.SetParent(clump.transform, false);
             var tuftFinding = TextureAuditScene.Judge(tuft.GetComponent<Renderer>(), grid).Single();
-            Assert.That(tuftFinding.Skipped, Does.StartWith("passives Streu-Asset"), "owner 2026-12-05: grass tufts are passive scatter assets");
+            Assert.That(tuftFinding.Skipped, Does.StartWith("kleine Vegetation"));
             Assert.IsFalse(tuftFinding.Failed);
-            GameObject court = Primitive(PrimitiveType.Sphere, new Vector3(.6f, .5f, .6f));
-            court.name = "Witwengras";
-            Assert.That(TextureAuditScene.Judge(court.GetComponent<Renderer>(), grid).Single().Skipped, Does.StartWith("passives Streu-Asset"));
+            foreach (string plant in new[] { "Witwengras", "ashen_mushroom_cluster_glow_01_Model", "Dornbusch", "Kryptenfarn", "ashen_fern_cold_01_Model",
+                "Art_AshFloraRoses", "Efeufahne", "Schilfbusch", "Nieswurz", "Relief_Gluthelmlinge", "BloodcapBankDetail" })
+            {
+                GameObject growth = Primitive(PrimitiveType.Sphere, new Vector3(1.2f, 1.6f, 1.2f));
+                growth.name = plant;
+                Assert.That(TextureAuditScene.Judge(growth.GetComponent<Renderer>(), grid).Single().Skipped, Does.StartWith("kleine Vegetation"), plant);
+            }
             GameObject verge = Floor(null, Vector2.one);
             verge.name = "Grass verge";
-            Assert.IsTrue(TextureAuditScene.Judge(verge.GetComponent<Renderer>(), grid).Single().Failed, "a grass ground strip is ground, not a tuft");
+            Assert.IsTrue(TextureAuditScene.Judge(verge.GetComponent<Renderer>(), grid).Single().Failed, "a grass ground strip is ground");
+            GameObject slab = Primitive(PrimitiveType.Cube, new Vector3(3f, .1f, 3f));
+            slab.name = "Bemooste Randplatte";
+            Assert.IsNull(TextureAuditScene.Judge(slab.GetComponent<Renderer>(), grid).Single().Skipped, "a mossy floor slab is the ground itself");
+            // Below the size limit, so that the names decide, not the 3.5 m bound.
+            GameObject tree = Primitive(PrimitiveType.Cylinder, new Vector3(.6f, 1.5f, .6f));
+            tree.name = "ashen_tree_twisted_a_Model";
+            Assert.IsNull(TextureAuditScene.Judge(tree.GetComponent<Renderer>(), grid).Single().Skipped, "a tree is no small growth");
+            foreach (string wall in new[] { "Strauchmauer", "Efeumauer", "Mossy wall", "Statue_Rosen" })
+            {
+                GameObject masonry = Primitive(PrimitiveType.Cube, new Vector3(3f, 2f, .4f));
+                masonry.name = wall;
+                Assert.IsNull(TextureAuditScene.Judge(masonry.GetComponent<Renderer>(), grid).Single().Skipped, "walls and statues stay, whatever grows in their name: " + wall);
+            }
+            GameObject carpet = Primitive(PrimitiveType.Plane, new Vector3(.3f, 1f, .3f));
+            carpet.name = "Moosteppich";
+            Assert.IsNull(TextureAuditScene.Judge(carpet.GetComponent<Renderer>(), grid).Single().Skipped, "a flat moss carpet covers the ground and stays audited");
+            var bush = new GameObject("bush"); _made.Add(bush);
+            GameObject lod = Primitive(PrimitiveType.Sphere, new Vector3(1.5f, 2f, 1.5f));
+            lod.name = "LOD0"; lod.transform.SetParent(bush.transform, false);
+            Assert.That(TextureAuditScene.Judge(lod.GetComponent<Renderer>(), grid).Single().Skipped, Does.StartWith("kleine Vegetation"), "a bush recognised through its parent");
+            var fern = new GameObject("WoodlandFern"); _made.Add(fern);
+            GameObject fallback = Primitive(PrimitiveType.Sphere, new Vector3(.8f, .8f, .8f));
+            fallback.transform.SetParent(fern.transform, false);
+            Assert.That(TextureAuditScene.Judge(fallback.GetComponent<Renderer>(), grid).Single().Skipped, Does.StartWith("kleine Vegetation"), "the forest fern's public fallback sphere");
+            var flora = new GameObject("Ash_Flora_3"); _made.Add(flora);
+            GameObject patch = Primitive(PrimitiveType.Sphere, new Vector3(1f, .5f, 1f));
+            patch.name = "Patch"; patch.transform.SetParent(flora.transform, false);
+            Assert.IsFalse(TextureAuditScene.IsSmallVegetation(patch.GetComponent<Renderer>(), null, default),
+                "an unreadable shape under a flora parent is not skipped silently");
+            Assert.IsTrue(TextureAuditScene.IsSmallVegetation(tuft.GetComponent<Renderer>(), null, default), "its own plant name still counts");
+            foreach (string notPlant in new[] { "Grabmal_Rosette", "SM_FCK_Pillar_A_Cap", "B_Scherbenhellebarde_Art", "Stock_ThornBerry" })
+            {
+                GameObject thing = Primitive(PrimitiveType.Cube, new Vector3(1f, 1.5f, 1f));
+                thing.name = notPlant;
+                Assert.IsNull(TextureAuditScene.Judge(thing.GetComponent<Renderer>(), grid).Single().Skipped, notPlant);
+            }
+            // Neutral children, so that only the parent name could make them a plant: "fern" inside these names is no fern.
+            foreach (string parentName in new[] { "Schiefernest", "Fernkamm" })
+            {
+                var parent = new GameObject(parentName); _made.Add(parent);
+                GameObject part = Primitive(PrimitiveType.Sphere, new Vector3(1f, 1.5f, 1f));
+                part.name = "Teil"; part.transform.SetParent(parent.transform, false);
+                Assert.IsNull(TextureAuditScene.Judge(part.GetComponent<Renderer>(), grid).Single().Skipped, parentName);
+            }
         }
 
         [Test]
