@@ -850,6 +850,6 @@ Grenzen: Geprüft wird beim Eintreffen; ausgeblendete Renderer und Flächen übe
 
 ## Textur-Audit, kleine Vegetation ausgenommen, am 5. Dezember 2026
 
-Nachtrag des Owners zu #229: kleine Pilze, Sträucher, Blumen und Gewächse brauchen keine Textur und werden nicht erfasst; der Boden selbst, Wände, Statuen und Mauern bleiben geprüft. Ein Workflow ordnete alle 798 Objektgruppen des letzten Laufs ein (je 40 Gruppen ein Einordner und ein Gegenprüfer): 39 Gruppen kleiner Vegetation, alle bis 3,3 m. Regel: pflanzliche Wortstämme, höchstens 3,5 m, Bodenschutz über flache Platten und Bodenwörter im eigenen Namen.
+Nachtrag des Owners zu #229: kleine Pilze, Sträucher, Blumen und Gewächse brauchen keine Textur und werden nicht erfasst; der Boden selbst, Wände, Statuen und Mauern bleiben geprüft. Ein Workflow ordnete alle 798 Objektgruppen des letzten Laufs ein (je 40 Gruppen ein Einordner und ein Gegenprüfer). Regel: pflanzliche Wortstämme, höchstens 3,5 m, Schutz für Boden und Bauwerke über flache Platten sowie Boden- und Bauwörter im eigenen Namen. Zwei unabhängige Prüfer und CodeRabbit fanden eine Beerenschale als Fehltreffer, kleine Mauern mit Pflanzennamen und Testlücken; behoben in `72ee6bc`.
 
-Ausgeführt im Haupteditor: 36 Detektor-Tests grün, ein Lauf über alle 15 Gebiete: 2866 von 8942 Flächen bestehen nicht (vorher 4609 von 11460). [Beleg](../texture-audit-20261205/README.md). Grenzen wie zuvor; kein Gerätelauf; der DOCX-Nachtrag steht aus.
+Ausgeführt im Haupteditor: 36 Detektor-Tests grün, Lauf `2026-12-05 08:33:36.991 UTC` auf `72ee6bc` über alle 15 Gebiete: 2870 von 8946 Flächen bestehen nicht (vorher 4609 von 11460). [Beleg](../texture-audit-20261205/README.md). Grenzen wie zuvor; kein Gerätelauf; der DOCX-Nachtrag steht aus.
