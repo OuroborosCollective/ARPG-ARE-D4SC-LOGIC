@@ -86,6 +86,8 @@ internal static class NordwechselTests
         check(rift != null && repeated != null && rift.InNordwechselRift && rift.ChapterId == 2 &&
             rift.CurrentAreaId == CharacterProgression.NordwechselAct && !rift.InAschenzoll && !rift.AtAnyPassage &&
             rift.PlayerZmm == -23000 && rift.CryptDepth == 2, "nordwechsel-real-rift-location-and-safe-southern-arrival");
+        check(AreArpg.UnityClient.WorldHorizonSite.IsOutdoors(rift) && AreArpg.UnityClient.WorldHorizonSite.For(rift) == null,
+            "nordwechsel-rift-lies-under-the-night-sky-without-an-entry-horizon-plate");
         var regions = rift.Progression.Regions;
         check(regions.CurrentRegion(rift.Progression.EntryAct) == RegionNetwork.Glutklamm &&
             regions.IsVisited(RegionNetwork.Glutklamm) && regions.Events(RegionNetwork.Aschenzoll) == 7 &&

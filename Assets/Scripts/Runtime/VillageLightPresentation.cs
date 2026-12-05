@@ -95,7 +95,7 @@ namespace AreArpg.UnityClient
                 lamp.transform.position = VillageTorchPosts[i] + Vector3.up * 2.45f;
                 var light = lamp.AddComponent<Light>();
                 light.type = LightType.Point; light.shadows = LightShadows.None;
-                light.color = new Color(1f, .62f, .28f); light.range = 11f; light.intensity = 0f; light.enabled = false;
+                light.color = i == 2 ? new Color(1f, .29f, .095f) : new Color(1f, .57f, .24f); light.range = 11f; light.intensity = 0f; light.enabled = false;
 
                 var block = new MaterialPropertyBlock();
                 block.SetFloat("_Seed", i * 2.37f); block.SetFloat("_Intensity", 0f);
