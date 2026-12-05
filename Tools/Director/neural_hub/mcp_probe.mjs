@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {server,snapshot} from './server.mjs';
 import assert from 'node:assert/strict';
+import {readProbeTools} from './mcp_probe_catalog.mjs';
 
 const department=process.argv[2];
 if(typeof department!=='string'||!(/^[a-z][a-z0-9_]{2,48}$/).test(department))
@@ -27,27 +28,24 @@ async function rpc(url,id,method,params={}){
   return payload.result;
 }
 let running=false;
+let id=0;
 try{
   const endpoint=await server.listen(0,{host:'127.0.0.1'});
   running=true;
-  const init=await rpc(endpoint.url,1,'initialize',{
+  const init=await rpc(endpoint.url,++id,'initialize',{
     protocolVersion:'2025-11-25',capabilities:{},
     clientInfo:{name:'ashen-sovott-advice-readback',version:'1.0.0'}});
   assert.equal(init.serverInfo.name,'ashen-neural-hub');
   assert.ok(init.instructions.includes('director_snapshot'));
-  const tools=(await rpc(endpoint.url,2,'tools/list')).tools;
-  assert.equal(tools.length,32);
-  const names=new Set(tools.map(x=>x.name));
-  assert.ok(names.has('advice_'+department),'unknown domain');
-  assert.ok(tools.every(x=>x.annotations?.readOnlyHint===true&&
-                          x.annotations?.destructiveHint===false));
-  const snap=(await rpc(endpoint.url,3,'tools/call',
+  const {items:tools,pages:toolPages}=await readProbeTools({department,
+    request:async(method,params)=>({result:await rpc(endpoint.url,++id,method,params)})});
+  const snap=(await rpc(endpoint.url,++id,'tools/call',
     {name:'director_snapshot',arguments:{}})).structuredContent;
   assert.equal(snap.snapshotId,snapshot.snapshotId);
   assert.equal(snap.gitRevisionClaim,snapshot.gitRevisionClaim);
   assert.equal(snap.sourceRevisionVerified,false);
   assert.equal(snap.runtimeVerified,false);
-  const advisory=(await rpc(endpoint.url,4,'tools/call',{
+  const advisory=(await rpc(endpoint.url,++id,'tools/call',{
     name:'advice_'+department,
     arguments:{snapshotId:snap.snapshotId,issues:data.issues}
   })).structuredContent;
@@ -63,7 +61,7 @@ try{
     department,advisorStatus:advisory.status,
     proposal:advisory.proposal??null,issueDigest:digest,
     evidenceType:'REAL_EPHEMERAL_LOCALHOST_MCP_TOOLS_CALL',
-    toolCount:tools.length
+    toolCount:tools.length,toolPages
   };
   console.log(JSON.stringify(result));
 }finally{

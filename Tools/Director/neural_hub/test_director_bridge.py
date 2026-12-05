@@ -7,6 +7,7 @@ import subprocess
 import unittest
 import sys
 import time
+import signal
 from pathlib import Path
 
 from director_bridge import (
@@ -19,6 +20,91 @@ REPO = "https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC"
 
 
 class BridgeContractTests(unittest.TestCase):
+    def test_cancellation_during_cleanup_is_delivered_after_removal_and_readback(self):
+        # Docker is an explicit test double; the signal is sent to a real Python
+        # process while cleanup is in progress, with no Docker operation claimed.
+        with tempfile.TemporaryDirectory() as root:
+            ready, removed, verified, continued = [Path(root) / name for name in
+                                                   ("ready", "removed", "verified", "continued")]
+            script = ("import signal,time,pathlib,director_bridge as bridge\n"
+                      "signal.signal(signal.SIGTERM,bridge.handle_termination)\n"
+                      "present=True\n"
+                      "def external_docker(command,**kwargs):\n"
+                      "    global present\n"
+                      "    if command[:2]==['docker','ps']:\n"
+                      "        if present:\n"
+                      "            pathlib.Path(%r).write_text('ready')\n"
+                      "            time.sleep(0.3)\n"
+                      "            return 'test-only-container'\n"
+                      "        pathlib.Path(%r).write_text('verified')\n"
+                      "        return ''\n"
+                      "    if command[:3]==['docker','rm','-f']:\n"
+                      "        present=False\n"
+                      "        pathlib.Path(%r).write_text('removed')\n"
+                      "        return 'test-only-container'\n"
+                      "    raise AssertionError(command)\n"
+                      "bridge.checked=external_docker\n"
+                      "bridge.cleanup_probe_container('test-only-container')\n"
+                      "pathlib.Path(%r).write_text('continued')\n") % (
+                          str(ready), str(verified), str(removed), str(continued))
+            with subprocess.Popen([sys.executable, "-c", script], cwd=Path(__file__).parent,
+                                  stdout=subprocess.PIPE, stderr=subprocess.PIPE) as process:
+                try:
+                    deadline = time.monotonic() + 5
+                    while not ready.exists() and process.poll() is None and time.monotonic() < deadline:
+                        time.sleep(0.01)
+                    self.assertTrue(ready.exists(), "cleanup must have started")
+                    process.send_signal(signal.SIGTERM)
+                    _, stderr = process.communicate(timeout=5)
+                    self.assertTrue(removed.exists(), "cancellation interrupted Docker removal")
+                    self.assertTrue(verified.exists(), "cancellation interrupted cleanup readback")
+                    self.assertFalse(continued.exists(), "cancellation was lost after cleanup")
+                    self.assertIn(b"BROKER_CANCELLED", stderr)
+                finally:
+                    if process.poll() is None:
+                        process.kill()
+                    process.communicate(timeout=5)
+
+    def test_broker_cancellation_reaps_the_child_and_runs_the_bridge_finally(self):
+        # A real signal and child process test; the marker stands only for this
+        # fixture's finally block, never for a Docker or Unity readback.
+        with tempfile.TemporaryDirectory() as root:
+            child_pid = Path(root) / "child.pid"
+            finalized = Path(root) / "finalized"
+            child = "import os,time,pathlib;pathlib.Path(%r).write_text(str(os.getpid()));time.sleep(30)" % str(child_pid)
+            script = ("import signal,sys,pathlib,director_bridge as bridge\n"
+                      "if hasattr(bridge,'handle_termination'):\n"
+                      "    signal.signal(signal.SIGTERM,bridge.handle_termination)\n"
+                      "try:\n"
+                      "    bridge.checked([sys.executable,'-c',%r],timeout=20)\n"
+                      "finally:\n"
+                      "    pathlib.Path(%r).write_text('finalized')\n") % (child, str(finalized))
+            process = subprocess.Popen([sys.executable, "-c", script],
+                                       cwd=Path(__file__).parent,
+                                       stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            pid = None
+            try:
+                deadline = time.monotonic() + 5
+                while not child_pid.exists() and process.poll() is None and time.monotonic() < deadline:
+                    time.sleep(0.01)
+                self.assertTrue(child_pid.exists(), "real child must have started")
+                pid = int(child_pid.read_text())
+                process.send_signal(signal.SIGTERM)
+                _, stderr = process.communicate(timeout=5)
+                self.assertTrue(finalized.exists(), "broker cancellation skipped the finally block")
+                self.assertIn(b"BROKER_CANCELLED", stderr)
+                with self.assertRaises(ProcessLookupError):
+                    os.kill(pid, 0)
+            finally:
+                if process.poll() is None:
+                    process.kill()
+                process.communicate(timeout=5)
+                if pid is not None:
+                    try:
+                        os.killpg(pid, signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
+
     def test_output_limit_terminates_streaming_child_without_waiting_for_exit(self):
         for stream in ("stdout", "stderr"):
             script = ("import sys,time;sys." + stream +

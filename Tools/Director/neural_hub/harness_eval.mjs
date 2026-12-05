@@ -64,8 +64,7 @@ export function gradeRun(testCase,run){
     if(!plain(call)||typeof call.name!=='string'||!TOOL.test(call.name)){
       errors.push('UNKNOWN_TOOL_'+index);continue;
     }
-    if(call.status!=='completed'||call.error||call.result?.isError===true
-        ||call.effect==='external-write'||call.effect==='workspace-write')
+    if(call.status!=='completed'||call.error||call.result?.isError===true||call.effect!=='read')
       errors.push('FAILED_OR_MUTATING_TOOL_'+index);
     const result=structured(call);
     if(!result){errors.push('MISSING_STRUCTURED_RESULT_'+index);continue;}
@@ -111,11 +110,13 @@ export function gradeSuite(corpus,runs){
     const selected=verdicts.filter(v=>v.harness===harness);
     const groups=new Map();
     for(const v of selected){
-      if(!groups.has(v.case_id))groups.set(v.case_id,[]);
-      groups.get(v.case_id).push(v.status==='TRACE_CONTRACT_PASS');
+      const key=JSON.stringify([v.case_id,v.source_revision_claim]);
+      if(!groups.has(key))groups.set(key,[]);
+      groups.get(key).push(v.status==='TRACE_CONTRACT_PASS');
     }
     harnesses[harness]={
-      runs:selected.length,cases_covered:groups.size,
+      runs:selected.length,cases_covered:new Set(selected.map(v=>v.case_id)).size,
+      case_revision_groups:groups.size,repeat_grouping:'CASE_AND_SOURCE_REVISION_CLAIM',
       tool_contract_passes:selected.filter(v=>v.status==='TRACE_CONTRACT_PASS').length,
       average_calls:selected.length?selected.reduce((a,v)=>a+v.tool_calls,0)/selected.length:null,
       fluctuating_cases:[...groups.values()].filter(a=>a.includes(true)&&a.includes(false)).length,
