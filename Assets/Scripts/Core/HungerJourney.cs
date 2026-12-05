@@ -57,7 +57,7 @@ namespace AreArpg.Core
             stage = f[3][0] - '0'; int decision = f[4][0] - '0';
             if ((!rift && act > (woodland ? 10 : rattler ? 7 : extended ? 6 : 4)) || (rift && f[2] != "0") || (f[2] != "0" && f[2] != "1") || stage < 1 || stage > 4 ||
                 decision < 0 || decision > 3 || (act == 4 && (stage < 2 || (f[2] == "1" && (!extended || stage != 4)))) ||
-                (act >= 5 && stage != 4) || ((act == 7 || (act == 6 && !rattler)) && f[2] == "1") ||
+                (act >= 5 && stage != 4) || (act == 6 && !rattler && f[2] == "1") ||
                 (stage < 3 && decision != 0) || (stage == 4 && decision == 0)) return false;
             north = f[2] == "1"; choice = (HungerChoice)decision;
             return true;
@@ -100,7 +100,8 @@ namespace AreArpg.Core
             if (!CharacterProgression.TryLoad(Progression.SaveString(), _journeyMaps, out var next)) return null;
             if (Progression.EntryAct == 5 && !backwards && next.Dungeon.Active && next.Dungeon.NeedsNewRun)
             {
-                next.Dungeon.NextRun(); next.Rattler.RestartDungeonRun();
+                // The run that ends counts toward the bonus floor's guarantee if the Rattler fell in it (#188).
+                next.Dungeon.NextRun(next.Rattler.Creature.IsDead); next.Rattler.RestartDungeonRun();
             }
             next.TravelHunger(Progression.EntryAct + (backwards ? -1 : 1), backwards);
             return new ArenaSimulation(_runSeed, next, CryptDepth, _lootCatalog, _journeyMaps);

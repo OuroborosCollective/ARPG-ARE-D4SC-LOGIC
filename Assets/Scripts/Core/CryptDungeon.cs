@@ -33,8 +33,11 @@ namespace AreArpg.Core
                 if(!InBonusFloor || GameOver) return read;
                 var floor=Progression.Dungeon.Current;
                 if(!floor.Layout.HasPedestal || DistanceSquared(PlayerXmm,PlayerZmm,CryptDungeonLayout.PedestalXmm,CryptDungeonLayout.PedestalZmm)>FixedMath.Square(NpcInteractionRadiusMm)) return read;
+                read.Text="Ein Sockel mit achtkantigem Einlass. Die Inschrift endet: \"Denn einst waren es vier.\"";
+                // Reading again shows the line but is no new deed: only the first reading is accepted and remembered.
+                if(floor.PedestalSeen) return read;
                 floor.PedestalSeen=true; SaveDungeonPlayer();
-                read.Accepted=true; read.Text="Ein Sockel mit achtkantigem Einlass. Die Inschrift endet: \"Denn einst waren es vier.\"";
+                read.Accepted=true;
                 return read;
             }
             var result=new SocialResult { Text="Gehe nahe an eine noch geschlossene Truhe." };

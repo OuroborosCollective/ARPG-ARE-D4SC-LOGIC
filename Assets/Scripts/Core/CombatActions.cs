@@ -488,10 +488,10 @@ namespace AreArpg.Core
             return true;
         }
 
-        /// <summary>Every creature a saved world keeps: the three crypt floors, the forest, the journey's route and caves.</summary>
+        /// <summary>Every creature a saved world keeps: the crypt floors (the bonus floor included), the forest, the journey's route and caves.</summary>
         private IEnumerable<MonsterState> SavedWorldCreatures()
         {
-            for (int depth = 1; depth <= 3; depth++)
+            for (int depth = 1; depth <= Dungeon.FloorCount; depth++)
                 foreach (MonsterState creature in Dungeon.Floor(depth).Monsters) yield return creature;
             foreach (MonsterState creature in Woodland.Monsters) yield return creature;
             if (!Journey.Active) yield break;

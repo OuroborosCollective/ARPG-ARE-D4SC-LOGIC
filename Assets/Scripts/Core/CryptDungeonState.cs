@@ -39,11 +39,15 @@ namespace AreArpg.Core
         public int LayoutRevision { get; private set; } = 1;
         /// <summary>
         /// Bonus floor (#188, owner decision of 5 December 2026): a room-network run has a fourth floor with the ember
-        /// warden with BonusChancePercent, and surely after BonusGuaranteeRuns runs without one. Decided when the run is
-        /// laid, bound to its seed and saved; never rolled again on load.
+        /// warden with BonusChancePercent, and surely after BonusGuaranteeRuns played runs without reaching one. Decided
+        /// when the run is laid, bound to its seed and saved; never rolled again on load.
         /// </summary>
         public bool BonusFloor { get; private set; }
-        /// <summary>Room-network runs in a row without a bonus floor, up to BonusGuaranteeRuns.</summary>
+        /// <summary>
+        /// Played runs since the bonus floor was last reached, as of the start of this run, up to BonusGuaranteeRuns. A
+        /// run counts when the Rattler fell in it; entering and leaving does not earn the guarantee, and a bonus floor
+        /// that was laid but never reached does not use it up.
+        /// </summary>
         public int RunsWithoutBonus { get; private set; }
         public const int BonusChancePercent = 12, BonusGuaranteeRuns = 8;
         public int FloorCount { get { return BonusFloor ? 4 : 3; } }
@@ -51,15 +55,17 @@ namespace AreArpg.Core
         public CryptDungeonState(ulong seed=0, int layoutRevision=1, bool bonusFloor=false) { Seed=seed; LayoutRevision=layoutRevision; BonusFloor=bonusFloor; BuildFloors(); }
         private void BuildFloors() { _floors=Enumerable.Range(1,FloorCount).Select(d=>new CryptDungeonFloor(d,Seed,LayoutRevision)).ToArray(); }
         internal void Begin(ulong seed) { Active=true; Seed=seed; LayoutRevision=2; DecideBonus(); BuildFloors(); }
-        internal void NextRun()
+        /// <summary>Lay the next run. <paramref name="completed"/>: the Rattler fell in the run that ends.</summary>
+        internal void NextRun(bool completed=false)
         {
+            if(UnlockedDepth==4) RunsWithoutBonus=0;
+            else if(completed) RunsWithoutBonus=Math.Min(BonusGuaranteeRuns,RunsWithoutBonus+1);
             Seed=new DeterministicRng(Seed).Next64(); Run++; Depth=UnlockedDepth=1; Tick=0; NeedsNewRun=false; LayoutRevision=2; DecideBonus(); BuildFloors();
         }
         private void DecideBonus()
         {
             var roll=new DeterministicRng(Seed ^ 0xB0D0F1009E3779B9UL);
-            bool bonus=RunsWithoutBonus>=BonusGuaranteeRuns || roll.Next64()%100UL<(ulong)BonusChancePercent;
-            BonusFloor=bonus; RunsWithoutBonus=bonus?0:RunsWithoutBonus+1;
+            BonusFloor=RunsWithoutBonus>=BonusGuaranteeRuns || roll.Next64()%100UL<(ulong)BonusChancePercent;
         }
         public CryptDungeonFloor Floor(int depth) { return _floors[depth-1]; }
         public CryptDungeonFloor Current { get { return Floor(Depth); } }
@@ -96,8 +102,10 @@ namespace AreArpg.Core
                 (p[6]!="0" && p[6]!="1") || ((act==6 || act==7) && p[6]!="0") || (act==7 && depth!=3) || (act==6 && depth==3)) return false;
             int revision=p[0]=="2"?1:2;
             long withoutBonus=0;
-            // Version 4 carries the bonus decision: a bonus run resets the count, a run without one counts 1..8.
-            if(v4 && ((p[8]!="0" && p[8]!="1") || !Number(p[9],0,BonusGuaranteeRuns,out withoutBonus) || (hasBonus ? withoutBonus!=0 : withoutBonus==0))) return false;
+            // Version 4 carries the bonus decision and the played runs without reaching one: a full count always lays the
+            // bonus floor, and no more runs can have been played than came before this one. Version 3 starts at zero.
+            if(v4 && ((p[8]!="0" && p[8]!="1") || !Number(p[9],0,BonusGuaranteeRuns,out withoutBonus) ||
+                (!hasBonus && withoutBonus>=BonusGuaranteeRuns) || withoutBonus>run-1)) return false;
             var r=new CryptDungeonState(seed,revision,hasBonus) { Active=true,Depth=(int)depth,UnlockedDepth=(int)unlocked,Tick=tick,Run=run,NeedsNewRun=p[6]=="1",RunsWithoutBonus=(int)withoutBonus };
             var floors=p[7].Split('^'); if(floors.Length!=r.FloorCount) return false;
             int flagLength=v4?3:2;

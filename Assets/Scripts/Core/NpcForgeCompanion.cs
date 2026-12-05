@@ -89,7 +89,7 @@ namespace AreArpg.Core
                 if(!p.Dungeon.Active||c.AreaSeed!=unchecked(p.Dungeon.Seed+(ulong)p.Dungeon.Depth))return false;
                 c.AreaSeed=p.Dungeon.Seed;c.AreaDepth=p.Dungeon.Depth;
             }
-            else if(!legacy){if(n[22]<0||n[22]>(journey?6:3))return false;c.AreaDepth=(int)n[22];}
+            else if(!legacy){if(n[22]<0||n[22]>(journey?6:Math.Max(3,p.Dungeon.FloorCount)))return false;c.AreaDepth=(int)n[22];} // crypt bonus floor (#188): depth 4
             if(attributed){if(n[23]<(journey||rift?0:1)||n[23]>p.LootOrdinal)return false;c.LifetimeKills=n[23];}
             if(c.AreaDepth>0&&c.Area!=6&&c.Area!=7&&!(journey&&c.Area==12))return false;
             if(journey&&(c.Area<11||c.Area==11&&c.AreaDepth!=0||c.Area==12&&(c.AreaDepth<1||c.AreaDepth>p.Journey.FloorCount)))return false;
