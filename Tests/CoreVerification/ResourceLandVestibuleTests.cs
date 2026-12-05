@@ -686,6 +686,10 @@ internal static class ResourceLandVestibuleTests
     /// leash of a Mansion guard, so the side chamber's Hüter (Watch[5]) can neither spot nor follow the reader there.</summary>
     private static void GuestBookApproach(Action<bool, string> require)
     {
+        // Review 2026-12-05: the book is read inside the reading room, not through its west wall from the next room.
+        require(ResourceLandExpedition.MansionGuestBookReachAt(452297, 598258), "guest-book-reachable-at-the-reading-table");
+        require(!ResourceLandExpedition.MansionGuestBookReachAt(449922, 599095) && ResourceLandExpedition.UnderMansionRoofAt(449922, 599095),
+            "guest-book-not-through-the-west-wall-from-the-next-room");
         long x = 459013, z = 574734, nearest = long.MaxValue;
         int ticks = 0;
         var legs = new (string Name, int Ticks, long Dx, long Dz)[] {
