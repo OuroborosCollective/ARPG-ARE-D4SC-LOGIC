@@ -869,3 +869,20 @@ Ausgeführt: 26.296 Core-Assertions. Kompilierreplay aller sechs Assemblies gege
 Grenzen: Die Läufe auf exakt diesem main-Stand übernimmt die native Prüfung nach dem Merge; sie scheitert seit dem 4. Dezember an einem Zeitlimit. Kein Gerätelauf; die Kosten des Himmels auf dem Tab A9 sind ungemessen. Die neueren Krypta-Räume von main (#224/#225) sind nur über die unveränderte Innenraumregel abgedeckt, nicht fotografiert.
 
 Readback auf Code-Stand `9fcd74a0010e70403e649dee12df764ec95af5a7` (Tree `0a6539edb4095fed366c41211dbdda7887168167`), sauberer Arbeitsbaum: CoreVerification 26.296 Assertions bestanden, Kompilierreplay aller sechs Assemblies 0 Fehler, Preflight 73 OK (1 übersprungen). Danach folgt nur dieser Dokumentationseintrag. Die nativen Unity-Läufe gelten dem Haupteditor-Stand: `AshenWorldSky.shader` (SHA-256 `05f608fadb22…`) und `WorldHorizon.cs` (`829825599628…`) sind byte-gleich mit diesem PR; `WorldSkyPresentation.cs` und `WorldSkyClock.cs` tragen dort dieselben Owner-Regeln plus den Fjord- und Wildwald-Umlauf-Teil. Offene Blocker: keine. Ausstehend: die native main-Prüfung nach dem Merge, die seit dem 4. Dezember an ihrem Zeitlimit scheitert.
+
+## Bernsteinfenster und Herrenhaus im Wildwald, am 5. Dezember 2026
+
+Fortsetzung der Dauernacht-Runde. Bernsteinfenster gemergt als #237 (`fe263d9`), Herrenhaus in PR #238 (Stand `477a7a5`, Tree `a99ede5`, Basis `fe263d9`).
+
+Neu im Spiel: Fertige Wohnhäuser tragen je zwei warme Bleiglasfenster an der Gassenseite; unfertige Bauplätze bleiben dunkel (Owner-Auftrag vom 3.12.: warm beleuchtete Häuser). Das Herrenhaus im Wildwald ist von der Vorhalle bis in die Sakristei begehbar. Der Laternenmeister gibt eine Kerze für die Vorhalle; danach nennt der Reisende den Namen auf der Holzschale, Elin. Beide Dialogzeilen hat der Owner am 5.12. freigegeben. Unter dem Dach gibt es weder Himmel noch Mond noch Außengelände, das Raumlicht bleibt; damit ist der in der Dauernacht-Runde ausgelassene Mansion-Teil nachgezogen. Neue optionale Spielstand-Abschnitte `mansion-candle.v1` und `mansion-traveler.v1`.
+
+Behobener Fehler: Auf main ließ sich von außen durch die Hauswände in die Räume laufen. Das Haus ist auf der Wildwald-Route jetzt bis zu den Außenwänden plus 450 mm Heldenradius fest. Ein alter Stand mit dem Helden im Haus lädt weiter und stellt ihn an den Zugang.
+
+Ausgeführt (Stand `477a7a5`): Core 26.805 Assertions, mit der privaten `Wildwood.bytes` 26.845; Kompilierreplay 6/6 ohne Fehler; Preflight 73 OK. Erreichbarkeitsprobe auf echten Höhen: kein Punkt im Haus, kein Held näher als 450 mm an einer Außenwand. PlayMode-Weg im Core nachgefahren: 40/40. Nativ im Haupteditor (Unity 6000.6.8f1, private Kunst): Raum-Tests 8/8, Mansion-Spieltests des Editors 7/7 unter derselben Innenraumregel, Fenster-Test grün, Fensteraufnahmen gesichtet. Reviews: Zwei Prüfer fanden einen schweren und vier kleinere Punkte; die Gegenprüfung fand Restlücken am Westflügel. Alles ist behoben.
+
+Grenzen: Der portierte PlayMode-Mansion-Test läuft erst mit main-Code nativ; die native main-Prüfung scheitert seit dem 4.12. an ihrem Zeitlimit. Kein Gerätelauf. Der knappste Heldenabstand liegt gegen die exakte 12°-Drehung bei 447,9 mm (Rundung der Ganzzahl-Drehung). Der Haupteditor trägt den Wandfix noch nicht; er bekommt ihn mit seiner späteren Angleichung an main.
+
+Owner-Dokument: Das Evidenz-Logbuch (DOCX) ist für die Runden Dauernacht, Bernsteinfenster und Herrenhaus nicht fortgeschrieben; der Rückschrieb wartet auf die Freigabe des Owners.
+
+Nächste Schritte laut Plan: der eigene Himmelsumlauf im Wildwald (Spielstand-Feld), die Farm-Wachen im Wildwald, das Gästebuch mit Elin, das Ossarium unter der Gruft, Rotwellen und Klippenburg mit den offenen Owner-Fragen, der Port der Regionalhöfe auf die BorderlandMaps.
+
