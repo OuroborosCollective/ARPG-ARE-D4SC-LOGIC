@@ -10,6 +10,10 @@ namespace AreArpg.Core
         public const long EntranceXmm = 20000, EntranceZmm = 0;
         public const long MansionApproachXmm = 447723, MansionApproachZmm = 549880;
         private const long PassageRadiusMm = 2600, ForecourtRadiusMm = 14000;
+        private const long MansionRootXmm = 452968, MansionRootZmm = 559225;
+        private const long MansionDoorXmm = 455414, MansionDoorZmm = 558705;
+        private const long MansionCos10000 = 9781, MansionSin10000 = 2079;
+        private const long MansionCorridorRadiusMm = 1200;
         private const int EastEdgeMm = 649740, NorthEdgeMm = 599760;
         private const int Columns = 417, Rows = 385;
         private readonly int[] _x = new int[Columns], _z = new int[Rows];
@@ -23,6 +27,46 @@ namespace AreArpg.Core
         public long ReturnZmm => _spawnZ;
         public bool InMansion { get; private set; }
         public bool AtMansionApproach => Within(Xmm, Zmm, MansionApproachXmm, MansionApproachZmm);
+        public bool CanReceiveMansionCandle => _village != null && !InMansion && AtMansionApproach &&
+            !_village.Progression.MansionCandleReceived && Within(Xmm, Zmm, 446923, 550680, 1700);
+        public bool CanPlaceMansionCandle => _village != null && InMansion &&
+            _village.Progression.MansionCandleReceived && !_village.Progression.MansionCandlePlaced &&
+            Within(Xmm, Zmm, 456393, 562634, 1200);
+
+        public bool AtMansionTraveler => _village != null && InMansion && Within(Xmm, Zmm, 459873, 574552, 1600);
+        public bool CanHearMansionTraveler => AtMansionTraveler && _village.Progression.MansionCandlePlaced &&
+            !_village.Progression.MansionTravelerHeard;
+        public bool CanTakeMansionBowl => _village != null && InMansion && _village.Progression.MansionTravelerHeard &&
+            !_village.Progression.MansionBowlTaken && Within(Xmm, Zmm, 460300, 575580, 1700);
+
+        public bool TryHearMansionTraveler()
+        {
+            if (!CanHearMansionTraveler) return false;
+            _village.Progression.MarkMansionTravelerHeard();
+            return true;
+        }
+
+        public bool TryTakeMansionBowl()
+        {
+            if (!CanTakeMansionBowl) return false;
+            _village.Progression.MarkMansionBowlTaken();
+            return true;
+        }
+
+        public bool TryReceiveMansionCandle()
+        {
+            if (!CanReceiveMansionCandle) return false;
+            _village.Progression.MarkMansionCandleReceived();
+            return true;
+        }
+
+        public bool TryPlaceMansionCandle()
+        {
+            if (!CanPlaceMansionCandle) return false;
+            _village.Progression.MarkMansionCandlePlaced();
+            return true;
+        }
+
         private readonly int _spawnX, _spawnZ;
 
         public long Xmm { get; private set; }
@@ -69,15 +113,109 @@ namespace AreArpg.Core
 
         public bool CanStand(long x, long z) => ValidPosition(x, z, InMansion);
 
-        internal static bool ValidPosition(long x, long z, bool mansion)
+        // The Mansion route also contains the approach outside the front door. The imported hall faces local +Z.
+        public bool UnderMansionRoof => InMansion && UnderMansionRoofAt(Xmm, Zmm);
+
+        /// <summary>Integer test shared by the sky and the HUD: a passage point behind the front door's plane.</summary>
+        internal static bool UnderMansionRoofAt(long x, long z) => MansionPassage(x, z) &&
+            (x - MansionRootXmm) * MansionSin10000 + (z - MansionRootZmm) * MansionCos10000 >= 0;
+
+        internal static bool MansionPassage(long x, long z)
+        {
+            MansionLocal(x, z, out long localX, out long localZ);
+            return MansionRoom(localX, localZ) || MansionDoorCorridor(x, z);
+        }
+
+        // The imported house's outer faces in the hall's frame (min X, max X, min Z, max Z), from the room prefabs' wall
+        // colliders and the entrance facade: the corridor wing from the facade to the second room, the side chamber (its
+        // south edge is its floor's, the art has no wall there) with its end-wall piece, the dining hall with the north
+        // gallery, the hall's north-west corner post, the west wing and the sacristy's corner post. The west wing's
+        // corner posts reach local Z 41500, past the Wildwood's north bound.
+        private static readonly (int MinX, int MaxX, int MinZ, int MaxZ)[] MansionOuterFaces = {
+            (-205, 5163, -487, 26113), (5163, 12395, 19300, 26113), (11000, 12501, 25487, 26113),
+            (-205, 12395, 25187, 37963), (-205, 1000, 37319, 38500), (-48353, 205, 28037, 41500),
+            (-48395, -47190, 40319, 41500)
+        };
+
+        // Outside the Mansion route the house is solid up to its outer faces plus the hero's radius, so no body overlaps
+        // a wall: a centre exactly one radius from a face may stand. The Mansion route's rooms stay solid too (the second
+        // room's rectangle reaches 350 mm past the side chamber's margin), so no Wildwood point lies under the roof.
+        private static bool MansionHouse(long x, long z)
+        {
+            MansionLocal(x, z, out long localX, out long localZ);
+            if (MansionRoom(localX, localZ)) return true;
+            const long r = ArenaSimulation.PlayerRadiusMm;
+            foreach (var f in MansionOuterFaces)
+                if (localX > f.MinX - r && localX < f.MaxX + r && localZ > f.MinZ - r && localZ < f.MaxZ + r) return true;
+            return false;
+        }
+
+        // The imported hall's frame: local +Z runs from the front door into the house.
+        internal static void MansionLocal(long x, long z, out long localX, out long localZ)
+        {
+            long dx = x - MansionRootXmm, dz = z - MansionRootZmm;
+            localX = (dx * MansionCos10000 - dz * MansionSin10000) / 10000;
+            localZ = (dx * MansionSin10000 + dz * MansionCos10000) / 10000;
+        }
+
+        // The walkable room rectangles in that frame.
+        private static bool MansionRoom(long localX, long localZ)
+        {
+            if (localX >= 400 && localX <= 4600 && localZ >= -300 && localZ <= 25500) return true;
+            if (localX >= 400 && localX <= 11800 && localZ >= 18500 && localZ <= 25500) return true;
+            if (localX >= 400 && localX <= 11800 && localZ >= 25500 && localZ <= 37500) return true;
+            if (localX >= -9000 && localX <= 400 && localZ >= 33000 && localZ <= 39000) return true;
+            if (localX >= -11000 && localX <= -9000 && localZ >= 34000 && localZ <= 35000) return true;
+            if (localX >= -22000 && localX <= -11000 && localZ >= 33000 && localZ <= 39000) return true;
+            if (localX >= -24000 && localX <= -22000 && localZ >= 34000 && localZ <= 35000) return true;
+            if (localX >= -35000 && localX <= -24000 && localZ >= 33000 && localZ <= 39000) return true;
+            if (localX >= -37000 && localX <= -35000 && localZ >= 33000 && localZ <= 35000) return true;
+            return localX >= -46000 && localX <= -37000 && localZ >= 32000 && localZ <= 39000;
+        }
+
+        private static bool MansionDoorCorridor(long x, long z)
+        {
+            long segmentX = MansionDoorXmm - MansionApproachXmm;
+            long segmentZ = MansionDoorZmm - MansionApproachZmm;
+            long pointX = x - MansionApproachXmm;
+            long pointZ = z - MansionApproachZmm;
+            long lengthSquared = segmentX * segmentX + segmentZ * segmentZ;
+            // Every corridor point lies within hypot(segment, radius) of the approach. Rejecting the rest first keeps
+            // |cross| small enough that cross * cross cannot overflow for points far across the Wildwood.
+            if (pointX * pointX + pointZ * pointZ > lengthSquared + MansionCorridorRadiusMm * MansionCorridorRadiusMm) return false;
+            long projection = pointX * segmentX + pointZ * segmentZ;
+            if (projection < 0 || projection > lengthSquared) return false;
+            long cross = pointX * segmentZ - pointZ * segmentX;
+            return cross * cross <= MansionCorridorRadiusMm * MansionCorridorRadiusMm * lengthSquared;
+        }
+
+        internal static bool ValidPosition(long x, long z, bool mansion) => ValidPosition(x, z, mansion, true);
+
+        /// <summary>A saved route point: valid as it stands, or a Wildwood point that was valid before the house became
+        /// solid and now lies in it. That one resumes at the Mansion approach; every other point is refused.</summary>
+        internal static bool TryRestorePosition(int x, int z, bool mansion, out int restoredX, out int restoredZ)
+        {
+            restoredX = x;
+            restoredZ = z;
+            if (ValidPosition(x, z, mansion, true)) return true;
+            if (mansion || !ValidPosition(x, z, false, false)) return false;
+            restoredX = (int)MansionApproachXmm;
+            restoredZ = (int)MansionApproachZmm;
+            return true;
+        }
+
+        private static bool ValidPosition(long x, long z, bool mansion, bool solidHouse)
         {
             if (x < ArenaSimulation.PlayerRadiusMm || x > EastEdgeMm - ArenaSimulation.PlayerRadiusMm ||
                 z < ArenaSimulation.PlayerRadiusMm || z > NorthEdgeMm - ArenaSimulation.PlayerRadiusMm ||
-                (mansion && !Within(x, z, MansionApproachXmm, MansionApproachZmm, ForecourtRadiusMm))) return false;
+                (mansion && !Within(x, z, MansionApproachXmm, MansionApproachZmm, ForecourtRadiusMm) &&
+                    !MansionPassage(x, z)) || (!mansion && solidHouse && MansionHouse(x, z))) return false;
             foreach (var b in Buildings)
             {
                 long dx = x - b.X, dz = z - b.Z;
-                if (dx * dx + dz * dz < (long)b.Radius * b.Radius) return false;
+                if (dx * dx + dz * dz < (long)b.Radius * b.Radius &&
+                    !(mansion && b.X == MansionRootXmm && b.Z == MansionRootZmm && MansionPassage(x, z)))
+                    return false;
             }
             return true;
         }

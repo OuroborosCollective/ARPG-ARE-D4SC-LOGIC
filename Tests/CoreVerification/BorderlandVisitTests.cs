@@ -93,6 +93,15 @@ internal static class BorderlandVisitTests
             CharacterProgression.TryLoad(active, maps, out var resumed) &&
             resumed.ResourceLandRoute.HasValue && resumed.ResourceLandRoute.Value.Token() == route.Token() &&
             resumed.SaveString() == active, "regional-mansion-route-survives-the-ac23-envelope");
+        // An old Wildwood point inside the now solid house resumes at the approach only after the envelope's own check.
+        village.ResourceLandRoute = new ResourceLandRouteState(false, 447723, 549880, 73, 69, 20000, 0);
+        string approach = village.SaveString();
+        village.ResourceLandRoute = new ResourceLandRouteState(false, 459013, 574734, 73, 69, 20000, 0);
+        string oldInHouse = village.SaveString();
+        check(oldInHouse.StartsWith("AC23|", StringComparison.Ordinal) &&
+            CharacterProgression.TryLoad(oldInHouse, maps, out var moved) && moved.ResourceLandRoute.HasValue &&
+            moved.ResourceLandRoute.Value.Xmm == 447723 && moved.ResourceLandRoute.Value.Zmm == 549880 &&
+            moved.SaveString() == approach, "regional-mansion-old-wildwood-route-in-house-resumes-at-approach");
         village.ResourceLandRoute = null;
         check(village.SaveString() == parked, "regional-mansion-return-preserves-the-ac23-checkpoint");
     }

@@ -162,6 +162,13 @@ namespace AreArpg.Core
         private static string DecodeJourney(string s){var bytes=Convert.FromBase64String(s);if(Convert.ToBase64String(bytes)!=s)throw new FormatException();return new UTF8Encoding(false,true).GetString(bytes);}
         public static bool TryLoad(string saved, JourneyMapCatalog maps, out CharacterProgression progress)
         {
+            if (!TryLoadAsWritten(saved, maps, out progress)) return false;
+            progress.ResumeResourceLandRoute();
+            return true;
+        }
+
+        private static bool TryLoadAsWritten(string saved, JourneyMapCatalog maps, out CharacterProgression progress)
+        {
             if (saved != null && saved.StartsWith("AC23|", StringComparison.Ordinal))
                 return TryLoadBorderland(saved, maps, out progress);
             if (!TryLoadJourney(saved, maps, null, out progress)) return false;

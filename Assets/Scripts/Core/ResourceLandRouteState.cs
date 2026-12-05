@@ -40,11 +40,20 @@ namespace AreArpg.Core
                 (f[6] != "wildwood" && f[6] != "mansion") ||
                 !int.TryParse(f[7], NumberStyles.None, c, out int x) || !int.TryParse(f[8], NumberStyles.None, c, out int z)) return false;
             bool mansion = f[6] == "mansion";
-            if (!ResourceLandExpedition.ValidPosition(x, z, mansion)) return false;
+            // The token as written: a valid point, or an old Wildwood point inside the now solid house (see Resumed).
+            if (!ResourceLandExpedition.TryRestorePosition(x, z, mansion, out _, out _)) return false;
             var parsed = new ResourceLandRouteState(mansion, x, z, seed, tick, villageX, villageZ);
             if (parsed.Token() != token) return false;
             result = parsed;
             return true;
+        }
+
+        /// <summary>Where this read route resumes: as saved, or at the Mansion approach for a Wildwood point that the solid
+        /// house now covers (written before the house became solid). Every other field is kept.</summary>
+        internal ResourceLandRouteState Resumed()
+        {
+            ResourceLandExpedition.TryRestorePosition(Xmm, Zmm, InMansion, out int x, out int z);
+            return new ResourceLandRouteState(InMansion, x, z, VillageSeed, ParkedTick, VillageXmm, VillageZmm);
         }
 
         internal bool Matches(ForgeVillageCheckpoint village) =>
@@ -55,6 +64,19 @@ namespace AreArpg.Core
     {
         private const string ResourceLandSection = "resource-land.v1";
         public ResourceLandRouteState? ResourceLandRoute { get; internal set; }
+        private const string MansionCandleSection = "mansion-candle.v1";
+        public bool MansionCandleReceived => _sections.TryGetValue(MansionCandleSection, out var value) &&
+            (value == "received" || value == "placed");
+        public bool MansionCandlePlaced => _sections.TryGetValue(MansionCandleSection, out var value) && value == "placed";
+        internal void MarkMansionCandleReceived() => SetSection(MansionCandleSection, "received");
+        internal void MarkMansionCandlePlaced() => SetSection(MansionCandleSection, "placed");
+
+        private const string MansionTravelerSection = "mansion-traveler.v1";
+        public bool MansionTravelerHeard => _sections.TryGetValue(MansionTravelerSection, out var value) &&
+            (value == "heard" || value == "taken");
+        public bool MansionBowlTaken => _sections.TryGetValue(MansionTravelerSection, out var value) && value == "taken";
+        internal void MarkMansionTravelerHeard() => SetSection(MansionTravelerSection, "heard");
+        internal void MarkMansionBowlTaken() => SetSection(MansionTravelerSection, "taken");
 
         private void SyncResourceLandSection()
         {
@@ -62,8 +84,19 @@ namespace AreArpg.Core
             else _sections.Remove(ResourceLandSection);
         }
 
+        // Runs once the save passed every byte-identity check as written; the next save then writes the resumed point.
+        private void ResumeResourceLandRoute()
+        {
+            if (!ResourceLandRoute.HasValue) return;
+            ResourceLandRoute = ResourceLandRoute.Value.Resumed();
+            SyncResourceLandSection();
+        }
+
         private bool RestoreResourceLandSection()
         {
+            if (_sections.TryGetValue(MansionCandleSection, out var candle) && candle != "received" && candle != "placed") return false;
+            if (_sections.TryGetValue(MansionTravelerSection, out var traveler) &&
+                (!MansionCandlePlaced || (traveler != "heard" && traveler != "taken"))) return false;
             if (!_sections.TryGetValue(ResourceLandSection, out var token)) return true;
             if (EntryAct != 2 || Journey.Active || !ResourceLandRouteState.TryRead(token, out var route)) return false;
             var forge = Social.Forge;

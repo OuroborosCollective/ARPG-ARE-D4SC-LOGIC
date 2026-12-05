@@ -71,11 +71,31 @@ namespace AreArpg.UnityClient
         private Light _worldSkyBoundLight;
         private bool _worldSkyInExpedition;
         private readonly System.Collections.Generic.List<Renderer> _hiddenExterior = new System.Collections.Generic.List<Renderer>();
+        private readonly System.Collections.Generic.List<Terrain> _hiddenResourceTerrain = new System.Collections.Generic.List<Terrain>();
+
+        private readonly System.Collections.Generic.List<Renderer> _resourceExteriorRenderers = new System.Collections.Generic.List<Renderer>();
+        private readonly System.Collections.Generic.List<Terrain> _resourceExteriorTerrains = new System.Collections.Generic.List<Terrain>();
+
+        private void RegisterResourceExterior(GameObject[] importedRoots)
+        {
+            _resourceExteriorRenderers.Clear();
+            _resourceExteriorTerrains.Clear();
+            Transform mansion = _mansionEntrance != null ? _mansionEntrance.parent : null;
+            // Collect only the incoming scene's authored geometry, before runtime actors spawn.
+            foreach (var root in importedRoots)
+            {
+                foreach (var renderer in root.GetComponentsInChildren<Renderer>(true))
+                    if (mansion == null || !renderer.transform.IsChildOf(mansion)) _resourceExteriorRenderers.Add(renderer);
+                _resourceExteriorTerrains.AddRange(root.GetComponentsInChildren<Terrain>(true));
+            }
+        }
 
         private void RestoreExteriorGeometry()
         {
             foreach (var renderer in _hiddenExterior) if (renderer != null) renderer.forceRenderingOff = false;
+            foreach (var terrain in _hiddenResourceTerrain) if (terrain != null) terrain.enabled = true;
             _hiddenExterior.Clear();
+            _hiddenResourceTerrain.Clear();
         }
 
         private void HideExteriorRenderer(Renderer renderer)
@@ -99,6 +119,12 @@ namespace AreArpg.UnityClient
             if (!outside || _game.ActiveResourceLand != null)
                 foreach (var land in FindObjectsByType<BorderlandLandscape>(FindObjectsSortMode.None))
                     foreach (var renderer in land.GetComponentsInChildren<Renderer>(true)) HideExteriorRenderer(renderer);
+            // Under the mansion roof the Wildwood's own trees and terrain stay behind the walls as well.
+            if (_game.ActiveResourceLand == null || outside || !_resourceScene.isLoaded || _mansionEntrance == null) return;
+            foreach (var renderer in _resourceExteriorRenderers)
+                if (renderer != null) HideExteriorRenderer(renderer);
+            foreach (var terrain in _resourceExteriorTerrains)
+                if (terrain != null && terrain.enabled) { terrain.enabled = false; _hiddenResourceTerrain.Add(terrain); }
         }
 
         private void RefreshWorldSky()
@@ -140,6 +166,13 @@ namespace AreArpg.UnityClient
                     }
                     ApplyEntryLighting();
                     RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+                    // The mansion rooms have no authored village ambient of their own: a dim, fogless hall light.
+                    if (expedition)
+                    {
+                        RenderSettings.ambientLight = new Color(.34f,.31f,.33f);
+                        RenderSettings.fogColor = new Color(.075f,.061f,.081f);
+                        RenderSettings.fog = false;
+                    }
                     ApplyFlatWorldSkyProbe();
                     Shader.SetGlobalColor(WorldTintId, Color.clear);
                 }
