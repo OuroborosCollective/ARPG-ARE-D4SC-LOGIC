@@ -805,3 +805,11 @@ Ausgeführt: 26.188 Core-Assertions auf `dd03f53`, darunter 24 neue Raumnetz-Pr�
 Ein unabhängiges Review des Stands `969ca4d` fand keinen im Spiel erreichbaren Softlock. Ein manipulierter Spielstand konnte den Helden in den verschlossenen Nordsaal setzen; das wird jetzt abgelehnt. Wald- und Reisespielstände nutzen die Rollen-Grenze, Ebene III nennt den Schlüssel, und die Testlücken sind geschlossen. 26.194 Core-Assertions.
 
 Grenzen: Kein Unity-PlayMode-, APK- oder Gerätelauf; die Lesbarkeit von Tor, Schlüssel, Schrein und Fallenwarnung im Bild ist ungeprüft. Fallentakt und Gruppengrößen sind Kalibrierkandidaten. Der Nachtrag im DOCX-Logbuch und im privaten Evidenz-Logbuch steht aus.
+
+## Bonus-Etage, Issue #188 Teil 1, am 5. Dezember 2026
+
+Owner-Entscheidung vom 5. Dezember: Bonus-Etage in der Krypta unter der Mühle, 12 % pro neuem Lauf, nach acht Läufen ohne Bonus-Etage sicher. Die Entscheidung fällt beim Anlegen des Laufs, hängt am Lauf-Seed und wird im Dungeon-Token 4 gespeichert; Token 3 und 2 laden weiter ohne Bonus-Etage. Nach dem Rattler öffnet ein Abstieg von Ebene III. Ebene IV ist ein Raumnetz, dessen Nordsaal der vorhandene Glutwächter mit seinem Pulsangriff hält. Sein Sockel zeigt den achtkantigen Einlass und die bestätigte Schlusszeile „Denn einst waren es vier.“
+
+Ausgeführt: 26.211 Core-Assertions, darunter 17 neue Prüfungen; über 20.000 Läufe würfelte der Generator 11,45 % und ließ nie mehr als acht Läufe ohne Bonus-Etage. Unitys Compiler-Aufrufe übersetzten Core, Runtime und PlayMode-Tests ohne Fehler; die Kampfmatrix ist bytegleich. [Abnahme](../bonus-floor-20261205/README.md).
+
+Grenzen: Kronenstein, Einsetzen, Wiedererweckung und Begleiter (#186) sowie der Rückkehranker (#189) sind offen; #188 bleibt deshalb offen. Kein Unity-PlayMode-, APK- oder Gerätelauf. Der Nachtrag im DOCX-Logbuch und im privaten Evidenz-Logbuch steht aus.
