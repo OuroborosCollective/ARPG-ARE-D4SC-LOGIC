@@ -26,13 +26,14 @@ namespace AreArpg.Core
     public sealed partial class ResourceLandExpedition
     {
         // Guard posts sit on walkable branches of the pinned height field. The short leash keeps patrols out of settlements and dialogue.
+        // Owner 2026-12-05 (balance C "Reine Wucht"): the four stronger guards strike hard; striking alone loses.
         internal static readonly WildwoodEncounter[] Watch = {
             new WildwoodEncounter("Aschstreuner", "EntryEnemy0", 26423, 316620, 0, 320, 95, 4, 1, 110),
             new WildwoodEncounter("Grabenplünderer", "EntryEnemy1", 37583, 431320, 1, 390, 118, 6, 1, 155),
-            new WildwoodEncounter("Wurzelwächter", "EntryEnemy2", 115083, 478440, 2, 440, 136, 8, 1, 210),
-            new WildwoodEncounter("Köhlerwache", "EntryEnemy1", 235983, 521840, 1, 530, 150, 8, 2, 230),
-            new WildwoodEncounter("Moorhenker", "EntryEnemy2", 328363, 552840, 2, 615, 172, 10, 2, 290),
-            new WildwoodEncounter("Hüter der Seitenkammer", "EntryEnemy1", 467829, 576717, 1, 630, 185, 12, 1, 330, true)
+            new WildwoodEncounter("Wurzelwächter", "EntryEnemy2", 115083, 478440, 2, 440, 650, 8, 1, 210),
+            new WildwoodEncounter("Köhlerwache", "EntryEnemy1", 235983, 521840, 1, 530, 675, 8, 2, 230),
+            new WildwoodEncounter("Moorhenker", "EntryEnemy2", 328363, 552840, 2, 615, 700, 10, 2, 290),
+            new WildwoodEncounter("Hüter der Seitenkammer", "EntryEnemy1", 467829, 576717, 1, 630, 725, 12, 1, 330, true)
         };
         // A streamed-out projection can be rebound without paying, healing, resetting its watch or taking the village exit.
         public bool SuspendForSceneReload(ArenaSimulation owner)

@@ -252,6 +252,42 @@ internal static class WildwoodFightTests
             "wildwood-night-rebind-keeps-wounded-guard");
         require(repeat.TryReturn(), "wildwood-night-recovered-hero-may-go-home");
         // The real quest route to the mansion tests the full forest in Unity. Here enter its sourced side-room checkpoint and prove the combat branch.
+        // Owner balance 2026-12-05 ("Reine Wucht"): the hero comes back from the defeat above at half health; striking alone,
+        // the Hueter's first blow ends the fight. A fresh hero who rolls on the warning ring wins it.
+        var striker = EnterSideRoom(require, heights, progress, village);
+        require(striker.ActiveEncounterIndex == 5 && striker.InMansion && !striker.TrySetMansion(false) && !striker.TryReturn(),
+            "wildwood-night-side-room-inhabitant-is-in-its-physical-room");
+        int woundedHero = striker.ExpeditionHealth;
+        for (int i = 0; i < 400 && striker.ActiveEncounterIndex == 5 && striker.EncounterHealth(5) > 0; i++) striker.StepEncounters(true, false);
+        require(woundedHero < striker.EncounterAt(5).Damage && striker.EncounterHealth(5) > 0 && striker.ActiveEncounterIndex == -1 &&
+            striker.ExpeditionHealth == village.MaxPlayerHealth / 2, "wildwood-night-hueter-fells-a-wounded-hero-who-only-strikes");
+        var (rollProgress, rollVillage) = FreshVillage(require, heights);
+        var rollCoins = rollProgress.Social.Coins;
+        var roller = EnterSideRoom(require, heights, rollProgress, rollVillage);
+        int rolls = 0;
+        for (int i = 0; i < 600 && roller.ActiveEncounterIndex == 5 && roller.EncounterHealth(5) > 0; i++)
+            if ((RingStep(roller, rollProgress, 5) & WildwoodCombatEvent.Dodge) != 0) rolls++;
+        require(roller.EncounterHealth(5) == 0 && rolls > 0 && roller.ExpeditionHealth > 0 &&
+            rollProgress.Social.Coins == rollCoins + roller.EncounterAt(5).Coins, "wildwood-night-mansion-guard-actual-reward");
+    }
+
+    private static (CharacterProgression, ArenaSimulation) FreshVillage(Action<bool, string> require, byte[] heights)
+    {
+        var progress = CharacterProgression.CreateEntryProfile();
+        require(progress.EnterVillage(), "wildwood-night-fresh-village");
+        progress.Social.EnableForge();
+        var village = new ArenaSimulation(9863, progress);
+        require(village.CompleteArrivalScene(), "wildwood-night-fresh-arrival");
+        village.SetMoveInput(10000, 0);
+        for (int i = 0; i < 52 && village.PlayerXmm < 19500; i++) village.Step();
+        village.SetMoveInput(0, 10000);
+        for (int i = 0; i < 52 && village.PlayerZmm < -350; i++) village.Step();
+        village.SetMoveInput(0, 0);
+        return (progress, village);
+    }
+
+    private static ResourceLandExpedition EnterSideRoom(Action<bool, string> require, byte[] heights, CharacterProgression progress, ArenaSimulation village)
+    {
         progress.ResourceLandRoute = new ResourceLandRouteState(true, 463959, 580016, village.ResourceLandWorldSeed,
             village.CurrentTick, (int)village.PlayerXmm, (int)village.PlayerZmm);
         var mansion = new ResourceLandExpedition(heights);
@@ -259,10 +295,36 @@ internal static class WildwoodFightTests
             "wildwood-night-mansion-room-junction-safe");
         for (int i = 0; i < 7; i++) mansion.Step(9781, -2079, 10000);
         for (int i = 0; i < 3; i++) mansion.Step(-2126, -9771, 10000);
-        require(mansion.ActiveEncounterIndex == 5 && mansion.InMansion && !mansion.TrySetMansion(false) && !mansion.TryReturn(),
-            "wildwood-night-side-room-inhabitant-is-in-its-physical-room");
-        for (int i = 0; i < 120 && mansion.EncounterHealth(5) > 0; i++) mansion.StepEncounters(true, false);
-        require(mansion.EncounterHealth(5) == 0 && progress.Social.Coins == coins + first.Coins + mansion.EncounterAt(5).Coins,
-            "wildwood-night-mansion-guard-actual-reward");
+        return mansion;
+    }
+
+    /// <summary>A player who rolls aside when the warning ring shows 2 and only swings when the swing ends before the roll.</summary>
+    private static WildwoodCombatEvent RingStep(ResourceLandExpedition land, CharacterProgression progress, int guard)
+    {
+        var state = progress.WildwoodFight;
+        var timing = ResourceLandExpedition.HeroStrike(progress);
+        bool active = state != null && state.Active == guard;
+        int windup = active ? state.Windup : 0;
+        bool roll = windup == 2;
+        bool strike = !roll && (windup == 0 || windup >= timing.Total + 2) &&
+            (state == null || state.Stamina - timing.Stamina >= CombatV2Rules.Dodge.Stamina);
+        long sideX = 0, sideZ = 0;
+        if (roll && active)
+        {
+            long dx = state.X - land.Xmm, dz = state.Z - land.Zmm, length = FixedMath.IntegerSqrt(dx * dx + dz * dz);
+            var home = land.EncounterAt(guard);
+            long best = long.MaxValue;
+            if (length > 0)
+                foreach (int sign in new[] { 1, -1 })
+                {
+                    long px = -dz * 10000 / length * sign, pz = dx * 10000 / length * sign;
+                    bool open = true;
+                    for (int k = 1; k <= 3 && open; k++) open = land.CanStand(land.Xmm + px * 350 * k / 10000, land.Zmm + pz * 350 * k / 10000);
+                    long ex = land.Xmm + px * 1050 / 10000 - home.HomeX, ez = land.Zmm + pz * 1050 / 10000 - home.HomeZ;
+                    long score = ex * ex + ez * ez + (open ? 0 : 1L << 50);
+                    if (score < best) { best = score; sideX = px; sideZ = pz; }
+                }
+        }
+        return land.StepEncounters(strike, roll, sideX, sideZ);
     }
 }
