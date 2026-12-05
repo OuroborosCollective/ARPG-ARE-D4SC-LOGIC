@@ -524,7 +524,7 @@ namespace AreArpg.PlayMode.Tests
             Assert.That(tuftFinding.Skipped, Does.StartWith("kleine Vegetation"));
             Assert.IsFalse(tuftFinding.Failed);
             foreach (string plant in new[] { "Witwengras", "ashen_mushroom_cluster_glow_01_Model", "Dornbusch", "Kryptenfarn", "ashen_fern_cold_01_Model",
-                "Art_AshFloraRoses", "Efeufahne", "Schilfbusch", "Nieswurz", "Stock_ThornBerry", "Relief_Gluthelmlinge", "BloodcapBankDetail" })
+                "Art_AshFloraRoses", "Efeufahne", "Schilfbusch", "Nieswurz", "Relief_Gluthelmlinge", "BloodcapBankDetail" })
             {
                 GameObject growth = Primitive(PrimitiveType.Sphere, new Vector3(1.2f, 1.6f, 1.2f));
                 growth.name = plant;
@@ -536,13 +536,34 @@ namespace AreArpg.PlayMode.Tests
             GameObject slab = Primitive(PrimitiveType.Cube, new Vector3(3f, .1f, 3f));
             slab.name = "Bemooste Randplatte";
             Assert.IsNull(TextureAuditScene.Judge(slab.GetComponent<Renderer>(), grid).Single().Skipped, "a mossy floor slab is the ground itself");
-            GameObject tree = Primitive(PrimitiveType.Cylinder, new Vector3(1f, 4f, 1f));
+            // Below the size limit, so that the names decide, not the 3.5 m bound.
+            GameObject tree = Primitive(PrimitiveType.Cylinder, new Vector3(.6f, 1.5f, .6f));
             tree.name = "ashen_tree_twisted_a_Model";
             Assert.IsNull(TextureAuditScene.Judge(tree.GetComponent<Renderer>(), grid).Single().Skipped, "a tree is no small growth");
-            GameObject shrubWall = Primitive(PrimitiveType.Cube, new Vector3(6f, 3f, .6f));
-            shrubWall.name = "Strauchmauer";
-            Assert.IsNull(TextureAuditScene.Judge(shrubWall.GetComponent<Renderer>(), grid).Single().Skipped, "a wall stays a wall, whatever its name");
-            foreach (string notPlant in new[] { "Grabmal_Rosette", "SM_FCK_Pillar_A_Cap", "B_Scherbenhellebarde_Art" })
+            foreach (string wall in new[] { "Strauchmauer", "Efeumauer", "Mossy wall", "Statue_Rosen" })
+            {
+                GameObject masonry = Primitive(PrimitiveType.Cube, new Vector3(3f, 2f, .4f));
+                masonry.name = wall;
+                Assert.IsNull(TextureAuditScene.Judge(masonry.GetComponent<Renderer>(), grid).Single().Skipped, "walls and statues stay, whatever grows in their name: " + wall);
+            }
+            GameObject carpet = Primitive(PrimitiveType.Plane, new Vector3(.3f, 1f, .3f));
+            carpet.name = "Moosteppich";
+            Assert.IsNull(TextureAuditScene.Judge(carpet.GetComponent<Renderer>(), grid).Single().Skipped, "a flat moss carpet covers the ground and stays audited");
+            var bush = new GameObject("bush"); _made.Add(bush);
+            GameObject lod = Primitive(PrimitiveType.Sphere, new Vector3(1.5f, 2f, 1.5f));
+            lod.name = "LOD0"; lod.transform.SetParent(bush.transform, false);
+            Assert.That(TextureAuditScene.Judge(lod.GetComponent<Renderer>(), grid).Single().Skipped, Does.StartWith("kleine Vegetation"), "a bush recognised through its parent");
+            var fern = new GameObject("WoodlandFern"); _made.Add(fern);
+            GameObject fallback = Primitive(PrimitiveType.Sphere, new Vector3(.8f, .8f, .8f));
+            fallback.transform.SetParent(fern.transform, false);
+            Assert.That(TextureAuditScene.Judge(fallback.GetComponent<Renderer>(), grid).Single().Skipped, Does.StartWith("kleine Vegetation"), "the forest fern's public fallback sphere");
+            var flora = new GameObject("Ash_Flora_3"); _made.Add(flora);
+            GameObject patch = Primitive(PrimitiveType.Sphere, new Vector3(1f, .5f, 1f));
+            patch.name = "Patch"; patch.transform.SetParent(flora.transform, false);
+            Assert.IsFalse(TextureAuditScene.IsSmallVegetation(patch.GetComponent<Renderer>(), null, default),
+                "an unreadable shape under a flora parent is not skipped silently");
+            Assert.IsTrue(TextureAuditScene.IsSmallVegetation(tuft.GetComponent<Renderer>(), null, default), "its own plant name still counts");
+            foreach (string notPlant in new[] { "Grabmal_Rosette", "SM_FCK_Pillar_A_Cap", "B_Scherbenhellebarde_Art", "Stock_ThornBerry" })
             {
                 GameObject thing = Primitive(PrimitiveType.Cube, new Vector3(1f, 1.5f, 1f));
                 thing.name = notPlant;

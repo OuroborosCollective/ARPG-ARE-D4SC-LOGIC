@@ -305,8 +305,10 @@ namespace AreArpg.PlayMode.Tests
         /// Small vegetation needs no texture work (owner, 5.12.2026): "alles was nicht der Boden selbst ist und keine
         /// größere Fläche wie Wände Statuen Mauern, also alle Pilze Sträucher Blumen Gewächse in kleinerer Form". Plant word
         /// stems in the object's, its parents' or its mesh's name, up to <see cref="SmallVegetationMetres"/>; flat ground
-        /// (a mossy slab, a grass verge: flat upward faces or a ground word in its own name) stays audited. The stems were checked against all 798 object groups of the
-        /// 15 audited areas: they select the 39 small-plant groups and nothing else.
+        /// (a mossy slab, a grass verge: flat upward faces or a ground word in its own name) stays audited, and so do walls,
+        /// statues and masonry with a structure word in their own name. Checked against all 798 object groups of the 15 audited
+        /// areas: the stems select the 37 small-plant groups and no other group; at run time parents add small backdrop bushes
+        /// (LOD0 children of a "bush").
         /// </summary>
         public static bool IsSmallVegetation(Renderer renderer, Mesh mesh, MeshShape shape)
         {
@@ -316,8 +318,13 @@ namespace AreArpg.PlayMode.Tests
             // The ground itself stays audited: its own name says so ("Bemooste Randplatte", "Grass verge"). Parents are not
             // asked, because the roadside plants hang under "AshRoad_Verges".
             if (HasStem(renderer.gameObject.name, GroundStems) || (mesh != null && HasStem(mesh.name, GroundStems))) return false;
-            if (mesh != null && HasPlantStem(mesh.name)) return true;
-            for (Transform t = renderer.transform; t != null; t = t.parent)
+            // So do walls, statues and masonry, whatever plant grows in their name ("Efeumauer", "Strauchmauer").
+            if (HasStem(renderer.gameObject.name, StructureStems) || (mesh != null && HasStem(mesh.name, StructureStems))) return false;
+            if (HasPlantStem(renderer.gameObject.name) || (mesh != null && HasPlantStem(mesh.name))) return true;
+            // A parent's plant word counts only for measured shapes: an unreadable flat patch under a flora clump might be
+            // ground, so it stays in the audit and gets the "not checkable" verdict instead of a silent skip.
+            if (!shape.Readable) return false;
+            for (Transform t = renderer.transform.parent; t != null; t = t.parent)
                 if (HasPlantStem(t.name)) return true;
             return false;
         }
@@ -325,12 +332,18 @@ namespace AreArpg.PlayMode.Tests
         /// <summary>Largest extent of small vegetation; the largest audited plant (a crypt fern) is 3.3 m.</summary>
         public const float SmallVegetationMetres = 3.5f;
 
-        // "fern_" not "fern" (Schiefernest, Fernkamm), "roses"/"rosen" not "rose" (Grabmal_Rosette), no "dorn" (an NPC mesh).
+        // "fern_" not "fern" (Schiefernest, Fernkamm), "roses"/"rosen" not "rose" (Grabmal_Rosette), no "dorn" (an NPC mesh),
+        // no "thorn"/"berry" (Stock_ThornBerry is a bowl of harvested berries on the workbench, a prop); "woodlandfern" is the
+        // forest's fern key, whose public fallback is a plain sphere.
         private static readonly string[] PlantStems =
         {
             "gras", "pilz", "mushroom", "fungus", "shrub", "strauch", "busch", "bush", "farn", "fern_", "moos", "moss", "flora",
-            "blume", "flower", "roses", "rosen", "sedge", "schilf", "reed", "efeu", "ivy", "nieswurz", "thorn", "berry", "helmling", "bloodcap"
+            "blume", "flower", "roses", "rosen", "sedge", "schilf", "reed", "efeu", "ivy", "nieswurz", "helmling", "bloodcap", "woodlandfern"
         };
+
+        // No "stein" (Steinpilz is a mushroom) and no "relief" (Relief_Gluthelmlinge is a mushroom relief).
+        private static readonly string[] StructureStems =
+            { "mauer", "wall", "wand", "statue", "pillar", "säule", "saeule", "pfeiler", "grabmal", "monument" };
 
         private static readonly string[] GroundStems =
             { "boden", "platte", "pflaster", "floor", "ground", "path", "verge", "slab", "tile", "terrain", "gelaende", "gelände" };
