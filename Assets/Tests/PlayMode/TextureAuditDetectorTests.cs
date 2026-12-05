@@ -569,10 +569,14 @@ namespace AreArpg.PlayMode.Tests
                 thing.name = notPlant;
                 Assert.IsNull(TextureAuditScene.Judge(thing.GetComponent<Renderer>(), grid).Single().Skipped, notPlant);
             }
-            var nest = new GameObject("Schiefernest"); _made.Add(nest);
-            GameObject pillar = Primitive(PrimitiveType.Cube, new Vector3(1f, 2f, 1f));
-            pillar.name = "SM_FCK_Pillar_A_Base"; pillar.transform.SetParent(nest.transform, false);
-            Assert.IsNull(TextureAuditScene.Judge(pillar.GetComponent<Renderer>(), grid).Single().Skipped, "\"fern\" inside Schiefernest is no fern");
+            // Neutral children, so that only the parent name could make them a plant: "fern" inside these names is no fern.
+            foreach (string parentName in new[] { "Schiefernest", "Fernkamm" })
+            {
+                var parent = new GameObject(parentName); _made.Add(parent);
+                GameObject part = Primitive(PrimitiveType.Sphere, new Vector3(1f, 1.5f, 1f));
+                part.name = "Teil"; part.transform.SetParent(parent.transform, false);
+                Assert.IsNull(TextureAuditScene.Judge(part.GetComponent<Renderer>(), grid).Single().Skipped, parentName);
+            }
         }
 
         [Test]

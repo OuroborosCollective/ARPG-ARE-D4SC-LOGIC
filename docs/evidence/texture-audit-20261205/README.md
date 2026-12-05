@@ -57,6 +57,10 @@ Gründe über alle Gebiete (Flächen mit diesem Grund): Low Poly 2144, keine Tex
 
 Die vollständigen Berichte mit Objekt, Material, Texturdatei und Grund liegen im Haupteditor unter `Logs/TextureAudit/` (nicht im Repository, weil sie Pfade privater Kunst nennen).
 
+## Rücklesen
+
+Für jeden Lauf getrennt vom Schreiber zurückgelesen: die Testergebnisse über die Editor-Schnittstelle (`unity command … test status`, 15 Tests mit ihren Zusammenfassungen), die JSON-Berichte aus `Logs/TextureAudit/` mit einem eigenen Python-Skript, das die Summen je Gebiet neu bildet und die ausgenommenen Gruppen auflistet, und der Code-Stand durch byteweisen Vergleich (`cmp`) der vier Testdateien im Haupteditor mit dem Commit `72ee6bc`. Die Lauf-ID in allen 15 Berichten ist dieselbe.
+
 ## Starten
 
 - Test Runner, PlayMode, Kategorie `TextureAudit`, „Run Selected“ (die Tests sind `[Explicit]` und laufen in gewöhnlichen Läufen nicht mit).
