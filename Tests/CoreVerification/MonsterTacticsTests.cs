@@ -36,7 +36,7 @@ internal static class MonsterTacticsTests
 
     public static void Run(Action<bool, string> require)
     {
-        require(CombatV2Rules.Revision == 4, "tactics-rule-revision-is-4");
+        require(CombatV2Rules.Revision >= 4, "tactics-rule-revision-is-at-least-4");
 
         // An archer closer than the retreat distance backs off instead of shooting at point-blank range.
         var w = V2(31);

@@ -120,6 +120,7 @@ internal static class Program
             QuestContentTests.Run(Require);
             MonsterRoleTests.Run(Require);
             MonsterTacticsTests.Run(Require);
+            AttackTokenTests.Run(Require);
             EnemyFamilyTests.Run(Require);
             CraftingTests.Run(Require);
             CompanionDefeatTests.Run(Require);

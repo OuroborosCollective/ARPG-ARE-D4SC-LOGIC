@@ -241,7 +241,14 @@ internal static class AschbeterTests
             for (int i = 0; i < 20 && !crypt.CryptCleared; i++) crypt.Step();
         }
         else crypt.ActivateSkill(3);
-        while (crypt.LootOnGround) if (!crypt.TryCollectLoot()) throw new Exception("crypt loot out of reach");
+        // Under the group rule (#127) a creature without a place steps back to the ring, so its drop may lie a few steps away.
+        for (int guard = 0; crypt.LootOnGround && guard < 16; guard++)
+        {
+            if (crypt.TryCollectLoot()) continue;
+            if (crypt.GroundLoot.Count > 0) HunterEncounterTests.Move(crypt, crypt.GroundLoot[0].Xmm, crypt.GroundLoot[0].Zmm);
+            else if (crypt.GroundSupplies.Count > 0) HunterEncounterTests.Move(crypt, crypt.GroundSupplies[0].Xmm, crypt.GroundSupplies[0].Zmm);
+            if (!crypt.TryCollectLoot()) throw new Exception("crypt loot out of reach");
+        }
         HunterEncounterTests.Move(crypt, 0, 24000);
         return crypt.TryTraversePassage() ?? throw new Exception("crypt did not open into Aschenwacht");
     }

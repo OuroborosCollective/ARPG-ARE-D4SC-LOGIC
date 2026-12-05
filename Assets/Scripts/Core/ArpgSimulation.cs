@@ -210,6 +210,8 @@ namespace AreArpg.Core
         public const long MonsterSpeedMmPerTick = 260L;
         /// <summary>The ember warden's pulse: eight warning ticks, and 55 ticks until the next one may start.</summary>
         public const int EmberPulseWarningTicks = 8, EmberPulseCooldownTicks = 55;
+        /// <summary>The pulse begins when the player is within this distance of the warden.</summary>
+        public const long EmberPulseStartRangeMm = 10000L;
         public const long PlayerRadiusMm = 450L;
         public const long PickupRadiusMm = 1600L;
         public const long PassageXmm = 0L;
@@ -838,6 +840,7 @@ namespace AreArpg.Core
             StepAschbeter();
             if (GameOver) { SaveDungeonPlayer(); SaveWoodlandPlayer(); return; }
 
+            AssignAttackPlaces();
             foreach (MonsterState enemy in Monsters)
             {
                 if (enemy.IsDead || enemy.Kind == 4 || enemy.Kind == 5) continue;
@@ -901,8 +904,12 @@ namespace AreArpg.Core
                     continue;
                 }
                 if (!ForgeCreatureMayAttack(enemy,PlayerXmm,PlayerZmm)) continue;
-                if (roleTactics && StepRoleTactic(enemy, distance2)) continue;
-                if (emberWarden && enemy.BossPulseCooldownTicks == 0 && distance2 <= FixedMath.Square(10000))
+                // Combat v2 group rule (#127): a creature without a place waits on the ring instead of stepping in.
+                bool lurking = _lurkers.Contains(enemy);
+                if (roleTactics && !lurking && StepRoleTactic(enemy, distance2)) continue;
+                // Under the group rule the pulse needs a place like every warning; when it is due it gets the next free one.
+                if (emberWarden && enemy.BossPulseCooldownTicks == 0 && distance2 <= FixedMath.Square(EmberPulseStartRangeMm) && !lurking &&
+                    (!CombatV2 || AttackPlaceFree()))
                 {
                     enemy.BossWindupTicks = EmberPulseWarningTicks;
                     enemy.BossPulseCooldownTicks = EmberPulseCooldownTicks;
@@ -911,6 +918,7 @@ namespace AreArpg.Core
                     enemy.PulseWindup = CombatV2 || InBonusFloor;
                     continue;
                 }
+                if (lurking) { Lurk(enemy, distance2); continue; }
                 if (distance2 > FixedMath.Square(MonsterRoles.AttackRangeMm(enemy.Role)))
                 {
                     long distance = Math.Max(1, FixedMath.IntegerSqrt(distance2));
@@ -933,6 +941,10 @@ namespace AreArpg.Core
                 }
                 else if (enemy.AttackCooldownTicks == 0 && CombatV2)
                 {
+                    // Group rule (#127): whatever brought the creature here, a third warning never begins. This covers a
+                    // creature that took no turn because it was after the companion or waiting, and turns to the player
+                    // within the tick.
+                    if (!AttackPlaceFree()) continue;
                     // Combat v2 (issue #127 phase 4 start values): no unannounced blow; the swing winds up first and the
                     // whole attack keeps the old rhythm (windup + impact + recovery).
                     int windup = CombatV2Rules.EnemyWindupTicks(enemy.Role, enemy.Kind);

@@ -181,7 +181,7 @@ public static class CombatV2Tests
             check(world.ActivateSkill(slot).Activated && world.CurrentTick == ended && world.ActionSequence == 2,
                 "haste-next-real-action-at-effective-end-" + sample.Item1 + "-" + slot);
         }
-        check(CombatV2Rules.Revision == 4, "haste-action-rule-revision-is-explicit"); // 3 since the enemy table of issue #127, 4 since the role tactics
+        check(CombatV2Rules.Revision == 5, "haste-action-rule-revision-is-explicit"); // 3 since the enemy table of issue #127, 4 since the role tactics, 5 since the group rule
     }
 
     private static void HasteKeepsTwoTickRecoveryInputs(Action<bool, string> check)

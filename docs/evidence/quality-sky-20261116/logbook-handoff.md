@@ -823,3 +823,17 @@ Grenzen: Kronenstein, Einsetzen, Wiedererweckung und Begleiter (#186) sowie der 
 ## Bonus-Etage ohne Garantie, Issue #188, am 5. Dezember 2026
 
 Nach dem Merge der Bonus-Etage hat der Owner entschieden: keine Garantie. Die vierte Etage hängt nur an den 12 % pro neuem Lauf. Der Zähler für durchgespielte Läufe ist wieder entfernt; das Zählerfeld im Dungeon-Token 4 wird als 0 geschrieben und beim Lesen geduldet. Über 20.000 Läufe eines Seeds fielen 11,55 % Bonusläufe an, die längste Folge ohne Fund war 59 Läufe lang. 26.234 Core-Assertions. Kein Unity-, APK- oder Gerätelauf.
+
+## Gruppenregel, Issue #127, am 5. Dezember 2026
+
+Owner-Entscheidung vom 5. Dezember: Höchstens zwei Gegner schlagen gleichzeitig auf den Helden ein, die übrigen lauern im Ring und rücken nach. Unter Kampf v2 gibt es Züge, sobald mehr als zwei Kreaturen im Kampf stehen: Zwei Nachbarn in ID-Reihenfolge sind am Zug, alle sechs Ticks rückt der Zug weiter. Wer am Zug ist, tritt heran und schlägt zu, wenn einer der zwei Plätze frei ist; wer nicht am Zug ist, wartet 2,6 m vor dem Helden. Laufende Warnungen behalten ihren Platz, der Puls des Glutwächters braucht einen und bekommt ihn zuerst. Gespeichert wird dafür nichts. Zwei oder weniger Kreaturen und Kampf v1 bleiben unverändert. Regelrevision 4 → 5.
+
+Die erste Fassung (`c553477`) vergab Plätze reihum über alle lebenden Kreaturen. CodeRabbit, Codex und ein eigener Review-Agent fanden: Der Puls konnte als dritte Warnung dazukommen, hohe IDs kamen selten dran, Kreaturen traten fruchtlos heran, und zwei Eliten hielten beide Plätze. `c3ab2e8` ersetzt die Vergabe durch feste Züge; jeder Punkt war zuerst rot.
+
+Eine zweite Codex-Runde fand den Fall, dass eine Kreatur nach dem Fall des Begleiters im selben Tick eine dritte Warnung begann; jeder Schlagbeginn prüft jetzt selbst, ob ein Platz frei ist.
+
+Ein zweites unabhängiges Review auf dem umgebauten Stand fand keinen Verstoß mehr in rund einer Million Ticks; nach seinem Hinweis rückt ein wartender Fernkämpfer jetzt bis auf Schussweite auf.
+
+Ausgeführt: 26.267 Core-Assertions. Ein stehender Held verliert gegen vier Ghule 1.920 und gegen sechs 1.880 LP in 300 Ticks (Main: 2.720 und 4.080); es laufen nie mehr als zwei Warnungen zugleich. Sechs Ghule neben zehn unbeteiligten kommen je 41- bis 42-mal dran. Die Kampfmatrix ist bis auf den Hash identisch. Unitys Compiler-Aufrufe übersetzten Core, Runtime und PlayMode-Tests ohne Fehler. [Messung und Grenzen](../attack-tokens-20261205/README.md).
+
+Grenzen: Kein Unity-PlayMode-, APK- oder Gerätelauf. Ob Gruppen damit zu leicht werden, muss ein Spieltest zeigen. Stagger/Poise, Bossphasen und waffenabhängiger Schutz bleiben offen. Das DOCX-Logbuch liegt in der ChatGPT-Bibliothek des Owners und war aus dieser Sitzung nicht erreichbar; der Nachtrag dort steht aus. Nach dem Vertrag für Rundeneinträge ist die Runde deshalb hier revisionsgebunden festgehalten. Das private Evidenz-Logbuch trägt nach Freigabe des Owners den Eintrag `20261205-issue-runden-taktik-raumnetz-bonus-gruppenregel` für die Runden vom 4. und 5. Dezember (Journal-Commits `51dd6934` und `294cdbc0`, zurückgelesen und bytegleich).
