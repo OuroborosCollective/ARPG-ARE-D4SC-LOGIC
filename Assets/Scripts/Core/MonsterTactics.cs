@@ -207,6 +207,15 @@ namespace AreArpg.Core
             }
         }
 
+        /// <summary>True while fewer than MaximumAttackers warnings at the player are running; asked when a blow would begin.</summary>
+        private bool AttackPlaceFree()
+        {
+            int announced = 0;
+            foreach (MonsterState enemy in Monsters)
+                if (!enemy.IsDead && enemy.Kind != 4 && enemy.Kind != 5 && enemy.BossWindupTicks > 0 && !enemy.WindupAtCompanion) announced++;
+            return announced < MonsterTactics.MaximumAttackers;
+        }
+
         /// <summary>True for the ember warden when his pulse may begin this tick: off cooldown and the player within its range.</summary>
         private bool EmberPulseDue(MonsterState enemy)
         {

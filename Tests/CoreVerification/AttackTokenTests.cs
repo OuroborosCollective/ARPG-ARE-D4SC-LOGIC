@@ -219,6 +219,33 @@ internal static class AttackTokenTests
         require(!pulseOnTop, "tokens-due-pulse-does-not-come-on-top-of-two-swings");
         require(pulseStarted, "tokens-due-pulse-takes-a-place-first");
 
+        // Codex on PR #228: a creature that was after the companion turns to the player when he falls in the same tick.
+        // It took no turn, yet it must not begin a third warning beside two that are running.
+        var road = CompanionForgeTests.RescueFixture();
+        require(road.RecruitHunter().Accepted && road.CompanionPresent, "tokens-fixture-hunter-follows");
+        road.Progression.UseCombatV2();
+        var hunter = road.Progression.Companion;
+        road.Monsters.RemoveAll(m => m.Kind != 4 && m.Kind != 5);
+        long hx0 = road.PlayerXmm + 1000, hz0 = road.PlayerZmm;
+        hunter.Xmm = hunter.PreviousXmm = hx0; hunter.Zmm = hunter.PreviousZmm = hz0; hunter.Health = 1;
+        MonsterState Place(int id, long x, long z, int windup, bool atCompanion)
+        {
+            var m = new MonsterState { Id = id, Kind = 0, Xmm = x, Zmm = z, PreviousXmm = x, PreviousZmm = z, Health = 50000, MaxHealth = 50000,
+                BossWindupTicks = windup, WindupAtCompanion = atCompanion, AttackCooldownTicks = windup > 0 ? windup + 12 : 0 };
+            road.Monsters.Add(m); return m;
+        }
+        var killer = Place(901, hx0 + 900, hz0, 1, true);                       // its blow at the hunter lands this tick
+        var first = Place(902, road.PlayerXmm - 1200, road.PlayerZmm, 4, false); // two warnings at the player are running
+        var second = Place(903, road.PlayerXmm, road.PlayerZmm + 1200, 4, false);
+        var turncoat = Place(904, hx0 + 300, hz0 - 500, 0, false);               // nearer to the hunter, in reach of the player
+        bool fixtureOk = road.CanStand(killer.Xmm, killer.Zmm) && road.CanStand(first.Xmm, first.Zmm) && road.CanStand(second.Xmm, second.Zmm) &&
+                         road.CanStand(turncoat.Xmm, turncoat.Zmm);
+        typeof(ArenaSimulation).GetProperty("PlayerHealth").SetValue(road, road.MaxPlayerHealth);
+        road.SetMoveInput(0, 0); road.Step();
+        require(fixtureOk && (hunter.Status == CompanionStatus.Dead || hunter.Health <= 0 || road.Progression.CompanionRecovery.Wounded), "tokens-fixture-hunter-fell-this-tick");
+        require(road.Monsters.Count(m => m.BossWindupTicks > 0 && !m.WindupAtCompanion) <= MonsterTactics.MaximumAttackers,
+            "tokens-creature-turning-from-the-companion-does-not-add-a-third-warning");
+
         // Nothing new is saved: a crypt fight and its reloaded twin stay in step, and two runs give the same world.
         var live = CryptDungeonTests.Enter(); live.Progression.UseCombatV2(); live = CryptDungeonTests.Reload(live);
         var floor = live.Progression.Dungeon.Current;
