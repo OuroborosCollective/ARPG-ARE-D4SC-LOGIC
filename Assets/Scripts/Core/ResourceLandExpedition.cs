@@ -51,6 +51,20 @@ namespace AreArpg.Core
         public bool CanTakeMansionBowl => _village != null && InMansion && _village.Progression.MansionTravelerHeard &&
             !_village.Progression.MansionBowlTaken && Within(Xmm, Zmm, 460300, 575580, 1700);
 
+        // The acquired open book on the reading table at the back of the west library.
+        public const int MansionGuestBookXmm = 451373, MansionGuestBookZmm = 599047;
+        public bool AtMansionGuestBook => _village != null && UnderMansionRoof &&
+            Within(Xmm, Zmm, MansionGuestBookXmm, MansionGuestBookZmm, 1500);
+        public bool CanInspectMansionGuestBook => AtMansionGuestBook && ActiveEncounterIndex < 0 &&
+            _village.Progression.MansionBowlTaken && !_village.Progression.MansionGuestBookMatched;
+
+        public bool TryInspectMansionGuestBook()
+        {
+            if (!CanInspectMansionGuestBook) return false;
+            _village.Progression.MarkMansionGuestBookMatched();
+            return true;
+        }
+
         public bool TryHearMansionTraveler()
         {
             if (!CanHearMansionTraveler) return false;

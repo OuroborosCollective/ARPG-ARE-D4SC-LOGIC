@@ -28,8 +28,8 @@ namespace AreArpg.UnityClient
         private long _resourcePreviousXmm, _resourcePreviousZmm, _resourcePreviousYmm;
         private Transform _resourceSign, _mansionEntrance, _mansionCandle, _mansionLanternkeeper;
         private bool? _mansionRequest;
-        private bool _mansionCandleRequested, _mansionTravelerRequested;
-        private Transform _mansionTraveler, _mansionBowl;
+        private bool _mansionCandleRequested, _mansionTravelerRequested, _mansionGuestBookRequested;
+        private Transform _mansionTraveler, _mansionBowl, _mansionGuestBook;
         // The acquired mansion's boards are a separate mesh above the Wildwood DEM. Its own floor colliders define the visible feet.
         private BoxCollider[] _mansionBoards = Array.Empty<BoxCollider>();
         private readonly ArenaHudTouchCapture _resourceTouch = new ArenaHudTouchCapture();
@@ -74,7 +74,7 @@ namespace AreArpg.UnityClient
         private bool QueueResourceLand()
         {
             if (_resourceBusy || _resourceRequested || _mansionRequest.HasValue || _mansionCandleRequested ||
-                _mansionTravelerRequested || _storageFault) return false;
+                _mansionTravelerRequested || _mansionGuestBookRequested || _storageFault) return false;
             if (_resourceLand == null && (!ResourceLandAvailable || !ImguiLayerVisible ||
                 _villageBoardOpen || _sitePanelOpen || _orselPanelOpen ||
                 !ResourceLandExpedition.CanDepart(_game))) return false;
@@ -103,7 +103,7 @@ namespace AreArpg.UnityClient
         private bool QueueMansionCandle()
         {
             if (_resourceBusy || _resourceRequested || _storageFault || _mansionCandleRequested ||
-                _mansionTravelerRequested || _mansionRequest.HasValue ||
+                _mansionTravelerRequested || _mansionGuestBookRequested || _mansionRequest.HasValue ||
                 !(CanTalkToMansionLanternkeeper || CanSetMansionCandle)) return false;
             _mansionCandleRequested = true;
             return true;
@@ -121,9 +121,24 @@ namespace AreArpg.UnityClient
         private bool QueueMansionTraveler()
         {
             if (_resourceBusy || _resourceRequested || _storageFault || _mansionCandleRequested ||
-                _mansionTravelerRequested || _mansionRequest.HasValue ||
+                _mansionTravelerRequested || _mansionGuestBookRequested || _mansionRequest.HasValue ||
                 !(CanTalkToMansionTraveler || CanPickUpMansionBowl)) return false;
             _mansionTravelerRequested = true;
+            return true;
+        }
+
+        private bool CanInspectMansionGuestBook => _mansionGuestBook != null &&
+            _resourceLand?.CanInspectMansionGuestBook == true;
+
+        private bool ShowMansionGuestBookClue => _mansionGuestBook != null &&
+            _resourceLand?.AtMansionGuestBook == true && _game.Progression.MansionGuestBookMatched;
+
+        private bool QueueMansionGuestBook()
+        {
+            if (_resourceBusy || _resourceRequested || _storageFault || _mansionRequest.HasValue ||
+                _mansionCandleRequested || _mansionTravelerRequested || _mansionGuestBookRequested ||
+                !CanInspectMansionGuestBook) return false;
+            _mansionGuestBookRequested = true;
             return true;
         }
 
@@ -131,7 +146,8 @@ namespace AreArpg.UnityClient
         {
             if (WaitForWildwoodScene()) return true;
             if (Input.GetKeyDown(KeyCode.J)) QueueResourceLand();
-            if (Input.GetKeyDown(KeyCode.E) && !QueueMansionCandle()) QueueMansionTraveler();
+            if (Input.GetKeyDown(KeyCode.E) && !QueueMansionCandle() && !QueueMansionTraveler())
+                QueueMansionGuestBook();
             if (_resourceRequested && !_resourceBusy)
             {
                 _resourceRequested = false;
@@ -208,7 +224,8 @@ namespace AreArpg.UnityClient
         private bool ResourceLandControlsAt(ArenaHudLayout layout, Vector2 point, bool touch)
         {
             return ResourceLandPanelAt(layout, point, touch) || WildwoodControlAt(layout, point) ||
-                ((CanTalkToMansionLanternkeeper || ShowMansionHandover || ShowMansionTraveler) && MansionTalkRect(layout).Contains(point));
+                ((CanTalkToMansionLanternkeeper || ShowMansionHandover || ShowMansionTraveler ||
+                    ShowMansionGuestBookClue) && MansionTalkRect(layout).Contains(point));
         }
 
         private void HandleResourceLandZoom(ArenaHudLayout layout, Vector2 screenPosition, float steps)
@@ -270,6 +287,11 @@ namespace AreArpg.UnityClient
                     _mansionBowl.gameObject.SetActive(false);
                     phaseChanged = true;
                 }
+            }
+            if (_mansionGuestBookRequested)
+            {
+                _mansionGuestBookRequested = false;
+                if (_mansionGuestBook != null) phaseChanged |= _resourceLand.TryInspectMansionGuestBook();
             }
             bool moved = _resourceLand.MoveEncounterPlayer(x, z, _game.Progression.MoveSpeedBp, _wildwoodDodge);
             phaseChanged |= AdvanceWildwoodCombat(x, z);
@@ -365,6 +387,8 @@ namespace AreArpg.UnityClient
                     _mansionTraveler = root.transform.Find("HauntedMansion_Seitenpfad/Mansion_Reisender");
                     _mansionBowl = root.transform.Find("HauntedMansion_Seitenpfad/Mansion_Holzschale");
                     if (_mansionBowl != null) _mansionBowl.gameObject.SetActive(!_game.Progression.MansionBowlTaken);
+                    _mansionGuestBook = root.transform.Find(
+                        "HauntedMansion_Seitenpfad/Mansion_WestbibliothekLesezimmer/Mansion_Leseplatz/Offenes_Buch");
                     _mansionCandle = root.transform.Find("HauntedMansion_Seitenpfad/Mansion_LoreKerze");
                     if (_mansionCandle != null)
                         _mansionCandle.gameObject.SetActive(_game.Progression.MansionCandlePlaced);
@@ -450,8 +474,8 @@ namespace AreArpg.UnityClient
         {
             _mansionEntrance = null;
             _mansionCandle = _mansionLanternkeeper = null;
-            _mansionTraveler = _mansionBowl = null;
-            _mansionCandleRequested = _mansionTravelerRequested = false;
+            _mansionTraveler = _mansionBowl = _mansionGuestBook = null;
+            _mansionCandleRequested = _mansionTravelerRequested = _mansionGuestBookRequested = false;
             _mansionBoards = Array.Empty<BoxCollider>();
         }
 
@@ -520,11 +544,18 @@ namespace AreArpg.UnityClient
                     GUI.Box(MansionTalkRect(layout), _game.Progression.MansionBowlTaken
                         ? "Hinweis gefunden\nHolzschale · eingeritzt: Elin"
                         : "Reisender\nAuf der Schale steht Elin.\nSo heiße ich wohl.");
+                if (ShowMansionGuestBookClue)
+                    GUI.Box(MansionTalkRect(layout), "Gästebuch\nUnter dem Strich steht Elin.\nDerselbe Name wie auf der Schale.");
                 if (CanTalkToMansionTraveler || CanPickUpMansionBowl)
                 {
                     if (GUI.Button(layout.ContextActionRect, CanTalkToMansionTraveler
                         ? "Mit dem Reisenden sprechen" : "Holzschale mitnehmen"))
                         QueueMansionTraveler();
+                }
+                else if (CanInspectMansionGuestBook)
+                {
+                    if (GUI.Button(layout.ContextActionRect, "Schale mit Gästebuch vergleichen"))
+                        QueueMansionGuestBook();
                 }
                 else if (CanSetMansionCandle)
                 {
