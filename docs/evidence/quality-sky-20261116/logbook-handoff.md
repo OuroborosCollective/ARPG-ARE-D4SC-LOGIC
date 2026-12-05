@@ -823,3 +823,11 @@ Grenzen: Kronenstein, Einsetzen, Wiedererweckung und Begleiter (#186) sowie der 
 ## Bonus-Etage ohne Garantie, Issue #188, am 5. Dezember 2026
 
 Nach dem Merge der Bonus-Etage hat der Owner entschieden: keine Garantie. Die vierte Etage hängt nur an den 12 % pro neuem Lauf. Der Zähler für durchgespielte Läufe ist wieder entfernt; das Zählerfeld im Dungeon-Token 4 wird als 0 geschrieben und beim Lesen geduldet. Über 20.000 Läufe eines Seeds fielen 11,55 % Bonusläufe an, die längste Folge ohne Fund war 59 Läufe lang. 26.234 Core-Assertions. Kein Unity-, APK- oder Gerätelauf.
+
+## Gruppenregel, Issue #127, am 5. Dezember 2026
+
+Owner-Entscheidung vom 5. Dezember: Höchstens zwei Gegner schlagen gleichzeitig auf den Helden ein, die übrigen lauern im Ring und rücken nach. Unter Kampf v2 bestimmt der Core jeden Tick, wer einen Platz hat; gespeichert wird dafür nichts. Laufende Warnungen behalten ihren Platz, der Puls des Glutwächters behält seinen Takt und belegt einen Platz, eine wartende Elite behält einen, die übrigen gehen reihum. Wer keinen Platz hat, wartet 2,6 m vor dem Helden. Zwei oder weniger Kreaturen und Kampf v1 bleiben unverändert. Regelrevision 4 → 5.
+
+Ausgeführt: 26.252 Core-Assertions auf `c553477`. Ein stehender Held verliert gegen sechs Ghule 2.600 statt 4.080 LP in 300 Ticks, und es laufen nie mehr als zwei Schläge zugleich (vorher bis zu vier). Die Kampfmatrix ist bis auf den Hash identisch. Unitys Compiler-Aufrufe übersetzten Core, Runtime und PlayMode-Tests ohne Fehler. [Messung und Grenzen](../attack-tokens-20261205/README.md).
+
+Grenzen: Kein Unity-PlayMode-, APK- oder Gerätelauf. Stagger/Poise, Bossphasen und waffenabhängiger Schutz bleiben offen. Der Nachtrag im DOCX-Logbuch und im privaten Evidenz-Logbuch steht aus.
