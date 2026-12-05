@@ -261,6 +261,19 @@ jobs:
             --iidfile "$RUNNER_TEMP/ashen-neural-image/image-id.txt" \
             --tag "ashen-neural-hub:sha-$ASHEN_EXPECTED_SHA" \
             --file Tools/Director/neural_hub/Dockerfile .
+      - name: Verify actual image source bytes before executing the image
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, pathlib, sys
+          sys.path.insert(0, 'Tools/Director/neural_hub')
+          from director_bridge import verify_image_source
+          out = pathlib.Path(os.environ['RUNNER_TEMP']) / 'ashen-neural-image'
+          receipt = verify_image_source(pathlib.Path.cwd(), os.environ['ASHEN_EXPECTED_SHA'],
+                                        (out / 'image-id.txt').read_text().strip())
+          (out / 'image-source-readback.json').write_text(json.dumps(receipt, indent=2) + '\n')
+          print(json.dumps(receipt))
+          PY
       - name: Run the built image offline with bounded read-only containers
         run: |
           set -euo pipefail
@@ -347,6 +360,7 @@ jobs:
               "imageConfigDigest": image_config_digest, "archiveManifestDigest": archive_manifest_digest,
               "archive": "ashen-neural-hub.tar.gz", "archiveSha256": digest(out / "ashen-neural-hub.tar.gz"),
               "sourceFiles": {p: digest(pathlib.Path(p)) for p in sources},
+              "imageSourceReadbackSha256": digest(out / "image-source-readback.json"),
               "offlineChecksSha256": digest(out / "offline-checks.log"),
               "issueInput": "CI_FIXTURE_NOT_GITHUB_READBACK",
               "productionDeployed": False, "unityRuntimeVerified": False,

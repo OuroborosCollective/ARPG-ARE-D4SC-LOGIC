@@ -7,6 +7,7 @@ runuser calls. Every source, tool and output boundary fails closed.
 from __future__ import annotations
 import argparse
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
@@ -16,6 +17,7 @@ import selectors
 import signal
 import stat
 import subprocess
+import tarfile
 import time
 import sys
 
@@ -29,6 +31,11 @@ DIRECTOR = Path("/var/lib/unityarpg/.local/share/unity-game-director/scripts/dir
 MAX_ISSUE_BYTES = 65536
 MAX_OUTPUT_BYTES = 262144
 ALLOWED_IMAGE = re.compile(r"^sha256:[a-f0-9]{64}$")
+IMAGE_SOURCE_FILES = ("docs/ARCHITECTURE.md", "Tools/Director/neural_catalog.json", *(
+    "Tools/Director/neural_hub/" + name for name in (
+        "advisory.mjs", "server.mjs", "start.mjs", "sources.mjs", "mcp_probe.mjs",
+        "mcp_probe_catalog.mjs", "mcp_pagination.mjs", "package.json",
+        "package-lock.json", "upstream_sources.json")))
 
 
 def normalize_remote(value):
@@ -188,17 +195,29 @@ def source_blob_digest(checkout, revision, filename):
     return hashlib.sha256(content).hexdigest()
 
 
+def handle_termination(signum, _frame):
+    """Let checked() reap its child and container finally blocks finish on broker cancellation."""
+    signal.signal(signum, signal.SIG_IGN)
+    raise RuntimeError("BROKER_CANCELLED")
+
+
 def cleanup_probe_container(name):
     """Verify Docker's actual container state, not merely its detached CLI lifetime."""
-    lookup = ["docker", "ps", "-a", "--filter", "name=^/" + name + "$",
-              "--format", "{{.Names}}"]
-    remaining = checked(lookup, timeout=8, max_bytes=4096).splitlines()
-    if remaining:
-        if remaining != [name]:
-            raise RuntimeError("AMBIGUOUS_PROBE_CONTAINER")
-        checked(["docker", "rm", "-f", name], timeout=10, max_bytes=4096)
-    if checked(lookup, timeout=8, max_bytes=4096):
-        raise RuntimeError("DOCKER_PROBE_CLEANUP_FAILED")
+    # A first cancellation can arrive during an otherwise normal finally block.
+    # Defer it through removal/readback, then deliver it before further work.
+    previous_mask = signal.pthread_sigmask(signal.SIG_BLOCK, {signal.SIGTERM})
+    try:
+        lookup = ["docker", "ps", "-a", "--filter", "name=^/" + name + "$",
+                  "--format", "{{.Names}}"]
+        remaining = checked(lookup, timeout=8, max_bytes=4096).splitlines()
+        if remaining:
+            if remaining != [name]:
+                raise RuntimeError("AMBIGUOUS_PROBE_CONTAINER")
+            checked(["docker", "rm", "-f", name], timeout=10, max_bytes=4096)
+        if checked(lookup, timeout=8, max_bytes=4096):
+            raise RuntimeError("DOCKER_PROBE_CLEANUP_FAILED")
+    finally:
+        signal.pthread_sigmask(signal.SIG_SETMASK, previous_mask)
 
 
 def inspect_git_checkout(path, expected_sha):
@@ -210,6 +229,70 @@ def inspect_git_checkout(path, expected_sha):
         raise ValueError("BRIDGE_SOURCE_DRIFT")
     normalize_remote(checked(["git", "-C", str(path), "remote", "get-url", "origin"]))
     return path
+
+
+def verify_image_source(checkout, revision, image_id):
+    """Compare image source bytes to Git blobs without executing image code.
+
+    The broker's immutable image pin remains the approval boundary for the CI
+    archive and dependency layers. OCI claims alone cannot establish that its
+    executable application files correspond to the requested source revision.
+    """
+    if not SHA.fullmatch(revision) or not ALLOWED_IMAGE.fullmatch(image_id):
+        raise ValueError("INVALID_IMAGE_OR_SOURCE_SHA")
+    checkout = inspect_git_checkout(checkout, revision)
+    deadline = time.monotonic() + 30
+
+    def bounded(command, **kwargs):
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise RuntimeError("IMAGE_SOURCE_CHECK_TIMEOUT")
+        return checked(command, timeout=min(8, remaining), **kwargs)
+
+    inspected = json.loads(bounded(["docker", "image", "inspect", image_id]))
+    if (not isinstance(inspected, list) or len(inspected) != 1
+            or not isinstance(inspected[0], dict) or inspected[0].get("Id") != image_id):
+        raise ValueError("DOCKER_IMAGE_DRIFT")
+    config = inspected[0].get("Config")
+    labels = config.get("Labels") if isinstance(config, dict) else None
+    if (not isinstance(labels, dict)
+            or labels.get("org.opencontainers.image.revision") != revision
+            or labels.get("org.opencontainers.image.source") != REPOSITORY):
+        raise ValueError("IMAGE_SOURCE_IDENTITY_MISMATCH")
+    if (config.get("User") != "node" or config.get("WorkingDir") != "/app/Tools/Director/neural_hub"
+            or config.get("Entrypoint") != ["docker-entrypoint.sh"]
+            or config.get("Cmd") != ["node", "start.mjs"] or config.get("Volumes")):
+        raise ValueError("IMAGE_SOURCE_CONFIG_MISMATCH")
+    name = "ashen-neural-inspect-" + secrets.token_hex(12)
+    hashes = {}
+    try:
+        # A stopped container exposes the real root filesystem through Docker,
+        # not a hash script supplied by the image being verified.
+        bounded(["docker", "create", "--name", name, "--network", "none", "--read-only",
+                 "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
+                 "--entrypoint", "/bin/true", image_id])
+        for filename in IMAGE_SOURCE_FILES:
+            expected = bounded(["git", "-C", str(checkout), "cat-file", "blob",
+                                revision + ":" + filename], raw=True)
+            archive_bytes = bounded(["docker", "cp", name + ":/app/" + filename, "-"],
+                                    max_bytes=MAX_OUTPUT_BYTES + 10240, raw=True)
+            try:
+                with tarfile.open(fileobj=io.BytesIO(archive_bytes), mode="r:") as archive:
+                    members = archive.getmembers()
+                    if (len(members) != 1 or not members[0].isfile()
+                            or members[0].name not in (Path(filename).name, "./" + Path(filename).name)
+                            or not 0 <= members[0].size <= MAX_OUTPUT_BYTES):
+                        raise ValueError("INVALID_IMAGE_SOURCE_ARCHIVE")
+                    actual = archive.extractfile(members[0]).read(MAX_OUTPUT_BYTES + 1)
+            except tarfile.TarError as exc:
+                raise ValueError("INVALID_IMAGE_SOURCE_ARCHIVE") from exc
+            if actual != expected:
+                raise ValueError("IMAGE_SOURCE_BYTES_MISMATCH:" + filename)
+            hashes[filename] = hashlib.sha256(actual).hexdigest()
+    finally:
+        cleanup_probe_container(name)
+    return {"imageId": image_id, "sourceRevision": revision, "sourceFiles": hashes,
+            "verification": "IMAGE_FILES_MATCH_GIT_BLOBS", "imageExecutedForVerification": False}
 
 
 def main(argv=None):
@@ -243,9 +326,7 @@ def main(argv=None):
         raise ValueError("GIT_IDENTITY_CHANGED")
     normalize_remote(checked(["runuser", "-u", "unityarpg", "--", "git", "-C", root,
                                "remote", "get-url", "origin"]))
-    actual_image = checked(["docker", "image", "inspect", a.image_id, "--format", "{{.Id}}"])
-    if actual_image != a.image_id:
-        raise ValueError("DOCKER_IMAGE_DRIFT")
+    image_source = verify_image_source(path, a.source_sha, a.image_id)
     source_hashes = {
         "ASHEN_ARCHITECTURE_SHA256": source_blob_digest(path, a.source_sha, "docs/ARCHITECTURE.md"),
         "ASHEN_CATALOG_SHA256": source_blob_digest(path, a.source_sha, "Tools/Director/neural_catalog.json"),
@@ -279,12 +360,14 @@ def main(argv=None):
     result["unityWorktreeShaVerified"] = a.unity_sha
     result["unityRuntimeVerified"] = False
     result["owner"] = "unityarpg"
+    result["imageSource"] = image_source
     print(json.dumps(result, ensure_ascii=False, sort_keys=True))
     return 0
 
 
 if __name__ == "__main__":
     try:
+        signal.signal(signal.SIGTERM, handle_termination)
         sys.exit(main())
     except (ValueError, OSError, RuntimeError, subprocess.TimeoutExpired, json.JSONDecodeError) as exc:
         print(json.dumps({"ok": False, "status": "BLOCKED",
