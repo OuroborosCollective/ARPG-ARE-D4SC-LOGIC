@@ -894,3 +894,35 @@ Ausgeführt: Core 26.822, mit privater `Wildwood.bytes` 26.873; Kompilierreplay 
 
 Grenzen: Ein älterer Build kann einen Token mit Himmelszeit nicht lesen. Offen ist die Owner-Frage, ob die Dorfuhr die im Wildwald verbrachte Zeit übernehmen soll; das wäre eine Core-Regeländerung für Dorfwirtschaft und Schlafplan. Das Owner-DOCX ist nicht fortgeschrieben, der Rückschrieb wartet auf die Freigabe.
 
+## Issue #94 / PR #232 – Verify-Nachprüfung, 5. Dezember 2026
+
+Der übergebene Verify-Lauf auf `0659c719cb93488623031bc20058d349eb944b7b`
+bleibt für die vollständigen autorisierten Bridge-Szenarien INCONCLUSIVE:
+Die QA-Installation enthielt keinen kanonischen Director. Die zwölf
+Image-Quellhashes stimmen mit den tatsächlichen Git-Blobs überein.
+
+Zusätzlich reproduziert: SIGTERM beim Eintritt in die Bereinigung konnte
+deren Signalsperre und damit die Containerentfernung überspringen. Reparatur
+`8f53e8878510522818094bd00a05d61de90cd343` merkt den Abbruch vor und prüft ihn
+an sicheren Stellen; Zeit-/Byte-Limits und konkrete Bereinigungsfehler bleiben
+erhalten. Produktionsfläche: bestehende Host-Bridge. Test-/CI-Fläche: fünf
+zusätzliche Regressionen und drei echte Docker-Abbruchfälle im bestehenden
+Image-Job. Keine eigene Core-, Persistenz-, Gameplay- oder Unity-Änderung.
+
+Evidence: zwei Cleanup-Unterfälle desselben finalen Tests gegen Baseline RED, danach 18/18
+Bridge-/Image-Tests GREEN; drei echte Docker-Fälle ohne Restprozesse,
+Restcontainer oder Ersatzbereinigung. Image und Belege wurden unabhängig
+heruntergeladen und gegen Git-/Archiv-Hashes geprüft. Die Integrations-CI
+führte `c9dd2589874311e228220ec83f10b1d5d0b78aad` aus (26.822 Core-Assertions,
+73 Preflights, 86 Director-, 18 Bridge-/Image- und 46 Node-Tests
+PASS); Image und Chromium liefen exakt auf `8f53e887`. Der dabei hinzugekommene
+`main`-Stand `ff81ce359da84808696cccd2011ad920469da56f` wird mit unveränderten
+bestehenden Spiel- und Logbuchverläufen integriert. Die Ausführungsrevisionen
+bleiben getrennt; der abschließende Head bekommt einen neuen CI-Readback.
+
+[Prüfbericht, Originalbelege und verbleibende Grenzen](../ashen-broker94-20261205/verify-232-followup.md).
+Die lesende Owner-Prüfung erfüllt weiterhin nicht alle Live-Gates; der aktive
+Unity-Worktree und seine Ref wurden nicht verändert. Kein vollständiger
+autorisierter Bridge-/Unity-PASS, kein Deployment/Merge. Die ursprüngliche
+Owner-DOCX-Identität bleibt erhalten; Rückschrieb und formaler Abschluss sind
+offen. Private Betriebsdaten und Rohlogs werden nicht im Repository abgelegt.
