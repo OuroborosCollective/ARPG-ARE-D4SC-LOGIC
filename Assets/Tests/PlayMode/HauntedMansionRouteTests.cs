@@ -13,7 +13,7 @@ using UnityEngine.TestTools;
 
 namespace AreArpg.PlayMode.Tests
 {
-    public sealed class HauntedMansionRouteTests
+    public sealed partial class HauntedMansionRouteTests
     {
         private const string Slot = "ARE_QA_HauntedMansion_v1";
         private const string Zone = "Assets/PrivateArt/Ressourcenland/Ressourcenland_Wildwood.unity";

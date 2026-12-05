@@ -1,0 +1,330 @@
+using System;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Text;
+using AreArpg.Core;
+
+internal static class WildwoodFightTests
+{
+    // Owner-provisioned and gitignored: public CI has no Wildwood layout, the owner's checkout has it.
+    private const string WildwoodLayoutPath = "Assets/Resources/ARE/ResourceLand/Wildwood.bytes";
+
+    private const string FightSection = "wildwood-watch.v1";
+
+    private static ulong HashText(string payload)
+    {
+        ulong hash = 14695981039346656037UL;
+        unchecked { foreach (byte value in Encoding.UTF8.GetBytes(payload)) { hash ^= value; hash *= 1099511628211UL; } }
+        return hash;
+    }
+
+    private static string Encode(string text) => Convert.ToBase64String(Encoding.UTF8.GetBytes(text));
+
+    /// <summary>Replace (value) or drop (null) one section of an AC22 container and rebuild its checksum, so a negative
+    /// case checks only the fight's own rule.</summary>
+    private static string WithSection(string container, string name, string value)
+    {
+        string[] f = container.Split('|');
+        bool wrapped = f[0] == "AC22";
+        var entries = (wrapped ? f.Skip(4).Take(f.Length - 5) : Enumerable.Empty<string>())
+            .Where(e => !e.StartsWith(name + "=", StringComparison.Ordinal)).ToList();
+        if (value != null) entries.Add(name + "=" + Encode(value));
+        entries.Sort(StringComparer.Ordinal);
+        string body = "AC22|1|" + (wrapped ? f[2] : Encode(container)) + "|" + entries.Count.ToString(CultureInfo.InvariantCulture) + "|" +
+            string.Join("|", entries);
+        return body + "|" + HashText(body).ToString("X16", CultureInfo.InvariantCulture);
+    }
+
+    private static string Join(int[] values) => string.Join(",", values.Select(v => v.ToString(CultureInfo.InvariantCulture)));
+
+    /// <summary>Layout-free: the outing's fight section, its exact round trip and every load rule (runs in public CI).</summary>
+    private static void SectionContract(Action<bool, string> require)
+    {
+        var progress = CharacterProgression.CreateEntryProfile();
+        require(progress.EnterVillage(), "wildwood-watch-section-village-entry");
+        string village = progress.SaveString();
+        require(CharacterProgression.TryLoad(village, out var plain) && plain.SaveString() == village &&
+            !plain.TryGetSection(FightSection, out _), "wildwood-watch-section-absent-without-outing");
+        var home = ResourceLandExpedition.Watch[0];
+        progress.ResourceLandRoute = new ResourceLandRouteState(false, home.HomeX + 1000, home.HomeZ, 0x2687, 69, 20000, 0);
+        string parked = progress.SaveString();
+        require(CharacterProgression.TryLoad(parked, out var routeOnly) && routeOnly.SaveString() == parked &&
+            !routeOnly.TryGetSection(FightSection, out _) && routeOnly.WildwoodFight == null,
+            "wildwood-watch-section-route-without-fight-byte-identical");
+
+        // Between two guards: no one engaged, one guard dead, one wounded. This is what a farm outing saves most often.
+        int max = CombatRules.MaximumHealth(progress);
+        var calm = new WildwoodFightState(max - 300, 0x57494C44UL);
+        calm.Health[0] = 211; calm.Health[3] = 0;
+        progress.WildwoodFight = calm;
+        string between = progress.SaveString();
+        require(progress.TryGetSection(FightSection, out var calmToken) && calmToken == calm.Token() &&
+            CharacterProgression.TryLoad(between, out var calmLoad) && calmLoad.SaveString() == between &&
+            calmLoad.WildwoodFight != null && calmLoad.WildwoodFight.Token() == calmToken && calmLoad.WildwoodFight.Active == -1,
+            "wildwood-watch-section-idle-wounds-roundtrip");
+
+        // Mid-fight: guard 0 announces its blow at the hero, who is two ticks into a committed roll.
+        var fight = new WildwoodFightState(max - 137, 0x5EED5EED12345678UL)
+        {
+            Active = 0, X = home.HomeX + 500, Z = home.HomeZ, Windup = 3, AimX = home.HomeX + 1000, AimZ = home.HomeZ,
+            Action = 2, ActionAge = 2, Stamina = 50, RegenDelay = 3, RollX = 6000, RollZ = 8000
+        };
+        fight.Health[0] = 211; fight.Health[3] = 0;
+        progress.WildwoodFight = fight;
+        string during = progress.SaveString();
+        string token = fight.Token();
+        string[] parts = token.Split('|');
+        int[] v = parts[0].Split(',').Take(12).Select(t => int.Parse(t, CultureInfo.InvariantCulture)).ToArray();
+        int[] hp = parts[1].Split(',').Select(t => int.Parse(t, CultureInfo.InvariantCulture)).ToArray();
+        string rng = parts[2] + "|" + parts[3];
+        require(v.Length == 12 && hp.Length == 6 && token.Length <= 240 && parts[0].EndsWith(",6000,8000", StringComparison.Ordinal),
+            "wildwood-watch-section-token-shape-pins-six-guards");
+        require(CharacterProgression.TryLoad(during, out var loaded) && loaded.SaveString() == during &&
+            loaded.TryGetSection(FightSection, out var loadedToken) && loadedToken == token &&
+            loaded.WildwoodFight.Token() == token, "wildwood-watch-section-mid-fight-roundtrip");
+        require(CharacterProgression.TryLoad(WithSection(during, FightSection, token), out var resealed) &&
+            resealed.SaveString() == during, "wildwood-watch-section-reseal-helper-is-neutral");
+
+        string Fields(Func<int[], int[]> edit, string roll = ",6000,8000", int[] health = null, string state = null) =>
+            Join(edit((int[])v.Clone())) + roll + "|" + Join(health ?? hp) + "|" + (state ?? rng);
+        int[] Set(int[] a, int i, int value) { a[i] = value; return a; }
+        var rejected = new (string Label, string Token)[]
+        {
+            ("empty", ""),
+            ("garbage", "wildwood"),
+            ("three-parts", Join(v) + ",6000,8000|" + Join(hp) + "|" + parts[2]),
+            ("over-240-chars", token + new string('0', 241 - token.Length)),
+            ("five-guards", Fields(a => a, health: hp.Take(5).ToArray())),
+            ("seven-guards", Fields(a => a, health: hp.Concat(new[] { 100 }).ToArray())),
+            ("guard-over-maximum", Fields(a => a, health: hp.Select((h, i) => i == 1 ? ResourceLandExpedition.Watch[1].MaxHealth + 1 : h).ToArray())),
+            ("guard-negative", Join(v) + ",6000,8000|-1," + string.Join(",", hp.Skip(1)) + "|" + rng),
+            ("unknown-guard", Fields(a => Set(a, 1, 6))),
+            ("active-below-minus-one", Fields(a => Set(a, 1, -2))),
+            ("hero-dead", Fields(a => Set(a, 0, 0))),
+            ("hero-over-maximum", Fields(a => Set(a, 0, max + 1))),
+            ("windup-over-role-table", Fields(a => Set(a, 4, CombatV2Rules.EnemyWindupTicks(MonsterRole.None, 0) + 1))),
+            ("cooldown-over-bound", Fields(a => Set(Set(Set(Set(a, 4, 0), 5, 12), 6, 0), 7, 0))),
+            ("cooldown-during-windup", Fields(a => Set(a, 5, 1))),
+            ("unknown-action", Fields(a => Set(a, 8, 3), roll: "")),
+            ("action-without-age", Fields(a => Set(Set(a, 8, 1), 9, 0), roll: "")),
+            ("age-without-action", Fields(a => Set(a, 8, 0), roll: "")),
+            ("roll-past-its-total", Fields(a => Set(a, 9, CombatV2Rules.Dodge.Total))),
+            ("stamina-over-maximum", Fields(a => Set(a, 10, CombatV2Rules.StaminaMax + 1))),
+            ("stamina-negative", Fields(a => Set(a, 10, -1))),
+            ("regen-delay-over-bound", Fields(a => Set(a, 11, CombatV2Rules.StaminaRegenDelayTicks + 1))),
+            ("roll-not-unit", Fields(a => a, roll: ",6000,7000")),
+            ("roll-on-a-strike", Fields(a => Set(a, 8, 1), roll: ",6000,8000")),
+            ("unknown-thirteenth-field", Fields(a => a, roll: ",6000")),
+            ("guard-off-its-leash", Fields(a => Set(Set(Set(a, 2, home.HomeX + 8301), 6, home.HomeX + 8301 + 500), 7, home.HomeZ))),
+            ("mansion-guard-on-forest-route", Fields(a => Set(Set(Set(Set(Set(a, 1, 5), 2, 467829), 3, 576717), 6, 467829), 7, 576717))),
+            ("engaged-guard-already-dead", Fields(a => a, health: hp.Select((h, i) => i == 0 ? 0 : h).ToArray())),
+            ("aim-out-of-reach", Fields(a => Set(a, 6, home.HomeX + 500 + (int)CombatV2Rules.EnemyImpactReachMm + 1))),
+            ("aim-without-windup", Fields(a => Set(a, 4, 0))),
+            ("idle-with-guard-position", Join(new[] { max - 300, -1, home.HomeX, home.HomeZ, 0, 0, 0, 0, 0, 0, 100, 0 }) + "|" + Join(hp) + "|" + rng),
+            ("non-canonical-number", Join(v).Replace("," + v[4] + ",", ",0" + v[4] + ",") + ",6000,8000|" + Join(hp) + "|" + rng),
+            ("lowercase-rng", Fields(a => a, state: rng.ToLowerInvariant())),
+            ("zero-rng", Fields(a => a, state: "0000000000000000|0000000000000000")),
+        };
+        var route = progress.ResourceLandRoute.Value;
+        require(WildwoodFightState.TryRead(token, route, progress, out _), "wildwood-watch-section-reader-accepts-written-token");
+        foreach (var (label, bad) in rejected)
+            require(bad != token && !WildwoodFightState.TryRead(bad, route, progress, out _) &&
+                !CharacterProgression.TryLoad(WithSection(during, FightSection, bad), out _),
+                "wildwood-watch-section-rejects-" + label);
+
+        // The fight only exists inside an outing: a section without its route is refused, and the writer never emits one.
+        require(!CharacterProgression.TryLoad(WithSection(during, "resource-land.v1", null), out _),
+            "wildwood-watch-section-rejected-without-route");
+        require(!CharacterProgression.TryLoad(WithSection(village, FightSection, token), out _),
+            "wildwood-watch-section-rejected-on-a-village-save");
+        progress.ResourceLandRoute = null;
+        string orphan = progress.SaveString();
+        require(!progress.TryGetSection(FightSection, out _) && orphan == village &&
+            CharacterProgression.TryLoad(orphan, out var orphanLoad) && orphanLoad.SaveString() == village,
+            "wildwood-watch-section-writer-drops-fight-without-route");
+        progress.ResourceLandRoute = new ResourceLandRouteState(false, home.HomeX + 1000, home.HomeZ, 0x2687, 69, 20000, 0);
+        progress.WildwoodFight = null;
+        require(progress.SaveString() == parked && !progress.TryGetSection(FightSection, out _),
+            "wildwood-watch-section-cleared-fight-restores-route-bytes");
+    }
+
+    public static void Run(Action<bool, string> require)
+    {
+        SectionContract(require);
+        if (!File.Exists(WildwoodLayoutPath)) { Console.WriteLine("WILDWOOD_FIGHT layout absent (owner-provisioned, gitignored); authored guard fights skipped"); return; }
+        Console.WriteLine("WILDWOOD_FIGHT authored Wildwood.bytes; forest and mansion guard fights run");
+        byte[] heights = File.ReadAllBytes(WildwoodLayoutPath);
+        var progress = CharacterProgression.CreateEntryProfile();
+        require(progress.EnterVillage(), "wildwood-night-real-village");
+        progress.Social.EnableForge();
+        var village = new ArenaSimulation(9863, progress);
+        require(village.CompleteArrivalScene(), "wildwood-night-arrival");
+        village.SetMoveInput(10000, 0);
+        for (int i = 0; i < 52 && village.PlayerXmm < 19500; i++) village.Step();
+        village.SetMoveInput(0, 10000);
+        for (int i = 0; i < 52 && village.PlayerZmm < -350; i++) village.Step();
+        village.SetMoveInput(0, 0);
+        var tick = village.CurrentTick;
+        var land = new ResourceLandExpedition(heights);
+        require(land.TryBind(village), "wildwood-night-actual-gate");
+        string quiet = progress.SaveString();
+        require(land.StepEncounters(true, true) == WildwoodCombatEvent.None && progress.SaveString() == quiet &&
+            !progress.TryGetSection("wildwood-watch.v1", out _), "wildwood-night-shelter-legacy-save");
+        for (int i = 0; i < 27; i++) land.Step(0, 10000, 10000);
+        for (int i = 0; i < 35; i++) land.Step(10000, 0, 10000);
+        require(land.Xmm == land.EncounterAt(0).HomeX && land.Zmm == land.EncounterAt(0).HomeZ &&
+            land.ActiveEncounterIndex == 0 && !land.TryReturn(), "wildwood-night-authored-branch-aggro-no-home-warp");
+        for (int i = 0; i < 40 && land.EncounterWindup != 2; i++) land.StepEncounters(false, false);
+        int healthy = land.ExpeditionHealth;
+        long rollStartX = land.Xmm, rollStartZ = land.Zmm;
+        require(land.EncounterWindup == 2 && (land.StepEncounters(false, true) & WildwoodCombatEvent.Dodge) != 0,
+            "wildwood-night-dodge-before-impact");
+        var rollSave = progress.SaveString();
+        require(CharacterProgression.TryLoad(rollSave, out var rollCopy) && rollCopy.SaveString() == rollSave, "wildwood-night-committed-roll-checkpoint");
+        var rollingVillage = new ArenaSimulation(9863, rollCopy);
+        var rollingCopy = new ResourceLandExpedition(heights);
+        require(rollingCopy.TryBind(rollingVillage), "wildwood-night-committed-roll-rebind");
+        for (int i = 0; i < CombatV2Rules.Dodge.Total; i++)
+        {
+            var actual = land.StepEncounters(false, false);
+            require(rollingCopy.StepEncounters(false, false) == actual && rollingCopy.Xmm == land.Xmm && rollingCopy.Zmm == land.Zmm,
+                "wildwood-night-committed-roll-replay-matches-position");
+        }
+        long rolledX = land.Xmm - rollStartX, rolledZ = land.Zmm - rollStartZ;
+        require(rolledX * rolledX + rolledZ * rolledZ >= 700L * 700, "wildwood-night-roll-traverses-authored-ground");
+        require(land.ExpeditionHealth == healthy, "wildwood-night-real-dodge-evades-windup");
+        for (int i = 0; i < 40 && land.ExpeditionHealth == healthy; i++) land.StepEncounters(false, false);
+        require(land.ExpeditionHealth < healthy && village.PlayerHealth == village.MaxPlayerHealth && village.CurrentTick == tick,
+            "wildwood-night-actual-counterattack-village-parked");
+        var startXP = progress.TotalExperience; var coins = progress.Social.Coins; var food = progress.Social.Provisions;
+        var kills = progress.LifetimeKills;
+        int hp = land.EncounterHealth(0);
+        for (int i = 0; i < 16 && land.EncounterHealth(0) == hp; i++) land.StepEncounters(true, false);
+        require(land.EncounterHealth(0) > 0 && land.EncounterHealth(0) < hp, "wildwood-night-real-weapon-hits");
+        string during = progress.SaveString();
+        require(CharacterProgression.TryLoad(during, out var copy) && copy.SaveString() == during,
+            "wildwood-night-wound-telegraph-rng-restore");
+        var twinVillage = new ArenaSimulation(9863, copy);
+        var twin = new ResourceLandExpedition(heights);
+        require(twin.TryBind(twinVillage) && twin.EncounterHealth(0) == land.EncounterHealth(0), "wildwood-night-rebind-partial-hp");
+        for (int i = 0; i < 60 && land.ActiveEncounterIndex >= 0; i++)
+        {
+            var real = land.StepEncounters(true, false);
+            require(twin.StepEncounters(true, false) == real && land.ExpeditionHealth == twin.ExpeditionHealth &&
+                land.EncounterHealth(0) == twin.EncounterHealth(0), "wildwood-night-reload-same-next-hit");
+        }
+        var first = land.EncounterAt(0);
+        require(land.EncounterHealth(0) == 0 && land.ActiveEncounterIndex == -1 && progress.LifetimeKills == kills + 1 &&
+            progress.TotalExperience == startXP + first.Experience && progress.Social.Coins == coins + first.Coins &&
+            progress.Social.Provisions == food + first.Rations && progress.SaveString() == copy.SaveString(),
+            "wildwood-night-one-death-one-ledger-credit-replay");
+        string after = progress.SaveString();
+        for (int i = 0; i < 20; i++) land.StepEncounters(true, true);
+        require(progress.SaveString() == after && CharacterProgression.TryLoad(after, out var looted) &&
+            looted.SaveString() == after, "wildwood-night-cleared-save-no-repeat-drops");
+        for (int i = 0; i < 35; i++) land.Step(-10000, 0, 10000);
+        for (int i = 0; i < 27; i++) land.Step(0, -10000, 10000);
+        int remaining = land.ExpeditionHealth;
+        require(land.TryReturn() && !land.TryReturn() && village.PlayerHealth == remaining && village.CurrentTick == tick &&
+            village.ActiveResourceLand == null && !string.IsNullOrEmpty(progress.SaveString()) &&
+            !progress.TryGetSection("wildwood-watch.v1", out _), "wildwood-night-physical-return-clears-only-outing");
+        var repeat = new ResourceLandExpedition(heights);
+        require(repeat.TryBind(village) && repeat.EncounterHealth(0) == first.MaxHealth && repeat.ExpeditionHealth == remaining &&
+            progress.Social.Coins == coins + first.Coins, "wildwood-night-farm-renews-only-after-real-return");
+        for (int i = 0; i < 27; i++) repeat.Step(0, 10000, 10000);
+        for (int i = 0; i < 35; i++) repeat.Step(10000, 0, 10000);
+        for (int i = 0; i < 25 && repeat.EncounterHealth(0) == first.MaxHealth; i++) repeat.StepEncounters(true, false);
+        int wounded = repeat.EncounterHealth(0);
+        for (int i = 0; i < 18; i++) repeat.Step(-10000, 0, 10000);
+        require(repeat.ActiveEncounterIndex == -1 && repeat.EncounterHealth(0) == wounded && !repeat.TryReturn(),
+            "wildwood-night-break-leash-retains-wound-and-no-free-return");
+        for (int i = 0; i < 18; i++) repeat.Step(10000, 0, 10000);
+        for (int i = 0; i < 500 && !repeat.AtReturn; i++) repeat.StepEncounters(false, false);
+        require(repeat.AtReturn && repeat.ActiveEncounterIndex == -1 && repeat.ExpeditionHealth == village.MaxPlayerHealth / 2 &&
+            repeat.EncounterHealth(0) == wounded && progress.Social.Coins == coins + first.Coins,
+            "wildwood-night-defeat-returns-to-safe-trail-no-refarm");
+        string beforeDetach = progress.SaveString();
+        require(repeat.SuspendForSceneReload(village) && !repeat.SuspendForSceneReload(village) && village.ActiveResourceLand == null &&
+            progress.SaveString() == beforeDetach, "wildwood-night-streaming-detach-keeps-progress-and-rewards");
+        repeat = new ResourceLandExpedition(heights);
+        require(repeat.TryBind(village) && repeat.ExpeditionHealth == village.MaxPlayerHealth / 2 && repeat.EncounterHealth(0) == wounded,
+            "wildwood-night-rebind-keeps-wounded-guard");
+        require(repeat.TryReturn(), "wildwood-night-recovered-hero-may-go-home");
+        // The real quest route to the mansion tests the full forest in Unity. Here enter its sourced side-room checkpoint and prove the combat branch.
+        // Owner balance 2026-12-05 ("Reine Wucht"): the hero comes back from the defeat above at half health; striking alone,
+        // the Hueter's first blow ends the fight. A fresh hero who rolls on the warning ring wins it.
+        var striker = EnterSideRoom(require, heights, progress, village);
+        require(striker.ActiveEncounterIndex == 5 && striker.InMansion && !striker.TrySetMansion(false) && !striker.TryReturn(),
+            "wildwood-night-side-room-inhabitant-is-in-its-physical-room");
+        int woundedHero = striker.ExpeditionHealth;
+        for (int i = 0; i < 400 && striker.ActiveEncounterIndex == 5 && striker.EncounterHealth(5) > 0; i++) striker.StepEncounters(true, false);
+        require(woundedHero < striker.EncounterAt(5).Damage && striker.EncounterHealth(5) > 0 && striker.ActiveEncounterIndex == -1 &&
+            striker.ExpeditionHealth == village.MaxPlayerHealth / 2, "wildwood-night-hueter-fells-a-wounded-hero-who-only-strikes");
+        var (rollProgress, rollVillage) = FreshVillage(require, heights);
+        var rollCoins = rollProgress.Social.Coins;
+        var roller = EnterSideRoom(require, heights, rollProgress, rollVillage);
+        int rolls = 0;
+        for (int i = 0; i < 600 && roller.ActiveEncounterIndex == 5 && roller.EncounterHealth(5) > 0; i++)
+            if ((RingStep(roller, rollProgress, 5) & WildwoodCombatEvent.Dodge) != 0) rolls++;
+        require(roller.EncounterHealth(5) == 0 && rolls > 0 && roller.ExpeditionHealth > 0 &&
+            rollProgress.Social.Coins == rollCoins + roller.EncounterAt(5).Coins, "wildwood-night-mansion-guard-actual-reward");
+    }
+
+    private static (CharacterProgression, ArenaSimulation) FreshVillage(Action<bool, string> require, byte[] heights)
+    {
+        var progress = CharacterProgression.CreateEntryProfile();
+        require(progress.EnterVillage(), "wildwood-night-fresh-village");
+        progress.Social.EnableForge();
+        var village = new ArenaSimulation(9863, progress);
+        require(village.CompleteArrivalScene(), "wildwood-night-fresh-arrival");
+        village.SetMoveInput(10000, 0);
+        for (int i = 0; i < 52 && village.PlayerXmm < 19500; i++) village.Step();
+        village.SetMoveInput(0, 10000);
+        for (int i = 0; i < 52 && village.PlayerZmm < -350; i++) village.Step();
+        village.SetMoveInput(0, 0);
+        return (progress, village);
+    }
+
+    private static ResourceLandExpedition EnterSideRoom(Action<bool, string> require, byte[] heights, CharacterProgression progress, ArenaSimulation village)
+    {
+        progress.ResourceLandRoute = new ResourceLandRouteState(true, 463959, 580016, village.ResourceLandWorldSeed,
+            village.CurrentTick, (int)village.PlayerXmm, (int)village.PlayerZmm);
+        var mansion = new ResourceLandExpedition(heights);
+        require(mansion.TryBind(village) && mansion.StepEncounters(false, false) == WildwoodCombatEvent.None,
+            "wildwood-night-mansion-room-junction-safe");
+        for (int i = 0; i < 7; i++) mansion.Step(9781, -2079, 10000);
+        for (int i = 0; i < 3; i++) mansion.Step(-2126, -9771, 10000);
+        return mansion;
+    }
+
+    /// <summary>A player who rolls aside when the warning ring shows 2 and only swings when the swing ends before the roll.</summary>
+    private static WildwoodCombatEvent RingStep(ResourceLandExpedition land, CharacterProgression progress, int guard)
+    {
+        var state = progress.WildwoodFight;
+        var timing = ResourceLandExpedition.HeroStrike(progress);
+        bool active = state != null && state.Active == guard;
+        int windup = active ? state.Windup : 0;
+        bool roll = windup == 2;
+        bool strike = !roll && (windup == 0 || windup >= timing.Total + 2) &&
+            (state == null || state.Stamina - timing.Stamina >= CombatV2Rules.Dodge.Stamina);
+        long sideX = 0, sideZ = 0;
+        if (roll && active)
+        {
+            long dx = state.X - land.Xmm, dz = state.Z - land.Zmm, length = FixedMath.IntegerSqrt(dx * dx + dz * dz);
+            var home = land.EncounterAt(guard);
+            long best = long.MaxValue;
+            if (length > 0)
+                foreach (int sign in new[] { 1, -1 })
+                {
+                    long px = -dz * 10000 / length * sign, pz = dx * 10000 / length * sign;
+                    bool open = true;
+                    for (int k = 1; k <= 3 && open; k++) open = land.CanStand(land.Xmm + px * 350 * k / 10000, land.Zmm + pz * 350 * k / 10000);
+                    long ex = land.Xmm + px * 1050 / 10000 - home.HomeX, ez = land.Zmm + pz * 1050 / 10000 - home.HomeZ;
+                    long score = ex * ex + ez * ez + (open ? 0 : 1L << 50);
+                    if (score < best) { best = score; sideX = px; sideZ = pz; }
+                }
+        }
+        return land.StepEncounters(strike, roll, sideX, sideZ);
+    }
+}
