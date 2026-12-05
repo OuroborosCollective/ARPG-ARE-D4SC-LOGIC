@@ -51,6 +51,27 @@ namespace AreArpg.Core
         public bool CanTakeMansionBowl => _village != null && InMansion && _village.Progression.MansionTravelerHeard &&
             !_village.Progression.MansionBowlTaken && Within(Xmm, Zmm, 460300, 575580, 1700);
 
+        // The acquired open book on the reading table at the back of the west library.
+        public const int MansionGuestBookXmm = 451373, MansionGuestBookZmm = 599047;
+        public bool AtMansionGuestBook => _village != null && InMansion && MansionGuestBookReachAt(Xmm, Zmm);
+
+        // Within reach of the book and inside the west library/reading room itself, never through its west wall.
+        internal static bool MansionGuestBookReachAt(long x, long z)
+        {
+            if (!UnderMansionRoofAt(x, z) || !Within(x, z, MansionGuestBookXmm, MansionGuestBookZmm, 1500)) return false;
+            MansionLocal(x, z, out long localX, out long localZ);
+            return localX >= -9000 && localX <= 400 && localZ >= 33000 && localZ <= 39000;
+        }
+        public bool CanInspectMansionGuestBook => AtMansionGuestBook && ActiveEncounterIndex < 0 &&
+            _village.Progression.MansionBowlTaken && !_village.Progression.MansionGuestBookMatched;
+
+        public bool TryInspectMansionGuestBook()
+        {
+            if (!CanInspectMansionGuestBook) return false;
+            _village.Progression.MarkMansionGuestBookMatched();
+            return true;
+        }
+
         public bool TryHearMansionTraveler()
         {
             if (!CanHearMansionTraveler) return false;

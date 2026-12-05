@@ -87,6 +87,10 @@ namespace AreArpg.Core
         internal void MarkMansionTravelerHeard() => SetSection(MansionTravelerSection, "heard");
         internal void MarkMansionBowlTaken() => SetSection(MansionTravelerSection, "taken");
 
+        private const string MansionGuestBookSection = "mansion-guest-book.v1";
+        public bool MansionGuestBookMatched => _sections.TryGetValue(MansionGuestBookSection, out var value) && value == "matched";
+        internal void MarkMansionGuestBookMatched() => SetSection(MansionGuestBookSection, "matched");
+
         private void SyncResourceLandSection()
         {
             SyncWildwoodFight();
@@ -107,6 +111,8 @@ namespace AreArpg.Core
             if (_sections.TryGetValue(MansionCandleSection, out var candle) && candle != "received" && candle != "placed") return false;
             if (_sections.TryGetValue(MansionTravelerSection, out var traveler) &&
                 (!MansionCandlePlaced || (traveler != "heard" && traveler != "taken"))) return false;
+            if (_sections.TryGetValue(MansionGuestBookSection, out var book) &&
+                (!MansionBowlTaken || book != "matched")) return false;
             if (!_sections.TryGetValue(ResourceLandSection, out var token)) return RestoreWildwoodFight(null);
             if (EntryAct != 2 || Journey.Active || !ResourceLandRouteState.TryRead(token, out var route)) return false;
             var forge = Social.Forge;
