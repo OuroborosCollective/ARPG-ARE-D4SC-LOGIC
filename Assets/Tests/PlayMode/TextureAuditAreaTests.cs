@@ -20,6 +20,11 @@ namespace AreArpg.PlayMode.Tests
     {
         private const string AuditReason = "Kunst-Audit: bewusst starten; listet die Flächen, die noch Texturen oder Form brauchen.";
 
+        private string _textureAuditRunFolder;
+
+        [OneTimeSetUp]
+        public void ResetTextureAuditRunFolder() => _textureAuditRunFolder = null;
+
         private IEnumerator AuditArea(string area, Func<IEnumerator> arrive)
         {
             _runtime.enabled = false;
@@ -27,18 +32,28 @@ namespace AreArpg.PlayMode.Tests
             DungeonProject();
             yield return null;
             yield return null;
-            var places = AuditExits();
+            var exits = AuditExits();
+            var places = AuditStorySites();
             places.AddRange(Game.Npcs.Select(n => (n.Xmm, n.Zmm)));
             places.AddRange(Game.Monsters.Where(m => !m.IsDead).Select(m => (m.Xmm, m.Zmm)));
             places.AddRange(Game.GroundLoot.Select(l => (l.Xmm, l.Zmm)));
             // The arrival above runs with strict logs. The audit itself reads every mesh and texture back from the GPU;
             // log lines that reading may cause are not what this test judges.
-            LogAssert.ignoreFailingMessages = true;
-            AuditReport report = TextureAuditScene.Audit(area, ArenaRuntime.DisplayChapterName(Game), Game.CanStand, Game.PlayerXmm, Game.PlayerZmm, places);
-            string path = TextureAuditScene.Write(report);
-            TestContext.WriteLine("ASHEN_TEXTURE_AUDIT " + area + " " + report.Failed + "/" + report.Surfaces + " " + path);
+            bool previousIgnore = LogAssert.ignoreFailingMessages;
+            AuditReport report;
+            try
+            {
+                LogAssert.ignoreFailingMessages = true;
+                report = TextureAuditScene.Audit(area, ArenaRuntime.DisplayChapterName(Game), Game.CanStand, Game.PlayerXmm, Game.PlayerZmm, places, exits);
+            }
+            finally { LogAssert.ignoreFailingMessages = previousIgnore; }
+            if (report.UnresolvedExits.Count > 0)
+                TestContext.WriteLine("Nicht erreichte Pflichtausgänge: " + string.Join("; ", report.UnresolvedExits));
             Assert.Greater(report.Surfaces, 0, "the area shows surfaces to judge");
-            Assert.Greater(report.RouteCells, 20, "the main route reaches the area's exits; without it every surface would count as a side way");
+            Assert.Greater(report.RouteCells, 20, "the audit needs a main route; without it every surface would count as a side way");
+            _textureAuditRunFolder ??= TextureAuditScene.CreateRunFolder();
+            string path = TextureAuditScene.Write(report, _textureAuditRunFolder);
+            TestContext.WriteLine("ASHEN_TEXTURE_AUDIT " + area + " " + report.Failed + "/" + report.Surfaces + " " + path);
             if (report.Failed > 0) Assert.Fail(TextureAuditScene.Summary(report, path));
         }
 
@@ -61,7 +76,6 @@ namespace AreArpg.PlayMode.Tests
                 // Woodland passages as WoodlandPassage and JourneyPassage locate them; the bear cave's nest is its story site.
                 if (act == 8) { exits.Add((0, -48000)); exits.Add((0, 48000)); exits.Add((-36000, 0)); }
                 else exits.Add((0, -18000));
-                if (act == 9) exits.Add((0, 5000));
                 if (act == 10) exits.Add((0, 18000));
             }
             else if (Game.InKilnYard) exits.Add((KilnLayout.ExitXmm, KilnLayout.ExitZmm));
@@ -76,15 +90,22 @@ namespace AreArpg.PlayMode.Tests
                 if (act >= 3) exits.Add((0, ArenaSimulation.ReturnPassageZmm));
                 if (act == 4 && Game.Progression.Woodland.Active) exits.Add((ArenaSimulation.MillForestXmm, ArenaSimulation.MillForestZmm));
             }
+            return exits;
+        }
+
+        private static List<(long x, long z)> AuditStorySites(ArenaSimulation game)
+        {
+            var sites = new List<(long x, long z)>();
+            if (game.InWoodlandRegion && game.Progression.EntryAct == 9) sites.Add((0, 5000));
             // Story sites the Core currently offers (main has TryGetWorldStorySite; older editors without it skip this).
             var site = typeof(ArenaSimulation).GetMethod("TryGetWorldStorySite", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public);
             if (site != null)
                 foreach (HungerAction action in Enum.GetValues(typeof(HungerAction)))
                 {
                     object[] args = { action, 0L, 0L, 0 };
-                    if ((bool)site.Invoke(Game, args)) exits.Add(((long)args[1], (long)args[2]));
+                    if ((bool)site.Invoke(game, args)) sites.Add(((long)args[1], (long)args[2]));
                 }
-            return exits;
+            return sites;
         }
 
         private IEnumerator ArriveAtCourt()
@@ -188,7 +209,17 @@ namespace AreArpg.PlayMode.Tests
 
         private IEnumerator ArriveInAschenzoll()
         {
-            InstallJourneyStationFixture();
+            yield return ArriveInForest();
+            for (int sweep = 0; sweep < 32; sweep++)
+            {
+                WoodlandWalk(0, 48000);
+                if (!Game.LootOnGround) break;
+                while (Game.GroundLoot.Count > 0) { var drop = Game.GroundLoot[0]; WoodlandWalk(drop.Xmm, drop.Zmm); Game.TryCollectLoot(); }
+                while (Game.GroundSupplies.Count > 0) { var bag = Game.GroundSupplies[0]; WoodlandWalk(bag.Xmm, bag.Zmm); Game.TryCollectLoot(); }
+            }
+            Assert.IsFalse(Game.LootOnGround, "secure encounter loot before the woodland transition");
+            Assert.AreEqual(10, Game.WoodlandPassage);
+            TravelStory();
             yield return null;
             Assert.IsTrue(Game.InAschenzoll);
         }

@@ -837,3 +837,19 @@ Ein zweites unabhängiges Review auf dem umgebauten Stand fand keinen Verstoß m
 Ausgeführt: 26.267 Core-Assertions. Ein stehender Held verliert gegen vier Ghule 1.920 und gegen sechs 1.880 LP in 300 Ticks (Main: 2.720 und 4.080); es laufen nie mehr als zwei Warnungen zugleich. Sechs Ghule neben zehn unbeteiligten kommen je 41- bis 42-mal dran. Die Kampfmatrix ist bis auf den Hash identisch. Unitys Compiler-Aufrufe übersetzten Core, Runtime und PlayMode-Tests ohne Fehler. [Messung und Grenzen](../attack-tokens-20261205/README.md).
 
 Grenzen: Kein Unity-PlayMode-, APK- oder Gerätelauf. Ob Gruppen damit zu leicht werden, muss ein Spieltest zeigen. Stagger/Poise, Bossphasen und waffenabhängiger Schutz bleiben offen. Das DOCX-Logbuch liegt in der ChatGPT-Bibliothek des Owners und war aus dieser Sitzung nicht erreichbar; der Nachtrag dort steht aus. Nach dem Vertrag für Rundeneinträge ist die Runde deshalb hier revisionsgebunden festgehalten. Das private Evidenz-Logbuch trägt nach Freigabe des Owners den Eintrag `20261205-issue-runden-taktik-raumnetz-bonus-gruppenregel` für die Runden vom 4. und 5. Dezember (Journal-Commits `51dd6934` und `294cdbc0`, zurückgelesen und bytegleich).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ee1ada9ee7304c19521b7485c587ff4d00e4bc7c792e39b3530f46125e78246a -->
+
+## Textur-Audit, Issue #229, Review-Runde am 5. Dezember 2026
+
+GitHub-Readback des Ausgangsstands: `48df855b5673f8100618200d95b87fd7bae5a860`, Tree `0dcfe5ebaa414052c40955a9cdfb69b849badcd2`. SHA-256 des lokalen Code- und Test-Diffs (vier TextureAudit-Dateien): `5b577e84080d785a62e04a81797bd93722651f3d530fb04e39b87eab21b987a4`. Der Diff ändert nur den PlayMode-Audit und seine Detektor-Tests. Die Core-Simulation, das Spiel und das Speicherformat bleiben unverändert.
+
+Der lokale Director-Katalog verwies auf Materialien, Tests und Shader; er lieferte keine ausgeführte Beratung. Die Regeln wurden gegen Issue #229, die vorhandenen Tests und die Shader-Bindungen geprüft: Figuren 1024², kleine Dinge auch in der Ferne 512²; Farbdetail getrennt vom Normal-Map-Relief; gemessene Texeldichte null bleibt null. Pflichtausgänge werden separat ausgewiesen; der Aschenzoll-Test benutzt aus dem Wald den realen Ausgang. Ein Laufordner trennt die Berichte, und erst nach Flächen- und Routenprüfung wird veröffentlicht.
+
+Ausgeführt: `dotnet run --project Tests/CoreVerification/CoreVerification.csproj --configuration Release` mit SDK 8.0.428 (26.267 Assertions); 73 statische Preflights, davon ein Skip wegen fehlender lizenzierter Kunst, und Unity/Android-Konfigurationsprüfung. Isolierte C#-Gegenprobe mit den extrahierten Auditfunktionen: sechs Fehlfälle auf dem Basisstand, alle Prüfungen mit dem Diff grün. Core-Gegenprobe mit der Waldbewegung und Beutesuche des neuen Aschenzoll-Fixtures bestätigt die Ankunft; Unity-Adapter und GPU-Readback wurden nicht ausgeführt.
+
+Der gepinnte Unity-Editor und private Kunst waren hier nicht verfügbar. Nächster Schritt: Detektor-Tests und expliziten Auditlauf im lizenzierten Editor prüfen. Keine neue Unity-, CI-, APK- oder Gerätequittung. Das Owner-DOCX war nicht erreichbar; der Nachtrag dort steht aus.
+
+<!-- /coderabbit-ai-generated:v1 -->

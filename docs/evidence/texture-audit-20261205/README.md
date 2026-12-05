@@ -7,11 +7,11 @@ Auftrag: [#229](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/issue
 | Stufe | Flächen | Textur | Texeldichte | Facetten |
 |---|---|---|---|---|
 | Hauptweg/nah | Wege, Wände und Objekte über 1,5 m bis 4 m neben dem Hauptweg, Figuren | ≥ 1024² | ≥ 128 px/m | ≤ 15° |
-| Nebenweg/klein | übriger erreichbarer Bereich, Dinge bis 1,5 m | ≥ 512² | ≥ 64 px/m | ≤ 22,5° |
-| Ferne | mehr als 8 m von begehbarem Boden | ≥ 256² | ≥ 32 px/m | ≤ 30° |
+| Nebenweg/klein | übriger erreichbarer Bereich, Dinge bis 1,5 m auch in der Ferne | ≥ 512² | ≥ 64 px/m | ≤ 22,5° |
+| Ferne | übrige Flächen mehr als 8 m von begehbarem Boden | ≥ 256² | ≥ 32 px/m | ≤ 30° |
 
-- Der Hauptweg führt von der Ankunft zu den Durchgängen des Gebiets (wie der Core sie öffnet), zu Personen, Gegnern, Beute und Story-Orten: Breitensuche über das Core-`CanStand`-Raster (1 m), danach wie ein Spieler geradeaus geglättet. Maßgeblich ist der Fußabdruck der Dreiecke von oben, nicht die Bounding-Box.
-- Durchfallen: keine Textur, Textur kleiner als die Stufe (gemessen an der Pixelmenge: 2048 × 512 zählt wie 1024²), echtes Detail unter der halben Stufe (Verhältnis benachbarter Oktaven: erkennt hochskalierte und weiche Texturen, auch in Atlanten), Struktur unter 0,08 (relativer Farbkontrast und beleuchtetes Normal-Map-Relief zusammen), zu dunkel eingefärbt, zu geringe Texeldichte, Unity-Grundkörper als Platzhalter, nackte Blockformen, kantig gestufte Rundungen, grobe Formen aus wenigen Dreiecken.
+- Der Hauptweg führt von der Ankunft zu den Durchgängen des Gebiets (wie der Core sie öffnet), zu Personen, Gegnern, Beute und Story-Orten: Breitensuche über das Core-`CanStand`-Raster (1 m), danach wie ein Spieler geradeaus geglättet. Maßgeblich ist der Fußabdruck der Dreiecke von oben; wenn das Mesh nicht auslesbar ist, schätzt die Bounding-Box den Abstand, und die Geometrie ist als nicht messbar gekennzeichnet. Nicht erreichte Pflichtausgänge stehen mit Koordinaten im Bericht. Sie allein machen den Bericht nicht ungültig; fehlende Flächen oder ein fehlender Hauptweg verhindern die Veröffentlichung.
+- Durchfallen: keine Textur, Textur kleiner als die Stufe (gemessen an der Pixelmenge: 2048 × 512 zählt wie 1024²), echtes Detail der jeweiligen Farbschicht unter der halben Stufe (Verhältnis benachbarter Oktaven: erkennt hochskalierte und weiche Texturen, auch in Atlanten), Struktur unter 0,08 (relativer Farbkontrast und beleuchtetes Normal-Map-Relief zusammen), zu dunkel eingefärbt, zu geringe Texeldichte, Unity-Grundkörper als Platzhalter, nackte Blockformen, kantig gestufte Rundungen, grobe Formen aus wenigen Dreiecken.
 - Ausgenommen: Grasbüschel als passive Streu-Assets (Owner, 5.12.2026), leuchtende Durchgangs- und Warnsignale, Effekt-Shader und transparente Flächen ohne Textur. Alpha-getestete Karten (Blätter, Farne) werden nur über ihre Textur bewertet. Bewertet wird jede Farbschicht, die der Shader tatsächlich nutzt; Normal Maps zählen nur mit aktivem Schlüsselwort und in ihrer eingestellten Stärke.
 - Texturen werden über die GPU zurückgelesen (auch komprimierte, nicht lesbare Importe), nicht lesbare Meshes über ihre GPU-Puffer.
 
@@ -26,6 +26,8 @@ Fünf Läufe über alle 15 Gebiete im Haupteditor mit privater Kunst (Unity 6000
 5. Der vierte Lauf zeigte zwei Folgefehler: Die schärfere Detailschwelle hielt Atlas-Texturen (Inseln auf dunklem Grund) für verwaschen, und die Bärenhöhle hatte ohne ihr Nest keinen Hauptweg (die neue Prüfung auf einen Hauptweg schlug an). Seither vergleicht die Detailmessung benachbarte Oktaven, und Story-Orte des Core zählen als Ziele des Hauptwegs. Der fünfte Lauf ergibt die Tabelle unten.
 
 ## Ergebnis fünfter Lauf
+
+Historischer Stand vor den folgenden Review-Korrekturen; die Tabelle wurde mit den neuen Auditregeln nicht erneut gemessen.
 
 Gesamt: 4400 von 11460 geprüften Flächen bestehen nicht (38 %).
 
@@ -55,11 +57,11 @@ Die vollständigen Berichte mit Objekt, Material, Texturdatei und Grund liegen i
 
 - Test Runner, PlayMode, Kategorie `TextureAudit`, „Run Selected“ (die Tests sind `[Explicit]` und laufen in gewöhnlichen Läufen nicht mit).
 - Kommandozeile: `unity command --project-path <Projekt> test run --mode playmode --filter TextureAudit --filter-type Category --include-explicit true --async-tests`, danach `test status`.
-- Ausgabeordner: `Logs/TextureAudit/` oder `ASHEN_TEXTURE_AUDIT_OUTPUT`.
+- Ausgabeordner: je Lauf ein eigener Unterordner in `Logs/TextureAudit/` oder `ASHEN_TEXTURE_AUDIT_OUTPUT`. Seine Übersicht enthält nur geprüfte Gebiete dieses Laufs.
 
 ## Grenzen
 
-- Geprüft wird beim Eintreffen; entfernungsabhängig ausgeblendete Renderer (Waldvegetation) zählt der Bericht als „nicht geprüft“.
+- Geprüft wird beim Eintreffen; entfernungsabhängig ausgeblendete Renderer (Waldvegetation) zählt der Bericht als „nicht geprüft“. Auch sichtbare Flächen außerhalb des Prüfrasters (bis zu 300 m vom Spieler je Achse) werden übersprungen. Übersprungene Flächen sind ungeprüft und zählen nicht als bestanden.
 - Nicht abgedeckt: Ember Rift, Innenräume der Dorfhäuser, Krypta-Ebenen 2–4 und die Bonus-Etage, Seitenhöhle Ebenen 2–4.
 - Die Stufenzuordnung ist eine Lageregel; was als Hauptweg gilt, folgt aus Ankunft, Durchgang, Personen, Gegnern und Beute zum Prüfzeitpunkt.
 - Kein Gerätelauf; Werte gelten für die Editor-Importe des Android-Ziels.
