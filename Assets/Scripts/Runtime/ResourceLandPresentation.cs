@@ -114,8 +114,9 @@ namespace AreArpg.UnityClient
 
         private bool CanPickUpMansionBowl => _mansionBowl != null && _resourceLand?.CanTakeMansionBowl == true;
 
-        private bool ShowMansionTraveler => _mansionTraveler != null && _resourceLand?.AtMansionTraveler == true &&
-            _game.Progression.MansionTravelerHeard;
+        // Elin's line stays readable while the bowl can still be taken, even if the accepted step carried the hero on.
+        private bool ShowMansionTraveler => _mansionTraveler != null && _game.Progression.MansionTravelerHeard &&
+            (_resourceLand?.AtMansionTraveler == true || CanPickUpMansionBowl);
 
         private bool QueueMansionTraveler()
         {

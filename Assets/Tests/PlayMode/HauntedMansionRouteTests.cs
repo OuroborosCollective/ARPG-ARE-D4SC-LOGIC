@@ -243,6 +243,9 @@ namespace AreArpg.PlayMode.Tests
             }, filters.Select(x => x.gameObject.name).ToArray());
             Assert.AreEqual(4, prefab.GetComponentsInChildren<Collider>(true).Length,
                 "Every structural module needs an independently read collision boundary.");
+            foreach (var module in filters)
+                Assert.IsTrue(module.GetComponentsInChildren<Collider>(true).Any(c => c.enabled && !c.isTrigger),
+                    module.name + " needs its own solid collision boundary.");
             foreach (var renderer in renderers)
             {
                 Assert.IsTrue(renderer.sharedMaterials.All(m => m && m.shader && !ShaderUtil.ShaderHasError(m.shader)));
