@@ -847,3 +847,9 @@ Umsetzung in PR #230 als expliziter PlayMode-Test je Gebiet über die echten Sto
 Ausgeführt im Haupteditor (Unity 6000.6.8f1, private Kunst): 36 Detektor-Tests grün auf `39cac3c`; sieben Gesamtläufe, der letzte in einem Lauf über alle 15 Gebiete: 4609 von 11460 Flächen bestehen nicht. Für 14 Gebiete stimmt er mit dem vorigen Lauf Zahl für Zahl überein. [Regeln, Ergebnis und Grenzen](../texture-audit-20261205/README.md).
 
 Grenzen: Geprüft wird beim Eintreffen; ausgeblendete Renderer und Flächen über 300 m sind ungeprüft. Ember Rift, Dorf-Innenräume, Krypta-Ebenen 2–4 und Seitenhöhle Ebenen 2–4 fehlen. Kein Gerätelauf. Das DOCX-Logbuch des Owners war nicht erreichbar; der Nachtrag dort steht aus.
+
+## Textur-Audit, kleine Vegetation ausgenommen, am 5. Dezember 2026
+
+Nachtrag des Owners zu #229: kleine Pilze, Sträucher, Blumen und Gewächse brauchen keine Textur und werden nicht erfasst; der Boden selbst, Wände, Statuen und Mauern bleiben geprüft. Ein Workflow ordnete alle 798 Objektgruppen des letzten Laufs ein (je 40 Gruppen ein Einordner und ein Gegenprüfer): 39 Gruppen kleiner Vegetation, alle bis 3,3 m. Regel: pflanzliche Wortstämme, höchstens 3,5 m, Bodenschutz über flache Platten und Bodenwörter im eigenen Namen.
+
+Ausgeführt im Haupteditor: 36 Detektor-Tests grün, ein Lauf über alle 15 Gebiete: 2866 von 8942 Flächen bestehen nicht (vorher 4609 von 11460). [Beleg](../texture-audit-20261205/README.md). Grenzen wie zuvor; kein Gerätelauf; der DOCX-Nachtrag steht aus.

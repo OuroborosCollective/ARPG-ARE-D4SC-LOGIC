@@ -513,21 +513,45 @@ namespace AreArpg.PlayMode.Tests
         }
 
         [Test]
-        public void GrassTuftsAreScatterAndStayOutOfTheAudit()
+        public void SmallVegetationStaysOutButGroundWallsAndTreesStayIn()
         {
+            // Owner 2026-12-05: small mushrooms, shrubs, flowers and growths need no texture work; ground, walls, statues do.
             var grid = WalkGrid.Build((x, z) => true, Rect.MinMaxRect(-10f, -10f, 10f, 10f), 0, 0, new[] { (0L, 4000L) });
             var clump = new GameObject("Ash_Flora_3"); _made.Add(clump);
             GameObject tuft = Primitive(PrimitiveType.Sphere, new Vector3(.4f, .3f, .4f));
             tuft.name = "Art_AshFloraGrass"; tuft.transform.SetParent(clump.transform, false);
             var tuftFinding = TextureAuditScene.Judge(tuft.GetComponent<Renderer>(), grid).Single();
-            Assert.That(tuftFinding.Skipped, Does.StartWith("passives Streu-Asset"), "owner 2026-12-05: grass tufts are passive scatter assets");
+            Assert.That(tuftFinding.Skipped, Does.StartWith("kleine Vegetation"));
             Assert.IsFalse(tuftFinding.Failed);
-            GameObject court = Primitive(PrimitiveType.Sphere, new Vector3(.6f, .5f, .6f));
-            court.name = "Witwengras";
-            Assert.That(TextureAuditScene.Judge(court.GetComponent<Renderer>(), grid).Single().Skipped, Does.StartWith("passives Streu-Asset"));
+            foreach (string plant in new[] { "Witwengras", "ashen_mushroom_cluster_glow_01_Model", "Dornbusch", "Kryptenfarn", "ashen_fern_cold_01_Model",
+                "Art_AshFloraRoses", "Efeufahne", "Schilfbusch", "Nieswurz", "Stock_ThornBerry", "Relief_Gluthelmlinge", "BloodcapBankDetail" })
+            {
+                GameObject growth = Primitive(PrimitiveType.Sphere, new Vector3(1.2f, 1.6f, 1.2f));
+                growth.name = plant;
+                Assert.That(TextureAuditScene.Judge(growth.GetComponent<Renderer>(), grid).Single().Skipped, Does.StartWith("kleine Vegetation"), plant);
+            }
             GameObject verge = Floor(null, Vector2.one);
             verge.name = "Grass verge";
-            Assert.IsTrue(TextureAuditScene.Judge(verge.GetComponent<Renderer>(), grid).Single().Failed, "a grass ground strip is ground, not a tuft");
+            Assert.IsTrue(TextureAuditScene.Judge(verge.GetComponent<Renderer>(), grid).Single().Failed, "a grass ground strip is ground");
+            GameObject slab = Primitive(PrimitiveType.Cube, new Vector3(3f, .1f, 3f));
+            slab.name = "Bemooste Randplatte";
+            Assert.IsNull(TextureAuditScene.Judge(slab.GetComponent<Renderer>(), grid).Single().Skipped, "a mossy floor slab is the ground itself");
+            GameObject tree = Primitive(PrimitiveType.Cylinder, new Vector3(1f, 4f, 1f));
+            tree.name = "ashen_tree_twisted_a_Model";
+            Assert.IsNull(TextureAuditScene.Judge(tree.GetComponent<Renderer>(), grid).Single().Skipped, "a tree is no small growth");
+            GameObject shrubWall = Primitive(PrimitiveType.Cube, new Vector3(6f, 3f, .6f));
+            shrubWall.name = "Strauchmauer";
+            Assert.IsNull(TextureAuditScene.Judge(shrubWall.GetComponent<Renderer>(), grid).Single().Skipped, "a wall stays a wall, whatever its name");
+            foreach (string notPlant in new[] { "Grabmal_Rosette", "SM_FCK_Pillar_A_Cap", "B_Scherbenhellebarde_Art" })
+            {
+                GameObject thing = Primitive(PrimitiveType.Cube, new Vector3(1f, 1.5f, 1f));
+                thing.name = notPlant;
+                Assert.IsNull(TextureAuditScene.Judge(thing.GetComponent<Renderer>(), grid).Single().Skipped, notPlant);
+            }
+            var nest = new GameObject("Schiefernest"); _made.Add(nest);
+            GameObject pillar = Primitive(PrimitiveType.Cube, new Vector3(1f, 2f, 1f));
+            pillar.name = "SM_FCK_Pillar_A_Base"; pillar.transform.SetParent(nest.transform, false);
+            Assert.IsNull(TextureAuditScene.Judge(pillar.GetComponent<Renderer>(), grid).Single().Skipped, "\"fern\" inside Schiefernest is no fern");
         }
 
         [Test]

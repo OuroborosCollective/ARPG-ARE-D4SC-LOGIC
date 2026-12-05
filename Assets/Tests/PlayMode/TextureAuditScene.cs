@@ -302,21 +302,43 @@ namespace AreArpg.PlayMode.Tests
 
         private static readonly string[] EffectShaders = { "Sky", "Flame", "Atmosphere", "Particle", "UI/", "Sprite", "Text", "Hidden/" };
         /// <summary>
-        /// Grass tufts are passive scatter assets and need no texture work (owner, 5.12.2026): the flora scatter's
-        /// "AshFloraGrass", the build catalogue's "AshGrass" and the court's "Witwengras"/"Rispengras" tufts.
-        /// Ground strips such as the "Grass verge" are larger and stay audited.
+        /// Small vegetation needs no texture work (owner, 5.12.2026): "alles was nicht der Boden selbst ist und keine
+        /// größere Fläche wie Wände Statuen Mauern, also alle Pilze Sträucher Blumen Gewächse in kleinerer Form". Plant word
+        /// stems in the object's, its parents' or its mesh's name, up to <see cref="SmallVegetationMetres"/>; flat ground
+        /// (a mossy slab, a grass verge: flat upward faces or a ground word in its own name) stays audited. The stems were checked against all 798 object groups of the
+        /// 15 audited areas: they select the 39 small-plant groups and nothing else.
         /// </summary>
-        public static bool IsScatterGrass(Renderer renderer)
+        public static bool IsSmallVegetation(Renderer renderer, Mesh mesh, MeshShape shape)
         {
             Vector3 size = renderer.bounds.size;
-            if (Mathf.Max(size.x, Mathf.Max(size.y, size.z)) > ScatterGrassMetres) return false;
+            if (Mathf.Max(size.x, Mathf.Max(size.y, size.z)) > SmallVegetationMetres) return false;
+            if (shape.Readable && shape.UpShare >= .8f && shape.PlanarShare >= .85f) return false;
+            // The ground itself stays audited: its own name says so ("Bemooste Randplatte", "Grass verge"). Parents are not
+            // asked, because the roadside plants hang under "AshRoad_Verges".
+            if (HasStem(renderer.gameObject.name, GroundStems) || (mesh != null && HasStem(mesh.name, GroundStems))) return false;
+            if (mesh != null && HasPlantStem(mesh.name)) return true;
             for (Transform t = renderer.transform; t != null; t = t.parent)
-                if (t.name.IndexOf("Gras", StringComparison.OrdinalIgnoreCase) >= 0) return true;
+                if (HasPlantStem(t.name)) return true;
             return false;
         }
 
-        /// <summary>Largest extent of one grass tuft; a larger grass object is ground, not scatter.</summary>
-        public const float ScatterGrassMetres = 2.5f;
+        /// <summary>Largest extent of small vegetation; the largest audited plant (a crypt fern) is 3.3 m.</summary>
+        public const float SmallVegetationMetres = 3.5f;
+
+        // "fern_" not "fern" (Schiefernest, Fernkamm), "roses"/"rosen" not "rose" (Grabmal_Rosette), no "dorn" (an NPC mesh).
+        private static readonly string[] PlantStems =
+        {
+            "gras", "pilz", "mushroom", "fungus", "shrub", "strauch", "busch", "bush", "farn", "fern_", "moos", "moss", "flora",
+            "blume", "flower", "roses", "rosen", "sedge", "schilf", "reed", "efeu", "ivy", "nieswurz", "thorn", "berry", "helmling", "bloodcap"
+        };
+
+        private static readonly string[] GroundStems =
+            { "boden", "platte", "pflaster", "floor", "ground", "path", "verge", "slab", "tile", "terrain", "gelaende", "gelände" };
+
+        private static bool HasPlantStem(string name) => HasStem(name, PlantStems);
+
+        private static bool HasStem(string name, string[] stems) =>
+            name != null && stems.Any(stem => name.IndexOf(stem, StringComparison.OrdinalIgnoreCase) >= 0);
 
         // Glowing passage markers and other play signals; the arch and stones around a passage are architecture and stay judged.
         private static readonly string[] SignalNames = { "ARE_World_Passage", "ARE_Return_Passage", "ARE_Kiln_Passage", "Journey_Descent_Passage",
@@ -397,7 +419,7 @@ namespace AreArpg.PlayMode.Tests
             SurfaceTier tier = TextureAudit.Classify(reach, route, largest, actor);
             string label = renderer.gameObject.name;
             string signal = SignalNames.FirstOrDefault(s => label.IndexOf(s, StringComparison.OrdinalIgnoreCase) >= 0);
-            bool scatterGrass = IsScatterGrass(renderer);
+            bool smallPlant = IsSmallVegetation(renderer, mesh, shape);
             Material[] materials = renderer.sharedMaterials;
             // Alpha-tested cards (leaves, ferns, banners) take their shape from the texture's silhouette, not from triangles.
             bool cards = materials.Length > 0 && materials.All(m => m != null && IsCutout(m));
@@ -417,7 +439,7 @@ namespace AreArpg.PlayMode.Tests
                 };
                 findings.Add(finding);
                 if (signal != null) { finding.Skipped = "Spielsignal (" + signal + ")"; continue; }
-                if (scatterGrass) { finding.Skipped = "passives Streu-Asset (Grasbüschel, Owner 5.12.2026)"; continue; }
+                if (smallPlant) { finding.Skipped = "kleine Vegetation (Pilze, Sträucher, Blumen, Gräser; Owner 5.12.2026)"; continue; }
                 if (reach == float.MaxValue) { finding.Skipped = "außerhalb des Prüfbereichs (über 300 m)"; continue; }
                 if (material == null) { finding.Faults.Add("kein Material"); continue; }
                 if (EffectShaders.Any(s => material.shader.name.IndexOf(s, StringComparison.Ordinal) >= 0))
@@ -637,12 +659,12 @@ namespace AreArpg.PlayMode.Tests
             md.AppendLine().AppendLine("Regel (Owner, 5.12.2026): Hauptwege, Wände, nahe zentrale Objekte und Figuren ≥ 1024², Nebenwege und kleine Dinge ≥ 512², ferne Flächen ≥ 256². " +
                 "Zusätzlich: echtes Detail mindestens halbe Stufengröße, relativer Kontrast ≥ " + TextureAudit.Format(TextureAudit.MinimumContrast) + " (Farbkontrast und Normal-Map-Relief zusammen)" +
                 ", Texeldichte ≥ 128/64/32 px/m (6,5-m-Spielkamera auf dem Tab A9), keine Platzhalter-Grundkörper, Blockformen oder kantig gestuften Rundungen " +
-                "(≤ 15°/22,5°/30° je Facette; Fasen und Achtecke ab 44° gelten als gewollte Kanten). Grasbüschel sind als passive Streu-Assets ausgenommen (Owner, 5.12.2026).");
+                "(≤ 15°/22,5°/30° je Facette; Fasen und Achtecke ab 44° gelten als gewollte Kanten). Kleine Vegetation (Pilze, Sträucher, Blumen, Gräser, Farne, Moos bis 3,5 m) ist ausgenommen, der Boden selbst nicht (Owner, 5.12.2026).");
             md.AppendLine().AppendLine(report.Note + " Lauf: " + report.Run + "." +
                 (report.UnresolvedExits.Count > 0 ? " Vom Ankunftsort nicht erreichbare Ausgänge (z. B. hinter geschlossenen Toren): " + string.Join(", ", report.UnresolvedExits) + "." : "")).AppendLine();
             md.AppendLine("**Ergebnis: " + report.Failed + " von " + report.Surfaces + " sichtbaren Flächen bestehen nicht** " +
                 "(Hauptweg/nah " + report.MainFailed + " · Nebenweg/klein " + report.SideFailed + " · Ferne " + report.FarFailed + "); " +
-                report.Skipped + " nicht bewertet (Effekte, Signale, Grasbüschel, transparente Flächen ohne Textur).").AppendLine();
+                report.Skipped + " nicht bewertet (Effekte, Signale, kleine Vegetation, transparente Flächen ohne Textur).").AppendLine();
             foreach (SurfaceTier tier in new[] { SurfaceTier.Main, SurfaceTier.Side, SurfaceTier.Far })
             {
                 var rows = Rows(report.Findings.Where(f => f.Failed && f.Tier == tier));
