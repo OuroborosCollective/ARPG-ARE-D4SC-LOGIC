@@ -100,6 +100,61 @@ internal static class BonusFloorTests
         require(partyBelow != null && partyBelow.InBonusFloor && partyBelow.CompanionPresent && partyBelow.Progression.Companion.AreaDepth == 4 &&
                 CharacterProgression.TryLoad(partyBelow.Progression.SaveString(), out _), "bonus-hunter-follows-to-floor-four-and-the-save-loads");
 
+        // Codex on PR #225: a hunter left behind on floor IV keeps that place when the next run has only three floors.
+        // (He cannot be told to wait in the crypt; he stays where he fell.)
+        var left = partyBelow.Progression;
+        typeof(ArenaSimulation).GetMethod("DamageCompanion", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
+            .Invoke(partyBelow, new object[] { partyBelow.Monsters.First(m => !m.IsDead), 1000000, false });
+        require(left.Companion.Status == CompanionStatus.Dead && left.Companion.AreaDepth == 4 && CharacterProgression.TryLoad(left.SaveString(), out _),
+            "bonus-fixture-hunter-fell-on-floor-four");
+        for (int guard = 0; left.Dungeon.BonusFloor && guard < 64; guard++) left.Dungeon.NextRun(completed: false);
+        left.Rattler.RestartDungeonRun(); left.TravelHunger(6, false);
+        require(!left.Dungeon.BonusFloor && left.Dungeon.FloorCount == 3 && left.Companion.AreaDepth == 4 && CharacterProgression.TryLoad(left.SaveString(), out _),
+            "bonus-hunter-left-on-floor-four-keeps-the-next-run-loadable");
+
+        // Codex on PR #225: the warden's pulse survives a save. Announced pulse and running pulse cooldown come back
+        // as they were, under combat v2 and v1; a live world and its reloaded twin stay in step.
+        foreach (bool v2 in new[] { true, false })
+        {
+            var duel = Third(true);
+            CryptDungeonTests.WalkFight(duel, 0, 24000);
+            duel = duel.TryTraversePassage();
+            if (v2) duel.Progression.UseCombatV2();
+            duel = CryptDungeonTests.Reload(duel);
+            duel.Progression.Dungeon.Current.KeyTaken = true; duel.Progression.Dungeon.Current.RefreshGate();
+            var pulsing = duel.Monsters.First(m => m.Kind == 3);
+            foreach (var other in duel.Monsters) if (other != pulsing) { other.Health = 0; other.LootGranted = true; }
+            Teleport(duel, pulsing.Xmm, pulsing.Zmm - 6000);
+            bool announced = false;
+            for (int i = 0; i < 60 && !announced && !duel.GameOver; i++) { duel.SetMoveInput(0, 0); duel.Step(); announced = duel.PulseAnnounced(pulsing); }
+            duel.SetMoveInput(0, 0); duel.Step(); duel.Step();
+            string tag = v2 ? "v2" : "v1";
+            require(announced && duel.PulseAnnounced(pulsing) && pulsing.BossPulseCooldownTicks == pulsing.BossWindupTicks + 47, "bonus-fixture-pulse-is-running-" + tag);
+            var twin = CryptDungeonTests.Reload(duel);
+            var twinWarden = twin.Monsters.First(m => m.Kind == 3);
+            require(twin.PulseAnnounced(twinWarden) && twinWarden.BossWindupTicks == pulsing.BossWindupTicks &&
+                    twinWarden.BossPulseCooldownTicks == pulsing.BossPulseCooldownTicks, "bonus-announced-pulse-survives-the-save-" + tag);
+            bool inStep = true;
+            for (int i = 0; i < 70 && !duel.GameOver && !twin.GameOver; i++)
+            {
+                duel.SetMoveInput(0, 0); twin.SetMoveInput(0, 0); duel.Step(); twin.Step();
+                inStep &= duel.PlayerHealth == twin.PlayerHealth && pulsing.BossWindupTicks == twinWarden.BossWindupTicks &&
+                          pulsing.BossPulseCooldownTicks == twinWarden.BossPulseCooldownTicks;
+            }
+            require(inStep, "bonus-live-and-reloaded-warden-stay-in-step-" + tag);
+        }
+        // A dead warden announces nothing; a pulse warning that does not match its cooldown is forged.
+        var pulseParts = Third(true).Progression.Dungeon.Token().Split(';'); var pulseFloors = pulseParts[7].Split('^');
+        var f4 = pulseFloors[3].Split('~'); var f4Monsters = f4[1].Split('/');
+        int wardenIndex = Array.FindIndex(f4Monsters, m => m.Split(',').Length == 7);
+        require(wardenIndex >= 0, "bonus-warden-saves-its-pulse-fields");
+        if (wardenIndex >= 0)
+        {
+            var w7 = f4Monsters[wardenIndex].Split(','); w7[5] = "30"; w7[6] = "5";
+            f4Monsters[wardenIndex] = string.Join(",", w7); f4[1] = string.Join("/", f4Monsters); pulseFloors[3] = string.Join("~", f4); pulseParts[7] = string.Join("^", pulseFloors);
+            require(!CryptDungeonState.TryRead(string.Join(";", pulseParts), 7, out _), "bonus-forged-pulse-warning-refused");
+        }
+
         // Review of PR #225: forged saves. Floor IV without a beaten Rattler; a floor IV drop outside the kill count.
         var unbeaten = Third(true).Progression;
         unbeaten.Dungeon.Depth = unbeaten.Dungeon.UnlockedDepth = 4; unbeaten.Rattler.RestartDungeonRun(); unbeaten.TravelHunger(6, false);

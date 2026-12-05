@@ -50,6 +50,8 @@ namespace AreArpg.Core
         /// </summary>
         public int RunsWithoutBonus { get; private set; }
         public const int BonusChancePercent = 12, BonusGuaranteeRuns = 8;
+        /// <summary>Shape of the ember warden, the only crypt creature that saves a pulse.</summary>
+        internal const int EmberWardenKind = 3;
         public int FloorCount { get { return BonusFloor ? 4 : 3; } }
         private CryptDungeonFloor[] _floors;
         public CryptDungeonState(ulong seed=0, int layoutRevision=1, bool bonusFloor=false) { Seed=seed; LayoutRevision=layoutRevision; BonusFloor=bonusFloor; BuildFloors(); }
@@ -75,7 +77,10 @@ namespace AreArpg.Core
             var floors = new List<string>();
             foreach (var floor in _floors)
             {
-                string monsters = string.Join("/", floor.Monsters.Select(m => Numbers(m.Xmm,m.Zmm,m.Health,m.SavedCooldown,m.LootGranted?1:0)));
+                // The ember warden of the bonus floor (#188) also keeps his pulse: its cooldown and its running warning.
+                string monsters = string.Join("/", floor.Monsters.Select(m => m.Kind==EmberWardenKind
+                    ? Numbers(m.Xmm,m.Zmm,m.Health,m.SavedCooldown,m.LootGranted?1:0,m.IsDead?0:m.BossPulseCooldownTicks,m.IsDead||!m.PulseWindup?0:m.BossWindupTicks)
+                    : Numbers(m.Xmm,m.Zmm,m.Health,m.SavedCooldown,m.LootGranted?1:0)));
                 string loot = string.Join("/", floor.Loot.Select(l => Numbers(l.Id,l.Xmm,l.Zmm,l.WeaponBonus) + "," + (l.Item == null ? "-" : l.Item.Token())));
                 string flags = LayoutRevision==2 ? "~"+(floor.KeyTaken?"1":"0")+(floor.ShrineUsed?"1":"0")+(floor.PedestalSeen?"1":"0") : "";
                 floors.Add(floor.OpenChests.ToString(CultureInfo.InvariantCulture)+"~"+monsters+"~"+loot+flags);
@@ -127,11 +132,23 @@ namespace AreArpg.Core
                 for(int i=0;i<floor.Monsters.Length;i++)
                 {
                     var m=floor.Monsters[i]; var v=ms[i].Split(',');
-                    if(v.Length!=5 || !Number(v[0],-25000,25000,out var x) || !Number(v[1],-25000,25000,out var z) ||
+                    bool warden=m.Kind==EmberWardenKind; long pulseCooldown=0,pulseWarning=0;
+                    // A pulse sets its cooldown and its warning together and both run down in step, so a warning that does
+                    // not match its cooldown is forged; a dead warden and a locked floor hold neither.
+                    if(warden && (v.Length!=7 || !Number(v[5],0,ArenaSimulation.EmberPulseCooldownTicks,out pulseCooldown) || !Number(v[6],0,ArenaSimulation.EmberPulseWarningTicks,out pulseWarning) ||
+                        (pulseWarning>0 && pulseCooldown!=pulseWarning+ArenaSimulation.EmberPulseCooldownTicks-ArenaSimulation.EmberPulseWarningTicks) ||
+                        (d>unlocked && (pulseCooldown|pulseWarning)!=0))) return false;
+                    if(v.Length!=(warden?7:5) || !Number(v[0],-25000,25000,out var x) || !Number(v[1],-25000,25000,out var z) ||
                         !floor.Layout.CanStand(x,z) || !Number(v[2],0,m.MaxHealth,out var hp) ||
                         !Number(v[3],0,MonsterState.SavedCompanionTarget+MonsterState.LongestSavedCooldownOfAnyRole,out var cd) || !Number(v[4],0,1,out var granted) || (hp==0)!=(granted==1)) return false;
                     if(d>unlocked && (x!=m.Xmm || z!=m.Zmm || hp!=m.MaxHealth || cd!=0)) return false;
                     m.Xmm=m.PreviousXmm=x; m.Zmm=m.PreviousZmm=z; m.Health=(int)hp; if(!m.TryReadSavedCooldown((long)cd)) return false; m.LootGranted=granted==1;
+                    if(warden)
+                    {
+                        if(hp==0 && (pulseCooldown|pulseWarning)!=0) return false;
+                        m.BossPulseCooldownTicks=(int)pulseCooldown;
+                        if(pulseWarning>0) { m.BossWindupTicks=(int)pulseWarning; m.PulseWindup=true; }
+                    }
                 }
                 floor.RefreshGate();
                 if(revision==2 && !floor.Layout.GateOpen && floor.Monsters.Any(m=>!floor.Layout.CanStand(m.Xmm,m.Zmm))) return false;

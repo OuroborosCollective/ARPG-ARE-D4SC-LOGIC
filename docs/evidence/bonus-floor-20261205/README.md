@@ -1,6 +1,6 @@
 # Bonus-Etage der Krypta unter der Mühle (Issue #188, erster Teil)
 
-Stand 5. Dezember 2026, Code-Commits `39012c8` und `0e222b6` (Review-Korrekturen) auf Main `b989539c`. Owner-Entscheidung vom selben Tag: Bonus-Etage in der Krypta unter der Mühle, 12 % pro neuem Lauf, nach acht Läufen ohne Bonus-Etage sicher.
+Stand 5. Dezember 2026, Code-Commits `39012c8`, `0e222b6` und die zweite Review-Runde auf Main `617655df`. Owner-Entscheidung vom selben Tag: Bonus-Etage in der Krypta unter der Mühle, 12 % pro neuem Lauf, nach acht Läufen ohne Bonus-Etage sicher.
 
 ## Regel im Generator
 
@@ -22,7 +22,7 @@ Gemessen über 20.000 durchgespielte Läufe eines Seeds: 3.442 Bonusläufe (17,2
 
 ## Prüfung
 
-- Core: 26.229 Assertions. Neu in `BonusFloorTests` (37 Prüfungen, mit den Regressionsfällen aus dem Review): Garantie und Quote über 20.000 Läufe, reproduzierbare Folge, Ebene IV mit Glutwächter, Sockel und begehbaren Spawns über 60 Seeds, kein Abstieg ohne Bonuslauf, Abstieg nach dem Rattler, Speichern und Laden auf Ebene III und IV, Sockel nur aus der Nähe, Text mit Einlass und Schlusszeile, gespeichertes Lesen, angekündigter Puls des Glutwächters, Token 3 ohne Bonus-Etage, gefälschte Zähler abgelehnt.
+- Core: 26.239 Assertions. Neu in `BonusFloorTests` (44 Prüfungen, mit den Regressionsfällen aus den Reviews): Garantie und Quote über 20.000 Läufe, reproduzierbare Folge, Ebene IV mit Glutwächter, Sockel und begehbaren Spawns über 60 Seeds, kein Abstieg ohne Bonuslauf, Abstieg nach dem Rattler, Speichern und Laden auf Ebene III und IV, Sockel nur aus der Nähe, Text mit Einlass und Schlusszeile, gespeichertes Lesen, angekündigter Puls des Glutwächters, Token 3 ohne Bonus-Etage, gefälschte Zähler abgelehnt.
 - Unity-Compile-Replay: Core, Runtime und PlayMode-Tests ohne Fehler.
 - Kampfmatrix bytegleich zu main (SHA-256 `884eb8d2…`); der Puls gilt nur auf der Bonus-Etage zusätzlich.
 
@@ -38,6 +38,11 @@ Codex, CodeRabbit und ein eigener Review-Agent prüften `39012c8`. Die Tests war
 - **Kampf-v2-Umstellung:** kürzte die gespeicherten Abklingzeiten von Ebene IV nicht mit.
 
 Die Prüfprogramme des Reviewers bestehen auf dem korrigierten Stand: Aufstieg und Wiederabstieg, Token-3-Stand nach erneutem Speichern, Begleiter auf Ebene IV, 50-mal Lesen ergibt ein Ereignis, manipulierte Stände abgelehnt.
+
+Zweite Runde: Codex prüfte die Korrekturen und fand zwei weitere Punkte, beide behoben und zuerst rot:
+
+- **Gefallener Jäger auf Ebene IV:** Er behält seinen Ort; hatte der nächste Lauf nur drei Etagen, lehnte der Lader den Spielstand ab. Die Tiefengrenze des Begleiters hängt nicht mehr am aktuellen Lauf.
+- **Puls des Glutwächters:** Laufende Warnung und Abklingzeit gingen beim Speichern verloren; nach dem Laden war ein angekündigter Puls weg und ein abklingender sofort wieder bereit. Token 4 speichert für den Glutwächter beides. Ein Zwillingslauf (weiterspielen und neu laden) bleibt unter Kampf v1 und v2 Tick für Tick gleich; eine Warnung, die nicht zu ihrer Abklingzeit passt, wird abgelehnt.
 
 ## Offen und nicht Teil dieses Schritts
 
