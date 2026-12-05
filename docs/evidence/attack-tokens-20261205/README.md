@@ -32,7 +32,7 @@ Lesart: Auf Main holen vier Ghule im selben Tick aus und treffen gemeinsam (17 T
 
 ## Prüfung
 
-- Core: 26.252 Assertions. Neu in `AttackTokenTests` (20 Prüfungen): nie mehr als zwei Schläge zugleich bei vier und sechs Ghulen und bei der Raumgruppe; jede Kreatur kommt dran; Warten auf dem Ring bei sechs Ghulen; zwei Ghule unverändert (17 Treffer-Ticks, 1.360 LP); Kampf v1 unverändert (vier Schläge in einem Tick); Puls des Glutwächters im Takt und nie mehr als zwei Hiebe daneben; ein Kryptakampf und sein neu geladener Zwilling bleiben 80 Ticks im Takt; gleicher Kampf, gleiche Welt.
+- Core: 26.252 Assertions. Neu in `AttackTokenTests` (18 Prüfungen): nie mehr als zwei Schläge zugleich bei vier und sechs Ghulen und bei der Raumgruppe; jede Kreatur kommt dran; Warten auf dem Ring bei sechs Ghulen; zwei Ghule unverändert (17 Treffer-Ticks, 1.360 LP); Kampf v1 unverändert (vier Schläge in einem Tick); Puls des Glutwächters im Takt und nie mehr als zwei Hiebe daneben; ein Kryptakampf und sein neu geladener Zwilling bleiben 80 Ticks im Takt; gleicher Kampf, gleiche Welt.
 - Ein bestehender Testaufbau (Prolog-Krypta unter Kampf v2) ging davon aus, dass drei Kreaturen auf einem Punkt stehen bleiben; er läuft jetzt zur Beute.
 - Kampfmatrix: alle 14.040 Zeilen bis auf `world_hash` identisch zu Main (Einzelgegner sind nicht betroffen). SHA-256 der neuen Datei `a1c02618…`.
 - Testläufer auf 150 Raumnetz-Ebenen unter Kampf v2: auf Main und mit der Regel je 56 Ebenen geräumt, 94-mal gefallen, kein Lauf blockiert. Der Testläufer weicht nicht aus und blockt nicht; die Zahl sagt nur, dass die Regel keinen Lauf festfährt.
