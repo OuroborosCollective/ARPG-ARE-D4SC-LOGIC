@@ -225,7 +225,8 @@ namespace AreArpg.Core
         }
 
         /// <summary>
-        /// A creature without a place waits. An archer holds its band and still backs off from a close player. A
+        /// A creature without a place waits. An archer holds its band, comes up to its range from farther away and still
+        /// backs off from a close player. A
         /// creature that is on turn but finds both places taken stands where it is. Everyone else goes to the ring at
         /// LurkMm, a shield bearer in the player's front and a swarm creature on its own side, and stays there until its
         /// turn. Nobody steps out of sight to wait.
@@ -236,6 +237,15 @@ namespace AreArpg.Core
             if (enemy.Role == MonsterRole.Ranged)
             {
                 if (distance2 < FixedMath.Square(MonsterTactics.RangedRetreatMm)) RetreatInSight(enemy, speed);
+                else if (distance2 > FixedMath.Square(MonsterRoles.AttackRangeMm(MonsterRole.Ranged)))
+                {
+                    // Too far to shoot: come up to its range while it waits, so the arrow is ready on its turn.
+                    long far = FixedMath.IntegerSqrt(distance2), reach = MonsterRoles.AttackRangeMm(MonsterRole.Ranged);
+                    long atX = PlayerXmm + (enemy.Xmm - PlayerXmm) * reach / far, atZ = PlayerZmm + (enemy.Zmm - PlayerZmm) * reach / far;
+                    long oldX = enemy.Xmm, oldZ = enemy.Zmm;
+                    if (MoveCreatureToward(enemy, atX, atZ, speed) && !CombatSight(enemy.Xmm, enemy.Zmm, PlayerXmm, PlayerZmm))
+                    { enemy.Xmm = oldX; enemy.Zmm = oldZ; }
+                }
                 return;
             }
             if (_onTurn.Contains(enemy)) return;

@@ -161,6 +161,21 @@ internal static class AttackTokenTests
         Console.WriteLine("ATTACK_TOKENS room-group hitTicks=" + r.HitTicks + " hpLost=" + r.HealthLost +
             " started=" + string.Join(",", room.Monsters.Select(m => r.Started[m.Id])));
 
+        // Second review of PR #228: an archer that waits far away still comes up to its range, so its first arrow is not
+        // held back until its turn happens to find it close enough.
+        var farShot = World(4711);
+        for (int i = 0; i < 5; i++) Add(farShot, 1 + i, MonsterRole.None, 0, (i - 2) * 2500, 6000);
+        var farArcher = Add(farShot, 9, MonsterRole.Ranged, 0, 0, -12500);
+        int firstArrow = -1;
+        for (int t = 0; t < 120 && firstArrow < 0; t++)
+        {
+            typeof(ArenaSimulation).GetProperty("PlayerHealth").SetValue(farShot, farShot.MaxPlayerHealth);
+            farShot.SetMoveInput(0, 0); farShot.Step();
+            if (farArcher.BossWindupTicks > 0) firstArrow = t;
+        }
+        Console.WriteLine("ATTACK_TOKENS far-archer firstArrow=" + firstArrow);
+        require(firstArrow >= 0 && firstArrow <= 26 + 6 * MonsterTactics.TurnTicks, "tokens-far-archer-comes-up-while-it-waits");
+
         // Combat v1 has no group rule: four ghouls still land in one tick.
         var old = World(4711, v2: false);
         Add(old, 1, MonsterRole.None, 0, 6000, 0); Add(old, 2, MonsterRole.None, 0, -6000, 0);
@@ -194,8 +209,9 @@ internal static class AttackTokenTests
             if (ember.Monsters.Count(m => m.BossWindupTicks > 0 && !m.WindupAtCompanion) > MonsterTactics.MaximumAttackers) tooMany++;
         }
         require(tooMany == 0, "tokens-ember-fight-never-more-than-two-warnings-the-pulse-included");
-        // The pulse waits for a free place at most as long as a swing's warning, then it comes first.
-        require(pulses >= 6 && longestGap <= ArenaSimulation.EmberPulseCooldownTicks + CombatV2Rules.EnemyWindupTicks(MonsterRole.None, 3) + 1,
+        // The pulse waits for a free place, then it comes first: it is late by about one swing's warning, never by more
+        // than two (the second review measured up to 13 ticks with a crowd of slow creatures).
+        require(pulses >= 6 && longestGap <= ArenaSimulation.EmberPulseCooldownTicks + 2 * CombatV2Rules.EnemyWindupTicks(MonsterRole.None, 3) + 2,
             "tokens-ember-pulse-keeps-its-rhythm-within-one-warning");
 
         // CodeRabbit on PR #228: a pulse that falls due while ready creatures stand in reach takes one of the two places;

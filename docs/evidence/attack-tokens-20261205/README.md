@@ -8,8 +8,8 @@ Stand 5. Dezember 2026, Code-Commits `c553477` und `c3ab2e8` (Review-Runde) auf 
 - Im Kampf ist, wer lebt, den Helden sieht, höchstens 14 m entfernt ist und es auf ihn abgesehen hat. Wer wartet oder flieht oder den Begleiter als näheres Ziel hat, zählt nicht.
 - Stehen mehr als zwei Kreaturen im Kampf, gibt es Züge. Die Kreaturen stehen in der Reihenfolge ihrer IDs; zwei Nachbarn sind am Zug. Alle sechs Ticks rückt der Zug um eine Kreatur weiter. Jede ist also zwölf Ticks lang am Zug und wartet dann, bis die Runde wieder bei ihr ist.
 - Wer am Zug ist, tritt heran und schlägt zu, sobald ein Platz frei ist. Es gibt zwei Plätze. Eine laufende Warnung behält ihren Platz, auch wenn der Zug weitergerückt ist.
-- Der Puls des Glutwächters braucht einen Platz wie jede Warnung. Ist er fällig, bekommt er den nächsten freien Platz vor allen anderen; er verspätet sich höchstens um eine laufende Warnung.
-- Wer nicht am Zug ist, wartet 2,6 m vor dem Helden auf dem Ring: Schildträger vor ihm, Schwarmkreaturen auf ihrer Seite, alle anderen dort, wo sie stehen. Nach dem Schlag steht eine Kreatur ihre Erholung ab und geht dann auf den Ring zurück. Fernkämpfer halten ihr Band und weichen weiter zurück, wenn der Held nahe kommt. Niemand geht zum Warten außer Sicht.
+- Der Puls des Glutwächters braucht einen Platz wie jede Warnung. Ist er fällig, bekommt er den nächsten freien Platz vor allen anderen. Er verspätet sich um etwa eine laufende Warnung; im ungünstigsten gemessenen Fall um 13 Ticks.
+- Wer nicht am Zug ist, wartet 2,6 m vor dem Helden auf dem Ring: Schildträger vor ihm, Schwarmkreaturen auf ihrer Seite, alle anderen dort, wo sie stehen. Nach dem Schlag steht eine Kreatur ihre Erholung ab und geht dann auf den Ring zurück. Fernkämpfer halten ihr Band, rücken aus der Ferne bis auf Schussweite auf und weichen weiter zurück, wenn der Held nahe kommt. Niemand geht zum Warten außer Sicht.
 - Eine Elite wartet in Gruppen nicht auf ihre Lücke: Ist sie am Zug, schlägt sie zu. Allein oder zu zweit wartet sie wie bisher.
 - Schläge, die dem Begleiter gelten, zählen nicht mit.
 - Gespeichert wird dafür nichts. Die Züge folgen aus dem Tick und daraus, wer im Kampf ist; die Plätze aus den laufenden Warnungen.
@@ -37,7 +37,7 @@ Gerechtigkeit über 1.500 Ticks (aus den Core-Tests): sechs Ghule am Helden und 
 
 ## Prüfung
 
-- Core: 26.266 Assertions. In `AttackTokenTests`: nie mehr als zwei Warnungen zugleich, der Puls eingeschlossen, bei vier und sechs Ghulen, bei der Raumgruppe und im Glutwächter-Kampf; ein fälliger Puls kommt nicht auf zwei frische Hiebe obendrauf und bekommt den Platz zuerst; jede Kreatur kommt dran; gerechte Züge, kurze Pausen und kein Hinein-und-Hinaus in drei Gruppengrößen; drei Eliten gleich oft; Warten auf dem Ring; zwei Ghule unverändert (17 Treffer-Ticks, 1.360 LP); Kampf v1 unverändert; ein Kryptakampf und sein neu geladener Zwilling bleiben 80 Ticks im Takt; gleicher Kampf, gleiche Welt.
+- Core: 26.268 Assertions. In `AttackTokenTests`: nie mehr als zwei Warnungen zugleich, der Puls eingeschlossen, bei vier und sechs Ghulen, bei der Raumgruppe und im Glutwächter-Kampf; ein fälliger Puls kommt nicht auf zwei frische Hiebe obendrauf und bekommt den Platz zuerst; jede Kreatur kommt dran; gerechte Züge, kurze Pausen und kein Hinein-und-Hinaus in drei Gruppengrößen; drei Eliten gleich oft; Warten auf dem Ring; zwei Ghule unverändert (17 Treffer-Ticks, 1.360 LP); Kampf v1 unverändert; ein Kryptakampf und sein neu geladener Zwilling bleiben 80 Ticks im Takt; gleicher Kampf, gleiche Welt.
 - Ein bestehender Testaufbau (Prolog-Krypta unter Kampf v2) ging davon aus, dass drei Kreaturen auf einem Punkt stehen bleiben; er läuft jetzt zur Beute.
 - Kampfmatrix: alle 14.040 Zeilen bis auf `world_hash` identisch zu Main (Einzelgegner sind nicht betroffen). SHA-256 der neuen Datei `a1c02618…`.
 - Testläufer auf 150 Raumnetz-Ebenen unter Kampf v2: Main räumt 56 Ebenen und fällt 94-mal, mit der Regel 50 und 100; kein Lauf blockiert. Der Testläufer bleibt stehen, sobald ein Gegner näher als 4 m ist, weicht nicht aus und blockt nicht. Gegen Gegner, die auf 2,6 m warten, dauert sein Kampf länger. Die Zahl sagt, dass die Regel keinen Lauf festfährt; ein Balance-Urteil ist sie nicht.
@@ -53,7 +53,12 @@ CodeRabbit, Codex und ein eigener Review-Agent prüften `c553477`. Die Obergrenz
 - Zwei Testaussagen konnten nicht scheitern; sie sind ersetzt.
 - Zweite Codex-Runde: Fällt der Begleiter mitten im Tick, ging eine Kreatur, die ihn als Ziel hatte, ohne Zug auf den Helden los und begann eine dritte Warnung. Jeder Schlagbeginn prüft jetzt selbst, ob ein Platz frei ist.
 
+Ein zweites unabhängiges Review auf dem umgebauten Stand fand keinen Verstoß gegen die Obergrenze in rund einer Million Ticks (Krypta, Bonus-Etage, Jäger-Krypta, Kapitel 2, zufällige Arenakämpfe), keine Abweichung zwischen weitergespieltem und neu geladenem Kampf und für zwei oder weniger Kreaturen sowie Kampf v1 dieselbe Zustandsfolge wie Main. Behoben nach seinem Hinweis: Ein wartender Fernkämpfer in der Ferne rückte nicht auf; sein erster Pfeil kam nach 97 statt 26 Ticks.
+
 ## Grenzen
+
+- Langsame Kreaturen (Gestalt 2, 2,3 m/s, neun Warn-Ticks) schaffen nicht jeden Zug: In einer Gruppe aus fünf solchen kam die langsamste auf 73 % der Schläge der schnellsten. Ghule und Ritter liegen bei 98 % und mehr.
+- Warnungen des Straßenbären, des Rattlers und feindlicher Dorfbewohner zählen nicht zu den zwei Plätzen; diese Begegnungen haben ihre eigenen Regeln.
 
 - Kein Unity-PlayMode-, APK- oder Gerätelauf. Wie das Lauern im Bild wirkt, hat niemand gesehen.
 - Die Messung ist ein stehender Held ohne Gegenwehr auf einem Seed. Sie zeigt die Richtung, keine Balance.
