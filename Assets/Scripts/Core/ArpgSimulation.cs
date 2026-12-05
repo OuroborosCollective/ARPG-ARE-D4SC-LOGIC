@@ -210,6 +210,8 @@ namespace AreArpg.Core
         public const long MonsterSpeedMmPerTick = 260L;
         /// <summary>The ember warden's pulse: eight warning ticks, and 55 ticks until the next one may start.</summary>
         public const int EmberPulseWarningTicks = 8, EmberPulseCooldownTicks = 55;
+        /// <summary>The pulse begins when the player is within this distance of the warden.</summary>
+        public const long EmberPulseStartRangeMm = 10000L;
         public const long PlayerRadiusMm = 450L;
         public const long PickupRadiusMm = 1600L;
         public const long PassageXmm = 0L;
@@ -905,7 +907,8 @@ namespace AreArpg.Core
                 // Combat v2 group rule (#127): a creature without a place waits on the ring instead of stepping in.
                 bool lurking = _lurkers.Contains(enemy);
                 if (roleTactics && !lurking && StepRoleTactic(enemy, distance2)) continue;
-                if (emberWarden && enemy.BossPulseCooldownTicks == 0 && distance2 <= FixedMath.Square(10000))
+                // Under the group rule the pulse needs a place like every warning; when it is due it gets the next free one.
+                if (emberWarden && enemy.BossPulseCooldownTicks == 0 && distance2 <= FixedMath.Square(EmberPulseStartRangeMm) && !lurking)
                 {
                     enemy.BossWindupTicks = EmberPulseWarningTicks;
                     enemy.BossPulseCooldownTicks = EmberPulseCooldownTicks;
@@ -914,7 +917,6 @@ namespace AreArpg.Core
                     enemy.PulseWindup = CombatV2 || InBonusFloor;
                     continue;
                 }
-                // The pulse above keeps its own rhythm; everything else waits for a place.
                 if (lurking) { Lurk(enemy, distance2); continue; }
                 if (distance2 > FixedMath.Square(MonsterRoles.AttackRangeMm(enemy.Role)))
                 {

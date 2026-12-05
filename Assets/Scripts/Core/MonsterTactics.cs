@@ -32,10 +32,10 @@ namespace AreArpg.Core
         /// <summary>Melee creatures without a place wait at this distance from the player, outside every melee reach.</summary>
         public const long LurkMm = 2600L;
         /// <summary>
-        /// The order in which waiting creatures get a free place moves on by one creature every this many ticks, so
-        /// nobody waits for ever; long enough to step in from the ring and begin the blow.
+        /// The turn moves on by one creature every this many ticks; a creature is on turn for two such spans, long
+        /// enough to step in from the ring and begin its blow.
         /// </summary>
-        public const int PlaceRotationTicks = 12;
+        public const int TurnTicks = 6;
         /// <summary>Creatures farther away than this neither see nor follow the player (the existing aggro radius).</summary>
         public const long AggroMm = 14000L;
 
@@ -93,8 +93,9 @@ namespace AreArpg.Core
                     // or at a corner that would break the line, the archer shoots after all.
                     return distance2 < FixedMath.Square(MonsterTactics.RangedRetreatMm) && RetreatInSight(enemy, speed);
                 case MonsterRole.Elite:
-                    // Hold in reach until the player opens up, at most ElitePatienceTicks.
-                    if (!inReach) return false;
+                    // Hold in reach until the player opens up, at most ElitePatienceTicks. Where creatures take turns
+                    // (group rule), the turn is the wait: an elite on turn strikes.
+                    if (!inReach || _onTurn.Count > 0) return false;
                     return !PlayerOpening && (CurrentTick + (ulong)enemy.Id) % MonsterTactics.ElitePatienceTicks != 0;
                 case MonsterRole.Shield:
                 case MonsterRole.Swarm:
@@ -115,7 +116,7 @@ namespace AreArpg.Core
         /// </summary>
         private bool TacticSpot(MonsterState enemy, out long spotX, out long spotZ) { return TacticSpot(enemy, MonsterTactics.RingMm, out spotX, out spotZ); }
 
-        /// <summary>The same spot at another distance from the player: the ring where creatures without a place wait.</summary>
+        /// <summary>The same spot at another distance from the player.</summary>
         private bool TacticSpot(MonsterState enemy, long ringMm, out long spotX, out long spotZ)
         {
             long dirX, dirZ;
@@ -157,57 +158,68 @@ namespace AreArpg.Core
         }
 
         private readonly System.Collections.Generic.HashSet<MonsterState> _lurkers = new System.Collections.Generic.HashSet<MonsterState>();
-        private readonly System.Collections.Generic.List<MonsterState> _readyAttackers = new System.Collections.Generic.List<MonsterState>();
+        private readonly System.Collections.Generic.HashSet<MonsterState> _onTurn = new System.Collections.Generic.HashSet<MonsterState>();
+        private readonly System.Collections.Generic.List<MonsterState> _fighters = new System.Collections.Generic.List<MonsterState>();
 
         /// <summary>
         /// Group rule of combat v2 (#127): at most MaximumAttackers creatures announce a blow at the player at the same
-        /// time. Before the creatures act, this decides who of those that are ready may step in and who waits on the
-        /// ring. Nothing is stored: the places follow from positions, warnings and cooldowns, which the worlds save, and
-        /// from the tick. A running warning always keeps its place (the ember warden's pulse too); an elite that waits in
-        /// reach for its opening keeps one; the other places go round in id order, moving on every PlaceRotationTicks.
+        /// time; the others wait on the ring and move up when it is their turn. Nothing is stored: the turns follow from
+        /// the tick and from who is in the fight, the places from the warnings that are running.
+        /// The creatures in the fight (alive, within sight and reach of the fight, after the player) stand in id order.
+        /// Two neighbours in that order are on turn; every TurnTicks the turn moves on by one, so each creature is on
+        /// turn for two spans and then waits until the round comes back to it. A creature on turn steps in and strikes
+        /// when a place is free. A running warning always keeps its place (the ember warden's pulse too), and a pulse
+        /// that is due takes the next free place before anyone else.
+        /// With MaximumAttackers or fewer creatures in the fight there are no turns and nothing changes.
         /// </summary>
         private void AssignAttackPlaces()
         {
-            _lurkers.Clear();
+            _lurkers.Clear(); _onTurn.Clear();
             if (!CombatV2) return;
-            _readyAttackers.Clear();
-            int announced = 0, fighters = 0;
+            _fighters.Clear();
+            int announced = 0;
             foreach (MonsterState enemy in Monsters)
             {
                 if (enemy.IsDead || enemy.Kind == 4 || enemy.Kind == 5) continue;
-                fighters++;
-                if (enemy.BossWindupTicks > 0) { if (!enemy.WindupAtCompanion) announced++; continue; }
-                if (enemy.AttackCooldownTicks > 1) continue; // still recovering after this tick's count-down
+                if (enemy.BossWindupTicks > 0) { if (!enemy.WindupAtCompanion) { announced++; _fighters.Add(enemy); } continue; }
                 if (DistanceSquared(enemy.Xmm, enemy.Zmm, PlayerXmm, PlayerZmm) > FixedMath.Square(MonsterTactics.AggroMm) ||
                     !CombatSight(enemy.Xmm, enemy.Zmm, PlayerXmm, PlayerZmm)) continue;
-                _readyAttackers.Add(enemy);
+                // A creature that is not after the player takes no turn: its mind waits or flees, or the companion is nearer.
+                if (enemy.Mind != null && enemy.Mind.DecisionState.Action != AshenCrypt.MemoryForge.ForgeAction.Attack &&
+                    enemy.Mind.DecisionState.Action != AshenCrypt.MemoryForge.ForgeAction.None) continue;
+                if (CompanionIsNearerTarget(enemy, out _)) continue;
+                _fighters.Add(enemy);
             }
-            if (announced + _readyAttackers.Count <= MonsterTactics.MaximumAttackers) return;
+            if (_fighters.Count <= MonsterTactics.MaximumAttackers) return;
+            _fighters.Sort((a, b) => a.Id.CompareTo(b.Id));
+            int first = (int)((CurrentTick / MonsterTactics.TurnTicks) % (ulong)_fighters.Count);
+            for (int k = 0; k < MonsterTactics.MaximumAttackers; k++) _onTurn.Add(_fighters[(first + k) % _fighters.Count]);
             int places = Math.Max(0, MonsterTactics.MaximumAttackers - announced);
-            int turn = (int)((CurrentTick / MonsterTactics.PlaceRotationTicks) % (ulong)fighters);
-            _readyAttackers.Sort((a, b) =>
+            // The pulse first, then the creatures on turn in their order; everyone else who is ready waits.
+            foreach (MonsterState enemy in _fighters)
+                if (enemy.BossWindupTicks == 0 && enemy.AttackCooldownTicks <= 1 && EmberPulseDue(enemy))
+                { if (places > 0) places--; else _lurkers.Add(enemy); }
+            for (int k = 0; k < _fighters.Count; k++)
             {
-                int byWait = PlaceOrder(a, fighters, turn).CompareTo(PlaceOrder(b, fighters, turn));
-                return byWait != 0 ? byWait : a.Id.CompareTo(b.Id);
-            });
-            for (int i = places; i < _readyAttackers.Count; i++) _lurkers.Add(_readyAttackers[i]);
+                MonsterState enemy = _fighters[(first + k) % _fighters.Count];
+                if (enemy.BossWindupTicks > 0 || enemy.AttackCooldownTicks > 1 || EmberPulseDue(enemy)) continue; // announced, recovering, or handled above
+                if (_onTurn.Contains(enemy) && places > 0) places--; else _lurkers.Add(enemy);
+            }
         }
 
-        /// <summary>Lower comes first. An elite waiting in reach for its opening is not sent away; the rest goes round by id.</summary>
-        private int PlaceOrder(MonsterState enemy, int fighters, int turn)
+        /// <summary>True for the ember warden when his pulse may begin this tick: off cooldown and the player within its range.</summary>
+        private bool EmberPulseDue(MonsterState enemy)
         {
-            if (enemy.Role == MonsterRole.Elite &&
-                DistanceSquared(enemy.Xmm, enemy.Zmm, PlayerXmm, PlayerZmm) <= FixedMath.Square(MonsterRoles.AttackRangeMm(MonsterRole.Elite))) return -1;
-            int rank = 0;
-            foreach (MonsterState other in Monsters)
-                if (!other.IsDead && other.Kind != 4 && other.Kind != 5 && other.Id < enemy.Id) rank++;
-            return ((rank - turn) % fighters + fighters) % fighters;
+            return (ChapterId == 2 || InBonusFloor) && enemy.Kind == 3 && !enemy.IsDead && enemy.BossWindupTicks == 0 &&
+                enemy.BossPulseCooldownTicks <= 1 &&
+                DistanceSquared(enemy.Xmm, enemy.Zmm, PlayerXmm, PlayerZmm) <= FixedMath.Square(EmberPulseStartRangeMm);
         }
 
         /// <summary>
-        /// A creature without a place waits: an archer holds its band (and still backs off from a close player), a shield
-        /// bearer waits in the player's front, a swarm creature on its side, everyone else where it stands, all on the
-        /// ring at LurkMm. It never steps out of sight to get there.
+        /// A creature without a place waits. An archer holds its band and still backs off from a close player. A
+        /// creature that is on turn but finds both places taken stands where it is. Everyone else goes to the ring at
+        /// LurkMm, a shield bearer in the player's front and a swarm creature on its own side, and stays there until its
+        /// turn. Nobody steps out of sight to wait.
         /// </summary>
         private void Lurk(MonsterState enemy, long distance2)
         {
@@ -217,11 +229,12 @@ namespace AreArpg.Core
                 if (distance2 < FixedMath.Square(MonsterTactics.RangedRetreatMm)) RetreatInSight(enemy, speed);
                 return;
             }
+            if (_onTurn.Contains(enemy)) return;
             long spotX, spotZ;
             if (!((enemy.Role == MonsterRole.Shield || enemy.Role == MonsterRole.Swarm) && TacticSpot(enemy, MonsterTactics.LurkMm, out spotX, out spotZ)))
             {
-                long dx = enemy.Xmm - PlayerXmm, dz = enemy.Zmm - PlayerZmm;
                 long distance = FixedMath.IntegerSqrt(distance2);
+                long dx = enemy.Xmm - PlayerXmm, dz = enemy.Zmm - PlayerZmm;
                 if (distance == 0) { MonsterTactics.Direction(enemy.Id, out dx, out dz); distance = 10000; }
                 spotX = PlayerXmm + dx * MonsterTactics.LurkMm / distance;
                 spotZ = PlayerZmm + dz * MonsterTactics.LurkMm / distance;

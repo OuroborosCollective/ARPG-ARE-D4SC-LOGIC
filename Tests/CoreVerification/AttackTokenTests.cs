@@ -54,7 +54,7 @@ internal static class AttackTokenTests
             foreach (var m in w.Monsters)
             {
                 before.TryGetValue(m.Id, out int prior);
-                if (m.BossWindupTicks > 0 && !m.WindupAtCompanion && !w.PulseAnnounced(m)) atOnce++;
+                if (m.BossWindupTicks > 0 && !m.WindupAtCompanion) atOnce++; // every warning at the player, the pulse too
                 if (m.BossWindupTicks > prior) { watch.Started.TryGetValue(m.Id, out int c); watch.Started[m.Id] = c + 1; }
                 before[m.Id] = m.BossWindupTicks;
                 long d = Distance(w, m);
@@ -69,12 +69,40 @@ internal static class AttackTokenTests
         return watch;
     }
 
+    /// <summary>
+    /// Standing player, the first <paramref name="near"/> creatures fight. Fewest and most blows begun by one of them, the
+    /// longest wait between two of a creature's blows, and how often a creature came inside 2 m and left without a blow.
+    /// </summary>
+    private static void Fairness(ArenaSimulation w, int near, int ticks, out int fewest, out int most, out int longestGap, out int crossings, out int total)
+    {
+        var starts = new int[near]; var last = new int[near]; var prior = new int[near]; var wasInside = new bool[near]; var seenInside = new bool[near];
+        longestGap = 0; crossings = 0;
+        for (int t = 0; t < ticks; t++)
+        {
+            typeof(ArenaSimulation).GetProperty("PlayerHealth").SetValue(w, w.MaxPlayerHealth);
+            w.SetMoveInput(0, 0); w.Step();
+            for (int i = 0; i < near; i++)
+            {
+                var m = w.Monsters[i];
+                if (m.BossWindupTicks > prior[i]) { starts[i]++; if (starts[i] > 1) longestGap = Math.Max(longestGap, t - last[i]); last[i] = t; }
+                prior[i] = m.BossWindupTicks;
+                // Pacing: a creature that came inside the 2 m line and left again without having begun a blow.
+                bool inside = Distance(w, m) < 2000;
+                if (m.BossWindupTicks > 0) seenInside[i] = false;
+                if (inside && !wasInside[i]) seenInside[i] = true;
+                if (wasInside[i] && !inside && seenInside[i]) crossings++;
+                wasInside[i] = inside;
+            }
+        }
+        for (int i = 0; i < near; i++) longestGap = Math.Max(longestGap, starts[i] == 0 ? ticks : ticks - 1 - last[i]);
+        fewest = starts.Min(); most = starts.Max(); total = starts.Sum();
+    }
+
     public static void Run(Action<bool, string> require)
     {
         require(CombatV2Rules.Revision == 5 && MonsterTactics.MaximumAttackers == 2, "tokens-rule-revision-is-5-and-two-attack-at-once");
 
-        // Four ghouls round a standing player: never more than two announce at once and everyone gets a turn. Their
-        // pauses after a blow interlock, so two pairs take turns from where they stand.
+        // Four ghouls round a standing player: never more than two announce at once and everyone gets a turn.
         var four = World(4711);
         Add(four, 1, MonsterRole.None, 0, 6000, 0); Add(four, 2, MonsterRole.None, 0, -6000, 0);
         Add(four, 3, MonsterRole.None, 0, 0, 6000); Add(four, 4, MonsterRole.None, 0, 0, -6000);
@@ -85,17 +113,36 @@ internal static class AttackTokenTests
         Console.WriteLine("ATTACK_TOKENS four-ghouls hitTicks=" + f.HitTicks + " hpLost=" + f.HealthLost + " lurkTicks=" + f.LurkTicks +
             " started=" + string.Join(",", four.Monsters.Select(m => f.Started[m.Id])));
 
-        // Six ghouls: more are ready than there are places, so those without one wait on the ring and move up; the
-        // pressure on the player stays that of two attackers.
+        // Six ghouls: more are ready than there are places, so those without one wait on the ring and move up.
         var six = World(4711);
         for (int i = 0; i < 6; i++) Add(six, 1 + i, MonsterRole.None, 0, (i % 3 - 1) * 5000, (i < 3 ? 1 : -1) * 6000);
         var s6 = Stand(six, 300);
         require(s6.MaxAtOnce == 2 && s6.TicksAboveTwo == 0, "tokens-six-ghouls-never-more-than-two-at-once");
         require(six.Monsters.All(m => s6.Started.TryGetValue(m.Id, out int c) && c >= 4), "tokens-every-one-of-six-ghouls-gets-its-turn");
         require(s6.LurkTicks >= 100, "tokens-ghouls-without-a-place-wait-on-the-ring");
-        require(s6.HealthLost < 3 * f.HealthLost / 2, "tokens-six-ghouls-press-like-two-attackers");
+        // One creature comes on turn every TurnTicks, so a crowd presses no harder than a small group.
+        require(s6.HealthLost <= f.HealthLost * 11 / 10, "tokens-pressure-does-not-grow-from-four-to-six");
         Console.WriteLine("ATTACK_TOKENS six-ghouls hitTicks=" + s6.HitTicks + " hpLost=" + s6.HealthLost + " lurkTicks=" + s6.LurkTicks +
             " started=" + string.Join(",", six.Monsters.Select(m => s6.Started[m.Id])));
+
+        // Independent review of PR #228: the turns are fair and nobody paces in and out. Six ghouls near the player and
+        // ten far away that take no part (a woodland run holds sixteen creatures); eight near and eight far; three elites.
+        foreach (var (near, far, label) in new[] { (6, 10, "six-of-sixteen"), (8, 8, "eight-of-sixteen"), (5, 11, "five-of-sixteen") })
+        {
+            var crowd = World(4711);
+            for (int i = 0; i < near; i++) Add(crowd, 1 + i, MonsterRole.None, 0, (i % 4 - 2) * 3000 + 1500, (i < near / 2 ? 1 : -1) * 6000);
+            for (int i = 0; i < far; i++) Add(crowd, 1 + near + i, MonsterRole.None, 0, 30000 + i * 1500, 30000);
+            Fairness(crowd, near, 1500, out int fewest, out int most, out int crowdGap, out int crossings, out _);
+            Console.WriteLine("ATTACK_TOKENS " + label + " starts=" + fewest + ".." + most + " longestGap=" + crowdGap + " crossings=" + crossings);
+            require(fewest * 10 >= most * 7, "tokens-turns-are-fair-" + label);
+            require(crowdGap <= 12 * near, "tokens-nobody-waits-long-" + label);
+            require(crossings <= 3 * near, "tokens-nobody-paces-in-and-out-" + label);
+        }
+        var elites = World(4711);
+        for (int i = 0; i < 3; i++) Add(elites, 1 + i, MonsterRole.Elite, 1, (i - 1) * 4000, 6000);
+        Fairness(elites, 3, 1500, out int eliteFewest, out int eliteMost, out int eliteGap, out _, out _);
+        Console.WriteLine("ATTACK_TOKENS three-elites starts=" + eliteFewest + ".." + eliteMost + " longestGap=" + eliteGap);
+        require(eliteFewest * 10 >= eliteMost * 7 && eliteGap <= 80, "tokens-three-elites-all-get-their-turn");
 
         // Two creatures are below the limit: both strike together as before.
         var two = World(4711);
@@ -134,22 +181,43 @@ internal static class AttackTokenTests
         ember.Monsters.RemoveAll(m => m != warden);
         warden.Xmm = ember.PlayerXmm; warden.Zmm = ember.PlayerZmm + 6000; warden.Health = warden.MaxHealth = 50000;
         Add(ember, 21, MonsterRole.None, 0, 6000, 0); Add(ember, 22, MonsterRole.None, 0, -6000, 0); Add(ember, 23, MonsterRole.None, 0, 0, -6000);
-        int pulses = 0, tooMany = 0, withPulse = 0; bool pulseBefore = false;
-        for (int t = 0; t < 300; t++)
+        int pulses = 0, tooMany = 0, longestGap = 0, sincePulse = 0; bool pulseBefore = false;
+        for (int t = 0; t < 400; t++)
         {
             typeof(ArenaSimulation).GetProperty("PlayerHealth").SetValue(ember, ember.MaxPlayerHealth);
             ember.SetMoveInput(0, 0); ember.Step();
             bool pulse = ember.PulseAnnounced(warden);
-            if (pulse && !pulseBefore) pulses++;
+            if (pulse && !pulseBefore) { pulses++; if (pulses > 1) longestGap = Math.Max(longestGap, sincePulse); sincePulse = 0; }
+            sincePulse++;
             pulseBefore = pulse;
-            int swings = ember.Monsters.Count(m => m.BossWindupTicks > 0 && !ember.PulseAnnounced(m));
-            if (swings > 2) tooMany++;
-            if (pulse && swings > 1) withPulse++;
+            // Every warning at the player counts, the pulse included (CodeRabbit on PR #228).
+            if (ember.Monsters.Count(m => m.BossWindupTicks > 0 && !m.WindupAtCompanion) > MonsterTactics.MaximumAttackers) tooMany++;
         }
-        require(pulses >= 5, "tokens-ember-pulse-keeps-its-rhythm");
-        require(tooMany == 0, "tokens-ember-fight-never-more-than-two-swings");
-        // A swing that was already announced when the pulse began may still run; no new second one starts beside it.
-        require(withPulse <= pulses * CombatV2Rules.EnemyWindupTicks(MonsterRole.None, 3), "tokens-pulse-takes-one-of-the-two-places");
+        require(tooMany == 0, "tokens-ember-fight-never-more-than-two-warnings-the-pulse-included");
+        // The pulse waits for a free place at most as long as a swing's warning, then it comes first.
+        require(pulses >= 6 && longestGap <= ArenaSimulation.EmberPulseCooldownTicks + CombatV2Rules.EnemyWindupTicks(MonsterRole.None, 3) + 1,
+            "tokens-ember-pulse-keeps-its-rhythm-within-one-warning");
+
+        // CodeRabbit on PR #228: a pulse that falls due while ready creatures stand in reach takes one of the two places;
+        // it does not come on top of two fresh swings. Tried at several ticks.
+        bool pulseOnTop = false, pulseStarted = true;
+        for (int shift = 0; shift < 48; shift += 12)
+        {
+            var due = new ArenaSimulation(61, p2, new System.Numerics.BigInteger(2));
+            var w3 = due.Monsters.First(m => m.Kind == 3);
+            due.Monsters.RemoveAll(m => m != w3);
+            w3.Xmm = due.PlayerXmm; w3.Zmm = due.PlayerZmm + 1500; w3.Health = w3.MaxHealth = 50000; w3.BossPulseCooldownTicks = 0; w3.AttackCooldownTicks = 0;
+            Add(due, 31, MonsterRole.None, 0, 1500, 0); Add(due, 32, MonsterRole.None, 0, -1500, 0); Add(due, 33, MonsterRole.None, 0, 0, -1500);
+            for (int t = 0; t < shift; t++) { foreach (var m in due.Monsters) { m.AttackCooldownTicks = 100; } due.SetMoveInput(0, 0); due.Step(); }
+            foreach (var m in due.Monsters) { m.AttackCooldownTicks = 0; m.BossWindupTicks = 0; m.PulseWindup = false; }
+            w3.BossPulseCooldownTicks = 0;
+            typeof(ArenaSimulation).GetProperty("PlayerHealth").SetValue(due, due.MaxPlayerHealth);
+            due.SetMoveInput(0, 0); due.Step();
+            pulseOnTop |= due.Monsters.Count(m => m.BossWindupTicks > 0) > MonsterTactics.MaximumAttackers;
+            pulseStarted &= due.PulseAnnounced(w3);
+        }
+        require(!pulseOnTop, "tokens-due-pulse-does-not-come-on-top-of-two-swings");
+        require(pulseStarted, "tokens-due-pulse-takes-a-place-first");
 
         // Nothing new is saved: a crypt fight and its reloaded twin stay in step, and two runs give the same world.
         var live = CryptDungeonTests.Enter(); live.Progression.UseCombatV2(); live = CryptDungeonTests.Reload(live);
