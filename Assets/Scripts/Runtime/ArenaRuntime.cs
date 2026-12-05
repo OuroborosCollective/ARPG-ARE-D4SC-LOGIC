@@ -202,6 +202,9 @@ namespace AreArpg.UnityClient
         private void SaveCharacter(CharacterProgression progress)
         {
             if (_storageFault || progress == null) return;
+            // An existing save point also records the Wildwood's sky time; idle sky ticks alone never save.
+            if (_game != null && ReferenceEquals(progress, _game.Progression) && _game.ActiveResourceLand != null)
+                _game.ActiveResourceLand.RecordSkyAtCheckpoint();
             string next = _game != null && ReferenceEquals(progress, _game.Progression) ? _game.SaveHealthCheckpoint() : progress.SaveString();
             WriteCharacterCheckpoint(progress, next);
         }

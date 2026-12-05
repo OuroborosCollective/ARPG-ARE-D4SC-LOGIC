@@ -231,6 +231,9 @@ namespace AreArpg.UnityClient
 
         private void StepResourceLand(long x, long z)
         {
+            // One sky tick per live fixed step; never while another scene owns the frame.
+            if (_resourceScene.IsValid() && _resourceScene.isLoaded && SceneManager.GetActiveScene() == _resourceScene)
+                _resourceLand.AdvanceSkyTick();
             bool phaseChanged = false;
             _resourcePreviousXmm = _resourceLand.Xmm; _resourcePreviousZmm = _resourceLand.Zmm; _resourcePreviousYmm = _resourceLand.Ymm;
             if (_mansionRequest.HasValue)

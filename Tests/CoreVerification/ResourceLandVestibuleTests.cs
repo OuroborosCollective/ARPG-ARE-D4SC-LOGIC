@@ -18,11 +18,13 @@ internal static class ResourceLandVestibuleTests
     public static void Run(Action<bool, string> require)
     {
         SectionContract(require);
+        SkyOrbitToken(require);
         if (File.Exists(WildwoodLayoutPath))
         {
             Console.WriteLine("RESOURCE_LAND_LAYOUT authored Wildwood.bytes; mansion candle and traveler route runs");
             AuthoredVestibule(require);
             AuthoredOldSaveInHouse(require);
+            AuthoredSkyOrbit(require);
         }
         else Console.WriteLine("RESOURCE_LAND_LAYOUT absent (owner-provisioned, gitignored); authored mansion route skipped");
         PassageWalk(require);
@@ -152,6 +154,86 @@ internal static class ResourceLandVestibuleTests
     // World point of a point in the imported hall's frame (Mansion root, yaw 12 degrees), as ResourceLandExpedition reads it.
     private static (long X, long Z) World(long localX, long localZ) =>
         (452968 + (localX * 9781 + localZ * 2079) / 10000, 559225 + (localZ * 9781 - localX * 2079) / 10000);
+
+    /// <summary>Layout-free: the optional sky-time field of the route token and its strict reading.</summary>
+    private static void SkyOrbitToken(Action<bool, string> require)
+    {
+        string head = ResourceLandRouteState.RouteId + "|" + ResourceLandRouteState.LayoutHash + "|0000000000002687|69|20000|0";
+        string legacy = head + "|wildwood|447723|549880";
+        require(ResourceLandRouteState.TryRead(legacy, out var old) && old.SkyTicks == 0 && old.Token() == legacy,
+            "wildwood-orbit-legacy-nine-field-token-byte-identical");
+        var moved = new ResourceLandRouteState(false, 447723, 549880, 0x2687, 69, 20000, 0, 1234);
+        string token = moved.Token();
+        require(token == head + "|n1234|wildwood|447723|549880", "wildwood-orbit-token-writes-sky-time-before-the-mode");
+        require(ResourceLandRouteState.TryRead(token, out var read) && read.SkyTicks == 1234 && read.Token() == token &&
+            !read.InMansion && read.Xmm == 447723 && read.Zmm == 549880 && read.ParkedTick == 69, "wildwood-orbit-token-canonical-roundtrip");
+        ulong last = WorldSkyClock.TicksPerLunarCycle - 1;
+        require(ResourceLandRouteState.TryRead(head + "|n" + last + "|mansion|447723|549880", out var longest) && longest.SkyTicks == last &&
+            longest.InMansion, "wildwood-orbit-token-accepts-the-last-tick-of-a-lunar-cycle");
+        foreach (string bad in new[] { "n0", "n01", "n" + WorldSkyClock.TicksPerLunarCycle, "n-1", "n", "1234", "N1234", "n12 34", "n+5" })
+            require(!ResourceLandRouteState.TryRead(head + "|" + bad + "|wildwood|447723|549880", out _),
+                "wildwood-orbit-token-rejects-" + bad);
+        require(!ResourceLandRouteState.TryRead(head + "|n5|n6|wildwood|447723|549880", out _) &&
+            !ResourceLandRouteState.TryRead(head + "|wildwood|n5|447723|549880", out _), "wildwood-orbit-token-rejects-misplaced-fields");
+
+        var progress = CharacterProgression.CreateEntryProfile();
+        require(progress.EnterVillage(), "wildwood-orbit-village-entry");
+        progress.ResourceLandRoute = new ResourceLandRouteState(true, 447723, 549880, 0x2687, 69, 20000, 0, 57599);
+        string save = progress.SaveString();
+        require(CharacterProgression.TryLoad(save, out var loaded) && loaded.SaveString() == save &&
+            loaded.ResourceLandRoute.Value.SkyTicks == 57599, "wildwood-orbit-full-save-roundtrip");
+        // An old in-house Wildwood point moves to the approach and keeps its sky time.
+        var inHouse = new ResourceLandRouteState(false, 459569, 594862, 0x2687, 69, 20000, 0, 77);
+        require(ResourceLandRouteState.TryRead(inHouse.Token(), out var covered) && covered.Resumed().SkyTicks == 77 &&
+            covered.Resumed().Xmm == ResourceLandExpedition.MansionApproachXmm, "wildwood-orbit-survives-the-move-to-the-approach");
+    }
+
+    /// <summary>Needs the authored Wildwood heights: the outing's sky time moves the moon while the village stays parked.</summary>
+    private static void AuthoredSkyOrbit(Action<bool, string> require)
+    {
+        var progress = CharacterProgression.CreateEntryProfile();
+        require(progress.EnterVillage(), "wildwood-orbit-authored-village-entry");
+        progress.Social.EnableForge();
+        var village = new ArenaSimulation(9863, progress);
+        require(village.CompleteArrivalScene(), "wildwood-orbit-authored-village-arrival");
+        village.SetMoveInput(10000, 0);
+        for (int i = 0; i < 52 && village.PlayerXmm < 19500; i++) village.Step();
+        village.SetMoveInput(0, 10000);
+        for (int i = 0; i < 52 && village.PlayerZmm < -350; i++) village.Step();
+        village.SetMoveInput(0, 0);
+        ulong villageSky = WorldSkyClock.CurrentPhaseTicks(village), villageMoon = WorldSkyClock.CurrentLunarTicks(village);
+        var land = new ResourceLandExpedition(File.ReadAllBytes(WildwoodLayoutPath));
+        require(land.TryBind(village), "wildwood-orbit-bind-authored-layout");
+        ulong parkedTick = village.CurrentTick, parkedForge = progress.Social.Forge.ProcessedTicks;
+        ulong hash = village.ComputeWorldHash();
+        var first = progress.ResourceLandRoute.Value;
+        require(first.SkyTicks == 0 && !first.Token().Contains("|n") && WorldSkyClock.CurrentPhaseTicks(village) == villageSky,
+            "wildwood-orbit-fresh-outing-starts-at-the-village-sky");
+        land.AdvanceSkyTick();
+        require(WorldSkyClock.CurrentPhaseTicks(village) == WorldSkyClock.PhaseTicks(villageSky + 1) &&
+            WorldSkyClock.CurrentLunarTicks(village) == WorldSkyClock.LunarTicks(villageMoon + 1) &&
+            village.CurrentTick == parkedTick && progress.Social.Forge.ProcessedTicks == parkedForge &&
+            village.ComputeWorldHash() == hash, "wildwood-orbit-moves-the-moon-with-the-village-parked");
+        require(progress.ResourceLandRoute.Value.Token() == first.Token(), "wildwood-orbit-idle-sky-leaves-the-saved-route-alone");
+        land.RecordSkyAtCheckpoint();
+        var recorded = progress.ResourceLandRoute.Value;
+        require(recorded.SkyTicks == 1 && ResourceLandRouteState.TryRead(recorded.Token(), out var decoded) &&
+            decoded.Token() == recorded.Token(), "wildwood-orbit-save-point-records-the-sky-time");
+        string save = progress.SaveString();
+        require(CharacterProgression.TryLoad(save, out var reloaded) && reloaded.SaveString() == save, "wildwood-orbit-checkpoint-roundtrip");
+        var rebound = new ArenaSimulation(9863, reloaded);
+        var resumed = new ResourceLandExpedition(File.ReadAllBytes(WildwoodLayoutPath));
+        require(resumed.TryBind(rebound) && resumed.SkyTicks == 1 &&
+            WorldSkyClock.CurrentPhaseTicks(rebound) == WorldSkyClock.CurrentPhaseTicks(village) &&
+            WorldSkyClock.CurrentLunarTicks(rebound) == WorldSkyClock.CurrentLunarTicks(village), "wildwood-orbit-resumes-on-the-same-sky");
+        for (ulong i = 1; i < WorldSkyClock.TicksPerLunarCycle; i++) land.AdvanceSkyTick();
+        land.RecordSkyAtCheckpoint();
+        require(land.SkyTicks == 0 && progress.ResourceLandRoute.Value.Token() == first.Token() &&
+            WorldSkyClock.CurrentLunarTicks(village) == villageMoon, "wildwood-orbit-a-full-lunar-cycle-wraps-to-the-plain-token");
+        land.AdvanceSkyTick();
+        require(land.TryReturn() && land.SkyTicks == 0 && progress.ResourceLandRoute == null &&
+            WorldSkyClock.CurrentPhaseTicks(village) == villageSky, "wildwood-orbit-return-shows-the-parked-village-sky");
+    }
 
     /// <summary>Needs the authored Wildwood heights: the candle, traveler and bowl through real fixed-tick moves.</summary>
     private static void AuthoredVestibule(Action<bool, string> require)

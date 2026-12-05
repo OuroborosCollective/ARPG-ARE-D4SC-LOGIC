@@ -10,39 +10,48 @@ namespace AreArpg.Core
         public readonly bool InMansion;
         public readonly int Xmm, Zmm, VillageXmm, VillageZmm;
         public readonly ulong VillageSeed, ParkedTick;
+        /// <summary>Sky time spent in the Wildwood while the village clock is parked; presentation only.</summary>
+        public readonly ulong SkyTicks;
 
-        internal ResourceLandRouteState(bool inMansion, int x, int z, ulong seed, ulong tick, int villageX, int villageZ)
+        internal ResourceLandRouteState(bool inMansion, int x, int z, ulong seed, ulong tick, int villageX, int villageZ, ulong skyTicks = 0)
         {
             InMansion = inMansion; Xmm = x; Zmm = z;
-            VillageSeed = seed; ParkedTick = tick; VillageXmm = villageX; VillageZmm = villageZ;
+            VillageSeed = seed; ParkedTick = tick; VillageXmm = villageX; VillageZmm = villageZ; SkyTicks = skyTicks;
         }
 
         public string Token()
         {
             var c = CultureInfo.InvariantCulture;
             return RouteId + "|" + LayoutHash + "|" + VillageSeed.ToString("X16", c) + "|" + ParkedTick.ToString(c) +
-                "|" + VillageXmm.ToString(c) + "|" + VillageZmm.ToString(c) + "|" + (InMansion ? "mansion" : "wildwood") +
+                "|" + VillageXmm.ToString(c) + "|" + VillageZmm.ToString(c) + (SkyTicks == 0 ? "" : "|n" + SkyTicks.ToString(c)) +
+                "|" + (InMansion ? "mansion" : "wildwood") +
                 "|" + Xmm.ToString(c) + "|" + Zmm.ToString(c);
         }
 
         internal static bool TryRead(string token, out ResourceLandRouteState result)
         {
             result = default;
-            if (string.IsNullOrEmpty(token) || token.Length > 172) return false;
+            if (string.IsNullOrEmpty(token) || token.Length > 179) return false;
             var c = CultureInfo.InvariantCulture;
             string[] f = token.Split('|');
-            if (f.Length != 9 || f[0] != RouteId || f[1] != LayoutHash ||
+            // Routes without sky time omit the field altogether and keep their exact nine-field bytes.
+            int phase = f.Length == 10 ? 7 : 6;
+            ulong skyTicks = 0;
+            if (phase == 7 && (f[6].Length < 2 || f[6][0] != 'n' ||
+                !ulong.TryParse(f[6].Substring(1), NumberStyles.None, c, out skyTicks) ||
+                skyTicks == 0 || skyTicks >= WorldSkyClock.TicksPerLunarCycle)) return false;
+            if ((f.Length != 9 && f.Length != 10) || f[0] != RouteId || f[1] != LayoutHash ||
                 !ulong.TryParse(f[2], NumberStyles.AllowHexSpecifier, c, out ulong seed) ||
                 !ulong.TryParse(f[3], NumberStyles.None, c, out ulong tick) ||
                 !int.TryParse(f[4], NumberStyles.AllowLeadingSign, c, out int villageX) ||
                 !int.TryParse(f[5], NumberStyles.AllowLeadingSign, c, out int villageZ) ||
                 !ResourceLandExpedition.ValidVillageAnchor(villageX, villageZ) ||
-                (f[6] != "wildwood" && f[6] != "mansion") ||
-                !int.TryParse(f[7], NumberStyles.None, c, out int x) || !int.TryParse(f[8], NumberStyles.None, c, out int z)) return false;
-            bool mansion = f[6] == "mansion";
+                (f[phase] != "wildwood" && f[phase] != "mansion") ||
+                !int.TryParse(f[phase + 1], NumberStyles.None, c, out int x) || !int.TryParse(f[phase + 2], NumberStyles.None, c, out int z)) return false;
+            bool mansion = f[phase] == "mansion";
             // The token as written: a valid point, or an old Wildwood point inside the now solid house (see Resumed).
             if (!ResourceLandExpedition.TryRestorePosition(x, z, mansion, out _, out _)) return false;
-            var parsed = new ResourceLandRouteState(mansion, x, z, seed, tick, villageX, villageZ);
+            var parsed = new ResourceLandRouteState(mansion, x, z, seed, tick, villageX, villageZ, skyTicks);
             if (parsed.Token() != token) return false;
             result = parsed;
             return true;
@@ -53,7 +62,7 @@ namespace AreArpg.Core
         internal ResourceLandRouteState Resumed()
         {
             ResourceLandExpedition.TryRestorePosition(Xmm, Zmm, InMansion, out int x, out int z);
-            return new ResourceLandRouteState(InMansion, x, z, VillageSeed, ParkedTick, VillageXmm, VillageZmm);
+            return new ResourceLandRouteState(InMansion, x, z, VillageSeed, ParkedTick, VillageXmm, VillageZmm, SkyTicks);
         }
 
         internal bool Matches(ForgeVillageCheckpoint village) =>

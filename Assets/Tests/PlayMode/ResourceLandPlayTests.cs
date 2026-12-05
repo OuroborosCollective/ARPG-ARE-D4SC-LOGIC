@@ -286,6 +286,8 @@ namespace AreArpg.PlayMode.Tests
                 string atSpawn = SavedRoute(runtime, parked);
                 Assert.That(atSpawn, Does.EndWith("|wildwood|4723|299880"));
                 string checkpointBeforeWalking = PlayerPrefs.GetString(TestSlot);
+                Assert.That(RenderSettings.skybox, Is.Not.Null, "The Wildwood lies under the night sky");
+                Vector3 firstMoon = RenderSettings.skybox.GetVector("_MoonDirection");
                 ulong tick = game.CurrentTick;
                 float deadline = Time.realtimeSinceStartup + 8;
                 var scripted = typeof(ArenaRuntime).GetField("_scriptedMove", Hidden);
@@ -309,6 +311,9 @@ namespace AreArpg.PlayMode.Tests
                 for (int i = 0; i < 120 && (bool)Read(runtime, "_resourceUnsaved"); i++) yield return null;
                 Assert.IsFalse((bool)Read(runtime, "_resourceUnsaved"), "A resting hero's route is written to storage.");
                 yield return new WaitForSeconds(.25f);
+                Assert.Greater(excursion.SkyTicks, 0UL, "The same 100-ms steps move the moon while the village stays parked");
+                Assert.Greater(Vector3.Distance(firstMoon, RenderSettings.skybox.GetVector("_MoonDirection")), .0001f,
+                    "The moon visibly keeps its course in the Wildwood");
                 Assert.Greater(excursion.Xmm, 5400);
                 Assert.Greater(hero.position.x, before.x + .6f);
                 Assert.AreEqual(1.05f + excursion.Ymm * .001f, hero.position.y, .003f);

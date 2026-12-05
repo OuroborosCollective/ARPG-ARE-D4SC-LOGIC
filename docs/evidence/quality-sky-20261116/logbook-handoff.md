@@ -886,3 +886,11 @@ Owner-Dokument: Das Evidenz-Logbuch (DOCX) ist für die Runden Dauernacht, Berns
 
 Nächste Schritte laut Plan: der eigene Himmelsumlauf im Wildwald (Spielstand-Feld), die Farm-Wachen im Wildwald, das Gästebuch mit Elin, das Ossarium unter der Gruft, Rotwellen und Klippenburg mit den offenen Owner-Fragen, der Port der Regionalhöfe auf die BorderlandMaps.
 
+## Mond im Wildwald, am 5. Dezember 2026
+
+Codex-Hinweis aus #236 und Plan-Schritt „eigener Himmelsumlauf im Wildwald“. Während eines Ausflugs steht die Dorfuhr; bisher stand deshalb auch der Mond. Jetzt zählt der Ausflug seine eigene Himmelszeit, ein Takt je fester 100-ms-Schritt und nur bei aktiver Wildwald-Szene. Mond und Mondphase ziehen weiter. Die Himmelszeit wird nur an vorhandenen Speicherpunkten festgehalten, als optionales zehntes Token-Feld `|n<Ticks>` (höchstens ein Mondzyklus); Tokens ohne Himmelszeit bleiben byte-identisch. Bei der Rückkehr zeigt der Himmel wieder die geparkte Dorfzeit.
+
+Ausgeführt: Core 26.822, mit privater `Wildwood.bytes` 26.873; Kompilierreplay 6/6 ohne Fehler; Preflight 73 OK. Readback auf Code-Stand `0412bf7` (Tree `052d302`): Core und Kompilierreplay genau auf diesem Stand; ein unabhängiges Review (Spielstand, Leerlauf ohne Speichern, Überlauf, Testnamen) fand keinen Fehler. Die ergänzten PlayMode-Prüfungen sind auf diesem Code nicht ausgeführt; das bleibt ein offener Blocker für den PlayMode-Nachweis, bis die native main-Prüfung wieder läuft. Der Haupteditor führt eine eigene Umlauf-Fassung und zählt nicht als Beleg.
+
+Grenzen: Ein älterer Build kann einen Token mit Himmelszeit nicht lesen. Offen ist die Owner-Frage, ob die Dorfuhr die im Wildwald verbrachte Zeit übernehmen soll; das wäre eine Core-Regeländerung für Dorfwirtschaft und Schlafplan. Das Owner-DOCX ist nicht fortgeschrieben, der Rückschrieb wartet auf die Freigabe.
+

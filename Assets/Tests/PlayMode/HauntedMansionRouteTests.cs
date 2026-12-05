@@ -669,6 +669,37 @@ namespace AreArpg.PlayMode.Tests
             Assert.IsTrue(Gate());
             yield return WaitForZone();
             Assert.IsFalse(Place());
+
+            ulong skyBefore = Land.SkyTicks;
+            ulong phaseBefore = WorldSkyClock.CurrentPhaseTicks(game);
+            ulong moonBefore = WorldSkyClock.CurrentLunarTicks(game);
+            ulong villageBefore = game.CurrentTick;
+            ulong forgeBefore = game.Progression.Social.Forge.ProcessedTicks;
+            string savedBefore = PlayerPrefs.GetString(Slot);
+            StepLand(0, 0);
+            Assert.AreEqual(WorldSkyClock.LunarTicks(skyBefore + 1), Land.SkyTicks,
+                "One live 100-ms Wildwood step advances the sky exactly once.");
+            Assert.AreEqual(WorldSkyClock.PhaseTicks(phaseBefore + 1), WorldSkyClock.CurrentPhaseTicks(game));
+            Assert.AreEqual(WorldSkyClock.LunarTicks(moonBefore + 1), WorldSkyClock.CurrentLunarTicks(game));
+            Assert.AreEqual(villageBefore, game.CurrentTick, "The village clock stays parked.");
+            Assert.AreEqual(forgeBefore, game.Progression.Social.Forge.ProcessedTicks);
+            Assert.AreEqual(savedBefore, PlayerPrefs.GetString(Slot), "An idle sky step does not rotate saves.");
+
+            // While another loaded scene owns the view, the Wildwood's sky cannot advance.
+            var zone = SceneManager.GetActiveScene();
+            ulong pausedSky = Land.SkyTicks;
+            try
+            {
+                Assert.IsTrue(SceneManager.SetActiveScene(_village));
+                StepLand(0, 0);
+                Assert.AreEqual(pausedSky, Land.SkyTicks);
+                Assert.AreEqual(savedBefore, PlayerPrefs.GetString(Slot));
+            }
+            finally
+            {
+                SceneManager.SetActiveScene(zone);
+            }
+
             yield return WalkWildwood(false);
             StepLand(-8553, -10000); StepLand(1701, 10000);
             Assert.AreEqual(447723, Land.Xmm); Assert.AreEqual(549880, Land.Zmm);

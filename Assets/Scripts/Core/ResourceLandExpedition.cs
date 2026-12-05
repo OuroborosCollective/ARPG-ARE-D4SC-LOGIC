@@ -26,6 +26,18 @@ namespace AreArpg.Core
         public long ReturnXmm => _spawnX;
         public long ReturnZmm => _spawnZ;
         public bool InMansion { get; private set; }
+        /// <summary>Sky time of this outing, wrapped to one lunar cycle. The moon keeps moving while the village is parked.</summary>
+        public ulong SkyTicks { get; private set; }
+
+        public void AdvanceSkyTick()
+        {
+            if (_village == null) return;
+            SkyTicks = WorldSkyClock.LunarTicks(SkyTicks + 1);
+        }
+
+        // A quiet sky tick is visible immediately. The next existing save point captures it once, along with
+        // the actual route, so the primary slot and its backup are never rotated by idle frames.
+        public void RecordSkyAtCheckpoint() => Remember();
         public bool AtMansionApproach => Within(Xmm, Zmm, MansionApproachXmm, MansionApproachZmm);
         public bool CanReceiveMansionCandle => _village != null && !InMansion && AtMansionApproach &&
             !_village.Progression.MansionCandleReceived && Within(Xmm, Zmm, 446923, 550680, 1700);
@@ -232,6 +244,7 @@ namespace AreArpg.Core
                 Xmm = state.Xmm;
                 Zmm = state.Zmm;
                 InMansion = state.InMansion;
+                SkyTicks = state.SkyTicks;
             }
             else if (!CanDepart(game)) return false;
             _village = game;
@@ -244,7 +257,7 @@ namespace AreArpg.Core
         {
             if (_village != null)
                 _village.Progression.ResourceLandRoute = new ResourceLandRouteState(InMansion, (int)Xmm, (int)Zmm,
-                    _village.ResourceLandWorldSeed, _village.CurrentTick, (int)_village.PlayerXmm, (int)_village.PlayerZmm);
+                    _village.ResourceLandWorldSeed, _village.CurrentTick, (int)_village.PlayerXmm, (int)_village.PlayerZmm, SkyTicks);
         }
 
         public bool TrySetMansion(bool enter)
@@ -260,6 +273,7 @@ namespace AreArpg.Core
             if (_village == null || InMansion || !AtReturn) return false;
             _village.Progression.ResourceLandRoute = null;
             _village.ActiveResourceLand = null;
+            SkyTicks = 0;
             _village = null;
             return true;
         }
