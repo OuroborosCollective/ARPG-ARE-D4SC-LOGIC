@@ -27,9 +27,7 @@ namespace AreArpg.PlayMode.Tests
             DungeonProject();
             yield return null;
             yield return null;
-            var places = new List<(long x, long z)>();
-            if (Game.InCourt) places.Add((CourtLayout.ExitXmm, CourtLayout.ExitZmm));
-            else if (!Game.InJourney && !Game.InWoodlandRegion) places.Add((ArenaSimulation.PassageXmm, ArenaSimulation.PassageZmm));
+            var places = AuditExits();
             places.AddRange(Game.Npcs.Select(n => (n.Xmm, n.Zmm)));
             places.AddRange(Game.Monsters.Where(m => !m.IsDead).Select(m => (m.Xmm, m.Zmm)));
             places.AddRange(Game.GroundLoot.Select(l => (l.Xmm, l.Zmm)));
@@ -40,10 +38,54 @@ namespace AreArpg.PlayMode.Tests
             string path = TextureAuditScene.Write(report);
             TestContext.WriteLine("ASHEN_TEXTURE_AUDIT " + area + " " + report.Failed + "/" + report.Surfaces + " " + path);
             Assert.Greater(report.Surfaces, 0, "the area shows surfaces to judge");
+            Assert.Greater(report.RouteCells, 20, "the main route reaches the area's exits; without it every surface would count as a side way");
             if (report.Failed > 0) Assert.Fail(TextureAuditScene.Summary(report, path));
         }
 
         private void AuditTravel() => typeof(ArenaRuntime).GetMethod("AdvanceCrypt", Flags).Invoke(_runtime, null);
+
+        /// <summary>The passages the Core opens in the current area: the main route leads to them.</summary>
+        private List<(long x, long z)> AuditExits()
+        {
+            var exits = new List<(long x, long z)>();
+            int act = Game.Progression.EntryAct;
+            if (Game.InJourney)
+            {
+                var geometry = Game.JourneyGeometry;
+                exits.Add((geometry.ReturnX, geometry.ReturnZ));
+                if (Game.InJourneyCave) exits.Add((geometry.ForwardX, geometry.ForwardZ));
+                else { var route = (JourneyRouteLayout)geometry; exits.Add((route.CaveX, route.CaveZ)); }
+            }
+            else if (Game.InWoodlandRegion)
+            {
+                // Woodland passages as WoodlandPassage and JourneyPassage locate them; the bear cave's nest is its story site.
+                if (act == 8) { exits.Add((0, -48000)); exits.Add((0, 48000)); exits.Add((-36000, 0)); }
+                else exits.Add((0, -18000));
+                if (act == 9) exits.Add((0, 5000));
+                if (act == 10) exits.Add((0, 18000));
+            }
+            else if (Game.InKilnYard) exits.Add((KilnLayout.ExitXmm, KilnLayout.ExitZmm));
+            else if (Game.InCourt)
+            {
+                exits.Add((CourtLayout.ExitXmm, CourtLayout.ExitZmm));
+                exits.Add((KilnYard.SideGateXmm, KilnYard.SideGateZmm));
+            }
+            else
+            {
+                exits.Add((ArenaSimulation.PassageXmm, ArenaSimulation.PassageZmm));
+                if (act >= 3) exits.Add((0, ArenaSimulation.ReturnPassageZmm));
+                if (act == 4 && Game.Progression.Woodland.Active) exits.Add((ArenaSimulation.MillForestXmm, ArenaSimulation.MillForestZmm));
+            }
+            // Story sites the Core currently offers (main has TryGetWorldStorySite; older editors without it skip this).
+            var site = typeof(ArenaSimulation).GetMethod("TryGetWorldStorySite", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public);
+            if (site != null)
+                foreach (HungerAction action in Enum.GetValues(typeof(HungerAction)))
+                {
+                    object[] args = { action, 0L, 0L, 0 };
+                    if ((bool)site.Invoke(Game, args)) exits.Add(((long)args[1], (long)args[2]));
+                }
+            return exits;
+        }
 
         private IEnumerator ArriveAtCourt()
         {

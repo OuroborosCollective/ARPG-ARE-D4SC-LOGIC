@@ -41,10 +41,13 @@ namespace AreArpg.PlayMode.Tests
         public int Directions;
         /// <summary>Mean bend (degrees) between neighbouring faces of curved parts; large steps look faceted.</summary>
         public float FacetDegrees;
-        /// <summary>Share of the area that belongs to curved parts (faces meeting at 1°–35°, organic shapes 1°–60°), 0..1.</summary>
+        /// <summary>Share of the area that belongs to curved parts (faces meeting at 1°–44°, organic shapes 1°–60°), 0..1.</summary>
         public float CurvedShare;
         /// <summary>UV density per submesh (material slot), same unit as <see cref="UvPerMetre"/>.</summary>
         public float[] SubmeshUvPerMetre;
+        /// <summary>World positions and triangle lists, kept for the ground footprint of the renderer.</summary>
+        public Vector3[] World;
+        public List<List<int>> Faces;
         /// <summary>Area-weighted median of texels per metre for a texture of 1×1 texel: multiply by the texture size.</summary>
         public float UvPerMetre;
         public bool Readable;
@@ -63,8 +66,13 @@ namespace AreArpg.PlayMode.Tests
         public const float MainRouteMetres = 4f;
         /// <summary>Objects whose largest extent is at most this (crates, sacks, lanterns) are small things (512²).</summary>
         public const float SmallPropMetres = 1.5f;
-        /// <summary>An octave whose RMS is below this share of the whole texture's RMS carries no real detail (upscaled or blurred).</summary>
-        public const float DetailOctaveShare = 0.08f;
+        /// <summary>
+        /// An octave holding less than this share of the next coarser octave's RMS carries no real detail. Natural detail
+        /// keeps roughly equal energy per octave (ratio 0.7 to 1); an empty octave of a bilinear 2x upscale keeps about 0.47
+        /// of the octave below it, a 4x upscale 0.39 and then 0.47. Comparing neighbouring octaves (not the whole texture)
+        /// keeps atlas textures, whose islands on a dark ground dominate the overall contrast, at their true detail.
+        /// </summary>
+        public const float DetailOctaveRatio = 0.6f;
         /// <summary>
         /// Relative contrast (luminance deviation over mean) below this reads as a flat, structureless surface.
         /// Relative, so that dark dark-fantasy materials with real structure are not mistaken for flat ones.
@@ -78,8 +86,11 @@ namespace AreArpg.PlayMode.Tests
         /// Relief and colour contrast add up (root of squares) to the structure a surface shows.
         /// </summary>
         public const float ReliefLight = 1.6f;
-        /// <summary>On flat-faced shapes, bends from this angle up are intended edges (chamfers, octagonal columns), not steps of a rounding.</summary>
-        public const float FacetMaxBend = 35f;
+        /// <summary>
+        /// On flat-faced shapes, bends from this angle up are intended edges (45° chamfers, octagonal columns), not steps of a
+        /// rounding; nine to twelve sides (40° to 30°) count as a coarse rounding.
+        /// </summary>
+        public const float FacetMaxBend = 44f;
         /// <summary>Flat-face clusters smaller than this share of the area do not count as large flat faces.</summary>
         public const float PlanarClusterShare = 0.08f;
 
@@ -124,16 +135,22 @@ namespace AreArpg.PlayMode.Tests
             result.MeanLuminance = (float)mean;
             result.Contrast = (float)deviation;
             if (deviation < 1e-4) { result.EffectiveSize = 1; return result; }
+            var octaves = new List<double>();
+            var sizes = new List<int>();
             float[] level = luminance;
             int w = width, h = height;
-            while (true)
+            while (w >= 8 && h >= 8 && (w & 1) == 0 && (h & 1) == 0)
             {
-                if (w < 8 || h < 8 || (w & 1) != 0 || (h & 1) != 0) break;
                 float[] half = Halve(level, w, h);
-                if (OctaveRms(level, w, h, half) / deviation >= DetailOctaveShare) break;
+                octaves.Add(OctaveRms(level, w, h, half) / deviation);
+                sizes.Add(Mathf.RoundToInt(Mathf.Sqrt((float)w * h)));
                 level = half; w /= 2; h /= 2;
             }
-            result.EffectiveSize = Mathf.RoundToInt(Mathf.Sqrt((float)w * h));
+            if (octaves.Count == 0) { result.EffectiveSize = Mathf.RoundToInt(Mathf.Sqrt((float)width * height)); return result; }
+            // Walk down from the finest octave while it is clearly weaker than the next coarser one (or empty).
+            int k = 0;
+            while (k + 1 < octaves.Count && (octaves[k] < DetailOctaveRatio * octaves[k + 1] || octaves[k] < .01)) k++;
+            result.EffectiveSize = sizes[k];
             return result;
         }
 
@@ -184,6 +201,9 @@ namespace AreArpg.PlayMode.Tests
 
         private static readonly Dictionary<(Texture, bool, bool), TextureContent> Cache = new Dictionary<(Texture, bool, bool), TextureContent>();
 
+        /// <summary>Forget measured textures: a re-import or a failed read in an earlier audit must not carry over.</summary>
+        public static void ResetCache() => Cache.Clear();
+
         /// <summary>
         /// Read a texture back through the GPU (works for compressed, non-readable imports) and analyse it: luminance for
         /// colour textures, the slope channel (G, linear) for normal maps.
@@ -202,8 +222,10 @@ namespace AreArpg.PlayMode.Tests
                 if (luminance != null)
                 {
                     var measured = Analyse(luminance, w, h);
-                    float scale = Mathf.Sqrt((float)texture.width * texture.height / ((float)w * h));
-                    result.EffectiveSize = Mathf.RoundToInt(measured.EffectiveSize * scale);
+                    // The effective size already counts detail across the whole texture. Only when the reduced copy is
+                    // detailed to its last texel may the original carry finer detail, so only then does it count in full.
+                    int copy = Mathf.RoundToInt(Mathf.Sqrt((float)w * h));
+                    result.EffectiveSize = measured.EffectiveSize >= copy ? result.Size : measured.EffectiveSize;
                     result.Contrast = measured.Contrast;
                     result.MeanLuminance = measured.MeanLuminance;
                     result.Read = true;
@@ -300,7 +322,9 @@ namespace AreArpg.PlayMode.Tests
         public static MeshShape Measure(MeshShape shape, List<Vector3> vertices, List<Vector2> uvs, List<List<int>> triangles, Matrix4x4 matrix)
         {
             shape.Readable = true;
+            shape.Faces = triangles;
             var world = new Vector3[vertices.Count];
+            shape.World = world;
             var corner = new int[vertices.Count];
             var corners = new Dictionary<(int, int, int), int>();
             for (int i = 0; i < world.Length; i++)
@@ -348,7 +372,7 @@ namespace AreArpg.PlayMode.Tests
                         if (!edges.TryGetValue(edge, out var seen)) { edges[edge] = (normal, area, 1); continue; }
                         if (seen.faces == 1)
                         {
-                            // Between two faces of a curved surface the bend is a facet step; corners above 60° are always intended.
+                            // Between two faces of a curved surface the bend is a facet step; corners from 60° up are always intended.
                             // Weighted by the smaller face, so thin chamfers on flat walls count little and broad facets much.
                             float bend = Vector3.Angle(seen.normal, normal);
                             float weight = Mathf.Min(seen.area, area);

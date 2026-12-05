@@ -30,7 +30,7 @@ namespace AreArpg.PlayMode.Tests
     {
         public string Area, Title, Unity, Utc, BuildTarget, Note;
         public bool PrivateArt;
-        public int Surfaces, Failed, Skipped, MainFailed, SideFailed, FarFailed, Inactive;
+        public int Surfaces, Failed, Skipped, MainFailed, SideFailed, FarFailed, Inactive, RouteCells;
         public List<SurfaceFinding> Findings = new List<SurfaceFinding>();
     }
 
@@ -87,12 +87,49 @@ namespace AreArpg.PlayMode.Tests
                 foreach (var (px, pz) in places)
                 {
                     int goal = grid.Nearest((int)Math.Floor(px / 1000.0), (int)Math.Floor(pz / 1000.0), parent);
-                    for (int c = goal; c >= 0; c = parent[c]) route[c] = true;
+                    if (goal < 0) continue;
+                    var path = new List<int>();
+                    for (int c = goal; c >= 0; c = parent[c]) path.Add(c);
+                    grid.MarkPulled(path, route);
                 }
             }
             foreach (bool r in route) if (r) grid.RouteCells++;
             grid.Route = grid.Distances(route);
             return grid;
+        }
+
+        /// <summary>
+        /// Mark a breadth-first path as a player would walk it: from each corner straight on to the farthest cell still in
+        /// open view, instead of the grid's L-shaped staircase through open ground.
+        /// </summary>
+        private void MarkPulled(List<int> path, bool[] route)
+        {
+            route[path[0]] = true;
+            int anchor = 0, i = 1;
+            while (i < path.Count)
+            {
+                while (i + 1 < path.Count && Open(path[anchor], path[i + 1])) i++;
+                Line(path[anchor], path[i], route, null);
+                anchor = i;
+                i++;
+            }
+        }
+
+        private bool Open(int from, int to) => Line(from, to, null, Walk);
+
+        /// <summary>Walk the straight line between two cell centres in half-metre steps: mark it, or test that every cell is walkable.</summary>
+        private bool Line(int from, int to, bool[] mark, bool[] require)
+        {
+            float ax = from % Width + .5f, az = from / Width + .5f, bx = to % Width + .5f, bz = to / Width + .5f;
+            int steps = Mathf.Max(1, Mathf.CeilToInt(Mathf.Max(Mathf.Abs(bx - ax), Mathf.Abs(bz - az)) * 2f));
+            for (int k = 0; k <= steps; k++)
+            {
+                int x = Mathf.FloorToInt(Mathf.Lerp(ax, bx, (float)k / steps)), z = Mathf.FloorToInt(Mathf.Lerp(az, bz, (float)k / steps));
+                int i = z * Width + x;
+                if (require != null && !require[i]) return false;
+                if (mark != null) mark[i] = true;
+            }
+            return true;
         }
 
         /// <summary>Nearest walkable cell within 3 m (and reached from the arrival when <paramref name="reached"/> is given).</summary>
@@ -145,7 +182,66 @@ namespace AreArpg.PlayMode.Tests
             return d;
         }
 
-        /// <summary>Smallest distance inside the renderer's ground footprint; outside the grid counts as far.</summary>
+        /// <summary>
+        /// Smallest distance under the mesh's triangles (their edges and the cells whose centre they cover, seen from above);
+        /// meshes that could not be read fall back to the bounding box.
+        /// </summary>
+        public float Smallest(float[] field, MeshShape shape, Bounds bounds)
+        {
+            if (shape.World == null || shape.Faces == null) return Smallest(field, bounds);
+            Vector3[] world = shape.World;
+            float best = float.MaxValue;
+            foreach (List<int> list in shape.Faces)
+                for (int t = 0; t + 2 < list.Count; t += 3)
+                {
+                    int ia = list[t], ib = list[t + 1], ic = list[t + 2];
+                    if ((uint)ia >= (uint)world.Length || (uint)ib >= (uint)world.Length || (uint)ic >= (uint)world.Length) continue;
+                    Vector2 a = new Vector2(world[ia].x, world[ia].z), b = new Vector2(world[ib].x, world[ib].z), c = new Vector2(world[ic].x, world[ic].z);
+                    best = Mathf.Min(best, Mathf.Min(Edge(field, a, b), Mathf.Min(Edge(field, b, c), Edge(field, c, a))));
+                    best = Mathf.Min(best, Inside(field, a, b, c));
+                    if (best <= 0f) return 0f;
+                }
+            return best;
+        }
+
+        private float Sample(float[] field, float x, float z)
+        {
+            int cx = Mathf.FloorToInt(x) - MinX, cz = Mathf.FloorToInt(z) - MinZ;
+            return cx < 0 || cz < 0 || cx >= Width || cz >= Depth ? float.MaxValue : field[cz * Width + cx];
+        }
+
+        private float Edge(float[] field, Vector2 a, Vector2 b)
+        {
+            float best = float.MaxValue;
+            int steps = Mathf.Min(4000, Mathf.Max(1, Mathf.CeilToInt(Vector2.Distance(a, b) * 2f)));
+            for (int k = 0; k <= steps; k++)
+            {
+                Vector2 p = Vector2.Lerp(a, b, (float)k / steps);
+                best = Mathf.Min(best, Sample(field, p.x, p.y));
+            }
+            return best;
+        }
+
+        private float Inside(float[] field, Vector2 a, Vector2 b, Vector2 c)
+        {
+            float area = (b.x - a.x) * (c.y - a.y) - (c.x - a.x) * (b.y - a.y);
+            if (Mathf.Abs(area) < 1e-6f) return float.MaxValue;
+            int x0 = Mathf.Max(MinX, Mathf.FloorToInt(Mathf.Min(a.x, Mathf.Min(b.x, c.x)))), x1 = Mathf.Min(MinX + Width - 1, Mathf.FloorToInt(Mathf.Max(a.x, Mathf.Max(b.x, c.x))));
+            int z0 = Mathf.Max(MinZ, Mathf.FloorToInt(Mathf.Min(a.y, Mathf.Min(b.y, c.y)))), z1 = Mathf.Min(MinZ + Depth - 1, Mathf.FloorToInt(Mathf.Max(a.y, Mathf.Max(b.y, c.y))));
+            float best = float.MaxValue;
+            for (int z = z0; z <= z1; z++)
+                for (int x = x0; x <= x1; x++)
+                {
+                    float px = x + .5f, pz = z + .5f;
+                    float w0 = ((b.x - px) * (c.y - pz) - (c.x - px) * (b.y - pz)) / area;
+                    float w1 = ((c.x - px) * (a.y - pz) - (a.x - px) * (c.y - pz)) / area;
+                    if (w0 < 0f || w1 < 0f || w0 + w1 > 1f) continue;
+                    best = Mathf.Min(best, field[Index(x, z)]);
+                }
+            return best;
+        }
+
+        /// <summary>Smallest distance inside the renderer's bounding box on the ground; outside the grid counts as far.</summary>
         public float Smallest(float[] field, Bounds bounds)
         {
             int x0 = Mathf.Max(MinX, Mathf.FloorToInt(bounds.min.x)), x1 = Mathf.Min(MinX + Width - 1, Mathf.FloorToInt(bounds.max.x));
@@ -162,10 +258,6 @@ namespace AreArpg.PlayMode.Tests
     /// <summary>Collects every visible renderer of the running game, judges it against its tier and writes the report.</summary>
     public static class TextureAuditScene
     {
-        // Shaders that never sample their colour through a material slot: textures they read as globals.
-        private static readonly Dictionary<string, string[]> GlobalTextures = new Dictionary<string, string[]>
-        { ["ARE/World/Schneeasche"] = new[] { "_AREAshPainting" } };
-
         private static readonly HashSet<string> Auxiliary = new HashSet<string>
         {
             "_EmissionMap", "_MetallicGlossMap", "_OcclusionMap", "_ParallaxMap", "_SpecGlossMap", "_DetailMask",
@@ -190,9 +282,11 @@ namespace AreArpg.PlayMode.Tests
         /// <summary>Largest extent of one grass tuft; a larger grass object is ground, not scatter.</summary>
         public const float ScatterGrassMetres = 2.5f;
 
-        private static readonly string[] SignalNames = { "Passage", "Warning", "Marker", "Indicator", "Highlight", "Telegraph", "Selection", "Door_Seal", "Shadow_Blob", "Aim" };
+        // Glowing passage markers and other play signals; the arch and stones around a passage are architecture and stay judged.
+        private static readonly string[] SignalNames = { "ARE_World_Passage", "ARE_Return_Passage", "ARE_Kiln_Passage", "Journey_Descent_Passage",
+            "Journey_Return_Passage", "Woodland_Passage_", "Warning", "Marker", "Indicator", "Highlight", "Telegraph", "Selection", "Door_Seal", "Shadow_Blob" };
 
-        private struct Candidate { public Texture Texture; public string Property; public Vector2 Tiling; }
+        private struct Candidate { public Texture Texture; public string Property; public Vector2 Tiling; public float Metres; }
 
         public static AuditReport Audit(string area, string title, Func<long, long, bool> canStand, long playerX, long playerZ,
             IEnumerable<(long x, long z)> places)
@@ -207,6 +301,7 @@ namespace AreArpg.PlayMode.Tests
 #endif
                 Note = "Geprüft werden die beim Eintreffen aktiven Renderer; entfernungsabhängig ausgeblendete Teile fehlen."
             };
+            TextureAudit.ResetCache();
             var all = UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             var lowerLods = new HashSet<Renderer>();
             foreach (var group in UnityEngine.Object.FindObjectsByType<LODGroup>(FindObjectsSortMode.None))
@@ -235,6 +330,7 @@ namespace AreArpg.PlayMode.Tests
             float px = playerX / 1000f, pz = playerZ / 1000f;
             box = Rect.MinMaxRect(Mathf.Max(box.xMin, px - 300f), Mathf.Max(box.yMin, pz - 300f), Mathf.Min(box.xMax, px + 300f), Mathf.Min(box.yMax, pz + 300f));
             var grid = WalkGrid.Build(canStand, box, playerX, playerZ, places);
+            report.RouteCells = grid.RouteCells;
             report.Note += " Nicht geprüft, weil gerade ausgeblendet: " + report.Inactive + " Renderer. Begehbare Zellen: " + grid.WalkCells +
                 ", Hauptweg-Zellen: " + grid.RouteCells + ".";
             for (int i = 0; i < visible.Count; i++)
@@ -257,7 +353,8 @@ namespace AreArpg.PlayMode.Tests
             Bounds bounds = renderer.bounds;
             MeshShape shape = TextureAudit.Shape(mesh, renderer.transform, bounds);
             bool actor = renderer is SkinnedMeshRenderer || renderer.GetComponentInParent<Animator>() != null;
-            float reach = grid.Smallest(grid.Reach, bounds), route = grid.Smallest(grid.Route, bounds);
+            // The ground footprint of the triangles, not the bounding box: a ring of slopes around the field is far, not underfoot.
+            float reach = grid.Smallest(grid.Reach, shape, bounds), route = grid.Smallest(grid.Route, shape, bounds);
             float largest = Mathf.Max(bounds.size.x, Mathf.Max(bounds.size.y, bounds.size.z));
             SurfaceTier tier = TextureAudit.Classify(reach, route, largest, actor);
             string label = renderer.gameObject.name;
@@ -285,16 +382,17 @@ namespace AreArpg.PlayMode.Tests
                 if (scatterGrass) { finding.Skipped = "passives Streu-Asset (Grasbüschel, Owner 5.12.2026)"; continue; }
                 if (reach == float.MaxValue) { finding.Skipped = "außerhalb des Prüfbereichs (über 300 m)"; continue; }
                 if (material == null) { finding.Faults.Add("kein Material"); continue; }
-                if (material.renderQueue >= 3000 || EffectShaders.Any(s => material.shader.name.IndexOf(s, StringComparison.Ordinal) >= 0))
-                { finding.Skipped = "Effekt/transparent (" + material.shader.name + ")"; continue; }
-                if (geometry != null) finding.Faults.Add(geometry);
+                if (EffectShaders.Any(s => material.shader.name.IndexOf(s, StringComparison.Ordinal) >= 0))
+                { finding.Skipped = "Effekt (" + material.shader.name + ")"; continue; }
                 block.Clear();
                 if (renderer.HasPropertyBlock())
                 {
                     renderer.GetPropertyBlock(block, slot);
                     if (block.isEmpty) renderer.GetPropertyBlock(block);
                 }
-                JudgeTexture(material, block, shape, slot, tier, finding);
+                if (!JudgeTexture(material, block, shape, slot, tier, finding))
+                { finding.Skipped = "transparent ohne Textur (" + material.shader.name + ")"; continue; }
+                if (geometry != null) finding.Faults.Insert(0, geometry);
             }
             return findings;
         }
@@ -307,70 +405,89 @@ namespace AreArpg.PlayMode.Tests
             return filter != null ? filter.sharedMesh : null;
         }
 
-        private static void JudgeTexture(Material material, MaterialPropertyBlock block, MeshShape shape, int slot, SurfaceTier tier, SurfaceFinding finding)
+        /// <summary>
+        /// Judge every colour layer the material's shader actually samples; the surface fails when any layer fails.
+        /// Returns false when a transparent material has no colour texture (a glow or indicator, not a surface).
+        /// </summary>
+        private static bool JudgeTexture(Material material, MaterialPropertyBlock block, MeshShape shape, int slot, SurfaceTier tier, SurfaceFinding finding)
         {
             float uvPerMetre = shape.SubmeshUvPerMetre != null && slot < shape.SubmeshUvPerMetre.Length && shape.SubmeshUvPerMetre[slot] > 0f
                 ? shape.SubmeshUvPerMetre[slot] : shape.UvPerMetre;
             var candidates = new List<Candidate>();
             Texture normalMap = null;
             Shader shader = material.shader;
+            bool ground = shader.name == "ARE/World/Schneeasche";
+            float metres = 0f;
+            if (material.HasProperty("_Metres")) metres = !block.isEmpty && block.HasFloat("_Metres") ? block.GetFloat("_Metres") : material.GetFloat("_Metres");
             for (int i = 0; i < shader.GetPropertyCount(); i++)
             {
                 if (shader.GetPropertyType(i) != ShaderPropertyType.Texture || shader.GetPropertyTextureDimension(i) != TextureDimension.Tex2D) continue;
+                // Hidden slots such as URP's _MainTex alias are not sampled by the shader and may hold stale textures.
+                if ((shader.GetPropertyFlags(i) & ShaderPropertyFlags.HideInInspector) != 0) continue;
                 string name = shader.GetPropertyName(i);
                 Texture texture = !block.isEmpty && block.HasTexture(name) ? block.GetTexture(name) : material.GetTexture(name);
                 if (texture == null) continue;
                 if ((shader.GetPropertyFlags(i) & ShaderPropertyFlags.Normal) != 0 || name.IndexOf("Normal", StringComparison.OrdinalIgnoreCase) >= 0
                     || name.IndexOf("Bump", StringComparison.OrdinalIgnoreCase) >= 0 || IsNormalImport(texture))
                 {
+                    if (name == "_DetailNormalMap" || !Uses(material, "_NORMALMAP")) continue;
                     finding.NormalMap = true;
-                    if (name != "_DetailNormalMap" && (normalMap == null || texture.width * texture.height > normalMap.width * normalMap.height)) normalMap = texture;
+                    if (normalMap == null || texture.width * texture.height > normalMap.width * normalMap.height) normalMap = texture;
                     continue;
                 }
                 if (Auxiliary.Contains(name)) continue;
+                // The ash ground samples its village earth only with ARE_VILLAGE_EARTH; its mask is mapped in world metres.
+                if (ground && name == "_VillageEarth" && !material.IsKeywordEnabled("ARE_VILLAGE_EARTH")) continue;
                 Vector2 tiling = material.GetTextureScale(name);
                 if (!block.isEmpty && block.HasVector(name + "_ST")) { Vector4 st = block.GetVector(name + "_ST"); tiling = new Vector2(st.x, st.y); }
-                if (candidates.All(c => c.Texture != texture)) candidates.Add(new Candidate { Texture = texture, Property = name, Tiling = tiling });
+                if (candidates.All(c => c.Texture != texture))
+                    candidates.Add(new Candidate { Texture = texture, Property = name, Tiling = tiling, Metres = ground && name == "_Mask" ? metres : metres > 0f && !ground ? metres : 0f });
             }
-            if (GlobalTextures.TryGetValue(shader.name, out string[] globals))
-                foreach (string global in globals)
-                {
-                    Texture texture = Shader.GetGlobalTexture(global);
-                    if (texture != null && candidates.All(c => c.Texture != texture)) candidates.Add(new Candidate { Texture = texture, Property = global, Tiling = Vector2.one });
-                }
+            // The painted ash is a global texture, sampled only in the BORDERLAND_PAINT branch (neither local keyword on), 16 m per repeat.
+            if (ground && Shader.IsKeywordEnabled("ARE_BORDERLAND_PAINT") && !material.IsKeywordEnabled("ARE_VILLAGE_EARTH") && !material.IsKeywordEnabled("ARE_CLEFT_STONE"))
+            {
+                Texture painting = Shader.GetGlobalTexture("_AREAshPainting");
+                if (painting != null && candidates.All(c => c.Texture != painting))
+                    candidates.Add(new Candidate { Texture = painting, Property = "_AREAshPainting", Tiling = Vector2.one, Metres = 16f });
+            }
             if (candidates.Count == 0)
             {
+                if (material.renderQueue >= 3000) return false;
                 finding.Faults.Add("keine Textur: nur Flachfarbe (" + shader.name + ")");
-                return;
+                return true;
             }
-            float metres = 0f;
-            if (material.HasProperty("_Metres")) metres = !block.isEmpty && block.HasFloat("_Metres") ? block.GetFloat("_Metres") : material.GetFloat("_Metres");
             bool cutout = IsCutout(material);
             float tint = TintLuminance(material);
             TextureContent relief = normalMap != null ? TextureAudit.Measure(normalMap, false, true) : default;
-            if (relief.Read) finding.NormalRelief = Mathf.Round(relief.Contrast * 1000f) / 1000f;
-            // A tiled detail albedo map gives close-up structure on top of a wide base map.
+            if (relief.Read)
+            {
+                // The normal map's strength scales its relief: 0.25 shows a quarter of the slopes.
+                if (material.HasProperty("_BumpScale")) relief.Contrast *= Mathf.Abs(material.GetFloat("_BumpScale"));
+                finding.NormalRelief = Mathf.Round(relief.Contrast * 1000f) / 1000f;
+            }
+            // A tiled detail albedo map gives close-up structure on top of a wide base map, but only when the shader uses it.
             float detailDensity = 0f;
             Texture detail = material.HasProperty("_DetailAlbedoMap") ? material.GetTexture("_DetailAlbedoMap") : null;
-            if (detail != null && uvPerMetre > 0f)
+            if (detail != null && uvPerMetre > 0f && (Uses(material, "_DETAIL_MULX2") || Uses(material, "_DETAIL_SCALED")))
             {
                 Vector2 tile = material.GetTextureScale("_DetailAlbedoMap");
                 detailDensity = uvPerMetre * Mathf.Sqrt((float)detail.width * detail.height) * Mathf.Sqrt(Mathf.Abs(tile.x * tile.y));
             }
-            List<string> best = null; Candidate chosen = default; TextureContent chosenContent = default; float chosenDensity = 0;
+            List<string> worst = null; Candidate chosen = default; TextureContent chosenContent = default; float chosenDensity = 0;
             foreach (var candidate in candidates)
             {
                 TextureContent content = TextureAudit.Measure(candidate.Texture, cutout);
                 float texels = Mathf.Sqrt((float)candidate.Texture.width * candidate.Texture.height);
-                float density = metres > 0f ? texels / metres
+                float density = candidate.Metres > 0f ? texels / candidate.Metres
                     : uvPerMetre > 0f ? uvPerMetre * texels * Mathf.Sqrt(Mathf.Abs(candidate.Tiling.x * candidate.Tiling.y)) : 0f;
                 if (density > 0f) density = Mathf.Max(density, detailDensity);
                 List<string> faults = TextureAudit.TextureFaults(content, tint, density, tier, relief);
-                if (best == null || faults.Count < best.Count || (faults.Count == best.Count && content.Size > chosenContent.Size))
-                { best = faults; chosen = candidate; chosenContent = content; chosenDensity = density; }
+                string prefix = candidates.Count > 1 ? candidate.Texture.name + ": " : "";
+                foreach (string fault in faults) finding.Faults.Add(prefix + fault);
+                if (worst == null || faults.Count > worst.Count)
+                { worst = faults; chosen = candidate; chosenContent = content; chosenDensity = density; }
             }
-            finding.Faults.AddRange(best);
-            finding.Texture = chosen.Texture.name + " (" + chosen.Property + ")";
+            finding.Texture = chosen.Texture.name + " (" + chosen.Property + ")" + (candidates.Count > 1 ? " +" + (candidates.Count - 1) + " Schichten" : "");
             finding.TextureWidth = chosenContent.Width; finding.TextureHeight = chosenContent.Height;
             finding.Effective = chosenContent.EffectiveSize; finding.Contrast = Mathf.Round(TextureAudit.RelativeContrast(chosenContent) * 1000f) / 1000f;
             finding.TexelsPerMetre = Round(chosenDensity);
@@ -383,6 +500,14 @@ namespace AreArpg.PlayMode.Tests
                 finding.TextureSource = "Quelle " + sw + "x" + sh + (android.overridden ? ", Android max " + android.maxTextureSize : ", max " + importer.maxTextureSize);
             }
 #endif
+            return true;
+        }
+
+        /// <summary>A shader feature the shader declares counts only when the material enables it; undeclared ones are always on.</summary>
+        private static bool Uses(Material material, string keyword)
+        {
+            LocalKeyword local = material.shader.keywordSpace.FindKeyword(keyword);
+            return !local.isValid || material.IsKeywordEnabled(local);
         }
 
         private static bool IsCutout(Material material) =>
@@ -455,11 +580,11 @@ namespace AreArpg.PlayMode.Tests
             md.AppendLine().AppendLine("Regel (Owner, 5.12.2026): Hauptwege, Wände, nahe zentrale Objekte und Figuren ≥ 1024², Nebenwege und kleine Dinge ≥ 512², ferne Flächen ≥ 256². " +
                 "Zusätzlich: echtes Detail mindestens halbe Stufengröße, relativer Kontrast ≥ " + TextureAudit.Format(TextureAudit.MinimumContrast) + " (Farbkontrast und Normal-Map-Relief zusammen)" +
                 ", Texeldichte ≥ 128/64/32 px/m (6,5-m-Spielkamera auf dem Tab A9), keine Platzhalter-Grundkörper, Blockformen oder kantig gestuften Rundungen " +
-                "(≤ 15°/22,5°/30° je Facette; Fasen und Achtecke ab 35° gelten als gewollte Kanten). Grasbüschel sind als passive Streu-Assets ausgenommen (Owner, 5.12.2026).");
+                "(≤ 15°/22,5°/30° je Facette; Fasen und Achtecke ab 44° gelten als gewollte Kanten). Grasbüschel sind als passive Streu-Assets ausgenommen (Owner, 5.12.2026).");
             md.AppendLine().AppendLine(report.Note).AppendLine();
             md.AppendLine("**Ergebnis: " + report.Failed + " von " + report.Surfaces + " sichtbaren Flächen bestehen nicht** " +
                 "(Hauptweg/nah " + report.MainFailed + " · Nebenweg/klein " + report.SideFailed + " · Ferne " + report.FarFailed + "); " +
-                report.Skipped + " nicht bewertet (Effekte, Signale, Grasbüschel).").AppendLine();
+                report.Skipped + " nicht bewertet (Effekte, Signale, Grasbüschel, transparente Flächen ohne Textur).").AppendLine();
             foreach (SurfaceTier tier in new[] { SurfaceTier.Main, SurfaceTier.Side, SurfaceTier.Far })
             {
                 var rows = Rows(report.Findings.Where(f => f.Failed && f.Tier == tier));

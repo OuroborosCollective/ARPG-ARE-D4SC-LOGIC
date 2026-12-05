@@ -76,6 +76,37 @@ namespace AreArpg.PlayMode.Tests
         }
 
         [Test]
+        public void FourTimesUpscaledTextureReadsAsItsTrueSize()
+        {
+            float[] image = PinkNoise(128, 14);
+            for (int size = 128; size < 512; size *= 2) image = TextureAudit.Double(image, size, size);
+            Assert.LessOrEqual(TextureAudit.Analyse(image, 512, 512).EffectiveSize, 128, "128 px of detail stored at 512 px");
+        }
+
+        [Test]
+        public void AtlasIslandsOnADarkGroundKeepTheirDetail()
+        {
+            // Prop atlases: detailed islands on black padding. The island-to-ground contrast must not hide the detail inside.
+            var atlas = new float[256 * 256];
+            float[] detail = PinkNoise(256, 19, .1f);
+            for (int y = 0; y < 256; y++)
+                for (int x = 0; x < 256; x++)
+                    if ((x % 128) is > 16 and < 112 && (y % 128) is > 16 and < 112) atlas[y * 256 + x] = detail[y * 256 + x];
+            Assert.GreaterOrEqual(TextureAudit.Analyse(atlas, 256, 256).EffectiveSize, 256);
+        }
+
+        [Test]
+        public void ReducedReadbackDoesNotInflateTheDetail()
+        {
+            // A 2048 texture is analysed at 1024; detail found below that size must not be doubled again.
+            float[] image = PinkNoise(256, 15);
+            for (int size = 256; size < 2048; size *= 2) image = TextureAudit.Double(image, size, size);
+            TextureContent content = TextureAudit.Measure(Texture(image, 2048));
+            Assert.AreEqual(2048, content.Width);
+            Assert.LessOrEqual(content.EffectiveSize, 256);
+        }
+
+        [Test]
         public void FlatAndQuietTexturesAreStructureless()
         {
             var flat = TextureAudit.Analyse(Enumerable.Repeat(.4f, 64 * 64).ToArray(), 64, 64);
@@ -257,6 +288,8 @@ namespace AreArpg.PlayMode.Tests
             Assert.IsNull(TextureAudit.GeometryFault(ShapeOf(Column(48)), SurfaceTier.Main), "48 sides step 7.5°");
             Assert.IsNull(TextureAudit.GeometryFault(ShapeOf(Column(16)), SurfaceTier.Side), "16 sides (22.5°) are enough for a side object");
             Assert.IsNull(TextureAudit.GeometryFault(ShapeOf(Column(8)), SurfaceTier.Main), "an octagonal column is a real form, its 45° edges are intended");
+            Assert.That(TextureAudit.GeometryFault(ShapeOf(Column(10)), SurfaceTier.Far), Does.StartWith("Low Poly: Rundungen"),
+                "ten sides (36°) are a coarse rounding, not an intended edge");
             var (lumpV, lumpT) = Icosphere(0, .5f);
             var lump = ShapeOf(Authored("AuditLump", lumpV, lumpT));
             lump.FacetDegrees = 0f; lump.CurvedShare = 0f; // a lump without measurable rounding still fails on its few triangles
@@ -284,6 +317,22 @@ namespace AreArpg.PlayMode.Tests
         }
 
         [Test]
+        public void NonReadableMeshesAreReadFromTheGpu()
+        {
+            var (v, t) = Icosphere(2, .5f);
+            GameObject readable = Authored("AuditGpuRock", v, t);
+            MeshShape cpu = ShapeOf(readable);
+            GameObject locked = Authored("AuditGpuRockLocked", v, t);
+            Mesh mesh = locked.GetComponent<MeshFilter>().sharedMesh;
+            mesh.UploadMeshData(true);
+            Assert.IsFalse(mesh.isReadable);
+            MeshShape gpu = ShapeOf(locked);
+            Assert.IsTrue(gpu.Readable, "read back from the vertex and index buffers");
+            Assert.AreEqual(cpu.WorldArea, gpu.WorldArea, cpu.WorldArea * .001f);
+            Assert.AreEqual(cpu.FacetDegrees, gpu.FacetDegrees, .01f);
+        }
+
+        [Test]
         public void TexelDensityComesFromUvsAndTiling()
         {
             MeshShape plane = ShapeOf(Primitive(PrimitiveType.Plane, Vector3.one)); // 10 m, UV 0..1
@@ -307,6 +356,37 @@ namespace AreArpg.PlayMode.Tests
         /// <summary>Corridor from the arrival north to a passage, with a side room off to the east.</summary>
         private static bool Corridor(long x, long z) =>
             (x >= -2000 && x <= 2000 && z >= 0 && z <= 30000) || (x >= 2000 && x <= 10000 && z >= 10000 && z <= 14000);
+
+        [Test]
+        public void MainRouteCrossesOpenGroundInAStraightLine()
+        {
+            // Open field: the grid search would walk an L (east, then north); a player walks straight.
+            var grid = WalkGrid.Build((x, z) => true, Rect.MinMaxRect(-5f, -5f, 45f, 65f), 500, 500, new[] { (20500L, 40500L) });
+            Assert.LessOrEqual(grid.Smallest(grid.Route, new Bounds(new Vector3(10.5f, 0f, 20.5f), Vector3.one * .2f)), 1f, "the straight line is the route");
+            Assert.Greater(grid.Smallest(grid.Route, new Bounds(new Vector3(20.5f, 0f, .5f), Vector3.one * .2f)), TextureAudit.MainRouteMetres, "the L corner is not");
+        }
+
+        [Test]
+        public void RingAroundTheFieldIsFarDespiteItsBoundingBox()
+        {
+            // A ring of slopes 30 to 60 m out encloses the 20 m field: its bounding box covers the field, its triangles do not.
+            var vertices = new List<Vector3>(); var triangles = new List<int>();
+            for (int i = 0; i < 32; i++)
+            {
+                float a = 2f * Mathf.PI * i / 32;
+                vertices.Add(new Vector3(Mathf.Cos(a) * 30f, 0f, Mathf.Sin(a) * 30f)); vertices.Add(new Vector3(Mathf.Cos(a) * 60f, 8f, Mathf.Sin(a) * 60f));
+            }
+            for (int i = 0; i < 32; i++)
+            {
+                int a = 2 * i, b = 2 * ((i + 1) % 32);
+                triangles.AddRange(new[] { a, a + 1, b, b, a + 1, b + 1 });
+            }
+            GameObject ring = Authored("AuditOuterSlope", vertices.ToArray(), triangles.ToArray());
+            ring.GetComponent<Renderer>().sharedMaterial = Floor(null, Vector2.one).GetComponent<Renderer>().sharedMaterial;
+            var grid = WalkGrid.Build((x, z) => System.Math.Abs(x) <= 10000 && System.Math.Abs(z) <= 10000, Rect.MinMaxRect(-70f, -70f, 70f, 70f), 0, 0, new[] { (0L, 9000L) });
+            var finding = TextureAuditScene.Judge(ring.GetComponent<Renderer>(), grid).Single();
+            Assert.AreEqual(SurfaceTier.Far, finding.Tier, "reach " + finding.Reach);
+        }
 
         [Test]
         public void MainRouteRunsFromTheArrivalToThePlacesThatMatter()
@@ -345,6 +425,48 @@ namespace AreArpg.PlayMode.Tests
             GameObject verge = Floor(null, Vector2.one);
             verge.name = "Grass verge";
             Assert.IsTrue(TextureAuditScene.Judge(verge.GetComponent<Renderer>(), grid).Single().Failed, "a grass ground strip is ground, not a tuft");
+        }
+
+        [Test]
+        public void PassageGlowIsASignalButItsArchIsArchitecture()
+        {
+            var grid = WalkGrid.Build((x, z) => true, Rect.MinMaxRect(-10f, -10f, 10f, 10f), 0, 0, new[] { (0L, 4000L) });
+            GameObject glow = Primitive(PrimitiveType.Cylinder, new Vector3(3f, .05f, 3f)); glow.name = "ARE_World_Passage";
+            Assert.IsTrue(TextureAuditScene.Judge(glow.GetComponent<Renderer>(), grid).All(f => f.Skipped != null));
+            GameObject arch = Primitive(PrimitiveType.Cube, new Vector3(3f, .6f, .6f)); arch.name = "Passage_Arch";
+            Assert.That(TextureAuditScene.Judge(arch.GetComponent<Renderer>(), grid).Single().Faults, Has.Some.StartsWith("Low Poly: Platzhalter-Würfel"));
+        }
+
+        [Test]
+        public void NormalMapStrengthAndKeywordDecideItsRelief()
+        {
+            var grid = WalkGrid.Build((x, z) => true, Rect.MinMaxRect(-10f, -10f, 10f, 10f), 0, 0, new[] { (0L, 4000L) });
+            Texture2D quiet = Texture(PinkNoise(1024, 16, .01f), 1024);
+            Texture2D bumps = Texture(PinkNoise(256, 17, .1f), 256);
+            GameObject floor = Floor(quiet, new Vector2(4f, 4f));
+            Material material = floor.GetComponent<Renderer>().sharedMaterial;
+            material.SetTexture("_BumpMap", bumps);
+            Assert.That(TextureAuditScene.Judge(floor.GetComponent<Renderer>(), grid).Single().Faults, Has.Some.StartsWith("strukturlos"),
+                "without _NORMALMAP the shader ignores the normal map");
+            material.EnableKeyword("_NORMALMAP");
+            material.SetFloat("_BumpScale", 1f);
+            Assert.IsFalse(TextureAuditScene.Judge(floor.GetComponent<Renderer>(), grid).Single().Faults.Any(f => f.StartsWith("strukturlos")), "full relief");
+            material.SetFloat("_BumpScale", .2f);
+            Assert.That(TextureAuditScene.Judge(floor.GetComponent<Renderer>(), grid).Single().Faults, Has.Some.StartsWith("strukturlos"), "a fifth of the relief");
+        }
+
+        [Test]
+        public void TransparentSurfacesCountOnlyWithATexture()
+        {
+            var grid = WalkGrid.Build((x, z) => true, Rect.MinMaxRect(-10f, -10f, 10f, 10f), 0, 0, new[] { (0L, 4000L) });
+            GameObject glow = Floor(null, Vector2.one);
+            glow.GetComponent<Renderer>().sharedMaterial.renderQueue = 3000;
+            Assert.IsNotNull(TextureAuditScene.Judge(glow.GetComponent<Renderer>(), grid).Single().Skipped, "a flat transparent glow is no surface");
+            GameObject blend = Floor(Texture(PinkNoise(512, 18), 512), Vector2.one);
+            blend.GetComponent<Renderer>().sharedMaterial.renderQueue = 3000;
+            var finding = TextureAuditScene.Judge(blend.GetComponent<Renderer>(), grid).Single();
+            Assert.IsNull(finding.Skipped, "a textured blended ground is judged");
+            Assert.That(finding.Faults, Has.Some.StartsWith("Textur zu klein"));
         }
 
         [Test]
