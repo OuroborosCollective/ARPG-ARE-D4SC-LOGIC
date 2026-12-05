@@ -3,8 +3,12 @@ namespace AreArpg.Core
     public sealed partial class ArenaSimulation
     {
         public bool InDungeon { get { return Progression.Dungeon.Active && (Progression.EntryAct==6 || Progression.EntryAct==7); } }
-        public bool DungeonForwardOpen { get { return InDungeon && Progression.Dungeon.Depth<3 &&
-            Progression.Dungeon.Current.Cleared && (Progression.Dungeon.Depth==1 || Progression.Rattler.Active); } }
+        public bool DungeonForwardOpen { get { var d=Progression.Dungeon; return InDungeon && d.Current.Cleared &&
+            ((d.Depth<3 && (d.Depth==1 || Progression.Rattler.Active)) ||
+             // Bonus floor (#188): after the Rattler a further descent leads to the fourth floor.
+             (d.Depth==3 && d.BonusFloor && Progression.Rattler.Creature.IsDead)); } }
+        /// <summary>The fourth, bonus floor of a room-network run (#188), held by the ember warden.</summary>
+        public bool InBonusFloor { get { return InDungeon && Progression.Dungeon.Depth==4; } }
 
         private SocialResult ActOnDungeon(HungerAction action)
         {
@@ -21,6 +25,17 @@ namespace AreArpg.Core
                 var r=ActOnInvestigation(action==HungerAction.OpenDungeonSeal ? HungerAction.OpenSeal : HungerAction.BreakSeal);
                 if(r.Accepted) { Progression.Dungeon.Begin(_rng.Next64()); SaveInvestigationPlayer(); }
                 return r;
+            }
+            if(action==HungerAction.InspectEmberPedestal)
+            {
+                // Bonus floor (#188): the pedestal with its eight-edged socket and the confirmed last line of its rhyme.
+                var read=new SocialResult { Text="Gehe nahe an den Sockel im Nordsaal." };
+                if(!InBonusFloor || GameOver) return read;
+                var floor=Progression.Dungeon.Current;
+                if(!floor.Layout.HasPedestal || DistanceSquared(PlayerXmm,PlayerZmm,CryptDungeonLayout.PedestalXmm,CryptDungeonLayout.PedestalZmm)>FixedMath.Square(NpcInteractionRadiusMm)) return read;
+                floor.PedestalSeen=true; SaveDungeonPlayer();
+                read.Accepted=true; read.Text="Ein Sockel mit achtkantigem Einlass. Die Inschrift endet: \"Denn einst waren es vier.\"";
+                return read;
             }
             var result=new SocialResult { Text="Gehe nahe an eine noch geschlossene Truhe." };
             if(!InDungeon || GameOver) return result;
@@ -82,6 +97,17 @@ namespace AreArpg.Core
             get
             {
                 var d=Progression.Dungeon;
+                if(d.Depth==4)
+                {
+                    var warden=Monsters.Find(m=>m.Kind==3);
+                    if(!d.Current.Cleared && d.Current.Layout.HasKey && !d.Current.KeyTaken)
+                        return "Ebene IV, verborgen: Der Nordsaal mit dem Glutwaechter ist verriegelt. Finde den Schluessel in der Schuetzenkammer.";
+                    if(warden!=null && !warden.IsDead) return "Ebene IV, verborgen: Besiege den Glutwaechter im Nordsaal.";
+                    if(!d.Current.PedestalSeen) return "Ebene IV, verborgen: Der Glutwaechter ist besiegt. Untersuche seinen Sockel im Nordsaal.";
+                    return LootOnGround ? "Sichere die gefallene Beute, bevor du die Ebene verlaesst." : "Die verborgene Ebene ist bezwungen. Im Sueden liegt dein Rueckweg.";
+                }
+                if(d.Depth==3 && d.BonusFloor && DungeonForwardOpen && !LootOnGround && Progression.Rattler.BrandExamined)
+                    return "Der Rattler ist besiegt. Im Norden fuehrt ein verborgener Abstieg in eine vierte Ebene; im Sueden liegt dein Rueckweg.";
                 if(d.Depth==3 && !Progression.Rattler.Creature.IsDead && d.Current.Layout.HasKey && !d.Current.KeyTaken && !d.Current.Cleared)
                     return "Ebene III: Der Nordsaal mit dem MaulwurfRattler ist verriegelt. Finde den Schluessel in der Schuetzenkammer.";
                 if(d.Depth==3) return !Progression.Rattler.Creature.IsDead ? "Ebene III: Erkunde die Kammern und besiege den MaulwurfRattler im Nordsaal." :

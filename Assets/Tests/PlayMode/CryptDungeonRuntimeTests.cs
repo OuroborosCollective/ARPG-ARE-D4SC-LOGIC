@@ -94,7 +94,7 @@ namespace AreArpg.PlayMode.Tests
                 Assert.Greater(floors,40);
                 Assert.IsNull(Find("ARE_Outdoor_Backdrop"));
                 Assert.IsNotNull(Find("ARE_Return_Passage"));
-                Assert.AreEqual(depth<3,Find("ARE_World_Passage")!=null);
+                Assert.AreEqual(depth<3 || (depth==3 && Game.Progression.Dungeon.BonusFloor),Find("ARE_World_Passage")!=null);
                 DungeonProject(); yield return DungeonOverview("dungeon-run1-floor"+depth+".png");
                 if(depth==1) { Camera.main.GetComponent<ArenaCameraRig>().SnapToTarget(); yield return Capture("dungeon-run1-entry-gameplay.png"); }
                 if(map.Revision==2) Assert.IsTrue(Find("Dungeon_Room_Gate").activeSelf,"Closed gate to the north hall is shown (#223)");

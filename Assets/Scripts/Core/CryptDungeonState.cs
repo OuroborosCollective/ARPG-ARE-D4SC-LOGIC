@@ -16,6 +16,8 @@ namespace AreArpg.Core
         public bool KeyTaken { get; internal set; }
         /// <summary>Room network (revision 2): the shrine of this floor has healed once.</summary>
         public bool ShrineUsed { get; internal set; }
+        /// <summary>Bonus floor (#188): the ember warden's pedestal has been read.</summary>
+        public bool PedestalSeen { get; internal set; }
         internal CryptDungeonFloor(int depth, ulong seed, int revision = 1)
         { Layout=CryptDungeonLayout.Create(seed,depth,revision); Monsters = Enumerable.Range(0,Layout.MonsterCount).Select(Layout.Monster).ToArray(); RefreshGate(); }
         public bool Cleared { get { return Monsters.All(m => m.IsDead); } }
@@ -35,13 +37,29 @@ namespace AreArpg.Core
         public bool NeedsNewRun { get; internal set; }
         /// <summary>1: the fixed rooms of the first crypt (saves before issue #223). 2: the room network of new runs.</summary>
         public int LayoutRevision { get; private set; } = 1;
+        /// <summary>
+        /// Bonus floor (#188, owner decision of 5 December 2026): a room-network run has a fourth floor with the ember
+        /// warden with BonusChancePercent, and surely after BonusGuaranteeRuns runs without one. Decided when the run is
+        /// laid, bound to its seed and saved; never rolled again on load.
+        /// </summary>
+        public bool BonusFloor { get; private set; }
+        /// <summary>Room-network runs in a row without a bonus floor, up to BonusGuaranteeRuns.</summary>
+        public int RunsWithoutBonus { get; private set; }
+        public const int BonusChancePercent = 12, BonusGuaranteeRuns = 8;
+        public int FloorCount { get { return BonusFloor ? 4 : 3; } }
         private CryptDungeonFloor[] _floors;
-        public CryptDungeonState(ulong seed=0, int layoutRevision=1) { Seed=seed; LayoutRevision=layoutRevision; BuildFloors(); }
-        private void BuildFloors() { _floors=Enumerable.Range(1,3).Select(d=>new CryptDungeonFloor(d,Seed,LayoutRevision)).ToArray(); }
-        internal void Begin(ulong seed) { Active=true; Seed=seed; LayoutRevision=2; BuildFloors(); }
+        public CryptDungeonState(ulong seed=0, int layoutRevision=1, bool bonusFloor=false) { Seed=seed; LayoutRevision=layoutRevision; BonusFloor=bonusFloor; BuildFloors(); }
+        private void BuildFloors() { _floors=Enumerable.Range(1,FloorCount).Select(d=>new CryptDungeonFloor(d,Seed,LayoutRevision)).ToArray(); }
+        internal void Begin(ulong seed) { Active=true; Seed=seed; LayoutRevision=2; DecideBonus(); BuildFloors(); }
         internal void NextRun()
         {
-            Seed=new DeterministicRng(Seed).Next64(); Run++; Depth=UnlockedDepth=1; Tick=0; NeedsNewRun=false; LayoutRevision=2; BuildFloors();
+            Seed=new DeterministicRng(Seed).Next64(); Run++; Depth=UnlockedDepth=1; Tick=0; NeedsNewRun=false; LayoutRevision=2; DecideBonus(); BuildFloors();
+        }
+        private void DecideBonus()
+        {
+            var roll=new DeterministicRng(Seed ^ 0xB0D0F1009E3779B9UL);
+            bool bonus=RunsWithoutBonus>=BonusGuaranteeRuns || roll.Next64()%100UL<(ulong)BonusChancePercent;
+            BonusFloor=bonus; RunsWithoutBonus=bonus?0:RunsWithoutBonus+1;
         }
         public CryptDungeonFloor Floor(int depth) { return _floors[depth-1]; }
         public CryptDungeonFloor Current { get { return Floor(Depth); } }
@@ -53,10 +71,11 @@ namespace AreArpg.Core
             {
                 string monsters = string.Join("/", floor.Monsters.Select(m => Numbers(m.Xmm,m.Zmm,m.Health,m.SavedCooldown,m.LootGranted?1:0)));
                 string loot = string.Join("/", floor.Loot.Select(l => Numbers(l.Id,l.Xmm,l.Zmm,l.WeaponBonus) + "," + (l.Item == null ? "-" : l.Item.Token())));
-                string flags = LayoutRevision==2 ? "~"+(floor.KeyTaken?"1":"0")+(floor.ShrineUsed?"1":"0") : "";
+                string flags = LayoutRevision==2 ? "~"+(floor.KeyTaken?"1":"0")+(floor.ShrineUsed?"1":"0")+(floor.PedestalSeen?"1":"0") : "";
                 floors.Add(floor.OpenChests.ToString(CultureInfo.InvariantCulture)+"~"+monsters+"~"+loot+flags);
             }
-            return (LayoutRevision==2?"3;":"2;")+Depth+";"+UnlockedDepth+";"+Tick.ToString(CultureInfo.InvariantCulture)+";"+Seed.ToString(CultureInfo.InvariantCulture)+";"+Run.ToString(CultureInfo.InvariantCulture)+";"+(NeedsNewRun?"1":"0")+";"+string.Join("^",floors);
+            return (LayoutRevision==2?"4;":"2;")+Depth+";"+UnlockedDepth+";"+Tick.ToString(CultureInfo.InvariantCulture)+";"+Seed.ToString(CultureInfo.InvariantCulture)+";"+Run.ToString(CultureInfo.InvariantCulture)+";"+(NeedsNewRun?"1":"0")+";"+string.Join("^",floors)+
+                (LayoutRevision==2 ? ";"+(BonusFloor?"1":"0")+";"+RunsWithoutBonus.ToString(CultureInfo.InvariantCulture) : "");
         }
         private static string Numbers(params long[] values)
         { return string.Join(",", values.Select(n => n.ToString(CultureInfo.InvariantCulture))); }
@@ -68,14 +87,21 @@ namespace AreArpg.Core
         internal static bool TryRead(string token, int act, out CryptDungeonState result)
         {
             result=null; var p=token.Split(';');
-            if(p.Length!=8 || (p[0]!="2" && p[0]!="3") || !Number(p[1],1,3,out var depth) || !Number(p[2],depth,3,out var unlocked) ||
+            // 2: fixed first crypt. 3: room network (#223). 4: room network with the bonus-floor decision (#188).
+            bool v4=p[0]=="4", hasBonus=v4 && p.Length==10 && p[8]=="1";
+            int deepest=hasBonus?4:3;
+            if(p.Length!=(v4?10:8) || (p[0]!="2" && p[0]!="3" && !v4) || !Number(p[1],1,deepest,out var depth) || !Number(p[2],depth,deepest,out var unlocked) ||
                 !Unsigned(p[3],out var tick) || !Unsigned(p[4],out var seed) ||
                 !BigInteger.TryParse(p[5],NumberStyles.None,CultureInfo.InvariantCulture,out var run) || run<1 || run.ToString(CultureInfo.InvariantCulture)!=p[5] ||
                 (p[6]!="0" && p[6]!="1") || ((act==6 || act==7) && p[6]!="0") || (act==7 && depth!=3) || (act==6 && depth==3)) return false;
-            int revision=p[0]=="3"?2:1;
-            var r=new CryptDungeonState(seed,revision) { Active=true,Depth=(int)depth,UnlockedDepth=(int)unlocked,Tick=tick,Run=run,NeedsNewRun=p[6]=="1" };
-            var floors=p[7].Split('^'); if(floors.Length!=3) return false;
-            for(int d=1;d<=3;d++)
+            int revision=p[0]=="2"?1:2;
+            long withoutBonus=0;
+            // Version 4 carries the bonus decision: a bonus run resets the count, a run without one counts 1..8.
+            if(v4 && ((p[8]!="0" && p[8]!="1") || !Number(p[9],0,BonusGuaranteeRuns,out withoutBonus) || (hasBonus ? withoutBonus!=0 : withoutBonus==0))) return false;
+            var r=new CryptDungeonState(seed,revision,hasBonus) { Active=true,Depth=(int)depth,UnlockedDepth=(int)unlocked,Tick=tick,Run=run,NeedsNewRun=p[6]=="1",RunsWithoutBonus=(int)withoutBonus };
+            var floors=p[7].Split('^'); if(floors.Length!=r.FloorCount) return false;
+            int flagLength=v4?3:2;
+            for(int d=1;d<=r.FloorCount;d++)
             {
                 var f=floors[d-1].Split('~'); var floor=r.Floor(d);
                 if(f.Length!=(revision==2?4:3) || !Number(f[0],0,3,out var chests) || (chests & ~floor.Layout.ChestMask)!=0) return false;
@@ -83,9 +109,10 @@ namespace AreArpg.Core
                 if(revision==2)
                 {
                     // Key and shrine of the room network; read first, so the gate is open for creatures saved inside it.
-                    if(f[3].Length!=2 || (f[3][0]!='0' && f[3][0]!='1') || (f[3][1]!='0' && f[3][1]!='1') ||
-                        (!floor.Layout.HasShrine && f[3][1]=='1') || (d>unlocked && f[3]!="00")) return false;
-                    floor.KeyTaken=f[3][0]=='1'; floor.ShrineUsed=f[3][1]=='1';
+                    if(f[3].Length!=flagLength || f[3].Any(c=>c!='0' && c!='1') ||
+                        (!floor.Layout.HasShrine && f[3][1]=='1') || (v4 && !floor.Layout.HasPedestal && f[3][2]=='1') ||
+                        (d>unlocked && f[3]!=new string('0',flagLength))) return false;
+                    floor.KeyTaken=f[3][0]=='1'; floor.ShrineUsed=f[3][1]=='1'; floor.PedestalSeen=v4 && f[3][2]=='1';
                     floor.Layout.GateOpen=true;
                 }
                 var ms=f[1].Split('/'); if(ms.Length!=floor.Monsters.Length) return false;

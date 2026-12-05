@@ -877,7 +877,8 @@ namespace AreArpg.Core
                     continue;
                 }
                 long distance2 = DistanceSquared(enemy.Xmm, enemy.Zmm, PlayerXmm, PlayerZmm);
-                bool emberWarden = ChapterId == 2 && enemy.Kind == 3;
+                // The ember warden of chapter 2, and the one holding the bonus floor of the crypt (#188).
+                bool emberWarden = (ChapterId == 2 || InBonusFloor) && enemy.Kind == 3;
                 if (emberWarden && enemy.BossWindupTicks > 0)
                 {
                     // A committed pulse resolves after eight ticks even if its target has left aggro range.
@@ -954,7 +955,7 @@ namespace AreArpg.Core
         /// </summary>
         public bool PulseAnnounced(MonsterState enemy)
         {
-            return ChapterId == 2 && enemy.Kind == 3 && !enemy.IsDead && enemy.BossWindupTicks > 0 &&
+            return (ChapterId == 2 || InBonusFloor) && enemy.Kind == 3 && !enemy.IsDead && enemy.BossWindupTicks > 0 &&
                 (!CombatV2 || enemy.PulseWindup);
         }
         /// <summary>
