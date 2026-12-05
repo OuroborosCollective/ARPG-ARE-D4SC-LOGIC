@@ -61,7 +61,7 @@ namespace AreArpg.PlayMode.Tests
             TextureContent content = TextureAudit.Analyse(PinkNoise(256, 1), 256, 256);
             Assert.AreEqual(256, content.EffectiveSize);
             Assert.AreEqual(.12f, content.Contrast, .01f);
-            Assert.IsEmpty(TextureAudit.TextureFaults(content, 1f, 0f, SurfaceTier.Far));
+            Assert.IsEmpty(TextureAudit.TextureFaults(content, 1f, -1f, SurfaceTier.Far));
         }
 
         [Test]
@@ -72,7 +72,7 @@ namespace AreArpg.PlayMode.Tests
             while (size < 256) { small = TextureAudit.Double(small, size, size); size *= 2; }
             TextureContent content = TextureAudit.Analyse(small, 256, 256);
             Assert.LessOrEqual(content.EffectiveSize, 64, "a 32 px texture blown up to 256 px only carries 32 px of detail");
-            Assert.That(TextureAudit.TextureFaults(content, 1f, 0f, SurfaceTier.Far), Has.Some.StartsWith("verwaschen"));
+            Assert.That(TextureAudit.TextureFaults(content, 1f, -1f, SurfaceTier.Far), Has.Some.StartsWith("verwaschen"));
         }
 
         [Test]
@@ -107,38 +107,138 @@ namespace AreArpg.PlayMode.Tests
         }
 
         [Test]
+        public void OddSizedSmoothTexturesAreMeasuredNotWaivedThrough()
+        {
+            // 513 px cannot be halved; it must still be measured, not credited with full detail.
+            var ramp = new float[513 * 513];
+            for (int y = 0; y < 513; y++) for (int x = 0; x < 513; x++) ramp[y * 513 + x] = .3f + .4f * x / 512f;
+            TextureContent content = TextureAudit.Analyse(ramp, 513, 513);
+            Assert.Less(content.EffectiveSize, 256);
+            Assert.That(TextureAudit.TextureFaults(content, 1f, -1f, SurfaceTier.Side), Has.Some.StartsWith("verwaschen"));
+        }
+
+        [Test]
+        public void MeasuredZeroDensityIsStretchedNotUnknown()
+        {
+            TextureContent sharp = TextureAudit.Analyse(PinkNoise(256, 20), 256, 256);
+            sharp.Width = sharp.Height = 1024; sharp.EffectiveSize = 1024;
+            Assert.That(TextureAudit.TextureFaults(sharp, 1f, 0f, SurfaceTier.Main), Has.Some.StartsWith("gestreckt: 0 px/m"));
+            Assert.IsEmpty(TextureAudit.TextureFaults(sharp, 1f, -1f, SurfaceTier.Main), "no UVs: the density stays unknown");
+            var grid = WalkGrid.Build((x, z) => true, Rect.MinMaxRect(-10f, -10f, 10f, 10f), 0, 0, new[] { (0L, 4000L) });
+            var finding = TextureAuditScene.Judge(Floor(Texture(PinkNoise(1024, 21), 1024), new Vector2(0f, 4f)).GetComponent<Renderer>(), grid).Single();
+            Assert.That(finding.Faults, Has.Some.StartsWith("gestreckt: 0 px/m"), "tiling (0, 4) collapses one axis");
+        }
+
+        [Test]
+        public void PropertyBlockTintCounts()
+        {
+            var grid = WalkGrid.Build((x, z) => true, Rect.MinMaxRect(-10f, -10f, 10f, 10f), 0, 0, new[] { (0L, 4000L) });
+            GameObject floor = Floor(Texture(PinkNoise(1024, 22), 1024), new Vector2(4f, 4f));
+            Assert.IsEmpty(TextureAuditScene.Judge(floor.GetComponent<Renderer>(), grid).Single().Faults);
+            var block = new MaterialPropertyBlock();
+            block.SetColor("_BaseColor", new Color(.02f, .02f, .02f));
+            floor.GetComponent<Renderer>().SetPropertyBlock(block);
+            Assert.That(TextureAuditScene.Judge(floor.GetComponent<Renderer>(), grid).Single().Faults, Has.Some.StartsWith("strukturlos: zu dunkel"));
+        }
+
+        [Test]
+        public void ExitsOutOfReachAreReported()
+        {
+            var grid = WalkGrid.Build(Corridor, Rect.MinMaxRect(-20f, -5f, 40f, 35f), 0, 1000, new[] { (0L, 29000L), (30000L, 30000L) });
+            Assert.AreEqual(1, grid.ResolvedExits.Count);
+            CollectionAssert.AreEqual(new[] { (30000L, 30000L) }, grid.UnresolvedExits, "an exit inside rock is listed, not dropped");
+        }
+
+        [Test]
+        public void RouteShortcutsTestEveryCrossedCell()
+        {
+            // From (0,2) to (1,0) the line clips cell (0,1); a half-metre sampler steps over it.
+            CollectionAssert.Contains(WalkGrid.Crossed(0, 2, 1, 0), (0, 1));
+            CollectionAssert.Contains(WalkGrid.Crossed(0, 0, 2, 2), (1, 0), "through a corner both side cells count");
+            CollectionAssert.AreEquivalent(new[] { (0, 0), (1, 0), (2, 0), (3, 0) }, WalkGrid.Crossed(0, 0, 3, 0));
+        }
+
+        // The next four cases come from CodeRabbit's review of PR #230, adapted to this audit's API.
+        [Test]
+        public void CollapsedSubmeshUvsDoNotBorrowDensityFromOtherSlots()
+        {
+            var grid = WalkGrid.Build((x, z) => true, Rect.MinMaxRect(-10f, -10f, 10f, 10f), 0, 0, new[] { (0L, 4000L) });
+            var obj = Authored("AuditTwoSlots", new[] { Vector3.zero, Vector3.forward, Vector3.right, new Vector3(4f, 0f, 4f), Vector3.forward }, new[] { 0, 1, 2 });
+            var mesh = obj.GetComponent<MeshFilter>().sharedMesh;
+            mesh.subMeshCount = 2;
+            mesh.uv = new[] { Vector2.zero, Vector2.zero, Vector2.zero, Vector2.one, Vector2.up };
+            mesh.SetTriangles(new[] { 2, 4, 3 }, 1);
+            var material = Floor(Texture(PinkNoise(1024, 23), 1024), Vector2.one).GetComponent<Renderer>().sharedMaterial;
+            var renderer = obj.GetComponent<Renderer>();
+            renderer.sharedMaterials = new[] { material, material };
+            var findings = TextureAuditScene.Judge(renderer, grid);
+            Assert.That(findings[0].Faults, Has.Some.StartsWith("gestreckt: 0"), "the slot whose UVs collapse to a point");
+            Assert.That(findings[1].Faults, Has.None.StartsWith("gestreckt"));
+        }
+
+        [Test]
+        public void OnlyActiveDetailWithRealStructureOffsetsStretching()
+        {
+            var grid = WalkGrid.Build((x, z) => true, Rect.MinMaxRect(-10f, -10f, 10f, 10f), 0, 0, new[] { (0L, 4000L) });
+            var renderer = Floor(Texture(PinkNoise(1024, 24), 1024), Vector2.one).GetComponent<Renderer>();
+            var material = renderer.sharedMaterial;
+            material.SetTextureScale("_DetailAlbedoMap", new Vector2(16f, 16f));
+            material.SetTexture("_DetailAlbedoMap", Texture(PinkNoise(256, 25, .1f), 256));
+            Assert.That(TextureAuditScene.Judge(renderer, grid).Single().Faults, Has.Some.StartsWith("gestreckt"), "inactive without _DETAIL_MULX2");
+            material.EnableKeyword("_DETAIL_MULX2");
+            Assert.That(TextureAuditScene.Judge(renderer, grid).Single().Faults, Has.None.StartsWith("gestreckt"));
+            material.SetTexture("_DetailAlbedoMap", Texture(Enumerable.Repeat(.5f, 64 * 64).ToArray(), 64));
+            Assert.That(TextureAuditScene.Judge(renderer, grid).Single().Faults, Has.Some.StartsWith("gestreckt"), "a flat detail map adds nothing");
+        }
+
+        [Test]
+        public void UnreadableAuthoredGeometryHasAnExplicitVerdict()
+        {
+            var shape = new MeshShape { WorldSize = Vector3.one };
+            Assert.That(TextureAudit.GeometryFault(shape, SurfaceTier.Side), Does.Contain("nicht prüfbar"));
+        }
+
+        [Test]
+        public void SharpNormalMapDoesNotHideBlurredColour()
+        {
+            var colour = new TextureContent { Width = 256, Height = 256, EffectiveSize = 32, Read = true, MeanLuminance = .5f };
+            var relief = new TextureContent { Width = 256, Height = 256, EffectiveSize = 256, Read = true, Contrast = .1f };
+            Assert.That(TextureAudit.TextureFaults(colour, 1f, 32f, SurfaceTier.Far, relief).Single(), Does.StartWith("verwaschen"));
+        }
+
+        [Test]
         public void FlatAndQuietTexturesAreStructureless()
         {
             var flat = TextureAudit.Analyse(Enumerable.Repeat(.4f, 64 * 64).ToArray(), 64, 64);
             Assert.AreEqual(0f, flat.Contrast, 1e-5f);
-            Assert.That(TextureAudit.TextureFaults(flat, 1f, 0f, SurfaceTier.Far), Has.Some.StartsWith("strukturlos"));
+            Assert.That(TextureAudit.TextureFaults(flat, 1f, -1f, SurfaceTier.Far), Has.Some.StartsWith("strukturlos"));
             var quiet = TextureAudit.Analyse(PinkNoise(256, 3, .01f), 256, 256);
-            Assert.That(TextureAudit.TextureFaults(quiet, 1f, 0f, SurfaceTier.Far), Has.Some.StartsWith("strukturlos"));
+            Assert.That(TextureAudit.TextureFaults(quiet, 1f, -1f, SurfaceTier.Far), Has.Some.StartsWith("strukturlos"));
             var dark = TextureAudit.Analyse(PinkNoise(256, 4), 256, 256);
-            Assert.That(TextureAudit.TextureFaults(dark, .03f, 0f, SurfaceTier.Far), Has.Some.StartsWith("strukturlos"),
+            Assert.That(TextureAudit.TextureFaults(dark, .03f, -1f, SurfaceTier.Far), Has.Some.StartsWith("strukturlos"),
                 "a near-black tint hides the texture's structure");
-            Assert.IsEmpty(TextureAudit.TextureFaults(dark, .3f, 0f, SurfaceTier.Far), "a dark but visible material keeps its relative structure");
+            Assert.IsEmpty(TextureAudit.TextureFaults(dark, .3f, -1f, SurfaceTier.Far), "a dark but visible material keeps its relative structure");
         }
 
         [Test]
         public void ReliefInTheNormalMapCountsAsStructure()
         {
             TextureContent smooth = TextureAudit.Analyse(PinkNoise(256, 9, .01f), 256, 256);
-            Assert.That(TextureAudit.TextureFaults(smooth, 1f, 0f, SurfaceTier.Far), Has.Some.StartsWith("strukturlos"));
+            Assert.That(TextureAudit.TextureFaults(smooth, 1f, -1f, SurfaceTier.Far), Has.Some.StartsWith("strukturlos"));
             // Normal maps are measured on their green (Y slope) channel, read linear.
             float[] slopes = PinkNoise(256, 10, .1f);
             var relief = TextureAudit.Measure(Texture(slopes, 256), false, true);
             Assert.IsTrue(relief.Read);
             Assert.Greater(relief.Contrast * TextureAudit.ReliefLight, TextureAudit.MinimumContrast);
-            Assert.IsEmpty(TextureAudit.TextureFaults(smooth, 1f, 0f, SurfaceTier.Far, relief), "smooth stone with real relief is not flat");
+            Assert.IsEmpty(TextureAudit.TextureFaults(smooth, 1f, -1f, SurfaceTier.Far, relief), "smooth stone with real relief is not flat");
             var flatNormal = TextureAudit.Measure(Texture(Enumerable.Repeat(.5f, 64 * 64).ToArray(), 64), false, true);
-            Assert.That(TextureAudit.TextureFaults(smooth, 1f, 0f, SurfaceTier.Far, flatNormal), Has.Some.StartsWith("strukturlos"), "a flat normal map adds nothing");
+            Assert.That(TextureAudit.TextureFaults(smooth, 1f, -1f, SurfaceTier.Far, flatNormal), Has.Some.StartsWith("strukturlos"), "a flat normal map adds nothing");
             // Mild colour and mild relief add up: 0.06 colour contrast with a 0.025 slope deviation (0.04 lit) gives 0.072.
             TextureContent mild = TextureAudit.Analyse(PinkNoise(256, 11, .03f), 256, 256);
             var mildRelief = TextureAudit.Measure(Texture(PinkNoise(256, 12, .025f), 256), false, true);
-            Assert.That(TextureAudit.TextureFaults(mild, 1f, 0f, SurfaceTier.Far, mildRelief), Has.Some.StartsWith("strukturlos"));
+            Assert.That(TextureAudit.TextureFaults(mild, 1f, -1f, SurfaceTier.Far, mildRelief), Has.Some.StartsWith("strukturlos"));
             var fairRelief = TextureAudit.Measure(Texture(PinkNoise(256, 13, .05f), 256), false, true);
-            Assert.IsEmpty(TextureAudit.TextureFaults(mild, 1f, 0f, SurfaceTier.Far, fairRelief), "0.06 colour with 0.08 lit relief reads as structure");
+            Assert.IsEmpty(TextureAudit.TextureFaults(mild, 1f, -1f, SurfaceTier.Far, fairRelief), "0.06 colour with 0.08 lit relief reads as structure");
         }
 
         [Test]
@@ -160,8 +260,8 @@ namespace AreArpg.PlayMode.Tests
         public void TextureSmallerThanItsTierFails()
         {
             TextureContent content = TextureAudit.Analyse(PinkNoise(512, 5), 512, 512);
-            Assert.IsEmpty(TextureAudit.TextureFaults(content, 1f, 0f, SurfaceTier.Side));
-            Assert.That(TextureAudit.TextureFaults(content, 1f, 0f, SurfaceTier.Main), Has.Some.StartsWith("Textur zu klein"));
+            Assert.IsEmpty(TextureAudit.TextureFaults(content, 1f, -1f, SurfaceTier.Side));
+            Assert.That(TextureAudit.TextureFaults(content, 1f, -1f, SurfaceTier.Main), Has.Some.StartsWith("Textur zu klein"));
         }
 
         [Test]
@@ -188,6 +288,8 @@ namespace AreArpg.PlayMode.Tests
             Assert.AreEqual(SurfaceTier.Side, TextureAudit.Classify(.5f, 12f, 6f, false), "a wall at a side way");
             Assert.AreEqual(SurfaceTier.Side, TextureAudit.Classify(.5f, 1f, .8f, false), "a crate is a small thing");
             Assert.AreEqual(SurfaceTier.Main, TextureAudit.Classify(30f, 30f, .3f, true), "people and creatures are always central");
+            Assert.AreEqual(SurfaceTier.Far, TextureAudit.Classify(20f, 25f, .8f, false), "distance wins: a crate out of reach may keep 256²");
+            Assert.AreEqual(1, TextureAudit.Analyse(new[] { 0f, 1f, 1f, 0f }, 2, 2).EffectiveSize, "nothing measurable, no detail credited");
         }
 
         private GameObject Primitive(PrimitiveType type, Vector3 scale)
@@ -417,11 +519,12 @@ namespace AreArpg.PlayMode.Tests
             var clump = new GameObject("Ash_Flora_3"); _made.Add(clump);
             GameObject tuft = Primitive(PrimitiveType.Sphere, new Vector3(.4f, .3f, .4f));
             tuft.name = "Art_AshFloraGrass"; tuft.transform.SetParent(clump.transform, false);
-            Assert.IsTrue(TextureAuditScene.Judge(tuft.GetComponent<Renderer>(), grid).All(f => f.Skipped != null && !f.Failed),
-                "owner 2026-12-05: grass tufts are passive scatter assets");
+            var tuftFinding = TextureAuditScene.Judge(tuft.GetComponent<Renderer>(), grid).Single();
+            Assert.That(tuftFinding.Skipped, Does.StartWith("passives Streu-Asset"), "owner 2026-12-05: grass tufts are passive scatter assets");
+            Assert.IsFalse(tuftFinding.Failed);
             GameObject court = Primitive(PrimitiveType.Sphere, new Vector3(.6f, .5f, .6f));
             court.name = "Witwengras";
-            Assert.IsTrue(TextureAuditScene.Judge(court.GetComponent<Renderer>(), grid).All(f => f.Skipped != null));
+            Assert.That(TextureAuditScene.Judge(court.GetComponent<Renderer>(), grid).Single().Skipped, Does.StartWith("passives Streu-Asset"));
             GameObject verge = Floor(null, Vector2.one);
             verge.name = "Grass verge";
             Assert.IsTrue(TextureAuditScene.Judge(verge.GetComponent<Renderer>(), grid).Single().Failed, "a grass ground strip is ground, not a tuft");
@@ -432,7 +535,7 @@ namespace AreArpg.PlayMode.Tests
         {
             var grid = WalkGrid.Build((x, z) => true, Rect.MinMaxRect(-10f, -10f, 10f, 10f), 0, 0, new[] { (0L, 4000L) });
             GameObject glow = Primitive(PrimitiveType.Cylinder, new Vector3(3f, .05f, 3f)); glow.name = "ARE_World_Passage";
-            Assert.IsTrue(TextureAuditScene.Judge(glow.GetComponent<Renderer>(), grid).All(f => f.Skipped != null));
+            Assert.That(TextureAuditScene.Judge(glow.GetComponent<Renderer>(), grid).Single().Skipped, Does.StartWith("Spielsignal"));
             GameObject arch = Primitive(PrimitiveType.Cube, new Vector3(3f, .6f, .6f)); arch.name = "Passage_Arch";
             Assert.That(TextureAuditScene.Judge(arch.GetComponent<Renderer>(), grid).Single().Faults, Has.Some.StartsWith("Low Poly: Platzhalter-Würfel"));
         }
@@ -455,15 +558,25 @@ namespace AreArpg.PlayMode.Tests
             Assert.That(TextureAuditScene.Judge(floor.GetComponent<Renderer>(), grid).Single().Faults, Has.Some.StartsWith("strukturlos"), "a fifth of the relief");
         }
 
+        private static void Transparent(GameObject go)
+        {
+            Material m = go.GetComponent<Renderer>().sharedMaterial;
+            m.SetFloat("_Surface", 1f);
+            m.renderQueue = 3000;
+        }
+
         [Test]
         public void TransparentSurfacesCountOnlyWithATexture()
         {
             var grid = WalkGrid.Build((x, z) => true, Rect.MinMaxRect(-10f, -10f, 10f, 10f), 0, 0, new[] { (0L, 4000L) });
             GameObject glow = Floor(null, Vector2.one);
-            glow.GetComponent<Renderer>().sharedMaterial.renderQueue = 3000;
-            Assert.IsNotNull(TextureAuditScene.Judge(glow.GetComponent<Renderer>(), grid).Single().Skipped, "a flat transparent glow is no surface");
+            Transparent(glow);
+            Assert.That(TextureAuditScene.Judge(glow.GetComponent<Renderer>(), grid).Single().Skipped, Does.StartWith("transparent ohne Textur"), "a flat transparent glow is no surface");
+            GameObject late = Floor(null, Vector2.one);
+            late.GetComponent<Renderer>().sharedMaterial.renderQueue = 3000; // still an opaque surface, only drawn late
+            Assert.That(TextureAuditScene.Judge(late.GetComponent<Renderer>(), grid).Single().Faults, Has.Some.StartsWith("keine Textur"));
             GameObject blend = Floor(Texture(PinkNoise(512, 18), 512), Vector2.one);
-            blend.GetComponent<Renderer>().sharedMaterial.renderQueue = 3000;
+            Transparent(blend);
             var finding = TextureAuditScene.Judge(blend.GetComponent<Renderer>(), grid).Single();
             Assert.IsNull(finding.Skipped, "a textured blended ground is judged");
             Assert.That(finding.Faults, Has.Some.StartsWith("Textur zu klein"));

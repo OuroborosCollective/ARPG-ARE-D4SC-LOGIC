@@ -20,6 +20,10 @@ namespace AreArpg.PlayMode.Tests
     {
         private const string AuditReason = "Kunst-Audit: bewusst starten; listet die Flächen, die noch Texturen oder Form brauchen.";
 
+        /// <summary>Each test run is one audit run: its overview lists only the areas audited in it.</summary>
+        [OneTimeSetUp]
+        public void StartTextureAuditRun() => TextureAuditScene.StartRun();
+
         private IEnumerator AuditArea(string area, Func<IEnumerator> arrive)
         {
             _runtime.enabled = false;
@@ -27,18 +31,21 @@ namespace AreArpg.PlayMode.Tests
             DungeonProject();
             yield return null;
             yield return null;
-            var places = AuditExits();
+            var exits = AuditExits();
+            var places = AuditStorySites();
             places.AddRange(Game.Npcs.Select(n => (n.Xmm, n.Zmm)));
             places.AddRange(Game.Monsters.Where(m => !m.IsDead).Select(m => (m.Xmm, m.Zmm)));
             places.AddRange(Game.GroundLoot.Select(l => (l.Xmm, l.Zmm)));
             // The arrival above runs with strict logs. The audit itself reads every mesh and texture back from the GPU;
             // log lines that reading may cause are not what this test judges.
             LogAssert.ignoreFailingMessages = true;
-            AuditReport report = TextureAuditScene.Audit(area, ArenaRuntime.DisplayChapterName(Game), Game.CanStand, Game.PlayerXmm, Game.PlayerZmm, places);
+            AuditReport report = TextureAuditScene.Audit(area, ArenaRuntime.DisplayChapterName(Game), Game.CanStand, Game.PlayerXmm, Game.PlayerZmm, exits, places);
+            // An audit without surfaces or without a main route would publish wrong tiers: fail before writing any report.
+            Assert.Greater(report.Surfaces, 0, "the area shows surfaces to judge");
+            Assert.Greater(report.ResolvedExits, 0, "the main route reaches at least one exit; unresolved: " + string.Join(", ", report.UnresolvedExits));
+            Assert.Greater(report.RouteCells, 20, "the main route reaches the area's exits; without it every surface would count as a side way");
             string path = TextureAuditScene.Write(report);
             TestContext.WriteLine("ASHEN_TEXTURE_AUDIT " + area + " " + report.Failed + "/" + report.Surfaces + " " + path);
-            Assert.Greater(report.Surfaces, 0, "the area shows surfaces to judge");
-            Assert.Greater(report.RouteCells, 20, "the main route reaches the area's exits; without it every surface would count as a side way");
             if (report.Failed > 0) Assert.Fail(TextureAuditScene.Summary(report, path));
         }
 
@@ -61,7 +68,7 @@ namespace AreArpg.PlayMode.Tests
                 // Woodland passages as WoodlandPassage and JourneyPassage locate them; the bear cave's nest is its story site.
                 if (act == 8) { exits.Add((0, -48000)); exits.Add((0, 48000)); exits.Add((-36000, 0)); }
                 else exits.Add((0, -18000));
-                if (act == 9) exits.Add((0, 5000));
+                if (act == 9) exits.Add((0, 5000)); // the cubs' nest, where the story inspects them
                 if (act == 10) exits.Add((0, 18000));
             }
             else if (Game.InKilnYard) exits.Add((KilnLayout.ExitXmm, KilnLayout.ExitZmm));
@@ -76,15 +83,21 @@ namespace AreArpg.PlayMode.Tests
                 if (act >= 3) exits.Add((0, ArenaSimulation.ReturnPassageZmm));
                 if (act == 4 && Game.Progression.Woodland.Active) exits.Add((ArenaSimulation.MillForestXmm, ArenaSimulation.MillForestZmm));
             }
-            // Story sites the Core currently offers (main has TryGetWorldStorySite; older editors without it skip this).
+            return exits;
+        }
+
+        /// <summary>Story sites the Core currently offers (main has TryGetWorldStorySite; older editors without it have none).</summary>
+        private List<(long x, long z)> AuditStorySites()
+        {
+            var sites = new List<(long x, long z)>();
             var site = typeof(ArenaSimulation).GetMethod("TryGetWorldStorySite", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public);
             if (site != null)
                 foreach (HungerAction action in Enum.GetValues(typeof(HungerAction)))
                 {
                     object[] args = { action, 0L, 0L, 0 };
-                    if ((bool)site.Invoke(Game, args)) exits.Add(((long)args[1], (long)args[2]));
+                    if ((bool)site.Invoke(Game, args)) sites.Add(((long)args[1], (long)args[2]));
                 }
-            return exits;
+            return sites;
         }
 
         private IEnumerator ArriveAtCourt()
@@ -178,19 +191,33 @@ namespace AreArpg.PlayMode.Tests
         private IEnumerator ArriveInBearCave()
         {
             yield return ArriveInForest();
-            WoodlandWalk(-36000, 0);
-            while (Game.GroundLoot.Count > 0) { var drop = Game.GroundLoot[0]; WoodlandWalk(drop.Xmm, drop.Zmm); Game.TryCollectLoot(); }
-            while (Game.GroundSupplies.Count > 0) { var bag = Game.GroundSupplies[0]; WoodlandWalk(bag.Xmm, bag.Zmm); Game.TryCollectLoot(); }
-            WoodlandWalk(-36000, 0); TravelStory();
+            WoodlandWalk(-36000, 0); ClearWoodlandLoot(); WoodlandWalk(-36000, 0); TravelStory();
             yield return null;
             Assert.AreEqual(9, Game.Progression.EntryAct);
         }
 
+        private void ClearWoodlandLoot()
+        {
+            while (Game.GroundLoot.Count > 0) { var drop = Game.GroundLoot[0]; WoodlandWalk(drop.Xmm, drop.Zmm); Game.TryCollectLoot(); }
+            while (Game.GroundSupplies.Count > 0) { var bag = Game.GroundSupplies[0]; WoodlandWalk(bag.Xmm, bag.Zmm); Game.TryCollectLoot(); }
+        }
+
+        /// <summary>Through the forest's north passage, as a player arrives (loot left on the ground keeps the passage shut).</summary>
         private IEnumerator ArriveInAschenzoll()
         {
-            InstallJourneyStationFixture();
+            yield return ArriveInForest();
+            // Fights on the way can drop new loot; sweep until the passage is reached with nothing left on the ground.
+            for (int sweep = 0; sweep < 8; sweep++)
+            {
+                WoodlandWalk(0, 48000);
+                if (Game.GroundLoot.Count == 0 && Game.GroundSupplies.Count == 0) break;
+                ClearWoodlandLoot();
+            }
+            Assert.AreEqual(0, Game.GroundLoot.Count + Game.GroundSupplies.Count, "loot left on the ground keeps the passage shut");
+            Assert.AreEqual(10, Game.WoodlandPassage, "at the forest's north passage");
+            TravelStory();
             yield return null;
-            Assert.IsTrue(Game.InAschenzoll);
+            Assert.IsTrue(Game.InAschenzoll, "arrived through the passage: act " + Game.Progression.EntryAct);
         }
 
         private IEnumerator ArriveOnForestRoad()

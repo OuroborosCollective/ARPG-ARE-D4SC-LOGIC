@@ -30,7 +30,11 @@ namespace AreArpg.PlayMode.Tests
     {
         public string Area, Title, Unity, Utc, BuildTarget, Note;
         public bool PrivateArt;
-        public int Surfaces, Failed, Skipped, MainFailed, SideFailed, FarFailed, Inactive, RouteCells;
+        public int Surfaces, Failed, Skipped, MainFailed, SideFailed, FarFailed, Inactive, RouteCells, ResolvedExits;
+        /// <summary>Exits the route could not reach from the arrival (closed gates); their surroundings may be ranked too low.</summary>
+        public List<string> UnresolvedExits = new List<string>();
+        /// <summary>One id per audit run, so that the overview shows the current run apart from older reports.</summary>
+        public string Run;
         public List<SurfaceFinding> Findings = new List<SurfaceFinding>();
     }
 
@@ -44,12 +48,14 @@ namespace AreArpg.PlayMode.Tests
         public bool[] Walk;
         public float[] Reach, Route;
         public int RouteCells, WalkCells;
+        /// <summary>Exits the route reached, and those it could not reach from the arrival (closed gates, other floors).</summary>
+        public readonly List<(long x, long z)> ResolvedExits = new List<(long x, long z)>(), UnresolvedExits = new List<(long x, long z)>();
 
         private int Index(int x, int z) => (z - MinZ) * Width + (x - MinX);
         private static long Centre(int metre) => metre * 1000L + 500L;
 
         public static WalkGrid Build(Func<long, long, bool> canStand, Rect area, long spawnX, long spawnZ,
-            IEnumerable<(long x, long z)> places)
+            IEnumerable<(long x, long z)> exits, IEnumerable<(long x, long z)> places = null)
         {
             var grid = new WalkGrid
             {
@@ -84,15 +90,17 @@ namespace AreArpg.PlayMode.Tests
                     }
                 }
                 route[start] = true;
-                foreach (var (px, pz) in places)
+                foreach (var (px, pz, exit) in exits.Select(e => (e.x, e.z, true)).Concat((places ?? Enumerable.Empty<(long, long)>()).Select(p => (p.Item1, p.Item2, false))))
                 {
                     int goal = grid.Nearest((int)Math.Floor(px / 1000.0), (int)Math.Floor(pz / 1000.0), parent);
-                    if (goal < 0) continue;
+                    if (goal < 0) { if (exit) grid.UnresolvedExits.Add((px, pz)); continue; }
+                    if (exit) grid.ResolvedExits.Add((px, pz));
                     var path = new List<int>();
                     for (int c = goal; c >= 0; c = parent[c]) path.Add(c);
                     grid.MarkPulled(path, route);
                 }
             }
+            else grid.UnresolvedExits.AddRange(exits);
             foreach (bool r in route) if (r) grid.RouteCells++;
             grid.Route = grid.Distances(route);
             return grid;
@@ -117,19 +125,47 @@ namespace AreArpg.PlayMode.Tests
 
         private bool Open(int from, int to) => Line(from, to, null, Walk);
 
-        /// <summary>Walk the straight line between two cell centres in half-metre steps: mark it, or test that every cell is walkable.</summary>
+        /// <summary>Every grid cell the straight line between the centres of two cells crosses, corner neighbours included.</summary>
+        public static List<(int x, int z)> Crossed(int x0, int z0, int x1, int z1)
+        {
+            var grid = new WalkGrid { MinX = Math.Min(x0, x1) - 1, MinZ = Math.Min(z0, z1) - 1 };
+            grid.Width = Math.Abs(x1 - x0) + 3; grid.Depth = Math.Abs(z1 - z0) + 3;
+            var mark = new bool[grid.Width * grid.Depth];
+            grid.Line((z0 - grid.MinZ) * grid.Width + x0 - grid.MinX, (z1 - grid.MinZ) * grid.Width + x1 - grid.MinX, mark, null);
+            var cells = new List<(int x, int z)>();
+            for (int i = 0; i < mark.Length; i++) if (mark[i]) cells.Add((i % grid.Width + grid.MinX, i / grid.Width + grid.MinZ));
+            return cells;
+        }
+
+        /// <summary>
+        /// Visit every cell the straight line between two cell centres crosses (grid traversal, corners included): mark the
+        /// cells, or test that all of them are walkable.
+        /// </summary>
         private bool Line(int from, int to, bool[] mark, bool[] require)
         {
-            float ax = from % Width + .5f, az = from / Width + .5f, bx = to % Width + .5f, bz = to / Width + .5f;
-            int steps = Mathf.Max(1, Mathf.CeilToInt(Mathf.Max(Mathf.Abs(bx - ax), Mathf.Abs(bz - az)) * 2f));
-            for (int k = 0; k <= steps; k++)
+            int x = from % Width, z = from / Width, tx = to % Width, tz = to / Width;
+            int sx = Math.Sign(tx - x), sz = Math.Sign(tz - z);
+            float dx = Mathf.Abs(tx - x), dz = Mathf.Abs(tz - z);
+            // Parametric distance to the next vertical and horizontal cell border, starting from the cell centre.
+            float nextX = dx > 0 ? .5f / dx : float.MaxValue, nextZ = dz > 0 ? .5f / dz : float.MaxValue;
+            float stepX = dx > 0 ? 1f / dx : float.MaxValue, stepZ = dz > 0 ? 1f / dz : float.MaxValue;
+            while (true)
             {
-                int x = Mathf.FloorToInt(Mathf.Lerp(ax, bx, (float)k / steps)), z = Mathf.FloorToInt(Mathf.Lerp(az, bz, (float)k / steps));
                 int i = z * Width + x;
                 if (require != null && !require[i]) return false;
                 if (mark != null) mark[i] = true;
+                if (x == tx && z == tz) return true;
+                if (Mathf.Abs(nextX - nextZ) < 1e-6f)
+                {
+                    // Through a corner: both side cells are crossed too.
+                    int a = z * Width + x + sx, b = (z + sz) * Width + x;
+                    if (require != null && (!require[a] || !require[b])) return false;
+                    if (mark != null) { mark[a] = true; mark[b] = true; }
+                    x += sx; z += sz; nextX += stepX; nextZ += stepZ;
+                }
+                else if (nextX < nextZ) { x += sx; nextX += stepX; }
+                else { z += sz; nextZ += stepZ; }
             }
-            return true;
         }
 
         /// <summary>Nearest walkable cell within 3 m (and reached from the arrival when <paramref name="reached"/> is given).</summary>
@@ -289,11 +325,11 @@ namespace AreArpg.PlayMode.Tests
         private struct Candidate { public Texture Texture; public string Property; public Vector2 Tiling; public float Metres; }
 
         public static AuditReport Audit(string area, string title, Func<long, long, bool> canStand, long playerX, long playerZ,
-            IEnumerable<(long x, long z)> places)
+            IEnumerable<(long x, long z)> exits, IEnumerable<(long x, long z)> places)
         {
             var report = new AuditReport
             {
-                Area = area, Title = title, Unity = Application.unityVersion,
+                Area = area, Title = title, Unity = Application.unityVersion, Run = RunId,
                 Utc = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) + " UTC",
                 PrivateArt = Resources.Load<GameObject>("ARE/Visuals/AshCrate") != null,
 #if UNITY_EDITOR
@@ -329,8 +365,10 @@ namespace AreArpg.PlayMode.Tests
             }
             float px = playerX / 1000f, pz = playerZ / 1000f;
             box = Rect.MinMaxRect(Mathf.Max(box.xMin, px - 300f), Mathf.Max(box.yMin, pz - 300f), Mathf.Min(box.xMax, px + 300f), Mathf.Min(box.yMax, pz + 300f));
-            var grid = WalkGrid.Build(canStand, box, playerX, playerZ, places);
+            var grid = WalkGrid.Build(canStand, box, playerX, playerZ, exits, places);
             report.RouteCells = grid.RouteCells;
+            report.ResolvedExits = grid.ResolvedExits.Count;
+            report.UnresolvedExits = grid.UnresolvedExits.Select(e => "(" + e.x / 1000f + " m, " + e.z / 1000f + " m)").ToList();
             report.Note += " Nicht geprüft, weil gerade ausgeblendet: " + report.Inactive + " Renderer. Begehbare Zellen: " + grid.WalkCells +
                 ", Hauptweg-Zellen: " + grid.RouteCells + ".";
             for (int i = 0; i < visible.Count; i++)
@@ -411,8 +449,9 @@ namespace AreArpg.PlayMode.Tests
         /// </summary>
         private static bool JudgeTexture(Material material, MaterialPropertyBlock block, MeshShape shape, int slot, SurfaceTier tier, SurfaceFinding finding)
         {
-            float uvPerMetre = shape.SubmeshUvPerMetre != null && slot < shape.SubmeshUvPerMetre.Length && shape.SubmeshUvPerMetre[slot] > 0f
-                ? shape.SubmeshUvPerMetre[slot] : shape.UvPerMetre;
+            // A slot's own measurement counts even when it is zero (collapsed UVs); only a slot without UVs falls back.
+            float uvPerMetre = shape.SubmeshUvPerMetre != null && slot < shape.SubmeshUvPerMetre.Length && shape.SubmeshUvPerMetre[slot] >= 0f
+                ? shape.SubmeshUvPerMetre[slot] : shape.Readable ? shape.UvPerMetre : -1f;
             var candidates = new List<Candidate>();
             Texture normalMap = null;
             Shader shader = material.shader;
@@ -440,24 +479,24 @@ namespace AreArpg.PlayMode.Tests
                 if (ground && name == "_VillageEarth" && !material.IsKeywordEnabled("ARE_VILLAGE_EARTH")) continue;
                 Vector2 tiling = material.GetTextureScale(name);
                 if (!block.isEmpty && block.HasVector(name + "_ST")) { Vector4 st = block.GetVector(name + "_ST"); tiling = new Vector2(st.x, st.y); }
-                if (candidates.All(c => c.Texture != texture))
-                    candidates.Add(new Candidate { Texture = texture, Property = name, Tiling = tiling, Metres = ground && name == "_Mask" ? metres : metres > 0f && !ground ? metres : 0f });
+                // Every sampled binding counts: one image bound twice with different tiling is judged twice.
+                candidates.Add(new Candidate { Texture = texture, Property = name, Tiling = tiling, Metres = ground && name == "_Mask" ? metres : metres > 0f && !ground ? metres : 0f });
             }
             // The painted ash is a global texture, sampled only in the BORDERLAND_PAINT branch (neither local keyword on), 16 m per repeat.
             if (ground && Shader.IsKeywordEnabled("ARE_BORDERLAND_PAINT") && !material.IsKeywordEnabled("ARE_VILLAGE_EARTH") && !material.IsKeywordEnabled("ARE_CLEFT_STONE"))
             {
                 Texture painting = Shader.GetGlobalTexture("_AREAshPainting");
-                if (painting != null && candidates.All(c => c.Texture != painting))
+                if (painting != null)
                     candidates.Add(new Candidate { Texture = painting, Property = "_AREAshPainting", Tiling = Vector2.one, Metres = 16f });
             }
             if (candidates.Count == 0)
             {
-                if (material.renderQueue >= 3000) return false;
+                if (IsTransparent(material)) return false;
                 finding.Faults.Add("keine Textur: nur Flachfarbe (" + shader.name + ")");
                 return true;
             }
             bool cutout = IsCutout(material);
-            float tint = TintLuminance(material);
+            float tint = TintLuminance(material, block);
             TextureContent relief = normalMap != null ? TextureAudit.Measure(normalMap, false, true) : default;
             if (relief.Read)
             {
@@ -468,8 +507,10 @@ namespace AreArpg.PlayMode.Tests
             // A tiled detail albedo map gives close-up structure on top of a wide base map, but only when the shader uses it.
             float detailDensity = 0f;
             Texture detail = material.HasProperty("_DetailAlbedoMap") ? material.GetTexture("_DetailAlbedoMap") : null;
-            if (detail != null && uvPerMetre > 0f && (Uses(material, "_DETAIL_MULX2") || Uses(material, "_DETAIL_SCALED")))
+            if (detail != null && uvPerMetre > 0f && (Uses(material, "_DETAIL_MULX2") || Uses(material, "_DETAIL_SCALED"))
+                && TextureAudit.RelativeContrast(TextureAudit.Measure(detail)) >= TextureAudit.MinimumContrast)
             {
+                // Only a detail layer that itself carries structure earns density credit; a flat one adds nothing.
                 Vector2 tile = material.GetTextureScale("_DetailAlbedoMap");
                 detailDensity = uvPerMetre * Mathf.Sqrt((float)detail.width * detail.height) * Mathf.Sqrt(Mathf.Abs(tile.x * tile.y));
             }
@@ -479,8 +520,8 @@ namespace AreArpg.PlayMode.Tests
                 TextureContent content = TextureAudit.Measure(candidate.Texture, cutout);
                 float texels = Mathf.Sqrt((float)candidate.Texture.width * candidate.Texture.height);
                 float density = candidate.Metres > 0f ? texels / candidate.Metres
-                    : uvPerMetre > 0f ? uvPerMetre * texels * Mathf.Sqrt(Mathf.Abs(candidate.Tiling.x * candidate.Tiling.y)) : 0f;
-                if (density > 0f) density = Mathf.Max(density, detailDensity);
+                    : uvPerMetre >= 0f ? uvPerMetre * texels * Mathf.Sqrt(Mathf.Abs(candidate.Tiling.x * candidate.Tiling.y)) : -1f;
+                if (density >= 0f) density = Mathf.Max(density, detailDensity);
                 List<string> faults = TextureAudit.TextureFaults(content, tint, density, tier, relief);
                 string prefix = candidates.Count > 1 ? candidate.Texture.name + ": " : "";
                 foreach (string fault in faults) finding.Faults.Add(prefix + fault);
@@ -490,7 +531,7 @@ namespace AreArpg.PlayMode.Tests
             finding.Texture = chosen.Texture.name + " (" + chosen.Property + ")" + (candidates.Count > 1 ? " +" + (candidates.Count - 1) + " Schichten" : "");
             finding.TextureWidth = chosenContent.Width; finding.TextureHeight = chosenContent.Height;
             finding.Effective = chosenContent.EffectiveSize; finding.Contrast = Mathf.Round(TextureAudit.RelativeContrast(chosenContent) * 1000f) / 1000f;
-            finding.TexelsPerMetre = Round(chosenDensity);
+            finding.TexelsPerMetre = chosenDensity < 0f ? -1f : Round(chosenDensity);
 #if UNITY_EDITOR
             finding.TexturePath = UnityEditor.AssetDatabase.GetAssetPath(chosen.Texture);
             if (UnityEditor.AssetImporter.GetAtPath(finding.TexturePath) is UnityEditor.TextureImporter importer)
@@ -523,12 +564,19 @@ namespace AreArpg.PlayMode.Tests
 #endif
         }
 
-        /// <summary>Colour tint multiplied onto the texture: a dark tint hides the texture's structure.</summary>
-        private static float TintLuminance(Material material)
+        /// <summary>
+        /// Transparent by the material's surface type (URP's _Surface), not by its queue alone: an opaque floor drawn late
+        /// stays a surface.
+        /// </summary>
+        private static bool IsTransparent(Material material) =>
+            material.HasProperty("_Surface") ? material.GetFloat("_Surface") > .5f : material.renderQueue >= 3000;
+
+        /// <summary>Colour tint multiplied onto the texture (a renderer's property block wins): a dark tint hides structure.</summary>
+        private static float TintLuminance(Material material, MaterialPropertyBlock block)
         {
             string property = material.HasProperty("_BaseColor") ? "_BaseColor" : material.HasProperty("_Color") ? "_Color" : null;
             if (property == null) return 1f;
-            Color c = material.GetColor(property);
+            Color c = !block.isEmpty && block.HasColor(property) ? block.GetColor(property) : material.GetColor(property);
             return Mathf.Clamp01(.2126f * Mathf.Clamp01(c.r) + .7152f * Mathf.Clamp01(c.g) + .0722f * Mathf.Clamp01(c.b));
         }
 
@@ -551,6 +599,15 @@ namespace AreArpg.PlayMode.Tests
 
         private static string TierName(SurfaceTier tier) => tier == SurfaceTier.Main ? "Hauptweg/nah (1024)" : tier == SurfaceTier.Side ? "Nebenweg/klein (512)" : "Ferne (256)";
 
+        private static string _runId;
+        /// <summary>Id of the current audit run; every area of one test run shares it.</summary>
+        public static string RunId => _runId ??= NewRunId();
+
+        /// <summary>Begin a new run: called once per test run, so a later run never inherits an earlier id (also without domain reload).</summary>
+        public static void StartRun() => _runId = NewRunId();
+
+        private static string NewRunId() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss.fff", CultureInfo.InvariantCulture) + " UTC";
+
         /// <summary>Where the reports go: ASHEN_TEXTURE_AUDIT_OUTPUT, else Logs/TextureAudit beside Assets (ignored by Git).</summary>
         public static string OutputFolder()
         {
@@ -567,7 +624,7 @@ namespace AreArpg.PlayMode.Tests
             File.WriteAllText(Path.Combine(folder, report.Area + ".json"), JsonUtility.ToJson(report, true));
             string path = Path.Combine(folder, report.Area + ".md");
             File.WriteAllText(path, Markdown(report));
-            WriteIndex(folder);
+            WriteIndex(folder, report.Run);
             return path;
         }
 
@@ -581,7 +638,8 @@ namespace AreArpg.PlayMode.Tests
                 "Zusätzlich: echtes Detail mindestens halbe Stufengröße, relativer Kontrast ≥ " + TextureAudit.Format(TextureAudit.MinimumContrast) + " (Farbkontrast und Normal-Map-Relief zusammen)" +
                 ", Texeldichte ≥ 128/64/32 px/m (6,5-m-Spielkamera auf dem Tab A9), keine Platzhalter-Grundkörper, Blockformen oder kantig gestuften Rundungen " +
                 "(≤ 15°/22,5°/30° je Facette; Fasen und Achtecke ab 44° gelten als gewollte Kanten). Grasbüschel sind als passive Streu-Assets ausgenommen (Owner, 5.12.2026).");
-            md.AppendLine().AppendLine(report.Note).AppendLine();
+            md.AppendLine().AppendLine(report.Note + " Lauf: " + report.Run + "." +
+                (report.UnresolvedExits.Count > 0 ? " Vom Ankunftsort nicht erreichbare Ausgänge (z. B. hinter geschlossenen Toren): " + string.Join(", ", report.UnresolvedExits) + "." : "")).AppendLine();
             md.AppendLine("**Ergebnis: " + report.Failed + " von " + report.Surfaces + " sichtbaren Flächen bestehen nicht** " +
                 "(Hauptweg/nah " + report.MainFailed + " · Nebenweg/klein " + report.SideFailed + " · Ferne " + report.FarFailed + "); " +
                 report.Skipped + " nicht bewertet (Effekte, Signale, Grasbüschel, transparente Flächen ohne Textur).").AppendLine();
@@ -639,18 +697,31 @@ namespace AreArpg.PlayMode.Tests
         private static string Cell(string text) => (text ?? "").Replace("|", "/").Replace("\n", " ");
         private static string Metres(float value) => value < 0 ? "–" : TextureAudit.Format(value) + " m";
 
-        /// <summary>One line per audited area, rebuilt from the JSON reports in the folder.</summary>
-        private static void WriteIndex(string folder)
+        /// <summary>
+        /// Overview of the current run (the run of the report just written), rebuilt from the JSON reports in the folder;
+        /// reports of earlier runs are listed apart, so a partial run never looks complete.
+        /// </summary>
+        private static void WriteIndex(string folder, string run)
         {
-            var md = new StringBuilder("# Textur-Audit – Übersicht\n\n| Gebiet | nicht bestanden | Flächen | Hauptweg/nah | Nebenweg/klein | Ferne | private Kunst | Stand |\n|---|---:|---:|---:|---:|---:|---|---|\n");
+            var reports = new List<AuditReport>();
             foreach (string file in Directory.GetFiles(folder, "*.json").OrderBy(f => f, StringComparer.Ordinal))
             {
-                AuditReport r;
-                try { r = JsonUtility.FromJson<AuditReport>(File.ReadAllText(file)); }
-                catch (Exception) { continue; }
-                if (r == null || string.IsNullOrEmpty(r.Area)) continue;
+                try
+                {
+                    var r = JsonUtility.FromJson<AuditReport>(File.ReadAllText(file));
+                    if (r != null && !string.IsNullOrEmpty(r.Area)) reports.Add(r);
+                }
+                catch (Exception) { }
+            }
+            var md = new StringBuilder("# Textur-Audit – Übersicht\n\nLauf " + run + "\n\n| Gebiet | nicht bestanden | Flächen | Hauptweg/nah | Nebenweg/klein | Ferne | private Kunst | Stand |\n|---|---:|---:|---:|---:|---:|---|---|\n");
+            foreach (var r in reports.Where(r => r.Run == run))
                 md.Append("| [" + r.Title + "](" + r.Area + ".md) | " + r.Failed + " | " + r.Surfaces + " | " + r.MainFailed + " | " + r.SideFailed + " | " + r.FarFailed +
                     " | " + (r.PrivateArt ? "ja" : "nein") + " | " + r.Utc + " |\n");
+            var older = reports.Where(r => r.Run != run).ToList();
+            if (older.Count > 0)
+            {
+                md.Append("\n## Ältere Berichte (nicht Teil dieses Laufs)\n\n");
+                foreach (var r in older) md.Append("- [" + r.Title + "](" + r.Area + ".md) – Lauf " + (r.Run ?? "unbekannt") + "\n");
             }
             File.WriteAllText(Path.Combine(folder, "README.md"), md.ToString());
         }

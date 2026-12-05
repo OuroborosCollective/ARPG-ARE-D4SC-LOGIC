@@ -43,7 +43,7 @@ namespace AreArpg.PlayMode.Tests
         public float FacetDegrees;
         /// <summary>Share of the area that belongs to curved parts (faces meeting at 1°–44°, organic shapes 1°–60°), 0..1.</summary>
         public float CurvedShare;
-        /// <summary>UV density per submesh (material slot), same unit as <see cref="UvPerMetre"/>.</summary>
+        /// <summary>UV density per submesh (material slot), same unit as <see cref="UvPerMetre"/>; -1 where the slot has no UVs.</summary>
         public float[] SubmeshUvPerMetre;
         /// <summary>World positions and triangle lists, kept for the ground footprint of the renderer.</summary>
         public Vector3[] World;
@@ -110,7 +110,11 @@ namespace AreArpg.PlayMode.Tests
         /// <summary>Triangles per m² a terrain mesh needs (about one vertex per metre on main ground).</summary>
         public static float TerrainDensity(SurfaceTier tier) => tier == SurfaceTier.Main ? 2f : tier == SurfaceTier.Side ? 0.5f : 0f;
 
-        /// <summary>The owner's tier rule: actors and large surfaces at the main route are main; small things and side ways 512; far 256.</summary>
+        /// <summary>
+        /// The owner's tier rule: actors and large surfaces at the main route are main; small things and side ways 512; far 256.
+        /// Distance comes before size: an object out of reach may keep 256² even when it is small ("entfernte, nicht nah
+        /// erreichbare Flächen").
+        /// </summary>
         public static SurfaceTier Classify(float reachMetres, float routeMetres, float largestExtent, bool actor)
         {
             if (actor) return SurfaceTier.Main;
@@ -120,7 +124,7 @@ namespace AreArpg.PlayMode.Tests
         }
 
         /// <summary>
-        /// Measure contrast and effective resolution of a luminance image (sRGB 0..1, row-major, tiling assumed).
+        /// Measure contrast and effective resolution of a luminance image (sRGB 0..1, row-major).
         /// Each octave is the difference between a level and its own half-size version upsampled again; the effective size
         /// is the finest level whose octave still holds <see cref="DetailOctaveShare"/> of the image's RMS.
         /// </summary>
@@ -139,19 +143,29 @@ namespace AreArpg.PlayMode.Tests
             var sizes = new List<int>();
             float[] level = luminance;
             int w = width, h = height;
-            while (w >= 8 && h >= 8 && (w & 1) == 0 && (h & 1) == 0)
+            while (w >= 8 && h >= 8)
             {
+                // Odd sizes lose their last row or column, so that every level can be halved and compared.
+                if ((w & 1) != 0 || (h & 1) != 0) { level = Crop(level, w, h, w & ~1, h & ~1); w &= ~1; h &= ~1; }
                 float[] half = Halve(level, w, h);
                 octaves.Add(OctaveRms(level, w, h, half) / deviation);
                 sizes.Add(Mathf.RoundToInt(Mathf.Sqrt((float)w * h)));
                 level = half; w /= 2; h /= 2;
             }
-            if (octaves.Count == 0) { result.EffectiveSize = Mathf.RoundToInt(Mathf.Sqrt((float)width * height)); return result; }
+            // Below 8 px no octave can be measured; such a texture is never credited with detail.
+            if (octaves.Count == 0) { result.EffectiveSize = 1; return result; }
             // Walk down from the finest octave while it is clearly weaker than the next coarser one (or empty).
             int k = 0;
             while (k + 1 < octaves.Count && (octaves[k] < DetailOctaveRatio * octaves[k + 1] || octaves[k] < .01)) k++;
             result.EffectiveSize = sizes[k];
             return result;
+        }
+
+        private static float[] Crop(float[] image, int width, int height, int w, int h)
+        {
+            var cropped = new float[w * h];
+            for (int y = 0; y < h; y++) Array.Copy(image, y * width, cropped, y * w, w);
+            return cropped;
         }
 
         /// <summary>Box-reduce an image to half its size.</summary>
@@ -168,7 +182,10 @@ namespace AreArpg.PlayMode.Tests
             return half;
         }
 
-        /// <summary>Bilinear double-size upsampling with wrap-around (textures tile).</summary>
+        /// <summary>
+        /// Bilinear double-size upsampling with clamped edges. Clamping, not wrapping: the seam of a texture that does not
+        /// tile (atlases, unique props) is one edge at every scale and must not read as detail.
+        /// </summary>
         public static float[] Double(float[] image, int width, int height)
         {
             int w = width * 2, h = height * 2;
@@ -177,14 +194,14 @@ namespace AreArpg.PlayMode.Tests
                 for (int x = 0; x < w; x++)
                 {
                     int i = x >> 1;
-                    int other = (x & 1) == 0 ? (i + width - 1) % width : (i + 1) % width;
+                    int other = (x & 1) == 0 ? Math.Max(i - 1, 0) : Math.Min(i + 1, width - 1);
                     wide[y * w + x] = .75f * image[y * width + i] + .25f * image[y * width + other];
                 }
             var full = new float[w * h];
             for (int y = 0; y < h; y++)
             {
                 int j = y >> 1;
-                int other = (y & 1) == 0 ? (j + height - 1) % height : (j + 1) % height;
+                int other = (y & 1) == 0 ? Math.Max(j - 1, 0) : Math.Min(j + 1, height - 1);
                 for (int x = 0; x < w; x++)
                     full[y * w + x] = .75f * wide[j * w + x] + .25f * wide[other * w + x];
             }
@@ -216,8 +233,11 @@ namespace AreArpg.PlayMode.Tests
             var result = new TextureContent { Width = texture.width, Height = texture.height };
             if (texture is Texture2D && texture.width >= 1 && texture.height >= 1)
             {
-                int w = texture.width, h = texture.height;
-                while (Mathf.Max(w, h) > 1024) { w = Mathf.Max(1, w / 2); h = Mathf.Max(1, h / 2); }
+                // Analysed at power-of-two sizes (the GPU resamples odd sizes such as 513), at most 1024 on a side.
+                int w = Mathf.Min(1024, Mathf.ClosestPowerOfTwo(texture.width)), h = Mathf.Min(1024, Mathf.ClosestPowerOfTwo(texture.height));
+                if (w > texture.width) w /= 2;
+                if (h > texture.height) h /= 2;
+                w = Mathf.Max(1, w); h = Mathf.Max(1, h);
                 float[] luminance = ReadLuminance(texture, w, h, cutout, normalMap);
                 if (luminance != null)
                 {
@@ -389,7 +409,7 @@ namespace AreArpg.PlayMode.Tests
                         density.Add(sample); subDensity.Add(sample);
                     }
                 }
-                shape.SubmeshUvPerMetre[sub] = WeightedMedian(subDensity);
+                shape.SubmeshUvPerMetre[sub] = subDensity.Count > 0 ? WeightedMedian(subDensity) : -1f;
             }
             if (shape.WorldArea <= 0) return shape;
             float planar = 0;
@@ -528,7 +548,8 @@ namespace AreArpg.PlayMode.Tests
                 case "Cube": return slab ? null : "Low Poly: Platzhalter-Würfel (Grundkörper ohne Form)";
                 case "Sphere": case "Capsule": case "Cylinder": return "Low Poly: Platzhalter-Grundkörper " + shape.Primitive;
             }
-            if (!shape.Readable || shape.WorldArea <= 0) return null;
+            if (!shape.Readable) return "Low Poly: Form nicht prüfbar (Mesh weder lesbar noch auf der GPU auslesbar)";
+            if (shape.WorldArea <= 0) return null;
             if (shape.UpShare >= .8f)
             {
                 // Ground: flat floors and paving are judged by their texture, rolling terrain by its vertex spacing.
@@ -547,7 +568,10 @@ namespace AreArpg.PlayMode.Tests
             return shape.Triangles <= 12 && shape.Directions >= 4 && !slab ? "Low Poly: Blockform ohne Details (" + shape.Triangles + " Dreiecke)" : null;
         }
 
-        /// <summary>Texture verdicts for one surface; an empty list means the texture meets its tier.</summary>
+        /// <summary>
+        /// Texture verdicts for one surface; an empty list means the texture meets its tier. <paramref name="texelsPerMetre"/>
+        /// is negative when the mapping could not be measured.
+        /// </summary>
         public static List<string> TextureFaults(TextureContent content, float tint, float texelsPerMetre, SurfaceTier tier,
             TextureContent normal = default)
         {
@@ -561,9 +585,9 @@ namespace AreArpg.PlayMode.Tests
                 return faults;
             }
             float relief = normal.Read ? normal.Contrast * ReliefLight : 0f;
-            int detail = relief >= MinimumContrast / 2f ? Mathf.Max(content.EffectiveSize, Mathf.Min(normal.EffectiveSize, content.Size)) : content.EffectiveSize;
-            if (detail < required / 2)
-                faults.Add("verwaschen: echtes Detail nur bis " + detail + " px (hochskaliert oder weich)");
+            // The colour layer is judged on its own detail; the normal map's relief counts only for structure below.
+            if (content.EffectiveSize < required / 2)
+                faults.Add("verwaschen: echtes Detail nur bis " + content.EffectiveSize + " px (hochskaliert oder weich)");
             float relative = RelativeContrast(content);
             float structure = Mathf.Sqrt(relative * relative + relief * relief);
             float visible = tint * Mathf.Sqrt(content.Contrast * content.Contrast + content.MeanLuminance * relief * content.MeanLuminance * relief);
@@ -572,7 +596,8 @@ namespace AreArpg.PlayMode.Tests
             else if (visible < MinimumVisibleDeviation)
                 faults.Add("strukturlos: zu dunkel eingefärbt, sichtbare Abweichung " + Format(visible) + " < " + Format(MinimumVisibleDeviation));
             float target = DensityTarget(tier);
-            if (texelsPerMetre > 0 && texelsPerMetre < target)
+            // Negative means the density could not be measured (no UVs); zero is a measured fault (collapsed mapping).
+            if (texelsPerMetre >= 0f && texelsPerMetre < target)
                 faults.Add("gestreckt: " + Mathf.FloorToInt(texelsPerMetre) + " px/m < " + Mathf.RoundToInt(target) + " px/m");
             return faults;
         }
