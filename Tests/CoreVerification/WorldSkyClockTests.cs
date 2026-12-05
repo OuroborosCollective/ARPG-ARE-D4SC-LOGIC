@@ -25,9 +25,16 @@ internal static class WorldSkyClockTests
                 "world-sky-saved-ticks-restored");
         resumed.Step();
         require(WorldSkyClock.CurrentPhaseTicks(resumed) == 24UL, "world-sky-resumes-no-reset");
+        require(WorldSkyClock.TicksPerLunarCycle == 4UL * WorldSkyClock.TicksPerDay &&
+                WorldSkyClock.LunarTicks(14400UL) == 14400UL &&
+                WorldSkyClock.LunarTicks(57600UL) == 0UL &&
+                WorldSkyClock.LunarTicks(ulong.MaxValue) < WorldSkyClock.TicksPerLunarCycle,
+                "world-sky-lunar-cycle-spans-four-orbits-overflow-safe");
+        require(WorldSkyClock.CurrentLunarTicks(resumed) == 24UL && WorldSkyClock.CurrentLunarTicks(game) == 23UL,
+                "world-sky-lunar-phase-follows-the-saved-core-tick");
         var legacy = new ArenaSimulation(0xABCDEFUL);
         legacy.Step();
-        require(WorldSkyClock.CurrentPhaseTicks(legacy) == 1UL,
+        require(WorldSkyClock.CurrentPhaseTicks(legacy) == 1UL && WorldSkyClock.CurrentLunarTicks(legacy) == 1UL,
                 "world-sky-legacy-projection-without-mutating-save");
     }
 }

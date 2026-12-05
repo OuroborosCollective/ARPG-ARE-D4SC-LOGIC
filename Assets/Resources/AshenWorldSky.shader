@@ -2,16 +2,13 @@ Shader "AshenCrypt/WorldSky"
 {
     Properties
     {
-        _ZenithColor ("Day zenith", Color) = (0.20,0.40,0.62,1)
-        _HorizonColor ("Day horizon", Color) = (0.62,0.67,0.66,1)
-        _NightColor ("Night sky", Color) = (0.017,0.027,0.065,1)
-        _CloudColor ("Clouds", Color) = (0.82,0.82,0.81,1)
-        _SunColor ("Sun and twilight", Color) = (1.0,0.67,0.31,1)
-        _SunDirection ("Sun direction", Vector) = (0,1,0,0)
-        _Daylight ("Daylight", Range(0,1)) = 1
-        _CloudAmount ("Cloud amount", Range(0,1)) = 0.75
-        _CloudPhase ("Persisted cloud phase", Float) = 0
-        _StarAmount ("Star amount", Range(0,1)) = 1
+        _MoonDirection ("Full moon, world direction", Vector) = (0.32,0.22,0.92,0)
+        _MoonRadius ("Full moon angular radius", Range(0.06,0.13)) = 0.091
+        _MoonPhase ("Moon phase angle, 0 = full, +-2.45 = thin crescent", Range(-2.6,2.6)) = 0
+        _Daylight ("Daylight contribution", Range(0,1)) = 0
+        _CloudAmount ("Cloud opacity", Range(0,1)) = 0.94
+        _CloudPhase ("Persisted orbit", Float) = 0
+        _StarAmount ("Stars", Range(0,1)) = 1
     }
     SubShader
     {
@@ -25,92 +22,102 @@ Shader "AshenCrypt/WorldSky"
             #pragma vertex vert
             #pragma fragment frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
-
+            #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl"
             CBUFFER_START(UnityPerMaterial)
-                half4 _ZenithColor;
-                half4 _HorizonColor;
-                half4 _NightColor;
-                half4 _CloudColor;
-                half4 _SunColor;
-                float4 _SunDirection;
-                half _Daylight;
-                half _CloudAmount;
-                float _CloudPhase;
-                half _StarAmount;
+                float4 _MoonDirection;
+                float _MoonRadius, _MoonPhase, _Daylight, _CloudAmount, _CloudPhase, _StarAmount;
             CBUFFER_END
-
             struct Attributes { float3 positionOS : POSITION; };
-            struct Varyings { float4 positionCS : SV_POSITION; float3 direction : TEXCOORD0; };
+            struct Varyings { float4 positionCS : SV_POSITION; float3 ray : TEXCOORD0; };
             Varyings vert(Attributes input)
             {
-                Varyings output;
-                output.positionCS = TransformObjectToHClip(input.positionOS);
-                output.direction = input.positionOS;
-                return output;
+                Varyings o;
+                o.positionCS = TransformObjectToHClip(input.positionOS);
+                o.ray = input.positionOS;
+                return o;
             }
-            half skyHash(half2 p) { return frac(sin(dot(p, half2(127.1h, 311.7h))) * 43758.5453h); }
-            half skyNoise(half2 p)
+            // Single-precision hashes avoid half-precision overflow on tile GPUs.
+            float hash21(float2 p)
             {
-                half2 c = floor(p); half2 f = frac(p); f = f * f * (3.0h - 2.0h * f);
-                return lerp(lerp(skyHash(c), skyHash(c + half2(1,0)), f.x),
-                            lerp(skyHash(c + half2(0,1)), skyHash(c + half2(1,1)), f.x), f.y);
+                float3 q = frac(p.xyx * float3(.1031,.1030,.0973));
+                q += dot(q, q.yzx + 33.33);
+                return frac((q.x + q.y) * q.z);
+            }
+            float noise21(float2 p)
+            {
+                float2 i = floor(p), f = frac(p); f = f*f*(3.0-2.0*f);
+                return lerp(lerp(hash21(i), hash21(i+float2(1,0)),f.x),
+                            lerp(hash21(i+float2(0,1)), hash21(i+1),f.x),f.y);
+            }
+            float brokenNoise(float2 p)
+            {
+                float2 a = float2(.8*p.x-.6*p.y,.6*p.x+.8*p.y);
+                return .56*noise21(p)+.29*noise21(2.07*a+9.7)+.15*noise21(4.29*p-17.3);
+            }
+            float crater(float2 p, float2 centre, float radius)
+            {
+                float distance = length(p-centre)/radius;
+                return -.12*(1-smoothstep(.55,1.0,distance)) + .07*(1-smoothstep(0,.15,abs(distance-.92)));
+            }
+            float starField(float2 p, float seed)
+            {
+                float2 cell = floor(p), uv = frac(p);
+                float h = hash21(cell + seed);
+                float2 center = .25+.5*float2(hash21(cell+3.1+seed),hash21(cell+91.4+seed));
+                float distance = length(uv-center);
+                return step(.86,h) * (1-smoothstep(.018,.105,distance)) * lerp(.22,1,h*h*h);
             }
             half4 frag(Varyings input) : SV_Target
             {
-                float3 direction = normalize(input.direction);
-                float up = saturate(direction.y * 0.82 + 0.18);
-                float horizon = smoothstep(0.06, 0.84, up);
-                half3 day = lerp(_HorizonColor.rgb, _ZenithColor.rgb, horizon);
-                half3 sky = lerp(_NightColor.rgb, day, _Daylight);
-
-                float sunAngle = saturate(dot(direction, normalize(_SunDirection.xyz)));
-                float sunCore = smoothstep(0.9975, 0.9997, sunAngle) * _Daylight;
-                float sunHalo = smoothstep(0.90, 0.995, sunAngle) * _Daylight * (1.0 - sunCore);
-                sky += _SunColor.rgb * (sunCore * 1.15 + sunHalo * 0.14);
-                // Dawn and dusk: a warm band along the horizon, strongest toward the sun.
-                half twilight = saturate(_Daylight * (1.0h - _Daylight) * 4.0h);
-                half band = pow(saturate(1.0h - abs(direction.y)), 5.0h);
-                sky += _SunColor.rgb * twilight * band * (0.18h + 0.42h * sunAngle * sunAngle);
-
-                float moonAngle = saturate(dot(direction, -normalize(_SunDirection.xyz)));
-                float moon = smoothstep(0.9989, 0.9996, moonAngle) * (1.0 - _Daylight);
-                float moonHalo = smoothstep(0.955, 0.9995, moonAngle) * (1.0 - _Daylight) * (1.0 - moon);
-                sky += half3(0.62, 0.70, 0.86) * moon + half3(0.10, 0.14, 0.24) * moonHalo * moonHalo;
-
-                if (_CloudAmount > 0.001)
+                float3 d = normalize(input.ray), moon = normalize(_MoonDirection.xyz);
+                float height = saturate(d.y);
+                float3 sky = lerp(float3(.102,.121,.170),float3(.017,.030,.070),smoothstep(0,.82,height));
+                // The disc and stars are composited before the near cloud layer.
+                float2 skyUV = d.xz / (max(d.y,0.0)+.72);
+                float stars = _StarAmount * smoothstep(.015,.26,d.y) * (starField(skyUV*81,0)+.58*starField(skyUV*139,7.3));
+                sky += stars*float3(.74,.82,.98);
+                float cosSeparation = dot(d,moon);
+                float2 basis = float2(0,0);
+                float3 right = normalize(cross(float3(0,1,0),moon));
+                basis = float2(dot(d,right), dot(d,cross(moon,right))) / _MoonRadius;
+                float r2 = dot(basis,basis);
+                float disc = step(0,cosSeparation)*(1-smoothstep(.984,1.018,r2))*smoothstep(-.006,.008,d.y);
+                float halo = pow(saturate(cosSeparation),76.0);
+                sky += float3(.059,.080,.125)*halo;
+                UNITY_BRANCH if (disc>0)
                 {
-                    // A flat cloud deck seen in perspective: clouds shrink and thin toward the horizon.
-                    // The persisted phase walks a closed circle, so the deck drifts without a seam at midnight.
-                    half2 deck = direction.xz / (max(direction.y, 0.0) + 0.16);
-                    half2 drift = half2(cos(_CloudPhase), sin(_CloudPhase)) * 6.0h;
-                    half2 p = deck * 0.85h + drift;
-                    half shape = skyNoise(p) * 0.56h + skyNoise(p * 2.13h + 7.3h) * 0.29h + skyNoise(p * 4.37h - 3.1h) * 0.15h;
-                    half cover = lerp(0.72h, 0.40h, _CloudAmount);
-                    half cloud = smoothstep(cover, cover + 0.26h, shape) * smoothstep(0.015, 0.20, direction.y);
-                    // Dense cores are shaded, rims catch the sun or the moon; dusk tints the deck.
-                    half core = smoothstep(cover + 0.10h, cover + 0.42h, shape);
-                    half3 lit = _CloudColor.rgb * (0.055h + 0.905h * _Daylight);
-                    half3 shade = lit * lerp(half3(0.50h, 0.54h, 0.64h), half3(0.70h, 0.72h, 0.78h), _Daylight);
-                    half3 cloudColor = lerp(lit, shade, core);
-                    half twilightCloud = saturate(_Daylight * (1.0h - _Daylight) * 4.0h);
-                    cloudColor += _SunColor.rgb * twilightCloud * (0.10h + 0.45h * sunAngle * sunAngle) * (1.0h - core * 0.6h);
-                    cloudColor += half3(0.07h, 0.09h, 0.14h) * (1.0h - _Daylight) * moonAngle * moonAngle * (1.0h - core);
-                    sky = lerp(sky, cloudColor, cloud * 0.86h);
+                    float latitude = sqrt(saturate(1-r2));
+                    float2 p = basis / (.74+.26*latitude);
+                    float maria = smoothstep(.36,.66,brokenNoise(p*2.7 + float2(5.2,1.8)));
+                    float albedo = .98-.38*maria+.11*(brokenNoise(p*18.6)-.5);
+                    albedo += crater(p,float2(-.35,.22),.17)+crater(p,float2(.28,-.45),.10)+crater(p,float2(.43,.18),.075);
+                    // Phase: the lit hemisphere turns away from the viewer by _MoonPhase radians; the unlit
+                    // part keeps a faint ash glow so the whole disc stays readable as the moon.
+                    float3 facet = float3(basis, latitude);
+                    float lit = smoothstep(-.035,.035,dot(facet,float3(sin(_MoonPhase),0,cos(_MoonPhase))));
+                    float3 surface = float3(.84,.89,.98)*albedo*(.75+.25*latitude);
+                    sky = lerp(sky,surface*lerp(.075,1.0,lit),disc);
                 }
-
-                if (_StarAmount > 0.001 && _Daylight < 0.80)
+                UNITY_BRANCH if (_CloudAmount>0 && d.y>-.04)
                 {
-                    // Hash only quantized upper-hemisphere direction; stable across frames and saves.
-                    float3 cell = floor(direction * 600.0);
-                    float seed = frac(sin(dot(cell, float3(17.13, 71.71, 113.91))) * 43758.5453);
-                    float star = smoothstep(0.9985, 0.9998, seed)
-                               * smoothstep(0.05, 0.45, direction.y)
-                               * (1.0 - _Daylight) * _StarAmount;
-                    sky += star * half3(0.76, 0.85, 1.0);
+                    float2 plane = d.xz/(max(d.y,0.0)+.19);
+                    float2 wind = float2(cos(_CloudPhase),sin(_CloudPhase));
+                    float2 uv = plane*float2(1.48,2.25) + wind*3.3;
+                    float cover = brokenNoise(uv) + .11*noise21(uv*5+wind*1.7);
+                    float opacity = smoothstep(.48,.69,cover)*_CloudAmount*smoothstep(-.04,.08,d.y);
+                    float rim = (1-smoothstep(.50,.73,cover))*halo;
+                    float3 cloud = lerp(float3(.047,.054,.084),float3(.21,.26,.36),saturate(.17*cover+.83*rim));
+                    sky = lerp(sky,cloud,opacity);
                 }
-                return half4(saturate(sky), 1);
+                // At the permanent night setting this contribution is exactly zero.
+                sky += _Daylight * float3(.18,.22,.28);
+                #ifndef UNITY_COLORSPACE_GAMMA
+                    sky = SRGBToLinear(sky);
+                #endif
+                return half4(sky,1);
             }
             ENDHLSL
         }
     }
+    FallBack Off
 }

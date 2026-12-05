@@ -145,6 +145,8 @@ namespace AreArpg.UnityClient
             // The hero has come to rest: the first quiet frame writes the stretch he just walked.
             if (_resourceUnsaved && x == 0 && z == 0 && !_storageFault) SaveCharacter();
             ShowResourceLandHero();
+            RefreshWorldSky();
+            FollowHeroLight();
             // The step of the last tick, not of this frame: the walk cycle holds between two ticks.
             AnimateActor(_hero, _resourceLand.Xmm - _resourcePreviousXmm, _resourceLand.Zmm - _resourcePreviousZmm);
             return true;
@@ -278,6 +280,9 @@ namespace AreArpg.UnityClient
                     var entrance = root.transform.Find("HauntedMansion_Seitenpfad/Mansion_Eingang");
                     if (entrance != null && entrance.GetComponent<MeshRenderer>() != null) _mansionEntrance = entrance;
                 }
+                // The Wildwood shares the world's moon: its authored daylight key stays off.
+                foreach (var light in root.GetComponentsInChildren<Light>(true))
+                    if (light.type == LightType.Directional) light.enabled = false;
                 foreach (var previewCamera in root.GetComponentsInChildren<Camera>(true)) previewCamera.enabled = false;
                 foreach (var listener in root.GetComponentsInChildren<AudioListener>(true)) listener.enabled = false;
                 root.transform.position += ResourceLandOffset;
@@ -292,13 +297,8 @@ namespace AreArpg.UnityClient
             float gateX = _game.PlayerXmm * .001f, gateZ = _game.PlayerZmm * .001f;
             _resourceDeparturePosition = new Vector3(gateX, 1.05f + GroundHeight(gateX, gateZ) + WalkSurfaceHeight(gateX, gateZ), gateZ);
             SceneManager.SetActiveScene(_resourceScene);
-            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(.44f, .48f, .43f);
-            RenderSettings.fog = true;
-            RenderSettings.fogMode = FogMode.Exponential;
-            RenderSettings.fogColor = new Color(.34f, .40f, .34f);
-            RenderSettings.fogDensity = .009f;
-            if (_sun != null) { _resourceSunWasEnabled = _sun.enabled; _sun.enabled = false; }
+            // Ambient, fog and the moon key come from the world sky (Dauernacht), not from a fixed day look.
+            if (_sun != null) _resourceSunWasEnabled = _sun.enabled;
             if (_hudCanvas != null) { _resourceHudWasEnabled = _hudCanvas.enabled; _hudCanvas.enabled = false; }
             _resourceFarPlane = _camera.farClipPlane;
             _camera.farClipPlane = 760f;
@@ -314,6 +314,7 @@ namespace AreArpg.UnityClient
             ShowResourceLandHero();
             _hero.rotation = Quaternion.Euler(0, 90, 0);
             if (_cameraRig != null) { _cameraRig.SetOccluders(null); _cameraRig.SnapToTarget(); }
+            RefreshWorldSky();
             _resourceBusy = false;
         }
 
@@ -352,6 +353,7 @@ namespace AreArpg.UnityClient
             _regionFade = 1f;
             _message = "Zurück in Aschengrenze.";
             if (_cameraRig != null) { RefreshCameraOccluders(); _cameraRig.SnapToTarget(); }
+            RefreshWorldSky();
             _resourceBusy = false;
         }
 
