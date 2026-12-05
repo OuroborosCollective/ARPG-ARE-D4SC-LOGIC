@@ -533,8 +533,11 @@ namespace AreArpg.UnityClient
 
             if (!ember)
             {
-                ChapterShape(PrimitiveType.Cube, "Cracked Crypt Floor", new Vector3(0f, -0.42f, 0f),
-                    new Vector3(57f, 0.6f, 57f), new Color(0.16f, 0.18f, 0.20f));
+                // Above the ossuary the floor ends at the crypt's south wall (z -27 m), where the first stair goes down.
+                bool ossuary = OssuaryBelowCrypt;
+                ChapterShape(PrimitiveType.Cube, "Cracked Crypt Floor", new Vector3(0f, -0.42f, ossuary ? 0.75f : 0f),
+                    new Vector3(57f, 0.6f, ossuary ? 55.5f : 57f), new Color(0.16f, 0.18f, 0.20f));
+                if (ossuary) BuildOssuaryFallback();
                 for (int x = -24; x <= 24; x += 8)
                     ChapterShape(PrimitiveType.Cube, "Stone inlay", new Vector3(x, -0.105f, 0f),
                         new Vector3(0.13f, 0.025f, 54f), new Color(0.24f, 0.26f, 0.28f));
@@ -783,6 +786,16 @@ namespace AreArpg.UnityClient
             if (!PassiveArtVisuals.TryBind(root.transform, key)) { Destroy(root); return false; }
             _chapterScenery.Add(root.transform);
             if (_game.InCourt) { AddCourtFireLights(root.transform); AddCourtAshPlain(root.transform); AddKilnSideGate(root.transform); }
+            // Court art authored before the Totenhain: its walkable ground west of the gate still needs something to stand on.
+            if (_game.InCourt && root.transform.Find("Art_EntryCourtWorld/Westlicher Totenhain") == null) BuildTotenhainFallback();
+            // Crypt art authored before the ossuary: open its south wall at the stair as the builder does and put the nave
+            // pillars, the stairs and both halls up in primitives.
+            if (key == "EntryCryptWorld" && OssuaryBelowCrypt && root.transform.Find("Art_EntryCryptWorld/" + OssuaryArtGroup) == null)
+            {
+                foreach (Transform part in root.GetComponentsInChildren<Transform>())
+                    if (part.name == "South vault wall" && Mathf.Abs(part.position.x) < 5f) part.gameObject.SetActive(false);
+                BuildOssuaryFallback();
+            }
             if (_game.InKilnYard) { AddCourtAshPlain(root.transform); AddKilnYard(root.transform); }
             if (_game.IsVillage)
             {
@@ -805,6 +818,22 @@ namespace AreArpg.UnityClient
             RenderSettings.ambientLight = _game.IsVillage || _game.InCourt || _game.InKilnYard ? new Color(0.47f, 0.48f, 0.5f) : new Color(0.26f, 0.30f, 0.36f);
             RenderSettings.fogColor = _game.IsVillage ? new Color(0.24f, 0.28f, 0.29f) : new Color(0.045f, 0.055f, 0.07f);
             RenderSettings.fogDensity = _game.IsVillage ? 0.007f : 0.012f;
+            if (key == "EntryCryptWorld")
+            {
+                // Reflected slate light keeps the ribs and the stair edges legible below the roof. The crypt is an interior
+                // under Dauernacht: RefreshWorldSky re-applies only the sun and the flat probe, which it takes from this ambient.
+                RenderSettings.ambientLight = new Color(.59f,.61f,.65f);
+                ApplyFlatWorldSkyProbe();
+                foreach (float z in new[]{-121f,-104f,-73f,-53f,-35f,0f,17f})
+                {
+                    var niche = new GameObject("Ossuary architectural light");
+                    niche.transform.SetParent(root.transform, false);
+                    niche.transform.localPosition = new Vector3(z < -40f ? 5f : -3f, 4f + ArenaSimulation.OssuaryHeightMm((long)(z*1000))*.001f, z);
+                    var lamp=niche.AddComponent<Light>();
+                    lamp.type=LightType.Point; lamp.range=23f; lamp.intensity=7f; lamp.shadows=LightShadows.None;
+                    lamp.color=z < -90f ? new Color(.40f,.69f,1f) : new Color(1f,.52f,.22f);
+                }
+            }
             if (!_game.IsVillage && !_game.InKilnYard)
                 foreach (int x in new[] { -7, 7 })
                     foreach (int z in new[] { -7, 7 })
@@ -833,6 +862,109 @@ namespace AreArpg.UnityClient
                 new Vector3(CourtLayout.ExitXmm / 1000f, .03f, CourtLayout.ExitZmm / 1000f), new Vector3(3.6f, .02f, 3.6f), new Color(.25f, .68f, .72f));
             _worldPassage.gameObject.SetActive(false);
             RenderSettings.ambientLight = new Color(0.47f, 0.48f, 0.5f);
+            BuildTotenhainFallback();
+        }
+
+        /// <summary>The group OssuaryAuthoring.Build adds to the crypt art; crypt art without it was built before the ossuary.</summary>
+        private const string OssuaryArtGroup = "Aschenwacht - Schiff der Wachenden";
+
+        /// <summary>Where the Core opens the ossuary under the start crypt (ArenaSimulation.OssuaryCanStand).</summary>
+        private bool OssuaryBelowCrypt => _game.ChapterId == 1 && _game.Progression.EntryAct == 1 && !_game.InDungeon && !_game.InCourt && !_game.InKilnYard;
+
+        /// <summary>
+        /// Without the ossuary art: the six nave pillars the Core blocks, both stairs as ramps on the Core's heights (8 m wide,
+        /// as the art's steps) and the two halls with their floors, twelve pillars and end walls where OssuaryAuthoring.Hall
+        /// stands them. Built once with the chapter scenery and destroyed with it.
+        /// </summary>
+        private void BuildOssuaryFallback()
+        {
+            var stone = new Color(.25f, .25f, .28f);
+            var floor = new Color(.19f, .20f, .22f);
+            foreach (int side in new[] { -1, 1 })
+                foreach (int z in new[] { -14, 0, 14 })
+                    ChapterShape(PrimitiveType.Cube, "Ossuary_FallbackNavePillar", new Vector3(side * 15.5f, 4.5f, z), new Vector3(2.1f, 9f, 2.1f), stone);
+            // Each stair falls 6 m over 18 m: a slab whose top runs from the upper landing to the hall floor below.
+            float slope = Mathf.Atan2(6f, 18f);
+            foreach (int start in new[] { -27, -81 })
+            {
+                float top = ArenaSimulation.OssuaryHeightMm(start * 1000L) / 1000f;
+                var ramp = ChapterShape(PrimitiveType.Cube, "Ossuary_FallbackStair",
+                    new Vector3(0f, top - 3f - .15f * Mathf.Cos(slope), start - 9f + .15f * Mathf.Sin(slope)),
+                    new Vector3(8f, .3f, Mathf.Sqrt(18f * 18f + 6f * 6f)), floor);
+                ramp.rotation = Quaternion.Euler(-slope * Mathf.Rad2Deg, 0f, 0f);
+            }
+            // The halls: north wall z, length, width and the |x| where the end walls stop at the side walls.
+            foreach (var hall in new[] { new[] { -45f, 36f, 34f }, new[] { -99f, 39f, 42f } })
+            {
+                float north = hall[0], length = hall[1], width = hall[2];
+                float y = ArenaSimulation.OssuaryHeightMm((long)(north * 1000f) - 1000L) / 1000f;
+                ChapterShape(PrimitiveType.Cube, "Ossuary_FallbackHallFloor", new Vector3(0f, y - .05f, north - length / 2f), new Vector3(width, .1f, length), floor);
+                foreach (int side in new[] { -1, 1 })
+                {
+                    foreach (float k in new[] { 7f, 19f, 31f })
+                        ChapterShape(PrimitiveType.Cube, "Ossuary_FallbackHallPillar", new Vector3(side * 10.5f, y + 4f, north - k), new Vector3(2.7f, 8f, 2.7f), stone);
+                    foreach (float edge in new[] { 0f, length })
+                        ChapterShape(PrimitiveType.Cube, "Ossuary_FallbackEndWall", new Vector3(side * (width + 8f) / 4f, y + 4f, north - edge),
+                            new Vector3((width - 8f) / 2f, 8f, 1f), stone);
+                }
+            }
+        }
+
+        private static Mesh _totenhainFallbackMesh;
+
+        /// <summary>
+        /// Without the private Totenhain art: its 84 by 92 m ground, and a low dark block over every 0.5 m cell of the garden
+        /// that the Core keeps the wanderer out of (grave groups, burial beds, shrine, ash trees, walls), read from
+        /// <see cref="CourtLayout"/> itself, so the markers follow the public footprints the layout was generated from.
+        /// </summary>
+        private void BuildTotenhainFallback()
+        {
+            // x -126..-43 m, a centimetre below the court floor so the two never flicker where they meet at the gate.
+            ChapterShape(PrimitiveType.Cube, "Totenhain_FallbackFloor", new Vector3(-84.5f, -.06f, 0f), new Vector3(83f, .1f, 92f), new Color(.27f, .27f, .28f));
+            if (_totenhainFallbackMesh == null) _totenhainFallbackMesh = TotenhainFallbackMesh();
+            var graves = new GameObject("Totenhain_FallbackGraves");
+            graves.AddComponent<MeshFilter>().sharedMesh = _totenhainFallbackMesh;
+            graves.AddComponent<MeshRenderer>().sharedMaterial = Material(new Color(.16f, .16f, .18f));
+            _chapterScenery.Add(graves.transform);
+        }
+
+        private static Mesh TotenhainFallbackMesh()
+        {
+            const long Step = 500L, West = -125000L, East = -42500L;
+            var vertices = new List<Vector3>();
+            var triangles = new List<int>();
+            for (long z = -45000L; z < 45000L; z += Step)
+                for (long x = West; x < East; x += Step)
+                {
+                    if (CourtLayout.CanStand(x + Step / 2, z + Step / 2)) continue;
+                    long end = x; // one block per blocked run along the row
+                    while (end + Step < East && !CourtLayout.CanStand(end + Step + Step / 2, z + Step / 2)) end += Step;
+                    AddFallbackBlock(vertices, triangles, x * .001f, (end + Step) * .001f, z * .001f, (z + Step) * .001f, .6f);
+                    x = end;
+                }
+            var mesh = new Mesh { name = "Totenhain_FallbackGraves" };
+            mesh.SetVertices(vertices);
+            mesh.SetTriangles(triangles, 0);
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            return mesh;
+        }
+
+        /// <summary>Top and four sides, each face with its own corners (clockwise seen from outside) so it stays flat-shaded.</summary>
+        private static void AddFallbackBlock(List<Vector3> v, List<int> t, float x0, float x1, float z0, float z1, float top)
+        {
+            FallbackQuad(v, t, new Vector3(x0, top, z0), new Vector3(x0, top, z1), new Vector3(x1, top, z1), new Vector3(x1, top, z0));
+            FallbackQuad(v, t, new Vector3(x0, 0f, z0), new Vector3(x0, top, z0), new Vector3(x1, top, z0), new Vector3(x1, 0f, z0));
+            FallbackQuad(v, t, new Vector3(x1, 0f, z1), new Vector3(x1, top, z1), new Vector3(x0, top, z1), new Vector3(x0, 0f, z1));
+            FallbackQuad(v, t, new Vector3(x0, 0f, z1), new Vector3(x0, top, z1), new Vector3(x0, top, z0), new Vector3(x0, 0f, z0));
+            FallbackQuad(v, t, new Vector3(x1, 0f, z0), new Vector3(x1, top, z0), new Vector3(x1, top, z1), new Vector3(x1, 0f, z1));
+        }
+
+        private static void FallbackQuad(List<Vector3> v, List<int> t, Vector3 a, Vector3 b, Vector3 c, Vector3 d)
+        {
+            int i = v.Count;
+            v.Add(a); v.Add(b); v.Add(c); v.Add(d);
+            t.Add(i); t.Add(i + 1); t.Add(i + 2); t.Add(i); t.Add(i + 2); t.Add(i + 3);
         }
 
         private void BuildEntryVillageFallback()

@@ -66,6 +66,7 @@ internal static class Program
             KilnYardTests.Run(Require);
             TestSelectedWorldPickup();
             AschbeterTests.Run(Require);
+            OssuaryWalkTests.Run(Require);
             AschenwachtGearTests.Run(Require);
             NachtvesperTests.Run(Require);
             HunterCantorTests.Run(Require);
