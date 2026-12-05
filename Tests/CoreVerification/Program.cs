@@ -113,6 +113,7 @@ internal static class Program
             WorldHorizonSiteTests.Run(Require);
             VillageHeroLayoutTests.Run(Require);
             SaveSectionTests.Run(Require);
+            ResourceLandVestibuleTests.Run(Require);
             RegionNetworkTests.Run(Require);
             DungeonBuilderTests.Run(Require);
             CryptRoomNetworkTests.Run(Require);

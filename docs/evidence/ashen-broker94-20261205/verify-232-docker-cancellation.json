@@ -1,0 +1,151 @@
+{
+  "cases": [
+    {
+      "childrenAtSignal": [
+        {
+          "pid": 2709,
+          "starttime": "12625"
+        }
+      ],
+      "componentOnly": true,
+      "containerName": "ashen-neural-probe-ci-93a96d525571efa777c501ee",
+      "continued": false,
+      "fallbackCleanupRequired": false,
+      "isolationReadbackAtSignal": {
+        "checks": {
+          "actualImage": true,
+          "allCapabilitiesDropped": true,
+          "autoRemove": true,
+          "memory256MiB": true,
+          "networkNone": true,
+          "noMounts": true,
+          "noNewPrivileges": true,
+          "noPublishedPorts": true,
+          "nonRootUser": true,
+          "notPrivileged": true,
+          "oneCpu": true,
+          "ownedLabel": true,
+          "ownedName": true,
+          "pids64": true,
+          "readOnly": true,
+          "requestedImage": true,
+          "running": true
+        },
+        "containerId": "f9f0a50c8cb505b3e8c3e4cd06c2af235fe5543565fcc60f60bd22db1391eb42",
+        "containerPid": 2771,
+        "observedImageId": "sha256:3adcbe6df32b1ed7e42a09569b28aa6804b43faa066848062cec87c43c3d72ac"
+      },
+      "phase": "active-probe",
+      "remainingOwnedContainersAfterTest": [],
+      "remainingOwnedContainersBeforeFallback": [],
+      "returnCode": 2,
+      "status": "PASS",
+      "stderr": "",
+      "stdout": "{\"status\": \"BLOCKED\", \"reason\": \"BROKER_CANCELLED\", \"phase\": \"active-probe\"}",
+      "survivingOriginalChildren": []
+    },
+    {
+      "boundary": {
+        "event": "call",
+        "function": "cleanup_probe_container",
+        "line": 223,
+        "testOnlyTimingHook": true
+      },
+      "childrenAtSignal": [],
+      "componentOnly": true,
+      "containerName": "ashen-neural-probe-ci-fd77aa44913b1f7f5414dd54",
+      "continued": false,
+      "fallbackCleanupRequired": false,
+      "isolationReadbackAtSignal": {
+        "checks": {
+          "actualImage": true,
+          "allCapabilitiesDropped": true,
+          "autoRemove": true,
+          "memory256MiB": true,
+          "networkNone": true,
+          "noMounts": true,
+          "noNewPrivileges": true,
+          "noPublishedPorts": true,
+          "nonRootUser": true,
+          "notPrivileged": true,
+          "oneCpu": true,
+          "ownedLabel": true,
+          "ownedName": true,
+          "pids64": true,
+          "readOnly": true,
+          "requestedImage": true,
+          "running": true
+        },
+        "containerId": "d9dade3ea812062453c0e9f5f646a053a1863b03724d253e7066e6f33a571eb2",
+        "containerPid": 2925,
+        "observedImageId": "sha256:3adcbe6df32b1ed7e42a09569b28aa6804b43faa066848062cec87c43c3d72ac"
+      },
+      "phase": "cleanup-call",
+      "remainingOwnedContainersAfterTest": [],
+      "remainingOwnedContainersBeforeFallback": [],
+      "returnCode": 2,
+      "status": "PASS",
+      "stderr": "",
+      "stdout": "{\"status\": \"BLOCKED\", \"reason\": \"BROKER_CANCELLED\", \"phase\": \"cleanup-call\"}",
+      "survivingOriginalChildren": []
+    },
+    {
+      "boundary": {
+        "event": "line",
+        "function": "cleanup_probe_container",
+        "line": 228,
+        "testOnlyTimingHook": true
+      },
+      "childrenAtSignal": [],
+      "componentOnly": true,
+      "containerName": "ashen-neural-probe-ci-1025d9be5f2fc988b03a4a81",
+      "continued": false,
+      "fallbackCleanupRequired": false,
+      "isolationReadbackAtSignal": {
+        "checks": {
+          "actualImage": true,
+          "allCapabilitiesDropped": true,
+          "autoRemove": true,
+          "memory256MiB": true,
+          "networkNone": true,
+          "noMounts": true,
+          "noNewPrivileges": true,
+          "noPublishedPorts": true,
+          "nonRootUser": true,
+          "notPrivileged": true,
+          "oneCpu": true,
+          "ownedLabel": true,
+          "ownedName": true,
+          "pids64": true,
+          "readOnly": true,
+          "requestedImage": true,
+          "running": true
+        },
+        "containerId": "eda06d81be84f1d6e7ef95bbd18db149c34356c58b6086c22f673b3c28d1c9c3",
+        "containerPid": 3097,
+        "observedImageId": "sha256:3adcbe6df32b1ed7e42a09569b28aa6804b43faa066848062cec87c43c3d72ac"
+      },
+      "phase": "cleanup-first-line",
+      "remainingOwnedContainersAfterTest": [],
+      "remainingOwnedContainersBeforeFallback": [],
+      "returnCode": 2,
+      "status": "PASS",
+      "stderr": "",
+      "stdout": "{\"status\": \"BLOCKED\", \"reason\": \"BROKER_CANCELLED\", \"phase\": \"cleanup-first-line\"}",
+      "survivingOriginalChildren": []
+    }
+  ],
+  "componentOnly": true,
+  "fullBridgeVerified": false,
+  "imageId": "sha256:3adcbe6df32b1ed7e42a09569b28aa6804b43faa066848062cec87c43c3d72ac",
+  "productionDeployed": false,
+  "schema": "ashen.director.docker-cancellation-component.v1",
+  "sourceFiles": {
+    "Tools/Director/neural_hub/director_bridge.py": "581454ccf3ecb2cdd1546c199a2035165b1d832940c22509014a8f3c4ce6e829",
+    "Tools/Director/neural_hub/docker_cancellation_check.py": "a4deadfe205e339c23979ac0c5299ca333977b4fcfafc1fec4114dd77dee4bd6"
+  },
+  "sourceRepository": "https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC",
+  "sourceRevision": "8f53e8878510522818094bd00a05d61de90cd343",
+  "status": "PASS",
+  "unityRuntimeVerified": false
+}

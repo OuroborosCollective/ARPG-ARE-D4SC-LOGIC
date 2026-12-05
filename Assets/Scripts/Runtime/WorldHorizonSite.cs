@@ -8,8 +8,8 @@ namespace AreArpg.UnityClient
         public static bool IsOutdoors(ArenaSimulation game)
         {
             if (game == null) return false;
-            // The Wildwood and its mansion forecourt lie under the open sky.
-            if (game.ActiveResourceLand != null) return true;
+            // The Wildwood and its mansion forecourt lie under the open sky; the mansion rooms do not.
+            if (game.ActiveResourceLand != null) return !game.ActiveResourceLand.UnderMansionRoof;
             // The Nordwechsel/Glutklamm rift and the legacy arena (its open camp and the Ember Rift) have their own
             // landscape; none of them takes an Entry horizon plate, all lie under the open sky.
             bool legacyArena = game.Progression.EntryAct == 0 && game.InsidePlace == VillagePlace.None && !game.InDungeon && !game.InJourneyCave;

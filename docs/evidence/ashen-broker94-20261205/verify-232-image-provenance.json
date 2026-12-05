@@ -1,0 +1,32 @@
+{
+  "schema": "ashen.neural-hub.ci-image.v1",
+  "sourceRepository": "OuroborosCollective/ARPG-ARE-D4SC-LOGIC",
+  "sourceCommit": "8f53e8878510522818094bd00a05d61de90cd343",
+  "sourceTree": "6c84f25e386a82a2ee41fcd9f4a205e93561bb39",
+  "eventCommit": "c9dd2589874311e228220ec83f10b1d5d0b78aad",
+  "runUrl": "https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/47578083891",
+  "runAttempt": 1,
+  "baseImage": "node@sha256:5ec23b7c622b00547753bc6ffd78085dd868a68aeb41c8e0a1418f033e13d96d",
+  "imageId": "sha256:3adcbe6df32b1ed7e42a09569b28aa6804b43faa066848062cec87c43c3d72ac",
+  "ociRevision": "8f53e8878510522818094bd00a05d61de90cd343",
+  "imageConfigDigest": "sha256:3adcbe6df32b1ed7e42a09569b28aa6804b43faa066848062cec87c43c3d72ac",
+  "archiveManifestDigest": "sha256:29038052b6adb58e1bb4ff3c166f9b50204a7cddcd0e50e53de7a96de8606281",
+  "archive": "ashen-neural-hub.tar.gz",
+  "archiveSha256": "d4e3cb5a97a436e6d8eeb1a4acb5c0036745bb7f962748fa3cf5ec8cc77f38b4",
+  "sourceFiles": {
+    "Tools/Director/neural_hub/Dockerfile": "e061862251595e895491f67167780dd87906598432242a73b7d796c1f177d5c4",
+    "Tools/Director/neural_hub/Dockerfile.dockerignore": "507ef7476404ddf4d668af77ac15f1e8ccc919927ab5d7d0b027c11e9cdd08a2",
+    "Tools/Director/neural_hub/director_bridge.py": "581454ccf3ecb2cdd1546c199a2035165b1d832940c22509014a8f3c4ce6e829",
+    "Tools/Director/neural_hub/docker_cancellation_check.py": "a4deadfe205e339c23979ac0c5299ca333977b4fcfafc1fec4114dd77dee4bd6",
+    "Tools/Director/neural_hub/package-lock.json": "55084f6ddc8551e195b3d1499bed27b954a04fd6502a39cdaaef4d7d04316374",
+    "docs/ARCHITECTURE.md": "556246c26c60b906f8c6f85eaa7d322c844943efe457eab2e54def037b0f66be",
+    "Tools/Director/neural_catalog.json": "742fb32cd8daf8f179be1d5d3aabd8bd5ec394fc4e48a9db1748cc00813cfb2f",
+    "Tools/Director/neural_hub/upstream_sources.json": "ea8a067efce506fded23a2cec486bbee7631524354c2a4a411b1fe7223a33142"
+  },
+  "imageSourceReadbackSha256": "4a7e4c87794a5be9b2b86adeb4cc1c8b77cccc0d5bf9112d4bd661363434f8af",
+  "dockerCancellationSha256": "c8e720634b5b33f335701a62bbc269d9e4497787d316cd9bf3f15699f2003373",
+  "offlineChecksSha256": "b211792d9e7456c42f8ea2512942bb0131cebe7a8f0f86fc2a1e84aa557330e0",
+  "issueInput": "CI_FIXTURE_NOT_GITHUB_READBACK",
+  "productionDeployed": false,
+  "unityRuntimeVerified": false
+}

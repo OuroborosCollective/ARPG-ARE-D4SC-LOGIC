@@ -30,12 +30,18 @@ namespace AreArpg.Core
 
         public static ulong CurrentPhaseTicks(ArenaSimulation simulation)
         {
-            return PhaseTicks(SourceTicks(simulation));
+            return PhaseTicks(SourceTicks(simulation) % TicksPerLunarCycle + WildwoodTicks(simulation));
         }
 
         public static ulong CurrentLunarTicks(ArenaSimulation simulation)
         {
-            return LunarTicks(SourceTicks(simulation));
+            return LunarTicks(SourceTicks(simulation) % TicksPerLunarCycle + WildwoodTicks(simulation));
+        }
+
+        // The village clock is parked during a Wildwood outing; the outing's own sky time keeps the moon moving.
+        private static ulong WildwoodTicks(ArenaSimulation simulation)
+        {
+            return simulation.ActiveResourceLand == null ? 0UL : simulation.ActiveResourceLand.SkyTicks;
         }
 
         private static ulong SourceTicks(ArenaSimulation simulation)

@@ -10,41 +10,59 @@ namespace AreArpg.Core
         public readonly bool InMansion;
         public readonly int Xmm, Zmm, VillageXmm, VillageZmm;
         public readonly ulong VillageSeed, ParkedTick;
+        /// <summary>Sky time spent in the Wildwood while the village clock is parked; presentation only.</summary>
+        public readonly ulong SkyTicks;
 
-        internal ResourceLandRouteState(bool inMansion, int x, int z, ulong seed, ulong tick, int villageX, int villageZ)
+        internal ResourceLandRouteState(bool inMansion, int x, int z, ulong seed, ulong tick, int villageX, int villageZ, ulong skyTicks = 0)
         {
             InMansion = inMansion; Xmm = x; Zmm = z;
-            VillageSeed = seed; ParkedTick = tick; VillageXmm = villageX; VillageZmm = villageZ;
+            VillageSeed = seed; ParkedTick = tick; VillageXmm = villageX; VillageZmm = villageZ; SkyTicks = skyTicks;
         }
 
         public string Token()
         {
             var c = CultureInfo.InvariantCulture;
             return RouteId + "|" + LayoutHash + "|" + VillageSeed.ToString("X16", c) + "|" + ParkedTick.ToString(c) +
-                "|" + VillageXmm.ToString(c) + "|" + VillageZmm.ToString(c) + "|" + (InMansion ? "mansion" : "wildwood") +
+                "|" + VillageXmm.ToString(c) + "|" + VillageZmm.ToString(c) + (SkyTicks == 0 ? "" : "|n" + SkyTicks.ToString(c)) +
+                "|" + (InMansion ? "mansion" : "wildwood") +
                 "|" + Xmm.ToString(c) + "|" + Zmm.ToString(c);
         }
 
         internal static bool TryRead(string token, out ResourceLandRouteState result)
         {
             result = default;
-            if (string.IsNullOrEmpty(token) || token.Length > 172) return false;
+            if (string.IsNullOrEmpty(token) || token.Length > 179) return false;
             var c = CultureInfo.InvariantCulture;
             string[] f = token.Split('|');
-            if (f.Length != 9 || f[0] != RouteId || f[1] != LayoutHash ||
+            // Routes without sky time omit the field altogether and keep their exact nine-field bytes.
+            int phase = f.Length == 10 ? 7 : 6;
+            ulong skyTicks = 0;
+            if (phase == 7 && (f[6].Length < 2 || f[6][0] != 'n' ||
+                !ulong.TryParse(f[6].Substring(1), NumberStyles.None, c, out skyTicks) ||
+                skyTicks == 0 || skyTicks >= WorldSkyClock.TicksPerLunarCycle)) return false;
+            if ((f.Length != 9 && f.Length != 10) || f[0] != RouteId || f[1] != LayoutHash ||
                 !ulong.TryParse(f[2], NumberStyles.AllowHexSpecifier, c, out ulong seed) ||
                 !ulong.TryParse(f[3], NumberStyles.None, c, out ulong tick) ||
                 !int.TryParse(f[4], NumberStyles.AllowLeadingSign, c, out int villageX) ||
                 !int.TryParse(f[5], NumberStyles.AllowLeadingSign, c, out int villageZ) ||
                 !ResourceLandExpedition.ValidVillageAnchor(villageX, villageZ) ||
-                (f[6] != "wildwood" && f[6] != "mansion") ||
-                !int.TryParse(f[7], NumberStyles.None, c, out int x) || !int.TryParse(f[8], NumberStyles.None, c, out int z)) return false;
-            bool mansion = f[6] == "mansion";
-            if (!ResourceLandExpedition.ValidPosition(x, z, mansion)) return false;
-            var parsed = new ResourceLandRouteState(mansion, x, z, seed, tick, villageX, villageZ);
+                (f[phase] != "wildwood" && f[phase] != "mansion") ||
+                !int.TryParse(f[phase + 1], NumberStyles.None, c, out int x) || !int.TryParse(f[phase + 2], NumberStyles.None, c, out int z)) return false;
+            bool mansion = f[phase] == "mansion";
+            // The token as written: a valid point, or an old Wildwood point inside the now solid house (see Resumed).
+            if (!ResourceLandExpedition.TryRestorePosition(x, z, mansion, out _, out _)) return false;
+            var parsed = new ResourceLandRouteState(mansion, x, z, seed, tick, villageX, villageZ, skyTicks);
             if (parsed.Token() != token) return false;
             result = parsed;
             return true;
+        }
+
+        /// <summary>Where this read route resumes: as saved, or at the Mansion approach for a Wildwood point that the solid
+        /// house now covers (written before the house became solid). Every other field is kept.</summary>
+        internal ResourceLandRouteState Resumed()
+        {
+            ResourceLandExpedition.TryRestorePosition(Xmm, Zmm, InMansion, out int x, out int z);
+            return new ResourceLandRouteState(InMansion, x, z, VillageSeed, ParkedTick, VillageXmm, VillageZmm, SkyTicks);
         }
 
         internal bool Matches(ForgeVillageCheckpoint village) =>
@@ -55,6 +73,19 @@ namespace AreArpg.Core
     {
         private const string ResourceLandSection = "resource-land.v1";
         public ResourceLandRouteState? ResourceLandRoute { get; internal set; }
+        private const string MansionCandleSection = "mansion-candle.v1";
+        public bool MansionCandleReceived => _sections.TryGetValue(MansionCandleSection, out var value) &&
+            (value == "received" || value == "placed");
+        public bool MansionCandlePlaced => _sections.TryGetValue(MansionCandleSection, out var value) && value == "placed";
+        internal void MarkMansionCandleReceived() => SetSection(MansionCandleSection, "received");
+        internal void MarkMansionCandlePlaced() => SetSection(MansionCandleSection, "placed");
+
+        private const string MansionTravelerSection = "mansion-traveler.v1";
+        public bool MansionTravelerHeard => _sections.TryGetValue(MansionTravelerSection, out var value) &&
+            (value == "heard" || value == "taken");
+        public bool MansionBowlTaken => _sections.TryGetValue(MansionTravelerSection, out var value) && value == "taken";
+        internal void MarkMansionTravelerHeard() => SetSection(MansionTravelerSection, "heard");
+        internal void MarkMansionBowlTaken() => SetSection(MansionTravelerSection, "taken");
 
         private void SyncResourceLandSection()
         {
@@ -62,8 +93,19 @@ namespace AreArpg.Core
             else _sections.Remove(ResourceLandSection);
         }
 
+        // Runs once the save passed every byte-identity check as written; the next save then writes the resumed point.
+        private void ResumeResourceLandRoute()
+        {
+            if (!ResourceLandRoute.HasValue) return;
+            ResourceLandRoute = ResourceLandRoute.Value.Resumed();
+            SyncResourceLandSection();
+        }
+
         private bool RestoreResourceLandSection()
         {
+            if (_sections.TryGetValue(MansionCandleSection, out var candle) && candle != "received" && candle != "placed") return false;
+            if (_sections.TryGetValue(MansionTravelerSection, out var traveler) &&
+                (!MansionCandlePlaced || (traveler != "heard" && traveler != "taken"))) return false;
             if (!_sections.TryGetValue(ResourceLandSection, out var token)) return true;
             if (EntryAct != 2 || Journey.Active || !ResourceLandRouteState.TryRead(token, out var route)) return false;
             var forge = Social.Forge;

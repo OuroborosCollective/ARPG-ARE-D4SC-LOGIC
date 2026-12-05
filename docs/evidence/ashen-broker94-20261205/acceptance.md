@@ -1,5 +1,9 @@
 # Issue #94: authenticated existing Director integration
 
+Later verification and the cleanup-entry repair are recorded in the
+[PR #232 follow-up](verify-232-followup.md). The historical source/CI checkpoint
+below retains its original identities and acceptance limits.
+
 ## Decision at this checkpoint
 
 **The ARPG repairs and their first CI checkpoint are verified. Full independent
