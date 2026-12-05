@@ -87,6 +87,12 @@ internal static class WorldHorizonSiteTests
             JourneyPilotTests.Walk(journey, journey.JourneyGeometry.ForwardX, journey.JourneyGeometry.ForwardZ);
             journey = journey.TryTraversePassage();
         }
+        var legacyCamp = new ArenaSimulation(0xABCDEFUL);
+        require(legacyCamp.IsVillage && WorldHorizonSite.IsOutdoors(legacyCamp) && WorldHorizonSite.For(legacyCamp) == null,
+            "legacy-arena-camp-lies-under-the-night-sky-without-a-plate");
+        var legacyRift = new ArenaSimulation(0xABCDEFUL, legacyCamp.Progression, new System.Numerics.BigInteger(2));
+        require(legacyRift.ChapterId == 2 && WorldHorizonSite.IsOutdoors(legacyRift) && WorldHorizonSite.For(legacyRift) == null,
+            "legacy-ember-rift-lies-under-the-night-sky-without-a-plate");
         require(sites.SetEquals(new[] { "forecourt", "bellcourt", "kiln", "village", "ash_road", "mill", "west_forest", "freight", "forest_road" }), "only-nine-known-outdoor-sites-on-the-original-routes");
     }
 }

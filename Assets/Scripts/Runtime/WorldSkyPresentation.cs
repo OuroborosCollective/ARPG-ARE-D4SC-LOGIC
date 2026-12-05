@@ -152,6 +152,8 @@ namespace AreArpg.UnityClient
             if (RenderSettings.skybox != _worldSkyMaterial) RenderSettings.skybox = _worldSkyMaterial;
             var clear = _worldSkyMaterial != null ? CameraClearFlags.Skybox : CameraClearFlags.SolidColor;
             if (_camera != null && _camera.clearFlags != clear) _camera.clearFlags = clear;
+            // Without the sky shader the clear colour stands in for the night sky and matches the night fog.
+            if (_camera != null && _worldSkyMaterial == null) _camera.backgroundColor = new Color(.10f,.12f,.17f);
             ulong phase = WorldSkyClock.CurrentPhaseTicks(_game);
             if (!changed && phase == _worldSkyPhase && reduced == _worldSkyReduced && _villageLightGlow >= 0f) return;
             _worldSkyPhase = phase;
@@ -208,14 +210,14 @@ namespace AreArpg.UnityClient
         }
 
         /// <summary>
-        /// 0 is the full moon. The first half of the cycle wanes towards the crescent, the second half waxes back
-        /// from the mirrored crescent; the curve lingers near the full moon.
+        /// 0 is the full moon. The first half of the cycle wanes towards the crescent and the second half waxes back
+        /// on the same limb, so the shape never jumps; the curve lingers near the full moon.
         /// </summary>
         public static float MoonPhaseAngle(float lunarCycle)
         {
             float u = lunarCycle - Mathf.Floor(lunarCycle);
             float depth = Mathf.Pow(.5f * (1f - Mathf.Cos(2f * Mathf.PI * u)), 1.5f);
-            return (u < .5f ? 1f : -1f) * MoonCrescentAngle * depth;
+            return MoonCrescentAngle * depth;
         }
 
         private static void ApplyFlatWorldSkyProbe()

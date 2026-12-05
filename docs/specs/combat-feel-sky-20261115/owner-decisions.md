@@ -15,7 +15,7 @@
   - Ein Spieltag dauert etwa 24 Minuten und wird gespeichert, ohne Regeländerung.
   - Verworfen: Nacht mit Spielfolgen (B), feste Tageszeit je Gebiet (C).
 - **Art Direction:** Echter Himmel mit Wolken und Sonne. Eine Aschenwelt muss nicht Dauernebel bedeuten.
-- **Abgelöst am 3. und 5. Dezember 2026: Dauernacht.** Der Owner-Auftrag vom 3.12. (`.sdlc/requests/ashen-dauernacht-und-schlossweg.md`) und seine Entscheidungen vom 5.12. ersetzen Tag/Nacht A: Die Welt bleibt in Dauernacht unter einem Vollmond, der nie untergeht und über vier Himmelsumläufe zur Sichel ab- und wieder zum Vollmond zunimmt; sein Licht bleibt. Innenräume zeigen keinen Himmel, behalten aber ihr Raumlicht. Der 24-Minuten-Umlauf bleibt als reine Optik aus dem gespeicherten Core-Takt; Regeln und Spielstände ändern sich nicht.
+- **Abgelöst am 3. und 5. Dezember 2026: Dauernacht.** Der Owner-Auftrag vom 3.12. (`.sdlc/requests/ashen-dauernacht-und-schlossweg.md`) und seine Entscheidungen vom 5.12. ersetzen Tag/Nacht A: Die Welt bleibt in Dauernacht unter einem Vollmond, der nie untergeht und über vier Himmelsumläufe zur Sichel ab- und wieder zum Vollmond zunimmt (auf derselben Seite, ohne Sprung); sein Licht bleibt. Innenräume zeigen keinen Himmel, behalten aber ihr Raumlicht. Der 24-Minuten-Umlauf bleibt als reine Optik aus dem gespeicherten Core-Takt; Regeln und Spielstände ändern sich nicht.
 
 ## Ergänzung vom 23.11.2026 — Beute v2: Werte
 

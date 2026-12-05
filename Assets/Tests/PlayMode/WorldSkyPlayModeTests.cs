@@ -48,7 +48,10 @@ namespace AreArpg.PlayMode.Tests
                 typeof(ArenaRuntime).GetMethod("RefreshWorldSky", Flags).Invoke(_runtime, null);
                 Assert.That(material.GetFloat("_Daylight"), Is.EqualTo(0f));
                 Vector3 highMoon = material.GetVector("_MoonDirection");
-                Assert.Greater(highMoon.y, firstMoon.y + .15f, "The same moon climbs over the horizon");
+                float ExpectedHeight(ulong tick) => Mathf.Sin(ArenaRuntime.MoonElevationDegrees(2f * Mathf.PI * (WorldSkyClock.PhaseTicks(tick) / (float)WorldSkyClock.TicksPerDay)) * Mathf.Deg2Rad);
+                Assert.That(firstMoon.y, Is.EqualTo(ExpectedHeight(original)).Within(.005f), "The arrival moon follows the saved Core tick");
+                Assert.That(highMoon.y, Is.EqualTo(ExpectedHeight(7200UL)).Within(.005f), "Half an orbit later the moon follows the same tick");
+                Assert.Greater(ExpectedHeight(7200UL), ExpectedHeight(0UL) + .15f, "The same moon climbs over the horizon");
                 Assert.Greater(material.GetFloat("_StarAmount"), 0.5f);
                 var nightLight = (Light)typeof(ArenaRuntime).GetField("_sun", Flags).GetValue(_runtime);
                 Assert.Greater(Vector3.Dot(-nightLight.transform.forward, highMoon), .999f,
@@ -203,7 +206,7 @@ namespace AreArpg.PlayMode.Tests
             float clouds=material.GetFloat("_CloudAmount");
             try
             {
-                float thinnest=0f, lowest=1f, dimmest=10f; bool waned=false, waxed=false;
+                float thinnest=0f, lowest=1f, dimmest=10f; var shape=new float[64];
                 for(ulong sample=0;sample<64;sample++)
                 {
                     ticks.SetValue(forge,original+sample*WorldSkyClock.TicksPerLunarCycle/64);
@@ -212,14 +215,15 @@ namespace AreArpg.PlayMode.Tests
                     Assert.AreEqual(hash,Game.ComputeWorldHash(),"The moon phase cannot write authoritative rules");
                     Assert.AreEqual(save,Game.Progression.SaveString(),"Rendering cannot change a saved checkpoint");
                     float phase=material.GetFloat("_MoonPhase");
-                    thinnest=Mathf.Max(thinnest,Mathf.Abs(phase));
-                    waned|=phase>1f; waxed|=phase<-1f;
+                    thinnest=Mathf.Max(thinnest,Mathf.Abs(phase)); shape[sample]=phase;
                     Vector3 moon=material.GetVector("_MoonDirection");
                     lowest=Mathf.Min(lowest,moon.y); dimmest=Mathf.Min(dimmest,light.intensity);
                     Assert.That(material.GetFloat("_Daylight"),Is.EqualTo(0f));
                 }
                 Assert.Greater(thinnest,2.3f,"The cycle reaches a thin crescent");
-                Assert.IsTrue(waned && waxed,"The moon wanes on one side and waxes back from the other");
+                Assert.That(shape[16],Is.GreaterThan(shape[1]),"The moon wanes after the full moon");
+                Assert.That(shape[48],Is.LessThan(shape[32]),"Past the crescent the moon waxes back towards full");
+                for(int i=1;i<64;i++) Assert.Less(Mathf.Abs(shape[i]-shape[i-1]),.4f,"The shape changes smoothly, without a jump");
                 Assert.Greater(lowest,Mathf.Sin(9f*Mathf.Deg2Rad),"The moon never sets");
                 Assert.Greater(dimmest,.8f,"The moonlight stays while the shape changes");
 
@@ -277,12 +281,22 @@ namespace AreArpg.PlayMode.Tests
             typeof(CharacterProgression).GetProperty("EntryAct").SetValue(Game.Progression, 5);
             Assert.AreEqual(5, Game.CurrentAreaId);
             rebuild.Invoke(_runtime, null);
-            refresh.Invoke(_runtime, null);
-            Assert.IsNull(RenderSettings.skybox, "No sky in the storehouse");
             var roomLight = (Light)sunField.GetValue(_runtime);
             var originalRotation = (Quaternion)typeof(ArenaRuntime).GetField("_worldSkyOriginalSunRotation", Flags).GetValue(_runtime);
-            Assert.IsTrue(roomLight.enabled, "Rooms keep their authored light (owner 2026-12-05)");
+            // As if the moon had just turned this light outdoors: the passage must bring back the authored room key.
+            roomLight.transform.rotation = Quaternion.LookRotation(new Vector3(.3f, -.4f, .87f), Vector3.up);
+            roomLight.color = new Color(.62f, .72f, .96f);
+            Color authoredFog = RenderSettings.fogColor;
+            Color authoredAmbient = RenderSettings.ambientLight;
+            refresh.Invoke(_runtime, null);
+            Assert.IsNull(RenderSettings.skybox, "No sky in the storehouse");
+            Assert.AreSame(roomLight, RenderSettings.sun, "Rooms keep their authored light (owner 2026-12-05)");
+            Assert.IsTrue(roomLight.enabled);
             Assert.Less(Quaternion.Angle(originalRotation, roomLight.transform.rotation), .01f, "No moon key survives passage into the storehouse");
+            Assert.Less(Vector4.Distance(roomLight.color, new Color(1f, .91f, .76f)), .001f, "The storehouse keeps its warm authored light");
+            Assert.That(roomLight.intensity, Is.EqualTo(1.2f).Within(.001f));
+            Assert.AreEqual(authoredFog, RenderSettings.fogColor, "An interior keeps its authored fog");
+            Assert.AreEqual(authoredAmbient, RenderSettings.ambientLight, "An interior keeps its authored ambient light");
             Assert.That(RenderSettings.ambientMode, Is.EqualTo(UnityEngine.Rendering.AmbientMode.Flat));
             Assert.AreEqual(CameraClearFlags.SolidColor, Camera.main.clearFlags);
             var heroLight = GameObject.Find(ArenaRuntime.HeroLightName)?.GetComponent<Light>();

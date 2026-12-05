@@ -29,6 +29,32 @@ namespace AreArpg.PlayMode.Tests
             yield return NightProjection("village");
         }
 
+        [UnityTest, Timeout(900000)]
+        public IEnumerator NightInteriorHidesTheOutdoorSceneryAndRestoresItOutside()
+        {
+            _runtime.enabled = false;
+            ArrangeCryptKill();
+            CollectCryptLoot();
+            MoveStory(0, 24000);
+            TravelStory();
+            Assert.IsTrue(Game.IsVillage);
+            typeof(ArenaRuntime).GetMethod("RefreshWorldSky", Flags).Invoke(_runtime, null);
+            var outdoor = UnityEngine.Object.FindObjectsByType<OutdoorBackdrop>(FindObjectsSortMode.None)
+                .SelectMany(backdrop => backdrop.GetComponentsInChildren<Renderer>(true))
+                .Concat(UnityEngine.Object.FindObjectsByType<BorderlandLandscape>(FindObjectsSortMode.None)
+                    .SelectMany(land => land.GetComponentsInChildren<Renderer>(true)))
+                .Where(renderer => renderer.gameObject.scene == _runtime.gameObject.scene).ToArray();
+            Assert.IsNotEmpty(outdoor, "The village has a backdrop and a landscape to hide");
+            var shown = outdoor.Select(renderer => renderer.forceRenderingOff).ToArray();
+            var rebind = typeof(ArenaRuntime).GetMethod("RebindSkyGeometry", Flags);
+            rebind.Invoke(_runtime, new object[] { false });
+            Assert.IsTrue(outdoor.All(renderer => renderer.forceRenderingOff), "An interior hides every outdoor backdrop and landscape renderer");
+            rebind.Invoke(_runtime, new object[] { true });
+            CollectionAssert.AreEqual(shown, outdoor.Select(renderer => renderer.forceRenderingOff).ToArray(),
+                "Outside again, the scenery is drawn exactly as before");
+            yield return null;
+        }
+
         private IEnumerator NightProjection(string site)
         {
             Assert.IsTrue(_runtime.isActiveAndEnabled, "An inactive runtime may clear even a broken indoor horizon.");

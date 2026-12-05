@@ -10,9 +10,10 @@ namespace AreArpg.UnityClient
             if (game == null) return false;
             // The Wildwood and its mansion forecourt lie under the open sky.
             if (game.ActiveResourceLand != null) return true;
-            // Wildwood has true terrain and the rifts of chapter 2 (the old Ember Rift and the Nordwechsel/Glutklamm
-            // rift) have their own landscape; none of them takes an Entry horizon plate, all lie under the open sky.
-            return For(game) != null || game.InNordwechselRift || (game.Progression.EntryAct == 0 && game.ChapterId == 2);
+            // The Nordwechsel/Glutklamm rift and the legacy arena (its open camp and the Ember Rift) have their own
+            // landscape; none of them takes an Entry horizon plate, all lie under the open sky.
+            bool legacyArena = game.Progression.EntryAct == 0 && game.InsidePlace == VillagePlace.None && !game.InDungeon && !game.InJourneyCave;
+            return For(game) != null || game.InNordwechselRift || legacyArena;
         }
 
         public static string For(ArenaSimulation game)

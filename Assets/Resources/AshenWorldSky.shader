@@ -82,7 +82,8 @@ Shader "AshenCrypt/WorldSky"
                 basis = float2(dot(d,right), dot(d,cross(moon,right))) / _MoonRadius;
                 float r2 = dot(basis,basis);
                 float disc = step(0,cosSeparation)*(1-smoothstep(.984,1.018,r2))*smoothstep(-.006,.008,d.y);
-                float halo = pow(saturate(cosSeparation),76.0);
+                // The glow around the moon follows how much of the disc is lit.
+                float halo = pow(saturate(cosSeparation),76.0) * lerp(.30,1.0,.5+.5*cos(_MoonPhase));
                 sky += float3(.059,.080,.125)*halo;
                 UNITY_BRANCH if (disc>0)
                 {
