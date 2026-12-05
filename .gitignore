@@ -91,3 +91,35 @@ Tools/Director/KnowledgeGraph/obj/
 # Owner-provisioned Wildwood art and terrain samples
 /Assets/Resources/ARE/ResourceLand/
 /Assets/Resources/ARE/ResourceLand.meta
+
+# Purchased Store packs in the private main editor; never redistributed through this public repo
+/Assets/3D Stylized Goblin(animations+)/
+/Assets/3D Stylized Goblin(animations+).meta
+/Assets/3DForge/
+/Assets/3DForge.meta
+/Assets/InterierDFProMLG67MrBeast/
+/Assets/InterierDFProMLG67MrBeast.meta
+/Assets/Projects/Dark Fantasy Stylized Props (Hellbound-1)/
+/Assets/Projects/Dark Fantasy Stylized Props (Hellbound-1).meta
+/Assets/RunemarkStudio/
+/Assets/RunemarkStudio.meta
+/Assets/Safesim_Assets/
+/Assets/Safesim_Assets.meta
+/Assets/Scary_Evil/
+/Assets/Scary_Evil.meta
+/Assets/SimpleAssets/
+/Assets/SimpleAssets.meta
+# Private Brennerhof pack (BrennerhofBuilder reads it from here)
+/Assets/Aschenwacht_Brennerhof/
+/Assets/Aschenwacht_Brennerhof.meta
+
+# Local editor leftovers: interrupted test scenes, scene recovery, a stray UDS store copy, tool temp
+/Assets/InitTestScene*.unity
+/Assets/InitTestScene*.unity.meta
+/Assets/_Recovery/
+/Assets/_Recovery.meta
+/DataStore/
+/.utmp/
+# WorldForge default output (rebuildable); the authored WorldForgeData folders stay tracked
+/Assets/WorldForgeData/Generated/
+/Assets/WorldForgeData/Generated.meta
