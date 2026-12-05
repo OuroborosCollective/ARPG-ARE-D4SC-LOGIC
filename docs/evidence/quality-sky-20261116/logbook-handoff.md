@@ -805,3 +805,17 @@ Ausgeführt: 26.188 Core-Assertions auf `dd03f53`, darunter 24 neue Raumnetz-Pr�
 Ein unabhängiges Review des Stands `969ca4d` fand keinen im Spiel erreichbaren Softlock. Ein manipulierter Spielstand konnte den Helden in den verschlossenen Nordsaal setzen; das wird jetzt abgelehnt. Wald- und Reisespielstände nutzen die Rollen-Grenze, Ebene III nennt den Schlüssel, und die Testlücken sind geschlossen. 26.194 Core-Assertions.
 
 Grenzen: Kein Unity-PlayMode-, APK- oder Gerätelauf; die Lesbarkeit von Tor, Schlüssel, Schrein und Fallenwarnung im Bild ist ungeprüft. Fallentakt und Gruppengrößen sind Kalibrierkandidaten. Der Nachtrag im DOCX-Logbuch und im privaten Evidenz-Logbuch steht aus.
+
+## Bonus-Etage, Issue #188 Teil 1, am 5. Dezember 2026
+
+Owner-Entscheidung vom 5. Dezember: Bonus-Etage in der Krypta unter der Mühle, 12 % pro neuem Lauf, nach acht Läufen ohne Bonus-Etage sicher. Die Entscheidung fällt beim Anlegen des Laufs, hängt am Lauf-Seed und wird im Dungeon-Token 4 gespeichert; Token 3 und 2 laden weiter ohne Bonus-Etage. Nach dem Rattler öffnet ein Abstieg von Ebene III. Ebene IV ist ein Raumnetz, dessen Nordsaal der vorhandene Glutwächter mit seinem Pulsangriff hält. Sein Sockel zeigt den achtkantigen Einlass und die bestätigte Schlusszeile „Denn einst waren es vier.“
+
+Für die Garantie zählen nur durchgespielte Läufe, in denen der Rattler gefallen ist; Betreten und Verlassen zählt nicht, das Erreichen der vierten Etage setzt den Zähler zurück, und eine nicht erreichte Bonus-Etage bleibt geschuldet. Diese Auslegung entstand nach dem Review und kann vom Owner geändert werden.
+
+Codex, CodeRabbit und ein eigener Review-Agent prüften `39012c8`. Sie fanden drei Wege, die den Spielstand brachen: den Aufstieg von Ebene IV, einen Token-3-Stand nach dem nächsten Speichern und einen folgenden Jäger auf Ebene IV. Dazu kamen Lücken gegen manipulierte Stände, wiederholte Erinnerungsereignisse am Sockel und die Kampf-v2-Umstellung ohne Ebene IV. `0e222b6` behebt alles; jeder Fall war zuerst rot, und die Prüfprogramme des Reviewers bestehen.
+
+Eine zweite Codex-Runde auf den Korrekturen fand zwei weitere Punkte: Ein auf Ebene IV gefallener Jäger machte den Spielstand im nächsten Drei-Etagen-Lauf unlesbar, und der Puls des Glutwächters ging beim Speichern verloren. Beides ist behoben; der Pulszustand steht jetzt im Token, und ein Zwillingslauf bleibt unter beiden Kampfversionen im Takt.
+
+Ausgeführt: 26.239 Core-Assertions, darunter 44 neue Prüfungen; über 20.000 durchgespielte Läufe würfelte der Generator 11,45 % und ließ nie mehr als acht Läufe ohne Bonus-Etage. Unitys Compiler-Aufrufe übersetzten Core, Runtime und PlayMode-Tests ohne Fehler; die Kampfmatrix ist bytegleich. [Abnahme](../bonus-floor-20261205/README.md).
+
+Grenzen: Kronenstein, Einsetzen, Wiedererweckung und Begleiter (#186) sowie der Rückkehranker (#189) sind offen; #188 bleibt deshalb offen. Kein Unity-PlayMode-, APK- oder Gerätelauf. Der Nachtrag im DOCX-Logbuch und im privaten Evidenz-Logbuch steht aus.

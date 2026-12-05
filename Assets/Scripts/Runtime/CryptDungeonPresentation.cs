@@ -25,6 +25,11 @@ namespace AreArpg.UnityClient
                     if(dx*dx+dz*dz<=ArenaSimulation.NpcInteractionRadiusMm*ArenaSimulation.NpcInteractionRadiusMm)
                         actions.Add(i==0?HungerAction.OpenWestChest:HungerAction.OpenEastChest);
                 }
+            if(d.Current.Layout.HasPedestal)
+            {
+                long px=CryptDungeonLayout.PedestalXmm-_game.PlayerXmm,pz=CryptDungeonLayout.PedestalZmm-_game.PlayerZmm;
+                if(px*px+pz*pz<=ArenaSimulation.NpcInteractionRadiusMm*ArenaSimulation.NpcInteractionRadiusMm) actions.Add(HungerAction.InspectEmberPedestal);
+            }
             if(d.Depth==2 && !_game.Progression.Investigation.TraceFound) actions.Add(HungerAction.InspectCryptTrace);
             else if(d.Depth==2 && !_game.Progression.Rattler.Active) actions.Add(HungerAction.OpenInnerDoor);
             else if(d.Depth==3 && _game.Progression.Rattler.Creature.IsDead && !_game.Progression.Rattler.BrandExamined) actions.Add(HungerAction.InspectRoyalBrand);
@@ -83,12 +88,13 @@ namespace AreArpg.UnityClient
                 for(int band=-1;band<=1;band+=2) ChapterShape(PrimitiveType.Cube,"Dungeon_Chest_Band",at+new Vector3(band*.38f,.02f,0),new Vector3(.09f,.76f,.84f),new Color(.65f,.48f,.22f));
             }
             _returnPassage=ChapterShape(PrimitiveType.Cylinder,"ARE_Return_Passage",new Vector3(0,.035f,-24),new Vector3(3.6f,.02f,3.6f),new Color(.35f,.68f,.85f));
-            if(d.Depth<3) _worldPassage=ChapterShape(PrimitiveType.Cylinder,"ARE_World_Passage",new Vector3(0,.035f,24),new Vector3(3.6f,.02f,3.6f),new Color(.9f,.65f,.23f));
+            bool deeper=d.Depth<3 || (d.Depth==3 && d.BonusFloor); // bonus floor (#188): one more descent after floor III
+            if(deeper) _worldPassage=ChapterShape(PrimitiveType.Cylinder,"ARE_World_Passage",new Vector3(0,.035f,24),new Vector3(3.6f,.02f,3.6f),new Color(.9f,.65f,.23f));
             if(dressed && PassiveArtVisuals.Has("DungeonPortal"))
             {
                 // Passage frames stand against the end walls of the middle lane; the glowing discs stay the walkable marks.
                 DungeonPortal("Dungeon_Portal_Return",new Vector3(0,0,-25.35f),0);
-                if(d.Depth<3) DungeonPortal("Dungeon_Portal_World",new Vector3(0,0,25.35f),180);
+                if(deeper) DungeonPortal("Dungeon_Portal_World",new Vector3(0,0,25.35f),180);
             }
             BuildRoomNetwork(map,dressed);
             _dungeonGate=ChapterShape(PrimitiveType.Cube,"Dungeon_Descent_Gate",new Vector3(0,1.4f,22),new Vector3(3.9f,2.8f,.35f),new Color(.31f,.32f,.35f),
@@ -311,6 +317,13 @@ namespace AreArpg.UnityClient
                 var shrineAt=new Vector3(map.ShrineXmm/1000f,0,map.ShrineZmm/1000f);
                 ChapterShape(PrimitiveType.Cylinder,"Dungeon_Room_Shrine",shrineAt+Vector3.up*.05f,new Vector3(1.3f,.05f,1.3f),new Color(.36f,.35f,.33f),"AshStoneFloor");
                 _roomShrineGlow=ChapterShape(PrimitiveType.Cylinder,"Dungeon_Room_Shrine_Glow",shrineAt+Vector3.up*.11f,new Vector3(1.0f,.02f,1.0f),new Color(.45f,.85f,.95f));
+            }
+            if(map.HasPedestal)
+            {
+                // Bonus floor (#188): the ember warden's pedestal with its eight-edged socket.
+                var pedestalAt=new Vector3(CryptDungeonLayout.PedestalXmm/1000f,0,CryptDungeonLayout.PedestalZmm/1000f);
+                ChapterShape(PrimitiveType.Cylinder,"Dungeon_Ember_Pedestal",pedestalAt+Vector3.up*.5f,new Vector3(1.2f,.5f,1.2f),new Color(.33f,.14f,.10f),"AshStoneFloor");
+                ChapterShape(PrimitiveType.Cylinder,"Dungeon_Ember_Pedestal_Socket",pedestalAt+Vector3.up*1.01f,new Vector3(.45f,.02f,.45f),new Color(.08f,.05f,.05f));
             }
             if(map.HasTrap)
             {

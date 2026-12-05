@@ -208,6 +208,8 @@ namespace AreArpg.Core
         public const long ArenaLimitMm = 27000L;
         public const long PlayerSpeedMmPerTick = 620L;
         public const long MonsterSpeedMmPerTick = 260L;
+        /// <summary>The ember warden's pulse: eight warning ticks, and 55 ticks until the next one may start.</summary>
+        public const int EmberPulseWarningTicks = 8, EmberPulseCooldownTicks = 55;
         public const long PlayerRadiusMm = 450L;
         public const long PickupRadiusMm = 1600L;
         public const long PassageXmm = 0L;
@@ -877,7 +879,8 @@ namespace AreArpg.Core
                     continue;
                 }
                 long distance2 = DistanceSquared(enemy.Xmm, enemy.Zmm, PlayerXmm, PlayerZmm);
-                bool emberWarden = ChapterId == 2 && enemy.Kind == 3;
+                // The ember warden of chapter 2, and the one holding the bonus floor of the crypt (#188).
+                bool emberWarden = (ChapterId == 2 || InBonusFloor) && enemy.Kind == 3;
                 if (emberWarden && enemy.BossWindupTicks > 0)
                 {
                     // A committed pulse resolves after eight ticks even if its target has left aggro range.
@@ -901,9 +904,11 @@ namespace AreArpg.Core
                 if (roleTactics && StepRoleTactic(enemy, distance2)) continue;
                 if (emberWarden && enemy.BossPulseCooldownTicks == 0 && distance2 <= FixedMath.Square(10000))
                 {
-                    enemy.BossWindupTicks = 8;
-                    enemy.BossPulseCooldownTicks = 55;
-                    enemy.PulseWindup = CombatV2;
+                    enemy.BossWindupTicks = EmberPulseWarningTicks;
+                    enemy.BossPulseCooldownTicks = EmberPulseCooldownTicks;
+                    // The bonus floor (#188) saves a running pulse warning under either combat version, so it is marked
+                    // there in both; in chapter 2 the mark stays a combat v2 matter and the v1 world is unchanged.
+                    enemy.PulseWindup = CombatV2 || InBonusFloor;
                     continue;
                 }
                 if (distance2 > FixedMath.Square(MonsterRoles.AttackRangeMm(enemy.Role)))
@@ -954,7 +959,7 @@ namespace AreArpg.Core
         /// </summary>
         public bool PulseAnnounced(MonsterState enemy)
         {
-            return ChapterId == 2 && enemy.Kind == 3 && !enemy.IsDead && enemy.BossWindupTicks > 0 &&
+            return (ChapterId == 2 || InBonusFloor) && enemy.Kind == 3 && !enemy.IsDead && enemy.BossWindupTicks > 0 &&
                 (!CombatV2 || enemy.PulseWindup);
         }
         /// <summary>

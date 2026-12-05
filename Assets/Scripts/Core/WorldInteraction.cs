@@ -103,6 +103,9 @@ namespace AreArpg.Core
                 case HungerAction.BeginDungeonRun: z = 18000; available = act == 5 && !d.Active && c.Approach != SealApproach.Undecided; break;
                 case HungerAction.InspectCryptTrace: z = 15000; available = act == 6 && c.Active && stage == 4 && (!InDungeon || d.Depth == 2) && !c.TraceFound; break;
                 case HungerAction.OpenInnerDoor: z = 15000; available = act == 6 && (!InDungeon || d.Depth == 2) && c.TraceFound && !r.Active; break;
+                case HungerAction.InspectEmberPedestal: // bonus floor (#188)
+                    x = CryptDungeonLayout.PedestalXmm; z = CryptDungeonLayout.PedestalZmm;
+                    available = InBonusFloor && d.Current.Layout.HasPedestal; requireSight = true; break;
                 case HungerAction.InspectRoyalBrand:
                     x = r.Creature.Xmm; z = r.Creature.Zmm; available = act == 7 && r.Creature.IsDead && !r.BrandExamined; break;
                 case HungerAction.OpenWestChest:

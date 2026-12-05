@@ -89,7 +89,9 @@ namespace AreArpg.Core
                 if(!p.Dungeon.Active||c.AreaSeed!=unchecked(p.Dungeon.Seed+(ulong)p.Dungeon.Depth))return false;
                 c.AreaSeed=p.Dungeon.Seed;c.AreaDepth=p.Dungeon.Depth;
             }
-            else if(!legacy){if(n[22]<0||n[22]>(journey?6:3))return false;c.AreaDepth=(int)n[22];}
+            // Crypt bonus floor (#188): depth 4. The place may belong to an earlier run (a fallen or waiting hunter stays
+            // where he was), so the limit does not follow the floors of the current run.
+            else if(!legacy){if(n[22]<0||n[22]>(journey?6:4))return false;c.AreaDepth=(int)n[22];}
             if(attributed){if(n[23]<(journey||rift?0:1)||n[23]>p.LootOrdinal)return false;c.LifetimeKills=n[23];}
             if(c.AreaDepth>0&&c.Area!=6&&c.Area!=7&&!(journey&&c.Area==12))return false;
             if(journey&&(c.Area<11||c.Area==11&&c.AreaDepth!=0||c.Area==12&&(c.AreaDepth<1||c.AreaDepth>p.Journey.FloorCount)))return false;

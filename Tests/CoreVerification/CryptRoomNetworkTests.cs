@@ -93,7 +93,7 @@ internal static class CryptRoomNetworkTests
         // Saves: a new run writes token 3 and reads it back unchanged; the fixed first crypt (token 2) keeps loading.
         var w = CryptDungeonTests.Enter();
         var d = w.Progression.Dungeon;
-        require(d.LayoutRevision == 2 && d.Token().StartsWith("3;", StringComparison.Ordinal), "roomnet-new-run-uses-the-room-network");
+        require(d.LayoutRevision == 2 && d.Token().StartsWith("4;", StringComparison.Ordinal), "roomnet-new-run-uses-the-room-network");
         require(CharacterProgression.TryLoad(w.Progression.SaveString(), out var loaded) && loaded.SaveString() == w.Progression.SaveString() &&
                 loaded.Dungeon.LayoutRevision == 2, "roomnet-save-roundtrip");
         var old = new CryptDungeonState(4242UL, 1);
@@ -103,10 +103,12 @@ internal static class CryptRoomNetworkTests
                 !oldRead.Current.Layout.HasGate, "roomnet-old-token-loads-the-fixed-crypt-unchanged");
         string token = d.Token();
         var parts = token.Split(';'); var floors = parts[7].Split('^');
-        floors[1] = floors[1].Substring(0, floors[1].Length - 2) + "10";
+        floors[1] = floors[1].Substring(0, floors[1].Length - 3) + "100";
         parts[7] = string.Join("^", floors);
         require(!CryptDungeonState.TryRead(string.Join(";", parts), 6, out _), "roomnet-key-of-a-locked-floor-rejected");
-        require(!CryptDungeonState.TryRead(token.Substring(0, token.Length - 2) + "2" + token.Substring(token.Length - 1), 6, out _), "roomnet-bad-flag-rejected");
+        var badParts = token.Split(';'); var badFloors = badParts[7].Split('^');
+        badFloors[2] = badFloors[2].Substring(0, badFloors[2].Length - 3) + "200"; badParts[7] = string.Join("^", badFloors);
+        require(!CryptDungeonState.TryRead(string.Join(";", badParts), 6, out _), "roomnet-bad-flag-rejected");
 
         // Review of PR #224: no save puts a creature into the shut gate or the player into the shut hall.
         var gateParts = d.Token().Split(';'); var gateFloors = gateParts[7].Split('^'); var f1 = gateFloors[0].Split('~');

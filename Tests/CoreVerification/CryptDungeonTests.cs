@@ -50,7 +50,7 @@ internal static class CryptDungeonTests
         p.TravelHunger(7,false);
         return p;
     }
-    private static string ReplaceSaveField(string save,int field,string value)
+    internal static string ReplaceSaveField(string save,int field,string value)
     {
         var parts=save.Split('|'); parts[field]=value;
         string payload=string.Join("|",parts,0,parts.Length-1); ulong hash=14695981039346656037UL;

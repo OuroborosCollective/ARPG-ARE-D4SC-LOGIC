@@ -16,6 +16,8 @@ namespace AreArpg.Core
         public bool KeyTaken { get; internal set; }
         /// <summary>Room network (revision 2): the shrine of this floor has healed once.</summary>
         public bool ShrineUsed { get; internal set; }
+        /// <summary>Bonus floor (#188): the ember warden's pedestal has been read.</summary>
+        public bool PedestalSeen { get; internal set; }
         internal CryptDungeonFloor(int depth, ulong seed, int revision = 1)
         { Layout=CryptDungeonLayout.Create(seed,depth,revision); Monsters = Enumerable.Range(0,Layout.MonsterCount).Select(Layout.Monster).ToArray(); RefreshGate(); }
         public bool Cleared { get { return Monsters.All(m => m.IsDead); } }
@@ -35,13 +37,37 @@ namespace AreArpg.Core
         public bool NeedsNewRun { get; internal set; }
         /// <summary>1: the fixed rooms of the first crypt (saves before issue #223). 2: the room network of new runs.</summary>
         public int LayoutRevision { get; private set; } = 1;
+        /// <summary>
+        /// Bonus floor (#188, owner decision of 5 December 2026): a room-network run has a fourth floor with the ember
+        /// warden with BonusChancePercent, and surely after BonusGuaranteeRuns played runs without reaching one. Decided
+        /// when the run is laid, bound to its seed and saved; never rolled again on load.
+        /// </summary>
+        public bool BonusFloor { get; private set; }
+        /// <summary>
+        /// Played runs since the bonus floor was last reached, as of the start of this run, up to BonusGuaranteeRuns. A
+        /// run counts when the Rattler fell in it; entering and leaving does not earn the guarantee, and a bonus floor
+        /// that was laid but never reached does not use it up.
+        /// </summary>
+        public int RunsWithoutBonus { get; private set; }
+        public const int BonusChancePercent = 12, BonusGuaranteeRuns = 8;
+        /// <summary>Shape of the ember warden, the only crypt creature that saves a pulse.</summary>
+        internal const int EmberWardenKind = 3;
+        public int FloorCount { get { return BonusFloor ? 4 : 3; } }
         private CryptDungeonFloor[] _floors;
-        public CryptDungeonState(ulong seed=0, int layoutRevision=1) { Seed=seed; LayoutRevision=layoutRevision; BuildFloors(); }
-        private void BuildFloors() { _floors=Enumerable.Range(1,3).Select(d=>new CryptDungeonFloor(d,Seed,LayoutRevision)).ToArray(); }
-        internal void Begin(ulong seed) { Active=true; Seed=seed; LayoutRevision=2; BuildFloors(); }
-        internal void NextRun()
+        public CryptDungeonState(ulong seed=0, int layoutRevision=1, bool bonusFloor=false) { Seed=seed; LayoutRevision=layoutRevision; BonusFloor=bonusFloor; BuildFloors(); }
+        private void BuildFloors() { _floors=Enumerable.Range(1,FloorCount).Select(d=>new CryptDungeonFloor(d,Seed,LayoutRevision)).ToArray(); }
+        internal void Begin(ulong seed) { Active=true; Seed=seed; LayoutRevision=2; DecideBonus(); BuildFloors(); }
+        /// <summary>Lay the next run. <paramref name="completed"/>: the Rattler fell in the run that ends.</summary>
+        internal void NextRun(bool completed=false)
         {
-            Seed=new DeterministicRng(Seed).Next64(); Run++; Depth=UnlockedDepth=1; Tick=0; NeedsNewRun=false; LayoutRevision=2; BuildFloors();
+            if(UnlockedDepth==4) RunsWithoutBonus=0;
+            else if(completed) RunsWithoutBonus=Math.Min(BonusGuaranteeRuns,RunsWithoutBonus+1);
+            Seed=new DeterministicRng(Seed).Next64(); Run++; Depth=UnlockedDepth=1; Tick=0; NeedsNewRun=false; LayoutRevision=2; DecideBonus(); BuildFloors();
+        }
+        private void DecideBonus()
+        {
+            var roll=new DeterministicRng(Seed ^ 0xB0D0F1009E3779B9UL);
+            BonusFloor=RunsWithoutBonus>=BonusGuaranteeRuns || roll.Next64()%100UL<(ulong)BonusChancePercent;
         }
         public CryptDungeonFloor Floor(int depth) { return _floors[depth-1]; }
         public CryptDungeonFloor Current { get { return Floor(Depth); } }
@@ -51,12 +77,16 @@ namespace AreArpg.Core
             var floors = new List<string>();
             foreach (var floor in _floors)
             {
-                string monsters = string.Join("/", floor.Monsters.Select(m => Numbers(m.Xmm,m.Zmm,m.Health,m.SavedCooldown,m.LootGranted?1:0)));
+                // The ember warden of the bonus floor (#188) also keeps his pulse: its cooldown and its running warning.
+                string monsters = string.Join("/", floor.Monsters.Select(m => m.Kind==EmberWardenKind
+                    ? Numbers(m.Xmm,m.Zmm,m.Health,m.SavedCooldown,m.LootGranted?1:0,m.IsDead?0:m.BossPulseCooldownTicks,m.IsDead||!m.PulseWindup?0:m.BossWindupTicks)
+                    : Numbers(m.Xmm,m.Zmm,m.Health,m.SavedCooldown,m.LootGranted?1:0)));
                 string loot = string.Join("/", floor.Loot.Select(l => Numbers(l.Id,l.Xmm,l.Zmm,l.WeaponBonus) + "," + (l.Item == null ? "-" : l.Item.Token())));
-                string flags = LayoutRevision==2 ? "~"+(floor.KeyTaken?"1":"0")+(floor.ShrineUsed?"1":"0") : "";
+                string flags = LayoutRevision==2 ? "~"+(floor.KeyTaken?"1":"0")+(floor.ShrineUsed?"1":"0")+(floor.PedestalSeen?"1":"0") : "";
                 floors.Add(floor.OpenChests.ToString(CultureInfo.InvariantCulture)+"~"+monsters+"~"+loot+flags);
             }
-            return (LayoutRevision==2?"3;":"2;")+Depth+";"+UnlockedDepth+";"+Tick.ToString(CultureInfo.InvariantCulture)+";"+Seed.ToString(CultureInfo.InvariantCulture)+";"+Run.ToString(CultureInfo.InvariantCulture)+";"+(NeedsNewRun?"1":"0")+";"+string.Join("^",floors);
+            return (LayoutRevision==2?"4;":"2;")+Depth+";"+UnlockedDepth+";"+Tick.ToString(CultureInfo.InvariantCulture)+";"+Seed.ToString(CultureInfo.InvariantCulture)+";"+Run.ToString(CultureInfo.InvariantCulture)+";"+(NeedsNewRun?"1":"0")+";"+string.Join("^",floors)+
+                (LayoutRevision==2 ? ";"+(BonusFloor?"1":"0")+";"+RunsWithoutBonus.ToString(CultureInfo.InvariantCulture) : "");
         }
         private static string Numbers(params long[] values)
         { return string.Join(",", values.Select(n => n.ToString(CultureInfo.InvariantCulture))); }
@@ -68,14 +98,23 @@ namespace AreArpg.Core
         internal static bool TryRead(string token, int act, out CryptDungeonState result)
         {
             result=null; var p=token.Split(';');
-            if(p.Length!=8 || (p[0]!="2" && p[0]!="3") || !Number(p[1],1,3,out var depth) || !Number(p[2],depth,3,out var unlocked) ||
+            // 2: fixed first crypt. 3: room network (#223). 4: room network with the bonus-floor decision (#188).
+            bool v4=p[0]=="4", hasBonus=v4 && p.Length==10 && p[8]=="1";
+            int deepest=hasBonus?4:3;
+            if(p.Length!=(v4?10:8) || (p[0]!="2" && p[0]!="3" && !v4) || !Number(p[1],1,deepest,out var depth) || !Number(p[2],depth,deepest,out var unlocked) ||
                 !Unsigned(p[3],out var tick) || !Unsigned(p[4],out var seed) ||
                 !BigInteger.TryParse(p[5],NumberStyles.None,CultureInfo.InvariantCulture,out var run) || run<1 || run.ToString(CultureInfo.InvariantCulture)!=p[5] ||
                 (p[6]!="0" && p[6]!="1") || ((act==6 || act==7) && p[6]!="0") || (act==7 && depth!=3) || (act==6 && depth==3)) return false;
-            int revision=p[0]=="3"?2:1;
-            var r=new CryptDungeonState(seed,revision) { Active=true,Depth=(int)depth,UnlockedDepth=(int)unlocked,Tick=tick,Run=run,NeedsNewRun=p[6]=="1" };
-            var floors=p[7].Split('^'); if(floors.Length!=3) return false;
-            for(int d=1;d<=3;d++)
+            int revision=p[0]=="2"?1:2;
+            long withoutBonus=0;
+            // Version 4 carries the bonus decision and the played runs without reaching one: a full count always lays the
+            // bonus floor, and no more runs can have been played than came before this one. Version 3 starts at zero.
+            if(v4 && ((p[8]!="0" && p[8]!="1") || !Number(p[9],0,BonusGuaranteeRuns,out withoutBonus) ||
+                (!hasBonus && withoutBonus>=BonusGuaranteeRuns) || withoutBonus>run-1)) return false;
+            var r=new CryptDungeonState(seed,revision,hasBonus) { Active=true,Depth=(int)depth,UnlockedDepth=(int)unlocked,Tick=tick,Run=run,NeedsNewRun=p[6]=="1",RunsWithoutBonus=(int)withoutBonus };
+            var floors=p[7].Split('^'); if(floors.Length!=r.FloorCount) return false;
+            int flagLength=v4?3:2;
+            for(int d=1;d<=r.FloorCount;d++)
             {
                 var f=floors[d-1].Split('~'); var floor=r.Floor(d);
                 if(f.Length!=(revision==2?4:3) || !Number(f[0],0,3,out var chests) || (chests & ~floor.Layout.ChestMask)!=0) return false;
@@ -83,20 +122,33 @@ namespace AreArpg.Core
                 if(revision==2)
                 {
                     // Key and shrine of the room network; read first, so the gate is open for creatures saved inside it.
-                    if(f[3].Length!=2 || (f[3][0]!='0' && f[3][0]!='1') || (f[3][1]!='0' && f[3][1]!='1') ||
-                        (!floor.Layout.HasShrine && f[3][1]=='1') || (d>unlocked && f[3]!="00")) return false;
-                    floor.KeyTaken=f[3][0]=='1'; floor.ShrineUsed=f[3][1]=='1';
+                    if(f[3].Length!=flagLength || f[3].Any(c=>c!='0' && c!='1') ||
+                        (!floor.Layout.HasShrine && f[3][1]=='1') || (v4 && !floor.Layout.HasPedestal && f[3][2]=='1') ||
+                        (d>unlocked && f[3]!=new string('0',flagLength))) return false;
+                    floor.KeyTaken=f[3][0]=='1'; floor.ShrineUsed=f[3][1]=='1'; floor.PedestalSeen=v4 && f[3][2]=='1';
                     floor.Layout.GateOpen=true;
                 }
                 var ms=f[1].Split('/'); if(ms.Length!=floor.Monsters.Length) return false;
                 for(int i=0;i<floor.Monsters.Length;i++)
                 {
                     var m=floor.Monsters[i]; var v=ms[i].Split(',');
-                    if(v.Length!=5 || !Number(v[0],-25000,25000,out var x) || !Number(v[1],-25000,25000,out var z) ||
+                    bool warden=m.Kind==EmberWardenKind; long pulseCooldown=0,pulseWarning=0;
+                    // A pulse sets its cooldown and its warning together and both run down in step, so a warning that does
+                    // not match its cooldown is forged; a dead warden and a locked floor hold neither.
+                    if(warden && (v.Length!=7 || !Number(v[5],0,ArenaSimulation.EmberPulseCooldownTicks,out pulseCooldown) || !Number(v[6],0,ArenaSimulation.EmberPulseWarningTicks,out pulseWarning) ||
+                        (pulseWarning>0 && pulseCooldown!=pulseWarning+ArenaSimulation.EmberPulseCooldownTicks-ArenaSimulation.EmberPulseWarningTicks) ||
+                        (d>unlocked && (pulseCooldown|pulseWarning)!=0))) return false;
+                    if(v.Length!=(warden?7:5) || !Number(v[0],-25000,25000,out var x) || !Number(v[1],-25000,25000,out var z) ||
                         !floor.Layout.CanStand(x,z) || !Number(v[2],0,m.MaxHealth,out var hp) ||
                         !Number(v[3],0,MonsterState.SavedCompanionTarget+MonsterState.LongestSavedCooldownOfAnyRole,out var cd) || !Number(v[4],0,1,out var granted) || (hp==0)!=(granted==1)) return false;
                     if(d>unlocked && (x!=m.Xmm || z!=m.Zmm || hp!=m.MaxHealth || cd!=0)) return false;
                     m.Xmm=m.PreviousXmm=x; m.Zmm=m.PreviousZmm=z; m.Health=(int)hp; if(!m.TryReadSavedCooldown((long)cd)) return false; m.LootGranted=granted==1;
+                    if(warden)
+                    {
+                        if(hp==0 && (pulseCooldown|pulseWarning)!=0) return false;
+                        m.BossPulseCooldownTicks=(int)pulseCooldown;
+                        if(pulseWarning>0) { m.BossWindupTicks=(int)pulseWarning; m.PulseWindup=true; }
+                    }
                 }
                 floor.RefreshGate();
                 if(revision==2 && !floor.Layout.GateOpen && floor.Monsters.Any(m=>!floor.Layout.CanStand(m.Xmm,m.Zmm))) return false;

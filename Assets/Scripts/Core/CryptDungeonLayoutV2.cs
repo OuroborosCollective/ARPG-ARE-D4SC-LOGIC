@@ -56,7 +56,7 @@ namespace AreArpg.Core
         {
             if (revision == 1) return new CryptDungeonLayout(seed, depth);
             if (revision != 2) throw new ArgumentOutOfRangeException(nameof(revision));
-            if (depth < 1 || depth > 3) throw new ArgumentOutOfRangeException(nameof(depth));
+            if (depth < 1 || depth > 4) throw new ArgumentOutOfRangeException(nameof(depth));
             return new CryptDungeonLayout(seed, depth, DungeonBuilderV2.BuildCompact(seed, depth));
         }
 
@@ -123,6 +123,8 @@ namespace AreArpg.Core
             // Creature groups by room kind, most important first, at most MaximumCreatures.
             var groups = new List<(int room, MonsterRole role, int kind)>();
             if (depth < 3) groups.Add((plan.EndRoom, MonsterRole.Elite, 1));
+            // The bonus floor (#188): the existing ember warden (shape 3) holds the north hall with his pedestal.
+            if (depth == 4) groups.Add((plan.EndRoom, MonsterRole.None, 3));
             groups.Add((plan.KeyRoom, MonsterRole.Ranged, 0)); groups.Add((plan.KeyRoom, MonsterRole.Ranged, 0)); groups.Add((plan.KeyRoom, MonsterRole.Shield, 1));
             if (treasure >= 0) { groups.Add((treasure, MonsterRole.Shield, 1)); groups.Add((treasure, MonsterRole.Swarm, 0)); groups.Add((treasure, MonsterRole.Swarm, 0)); }
             if (trap >= 0) groups.Add((trap, MonsterRole.Swarm, 0));
@@ -136,7 +138,7 @@ namespace AreArpg.Core
                 if (spawns.Count == MaximumCreatures) break;
                 perRoom.TryGetValue(g.room, out int n); perRoom[g.room] = n + 1;
                 long x = place[g.room].x * (long)CellMm + SpawnOffsetX[n], z = place[g.room].z * (long)CellMm + SpawnOffsetZ[n];
-                int hp = g.kind == 0 ? 320 + depth * 40 : 480 + depth * 50;
+                int hp = g.kind == 0 ? 320 + depth * 40 : g.kind == 1 ? 480 + depth * 50 : EmberWardenHealth;
                 spawns.Add(new MonsterState
                 {
                     Id = 100 + depth * 10 + spawns.Count, Kind = g.kind, Family = MonsterFamily.Undead, Role = g.role,
@@ -148,6 +150,12 @@ namespace AreArpg.Core
 
         private static readonly long[] SpawnOffsetX = { 0, 1600, -1600, 0, 1600, -1600 };
         private static readonly long[] SpawnOffsetZ = { 0, 1200, 1200, -1600, -1200, -1200 };
+
+        /// <summary>The ember warden of the bonus floor keeps the health of the existing warden of chapter 2.</summary>
+        public const int EmberWardenHealth = 2800;
+        /// <summary>Bonus floor only: the warden's pedestal with its eight-edged socket, at the north end of the hall.</summary>
+        public bool HasPedestal { get { return Revision == 2 && Depth == 4; } }
+        public const long PedestalXmm = 0, PedestalZmm = 19500;
 
         /// <summary>Kind of the network room at this index (revision 2); Ordinary for revision 1.</summary>
         public DungeonRoomKind RoomKind(int index) { return index >= 0 && index < _roomKinds.Length ? _roomKinds[index] : DungeonRoomKind.Ordinary; }

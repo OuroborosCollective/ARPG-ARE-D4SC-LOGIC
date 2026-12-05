@@ -70,7 +70,7 @@ namespace AreArpg.UnityClient
                 case HungerAction.OpenInnerDoor: return "Öffnen";
                 case HungerAction.BeginDungeonRun: return "Absteigen";
                 case HungerAction.TakeFreightOriginal: return "Mitnehmen";
-                case HungerAction.InspectFreightNotice: case HungerAction.ReadFreightManifest: return "Lesen";
+                case HungerAction.InspectFreightNotice: case HungerAction.ReadFreightManifest: case HungerAction.InspectEmberPedestal: return "Lesen";
                 default: return "Untersuchen";
             }
         }

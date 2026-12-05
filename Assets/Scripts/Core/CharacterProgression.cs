@@ -300,12 +300,16 @@ namespace AreArpg.Core
                 (road.ResumePlayer && entryAct != 3))) return false;
             var dungeon = new CryptDungeonState();
             if (ac14 && !CryptDungeonState.TryRead(parts[20], entryAct, out dungeon)) return false;
+            // The Rattler's floor is entered from the north only on the way back up from the bonus floor (#188).
+            if (entryAct == 7 && entryFromNorth && !(dungeon.Active && dungeon.BonusFloor && dungeon.UnlockedDepth == 4)) return false;
             CryptInvestigation investigation = new CryptInvestigation();
             if (ac11 && (hungerStage != 4 || !CryptInvestigation.TryRead(parts[18], entryAct, out investigation, ac12, ac14 && (entryAct == 6 || entryAct == 7) ? dungeon.Current.Layout : null))) return false;
             var rattler = new RattlerEncounter();
             if (ac12 && (!investigation.TraceFound || !RattlerEncounter.TryRead(parts[19], out rattler, ac14 ? dungeon.Floor(3).Layout : null))) return false;
             if (ac14 && (investigation.Approach == SealApproach.Undecided ||
-                ((dungeon.UnlockedDepth == 3 || entryAct == 7) && !rattler.Active) || (entryAct != 6 && entryAct != 7 && dungeon.Depth != 1) ||
+                ((dungeon.UnlockedDepth >= 3 || entryAct == 7) && !rattler.Active) || (entryAct != 6 && entryAct != 7 && dungeon.Depth != 1) ||
+                // The bonus floor (#188) opens only once the Rattler has fallen.
+                (dungeon.UnlockedDepth == 4 && !rattler.Creature.IsDead) ||
                 (dungeon.Floor(3).Loot.Any(l=>l.Id==42) && !rattler.Creature.IsDead))) return false;
             // A valid checksum is necessary but does not make an invalid progression valid.
             ulong checksum;
@@ -329,13 +333,13 @@ namespace AreArpg.Core
             if (ac14)
             {
                 var ordinals = new HashSet<BigInteger>(items.Select(i => i.KillOrdinal));
-                for (int d = 1; d <= 3; d++)
+                for (int d = 1; d <= dungeon.FloorCount; d++) // all floors, the bonus floor included (#188)
                     foreach (var drop in dungeon.Floor(d).Loot)
                         if (drop.Item != null && (drop.Item.KillOrdinal > kills || !ordinals.Add(drop.Item.KillOrdinal))) return false;
             }
             var woodland = new WoodlandState();
             if (ac15 && (!rattler.Reported || !WoodlandState.TryRead(parts[21], entryAct, kills, items,
-                ac14 ? Enumerable.Range(1,3).SelectMany(d=>dungeon.Floor(d).Loot) : Enumerable.Empty<LootState>(), out woodland))) return false;
+                ac14 ? Enumerable.Range(1,dungeon.FloorCount).SelectMany(d=>dungeon.Floor(d).Loot) : Enumerable.Empty<LootState>(), out woodland))) return false;
             // A marked woodland drop exists only after equipment was enabled. Its AC16 envelope
             // checks the activation ordinal and exclusive ownership after this base checkpoint is read.
             if (!insideEquipment && woodland.Loot.Exists(drop => drop.HasFieldPauldron)) return false;
