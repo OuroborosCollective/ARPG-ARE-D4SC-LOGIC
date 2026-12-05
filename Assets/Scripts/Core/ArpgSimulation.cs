@@ -770,6 +770,13 @@ namespace AreArpg.Core
             if (InKilnYard) return CanStandInKilnYard(x, z);
             if (InCourt) return CourtLayout.CanStand(x, z);
             if (RegionalMap != null) return _journeyMaps.Borderland.CanStand(Progression.EntryAct, x, z);
+            if (ChapterId == 1 && Progression.EntryAct == 1 && !InDungeon)
+            {
+                // The ossuary under the start crypt (owner 2026-12-05): south of the nave the stairs lead down to the
+                // Sarkophaggalerie and the Reliquienhalle. In the nave the six pillars of the vault arches block.
+                if (z < OssuaryEntryZmm) return OssuaryCanStand(x, z);
+                if (OnNavePillar(x, z)) return false;
+            }
             if (x < -ArenaLimitMm || x > ArenaLimitMm || z < -ArenaLimitMm || z > ArenaLimitMm) return false;
             if (InDungeon) return Progression.Dungeon.Current.Layout.CanStand(x, z) && (z <= 21000 || DungeonForwardOpen);
             if (Progression.EntryAct == 2) return EntryWorldLayout.CanStand(x, z);
@@ -781,6 +788,58 @@ namespace AreArpg.Core
                     if (DistanceSquared(x, z, px, pz) < FixedMath.Square(1200 + PlayerRadiusMm))
                         return false;
             return true;
+        }
+
+        /// <summary>The south wall of the start crypt; beyond it the first stair of the ossuary begins.</summary>
+        public const long OssuaryEntryZmm = -27000L;
+
+        /// <summary>
+        /// Floor of the ossuary below the nave: an 18 m stair from 0 to -6 m (z -27..-45 m) into the Sarkophaggalerie, a
+        /// second one from -6 to -12 m (z -81..-99 m) into the Reliquienhalle. Only the presentation uses heights.
+        /// </summary>
+        public static long OssuaryHeightMm(long z)
+        {
+            long descent = Math.Max(0, Math.Min(18000, OssuaryEntryZmm - z));
+            long second = Math.Max(0, Math.Min(18000, -81000 - z));
+            return -(descent + second) / 3;
+        }
+
+        /// <summary>
+        /// Centres (z) of the pillar stations along both walls of the two halls, three per hall: 7, 19 and 31 m beyond the
+        /// hall's north wall at z -45 m and -99 m, where the art stands its 2.7 m pillars.
+        /// </summary>
+        private static readonly long[] OssuaryStations = { -52000, -64000, -76000, -106000, -118000, -130000 };
+
+        /// <summary>
+        /// The end walls of the halls as pairs (z of the wall, |x| of its outer end): 1 m thick from |x| 4 m to the side
+        /// wall, so the 8 m between them stay open where the stairs arrive and leave. The Reliquienhalle's west wall at
+        /// z -138 m stays half a metre beyond the hall's end at z -137 m.
+        /// </summary>
+        private static readonly long[] OssuaryEndWalls = { -45000, 17000, -81000, 17000, -99000, 21000 };
+
+        /// <summary>
+        /// Walkable floor of the ossuary: the stairs are 6.8 m wide, the Sarkophaggalerie 33 m (to z -81 m) and the
+        /// Reliquienhalle 41 m (to z -137 m); a pillar station at |x| 10.5 m blocks 4.2 m by 3.6 m, and no wanderer comes
+        /// within his radius of an end wall.
+        /// </summary>
+        internal static bool OssuaryCanStand(long x, long z)
+        {
+            if (z < -137000) return false;
+            if (z > -45000 || (z <= -81000 && z > -99000)) return Math.Abs(x) <= 3400;
+            long halfWidth = z > -81000 ? 16500 : 20500;
+            if (Math.Abs(x) > halfWidth) return false;
+            foreach (long station in OssuaryStations)
+                if (Math.Abs(z - station) < 1800 && Math.Abs(Math.Abs(x) - 10500) < 2100) return false;
+            for (int i = 0; i < OssuaryEndWalls.Length; i += 2)
+                if (Math.Abs(z - OssuaryEndWalls[i]) < 500 + PlayerRadiusMm && Math.Abs(x) > 4000 - PlayerRadiusMm &&
+                    Math.Abs(x) < OssuaryEndWalls[i + 1] + PlayerRadiusMm) return false;
+            return true;
+        }
+
+        /// <summary>The six pillars under the nave arches at |x| 15.5 m, z -14, 0 and 14 m (2.5 m square with the wanderer's reach).</summary>
+        internal static bool OnNavePillar(long x, long z)
+        {
+            return Math.Abs(Math.Abs(x) - 15500) < 1250 && (Math.Abs(z + 14000) < 1250 || Math.Abs(z) < 1250 || Math.Abs(z - 14000) < 1250);
         }
 
         private void MovePlayer()

@@ -3,12 +3,19 @@
 usage: python3 -I station_layout_cs.py <station-grid.json> <CourtLayout.cs> <spawn x> <spawn z> <exit x> <exit z>   (metres)
 """
 import json
+import os
 import sys
+
+# -I leaves the script's own folder off the module path; the Totenhain extension lives next to this file.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from ossuary_grid import extend  # noqa: E402
 
 grid = json.load(open(sys.argv[1]))
 out = sys.argv[2]
 spawn = (float(sys.argv[3]), float(sys.argv[4]))
 exit_ = (float(sys.argv[5]), float(sys.argv[6]))
+# The western burial garden (Totenhain) is appended to the station bake; see ossuary_grid.py.
+extend(grid)
 r = grid["report"]
 
 
