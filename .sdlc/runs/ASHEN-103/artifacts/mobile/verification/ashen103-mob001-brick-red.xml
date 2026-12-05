@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="1" result="Failed(Child)" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-03 04:14:44Z" end-time="2026-12-03 04:14:44Z" duration="0.3264981">
+  <test-suite type="TestSuite" id="1277" name="ARE Ashen Crypt" fullname="ARE Ashen Crypt" runstate="Runnable" testcasecount="241" result="Failed" site="Child" start-time="2026-12-03 04:14:44Z" end-time="2026-12-03 04:14:44Z" duration="0.326498" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="1263" name="AreArpg.PlayMode.Tests.dll" fullname="/var/lib/unityarpg/workspaces/are-arpg-village-palisade-clean-native-20261116/Library/ScriptAssemblies/AreArpg.PlayMode.Tests.dll" runstate="Runnable" testcasecount="238" result="Failed" site="Child" start-time="2026-12-03 04:14:44Z" end-time="2026-12-03 04:14:44Z" duration="0.301757" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="2531327" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="1264" name="AreArpg" fullname="AreArpg" runstate="Runnable" testcasecount="238" result="Failed" site="Child" start-time="2026-12-03 04:14:44Z" end-time="2026-12-03 04:14:44Z" duration="0.286944" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="1265" name="PlayMode" fullname="AreArpg.PlayMode" runstate="Runnable" testcasecount="238" result="Failed" site="Child" start-time="2026-12-03 04:14:44Z" end-time="2026-12-03 04:14:44Z" duration="0.272488" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="1266" name="Tests" fullname="AreArpg.PlayMode.Tests" runstate="Runnable" testcasecount="238" result="Failed" site="Child" start-time="2026-12-03 04:14:44Z" end-time="2026-12-03 04:14:44Z" duration="0.257206" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestFixture" id="1200" name="HauntedMansionRouteTests" fullname="AreArpg.PlayMode.Tests.HauntedMansionRouteTests" classname="AreArpg.PlayMode.Tests.HauntedMansionRouteTests" runstate="Runnable" testcasecount="2" result="Failed" site="Child" start-time="2026-12-03 04:14:44Z" end-time="2026-12-03 04:14:44Z" duration="0.240451" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-case id="1201" name="BothBrickSlotsBindTheAcquiredNormalMap" fullname="AreArpg.PlayMode.Tests.HauntedMansionRouteTests.BothBrickSlotsBindTheAcquiredNormalMap" methodname="BothBrickSlotsBindTheAcquiredNormalMap" classname="AreArpg.PlayMode.Tests.HauntedMansionRouteTests" runstate="Runnable" seed="366448681" result="Failed" start-time="2026-12-03 04:14:44Z" end-time="2026-12-03 04:14:44Z" duration="0.203993" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  MI_Bricks_External_Wall must bind the acquired T_Bricks01_N source.
+  Expected: not null
+  But was:  null
+]]></message>
+                  <stack-trace><![CDATA[at AreArpg.PlayMode.Tests.HauntedMansionRouteTests.AssertBrickNormals (UnityEngine.MeshRenderer renderer) [0x00070] in /var/lib/unityarpg/workspaces/are-arpg-village-palisade-clean-native-20261116/Assets/Tests/PlayMode/HauntedMansionRouteTests.cs:172
+at AreArpg.PlayMode.Tests.HauntedMansionRouteTests.BothBrickSlotsBindTheAcquiredNormalMap () [0x00010] in /var/lib/unityarpg/workspaces/are-arpg-village-palisade-clean-native-20261116/Assets/Tests/PlayMode/HauntedMansionRouteTests.cs:191
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[Saving results to: /var/lib/unityarpg/.config/unity3d/OuroborosCollective/ARE Ashen Crypt/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

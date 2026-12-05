@@ -1,0 +1,23 @@
+using UnityEditor;
+using UnityEngine;
+using System;
+if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling || EditorApplication.isUpdating) throw new InvalidOperationException("Editor occupied");
+const string target = "Assets/PrivateArt/Ressourcenland/Mansion/Texturen/T_Bricks01_N.png";
+const string reference = "Assets/PrivateArt/Ressourcenland/Mansion/Texturen/T_ConcreteWall_Details_N.png";
+AssetDatabase.ImportAsset(target, ImportAssetOptions.ForceSynchronousImport);
+var original = (TextureImporter)AssetImporter.GetAtPath(reference);
+var importer = (TextureImporter)AssetImporter.GetAtPath(target);
+if (original == null || importer == null) throw new InvalidOperationException("TextureImporter unavailable");
+var settings = new TextureImporterSettings();
+original.ReadTextureSettings(settings);
+importer.SetTextureSettings(settings);
+foreach (string platform in new [] { "DefaultTexturePlatform", "Standalone", "Android", "WebGL" }) importer.SetPlatformTextureSettings(original.GetPlatformTextureSettings(platform));
+importer.textureType = TextureImporterType.NormalMap;
+importer.convertToNormalmap = false;
+importer.sRGBTexture = false;
+importer.flipGreenChannel = true;
+importer.maxTextureSize = 2048;
+importer.SaveAndReimport();
+var read = (TextureImporter)AssetImporter.GetAtPath(target);
+var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(target);
+new {pid = System.Diagnostics.Process.GetCurrentProcess().Id, path = AssetDatabase.GetAssetPath(texture), guid = AssetDatabase.AssetPathToGUID(target), normal = read.textureType == TextureImporterType.NormalMap, linear = !read.sRGBTexture, fromColor = read.convertToNormalmap, flipGreen = read.flipGreenChannel, max = read.maxTextureSize, width = texture.width, height = texture.height, type = texture.format.ToString(), editor = Application.unityVersion}

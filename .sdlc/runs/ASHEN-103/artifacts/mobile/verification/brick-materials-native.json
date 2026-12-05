@@ -1,0 +1,52 @@
+{
+  "pid": 2531327,
+  "editor": "6000.6.8f1",
+  "materials": [
+    {
+      "name": "MI_Concrete_Wall_Details",
+      "material": "e8d08b5f859664e4aad33a1a488d3665",
+      "normal": "Assets/PrivateArt/Ressourcenland/Mansion/Texturen/T_ConcreteWall_Details_N.png",
+      "guid": "2be98f062a2d9c2ebaaa2ad0aff6bbe4",
+      "keyword": true,
+      "shader": "Universal Render Pipeline/Lit",
+      "supported": true
+    },
+    {
+      "name": "MI_Bricks_External_Wall",
+      "material": "db67137c4d968550e943091fff08a166",
+      "normal": "Assets/PrivateArt/Ressourcenland/Mansion/Texturen/T_Bricks01_N.png",
+      "guid": "263849687327ac98881a49a6bfed6b7d",
+      "keyword": true,
+      "shader": "Universal Render Pipeline/Lit",
+      "supported": true
+    },
+    {
+      "name": "MI_Wallpaper",
+      "material": "324b4867395db4e94b8a2c3d33c00203",
+      "normal": "Assets/PrivateArt/Ressourcenland/Mansion/Texturen/T_Wallpaper01_N.png",
+      "guid": "7af8aa58dc7da4996820ccc897edaa2d",
+      "keyword": true,
+      "shader": "Universal Render Pipeline/Lit",
+      "supported": true
+    },
+    {
+      "name": "MI_Wood_Wainscoting02",
+      "material": "83b403c420bebc357ba0e42117283302",
+      "normal": "Assets/PrivateArt/Ressourcenland/Mansion/Texturen/T_WoodWainscoting02_N.png",
+      "guid": "7418f41b292fae24a9b0fd450b13b298",
+      "keyword": true,
+      "shader": "Universal Render Pipeline/Lit",
+      "supported": true
+    },
+    {
+      "name": "MI_Bricks_External_BaseWall",
+      "material": "eb13223d274bfbfc5b91ba82025b5b69",
+      "normal": "Assets/PrivateArt/Ressourcenland/Mansion/Texturen/T_Bricks01_N.png",
+      "guid": "263849687327ac98881a49a6bfed6b7d",
+      "keyword": true,
+      "shader": "Universal Render Pipeline/Lit",
+      "supported": true
+    }
+  ],
+  "dependencies": 22
+}

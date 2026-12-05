@@ -1,0 +1,460 @@
+schema_version: 1
+run:
+  id: ASHEN-103
+  title: Haunted Mansion side path integration
+  workflow: feature-development
+  status: implementation
+  current_stage: mobile_implementation
+  created_at: 2026-12-02T22:21:57.274Z
+  updated_at: 2026-12-03T03:25:30.980Z
+  created_by: product-owner
+  current_owner: frontend
+  branch: null
+  framework_version: 1.0.1
+request:
+  source: product-owner-prompt
+  file: request.md
+scope:
+  status: draft
+  approved: false
+  approval_reference: null
+affected_applications:
+  backend: false
+  web: false
+  mobile: true
+  database: false
+  shared_packages: false
+design:
+  provided: false
+  references: []
+assumptions: []
+open_questions: []
+decisions: []
+blockers: []
+tasks:
+  - id: PM-001
+    title: Intake and discovery
+    stage: intake
+    role: pm
+    target: null
+    status: completed
+    dependencies: []
+    required_inputs: []
+    required_outputs:
+      - request.md
+      - manifest.yaml
+      - scope.md
+      - assumptions.md
+      - facts.yaml
+      - artifacts/pm/discovery-report.md
+    outputs:
+      - request.md
+      - manifest.yaml
+      - scope.md
+      - assumptions.md
+      - facts.yaml
+      - artifacts/pm/discovery-report.md
+    evidence: []
+    transitions:
+      - from: pending
+        to: ready
+        actor: system
+        reason: Initial task has no dependencies
+        at: 2026-12-02T22:21:57.274Z
+      - from: ready
+        to: running
+        actor: pm
+        reason: Bind Haunted Mansion intake to existing private evidence before
+          implementation
+        at: 2026-12-02T22:24:14.391Z
+      - from: running
+        to: awaiting_review
+        actor: pm
+        reason: Recorded scope, facts, assumptions, risks, and deletion gates from
+          private readback
+        at: 2026-12-02T22:25:32.176Z
+      - from: awaiting_review
+        to: completed
+        actor: pm
+        reason: Intake is traceable and separates partial visual intake from runtime
+          acceptance
+        at: 2026-12-02T22:25:33.114Z
+    started_at: 2026-12-02T22:24:14.391Z
+    completed_at: 2026-12-02T22:25:33.114Z
+    commit: null
+    blocker_reason: null
+    failure_reason: null
+  - id: BA-001
+    title: Business requirements
+    stage: requirements
+    role: ba
+    target: null
+    status: completed
+    dependencies:
+      - PM-001
+    required_inputs:
+      - request.md
+      - manifest.yaml
+      - scope.md
+      - assumptions.md
+      - facts.yaml
+      - artifacts/pm/discovery-report.md
+    required_outputs:
+      - artifacts/ba/user-stories.md
+      - artifacts/ba/acceptance-criteria.md
+      - artifacts/ba/business-rules.md
+      - artifacts/ba/validation-rules.md
+      - artifacts/ba/edge-cases.md
+      - artifacts/ba/traceability.md
+      - artifacts/ba/semantic-claims.yaml
+    outputs:
+      - artifacts/ba/user-stories.md
+      - artifacts/ba/acceptance-criteria.md
+      - artifacts/ba/business-rules.md
+      - artifacts/ba/validation-rules.md
+      - artifacts/ba/edge-cases.md
+      - artifacts/ba/traceability.md
+      - artifacts/ba/semantic-claims.yaml
+    evidence:
+      - evidence/commands/EVD-ab861f004c3af35f/evidence.json
+    transitions:
+      - from: pending
+        to: ready
+        actor: system
+        reason: "Dependencies completed: PM-001"
+        at: 2026-12-02T22:25:33.114Z
+      - from: ready
+        to: running
+        actor: ba
+        reason: Define executable Mansion route acceptance before product changes
+        at: 2026-12-02T22:26:47.753Z
+      - from: running
+        to: awaiting_review
+        actor: ba
+        reason: Bound route, visual, persistence, determinism, evidence, and cleanup
+          requirements
+        at: 2026-12-02T22:27:09.763Z
+      - from: awaiting_review
+        to: running
+        actor: ba
+        reason: Collect declared requirements validation evidence before review
+          completion
+        at: 2026-12-02T22:28:18.339Z
+      - from: running
+        to: awaiting_review
+        actor: ba
+        reason: Requirements artifacts and isolated validation evidence are ready for PM
+          review
+        at: 2026-12-02T22:29:34.281Z
+      - from: awaiting_review
+        to: completed
+        actor: pm
+        reason: Requirements quality gate passed after independent PM review
+        at: 2026-12-02T22:29:58.195Z
+    started_at: 2026-12-02T22:26:47.753Z
+    completed_at: 2026-12-02T22:29:58.195Z
+    commit: null
+    blocker_reason: null
+    failure_reason: null
+  - id: PM-002
+    title: Requirements review
+    stage: requirements_review
+    role: pm
+    target: null
+    status: completed
+    dependencies:
+      - BA-001
+    required_inputs:
+      - artifacts/ba/user-stories.md
+      - artifacts/ba/acceptance-criteria.md
+      - artifacts/ba/business-rules.md
+      - artifacts/ba/validation-rules.md
+      - artifacts/ba/edge-cases.md
+      - artifacts/ba/traceability.md
+      - artifacts/ba/semantic-claims.yaml
+    required_outputs:
+      - artifacts/pm/requirements-review.md
+    outputs:
+      - artifacts/pm/requirements-review.md
+    evidence: []
+    transitions:
+      - from: pending
+        to: ready
+        actor: system
+        reason: "Dependencies completed: BA-001"
+        at: 2026-12-02T22:29:58.195Z
+      - from: ready
+        to: running
+        actor: pm
+        reason: Review Mansion route requirements against current runtime ownership
+        at: 2026-12-02T22:29:59.290Z
+      - from: running
+        to: awaiting_review
+        actor: pm
+        reason: Confirmed scope, protected invariants, and executable acceptance
+          boundaries
+        at: 2026-12-02T22:30:00.698Z
+      - from: awaiting_review
+        to: completed
+        actor: pm
+        reason: Requirements approved for the smallest playable Mansion route slice
+        at: 2026-12-02T22:30:04.590Z
+    started_at: 2026-12-02T22:29:59.290Z
+    completed_at: 2026-12-02T22:30:04.590Z
+    commit: null
+    blocker_reason: null
+    failure_reason: null
+  - id: MOB-001
+    title: Mobile implementation
+    stage: mobile_implementation
+    role: frontend
+    target: mobile
+    status: running
+    dependencies:
+      - PM-002
+    required_inputs:
+      - artifacts/pm/requirements-review.md
+      - tasks/MOB-001.assignment.yaml
+    required_outputs:
+      - artifacts/mobile/implementation-summary.md
+      - artifacts/mobile/MOB-001-delivery-report.yaml
+    outputs: []
+    evidence:
+      - evidence/commands/EVD-10cf8bed67eb1976/evidence.json
+      - evidence/commands/EVD-69ac978f1ef5a1b8/evidence.json
+      - evidence/commands/EVD-80b41a0b10e2c71a/evidence.json
+      - evidence/commands/EVD-b216b8d8181b7dfd/evidence.json
+      - evidence/commands/EVD-5ef6c5c0f1d2a1d4/evidence.json
+      - evidence/commands/EVD-44560d8c0db12716/evidence.json
+      - evidence/commands/EVD-f7bcfeb31e3c6bca/evidence.json
+      - evidence/commands/EVD-405482803cc0ad11/evidence.json
+    transitions:
+      - from: pending
+        to: ready
+        actor: system
+        reason: "Dependencies completed: PM-002"
+        at: 2026-12-02T22:30:04.590Z
+      - from: ready
+        to: running
+        actor: pm
+        reason: Verified task assignment, seven pinned inputs, PM requirements and live
+          host dispatch for MOB-001
+        at: 2026-12-03T03:25:30.980Z
+    started_at: 2026-12-03T03:25:30.980Z
+    completed_at: null
+    commit: null
+    blocker_reason: null
+    failure_reason: null
+    agent_dispatches:
+      - plan:
+          schema_version: 1
+          run_id: ASHEN-103
+          task_id: MOB-001
+          role: frontend
+          task_revision: 1
+          activation: 1
+          policy_sha256: e3d787e6dd23b327b61a2d8ee5eee30815e6abf453971f8262e98331851dc77f
+          requested: null
+          selected: null
+          fallback_used: false
+          skill: sdlc-frontend
+          execution: spawn
+          context: task-only
+          capabilities:
+            source: Advertised collaboration.spawn_agent host schema in this Work session
+            model_selection: true
+            reasoning_selection: true
+            omitted_reasoning_effort: inherit-parent
+            models:
+              - id: gpt-6.2-sol
+                reasoning_efforts:
+                  - low
+                  - medium
+                  - high
+                  - xhigh
+                  - max
+                  - ultra
+              - id: gpt-6.2-astra
+                reasoning_efforts:
+                  - low
+                  - medium
+                  - high
+                  - xhigh
+                  - max
+                  - ultra
+              - id: gpt-6.1-sol
+                reasoning_efforts:
+                  - low
+                  - medium
+                  - high
+                  - xhigh
+                  - max
+                  - ultra
+              - id: gpt-6.1-terra
+                reasoning_efforts:
+                  - low
+                  - medium
+                  - high
+                  - xhigh
+                  - max
+                  - ultra
+              - id: gpt-6-astra
+                reasoning_efforts:
+                  - low
+                  - medium
+                  - high
+                  - xhigh
+                  - max
+                  - ultra
+              - id: gpt-6-sol
+                reasoning_efforts:
+                  - low
+                  - medium
+                  - high
+                  - xhigh
+                  - max
+                  - ultra
+              - id: gpt-6-luna
+                reasoning_efforts:
+                  - low
+                  - medium
+                  - high
+                  - xhigh
+                  - max
+                  - ultra
+              - id: gpt-5.5
+                reasoning_efforts:
+                  - low
+                  - medium
+                  - high
+                  - xhigh
+                  - max
+                  - ultra
+              - id: gpt-5.6-luna
+                reasoning_efforts:
+                  - low
+                  - medium
+                  - high
+                  - xhigh
+                  - max
+        agent_id: /root/mansion_mobile
+        actual_model: null
+        actual_reasoning_effort: null
+        observation_source: null
+        recorded_at: 2026-12-03T03:25:30.980Z
+  - id: INT-001
+    title: Integration review
+    stage: integration
+    role: pm
+    target: integration
+    status: pending
+    dependencies:
+      - MOB-001
+    required_inputs:
+      - artifacts/mobile/implementation-summary.md
+      - artifacts/mobile/MOB-001-delivery-report.yaml
+    required_outputs:
+      - artifacts/integration/integration-report.md
+    outputs: []
+    evidence: []
+    transitions: []
+    started_at: null
+    completed_at: null
+    commit: null
+    blocker_reason: null
+    failure_reason: null
+  - id: QC-001
+    title: Independent QC
+    stage: qc
+    role: qc
+    target: qc
+    status: pending
+    dependencies:
+      - INT-001
+    required_inputs:
+      - artifacts/integration/integration-report.md
+    required_outputs:
+      - artifacts/qc/test-plan.md
+      - artifacts/qc/test-cases.md
+      - artifacts/qc/execution-results.md
+      - artifacts/qc/requirement-coverage.md
+      - artifacts/qc/defects.md
+      - artifacts/qc/qc-recommendation.md
+    outputs: []
+    evidence: []
+    transitions: []
+    started_at: null
+    completed_at: null
+    commit: null
+    blocker_reason: null
+    failure_reason: null
+  - id: PM-004
+    title: Product Owner delivery package
+    stage: product_owner_review
+    role: pm
+    target: null
+    status: pending
+    dependencies:
+      - QC-001
+    required_inputs:
+      - artifacts/qc/test-plan.md
+      - artifacts/qc/test-cases.md
+      - artifacts/qc/execution-results.md
+      - artifacts/qc/requirement-coverage.md
+      - artifacts/qc/defects.md
+      - artifacts/qc/qc-recommendation.md
+    required_outputs:
+      - final-report.md
+    outputs: []
+    evidence: []
+    transitions: []
+    started_at: null
+    completed_at: null
+    commit: null
+    blocker_reason: null
+    failure_reason: null
+quality_gates:
+  requirements:
+    status: passed
+    evidence:
+      - evidence/commands/EVD-ab861f004c3af35f/evidence.json
+    history:
+      - status: passed
+        evidence:
+          - evidence/commands/EVD-ab861f004c3af35f/evidence.json
+        actor: pm
+        reason: All Mansion route requirements have stable IDs, explicit acceptance,
+          validation, edge cases, traceability, and isolated config evidence
+        at: 2026-12-02T22:29:57.144Z
+  api_contract:
+    status: not_applicable
+    evidence: []
+  backend:
+    status: not_applicable
+    evidence: []
+  web:
+    status: not_applicable
+    evidence: []
+  mobile:
+    status: pending
+    evidence: []
+  integration:
+    status: pending
+    evidence: []
+  qc:
+    status: pending
+    evidence: []
+defects:
+  blocker: 0
+  critical: 0
+  major: 0
+  minor: 0
+product_owner_review:
+  status: pending
+  decision: null
+  comments: null
+  decided_at: null
+final_result:
+  status: pending
+  completed_at: null
+  report: final-report.md
