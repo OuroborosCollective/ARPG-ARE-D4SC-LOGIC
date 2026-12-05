@@ -465,6 +465,7 @@ namespace AreArpg.UnityClient
         /// <summary>Only changes projection. Core collision rules remain canonical and unchanged.</summary>
         private void BuildChapterScenery()
         {
+            _worldSkyArea = int.MinValue; // Rebind replacement scenery even at the same saved tick.
             ClearRegionalWorld();
             foreach (Transform part in _chapterScenery)
                 if (part != null) Destroy(part.gameObject);

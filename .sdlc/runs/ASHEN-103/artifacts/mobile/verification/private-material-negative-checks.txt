@@ -1,0 +1,8 @@
+Materialien/MI_Bricks_External_Wall.mat missing rejected
+Materialien/MI_Bricks_External_Wall.mat corrupt rejected
+Materialien/MI_Bricks_External_BaseWall.mat missing rejected
+Materialien/MI_Bricks_External_BaseWall.mat corrupt rejected
+Texturen/T_Bricks01_N.png missing rejected
+Texturen/T_Bricks01_N.png corrupt rejected
+Texturen/T_Bricks01_N.png.meta missing rejected
+Texturen/T_Bricks01_N.png.meta corrupt rejected

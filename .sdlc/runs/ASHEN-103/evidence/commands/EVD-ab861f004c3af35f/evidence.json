@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "id": "EVD-ab861f004c3af35f",
+  "run_id": "ASHEN-103",
+  "task_id": "BA-001",
+  "command_id": "sdlc_validate",
+  "executable": "node",
+  "args": [
+    ".sdlc/runtime.cjs",
+    "validate-config"
+  ],
+  "cwd": ".",
+  "started_at": "2026-12-02T22:29:33.076Z",
+  "completed_at": "2026-12-02T22:29:33.683Z",
+  "exit_code": 0,
+  "result_status": "passed",
+  "evidence_path": "evidence/commands/EVD-ab861f004c3af35f/evidence.json",
+  "stdout_path": "evidence/commands/EVD-ab861f004c3af35f/stdout.txt",
+  "stderr_path": "evidence/commands/EVD-ab861f004c3af35f/stderr.txt"
+}

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="1" result="Passed" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-03 03:58:54Z" end-time="2026-12-03 04:05:04Z" duration="369.8631217">
+  <test-suite type="TestSuite" id="1276" name="ARE Ashen Crypt" fullname="ARE Ashen Crypt" runstate="Runnable" testcasecount="240" result="Passed" start-time="2026-12-03 03:58:54Z" end-time="2026-12-03 04:05:04Z" duration="369.863122" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <test-suite type="Assembly" id="1262" name="AreArpg.PlayMode.Tests.dll" fullname="/var/lib/unityarpg/workspaces/are-arpg-village-palisade-clean-native-20261116/Library/ScriptAssemblies/AreArpg.PlayMode.Tests.dll" runstate="Runnable" testcasecount="237" result="Passed" start-time="2026-12-03 03:58:54Z" end-time="2026-12-03 04:05:04Z" duration="369.839880" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="2531327" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestSuite" id="1263" name="AreArpg" fullname="AreArpg" runstate="Runnable" testcasecount="237" result="Passed" start-time="2026-12-03 03:58:54Z" end-time="2026-12-03 04:05:04Z" duration="369.826952" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1264" name="PlayMode" fullname="AreArpg.PlayMode" runstate="Runnable" testcasecount="237" result="Passed" start-time="2026-12-03 03:58:54Z" end-time="2026-12-03 04:05:04Z" duration="369.815387" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1265" name="Tests" fullname="AreArpg.PlayMode.Tests" runstate="Runnable" testcasecount="237" result="Passed" start-time="2026-12-03 03:58:54Z" end-time="2026-12-03 04:05:04Z" duration="369.800858" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1200" name="HauntedMansionRouteTests" fullname="AreArpg.PlayMode.Tests.HauntedMansionRouteTests" classname="AreArpg.PlayMode.Tests.HauntedMansionRouteTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-03 03:58:54Z" end-time="2026-12-03 04:05:04Z" duration="369.783962" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1201" name="WalkToTheMansionRestartAtTheEntranceAndReturnToTheVillage" fullname="AreArpg.PlayMode.Tests.HauntedMansionRouteTests.WalkToTheMansionRestartAtTheEntranceAndReturnToTheVillage" methodname="WalkToTheMansionRestartAtTheEntranceAndReturnToTheVillage" classname="AreArpg.PlayMode.Tests.HauntedMansionRouteTests" runstate="Runnable" seed="1546930593" result="Passed" start-time="2026-12-03 03:58:54Z" end-time="2026-12-03 04:05:04Z" duration="369.752609" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="Timeout" value="840000" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Camera image: /tmp/OuroborosCollective/ARE Ashen Crypt/AshenCryptMansion/spielkamera.jpg
+Camera image: /tmp/OuroborosCollective/ARE Ashen Crypt/AshenCryptMansion/vorplatz-augensicht.jpg
+Camera image: /tmp/OuroborosCollective/ARE Ashen Crypt/AshenCryptMansion/vorplatz-ohne-eingang.jpg
+Entrance-visible pixels: 30981 / 256000
+Mansion entrance and exit: 1196 fixed ticks to the surveyed approach, five inside, fresh ArenaRuntime, all ticks reversed.
+Saving results to: /var/lib/unityarpg/.config/unity3d/OuroborosCollective/ARE Ashen Crypt/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

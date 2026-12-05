@@ -1,0 +1,14 @@
+{
+  "pid": 2531327,
+  "path": "Assets/PrivateArt/Ressourcenland/Mansion/Texturen/T_Bricks01_N.png",
+  "guid": "263849687327ac98881a49a6bfed6b7d",
+  "normal": true,
+  "linear": true,
+  "fromColor": false,
+  "flipGreen": true,
+  "max": 2048,
+  "width": 2048,
+  "height": 2048,
+  "type": "ETC_RGB4",
+  "editor": "6000.6.8f1"
+}

@@ -25,10 +25,13 @@ namespace AreArpg.PlayMode.Tests
             Assert.AreSame(material, RenderSettings.skybox);
             Assert.AreEqual(CameraClearFlags.Skybox, Camera.main.clearFlags);
             float lightAtStart = material.GetFloat("_Daylight");
-            Assert.Greater(lightAtStart, .20f, "Fresh outdoor gameplay starts in daylight");
+            Assert.That(lightAtStart, Is.EqualTo(0f), "A fresh save starts under the full moon");
+            Vector3 firstMoon = material.GetVector("_MoonDirection");
+            Assert.That(firstMoon.y, Is.InRange(.10f, .55f), "The full moon rises over the skyline");
+            Assert.That(material.GetFloat("_MoonRadius"), Is.GreaterThan(.060f));
             var dayLight = GameObject.Find(ArenaRuntime.HeroLightName)?.GetComponent<Light>();
-            Assert.IsTrue(dayLight == null || !dayLight.enabled, "By day the wanderer needs no light of his own");
-            yield return Capture("village-world-sky-day.png");
+            Assert.That(dayLight != null && dayLight.enabled, Is.True, "The wanderer carries his light from the first outdoor step");
+            yield return Capture("village-world-sky-moonrise.png");
 
             // Test fixture moves ONLY the persisted canonical Core clock, not wall time or frames.
             var forge = Game.Progression.Social.Forge;
@@ -43,10 +46,15 @@ namespace AreArpg.PlayMode.Tests
                 ulong before = Game.ComputeWorldHash();
                 string checkpoint = Game.Progression.SaveString();
                 typeof(ArenaRuntime).GetMethod("RefreshWorldSky", Flags).Invoke(_runtime, null);
-                Assert.Less(material.GetFloat("_Daylight"), .05f, "Half a 24-minute day later is night");
+                Assert.That(material.GetFloat("_Daylight"), Is.EqualTo(0f));
+                Vector3 highMoon = material.GetVector("_MoonDirection");
+                float ExpectedHeight(ulong tick) => Mathf.Sin(ArenaRuntime.MoonElevationDegrees(2f * Mathf.PI * (WorldSkyClock.PhaseTicks(tick) / (float)WorldSkyClock.TicksPerDay)) * Mathf.Deg2Rad);
+                Assert.That(firstMoon.y, Is.EqualTo(ExpectedHeight(original)).Within(.005f), "The arrival moon follows the saved Core tick");
+                Assert.That(highMoon.y, Is.EqualTo(ExpectedHeight(7200UL)).Within(.005f), "Half an orbit later the moon follows the same tick");
+                Assert.Greater(ExpectedHeight(7200UL), ExpectedHeight(0UL) + .15f, "The same moon climbs over the horizon");
                 Assert.Greater(material.GetFloat("_StarAmount"), 0.5f);
                 var nightLight = (Light)typeof(ArenaRuntime).GetField("_sun", Flags).GetValue(_runtime);
-                Assert.Less(nightLight.transform.forward.y, -.1f,
+                Assert.Greater(Vector3.Dot(-nightLight.transform.forward, highMoon), .999f,
                     "At night the directional proxy must illuminate from the visible moon above the ground");
                 Assert.That(material.GetFloat("_CloudPhase"), Is.EqualTo(Mathf.PI).Within(.001f),
                     "Cloud motion follows the same saved tick phase as the sun");
@@ -71,14 +79,17 @@ namespace AreArpg.PlayMode.Tests
                     ulong twilightHash = Game.ComputeWorldHash();
                     string twilightSave = Game.Progression.SaveString();
                     typeof(ArenaRuntime).GetMethod("RefreshWorldSky", Flags).Invoke(_runtime, null);
-                    Assert.That(material.GetFloat("_Daylight"), Is.InRange(.05f, .95f),
-                        "Morning and evening must be between full day and full night");
-                    Assert.Less(nightLight.transform.forward.y, -.30f,
-                        "Twilight key light needs enough elevation for readable ground and actors");
+                    Assert.That(material.GetFloat("_Daylight"), Is.EqualTo(0f), "Night must persist throughout the saved orbit");
+                    Assert.That(material.GetFloat("_CloudPhase"), Is.EqualTo(twilightTick * (2f * Mathf.PI / WorldSkyClock.TicksPerDay)).Within(.001f));
+                    Vector3 direction=material.GetVector("_MoonDirection");
+                    Assert.Greater(Vector3.Dot(-nightLight.transform.forward,direction),.999f);
+                    // Owner 2026-12-05: the full moon never sets and its light keeps lighting the world.
+                    Assert.Greater(direction.y, Mathf.Sin(9f * Mathf.Deg2Rad), "The moon stays above the horizon all orbit");
+                    Assert.Greater(nightLight.intensity, .8f, "The moonlight keeps lighting the world");
                     Assert.AreEqual(twilightHash, Game.ComputeWorldHash());
                     Assert.AreEqual(twilightSave, Game.Progression.SaveString());
                     yield return Capture(twilightTick == 3600UL
-                        ? "village-world-sky-evening.png" : "village-world-sky-morning.png");
+                        ? "village-world-sky-rising.png" : "village-world-sky-sinking.png");
                 }
             }
             finally
@@ -87,6 +98,166 @@ namespace AreArpg.PlayMode.Tests
                 typeof(ArenaRuntime).GetMethod("RefreshWorldSky", Flags).Invoke(_runtime, null);
             }
         }
+
+        // Sample the production camera and its imported sky. This isolates the astronomical background from
+        // foreground occluders; the adjacent capture and travel tests keep the normal gameplay culling mask.
+        private static Color32[] DrawNightSky(Camera camera, Vector3 direction)
+        {
+            const int w=128,h=96;
+            var target=RenderTexture.GetTemporary(w,h,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB,1);
+            var texture=new Texture2D(w,h,TextureFormat.RGB24,false);
+            var originalTarget=camera.targetTexture;
+            var originalActive=RenderTexture.active;
+            var originalRotation=camera.transform.rotation;
+            float originalAspect=camera.aspect, originalFov=camera.fieldOfView;
+            int originalMask=camera.cullingMask;
+            var data=camera.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>();
+            bool post=data!=null && data.renderPostProcessing;
+            try
+            {
+                if (data!=null) data.renderPostProcessing=false;
+                camera.cullingMask=0; camera.targetTexture=target; camera.aspect=w/(float)h; camera.fieldOfView=38f;
+                camera.transform.rotation=Quaternion.LookRotation(direction,Vector3.forward);
+                camera.Render(); RenderTexture.active=target;
+                texture.ReadPixels(new Rect(0,0,w,h),0,0); texture.Apply(false);
+                return texture.GetPixels32();
+            }
+            finally
+            {
+                if(data!=null) data.renderPostProcessing=post;
+                camera.targetTexture=originalTarget; camera.cullingMask=originalMask;
+                camera.aspect=originalAspect; camera.fieldOfView=originalFov; camera.transform.rotation=originalRotation;
+                RenderTexture.active=originalActive; RenderTexture.ReleaseTemporary(target); Object.Destroy(texture);
+            }
+        }
+
+        private static float MoonDiscBrightness(Color32[] pixels)
+        {
+            float signal=0;
+            for(int y=44;y<52;y++) for(int x=60;x<68;x++)
+            {
+                Color32 p=pixels[y*128+x]; signal+=(p.r+p.g+p.b)/(3f*255f);
+            }
+            return signal/64f;
+        }
+
+        [UnityTest]
+        public IEnumerator RecordedOrbitRendersALunarDiscStarsAndCloudTransit()
+        {
+            _runtime.enabled=false;
+            ArrangeCryptKill(); CollectCryptLoot(); MoveStory(0,24000); TravelStory();
+            Assert.That(Game.IsVillage,Is.True);
+            var refresh=typeof(ArenaRuntime).GetMethod("RefreshWorldSky",Flags);
+            var ticks=typeof(NpcForgeState).GetProperty("ProcessedTicks",BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic);
+            var forge=Game.Progression.Social.Forge; ulong original=forge.ProcessedTicks;
+            refresh.Invoke(_runtime,null);
+            var material=RenderSettings.skybox;
+            var camera=Camera.main;
+            Assert.That(material,Is.Not.Null);
+            // A saved reduced-effects preference would switch the clouds off: measure with full effects.
+            var air=(AshenAtmosphere)typeof(ArenaRuntime).GetField("_atmosphere",Flags).GetValue(_runtime);
+            bool reducedBefore=air.ReducedEffects;
+            air.SetPreferences(air.MusicVolume,air.VoiceVolume,air.EffectsVolume,air.Muted,false);
+            refresh.Invoke(_runtime,null);
+            float clouds=material.GetFloat("_CloudAmount"),stars=material.GetFloat("_StarAmount");
+            bool covered=false, clear=false;
+            try
+            {
+                for(ulong sample=0;sample<16;sample++)
+                {
+                    ticks.SetValue(forge,sample*WorldSkyClock.TicksPerDay/16);
+                    refresh.Invoke(_runtime,null);
+                    Vector3 moon=material.GetVector("_MoonDirection");
+                    if (moon.y < .16f) continue; // the horizon naturally clips a rising/setting disc
+                    material.SetFloat("_CloudAmount",0);
+                    var disc=DrawNightSky(camera,moon);
+                    float unobscured=MoonDiscBrightness(disc);
+                    Assert.Greater(unobscured,.36f,"A resolved, luminous full disc must fill the centre of the frame");
+                    Assert.Greater(unobscured,disc[8*128+8].g/255f+.18f,"The full moon separates from the sky");
+                    material.SetFloat("_CloudAmount",clouds);
+                    float seen=MoonDiscBrightness(DrawNightSky(camera,moon));
+                    covered |= seen < unobscured*.72f;
+                    clear |= seen > unobscured*.90f;
+                }
+                Assert.IsTrue(covered && clear,"The camera must see both an obscured and an unobscured moon over the persisted orbit");
+                material.SetFloat("_CloudAmount",0); material.SetFloat("_StarAmount",1);
+                var withStars=DrawNightSky(camera,Vector3.up);
+                material.SetFloat("_StarAmount",0);
+                var withoutStars=DrawNightSky(camera,Vector3.up);int visibleStars=0;
+                for(int i=0;i<withStars.Length;i++) if(withStars[i].b>withoutStars[i].b+7) visibleStars++;
+                Assert.Greater(visibleStars,6,"Starlight is present in the actual GPU frame");
+            }
+            finally
+            {
+                material.SetFloat("_CloudAmount",clouds); material.SetFloat("_StarAmount",stars);
+                air.SetPreferences(air.MusicVolume,air.VoiceVolume,air.EffectsVolume,air.Muted,reducedBefore);
+                ticks.SetValue(forge,original); refresh.Invoke(_runtime,null);
+            }
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator MoonWanesToACrescentAndReturnsFullWithoutSetting()
+        {
+            _runtime.enabled=false;
+            ArrangeCryptKill(); CollectCryptLoot(); MoveStory(0,24000); TravelStory();
+            Assert.That(Game.IsVillage,Is.True);
+            var refresh=typeof(ArenaRuntime).GetMethod("RefreshWorldSky",Flags);
+            var ticks=typeof(NpcForgeState).GetProperty("ProcessedTicks",BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic);
+            var forge=Game.Progression.Social.Forge; ulong original=forge.ProcessedTicks;
+            var light=(Light)typeof(ArenaRuntime).GetField("_sun",Flags).GetValue(_runtime);
+            refresh.Invoke(_runtime,null);
+            var material=RenderSettings.skybox;
+            Assert.That(material,Is.Not.Null);
+            float clouds=material.GetFloat("_CloudAmount");
+            try
+            {
+                float thinnest=0f, lowest=1f, dimmest=10f; var shape=new float[64];
+                for(ulong sample=0;sample<64;sample++)
+                {
+                    ticks.SetValue(forge,original+sample*WorldSkyClock.TicksPerLunarCycle/64);
+                    ulong hash=Game.ComputeWorldHash(); string save=Game.Progression.SaveString();
+                    refresh.Invoke(_runtime,null);
+                    Assert.AreEqual(hash,Game.ComputeWorldHash(),"The moon phase cannot write authoritative rules");
+                    Assert.AreEqual(save,Game.Progression.SaveString(),"Rendering cannot change a saved checkpoint");
+                    float phase=material.GetFloat("_MoonPhase");
+                    thinnest=Mathf.Max(thinnest,Mathf.Abs(phase)); shape[sample]=phase;
+                    Vector3 moon=material.GetVector("_MoonDirection");
+                    lowest=Mathf.Min(lowest,moon.y); dimmest=Mathf.Min(dimmest,light.intensity);
+                    Assert.That(material.GetFloat("_Daylight"),Is.EqualTo(0f));
+                }
+                Assert.Greater(thinnest,2.3f,"The cycle reaches a thin crescent");
+                Assert.That(shape[16],Is.GreaterThan(shape[1]),"The moon wanes after the full moon");
+                Assert.That(shape[48],Is.LessThan(shape[32]),"Past the crescent the moon waxes back towards full");
+                for(int i=1;i<64;i++) Assert.Less(Mathf.Abs(shape[i]-shape[i-1]),.4f,"The shape changes smoothly, without a jump");
+                Assert.Greater(lowest,Mathf.Sin(9f*Mathf.Deg2Rad),"The moon never sets");
+                Assert.Greater(dimmest,.8f,"The moonlight stays while the shape changes");
+
+                // The real shader draws the shape: a lit full disc, a mostly dark crescent with a bright limb.
+                ticks.SetValue(forge,0UL); refresh.Invoke(_runtime,null);
+                Assert.That(material.GetFloat("_MoonPhase"),Is.EqualTo(0f).Within(1e-4f),"Every cycle starts at the full moon");
+                material.SetFloat("_CloudAmount",0);
+                Vector3 up=material.GetVector("_MoonDirection");
+                var full=DrawNightSky(Camera.main,up);
+                material.SetFloat("_MoonPhase",WorldSkyPresentation_MoonCrescent);
+                var crescent=DrawNightSky(Camera.main,up);
+                Assert.Greater(MoonDiscBrightness(full),.36f,"The full moon is a bright disc");
+                Assert.Less(MoonDiscBrightness(crescent),MoonDiscBrightness(full)*.4f,"The crescent darkens the middle of the disc");
+                int brightCrescent=0, brightFull=0;
+                foreach(var p in crescent) if(p.r+p.g+p.b>3*110) brightCrescent++;
+                foreach(var p in full) if(p.r+p.g+p.b>3*110) brightFull++;
+                Assert.Greater(brightCrescent,4,"A bright limb of the crescent stays visible");
+                Assert.Less(brightCrescent,brightFull/2,"Most of the disc is in shadow at the crescent");
+            }
+            finally
+            {
+                material.SetFloat("_CloudAmount",clouds);
+                ticks.SetValue(forge,original); refresh.Invoke(_runtime,null);
+            }
+            yield return null;
+        }
+
+        private const float WorldSkyPresentation_MoonCrescent = ArenaRuntime.MoonCrescentAngle;
 
         [UnityTest]
         public IEnumerator SkyRebindsAfterSameAreaRebuildAndKeepsInteriorLight()
@@ -113,17 +284,27 @@ namespace AreArpg.PlayMode.Tests
             Assert.AreEqual(save, Game.Progression.SaveString());
 
             // Select an interior only inside this fixture; rendering remains a consumer of Core state.
-            typeof(CharacterProgression).GetProperty("EntryAct").SetValue(Game.Progression, 4);
-            Assert.AreEqual(4, Game.CurrentAreaId);
+            typeof(CharacterProgression).GetProperty("EntryAct").SetValue(Game.Progression, 5);
+            Assert.AreEqual(5, Game.CurrentAreaId);
             rebuild.Invoke(_runtime, null);
+            var roomLight = (Light)sunField.GetValue(_runtime);
+            var originalRotation = (Quaternion)typeof(ArenaRuntime).GetField("_worldSkyOriginalSunRotation", Flags).GetValue(_runtime);
+            // As if the moon had just turned this light outdoors: the passage must bring back the authored room key.
+            roomLight.transform.rotation = Quaternion.LookRotation(new Vector3(.3f, -.4f, .87f), Vector3.up);
+            roomLight.color = new Color(.62f, .72f, .96f);
             Color authoredFog = RenderSettings.fogColor;
             Color authoredAmbient = RenderSettings.ambientLight;
             refresh.Invoke(_runtime, null);
-            Assert.AreSame((Light)sunField.GetValue(_runtime), RenderSettings.sun,
-                "An interior must retain its new authored directional light");
-            Assert.AreEqual(authoredFog, RenderSettings.fogColor);
-            Assert.AreEqual(authoredAmbient, RenderSettings.ambientLight);
-            Assert.AreNotEqual(CameraClearFlags.Skybox, Camera.main.clearFlags);
+            Assert.IsNull(RenderSettings.skybox, "No sky in the storehouse");
+            Assert.AreSame(roomLight, RenderSettings.sun, "Rooms keep their authored light (owner 2026-12-05)");
+            Assert.IsTrue(roomLight.enabled);
+            Assert.Less(Quaternion.Angle(originalRotation, roomLight.transform.rotation), .01f, "No moon key survives passage into the storehouse");
+            Assert.Less(Vector4.Distance(roomLight.color, new Color(1f, .91f, .76f)), .001f, "The storehouse keeps its warm authored light");
+            Assert.That(roomLight.intensity, Is.EqualTo(1.2f).Within(.001f));
+            Assert.AreEqual(authoredFog, RenderSettings.fogColor, "An interior keeps its authored fog");
+            Assert.AreEqual(authoredAmbient, RenderSettings.ambientLight, "An interior keeps its authored ambient light");
+            Assert.That(RenderSettings.ambientMode, Is.EqualTo(UnityEngine.Rendering.AmbientMode.Flat));
+            Assert.AreEqual(CameraClearFlags.SolidColor, Camera.main.clearFlags);
             var heroLight = GameObject.Find(ArenaRuntime.HeroLightName)?.GetComponent<Light>();
             Assert.IsTrue(heroLight == null || !heroLight.enabled, "A place with its own authored light needs no light around the wanderer");
             yield return null;
