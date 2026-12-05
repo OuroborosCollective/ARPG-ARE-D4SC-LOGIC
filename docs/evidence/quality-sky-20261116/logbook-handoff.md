@@ -848,6 +848,12 @@ Ausgeführt im Haupteditor (Unity 6000.6.8f1, private Kunst): 36 Detektor-Tests 
 
 Grenzen: Geprüft wird beim Eintreffen; ausgeblendete Renderer und Flächen über 300 m sind ungeprüft. Ember Rift, Dorf-Innenräume, Krypta-Ebenen 2–4 und Seitenhöhle Ebenen 2–4 fehlen. Kein Gerätelauf. Das DOCX-Logbuch des Owners war nicht erreichbar; der Nachtrag dort steht aus.
 
+## Textur-Audit, kleine Vegetation ausgenommen, am 5. Dezember 2026
+
+Nachtrag des Owners zu #229: kleine Pilze, Sträucher, Blumen und Gewächse brauchen keine Textur und werden nicht erfasst; der Boden selbst, Wände, Statuen und Mauern bleiben geprüft. Ein Workflow ordnete alle 798 Objektgruppen des letzten Laufs ein (je 40 Gruppen ein Einordner und ein Gegenprüfer). Regel: pflanzliche Wortstämme, höchstens 3,5 m, Schutz für Boden und Bauwerke über flache Platten sowie Boden- und Bauwörter im eigenen Namen. Zwei unabhängige Prüfer und CodeRabbit fanden eine Beerenschale als Fehltreffer, kleine Mauern mit Pflanzennamen und Testlücken; behoben in `72ee6bc`.
+
+Ausgeführt im Haupteditor: 36 Detektor-Tests grün, Lauf `2026-12-05 08:33:36.991 UTC` auf `72ee6bc` über alle 15 Gebiete: 2870 von 8946 Flächen bestehen nicht (vorher 4609 von 11460). [Beleg](../texture-audit-20261205/README.md). Grenzen wie zuvor; kein Gerätelauf; der DOCX-Nachtrag steht aus.
+
 
 ## Issue #94: vorhandene authentifizierte Director-Verbindung – 2026-12-05
 
