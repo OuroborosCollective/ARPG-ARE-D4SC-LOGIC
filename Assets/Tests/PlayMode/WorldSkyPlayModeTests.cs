@@ -154,6 +154,11 @@ namespace AreArpg.PlayMode.Tests
             var material=RenderSettings.skybox;
             var camera=Camera.main;
             Assert.That(material,Is.Not.Null);
+            // A saved reduced-effects preference would switch the clouds off: measure with full effects.
+            var air=(AshenAtmosphere)typeof(ArenaRuntime).GetField("_atmosphere",Flags).GetValue(_runtime);
+            bool reducedBefore=air.ReducedEffects;
+            air.SetPreferences(air.MusicVolume,air.VoiceVolume,air.EffectsVolume,air.Muted,false);
+            refresh.Invoke(_runtime,null);
             float clouds=material.GetFloat("_CloudAmount"),stars=material.GetFloat("_StarAmount");
             bool covered=false, clear=false;
             try
@@ -185,6 +190,7 @@ namespace AreArpg.PlayMode.Tests
             finally
             {
                 material.SetFloat("_CloudAmount",clouds); material.SetFloat("_StarAmount",stars);
+                air.SetPreferences(air.MusicVolume,air.VoiceVolume,air.EffectsVolume,air.Muted,reducedBefore);
                 ticks.SetValue(forge,original); refresh.Invoke(_runtime,null);
             }
             yield return null;

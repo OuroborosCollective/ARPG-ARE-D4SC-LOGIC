@@ -70,6 +70,13 @@ namespace AreArpg.UnityClient
             }
             else if (!ReferenceEquals(_shownIn, game) && _filter.sharedMesh != null) SetGenericRidges(false);
             _shownIn = game;
+            // Without a plate the generic ridges follow the open sky: shown outdoors, hidden behind walls.
+            if (_filter.sharedMesh == null && _request == null)
+            {
+                bool outdoors = WorldHorizonSite.IsOutdoors(game);
+                if (outdoors != _ridgesOutdoors) { _ridgesOutdoors = outdoors; SetGenericRidges(outdoors); }
+            }
+            else _ridgesOutdoors = null;
             if (_wanted == null || _hero == null) return;
             // Retain gentle parallax without reaching the scenery on long woodland routes. Keep
             // bearings fixed to world north when the player turns, and the baseline fixed on stairs.
@@ -169,6 +176,8 @@ namespace AreArpg.UnityClient
             Destroy(mesh);
             SetGenericRidges(WorldHorizonSite.IsOutdoors(_arena != null ? _arena.Simulation : null));
         }
+
+        private bool? _ridgesOutdoors;
 
         private void SetGenericRidges(bool visible)
         {
