@@ -838,6 +838,7 @@ namespace AreArpg.Core
             StepAschbeter();
             if (GameOver) { SaveDungeonPlayer(); SaveWoodlandPlayer(); return; }
 
+            AssignAttackPlaces();
             foreach (MonsterState enemy in Monsters)
             {
                 if (enemy.IsDead || enemy.Kind == 4 || enemy.Kind == 5) continue;
@@ -901,7 +902,9 @@ namespace AreArpg.Core
                     continue;
                 }
                 if (!ForgeCreatureMayAttack(enemy,PlayerXmm,PlayerZmm)) continue;
-                if (roleTactics && StepRoleTactic(enemy, distance2)) continue;
+                // Combat v2 group rule (#127): a creature without a place waits on the ring instead of stepping in.
+                bool lurking = _lurkers.Contains(enemy);
+                if (roleTactics && !lurking && StepRoleTactic(enemy, distance2)) continue;
                 if (emberWarden && enemy.BossPulseCooldownTicks == 0 && distance2 <= FixedMath.Square(10000))
                 {
                     enemy.BossWindupTicks = EmberPulseWarningTicks;
@@ -911,6 +914,8 @@ namespace AreArpg.Core
                     enemy.PulseWindup = CombatV2 || InBonusFloor;
                     continue;
                 }
+                // The pulse above keeps its own rhythm; everything else waits for a place.
+                if (lurking) { Lurk(enemy, distance2); continue; }
                 if (distance2 > FixedMath.Square(MonsterRoles.AttackRangeMm(enemy.Role)))
                 {
                     long distance = Math.Max(1, FixedMath.IntegerSqrt(distance2));

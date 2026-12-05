@@ -24,6 +24,18 @@ namespace AreArpg.Core
         public const int SwarmPatienceTicks = 10;
         /// <summary>Out of sight, a role creature in the crypt follows the player over at most this many floor cells.</summary>
         public const int PursuitCells = 3;
+        /// <summary>
+        /// Group rule (#127, owner decision of 5 December 2026): at most this many creatures announce a blow at the
+        /// player at the same time.
+        /// </summary>
+        public const int MaximumAttackers = 2;
+        /// <summary>Melee creatures without a place wait at this distance from the player, outside every melee reach.</summary>
+        public const long LurkMm = 2600L;
+        /// <summary>
+        /// The order in which waiting creatures get a free place moves on by one creature every this many ticks, so
+        /// nobody waits for ever; long enough to step in from the ring and begin the blow.
+        /// </summary>
+        public const int PlaceRotationTicks = 12;
         /// <summary>Creatures farther away than this neither see nor follow the player (the existing aggro radius).</summary>
         public const long AggroMm = 14000L;
 
@@ -79,12 +91,7 @@ namespace AreArpg.Core
                 case MonsterRole.Ranged:
                     // Back off from a close player, but only as far as the player stays in sight; pinned against a wall
                     // or at a corner that would break the line, the archer shoots after all.
-                    if (distance2 >= FixedMath.Square(MonsterTactics.RangedRetreatMm)) return false;
-                    long fromX = enemy.Xmm, fromZ = enemy.Zmm;
-                    if (!StepCreatureAway(enemy, PlayerXmm, PlayerZmm, speed)) return false;
-                    if (CombatSight(enemy.Xmm, enemy.Zmm, PlayerXmm, PlayerZmm)) return true;
-                    enemy.Xmm = fromX; enemy.Zmm = fromZ;
-                    return false;
+                    return distance2 < FixedMath.Square(MonsterTactics.RangedRetreatMm) && RetreatInSight(enemy, speed);
                 case MonsterRole.Elite:
                     // Hold in reach until the player opens up, at most ElitePatienceTicks.
                     if (!inReach) return false;
@@ -106,7 +113,10 @@ namespace AreArpg.Core
         /// creatures of a swarm spread over the eight compass directions around the player. False if the spot is not
         /// standable; the creature then approaches directly.
         /// </summary>
-        private bool TacticSpot(MonsterState enemy, out long spotX, out long spotZ)
+        private bool TacticSpot(MonsterState enemy, out long spotX, out long spotZ) { return TacticSpot(enemy, MonsterTactics.RingMm, out spotX, out spotZ); }
+
+        /// <summary>The same spot at another distance from the player: the ring where creatures without a place wait.</summary>
+        private bool TacticSpot(MonsterState enemy, long ringMm, out long spotX, out long spotZ)
         {
             long dirX, dirZ;
             if (enemy.Role == MonsterRole.Shield)
@@ -131,9 +141,96 @@ namespace AreArpg.Core
                 int baseOctant = MonsterTactics.Octant(first.Xmm - PlayerXmm, first.Zmm - PlayerZmm);
                 MonsterTactics.Direction(baseOctant + index * 8 / count, out dirX, out dirZ);
             }
-            spotX = PlayerXmm + dirX * MonsterTactics.RingMm / 10000;
-            spotZ = PlayerZmm + dirZ * MonsterTactics.RingMm / 10000;
+            spotX = PlayerXmm + dirX * ringMm / 10000;
+            spotZ = PlayerZmm + dirZ * ringMm / 10000;
             return CanStand(spotX, spotZ);
+        }
+
+        /// <summary>Back off one step from the player, but never out of sight. False if no such step exists.</summary>
+        private bool RetreatInSight(MonsterState enemy, long speed)
+        {
+            long fromX = enemy.Xmm, fromZ = enemy.Zmm;
+            if (!StepCreatureAway(enemy, PlayerXmm, PlayerZmm, speed)) return false;
+            if (CombatSight(enemy.Xmm, enemy.Zmm, PlayerXmm, PlayerZmm)) return true;
+            enemy.Xmm = fromX; enemy.Zmm = fromZ;
+            return false;
+        }
+
+        private readonly System.Collections.Generic.HashSet<MonsterState> _lurkers = new System.Collections.Generic.HashSet<MonsterState>();
+        private readonly System.Collections.Generic.List<MonsterState> _readyAttackers = new System.Collections.Generic.List<MonsterState>();
+
+        /// <summary>
+        /// Group rule of combat v2 (#127): at most MaximumAttackers creatures announce a blow at the player at the same
+        /// time. Before the creatures act, this decides who of those that are ready may step in and who waits on the
+        /// ring. Nothing is stored: the places follow from positions, warnings and cooldowns, which the worlds save, and
+        /// from the tick. A running warning always keeps its place (the ember warden's pulse too); an elite that waits in
+        /// reach for its opening keeps one; the other places go round in id order, moving on every PlaceRotationTicks.
+        /// </summary>
+        private void AssignAttackPlaces()
+        {
+            _lurkers.Clear();
+            if (!CombatV2) return;
+            _readyAttackers.Clear();
+            int announced = 0, fighters = 0;
+            foreach (MonsterState enemy in Monsters)
+            {
+                if (enemy.IsDead || enemy.Kind == 4 || enemy.Kind == 5) continue;
+                fighters++;
+                if (enemy.BossWindupTicks > 0) { if (!enemy.WindupAtCompanion) announced++; continue; }
+                if (enemy.AttackCooldownTicks > 1) continue; // still recovering after this tick's count-down
+                if (DistanceSquared(enemy.Xmm, enemy.Zmm, PlayerXmm, PlayerZmm) > FixedMath.Square(MonsterTactics.AggroMm) ||
+                    !CombatSight(enemy.Xmm, enemy.Zmm, PlayerXmm, PlayerZmm)) continue;
+                _readyAttackers.Add(enemy);
+            }
+            if (announced + _readyAttackers.Count <= MonsterTactics.MaximumAttackers) return;
+            int places = Math.Max(0, MonsterTactics.MaximumAttackers - announced);
+            int turn = (int)((CurrentTick / MonsterTactics.PlaceRotationTicks) % (ulong)fighters);
+            _readyAttackers.Sort((a, b) =>
+            {
+                int byWait = PlaceOrder(a, fighters, turn).CompareTo(PlaceOrder(b, fighters, turn));
+                return byWait != 0 ? byWait : a.Id.CompareTo(b.Id);
+            });
+            for (int i = places; i < _readyAttackers.Count; i++) _lurkers.Add(_readyAttackers[i]);
+        }
+
+        /// <summary>Lower comes first. An elite waiting in reach for its opening is not sent away; the rest goes round by id.</summary>
+        private int PlaceOrder(MonsterState enemy, int fighters, int turn)
+        {
+            if (enemy.Role == MonsterRole.Elite &&
+                DistanceSquared(enemy.Xmm, enemy.Zmm, PlayerXmm, PlayerZmm) <= FixedMath.Square(MonsterRoles.AttackRangeMm(MonsterRole.Elite))) return -1;
+            int rank = 0;
+            foreach (MonsterState other in Monsters)
+                if (!other.IsDead && other.Kind != 4 && other.Kind != 5 && other.Id < enemy.Id) rank++;
+            return ((rank - turn) % fighters + fighters) % fighters;
+        }
+
+        /// <summary>
+        /// A creature without a place waits: an archer holds its band (and still backs off from a close player), a shield
+        /// bearer waits in the player's front, a swarm creature on its side, everyone else where it stands, all on the
+        /// ring at LurkMm. It never steps out of sight to get there.
+        /// </summary>
+        private void Lurk(MonsterState enemy, long distance2)
+        {
+            long speed = CombatV2Rules.EnemyChaseSpeedMmPerTick(enemy.Role, enemy.Family, enemy.Kind);
+            if (enemy.Role == MonsterRole.Ranged)
+            {
+                if (distance2 < FixedMath.Square(MonsterTactics.RangedRetreatMm)) RetreatInSight(enemy, speed);
+                return;
+            }
+            long spotX, spotZ;
+            if (!((enemy.Role == MonsterRole.Shield || enemy.Role == MonsterRole.Swarm) && TacticSpot(enemy, MonsterTactics.LurkMm, out spotX, out spotZ)))
+            {
+                long dx = enemy.Xmm - PlayerXmm, dz = enemy.Zmm - PlayerZmm;
+                long distance = FixedMath.IntegerSqrt(distance2);
+                if (distance == 0) { MonsterTactics.Direction(enemy.Id, out dx, out dz); distance = 10000; }
+                spotX = PlayerXmm + dx * MonsterTactics.LurkMm / distance;
+                spotZ = PlayerZmm + dz * MonsterTactics.LurkMm / distance;
+                if (!CanStand(spotX, spotZ)) return;
+            }
+            if (DistanceSquared(enemy.Xmm, enemy.Zmm, spotX, spotZ) <= FixedMath.Square(MonsterTactics.SpotToleranceMm)) return;
+            long fromX = enemy.Xmm, fromZ = enemy.Zmm;
+            if (MoveCreatureToward(enemy, spotX, spotZ, speed) && !CombatSight(enemy.Xmm, enemy.Zmm, PlayerXmm, PlayerZmm))
+            { enemy.Xmm = fromX; enemy.Zmm = fromZ; }
         }
 
         /// <summary>
