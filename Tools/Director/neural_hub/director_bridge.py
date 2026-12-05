@@ -36,6 +36,8 @@ IMAGE_SOURCE_FILES = ("docs/ARCHITECTURE.md", "Tools/Director/neural_catalog.jso
         "advisory.mjs", "server.mjs", "start.mjs", "sources.mjs", "mcp_probe.mjs",
         "mcp_probe_catalog.mjs", "mcp_pagination.mjs", "package.json",
         "package-lock.json", "upstream_sources.json")))
+_CANCEL_REQUESTED = False
+_CANCELLATION_DEFERRED = False
 
 
 def normalize_remote(value):
@@ -140,17 +142,20 @@ def checked(command, timeout=30, max_bytes=MAX_OUTPUT_BYTES, *, raw=False):
     """Drain both child streams under strict byte/time limits; kill the whole group on failure."""
     if not isinstance(max_bytes, int) or max_bytes < 1 or timeout <= 0:
         raise ValueError("INVALID_COMMAND_LIMITS")
+    _raise_if_cancelled()
     deadline = time.monotonic() + timeout
     buffers = {}
     with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                           start_new_session=True) as process:
         with selectors.DefaultSelector() as selector:
             try:
+                _raise_if_cancelled()
                 for stream in (process.stdout, process.stderr):
                     os.set_blocking(stream.fileno(), False)
                     buffers[stream] = bytearray()
                     selector.register(stream, selectors.EVENT_READ)
                 while selector.get_map():
+                    _raise_if_cancelled()
                     remaining = deadline - time.monotonic()
                     if remaining <= 0:
                         raise subprocess.TimeoutExpired(command, timeout)
@@ -168,10 +173,19 @@ def checked(command, timeout=30, max_bytes=MAX_OUTPUT_BYTES, *, raw=False):
                         buffer.extend(chunk)
                         if len(buffer) > max_bytes:
                             raise RuntimeError("OUTPUT_LIMIT:" + command[0])
-                remaining = deadline - time.monotonic()
-                if remaining <= 0:
-                    raise subprocess.TimeoutExpired(command, timeout)
-                process.wait(timeout=remaining)
+                # EOF does not mean the child exited. Keep cancellation bounded
+                # even if it closes both pipes and continues running.
+                while True:
+                    _raise_if_cancelled()
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0:
+                        raise subprocess.TimeoutExpired(command, timeout)
+                    try:
+                        process.wait(timeout=min(remaining, 0.2))
+                        break
+                    except subprocess.TimeoutExpired:
+                        continue
+                _raise_if_cancelled()
                 if process.returncode != 0:
                     raise RuntimeError("COMMAND_FAILED:" + command[0] + ":" + str(process.returncode))
                 output = bytes(buffers[process.stdout])
@@ -196,16 +210,23 @@ def source_blob_digest(checkout, revision, filename):
 
 
 def handle_termination(signum, _frame):
-    """Let checked() reap its child and container finally blocks finish on broker cancellation."""
-    signal.signal(signum, signal.SIG_IGN)
-    raise RuntimeError("BROKER_CANCELLED")
+    """Latch cancellation without interrupting entry into an owned-resource cleanup."""
+    global _CANCEL_REQUESTED
+    _CANCEL_REQUESTED = True
+
+
+def _raise_if_cancelled():
+    if _CANCEL_REQUESTED and not _CANCELLATION_DEFERRED:
+        raise RuntimeError("BROKER_CANCELLED")
 
 
 def cleanup_probe_container(name):
     """Verify Docker's actual container state, not merely its detached CLI lifetime."""
-    # A first cancellation can arrive during an otherwise normal finally block.
-    # Defer it through removal/readback, then deliver it before further work.
-    previous_mask = signal.pthread_sigmask(signal.SIG_BLOCK, {signal.SIGTERM})
+    # The signal handler never raises, including before this function's first
+    # instruction. Only cleanup defers safe checkpoints; command limits remain.
+    global _CANCELLATION_DEFERRED
+    previous = _CANCELLATION_DEFERRED
+    _CANCELLATION_DEFERRED = True
     try:
         lookup = ["docker", "ps", "-a", "--filter", "name=^/" + name + "$",
                   "--format", "{{.Names}}"]
@@ -217,7 +238,10 @@ def cleanup_probe_container(name):
         if checked(lookup, timeout=8, max_bytes=4096):
             raise RuntimeError("DOCKER_PROBE_CLEANUP_FAILED")
     finally:
-        signal.pthread_sigmask(signal.SIG_SETMASK, previous_mask)
+        _CANCELLATION_DEFERRED = previous
+    # Preserve any cleanup failure; cancellation is delivered only once the
+    # absence readback succeeded, before the caller can continue bridge work.
+    _raise_if_cancelled()
 
 
 def inspect_git_checkout(path, expected_sha):
@@ -304,6 +328,7 @@ def main(argv=None):
     p.add_argument("--image-id", required=True)
     p.add_argument("--department", required=True)
     a = p.parse_args(argv)
+    _raise_if_cancelled()
     if os.geteuid() != 0:
         raise ValueError("BROKER_OWNER_REQUIRED")
     if not DEPARTMENT.fullmatch(a.department):
@@ -361,7 +386,11 @@ def main(argv=None):
     result["unityRuntimeVerified"] = False
     result["owner"] = "unityarpg"
     result["imageSource"] = image_source
-    print(json.dumps(result, ensure_ascii=False, sort_keys=True))
+    response = json.dumps(result, ensure_ascii=False, sort_keys=True)
+    # This checkpoint commits the prepared response for publication. A signal
+    # during serialization must still reject it; output already begun cannot be recalled.
+    _raise_if_cancelled()
+    print(response)
     return 0
 
 

@@ -20,6 +20,190 @@ REPO = "https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC"
 
 
 class BridgeContractTests(unittest.TestCase):
+    def test_cancellation_on_cleanup_entry_removes_owned_containers_before_blocking(self):
+        # A real signal at a deterministic Python call boundary. Git, Director
+        # and Docker stay explicit command doubles; no runtime claim is made.
+        for cleanup_number in (1, 2):
+            script = """
+import json, os, signal, sys
+import director_bridge as bridge
+from test_image_source import ExternalCommandDouble, bridge_fixture
+commands = ExternalCommandDouble()
+def external_commands(command, **kwargs):
+    if command[:2] == ['docker', 'run']:
+        commands.containers.add(command[command.index('--name') + 1])
+    return commands(command, **kwargs)
+signal.signal(signal.SIGTERM, bridge.handle_termination)
+cleanup_calls = 0
+def cancel_at_cleanup_entry(frame, event, arg):
+    global cleanup_calls
+    if event == 'call' and frame.f_code is bridge.cleanup_probe_container.__code__:
+        cleanup_calls += 1
+        if cleanup_calls == int(sys.argv[1]):
+            sys.settrace(None)
+            os.kill(os.getpid(), signal.SIGTERM)
+    return cancel_at_cleanup_entry
+reason = None
+with bridge_fixture(external_commands) as (args, output):
+    sys.settrace(cancel_at_cleanup_entry)
+    try:
+        bridge.main(args)
+    except RuntimeError as exc:
+        reason = str(exc)
+    finally:
+        sys.settrace(None)
+assert reason == 'BROKER_CANCELLED', reason
+assert not commands.containers, commands.containers
+assert not output.getvalue(), output.getvalue()
+assert commands.executions == int(sys.argv[1]) - 1, commands.executions
+removals = [c for c in commands.calls if c[:3] == ['docker', 'rm', '-f']]
+assert len(removals) == int(sys.argv[1]), removals
+print(json.dumps({'cancelledAtCleanup': int(sys.argv[1]), 'remaining': [],
+                  'advisoryPrinted': False, 'externalCommandsAreDoubles': True}))
+"""
+            with self.subTest(cleanup_number=cleanup_number):
+                result = subprocess.run([sys.executable, "-B", "-c", script, str(cleanup_number)],
+                                        cwd=Path(__file__).parent, capture_output=True,
+                                        text=True, timeout=10)
+                self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+
+    def test_cancellation_after_final_issue_readback_never_prints_advisory_success(self):
+        # Full main control flow with explicit external doubles, and a real
+        # signal after the last input readback but before response publication.
+        script = """
+import os, signal
+from unittest.mock import patch
+import director_bridge as bridge
+from test_image_source import ExternalCommandDouble, bridge_fixture
+original = bridge.assert_regular_issue_file
+reads = 0
+def cancel_after_final_readback(path):
+    global reads
+    result = original(path)
+    reads += 1
+    if reads == 2:
+        os.kill(os.getpid(), signal.SIGTERM)
+    return result
+signal.signal(signal.SIGTERM, bridge.handle_termination)
+reason = None
+with bridge_fixture(ExternalCommandDouble()) as (args, output):
+    with patch.object(bridge, 'assert_regular_issue_file', cancel_after_final_readback):
+        try:
+            bridge.main(args)
+        except RuntimeError as exc:
+            reason = str(exc)
+assert reads == 2, reads
+assert reason == 'BROKER_CANCELLED', reason
+assert not output.getvalue(), output.getvalue()
+"""
+        result = subprocess.run([sys.executable, "-B", "-c", script],
+                                cwd=Path(__file__).parent, capture_output=True,
+                                text=True, timeout=10)
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+
+    def test_cancellation_during_final_serialization_never_prints_advisory_success(self):
+        # A real signal while preparing the final response, before publication.
+        # External Git/Director/Docker calls remain the explicit repo doubles.
+        script = """
+import os, signal
+from unittest.mock import patch
+import director_bridge as bridge
+from test_image_source import ExternalCommandDouble, bridge_fixture
+original = bridge.json.dumps
+def cancel_during_response_serialization(value, *args, **kwargs):
+    encoded = original(value, *args, **kwargs)
+    if isinstance(value, dict) and value.get('owner') == 'unityarpg' and 'imageSource' in value:
+        os.kill(os.getpid(), signal.SIGTERM)
+    return encoded
+signal.signal(signal.SIGTERM, bridge.handle_termination)
+reason = None
+with bridge_fixture(ExternalCommandDouble()) as (args, output):
+    with patch.object(bridge.json, 'dumps', cancel_during_response_serialization):
+        try:
+            bridge.main(args)
+        except RuntimeError as exc:
+            reason = str(exc)
+assert reason == 'BROKER_CANCELLED', reason
+assert not output.getvalue(), output.getvalue()
+"""
+        result = subprocess.run([sys.executable, "-B", "-c", script],
+                                cwd=Path(__file__).parent, capture_output=True,
+                                text=True, timeout=10)
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+
+    def test_cancellation_reaps_a_child_that_has_closed_both_output_streams(self):
+        # Real process and pipes: the readiness marker is written only after
+        # the child closes stdout/stderr. Docker and Unity are not involved.
+        with tempfile.TemporaryDirectory() as root:
+            ready = Path(root) / "closed-stream-child.pid"
+            child = ("import os,pathlib,time;os.close(1);os.close(2);"
+                     "pathlib.Path(%r).write_text(str(os.getpid()));time.sleep(30)") % str(ready)
+            script = ("import signal,sys,director_bridge as bridge\n"
+                      "signal.signal(signal.SIGTERM,bridge.handle_termination)\n"
+                      "bridge.checked([sys.executable,'-c',%r],timeout=20)\n") % child
+            process = subprocess.Popen([sys.executable, "-B", "-c", script],
+                                       cwd=Path(__file__).parent,
+                                       stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            pid = None
+            try:
+                deadline = time.monotonic() + 5
+                while not ready.exists() and process.poll() is None and time.monotonic() < deadline:
+                    time.sleep(0.01)
+                self.assertTrue(ready.exists(), "child must close both pipes before cancellation")
+                pid = int(ready.read_text())
+                started = time.monotonic()
+                process.send_signal(signal.SIGTERM)
+                _, stderr = process.communicate(timeout=5)
+                self.assertLess(time.monotonic() - started, 2.5)
+                self.assertIn(b"BROKER_CANCELLED", stderr)
+                with self.assertRaises(ProcessLookupError):
+                    os.kill(pid, 0)
+            finally:
+                if process.poll() is None:
+                    process.kill()
+                process.communicate(timeout=5)
+                if pid is not None:
+                    try:
+                        os.killpg(pid, signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
+
+    def test_pending_cancellation_does_not_hide_cleanup_command_failure_or_limits(self):
+        # Docker is substituted explicitly with a real, excessive-output child.
+        # Cleanup must still enforce its byte bound and preserve that failure.
+        script = """
+import os, signal, sys
+import director_bridge as bridge
+original = bridge.checked
+calls = []
+def excessive_output_docker_double(command, **kwargs):
+    calls.append(command)
+    assert command[:2] == ['docker', 'ps'], command
+    assert kwargs == {'timeout': 8, 'max_bytes': 4096}, kwargs
+    return original([sys.executable, '-c',
+        "import sys,time;sys.stdout.write('X'*8192);sys.stdout.flush();time.sleep(30)"], **kwargs)
+bridge.checked = excessive_output_docker_double
+signal.signal(signal.SIGTERM, bridge.handle_termination)
+os.kill(os.getpid(), signal.SIGTERM)
+try:
+    bridge.cleanup_probe_container('test-only-container')
+except RuntimeError as exc:
+    assert str(exc).startswith('OUTPUT_LIMIT:'), str(exc)
+else:
+    raise AssertionError('cleanup must preserve the bounded command failure')
+assert len(calls) == 1, calls
+try:
+    original([sys.executable, '-c', "raise AssertionError('must not launch')"])
+except RuntimeError as exc:
+    assert str(exc) == 'BROKER_CANCELLED', str(exc)
+else:
+    raise AssertionError('cleanup must restore cancellation checks without clearing the request')
+"""
+        result = subprocess.run([sys.executable, "-B", "-c", script],
+                                cwd=Path(__file__).parent, capture_output=True,
+                                text=True, timeout=5)
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+
     def test_cancellation_during_cleanup_is_delivered_after_removal_and_readback(self):
         # Docker is an explicit test double; the signal is sent to a real Python
         # process while cleanup is in progress, with no Docker operation claimed.

@@ -4,6 +4,52 @@
 
 **Abnahmegrenzen:** `tools/list`, `tools/call`, `prompts/list` nur im isolierten MCP-Test; keine Unity-Projektausführung, kein externer Netzport, keine produktive Autorität. Der Server prüft die erwarteten Byte-Hashes gegen `docs/ARCHITECTURE.md` und `neural_catalog.json`. Git-Revision bleibt ein *claim* bis der Director sie selbst mit dem kanonischen Git-HEAD abgleicht. Der Server behandelt übergebene Issue-Daten als NICHT unabhängig verifiziert.
 
+## Voraussetzungen für die vollständige Bridge-Abnahme
+
+`director_bridge.py` ist der Host-Adapter hinter dem bestehenden autorisierten
+Sovott-Broker. Ein Repository-Klon oder Hub-Image installiert weder den
+Dienstnutzer `unityarpg` noch den kanonischen Director. Die Bridge verwendet
+die vorhandenen Dateien
+`/var/lib/unityarpg/.local/share/unity-game-director/project.json` und
+`/var/lib/unityarpg/.local/share/unity-game-director/scripts/director.py`.
+Der echte Runner muss `project_status` als `unityarpg` ausführen können;
+derselbe Dienstnutzer liest unabhängig Git-HEAD und Remote des konfigurierten
+Unity-Projekts. Root für die begrenzten Docker-/`runuser`-Operationen ersetzt
+keine vorgelagerte Broker-Autorisierung.
+
+Quell-SHA und Unity-Worktree-SHA sind getrennte Identitäten. Jede muss zum
+eigenen tatsächlich gelesenen Checkout passen; beide müssen nicht identisch
+sein. Der Quell-Checkout muss sauber sein. Der Director muss für den
+konfigurierten Unity-Worktree `6000.6.8f1`, die erwartete Unity-SHA sowie leere
+`tracked_changes` und `untracked_game_inputs` zurückmelden. Bestehende aktive
+Unity-Worktrees und ihre Refs dürfen dafür nicht bereinigt, überschrieben oder
+umgestellt werden.
+
+Zur Abnahme gehören außerdem das unabhängig geprüfte unveränderliche
+CI-Image, aktuelle Issue-Daten aus dem zugelassenen GitHub-Zugriff und Docker
+mit Unterstützung für sämtliche bestehenden Isolations- und Ressourcengrenzen.
+Der Probecontainer behält `--network none`, `--read-only`, `--cap-drop ALL`,
+`--security-opt no-new-privileges`, `--memory 256m`, `--cpus 1` und
+`--pids-limit 64`. Ein separater Probeaufruf ohne diese Ressourcenlimits ist
+kein Nachweis für den vollständigen Bridge-Pfad.
+
+Fehlt die autorisierte Director-Installation, bleibt der vollständige Aufruf
+`BLOCKED`; eine darauf angewiesene QA-Abnahme bleibt `INCONCLUSIVE`.
+Direkte Image-Prüfung, separater MCP-Probeaufruf und Cleanup-Komponententests
+behalten ihre eigenen Beleggrenzen. Ihre Einzelergebnisse ergeben keine
+gemeinsam ausgeführte Bridge-Antwort. Die externen Command-Doubles der
+Unit-Tests sind ausdrücklich kein Installationsverfahren.
+
+Eine verfügbare isolierte Abnahmeumgebung muss eine autorisierte Installation
+des echten Runners mit belegter Herkunft und echten Dienstnutzer-/Git-Readbacks
+enthalten. Sie darf weder die produktive Config umbiegen noch erfundene
+`project_status`-Antworten liefern. Erst ein vollständiger Aufruf belegt die
+gemeinsame Antwort mit `imageSource` und zwölf Quellhashes, Director-Readbacks
+vor und nach dem Probeaufruf sowie verifizierter Container-Abwesenheit.
+Abbrüche während des Probeaufrufs und während des Aufräumens brauchen eigene
+Prozess-/Container-Readbacks. OAuth-/Broker-Abnahme und die übrigen Kriterien
+von Issue #94 bleiben zusätzliche Grenzen; Unity-Runtime bleibt hier `false`.
+
 ## Container
 
 Buildkontext ist das **Repository-Root**, nicht dieses Verzeichnis.

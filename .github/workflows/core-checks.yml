@@ -274,6 +274,13 @@ jobs:
           (out / 'image-source-readback.json').write_text(json.dumps(receipt, indent=2) + '\n')
           print(json.dumps(receipt))
           PY
+      - name: Verify real Docker cancellation and cleanup component boundaries
+        run: |
+          set -euo pipefail
+          python3 -B Tools/Director/neural_hub/docker_cancellation_check.py check \
+            --image-id-file "$RUNNER_TEMP/ashen-neural-image/image-id.txt" \
+            --source-revision "$ASHEN_EXPECTED_SHA" \
+            --output "$RUNNER_TEMP/ashen-neural-image/docker-cancellation.json"
       - name: Run the built image offline with bounded read-only containers
         run: |
           set -euo pipefail
@@ -346,6 +353,7 @@ jobs:
                   assert image_config["config"].get(key) == inspected["Config"].get(key), key
               assert inspected["Id"] in {image_config_digest, archive_manifest_digest}
           sources = ["Tools/Director/neural_hub/Dockerfile", "Tools/Director/neural_hub/Dockerfile.dockerignore",
+                     "Tools/Director/neural_hub/director_bridge.py", "Tools/Director/neural_hub/docker_cancellation_check.py",
                      "Tools/Director/neural_hub/package-lock.json", "docs/ARCHITECTURE.md",
                      "Tools/Director/neural_catalog.json", "Tools/Director/neural_hub/upstream_sources.json"]
           receipt = {
@@ -361,6 +369,7 @@ jobs:
               "archive": "ashen-neural-hub.tar.gz", "archiveSha256": digest(out / "ashen-neural-hub.tar.gz"),
               "sourceFiles": {p: digest(pathlib.Path(p)) for p in sources},
               "imageSourceReadbackSha256": digest(out / "image-source-readback.json"),
+              "dockerCancellationSha256": digest(out / "docker-cancellation.json"),
               "offlineChecksSha256": digest(out / "offline-checks.log"),
               "issueInput": "CI_FIXTURE_NOT_GITHUB_READBACK",
               "productionDeployed": False, "unityRuntimeVerified": False,
