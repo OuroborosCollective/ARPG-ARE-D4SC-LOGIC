@@ -8,7 +8,7 @@ using UnityEditor.AssetImporters;
 
 namespace Hcap.Editor
 {
-    [ScriptedImporter(2, "hcap")]
+    [ScriptedImporter(3, "hcap")]
     public sealed class HcapUnityImporter : ScriptedImporter
     {
         public override void OnImportAsset(AssetImportContext ctx)
@@ -21,7 +21,7 @@ namespace Hcap.Editor
             int tracks = r.ReadInt32();
             if (frames < 2 || frames > 10000 || !(fps > 0 && fps <= 240) || tracks < 1 || tracks > 2048)
                 throw new InvalidDataException("HCAP track dimensions");
-            var clip = new AnimationClip { name = Path.GetFileNameWithoutExtension(ctx.assetPath), frameRate = fps, legacy = true };
+            var clip = new AnimationClip { name = Path.GetFileNameWithoutExtension(ctx.assetPath), frameRate = fps };
             var bindings = new List<EditorCurveBinding>();
             var curves = new List<AnimationCurve>();
             for (int t = 0; t < tracks; t++)
