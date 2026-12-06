@@ -47,6 +47,7 @@ internal static class JewelryTests
         WorldIdentity(require);
         HastenedFightCheckpoint(require);
         WeaponChangesKeepHastenedFightCheckpoint(require);
+        RegionalAndCompanionChangesKeepFightCheckpoint(require);
     }
 
     private static void WorldIdentity(Action<bool, string> require)
@@ -261,6 +262,92 @@ internal static class JewelryTests
         { Active = 0, X = guard.HomeX, Z = guard.HomeZ, Action = 1, ActionAge = 7 };
         require(ResourceLandExpedition.HeroStrike(p).Total == 8 && CharacterProgression.TryLoad(p.SaveString(), out _),
             "jewelry-shield-swap-fixture-last-recovery-tick-is-valid");
+        return world;
+    }
+
+    private static void RegionalAndCompanionChangesKeepFightCheckpoint(Action<bool, string> require)
+    {
+        var replace = WeaponSwapFixture(require);
+        var p = replace.Progression;
+        // Explicit owned-find fixture: the Brennerhof spear has a valid historical source once Act II is reached.
+        require(p.Equipment.ClaimRegionalRelic(p, RegionalRelic.B_Brennerspeer), "jewelry-regional-swap-fixture-owns-kiln-spear");
+        RequireAtomicWeaponChangeRejection(replace, () => replace.TrySetRegionalRelicEquipped(RegionalRelic.B_Brennerspeer, true),
+            require, "jewelry-live-strike-regional-weapon-replacement");
+        p.WildwoodFight.Action = p.WildwoodFight.ActionAge = 0;
+        require(replace.TryUnequipWeapon() && replace.TrySetRegionalRelicEquipped(RegionalRelic.B_Brennerspeer, true) &&
+            p.Equipment.IsRegionalRelicEquipped(RegionalRelic.B_Brennerspeer) && ResourceLandExpedition.HeroStrike(p).Total == 9 &&
+            CharacterProgression.TryLoad(p.SaveString(), out _), "jewelry-idle-regional-weapon-replacement-is-allowed");
+
+        p.WildwoodFight.Action = 1; p.WildwoodFight.ActionAge = 8;
+        require(CharacterProgression.TryLoad(p.SaveString(), out _), "jewelry-regional-removal-fixture-last-recovery-tick-is-valid");
+        RequireAtomicWeaponChangeRejection(replace, () => replace.TrySetRegionalRelicEquipped(RegionalRelic.B_Brennerspeer, false),
+            require, "jewelry-live-strike-regional-weapon-removal");
+        p.WildwoodFight.Action = p.WildwoodFight.ActionAge = 0;
+        replace.TryUnequipWeapon();
+        require(replace.TrySetRegionalRelicEquipped(RegionalRelic.B_Brennerspeer, true) &&
+            replace.TrySetRegionalRelicEquipped(RegionalRelic.B_Brennerspeer, false) && p.Equipment.Weapon == null &&
+            CharacterProgression.TryLoad(p.SaveString(), out _), "jewelry-idle-regional-weapon-removal-is-allowed");
+
+        var transfer = CompanionTransferFixture(require);
+        p = transfer.Progression;
+        string companion = p.Companion.Token();
+        RequireAtomicWeaponChangeRejection(transfer, () => transfer.TryEquipCompanionWeapon(2), require, "jewelry-live-strike-companion-weapon-transfer");
+        require(p.Companion.Token() == companion && p.Companion.WeaponOrdinal == 0 && p.Companion.ShieldOrdinal == 0,
+            "jewelry-refused-live-transfer-keeps-both-companion-slots");
+        // Reset through the public ownership APIs so the positive control is independent of the rejected-transfer check.
+        p.WildwoodFight.Action = p.WildwoodFight.ActionAge = 0;
+        transfer.TryUnequipCompanionWeapon();
+        require(transfer.TryEquipWeapon(2), "jewelry-companion-transfer-control-restores-player-ownership");
+        p.WildwoodFight.Action = 1; p.WildwoodFight.ActionAge = 11;
+        require(transfer.TryEquipCompanionWeapon(3) && p.Companion.WeaponOrdinal == 3 && p.Equipment.Weapon?.Ordinal == 2 &&
+            CharacterProgression.TryLoad(p.SaveString(), out _), "jewelry-live-strike-unworn-inventory-weapon-can-go-to-companion");
+        p.WildwoodFight.Action = p.WildwoodFight.ActionAge = 0;
+        require(transfer.TryEquipCompanionWeapon(2) && p.Companion.WeaponOrdinal == 2 && p.Equipment.Weapon == null &&
+            CharacterProgression.TryLoad(p.SaveString(), out _), "jewelry-idle-player-weapon-transfer-is-allowed");
+    }
+
+    private static ArenaSimulation CompanionTransferFixture(Action<bool, string> require)
+    {
+        var road = CompanionForgeTests.RescueFixture();
+        require(road.RecruitHunter().Accepted, "jewelry-companion-transfer-fixture-recruits-actual-rescued-hunter");
+        HunterEncounterTests.Move(road, 0, ArenaSimulation.ReturnPassageZmm);
+        var village = road.TryTraversePassage();
+        require(village != null && village.IsVillage && village.CompanionPresent, "jewelry-companion-transfer-fixture-uses-real-village-return");
+        if (village == null) throw new Exception("Companion transfer fixture could not return to village");
+        var p = village.Progression;
+        require(p.UseCombatV2(), "jewelry-companion-transfer-fixture-enables-combat-v2");
+        var world = new ArenaSimulation(0x2687, p, 1, LootCatalog.Version1);
+        // Walk round the village buildings; the parked player and following hunter really reach the Wildwood gate.
+        HunterEncounterTests.Move(world, 0, 3000);
+        HunterEncounterTests.Move(world, 20000, 3000);
+        HunterEncounterTests.Move(world, 20000, 0);
+        for (int i = 0; i < 80 && !world.CanManageCompanionEquipment; i++) world.Step();
+        require(ResourceLandExpedition.CanDepart(world) && world.CanManageCompanionEquipment,
+            "jewelry-companion-transfer-fixture-has-real-admissible-departure-and-nearby-hunter");
+        p.Equipment.Enable(p); p.EnableJewelryDrops();
+        require(p.LootOrdinal == 1, "jewelry-companion-transfer-fixture-retains-rescue-kill");
+        p.RecordKill();
+        require(p.CollectItem(LootCatalog.Version1.Generate(8, 1, 1, 1, 0, 2)) && world.TryEquipWeapon(2),
+            "jewelry-companion-transfer-fixture-equips-real-slow-axe");
+        LootItem bag = null;
+        for (ulong seed = 1; seed <= 1000 && bag == null; seed++)
+        {
+            var candidate = LootCatalog.Version1.Generate(seed, 1, 1, 1, 0, 3);
+            if (p.Equipment.ForItem(candidate).Definition.Family != WeaponFamily.Shield) bag = candidate;
+        }
+        p.RecordKill();
+        require(bag != null && p.CollectItem(bag), "jewelry-companion-transfer-fixture-owns-unworn-weapon");
+        while (p.LootOrdinal < 6) p.RecordKill();
+        require(p.AwardJewelry(73) && p.ToggleJewelry(6) && p.EquippedRing.BonusBp == 185,
+            "jewelry-companion-transfer-fixture-equips-real-haste-ring");
+        var guard = ResourceLandExpedition.Watch[0];
+        // Public checkpoint fixture; its parked tick and anchor come from the actual walk, no private map is fabricated.
+        p.ResourceLandRoute = new ResourceLandRouteState(false, guard.HomeX + 1000, guard.HomeZ, 0x2687,
+            world.CurrentTick, (int)world.PlayerXmm, (int)world.PlayerZmm);
+        p.WildwoodFight = new WildwoodFightState(CombatRules.MaximumHealth(p), 0x57494C44UL)
+        { Active = 0, X = guard.HomeX, Z = guard.HomeZ, Action = 1, ActionAge = 11 };
+        require(ResourceLandExpedition.HeroStrike(p).Total == 12 && CharacterProgression.TryLoad(p.SaveString(), out _),
+            "jewelry-companion-transfer-fixture-last-recovery-tick-is-valid");
         return world;
     }
 }
