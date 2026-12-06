@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "id": "EVD-c3fe715eb9f2598d",
+  "run_id": "WOODLAND-20261206",
+  "task_id": "INT-001",
+  "command_id": "mobile_analyze",
+  "executable": "python3",
+  "args": [
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "Tests/Preflight",
+    "-v"
+  ],
+  "cwd": ".",
+  "started_at": "2026-12-06T11:19:51.768Z",
+  "completed_at": "2026-12-06T11:19:52.788Z",
+  "exit_code": 0,
+  "result_status": "passed",
+  "evidence_path": "evidence/commands/EVD-c3fe715eb9f2598d/evidence.json",
+  "stdout_path": "evidence/commands/EVD-c3fe715eb9f2598d/stdout.txt",
+  "stderr_path": "evidence/commands/EVD-c3fe715eb9f2598d/stderr.txt"
+}

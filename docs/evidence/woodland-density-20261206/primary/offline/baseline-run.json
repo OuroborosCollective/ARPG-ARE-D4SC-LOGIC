@@ -1,0 +1,8 @@
+{
+  "exit": 0,
+  "stderr": "",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout": "name=accepted-before-entry\tloaded=True\tmonsters=16\troundtrip=True\nname=forest\tloaded=True\tmonsters=16\troundtrip=True\nname=pending-pauldron-low-hp-combat-fixture\tloaded=True\tmonsters=16\troundtrip=True\nname=acquired-pauldron-low-hp-combat-fixture\tloaded=True\tmonsters=16\troundtrip=True\nname=mill-awaiting-next-run\tloaded=True\tmonsters=16\troundtrip=True\nname=forged-pending-supply216\tloaded=True\tmonsters=16\troundtrip=True\nname=forged-guaranteed-inventory216\tloaded=True\tmonsters=16\troundtrip=True\nname=new-public-state\tmonsters=24\nname=loaded-core-assembly\tidentity=AreArpg.Core, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null\tmodule=7f56bfaf-77b1-492b-8009-a9ac4300e0bc\n",
+  "stdout_sha256": "56c911e92ccaa8ce90b1dda1ee3316f15bb4bc5202f9ab41c934d127440640eb",
+  "step": "baseline-run"
+}

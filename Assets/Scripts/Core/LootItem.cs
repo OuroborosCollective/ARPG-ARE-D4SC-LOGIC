@@ -37,6 +37,7 @@ namespace AreArpg.Core
                 return false;
             ulong seed = ulong.Parse(context[1], NumberStyles.HexNumber, CultureInfo.InvariantCulture);
             var layout = character.Woodland.Seed == seed ? character.Woodland.Layout : new WoodlandLayout(seed);
+            if (enemyId - WoodlandLayout.FirstMonsterId >= layout.MonsterCount) return false;
             return layout.Monster(enemyId - WoodlandLayout.FirstMonsterId).Kind == 1;
         }
         /// <summary>Encode the complete canonical kill identity without culture-sensitive formatting.</summary>

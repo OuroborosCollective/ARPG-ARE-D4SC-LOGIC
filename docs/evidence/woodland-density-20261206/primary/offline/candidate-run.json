@@ -1,0 +1,8 @@
+{
+  "exit": 0,
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_bytes": 680,
+  "stdout_sha256": "0ea893e07e5e4de579b6a7ad97471a69c078c4f7f58c0d806a74fef2ba436832",
+  "step": "candidate-run"
+}

@@ -1,0 +1,98 @@
+{
+  "controls": {
+    "api_contract_status": "approved",
+    "gaps": [],
+    "questions": [],
+    "requirements": [
+      {
+        "requirement_id": "REQ-001",
+        "capability": "new_population",
+        "required": true,
+        "parameters": {},
+        "source_references": [
+          {
+            "kind": "fact",
+            "reference": "FACT-001"
+          }
+        ]
+      },
+      {
+        "requirement_id": "REQ-002",
+        "capability": "legacy_save_preservation",
+        "required": true,
+        "parameters": {},
+        "source_references": [
+          {
+            "kind": "fact",
+            "reference": "FACT-002"
+          }
+        ]
+      },
+      {
+        "requirement_id": "REQ-003",
+        "capability": "population_lifecycle",
+        "required": true,
+        "parameters": {},
+        "source_references": [
+          {
+            "kind": "fact",
+            "reference": "FACT-003"
+          }
+        ]
+      },
+      {
+        "requirement_id": "REQ-004",
+        "capability": "legacy_determinism_and_loot",
+        "required": true,
+        "parameters": {},
+        "source_references": [
+          {
+            "kind": "fact",
+            "reference": "FACT-004"
+          }
+        ]
+      },
+      {
+        "requirement_id": "REQ-005",
+        "capability": "authoritative_tick",
+        "required": true,
+        "parameters": {},
+        "source_references": [
+          {
+            "kind": "fact",
+            "reference": "FACT-005"
+          }
+        ]
+      },
+      {
+        "requirement_id": "REQ-006",
+        "capability": "current_main_contracts",
+        "required": true,
+        "parameters": {},
+        "source_references": [
+          {
+            "kind": "fact",
+            "reference": "FACT-006"
+          }
+        ]
+      },
+      {
+        "requirement_id": "REQ-007",
+        "capability": "revision_bound_evidence",
+        "required": true,
+        "parameters": {},
+        "source_references": [
+          {
+            "kind": "fact",
+            "reference": "FACT-007"
+          }
+        ]
+      }
+    ]
+  },
+  "commandIds": [
+    "sdlc_test",
+    "sdlc_typecheck",
+    "mobile_analyze"
+  ]
+}

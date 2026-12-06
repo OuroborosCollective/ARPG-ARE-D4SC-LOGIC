@@ -1,0 +1,69 @@
+schema_version: 1
+run_id: WOODLAND-20261206
+task_id: BA-001
+producer: ba
+revision: 1
+claims:
+- id: CLAIM-001
+  source_fact_id: FACT-001
+  subject: woodland.new_run.monster_count
+  relation: equals
+  value: 24
+  status: approved
+  requirement_ids:
+  - REQ-001
+  question_ids: []
+- id: CLAIM-002
+  source_fact_id: FACT-002
+  subject: woodland.legacy_saved_run.monster_count
+  relation: equals
+  value: 16
+  status: approved
+  requirement_ids:
+  - REQ-002
+  question_ids: []
+- id: CLAIM-003
+  source_fact_id: FACT-003
+  subject: woodland.population_migration.trigger
+  relation: equals
+  value: next_actual_run
+  status: approved
+  requirement_ids:
+  - REQ-003
+  question_ids: []
+- id: CLAIM-004
+  source_fact_id: FACT-004
+  subject: woodland.legacy_generation_rng_and_loot
+  relation: equals
+  value: preserved
+  status: approved
+  requirement_ids:
+  - REQ-004
+  question_ids: []
+- id: CLAIM-005
+  source_fact_id: FACT-005
+  subject: simulation.authoritative_tick_ms
+  relation: equals
+  value: 100
+  status: approved
+  requirement_ids:
+  - REQ-005
+  question_ids: []
+- id: CLAIM-006
+  source_fact_id: FACT-006
+  subject: integration.current_main_contracts
+  relation: equals
+  value: preserved
+  status: approved
+  requirement_ids:
+  - REQ-006
+  question_ids: []
+- id: CLAIM-007
+  source_fact_id: FACT-007
+  subject: integration.runtime_evidence
+  relation: equals
+  value: actual_revision_bound_execution
+  status: approved
+  requirement_ids:
+  - REQ-007
+  question_ids: []

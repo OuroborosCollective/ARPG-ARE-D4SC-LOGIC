@@ -1,0 +1,67 @@
+{
+  "assembly_identity": "AreArpg.Core, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "cases": [
+    {
+      "loaded": "True",
+      "monsters": "16",
+      "name": "accepted-before-entry",
+      "roundtrip": "True"
+    },
+    {
+      "loaded": "True",
+      "monsters": "16",
+      "name": "forest",
+      "roundtrip": "True"
+    },
+    {
+      "loaded": "True",
+      "monsters": "16",
+      "name": "pending-pauldron-low-hp-combat-fixture",
+      "roundtrip": "True"
+    },
+    {
+      "loaded": "True",
+      "monsters": "16",
+      "name": "acquired-pauldron-low-hp-combat-fixture",
+      "roundtrip": "True"
+    },
+    {
+      "loaded": "True",
+      "monsters": "16",
+      "name": "mill-awaiting-next-run",
+      "roundtrip": "True"
+    },
+    {
+      "loaded": "False",
+      "monsters": "-1",
+      "name": "forged-pending-supply216",
+      "roundtrip": "False"
+    },
+    {
+      "loaded": "False",
+      "monsters": "-1",
+      "name": "forged-guaranteed-inventory216",
+      "roundtrip": "False"
+    }
+  ],
+  "command_sha256": "22e5d88ed833eb0b40b0b54fa41d42e32ab2ea2eb1ae6618950eca738b0dc934",
+  "core_sha256": "885fbd7c5e9997ca72cecd0f0f65c7f5754f2d7f14a76905f5fe97450b1bc3b6",
+  "dependencies": {
+    "AshenCrypt.MemoryForge.dll": "30d01f1ac536541684a3b3704880921424d816e123f27d1d5cb2eded0fd9ea9a",
+    "AshenCrypt.WorldForge.Core.dll": "7a24c2051893eb90c2bc8569b6eb2e2777fe947ba234aa216387f2bb8919342d"
+  },
+  "editor_produced_dll_unchanged": true,
+  "exit": 0,
+  "module_version_id": "5615539c-8c13-4973-b1c3-0e7b7f1facdf",
+  "new_population": 24,
+  "probe_sha256": "2af10894063e2f2319a83e939bbf1eb41fb5b105d12bbd14066c44f51b3147b9",
+  "runtimeconfig_sha256": "803e0ba6b40ce882bd07932022dd5f0c78e190ce50e6c93951d85cd2b5490c13",
+  "same_inputs_and_probe_as_offline": true,
+  "schema": "ashen.editor-produced-core-probe.v1",
+  "scope": "Standalone real save-reader execution of the unchanged Unity Editor-produced Core DLL; no PlayMode, scene or device execution",
+  "status": "PASS",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_bytes": 680,
+  "stdout_sha256": "0d2b45d19298024da22b150e81fe86956493913c1de0f531db9018b5547c7b14"
+}

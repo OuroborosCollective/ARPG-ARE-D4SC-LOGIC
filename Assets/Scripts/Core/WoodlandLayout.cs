@@ -3,10 +3,10 @@ using System.Collections.Generic;
 
 namespace AreArpg.Core
 {
-    /// <summary>Revision 1: fixed story entrances, connected seeded paths and clearings. Millimetres.</summary>
+    /// <summary>Fixed story entrances, connected seeded paths and clearings. Millimetres.</summary>
     public sealed class WoodlandLayout
     {
-        internal const int FirstMonsterId = 200, MonstersPerRun = 16;
+        internal const int FirstMonsterId = 200, LegacyMonstersPerRun = 16, MonstersPerRun = 24;
         public const int CellMm = 4000, HalfWidth = 10, HalfLength = 13;
         private readonly bool[,] _floor = new bool[21,27];
         private readonly List<(int x,int z)> _clearings = new List<(int,int)>();
@@ -15,7 +15,8 @@ namespace AreArpg.Core
         public ulong Seed { get; }
         public int ChestMask { get; }
         public int MonsterCount => _spawns.Length;
-        public WoodlandLayout(ulong seed)
+        public WoodlandLayout(ulong seed) : this(seed, true) { }
+        internal WoodlandLayout(ulong seed, bool expanded)
         {
             Seed=seed; var rng=new DeterministicRng(seed ^ 0xF04E57UL);
             Clearing(0,-12); Clearing(0,12); Clearing(-9,0);
@@ -23,8 +24,8 @@ namespace AreArpg.Core
             Join(0,3,rng);
             for(int i=3;i<10;i++) Join(i,i+1,rng);
             Join(10,1,rng); Join(2,6,rng); Join(4,7,rng); Join(5,8,rng);
-            _spawns=new MonsterState[MonstersPerRun];
-            for(int i=0;i<_spawns.Length;i++)
+            _spawns=new MonsterState[expanded ? MonstersPerRun : LegacyMonstersPerRun];
+            for(int i=0;i<LegacyMonstersPerRun;i++)
             {
                 var c=_clearings[3+i/2]; int kind=rng.Next64()%3==0?1:0;
                 long x=c.x*CellMm+(i%2==0?-1200:1200), z=c.z*CellMm;
@@ -38,6 +39,14 @@ namespace AreArpg.Core
                 if(rng.Next64()%4!=0) mask|=1<<i;
             }
             ChestMask=mask;
+            // Append only after every legacy draw, preserving the first sixteen creatures and all chests.
+            for(int i=LegacyMonstersPerRun;i<_spawns.Length;i++)
+            {
+                var c=_clearings[3+i-LegacyMonstersPerRun]; int kind=rng.Next64()%3==0?1:0;
+                long x=c.x*CellMm, z=c.z*CellMm+(c.z<0?-2000:2000);
+                int hp=kind==0?380:640;
+                _spawns[i]=new MonsterState { Id=FirstMonsterId+i,Kind=kind,Xmm=x,Zmm=z,PreviousXmm=x,PreviousZmm=z,Health=hp,MaxHealth=hp };
+            }
         }
         private void Paint(int x,int z,int radius)
         { for(int a=x-radius;a<=x+radius;a++) for(int b=z-radius;b<=z+radius;b++) if(a>=-10&&a<=10&&b>=-13&&b<=13) _floor[a+10,b+13]=true; }

@@ -1,0 +1,22 @@
+{
+  "compilation": {
+    "exitCode": 0,
+    "stdout": "{\"status\":\"completed\",\"failed\":false,\"errors\":[],\"compilationFailed\":false}\n",
+    "stderr": ""
+  },
+  "editor": {
+    "exitCode": 0,
+    "stdout": "{\"status\":\"ready\",\"compiling\":false,\"domainReloadInProgress\":false,\"codeLoadCount\":260,\"autoRefresh\":\"enabled\",\"playMode\":\"stopped\",\"runInBackground\":true,\"lastHeartbeat\":\"2026-12-06T11:27:43.563052Z\",\"projectPath\":\"/var/lib/unityarpg/workspaces/are-arpg-village-palisade-clean-native-20261116\",\"unityVersion\":\"6000.6.8f1\",\"role\":\"main\",\"instanceName\":\"Main Editor\"}\n",
+    "stderr": ""
+  },
+  "console": {
+    "exitCode": 0,
+    "stdout": "{\"entries\":[],\"cursor\":10592,\"session\":\"e042bc5356774a189f506659cf631d63\",\"returned\":0,\"dropped\":false,\"reset\":false,\"counts\":{\"error\":98,\"warn\":1539,\"log\":363},\"groundTruth\":{\"sampledUtc\":\"2026-12-06T11:27:43.561595Z\",\"ageMs\":1073,\"compilationFailed\":false,\"compiling\":false,\"consoleErrors\":0,\"consoleWarnings\":181,\"consoleLogs\":1,\"seeded\":true}}\n",
+    "stderr": ""
+  },
+  "core_assembly_sha256": "885fbd7c5e9997ca72cecd0f0f65c7f5754f2d7f14a76905f5fe97450b1bc3b6",
+  "source_files": {
+    "Assets/Scripts/Core/WoodlandState.cs": "98d06a04d7d0cd540406b9a34a92bfd4c56c0eb726e8a73132b8d52b481cd34a",
+    "Assets/Scripts/Core/SupplyDrops.cs": "3963d907b91f82e867deba3ea76c644779a43e160eaeba75e1bf1b1018f6f34b"
+  }
+}

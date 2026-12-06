@@ -1,0 +1,47 @@
+--- a/Assets/Scripts/Core/WoodlandState.cs
++++ b/Assets/Scripts/Core/WoodlandState.cs
+@@ -64,6 +64,11 @@
+                 !BigInteger.TryParse(f[2],NumberStyles.None,CultureInfo.InvariantCulture,out var run)||run<1||run.ToString(CultureInfo.InvariantCulture)!=f[2]) return false;
+             for(int i=4;i<=11;i++) if(!N(f[i],0,i==7?2:1,out _)) return false;
+             var w=new WoodlandState(seed, f[0] == "3" || f[0] == "4") { Active=true,Run=run,Tick=tick,NeedsNewRun=f[4]=="1",HasRun=f[5]=="1",ReachedAschenzoll=f[6]=="1",Choice=(CubChoice)int.Parse(f[7],CultureInfo.InvariantCulture),CubsInspected=f[8]=="1",CubsReported=f[9]=="1",ProtectionOrganized=f[10]=="1",ArmorCrafted=f[11]=="1" };
++            // Generation only advances from legacy to expanded. These guaranteed receipts could never
++            // have been acquired by a legacy character; generic historical receipts keep their old rules.
++            if(!w._expanded && collected.Any(item => item.Flags == LootCatalog.GuaranteedFlag &&
++                item.SourceEnemyId >= WoodlandLayout.FirstMonsterId + WoodlandLayout.LegacyMonstersPerRun &&
++                item.SourceEnemyId < WoodlandLayout.FirstMonsterId + WoodlandLayout.MonstersPerRun)) return false;
+             if((act>=8&&(!w.HasRun||(act!=10&&w.NeedsNewRun)))||(!w.HasRun&&(w.NeedsNewRun||run!=1||tick!=0||w.ReachedAschenzoll||w.CubsInspected))||
+                 (w.Choice!=CubChoice.Undecided&&!w.CubsInspected)||(w.CubsReported&&w.Choice!=CubChoice.Spared)||(w.ProtectionOrganized&&!w.CubsReported)||(w.ArmorCrafted&&w.Choice!=CubChoice.Skinned)||(act==10&&!w.ReachedAschenzoll)) return false;
+             var c=f[12].Split(','); if(c.Length!=11) return false; var v=new long[9];
+--- a/Assets/Scripts/Core/SupplyDrops.cs
++++ b/Assets/Scripts/Core/SupplyDrops.cs
+@@ -34,6 +34,19 @@
+         }
+ 
+         public ulong StableHash { get { return LootCatalog.HashText("supply;" + Token()); } }
++
++        // Pending woodland bags belong to this run's actual dead creature. Collected inventory uses
++        // its original receipt and is deliberately not checked against the current run's seed.
++        internal bool MatchesWoodland(WoodlandState woodland)
++        {
++            var context = _context.Split(',');
++            int index = int.Parse(context[4], CultureInfo.InvariantCulture) - WoodlandLayout.FirstMonsterId;
++            if (context[1] != woodland.Seed.ToString("X16", CultureInfo.InvariantCulture) || context[2] != "1" ||
++                index < 0 || index >= woodland.Monsters.Length ||
++                ulong.Parse(context[3], CultureInfo.InvariantCulture) > woodland.Tick) return false;
++            var source = woodland.Monsters[index];
++            return source.IsDead && source.Kind == int.Parse(context[5], CultureInfo.InvariantCulture);
++        }
+ 
+         /// <summary>Regenerate the bag of the kill and reject anything else: a fuller bag, a bag no kill dropped.</summary>
+         internal static bool TryRead(string token, out SupplyBag bag)
+@@ -173,6 +186,10 @@
+         {
+             var state = new SupplyDrops();
+             if (_sections.TryGetValue(SuppliesSectionName, out string token) && !SupplyDrops.TryRead(token, LootOrdinal, out state)) return false;
++            if (EntryAct == 8 && Woodland.Active &&
++                state.Area == "8.w." + Woodland.Seed.ToString("X16", CultureInfo.InvariantCulture))
++                foreach (var drop in state.Ground)
++                    if (!drop.Bag.MatchesWoodland(Woodland)) return false;
+             _supplies = state;
+             return true;
+         }

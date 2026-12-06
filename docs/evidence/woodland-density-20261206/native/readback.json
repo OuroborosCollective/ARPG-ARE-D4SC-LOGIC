@@ -1,0 +1,77 @@
+{
+  "exit": {
+    "exitCode": 0
+  },
+  "source_manifest_before_sha256": "99718137e66ae4328db8cae82b7cff061dfe3c43ee6101db0c6a624b18cab571",
+  "tracked_changes_during_run": {
+    "ProjectSettings/ProjectSettings.asset": {
+      "before": "364c846a222c3abadadcd8db14315970ce7d16173673b5c5cb0eb7b125b5bbf1",
+      "after": "8614941db9094a8e01ac2c6eaedbc2660982e150f0046e6aee3505c771689c92"
+    }
+  },
+  "timestamp_utc": "2026-12-06T11:14:18.587154+00:00",
+  "xml": {
+    "sha256": "7e00f263b0b3c1ab3662d0507389b508e1608915bddf552f55ff35d0f11fdb45",
+    "attributes": {
+      "id": "2",
+      "testcasecount": "2",
+      "result": "Passed",
+      "total": "2",
+      "passed": "2",
+      "failed": "0",
+      "inconclusive": "0",
+      "skipped": "0",
+      "asserts": "0",
+      "engine-version": "3.5.0.0",
+      "clr-version": "4.0.30319.42000",
+      "start-time": "2026-12-06 11:13:26Z",
+      "end-time": "2026-12-06 11:13:27Z",
+      "duration": "1.5845677"
+    },
+    "test_cases": [
+      {
+        "id": "1231",
+        "name": "ExpandedWoodlandCreaturesAppearAndSurviveReload",
+        "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.ExpandedWoodlandCreaturesAppearAndSurviveReload",
+        "methodname": "ExpandedWoodlandCreaturesAppearAndSurviveReload",
+        "classname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests",
+        "runstate": "Runnable",
+        "seed": "1570075680",
+        "result": "Passed",
+        "start-time": "2026-12-06 11:13:26Z",
+        "end-time": "2026-12-06 11:13:27Z",
+        "duration": "1.014084",
+        "asserts": "0"
+      },
+      {
+        "id": "1232",
+        "name": "LegacyWoodlandCreaturesAppearAndSurviveColdReload",
+        "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.LegacyWoodlandCreaturesAppearAndSurviveColdReload",
+        "methodname": "LegacyWoodlandCreaturesAppearAndSurviveColdReload",
+        "classname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests",
+        "runstate": "Runnable",
+        "seed": "834051158",
+        "result": "Passed",
+        "start-time": "2026-12-06 11:13:27Z",
+        "end-time": "2026-12-06 11:13:27Z",
+        "duration": "0.453023",
+        "asserts": "0"
+      }
+    ]
+  },
+  "assemblies": {
+    "Library/ScriptAssemblies/AreArpg.PlayMode.Tests.dll": "145bc5c69f223a5ed94d08b99bb3d9c17b8457af350c73383b931b5aedc49784",
+    "Library/ScriptAssemblies/AreArpg.Core.dll": "72e1e2cb697925ad521e27c0710c96460c182a27f37c247a731513e1eb7e9c6c",
+    "Library/ScriptAssemblies/AreArpg.EditMode.Tests.dll": "f1908ce3b7f2b52db5418178d78fe3a8a68d04295f0f875e0d0b8744aa253df0",
+    "Library/ScriptAssemblies/AreArpg.Runtime.dll": "3fac7828101560251c6cc81f14cd7151ee889d704767a69c02a651e211f8e033"
+  },
+  "files": {
+    "run-native.py": "2d47783d9756580dc46933c0e4e08bf5247e2bbc4370afa1efd77a53e23f9bea",
+    "cli.json": "c3fe420ffbd2c4672400728ad17dbf4103bdd52ccfff8f2f366086a1f5953c7e",
+    "cli.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "exit.json": "47b8b6b49d4695fe6e036bd916538aff4f46773e212ca0d429db80f3963e2cfe"
+  },
+  "editor_log_sha256": "f591c7da03e625bf50d3e67f855fe18eb573dea0ba4a508472e2e08cd172d8fd",
+  "after_settings_restore_all_tracked_files_match_before": true,
+  "status": "completed"
+}

@@ -1,0 +1,557 @@
+schema_version: 1
+run:
+  id: WOODLAND-20261206
+  title: Wald-Dichte 24/16 sicher aus CodeRabbit fortsetzen
+  workflow: feature-development
+  status: qc
+  current_stage: qc
+  created_at: 2026-12-06T10:55:40.516Z
+  updated_at: 2026-12-06T11:20:37.180Z
+  created_by: product-owner
+  current_owner: qc
+  branch: feature-woodland-density-recovery
+  framework_version: 1.0.1
+request:
+  source: product-owner-prompt
+  file: request.md
+scope:
+  status: approved
+  approved: true
+  approval_reference: artifacts/pm/requirements-review.md
+affected_applications:
+  backend: false
+  web: false
+  mobile: true
+  database: false
+  shared_packages: false
+design:
+  provided: false
+  references: []
+assumptions: []
+open_questions: []
+decisions: []
+blockers: []
+tasks:
+  - id: PM-001
+    title: Intake and discovery
+    stage: intake
+    role: pm
+    target: null
+    status: completed
+    dependencies: []
+    required_inputs: []
+    required_outputs:
+      - request.md
+      - manifest.yaml
+      - scope.md
+      - assumptions.md
+      - facts.yaml
+      - artifacts/pm/discovery-report.md
+    outputs:
+      - request.md
+      - manifest.yaml
+      - scope.md
+      - assumptions.md
+      - facts.yaml
+      - artifacts/pm/discovery-report.md
+    evidence: []
+    transitions:
+      - from: pending
+        to: ready
+        actor: system
+        reason: Initial task has no dependencies
+        at: 2026-12-06T10:55:40.516Z
+      - from: ready
+        to: running
+        actor: pm
+        reason: Owner-approved recovery scope and exact baseline reviewed
+        at: 2026-12-06T10:56:13.702Z
+      - from: running
+        to: awaiting_review
+        actor: pm
+        reason: Recorded accepted request, scope, facts and concrete integration risks
+        at: 2026-12-06T10:56:48.667Z
+      - from: awaiting_review
+        to: completed
+        actor: pm
+        reason: Reviewed intake against owner transcript and exact current source; no
+          new material choice
+        at: 2026-12-06T10:56:49.414Z
+    started_at: 2026-12-06T10:56:13.702Z
+    completed_at: 2026-12-06T10:56:49.414Z
+    commit: null
+    blocker_reason: null
+    failure_reason: null
+  - id: BA-001
+    title: Business requirements
+    stage: requirements
+    role: ba
+    target: null
+    status: completed
+    dependencies:
+      - PM-001
+    required_inputs:
+      - request.md
+      - manifest.yaml
+      - scope.md
+      - assumptions.md
+      - facts.yaml
+      - artifacts/pm/discovery-report.md
+    required_outputs:
+      - artifacts/ba/user-stories.md
+      - artifacts/ba/acceptance-criteria.md
+      - artifacts/ba/business-rules.md
+      - artifacts/ba/validation-rules.md
+      - artifacts/ba/edge-cases.md
+      - artifacts/ba/traceability.md
+      - artifacts/ba/semantic-claims.yaml
+    outputs:
+      - artifacts/ba/user-stories.md
+      - artifacts/ba/acceptance-criteria.md
+      - artifacts/ba/business-rules.md
+      - artifacts/ba/validation-rules.md
+      - artifacts/ba/edge-cases.md
+      - artifacts/ba/traceability.md
+      - artifacts/ba/semantic-claims.yaml
+    evidence:
+      - evidence/commands/EVD-9251c08a2761bcf7/evidence.json
+    transitions:
+      - from: pending
+        to: ready
+        actor: system
+        reason: "Dependencies completed: PM-001"
+        at: 2026-12-06T10:56:49.414Z
+      - from: ready
+        to: running
+        actor: pm
+        reason: Accepted scope and PM facts reviewed; independent BA child launched
+        at: 2026-12-06T10:57:28.374Z
+      - from: running
+        to: awaiting_review
+        actor: pm
+        reason: Independent BA produced all seven linked artifacts and requested PM
+          review
+        at: 2026-12-06T11:00:35.983Z
+      - from: awaiting_review
+        to: completed
+        actor: pm
+        reason: Reviewed all seven facts and claims, twelve observable ACs and full
+          traceability; requirements gate passed
+        at: 2026-12-06T11:00:47.020Z
+    started_at: 2026-12-06T10:57:28.374Z
+    completed_at: 2026-12-06T11:00:47.020Z
+    commit: null
+    blocker_reason: null
+    failure_reason: null
+    agent_dispatches:
+      - plan:
+          schema_version: 1
+          run_id: WOODLAND-20261206
+          task_id: BA-001
+          role: ba
+          task_revision: 1
+          activation: 1
+          policy_sha256: e3d787e6dd23b327b61a2d8ee5eee30815e6abf453971f8262e98331851dc77f
+          requested: null
+          selected: null
+          fallback_used: false
+          skill: sdlc-ba
+          execution: spawn
+          context: task-only
+          capabilities:
+            source: Current collaboration.spawn_agent tool schema
+            model_selection: true
+            reasoning_selection: true
+            omitted_reasoning_effort: unknown
+            models:
+              - id: gpt-6.2-astra
+                reasoning_efforts:
+                  - low
+                  - medium
+                  - high
+                  - xhigh
+                  - max
+                  - ultra
+              - id: gpt-6.2-sol
+                reasoning_efforts:
+                  - low
+                  - medium
+                  - high
+                  - xhigh
+                  - max
+                  - ultra
+        agent_id: /root/woodland_delivery/requirements
+        actual_model: null
+        actual_reasoning_effort: null
+        observation_source: null
+        recorded_at: 2026-12-06T10:57:28.374Z
+  - id: PM-002
+    title: Requirements review
+    stage: requirements_review
+    role: pm
+    target: null
+    status: completed
+    dependencies:
+      - BA-001
+    required_inputs:
+      - artifacts/ba/user-stories.md
+      - artifacts/ba/acceptance-criteria.md
+      - artifacts/ba/business-rules.md
+      - artifacts/ba/validation-rules.md
+      - artifacts/ba/edge-cases.md
+      - artifacts/ba/traceability.md
+      - artifacts/ba/semantic-claims.yaml
+    required_outputs:
+      - artifacts/pm/requirements-review.md
+    outputs:
+      - artifacts/pm/requirements-review.md
+    evidence: []
+    transitions:
+      - from: pending
+        to: ready
+        actor: system
+        reason: "Dependencies completed: BA-001"
+        at: 2026-12-06T11:00:47.020Z
+      - from: ready
+        to: running
+        actor: pm
+        reason: Complete reviewed BA package and requirements gate available
+        at: 2026-12-06T11:00:47.943Z
+      - from: running
+        to: awaiting_review
+        actor: pm
+        reason: Reviewed bounded scope and approved existing interface assumptions in
+          requirements-review artifact
+        at: 2026-12-06T11:00:48.674Z
+      - from: awaiting_review
+        to: completed
+        actor: pm
+        reason: Requirements review independently reconciled against owner request and
+          exact main baseline
+        at: 2026-12-06T11:00:49.503Z
+    started_at: 2026-12-06T11:00:47.943Z
+    completed_at: 2026-12-06T11:00:49.503Z
+    commit: null
+    blocker_reason: null
+    failure_reason: null
+  - id: MOB-001
+    title: Mobile implementation
+    stage: mobile_implementation
+    role: frontend
+    target: mobile
+    status: completed
+    dependencies:
+      - PM-002
+    required_inputs:
+      - artifacts/pm/requirements-review.md
+      - tasks/MOB-001.assignment.yaml
+    required_outputs:
+      - artifacts/mobile/implementation-summary.md
+      - artifacts/mobile/MOB-001-delivery-report.yaml
+    outputs:
+      - artifacts/mobile/implementation-summary.md
+      - artifacts/mobile/MOB-001-delivery-report.yaml
+    evidence:
+      - evidence/commands/EVD-32d1f804acc5bcf2/evidence.json
+      - evidence/commands/EVD-396f5f4ec2b765f8/evidence.json
+      - evidence/commands/EVD-aa8af3cff7f64263/evidence.json
+      - evidence/commands/EVD-d2c98697a6ace6bd/evidence.json
+      - evidence/commands/EVD-4cab06755b7bbe2d/evidence.json
+      - evidence/commands/EVD-08c41a4860103edb/evidence.json
+      - evidence/commands/EVD-7897f4d1afb64136/evidence.json
+    transitions:
+      - from: pending
+        to: ready
+        actor: system
+        reason: "Dependencies completed: PM-002"
+        at: 2026-12-06T11:00:49.503Z
+      - from: ready
+        to: running
+        actor: pm
+        reason: Seven owner facts reviewed, independent BA complete, implementation
+          child launched
+        at: 2026-12-06T11:01:37.648Z
+      - from: running
+        to: awaiting_review
+        actor: frontend
+        reason: File-backed delivery handoff prepared for independent review
+        at: 2026-12-06T11:19:14.395Z
+      - from: awaiting_review
+        to: completed
+        actor: pm
+        reason: Independent PM review accepted actual handoff and bounded Core/native
+          evidence; mobile gate passed
+        at: 2026-12-06T11:19:31.077Z
+    started_at: 2026-12-06T11:01:37.648Z
+    completed_at: 2026-12-06T11:19:31.077Z
+    commit: null
+    blocker_reason: null
+    failure_reason: null
+    agent_dispatches:
+      - plan:
+          schema_version: 1
+          run_id: WOODLAND-20261206
+          task_id: MOB-001
+          role: frontend
+          task_revision: 1
+          activation: 1
+          policy_sha256: e3d787e6dd23b327b61a2d8ee5eee30815e6abf453971f8262e98331851dc77f
+          requested: null
+          selected: null
+          fallback_used: false
+          skill: sdlc-frontend
+          execution: spawn
+          context: task-only
+          capabilities:
+            source: Current collaboration.spawn_agent tool schema
+            model_selection: true
+            reasoning_selection: true
+            omitted_reasoning_effort: unknown
+            models:
+              - id: gpt-6.2-astra
+                reasoning_efforts:
+                  - low
+                  - medium
+                  - high
+                  - xhigh
+                  - max
+                  - ultra
+              - id: gpt-6.2-sol
+                reasoning_efforts:
+                  - low
+                  - medium
+                  - high
+                  - xhigh
+                  - max
+                  - ultra
+        agent_id: /root/woodland_delivery/implementation
+        actual_model: null
+        actual_reasoning_effort: null
+        observation_source: null
+        recorded_at: 2026-12-06T11:01:37.648Z
+  - id: INT-001
+    title: Integration review
+    stage: integration
+    role: pm
+    target: integration
+    status: completed
+    dependencies:
+      - MOB-001
+    required_inputs:
+      - artifacts/mobile/implementation-summary.md
+      - artifacts/mobile/MOB-001-delivery-report.yaml
+    required_outputs:
+      - artifacts/integration/integration-report.md
+    outputs:
+      - artifacts/integration/integration-report.md
+    evidence:
+      - evidence/commands/EVD-662124360c90815e/evidence.json
+      - evidence/commands/EVD-f62fa98afa96f3d7/evidence.json
+      - evidence/commands/EVD-c3fe715eb9f2598d/evidence.json
+    transitions:
+      - from: pending
+        to: ready
+        actor: system
+        reason: "Dependencies completed: MOB-001"
+        at: 2026-12-06T11:19:31.077Z
+      - from: ready
+        to: running
+        actor: pm
+        reason: MOB-001 complete; inspect cross-boundary integration and run required
+          full post-integration validation
+        at: 2026-12-06T11:19:32.108Z
+      - from: running
+        to: awaiting_review
+        actor: pm
+        reason: Integration report and all required post-integration collector evidence
+          produced
+        at: 2026-12-06T11:20:22.045Z
+      - from: awaiting_review
+        to: completed
+        actor: pm
+        reason: Cross-boundary review complete and integration gate passed; independent
+          QC is next
+        at: 2026-12-06T11:20:23.212Z
+    started_at: 2026-12-06T11:19:32.108Z
+    completed_at: 2026-12-06T11:20:23.212Z
+    commit: null
+    blocker_reason: null
+    failure_reason: null
+  - id: QC-001
+    title: Independent QC
+    stage: qc
+    role: qc
+    target: qc
+    status: running
+    dependencies:
+      - INT-001
+    required_inputs:
+      - artifacts/integration/integration-report.md
+    required_outputs:
+      - artifacts/qc/test-plan.md
+      - artifacts/qc/test-cases.md
+      - artifacts/qc/execution-results.md
+      - artifacts/qc/requirement-coverage.md
+      - artifacts/qc/defects.md
+      - artifacts/qc/qc-recommendation.md
+    outputs: []
+    evidence:
+      - evidence/commands/EVD-59a269d57c76cd7e/evidence.json
+      - evidence/commands/EVD-8a05101e4ac48578/evidence.json
+      - evidence/commands/EVD-93f66b8ad8a975dd/evidence.json
+    transitions:
+      - from: pending
+        to: ready
+        actor: system
+        reason: "Dependencies completed: INT-001"
+        at: 2026-12-06T11:20:23.212Z
+      - from: ready
+        to: running
+        actor: pm
+        reason: Integrated source and full post-integration validation ready; fresh
+          independent QC agent launched
+        at: 2026-12-06T11:20:37.180Z
+    started_at: 2026-12-06T11:20:37.180Z
+    completed_at: null
+    commit: null
+    blocker_reason: null
+    failure_reason: null
+    agent_dispatches:
+      - plan:
+          schema_version: 1
+          run_id: WOODLAND-20261206
+          task_id: QC-001
+          role: qc
+          task_revision: 1
+          activation: 1
+          policy_sha256: e3d787e6dd23b327b61a2d8ee5eee30815e6abf453971f8262e98331851dc77f
+          requested: null
+          selected: null
+          fallback_used: false
+          skill: sdlc-qc
+          execution: spawn
+          context: task-only
+          capabilities:
+            source: Current collaboration.spawn_agent tool schema
+            model_selection: true
+            reasoning_selection: true
+            omitted_reasoning_effort: unknown
+            models:
+              - id: gpt-6.2-astra
+                reasoning_efforts:
+                  - low
+                  - medium
+                  - high
+                  - xhigh
+                  - max
+                  - ultra
+              - id: gpt-6.2-sol
+                reasoning_efforts:
+                  - low
+                  - medium
+                  - high
+                  - xhigh
+                  - max
+                  - ultra
+        agent_id: /root/woodland_delivery/qc
+        actual_model: null
+        actual_reasoning_effort: null
+        observation_source: null
+        recorded_at: 2026-12-06T11:20:37.180Z
+  - id: PM-004
+    title: Product Owner delivery package
+    stage: product_owner_review
+    role: pm
+    target: null
+    status: pending
+    dependencies:
+      - QC-001
+    required_inputs:
+      - artifacts/qc/test-plan.md
+      - artifacts/qc/test-cases.md
+      - artifacts/qc/execution-results.md
+      - artifacts/qc/requirement-coverage.md
+      - artifacts/qc/defects.md
+      - artifacts/qc/qc-recommendation.md
+    required_outputs:
+      - final-report.md
+    outputs: []
+    evidence: []
+    transitions: []
+    started_at: null
+    completed_at: null
+    commit: null
+    blocker_reason: null
+    failure_reason: null
+quality_gates:
+  requirements:
+    status: passed
+    evidence:
+      - evidence/commands/EVD-9251c08a2761bcf7/evidence.json
+    history:
+      - status: passed
+        evidence:
+          - evidence/commands/EVD-9251c08a2761bcf7/evidence.json
+        actor: pm
+        reason: Reviewed complete fact/claim/AC traceability and unchanged existing
+          interface assumptions
+        at: 2026-12-06T11:00:37.991Z
+  api_contract:
+    status: not_applicable
+    evidence: []
+  backend:
+    status: not_applicable
+    evidence: []
+  web:
+    status: not_applicable
+    evidence: []
+  mobile:
+    status: passed
+    evidence:
+      - evidence/commands/EVD-4cab06755b7bbe2d/evidence.json
+      - evidence/commands/EVD-08c41a4860103edb/evidence.json
+      - evidence/commands/EVD-7897f4d1afb64136/evidence.json
+    history:
+      - status: passed
+        evidence:
+          - evidence/commands/EVD-4cab06755b7bbe2d/evidence.json
+          - evidence/commands/EVD-08c41a4860103edb/evidence.json
+          - evidence/commands/EVD-7897f4d1afb64136/evidence.json
+        actor: pm
+        reason: Reviewed all seven requirement outcomes, actual 14-file receipt, full
+          assigned checks and source/config-bound native 24/16 cold-restore
+          evidence
+        at: 2026-12-06T11:19:27.545Z
+  integration:
+    status: passed
+    evidence:
+      - evidence/commands/EVD-662124360c90815e/evidence.json
+      - evidence/commands/EVD-f62fa98afa96f3d7/evidence.json
+      - evidence/commands/EVD-c3fe715eb9f2598d/evidence.json
+    history:
+      - status: passed
+        evidence:
+          - evidence/commands/EVD-662124360c90815e/evidence.json
+          - evidence/commands/EVD-f62fa98afa96f3d7/evidence.json
+          - evidence/commands/EVD-c3fe715eb9f2598d/evidence.json
+        actor: pm
+        reason: Reviewed source/save/runtime integration, exact handoff fingerprints,
+          native config exception and complete post-integration validation
+        at: 2026-12-06T11:20:20.837Z
+  qc:
+    status: pending
+    evidence: []
+defects:
+  blocker: 0
+  critical: 0
+  major: 0
+  minor: 0
+product_owner_review:
+  status: pending
+  decision: null
+  comments: null
+  decided_at: null
+final_result:
+  status: pending
+  completed_at: null
+  report: final-report.md

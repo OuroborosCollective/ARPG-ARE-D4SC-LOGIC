@@ -1,0 +1,18 @@
+[
+  {
+    "after": "-out:\"/srv/ashen-source/woodland-density-readback-20261206/primary-offline/candidate/AreArpg.Core.dll\"",
+    "before": "-out:\"Library/Bee/artifacts/1300b0aE.dag/AreArpg.Core.dll\""
+  },
+  {
+    "after": "-refout:\"/srv/ashen-source/woodland-density-readback-20261206/primary-offline/candidate/AreArpg.Core.ref.dll\"",
+    "before": "-refout:\"Library/Bee/artifacts/1300b0aE.dag/AreArpg.Core.ref.dll\""
+  },
+  {
+    "after": "\"/srv/ashen-source/woodland-density-readback-20261206/primary-offline/candidate-source/Assets/Scripts/Core/SupplyDrops.cs\"",
+    "before": "\"Assets/Scripts/Core/SupplyDrops.cs\""
+  },
+  {
+    "after": "\"/srv/ashen-source/woodland-density-readback-20261206/primary-offline/candidate-source/Assets/Scripts/Core/WoodlandState.cs\"",
+    "before": "\"Assets/Scripts/Core/WoodlandState.cs\""
+  }
+]

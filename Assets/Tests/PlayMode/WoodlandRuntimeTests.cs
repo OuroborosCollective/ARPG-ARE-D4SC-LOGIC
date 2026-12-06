@@ -60,11 +60,97 @@ namespace AreArpg.PlayMode.Tests
             var chunks=(List<Transform>)typeof(ArenaRuntime).GetField("_woodlandChunks",Flags).GetValue(_runtime);
             Assert.IsTrue(chunks.All(c=>c.gameObject.activeSelf),"Distant ground must remain visible beneath the forest silhouette");
         }
+        // Exact forest record from Tests/CoreVerification/Fixtures/region-checkpoints-2f296b2.txt,
+        // produced by legacy Core revision 2f296b26767ad0746a2ca26468ef299f91e43b57.
+        // UTF-8 save SHA-256: 053f36aad077af1b04abf93d4cff62d9cf82e4161f8b7bf2ae30cc2b489e06a3.
+        private const string LegacyWoodlandProjectionCheckpoint = "AC15|0|0|0|0|0|0|0|1|0|0|0|0|3,0,8;0,0,0,0,0,600,500,450,6,0,x;0,0,0,0,0,800,150,100,15,0,x;0,0,0,0,0,800,100,100,10,0,x||1,8,0,4,2|0,0,700,0,0,0,0,0,0,0,0,12,0,3,-4500,6500,1500,7000,6500,0,0,0,0,0,0,0,0,0,0,0,0,0,0|0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0|1,7,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0|1,0,1,1,0,8000,0,0,0,1,0,0,8000,0,0|-|1;11953708019486116584;1;0;0;1;0;0;0;0;0;0;8,0,-45000,1200,100,0,0,0,0,15935238758028925216,10418259896825007417;-21200,-28000,380,0,0/-18800,-28000,640,0,0/-5200,-20000,380,0,0/-2800,-20000,380,0,0/2800,-12000,640,0,0/5200,-12000,640,0,0/22800,-4000,380,0,0/25200,-4000,640,0,0/-9200,4000,380,0,0/-6800,4000,640,0,0/-1200,12000,380,0,0/1200,12000,380,0,0/22800,20000,380,0,0/25200,20000,640,0,0/-5200,28000,380,0,0/-2800,28000,640,0,0;;0|7C01C3DE3C993BF1";
+
+        [UnityTest]
+        public IEnumerator ExpandedWoodlandCreaturesAppearAndSurviveReload()
+        {
+            InstallWoodlandFixture();
+            yield return null;
+            Assert.That(WoodlandProjectionToken(Game.Progression.Woodland), Does.StartWith("3;"));
+            yield return CheckWoodlandColdProjection(24);
+        }
+
+        [UnityTest]
+        public IEnumerator LegacyWoodlandCreaturesAppearAndSurviveColdReload()
+        {
+            _runtime.enabled = false;
+            Assert.IsTrue(CharacterProgression.TryLoad(LegacyWoodlandProjectionCheckpoint, out var historical));
+            Assert.AreEqual(LegacyWoodlandProjectionCheckpoint, historical.SaveString());
+            string historicalToken = WoodlandProjectionToken(historical.Woodland);
+            Assert.That(historicalToken, Does.StartWith("1;"));
+            PlayerPrefs.SetString(_keys[0], LegacyWoodlandProjectionCheckpoint);
+            PlayerPrefs.DeleteKey(_keys[1]);
+            PlayerPrefs.Save();
+            yield return ReloadEntryCheckpoint();
+            Assert.AreEqual(historicalToken, WoodlandProjectionToken(Game.Progression.Woodland),
+                "Normal combat/Forge startup must preserve the historical Woodland generation.");
+            yield return CheckWoodlandColdProjection(16);
+        }
+
+        private static string WoodlandProjectionToken(WoodlandState woodland) =>
+            (string)typeof(WoodlandState).GetMethod("Token", Flags).Invoke(woodland, null);
+
+        private IEnumerator CheckWoodlandColdProjection(int expectedCount)
+        {
+            AssertWoodlandPopulationProjection(expectedCount);
+            // Persist through the shipped pause/save adapter, then remove the complete scene and runtime.
+            typeof(ArenaRuntime).GetMethod("OnApplicationPause", Flags).Invoke(_runtime, new object[] { true });
+            Assert.IsFalse((bool)typeof(ArenaRuntime).GetField("_storageFault", Flags).GetValue(_runtime));
+            string checkpoint = PlayerPrefs.GetString(_keys[0]);
+            Assert.IsTrue(CharacterProgression.TryLoad(checkpoint, out var saved));
+            Assert.AreEqual(checkpoint, saved.SaveString());
+            Assert.AreEqual(expectedCount, saved.Woodland.Monsters.Length);
+            string token = WoodlandProjectionToken(saved.Woodland);
+            var previousGame = Game;
+            var previousRuntime = _runtime;
+            var previousVisuals = ((Dictionary<int, Transform>)typeof(ArenaRuntime)
+                .GetField("_monsterVisuals", Flags).GetValue(_runtime)).Values.ToArray();
+            yield return ReloadEntryCheckpoint();
+            yield return null;
+            Assert.IsTrue(previousRuntime == null, "The old runtime was destroyed before cold restoration.");
+            Assert.IsTrue(previousVisuals.All(visual => visual == null), "No old creature projection survives the unloaded scene.");
+            Assert.AreNotSame(previousGame, Game);
+            Assert.AreEqual(saved.Woodland.Seed, Game.Progression.Woodland.Seed);
+            Assert.AreEqual(saved.Woodland.Run, Game.Progression.Woodland.Run);
+            Assert.AreEqual(saved.Woodland.Tick, Game.CurrentTick);
+            Assert.AreEqual(token, WoodlandProjectionToken(Game.Progression.Woodland));
+            AssertWoodlandPopulationProjection(expectedCount);
+        }
+
+        private void AssertWoodlandPopulationProjection(int expectedCount)
+        {
+            Assert.IsTrue(Game.InForest);
+            Assert.AreEqual(expectedCount, Game.Monsters.Count);
+            Assert.AreEqual(expectedCount, Game.Progression.Woodland.Layout.MonsterCount);
+            CollectionAssert.AreEqual(Enumerable.Range(200, expectedCount), Game.Monsters.Select(monster => monster.Id));
+            string before = Game.Progression.SaveString();
+            ulong hash = Game.ComputeWorldHash();
+            DungeonProject();
+            var visuals = (Dictionary<int, Transform>)typeof(ArenaRuntime).GetField("_monsterVisuals", Flags).GetValue(_runtime);
+            CollectionAssert.AreEquivalent(Game.Monsters.Select(monster => monster.Id), visuals.Keys,
+                "The projected identities come from the authoritative population without missing or extra creatures.");
+            foreach (var creature in Game.Monsters)
+            {
+                Assert.AreSame(Game.Progression.Woodland.Monsters.Single(monster => monster.Id == creature.Id), creature);
+                var visual = visuals[creature.Id];
+                Assert.IsNotNull(visual, "Missing projected creature " + creature.Id);
+                Assert.IsTrue(visual.gameObject.activeInHierarchy, "Inactive projected creature " + creature.Id);
+                Assert.That(visual.position.x, Is.EqualTo(creature.Xmm * .001f).Within(.002f));
+                Assert.That(visual.position.z, Is.EqualTo(creature.Zmm * .001f).Within(.002f));
+            }
+            Assert.AreEqual(hash, Game.ComputeWorldHash(), "Projection must not advance authoritative simulation.");
+            Assert.AreEqual(before, Game.Progression.SaveString(), "Projection must not rewrite persistent state.");
+        }
+
         [UnityTest]
         public IEnumerator WoodlandUsesApprovedArtHillsRealTravelAndPersistentCubs()
         {
             InstallWoodlandFixture();yield return null;DungeonProject();
-            Assert.IsTrue(Game.InForest);Assert.AreEqual(16,Game.Monsters.Count);
+            Assert.IsTrue(Game.InForest);Assert.AreEqual(24,Game.Monsters.Count);
             foreach(string key in new[]{"WoodlandTreeA","WoodlandTreeB","WoodlandShrub","WoodlandFern","WoodlandMushroomRed","WoodlandMushroomMoon","WoodlandRock"})Assert.IsNotNull(Resources.Load<GameObject>("ARE/Visuals/"+key),key);
             var chunks=(List<Transform>)typeof(ArenaRuntime).GetField("_woodlandChunks",Flags).GetValue(_runtime);
             if (PassiveArtVisuals.Has("AshFloraGrass"))
