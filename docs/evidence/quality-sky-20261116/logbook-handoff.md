@@ -957,6 +957,6 @@ Nächste Schritte: nativ im Haupteditor `HauntedMansionRouteTests.PlaceMansionCa
 Owner-Dokument: Das Evidenz-Logbuch (DOCX) ist für das Gästebuch nicht fortgeschrieben; der Rückschrieb wartet auf die Freigabe des Owners.
 
 
-## 2026-12-06 — Nocode-Quellintegration ohne VPS
+## 2026-12-06 — Nocode PR32/PR33 ohne VPS
 
-38 Code-/Test-/Datendateien aus Nocode `7cd40192cdded9ecc03273a1d0fea9fc82af2bde` übertragen; vier davon mit kausal geprüften Schmuckkorrekturen. Veröffentlichter Code `235ef5978f012ce347732f9035306ca9d24c9e29`: 27.463 Core-Assertions bestanden, fokussiert 439/439 nach acht echten Fehlern vor Reparatur, Preflight 72 PASS/1 SKIP. [Herkunft, Dateimanifest und Prüfgrenzen](../nocode-sync-20261206/acceptance.md). Keine neue VPS-, Unity-, Build- oder Geräteabnahme; vollständige Serach-Quest weiter offen.
+Alle 43 geänderten Code-/Test-/Datendateien aus Nocode bis `6ce989caea52938e4d798a16f5e5293780e26b73` übertragen; mit notwendigen Reparaturen 49 geänderte Implementierungs-/Testdateien. Veröffentlichter Endcode `da904382742906bfc3c88d4456d4b56e7d6c0b91`, identischer Baum zum lokal geprüften `58efc85009f4571d842ed26ddbfb40e1c7a9596c`: 27.750 Core-Assertions, Preflight 72 PASS/1 SKIP, statischer Unity-Vertrag PASS. Identische Regressionen nach echtem RED grün: Schmuck 439/439, Orts-/Fundgrenzen 29/29, Begleiter 64/64; 34 bedingte Begleiterprüfungen waren im RED nicht erreicht und zählen nicht als bestanden. [Herkunft, Dateimanifest und Prüfgrenzen](../nocode-sync-20261206/acceptance.md). Der Akt-II-Rückweg ist im Core geprüft; Serachs Gesamtquest und native Zielabnahme bleiben offen. Kein VPS-/Unity-/Build-/Gerätelauf.
