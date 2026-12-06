@@ -955,3 +955,8 @@ Grenzen: Die PlayMode-Tests sind nicht gelaufen; sie brauchen den Haupteditor mi
 Nächste Schritte: nativ im Haupteditor `HauntedMansionRouteTests.PlaceMansionCandleOnceAndRestoreItAfterRestart` (Gästebuch-Ablauf) und `WalkToTheMansionRestartAtTheEntranceAndReturnToTheVillage` (Leseplatz und Kerzenlicht), dazu `MansionWestLibraryReadingRoomEditModeTests`; danach Rotwellen und Klippenburg (offene Owner-Fragen) und die Regionalhöfe auf den BorderlandMaps.
 
 Owner-Dokument: Das Evidenz-Logbuch (DOCX) ist für das Gästebuch nicht fortgeschrieben; der Rückschrieb wartet auf die Freigabe des Owners.
+
+
+## 2026-12-06 — Nocode-Quellintegration ohne VPS
+
+38 Code-/Test-/Datendateien aus Nocode `7cd40192cdded9ecc03273a1d0fea9fc82af2bde` übertragen; vier davon mit kausal geprüften Schmuckkorrekturen. Veröffentlichter Code `235ef5978f012ce347732f9035306ca9d24c9e29`: 27.463 Core-Assertions bestanden, fokussiert 439/439 nach acht echten Fehlern vor Reparatur, Preflight 72 PASS/1 SKIP. [Herkunft, Dateimanifest und Prüfgrenzen](../nocode-sync-20261206/acceptance.md). Keine neue VPS-, Unity-, Build- oder Geräteabnahme; vollständige Serach-Quest weiter offen.

@@ -1,0 +1,437 @@
+{
+  "format": "ashen.nocode-transfer.v1",
+  "source_repository": "Ouroboros-Collective/Nocode-gitrepo-Studio",
+  "source_repository_id": 1273357455,
+  "source_commit": "7cd40192cdded9ecc03273a1d0fea9fc82af2bde",
+  "source_tree": "388f3e594c328c5ddf9486881a0f8fc5976e4969",
+  "source_import_commit": "e22909e2fd89eb1dd5f4a966d565c5db541ebcdb",
+  "source_import_merge": "e5fa7dc1aa22cb85f8a369a9f4c1427954774b68",
+  "target_repository": "OuroborosCollective/ARPG-ARE-D4SC-LOGIC",
+  "target_repository_id": 1448982183,
+  "target_base": "1450204541f24b49861461a90c3fd1175976058f",
+  "shared_base_tree": "b589dd7f041b870b363dbd7c8ab180fe9e472ffc",
+  "source_archive": {
+    "name": "Nocode-gitrepo-Studio-main.zip",
+    "sha256": "3c33435aed713465b98e0dd0ae5fab269e91a8a1a5e2c051dea59ec84b5009c1",
+    "verified_blob_count": 2937,
+    "mismatches": [],
+    "extras": []
+  },
+  "initial_transfer_commit": "096316d8c3e063b437cae4d944d14be7b281a386",
+  "tested_code_commit": "fa3cc6715707ebde7e38a4d31fe76509a13c8966",
+  "tested_code_tree": "9d3473f774255d686c96769e9c5c30c9b546e2e2",
+  "source_changed_files": 40,
+  "transferred_code_test_data_files": 38,
+  "source_exact_files": 34,
+  "repaired_files": 4,
+  "documentation_handling": {
+    "preserved_target_history": [
+      "Memory.md",
+      "docs/evidence/quality-sky-20261116/logbook-handoff.md"
+    ],
+    "source_history_ref": "7cd40192cdded9ecc03273a1d0fea9fc82af2bde",
+    "new_memory_entries": 1
+  },
+  "files": [
+    {
+      "path": "Assets/Editor/Grabhain.cs",
+      "roles": [
+        "produktion",
+        "effekte"
+      ],
+      "source_blob": "ac03b755530ae12f8b28b5a9ddb9596aae1c7550",
+      "source_sha256": "47ddb2ad51eb223c4c1736701627daf9e383fb4a8933c8eabc343480b5451367",
+      "integrated_sha256": "47ddb2ad51eb223c4c1736701627daf9e383fb4a8933c8eabc343480b5451367",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Assets/Editor/OssuaryAuthoring.cs",
+      "roles": [
+        "produktion",
+        "effekte"
+      ],
+      "source_blob": "5c0515dc2f3b4d986c235af7e5bd54c218129424",
+      "source_sha256": "bdda2a618dffe9447044688b6db118f0905e1d17136876b3bb90d92393e5e1a0",
+      "integrated_sha256": "bdda2a618dffe9447044688b6db118f0905e1d17136876b3bb90d92393e5e1a0",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Assets/Editor/Threshold.cs",
+      "roles": [
+        "produktion",
+        "effekte"
+      ],
+      "source_blob": "8db46f87c5f1651ae3295d059511c34d37716dce",
+      "source_sha256": "02e4990e0eb09bf5a1d812f4d5b87ce8999a496d81a39b370f1144315b3b7e68",
+      "integrated_sha256": "02e4990e0eb09bf5a1d812f4d5b87ce8999a496d81a39b370f1144315b3b7e68",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Assets/Scripts/Core/ArpgSimulation.cs",
+      "roles": [
+        "core"
+      ],
+      "source_blob": "2f20f5106c53a9ee5cba64525047b6586c4202bb",
+      "source_sha256": "cf7fdbbdab9503b1e6954255feda8acc5e5a1304d1f6bf9317ab41cacf7566ea",
+      "integrated_sha256": "88864e68295df17009372c97747e7f03659a515ade0be51c210bb4dfcd41370a",
+      "disposition": "integration_regression_fix"
+    },
+    {
+      "path": "Assets/Scripts/Core/Aschbeter.cs",
+      "roles": [
+        "core"
+      ],
+      "source_blob": "352d7e59e1f841c9b9ff9f0867530cfda27e2990",
+      "source_sha256": "4a92a72c6d0f329f37a45a59ba5d06b3666be0cee235c7de7ee09cb4eceb0705",
+      "integrated_sha256": "4a92a72c6d0f329f37a45a59ba5d06b3666be0cee235c7de7ee09cb4eceb0705",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Assets/Scripts/Core/AschenzollFreight.cs",
+      "roles": [
+        "core"
+      ],
+      "source_blob": "20355a1abe27ef13b83714300be77a017ea71a68",
+      "source_sha256": "466b002f4b581194667b288786ca7fba7602e41938fe867bd94b4d6d1bc104a2",
+      "integrated_sha256": "466b002f4b581194667b288786ca7fba7602e41938fe867bd94b4d6d1bc104a2",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Assets/Scripts/Core/CharacterProgression.cs",
+      "roles": [
+        "core",
+        "persistenz"
+      ],
+      "source_blob": "f388bc0e566004cc3fb052344fe2f7eb70897e25",
+      "source_sha256": "0e63b3f71f576599b05fce2eb4d83f13c37a0de8c1b393d69849997a9dee4c9e",
+      "integrated_sha256": "0e63b3f71f576599b05fce2eb4d83f13c37a0de8c1b393d69849997a9dee4c9e",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Assets/Scripts/Core/CombatActions.cs",
+      "roles": [
+        "core"
+      ],
+      "source_blob": "591234de76545c9f0218c288691f5c913d85336b",
+      "source_sha256": "56f826def58ab99bf2cdb15c7023a6bdeb4e63dee16bf684b966ce621386db5d",
+      "integrated_sha256": "56f826def58ab99bf2cdb15c7023a6bdeb4e63dee16bf684b966ce621386db5d",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Assets/Scripts/Core/CombatRules.cs",
+      "roles": [
+        "core"
+      ],
+      "source_blob": "dc85e76c7bea176bdf2cc521723f3d64321ec243",
+      "source_sha256": "84ed3d5a1ad482a515b1ff09ef4c6b55526d28127368a3e031445bd3d900d863",
+      "integrated_sha256": "84ed3d5a1ad482a515b1ff09ef4c6b55526d28127368a3e031445bd3d900d863",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Assets/Scripts/Core/CourtLore.cs",
+      "roles": [
+        "core",
+        "persistenz"
+      ],
+      "source_blob": "64e7ecb047f5b1828a28c1f46a6dc3309418b711",
+      "source_sha256": "5dfe50fb7c07d5600c404a7f5d3006ee91c7e27b866bfabb4f5fa52c18d26b03",
+      "integrated_sha256": "5dfe50fb7c07d5600c404a7f5d3006ee91c7e27b866bfabb4f5fa52c18d26b03",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Assets/Scripts/Core/CryptDungeon.cs",
+      "roles": [
+        "core"
+      ],
+      "source_blob": "cf13d470e1e5f6fecf5566e73f0f279cb858870a",
+      "source_sha256": "1786c0d593ffa2d0e327f3bf330f2df24a5b65e16c69e3b38101170cc1c2480f",
+      "integrated_sha256": "1786c0d593ffa2d0e327f3bf330f2df24a5b65e16c69e3b38101170cc1c2480f",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Assets/Scripts/Core/HungerJourney.cs",
+      "roles": [
+        "core"
+      ],
+      "source_blob": "e804c122b6a5be381d533c0f5223e26aa100cd18",
+      "source_sha256": "9fe642d8112a527fa2a3f8ccb06b78abce76b31057778fadfbb47cea21ae361b",
+      "integrated_sha256": "9fe642d8112a527fa2a3f8ccb06b78abce76b31057778fadfbb47cea21ae361b",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Assets/Scripts/Core/HunterEncounter.cs",
+      "roles": [
+        "core"
+      ],
+      "source_blob": "e453f86b5ba4b487f947346d5738a1962015a17b",
+      "source_sha256": "2e8e00e3a01af048e6976f0475dc6bfaa0fb41eda8d8103c5b32aa1d820f5808",
+      "integrated_sha256": "2e8e00e3a01af048e6976f0475dc6bfaa0fb41eda8d8103c5b32aa1d820f5808",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Assets/Scripts/Core/JewelryLoot.cs",
+      "roles": [
+        "core",
+        "persistenz"
+      ],
+      "source_blob": "b1bb74bb4c1f6399f893da42269a2f6267d0186e",
+      "source_sha256": "53d88bbd0277b562180b5f19deb8295c5a39ec262922112e33cfac575cc81519",
+      "integrated_sha256": "43a6a6ae83f1e812a3692bd0cf6f36fe210b86ab0122c2c21259c22d02c7e035",
+      "disposition": "integration_regression_fix"
+    },
+    {
+      "path": "Assets/Scripts/Core/JewelryLoot.cs.meta",
+      "roles": [
+        "core",
+        "persistenz"
+      ],
+      "source_blob": "7a68f28ab0d9bcd1d0a672ef55f3bc1fd9c60565",
+      "source_sha256": "503d3f2aa265a8efbbca4912c875648c71f70d0971794d27fcf7bdab80ab0fd0",
+      "integrated_sha256": "503d3f2aa265a8efbbca4912c875648c71f70d0971794d27fcf7bdab80ab0fd0",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Assets/Scripts/Core/JourneySimulation.cs",
+      "roles": [
+        "core"
+      ],
+      "source_blob": "9bdb7395d7b7f963bca78d5455cc4bfb9dc4ce51",
+      "source_sha256": "02e912f089db2698e1f0f384a3df8b5acdd05cbad125e0dd5467155e567a0ef1",
+      "integrated_sha256": "02e912f089db2698e1f0f384a3df8b5acdd05cbad125e0dd5467155e567a0ef1",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Assets/Scripts/Core/KilnYard.cs",
+      "roles": [
+        "core"
+      ],
+      "source_blob": "e1fc95f46e2903a2d10d3274ee8289aec61bed45",
+      "source_sha256": "2ea877ae4dfac4fe8fe3b69062c292a50d6624a215cc4707470be2bde4f8f96d",
+      "integrated_sha256": "2ea877ae4dfac4fe8fe3b69062c292a50d6624a215cc4707470be2bde4f8f96d",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Assets/Scripts/Core/RattlerEncounter.cs",
+      "roles": [
+        "core"
+      ],
+      "source_blob": "ad057485b240eb11802f2589502da30d80e50915",
+      "source_sha256": "ff31e7b493375c9a94a5a4bd8822c39b666c8dca65958cd17e6cc8b238faf32e",
+      "integrated_sha256": "ff31e7b493375c9a94a5a4bd8822c39b666c8dca65958cd17e6cc8b238faf32e",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Assets/Scripts/Core/ResourceLandEncounters.cs",
+      "roles": [
+        "core"
+      ],
+      "source_blob": "f0176ece74247dc1c163ca37af4c13c3fffc0b88",
+      "source_sha256": "91f3ba4e66e96e645d35b82813f46ca105d919dc7d7ddd808e4cc509e14431a2",
+      "integrated_sha256": "91f3ba4e66e96e645d35b82813f46ca105d919dc7d7ddd808e4cc509e14431a2",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Assets/Scripts/Core/SaveSections.cs",
+      "roles": [
+        "core",
+        "persistenz"
+      ],
+      "source_blob": "b835d5bad3bcad98413e84e69c804f6019a0d20f",
+      "source_sha256": "18df88a4d667a9aec3993f154acd6c46deb6b27614dc7f561268aac258f0774f",
+      "integrated_sha256": "a831b93fff71c45d0453fbb8da83cb1527688a178212b6f5b648ccf3ef78f979",
+      "disposition": "integration_regression_fix"
+    },
+    {
+      "path": "Assets/Scripts/Core/WeaponEquipment.cs",
+      "roles": [
+        "core"
+      ],
+      "source_blob": "3c947c46c8adb71eda6a14d4a8a69c56e585368b",
+      "source_sha256": "481dfa2f441e1ada0cec15dfdd3b8aee4f7b1f9644ef32075e357496b80fe793",
+      "integrated_sha256": "481dfa2f441e1ada0cec15dfdd3b8aee4f7b1f9644ef32075e357496b80fe793",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Assets/Scripts/Core/WoodlandJourney.cs",
+      "roles": [
+        "core"
+      ],
+      "source_blob": "b9d68416ba24d07b3e62846849580a19282d2089",
+      "source_sha256": "0454de2f0a34eddf29e8112119b4f5dab1e1bb7f01322e257ecb7961b969e248",
+      "integrated_sha256": "0454de2f0a34eddf29e8112119b4f5dab1e1bb7f01322e257ecb7961b969e248",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Assets/Scripts/Runtime/ArenaRuntime.cs",
+      "roles": [
+        "runtime-projektion"
+      ],
+      "source_blob": "789d1546a2719fc2960d4e034d1e80180a143cf5",
+      "source_sha256": "95e25e2f624a30ab9ea8444a038c1f736c7b96576ca80b5838873eb21e2eb8ec",
+      "integrated_sha256": "95e25e2f624a30ab9ea8444a038c1f736c7b96576ca80b5838873eb21e2eb8ec",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Assets/Scripts/Runtime/ArrivalScenePresentation.cs",
+      "roles": [
+        "runtime-projektion"
+      ],
+      "source_blob": "05c7d92e9abd0ff584bc52e1b821800c12813e60",
+      "source_sha256": "d6c5d7618706a282e7421621ba8bbe018d926953211a48cf509702b9f7b7d13a",
+      "integrated_sha256": "d6c5d7618706a282e7421621ba8bbe018d926953211a48cf509702b9f7b7d13a",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Assets/Scripts/Runtime/MenuPresentation.cs",
+      "roles": [
+        "runtime-projektion"
+      ],
+      "source_blob": "6b7c0f70363522f585f5c11f1c7b96a91e8841a9",
+      "source_sha256": "9481908a5df1f090d6cef5c51de2d599c11c4cc3f9d758ac5f881e4fd88fa323",
+      "integrated_sha256": "9481908a5df1f090d6cef5c51de2d599c11c4cc3f9d758ac5f881e4fd88fa323",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Assets/Scripts/Runtime/ResourceLandPresentation.cs",
+      "roles": [
+        "runtime-projektion"
+      ],
+      "source_blob": "7721dfaa4c83e973fc77190842679236cfbf258e",
+      "source_sha256": "42eb9fbc645e9e0bc288134d91537ca7dc4bc43caf69e11cb372e9ac81fdaf54",
+      "integrated_sha256": "42eb9fbc645e9e0bc288134d91537ca7dc4bc43caf69e11cb372e9ac81fdaf54",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Assets/Scripts/Runtime/SerachPresentation.cs",
+      "roles": [
+        "runtime-projektion"
+      ],
+      "source_blob": "7db6062178f7ab85f659552c3a7cf9e3525516a9",
+      "source_sha256": "48d994b61358ed26715c6ccf76dd7a5a8fb64b77f72e06004d417115f9a80b9d",
+      "integrated_sha256": "48d994b61358ed26715c6ccf76dd7a5a8fb64b77f72e06004d417115f9a80b9d",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Assets/Scripts/Runtime/SerachPresentation.cs.meta",
+      "roles": [
+        "runtime-projektion"
+      ],
+      "source_blob": "b277c5a3122680df33514f79d5684417684a1ba6",
+      "source_sha256": "704f9ebe01ca2135eeee4828d0b52dea29c5fb75cc24a3999866427872deefdb",
+      "integrated_sha256": "704f9ebe01ca2135eeee4828d0b52dea29c5fb75cc24a3999866427872deefdb",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Assets/Scripts/Runtime/WorldInteractionPresentation.cs",
+      "roles": [
+        "runtime-projektion"
+      ],
+      "source_blob": "829859c27962c926dc36d73bf210602925ddefb2",
+      "source_sha256": "0293b4249ca7b985b2fb17ee5c41bb3bec91d7515482c04d4cbfab0cdbcc8e42",
+      "integrated_sha256": "0293b4249ca7b985b2fb17ee5c41bb3bec91d7515482c04d4cbfab0cdbcc8e42",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Assets/Tests/EditMode/AschenwachtCourtArtTests.cs",
+      "roles": [
+        "tests"
+      ],
+      "source_blob": "7ee1e5a10d225cee7e6f33eab968f55815ad4c2d",
+      "source_sha256": "3c5639be2afddb3623368364f18543ef31907de79137f1e7a58fcdded3901588",
+      "integrated_sha256": "3c5639be2afddb3623368364f18543ef31907de79137f1e7a58fcdded3901588",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Assets/Tests/EditMode/PlayerDeviceTests.cs",
+      "roles": [
+        "tests"
+      ],
+      "source_blob": "a5a6fc6b4caaafe002ca0329b5a861368076913f",
+      "source_sha256": "354c451d5b6abf56972514a63274449b2403fae743c56e80be4d477e0875f465",
+      "integrated_sha256": "354c451d5b6abf56972514a63274449b2403fae743c56e80be4d477e0875f465",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Assets/Tests/PlayMode/CompanionRuntimeTests.cs",
+      "roles": [
+        "tests"
+      ],
+      "source_blob": "528f23a9fe49d9d033334decd2527925df311273",
+      "source_sha256": "6c02d6b894f03b611b0e22692a6c931e03d8ed06c0a8846584b30f78f301541b",
+      "integrated_sha256": "6c02d6b894f03b611b0e22692a6c931e03d8ed06c0a8846584b30f78f301541b",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Assets/Tests/PlayMode/WorldInteractionTests.cs",
+      "roles": [
+        "tests"
+      ],
+      "source_blob": "22938e8b8278edc8e8125fd7308abb265dc368fb",
+      "source_sha256": "9b2f76387fbd28a020f36772a6cd09fe67109a93846156a006e3395eb1885b82",
+      "integrated_sha256": "9b2f76387fbd28a020f36772a6cd09fe67109a93846156a006e3395eb1885b82",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Tests/CoreVerification/CoreVerification.csproj",
+      "roles": [
+        "tests"
+      ],
+      "source_blob": "a6765dff7be6d3eadfdb000b8a3ae9a38180d4da",
+      "source_sha256": "bb87fc28bf7954c3b68fc16c7f81c4bb4dc1ef39c3544f5285751d90b32bb480",
+      "integrated_sha256": "bb87fc28bf7954c3b68fc16c7f81c4bb4dc1ef39c3544f5285751d90b32bb480",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Tests/CoreVerification/CourtTests.cs",
+      "roles": [
+        "tests"
+      ],
+      "source_blob": "bbce61ee05f26a0a6c72d677d7cea26875ce1c2b",
+      "source_sha256": "526c1aa485fcdd7505b0c4d8889158ca13ff11cc6325ccebb2f40abec981188f",
+      "integrated_sha256": "526c1aa485fcdd7505b0c4d8889158ca13ff11cc6325ccebb2f40abec981188f",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Tests/CoreVerification/JewelryTests.cs",
+      "roles": [
+        "tests"
+      ],
+      "source_blob": "19eefdb1582a6d2741a608f349207e1f79c792f1",
+      "source_sha256": "a68814ca2be3df5cfcb84f3f8d9b2518139c506106c2c90076b7807409fec263",
+      "integrated_sha256": "4db49dfabcb8b6c3fd1af434cc20a621fa03bf763d6513cfbb003c7b2479c37e",
+      "disposition": "integration_regression_fix"
+    },
+    {
+      "path": "Tests/CoreVerification/Program.cs",
+      "roles": [
+        "tests"
+      ],
+      "source_blob": "a251bb5dfd20cbc5f7a46c3e09e7988f0d0fd733",
+      "source_sha256": "bf9dfea3a0d3ac73a7a02f131191112fe8c4132829339b4998babdb6c20007a5",
+      "integrated_sha256": "bf9dfea3a0d3ac73a7a02f131191112fe8c4132829339b4998babdb6c20007a5",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Tools/Art/aschenwacht/totenhain_grabgruppen.csv",
+      "roles": [
+        "effekte",
+        "core-geometrie"
+      ],
+      "source_blob": "9243b855f3515a7592e8a3f57519a534a2d3cd6e",
+      "source_sha256": "654a13a12e0a3deebb31d62b29deb5c7308978eef89e649bf08105e68e80d30b",
+      "integrated_sha256": "654a13a12e0a3deebb31d62b29deb5c7308978eef89e649bf08105e68e80d30b",
+      "disposition": "source_exact"
+    }
+  ],
+  "limits": {
+    "vps_used": false,
+    "unity_executed": false,
+    "private_assets_transferred": false,
+    "android_built": false,
+    "physical_device_tested": false,
+    "sdlc_run_completed": false
+  },
+  "published_transfer_commit": "e061d2776ee1e1b999ff984bd5630fe8d05363fc",
+  "published_code_commit": "235ef5978f012ce347732f9035306ca9d24c9e29",
+  "published_code_tree": "9d3473f774255d686c96769e9c5c30c9b546e2e2"
+}
