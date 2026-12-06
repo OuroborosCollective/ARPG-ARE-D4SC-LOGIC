@@ -57,32 +57,35 @@ public static partial class OssuaryAuthoring
         slab.transform.position=V(x,y-.07f,z);slab.transform.localScale=V(w,.14f,d);
         slab.GetComponent<MeshRenderer>().sharedMaterial=mat;
     }
-    static bool Has(Transform root,string name) {
-        foreach(var t in root.GetComponentsInChildren<Transform>(true)) if(t.name==name) return true;
-        return false;
-    }
+    [MenuItem("ARE ARPG/Art/Aschenwacht Ossuary/2. Rebuild Threshold and Processional Way")]
     public static void BuildThreshold() {
+        instances=0; sources.Clear();
         Directory.CreateDirectory(StoneDir);
         AssetDatabase.Refresh();
         var blue=Slate(false);var moss=Slate(true);
         foreach(string key in new[]{"EntryCryptWorld","EntryCourtWorld"}) {
             string path=Visuals+key+".prefab"; var root=PrefabUtility.LoadPrefabContents(path);
             try {
-                // Runs once per prefab. The court's own station set already has a group called Prozessionsweg, so look for a stone of this pass.
-                if(Has(root.transform,key=="EntryCourtWorld"?"Totenhain - Prozessionsstein":"Rautenband im Hauptschiff")) throw new Exception("Already authored "+path);
+                // Replaces this pass's own group; the court's station set has a group called Prozessionsweg too, which stays.
+                Clear(root.transform,"Prozessionsweg");
                 Group(root.transform,"Prozessionsweg");
                 if(key=="EntryCourtWorld") {
+                    // Two watch towers of the set carry the gate (the squeezed crypt west fronts carried 36,000 triangles); the
+                    // set's cloister arch spans them, high above the chase camera, where the castle arch needed 40,986.
                     foreach(int s in new[]{-1,1}) {
                         float x=s<0?-12.37f:11.83f;
-                        Put("Kryptenwestwerk",x,.68f,-32,4,12.6f,3.8f);
-                        Put("Gargoyle",x,13.2f,-32,3.1f,2.4f,3.3f);
+                        Put(s<0?"Wachturm_West":"Wachturm_Ost",x,.68f,-32,4,12.6f,3.8f);
                         Put("Ordensbanner",x,5,-30,2.2f,5.6f,.2f);
                         Put("Glutkorb",x,1,-30.4f,1.3f,1.6f,1.3f);
                     }
-                    Put("OldStoreCastleArch",-.27f,8.6f,-32,27,9,2.7f);
+                    Put("Kreuzgangbogen",-.27f,8.6f,-32,27,9,2.7f);
                     foreach(float x in new[]{-5.8f,5.8f}) for(int i=0;i<5;i++)
                         Flagstone(moss,"Bemooste Randplatte",x,.13f,-26+i*4,2.3f,3.95f);
-                    for(int i=0;i<14;i++) Flagstone(moss,"Totenhain - Prozessionsstein",-123+i*6,.13f,3,5.98f,3.8f);
+                    // The cross of paths in the Totenhain; the north-south band lies 10 mm lower where the two cross.
+                    for(int i=0;i<14;i++) {
+                        Flagstone(moss,"Totenhain - Prozessionsstein",-123+i*6,.13f,3,5.98f,3.8f);
+                        Flagstone(moss,"Totenhain - Mittelweg",-84,.12f,-39+i*6,4.98f,5.98f);
+                    }
                 } else {
                     for(int i=0;i<9;i++) Flagstone(blue,"Rautenband im Hauptschiff",0,.055f,-22+5*i,4,4.96f);
                     foreach(int start in new[]{-45,-99}) for(int i=0;i<7;i++)

@@ -14,6 +14,13 @@ namespace AreArpg.UnityClient
         private const ulong DemoSeed = 0xA11CE2026UL;
         private bool _entryProfile;
         // Licensed resource packs are installed independently of the public source checkout.
+        private void EnableInstalledJewelry()
+        {
+            foreach (string key in JewelryItem.ModelKeys)
+                if (Resources.Load<GameObject>("ARE/Visuals/Jewelry/" + key) == null) return;
+            _game.Progression.EnableJewelryDrops();
+        }
+
         internal static LootCatalog InstalledEquipmentCatalog()
         {
             if (Resources.Load<TextAsset>("ARE/GearBanks/glut") == null) return LootCatalog.Version2;
@@ -126,8 +133,13 @@ namespace AreArpg.UnityClient
                 _storageFault = true;
                 Debug.LogError("Combat health checkpoint does not match the loaded encounter.");
             }
-            if (!_storageFault) _game.Progression.Equipment.Enable(_game.Progression);
+            if (!_storageFault)
+            {
+                _game.Progression.Equipment.Enable(_game.Progression);
+                EnableInstalledJewelry();
+            }
             _savedWeaponLevels = WeaponLevelSum(_game.Progression);
+            _savedJewelryCount = _game.Progression.Jewelry.Count;
             if (_game.IsVillage)
                 _message = "Aschengrenze: Lager, Wache und Nordpass. Deine Taten bleiben in Erinnerung.";
             if (_game.Progression.EntryAct == 1)
@@ -176,6 +188,7 @@ namespace AreArpg.UnityClient
         /// <summary>Sum of all weapon skill levels at the last save or load. A different sum is a level-up (an
         /// attack or a shield block) that must reach the save slot even when nothing died.</summary>
         private int _savedWeaponLevels;
+        private int _savedJewelryCount;
 
         private static int WeaponLevelSum(CharacterProgression progress)
         {
@@ -233,6 +246,7 @@ namespace AreArpg.UnityClient
                 return;
             }
             _savedWeaponLevels = WeaponLevelSum(progress);
+            _savedJewelryCount = progress.Jewelry.Count;
         }
 
         private static void RestoreCheckpointSlot(string key, string checkpoint)
@@ -473,6 +487,7 @@ namespace AreArpg.UnityClient
             foreach (Transform part in _chapterScenery)
                 if (part != null) Destroy(part.gameObject);
             _chapterScenery.Clear();
+            _serachFigure = null;
             _woodlandFallbackMaterial=null;
             _woodlandChunks.Clear(); _woodlandPortals.Clear();
             _campRationVisuals.Clear();
@@ -483,7 +498,7 @@ namespace AreArpg.UnityClient
             // Inside a village house nothing of the village is shown: the room itself is put up with the village economy.
             if (_game.InsidePlace != VillagePlace.None) { BuildVillageRoomScenery(); return; }
             // Aschenwacht brings its own distant slate ridge; the village's backdrop ring would cut through its walls.
-            if (_entryProfile && _game.Progression.EntryAct >= 2 && _game.Progression.EntryAct <= 4)
+            if (_entryProfile && !_game.InCourt && !_game.InKilnYard && _game.Progression.EntryAct >= 2 && _game.Progression.EntryAct <= 4)
                 _chapterScenery.Add(OutdoorBackdrop.Create(_game.Progression.EntryAct));
             if (_game.InJourney) { BuildJourneyScenery(); return; }
             if (_game.InWoodlandRegion) { BuildWoodlandScenery(); return; }
@@ -491,8 +506,17 @@ namespace AreArpg.UnityClient
             if (_game.Progression.EntryAct == 7) { BuildRattlerDen(); return; }
             if (_game.Progression.EntryAct >= 5) { BuildInvestigationScenery(); return; }
             if (_game.Progression.EntryAct >= 3) { BuildHungerScenery(); if (_game.Progression.EntryAct == 4 && _game.Progression.Woodland.Active) WoodlandPortal("Wald nach Aschenzoll",-20,18); return; }
+            if (_game.IsVillage && _game.Progression.EntryAct == 2)
+            {
+                if (!BuildEntryArt()) BuildEntryVillageFallback();
+                float z = ArenaSimulation.ReturnPassageZmm / 1000f;
+                float diameter = ArenaSimulation.VillageCourtGateRadiusMm * .002f;
+                _returnPassage = ChapterShape(PrimitiveType.Cylinder, "ARE_Return_Passage",
+                    new Vector3(0f, GroundHeight(0f, z) + .035f, z),
+                    new Vector3(diameter, .02f, diameter), new Color(.45f, .65f, .72f));
+                return;
+            }
             if (_game.Progression.EntryAct > 0 && BuildEntryArt()) return;
-            if (_game.Progression.EntryAct == 2) { BuildEntryVillageFallback(); return; }
             if (_game.InKilnYard) { BuildKilnFallback(); return; }
             if (_game.InCourt) { BuildCourtFallback(); return; }
             BuildArenaScenery();
@@ -785,7 +809,7 @@ namespace AreArpg.UnityClient
             string key = _game.IsVillage ? "EntryVillageWorld" : _game.InKilnYard ? "EntryKilnWorld" : _game.InCourt ? "EntryCourtWorld" : "EntryCryptWorld";
             if (!PassiveArtVisuals.TryBind(root.transform, key)) { Destroy(root); return false; }
             _chapterScenery.Add(root.transform);
-            if (_game.InCourt) { AddCourtFireLights(root.transform); AddCourtAshPlain(root.transform); AddKilnSideGate(root.transform); }
+            if (_game.InCourt) { PlaceSerach(root.transform); AddCourtFireLights(root.transform); AddCourtAshPlain(root.transform); AddKilnSideGate(root.transform); }
             // Court art authored before the Totenhain: its walkable ground west of the gate still needs something to stand on.
             if (_game.InCourt && root.transform.Find("Art_EntryCourtWorld/Westlicher Totenhain") == null) BuildTotenhainFallback();
             // Crypt art authored before the ossuary: open its south wall at the stair as the builder does and put the nave
@@ -857,6 +881,9 @@ namespace AreArpg.UnityClient
         /// <summary>Without the private sets: a plain floor under Aschenwacht's walkable area and the passage at the tower door.</summary>
         private void BuildCourtFallback()
         {
+            var serachSite = new GameObject("Aschenwacht_SerachSite").transform;
+            _chapterScenery.Add(serachSite);
+            PlaceSerach(serachSite);
             ChapterShape(PrimitiveType.Cube, "Aschenwacht_FallbackFloor", new Vector3(0f, -.05f, 12f), new Vector3(86f, .1f, 120f), new Color(.30f, .30f, .32f));
             _worldPassage = ChapterShape(PrimitiveType.Cylinder, "ARE_World_Passage",
                 new Vector3(CourtLayout.ExitXmm / 1000f, .03f, CourtLayout.ExitZmm / 1000f), new Vector3(3.6f, .02f, 3.6f), new Color(.25f, .68f, .72f));
@@ -1348,7 +1375,7 @@ namespace AreArpg.UnityClient
             ArenaSimulation next = _game.TryTraversePassage();
             if (next == null) return;
             CommitPassage(next, next.InKilnYard ? KilnYard.Arrival : next.InCourt && _game.InKilnYard ? "Zurück im Vorhof von Aschenwacht." :
-                next.InCourt ? CourtLore.Arrival :
+                next.InCourt ? (_game.IsVillage ? "Du kehrst in den Glockenhof von Aschenwacht zurück." : CourtLore.Arrival) :
                 next.Progression.HungerStage > 0 ? next.HungerObjective : next.Progression.EntryAct == 2 ?
                 "AKT II: Folge dem Dorfweg zu Ilyan, Mara und Dorn. Zwei Rationen fehlen." :
                 "Du betrittst " + next.ChapterName + ". Der Weg fuehrt tiefer.");
@@ -1583,6 +1610,9 @@ namespace AreArpg.UnityClient
                 _atmosphere.ObserveTick(_game, oldX, oldZ, oldHealth);
                 SaveWeaponLevelUps(); // a shield trains on incoming attacks inside the step
                 if ((_game.Progression.Road.Started || _game.Progression.Investigation.Active) && _game.CurrentTick % 10 == 0) SaveCharacter();
+                // Companion and NPC victories can award jewelry without producing a player impact.
+                // A different save in this tick already updates the saved count and needs no duplicate write.
+                else if (!_storageFault && _game.Progression.Jewelry.Count != _savedJewelryCount) SaveCharacter();
                 if ((_game.Progression.EntryAct >= 2 || _game.CryptCleared) && _game.AtAnyPassage)
                 {
                     AdvanceCrypt();
@@ -1662,7 +1692,7 @@ namespace AreArpg.UnityClient
             if (_worldPassage != null)
             {
                 int act = _game.Progression.EntryAct;
-                bool open = (act >= 2 ? _game.HungerForwardOpen : _game.CryptCleared) && !_game.LootOnGround;
+                bool open = (act >= 2 && !_game.InCourt && !_game.InKilnYard ? _game.HungerForwardOpen : _game.CryptCleared) && !_game.LootOnGround;
                 _worldPassage.gameObject.SetActive(act == 3 || open);
             }
             if ((_game.Progression.EntryAct < 2 || _game.InNordwechselRift) && _game.CryptCleared && !_passageAnnounced)

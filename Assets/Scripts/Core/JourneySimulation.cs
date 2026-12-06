@@ -8,7 +8,7 @@ namespace AreArpg.Core
         private readonly JourneyMapCatalog _journeyMaps;
         public bool InJourney=>Progression.Journey.Active&&Progression.Journey.Location!=0;
         public bool InJourneyCave=>InJourney&&Progression.Journey.Location==2;
-        public int CurrentAreaId=>InJourney?(InJourneyCave?12:11):Progression.EntryAct;
+        public int CurrentAreaId=>InJourney?(InJourneyCave?12:11):Progression.InCourt ? 1 : Progression.EntryAct;
         public int PresentationLocation=>CurrentAreaId*10+(InJourneyCave?Progression.Journey.Depth:0);
         public JourneyGeometry JourneyGeometry=>InJourney?Progression.Journey.Current.Geometry:null;
         private ulong JourneySeed=>InJourneyCave?Progression.Journey.CaveSeed:Progression.Journey.RouteSeed;
@@ -59,7 +59,7 @@ namespace AreArpg.Core
             int passage=JourneyPassage;if(passage==0||LootOnGround||_journeyMaps==null)return null;
             if(passage==3&&!JourneyForwardOpen)return null;
             SaveJourneyPlayer();SaveWoodlandPlayer();
-            if(!CharacterProgression.TryLoad(Progression.SaveString(),_journeyMaps,out var p))return null;
+            if(!TryCopyProgressionForTravel(out var p))return null;
             var j=p.Journey;bool wasCave=InJourneyCave;int oldDepth=j.Depth;long x=0,z=15000;
             if(!InJourney)
             {

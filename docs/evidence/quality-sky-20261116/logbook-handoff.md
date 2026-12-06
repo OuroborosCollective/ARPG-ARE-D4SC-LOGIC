@@ -955,3 +955,8 @@ Grenzen: Die PlayMode-Tests sind nicht gelaufen; sie brauchen den Haupteditor mi
 Nächste Schritte: nativ im Haupteditor `HauntedMansionRouteTests.PlaceMansionCandleOnceAndRestoreItAfterRestart` (Gästebuch-Ablauf) und `WalkToTheMansionRestartAtTheEntranceAndReturnToTheVillage` (Leseplatz und Kerzenlicht), dazu `MansionWestLibraryReadingRoomEditModeTests`; danach Rotwellen und Klippenburg (offene Owner-Fragen) und die Regionalhöfe auf den BorderlandMaps.
 
 Owner-Dokument: Das Evidenz-Logbuch (DOCX) ist für das Gästebuch nicht fortgeschrieben; der Rückschrieb wartet auf die Freigabe des Owners.
+
+
+## 2026-12-06 — Nocode PR32/PR33 ohne VPS
+
+Alle 43 geänderten Code-/Test-/Datendateien aus Nocode bis `6ce989caea52938e4d798a16f5e5293780e26b73` übertragen; mit notwendigen Reparaturen 50 geänderte Implementierungs-/Test-/Datendateien. Veröffentlichter Endcode `6c194106ac56bc9d417115bd023989020f4bd46c`, identischer Baum zum lokal geprüften `7a1466dc35e1019f8da8544fbe2855bacde377ba`: 27.816 Core-Assertions, Preflight 72 PASS/1 SKIP, statischer Unity-Vertrag PASS. Identische Regressionen nach echtem RED grün: Schmuck-/Ausrüstungswege 505/505, Orts-/Fundgrenzen 29/29, Begleiter 64/64; 34 bedingte Begleiterprüfungen waren im früheren RED nicht erreicht und zählen nicht als bestanden. Die abschließende Handpfad-Inventur schließt auch regionale Waffen und die Übergabe an Begleiter ein; Ablehnung erfolgt vor jeder Mutation beider Eigentümer. [Herkunft, Dateimanifest und Prüfgrenzen](../nocode-sync-20261206/acceptance.md). Der Akt-II-Rückweg ist im Core geprüft; Serachs Gesamtquest und native Zielabnahme bleiben offen. Kein VPS-/Unity-/Build-/Gerätelauf.

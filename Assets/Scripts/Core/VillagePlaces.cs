@@ -185,7 +185,7 @@ namespace AreArpg.Core
         /// <summary>The room the player is in, or none while out in the village or anywhere else.</summary>
         public VillagePlace InsidePlace
         {
-            get { return Progression.EntryAct == 2 ? VillagePlaceLayout.RoomAt(PlayerXmm, PlayerZmm) : VillagePlace.None; }
+            get { return IsVillage && Progression.EntryAct == 2 ? VillagePlaceLayout.RoomAt(PlayerXmm, PlayerZmm) : VillagePlace.None; }
         }
 
         /// <summary>The house door whose doormat the player stands on.</summary>
@@ -193,7 +193,7 @@ namespace AreArpg.Core
         {
             get
             {
-                if (GameOver || Progression.EntryAct != 2 || InsidePlace != VillagePlace.None) return VillagePlace.None;
+                if (GameOver || !IsVillage || Progression.EntryAct != 2 || InsidePlace != VillagePlace.None) return VillagePlace.None;
                 // A lot has no door: only a house that stands can be entered.
                 VillagePlace place = VillagePlaceLayout.DoorAt(PlayerXmm, PlayerZmm);
                 return Progression.Houses.Built(place) ? place : VillagePlace.None;

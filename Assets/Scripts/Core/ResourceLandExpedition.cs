@@ -108,7 +108,7 @@ namespace AreArpg.Core
         public bool AtReturn => Within(Xmm, Zmm, _spawnX, _spawnZ);
 
         public static bool CanDepart(ArenaSimulation game) =>
-            game != null && game.Progression.EntryAct == 2 && !game.Progression.ResourceLandRoute.HasValue && game.InsidePlace == VillagePlace.None &&
+            game != null && game.IsVillage && game.Progression.EntryAct == 2 && !game.Progression.ResourceLandRoute.HasValue && game.InsidePlace == VillagePlace.None &&
             !game.GameOver && !game.LootOnGround && ValidVillageAnchor(game.PlayerXmm, game.PlayerZmm);
 
         internal static bool ValidVillageAnchor(long x, long z) =>
@@ -255,7 +255,7 @@ namespace AreArpg.Core
 
         public bool TryBind(ArenaSimulation game)
         {
-            if (_village != null || game == null || game.ActiveResourceLand != null || game.Progression.EntryAct != 2 || game.Progression.Journey.Active ||
+            if (_village != null || game == null || game.ActiveResourceLand != null || !game.IsVillage || game.Progression.EntryAct != 2 || game.Progression.Journey.Active ||
                 game.InsidePlace != VillagePlace.None || game.GameOver || game.LootOnGround) return false;
             var saved = game.Progression.ResourceLandRoute;
             if (saved.HasValue)

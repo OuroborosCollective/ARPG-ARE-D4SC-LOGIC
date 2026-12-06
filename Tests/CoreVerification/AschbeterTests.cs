@@ -161,7 +161,7 @@ internal static class AschbeterTests
         check(h.IsDead && hunt.Progression.AschbeterFallen && hunt.Kills == kills + 1 && hunt.GroundLoot.Count == loot + 1 &&
             hunt.GroundLoot[hunt.GroundLoot.Count - 1].Zmm == h.Zmm, "aschbeter-falls-and-drops-loot");
 
-        // The save keeps him dead while the wanderer is in Aschenwacht; the village forgets him.
+        // The checkpoint keeps the defeat in the court, including after a visit to the village.
         string fallen = hunt.Progression.SaveString();
         check(fallen.Contains("|1,1,c,a"), "aschbeter-save-names-his-fall");
         var resumed = new ArenaSimulation(97, LoadOrThrow(fallen), BigInteger.One, LootCatalog.Version1);
@@ -174,7 +174,12 @@ internal static class AschbeterTests
         while (hunt.LootOnGround) if (!WalkAndCollect(hunt)) break;
         check(!hunt.LootOnGround && CourtTests.WalkTo(hunt, CourtLayout.ExitXmm, CourtLayout.ExitZmm, 1500, 400) && hunt.AtWorldPassage, "aschbeter-way-on-after-his-fall");
         var village = hunt.TryTraversePassage();
-        check(village != null && village.IsVillage && !village.Progression.AschbeterFallen && village.Aschbeter == null, "aschbeter-village-forgets-him");
+        check(village != null && village.IsVillage && !village.Progression.AschbeterFallen && village.Aschbeter == null, "aschbeter-inactive-in-the-village");
+        if (village.ArrivalScenePending) village.CompleteArrivalScene();
+        HunterEncounterTests.Move(village, 0, -24000);
+        var revisited = village.TryTraversePassage();
+        check(revisited != null && revisited.InCourt && revisited.Progression.AschbeterFallen &&
+            revisited.Aschbeter == null && !revisited.LootOnGround, "aschbeter-known-defeat-does-not-repeat-on-return");
 
         // Nobody has to fight him: the bell tower's door lets the wanderer on while he still stands.
         var past = Court(98, false);

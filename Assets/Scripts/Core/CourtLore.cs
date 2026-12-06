@@ -1,4 +1,6 @@
 using System;
+using System.Linq;
+using AshenCrypt.MemoryForge;
 
 namespace AreArpg.Core
 {
@@ -26,6 +28,10 @@ namespace AreArpg.Core
     {
         public const string Contract = "AshenCrypt.Lore.Aschenwacht.v1";
         public const long TraceRadiusMm = 2400L;
+        // The Dochtpilger's authored spot in the bell court, east of the route to the village.
+        public const long SerachXmm = 1490, SerachZmm = 57020;
+        public const string SerachName = "Serach Vey";
+        public const string SerachGreeting = "Halt. Nicht wegen des Zauns. Nicht wegen der Gräber. Wegen der Flamme.";
 
         public const string Prologue = "AKT I: Du erwachst in der alten Krypta unter Aschenwacht. Über dir schweigt die Glocke, und die Toten " +
             "haben sich erhoben. Besiege ihre Wächter und sichere die Beute.";
@@ -58,7 +64,7 @@ namespace AreArpg.Core
                 "Zwei steinerne Wächter bewachen die Treppe zum Tor. Sie sollten Pilger hereinlassen und die Asche draußen halten. In ihren Augen " +
                 "glimmt nur noch ein Rest der alten Glut."),
             new CourtTrace(6, -400L, 58000L, TraceRadiusMm, "Die letzte Wache",
-                "Ein Glockenwächter in voller Rüstung und ein Dochtpilger mit seiner Laterne stehen reglos auf dem Pilgerweg, grau von Asche. Sie " +
+                "Ein Glockenwächter in voller Rüstung steht reglos am Pilgerweg. Neben ihm trägt Serach Vey eine Laterne. Beide " +
                 "stehen noch dort, wo sie standen, als die Glocke verstummte."),
             new CourtTrace(7, -1600L, 59200L, TraceRadiusMm, "Die schweigende Glocke",
                 "Oben im Turm hängt die Glocke von Aschenwacht. Ihr Klöppel ist herausgebrochen. Solange sie läutete, blieb der Ascheregen " +
@@ -78,8 +84,63 @@ namespace AreArpg.Core
 
     public sealed partial class CharacterProgression
     {
+        /// <summary>A witnessed first meeting, owned by the existing NPC memory archive.</summary>
+        public bool SerachFirstMeeting => Social.Forge?.Archive.Get("resident.serach")?.Known.Any(k =>
+            k.Origin == KnowledgeOrigin.Self && k.Event.Kind == MemoryKind.Greeting &&
+            k.Event.Actor == "player" && k.Event.Target == "resident.serach" &&
+            k.Event.Context == "serach.first_meeting") == true;
         /// <summary>The traces of Aschenwacht the wanderer has read (bit = trace id); kept while he is there.</summary>
         public int CourtTraces { get; private set; }
+
+        private const string CourtVisitSection = "court.visit";
+
+        internal ulong? CourtVisitHash => EntryAct == 2 && InCourt ? HashText("1" + CourtToken()) :
+            TryGetSection(CourtVisitSection, out string token) ? HashText(token) : (ulong?)null;
+
+        private void ArchiveCourtVisit()
+        {
+            if (CourtTraces != 0 || KilnState != 0 || AschbeterFallen)
+                SetSection(CourtVisitSection, "0" + CourtToken());
+            else _sections.Remove(CourtVisitSection);
+        }
+
+        private void SyncCourtVisit()
+        {
+            if (EntryAct == 2 && InCourt) SetSection(CourtVisitSection, "1" + CourtToken());
+        }
+
+        private bool RestoreCourtVisit()
+        {
+            if (!TryGetSection(CourtVisitSection, out string token)) return true;
+            if (EntryAct < 2 || token.Length < 3 || token[1] != ',' || token[2] != 'c' ||
+                !ReadCourtToken(token.Substring(3), out int traces, out int kiln, out bool fallen)) return false;
+            if (token[0] == '0')
+                return (kiln & KilnYard.InsideBit) == 0 && (traces != 0 || kiln != 0 || fallen);
+            if (token[0] != '1' || EntryAct != 2 || Journey.Active || _sections.ContainsKey(ResourceLandSection)) return false;
+            InCourt = true;
+            CourtTraces = traces; KilnState = kiln; AschbeterFallen = fallen;
+            return true;
+        }
+
+        internal bool RevisitCourt()
+        {
+            if (EntryAct != 2 || InCourt || Journey.Active || ResourceLandRoute.HasValue) return false;
+            if (TryGetSection(CourtVisitSection, out string token))
+            {
+                if (!ReadCourtToken(token.Substring(3), out int traces, out int kiln, out bool fallen)) return false;
+                CourtTraces = traces; KilnState = kiln; AschbeterFallen = fallen;
+            }
+            InCourt = true;
+            return true;
+        }
+
+        internal void LeaveCourtVisit()
+        {
+            ArchiveCourtVisit();
+            InCourt = false;
+            CourtTraces = KilnState = 0;
+            AschbeterFallen = false;
+        }
 
         internal bool ReadCourtTrace(int id)
         {
@@ -91,6 +152,74 @@ namespace AreArpg.Core
 
     public sealed partial class ArenaSimulation
     {
+        public const long VillageCourtGateRadiusMm = 850;
+        private const long CourtRevisitXmm = 1000, CourtRevisitZmm = 55500;
+        public bool AtVillageCourtGate => IsVillage && Progression.EntryAct == 2 &&
+            !ArrivalScenePending && InsidePlace == VillagePlace.None && !Progression.Journey.Active &&
+            !Progression.ResourceLandRoute.HasValue &&
+            Near(0, ReturnPassageZmm, VillageCourtGateRadiusMm);
+
+        private ArenaSimulation TraverseCourtVisit()
+        {
+            if (LootOnGround || !TryCopyProgressionForTravel(out var next)) return null;
+            if (InCourt) next.LeaveCourtVisit();
+            else if (!next.RevisitCourt()) return null;
+            return new ArenaSimulation(_runSeed, next, CryptDepth, _lootCatalog, _journeyMaps);
+        }
+
+        /// <summary>Record only a deliberate response in reach. Repeated conversations reuse the same memory.</summary>
+        public bool RecordSerachMeeting()
+        {
+            if (!CanSpeakToSerach || Progression.SerachFirstMeeting) return false;
+            Progression.Social.EnableForge();
+            var forge = Progression.Social.Forge;
+            forge.Ensure("resident.serach", "traveler");
+            var meeting = forge.Archive.Append(MemoryKind.Greeting, "player", "resident.serach",
+                forge.ProcessedTicks, 5000, true, "serach.first_meeting", new RelationshipChange());
+            forge.Archive.Perceive("resident.serach", meeting.Id, KnowledgeOrigin.Self, forge.ProcessedTicks, null);
+            return true;
+        }
+        public bool CanSpeakToSerach => InCourt && !GameOver && Near(CourtLore.SerachXmm, CourtLore.SerachZmm, NpcInteractionRadiusMm);
+
+        /// <summary>The first meeting is optional. Reading a reply changes no quest, save or passage state.</summary>
+        public bool TryAnswerSerach(SerachLine line, SerachAnswer answer, out SerachLine reply)
+        {
+            reply = line;
+            if (!CanSpeakToSerach) return false;
+            if (line == SerachLine.Greeting)
+            {
+                switch (answer)
+                {
+                    case SerachAnswer.Ask: reply = SerachLine.Flame; return true;
+                    case SerachAnswer.Silence: reply = SerachLine.Silence; return true;
+                    case SerachAnswer.Distrust: reply = SerachLine.Distrust; return true;
+                    case SerachAnswer.AskCrypt: reply = SerachLine.Crypt; return true;
+                }
+            }
+            if (line == SerachLine.Flame && answer == SerachAnswer.Deny)
+            {
+                reply = SerachLine.NotYet;
+                return true;
+            }
+            if (answer == SerachAnswer.Continue)
+            {
+                switch (line)
+                {
+                    case SerachLine.Silence: reply = SerachLine.SilenceOthers; return true;
+                    case SerachLine.SilenceOthers: reply = SerachLine.SilenceEmpty; return true;
+                    case SerachLine.Distrust: reply = SerachLine.DistrustYesterday; return true;
+                    case SerachLine.DistrustYesterday: reply = SerachLine.DistrustTomorrow; return true;
+                    case SerachLine.Crypt: reply = SerachLine.CryptName; return true;
+                }
+            }
+            if (line == SerachLine.DistrustTomorrow && answer == SerachAnswer.AskDeath)
+            {
+                reply = SerachLine.Death;
+                return true;
+            }
+            return false;
+        }
+
         /// <summary>The trace within reach, the nearest first; null when none is.</summary>
         public CourtTrace? NearCourtTrace
         {
@@ -115,4 +244,8 @@ namespace AreArpg.Core
             return new SocialResult { Accepted = true, Text = trace.Value.Title + ": " + trace.Value.Text };
         }
     }
+
+    public enum SerachLine { Greeting, Flame, NotYet, Silence, Distrust, SilenceOthers, SilenceEmpty,
+        DistrustYesterday, DistrustTomorrow, Death, Crypt, CryptName }
+    public enum SerachAnswer { Ask, Deny, Silence, Distrust, Continue, AskDeath, AskCrypt }
 }

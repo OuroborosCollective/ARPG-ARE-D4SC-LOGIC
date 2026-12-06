@@ -63,6 +63,7 @@ internal static class Program
             NpcCalmTests.Run(Require);
             ArrivalSceneTests.Run(Require);
             CourtTests.Run(Require);
+            CourtCompanionTests.Run(Require);
             KilnYardTests.Run(Require);
             TestSelectedWorldPickup();
             AschbeterTests.Run(Require);
@@ -135,6 +136,7 @@ internal static class Program
             VillageEconomyErrandTests.Run(Require);
             VillagePlaceTests.Run(Require);
             WildwoodFightTests.Run(Require);
+            JewelryTests.Run(Require);
         VillageBuildingSiteTests.Run(Require);
             Console.WriteLine("ALL PASS: " + _checks + " deterministic core assertions");
             return 0;

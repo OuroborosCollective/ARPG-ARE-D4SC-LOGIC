@@ -1,0 +1,634 @@
+{
+  "format": "ashen.nocode-transfer.v1",
+  "source_repository": "Ouroboros-Collective/Nocode-gitrepo-Studio",
+  "source_repository_id": 1273357455,
+  "source_commit": "6ce989caea52938e4d798a16f5e5293780e26b73",
+  "source_tree": "71801ebbff7d5a4ffc952f7bb74a991b1859eb66",
+  "source_import_commit": "e22909e2fd89eb1dd5f4a966d565c5db541ebcdb",
+  "source_import_merge": "e5fa7dc1aa22cb85f8a369a9f4c1427954774b68",
+  "target_repository": "OuroborosCollective/ARPG-ARE-D4SC-LOGIC",
+  "target_repository_id": 1448982183,
+  "target_base": "1450204541f24b49861461a90c3fd1175976058f",
+  "shared_base_tree": "b589dd7f041b870b363dbd7c8ab180fe9e472ffc",
+  "source_archive": {
+    "name": "Nocode-gitrepo-Studio-main.zip",
+    "sha256": "3c33435aed713465b98e0dd0ae5fab269e91a8a1a5e2c051dea59ec84b5009c1",
+    "verified_blob_count": 2937,
+    "mismatches": [],
+    "extras": [],
+    "verified_commit": "7cd40192cdded9ecc03273a1d0fea9fc82af2bde",
+    "scope_note": "The attached archive predates PR33; the later delta is verified from Git source objects."
+  },
+  "initial_transfer_commit": "096316d8c3e063b437cae4d944d14be7b281a386",
+  "tested_code_commit": "7a1466dc35e1019f8da8544fbe2855bacde377ba",
+  "tested_code_tree": "6837e2d6d844e636b53fd98348ee8c1e6432b991",
+  "source_changed_files": 45,
+  "transferred_code_test_data_files": 43,
+  "source_exact_files": 34,
+  "repaired_files": 15,
+  "documentation_handling": {
+    "preserved_target_history": [
+      "Memory.md",
+      "docs/evidence/quality-sky-20261116/logbook-handoff.md"
+    ],
+    "source_history_ref": "6ce989caea52938e4d798a16f5e5293780e26b73",
+    "new_memory_entries": 1
+  },
+  "files": [
+    {
+      "path": "Assets/Editor/Grabhain.cs",
+      "roles": [
+        "produktion",
+        "effekte"
+      ],
+      "change_origin": "source_delta",
+      "source_blob": "ac03b755530ae12f8b28b5a9ddb9596aae1c7550",
+      "source_sha256": "47ddb2ad51eb223c4c1736701627daf9e383fb4a8933c8eabc343480b5451367",
+      "integrated_sha256": "47ddb2ad51eb223c4c1736701627daf9e383fb4a8933c8eabc343480b5451367",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Assets/Editor/OssuaryAuthoring.cs",
+      "roles": [
+        "produktion",
+        "effekte"
+      ],
+      "change_origin": "source_delta",
+      "source_blob": "5c0515dc2f3b4d986c235af7e5bd54c218129424",
+      "source_sha256": "bdda2a618dffe9447044688b6db118f0905e1d17136876b3bb90d92393e5e1a0",
+      "integrated_sha256": "bdda2a618dffe9447044688b6db118f0905e1d17136876b3bb90d92393e5e1a0",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Assets/Editor/Threshold.cs",
+      "roles": [
+        "produktion",
+        "effekte"
+      ],
+      "change_origin": "source_delta",
+      "source_blob": "8db46f87c5f1651ae3295d059511c34d37716dce",
+      "source_sha256": "02e4990e0eb09bf5a1d812f4d5b87ce8999a496d81a39b370f1144315b3b7e68",
+      "integrated_sha256": "02e4990e0eb09bf5a1d812f4d5b87ce8999a496d81a39b370f1144315b3b7e68",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Assets/Scripts/Core/ArpgSimulation.cs",
+      "roles": [
+        "core"
+      ],
+      "change_origin": "source_delta",
+      "source_blob": "a0a5bfa289028b2f2016793ccb4adcee7ba705a4",
+      "source_sha256": "00d43eba4567e39e36f345695eb69f2ae1638768d15b8c16bf11db3d2328d970",
+      "integrated_sha256": "b0f10e3989c99c91079e0014ce8616e0da22af0d15f04547c20c499a84188e16",
+      "disposition": "repaired"
+    },
+    {
+      "path": "Assets/Scripts/Core/Aschbeter.cs",
+      "roles": [
+        "core"
+      ],
+      "change_origin": "source_delta",
+      "source_blob": "c15d499cc6ab7de0cd7d018669e04cf99fb6786c",
+      "source_sha256": "df5f862c43fd52591f95864326e57ad429fc728d0376211c03372fab05c25066",
+      "integrated_sha256": "df5f862c43fd52591f95864326e57ad429fc728d0376211c03372fab05c25066",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Assets/Scripts/Core/AschenzollFreight.cs",
+      "roles": [
+        "core"
+      ],
+      "change_origin": "source_delta",
+      "source_blob": "20355a1abe27ef13b83714300be77a017ea71a68",
+      "source_sha256": "466b002f4b581194667b288786ca7fba7602e41938fe867bd94b4d6d1bc104a2",
+      "integrated_sha256": "466b002f4b581194667b288786ca7fba7602e41938fe867bd94b4d6d1bc104a2",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Assets/Scripts/Core/CharacterProgression.cs",
+      "roles": [
+        "core",
+        "persistenz"
+      ],
+      "change_origin": "source_delta",
+      "source_blob": "1bf9201853a651599653a81bfe490beb44c00a83",
+      "source_sha256": "1bb823226e28bb300f01d0a751aa0dc769518a5f58da458d68c4c7fd09585831",
+      "integrated_sha256": "1bb823226e28bb300f01d0a751aa0dc769518a5f58da458d68c4c7fd09585831",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Assets/Scripts/Core/CombatActions.cs",
+      "roles": [
+        "core"
+      ],
+      "change_origin": "source_delta",
+      "source_blob": "591234de76545c9f0218c288691f5c913d85336b",
+      "source_sha256": "56f826def58ab99bf2cdb15c7023a6bdeb4e63dee16bf684b966ce621386db5d",
+      "integrated_sha256": "56f826def58ab99bf2cdb15c7023a6bdeb4e63dee16bf684b966ce621386db5d",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Assets/Scripts/Core/CombatHealthCheckpoint.cs",
+      "roles": [
+        "core",
+        "persistenz"
+      ],
+      "change_origin": "source_delta",
+      "source_blob": "62614ec89d0027d44e83d009d28aa73e8f6d2874",
+      "source_sha256": "35c9ccc31f8f3f11b8683d3820962ff15cb4bdda309ea8bd451a0fbc6ccdef73",
+      "integrated_sha256": "35c9ccc31f8f3f11b8683d3820962ff15cb4bdda309ea8bd451a0fbc6ccdef73",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Assets/Scripts/Core/CombatRules.cs",
+      "roles": [
+        "core"
+      ],
+      "change_origin": "source_delta",
+      "source_blob": "dc85e76c7bea176bdf2cc521723f3d64321ec243",
+      "source_sha256": "84ed3d5a1ad482a515b1ff09ef4c6b55526d28127368a3e031445bd3d900d863",
+      "integrated_sha256": "84ed3d5a1ad482a515b1ff09ef4c6b55526d28127368a3e031445bd3d900d863",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Assets/Scripts/Core/CourtLore.cs",
+      "roles": [
+        "core",
+        "persistenz"
+      ],
+      "change_origin": "source_delta",
+      "source_blob": "02171333e0d464203ca961096d63aebc46fa27ed",
+      "source_sha256": "ba8bbe3974d45af646158b1fc83f4f961e55ea98ec6f3c9f6b7b82df6f4cd757",
+      "integrated_sha256": "ba8bbe3974d45af646158b1fc83f4f961e55ea98ec6f3c9f6b7b82df6f4cd757",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Assets/Scripts/Core/CryptDungeon.cs",
+      "roles": [
+        "core"
+      ],
+      "change_origin": "source_delta",
+      "source_blob": "cf13d470e1e5f6fecf5566e73f0f279cb858870a",
+      "source_sha256": "1786c0d593ffa2d0e327f3bf330f2df24a5b65e16c69e3b38101170cc1c2480f",
+      "integrated_sha256": "1786c0d593ffa2d0e327f3bf330f2df24a5b65e16c69e3b38101170cc1c2480f",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Assets/Scripts/Core/HungerJourney.cs",
+      "roles": [
+        "core"
+      ],
+      "change_origin": "source_delta",
+      "source_blob": "b5aec999cd00870d405c9a5e44d0e32a85937093",
+      "source_sha256": "44d82c20082830897d6da8eb119c15f34608b76cc8bc92fa530dcaf6687a1e63",
+      "integrated_sha256": "44d82c20082830897d6da8eb119c15f34608b76cc8bc92fa530dcaf6687a1e63",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Assets/Scripts/Core/HunterEncounter.cs",
+      "roles": [
+        "core"
+      ],
+      "change_origin": "source_delta",
+      "source_blob": "e453f86b5ba4b487f947346d5738a1962015a17b",
+      "source_sha256": "2e8e00e3a01af048e6976f0475dc6bfaa0fb41eda8d8103c5b32aa1d820f5808",
+      "integrated_sha256": "2e8e00e3a01af048e6976f0475dc6bfaa0fb41eda8d8103c5b32aa1d820f5808",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Assets/Scripts/Core/JewelryLoot.cs",
+      "roles": [
+        "core",
+        "persistenz"
+      ],
+      "change_origin": "source_delta",
+      "source_blob": "b1bb74bb4c1f6399f893da42269a2f6267d0186e",
+      "source_sha256": "53d88bbd0277b562180b5f19deb8295c5a39ec262922112e33cfac575cc81519",
+      "integrated_sha256": "43a6a6ae83f1e812a3692bd0cf6f36fe210b86ab0122c2c21259c22d02c7e035",
+      "disposition": "repaired"
+    },
+    {
+      "path": "Assets/Scripts/Core/JewelryLoot.cs.meta",
+      "roles": [
+        "core",
+        "persistenz"
+      ],
+      "change_origin": "source_delta",
+      "source_blob": "7a68f28ab0d9bcd1d0a672ef55f3bc1fd9c60565",
+      "source_sha256": "503d3f2aa265a8efbbca4912c875648c71f70d0971794d27fcf7bdab80ab0fd0",
+      "integrated_sha256": "503d3f2aa265a8efbbca4912c875648c71f70d0971794d27fcf7bdab80ab0fd0",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Assets/Scripts/Core/JourneySimulation.cs",
+      "roles": [
+        "core"
+      ],
+      "change_origin": "source_delta",
+      "source_blob": "04afae720a5fb13280257e54e01693aaf2328da9",
+      "source_sha256": "3d1072e01f45f5ad133d9dab48f7ad537a85170c36bbe661be0d6fb170cda7c6",
+      "integrated_sha256": "3d1072e01f45f5ad133d9dab48f7ad537a85170c36bbe661be0d6fb170cda7c6",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Assets/Scripts/Core/KilnYard.cs",
+      "roles": [
+        "core"
+      ],
+      "change_origin": "source_delta",
+      "source_blob": "88edcdd5e44c261a35febc5f4cc5acc72ea19b67",
+      "source_sha256": "8e1a3f5a6b951ab9669ab3daba30e69207fbb914131bcac343e70591656fe83d",
+      "integrated_sha256": "8e1a3f5a6b951ab9669ab3daba30e69207fbb914131bcac343e70591656fe83d",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Assets/Scripts/Core/NpcForgeCompanion.cs",
+      "roles": [
+        "core"
+      ],
+      "change_origin": "integration_repair",
+      "source_blob": "975c22d19dad26255192ae5fa588601e32490f64",
+      "source_sha256": "2f9628ae9e790abe9e8927100486176810ef8d76c3ebfc118d348155390f7ea5",
+      "integrated_sha256": "caf806a4bcd0538f9f5662d09593741e4b377015aae81608af071a3101802b14",
+      "disposition": "repaired"
+    },
+    {
+      "path": "Assets/Scripts/Core/NpcForgeCompanionEquipment.cs",
+      "roles": [
+        "core"
+      ],
+      "change_origin": "integration_repair",
+      "source_blob": "8b0d786be10acb89b835b6f4ede17a71a7c2b8d9",
+      "source_sha256": "9d8292deab22b84aff0d23aa15e5a74868692203f408ce06975f0ae5cea48786",
+      "integrated_sha256": "3659456d855e313307780aed09a07ffdaffbf9a918e7d8ff11806a2d66ebb5fb",
+      "disposition": "repaired"
+    },
+    {
+      "path": "Assets/Scripts/Core/NpcForgeVillageCheckpoint.cs",
+      "roles": [
+        "core",
+        "persistenz"
+      ],
+      "change_origin": "source_delta",
+      "source_blob": "89da4af22b4610f5910700b713a03e889440d4d3",
+      "source_sha256": "b5d6a6d176efd6717691be1cbb26c3b77928ef7e3569b07d85a2aa2b4a443c93",
+      "integrated_sha256": "b5d6a6d176efd6717691be1cbb26c3b77928ef7e3569b07d85a2aa2b4a443c93",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Assets/Scripts/Core/RattlerEncounter.cs",
+      "roles": [
+        "core"
+      ],
+      "change_origin": "source_delta",
+      "source_blob": "ad057485b240eb11802f2589502da30d80e50915",
+      "source_sha256": "ff31e7b493375c9a94a5a4bd8822c39b666c8dca65958cd17e6cc8b238faf32e",
+      "integrated_sha256": "ff31e7b493375c9a94a5a4bd8822c39b666c8dca65958cd17e6cc8b238faf32e",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Assets/Scripts/Core/RegionalRelics.cs",
+      "roles": [
+        "core"
+      ],
+      "change_origin": "integration_repair",
+      "source_blob": "cd61c550a4833dcf179d113ed16fd69f742b8ad1",
+      "source_sha256": "cb460edf841084999f65f90ad860800e74537c6044eb546d9c6ba3696efaf8f1",
+      "integrated_sha256": "9c027e8cbddd3339a317ed2e98fa5920bc758f735fe4acad78fa02d5afb5f4f0",
+      "disposition": "repaired"
+    },
+    {
+      "path": "Assets/Scripts/Core/ResourceLandEncounters.cs",
+      "roles": [
+        "core"
+      ],
+      "change_origin": "source_delta",
+      "source_blob": "f0176ece74247dc1c163ca37af4c13c3fffc0b88",
+      "source_sha256": "91f3ba4e66e96e645d35b82813f46ca105d919dc7d7ddd808e4cc509e14431a2",
+      "integrated_sha256": "91f3ba4e66e96e645d35b82813f46ca105d919dc7d7ddd808e4cc509e14431a2",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Assets/Scripts/Core/ResourceLandExpedition.cs",
+      "roles": [
+        "core"
+      ],
+      "change_origin": "integration_repair",
+      "source_blob": "655a018bc75d6d6748f8470c21d604abc023cae3",
+      "source_sha256": "8f1e8c33c571cc81cfce03bd2b60bf3b89e3bf2a10596fd008de42785bbe8c02",
+      "integrated_sha256": "3aa80abf1d993b2164d2a43b850e3d2fb556ff68fdd4b11429e85a5562fef8e7",
+      "disposition": "repaired"
+    },
+    {
+      "path": "Assets/Scripts/Core/SaveSections.cs",
+      "roles": [
+        "core",
+        "persistenz"
+      ],
+      "change_origin": "source_delta",
+      "source_blob": "4dff4778b47198f731de7f6cfe47480555f471e6",
+      "source_sha256": "ceadc7dad95270bbfdf22d500e067a7ee13ac2db7531236f4c551a78915b72bd",
+      "integrated_sha256": "ba89608c690daaf42d14a8d5c6d863df648fa16a932157009ea7ac493dbabe8f",
+      "disposition": "repaired"
+    },
+    {
+      "path": "Assets/Scripts/Core/VillagePlaces.cs",
+      "roles": [
+        "core"
+      ],
+      "change_origin": "integration_repair",
+      "source_blob": "33d7d4c603ee47b367b15a581f9e7d0faa03b279",
+      "source_sha256": "9d6d2e30cdb793e170cf157e9316b82692ac55080c4d62a23783eef2f2a1b422",
+      "integrated_sha256": "fea60f5d3895e38adf3169c145308a6aad71ab2036fbc718f5c96768fe46d640",
+      "disposition": "repaired"
+    },
+    {
+      "path": "Assets/Scripts/Core/WeaponEquipment.cs",
+      "roles": [
+        "core"
+      ],
+      "change_origin": "source_delta",
+      "source_blob": "3c947c46c8adb71eda6a14d4a8a69c56e585368b",
+      "source_sha256": "481dfa2f441e1ada0cec15dfdd3b8aee4f7b1f9644ef32075e357496b80fe793",
+      "integrated_sha256": "0d3f4ea77a62ea5958ba1999819cde3235e8c072ecfe612fcce71244d2144203",
+      "disposition": "repaired"
+    },
+    {
+      "path": "Assets/Scripts/Core/WoodlandJourney.cs",
+      "roles": [
+        "core"
+      ],
+      "change_origin": "source_delta",
+      "source_blob": "b9d68416ba24d07b3e62846849580a19282d2089",
+      "source_sha256": "0454de2f0a34eddf29e8112119b4f5dab1e1bb7f01322e257ecb7961b969e248",
+      "integrated_sha256": "aad975abc23c137c595858f2749b8c332326d9fb3f0e7ca671acf6414e7a5d76",
+      "disposition": "repaired"
+    },
+    {
+      "path": "Assets/Scripts/Runtime/ArenaRuntime.cs",
+      "roles": [
+        "runtime-projektion"
+      ],
+      "change_origin": "source_delta",
+      "source_blob": "866ba758b0458724d54fd94b7747358ff900d54f",
+      "source_sha256": "a6fd65fb0c2f61ee5cba26e2a631f8cfd73cd1ef5b23a6ca498df79087d83d01",
+      "integrated_sha256": "a6fd65fb0c2f61ee5cba26e2a631f8cfd73cd1ef5b23a6ca498df79087d83d01",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Assets/Scripts/Runtime/ArrivalScenePresentation.cs",
+      "roles": [
+        "runtime-projektion"
+      ],
+      "change_origin": "source_delta",
+      "source_blob": "05c7d92e9abd0ff584bc52e1b821800c12813e60",
+      "source_sha256": "d6c5d7618706a282e7421621ba8bbe018d926953211a48cf509702b9f7b7d13a",
+      "integrated_sha256": "d6c5d7618706a282e7421621ba8bbe018d926953211a48cf509702b9f7b7d13a",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Assets/Scripts/Runtime/MenuPresentation.cs",
+      "roles": [
+        "runtime-projektion"
+      ],
+      "change_origin": "source_delta",
+      "source_blob": "6b7c0f70363522f585f5c11f1c7b96a91e8841a9",
+      "source_sha256": "9481908a5df1f090d6cef5c51de2d599c11c4cc3f9d758ac5f881e4fd88fa323",
+      "integrated_sha256": "9481908a5df1f090d6cef5c51de2d599c11c4cc3f9d758ac5f881e4fd88fa323",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Assets/Scripts/Runtime/ResourceLandPresentation.cs",
+      "roles": [
+        "runtime-projektion"
+      ],
+      "change_origin": "source_delta",
+      "source_blob": "7721dfaa4c83e973fc77190842679236cfbf258e",
+      "source_sha256": "42eb9fbc645e9e0bc288134d91537ca7dc4bc43caf69e11cb372e9ac81fdaf54",
+      "integrated_sha256": "72eeadf59aa594a589e5c6fba9e18abf0dec37be3d4f70e5989193d60b3c0ae1",
+      "disposition": "repaired"
+    },
+    {
+      "path": "Assets/Scripts/Runtime/SerachPresentation.cs",
+      "roles": [
+        "runtime-projektion"
+      ],
+      "change_origin": "source_delta",
+      "source_blob": "7db6062178f7ab85f659552c3a7cf9e3525516a9",
+      "source_sha256": "48d994b61358ed26715c6ccf76dd7a5a8fb64b77f72e06004d417115f9a80b9d",
+      "integrated_sha256": "48d994b61358ed26715c6ccf76dd7a5a8fb64b77f72e06004d417115f9a80b9d",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Assets/Scripts/Runtime/SerachPresentation.cs.meta",
+      "roles": [
+        "runtime-projektion"
+      ],
+      "change_origin": "source_delta",
+      "source_blob": "b277c5a3122680df33514f79d5684417684a1ba6",
+      "source_sha256": "704f9ebe01ca2135eeee4828d0b52dea29c5fb75cc24a3999866427872deefdb",
+      "integrated_sha256": "704f9ebe01ca2135eeee4828d0b52dea29c5fb75cc24a3999866427872deefdb",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Assets/Scripts/Runtime/WorldInteractionPresentation.cs",
+      "roles": [
+        "runtime-projektion"
+      ],
+      "change_origin": "source_delta",
+      "source_blob": "829859c27962c926dc36d73bf210602925ddefb2",
+      "source_sha256": "0293b4249ca7b985b2fb17ee5c41bb3bec91d7515482c04d4cbfab0cdbcc8e42",
+      "integrated_sha256": "0293b4249ca7b985b2fb17ee5c41bb3bec91d7515482c04d4cbfab0cdbcc8e42",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Assets/Tests/EditMode/AschenwachtCourtArtTests.cs",
+      "roles": [
+        "tests"
+      ],
+      "change_origin": "source_delta",
+      "source_blob": "7ee1e5a10d225cee7e6f33eab968f55815ad4c2d",
+      "source_sha256": "3c5639be2afddb3623368364f18543ef31907de79137f1e7a58fcdded3901588",
+      "integrated_sha256": "3c5639be2afddb3623368364f18543ef31907de79137f1e7a58fcdded3901588",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Assets/Tests/EditMode/PlayerDeviceTests.cs",
+      "roles": [
+        "tests"
+      ],
+      "change_origin": "source_delta",
+      "source_blob": "a5a6fc6b4caaafe002ca0329b5a861368076913f",
+      "source_sha256": "354c451d5b6abf56972514a63274449b2403fae743c56e80be4d477e0875f465",
+      "integrated_sha256": "354c451d5b6abf56972514a63274449b2403fae743c56e80be4d477e0875f465",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Assets/Tests/PlayMode/CompanionRuntimeTests.cs",
+      "roles": [
+        "tests"
+      ],
+      "change_origin": "source_delta",
+      "source_blob": "528f23a9fe49d9d033334decd2527925df311273",
+      "source_sha256": "6c02d6b894f03b611b0e22692a6c931e03d8ed06c0a8846584b30f78f301541b",
+      "integrated_sha256": "6c02d6b894f03b611b0e22692a6c931e03d8ed06c0a8846584b30f78f301541b",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Assets/Tests/PlayMode/SerachCourtReturn71ba.cs",
+      "roles": [
+        "tests"
+      ],
+      "change_origin": "source_delta",
+      "source_blob": "f1408ad801ff2dc6d9609afb30113e11eeb775f6",
+      "source_sha256": "fd2536b6d300416f793ecde480c01c11bf44ead554d2836ab9d858617cc08637",
+      "integrated_sha256": "fd2536b6d300416f793ecde480c01c11bf44ead554d2836ab9d858617cc08637",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Assets/Tests/PlayMode/SerachCourtReturn71ba.cs.meta",
+      "roles": [
+        "tests"
+      ],
+      "change_origin": "source_delta",
+      "source_blob": "d5e3c9026cfe989268051aad70df942a302bcb3d",
+      "source_sha256": "97315f14e05a1a41cbabd564af7d030ec06049d72f153bf4ea5810187f1320f5",
+      "integrated_sha256": "97315f14e05a1a41cbabd564af7d030ec06049d72f153bf4ea5810187f1320f5",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Assets/Tests/PlayMode/WorldInteractionTests.cs",
+      "roles": [
+        "tests"
+      ],
+      "change_origin": "source_delta",
+      "source_blob": "22938e8b8278edc8e8125fd7308abb265dc368fb",
+      "source_sha256": "9b2f76387fbd28a020f36772a6cd09fe67109a93846156a006e3395eb1885b82",
+      "integrated_sha256": "9b2f76387fbd28a020f36772a6cd09fe67109a93846156a006e3395eb1885b82",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Tests/CoreVerification/AschbeterTests.cs",
+      "roles": [
+        "tests"
+      ],
+      "change_origin": "source_delta",
+      "source_blob": "21df47b8c142b0539359482d215c52be87916dff",
+      "source_sha256": "0fce610cbb2caff1a802a7515a701d1ff37ec18396066581200cb583625204fe",
+      "integrated_sha256": "0fce610cbb2caff1a802a7515a701d1ff37ec18396066581200cb583625204fe",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Tests/CoreVerification/CoreVerification.csproj",
+      "roles": [
+        "tests"
+      ],
+      "change_origin": "source_delta",
+      "source_blob": "a6765dff7be6d3eadfdb000b8a3ae9a38180d4da",
+      "source_sha256": "bb87fc28bf7954c3b68fc16c7f81c4bb4dc1ef39c3544f5285751d90b32bb480",
+      "integrated_sha256": "bb87fc28bf7954c3b68fc16c7f81c4bb4dc1ef39c3544f5285751d90b32bb480",
+      "disposition": "source_exact"
+    },
+    {
+      "path": "Tests/CoreVerification/CourtCompanionTests.cs",
+      "roles": [
+        "tests"
+      ],
+      "change_origin": "integration_repair",
+      "source_blob": null,
+      "source_sha256": null,
+      "integrated_sha256": "a8ecd8df4766d1502fb31eb3c89738a9064f05da714cc228ad0e1480c208bc87",
+      "disposition": "integration_added"
+    },
+    {
+      "path": "Tests/CoreVerification/CourtTests.cs",
+      "roles": [
+        "tests"
+      ],
+      "change_origin": "source_delta",
+      "source_blob": "ff4672da7c89c6ec35f4f0f0a09632be4d58a082",
+      "source_sha256": "4290483b561294cd1ff61cf48753f37ba8f15506a41fea95908092bfa0ff9507",
+      "integrated_sha256": "76135426ea24f404289de7d23aba1c14510d244029ac6c19cb352cb11baa3b71",
+      "disposition": "repaired"
+    },
+    {
+      "path": "Tests/CoreVerification/JewelryTests.cs",
+      "roles": [
+        "tests"
+      ],
+      "change_origin": "source_delta",
+      "source_blob": "19eefdb1582a6d2741a608f349207e1f79c792f1",
+      "source_sha256": "a68814ca2be3df5cfcb84f3f8d9b2518139c506106c2c90076b7807409fec263",
+      "integrated_sha256": "99a32fd3a375257c647c0ef433cec0f5ad452a44c15841a5038e63eaafc55e70",
+      "disposition": "repaired"
+    },
+    {
+      "path": "Tests/CoreVerification/KilnYardTests.cs",
+      "roles": [
+        "tests"
+      ],
+      "change_origin": "integration_repair",
+      "source_blob": "4cb1e8aaabe56cff53b4362e9d14b544cb18540c",
+      "source_sha256": "ad7880fdb4a6c4f6736016c64a96a2bfa706c92eba54cfc4154d2ba6d69242bd",
+      "integrated_sha256": "96f297acf43a893cee2264d617ed45278fcd6fb0248279febe5e2c9ee8a7894e",
+      "disposition": "repaired"
+    },
+    {
+      "path": "Tests/CoreVerification/Program.cs",
+      "roles": [
+        "tests"
+      ],
+      "change_origin": "source_delta",
+      "source_blob": "a251bb5dfd20cbc5f7a46c3e09e7988f0d0fd733",
+      "source_sha256": "bf9dfea3a0d3ac73a7a02f131191112fe8c4132829339b4998babdb6c20007a5",
+      "integrated_sha256": "e2468f781e304c7278563ca891d8bf9e89a364c49b4e846710625477020bd0cb",
+      "disposition": "repaired"
+    },
+    {
+      "path": "Tools/Art/aschenwacht/totenhain_grabgruppen.csv",
+      "roles": [
+        "effekte",
+        "core-geometrie"
+      ],
+      "change_origin": "source_delta",
+      "source_blob": "9243b855f3515a7592e8a3f57519a534a2d3cd6e",
+      "source_sha256": "654a13a12e0a3deebb31d62b29deb5c7308978eef89e649bf08105e68e80d30b",
+      "integrated_sha256": "654a13a12e0a3deebb31d62b29deb5c7308978eef89e649bf08105e68e80d30b",
+      "disposition": "source_exact"
+    }
+  ],
+  "limits": {
+    "vps_used": false,
+    "unity_executed": false,
+    "private_assets_transferred": false,
+    "android_built": false,
+    "physical_device_tested": false,
+    "sdlc_run_completed": false
+  },
+  "published_transfer_commit": "e061d2776ee1e1b999ff984bd5630fe8d05363fc",
+  "published_code_commit": "6c194106ac56bc9d417115bd023989020f4bd46c",
+  "published_code_tree": "6837e2d6d844e636b53fd98348ee8c1e6432b991",
+  "source_prs": [
+    {
+      "number": 32,
+      "head": "a3ec0668ebdbd94c20813ae93ffd7199fcc7e94f",
+      "merge": "7cd40192cdded9ecc03273a1d0fea9fc82af2bde"
+    },
+    {
+      "number": 33,
+      "head": "3df99820f88763ec22af47c1dc327dc895f40de6",
+      "merge": "6ce989caea52938e4d798a16f5e5293780e26b73"
+    }
+  ],
+  "integration_changed_code_test_data_files": 50,
+  "integration_added_files": 1,
+  "additional_repair_files": [
+    "Assets/Scripts/Core/NpcForgeCompanion.cs",
+    "Assets/Scripts/Core/NpcForgeCompanionEquipment.cs",
+    "Assets/Scripts/Core/RegionalRelics.cs",
+    "Assets/Scripts/Core/ResourceLandExpedition.cs",
+    "Assets/Scripts/Core/VillagePlaces.cs",
+    "Tests/CoreVerification/CourtCompanionTests.cs",
+    "Tests/CoreVerification/KilnYardTests.cs"
+  ]
+}

@@ -25,7 +25,7 @@ namespace AreArpg.Core
             // The weapon type weights the weapon's own power; upgrade points from loot stay unweighted.
             WeaponPoints = (weapon != null ? weapon.Definition.BasePower * (long)profile.DamageBp / 10000L : 95L) + progression.WeaponBonus;
             CritChanceBp = weapon != null ? profile.CritChanceBp : CombatRules.CriticalChanceBp;
-            AdditiveDamageBp = BaseAdditiveBp + progression.Equipment.Bonus(WeaponAffix.Power) + progression.MightDamageBonusBp +
+            AdditiveDamageBp = BaseAdditiveBp + progression.GearBonus(WeaponAffix.Power) + progression.MightDamageBonusBp +
                 progression.PracticeDamageBonusBp(skillSlot) + progression.WeaponMasteryDamageBonusBp +
                 progression.Crafting.AttackBonusBp + progression.Village.BuffetAttackBp +
                 (skillSlot == RuinSkillSlot ? profile.RuinFocusBp : 0);

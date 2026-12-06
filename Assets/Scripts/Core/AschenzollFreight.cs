@@ -93,7 +93,7 @@ namespace AreArpg.Core
 
         private ArenaSimulation EnterNordwechsel()
         {
-            if (!NordwechselOpen || !CharacterProgression.TryLoad(Progression.SaveString(), _journeyMaps, out var next) ||
+            if (!NordwechselOpen || !TryCopyProgressionForTravel(out var next) ||
                 !next.TryUnlockNextCryptDepth(CryptDepth)) return null;
             next.TravelHunger(CharacterProgression.NordwechselAct, false);
             next.Regions.Enter(RegionNetwork.Glutklamm, next.EntryAct);

@@ -5,6 +5,7 @@ using AreArpg.Core;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.Rendering.Universal;
+using Input = AreArpg.UnityClient.PlayerDevice;
 
 namespace AreArpg.UnityClient
 {
@@ -41,7 +42,7 @@ namespace AreArpg.UnityClient
         {
             if (_resourceSign != null) Destroy(_resourceSign.gameObject);
             _resourceSign = null;
-            if (!ResourceLandAvailable || _game.Progression.EntryAct != 2 || _game.InsidePlace != VillagePlace.None) return;
+            if (!ResourceLandAvailable || !_game.IsVillage || _game.Progression.EntryAct != 2 || _game.InsidePlace != VillagePlace.None) return;
             Vector3 position = new Vector3(ResourceLandExpedition.EntranceXmm * .001f, 1.65f,
                 ResourceLandExpedition.EntranceZmm * .001f);
             var marker = new GameObject("ARE Ressourcenland · Wegweiser");

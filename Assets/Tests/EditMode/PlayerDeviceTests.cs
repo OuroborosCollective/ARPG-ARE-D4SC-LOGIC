@@ -1,4 +1,5 @@
 using System.IO;
+using System.Reflection;
 using System.Text.RegularExpressions;
 using AreArpg.UnityClient;
 using NUnit.Framework;
@@ -14,8 +15,13 @@ namespace AreArpg.EditMode.Tests
     {
         private sealed class Fake : IPlayerDevice
         {
+            public int RouteKeyReads { get; private set; }
             public bool GetKey(KeyCode key) { return key == KeyCode.W; }
-            public bool GetKeyDown(KeyCode key) { return key == KeyCode.J; }
+            public bool GetKeyDown(KeyCode key)
+            {
+                if (key == KeyCode.J) RouteKeyReads++;
+                return key == KeyCode.J;
+            }
             public bool GetMouseButton(int button) { return button == 1; }
             public bool GetMouseButtonDown(int button) { return button == 0; }
             public Vector3 MousePosition { get { return new Vector3(3f, 4f, 0f); } }
@@ -41,6 +47,29 @@ namespace AreArpg.EditMode.Tests
             finally { PlayerDevice.Scripted = null; }
             Assert.AreEqual(Input.touchCount, PlayerDevice.touchCount, "without a scripted device the real input answers");
             Assert.AreEqual(Input.GetKey(KeyCode.W), PlayerDevice.GetKey(KeyCode.W));
+        }
+
+        [Test]
+        public void WildwoodRoutePollReadsTheScriptedDevice()
+        {
+            var prior = PlayerDevice.Scripted;
+            var owner = new GameObject("Wildwood input test");
+            owner.SetActive(false);
+            try
+            {
+                var runtime = owner.AddComponent<ArenaRuntime>();
+                var fake = new Fake();
+                PlayerDevice.Scripted = fake;
+                var poll = typeof(ArenaRuntime).GetMethod("PollResourceLand", BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert.IsNotNull(poll);
+                Assert.IsFalse((bool)poll.Invoke(runtime, null), "no journey is available in this fixture");
+                Assert.Greater(fake.RouteKeyReads, 0, "the route checks the player's scripted J input");
+            }
+            finally
+            {
+                PlayerDevice.Scripted = prior;
+                Object.DestroyImmediate(owner);
+            }
         }
 
         [Test]

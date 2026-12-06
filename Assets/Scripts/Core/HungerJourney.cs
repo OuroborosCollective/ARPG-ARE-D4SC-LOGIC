@@ -73,7 +73,7 @@ namespace AreArpg.Core
         public const long MillShortcutZmm = 14400L;
         public bool AtReturnPassage { get { return !InJourney && !InWoodlandRegion && !InNordwechselRift && Progression.EntryAct >= 3 &&
             DistanceSquared(PlayerXmm, PlayerZmm, 0, ReturnPassageZmm) <= FixedMath.Square(PassageRadiusMm); } }
-        public bool AtAnyPassage { get { return AtNordwechsel || AtJourneyPassage || AtWoodlandPassage || AtWorldPassage || AtReturnPassage; } }
+        public bool AtAnyPassage { get { return AtNordwechsel || AtJourneyPassage || AtWoodlandPassage || AtWorldPassage || AtReturnPassage || AtVillageCourtGate; } }
         public bool CanTakeMillShortcut => !InJourney && Progression.EntryAct == 4 && Progression.HungerStage == 4 &&
             !GameOver && !LootOnGround &&
             DistanceSquared(PlayerXmm, PlayerZmm, MillShortcutXmm, MillShortcutZmm) <= FixedMath.Square(PassageRadiusMm);
@@ -81,7 +81,7 @@ namespace AreArpg.Core
         /// <summary>The optional footpath returns to the existing village checkpoint after the beds have been inspected.</summary>
         public ArenaSimulation TryTraverseMillShortcut()
         {
-            if (!CanTakeMillShortcut || !CharacterProgression.TryLoad(Progression.SaveString(), _journeyMaps, out var next))
+            if (!CanTakeMillShortcut || !TryCopyProgressionForTravel(out var next))
                 return null;
             next.TravelHunger(2, fromNorth: true);
             return PreparePassageArrival(new ArenaSimulation(_runSeed, next, CryptDepth, _lootCatalog, _journeyMaps));
@@ -97,7 +97,7 @@ namespace AreArpg.Core
         {
             if (InDungeon) return TraverseDungeon(backwards);
             if (GameOver || LootOnGround || (backwards ? Progression.EntryAct < 3 : !HungerForwardOpen)) return null;
-            if (!CharacterProgression.TryLoad(Progression.SaveString(), _journeyMaps, out var next)) return null;
+            if (!TryCopyProgressionForTravel(out var next)) return null;
             if (Progression.EntryAct == 5 && !backwards && next.Dungeon.Active && next.Dungeon.NeedsNewRun)
             {
                 next.Dungeon.NextRun(); next.Rattler.RestartDungeonRun();
@@ -154,6 +154,7 @@ namespace AreArpg.Core
         }
         private SocialResult ActOnHungerCore(HungerAction action)
         {
+            if (InCourt || InKilnYard) return new SocialResult();
             if (InJourney) return action==HungerAction.OpenWestChest?OpenJourneyChest(0):action==HungerAction.OpenEastChest?OpenJourneyChest(1):new SocialResult();
             if (action == HungerAction.InspectEmberPedestal) return ActOnDungeon(action); // bonus floor (#188), before the freight range
             if (action >= HungerAction.InspectFreightNotice) return ActOnFreight(action);
