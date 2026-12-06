@@ -78,6 +78,7 @@ namespace AreArpg.EditorTools
             EntryCombatArtBuilder.RemoveUnusedHeroMaterials();
             AssetDatabase.SaveAssets();
             AuditInputs();
+            if (VillageRetexture.Installed) VillageRetexture.ApplyDefault();
             Debug.Log("ARE_ENTRY_ART_BUILT: crypt, village, supply parcels; private render-only prefabs.");
         }
 
