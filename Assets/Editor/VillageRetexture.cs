@@ -119,6 +119,7 @@ namespace AreArpg.EditorTools
         private static void Check(Bindings plan, string folder)
         {
             var seen = new HashSet<string>(StringComparer.Ordinal);
+            var copyNames = new HashSet<string>(StringComparer.Ordinal); // a copy is written to Materials/<source name>.mat
             foreach (Binding binding in plan.bindings)
             {
                 if (binding == null || !seen.Add(binding.material ?? "")) throw new InvalidOperationException("Empty or repeated village binding");
@@ -126,6 +127,8 @@ namespace AreArpg.EditorTools
                 Material source = AssetDatabase.LoadAssetAtPath<Material>(binding.material);
                 if (source == null) throw new InvalidOperationException("Village binding names no material: " + binding.material);
                 if (MainProperty(source) == null) throw new InvalidOperationException("Village material shows no picture: " + source.name);
+                if (!binding.inPlace && !copyNames.Add(source.name))
+                    throw new InvalidOperationException("Two village copies would share Materials/" + source.name + ".mat");
                 PicturePath(folder, binding.albedo);
                 if (!string.IsNullOrEmpty(binding.normal))
                 {

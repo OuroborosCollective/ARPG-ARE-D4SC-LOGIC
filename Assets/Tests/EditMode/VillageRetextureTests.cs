@@ -118,6 +118,13 @@ namespace AreArpg.EditMode.Tests
             Assert.Throws<InvalidOperationException>(() => Apply(Folder), "a missing picture stops the run");
             Bind("\"prefabs\": [\"" + Folder + "House.prefab\"]", own: "Assets/PrivateArt/README.md");
             Assert.Throws<InvalidOperationException>(() => Apply(Folder), "nothing outside the folder changes in place");
+            AssetDatabase.CreateFolder(Folder.TrimEnd('/'), "Twin");
+            Assert.IsTrue(AssetDatabase.CopyAsset(Folder + "Source.mat", Folder + "Twin/Source.mat"));
+            File.WriteAllText(Folder + BindingsFile, "{\"maxSize\": 64, \"bindings\": ["
+                + "{\"material\": \"" + Folder + "Source.mat\", \"albedo\": \"dark\"},"
+                + "{\"material\": \"" + Folder + "Twin/Source.mat\", \"albedo\": \"dark\"}],"
+                + " \"prefabs\": [\"" + Folder + "House.prefab\"]}");
+            Assert.Throws<InvalidOperationException>(() => Apply(Folder), "two copies may not share one output material");
 
             Assert.AreEqual(Where(_source), Where(Slots("Wall")[0]), "the prefab still wears its source");
             Assert.AreEqual(Where(_old), Where(_own.GetTexture("_BaseMap")));
