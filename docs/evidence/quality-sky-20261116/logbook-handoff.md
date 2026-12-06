@@ -961,6 +961,14 @@ Owner-Dokument: Das Evidenz-Logbuch (DOCX) ist für das Gästebuch nicht fortges
 
 Alle 43 geänderten Code-/Test-/Datendateien aus Nocode bis `6ce989caea52938e4d798a16f5e5293780e26b73` übertragen; mit notwendigen Reparaturen 50 geänderte Implementierungs-/Test-/Datendateien. Veröffentlichter Endcode `6c194106ac56bc9d417115bd023989020f4bd46c`, identischer Baum zum lokal geprüften `7a1466dc35e1019f8da8544fbe2855bacde377ba`: 27.816 Core-Assertions, Preflight 72 PASS/1 SKIP, statischer Unity-Vertrag PASS. Identische Regressionen nach echtem RED grün: Schmuck-/Ausrüstungswege 505/505, Orts-/Fundgrenzen 29/29, Begleiter 64/64; 34 bedingte Begleiterprüfungen waren im früheren RED nicht erreicht und zählen nicht als bestanden. Die abschließende Handpfad-Inventur schließt auch regionale Waffen und die Übergabe an Begleiter ein; Ablehnung erfolgt vor jeder Mutation beider Eigentümer. [Herkunft, Dateimanifest und Prüfgrenzen](../nocode-sync-20261206/acceptance.md). Der Akt-II-Rückweg ist im Core geprüft; Serachs Gesamtquest und native Zielabnahme bleiben offen. Kein VPS-/Unity-/Build-/Gerätelauf.
 
+## 2026-12-06 — CodeRabbit 5847cec3 und Hauptworkspace
+
+Der Auftrag `5847cec3-2172-4720-b53e-03521c15c4c6` ist dem Nocode-Branch `coderabbit/resume-totenhain-editor-pr/5847cec3` auf `be55171ff97f4a3f3740582adc8ea1c0c13f5581` zugeordnet. Die Änderungen aus seinen beiden Commits sind über Nocode #32/#33 und ARPG #243 bereits in main `9ef9b1d2801cf607c47612430425dc8c06a6fdf8` enthalten. Das neu angehängte Archiv entspricht mit allen 2.939 Dateien dem Git-Baum `6ce989caea52938e4d798a16f5e5293780e26b73`; keine Quelldatei fehlt in ARPG-main.
+
+Der aktuelle lesende VPS-Abgleich bestätigt sechs auftragsbezogene Dateien bytegleich in Quelle, main und laufendem Palisade-Haupteditor. Auch der siebte, einzeilige PlayerDevice-Fix ist im Editor und in main erhalten. Der gesamte Haupteditor bleibt `a029b0b2fe9a5f11ca2d2bd4a3f6b644f5b52fc6` plus eigene lokale Änderungen; er ist damit kein Checkout des heutigen main. Kein Editor-Neustart, kein Builder und kein Überschreiben lokaler Dateien. Der Director-Aufruf für die erwartete main-Revision lehnt mit `ASHEN_REVISION_MISMATCH` ab.
+
+Frischer Readback des vorhandenen main-CI-Laufs 47638392285: vier erfolgreiche Jobs, echte 27.816 Core-Assertions, Preflight 72 PASS/1 SKIP; private Mansion-/Wildwood-Abschnitte im Core ausdrücklich ausgelassen. Kein neuer nativer Unity-, Build- oder Gerätelauf. Die angemeldete CodeRabbit-Sitzung wurde nicht eingesehen; unveröffentlichte dortige Änderungen bleiben unbekannt. Diese Runde ergänzt genau einen Memory-Eintrag, diesen Nachtrag sowie [Bericht und Dateihashes](../coderabbit-5847cec3-20261206/acceptance.md); sie ändert keinen Produktcode. Ein vollständiger Abgleich der übrigen Haupteditor-Differenzen bleibt getrennte Arbeit.
+
 
 ## 2026-12-06 — CodeRabbit-Wiederaufnahme: Wildwald 24/16
 
