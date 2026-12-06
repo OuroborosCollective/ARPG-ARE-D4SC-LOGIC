@@ -119,7 +119,7 @@ namespace AreArpg.Core
             p.RestoreCompanionRecoverySection();
             p.RestoreVillageSection();
             // Jewelry haste participates in Wildwood's action-duration validation, so restore those slots first.
-            if (!p.RestoreHousesSection() || !p.RestoreEconomySection() || !p.RestoreChronicleSection() || !p.RestoreArmorSection() || !p.RestoreCombatSection() || !p.RestoreHealingSection() || !p.ReadHealthCheckpoint() || !p.RestoreSuppliesSection() || !p.RestoreJewelrySection() || !p.RestoreResourceLandSection() || p.SaveString() != saved) return false;
+            if (!p.RestoreHousesSection() || !p.RestoreEconomySection() || !p.RestoreChronicleSection() || !p.RestoreArmorSection() || !p.RestoreCombatSection() || !p.RestoreHealingSection() || !p.RestoreCourtVisit() || !p.ReadHealthCheckpoint() || !p.RestoreSuppliesSection() || !p.RestoreJewelrySection() || !p.RestoreResourceLandSection() || p.SaveString() != saved) return false;
             progress = p;
             return true;
         }

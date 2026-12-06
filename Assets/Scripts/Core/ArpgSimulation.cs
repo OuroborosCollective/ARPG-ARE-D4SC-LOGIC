@@ -235,7 +235,7 @@ namespace AreArpg.Core
         /// Aschenwacht between the old crypt and the village: forecourt and bell court, open air, no fight. Its side yard, the
         /// Brennerhof, belongs to Aschenwacht in the save but is a place of its own (<see cref="InKilnYard"/>).
         /// </summary>
-        public bool InCourt { get { return Progression.EntryAct == 1 && Progression.InCourt && !Progression.InKilnYard; } }
+        public bool InCourt { get { return Progression.InCourt && !Progression.InKilnYard; } }
 
         /// <summary>Use the existing passage gate and carry surviving player resources into the next approved world.</summary>
         public ArenaSimulation TryTraversePassage()
@@ -245,9 +245,10 @@ namespace AreArpg.Core
             if (!AtAnyPassage || GameOver) return null;
             ArenaSimulation next = AtNordwechsel ? EnterNordwechsel()
                 : InNordwechselRift ? TryAdvanceCrypt()
-                : Progression.EntryAct >= 2 ? TraverseHunger(AtReturnPassage)
                 : InKilnYard ? TryLeaveKilnYard()
                 : InCourt && AtKilnSideGate ? TryEnterKilnYard()
+                : AtVillageCourtGate || (InCourt && Progression.EntryAct == 2) ? TraverseCourtVisit()
+                : Progression.EntryAct >= 2 ? TraverseHunger(AtReturnPassage)
                 : Progression.EntryAct == 1 && !InCourt ? TryEnterCourt() : TryAdvanceCrypt();
             return PreparePassageArrival(next);
         }
@@ -268,7 +269,12 @@ namespace AreArpg.Core
                 next.PlayerXmm = next.PrevPlayerXmm = KilnYard.CourtReturnXmm;
                 next.PlayerZmm = next.PrevPlayerZmm = KilnYard.CourtReturnZmm;
             }
-            else
+            else if (InCourt && next.IsVillage && Progression.EntryAct == 2)
+            {
+                next.PlayerXmm = next.PrevPlayerXmm = 0;
+                next.PlayerZmm = next.PrevPlayerZmm = -22000;
+            }
+            else if (!(IsVillage && next.InCourt))
                 next.PlayerZmm = next.PrevPlayerZmm = next.InCourt ? CourtLayout.SpawnZmm : next.Progression.HungerStage > 0 && !next.InNordwechselRift ?
                     (next.Progression.EntryFromNorth ? 21000L : -21000L) : -23000L;
             next.BindCompanion(true);
@@ -283,7 +289,7 @@ namespace AreArpg.Core
         public int ChapterId { get { return CryptDepth.IsOne ? 1 : 2; } }
         public string ChapterName { get { return InJourney ? (InJourneyCave ? "Seitenhöhle – Ebene " + Progression.Journey.Depth : "Waldweg jenseits von Aschenzoll") : InWoodlandRegion ? (InForest ? "Der Wald nach Aschenzoll" : Progression.EntryAct == 9 ? "Die Bärenhöhle" : "Aschenzoll – Frachtplatz") : InDungeon ? "Krypta unter der Muehle - Ebene " + Progression.Dungeon.Depth : Progression.EntryAct == 7 ? "Das Rattlernest" : Progression.EntryAct == 6 ? "Die verborgene Krypta" : Progression.EntryAct == 5 ? "Der alte Speicher" : Progression.EntryAct == 4 ? "Die alte Muehle" : Progression.EntryAct == 3 ? "Die Aschestrasse" : InKilnYard ? KilnYard.Title : InCourt ? (PlayerZmm >= CourtLayout.BellCourtZmm ? "Aschenwacht – Der Glockenhof" : "Aschenwacht – Der entweihte Vorhof") : Progression.EntryAct == 2 ? (InsidePlace != VillagePlace.None ? VillagePlaceLayout.Name(InsidePlace) + " von Aschengrenze" : "Die Aschengrenze") : (ChapterId == 1 ? "Ashen Crypt" : "Ember Rift"); } }
         /// <summary>Legacy chapter one or the explicit entry's second act hosts the existing social scene.</summary>
-        public bool IsVillage { get { return Progression.EntryAct == 2 || (Progression.EntryAct == 0 && ChapterId == 1); } }
+        public bool IsVillage { get { return (Progression.EntryAct == 2 && !Progression.InCourt) || (Progression.EntryAct == 0 && ChapterId == 1); } }
         public bool CryptCleared { get { return !GameOver && Monsters.TrueForAll(m => m.IsDead); } }
         private long _directionXbp;
         private long _directionZbp;
@@ -353,7 +359,7 @@ namespace AreArpg.Core
                 Npcs.Add(new NpcAgent(2, Progression.Social.GetMemory(2), -6500, -3500));
             }
             else if (Progression.EntryAct == 0) Npcs.Add(new NpcAgent(0, Progression.Social.GetMemory(0), -2000, -21000));
-            if (Progression.EntryAct >= 2 && !InNordwechselRift)
+            if (Progression.EntryAct >= 2 && !InNordwechselRift && !Progression.InCourt)
             {
                 PlayerZmm = PrevPlayerZmm = Progression.HungerStage > 0 ? (Progression.EntryFromNorth ? 21000L : -21000L) : -23000L;
                 if (InWoodlandRegion) { InitializeWoodland(); BindForge(); return; }
@@ -384,6 +390,11 @@ namespace AreArpg.Core
                 // Brennerhof, the side gate he last came out of is where he resumes.
                 PlayerXmm = PrevPlayerXmm = Progression.KilnVisited ? KilnYard.CourtReturnXmm : CourtLayout.SpawnXmm;
                 PlayerZmm = PrevPlayerZmm = Progression.KilnVisited ? KilnYard.CourtReturnZmm : CourtLayout.SpawnZmm;
+                if (Progression.EntryAct == 2)
+                {
+                    PlayerXmm = PrevPlayerXmm = CourtRevisitXmm;
+                    PlayerZmm = PrevPlayerZmm = CourtRevisitZmm;
+                }
                 PlaceAschbeter();
                 BindForge();
                 return;
@@ -770,7 +781,7 @@ namespace AreArpg.Core
         {
             if (InJourney) return JourneyGeometry.CanStand(x,z) && (!InJourneyCave || Progression.Journey.Depth==Progression.Journey.FloorCount || z<=21000 || JourneyForwardOpen);
             if (InWoodlandRegion) return CanStandInWoodland(Progression.EntryAct, Progression.Woodland.Layout, x, z);
-            if (Progression.EntryAct == 2)
+            if (IsVillage && Progression.EntryAct == 2)
             {
                 // The rooms of the village houses lie outside the square; inside one, its walls and furniture decide.
                 VillagePlace room = VillagePlaceLayout.RoomAt(x, z);
@@ -1255,6 +1266,7 @@ namespace AreArpg.Core
             Mix(ref h, (ulong)_directionXbp); Mix(ref h, (ulong)_directionZbp);
             Mix(ref h, (ulong)PlayerHealth); Mix(ref h, (ulong)Resource);
             Mix(ref h, Progression.StableHash); Mix(ref h, (ulong)Kills);
+            if (Progression.CourtVisitHash is ulong courtVisit) Mix(ref h, courtVisit);
             Mix(ref h, (ulong)_nextLootId);
             Mix(ref h, (ulong)Npcs.Count);
             foreach (NpcAgent npc in Npcs)

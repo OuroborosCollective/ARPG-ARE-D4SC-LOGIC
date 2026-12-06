@@ -92,6 +92,56 @@ namespace AreArpg.Core
         /// <summary>The traces of Aschenwacht the wanderer has read (bit = trace id); kept while he is there.</summary>
         public int CourtTraces { get; private set; }
 
+        private const string CourtVisitSection = "court.visit";
+
+        internal ulong? CourtVisitHash => EntryAct == 2 && InCourt ? HashText("1" + CourtToken()) :
+            TryGetSection(CourtVisitSection, out string token) ? HashText(token) : (ulong?)null;
+
+        private void ArchiveCourtVisit()
+        {
+            if (CourtTraces != 0 || KilnState != 0 || AschbeterFallen)
+                SetSection(CourtVisitSection, "0" + CourtToken());
+            else _sections.Remove(CourtVisitSection);
+        }
+
+        private void SyncCourtVisit()
+        {
+            if (EntryAct == 2 && InCourt) SetSection(CourtVisitSection, "1" + CourtToken());
+        }
+
+        private bool RestoreCourtVisit()
+        {
+            if (!TryGetSection(CourtVisitSection, out string token)) return true;
+            if (EntryAct < 2 || token.Length < 3 || token[1] != ',' || token[2] != 'c' ||
+                !ReadCourtToken(token.Substring(3), out int traces, out int kiln, out bool fallen)) return false;
+            if (token[0] == '0')
+                return (kiln & KilnYard.InsideBit) == 0 && (traces != 0 || kiln != 0 || fallen);
+            if (token[0] != '1' || EntryAct != 2 || Journey.Active || _sections.ContainsKey(ResourceLandSection)) return false;
+            InCourt = true;
+            CourtTraces = traces; KilnState = kiln; AschbeterFallen = fallen;
+            return true;
+        }
+
+        internal bool RevisitCourt()
+        {
+            if (EntryAct != 2 || InCourt || Journey.Active || ResourceLandRoute.HasValue) return false;
+            if (TryGetSection(CourtVisitSection, out string token))
+            {
+                if (!ReadCourtToken(token.Substring(3), out int traces, out int kiln, out bool fallen)) return false;
+                CourtTraces = traces; KilnState = kiln; AschbeterFallen = fallen;
+            }
+            InCourt = true;
+            return true;
+        }
+
+        internal void LeaveCourtVisit()
+        {
+            ArchiveCourtVisit();
+            InCourt = false;
+            CourtTraces = KilnState = 0;
+            AschbeterFallen = false;
+        }
+
         internal bool ReadCourtTrace(int id)
         {
             if (!InCourt || id < 0 || id >= CourtLore.Traces.Length) return false;
@@ -102,6 +152,21 @@ namespace AreArpg.Core
 
     public sealed partial class ArenaSimulation
     {
+        public const long VillageCourtGateRadiusMm = 850;
+        private const long CourtRevisitXmm = 1000, CourtRevisitZmm = 55500;
+        public bool AtVillageCourtGate => IsVillage && Progression.EntryAct == 2 &&
+            !ArrivalScenePending && InsidePlace == VillagePlace.None && !Progression.Journey.Active &&
+            !Progression.ResourceLandRoute.HasValue &&
+            Near(0, ReturnPassageZmm, VillageCourtGateRadiusMm);
+
+        private ArenaSimulation TraverseCourtVisit()
+        {
+            if (LootOnGround || !TryCopyProgressionForTravel(out var next)) return null;
+            if (InCourt) next.LeaveCourtVisit();
+            else if (!next.RevisitCourt()) return null;
+            return new ArenaSimulation(_runSeed, next, CryptDepth, _lootCatalog, _journeyMaps);
+        }
+
         /// <summary>Record only a deliberate response in reach. Repeated conversations reuse the same memory.</summary>
         public bool RecordSerachMeeting()
         {

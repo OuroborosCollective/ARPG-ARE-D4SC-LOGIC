@@ -55,7 +55,7 @@ namespace AreArpg.Core
         {
             var forge=Progression.Social.Forge;if(forge==null){RestoreAnnouncedBlows();return;}
             foreach(var npc in Npcs)npc.Mind=forge.Archive.Get(NpcForgeState.Identity(npc.Id));
-            if(Progression.EntryAct==2&&ForgeVillageCheckpoint.TryRead(forge.Checkpoint,out var c)&&c!=null&&c.Seed==_runSeed)
+            if(IsVillage&&Progression.EntryAct==2&&ForgeVillageCheckpoint.TryRead(forge.Checkpoint,out var c)&&c!=null&&c.Seed==_runSeed)
             {
                 CurrentTick=c.Tick;_rng.Restore(c.Rng0,c.Rng1);PlayerXmm=c.X;PlayerZmm=c.Z;PrevPlayerXmm=c.PreviousX;PrevPlayerZmm=c.PreviousZ;
                 _directionXbp=c.DirectionX;_directionZbp=c.DirectionZ;PlayerHealth=Math.Min(MaxPlayerHealth,c.Health);Resource=c.Resource;Array.Copy(c.Cooldowns,Cooldowns,4);
@@ -64,7 +64,7 @@ namespace AreArpg.Core
                     var n=c.People[npc.Id];npc.Xmm=n[0];npc.Zmm=n[1];npc.PreviousXmm=n[2];npc.PreviousZmm=n[3];npc.AttackCooldownTicks=CombatV2?(int)n[4]:Math.Min(CombatV2Rules.VillagerRecoveryTicks,(int)n[4]);npc.InteractionCooldownTicks=(int)n[5];npc.PatrolIndex=(int)n[6];npc.Behavior=(NpcBehavior)n[7];
                 }
             }
-            forge.Capture=CaptureForgeVillage;
+            forge.Capture=Progression.InCourt ? null : CaptureForgeVillage;
             BindCompanion();
             BindForgePopulation();
             // Last, once player and companion stand where the save left them: every world is entered through here.
@@ -74,7 +74,7 @@ namespace AreArpg.Core
         public void PrepareVillagePlayerRestart()
         {
             var forge=Progression.Social.Forge;
-            if(Progression.EntryAct!=2||forge==null)return;
+            if(!IsVillage||Progression.EntryAct!=2||forge==null)return;
             if(!ForgeVillageCheckpoint.TryRead(CaptureForgeVillage(),out var c)||c==null)
                 throw new InvalidOperationException("Cannot restart an invalid village checkpoint");
             c.X=c.PreviousX=0;

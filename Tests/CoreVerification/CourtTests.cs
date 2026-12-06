@@ -15,6 +15,7 @@ internal static class CourtTests
     public static void Run(Action<bool, string> check)
     {
         LayoutIsSoundAndConnected(check);
+        ReturningAschbeterUsesOrdinaryLoot(check);
         var crypt = ClearedCrypt(91);
         check(crypt.TryTraversePassage() == null, "court-crypt-passage-only-at-the-exit-arch");
         HunterEncounterTests.Move(crypt, 0, 24000);
@@ -122,9 +123,38 @@ internal static class CourtTests
             "serach-stale-answer-rejected-after-village-transition");
         check(village.PlayerZmm == -23000 && village.Npcs.Count == 3 && village.TryTraversePassage() == null, "court-village-arrival-unchanged");
         check(CharacterProgression.TryLoad(village.Progression.SaveString(), out var settled) && settled.EntryAct == 2 && !settled.InCourt &&
-            village.Progression.SaveString().Contains("|1,2"), "court-village-save-keeps-the-old-token");
+            settled.SaveString() == village.Progression.SaveString(), "court-village-save-roundtrips");
         // The legacy advance used by older checks still goes straight on; the real passage never skips the court.
         check(ClearedCrypt(92).TryAdvanceCrypt()?.IsVillage == true, "court-legacy-advance-unchanged");
+    }
+
+    private static void ReturningAschbeterUsesOrdinaryLoot(Action<bool, string> check)
+    {
+        int drops = 0;
+        for (ulong seed = 1; seed <= 64; seed++)
+        {
+            var legacy = CharacterProgression.CreateEntryProfile();
+            if (!legacy.EnterVillage()) throw new InvalidOperationException("Legacy village fixture unavailable");
+            legacy.UseCombatV2();
+            var village = new ArenaSimulation(seed, LoadOrThrow(legacy.SaveString()), BigInteger.One, LootCatalog.Version2);
+            HunterEncounterTests.Move(village, 0, -24000);
+            var court = village.TryTraversePassage();
+            check(court != null && court.InCourt && court.Progression.EntryAct == 2 && court.Aschbeter != null,
+                "court-legacy-village-spawns-aschbeter");
+            court.Aschbeter.RestoreLife(0);
+            court.Step();
+            var expected = LootCatalog.Version2.Generate(seed, BigInteger.One, court.CurrentTick,
+                ArenaSimulation.AschbeterLootId, 0, court.Progression.LootOrdinal);
+            if (expected != null) drops++;
+            check(court.GroundLoot.SingleOrDefault()?.Item?.Token() == expected?.Token() &&
+                court.Progression.TotalExperience == 160, "court-aschbeter-revisit-is-ordinary-loot");
+            var loaded = LoadOrThrow(court.SaveHealthCheckpoint());
+            var restored = new ArenaSimulation(seed, loaded, BigInteger.One, LootCatalog.Version2);
+            check(restored.ResumeHealthCheckpoint() && restored.InCourt && restored.Aschbeter == null &&
+                restored.GroundLoot.SingleOrDefault()?.Item?.Token() == expected?.Token(),
+                "court-revisit-pending-drop-and-defeat-survive-reload");
+        }
+        check(drops > 0 && drops < 64, "court-revisit-normal-loot-is-neither-guaranteed-nor-disabled");
     }
 
     private static void LayoutIsSoundAndConnected(Action<bool, string> check)

@@ -8,7 +8,7 @@ namespace AreArpg.Core
         private readonly JourneyMapCatalog _journeyMaps;
         public bool InJourney=>Progression.Journey.Active&&Progression.Journey.Location!=0;
         public bool InJourneyCave=>InJourney&&Progression.Journey.Location==2;
-        public int CurrentAreaId=>InJourney?(InJourneyCave?12:11):Progression.EntryAct;
+        public int CurrentAreaId=>InJourney?(InJourneyCave?12:11):Progression.InCourt ? 1 : Progression.EntryAct;
         public int PresentationLocation=>CurrentAreaId*10+(InJourneyCave?Progression.Journey.Depth:0);
         public JourneyGeometry JourneyGeometry=>InJourney?Progression.Journey.Current.Geometry:null;
         private ulong JourneySeed=>InJourneyCave?Progression.Journey.CaveSeed:Progression.Journey.RouteSeed;

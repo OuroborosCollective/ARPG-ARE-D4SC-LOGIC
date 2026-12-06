@@ -498,7 +498,7 @@ namespace AreArpg.UnityClient
             // Inside a village house nothing of the village is shown: the room itself is put up with the village economy.
             if (_game.InsidePlace != VillagePlace.None) { BuildVillageRoomScenery(); return; }
             // Aschenwacht brings its own distant slate ridge; the village's backdrop ring would cut through its walls.
-            if (_entryProfile && _game.Progression.EntryAct >= 2 && _game.Progression.EntryAct <= 4)
+            if (_entryProfile && !_game.InCourt && !_game.InKilnYard && _game.Progression.EntryAct >= 2 && _game.Progression.EntryAct <= 4)
                 _chapterScenery.Add(OutdoorBackdrop.Create(_game.Progression.EntryAct));
             if (_game.InJourney) { BuildJourneyScenery(); return; }
             if (_game.InWoodlandRegion) { BuildWoodlandScenery(); return; }
@@ -506,8 +506,17 @@ namespace AreArpg.UnityClient
             if (_game.Progression.EntryAct == 7) { BuildRattlerDen(); return; }
             if (_game.Progression.EntryAct >= 5) { BuildInvestigationScenery(); return; }
             if (_game.Progression.EntryAct >= 3) { BuildHungerScenery(); if (_game.Progression.EntryAct == 4 && _game.Progression.Woodland.Active) WoodlandPortal("Wald nach Aschenzoll",-20,18); return; }
+            if (_game.IsVillage && _game.Progression.EntryAct == 2)
+            {
+                if (!BuildEntryArt()) BuildEntryVillageFallback();
+                float z = ArenaSimulation.ReturnPassageZmm / 1000f;
+                float diameter = ArenaSimulation.VillageCourtGateRadiusMm * .002f;
+                _returnPassage = ChapterShape(PrimitiveType.Cylinder, "ARE_Return_Passage",
+                    new Vector3(0f, GroundHeight(0f, z) + .035f, z),
+                    new Vector3(diameter, .02f, diameter), new Color(.45f, .65f, .72f));
+                return;
+            }
             if (_game.Progression.EntryAct > 0 && BuildEntryArt()) return;
-            if (_game.Progression.EntryAct == 2) { BuildEntryVillageFallback(); return; }
             if (_game.InKilnYard) { BuildKilnFallback(); return; }
             if (_game.InCourt) { BuildCourtFallback(); return; }
             BuildArenaScenery();
@@ -1366,7 +1375,7 @@ namespace AreArpg.UnityClient
             ArenaSimulation next = _game.TryTraversePassage();
             if (next == null) return;
             CommitPassage(next, next.InKilnYard ? KilnYard.Arrival : next.InCourt && _game.InKilnYard ? "Zurück im Vorhof von Aschenwacht." :
-                next.InCourt ? CourtLore.Arrival :
+                next.InCourt ? (_game.IsVillage ? "Du kehrst in den Glockenhof von Aschenwacht zurück." : CourtLore.Arrival) :
                 next.Progression.HungerStage > 0 ? next.HungerObjective : next.Progression.EntryAct == 2 ?
                 "AKT II: Folge dem Dorfweg zu Ilyan, Mara und Dorn. Zwei Rationen fehlen." :
                 "Du betrittst " + next.ChapterName + ". Der Weg fuehrt tiefer.");
@@ -1683,7 +1692,7 @@ namespace AreArpg.UnityClient
             if (_worldPassage != null)
             {
                 int act = _game.Progression.EntryAct;
-                bool open = (act >= 2 ? _game.HungerForwardOpen : _game.CryptCleared) && !_game.LootOnGround;
+                bool open = (act >= 2 && !_game.InCourt && !_game.InKilnYard ? _game.HungerForwardOpen : _game.CryptCleared) && !_game.LootOnGround;
                 _worldPassage.gameObject.SetActive(act == 3 || open);
             }
             if ((_game.Progression.EntryAct < 2 || _game.InNordwechselRift) && _game.CryptCleared && !_passageAnnounced)

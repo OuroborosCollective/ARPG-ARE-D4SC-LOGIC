@@ -73,7 +73,7 @@ namespace AreArpg.Core
         public const long MillShortcutZmm = 14400L;
         public bool AtReturnPassage { get { return !InJourney && !InWoodlandRegion && !InNordwechselRift && Progression.EntryAct >= 3 &&
             DistanceSquared(PlayerXmm, PlayerZmm, 0, ReturnPassageZmm) <= FixedMath.Square(PassageRadiusMm); } }
-        public bool AtAnyPassage { get { return AtNordwechsel || AtJourneyPassage || AtWoodlandPassage || AtWorldPassage || AtReturnPassage; } }
+        public bool AtAnyPassage { get { return AtNordwechsel || AtJourneyPassage || AtWoodlandPassage || AtWorldPassage || AtReturnPassage || AtVillageCourtGate; } }
         public bool CanTakeMillShortcut => !InJourney && Progression.EntryAct == 4 && Progression.HungerStage == 4 &&
             !GameOver && !LootOnGround &&
             DistanceSquared(PlayerXmm, PlayerZmm, MillShortcutXmm, MillShortcutZmm) <= FixedMath.Square(PassageRadiusMm);
@@ -154,6 +154,7 @@ namespace AreArpg.Core
         }
         private SocialResult ActOnHungerCore(HungerAction action)
         {
+            if (InCourt || InKilnYard) return new SocialResult();
             if (InJourney) return action==HungerAction.OpenWestChest?OpenJourneyChest(0):action==HungerAction.OpenEastChest?OpenJourneyChest(1):new SocialResult();
             if (action == HungerAction.InspectEmberPedestal) return ActOnDungeon(action); // bonus floor (#188), before the freight range
             if (action >= HungerAction.InspectFreightNotice) return ActOnFreight(action);

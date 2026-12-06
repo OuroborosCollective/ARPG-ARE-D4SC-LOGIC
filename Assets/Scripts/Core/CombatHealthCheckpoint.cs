@@ -21,7 +21,7 @@ namespace AreArpg.Core
         {
             return p.BorderlandUsed && (p.EntryAct == 3 || p.EntryAct == 4) ||
                 p.Journey.Location != 0 || p.EntryAct >= 8 && p.EntryAct <= 10 ||
-                p.EntryAct == 2 && p.Social.Forge != null || p.EntryAct == 3 && p.Road.Started ||
+                p.EntryAct == 2 && !p.InCourt && p.Social.Forge != null || p.EntryAct == 3 && p.Road.Started ||
                 p.EntryAct >= 5 && p.EntryAct <= 7 && p.Investigation.Active;
         }
 
@@ -65,7 +65,7 @@ namespace AreArpg.Core
             var combatants = roster.ToList();
             if (p.InCourt && !p.InKilnYard && p.AschbeterFallen)
             {
-                combatants.Add(new MonsterState { Id = ArenaSimulation.AschbeterLootId, Kind = 2, Health = 0 });
+                combatants.Add(new MonsterState { Id = ArenaSimulation.AschbeterLootId, Kind = p.EntryAct == 2 ? 0 : 2, Health = 0 });
                 dead++;
             }
             if (kills < 0 || kills > p.LifetimeKills || next < 1 || next > dead + 1) return false;

@@ -57,6 +57,7 @@ namespace AreArpg.Core
         {
             if (EntryAct != 1) return false;
             EntryAct = 2;
+            if (InCourt) ArchiveCourtVisit();
             InCourt = false;
             CourtTraces = 0;
             KilnState = 0;
@@ -200,7 +201,7 @@ namespace AreArpg.Core
                 "|" + _practice[1].ToString(CultureInfo.InvariantCulture) +
                 "|" + _practice[2].ToString(CultureInfo.InvariantCulture) +
                 "|" + _practice[3].ToString(CultureInfo.InvariantCulture) +
-                "|" + Social.Token() + (EntryAct > 0 ? "|" + ItemToken() + "|" + (HungerStage > 0 ? HungerToken() : "1," + EntryAct.ToString(CultureInfo.InvariantCulture) + (InCourt ? CourtToken() : "")) :
+                "|" + Social.Token() + (EntryAct > 0 ? "|" + ItemToken() + "|" + (HungerStage > 0 ? HungerToken() : "1," + EntryAct.ToString(CultureInfo.InvariantCulture) + (InCourt && EntryAct == 1 ? CourtToken() : "")) :
                     (_items.Count == 0 ? "" : "|" + ItemToken())) +
                 (Road.Started || Investigation.Active ? "|" + Road.Token() + "|" + Social.RoadSocialToken() : "") +
                 (Investigation.Active ? "|" + Investigation.Token() : "") + (Rattler.Active ? "|" + Rattler.Token() : Dungeon.Active ? "|-" : "") + (Dungeon.Active ? "|" + Dungeon.Token() : Woodland.Active ? "|-" : "") + (Woodland.Active ? "|" + Woodland.Token() : "");
@@ -217,7 +218,7 @@ namespace AreArpg.Core
         public ulong StableHash { get { return HashText(WeaponMasteryPayload()); } }
         /// <summary>Write the legacy chain, wrapped in the AC22 section container only when a section exists.</summary>
         public string SaveString() { CaptureBorderland?.Invoke(); return WrapBorderland(BaseSaveString()); }
-        private string BaseSaveString() { SyncRegionSection(); SyncContentSection(); SyncCraftSection(); SyncCompanionRecoverySection(); SyncVillageSection(); SyncHousesSection(); SyncEconomySection(); SyncArmorSection(); SyncCombatSection(); SyncHealingSection(); SyncSuppliesSection(); SyncResourceLandSection(); SyncJewelrySection(); return SectionContainer(WeaponMasteryPayload() + "|" + StableHash.ToString("X16", CultureInfo.InvariantCulture)); }
+        private string BaseSaveString() { SyncRegionSection(); SyncContentSection(); SyncCraftSection(); SyncCompanionRecoverySection(); SyncVillageSection(); SyncHousesSection(); SyncEconomySection(); SyncArmorSection(); SyncCombatSection(); SyncHealingSection(); SyncSuppliesSection(); SyncResourceLandSection(); SyncJewelrySection(); SyncCourtVisit(); return SectionContainer(WeaponMasteryPayload() + "|" + StableHash.ToString("X16", CultureInfo.InvariantCulture)); }
 
         private static bool CanonicalNonNegative(string text, out BigInteger value)
         {
