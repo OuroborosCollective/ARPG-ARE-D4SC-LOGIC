@@ -180,11 +180,33 @@ namespace AreArpg.Core
 
         public bool TryEquipWeapon(BigInteger ordinal)
         {
+            if(GameOver)return false;
             if(ordinal>0&&(Progression.Companion.WeaponOrdinal==ordinal||Progression.Companion.ShieldOrdinal==ordinal))return false;
-            if(GameOver||!Progression.Equipment.Equip(Progression,ordinal))return false;
+            var equipment=Progression.Equipment;
+            var item=equipment.ForItem(Progression.Items.FirstOrDefault(i=>i.KillOrdinal==ordinal));
+            if(item==null)return false;
+            bool shield=item.Definition.Family==WeaponFamily.Shield;
+            if(!KeepsWildwoodStrikeValid(shield?equipment.Weapon:item,shield?item:equipment.Shield)||
+                !equipment.Equip(Progression,ordinal))return false;
             SaveRoadPlayer();SaveInvestigationPlayer();SaveWoodlandPlayer();return true;
         }
-        public bool TryUnequipWeapon(bool shield=false) => !GameOver&&Progression.Equipment.Unequip(shield);
+        public bool TryUnequipWeapon(bool shield=false)
+        {
+            if(GameOver)return false;
+            var equipment=Progression.Equipment;
+            return KeepsWildwoodStrikeValid(shield?equipment.Weapon:null,shield?null:equipment.Shield)&&equipment.Unequip(shield);
+        }
+
+        private bool KeepsWildwoodStrikeValid(WeaponItem weapon,WeaponItem shield)
+        {
+            var fight=Progression.WildwoodFight;
+            if(fight==null||fight.Action!=1)return true;
+            // Project the whole pair before Equip/Unequip can clear ordinary or regional slots. Wildwood derives
+            // its committed duration from the equipped weapon and all Haste; the current recovery tick must remain valid.
+            int haste=Progression.GearBonus(WeaponAffix.Haste)-Progression.Equipment.Bonus(WeaponAffix.Haste)+
+                (weapon?.Bonus(WeaponAffix.Haste)??0)+(shield?.Bonus(WeaponAffix.Haste)??0);
+            return fight.ActionAge<CombatV2Rules.Primary(weapon?.Definition,haste).Total;
+        }
         public long AttackRange(int slot) => slot<=1&&Progression.Equipment.Weapon!=null?Math.Max(slot==0?0:SkillCatalog.Get(slot).RangeMm,Progression.Equipment.Weapon.Definition.RangeMm):SkillCatalog.Get(slot).RangeMm;
         public int AttackCooldown(int slot)
         {

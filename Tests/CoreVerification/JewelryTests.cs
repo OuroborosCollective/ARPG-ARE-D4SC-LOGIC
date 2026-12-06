@@ -46,6 +46,7 @@ internal static class JewelryTests
 
         WorldIdentity(require);
         HastenedFightCheckpoint(require);
+        WeaponChangesKeepHastenedFightCheckpoint(require);
     }
 
     private static void WorldIdentity(Action<bool, string> require)
@@ -165,5 +166,101 @@ internal static class JewelryTests
         fight.Action = fight.ActionAge = 0;
         require(p.ToggleJewelry(6) && p.EquippedRing?.Ordinal == 6 && CharacterProgression.TryLoad(p.SaveString(), out _),
             "jewelry-refused-swap-can-retry-after-the-action-finishes");
+    }
+
+    private static ArenaSimulation WeaponSwapFixture(Action<bool, string> require)
+    {
+        // Public persistence fixture: verified generated receipts and the existing route contract, no private layout.
+        var p = CharacterProgression.CreateEntryProfile();
+        require(p.EnterVillage() && p.UseCombatV2(), "jewelry-weapon-swap-fixture-enters-village-combat-v2");
+        p.Equipment.Enable(p); p.EnableJewelryDrops();
+        var fast = LootCatalog.Version1.Generate(0x219B0UL, 1, 1, 1, 0, 1);
+        var slow = LootCatalog.Version1.Generate(8, 1, 1, 1, 0, 2);
+        p.RecordKill(); require(p.CollectItem(fast), "jewelry-weapon-swap-fixture-owns-fast-axe");
+        p.RecordKill(); require(p.CollectItem(slow) && p.Equipment.Equip(p, 2) &&
+            p.Equipment.Weapon.Definition.TwoHanded && p.Equipment.Bonus(WeaponAffix.Haste) == 0 &&
+            p.Equipment.ForItem(fast).Bonus(WeaponAffix.Haste) == 1500, "jewelry-weapon-swap-fixture-owns-real-slow-and-fast-axes");
+        while (p.LootOrdinal < 6) p.RecordKill();
+        require(p.AwardJewelry(73) && p.ToggleJewelry(6) && p.EquippedRing.BonusBp == 185,
+            "jewelry-weapon-swap-fixture-equips-real-haste-ring");
+        var world = new ArenaSimulation(0x2687, p);
+        var guard = ResourceLandExpedition.Watch[0];
+        p.ResourceLandRoute = new ResourceLandRouteState(false, guard.HomeX + 1000, guard.HomeZ, 0x2687, 69, 20000, 0);
+        p.WildwoodFight = new WildwoodFightState(CombatRules.MaximumHealth(p), 0x57494C44UL)
+        { Active = 0, X = guard.HomeX, Z = guard.HomeZ, Action = 1, ActionAge = 11 };
+        require(ResourceLandExpedition.HeroStrike(p).Total == 12 && CharacterProgression.TryLoad(p.SaveString(), out _),
+            "jewelry-weapon-swap-fixture-last-recovery-tick-is-valid");
+        return world;
+    }
+
+    private static void RequireAtomicWeaponChangeRejection(ArenaSimulation world, Func<bool> change,
+        Action<bool, string> require, string name)
+    {
+        var p = world.Progression;
+        string equipment = p.Equipment.Token(), save = p.SaveString();
+        var weapon = p.Equipment.Weapon; var shield = p.Equipment.Shield;
+        ulong hash = world.ComputeWorldHash();
+        require(!change(), name + "-rejected");
+        require(p.Equipment.Weapon == weapon && p.Equipment.Shield == shield && p.Equipment.Token() == equipment,
+            name + "-keeps-all-equipment-slots");
+        require(p.SaveString() == save && world.ComputeWorldHash() == hash, name + "-keeps-save-and-world-hash");
+        require(CharacterProgression.TryLoad(p.SaveString(), out _), name + "-keeps-loadable-checkpoint");
+    }
+
+    private static void WeaponChangesKeepHastenedFightCheckpoint(Action<bool, string> require)
+    {
+        var equip = WeaponSwapFixture(require);
+        RequireAtomicWeaponChangeRejection(equip, () => equip.TryEquipWeapon(1), require, "jewelry-live-strike-faster-weapon");
+        equip.Progression.WildwoodFight.Action = equip.Progression.WildwoodFight.ActionAge = 0;
+        require(equip.TryEquipWeapon(2) && equip.TryEquipWeapon(1) && equip.Progression.Equipment.Weapon.Ordinal == 1 &&
+            ResourceLandExpedition.HeroStrike(equip.Progression).Total == 11 && CharacterProgression.TryLoad(equip.Progression.SaveString(), out _),
+            "jewelry-idle-faster-weapon-change-is-allowed");
+        equip.Progression.WildwoodFight.Action = equip.Progression.WildwoodFight.ActionAge = 1;
+        require(equip.TryEquipWeapon(2) && equip.TryEquipWeapon(1) && CharacterProgression.TryLoad(equip.Progression.SaveString(), out _),
+            "jewelry-early-action-weapon-change-remains-allowed");
+
+        var unequip = WeaponSwapFixture(require);
+        RequireAtomicWeaponChangeRejection(unequip, () => unequip.TryUnequipWeapon(), require, "jewelry-live-strike-weapon-removal");
+        unequip.Progression.WildwoodFight.Action = unequip.Progression.WildwoodFight.ActionAge = 0;
+        require(unequip.TryEquipWeapon(2) && unequip.TryUnequipWeapon() && unequip.Progression.Equipment.Weapon == null &&
+            ResourceLandExpedition.HeroStrike(unequip.Progression).Total == 6 && CharacterProgression.TryLoad(unequip.Progression.SaveString(), out _),
+            "jewelry-idle-weapon-removal-is-allowed");
+
+        var shield = ShieldSwapFixture(require);
+        RequireAtomicWeaponChangeRejection(shield, () => shield.TryEquipWeapon(2), require, "jewelry-live-strike-faster-shield");
+        var p = shield.Progression;
+        p.WildwoodFight.Action = p.WildwoodFight.ActionAge = 0;
+        require(shield.TryEquipWeapon(2) && p.Equipment.Weapon.Ordinal == 1 && p.Equipment.Shield.Ordinal == 2 &&
+            ResourceLandExpedition.HeroStrike(p).Total == 7 && CharacterProgression.TryLoad(p.SaveString(), out _),
+            "jewelry-idle-haste-shield-change-is-allowed");
+        p.WildwoodFight.Action = 1; p.WildwoodFight.ActionAge = 6;
+        require(shield.TryUnequipWeapon(true) && p.Equipment.Weapon.Ordinal == 1 && p.Equipment.Shield == null &&
+            ResourceLandExpedition.HeroStrike(p).Total == 8 && CharacterProgression.TryLoad(p.SaveString(), out _),
+            "jewelry-live-strike-shield-removal-that-lengthens-recovery-is-allowed");
+    }
+
+    private static ArenaSimulation ShieldSwapFixture(Action<bool, string> require)
+    {
+        var p = CharacterProgression.CreateEntryProfile();
+        require(p.EnterVillage() && p.UseCombatV2(), "jewelry-shield-swap-fixture-enters-village-combat-v2");
+        p.Equipment.Enable(p); p.EnableJewelryDrops();
+        var weapon = LootCatalog.Version1.Generate(7, 1, 1, 1, 0, 1);
+        var shield = LootCatalog.Version1.Generate(34019, 1, 1, 1, 0, 2);
+        p.RecordKill(); require(p.CollectItem(weapon) && p.Equipment.Equip(p, 1) &&
+            !p.Equipment.Weapon.Definition.TwoHanded && p.Equipment.Weapon.Bonus(WeaponAffix.Haste) == 1196,
+            "jewelry-shield-swap-fixture-owns-one-handed-axe");
+        p.RecordKill(); require(p.CollectItem(shield) && p.Equipment.ForItem(shield).Definition.Family == WeaponFamily.Shield &&
+            p.Equipment.ForItem(shield).Bonus(WeaponAffix.Haste) == 1500, "jewelry-shield-swap-fixture-owns-real-haste-shield");
+        while (p.LootOrdinal < 6) p.RecordKill();
+        require(p.AwardJewelry(73) && p.ToggleJewelry(6) && p.EquippedRing.BonusBp == 185,
+            "jewelry-shield-swap-fixture-equips-real-haste-ring");
+        var world = new ArenaSimulation(0x2687, p);
+        var guard = ResourceLandExpedition.Watch[0];
+        p.ResourceLandRoute = new ResourceLandRouteState(false, guard.HomeX + 1000, guard.HomeZ, 0x2687, 69, 20000, 0);
+        p.WildwoodFight = new WildwoodFightState(CombatRules.MaximumHealth(p), 0x57494C44UL)
+        { Active = 0, X = guard.HomeX, Z = guard.HomeZ, Action = 1, ActionAge = 7 };
+        require(ResourceLandExpedition.HeroStrike(p).Total == 8 && CharacterProgression.TryLoad(p.SaveString(), out _),
+            "jewelry-shield-swap-fixture-last-recovery-tick-is-valid");
+        return world;
     }
 }
