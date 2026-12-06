@@ -287,8 +287,8 @@ namespace AreArpg.Core
             x = z = 0;
             if (GameOver || InJourney || !RegionalRelics.Valid(id) || Progression.Equipment.OwnsRegionalRelic(id)) return false;
             var source = RegionalRelics.Get(id);
-            if (source.Granted || source.Act != Progression.EntryAct || !source.HistoricalSource(Progression)) return false;
             if ((source.Required == RegionalRelics.Unlock.Kiln) != InKilnYard) return false; // the yard's finds lie only there
+            if (source.Granted || (!InKilnYard && source.Act != Progression.EntryAct) || !source.HistoricalSource(Progression)) return false;
             if (source.Required == RegionalRelics.Unlock.Loot) return false; // found under loot, never lying in the world
             if (id == RegionalRelic.Grubenlicht)
             {

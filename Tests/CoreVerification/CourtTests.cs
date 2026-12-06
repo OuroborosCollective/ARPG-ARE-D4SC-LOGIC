@@ -15,6 +15,8 @@ internal static class CourtTests
     public static void Run(Action<bool, string> check)
     {
         LayoutIsSoundAndConnected(check);
+        ReturningCourtKeepsVillageBoundaries(check);
+        ReturningKilnKeepsUnclaimedFinds(check);
         ReturningAschbeterUsesOrdinaryLoot(check);
         var crypt = ClearedCrypt(91);
         check(crypt.TryTraversePassage() == null, "court-crypt-passage-only-at-the-exit-arch");
@@ -126,6 +128,123 @@ internal static class CourtTests
             settled.SaveString() == village.Progression.SaveString(), "court-village-save-roundtrips");
         // The legacy advance used by older checks still goes straight on; the real passage never skips the court.
         check(ClearedCrypt(92).TryAdvanceCrypt()?.IsVillage == true, "court-legacy-advance-unchanged");
+    }
+
+    internal static void ReturningCourtKeepsVillageBoundaries(Action<bool, string> check)
+    {
+        var court = RevisitedCourt();
+        check(court.InCourt && !court.IsVillage && court.Progression.EntryAct == 2,
+            "court-revisit-keeps-the-court-location-in-act-two");
+        check(WalkTo(court, 10900, 14900, 2400, 350), "court-village-door-coordinate-reachable-on-foot");
+        RejectVillageDoor(court, "court", check);
+
+        var sideGate = RevisitedCourt();
+        check(WalkTo(sideGate, KilnYardTests.SideGateStand[0], KilnYardTests.SideGateStand[1], 2400, 800),
+            "court-revisit-kiln-side-gate-reachable-on-foot");
+        var kiln = sideGate.TryTraversePassage();
+        check(kiln != null && kiln.InKilnYard && !kiln.IsVillage && kiln.Progression.EntryAct == 2,
+            "court-revisit-enters-kiln-in-act-two");
+        VillagePlaceTests.Walk(kiln, 10900, 14900);
+        RejectVillageDoor(kiln, "kiln", check);
+
+        var wildwoodOverlap = RevisitedCourt();
+        // A real free court cell also lies in the village's Wildwood doormat. Its coordinates alone cannot own a passage.
+        long targetX = 0, targetZ = 0;
+        bool found = false;
+        for (long x = 17500; x <= 22500 && !found; x += 250)
+            for (long z = -2500; z <= 2500 && !found; z += 250)
+                if (CourtLayout.CanStand(x, z) && ResourceLandExpedition.ValidVillageAnchor(x, z) &&
+                    RouteFor(wildwoodOverlap, x, z).Length > 0)
+                { targetX = x; targetZ = z; found = true; }
+        check(found && WalkTo(wildwoodOverlap, targetX, targetZ, 2400, 200) &&
+            ResourceLandExpedition.ValidVillageAnchor(wildwoodOverlap.PlayerXmm, wildwoodOverlap.PlayerZmm),
+            "court-wildwood-doormat-coordinate-reachable-on-foot");
+        string before = wildwoodOverlap.Progression.SaveString();
+        ulong hash = wildwoodOverlap.ComputeWorldHash();
+        check(!ResourceLandExpedition.CanDepart(wildwoodOverlap), "court-cannot-depart-on-the-village-wildwood-route");
+        check(wildwoodOverlap.Progression.SaveString() == before && wildwoodOverlap.ComputeWorldHash() == hash &&
+            CharacterProgression.TryLoad(before, out var loaded) && loaded.InCourt,
+            "court-rejected-village-route-keeps-a-readable-unchanged-save");
+
+        // Positive control: the same route remains available from its actual village owner, without private map bytes.
+        var village = LegacyVillageWithSmithy();
+        village.SetMoveInput(10000, 0);
+        for (int tick = 0; tick < 52 && village.PlayerXmm < 19500; tick++) village.Step();
+        village.SetMoveInput(0, 10000);
+        for (int tick = 0; tick < 52 && village.PlayerZmm < -350; tick++) village.Step();
+        village.SetMoveInput(0, 0);
+        check(village.IsVillage && ResourceLandExpedition.CanDepart(village),
+            "court-boundary-guard-keeps-the-real-village-wildwood-departure");
+    }
+
+    internal static void ReturningKilnKeepsUnclaimedFinds(Action<bool, string> check)
+    {
+        var court = RevisitedCourt();
+        check(!court.TryGetRegionalRelicSource(RegionalRelic.B_Brennerspeer, out _, out _) &&
+            !court.TryGetRegionalRelicSource(RegionalRelic.B_Scherbenhellebarde, out _, out _),
+            "court-revisit-does-not-expose-kiln-finds-in-the-court");
+        check(WalkTo(court, KilnYardTests.SideGateStand[0], KilnYardTests.SideGateStand[1], 2400, 800),
+            "kiln-revisit-unclaimed-finds-gate-reached");
+        var kiln = court.TryTraversePassage();
+        check(kiln != null && kiln.InKilnYard && kiln.Progression.EntryAct == 2, "kiln-revisit-unclaimed-finds-yard-entered");
+        var finds = new[] {
+            (Id: RegionalRelic.B_Brennerspeer, X: KilnYard.SpearXmm, Z: KilnYard.SpearZmm),
+            (Id: RegionalRelic.B_Scherbenhellebarde, X: KilnYard.HalberdXmm, Z: KilnYard.HalberdZmm)
+        };
+        foreach (var find in finds)
+        {
+            check(kiln.TryGetRegionalRelicSource(find.Id, out long x, out long z) && x == find.X && z == find.Z,
+                "kiln-revisit-unclaimed-source-visible-" + find.Id);
+            check(KilnYardTests.WalkTo(kiln, find.X, find.Z, 900, 400), "kiln-revisit-unclaimed-source-reachable-" + find.Id);
+            check(kiln.ClaimWorldRelic(find.Id).Accepted && kiln.Progression.Equipment.OwnsRegionalRelic(find.Id),
+                "kiln-revisit-unclaimed-find-collected-" + find.Id);
+            check(!kiln.ClaimWorldRelic(find.Id).Accepted && !kiln.TryGetRegionalRelicSource(find.Id, out _, out _),
+                "kiln-revisit-find-cannot-be-collected-twice-" + find.Id);
+        }
+        string save = kiln.Progression.SaveString();
+        var reloaded = LoadOrThrow(save);
+        check(reloaded.SaveString() == save && reloaded.InKilnYard &&
+            finds.All(find => reloaded.Equipment.OwnsRegionalRelic(find.Id)), "kiln-revisit-find-ownership-roundtrips");
+        var resumed = new ArenaSimulation(33, reloaded, BigInteger.One, LootCatalog.Version2);
+        check(finds.All(find => !resumed.TryGetRegionalRelicSource(find.Id, out _, out _) &&
+            !resumed.ClaimWorldRelic(find.Id).Accepted), "kiln-revisit-reload-does-not-respawn-collected-finds");
+    }
+
+    private static void RejectVillageDoor(ArenaSimulation world, string area, Action<bool, string> check)
+    {
+        world.SetMoveInput(0, -10000); world.Step();
+        check(!world.GameOver && world.CanStand(world.PlayerXmm, world.PlayerZmm) &&
+            VillagePlaceLayout.DoorAt(world.PlayerXmm, world.PlayerZmm) == VillagePlace.Smithy,
+            area + "-revisit-walks-onto-overlapping-smithy-doormat");
+        string save = world.Progression.SaveString();
+        ulong hash = world.ComputeWorldHash();
+        long x = world.PlayerXmm, z = world.PlayerZmm;
+        check(world.DoorInReach == VillagePlace.None && world.WalkingIntoHouse == VillagePlace.None,
+            area + "-revisit-does-not-expose-a-village-door");
+        check(!world.TryEnterPlace() && world.PlayerXmm == x && world.PlayerZmm == z &&
+            world.InsidePlace == VillagePlace.None && world.CanStand(world.PlayerXmm, world.PlayerZmm),
+            area + "-revisit-cannot-teleport-into-a-village-room");
+        check(!world.TryLeavePlace() && world.Progression.SaveString() == save && world.ComputeWorldHash() == hash,
+            area + "-revisit-rejected-room-transition-is-atomic");
+    }
+
+    private static ArenaSimulation LegacyVillageWithSmithy()
+    {
+        // Explicit setup fixture: house construction is covered by VillageBuildingSiteTests; all movement below is Core Step.
+        var progress = CharacterProgression.CreateEntryProfile();
+        if (!progress.EnterVillage()) throw new InvalidOperationException("Legacy village fixture unavailable");
+        progress.UseCombatV2();
+        progress.Houses.Complete(VillagePlace.Smithy);
+        return new ArenaSimulation(33, LoadOrThrow(progress.SaveString()), BigInteger.One, LootCatalog.Version2);
+    }
+
+    private static ArenaSimulation RevisitedCourt()
+    {
+        var village = LegacyVillageWithSmithy();
+        HunterEncounterTests.Move(village, 0, -24000);
+        var court = village.TryTraversePassage();
+        if (court == null || !court.InCourt) throw new InvalidOperationException("Village court passage unavailable");
+        return court;
     }
 
     private static void ReturningAschbeterUsesOrdinaryLoot(Action<bool, string> check)
