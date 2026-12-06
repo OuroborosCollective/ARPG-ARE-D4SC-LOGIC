@@ -20,12 +20,12 @@
     "scope_note": "The attached archive predates PR33; the later delta is verified from Git source objects."
   },
   "initial_transfer_commit": "096316d8c3e063b437cae4d944d14be7b281a386",
-  "tested_code_commit": "96c6311c3de4ea418af5996563449412a1dbb2f0",
-  "tested_code_tree": "c474e865c096239554e72e18729f6b8e6ed83c42",
+  "tested_code_commit": "7a1466dc35e1019f8da8544fbe2855bacde377ba",
+  "tested_code_tree": "6837e2d6d844e636b53fd98348ee8c1e6432b991",
   "source_changed_files": 45,
   "transferred_code_test_data_files": 43,
   "source_exact_files": 34,
-  "repaired_files": 14,
+  "repaired_files": 15,
   "documentation_handling": {
     "preserved_target_history": [
       "Memory.md",
@@ -253,6 +253,17 @@
       "disposition": "repaired"
     },
     {
+      "path": "Assets/Scripts/Core/NpcForgeCompanionEquipment.cs",
+      "roles": [
+        "core"
+      ],
+      "change_origin": "integration_repair",
+      "source_blob": "8b0d786be10acb89b835b6f4ede17a71a7c2b8d9",
+      "source_sha256": "9d8292deab22b84aff0d23aa15e5a74868692203f408ce06975f0ae5cea48786",
+      "integrated_sha256": "3659456d855e313307780aed09a07ffdaffbf9a918e7d8ff11806a2d66ebb5fb",
+      "disposition": "repaired"
+    },
+    {
       "path": "Assets/Scripts/Core/NpcForgeVillageCheckpoint.cs",
       "roles": [
         "core",
@@ -283,7 +294,7 @@
       "change_origin": "integration_repair",
       "source_blob": "cd61c550a4833dcf179d113ed16fd69f742b8ad1",
       "source_sha256": "cb460edf841084999f65f90ad860800e74537c6044eb546d9c6ba3696efaf8f1",
-      "integrated_sha256": "2217f996c470f82d61f0816ef6ac0abe9e0a3857433d3d954d3435d43d800f1d",
+      "integrated_sha256": "9c027e8cbddd3339a317ed2e98fa5920bc758f735fe4acad78fa02d5afb5f4f0",
       "disposition": "repaired"
     },
     {
@@ -548,7 +559,7 @@
       "change_origin": "source_delta",
       "source_blob": "19eefdb1582a6d2741a608f349207e1f79c792f1",
       "source_sha256": "a68814ca2be3df5cfcb84f3f8d9b2518139c506106c2c90076b7807409fec263",
-      "integrated_sha256": "ebd383e0b254721fe65125ee5a562cb12a6a7beb6b23334c1681f19101b77298",
+      "integrated_sha256": "99a32fd3a375257c647c0ef433cec0f5ad452a44c15841a5038e63eaafc55e70",
       "disposition": "repaired"
     },
     {
@@ -595,8 +606,8 @@
     "sdlc_run_completed": false
   },
   "published_transfer_commit": "e061d2776ee1e1b999ff984bd5630fe8d05363fc",
-  "published_code_commit": "c6fcbcf8b8f9aa47ee97334ace17c47c98a0dee8",
-  "published_code_tree": "c474e865c096239554e72e18729f6b8e6ed83c42",
+  "published_code_commit": "6c194106ac56bc9d417115bd023989020f4bd46c",
+  "published_code_tree": "6837e2d6d844e636b53fd98348ee8c1e6432b991",
   "source_prs": [
     {
       "number": 32,
@@ -609,10 +620,11 @@
       "merge": "6ce989caea52938e4d798a16f5e5293780e26b73"
     }
   ],
-  "integration_changed_code_test_data_files": 49,
+  "integration_changed_code_test_data_files": 50,
   "integration_added_files": 1,
   "additional_repair_files": [
     "Assets/Scripts/Core/NpcForgeCompanion.cs",
+    "Assets/Scripts/Core/NpcForgeCompanionEquipment.cs",
     "Assets/Scripts/Core/RegionalRelics.cs",
     "Assets/Scripts/Core/ResourceLandExpedition.cs",
     "Assets/Scripts/Core/VillagePlaces.cs",
