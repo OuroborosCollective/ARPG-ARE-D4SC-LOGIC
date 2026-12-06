@@ -1,0 +1,299 @@
+{
+  "schemaVersion": "ashen.workspace-integration-readback.v1",
+  "observedDate": "2026-12-06",
+  "scope": "Published CodeRabbit task inclusion and documentation-only consolidation record",
+  "task": {
+    "url": "https://app.coderabbit.ai/code/tasks/5847cec3-2172-4720-b53e-03521c15c4c6?source=coding_agent_task_list",
+    "repository": "Ouroboros-Collective/Nocode-gitrepo-Studio",
+    "branch": "coderabbit/resume-totenhain-editor-pr/5847cec3",
+    "baseSha": "e5fa7dc1aa22cb85f8a369a9f4c1427954774b68",
+    "headSha": "be55171ff97f4a3f3740582adc8ea1c0c13f5581",
+    "commitShas": [
+      "e620d9f993d61e95f79a81d6af61d3ae5f300de5",
+      "be55171ff97f4a3f3740582adc8ea1c0c13f5581"
+    ],
+    "authenticatedUiInspected": false,
+    "unpublishedTaskChanges": "UNKNOWN"
+  },
+  "source": {
+    "mainSha": "6ce989caea52938e4d798a16f5e5293780e26b73",
+    "pullRequests": [
+      {
+        "number": 32,
+        "url": "https://github.com/Ouroboros-Collective/Nocode-gitrepo-Studio/pull/32",
+        "mergeSha": "7cd40192cdded9ecc03273a1d0fea9fc82af2bde"
+      },
+      {
+        "number": 33,
+        "url": "https://github.com/Ouroboros-Collective/Nocode-gitrepo-Studio/pull/33",
+        "mergeSha": "6ce989caea52938e4d798a16f5e5293780e26b73"
+      }
+    ],
+    "originalTaskIsAncestor": true
+  },
+  "target": {
+    "repository": "OuroborosCollective/ARPG-ARE-D4SC-LOGIC",
+    "branch": "main",
+    "headSha": "9ef9b1d2801cf607c47612430425dc8c06a6fdf8",
+    "integrationPullRequest": 243,
+    "integrationPullRequestUrl": "https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/pull/243",
+    "publishedTaskImplementationIncluded": true,
+    "sourceTaskCommitIsAncestorOfTarget": false
+  },
+  "archive": {
+    "sha256": "5c687c879a66dbab4c0d7248c6ca70ff41b56d638ec4e3034bbdb203f086933e",
+    "bytes": 134635139,
+    "zipComment": "6ce989caea52938e4d798a16f5e5293780e26b73",
+    "fileCount": 2939,
+    "verifiedAgainstFetchedGitTree": true,
+    "verificationMethod": "SHA-1 Git blob identity computed from every ZIP member and matched to git ls-tree at the pinned source commit; no missing source path.",
+    "matchingSourceFiles": 2939,
+    "sourceMismatches": [],
+    "sourceFilesAbsent": [],
+    "absoluteOrParentTraversalPaths": [],
+    "comparisonToTarget": {
+      "targetSha": "9ef9b1d2801cf607c47612430425dc8c06a6fdf8",
+      "byteIdenticalFiles": 2922,
+      "differentFiles": [
+        {
+          "path": "Assets/Scripts/Core/ArpgSimulation.cs",
+          "archive_sha256": "00d43eba4567e39e36f345695eb69f2ae1638768d15b8c16bf11db3d2328d970",
+          "main_sha256": "b0f10e3989c99c91079e0014ce8616e0da22af0d15f04547c20c499a84188e16"
+        },
+        {
+          "path": "Assets/Scripts/Core/JewelryLoot.cs",
+          "archive_sha256": "53d88bbd0277b562180b5f19deb8295c5a39ec262922112e33cfac575cc81519",
+          "main_sha256": "43a6a6ae83f1e812a3692bd0cf6f36fe210b86ab0122c2c21259c22d02c7e035"
+        },
+        {
+          "path": "Assets/Scripts/Core/NpcForgeCompanion.cs",
+          "archive_sha256": "2f9628ae9e790abe9e8927100486176810ef8d76c3ebfc118d348155390f7ea5",
+          "main_sha256": "caf806a4bcd0538f9f5662d09593741e4b377015aae81608af071a3101802b14"
+        },
+        {
+          "path": "Assets/Scripts/Core/NpcForgeCompanionEquipment.cs",
+          "archive_sha256": "9d8292deab22b84aff0d23aa15e5a74868692203f408ce06975f0ae5cea48786",
+          "main_sha256": "3659456d855e313307780aed09a07ffdaffbf9a918e7d8ff11806a2d66ebb5fb"
+        },
+        {
+          "path": "Assets/Scripts/Core/RegionalRelics.cs",
+          "archive_sha256": "cb460edf841084999f65f90ad860800e74537c6044eb546d9c6ba3696efaf8f1",
+          "main_sha256": "9c027e8cbddd3339a317ed2e98fa5920bc758f735fe4acad78fa02d5afb5f4f0"
+        },
+        {
+          "path": "Assets/Scripts/Core/ResourceLandExpedition.cs",
+          "archive_sha256": "8f1e8c33c571cc81cfce03bd2b60bf3b89e3bf2a10596fd008de42785bbe8c02",
+          "main_sha256": "3aa80abf1d993b2164d2a43b850e3d2fb556ff68fdd4b11429e85a5562fef8e7"
+        },
+        {
+          "path": "Assets/Scripts/Core/SaveSections.cs",
+          "archive_sha256": "ceadc7dad95270bbfdf22d500e067a7ee13ac2db7531236f4c551a78915b72bd",
+          "main_sha256": "ba89608c690daaf42d14a8d5c6d863df648fa16a932157009ea7ac493dbabe8f"
+        },
+        {
+          "path": "Assets/Scripts/Core/VillagePlaces.cs",
+          "archive_sha256": "9d6d2e30cdb793e170cf157e9316b82692ac55080c4d62a23783eef2f2a1b422",
+          "main_sha256": "fea60f5d3895e38adf3169c145308a6aad71ab2036fbc718f5c96768fe46d640"
+        },
+        {
+          "path": "Assets/Scripts/Core/WeaponEquipment.cs",
+          "archive_sha256": "481dfa2f441e1ada0cec15dfdd3b8aee4f7b1f9644ef32075e357496b80fe793",
+          "main_sha256": "0d3f4ea77a62ea5958ba1999819cde3235e8c072ecfe612fcce71244d2144203"
+        },
+        {
+          "path": "Assets/Scripts/Core/WoodlandJourney.cs",
+          "archive_sha256": "0454de2f0a34eddf29e8112119b4f5dab1e1bb7f01322e257ecb7961b969e248",
+          "main_sha256": "aad975abc23c137c595858f2749b8c332326d9fb3f0e7ca671acf6414e7a5d76"
+        },
+        {
+          "path": "Assets/Scripts/Runtime/ResourceLandPresentation.cs",
+          "archive_sha256": "42eb9fbc645e9e0bc288134d91537ca7dc4bc43caf69e11cb372e9ac81fdaf54",
+          "main_sha256": "72eeadf59aa594a589e5c6fba9e18abf0dec37be3d4f70e5989193d60b3c0ae1"
+        },
+        {
+          "path": "Memory.md",
+          "archive_sha256": "bb960aaf5c0b4a3776438e4d0c9ba07ddcbe2458c453b278ab1fd8642431421d",
+          "main_sha256": "7af5cd197e23308b06a8ed04b7be405e442a35b2945af73da9f4690880c0dc90"
+        },
+        {
+          "path": "Tests/CoreVerification/CourtTests.cs",
+          "archive_sha256": "4290483b561294cd1ff61cf48753f37ba8f15506a41fea95908092bfa0ff9507",
+          "main_sha256": "76135426ea24f404289de7d23aba1c14510d244029ac6c19cb352cb11baa3b71"
+        },
+        {
+          "path": "Tests/CoreVerification/JewelryTests.cs",
+          "archive_sha256": "a68814ca2be3df5cfcb84f3f8d9b2518139c506106c2c90076b7807409fec263",
+          "main_sha256": "99a32fd3a375257c647c0ef433cec0f5ad452a44c15841a5038e63eaafc55e70"
+        },
+        {
+          "path": "Tests/CoreVerification/KilnYardTests.cs",
+          "archive_sha256": "ad7880fdb4a6c4f6736016c64a96a2bfa706c92eba54cfc4154d2ba6d69242bd",
+          "main_sha256": "96f297acf43a893cee2264d617ed45278fcd6fb0248279febe5e2c9ee8a7894e"
+        },
+        {
+          "path": "Tests/CoreVerification/Program.cs",
+          "archive_sha256": "bf9dfea3a0d3ac73a7a02f131191112fe8c4132829339b4998babdb6c20007a5",
+          "main_sha256": "e2468f781e304c7278563ca891d8bf9e89a364c49b4e846710625477020bd0cb"
+        },
+        {
+          "path": "docs/evidence/quality-sky-20261116/logbook-handoff.md",
+          "archive_sha256": "5c2be07e44d17a73da4d77da8f6f2a883c101f27b5cca7869fab5898af26b15d",
+          "main_sha256": "b5082d9ba697023e44417da510fe87a6d0e4f522b6426a023156765bdffb28ac"
+        }
+      ],
+      "archiveOnlyFiles": [],
+      "targetOnlyFiles": [
+        "Tests/CoreVerification/CourtCompanionTests.cs",
+        "docs/evidence/nocode-sync-20261206/acceptance.md",
+        "docs/evidence/nocode-sync-20261206/transfer-manifest.json"
+      ]
+    }
+  },
+  "primaryEditor": {
+    "label": "Palisade primary Unity workspace",
+    "headSha": "a029b0b2fe9a5f11ca2d2bd4a3f6b644f5b52fc6",
+    "branch": "local/haupteditor-horizonte-schmiede-20261126",
+    "unityVersion": "6000.6.8f1",
+    "trackedLocalChangesPresent": true,
+    "processProjectPathMatchesObservedWorkspace": true,
+    "wholeWorkspaceEqualsTargetMain": false,
+    "taskFiles": [
+      {
+        "path": "Assets/Editor/Grabhain.cs",
+        "taskSha256": "47ddb2ad51eb223c4c1736701627daf9e383fb4a8933c8eabc343480b5451367",
+        "arpgMainSha256": "47ddb2ad51eb223c4c1736701627daf9e383fb4a8933c8eabc343480b5451367",
+        "byteIdentical": true,
+        "originalInputAliasRetained": null,
+        "primaryEditorSha256": "47ddb2ad51eb223c4c1736701627daf9e383fb4a8933c8eabc343480b5451367",
+        "primaryEditorBytes": 4896,
+        "primaryEditorMatchesMain": true
+      },
+      {
+        "path": "Assets/Editor/OssuaryAuthoring.cs",
+        "taskSha256": "bdda2a618dffe9447044688b6db118f0905e1d17136876b3bb90d92393e5e1a0",
+        "arpgMainSha256": "bdda2a618dffe9447044688b6db118f0905e1d17136876b3bb90d92393e5e1a0",
+        "byteIdentical": true,
+        "originalInputAliasRetained": null,
+        "primaryEditorSha256": "bdda2a618dffe9447044688b6db118f0905e1d17136876b3bb90d92393e5e1a0",
+        "primaryEditorBytes": 11853,
+        "primaryEditorMatchesMain": true
+      },
+      {
+        "path": "Assets/Editor/Threshold.cs",
+        "taskSha256": "02e4990e0eb09bf5a1d812f4d5b87ce8999a496d81a39b370f1144315b3b7e68",
+        "arpgMainSha256": "02e4990e0eb09bf5a1d812f4d5b87ce8999a496d81a39b370f1144315b3b7e68",
+        "byteIdentical": true,
+        "originalInputAliasRetained": null,
+        "primaryEditorSha256": "02e4990e0eb09bf5a1d812f4d5b87ce8999a496d81a39b370f1144315b3b7e68",
+        "primaryEditorBytes": 6307,
+        "primaryEditorMatchesMain": true
+      },
+      {
+        "path": "Assets/Scripts/Runtime/ResourceLandPresentation.cs",
+        "taskSha256": "42eb9fbc645e9e0bc288134d91537ca7dc4bc43caf69e11cb372e9ac81fdaf54",
+        "arpgMainSha256": "72eeadf59aa594a589e5c6fba9e18abf0dec37be3d4f70e5989193d60b3c0ae1",
+        "byteIdentical": false,
+        "originalInputAliasRetained": true,
+        "primaryEditorSha256": "aa65b116fbe2efb7ccec8b23f943579e130745e9cf525c5596ce2efe968c2574",
+        "primaryEditorBytes": 30572,
+        "primaryEditorMatchesMain": false,
+        "primaryEditorOriginalInputAliasPresent": true
+      },
+      {
+        "path": "Assets/Tests/EditMode/AschenwachtCourtArtTests.cs",
+        "taskSha256": "3c5639be2afddb3623368364f18543ef31907de79137f1e7a58fcdded3901588",
+        "arpgMainSha256": "3c5639be2afddb3623368364f18543ef31907de79137f1e7a58fcdded3901588",
+        "byteIdentical": true,
+        "originalInputAliasRetained": null,
+        "primaryEditorSha256": "3c5639be2afddb3623368364f18543ef31907de79137f1e7a58fcdded3901588",
+        "primaryEditorBytes": 8697,
+        "primaryEditorMatchesMain": true
+      },
+      {
+        "path": "Assets/Tests/EditMode/PlayerDeviceTests.cs",
+        "taskSha256": "354c451d5b6abf56972514a63274449b2403fae743c56e80be4d477e0875f465",
+        "arpgMainSha256": "354c451d5b6abf56972514a63274449b2403fae743c56e80be4d477e0875f465",
+        "byteIdentical": true,
+        "originalInputAliasRetained": null,
+        "primaryEditorSha256": "354c451d5b6abf56972514a63274449b2403fae743c56e80be4d477e0875f465",
+        "primaryEditorBytes": 4678,
+        "primaryEditorMatchesMain": true
+      },
+      {
+        "path": "Tools/Art/aschenwacht/totenhain_grabgruppen.csv",
+        "taskSha256": "654a13a12e0a3deebb31d62b29deb5c7308978eef89e649bf08105e68e80d30b",
+        "arpgMainSha256": "654a13a12e0a3deebb31d62b29deb5c7308978eef89e649bf08105e68e80d30b",
+        "byteIdentical": true,
+        "originalInputAliasRetained": null,
+        "primaryEditorSha256": "654a13a12e0a3deebb31d62b29deb5c7308978eef89e649bf08105e68e80d30b",
+        "primaryEditorBytes": 2663,
+        "primaryEditorMatchesMain": true
+      }
+    ],
+    "sourceFilesModifiedInThisRound": false,
+    "artBuildersExecutedInThisRound": false,
+    "editorRestartedInThisRound": false
+  },
+  "ciReadback": {
+    "kind": "Fresh readback of existing completed run",
+    "headSha": "9ef9b1d2801cf607c47612430425dc8c06a6fdf8",
+    "event": "push",
+    "runId": 47638392285,
+    "attempt": 1,
+    "url": "https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/47638392285",
+    "conclusion": "success",
+    "jobs": [
+      {
+        "name": "core",
+        "id": 146046824862,
+        "conclusion": "success"
+      },
+      {
+        "name": "Chromium condition preview at the source head",
+        "id": 146046824657,
+        "conclusion": "success"
+      },
+      {
+        "name": "Neural Hub protocol and read-only advisor contracts",
+        "id": 146046824877,
+        "conclusion": "success"
+      },
+      {
+        "name": "Revision-bound Neural Hub image and offline MCP checks",
+        "id": 146046825219,
+        "conclusion": "success"
+      }
+    ],
+    "passedCoreAssertions": 27816,
+    "preflight": {
+      "total": 73,
+      "passed": 72,
+      "skipped": 1
+    },
+    "directorTestsPassed": 86,
+    "gatewayTestsPassed": 5,
+    "coreSectionsNotExecuted": [
+      "authored mansion route: owner-provisioned RESOURCE_LAND_LAYOUT absent",
+      "authored Wildwood guard fights: private layout absent"
+    ],
+    "preflightSkip": "licensed mansion entrance not provisioned",
+    "nativeUnityWorkflowObservedAtThisSha": false,
+    "newLocalCoreRunInThisRound": false
+  },
+  "directorRevisionCheck": {
+    "tool": "ashen_director_project_status",
+    "expectedSourceSha": "9ef9b1d2801cf607c47612430425dc8c06a6fdf8",
+    "expectedUnitySha": "a029b0b2fe9a5f11ca2d2bd4a3f6b644f5b52fc6",
+    "result": "BLOCKED",
+    "blocker": "ASHEN_REVISION_MISMATCH",
+    "mutationPerformed": false
+  },
+  "boundaries": {
+    "sourceInclusionVerified": true,
+    "fullPrimaryEditorMergePerformed": false,
+    "nativeUnityRunPerformed": false,
+    "androidOrWindowsBuildPerformed": false,
+    "deviceTestPerformed": false,
+    "newGameplayCodeIntroduced": false
+  }
+}
