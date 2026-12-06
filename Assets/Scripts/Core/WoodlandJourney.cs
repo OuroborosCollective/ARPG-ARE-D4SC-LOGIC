@@ -28,7 +28,7 @@ namespace AreArpg.Core
             return act==10&&Math.Abs(x)<=14000&&z>=-20000&&z<=20000;
         }
         private bool CombatSight(long ax,long az,long bx,long bz) => RegionalMap != null ?
-            _journeyMaps.Borderland.HasSight(Progression.EntryAct, ax, az, bx, bz) : InKilnYard ? KilnHasSight(ax, az, bx, bz) : InJourney?JourneyGeometry.HasSight(ax,az,bx,bz):Progression.EntryAct==2?EntryWorldLayout.HasSight(ax,az,bx,bz):InForest?Progression.Woodland.Layout.HasSight(ax,az,bx,bz):!InDungeon||Progression.Dungeon.Current.Layout.HasSight(ax,az,bx,bz);
+            _journeyMaps.Borderland.HasSight(Progression.EntryAct, ax, az, bx, bz) : InKilnYard ? KilnHasSight(ax, az, bx, bz) : InJourney?JourneyGeometry.HasSight(ax,az,bx,bz):IsVillage&&Progression.EntryAct==2?EntryWorldLayout.HasSight(ax,az,bx,bz):InForest?Progression.Woodland.Layout.HasSight(ax,az,bx,bz):!InDungeon||Progression.Dungeon.Current.Layout.HasSight(ax,az,bx,bz);
         private void InitializeWoodland()
         {
             var w=Progression.Woodland;

@@ -63,6 +63,7 @@ internal static class Program
             NpcCalmTests.Run(Require);
             ArrivalSceneTests.Run(Require);
             CourtTests.Run(Require);
+            CourtCompanionTests.Run(Require);
             KilnYardTests.Run(Require);
             TestSelectedWorldPickup();
             AschbeterTests.Run(Require);
