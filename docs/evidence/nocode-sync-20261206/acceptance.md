@@ -24,8 +24,8 @@ und Squash `6ce989caea52938e4d798a16f5e5293780e26b73` haben denselben Baum.
 
 Insgesamt wurden **43 geänderte Code-, Test- und Datendateien der Quelle**
 übernommen. Mit den notwendigen ergänzenden Integrationsreparaturen umfasst
-der Ziel-Code-/Test-/Datenumfang **49 Dateien**: 35 sind bytegleich zum
-aktuellen Quellstand, 13 vorhandene Dateien enthalten Reparaturen oder
+der Ziel-Code-/Test-/Datenumfang **49 Dateien**: 34 sind bytegleich zum
+aktuellen Quellstand, 14 vorhandene Dateien enthalten Reparaturen oder
 zusätzliche Regressionen, eine weitere Datei enthält neue Integrationstests.
 Dazu kommen genau die vier vom Owner freigegebenen Dokumente: dieser Bericht,
 das Dateimanifest, ein neuer Memory-Eintrag und ein Handoff-Nachtrag.
@@ -89,6 +89,28 @@ Diese Korrekturen wurden durch tatsächliche deterministische Core-Schritte,
 Save-Reader und Hashberechnungen gegen klar erkennbare Testfixtures geprüft.
 Es wurde keine native Spielausführung ersetzt oder als ausgeführt dargestellt.
 
+### Spätes Review: öffentliche Ausrüstungs-API
+
+Ein tatsächlicher Wechsel auf eine schnellere Waffe, das Anlegen eines
+Haste-Schilds oder das Ablegen einer langsameren Waffe konnte den noch
+laufenden Wildwood-Schlag ungültig machen. `TryEquipWeapon` und
+`TryUnequipWeapon` prüfen jetzt die vorgeschlagene Schlagdauer vor jeder
+Mutation. Ablehnung erhält beide Slots, regionale Belegung, Save und
+WorldHash. Leerlauf, frühe gültige Wechsel und längere Erholung bleiben
+zulässig. Die endgültige Testdatei ist in RED und GREEN identisch:
+`ebd383e0b254721fe65125ee5a562cb12a6a7beb6b23334c1681f19101b77298`.
+Nur `WeaponEquipment.cs` unterscheidet die Produktionsstände dieser Gegenprobe.
+
+Zwei weitere Reviewmeldungen wurden gesondert abgegrenzt. Der normale
+AshenEntry-Pfad migriert vor Simulationserstellung und Schmuckfreischaltung
+auf Combat v2; der tatsächliche v2-Core-Kontrolllauf erhält ausstehende Beute.
+Manuelle v1-Core-Checkpoints besitzen bereits im unveränderten Ausgangsstand
+die Einschränkung, Bodenbeute nicht zu erhalten, unabhängig von Schmuck.
+Diese ältere Grenze wurde nicht stillschweigend umdefiniert. Das behauptete
+pausierte Wildwood-Inventar ist im aktuellen normalen Eingabepfad nicht
+aufrufbar. Die öffentliche Core-API bleibt davon getrennt und ist repariert.
+Die zugehörigen Reviewthreads enthalten den revisionsgebundenen Abgleich.
+
 ## Revisionsbindung
 
 | Stand | Veröffentlichter Commit |
@@ -97,11 +119,12 @@ Es wurde keine native Spielausführung ersetzt oder als ausgeführt dargestellt.
 | Schmuckkorrekturen | `235ef5978f012ce347732f9035306ca9d24c9e29` |
 | PR-33-Import mit erhaltenen Schmuckkorrekturen | `76877832b526acc38c9c849d849bd8add34cde9f` |
 | Ortsgrenzen, Fundstücke und Wegweiser | `cce233b1a073a4228011e36c54d1aa9a164d69b4` |
-| Endgültiger integrierter Code | `da904382742906bfc3c88d4456d4b56e7d6c0b91` |
+| Hof-/Begleiterkorrekturen | `da904382742906bfc3c88d4456d4b56e7d6c0b91` |
+| Endgültiger Code einschließlich Reviewfix | `c6fcbcf8b8f9aa47ee97334ace17c47c98a0dee8` |
 
 Der endgültige veröffentlichte Code hat exakt denselben vollständigen Baum
-wie der lokal geprüfte Commit `58efc85009f4571d842ed26ddbfb40e1c7a9596c`:
-**`93449cc39fe56162b052a8017343237d4ed9d980`**.
+wie der lokal geprüfte Commit `96c6311c3de4ea418af5996563449412a1dbb2f0`:
+**`c474e865c096239554e72e18729f6b8e6ed83c42`**.
 Die Commit-IDs unterscheiden sich durch die Veröffentlichung; die Inhalte
 wurden über ihre Git-Bäume separat abgeglichen. Dieser Dokumentationsnachtrag
 ändert den geprüften Produktcode nicht.
@@ -118,17 +141,19 @@ Dateiklassifikation beweist keine aktive Runtime.
 | Ursprünglicher PR-32-Port | 27.434 Core-Assertions bestanden |
 | PR-32-Port mit Schmuckkorrekturen | 27.463 Core-Assertions bestanden |
 | PR-33-Port vor neuen Ortskorrekturen | 27.657 Core-Assertions bestanden |
-| Endgültiger integrierter Code `58efc850…` | **27.750 Core-Assertions bestanden**, Exit 0 |
-| Python-Preflight am endgültigen Code | **72 bestanden / 1 wegen fehlender lizenzierter Kunst übersprungen**, Exit 0 |
+| Hof-/Begleiterkorrekturen `58efc850…` | 27.750 Core-Assertions bestanden, Exit 0 |
+| Endgültiger Code mit Reviewfix `96c6311…` | **27.782 Core-Assertions bestanden**, Exit 0 |
+| Python-Preflight am Hof-/Begleiterstand; danach nur Core-/Teständerungen | **72 bestanden / 1 wegen fehlender lizenzierter Kunst übersprungen**, Exit 0 |
 | Statischer Unity-/Android-Vertrag | Bestanden, Exit 0; keine Engine-Ausführung |
 | Unabhängige Vorher-/Nachher-Probe | Hof-Save ladbar, falsche Tür und Wildwald-Abreise zurückgewiesen, Brennerhof-Fund wieder zugänglich |
 | Wolfram auf tatsächlichen CSV-Daten | 48 Grab-Zeilen geometrisch und in ihrer Kollisionsfläche identisch; 18 Modellnamen geändert |
 
-### Kausale Gegenproben mit identischen endgültigen Testdateien
+### Kausale Gegenproben mit identischen Testdateien je Reparaturrunde
 
 | Bereich | Vor Reparatur | Nach Reparatur |
 |---|---|---|
-| Schmuck | Acht fokussierte Assertions fehlgeschlagen | 439/439 bestanden |
+| Erste Schmuckkorrekturen | Acht fokussierte Assertions fehlgeschlagen | 439/439 bestanden |
+| Abschließender Waffen-/Schild-/Ablege-Reviewfix | 459 bestanden / 12 fehlgeschlagen | 471/471 bestanden |
 | Türen, Wildwald-Abzweig und Brennerhof-Funde | 17 bestanden / 12 fehlgeschlagen | 29/29 bestanden |
 | Begleiter, Reisen und Sicht | 24 bestanden / 6 fehlgeschlagen; 34 bedingte Folgeprüfungen wegen fehlgeschlagener Lade-/Reisevoraussetzungen nicht erreicht | 64/64 bestanden |
 
@@ -138,13 +163,13 @@ Produktstände verwendet. SHA256 des Begleiter-Tests:
 `a8ecd8df4766d1502fb31eb3c89738a9064f05da714cc228ad0e1480c208bc87`.
 
 Der finale vollständige Core-Lauf erfolgte am 6. Dezember 2026 von
-**09:59:54 bis 10:00:10 UTC (10:59:54 bis 11:00:10 Europe/Berlin)**.
+**10:09:56 bis 10:10:14 UTC (11:09:56 bis 11:10:14 Europe/Berlin)**.
 Verwendet wurde .NET SDK 8.0.428. Der Arbeitsbaum war vor und nach den
 Prüfungen sauber; alle erfassten Quellbytes blieben während der Läufe
 unverändert und wurden separat gegen den geprüften Commit zurückgelesen.
 
 SHA256 des vollständigen finalen Core-Protokolls:
-`d359a83175d21b27e716be7d5921933487d53bf3d49e72cce13c693928a4fe32`.
+`05b7f2d2f6e51856036a247669da1f425e2ed71df6aa7b4dce96e97b3c259cb8`.
 Die Originalprotokolle einschließlich Fehlläufen sind privat gesichert.
 
 ## Grenzen

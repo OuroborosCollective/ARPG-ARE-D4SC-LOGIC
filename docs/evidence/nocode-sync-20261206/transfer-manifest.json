@@ -20,12 +20,12 @@
     "scope_note": "The attached archive predates PR33; the later delta is verified from Git source objects."
   },
   "initial_transfer_commit": "096316d8c3e063b437cae4d944d14be7b281a386",
-  "tested_code_commit": "58efc85009f4571d842ed26ddbfb40e1c7a9596c",
-  "tested_code_tree": "93449cc39fe56162b052a8017343237d4ed9d980",
+  "tested_code_commit": "96c6311c3de4ea418af5996563449412a1dbb2f0",
+  "tested_code_tree": "c474e865c096239554e72e18729f6b8e6ed83c42",
   "source_changed_files": 45,
   "transferred_code_test_data_files": 43,
-  "source_exact_files": 35,
-  "repaired_files": 13,
+  "source_exact_files": 34,
+  "repaired_files": 14,
   "documentation_handling": {
     "preserved_target_history": [
       "Memory.md",
@@ -339,8 +339,8 @@
       "change_origin": "source_delta",
       "source_blob": "3c947c46c8adb71eda6a14d4a8a69c56e585368b",
       "source_sha256": "481dfa2f441e1ada0cec15dfdd3b8aee4f7b1f9644ef32075e357496b80fe793",
-      "integrated_sha256": "481dfa2f441e1ada0cec15dfdd3b8aee4f7b1f9644ef32075e357496b80fe793",
-      "disposition": "source_exact"
+      "integrated_sha256": "0d3f4ea77a62ea5958ba1999819cde3235e8c072ecfe612fcce71244d2144203",
+      "disposition": "repaired"
     },
     {
       "path": "Assets/Scripts/Core/WoodlandJourney.cs",
@@ -548,7 +548,7 @@
       "change_origin": "source_delta",
       "source_blob": "19eefdb1582a6d2741a608f349207e1f79c792f1",
       "source_sha256": "a68814ca2be3df5cfcb84f3f8d9b2518139c506106c2c90076b7807409fec263",
-      "integrated_sha256": "4db49dfabcb8b6c3fd1af434cc20a621fa03bf763d6513cfbb003c7b2479c37e",
+      "integrated_sha256": "ebd383e0b254721fe65125ee5a562cb12a6a7beb6b23334c1681f19101b77298",
       "disposition": "repaired"
     },
     {
@@ -595,8 +595,8 @@
     "sdlc_run_completed": false
   },
   "published_transfer_commit": "e061d2776ee1e1b999ff984bd5630fe8d05363fc",
-  "published_code_commit": "da904382742906bfc3c88d4456d4b56e7d6c0b91",
-  "published_code_tree": "93449cc39fe56162b052a8017343237d4ed9d980",
+  "published_code_commit": "c6fcbcf8b8f9aa47ee97334ace17c47c98a0dee8",
+  "published_code_tree": "c474e865c096239554e72e18729f6b8e6ed83c42",
   "source_prs": [
     {
       "number": 32,
