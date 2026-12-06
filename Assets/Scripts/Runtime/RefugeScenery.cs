@@ -15,6 +15,8 @@ namespace AreArpg.UnityClient
         private static readonly int EmissionId = Shader.PropertyToID("_EmissionColor");
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         private Mesh _canopy;
+        private Light _millLantern;
+        private const float MillLanternIntensity = 8f;
 
         public static Transform Create(bool mill)
         {
@@ -50,6 +52,7 @@ namespace AreArpg.UnityClient
             Material cloth = Surface("RefugeCanvas", new Color(.52f, .43f, .29f));
             Material linen = Surface("RefugeLinen", new Color(.73f, .69f, .56f));
             Material board = Surface("MillBoard", new Color(.30f, .22f, .14f));
+            AddMillLantern(wood);
             float width = ArenaSimulation.MillShelterPostHalfWidthMm * .002f;
             for (int i = 0; i < 4; i++)
             {
@@ -79,6 +82,31 @@ namespace AreArpg.UnityClient
             // Sealed small food parcels sit on the same existing supply crate, not a new stock ledger.
             Material parcel = Surface("RefugeParcel", new Color(.36f, .29f, .18f));
             Shape("OldMill_Supply_Parcel", PrimitiveType.Cube, new Vector3(-3.65f, .69f, -1.9f), new Vector3(.24f, .18f, .3f), parcel);
+        }
+
+        private void AddMillLantern(Material wood)
+        {
+            var hook = new GameObject("OldMill_WallLantern").transform;
+            hook.SetParent(transform, false);
+            hook.localPosition = new Vector3(5.85f, 3.36f, 5.2f);
+            if (!PassiveArtVisuals.TryBind(hook, "OldMillLantern"))
+            {
+                Destroy(hook.gameObject);
+                return;
+            }
+
+            // Overhead bracket meets the west wall. Neither the lamp nor the beam obstructs the path.
+            Shape("OldMill_LampBracket", PrimitiveType.Cube, new Vector3(6.54f, 3.40f, 5.2f),
+                new Vector3(1.48f, .10f, .11f), wood);
+            var flame = new GameObject("Mill lamp light").transform;
+            flame.SetParent(hook, false);
+            flame.localPosition = Vector3.down * .33f;
+            _millLantern = flame.gameObject.AddComponent<Light>();
+            _millLantern.type = LightType.Point;
+            _millLantern.color = new Color(1f, .68f, .36f);
+            _millLantern.intensity = MillLanternIntensity;
+            _millLantern.range = 6.5f;
+            _millLantern.shadows = LightShadows.None;
         }
 
         private void AddCanopy(Material material)
@@ -149,6 +177,7 @@ namespace AreArpg.UnityClient
 
         public void SetReducedEffects(bool reduced)
         {
+            if (_millLantern != null) _millLantern.intensity = MillLanternIntensity * (reduced ? .45f : 1f);
             if (_emberSurfaces.Count == 0) return;
             if (_emberBlock == null) _emberBlock = new MaterialPropertyBlock();
             foreach (var slot in _emberSurfaces)
