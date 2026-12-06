@@ -1301,6 +1301,7 @@ namespace AreArpg.Core
             MixHealing(ref h); // Orsel's course only when present
             MixSupplies(ref h); // supply bags only while some lie on the ground
             MixAschbeter(ref h); // the Aschbeter only while he stands in Aschenwacht
+            MixJewelry(ref h); // optional generation capability and owned/equipped jewelry
             return h;
         }
 

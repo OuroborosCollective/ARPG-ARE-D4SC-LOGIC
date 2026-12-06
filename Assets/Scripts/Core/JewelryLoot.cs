@@ -7,6 +7,7 @@ namespace AreArpg.Core
 {
     public sealed class JewelryItem
     {
+        public const int GenerationRevision = 1;
         // Save revision one depends on this exact order. New pools need a new save revision.
         private static readonly string[] Models =
         {
@@ -67,8 +68,18 @@ namespace AreArpg.Core
         public bool ToggleJewelry(BigInteger ordinal)
         {
             if (!_jewelry.TryGetValue(ordinal, out var item)) return false;
+            var previous = item.IsRing ? EquippedRing : EquippedNecklace;
             if (item.IsRing) EquippedRing = EquippedRing == item ? null : item;
             else EquippedNecklace = EquippedNecklace == item ? null : item;
+            // Wildwood derives its committed action duration from the equipped gear. A swap must not
+            // make the current recovery tick impossible to load; keep the old slot until that action ends.
+            if (WildwoodFight != null && WildwoodFight.Action == 1 &&
+                WildwoodFight.ActionAge >= ResourceLandExpedition.HeroStrike(this).Total)
+            {
+                if (item.IsRing) EquippedRing = previous;
+                else EquippedNecklace = previous;
+                return false;
+            }
             return true;
         }
 
@@ -78,15 +89,22 @@ namespace AreArpg.Core
         private static int JewelryBonus(JewelryItem item, WeaponAffix affix) =>
             item != null && item.Affix == affix ? item.BonusBp : 0;
 
-        private void SyncJewelrySection()
+        // The same pure token binds the inventory, both slots and every generation seed without writing a save.
+        internal ulong JewelryStateHash => HashText(JewelryToken());
+
+        private string JewelryToken()
         {
-            if (_jewelry.Count == 0) return;
             var culture = CultureInfo.InvariantCulture;
             var b = new System.Text.StringBuilder((EquippedNecklace?.Ordinal ?? BigInteger.Zero).ToString(culture));
             b.Append(',').Append((EquippedRing?.Ordinal ?? BigInteger.Zero).ToString(culture));
             foreach (var row in _jewelry)
                 b.Append(';').Append(row.Key.ToString(culture)).Append(',').Append(row.Value.Seed.ToString("X16", culture));
-            SetSection(JewelrySection, b.ToString());
+            return b.ToString();
+        }
+
+        private void SyncJewelrySection()
+        {
+            if (_jewelry.Count != 0) SetSection(JewelrySection, JewelryToken());
         }
 
         private bool RestoreJewelrySection()
@@ -115,6 +133,20 @@ namespace AreArpg.Core
             if (!neck.IsZero) EquippedNecklace = _jewelry[neck];
             if (!ring.IsZero) EquippedRing = _jewelry[ring];
             return true;
+        }
+    }
+
+    public sealed partial class ArenaSimulation
+    {
+        private void MixJewelry(ref ulong hash)
+        {
+            // Preserve all historical empty/disabled worlds. The local capability affects future rewards,
+            // but its presence is not a claim that private art or a deployment has been verified.
+            if (!Progression.JewelryDropsEnabled && Progression.Jewelry.Count == 0) return;
+            Mix(ref hash, 0x4A4557454C525931UL); // JEWELRY1
+            Mix(ref hash, JewelryItem.GenerationRevision);
+            Mix(ref hash, Progression.JewelryDropsEnabled ? 1UL : 0UL);
+            Mix(ref hash, Progression.JewelryStateHash);
         }
     }
 }
