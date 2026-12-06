@@ -42,10 +42,14 @@ namespace AreArpg.UnityClient
                 for (int x = -9; x <= 9; x += 6)
                     ChapterShape(PrimitiveType.Cube, prefix + "Floor", new Vector3(x, -.06f, z),
                         new Vector3(6, .12f, 6), new Color(.34f, .34f, .32f), "AshStoneFloor");
+            string sideWall = !crypt && PassiveArtVisuals.Has("OldStoreRavenholdSide") ? "OldStoreRavenholdSide" : "AshStoneWall";
             for (int side = -1; side <= 1; side += 2)
                 for (int z = -24; z <= 24; z += 6)
-                    ChapterShape(PrimitiveType.Cube, prefix + "Wall", new Vector3(side * 12.5f, 1.5f, z),
-                        new Vector3(1, 3, 6), new Color(.28f, .29f, .27f), "AshStoneWall");
+                {
+                    var wall = ChapterShape(PrimitiveType.Cube, prefix + "Wall", new Vector3(side * 12.5f, 1.5f, z),
+                        new Vector3(1, 3, 6), new Color(.28f, .29f, .27f), sideWall);
+                    if (side > 0 && sideWall == "OldStoreRavenholdSide") wall.Rotate(0, 180f, 0);
+                }
             for (int i = 0; i < 2; i++)
             {
                 var box = ArenaSimulation.InvestigationObstacle(crypt, i);
@@ -80,8 +84,7 @@ namespace AreArpg.UnityClient
                 ClueMark("HiddenCrypt_TraceMark", 0, 15);
                 _cryptWarning = ChapterShape(PrimitiveType.Cylinder, "HiddenCrypt_FallWarning", new Vector3(0, .04f, ArenaSimulation.CryptTrapZmm / 1000f),
                     new Vector3(ArenaSimulation.CryptTrapRadiusMm / 500f, .02f, ArenaSimulation.CryptTrapRadiusMm / 500f), new Color(.95f, .20f, .09f));
-                _cryptDebris = ChapterShape(PrimitiveType.Cube, "HiddenCrypt_SpentFall", new Vector3(0, .035f, ArenaSimulation.CryptTrapZmm / 1000f),
-                    new Vector3(3.7f, .06f, 3.4f), new Color(.22f, .22f, .23f));
+                PlaceSpentCryptFall("HiddenCrypt_SpentFall", .035f, new Vector3(3.7f, .06f, 3.4f), new Color(.22f, .22f, .23f));
             }
             UpdateInvestigationPresentation();
         }
@@ -89,12 +92,24 @@ namespace AreArpg.UnityClient
         /// <summary>Build a recognizable four-metre doorway within permanent flanking walls.</summary>
         private Transform BuildInvestigationDoor(string label, bool crypt)
         {
+            string flank = !crypt && PassiveArtVisuals.Has("OldStoreRavenholdFlank") ? "OldStoreRavenholdFlank" : "AshStoneWall";
             for (int side = -1; side <= 1; side += 2)
                 for (int section = 0; section < 2; section++)
                     ChapterShape(PrimitiveType.Cube, label + "_Flank", new Vector3(side * (4.5f + section * 5f), 1.7f, 21),
-                        new Vector3(5, 3.4f, 1), new Color(.3f, .31f, .32f), "AshStoneWall");
+                        new Vector3(5, 3.4f, 1), new Color(.3f, .31f, .32f), flank);
             var door = ChapterShape(PrimitiveType.Cube, label, new Vector3(0, 1.6f, 21),
                 new Vector3(4, 3.2f, 1), crypt ? new Color(.18f, .24f, .27f) : new Color(.34f, .23f, .13f));
+            if (!crypt)
+            {
+                // The leaf follows the seal. The stone arch stays with the flanking walls when the leaf opens.
+                PassiveArtVisuals.TryBindGrounded(door, "OldStoreDarkwoodDoors", 0f);
+                var arch = new GameObject("OldStore_StoneArch").transform;
+                arch.position = new Vector3(0, 0, 21);
+                if (PassiveArtVisuals.TryBind(arch, "OldStoreCastleArch"))
+                    _chapterScenery.Add(arch);
+                else
+                    Destroy(arch.gameObject);
+            }
             for (int side = -1; side <= 1; side += 2)
             {
                 var edge = ChapterShape(PrimitiveType.Cube, label + "_Binding", new Vector3(side * 1.75f, 1.6f, 20.45f),
@@ -112,6 +127,14 @@ namespace AreArpg.UnityClient
         {
             ChapterShape(PrimitiveType.Cylinder, label, new Vector3(x, .025f, z),
                 new Vector3(2.5f, .01f, 2.5f), new Color(.63f, .48f, .19f));
+        }
+
+        // The stones appear after the Core spends the trap; they leave the marked footpath open.
+        private void PlaceSpentCryptFall(string label, float centreY, Vector3 size, Color tint, string fallback = null)
+        {
+            _cryptDebris = ChapterShape(PrimitiveType.Cube, label, new Vector3(0, centreY, ArenaSimulation.CryptTrapZmm / 1000f), size, tint);
+            if (!PassiveArtVisuals.TryBindGrounded(_cryptDebris, "CryptFallenMasonry", 0f) && fallback != null)
+                FitHungerArt(_cryptDebris, fallback);
         }
 
         /// <summary>Show the canonical opening and one-second hazard warning; Unity never applies damage.</summary>

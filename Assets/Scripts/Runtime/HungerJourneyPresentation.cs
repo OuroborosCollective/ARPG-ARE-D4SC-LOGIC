@@ -289,7 +289,9 @@ namespace AreArpg.UnityClient
         {
             if (key == "MillHouse" || key == "MillWheel")
             {
-                if (!PassiveArtVisuals.TryBindGroundedPrefab(host, BorderlandArt.LoadVisual(key), 0f)) return;
+                var wheel = key == "MillWheel" ? Resources.Load<GameObject>("ARE/Visuals/OldMillWaterwheel") : null;
+                if (!PassiveArtVisuals.TryBindGroundedPrefab(host, wheel, 0f) &&
+                    !PassiveArtVisuals.TryBindGroundedPrefab(host, BorderlandArt.LoadVisual(key), 0f)) return;
             }
             else if (!PassiveArtVisuals.TryBindGrounded(host, key, 0f)) return;
             Transform art = host.GetChild(host.childCount - 1);
