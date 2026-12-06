@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="2" result="Passed" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-06 11:16:56Z" end-time="2026-12-06 11:16:58Z" duration="1.6133427">
+  <test-suite type="TestSuite" id="1372" name="ARE Ashen Crypt" fullname="ARE Ashen Crypt" runstate="Runnable" testcasecount="337" result="Passed" start-time="2026-12-06 11:16:56Z" end-time="2026-12-06 11:16:58Z" duration="1.613343" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <test-suite type="Assembly" id="1358" name="AreArpg.PlayMode.Tests.dll" fullname="/var/lib/unityarpg/workspaces/ashen-woodland-integration-20261206/Library/ScriptAssemblies/AreArpg.PlayMode.Tests.dll" runstate="Runnable" testcasecount="334" result="Passed" start-time="2026-12-06 11:16:56Z" end-time="2026-12-06 11:16:58Z" duration="1.601446" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="4010170" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestSuite" id="1359" name="AreArpg" fullname="AreArpg" runstate="Runnable" testcasecount="334" result="Passed" start-time="2026-12-06 11:16:56Z" end-time="2026-12-06 11:16:58Z" duration="1.591462" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1360" name="PlayMode" fullname="AreArpg.PlayMode" runstate="Runnable" testcasecount="334" result="Passed" start-time="2026-12-06 11:16:56Z" end-time="2026-12-06 11:16:58Z" duration="1.589364" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1361" name="Tests" fullname="AreArpg.PlayMode.Tests" runstate="Runnable" testcasecount="334" result="Passed" start-time="2026-12-06 11:16:56Z" end-time="2026-12-06 11:16:58Z" duration="1.587472" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1047" name="EntryJourneyRuntimeTests" fullname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" runstate="Runnable" testcasecount="198" result="Passed" start-time="2026-12-06 11:16:56Z" end-time="2026-12-06 11:16:58Z" duration="1.571956" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties>
+                <property name="Category" value="RuntimeFlow" />
+              </properties>
+              <test-case id="1231" name="ExpandedWoodlandCreaturesAppearAndSurviveReload" fullname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.ExpandedWoodlandCreaturesAppearAndSurviveReload" methodname="ExpandedWoodlandCreaturesAppearAndSurviveReload" classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" runstate="Runnable" seed="925566394" result="Passed" start-time="2026-12-06 11:16:56Z" end-time="2026-12-06 11:16:57Z" duration="1.043618" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Ashen Crypt: Arbeitsmontur oder Humanoid fehlt für ARE_Glockentraegerin
+]]></output>
+              </test-case>
+              <test-case id="1232" name="LegacyWoodlandCreaturesAppearAndSurviveColdReload" fullname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.LegacyWoodlandCreaturesAppearAndSurviveColdReload" methodname="LegacyWoodlandCreaturesAppearAndSurviveColdReload" classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" runstate="Runnable" seed="942376500" result="Passed" start-time="2026-12-06 11:16:57Z" end-time="2026-12-06 11:16:58Z" duration="0.450975" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: /srv/ashen-source/woodland-density-readback-20261206/native-final-config/prefs/unity3d/OuroborosCollective/ARE Ashen Crypt/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

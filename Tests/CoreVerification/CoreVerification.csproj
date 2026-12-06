@@ -11,6 +11,7 @@
     <None Update="Fixtures/causal-legacy-*.txt" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Fixtures/causal-migration-*.txt" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Fixtures/region-checkpoints-*.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Fixtures/woodland-legacy-*.txt" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Fixtures/economy-ac22-v1*.txt" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../Tools/Art/aschenwacht/totenhain_grabgruppen.csv" Link="Fixtures/totenhain_grabgruppen.csv" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="../../Assets/Scripts/Core/Journey*.cs" LinkBase="Core" />

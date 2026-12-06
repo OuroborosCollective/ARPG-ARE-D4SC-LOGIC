@@ -1,0 +1,203 @@
+{
+  "all_primary_sources_unchanged": true,
+  "assemblies": {
+    "candidate_core_sha256": "b4559ef320bc65adb541085500be59de44b8dc088163c58de9a190e76af218b8",
+    "candidate_mvid": "34062fe7-6cba-4f9e-9b80-92091fd6a870",
+    "dependencies": {
+      "AshenCrypt.MemoryForge.dll": "30d01f1ac536541684a3b3704880921424d816e123f27d1d5cb2eded0fd9ea9a",
+      "AshenCrypt.WorldForge.Core.dll": "7a24c2051893eb90c2bc8569b6eb2e2777fe947ba234aa216387f2bb8919342d"
+    },
+    "identical_probe_sha256": "2af10894063e2f2319a83e939bbf1eb41fb5b105d12bbd14066c44f51b3147b9",
+    "original_core_sha256": "7b037fac97b69ed8b22d6ed4415bc7ef81a46d871662e9d04a14735c8a4d6173",
+    "original_mvid": "7f56bfaf-77b1-492b-8009-a9ac4300e0bc"
+  },
+  "cases": [
+    {
+      "baseline": {
+        "loaded": "True",
+        "monsters": "16",
+        "name": "accepted-before-entry",
+        "roundtrip": "True"
+      },
+      "candidate": {
+        "loaded": "True",
+        "monsters": "16",
+        "name": "accepted-before-entry",
+        "roundtrip": "True"
+      },
+      "input_sha256": "3fd0327ca9abfaa03adb7bee926c83836676b9b6772da8cf42aaaaac5871eda6",
+      "name": "accepted-before-entry"
+    },
+    {
+      "baseline": {
+        "loaded": "True",
+        "monsters": "16",
+        "name": "forest",
+        "roundtrip": "True"
+      },
+      "candidate": {
+        "loaded": "True",
+        "monsters": "16",
+        "name": "forest",
+        "roundtrip": "True"
+      },
+      "input_sha256": "053f36aad077af1b04abf93d4cff62d9cf82e4161f8b7bf2ae30cc2b489e06a3",
+      "name": "forest"
+    },
+    {
+      "baseline": {
+        "loaded": "True",
+        "monsters": "16",
+        "name": "pending-pauldron-low-hp-combat-fixture",
+        "roundtrip": "True"
+      },
+      "candidate": {
+        "loaded": "True",
+        "monsters": "16",
+        "name": "pending-pauldron-low-hp-combat-fixture",
+        "roundtrip": "True"
+      },
+      "input_sha256": "d1c5bedff8b219993beb3a78598651c0203a77119b7dbd60cdd34c1a31f20596",
+      "name": "pending-pauldron-low-hp-combat-fixture"
+    },
+    {
+      "baseline": {
+        "loaded": "True",
+        "monsters": "16",
+        "name": "acquired-pauldron-low-hp-combat-fixture",
+        "roundtrip": "True"
+      },
+      "candidate": {
+        "loaded": "True",
+        "monsters": "16",
+        "name": "acquired-pauldron-low-hp-combat-fixture",
+        "roundtrip": "True"
+      },
+      "input_sha256": "7ebc659177ead984645415912b6068263775f6e4027ee6b1b66411886f1ff852",
+      "name": "acquired-pauldron-low-hp-combat-fixture"
+    },
+    {
+      "baseline": {
+        "loaded": "True",
+        "monsters": "16",
+        "name": "mill-awaiting-next-run",
+        "roundtrip": "True"
+      },
+      "candidate": {
+        "loaded": "True",
+        "monsters": "16",
+        "name": "mill-awaiting-next-run",
+        "roundtrip": "True"
+      },
+      "input_sha256": "183ef6aa72e245c68bf156eaafad2b470a4d18069e066c8942de1660321aed6e",
+      "name": "mill-awaiting-next-run"
+    },
+    {
+      "baseline": {
+        "loaded": "True",
+        "monsters": "16",
+        "name": "forged-pending-supply216",
+        "roundtrip": "True"
+      },
+      "candidate": {
+        "loaded": "False",
+        "monsters": "-1",
+        "name": "forged-pending-supply216",
+        "roundtrip": "False"
+      },
+      "input_sha256": "18c75f2ff23fa29d86982fd903843e5935c682cbac0f1ddad0291a12d097dc44",
+      "name": "forged-pending-supply216"
+    },
+    {
+      "baseline": {
+        "loaded": "True",
+        "monsters": "16",
+        "name": "forged-guaranteed-inventory216",
+        "roundtrip": "True"
+      },
+      "candidate": {
+        "loaded": "False",
+        "monsters": "-1",
+        "name": "forged-guaranteed-inventory216",
+        "roundtrip": "False"
+      },
+      "input_sha256": "ff98a29eebd4fe44ec25ba94a31cfe1c7dd11dcc3ccb4ae014be74fce3a16ee3",
+      "name": "forged-guaranteed-inventory216"
+    }
+  ],
+  "commands": [
+    {
+      "exit": 0,
+      "stderr_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "step": "probe-compile"
+    },
+    {
+      "exit": 0,
+      "stderr_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 676,
+      "stdout_sha256": "56c911e92ccaa8ce90b1dda1ee3316f15bb4bc5202f9ab41c934d127440640eb",
+      "step": "baseline-run"
+    },
+    {
+      "exit": 0,
+      "stderr_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "step": "candidate-compile"
+    },
+    {
+      "exit": 0,
+      "stderr_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 680,
+      "stdout_sha256": "0ea893e07e5e4de579b6a7ad97471a69c078c4f7f58c0d806a74fef2ba436832",
+      "step": "candidate-run"
+    }
+  ],
+  "live_core_unchanged": true,
+  "new_population": {
+    "baseline": 24,
+    "candidate": 24
+  },
+  "response_file": {
+    "analyzer_arguments": 8,
+    "candidate_sha256": "e5ce26f044e6a76988fbd3e93a1527e59acb5f619c1bd99ef86942e173a8382c",
+    "changed_arguments": 4,
+    "language": "9.0",
+    "original_sha256": "77d0274dc47c83d582c5eb6ac54ae2b600bacfa8d591593effee7c6e9705f6d3",
+    "reference_arguments": 146,
+    "source_arguments": 87,
+    "unchanged_other_arguments": 423
+  },
+  "schema": "ashen.primary-offline-guard-verification.v1",
+  "scope": "Standalone real Core save-reader comparison; no Unity Editor, scene or device execution",
+  "source_base": "a029b0b2fe9a5f11ca2d2bd4a3f6b644f5b52fc6",
+  "source_changes": [
+    {
+      "after_sha256": "98d06a04d7d0cd540406b9a34a92bfd4c56c0eb726e8a73132b8d52b481cd34a",
+      "before_sha256": "92ce7b7de9878e74b64663babf9d2291312f46a92f374a65840c64a1c656bf9c",
+      "path": "Assets/Scripts/Core/WoodlandState.cs"
+    },
+    {
+      "after_sha256": "3963d907b91f82e867deba3ea76c644779a43e160eaeba75e1bf1b1018f6f34b",
+      "before_sha256": "f40db9e6a12e4f01cd7f88935df5ca6e75cb75db517d07ca4567684401ce7e9d",
+      "path": "Assets/Scripts/Core/SupplyDrops.cs"
+    }
+  ],
+  "source_count": 87,
+  "source_manifest_sha256": "d463d3d3afc94a48eebf12e90f58994df9bd91f3f7fc7ddd95319203b29387b1",
+  "status": "PASS",
+  "toolchain": {
+    "compiler": "DotNetSdk/sdk/8.0.318/Roslyn/bincore/csc.dll",
+    "compiler_sha256": "6cd823d4c7e612323124813b154710c1bd6ff57b59e3a9a034f031079ca86541",
+    "runtime": "NetCoreRuntime/dotnet",
+    "runtime_executable_sha256": "be6e4505493e4a12b528d6e5f188d9201c7ef8fe26fede54ba1d2f7ba6a95f1a",
+    "runtime_version": "8.0.21",
+    "unity": "6000.6.8f1"
+  }
+}

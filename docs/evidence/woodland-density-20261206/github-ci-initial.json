@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "observed_at_utc": "2026-12-06 12:10:43 UTC",
+  "repository": "OuroborosCollective/ARPG-ARE-D4SC-LOGIC",
+  "head_sha": "c84ed98049c9e6374059fff9c27a70d81df79de6",
+  "workflow_runs": [
+    {
+      "id": 47647427670,
+      "name": "Unity PlayMode smoke (licensed runner)",
+      "status": "completed",
+      "conclusion": "skipped",
+      "run_number": 748,
+      "jobs_url": "https://api.github.com/repos/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/47647427670/jobs",
+      "logs_url": "https://api.github.com/repos/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/47647427670/logs",
+      "workflow_id": 410122629
+    },
+    {
+      "id": 47647427834,
+      "name": "Core deterministic verification",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 966,
+      "jobs_url": "https://api.github.com/repos/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/47647427834/jobs",
+      "logs_url": "https://api.github.com/repos/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/47647427834/logs",
+      "workflow_id": 410081254
+    }
+  ],
+  "jobs": [
+    {
+      "id": 146075468006,
+      "name": "Neural Hub protocol and read-only advisor contracts",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 47647427834
+    },
+    {
+      "id": 146075468193,
+      "name": "Chromium condition preview at the source head",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 47647427834
+    },
+    {
+      "id": 146075468199,
+      "name": "core",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 47647427834
+    },
+    {
+      "id": 146075468241,
+      "name": "Revision-bound Neural Hub image and offline MCP checks",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 47647427834
+    }
+  ],
+  "limitations": [
+    "This snapshot belongs only to the initial implementation publication SHA. The later documentation-only completion commit has its own GitHub CI status.",
+    "The licensed Unity CI workflow was skipped; the separately recorded two native VPS PlayMode passes are not relabeled as GitHub CI."
+  ]
+}

@@ -1,0 +1,7 @@
+  CoreVerification -> /workspace/scratch/c9f52273df3b/arpg-task-integration/.worktrees/feature-woodland-density-recovery/Tests/CoreVerification/bin/Release/net8.0/CoreVerification.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:00.53

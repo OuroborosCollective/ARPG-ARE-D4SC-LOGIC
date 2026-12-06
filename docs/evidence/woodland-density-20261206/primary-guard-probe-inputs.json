@@ -1,0 +1,30 @@
+[
+  {
+    "name": "accepted-before-entry",
+    "sha256": "3fd0327ca9abfaa03adb7bee926c83836676b9b6772da8cf42aaaaac5871eda6"
+  },
+  {
+    "name": "forest",
+    "sha256": "053f36aad077af1b04abf93d4cff62d9cf82e4161f8b7bf2ae30cc2b489e06a3"
+  },
+  {
+    "name": "pending-pauldron-low-hp-combat-fixture",
+    "sha256": "d1c5bedff8b219993beb3a78598651c0203a77119b7dbd60cdd34c1a31f20596"
+  },
+  {
+    "name": "acquired-pauldron-low-hp-combat-fixture",
+    "sha256": "7ebc659177ead984645415912b6068263775f6e4027ee6b1b66411886f1ff852"
+  },
+  {
+    "name": "mill-awaiting-next-run",
+    "sha256": "183ef6aa72e245c68bf156eaafad2b470a4d18069e066c8942de1660321aed6e"
+  },
+  {
+    "name": "forged-pending-supply216",
+    "sha256": "18c75f2ff23fa29d86982fd903843e5935c682cbac0f1ddad0291a12d097dc44"
+  },
+  {
+    "name": "forged-guaranteed-inventory216",
+    "sha256": "ff98a29eebd4fe44ec25ba94a31cfe1c7dd11dcc3ccb4ae014be74fce3a16ee3"
+  }
+]

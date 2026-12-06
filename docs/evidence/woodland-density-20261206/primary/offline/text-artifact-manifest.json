@@ -1,0 +1,184 @@
+{
+  "artifacts": [
+    {
+      "bytes": 12616,
+      "path": "PrimaryGuardProbe.cs.txt",
+      "sha256": "65d885e94dcfbecdb727520c98fa2c6c29c21c7027786aeaedbbaab0001e3f35",
+      "source_relative_path": "PrimaryGuardProbe.cs"
+    },
+    {
+      "bytes": 957,
+      "path": "baseline-run.json",
+      "sha256": "039f9d08707d27448f90cceac310fda3bf789ba30c829706cabb15db92b42d7d",
+      "source_relative_path": "baseline-run.json"
+    },
+    {
+      "bytes": 0,
+      "path": "baseline-run.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source_relative_path": "baseline-run.stderr.txt"
+    },
+    {
+      "bytes": 676,
+      "path": "baseline-run.stdout.txt",
+      "sha256": "56c911e92ccaa8ce90b1dda1ee3316f15bb4bc5202f9ab41c934d127440640eb",
+      "source_relative_path": "baseline-run.stdout.txt"
+    },
+    {
+      "bytes": 106,
+      "path": "baseline/PrimaryGuardProbe.runtimeconfig.json",
+      "sha256": "803e0ba6b40ce882bd07932022dd5f0c78e190ce50e6c93951d85cd2b5490c13",
+      "source_relative_path": "baseline/PrimaryGuardProbe.runtimeconfig.json"
+    },
+    {
+      "bytes": 263,
+      "path": "candidate-compile.json",
+      "sha256": "002c182149706fc43fa2986e632298e4a08aa8dabd0d78374af563143fe99d86",
+      "source_relative_path": "candidate-compile.json"
+    },
+    {
+      "bytes": 0,
+      "path": "candidate-compile.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source_relative_path": "candidate-compile.stderr.txt"
+    },
+    {
+      "bytes": 0,
+      "path": "candidate-compile.stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source_relative_path": "candidate-compile.stdout.txt"
+    },
+    {
+      "bytes": 845,
+      "path": "candidate-rsp-replacements.json",
+      "sha256": "1a939615af591cca7bc448f3bdcbcf75514f9f059267a4fbca8178e2ffa465a5",
+      "source_relative_path": "candidate-rsp-replacements.json"
+    },
+    {
+      "bytes": 261,
+      "path": "candidate-run.json",
+      "sha256": "5bfad99a83dca777ee344bc4cc4dd61e231d9bd10c8a3ca8a91dd197013a55be",
+      "source_relative_path": "candidate-run.json"
+    },
+    {
+      "bytes": 0,
+      "path": "candidate-run.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source_relative_path": "candidate-run.stderr.txt"
+    },
+    {
+      "bytes": 680,
+      "path": "candidate-run.stdout.txt",
+      "sha256": "0ea893e07e5e4de579b6a7ad97471a69c078c4f7f58c0d806a74fef2ba436832",
+      "source_relative_path": "candidate-run.stdout.txt"
+    },
+    {
+      "bytes": 32380,
+      "path": "candidate.Core.rsp",
+      "sha256": "e5ce26f044e6a76988fbd3e93a1527e59acb5f619c1bd99ef86942e173a8382c",
+      "source_relative_path": "candidate.Core.rsp"
+    },
+    {
+      "bytes": 106,
+      "path": "candidate/PrimaryGuardProbe.runtimeconfig.json",
+      "sha256": "803e0ba6b40ce882bd07932022dd5f0c78e190ce50e6c93951d85cd2b5490c13",
+      "source_relative_path": "candidate/PrimaryGuardProbe.runtimeconfig.json"
+    },
+    {
+      "bytes": 106,
+      "path": "live-after/PrimaryGuardProbe.runtimeconfig.json",
+      "sha256": "803e0ba6b40ce882bd07932022dd5f0c78e190ce50e6c93951d85cd2b5490c13",
+      "source_relative_path": "live-after/PrimaryGuardProbe.runtimeconfig.json"
+    },
+    {
+      "bytes": 1023,
+      "path": "live-after/command.json",
+      "sha256": "22e5d88ed833eb0b40b0b54fa41d42e32ab2ea2eb1ae6618950eca738b0dc934",
+      "source_relative_path": "live-after/command.json"
+    },
+    {
+      "bytes": 2232,
+      "path": "live-after/result.json",
+      "sha256": "e5984cdfb17596346cd05c0927420a6aee106f0b680d7d7bc7f4201e14d284ec",
+      "source_relative_path": "live-after/result.json"
+    },
+    {
+      "bytes": 350,
+      "path": "live-after/run-probe.sh",
+      "sha256": "d16e4544bb327ea04c96d590460abd8e6cb01e99a049567082df8ef21683d4dd",
+      "source_relative_path": "live-after/run-probe.sh"
+    },
+    {
+      "bytes": 0,
+      "path": "live-after/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source_relative_path": "live-after/stderr.txt"
+    },
+    {
+      "bytes": 680,
+      "path": "live-after/stdout.txt",
+      "sha256": "0d2b45d19298024da22b150e81fe86956493913c1de0f531db9018b5547c7b14",
+      "source_relative_path": "live-after/stdout.txt"
+    },
+    {
+      "bytes": 12549,
+      "path": "primary-source-manifest-after.json",
+      "sha256": "d463d3d3afc94a48eebf12e90f58994df9bd91f3f7fc7ddd95319203b29387b1",
+      "source_relative_path": "primary-source-manifest-after.json"
+    },
+    {
+      "bytes": 12549,
+      "path": "primary-source-manifest-before.json",
+      "sha256": "d463d3d3afc94a48eebf12e90f58994df9bd91f3f7fc7ddd95319203b29387b1",
+      "source_relative_path": "primary-source-manifest-before.json"
+    },
+    {
+      "bytes": 249,
+      "path": "probe-compile.json",
+      "sha256": "b9793c5f97412fd723acc62d57ab4ea34c08f080f9bfe37fd6fc1729fa00ea1c",
+      "source_relative_path": "probe-compile.json"
+    },
+    {
+      "bytes": 0,
+      "path": "probe-compile.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source_relative_path": "probe-compile.stderr.txt"
+    },
+    {
+      "bytes": 0,
+      "path": "probe-compile.stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source_relative_path": "probe-compile.stdout.txt"
+    },
+    {
+      "bytes": 19934,
+      "path": "probe.rsp",
+      "sha256": "3d349f62487d1bbf09aca0d2b552ec329d763b3f3c647b54367af5c63f68fca3",
+      "source_relative_path": "probe.rsp"
+    },
+    {
+      "bytes": 6868,
+      "path": "verification.json",
+      "sha256": "ed31a41a606b6f50611b3e7caa6d863f50f86cb448ee5f7e6cdb7229f0fee46f",
+      "source_relative_path": "verification.json"
+    }
+  ],
+  "byte_preserving_copy": true,
+  "existing_reproduction_scripts": [
+    "live-after/run-probe.sh"
+  ],
+  "exports": [
+    {
+      "file_count": 21,
+      "payload_sha256": "a909e9c8cef70781f57c9529c793def2c83f070b42ff2b862b8b8c9100dfb696"
+    },
+    {
+      "file_count": 6,
+      "payload_sha256": "4768f1d59d8edd1ac03d7ec323f9a9079e7507c061ef0be7645787d2b22ee199"
+    }
+  ],
+  "file_count": 27,
+  "schema": "ashen.primary-offline-text-artifacts.v1",
+  "source": "primary-offline",
+  "total_bytes": 105430
+}

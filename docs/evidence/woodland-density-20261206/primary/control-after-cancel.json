@@ -1,0 +1,28 @@
+{
+  "editor": {
+    "exitCode": 0,
+    "stdout": "{\"status\":\"ready\",\"compiling\":false,\"domainReloadInProgress\":false,\"codeLoadCount\":259,\"autoRefresh\":\"enabled\",\"playMode\":\"stopped\",\"runInBackground\":true,\"lastHeartbeat\":\"2026-12-06T11:07:41.245356Z\",\"projectPath\":\"/var/lib/unityarpg/workspaces/are-arpg-village-palisade-clean-native-20261116\",\"unityVersion\":\"6000.6.8f1\",\"role\":\"main\",\"instanceName\":\"Main Editor\"}\n",
+    "stderr": ""
+  },
+  "test": {
+    "exitCode": 130,
+    "stdout": "{\"status\":\"cancelled\",\"message\":\"Test run cancelled.\"}\n",
+    "stderr": "error: The test run was cancelled.\n"
+  },
+  "scene": {
+    "exitCode": 0,
+    "stdout": "{\"name\":\"InitTestScene9d31ffcf-a771-4c49-b065-c7d297022fc6\",\"path\":\"Assets/InitTestScene9d31ffcf-a771-4c49-b065-c7d297022fc6.unity\",\"isLoaded\":true,\"isDirty\":false,\"isActive\":true,\"rootCount\":1}\n",
+    "stderr": ""
+  },
+  "console": {
+    "exitCode": 0,
+    "stdout": "{\"entries\":[],\"cursor\":10410,\"session\":\"e042bc5356774a189f506659cf631d63\",\"returned\":0,\"dropped\":false,\"reset\":false,\"counts\":{\"error\":102,\"warn\":1514,\"log\":384},\"groundTruth\":{\"sampledUtc\":\"2026-12-06T11:07:44.37407Z\",\"ageMs\":26,\"compilationFailed\":false,\"compiling\":false,\"consoleErrors\":1,\"consoleWarnings\":0,\"consoleLogs\":9,\"seeded\":true}}\n",
+    "stderr": ""
+  },
+  "files": {
+    "Assets/Scripts/Core/WoodlandLayout.cs": "1d57de85fb2f0db79cb2296c39a7b577d0d25b5ae96fe013c0e43aac05d0f020",
+    "Assets/Scripts/Core/WoodlandState.cs": "92ce7b7de9878e74b64663babf9d2291312f46a92f374a65840c64a1c656bf9c",
+    "Assets/Scripts/Core/LootItem.cs": "89b7b865ad42258a51e31b0c33b698bf06e256c83b9804c214ac34d81511597a",
+    "Assets/Tests/PlayMode/WoodlandRuntimeTests.cs": "9a55799377d8d8455e664ee7cd8f7c500b2973bdf898b559b27a1b7dd366ef5d"
+  }
+}

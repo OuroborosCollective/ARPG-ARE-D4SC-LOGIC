@@ -1,0 +1,13 @@
+{
+  "whole_diff_check_exit": 2,
+  "verbatim_evidence_whitespace_paths": [
+    ".sdlc/runs/WOODLAND-20261206/evidence/commands/EVD-32d1f804acc5bcf2/stdout.txt",
+    ".sdlc/runs/WOODLAND-20261206/evidence/commands/EVD-4cab06755b7bbe2d/stdout.txt",
+    ".sdlc/runs/WOODLAND-20261206/evidence/commands/EVD-59a269d57c76cd7e/stdout.txt",
+    ".sdlc/runs/WOODLAND-20261206/evidence/commands/EVD-662124360c90815e/stdout.txt",
+    "docs/evidence/woodland-density-20261206/baseline-core-complete.log",
+    "docs/evidence/woodland-density-20261206/primary-guard-port.patch"
+  ],
+  "implementation_and_authored_summary_diff_check_exit": 0,
+  "reason": "Original test stdout intentionally records malformed input values with trailing spaces; patch context blank lines carry the required diff prefix. These source records remain byte-exact and their hashes are preserved."
+}

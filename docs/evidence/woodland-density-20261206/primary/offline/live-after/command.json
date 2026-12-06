@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "/bin/sh",
+    "/srv/ashen-source/woodland-density-readback-20261206/primary-offline/live-after/run-probe.sh"
+  ],
+  "cwd": "/srv/ashen-source/woodland-density-readback-20261206/primary-offline/live-after",
+  "environment_overrides": {
+    "DOTNET_CLI_TELEMETRY_OPTOUT": "1",
+    "DOTNET_EnableDiagnostics": "0"
+  },
+  "loaded_core_sha256": "885fbd7c5e9997ca72cecd0f0f65c7f5754f2d7f14a76905f5fe97450b1bc3b6",
+  "probe_sha256": "2af10894063e2f2319a83e939bbf1eb41fb5b105d12bbd14066c44f51b3147b9",
+  "runtime_argv": [
+    "/var/lib/unityarpg/Unity/Hub/Editor/6000.6.8f1/Editor/Data/NetCoreRuntime/dotnet",
+    "/srv/ashen-source/woodland-density-readback-20261206/primary-offline/live-after/PrimaryGuardProbe.dll"
+  ],
+  "runtime_executable_sha256": "be6e4505493e4a12b528d6e5f188d9201c7ef8fe26fede54ba1d2f7ba6a95f1a",
+  "runtimeconfig": "PrimaryGuardProbe.runtimeconfig.json",
+  "schema": "ashen.core-probe-command.v1",
+  "script_sha256": "d16e4544bb327ea04c96d590460abd8e6cb01e99a049567082df8ef21683d4dd"
+}

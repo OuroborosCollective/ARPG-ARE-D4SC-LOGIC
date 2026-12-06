@@ -1,0 +1,350 @@
+[
+  {
+    "path": "Assets/Scripts/Core/ArmorRules.cs",
+    "sha256": "255a25133a3fdc78e5b4f3ccd35ec80051686bcb4ad153f10578e39bc82c5783"
+  },
+  {
+    "path": "Assets/Scripts/Core/ArpgSimulation.cs",
+    "sha256": "68f2fd642043eb9aac0a2e408701557246f8111b721e0f65a735656941bf5ce9"
+  },
+  {
+    "path": "Assets/Scripts/Core/Aschbeter.cs",
+    "sha256": "2c19bc93494b00a2c003a640328134653034d5cbc83c39f7cd26a27653975f72"
+  },
+  {
+    "path": "Assets/Scripts/Core/AschenwachtGear.cs",
+    "sha256": "37676a6c2ecb4b2e9e262d5dbfcac875020bfa6dc6e0fe3a52fe3e00cddc5e60"
+  },
+  {
+    "path": "Assets/Scripts/Core/AschenzollFreight.cs",
+    "sha256": "76c0d0d824fb5ad2e094d4dae3824c652afa1e3dc77cd7690c8a94f5537d9eb6"
+  },
+  {
+    "path": "Assets/Scripts/Core/AuthoredHungerBinding.cs",
+    "sha256": "84406bab5a754d6f258130edd37aeaf9dd238b63f36d0a82889831a6d39be09f"
+  },
+  {
+    "path": "Assets/Scripts/Core/CharacterProgression.cs",
+    "sha256": "5544ad9d1adde7d64183315c63ed2fd7c4742e1c04349f59de26e3882fa6bf4a"
+  },
+  {
+    "path": "Assets/Scripts/Core/ChronicleKnowledge.cs",
+    "sha256": "5305b5cf63865b26e2b9228539ca8f5468058faf313279ba6781e90beee69514"
+  },
+  {
+    "path": "Assets/Scripts/Core/CoinDenominations.cs",
+    "sha256": "be9adcd5e7fa571fb9a49595730657e4aa6c824d5976992d1c55838c3b26086a"
+  },
+  {
+    "path": "Assets/Scripts/Core/CombatActions.cs",
+    "sha256": "9640b09ebfdfbca84689c0c8e60b2a8b2e3ad0e7435dc24a9c83e0a0db0fb970"
+  },
+  {
+    "path": "Assets/Scripts/Core/CombatRules.cs",
+    "sha256": "84ed3d5a1ad482a515b1ff09ef4c6b55526d28127368a3e031445bd3d900d863"
+  },
+  {
+    "path": "Assets/Scripts/Core/CompanionRecovery.cs",
+    "sha256": "2a65e7ad2163e07decf3614c7e516111400ae0dcc470b18492f31f3240acf1c5"
+  },
+  {
+    "path": "Assets/Scripts/Core/CourtLayout.cs",
+    "sha256": "313f0f282c6d481bb9e752f91f45f5872ecd7a75433770c00d76159fe38f058d"
+  },
+  {
+    "path": "Assets/Scripts/Core/CourtLore.cs",
+    "sha256": "9d50a8dd0eb775c2d479bd5622e4445f85dd67cc0adeb99c551441bf013d23b3"
+  },
+  {
+    "path": "Assets/Scripts/Core/CraftingRules.cs",
+    "sha256": "059f2a49f929955ee52d3f20fccda0c957c0629e860346769b573df8e1476dff"
+  },
+  {
+    "path": "Assets/Scripts/Core/CraftingState.cs",
+    "sha256": "200e108938028d57fb0826471a7a48cbc110793dc5a2cea5c2ac26ed3e82f0c4"
+  },
+  {
+    "path": "Assets/Scripts/Core/CryptDungeon.cs",
+    "sha256": "42b61f51618d911f312b34d14c81d8f99a3049746a32a5fe99a2e820d7dd08c6"
+  },
+  {
+    "path": "Assets/Scripts/Core/CryptDungeonLayout.cs",
+    "sha256": "50a45690080133e7fa3f20cda3eeaa0003201cb17d8de1639c7d17fae696744c"
+  },
+  {
+    "path": "Assets/Scripts/Core/CryptDungeonState.cs",
+    "sha256": "702148170c6b22a6b26702c75e9b97b85f9c91100eae814b00e177143fed7242"
+  },
+  {
+    "path": "Assets/Scripts/Core/CryptInvestigation.cs",
+    "sha256": "95e66ebac652acfdd8f937837110cee61c16d2b2c7c08b864c132c824e6fcfa7"
+  },
+  {
+    "path": "Assets/Scripts/Core/DungeonBuilderV2.cs",
+    "sha256": "a074517caed3f032784c8ea5108d9638e64d7cbb374b69bb7b8eccc1a523af5e"
+  },
+  {
+    "path": "Assets/Scripts/Core/EntryWorldLayout.cs",
+    "sha256": "0d0a604c497eb521ef3f60f5a510aea4d95b23beeb394a77a7cd239321304280"
+  },
+  {
+    "path": "Assets/Scripts/Core/FjordRoute.cs",
+    "sha256": "1fc69abca4b075f8b138210cfa853e9242a13faf89f5ee81a2b2d5c5a8d71053"
+  },
+  {
+    "path": "Assets/Scripts/Core/HealingCourse.cs",
+    "sha256": "babfed4b730f45638507593c74b529884b5a54d26527de05112107201bd97229"
+  },
+  {
+    "path": "Assets/Scripts/Core/HungerJourney.cs",
+    "sha256": "0320f51f7463b180ba355576379926b4106cd1b13007153e9c9eec1230623fdc"
+  },
+  {
+    "path": "Assets/Scripts/Core/HunterCantorSets.cs",
+    "sha256": "cd3bd2519acb1903668471b6213cb2ae3fb51483210bc04087bb4d6d9e2fedd1"
+  },
+  {
+    "path": "Assets/Scripts/Core/HunterEncounter.cs",
+    "sha256": "ce1ad8ffc6418fa451889333f579995c8704188ec5cd10cccd93cfcfa5e82be9"
+  },
+  {
+    "path": "Assets/Scripts/Core/JewelryLoot.cs",
+    "sha256": "53d88bbd0277b562180b5f19deb8295c5a39ec262922112e33cfac575cc81519"
+  },
+  {
+    "path": "Assets/Scripts/Core/JourneyLayout.cs",
+    "sha256": "148cb3627d8039aad9073394dcb3685a869893ed3e0e9aa8b59e27f63fad4d75"
+  },
+  {
+    "path": "Assets/Scripts/Core/JourneySimulation.cs",
+    "sha256": "412e646d517b5da60abda406c85bee50a9150156ba92d8f1a8177ed5f4b24680"
+  },
+  {
+    "path": "Assets/Scripts/Core/JourneyState.cs",
+    "sha256": "17615765ba98cba2e53a273ec4139c7f5a7b9ce9a2ec116297455eba9e8a4388"
+  },
+  {
+    "path": "Assets/Scripts/Core/KilnLayout.cs",
+    "sha256": "1e80829aea8170edf0e52d95725a5c7ceb5ee702079a714e47bf3a76f83e0b86"
+  },
+  {
+    "path": "Assets/Scripts/Core/KilnYard.cs",
+    "sha256": "98e51e71d3e816e8859a4ba7a8537e081662bc01328dd13697bfce7a0c0092a5"
+  },
+  {
+    "path": "Assets/Scripts/Core/LootCatalog.cs",
+    "sha256": "95335691bfdc1d32b7156ed4f58f1861517f1c605e949007a56daa6977c1eb68"
+  },
+  {
+    "path": "Assets/Scripts/Core/LootItem.cs",
+    "sha256": "89b7b865ad42258a51e31b0c33b698bf06e256c83b9804c214ac34d81511597a"
+  },
+  {
+    "path": "Assets/Scripts/Core/MonsterCatalog.cs",
+    "sha256": "8a086f9c7484ba105e1667a029156a1de64c4c74cfc23259952e8bc35401ed68"
+  },
+  {
+    "path": "Assets/Scripts/Core/MonsterRoles.cs",
+    "sha256": "19728a6daf3c11ce606c061b551bb200aa7b565e0cf711aeb4b33140b914563a"
+  },
+  {
+    "path": "Assets/Scripts/Core/NachtvesperSet.cs",
+    "sha256": "9783c76f0496c21cc475e2b3cca28f67898046b7b44419ac208577eea497a5ce"
+  },
+  {
+    "path": "Assets/Scripts/Core/NpcForgeArrival.cs",
+    "sha256": "9710fa401f78abf56afa288fb00062bf9756f64bb24762e976fbcd32da673555"
+  },
+  {
+    "path": "Assets/Scripts/Core/NpcForgeBehavior.cs",
+    "sha256": "d7d93f342390f7ea2f3eff71585114bc4fc4646735c5a8a6a192da3471c96711"
+  },
+  {
+    "path": "Assets/Scripts/Core/NpcForgeCalm.cs",
+    "sha256": "5550a4062238ace333613c5e9dec621a3ec7073c4f3dee611c8f0d7f5535f9d5"
+  },
+  {
+    "path": "Assets/Scripts/Core/NpcForgeCompanion.cs",
+    "sha256": "72a4efcdf8fed544bda3dd5fd4cfb5047bdde772b4d03263da6b2070157ed8bc"
+  },
+  {
+    "path": "Assets/Scripts/Core/NpcForgeCompanionCombat.cs",
+    "sha256": "a88afc5d980106c31e055ac838bdaa7270717f4067e7e10ba661390559611285"
+  },
+  {
+    "path": "Assets/Scripts/Core/NpcForgeCompanionEquipment.cs",
+    "sha256": "9d8292deab22b84aff0d23aa15e5a74868692203f408ce06975f0ae5cea48786"
+  },
+  {
+    "path": "Assets/Scripts/Core/NpcForgePopulation.cs",
+    "sha256": "9801ccb5f60ddde44192bf6057237f3f3d0f3d6f708edd7d5f2ed5872750577f"
+  },
+  {
+    "path": "Assets/Scripts/Core/NpcForgeRoadMemory.cs",
+    "sha256": "0329089e590fbaae203da70bfdc7593264bed969cc46593c7e6619640947b681"
+  },
+  {
+    "path": "Assets/Scripts/Core/NpcForgeState.cs",
+    "sha256": "d3cd2a93950f538087f0d066fe258df58565a24ba2fa4970ec3b28bb435907ee"
+  },
+  {
+    "path": "Assets/Scripts/Core/NpcForgeStory.cs",
+    "sha256": "3b3891d77e042d65ba0ccf6522869cc626ff9175d44e8b6dbc860a3485d0d41b"
+  },
+  {
+    "path": "Assets/Scripts/Core/NpcForgeVillageCheckpoint.cs",
+    "sha256": "2fb53f63d49eed2be6df1e5992a9772b197f0387e8de5e7675ed70b749cec6ad"
+  },
+  {
+    "path": "Assets/Scripts/Core/NpcRelations.cs",
+    "sha256": "384d2a50be4e9881079f6e8391c49d9509e47c8be6ac86faad2652a88cd55a3b"
+  },
+  {
+    "path": "Assets/Scripts/Core/NpcSpeech.cs",
+    "sha256": "7e824fbf3d08ded5a4ed5f68468affe32802b1dddcb24cea474270c26c00cf2d"
+  },
+  {
+    "path": "Assets/Scripts/Core/PracticeRules.cs",
+    "sha256": "eb12e27f42b2a6a72f13fb5b9192ace6e6a07c79c7424b7b10268114c793fb77"
+  },
+  {
+    "path": "Assets/Scripts/Core/QuestContent.cs",
+    "sha256": "954d4d86825fdfec4e6e8bc8730c2b098306437e76e4e6f6ae549c62805231d7"
+  },
+  {
+    "path": "Assets/Scripts/Core/RattlerEncounter.cs",
+    "sha256": "31a9e93a8452f784518809c4b18fa81f26d2d73ccd6677313f8c6c5a4f405520"
+  },
+  {
+    "path": "Assets/Scripts/Core/RegionNetwork.cs",
+    "sha256": "9fbc6af45010d86fc40aa52e1fe3d615c384af92866a2b1091657969055b46aa"
+  },
+  {
+    "path": "Assets/Scripts/Core/RegionalCourt.cs",
+    "sha256": "dc225ff1cadb151afcf2413b8254230ad972f2109c1f3d265cb5c09c37e2c054"
+  },
+  {
+    "path": "Assets/Scripts/Core/RegionalRelics.cs",
+    "sha256": "cb460edf841084999f65f90ad860800e74537c6044eb546d9c6ba3696efaf8f1"
+  },
+  {
+    "path": "Assets/Scripts/Core/ResourceLandEncounters.cs",
+    "sha256": "60e0525d9df3c8a673c043586d37e2a5da12996851dca515277949265ec6e167"
+  },
+  {
+    "path": "Assets/Scripts/Core/ResourceLandExpedition.cs",
+    "sha256": "ee0f0fc89fd821f56312aefe45d1599ff72811e46a7bfff2f240a87fde8627a2"
+  },
+  {
+    "path": "Assets/Scripts/Core/ResourceLandRouteState.cs",
+    "sha256": "0e9838b6439ab1ccf210ede14a3a242c77dd0a270d755fbf67fad536678189e1"
+  },
+  {
+    "path": "Assets/Scripts/Core/SaveSections.cs",
+    "sha256": "3942960343cc9f468ea348605cf150682f2809da1d5b5c32f32975b7a07bea03"
+  },
+  {
+    "path": "Assets/Scripts/Core/SkillCatalog.cs",
+    "sha256": "3d7889b9ce2ca86538858a9b1cd6cf8bf9ea32be3fb6b5aa97a652b9a3f03681"
+  },
+  {
+    "path": "Assets/Scripts/Core/SupplyDrops.cs",
+    "sha256": "f40db9e6a12e4f01cd7f88935df5ca6e75cb75db517d07ca4567684401ce7e9d"
+  },
+  {
+    "path": "Assets/Scripts/Core/ThreeOrderSet.cs",
+    "sha256": "c7585cc356f2bcad111c58953f6d9d5725294eccd0e77ff52de2900033deaeaf"
+  },
+  {
+    "path": "Assets/Scripts/Core/VillageBuildingSites.cs",
+    "sha256": "29218becfeaf14cb4e95c7703b1fd5ca6bc79555c1c77e44854406f02ed41fdb"
+  },
+  {
+    "path": "Assets/Scripts/Core/VillageEconomy.cs",
+    "sha256": "385a49e975f74ee7ca0560c8dcd4f5bd73119f201457b1187f88f75f58e6f40d"
+  },
+  {
+    "path": "Assets/Scripts/Core/VillageEconomyBoard.cs",
+    "sha256": "268a8014a3e1c23112bfb8ed5d8d3aab0efa69e8a1c8606ca2e13fe40c2db3d1"
+  },
+  {
+    "path": "Assets/Scripts/Core/VillageEconomyCommunity.cs",
+    "sha256": "25fda6e014e68c01d2ae2c6d01bbeaf0c8cba60bcb62f92ea2c1d038f5f06719"
+  },
+  {
+    "path": "Assets/Scripts/Core/VillageEconomyLayout.cs",
+    "sha256": "c4005fec4bf98c2617e1068fce31d99b20aa0b5fb417f5bcfd46ad6730aaa8c2"
+  },
+  {
+    "path": "Assets/Scripts/Core/VillageEconomyProduction.cs",
+    "sha256": "d74da1d1fa8bf584c503b58238562a74af62bcd7042b4af68b4007fb0828ef1e"
+  },
+  {
+    "path": "Assets/Scripts/Core/VillageEconomyRules.cs",
+    "sha256": "b27e57d17d16b819835c36ba200014ae901e69e7bfc313af9fe041fbf5d4f8e2"
+  },
+  {
+    "path": "Assets/Scripts/Core/VillageEconomyState.cs",
+    "sha256": "ecc67b20de63e3ec2c935d6bc032e5f7d9ddefb90abfbc905f1c7c1e18bf495d"
+  },
+  {
+    "path": "Assets/Scripts/Core/VillagePlaces.cs",
+    "sha256": "9d6d2e30cdb793e170cf157e9316b82692ac55080c4d62a23783eef2f2a1b422"
+  },
+  {
+    "path": "Assets/Scripts/Core/VillageServices.cs",
+    "sha256": "45d4b8f90d8b1dead6b9cf8366c2898951fe46db4cccdb5337aabc517486ab00"
+  },
+  {
+    "path": "Assets/Scripts/Core/VillageWorkController.cs",
+    "sha256": "1386dd5562ce20effee587c02421600f3b3a63337e2478a5093c3d96b17f0e9c"
+  },
+  {
+    "path": "Assets/Scripts/Core/WeaponCatalog.cs",
+    "sha256": "e7a086c7657164aa9eb4bce116b3c0647219cfd58a7b6bfaff2674ed236b5abe"
+  },
+  {
+    "path": "Assets/Scripts/Core/WeaponEquipment.cs",
+    "sha256": "b3f088aa2e8398aa19bd8a37867d69156195faab64917ac801f3ca01c92232d7"
+  },
+  {
+    "path": "Assets/Scripts/Core/WeaponMastery.cs",
+    "sha256": "7a1e1df238fc9707a29d2a9ab8d3fd32381f1098896cf71367a65b95ae6ed296"
+  },
+  {
+    "path": "Assets/Scripts/Core/WeaponProfiles.cs",
+    "sha256": "2dc874459002d344cf0aa83b2b0b4835dabd9a2a0d9f7258b0effa84985d183d"
+  },
+  {
+    "path": "Assets/Scripts/Core/WoodlandJourney.cs",
+    "sha256": "217e1f3dade8fd1bf5d18325ae2be6ba0bdd91a5e28e1d2632ea8f1131e1eb54"
+  },
+  {
+    "path": "Assets/Scripts/Core/WoodlandLayout.cs",
+    "sha256": "1d57de85fb2f0db79cb2296c39a7b577d0d25b5ae96fe013c0e43aac05d0f020"
+  },
+  {
+    "path": "Assets/Scripts/Core/WoodlandState.cs",
+    "sha256": "92ce7b7de9878e74b64663babf9d2291312f46a92f374a65840c64a1c656bf9c"
+  },
+  {
+    "path": "Assets/Scripts/Core/WorldSkyClock.cs",
+    "sha256": "8d39299657e8d3b12844be06265e800d482a10606a261fb8f7d8478865d24882"
+  },
+  {
+    "path": "Assets/Scripts/Core/WorldWatchCheckpoint.cs",
+    "sha256": "32e89bdc2ed09e58c613ab29b7c590ada6cb950c43fb58af2df031f1b9b8760d"
+  },
+  {
+    "path": "Assets/Scripts/Core/WorldWatchPost.cs",
+    "sha256": "41ae2b44e774daf87a38818aa3875af2ee5cec180c8508309e2509e192708cb9"
+  },
+  {
+    "path": "Assets/Scripts/Core/WorldWatchSimulation.cs",
+    "sha256": "70691beee39d23d8cb56b0d8761eeffc4f9bef9ec98b3856991ad5c2b81d76e9"
+  },
+  {
+    "path": "Assets/Scripts/Core/WorldWatchSupplies.cs",
+    "sha256": "99c65fcc04aed7aa707744238f47dd4d6873e5b9d226c030c78a6e81c273b109"
+  }
+]

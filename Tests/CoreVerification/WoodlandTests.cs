@@ -69,7 +69,7 @@ internal static class WoodlandTests
             require(a.HeightMm(0,-48000)==0&&a.HeightMm(0,48000)==0&&a.HeightMm(-36000,0)==0,"woodland-level-doorways-"+seed);
         }
         require(layouts.Count>120,"woodland-layout-variation");
-        var w=Enter();require(w.InForest&&w.Monsters.Count==16,"forest-entered-with-existing-enemy-families");
+        var w=Enter();require(w.InForest&&w.Monsters.Count==24,"forest-entered-with-existing-enemy-families");
         require(w.Progression.SaveString().StartsWith("AC15|"),"forest-versioned-save");
         var loaded=Reload(w);require(loaded.Progression.SaveString()==w.Progression.SaveString(),"forest-entry-roundtrip");
         Walk(w,-36000,0);Collect(w);Walk(w,-36000,0);

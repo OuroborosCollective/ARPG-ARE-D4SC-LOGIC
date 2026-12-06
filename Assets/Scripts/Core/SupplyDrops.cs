@@ -30,6 +30,19 @@ namespace AreArpg.Core
 
         public ulong StableHash { get { return LootCatalog.HashText("supply;" + Token()); } }
 
+        // Pending woodland bags belong to this run's actual dead creature. Collected inventory uses
+        // its original receipt and is deliberately not checked against the current run's seed.
+        internal bool MatchesWoodland(WoodlandState woodland)
+        {
+            var context = _context.Split(',');
+            int index = int.Parse(context[4], CultureInfo.InvariantCulture) - WoodlandLayout.FirstMonsterId;
+            if (context[1] != woodland.Seed.ToString("X16", CultureInfo.InvariantCulture) || context[2] != "1" ||
+                index < 0 || index >= woodland.Monsters.Length ||
+                ulong.Parse(context[3], CultureInfo.InvariantCulture) > woodland.Tick) return false;
+            var source = woodland.Monsters[index];
+            return source.IsDead && source.Kind == int.Parse(context[5], CultureInfo.InvariantCulture);
+        }
+
         /// <summary>Regenerate the bag of the kill and reject anything else: a fuller bag, a bag no kill dropped.</summary>
         internal static bool TryRead(string token, out SupplyBag bag)
         {
@@ -168,6 +181,10 @@ namespace AreArpg.Core
         {
             var state = new SupplyDrops();
             if (_sections.TryGetValue(SuppliesSectionName, out string token) && !SupplyDrops.TryRead(token, LootOrdinal, out state)) return false;
+            if (EntryAct == 8 && Woodland.Active &&
+                state.Area == "8.w." + Woodland.Seed.ToString("X16", CultureInfo.InvariantCulture))
+                foreach (var drop in state.Ground)
+                    if (!drop.Bag.MatchesWoodland(Woodland)) return false;
             _supplies = state;
             return true;
         }

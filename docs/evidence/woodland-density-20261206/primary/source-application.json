@@ -1,0 +1,38 @@
+{
+  "status": "sources_applied",
+  "primary_head": "a029b0b2fe9a5f11ca2d2bd4a3f6b644f5b52fc6",
+  "timestamp_utc": "2026-12-06T11:25:20.691973+00:00",
+  "source_count": 87,
+  "source_changes": {
+    "Assets/Scripts/Core/SupplyDrops.cs": {
+      "before": "f40db9e6a12e4f01cd7f88935df5ca6e75cb75db517d07ca4567684401ce7e9d",
+      "after": "3963d907b91f82e867deba3ea76c644779a43e160eaeba75e1bf1b1018f6f34b"
+    },
+    "Assets/Scripts/Core/WoodlandState.cs": {
+      "before": "92ce7b7de9878e74b64663babf9d2291312f46a92f374a65840c64a1c656bf9c",
+      "after": "98d06a04d7d0cd540406b9a34a92bfd4c56c0eb726e8a73132b8d52b481cd34a"
+    }
+  },
+  "unrelated_core_sources_unchanged": true,
+  "core_assembly_before_sha256": "7b037fac97b69ed8b22d6ed4415bc7ef81a46d871662e9d04a14735c8a4d6173",
+  "editor_before": {
+    "status": "ready",
+    "compiling": false,
+    "domainReloadInProgress": false,
+    "codeLoadCount": 259,
+    "autoRefresh": "enabled",
+    "playMode": "stopped",
+    "runInBackground": true,
+    "lastHeartbeat": "2026-12-06T11:25:19.671944Z",
+    "projectPath": "/var/lib/unityarpg/workspaces/are-arpg-village-palisade-clean-native-20261116",
+    "unityVersion": "6000.6.8f1",
+    "role": "main",
+    "instanceName": "Main Editor"
+  },
+  "backup": "/srv/ashen-source/woodland-density-readback-20261206/primary-guard-backup",
+  "recompile_request": {
+    "exitCode": 0,
+    "stdout": "{\"status\":\"compiling\"}\n",
+    "stderr": ""
+  }
+}
