@@ -259,6 +259,7 @@ namespace AreArpg.Core
         private void DropAschbeterLoot(AschbeterState a)
         {
             Kills++; Progression.RecordKill();
+            Progression.AwardJewelry(_runSeed);
             Progression.EarnExperience(new System.Numerics.BigInteger(1200));
             bool second = LootRevisionTwo;
             LootItem item = _lootCatalog == null ? null :

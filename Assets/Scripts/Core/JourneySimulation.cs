@@ -59,7 +59,7 @@ namespace AreArpg.Core
             int passage=JourneyPassage;if(passage==0||LootOnGround||_journeyMaps==null)return null;
             if(passage==3&&!JourneyForwardOpen)return null;
             SaveJourneyPlayer();SaveWoodlandPlayer();
-            if(!CharacterProgression.TryLoad(Progression.SaveString(),_journeyMaps,out var p))return null;
+            if(!TryCopyProgressionForTravel(out var p))return null;
             var j=p.Journey;bool wasCave=InJourneyCave;int oldDepth=j.Depth;long x=0,z=15000;
             if(!InJourney)
             {

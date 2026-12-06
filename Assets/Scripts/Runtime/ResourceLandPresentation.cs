@@ -5,6 +5,7 @@ using AreArpg.Core;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.Rendering.Universal;
+using Input = AreArpg.UnityClient.PlayerDevice;
 
 namespace AreArpg.UnityClient
 {

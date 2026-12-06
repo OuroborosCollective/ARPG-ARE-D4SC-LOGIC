@@ -6,9 +6,13 @@ using UnityEngine;
 using Object = UnityEngine.Object;
 
 /// <summary>
-/// Private art for the ossuary under the start crypt and the western Totenhain (owner approval 2026-12-05). Run once on fresh
-/// prefabs, in this order, with -executeMethod: OssuaryAuthoring.Build, OssuaryAuthoring.BuildThreshold, OssuaryAuthoring.BuildGrabhain.
-/// Writes only the gitignored Assets/Resources/ARE/Visuals prefabs and Assets/PrivateArt; the Core decides where the wanderer walks.
+/// Private art for the ossuary under the start crypt and the western Totenhain (owner approval 2026-12-05). Run in this order,
+/// from the menu ARE ARPG/Art/Aschenwacht Ossuary or with -executeMethod: OssuaryAuthoring.Build, OssuaryAuthoring.BuildThreshold,
+/// OssuaryAuthoring.BuildGrabhain (or OssuaryAuthoring.BuildAll). Each pass may run again: it first removes only its own groups
+/// (never a group of the station sets) and builds them anew. Writes only the gitignored Assets/Resources/ARE/Visuals prefabs and
+/// Assets/PrivateArt; the Core decides where the wanderer walks. The Totenhain is slimmed for the tablet's triangle budget
+/// (owner decision 2026-12-05): lighter pieces of the same sets where the old ones only added facade or sculpture detail,
+/// and fewer small plants where they mostly sat inside the grave stones.
 /// </summary>
 public static partial class OssuaryAuthoring
 {
@@ -29,16 +33,40 @@ public static partial class OssuaryAuthoring
         active=new GameObject(name).transform;
         active.SetParent(parent,false);
     }
-    // Size is across the facade, from ground to crown, and through its depth before rotation.
-    static void Put(string name,float x,float y,float z,float w,float h,float d,float yaw=0) {
+    // A group of these builders holds plain copies ("Name(Clone)") and slabs. A station group holds placements: a holder with
+    // exactly one child of its own name, a nested prefab instance. The court has a station group "Prozessionsweg" as well.
+    static bool IsBuilderGroup(Transform group) {
+        foreach(Transform holder in group)
+            if(holder.childCount==1 && holder.GetChild(0).name==holder.name) return false;
+        return !group.GetComponentsInChildren<Transform>(true).Any(t => PrefabUtility.IsPartOfPrefabInstance(t.gameObject));
+    }
+    // Removes the earlier output of a pass so it can run again; a station group of the same name is never touched.
+    static void Clear(Transform root,params string[] names) {
+        foreach(var group in root.Cast<Transform>().Where(t => names.Contains(t.name)).ToArray()) {
+            if(!IsBuilderGroup(group)) { Debug.Log("OSSUARY keeps station group "+group.name); continue; }
+            Object.DestroyImmediate(group.gameObject);
+        }
+    }
+    // The 24 burial beds of the Totenhain (blocked by ossuary_grid.py): column i along x, row j along z.
+    static readonly int[] BedX={-114,-104,-64,-54}, BedZ={-33,-22,-11,15,26,37};
+    // Every other bed holds a standing stone (cross or broken stone in diagonal bands), the others a low chest tomb.
+    static bool Standing(int i,int j) => (i+j)%2==0;
+    // A holder named like the model around a plain copy of it that keeps only its meshes.
+    static GameObject Copy(string name,out GameObject holder) {
         var model=AssetDatabase.LoadAssetAtPath<GameObject>(Models+name+".fbx");
         if(!model) model=AssetDatabase.LoadAssetAtPath<GameObject>(Visuals+name+".prefab");
         if(!model) throw new Exception("Missing model "+name);
-        var holder=new GameObject(name);
+        holder=new GameObject(name);
         var mesh=Object.Instantiate(model,holder.transform,false);
         foreach(var component in mesh.GetComponentsInChildren<Component>(true))
             if(component && !(component is Transform || component is MeshFilter || component is MeshRenderer))
                 Object.DestroyImmediate(component);
+        instances++; sources.Add(name);
+        return mesh;
+    }
+    // Size is across the facade, from ground to crown, and through its depth before rotation.
+    static void Put(string name,float x,float y,float z,float w,float h,float d,float yaw=0) {
+        var mesh=Copy(name,out var holder);
         var b=BoundsOf(mesh);
         if(Mathf.Min(b.size.x,b.size.y,b.size.z)<0.0001f) throw new Exception("Flat source "+name);
         holder.transform.localScale=V(w/b.size.x,h/b.size.y,d/b.size.z);
@@ -48,7 +76,6 @@ public static partial class OssuaryAuthoring
         holder.transform.rotation=rot;
         holder.transform.position=V(x,y,z)-rot*offset;
         holder.transform.SetParent(active,true);
-        instances++; sources.Add(name);
     }
     static void Nave(Transform root) {
         Group(root,"Aschenwacht - Schiff der Wachenden");
@@ -114,23 +141,27 @@ public static partial class OssuaryAuthoring
             var b=BoundsOf(t.gameObject);
             if(b.min.x< -39 && b.max.x> -43 && b.min.z<5.4f && b.max.z>.6f) t.gameObject.SetActive(false);
         }
-        Put("Hofboden_84x92",-84,-.44f,0,84,.44f,92);
-        for(int j=0;j<14;j++) {
-            Put("Gehwegplatte_03",-123+j*6,.005f,3,6,.09f,4.2f);
-            Put("Gehwegplatte_07",-84,.009f,-39+j*6,5,.1f,6);
-        }
+        // The ground shown is the ash field of BuildGrabhain, 26 mm higher; the terraced Hofboden (3,782 triangles) lay wholly
+        // under it, so a plain ash quad stands in. Both paths are the moss slate slabs of BuildThreshold.
+        var ground=GameObject.CreatePrimitive(PrimitiveType.Quad);
+        Object.DestroyImmediate(ground.GetComponent<Collider>());
+        ground.name="Totenhain - Unterboden"; ground.transform.SetParent(active,false);
+        ground.transform.localPosition=V(-84,0,0); ground.transform.localRotation=Quaternion.Euler(90,0,0); ground.transform.localScale=V(84,92,1);
+        var ash=AssetDatabase.LoadAssetAtPath<Material>("Assets/PrivateArt/Aschenwacht_II_Game/Materials/Ash.mat");
+        if(!ash) throw new Exception("Missing material Ash");
+        ground.GetComponent<MeshRenderer>().sharedMaterial=ash;
         Put("Kreuzgangbogen",-41.5f,0,3,8.5f,7.5f,1.75f,90);
         for(int j=0;j<10;j++) {
-            Put(j==2 || j==8?"Kreuzgangruine":"Kreuzgangbogen",-125.4f,0,-40.5f+j*9,9,8,1.4f,90);
+            // A ruined cloister: four broken arches (two close the east-west path), low broken wall in the other bays.
+            Put(j==2 || j==4 || j==5 || j==7?"Kreuzgangruine":"Mauerrest_B",-125.4f,0,-40.5f+j*9,9,j==2 || j==4 || j==5 || j==7?8:3.4f,1.4f,90);
             foreach(int s in new[]{-1,1}) Put("Mauerrest_A",-122.2f+j*8.3f,0,s*45.4f,8.3f,3.4f,1);
         }
-        string[] stones={"Grabmal_Wimperg","Grabmal_Kreuz","Grabmal_Rosette","Grabmal_Zwilling","Grabmal_Bruch","Grabmal_Grabplatte"};
-        int n=0;
-        foreach(int x in new[]{-114,-104,-64,-54}) foreach(int z in new[]{-33,-22,-11,15,26,37}) {
-            Put(stones[n%6],x,0,z,2.65f,n%6==5?.8f:2.5f+n%3*.65f,3.1f,(n%3-1)*9);
-            Put("Kryptenfarn_0"+(1+n%3),x+1,0,z-.85f,1.1f,.8f,1.2f);
-            if(n%2==0) Put("Votivkerzen",x-.65f,0,z-1,1,.75f,.8f);
-            n++;
+        for(int i=0;i<4;i++) for(int j=0;j<6;j++) {
+            int x=BedX[i], z=BedZ[j], n=i*6+j;
+            bool standing=Standing(i,j);
+            Put(!standing?"Grabmal_Grabplatte":(i+j)/2%2==0?"Grabmal_Kreuz":"Grabmal_Bruch",x,0,z,2.65f,standing?2.5f+n%3*.65f:.8f,3.1f,(n%3-1)*9);
+            if(standing) Put("Kryptenfarn_0"+(1+n%3),x+1,0,z-.85f,1.1f,.8f,1.2f);
+            if((i+j)%3==0) Put("Votivkerzen",x-.65f,0,z-1,1,.75f,.8f);
         }
         foreach(int x in new[]{-120,-48}) foreach(int z in new[]{-38,-18,20,39})
             Put(z<0?"Totenesche_01":"Totenesche_02",x,0,z,8,10+Mathf.Abs(z)%4,8,z*3);
@@ -140,20 +171,25 @@ public static partial class OssuaryAuthoring
         foreach(int s in new[]{-1,1}) {
             Put("Gargoyle",-84+s*4,0,30,2,2.4f,2);
             Put("Glutkorb",-84+s*3,0,29,1.5f,2,1.5f);
-            Put("Ordensbanner",-84+s*3,3.4f,29.3f,1.4f,5,.18f);
+            Put("Ordensbanner",-84+s*3,3.4f,29.9f,1.4f,5,.18f);
         }
     }
+    static readonly string[] NaveGroups={"Aschenwacht - Schiff der Wachenden","Treppe zur Sarkophaggalerie","Treppe zur Reliquienhalle","Sarkophaggalerie","Reliquienhalle"};
+    [MenuItem("ARE ARPG/Art/Aschenwacht Ossuary/1. Rebuild Ossuary and Western Totenhain")]
     public static void Build() {
+        instances=0; sources.Clear();
         foreach(string key in new[]{"EntryCryptWorld","EntryCourtWorld"}) {
             string path=Visuals+key+".prefab";
             var root=PrefabUtility.LoadPrefabContents(path);
             try {
-                // Runs once on a prefab without the ossuary: a second run would stack every placement again.
-                if(root.transform.Find(key=="EntryCryptWorld"?"Aschenwacht - Schiff der Wachenden":"Westlicher Totenhain")) throw new Exception("Already authored "+key);
-                if(key=="EntryCryptWorld") Nave(root.transform); else Court(root.transform);
+                // Replaces this pass's own groups; the station sets and the other passes' groups stay as they are.
+                if(key=="EntryCryptWorld") { Clear(root.transform,NaveGroups); Nave(root.transform); }
+                else { Clear(root.transform,"Westlicher Totenhain"); Court(root.transform); }
                 if(!PrefabUtility.SaveAsPrefabAsset(root,path)) throw new Exception("Save failed "+path);
             } finally { PrefabUtility.UnloadPrefabContents(root); }
         }
         Debug.Log("OSSUARY MODELS "+sources.Count+" INSTANCES "+instances+" "+string.Join(",",sources));
     }
+    [MenuItem("ARE ARPG/Art/Aschenwacht Ossuary/Rebuild All Three Passes")]
+    public static void BuildAll() { Build(); BuildThreshold(); BuildGrabhain(); }
 }

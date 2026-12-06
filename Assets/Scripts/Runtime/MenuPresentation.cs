@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Collections.Generic;
 using System.Numerics;
 using AreArpg.Core;
@@ -154,7 +155,7 @@ namespace AreArpg.UnityClient
                 EquipmentSlot(body, new Rect(colX0, slotsTop + i * (slot + gap + 14f), slot, slot), ArmorSlots[i], i==1&&p.Woodland.ArmorCrafted?"FELL\n10 %":null, Color.white);
                 bool weapon = i == 0;
                 EquipmentSlot(body, new Rect(colX1, slotsTop + i * (slot + gap + 14f), slot, slot), TrinketSlots[i],
-                    weapon ? (p.Equipment.Weapon==null?"⚔\n+"+_game.WeaponBonus:"⚔\n"+p.Equipment.Weapon.Definition.BasePower) : i==1&&p.Equipment.Shield!=null?"SCHILD":null, weapon ? AshenUiTheme.Ember : Color.white);
+                    weapon ? (p.Equipment.Weapon==null?"⚔\n+"+_game.WeaponBonus:"⚔\n"+p.Equipment.Weapon.Definition.BasePower) : i==1 ? (p.Equipment.Shield!=null ? "SCHILD" : null) : i==2 ? p.EquippedNecklace?.Name : p.EquippedRing?.Name, weapon ? AshenUiTheme.Ember : Color.white);
             }
 
             Rect stage = new Rect(slot + 14f, 0f, slotsW - 2f * slot - 28f, size.y - 40f);
@@ -344,7 +345,9 @@ namespace AreArpg.UnityClient
             var items = p.Items;
             var regional = OwnedRegionalRelics();
             int regionalStart = items.Count + (p.Equipment.FieldPauldronOwned ? 1 : 0);
-            int itemCount = regionalStart + regional.Count;
+            var jewelry = p.Jewelry.ToArray();
+            int jewelryStart = regionalStart + regional.Count;
+            int itemCount = jewelryStart + jewelry.Length;
             float detailW = Mathf.Round(size.x * 0.34f);
             float gridW = size.x - detailW - 14f;
             const int cols = InventoryColumns, rows = InventoryRows;
@@ -377,12 +380,20 @@ namespace AreArpg.UnityClient
                 AshenUiTheme.Place(s.rectTransform, r);
                 if (index >= itemCount) continue;
                 bool shoulder = p.Equipment.FieldPauldronOwned && index == items.Count;
-                bool localRelic = index >= regionalStart;
+                bool isJewelry = index >= jewelryStart;
+                bool localRelic = index >= regionalStart && !isJewelry;
                 LootItem item = index < items.Count ? items[index] : null;
-                Color rc = shoulder || localRelic ? AshenUiTheme.Bronze : AshenUiTheme.RarityColor(item.Rarity);
+                Color rc = shoulder || localRelic || isJewelry ? AshenUiTheme.Bronze : AshenUiTheme.RarityColor(item.Rarity);
                 var glow = AshenUiTheme.Image("Rarity", s.transform, AshenUiTheme.Glow, new Color(rc.r, rc.g, rc.b, index == _selectedItem ? 0.55f : 0.28f));
                 AshenUiTheme.Stretch(glow.rectTransform, 3f);
-                if (localRelic) RegionalInventoryCell(s.transform, regional[index-regionalStart], cell);
+                if (isJewelry)
+                {
+                    var label = AshenUiTheme.Label("Jewelry", s.transform, 12, rc, TextAnchor.MiddleCenter);
+                    label.raycastTarget = false;
+                    label.text = jewelry[index-jewelryStart].Name;
+                    AshenUiTheme.Stretch(label.rectTransform, 3f);
+                }
+                else if (localRelic) RegionalInventoryCell(s.transform, regional[index-regionalStart], cell);
                 else if (shoulder)
                 {
                     var icon = AshenUiTheme.Node("FieldPauldronIcon", s.transform).gameObject.AddComponent<RawImage>();
@@ -419,7 +430,23 @@ namespace AreArpg.UnityClient
             var panel = AshenUiTheme.Frame("Detail", body, detail, "Gegenstand");
             var text = AshenUiTheme.Label("Text", panel.transform, 13, AshenUiTheme.Parchment, TextAnchor.UpperLeft);
             AshenUiTheme.Place(text.rectTransform, new Rect(16f, 36f, detailW - 32f, size.y - 52f));
-            if (_selectedItem >= regionalStart && _selectedItem < itemCount)
+            if (_selectedItem >= jewelryStart && _selectedItem < itemCount)
+            {
+                var piece = jewelry[_selectedItem - jewelryStart];
+                bool equipped = p.EquippedRing == piece || p.EquippedNecklace == piece;
+                string stat = new[]{ "Schaden", "Abklingzeit", "Schadensminderung", "Lebensraub" }[(int)piece.Affix];
+                text.text = "<size=18><b>" + piece.Name + "</b></size>\n\n" + stat +
+                    (piece.Affix == WeaponAffix.Haste ? " −" : " +") + (piece.BonusBp / 100m).ToString("0.##") + " %";
+                AshenUiTheme.Place(text.rectTransform, new Rect(16, 36, detailW - 32, size.y - 92));
+                AshenUiTheme.MenuButton("EquipJewelry", panel.transform, new Rect(16, size.y - 48, detailW - 32, 34),
+                    equipped ? "ABLEGEN" : "ANLEGEN", () =>
+                    {
+                        if (!_game.GameOver && p.ToggleJewelry(piece.Ordinal)) SaveCharacter();
+                        BuildMenu();
+                    }, fontSize: 13);
+                return;
+            }
+            if (_selectedItem >= regionalStart && _selectedItem < jewelryStart)
             {
                 RegionalInventoryDetail(panel.rectTransform, text, size, detailW, regional[_selectedItem-regionalStart]);
                 return;

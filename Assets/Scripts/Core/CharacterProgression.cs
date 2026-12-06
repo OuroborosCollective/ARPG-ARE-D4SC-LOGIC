@@ -217,7 +217,7 @@ namespace AreArpg.Core
         public ulong StableHash { get { return HashText(WeaponMasteryPayload()); } }
         /// <summary>Write the legacy chain, wrapped in the AC22 section container only when a section exists.</summary>
         public string SaveString() { CaptureBorderland?.Invoke(); return WrapBorderland(BaseSaveString()); }
-        private string BaseSaveString() { SyncRegionSection(); SyncContentSection(); SyncCraftSection(); SyncCompanionRecoverySection(); SyncVillageSection(); SyncHousesSection(); SyncEconomySection(); SyncArmorSection(); SyncCombatSection(); SyncHealingSection(); SyncSuppliesSection(); SyncResourceLandSection(); return SectionContainer(WeaponMasteryPayload() + "|" + StableHash.ToString("X16", CultureInfo.InvariantCulture)); }
+        private string BaseSaveString() { SyncRegionSection(); SyncContentSection(); SyncCraftSection(); SyncCompanionRecoverySection(); SyncVillageSection(); SyncHousesSection(); SyncEconomySection(); SyncArmorSection(); SyncCombatSection(); SyncHealingSection(); SyncSuppliesSection(); SyncResourceLandSection(); SyncJewelrySection(); return SectionContainer(WeaponMasteryPayload() + "|" + StableHash.ToString("X16", CultureInfo.InvariantCulture)); }
 
         private static bool CanonicalNonNegative(string text, out BigInteger value)
         {

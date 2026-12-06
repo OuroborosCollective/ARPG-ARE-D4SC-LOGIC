@@ -222,7 +222,7 @@ namespace AreArpg.Core
 
         /// <summary>The hero's primary strike in the Wildwood: the carried weapon with its Haste, as in the village.</summary>
         public static ActionTiming HeroStrike(CharacterProgression p) =>
-            CombatV2Rules.Primary(p.Equipment.Weapon?.Definition, p.Equipment.Bonus(WeaponAffix.Haste));
+            CombatV2Rules.Primary(p.Equipment.Weapon?.Definition, p.GearBonus(WeaponAffix.Haste));
 
         private WildwoodCombatEvent HitWatch(WildwoodFightState s, WildwoodEncounter guard)
         {
@@ -231,11 +231,11 @@ namespace AreArpg.Core
             long damage = CombatRules.Damage(new CombatStats(p, 0), SkillCatalog.Get(0).PowerBp, guard.Kind, s.Rng, out _);
             int effective = (int)Math.Min(s.Health[s.Active], damage);
             s.Health[s.Active] -= effective;
-            s.HeroHealth = Math.Min(_village.MaxPlayerHealth, s.HeroHealth + (int)((long)effective * p.Equipment.Bonus(WeaponAffix.Siphon) / 10000));
+            s.HeroHealth = Math.Min(_village.MaxPlayerHealth, s.HeroHealth + (int)((long)effective * p.GearBonus(WeaponAffix.Siphon) / 10000));
             p.RecordPractice(0, PracticeRules.ExperienceFromEffectiveAmount(effective));
             p.RecordWeaponPractice(effective);
             if (s.Health[s.Active] > 0) return WildwoodCombatEvent.HurtGuard;
-            p.RecordKill(); p.EarnExperience(guard.Experience); p.Social.TakeSupplies(guard.Coins, guard.Rations);
+            p.RecordKill(); p.AwardJewelry(_village.ResourceLandWorldSeed); p.EarnExperience(guard.Experience); p.Social.TakeSupplies(guard.Coins, guard.Rations);
             return WildwoodCombatEvent.HurtGuard | WildwoodCombatEvent.Reward;
         }
     }

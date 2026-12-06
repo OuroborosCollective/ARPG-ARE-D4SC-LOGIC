@@ -219,7 +219,7 @@ namespace AreArpg.Core
         {
             if (!InCourt || !AtKilnSideGate || GameOver) return null;
             CharacterProgression nextProgress;
-            if (!CharacterProgression.TryLoad(Progression.SaveString(), _journeyMaps, out nextProgress) || !nextProgress.EnterKilnYard()) return null;
+            if (!TryCopyProgressionForTravel(out nextProgress) || !nextProgress.EnterKilnYard()) return null;
             return new ArenaSimulation(_runSeed, nextProgress, CryptDepth, _lootCatalog, _journeyMaps);
         }
 
@@ -228,7 +228,7 @@ namespace AreArpg.Core
         {
             if (!InKilnYard || !AtWorldPassage || GameOver) return null;
             CharacterProgression nextProgress;
-            if (!CharacterProgression.TryLoad(Progression.SaveString(), _journeyMaps, out nextProgress) || !nextProgress.LeaveKilnYard()) return null;
+            if (!TryCopyProgressionForTravel(out nextProgress) || !nextProgress.LeaveKilnYard()) return null;
             return new ArenaSimulation(_runSeed, nextProgress, CryptDepth, _lootCatalog, _journeyMaps);
         }
 

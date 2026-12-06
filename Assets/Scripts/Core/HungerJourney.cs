@@ -81,7 +81,7 @@ namespace AreArpg.Core
         /// <summary>The optional footpath returns to the existing village checkpoint after the beds have been inspected.</summary>
         public ArenaSimulation TryTraverseMillShortcut()
         {
-            if (!CanTakeMillShortcut || !CharacterProgression.TryLoad(Progression.SaveString(), _journeyMaps, out var next))
+            if (!CanTakeMillShortcut || !TryCopyProgressionForTravel(out var next))
                 return null;
             next.TravelHunger(2, fromNorth: true);
             return PreparePassageArrival(new ArenaSimulation(_runSeed, next, CryptDepth, _lootCatalog, _journeyMaps));
@@ -97,7 +97,7 @@ namespace AreArpg.Core
         {
             if (InDungeon) return TraverseDungeon(backwards);
             if (GameOver || LootOnGround || (backwards ? Progression.EntryAct < 3 : !HungerForwardOpen)) return null;
-            if (!CharacterProgression.TryLoad(Progression.SaveString(), _journeyMaps, out var next)) return null;
+            if (!TryCopyProgressionForTravel(out var next)) return null;
             if (Progression.EntryAct == 5 && !backwards && next.Dungeon.Active && next.Dungeon.NeedsNewRun)
             {
                 next.Dungeon.NextRun(); next.Rattler.RestartDungeonRun();

@@ -57,7 +57,7 @@ namespace AreArpg.Core
             int target=WoodlandPassage,from=Progression.EntryAct;
             if(target==0||GameOver||LootOnGround)return null;
             SaveWoodlandPlayer();
-            if(!CharacterProgression.TryLoad(Progression.SaveString(),_journeyMaps,out var p))return null;
+            if(!TryCopyProgressionForTravel(out var p))return null;
             var w=p.Woodland;
             if(from==8&&(target==4||target==10))w.NeedsNewRun=true;
             if(target==10)w.ReachedAschenzoll=true;
@@ -104,7 +104,7 @@ namespace AreArpg.Core
         internal int DamageAfterProtection(int amount)
         {
             int protection = Math.Min(6000, Progression.WornProtectionBp + (Progression.Woodland.ArmorCrafted ? 1000 : 0) +
-                Progression.Crafting.DefenseBonusBp + Progression.Village.BuffetDefenseBp + Progression.Equipment.Bonus(WeaponAffix.Ward) +
+                Progression.Crafting.DefenseBonusBp + Progression.Village.BuffetDefenseBp + Progression.GearBonus(WeaponAffix.Ward) +
                 (Progression.Equipment.Shield?.Definition.BasePower ?? 0));
             return Math.Max(1, amount * (10000 - protection) / 10000);
         }

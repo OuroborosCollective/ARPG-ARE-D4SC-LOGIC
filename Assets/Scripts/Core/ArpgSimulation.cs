@@ -412,6 +412,15 @@ namespace AreArpg.Core
             }
         }
 
+        // Availability is derived from the installed art, not stored in the character checkpoint.
+        // Pass it to the fresh progression when a passage reloads that checkpoint.
+        private bool TryCopyProgressionForTravel(out CharacterProgression next)
+        {
+            if (!CharacterProgression.TryLoad(Progression.SaveString(), _journeyMaps, out next)) return false;
+            if (Progression.JewelryDropsEnabled) next.EnableJewelryDrops();
+            return true;
+        }
+
         /// <summary>
         /// The passage of the cleared entry crypt leads into the bell court, not straight to the village. The same
         /// conditions as for any advance hold: every guardian down, nothing left on the ground.
@@ -421,7 +430,7 @@ namespace AreArpg.Core
             if (Progression.EntryAct != 1 || InCourt || !CryptCleared || LootOnGround ||
                 CryptDepth != Progression.UnlockedCryptDepth) return null;
             CharacterProgression nextProgress;
-            if (!CharacterProgression.TryLoad(Progression.SaveString(), _journeyMaps, out nextProgress)) return null;
+            if (!TryCopyProgressionForTravel(out nextProgress)) return null;
             if (!nextProgress.EnterCourt()) return null;
             return new ArenaSimulation(_runSeed, nextProgress, CryptDepth, _lootCatalog, _journeyMaps);
         }
@@ -433,7 +442,7 @@ namespace AreArpg.Core
             if (!CryptCleared || LootOnGround || (InNordwechselRift && !AtWorldPassage) ||
                 CryptDepth != Progression.UnlockedCryptDepth) return null;
             CharacterProgression nextProgress;
-            if (!CharacterProgression.TryLoad(Progression.SaveString(), _journeyMaps, out nextProgress)) return null;
+            if (!TryCopyProgressionForTravel(out nextProgress)) return null;
             if (Progression.EntryAct == 1)
             {
                 if (!nextProgress.EnterVillage()) return null;
@@ -1072,7 +1081,7 @@ namespace AreArpg.Core
             int appliedDamage = (int)Math.Min(enemy.Health, damage);
             enemy.Health = (int)Math.Max(0, enemy.Health - damage);
             RememberCreatureAssault(enemy,"player");
-            PlayerHealth = Math.Min(MaxPlayerHealth,PlayerHealth+(int)((long)appliedDamage*Progression.Equipment.Bonus(WeaponAffix.Siphon)/10000));
+            PlayerHealth = Math.Min(MaxPlayerHealth,PlayerHealth+(int)((long)appliedDamage*Progression.GearBonus(WeaponAffix.Siphon)/10000));
             Progression.RecordPractice(slot, PracticeRules.ExperienceFromEffectiveAmount(appliedDamage));
             int weaponLevels = Progression.RecordWeaponPractice(appliedDamage);
             if (weaponLevels > 0) { result.WeaponLevelUps += weaponLevels; result.TrainedFamily = Progression.TrainingFamily; }
@@ -1108,6 +1117,7 @@ namespace AreArpg.Core
                 bool place = InJourney || InDungeon || InForest, second = LootRevisionTwo;
                 LootCatalog catalog = second ? _lootCatalog : place ? LootCatalog.Version1 : _lootCatalog;
                 ulong lootSeed = InJourney ? JourneySeed : InForest ? Progression.Woodland.Seed : InDungeon ? Progression.Dungeon.Seed : _runSeed;
+                Progression.AwardJewelry(lootSeed);
                 System.Numerics.BigInteger lootDepth = InJourney ? (InJourneyCave ? Progression.Journey.Depth : 1) :
                     InDungeon && second ? Progression.Dungeon.Depth : CryptDepth;
                 // The woodland lets a returning character find the same unique piece after leaving the entry crypt.

@@ -36,6 +36,11 @@ namespace AreArpg.EditMode.Tests
             CollectionAssert.AreEquivalent(models, holders.Select(h => h.name).ToArray(), "every placement keeps its own model");
             Assert.IsTrue(holders.All(h => h.GetComponentsInChildren<Renderer>(true).Length > 0), "every holder shows its model");
             Assert.IsTrue(added.All(piece => piece.GetComponentsInChildren<Renderer>(true).Length > 0), "every piece the later builders add shows a mesh");
+            // The builders replace their own groups when they run again, so none stands twice (the station set has its own Prozessionsweg).
+            string[] groups = prefab.transform.Cast<Transform>().Select(group => group.name).ToArray();
+            foreach (string own in new[] { "Westlicher Totenhain", "Grabhain - Sockel und Bewuchs", "Familiengraeber" })
+                Assert.LessOrEqual(groups.Count(name => name == own), 1, own + " stands once");
+            Assert.LessOrEqual(groups.Count(name => name == "Prozessionsweg"), 2, "the station set's Prozessionsweg and the threshold's");
 
             Assert.IsEmpty(prefab.GetComponentsInChildren<Collider>(true), "the rules decide the walk, not physics");
             Assert.IsEmpty(prefab.GetComponentsInChildren<Light>(true), "the art binding rejects lights; the runtime lights the fire baskets");

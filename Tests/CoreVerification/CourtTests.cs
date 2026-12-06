@@ -26,6 +26,9 @@ internal static class CourtTests
             "court-wanderer-steps-out-of-the-crypt-portal");
         check(court.Progression.Items.Count == 3 && court.Progression.LifetimeKills == 3, "court-keeps-loot-xp-and-kills");
         check(court.TryTraversePassage() == null && court.TryEnterCourt() == null, "court-no-shortcut-from-the-portal");
+        check(!court.CanSpeakToSerach && !court.TryAnswerSerach(SerachLine.Greeting, SerachAnswer.Ask, out _),
+            "serach-outside-reach-at-crypt-portal");
+        check(!court.RecordSerachMeeting(), "serach-meeting-cannot-be-recorded-from-afar");
 
         // Save and load in the court: a token of its own, read back exactly; older entry tokens stay as they were.
         string save = court.Progression.SaveString();
@@ -63,11 +66,60 @@ internal static class CourtTests
             all.CourtTraces == CourtLore.AllTraces, "court-all-traces-survive-the-save");
         check(court.ChapterName.EndsWith("Der Glockenhof"), "court-bell-court-named-in-the-north");
 
+        check(WalkTo(court, 1000, 55500, 400) && court.CanSpeakToSerach, "serach-reachable-on-foot-beside-pilgrim-path");
+        string beforeSerach = court.Progression.SaveString();
+        ulong beforeSerachHash = court.ComputeWorldHash();
+        check(court.TryAnswerSerach(SerachLine.Greeting, SerachAnswer.Ask, out var flame) && flame == SerachLine.Flame &&
+            court.TryAnswerSerach(flame, SerachAnswer.Deny, out var final) && final == SerachLine.NotYet,
+            "serach-primary-dialogue-branches-in-order");
+        SerachLine distrust = SerachLine.Greeting;
+        check(court.TryAnswerSerach(SerachLine.Greeting, SerachAnswer.Silence, out var silence) && silence == SerachLine.Silence &&
+            court.TryAnswerSerach(SerachLine.Greeting, SerachAnswer.Distrust, out distrust) && distrust == SerachLine.Distrust,
+            "serach-silence-and-distrust-are-distinct");
+        check(court.TryAnswerSerach(silence, SerachAnswer.Continue, out var others) && others == SerachLine.SilenceOthers &&
+            court.TryAnswerSerach(others, SerachAnswer.Continue, out var empty) && empty == SerachLine.SilenceEmpty,
+            "serach-silence-continues-in-order");
+        check(court.TryAnswerSerach(distrust, SerachAnswer.Continue, out var yesterday) && yesterday == SerachLine.DistrustYesterday &&
+            court.TryAnswerSerach(yesterday, SerachAnswer.Continue, out var tomorrow) && tomorrow == SerachLine.DistrustTomorrow &&
+            court.TryAnswerSerach(tomorrow, SerachAnswer.AskDeath, out var death) && death == SerachLine.Death,
+            "serach-distrust-and-mortality-continue-in-order");
+        check(court.TryAnswerSerach(SerachLine.Greeting, SerachAnswer.AskCrypt, out var cryptLine) &&
+            cryptLine == SerachLine.Crypt && court.TryAnswerSerach(cryptLine, SerachAnswer.Continue, out var cryptName) &&
+            cryptName == SerachLine.CryptName, "serach-crypt-question-continues-in-order");
+        check(!court.TryAnswerSerach(SerachLine.Greeting, SerachAnswer.Deny, out _) &&
+            !court.TryAnswerSerach(silence, SerachAnswer.Ask, out _) &&
+            court.Progression.SaveString() == beforeSerach && court.ComputeWorldHash() == beforeSerachHash,
+            "serach-no-skipped-pages-or-checkpoint-changes");
+        var meetingWorld = new ArenaSimulation(91, LoadOrThrow(beforeSerach), BigInteger.One, LootCatalog.Version1);
+        check(WalkTo(meetingWorld, 1000, 55500, 1500) && meetingWorld.CanSpeakToSerach,
+            "serach-meeting-world-reached");
+        check(!meetingWorld.Progression.SerachFirstMeeting, "serach-only-selection-records-the-meeting");
+        check(meetingWorld.RecordSerachMeeting() && meetingWorld.Progression.SerachFirstMeeting,
+            "serach-first-meeting-accepted");
+        var forge = meetingWorld.Progression.Social.Forge;
+        var mind = forge.Archive.Get("resident.serach");
+        check(mind != null && mind.Known.Count(k => k.Event.Context == "serach.first_meeting" &&
+            k.Origin == AshenCrypt.MemoryForge.KnowledgeOrigin.Self) == 1, "serach-knows-his-first-meeting");
+        string meetingSave = meetingWorld.Progression.SaveString();
+        check(!meetingWorld.RecordSerachMeeting() && meetingWorld.Progression.SaveString() == meetingSave,
+            "serach-meeting-repeat-is-idempotent");
+        check(CharacterProgression.TryLoad(meetingSave, out var remembered) && remembered.SerachFirstMeeting &&
+            remembered.Social.Forge.Archive.Get("resident.serach").Known.Count(k =>
+                k.Event.Context == "serach.first_meeting" && k.Origin == AshenCrypt.MemoryForge.KnowledgeOrigin.Self) == 1 &&
+            remembered.SaveString() == meetingSave, "serach-memory-canonical-save-roundtrip");
+
+        check(WalkTo(meetingWorld, CourtLayout.ExitXmm, CourtLayout.ExitZmm, 400, 1500), "serach-memory-path-to-village");
+        var meetingVillage = meetingWorld.TryTraversePassage();
+        check(meetingVillage != null && meetingVillage.Progression.SerachFirstMeeting,
+            "serach-memory-survives-travel");
+
         // The bell tower's door: the pilgrim path leads on to the village, and only there.
         check(WalkTo(court, CourtLayout.ExitXmm, CourtLayout.ExitZmm, 400, 1500) && court.AtWorldPassage, "court-bell-tower-door-reachable");
         var village = court.TryTraversePassage();
         check(village != null && village.IsVillage && village.Progression.EntryAct == 2 && !village.Progression.InCourt && village.Progression.CourtTraces == 0,
             "court-tower-door-leads-to-the-village");
+        check(!village.CanSpeakToSerach && !village.TryAnswerSerach(SerachLine.Flame, SerachAnswer.Deny, out _),
+            "serach-stale-answer-rejected-after-village-transition");
         check(village.PlayerZmm == -23000 && village.Npcs.Count == 3 && village.TryTraversePassage() == null, "court-village-arrival-unchanged");
         check(CharacterProgression.TryLoad(village.Progression.SaveString(), out var settled) && settled.EntryAct == 2 && !settled.InCourt &&
             village.Progression.SaveString().Contains("|1,2"), "court-village-save-keeps-the-old-token");
