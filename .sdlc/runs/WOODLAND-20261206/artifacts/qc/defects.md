@@ -2,8 +2,8 @@
 run_id: "WOODLAND-20261206"
 task_id: "QC-001"
 producer: qc
-status: draft
-revision: 2
+status: reviewed
+revision: 3
 ---
 
 # Defects
@@ -48,7 +48,9 @@ affected_requirements: [REQ-007]
 affected_acceptance_criteria: [AC-012]
 target: delivery evidence
 owner_role: pm
-status: open
-retest_result: not_tested
+status: resolved
+retest_result: passed
 
-The actual published PR revision and independent source-equivalence readback are pending. Root/PM owns publication; QC must compare the actual published source before closing the criterion. This is a required delivery prerequisite, not a product-code defect or a request to change the approved criterion. Review recommendation remains `changes_requested`.
+The initial snapshot correctly kept AC-012 blocked because no actual published PR revision/readback existed. After publication and explicit unfreeze, QC independently observed PR #245 head `c84ed98049c9e6374059fff9c27a70d81df79de6`, read its tree `e04f452b0118b9698ed74a6168ff585cbdaaa7ff`, compared all 163 changed blobs with the reviewed commit and all fourteen product/test SHA-256 values with the approved manifest/current files. Every identity matched. Direct GitHub PR metadata and immutable manifest fetch corroborated the source ref.
+
+Retest evidence: PUB-INITIAL in `execution-results.md` and `docs/evidence/woodland-density-20261206/publication-readback-initial.json` (SHA-256 `0c1921c3d2c62f75f6acc631aac2e21c0920d4b99a0b1b666385de13a05d03d2`), verified 2026-12-06T12:09:09+00:00. No required coverage remains blocked. This closes an evidence dependency; it is not a product-code fix or a human acceptance decision.

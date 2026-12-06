@@ -2,8 +2,8 @@
 run_id: "WOODLAND-20261206"
 task_id: "QC-001"
 producer: qc
-status: draft
-revision: 2
+status: reviewed
+revision: 3
 ---
 
 # Execution results
@@ -21,7 +21,7 @@ revision: 2
 | TC-009 | REQ-006 | passed | EVD-59a269d57c76cd7e; source review below | qc | 2026-12-06 11:22:23–11:22:39 UTC |
 | TC-010 | REQ-007 | passed | All three QC collector records; RED/source review below | qc | 2026-12-06 11:22:23–11:22:39 UTC |
 | TC-011 | REQ-007 | passed | NATIVE-FINAL; XML/test-body/source review below | qc | Native 11:16:56–11:16:58 UTC; QC inspection 2026-12-06T11:24:41+00:00 |
-| TC-012 | REQ-007 | blocked | BLK-QC-001; actual publication pending | qc | Prerequisite pending at 2026-12-06T11:24:41+00:00 |
+| TC-012 | REQ-007 | passed | PUB-INITIAL; actual PR #245 and independent immutable source comparison | qc | 2026-12-06T12:09:09+00:00 |
 
 ## Evidence register
 
@@ -56,6 +56,18 @@ Native XML SHA-256 `ec4a16d2c3fd2ea85e6e2947c88acb97b9eedff82e5c6dfdaf73401487b1
 
 The readback explicitly records Unity's three platform settings serialization changes (`ps4NPTitleSecret`, `ps4Passcode`, `metroCertificatePassword`) and restoration afterward. No byte-identical in-run settings claim is made. Generated values stay omitted. The XML's missing outfit diagnostic is retained. The result establishes fallback projection/cold restoration, not private-art quality, performance, APK/device, the whole primary editor or a full native suite. Recovered dirty-primary history remains distinct.
 
+## Publication closure: PUB-INITIAL
+
+Observed 2026-12-06T12:09:09+00:00. QC directly queried GitHub `get_pr_info` for [PR #245](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/pull/245): open, draft, unmerged; head `c84ed98049c9e6374059fff9c27a70d81df79de6`, base `9ef9b1d2801cf607c47612430425dc8c06a6fdf8`, 163 changed files. QC fetched the immutable published product manifest through GitHub; its Git blob identity is `0d619a5b4e5936883bc1f4fc5283551c1895cc1a` and its fourteen entries match the reviewed manifest.
+
+QC independently read the genuinely refetched commit object: tree `e04f452b0118b9698ed74a6168ff585cbdaaa7ff`, parent `9ef9b1d2801cf607c47612430425dc8c06a6fdf8`. That tree equals reviewed local commit `3e41b674b2a356e15fd52fa2fd287008fb07847a`. Each of all 163 changed published blobs was compared with the reviewed commit and matched byte for byte. All fourteen published product/test files were independently SHA-256 hashed and matched both the implementation manifest and current worktree. This covers the actual original Core/native evidence files and QC first-pass artifacts included in that publication. No new runtime run on the differently identified publication commit is claimed; the binding is explicit source equivalence.
+
+Durable publication observation: `docs/evidence/woodland-density-20261206/publication-readback-initial.json`, SHA-256 `0c1921c3d2c62f75f6acc631aac2e21c0920d4b99a0b1b666385de13a05d03d2`. It records actual remote-ref readback, tree/parent identity, all changed blob identities, command observations and the fourteen-file comparison. QC inspected these records and independently repeated the object/byte comparisons rather than accepting the boolean summary alone. During object reads Git emitted a stale alternate-object-path diagnostic left by environment recovery; all required fetched objects were available, every comparison command exited 0, and no object or identity gap remained. No repository repair was performed by QC.
+
+The published acceptance report keeps the older primary editor separate. Its additional references were inspected for attribution: `primary/offline-verification.json` explicitly identifies its older source and standalone original/candidate comparisons; `primary/compilation-readback.json` identifies the actual Editor-produced Core DLL; `primary/offline/live-after/result.json` identifies that unchanged DLL, its module ID, actual exit 0 and the same seven save probes. The latter is explicitly a standalone Core run, not PlayMode. Private-art/performance/whole-editor and aborted native boundaries remain excluded. These separate primary observations do not replace the integrated-main acceptance evidence.
+
+Root's later documentation-only completion publication must preserve the same fourteen implementation/test hashes. This QC recommendation assesses the actual published source above; it does not invent a future commit identity or approve a merge, release or human acceptance.
+
 ## Blocked tests
 
-BLK-QC-001: TC-012 / AC-012 requires actual published PR revision and independent source-equivalence readback. Owner: PM/root. All local source/native identities are available; publication is still a required missing prerequisite. No human acceptance or release decision is implied.
+None. BLK-QC-001 was a real initial publication prerequisite and is now resolved by PUB-INITIAL. TC-012 passed only after the actual published identity and direct comparisons became available.

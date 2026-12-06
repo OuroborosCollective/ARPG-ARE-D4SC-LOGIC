@@ -2,8 +2,8 @@
 run_id: "WOODLAND-20261206"
 task_id: "QC-001"
 producer: qc
-status: draft
-revision: 2
+status: reviewed
+revision: 3
 ---
 
 # Test cases
@@ -127,7 +127,9 @@ requirements: [REQ-007]
 preconditions: Review package plus actual published PR revision.
 steps: Follow runtime evidence references; compare executed product/test/native source identities with published files and record open native limits.
 expected_result: Every runtime claim maps to actual execution or explicit source equivalence; unexecuted boundaries remain open.
-result_status: blocked
-evidence: Published revision/readback not yet available; owner PM/root, unblock with actual PR SHA and direct readback.
+result_status: passed
+evidence: PUB-INITIAL: actual GitHub PR #245 head `c84ed98049c9e6374059fff9c27a70d81df79de6`, tree `e04f452b0118b9698ed74a6168ff585cbdaaa7ff`; independently inspected fetched commit and compared all 163 changed blobs with reviewed commit `3e41b674b2a356e15fd52fa2fd287008fb07847a`, plus all fourteen product/test SHA-256 values with manifest/current bytes. Zero mismatches. Direct GitHub PR metadata and immutable manifest fetch corroborate the ref. Publication readback SHA-256 `0c1921c3d2c62f75f6acc631aac2e21c0920d4b99a0b1b666385de13a05d03d2`. Verified 2026-12-06T12:09:09+00:00; BLK-QC-001 resolved.
 
 Inspection completed: 2026-12-06T11:24:41+00:00. Evidence aliases resolve in execution-results.md. All test fixtures remain explicitly distinct from production user saves.
+
+Final publication closure: 2026-12-06T12:09:09+00:00. All twelve criteria passed; no new runtime execution is claimed for the GitHub commit identity.

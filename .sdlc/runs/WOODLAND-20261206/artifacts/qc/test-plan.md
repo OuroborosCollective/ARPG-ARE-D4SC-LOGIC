@@ -2,15 +2,15 @@
 run_id: "WOODLAND-20261206"
 task_id: "QC-001"
 producer: qc
-status: draft
-revision: 2
+status: reviewed
+revision: 3
 ---
 
 # Test plan
 
 ## Coverage scope
 
-Independent first pass on mobile/Core integration based on main `9ef9b1d2801cf607c47612430425dc8c06a6fdf8`. All seven approved requirements and twelve criteria are mapped in `test-cases.md` before execution. Product/test identity: fourteen-file manifest `docs/evidence/woodland-density-20261206/implementation-product-manifest.json`, SHA-256 `b77124095653ed11e6204ea0eb52fc93b65bad3cb6706b80d4be518c8e26d0d1`, to be independently compared with actual bytes and MOB handoff.
+Independent first pass on mobile/Core integration based on main `9ef9b1d2801cf607c47612430425dc8c06a6fdf8`. All seven approved requirements and twelve criteria are mapped in `test-cases.md` before execution. Product/test identity: fourteen-file manifest `docs/evidence/woodland-density-20261206/implementation-product-manifest.json`, SHA-256 `b77124095653ed11e6204ea0eb52fc93b65bad3cb6706b80d4be518c8e26d0d1`, independently compared with actual bytes and MOB handoff.
 
 Targets are authoritative Woodland generation/persistence/lifecycle/loot, existing current-main regression coverage, and the two native Unity fallback projection/cold-restore cases. Backend, web, database, APK, device, private art and performance are outside the approved acceptance scope. No new permission or external API boundary is introduced; existing save provenance rejection remains in scope.
 
@@ -28,4 +28,4 @@ Every planned case receives only `passed`, `failed`, `blocked` or `not_tested`. 
 
 ## Completed first-pass boundary
 
-The three declared independent commands completed at 11:22:39 UTC. QC inspected the actual artifacts and source comparisons; TC-001 through TC-011 passed. TC-012 remains blocked on publication. No new broad tests or product edits were made. This snapshot is frozen for root publication pending the actual PR readback.
+The three declared independent commands completed at 11:22:39 UTC. The first-pass snapshot recorded TC-001 through TC-011 passed and TC-012 blocked on publication. After actual PR #245 publication and explicit unfreeze, QC independently verified its immutable head/tree, all 163 changed blobs and all fourteen product/test identities. TC-012 now passes and BLK-QC-001 is resolved. No test rerun or product edit was needed. Final recommendation is ready for PM review; human acceptance remains pending.

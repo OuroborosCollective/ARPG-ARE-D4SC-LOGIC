@@ -2,8 +2,8 @@
 run_id: "WOODLAND-20261206"
 task_id: "QC-001"
 producer: qc
-status: draft
-revision: 2
+status: reviewed
+revision: 3
 ---
 
 # Requirement coverage
@@ -21,6 +21,6 @@ revision: 2
 | REQ-006 | AC-009 | TC-009 | mobile/Core | passed | DEF-001/DEF-002 resolved | EVD-59a269d57c76cd7e; TC detail |
 | REQ-007 | AC-010 | TC-010 | mobile/Core | passed | None open | Three QC collector records; original RED/source review |
 | REQ-007 | AC-011 | TC-011 | mobile/Unity | passed | None open | NATIVE-FINAL; exact XML and source/configuration review |
-| REQ-007 | AC-012 | TC-012 | delivery evidence | blocked | BLK-QC-001 open | Actual published revision/readback pending |
+| REQ-007 | AC-012 | TC-012 | delivery evidence | passed | BLK-QC-001 resolved | PUB-INITIAL: actual PR #245 head/tree, 163 blobs and 14 product hashes match |
 
-Eleven criteria passed; one required criterion blocked. REQ-001 through REQ-006 have complete coverage. REQ-007 remains incomplete until AC-012 closes. Full evidence paths, source identities and limitations are in `execution-results.md`; case-level procedures and results are in `test-cases.md`. No acceptance criterion is omitted or relaxed.
+All twelve criteria passed; all seven requirements have complete in-scope coverage. No required criterion remains blocked or untested. Full evidence paths, source identities and limitations are in `execution-results.md`; case-level procedures and results are in `test-cases.md`. No acceptance criterion is omitted or relaxed.
