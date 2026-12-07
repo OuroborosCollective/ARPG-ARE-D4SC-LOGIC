@@ -315,9 +315,39 @@ namespace AreArpg.PlayMode.Tests
             }
             Assert.Greater(Game.ActionSequence,sequence);
             Assert.IsTrue(named);
+            var importedClip = Resources.Load<AnimationClip>("ARE/Hcap/straight_sword__attack_01");
+            Assert.NotNull(importedClip, "The imported HCAP clip must survive a fresh Editor process.");
+            Assert.IsFalse(importedClip.legacy, "Unity 6.6 cannot persist the generated HCAP legacy clip artifact.");
+            Assert.AreEqual(.9f, importedClip.length, .0001f);
             Assert.Greater(projection.SampleCount,before+2);
             Assert.Greater(turn,3f);
             Debug.Log("HCAP_GAMEPLAY samples="+(projection.SampleCount-before)+" wristDegrees="+turn+" sequence="+Game.ActionSequence);
+        }
+
+        [UnityTest,Timeout(120000)]
+        public IEnumerator HcapDodgeSamplesTheNewBank()
+        {
+            if (Resources.Load<TextAsset>("ARE/Hcap/index") == null && string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("HCAP_REQUIRE_BANK")))
+                Assert.Ignore("Private EntryHero bank is absent from this checkout.");
+            foreach (var m in Game.Monsters) { m.Xmm=25000; m.Zmm=25000; m.AttackCooldownTicks=99999; }
+            var rig=Find("Wanderer").GetComponentInChildren<Animator>();
+            Assert.NotNull(rig);
+            Time.captureDeltaTime=1f/10;
+            for(int i=0;i<5;i++) yield return null;
+            var projection=rig.GetComponent<HcapHeroProjection>();
+            Assert.NotNull(projection,"Importer and private bank are active on the game's humanoid.");
+            Assert.IsFalse(rig.applyRootMotion,"The Core owns the dodge displacement; the clip must not move the rig.");
+            ulong action=Game.ActionSequence;
+            int dodgeSamples=0;
+            typeof(ArenaRuntime).GetField("_pendingDodge",Flags).SetValue(_runtime,true);
+            for(int i=0;i<15;i++)
+            {
+                yield return null;
+                if(projection.SampledClip=="dodge_forward") dodgeSamples++;
+            }
+            Assert.Greater(Game.ActionSequence,action,"The dodge was accepted through the real input path.");
+            Assert.Greater(dodgeSamples,2,"dodge_forward was actually sampled");
+            Debug.Log("HCAP_GAMEPLAY dodgeSamples="+dodgeSamples);
         }
     }
 }

@@ -3,10 +3,20 @@ using System.Collections.Generic;
 
 namespace AreArpg.Core
 {
-    /// <summary>Fixed story entrances, connected seeded paths and clearings. Millimetres.</summary>
+    /// <summary>
+    /// Fixed story entrances, connected seeded paths and clearings. Millimetres.
+    /// Revision 1: the forest of every run laid before the eastern ridge trail (saves keep it byte for byte).
+    /// Revision 2 (owner decision of 7 December 2026): newly laid runs add a fixed ridge trail in the east that links
+    /// the mill and customs clearings; spawns, chests and hills are the same as revision 1 for the same seed.
+    /// </summary>
     public sealed class WoodlandLayout
     {
-        internal const int FirstMonsterId = 200, LegacyMonstersPerRun = 16, MonstersPerRun = 24;
+        public const int FirstRevision = 1, RidgeTrailRevision = 2;
+        /// <summary>The revision a newly laid forest run carries.</summary>
+        public const int CurrentRevision = RidgeTrailRevision;
+        /// <summary>Column of the eastern ridge trail and the rows where it meets the mill and customs clearings.</summary>
+        public const int RidgeTrailCellX = 8, RidgeTrailSouthCellZ = -11, RidgeTrailNorthCellZ = 11;
+        internal const int FirstMonsterId = 200, MonstersPerRun = 16;
         public const int CellMm = 4000, HalfWidth = 10, HalfLength = 13;
         private readonly bool[,] _floor = new bool[21,27];
         private readonly List<(int x,int z)> _clearings = new List<(int,int)>();
@@ -15,10 +25,13 @@ namespace AreArpg.Core
         public ulong Seed { get; }
         public int ChestMask { get; }
         public int MonsterCount => _spawns.Length;
-        public WoodlandLayout(ulong seed) : this(seed, true) { }
-        internal WoodlandLayout(ulong seed, bool expanded)
+        public int Revision { get; }
+        public bool HasRidgeTrail => Revision >= RidgeTrailRevision;
+        public static bool IsKnownRevision(int revision) => revision == FirstRevision || revision == RidgeTrailRevision;
+        public WoodlandLayout(ulong seed, int revision = FirstRevision)
         {
-            Seed=seed; var rng=new DeterministicRng(seed ^ 0xF04E57UL);
+            if(!IsKnownRevision(revision)) throw new ArgumentOutOfRangeException(nameof(revision));
+            Seed=seed; Revision=revision; var rng=new DeterministicRng(seed ^ 0xF04E57UL);
             Clearing(0,-12); Clearing(0,12); Clearing(-9,0);
             for(int i=0;i<8;i++) Clearing((int)(rng.Next64()%13)-6,-7+i*2);
             Join(0,3,rng);
@@ -39,13 +52,12 @@ namespace AreArpg.Core
                 if(rng.Next64()%4!=0) mask|=1<<i;
             }
             ChestMask=mask;
-            // Append only after every legacy draw, preserving the first sixteen creatures and all chests.
-            for(int i=LegacyMonstersPerRun;i<_spawns.Length;i++)
+            // Eastern ridge trail links the mill and customs clearings, independent of loot and spawns. It is painted
+            // after every random draw, so the stream above stays that of revision 1.
+            if(HasRidgeTrail)
             {
-                var c=_clearings[3+i-LegacyMonstersPerRun]; int kind=rng.Next64()%3==0?1:0;
-                long x=c.x*CellMm, z=c.z*CellMm+(c.z<0?-2000:2000);
-                int hp=kind==0?380:640;
-                _spawns[i]=new MonsterState { Id=FirstMonsterId+i,Kind=kind,Xmm=x,Zmm=z,PreviousXmm=x,PreviousZmm=z,Health=hp,MaxHealth=hp };
+                for(int x=0;x<=RidgeTrailCellX;x++){Paint(x,RidgeTrailSouthCellZ,1);Paint(x,RidgeTrailNorthCellZ,1);}
+                for(int z=RidgeTrailSouthCellZ;z<=RidgeTrailNorthCellZ;z++)Paint(RidgeTrailCellX,z,1);
             }
         }
         private void Paint(int x,int z,int radius)

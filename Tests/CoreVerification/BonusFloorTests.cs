@@ -50,7 +50,7 @@ internal static class BonusFloorTests
         var plain = Third(false);
         require(!plain.DungeonForwardOpen, "bonus-plain-run-ends-at-floor-three");
         var deep = Third(true);
-        require(deep.DungeonForwardOpen && deep.Progression.Dungeon.Token().StartsWith("4;", StringComparison.Ordinal), "bonus-run-opens-the-descent-after-the-rattler");
+        require(deep.DungeonForwardOpen && deep.Progression.Dungeon.Token().StartsWith("5;", StringComparison.Ordinal), "bonus-run-opens-the-descent-after-the-rattler");
         require(CharacterProgression.TryLoad(deep.Progression.SaveString(), out var kept) && kept.Dungeon.BonusFloor && kept.Dungeon.FloorCount == 4 &&
                 kept.SaveString() == deep.Progression.SaveString(), "bonus-decision-survives-the-save");
         CryptDungeonTests.WalkFight(deep, 0, 24000);

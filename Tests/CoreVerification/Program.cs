@@ -101,6 +101,7 @@ internal static class Program
             RattlerEncounterTests.Run(Require);
             CryptDungeonTests.Run(Require);
             WoodlandTests.Run(Require);
+            WoodlandRidgeTrailTests.Run(Require);
             WeaponEquipmentTests.Run(Require);
             PersonalCognitionTests.Run(Require);
             NpcForgeTests.Run(Require);
@@ -120,6 +121,7 @@ internal static class Program
             RegionNetworkTests.Run(Require);
             DungeonBuilderTests.Run(Require);
             CryptRoomNetworkTests.Run(Require);
+            GeneratedWalkwayRevisionTests.Run(Require);
             BonusFloorTests.Run(Require);
             QuestContentTests.Run(Require);
             MonsterRoleTests.Run(Require);

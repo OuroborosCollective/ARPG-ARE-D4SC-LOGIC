@@ -110,7 +110,9 @@ namespace AreArpg.Core
                     x = r.Creature.Xmm; z = r.Creature.Zmm; available = act == 7 && r.Creature.IsDead && !r.BrandExamined; break;
                 case HungerAction.OpenWestChest:
                 case HungerAction.OpenEastChest:
-                    int chest = action == HungerAction.OpenWestChest ? 0 : 1;
+                case HungerAction.OpenVaultChest:
+                    int chest = action == HungerAction.OpenWestChest ? 0 : action == HungerAction.OpenEastChest ? 1 :
+                        InJourney ? JourneyCaveLayout.SideChamberChestIndex : CryptDungeonLayout.VaultChestIndex;
                     if (InJourney)
                     {
                         var floor = p.Journey.Current;

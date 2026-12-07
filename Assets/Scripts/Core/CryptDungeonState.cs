@@ -35,7 +35,8 @@ namespace AreArpg.Core
         public ulong Seed { get; private set; }
         public BigInteger Run { get; private set; } = BigInteger.One;
         public bool NeedsNewRun { get; internal set; }
-        /// <summary>1: the fixed rooms of the first crypt (saves before issue #223). 2: the room network of new runs.</summary>
+        /// <summary>1: the fixed rooms of the first crypt (saves before issue #223). 2: the room network (saves before the
+        /// burial vault). 3: the room network with its burial vault, laid for new runs (owner decision of 7 December 2026).</summary>
         public int LayoutRevision { get; private set; } = 1;
         /// <summary>
         /// Bonus floor (#188, owner decisions of 5 December 2026): a room-network run has a fourth floor with the ember
@@ -50,10 +51,10 @@ namespace AreArpg.Core
         private CryptDungeonFloor[] _floors;
         public CryptDungeonState(ulong seed=0, int layoutRevision=1, bool bonusFloor=false) { Seed=seed; LayoutRevision=layoutRevision; BonusFloor=bonusFloor; BuildFloors(); }
         private void BuildFloors() { _floors=Enumerable.Range(1,FloorCount).Select(d=>new CryptDungeonFloor(d,Seed,LayoutRevision)).ToArray(); }
-        internal void Begin(ulong seed) { Active=true; Seed=seed; LayoutRevision=2; DecideBonus(); BuildFloors(); }
+        internal void Begin(ulong seed) { Active=true; Seed=seed; LayoutRevision=CryptDungeonLayout.CurrentRevision; DecideBonus(); BuildFloors(); }
         internal void NextRun()
         {
-            Seed=new DeterministicRng(Seed).Next64(); Run++; Depth=UnlockedDepth=1; Tick=0; NeedsNewRun=false; LayoutRevision=2; DecideBonus(); BuildFloors();
+            Seed=new DeterministicRng(Seed).Next64(); Run++; Depth=UnlockedDepth=1; Tick=0; NeedsNewRun=false; LayoutRevision=CryptDungeonLayout.CurrentRevision; DecideBonus(); BuildFloors();
         }
         private void DecideBonus()
         {
@@ -73,12 +74,13 @@ namespace AreArpg.Core
                     ? Numbers(m.Xmm,m.Zmm,m.Health,m.SavedCooldown,m.LootGranted?1:0,m.IsDead?0:m.BossPulseCooldownTicks,m.IsDead||!m.PulseWindup?0:m.BossWindupTicks)
                     : Numbers(m.Xmm,m.Zmm,m.Health,m.SavedCooldown,m.LootGranted?1:0)));
                 string loot = string.Join("/", floor.Loot.Select(l => Numbers(l.Id,l.Xmm,l.Zmm,l.WeaponBonus) + "," + (l.Item == null ? "-" : l.Item.Token())));
-                string flags = LayoutRevision==2 ? "~"+(floor.KeyTaken?"1":"0")+(floor.ShrineUsed?"1":"0")+(floor.PedestalSeen?"1":"0") : "";
+                string flags = Network ? "~"+(floor.KeyTaken?"1":"0")+(floor.ShrineUsed?"1":"0")+(floor.PedestalSeen?"1":"0") : "";
                 floors.Add(floor.OpenChests.ToString(CultureInfo.InvariantCulture)+"~"+monsters+"~"+loot+flags);
             }
-            return (LayoutRevision==2?"4;":"2;")+Depth+";"+UnlockedDepth+";"+Tick.ToString(CultureInfo.InvariantCulture)+";"+Seed.ToString(CultureInfo.InvariantCulture)+";"+Run.ToString(CultureInfo.InvariantCulture)+";"+(NeedsNewRun?"1":"0")+";"+string.Join("^",floors)+
-                (LayoutRevision==2 ? ";"+(BonusFloor?"1":"0")+";0" : ""); // the last field held a guarantee count for a few hours; always 0 now
+            return (LayoutRevision==CryptDungeonLayout.BurialVaultRevision?"5;":Network?"4;":"2;")+Depth+";"+UnlockedDepth+";"+Tick.ToString(CultureInfo.InvariantCulture)+";"+Seed.ToString(CultureInfo.InvariantCulture)+";"+Run.ToString(CultureInfo.InvariantCulture)+";"+(NeedsNewRun?"1":"0")+";"+string.Join("^",floors)+
+                (Network ? ";"+(BonusFloor?"1":"0")+";0" : ""); // the last field held a guarantee count for a few hours; always 0 now
         }
+        private bool Network { get { return LayoutRevision>=CryptDungeonLayout.RoomNetworkRevision; } }
         private static string Numbers(params long[] values)
         { return string.Join(",", values.Select(n => n.ToString(CultureInfo.InvariantCulture))); }
         private static bool Number(string text, long min, long max, out long value)
@@ -90,13 +92,14 @@ namespace AreArpg.Core
         {
             result=null; var p=token.Split(';');
             // 2: fixed first crypt. 3: room network (#223). 4: room network with the bonus-floor decision (#188).
-            bool v4=p[0]=="4", hasBonus=v4 && p.Length==10 && p[8]=="1";
+            // 5: as 4, with the burial vault of layout revision 3 (owner decision of 7 December 2026).
+            bool v4=p[0]=="4" || p[0]=="5", hasBonus=v4 && p.Length==10 && p[8]=="1";
             int deepest=hasBonus?4:3;
             if(p.Length!=(v4?10:8) || (p[0]!="2" && p[0]!="3" && !v4) || !Number(p[1],1,deepest,out var depth) || !Number(p[2],depth,deepest,out var unlocked) ||
                 !Unsigned(p[3],out var tick) || !Unsigned(p[4],out var seed) ||
                 !BigInteger.TryParse(p[5],NumberStyles.None,CultureInfo.InvariantCulture,out var run) || run<1 || run.ToString(CultureInfo.InvariantCulture)!=p[5] ||
                 (p[6]!="0" && p[6]!="1") || ((act==6 || act==7) && p[6]!="0") || (act==7 && depth!=3) || (act==6 && depth==3)) return false;
-            int revision=p[0]=="2"?1:2;
+            int revision=p[0]=="2"?CryptDungeonLayout.FixedRevision:p[0]=="5"?CryptDungeonLayout.BurialVaultRevision:CryptDungeonLayout.RoomNetworkRevision;
             // Version 4 carries the bonus decision. Its last field once held a guarantee count (0..8); it is read
             // tolerantly and ignored, since the owner decided against a guarantee.
             if(v4 && ((p[8]!="0" && p[8]!="1") || !Number(p[9],0,8,out _))) return false;
@@ -106,9 +109,9 @@ namespace AreArpg.Core
             for(int d=1;d<=r.FloorCount;d++)
             {
                 var f=floors[d-1].Split('~'); var floor=r.Floor(d);
-                if(f.Length!=(revision==2?4:3) || !Number(f[0],0,3,out var chests) || (chests & ~floor.Layout.ChestMask)!=0) return false;
+                if(f.Length!=(revision>=2?4:3) || !Number(f[0],0,(1<<CryptDungeonLayout.ChestSlots)-1,out var chests) || (chests & ~floor.Layout.ChestMask)!=0) return false;
                 floor.OpenChests=(int)chests;
-                if(revision==2)
+                if(revision>=2)
                 {
                     // Key and shrine of the room network; read first, so the gate is open for creatures saved inside it.
                     if(f[3].Length!=flagLength || f[3].Any(c=>c!='0' && c!='1') ||
@@ -140,7 +143,7 @@ namespace AreArpg.Core
                     }
                 }
                 floor.RefreshGate();
-                if(revision==2 && !floor.Layout.GateOpen && floor.Monsters.Any(m=>!floor.Layout.CanStand(m.Xmm,m.Zmm))) return false;
+                if(revision>=2 && !floor.Layout.GateOpen && floor.Monsters.Any(m=>!floor.Layout.CanStand(m.Xmm,m.Zmm))) return false;
                 if(d>unlocked && (chests!=0 || f[2].Length!=0)) return false;
                 if(d<unlocked && !floor.Cleared) return false;
                 var ids=new HashSet<int>();
@@ -161,8 +164,10 @@ namespace AreArpg.Core
                     }
                     else
                     {
-                        int chest=(int)id-(900+d*2);
-                        if(chest<0 || chest>1 || (chests & (1<<chest))==0 || bonus!=12 || v.Length!=5 || v[4]!="-") return false;
+                        // Room chests 900 + 2 x floor + index hold 12; the burial vault chest (revision 3) its own small amount.
+                        bool vault=floor.Layout.HasChest(CryptDungeonLayout.VaultChestIndex) && id==floor.Layout.VaultChestLootId;
+                        int chest=vault?CryptDungeonLayout.VaultChestIndex:(int)id-(900+d*2);
+                        if(chest<0 || chest>(vault?CryptDungeonLayout.VaultChestIndex:1) || (chests & (1<<chest))==0 || bonus!=(vault?floor.Layout.VaultChestBonus:12) || v.Length!=5 || v[4]!="-") return false;
                         floor.Layout.Chest(chest,out var cx,out var cz); if(x!=cx || z!=cz) return false;
                     }
                     floor.Loot.Add(new LootState {Id=(int)id,Xmm=x,Zmm=z,WeaponBonus=(int)bonus,Item=item});

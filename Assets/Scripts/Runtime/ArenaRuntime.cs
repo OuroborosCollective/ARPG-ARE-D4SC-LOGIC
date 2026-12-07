@@ -826,6 +826,7 @@ namespace AreArpg.UnityClient
                 var floor = root.transform.Find("Art_EntryVillageWorld/Ground");
                 if (floor != null) WorldSurfacePresentation.DressVillageSoil(floor.GetComponent<MeshRenderer>());
                 CollectWalkSurfaces(root.transform);
+                MarketGoodsPresentation.Dress(root.transform);
             }
             else _walkSurfaces.Clear();
             var passage = new GameObject("ARE_World_Passage");

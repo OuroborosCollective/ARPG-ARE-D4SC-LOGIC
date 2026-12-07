@@ -10,7 +10,7 @@ namespace AreArpg.UnityClient
     {
         private JourneyMapCatalog _journeyMaps;
         private Transform _journeyGate;
-        private readonly Transform[] _journeyLids=new Transform[2];
+        private readonly Transform[] _journeyLids=new Transform[3];
         private static JourneyMapCatalog LoadJourneyMaps()
         {
             var primary=Resources.Load<TextAsset>("ARE/JourneyMaps/Wald_v1_731904");
@@ -35,7 +35,7 @@ namespace AreArpg.UnityClient
                 f.Geometry.Chest(i,out var x,out var z);
                 long dx=x-_game.PlayerXmm,dz=z-_game.PlayerZmm;
                 if((f.OpenChests&(1<<i))==0&&dx*dx+dz*dz<=ArenaSimulation.NpcInteractionRadiusMm*ArenaSimulation.NpcInteractionRadiusMm)
-                    actions.Add(i==0?HungerAction.OpenWestChest:HungerAction.OpenEastChest);
+                    actions.Add(i==0?HungerAction.OpenWestChest:i==1?HungerAction.OpenEastChest:HungerAction.OpenVaultChest);
             }
             return actions.ToArray();
         }

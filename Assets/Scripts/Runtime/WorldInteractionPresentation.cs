@@ -65,7 +65,7 @@ namespace AreArpg.UnityClient
             switch (action)
             {
                 case HungerAction.InspectTrail: return "Verband\nuntersuchen";
-                case HungerAction.OpenWestChest: case HungerAction.OpenEastChest:
+                case HungerAction.OpenWestChest: case HungerAction.OpenEastChest: case HungerAction.OpenVaultChest:
                 case HungerAction.ForestChest0: case HungerAction.ForestChest1:
                 case HungerAction.ForestChest2: case HungerAction.ForestChest3:
                 case HungerAction.OpenInnerDoor: return "Öffnen";
@@ -86,9 +86,10 @@ namespace AreArpg.UnityClient
                     AddWorldTarget(WorldTargetKind.Npc, npc.Id, npc.Xmm, npc.Zmm, "Sprechen");
                     _worldTargets[_worldTargets.Count - 1].Anchor = actor.position + Vector3.up * 1.35f;
                 }
-            for (int i = 0; i <= (int)HungerAction.BreakKilnVase; i++)
+            for (int i = 0; i <= (int)HungerAction.BreakKilnVase + 1; i++)
             {
-                var action = (HungerAction)i;
+                // The chest of the burial vault and of the cave side chamber comes after the story range.
+                var action = i <= (int)HungerAction.BreakKilnVase ? (HungerAction)i : HungerAction.OpenVaultChest;
                 if (!_game.TryGetWorldStorySite(action, out long x, out long z, out int speaker)) continue;
                 if (speaker >= 0)
                 {
