@@ -14,15 +14,36 @@ namespace AreArpg.Core
     /// </summary>
     public sealed partial class CryptDungeonLayout
     {
-        /// <summary>1: fixed rooms of the first crypt. 2: the room network of issue #223.</summary>
+        /// <summary>1: fixed rooms of the first crypt. 2: the room network of issue #223. 3: the room network with a
+        /// burial vault (owner decision of 7 December 2026), laid for new runs only.</summary>
         public int Revision { get; private set; } = 1;
+        public const int FixedRevision = 1, RoomNetworkRevision = 2, BurialVaultRevision = 3;
+        /// <summary>The revision a newly laid crypt run carries.</summary>
+        public const int CurrentRevision = BurialVaultRevision;
+        public static bool IsKnownRevision(int revision) { return revision >= FixedRevision && revision <= BurialVaultRevision; }
+        /// <summary>Revision 3 only: a vault of new floor cells off the room network, away from the north hall. No creature,
+        /// chest, key, shrine or trap is placed in it.</summary>
+        public bool HasBurialVault { get; private set; }
+        /// <summary>South-west cell of the vault and its extent in cells along x and z.</summary>
+        public int BurialVaultMinCellX { get; private set; }
+        public int BurialVaultMinCellZ { get; private set; }
+        public int BurialVaultWidth { get; private set; }
+        public int BurialVaultLength { get; private set; }
+        /// <summary>A cell of the vault to stand in: its centre cell (south-west of the centre for an even extent).</summary>
+        public int BurialVaultCellX { get { return BurialVaultMinCellX + (BurialVaultWidth - 1) / 2; } }
+        public int BurialVaultCellZ { get { return BurialVaultMinCellZ + (BurialVaultLength - 1) / 2; } }
+        public bool InBurialVault(int x, int z)
+        {
+            return HasBurialVault && x >= BurialVaultMinCellX && x < BurialVaultMinCellX + BurialVaultWidth &&
+                   z >= BurialVaultMinCellZ && z < BurialVaultMinCellZ + BurialVaultLength;
+        }
         /// <summary>The network this floor was laid from; null for revision 1.</summary>
         public DungeonBlueprint Plan { get; private set; }
         /// <summary>Revision 2 only: the gate cell in front of the north hall, and whether it can be passed.</summary>
-        public bool HasGate { get { return Revision == 2; } }
+        public bool HasGate { get { return Revision >= RoomNetworkRevision; } }
         public bool GateOpen { get; internal set; } = true;
         public const int GateCellX = 0, GateCellZ = 2;
-        public bool HasKey { get { return Revision == 2; } }
+        public bool HasKey { get { return Revision >= RoomNetworkRevision; } }
         public long KeyXmm { get; private set; }
         public long KeyZmm { get; private set; }
         public bool HasShrine { get; private set; }
@@ -51,13 +72,16 @@ namespace AreArpg.Core
         private static readonly (int x, int z)[] Slots = { (0, -1), (-4, -5), (4, -5), (-4, -1), (4, -1), (-5, 4), (5, 4) };
         private const int EntranceX = 0, EntranceZ = -5, HallX = 0, HallZ = 4, HallHalfWidth = 2;
 
-        /// <summary>A crypt floor of the given revision: 1 for the fixed rooms of the first crypt, 2 for the room network.</summary>
+        /// <summary>A crypt floor of the given revision: 1 for the fixed rooms of the first crypt, 2 for the room network,
+        /// 3 for the room network with its burial vault.</summary>
         public static CryptDungeonLayout Create(ulong seed, int depth, int revision)
         {
-            if (revision == 1) return new CryptDungeonLayout(seed, depth);
-            if (revision != 2) throw new ArgumentOutOfRangeException(nameof(revision));
+            if (revision == FixedRevision) return new CryptDungeonLayout(seed, depth);
+            if (revision != RoomNetworkRevision && revision != BurialVaultRevision) throw new ArgumentOutOfRangeException(nameof(revision));
             if (depth < 1 || depth > 4) throw new ArgumentOutOfRangeException(nameof(depth));
-            return new CryptDungeonLayout(seed, depth, DungeonBuilderV2.BuildCompact(seed, depth));
+            var layout = new CryptDungeonLayout(seed, depth, DungeonBuilderV2.BuildCompact(seed, depth));
+            if (revision == BurialVaultRevision) layout.AddBurialVault();
+            return layout;
         }
 
         private CryptDungeonLayout(ulong seed, int depth, DungeonBlueprint plan)
@@ -154,7 +178,7 @@ namespace AreArpg.Core
         /// <summary>The ember warden of the bonus floor keeps the health of the existing warden of chapter 2.</summary>
         public const int EmberWardenHealth = 2800;
         /// <summary>Bonus floor only: the warden's pedestal with its eight-edged socket, at the north end of the hall.</summary>
-        public bool HasPedestal { get { return Revision == 2 && Depth == 4; } }
+        public bool HasPedestal { get { return Revision >= RoomNetworkRevision && Depth == 4; } }
         public const long PedestalXmm = 0, PedestalZmm = 19500;
 
         /// <summary>Kind of the network room at this index (revision 2); Ordinary for revision 1.</summary>
@@ -189,6 +213,78 @@ namespace AreArpg.Core
         }
 
         private static bool InHallRing(int x, int z) { return x >= HallX - HallHalfWidth - 1 && x <= HallX + HallHalfWidth + 1 && z >= HallZ - 2 && z <= HallZ + 2; }
+
+        /// <summary>
+        /// Revision 3: lay the burial vault onto a finished room network. Every creature, chest, the key, shrine and trap
+        /// are already placed, so the vault only adds floor and the rest of the floor is that of revision 2. The vault is a
+        /// block of empty cells off the ring around the north hall. Largest block first (3 x 3, then 3 x 2 and 2 x 3, 2 x 2,
+        /// 3 x 1 and 1 x 3, 2 x 1 and 1 x 2, a single cell); for each size the westernmost block with empty cells around it,
+        /// joined to the nearest network floor by a corridor that keeps off the ring, comes before the westernmost block that
+        /// opens straight onto the network (as the vault of the editor opened off the western chamber).
+        /// </summary>
+        private void AddBurialVault()
+        {
+            var sizes = new[] { (3, 3), (3, 2), (2, 3), (2, 2), (3, 1), (1, 3), (2, 1), (1, 2), (1, 1) };
+            foreach (var size in sizes)
+                foreach (bool apart in new[] { true, false })
+                    for (int x = MinCell; x + size.Item1 - 1 <= MaxCell && !HasBurialVault; x++)
+                        for (int z = MinCell; z + size.Item2 - 1 <= MaxCell && !HasBurialVault; z++)
+                        {
+                            int w = size.Item1, l = size.Item2;
+                            if (!VaultBlockEmpty(x, z, w, l, apart, out bool touches) || (!apart && !touches)) continue;
+                            if (apart && !JoinVault(x, z, w, l)) continue;
+                            for (int a = x; a < x + w; a++) for (int b = z; b < z + l; b++) _cells[a + 6, b + 6] = true;
+                            HasBurialVault = true; BurialVaultMinCellX = x; BurialVaultMinCellZ = z; BurialVaultWidth = w; BurialVaultLength = l;
+                        }
+            // Should no empty cell off the ring border the network, the floor stays that of revision 2: a new run never fails.
+            Revision = BurialVaultRevision;
+        }
+
+        /// <summary>True if the block lies in the grid with empty cells off the hall ring; with <paramref name="apart"/> its
+        /// side neighbours must be empty too. <paramref name="touches"/>: a side neighbour is network floor outside the hall.</summary>
+        private bool VaultBlockEmpty(int x0, int z0, int w, int l, bool apart, out bool touches)
+        {
+            touches = false;
+            for (int x = x0 - 1; x <= x0 + w; x++)
+                for (int z = z0 - 1; z <= z0 + l; z++)
+                {
+                    bool inside = x >= x0 && x < x0 + w && z >= z0 && z < z0 + l;
+                    bool corner = (x == x0 - 1 || x == x0 + w) && (z == z0 - 1 || z == z0 + l);
+                    if (corner || x < MinCell || x > MaxCell || z < MinCell || z > MaxCell) { if (inside) return false; continue; }
+                    if (inside) { if (_cells[x + 6, z + 6] || InHallRing(x, z)) return false; continue; }
+                    if (!_cells[x + 6, z + 6]) continue;
+                    if (apart) return false;
+                    if (!InHallRing(x, z)) touches = true;
+                }
+            return true;
+        }
+
+        /// <summary>Breadth-first from the vault through empty cells off the hall ring to the nearest network floor
+        /// outside the hall; marks the corridor as floor. False if no such way exists.</summary>
+        private bool JoinVault(int x0, int z0, int w, int l)
+        {
+            var previous = new (int x, int z)?[13, 13];
+            var seen = new bool[13, 13];
+            var queue = new Queue<(int x, int z)>();
+            for (int x = x0; x < x0 + w; x++) for (int z = z0; z < z0 + l; z++) { seen[x + 6, z + 6] = true; queue.Enqueue((x, z)); }
+            (int x, int z)? reached = null;
+            while (queue.Count > 0 && reached == null)
+            {
+                var c = queue.Dequeue();
+                for (int k = 0; k < 4; k++)
+                {
+                    int nx = c.x + StepX[k], nz = c.z + StepZ[k];
+                    if (nx < MinCell || nx > MaxCell || nz < MinCell || nz > MaxCell || seen[nx + 6, nz + 6] || InHallRing(nx, nz)) continue;
+                    seen[nx + 6, nz + 6] = true; previous[nx + 6, nz + 6] = c;
+                    if (_cells[nx + 6, nz + 6]) { reached = (nx, nz); break; }
+                    queue.Enqueue((nx, nz));
+                }
+            }
+            if (reached == null) return false;
+            for (var c = previous[reached.Value.x + 6, reached.Value.z + 6]; c.HasValue; c = previous[c.Value.x + 6, c.Value.z + 6])
+                _cells[c.Value.x + 6, c.Value.z + 6] = true;
+            return true;
+        }
 
         /// <summary>Carve a shortest corridor between two cells that keeps off the ring around the north hall.</summary>
         private void Carve((int x, int z) from, (int x, int z) to)

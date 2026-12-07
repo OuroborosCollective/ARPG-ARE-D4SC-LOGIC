@@ -63,7 +63,7 @@ namespace AreArpg.Core
         {
             if(!InDungeon || GameOver) return;
             var floor=Progression.Dungeon.Current; var map=floor.Layout;
-            if(map.Revision!=2) return;
+            if(!map.HasGate) return;
             long touch=FixedMath.Square(CryptDungeonLayout.TouchRadiusMm);
             if(!floor.KeyTaken && DistanceSquared(PlayerXmm,PlayerZmm,map.KeyXmm,map.KeyZmm)<=touch) floor.KeyTaken=true;
             if(map.HasShrine && !floor.ShrineUsed && PlayerHealth<MaxPlayerHealth && DistanceSquared(PlayerXmm,PlayerZmm,map.ShrineXmm,map.ShrineZmm)<=touch)

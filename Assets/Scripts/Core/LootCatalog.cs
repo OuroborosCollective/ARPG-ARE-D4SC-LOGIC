@@ -107,8 +107,9 @@ namespace AreArpg.Core
             if (depth != FinalCryptDepth) return false;
             if (flags == (FinalCryptFlag | BossFlag)) return enemyId == RattlerEnemyId && kind == 2;
             if (flags != FinalCryptFlag) return false;
-            // Either crypt revision: the fixed rooms of old runs or the room network of new runs (#223). The save
-            // reader still binds every receipt to a creature of the floor it was saved with.
+            // Either crypt revision: the fixed rooms of old runs or the room network of new runs (#223). Revision 3 adds
+            // only the empty burial vault to revision 2 and places the same creatures. The save reader still binds every
+            // receipt to a creature of the floor it was saved with.
             for (int revision = 1; revision <= 2; revision++)
             {
                 var layout = CryptDungeonLayout.Create(seed, FinalCryptDepth, revision);

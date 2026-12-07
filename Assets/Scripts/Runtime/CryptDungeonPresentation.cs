@@ -308,7 +308,7 @@ namespace AreArpg.UnityClient
         private void BuildRoomNetwork(CryptDungeonLayout map,bool dressed)
         {
             _roomGate=_roomKey=_roomShrineGlow=_roomTrapWarning=null;
-            if(map.Revision!=2) return;
+            if(!map.HasGate) return;
             float cell=CryptDungeonLayout.CellMm/1000f;
             _roomGate=ChapterShape(PrimitiveType.Cube,"Dungeon_Room_Gate",new Vector3(CryptDungeonLayout.GateCellX*cell,1.4f,CryptDungeonLayout.GateCellZ*cell),
                 new Vector3(3.9f,2.8f,.35f),new Color(.31f,.32f,.35f),dressed && PassiveArtVisuals.Has("DungeonGate")?"DungeonGate":"CryptDoor");

@@ -97,10 +97,10 @@ namespace AreArpg.PlayMode.Tests
                 Assert.AreEqual(depth<3 || (depth==3 && Game.Progression.Dungeon.BonusFloor),Find("ARE_World_Passage")!=null);
                 DungeonProject(); yield return DungeonOverview("dungeon-run1-floor"+depth+".png");
                 if(depth==1) { Camera.main.GetComponent<ArenaCameraRig>().SnapToTarget(); yield return Capture("dungeon-run1-entry-gameplay.png"); }
-                if(map.Revision==2) Assert.IsTrue(Find("Dungeon_Room_Gate").activeSelf,"Closed gate to the north hall is shown (#223)");
+                if(map.HasGate) Assert.IsTrue(Find("Dungeon_Room_Gate").activeSelf,"Closed gate to the north hall is shown (#223)");
                 for(int room=1;room<map.RoomCount;room++) { map.Room(room,out var x,out var z); DungeonWalk(x,z); }
                 foreach(var enemy in Game.Monsters.ToArray()) if(!enemy.IsDead) DungeonWalk(enemy.Xmm,enemy.Zmm);
-                if(map.Revision==2)
+                if(map.HasGate)
                 {
                     DungeonProject();
                     Assert.IsFalse(Find("Dungeon_Room_Gate").activeSelf,"Opened gate is hidden"); Assert.IsFalse(Find("Dungeon_Room_Key").activeSelf,"Taken key is hidden");
