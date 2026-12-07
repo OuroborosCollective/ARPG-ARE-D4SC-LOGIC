@@ -14,11 +14,20 @@ namespace AreArpg.UnityClient
         private float _serachBarkSeconds;
         private ArenaSimulation _serachBarkWorld;
 
-        /// <summary>The published line; paragraphs of one speech are shown on one page.</summary>
+        private System.Collections.Generic.Dictionary<string, string> _serachLoreTexts;
+
+        /// <summary>The published line, checked once per loaded publication; paragraphs of one speech share one page.</summary>
         private string SerachLoreText(string key)
         {
-            string text = AuthoredHunger?.SerachLoreTextFor(key);
-            return text?.Replace("\n\n", " ");
+            if (_serachLoreTexts == null)
+            {
+                _serachLoreTexts = new System.Collections.Generic.Dictionary<string, string>();
+                var published = AuthoredHunger;
+                if (published != null && published.SerachLoreValid)
+                    for (int i = 0; i < published.serachLoreKeys.Length; i++)
+                        _serachLoreTexts[published.serachLoreKeys[i]] = published.serachLoreTexts[i].Replace("\n\n", " ");
+            }
+            return key != null && _serachLoreTexts.TryGetValue(key, out string text) ? text : null;
         }
 
         private string SerachLoreLineText(SerachLoreLine line) =>
@@ -58,8 +67,10 @@ namespace AreArpg.UnityClient
                 }
                 else _worldConversation = null;
             };
-            // Answered on the next fixed tick like the quest choices: a first topic leaves a memory with Serach.
-            _serachQuestMutations.Add(execute);
+            // A first topic leaves a memory with Serach and is answered on the next fixed tick like the quest choices;
+            // every other page is presentation only and keeps the world paused.
+            string memory = SerachLore.MemoryContext(answer);
+            if (memory != null && !_game.Progression.SerachRemembers(memory)) _serachQuestMutations.Add(execute);
             _worldAnswers.Add((label, execute));
         }
 
