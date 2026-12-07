@@ -96,8 +96,9 @@ namespace AreArpg.PlayMode.Tests
         {
             InstallJourneyStationFixture(); MoveStory(0, 18000); TravelStory(); yield return null; DungeonProject();
             Assert.IsTrue(Game.InJourney);
+            JourneyNativeClear(); // the side cave opens only once the road is cleared
             var route = (JourneyRouteLayout)Game.JourneyGeometry; JourneyNativeWalk(route.CaveX, route.CaveZ); TravelStory(); yield return null;
-            Assert.IsTrue(Game.InJourneyCave);
+            Assert.IsTrue(Game.InJourneyCave, "The cleared road leads into the cave");
             var cave = (JourneyCaveLayout)Game.JourneyGeometry;
             Assert.IsTrue(cave.HasSideChamber, "A new cave run lays its side chamber");
             string save = Game.Progression.SaveString(); ulong hash = Game.ComputeWorldHash();
