@@ -172,6 +172,55 @@ internal static class FjordWorldTests
 
         Respawn(check, maps, old);
         Party(check, maps, withoutFjord);
+        RuntimeReadback(check, new JourneyMapCatalog(borderland, new[] { Read("JourneyMaps/Wald_256_731906"), forest, Read("JourneyMaps/Wald_v1_731905") }));
+    }
+
+    // PlayMode FjordhafenBisKlippenburg: the runtime fixture also carries the secured freight evidence (AC19) and, in a
+    // second pass, weapon skill (AC21). Their nested readers compared the full re-save, which already holds the fjord
+    // section, against their own layer, so ArenaRuntime's readback rejected every save beyond the ferry joint.
+    static void RuntimeReadback(Action<bool, string> check, JourneyMapCatalog maps)
+    {
+        foreach (bool skill in new[] { false, true })
+        {
+            var p = CharacterProgression.CreateEntryProfile();
+            for (int i = 0; i < 4; i++) p.DiscoverHungerClue();
+            p.ChooseHungerSupply(HungerChoice.Protect);
+            p.Investigation.Active = true; p.Investigation.Clues = 7; p.Investigation.Approach = SealApproach.Investigated; p.Investigation.TraceFound = true; p.Investigation.Reported = true;
+            p.Rattler.Active = true; p.Rattler.BrandExamined = true; p.Rattler.Reported = true; p.Rattler.Creature.Health = 0; p.Rattler.Creature.LootGranted = true;
+            p.Woodland.Accept(71UL); p.Woodland.Enter(); p.Woodland.ReachedAschenzoll = true;
+            p.Freight.Clues = 7; p.Freight.Choice = FreightChoice.Secured; p.Freight.OriginalCollected = true; p.Freight.Reported = true;
+            p.TravelHunger(10, false); p.Social.EnableForge(); p.Equipment.Enable(p); p.AddWeaponUpgrade(2000);
+            if (skill) p.WeaponMastery.Record(WeaponFamily.Sword, 40); // Prepared fixture as InstallJourneyStationFixture; route and saves below are real.
+            var game = new ArenaSimulation(71, p, BigInteger.One, LootCatalog.Version1, maps);
+            string tag = skill ? "-skill" : "";
+            foreach (var w in new[] { (-10, -4), (-18, -4), (-42, -4), (-42, 14), (-42, 55), (-42, 83), (-42, 108), (-42, 114), (-64, 114), (-20, 114), (-42, 114), (-42, 133) })
+            {
+                Walk(game, w.Item1, w.Item2);
+                // ArenaRuntime.WriteCharacterCheckpoint: the health checkpoint string must load and keep the progression hash.
+                string saved = game.SaveHealthCheckpoint();
+                check(CharacterProgression.TryLoad(saved, maps, out var verified) && verified.StableHash == game.Progression.StableHash &&
+                    verified.SaveString() == game.Progression.SaveString(), "fjord-runtime-readback" + tag + "-" + game.FjordPlace + w);
+            }
+            check(game.FjordPlace == FjordPlace.Hall && BorderlandMaps.FjordHeightMm(game.FjordMap, game.PlayerXmm, game.PlayerZmm) == 2400, "fjord-runtime-route-on-high-seat" + tag);
+            string hall = game.Progression.SaveString();
+            bool coldOk = CharacterProgression.TryLoad(hall, maps, out var cold);
+            check(hall.StartsWith("AC22|", StringComparison.Ordinal) && coldOk && cold.SaveString() == hall &&
+                cold.Freight.Choice == FreightChoice.Secured && !CharacterProgression.TryLoad(hall, out _), "fjord-runtime-hall-save-byte-identical" + tag);
+            if (!coldOk) throw new InvalidDataException("runtime hall save rejected");
+            var resumed = new ArenaSimulation(71, cold, BigInteger.One, LootCatalog.Version1, maps);
+            check(resumed.PlayerXmm == game.PlayerXmm && resumed.PlayerZmm == game.PlayerZmm && resumed.FjordPlace == FjordPlace.Hall, "fjord-runtime-hall-save-restores" + tag);
+            if (skill) continue;
+            // Invalid freight evidence stays rejected inside the fjord container (reported without collected original).
+            var f = hall.Split('|');
+            string inner = Encoding.UTF8.GetString(Convert.FromBase64String(f[2]));
+            var g = inner.Split('|');
+            check(g[0] == "AC19" && g[2] == "1,7,1,0,1,0,1", "fjord-runtime-freight-layer-inside-container");
+            g[2] = "1,7,1,0,0,0,1";
+            f[2] = B64(Resign(g));
+            check(!CharacterProgression.TryLoad(Resign(f), maps, out _), "fjord-runtime-invalid-freight-rejected");
+            g[2] = "1,7,1,0,1,0,1"; f[2] = B64(Resign(g));
+            check(CharacterProgression.TryLoad(Resign(f), maps, out _), "fjord-runtime-resigned-control-loads");
+        }
     }
 
     // Owner 7.12.: death in the fjord or the cliff castle restarts at the Aschenzoll station (existing act-10 rule).

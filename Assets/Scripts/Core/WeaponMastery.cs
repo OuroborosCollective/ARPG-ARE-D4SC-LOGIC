@@ -265,7 +265,9 @@ namespace AreArpg.Core
                 if (inner.StartsWith("AC21|", StringComparison.Ordinal) || !WeaponMasteryState.TryRead(f[2], out var mastery) ||
                     !TryLoadJourney(inner, maps, mastery, out var p, borderland)) return false;
                 p._restoringWeaponMastery = false;
-                if (p.SaveString() != saved) return false;
+                // Compare this layer only; the enclosing AC22 reader validates and re-saves the sections (e.g. fjord.v1).
+                string layer = p.WeaponMasteryPayload();
+                if (layer + "|" + HashText(layer).ToString("X16", CultureInfo.InvariantCulture) != saved) return false;
                 progress = p;
                 return true;
             }
