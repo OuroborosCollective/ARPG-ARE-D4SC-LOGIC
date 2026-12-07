@@ -46,7 +46,17 @@ namespace AreArpg.Core
         public void RestartPlayer() { SavedAct=0; }
         private static string Numbers(params object[] values) => string.Join(",",values.Select(v=>Convert.ToString(v,CultureInfo.InvariantCulture)));
         /// <summary>Token version: 1/2 forest revision 1 without/with a pending field pauldron, 3/4 the same for revision 2.</summary>
-        private static string Version(int layoutRevision, bool pendingShoulder) => ((layoutRevision == WoodlandLayout.FirstRevision ? 1 : 3) + (pendingShoulder ? 1 : 0)).ToString(CultureInfo.InvariantCulture);
+        private static string Version(int layoutRevision, bool pendingShoulder)
+        {
+            int baseVersion;
+            switch (layoutRevision)
+            {
+                case WoodlandLayout.FirstRevision: baseVersion = 1; break;
+                case WoodlandLayout.RidgeTrailRevision: baseVersion = 3; break;
+                default: throw new InvalidOperationException("Unknown woodland layout revision " + layoutRevision);
+            }
+            return (baseVersion + (pendingShoulder ? 1 : 0)).ToString(CultureInfo.InvariantCulture);
+        }
         internal string Token()
         {
             var pendingShoulder = Loot.Find(l => l.HasFieldPauldron);
