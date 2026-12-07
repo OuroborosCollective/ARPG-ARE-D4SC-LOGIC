@@ -111,6 +111,47 @@ namespace AreArpg.EditMode.Tests
             finally { UnityEngine.Object.DestroyImmediate(compiled); }
         }
 
+        /// <summary>Chapters 6 and 7 and the five objectives are published with the offer, bound to the Core's stable IDs.</summary>
+        [Test] public void SerachEmbersAndReturnsArePublishedWithTheirObjectives()
+        {
+            var editor = Type.GetType("AshenFadenwerkEditor, Assembly-CSharp-Editor", true);
+            var db = AssetDatabase.LoadAssetAtPath<ScriptableObject>(DbPath);
+            var published = Resources.Load<AshenFadenwerkText>(AshenFadenwerkText.ResourceName);
+            var compiled = (AshenFadenwerkText)editor.GetMethod("Compile").Invoke(null, new object[] { db });
+            try
+            {
+                CollectionAssert.AreEqual(AreArpg.Core.AuthoredSerachBinding.Keys, published.serachKeys);
+                CollectionAssert.AreEqual(compiled.serachObjectives, published.serachObjectives);
+                Assert.AreEqual(AreArpg.Core.AuthoredSerachBinding.ObjectiveIds.Length, published.serachObjectives.Length);
+                Assert.AreEqual("Ein Funke fehlt.\n\nDie Laterne brennt, aber sie kennt jetzt eine Lüge.", published.SerachTextFor("return.dark"));
+                Assert.AreEqual("Es war leer.", published.SerachTextFor("answer.ember.open_grave.empty"));
+                Assert.AreEqual("Kehre zur Laterne des Dochtpilgers zurück.", published.SerachObjectiveFor(4));
+                Assert.IsNull(published.SerachObjectiveFor(5));
+                Assert.IsNull(published.SerachObjectiveFor(-1));
+                compiled.serachObjectives[2] += "!";
+                Assert.IsFalse(compiled.SerachValid);
+                Assert.IsFalse(compiled.Valid);
+                Assert.IsNull(compiled.SerachObjectiveFor(0));
+            }
+            finally { UnityEngine.Object.DestroyImmediate(compiled); }
+        }
+
+        [Test] public void SerachPublicationRejectsAReturnNodeWithItsOwnEffect()
+        {
+            var editor = Type.GetType("AshenFadenwerkEditor, Assembly-CSharp-Editor", true);
+            var db = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<ScriptableObject>(DbPath));
+            try
+            {
+                var dialogue = db.GetType().GetMethod("FindDialogue").Invoke(db, new object[] { AreArpg.Core.AuthoredSerachBinding.DialogueId });
+                var node = dialogue.GetType().GetMethod("FindNode").Invoke(dialogue, new object[] { "return.good" });
+                var choices = (System.Collections.IList)node.GetType().GetField("choices").GetValue(node);
+                choices[0].GetType().GetField("action").SetValue(choices[0], "completeQuest");
+                var error = Assert.Throws<TargetInvocationException>(() => editor.GetMethod("Compile").Invoke(null, new object[] { db }));
+                StringAssert.Contains("keine eigene Spielwirkung", error.InnerException.Message);
+            }
+            finally { UnityEngine.Object.DestroyImmediate(db); }
+        }
+
         [Test] public void NordwechselPublicationRejectsAnInvalidAuthoredObjective()
         {
             var editor = Type.GetType("AshenFadenwerkEditor, Assembly-CSharp-Editor", true);

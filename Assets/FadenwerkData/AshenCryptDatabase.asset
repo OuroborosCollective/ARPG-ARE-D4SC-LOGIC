@@ -864,5 +864,225 @@ MonoBehaviour:
         requiresFlag:
         conditionQuestId:
         conditionState:
+    - id: ember.bell_guard
+      speaker:
+      text: "Du hast den ersten gefunden.\n\nIch sehe es am Licht. Es zittert nicht mehr."
+      choices:
+      - text: Weiter
+        nextNodeId:
+        action: end
+        actionParam:
+        requiresFlag:
+        conditionQuestId:
+        conditionState:
+    - id: ember.bell_guard.reply
+      speaker:
+      text: "Ein Name muss nicht gut lesbar sein, um wahr zu sein.\n\nManchmal gen\u00fcgt ein einziger Buchstabe, den jemand nicht vergessen wollte."
+      choices:
+      - text: Weiter
+        nextNodeId:
+        action: end
+        actionParam:
+        requiresFlag:
+        conditionQuestId:
+        conditionState:
+    - id: ember.child_chapel
+      speaker:
+      text: "Nein.\n\nDas waren die R\u00e4ume, die sich an Kinder erinnerten.\n\nDas ist ein Unterschied."
+      choices:
+      - text: Weiter
+        nextNodeId:
+        action: end
+        actionParam:
+        requiresFlag:
+        conditionQuestId:
+        conditionState:
+    - id: ember.child_chapel.reply
+      speaker:
+      text: "Manche sind dort.\n\nManche sind nur noch in uns.\n\nUnd manche warten darauf, dass wir den Unterschied vergessen."
+      choices:
+      - text: Weiter
+        nextNodeId:
+        action: end
+        actionParam:
+        requiresFlag:
+        conditionQuestId:
+        conditionState:
+    - id: ember.open_grave
+      speaker:
+      text: "Dann war das Grab nicht leer."
+      choices:
+      - text: Weiter
+        nextNodeId:
+        action: end
+        actionParam:
+        requiresFlag:
+        conditionQuestId:
+        conditionState:
+    - id: ember.open_grave.reply
+      speaker:
+      text: "Ein K\u00f6rper ist nicht das Einzige, was man begraben kann."
+      choices:
+      - text: Weiter
+        nextNodeId:
+        action: end
+        actionParam:
+        requiresFlag:
+        conditionQuestId:
+        conditionState:
+    - id: return.good
+      speaker:
+      text: "Drei Funken. Drei Namen.\n\nDu hast sie nicht getragen wie Beute.\n\nDu hast sie getragen wie Gewicht.\n\nDas ist der erste Unterschied zwischen einem Erwachten und einem Verlorenen."
+      choices:
+      - text: Weiter
+        nextNodeId:
+        action: end
+        actionParam:
+        requiresFlag:
+        conditionQuestId:
+        conditionState:
+    - id: return.good.reply
+      speaker:
+      text: "Ein Erwachter fragt, wohin die Flamme f\u00fchrt.\n\nEin Verlorener fragt nur, ob sie ihm geh\u00f6rt.\n\nDie Laterne wird dir den Weg zum Glockenturm zeigen.\n\nAber sie wird dir nicht sagen, was dort auf dich wartet."
+      choices:
+      - text: Weiter
+        nextNodeId:
+        action: end
+        actionParam:
+        requiresFlag:
+        conditionQuestId:
+        conditionState:
+    - id: return.neutral
+      speaker:
+      text: "Die Flamme brennt wieder.\n\nNicht hell. Aber ehrlich.\n\nDas muss f\u00fcr heute gen\u00fcgen."
+      choices:
+      - text: Weiter
+        nextNodeId:
+        action: end
+        actionParam:
+        requiresFlag:
+        conditionQuestId:
+        conditionState:
+    - id: return.neutral.reply
+      speaker:
+      text: "Etwas, das bereits wach war.\n\nDu hast ihm nur gezeigt, wo du stehst."
+      choices:
+      - text: Weiter
+        nextNodeId:
+        action: end
+        actionParam:
+        requiresFlag:
+        conditionQuestId:
+        conditionState:
+    - id: return.dark
+      speaker:
+      text: "Ein Funke fehlt.\n\nDie Laterne brennt, aber sie kennt jetzt eine L\u00fcge."
+      choices:
+      - text: Weiter
+        nextNodeId:
+        action: end
+        actionParam:
+        requiresFlag:
+        conditionQuestId:
+        conditionState:
+    - id: return.dark.reply
+      speaker:
+      text: "Nein.\n\nEs war die T\u00fcr, die der Name geschlossen hielt.\n\nJetzt wei\u00dft du, was hinter ihr liegt."
+      choices:
+      - text: Weiter
+        nextNodeId:
+        action: end
+        actionParam:
+        requiresFlag:
+        conditionQuestId:
+        conditionState:
+    - id: answer.ember.bell_guard
+      speaker:
+      text: "Der Name auf dem Grab war kaum noch zu lesen."
+      choices:
+      - text: Weiter
+        nextNodeId:
+        action: end
+        actionParam:
+        requiresFlag:
+        conditionQuestId:
+        conditionState:
+    - id: answer.ember.child_chapel
+      speaker:
+      text: "In der Kapelle waren Kinderstimmen."
+      choices:
+      - text: Weiter
+        nextNodeId:
+        action: end
+        actionParam:
+        requiresFlag:
+        conditionQuestId:
+        conditionState:
+    - id: answer.ember.child_chapel.dead
+      speaker:
+      text: "Du redest, als w\u00e4ren die Toten noch dort."
+      choices:
+      - text: Weiter
+        nextNodeId:
+        action: end
+        actionParam:
+        requiresFlag:
+        conditionQuestId:
+        conditionState:
+    - id: answer.ember.open_grave
+      speaker:
+      text: "Der dritte Funke lag in einem offenen Grab. Darunter war kein K\u00f6rper."
+      choices:
+      - text: Weiter
+        nextNodeId:
+        action: end
+        actionParam:
+        requiresFlag:
+        conditionQuestId:
+        conditionState:
+    - id: answer.ember.open_grave.empty
+      speaker:
+      text: "Es war leer."
+      choices:
+      - text: Weiter
+        nextNodeId:
+        action: end
+        actionParam:
+        requiresFlag:
+        conditionQuestId:
+        conditionState:
+    - id: answer.return.good
+      speaker:
+      text: "Was ist der zweite?"
+      choices:
+      - text: Weiter
+        nextNodeId:
+        action: end
+        actionParam:
+        requiresFlag:
+        conditionQuestId:
+        conditionState:
+    - id: answer.return.neutral
+      speaker:
+      text: "Was habe ich damit geweckt?"
+      choices:
+      - text: Weiter
+        nextNodeId:
+        action: end
+        actionParam:
+        requiresFlag:
+        conditionQuestId:
+        conditionState:
+    - id: answer.return.dark
+      speaker:
+      text: "Es war nur ein Name."
+      choices:
+      - text: Weiter
+        nextNodeId:
+        action: end
+        actionParam:
+        requiresFlag:
+        conditionQuestId:
+        conditionState:
   kits: []
   items: []

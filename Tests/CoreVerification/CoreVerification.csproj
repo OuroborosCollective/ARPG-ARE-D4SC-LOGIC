@@ -14,6 +14,7 @@
     <None Update="Fixtures/woodland-legacy-*.txt" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Fixtures/economy-ac22-v1*.txt" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Fixtures/walkways-main-*.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Fixtures/serach-quest-v1-*.txt" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../Tools/Art/aschenwacht/totenhain_grabgruppen.csv" Link="Fixtures/totenhain_grabgruppen.csv" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="../../Assets/Scripts/Core/Journey*.cs" LinkBase="Core" />
     <Compile Include="../../Assets/AshenCrypt/WorldForge/Core/*.cs" LinkBase="WorldForge" />
@@ -62,6 +63,7 @@
     <Compile Include="../../Assets/Scripts/Core/EntryWorldLayout.cs" Link="EntryWorldLayout.cs" />
     <Compile Include="../../Assets/Scripts/Core/CourtLayout.cs" Link="CourtLayout.cs" />
     <Compile Include="../../Assets/Scripts/Core/CourtLore.cs" Link="CourtLore.cs" />
+    <Compile Include="../../Assets/Scripts/Core/SerachEmbers.cs" Link="SerachEmbers.cs" />
     <Compile Include="../../Assets/Scripts/Core/KilnLayout.cs" Link="KilnLayout.cs" />
     <Compile Include="../../Assets/Scripts/Core/KilnYard.cs" Link="KilnYard.cs" />
     <Compile Include="../../Assets/Scripts/Core/SerachLore.cs" Link="SerachLore.cs" />

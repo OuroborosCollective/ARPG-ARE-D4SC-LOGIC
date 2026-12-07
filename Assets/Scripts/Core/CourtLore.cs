@@ -105,6 +105,9 @@ namespace AreArpg.Core
             return Math.Abs(x) < HalfDoorMm - radius && z < fromZ && fromZ >= DoorZmm - HalfWallMm - radius &&
                 z > DoorZmm - HalfWallMm - radius && z < DoorZmm + HalfWallMm + radius;
         }
+
+        /// <summary>A point past the door line and between the room's walls: inside the separated room.</summary>
+        public static bool Contains(long x, long z) => Math.Abs(x) < HalfWidthMm && z > DoorZmm && z < BackZmm;
     }
 
     public sealed partial class CharacterProgression
@@ -119,23 +122,24 @@ namespace AreArpg.Core
         public bool ChildChapelOpen => TryGetSection(ChildChapelSection, out string value) && value == "1,o";
         internal ulong? ChildChapelHash => TryGetSection(ChildChapelSection, out string value) ? HashText(value) : (ulong?)null;
         private bool RestoreChildChapel() => !TryGetSection(ChildChapelSection, out string value) ||
-            value == "1,o" && SerachQuestStatus == "active";
+            value == "1,o" && (SerachQuestStatus == "active" || SerachQuestStatus == "completed");
         internal void OpenChildChapel() { SetSection(ChildChapelSection, "1,o"); }
 
         public const string SerachQuestSection = "serach.quest";
         internal string SerachQuestToken => TryGetSection(SerachQuestSection, out string value) ? value : "";
-        /// <summary>The initial quest choice belongs to the existing progression save.</summary>
+        /// <summary>The initial quest choice belongs to the existing progression save; the progress after it too (SerachEmbers).</summary>
         public string SerachQuestStatus => SerachQuestToken == "" || SerachQuestToken == "1,i" ||
             SerachQuestToken == "1,o" || SerachQuestToken == "1,w" ? "available" :
-            SerachQuestToken == "1,d" ? "declined" : SerachQuestToken == "1,a" ? "active" : "invalid";
+            SerachQuestToken == "1,d" ? "declined" : TryGetSerachProgress(out var progress) ? (progress.Completed ? "completed" : "active") : "invalid";
         internal ulong? SerachQuestHash => TryGetSection(SerachQuestSection, out string value) ? HashText(value) : (ulong?)null;
-        private bool RestoreSerachQuest() => !TryGetSection(SerachQuestSection, out string value) ||
-            (SerachFirstMeeting && (value == "1,i" || value == "1,o" || value == "1,w" || value == "1,d" || value == "1,a"));
+        private bool RestoreSerachQuest() => !TryGetSection(SerachQuestSection, out string value) ? SerachQuestMemoryMatches(null) :
+            SerachFirstMeeting && (value == "1,i" || value == "1,o" || value == "1,w" || value == "1,d" ? SerachQuestMemoryMatches(null) :
+            RestoreSerachProgress(value));
         internal void SetSerachQuestPage(string value) { SetSection(SerachQuestSection, value); }
         internal bool SetSerachQuestChoice(bool accept)
         {
             string status = SerachQuestStatus;
-            if (!SerachFirstMeeting || status == "active" || status == "invalid" || (!accept && status != "available")) return false;
+            if (!SerachFirstMeeting || status == "active" || status == "completed" || status == "invalid" || (!accept && status != "available")) return false;
             SetSection(SerachQuestSection, accept ? "1,a" : "1,d");
             return true;
         }
@@ -260,7 +264,7 @@ namespace AreArpg.Core
             if ((offeredPage || line == SerachQuestLine.None && status == "declined") && answer == SerachQuestAnswer.Accept &&
                 Progression.SetSerachQuestChoice(true))
                 { reply = SerachQuestLine.Accepted; return true; }
-            return false;
+            return AnswerSerachEmbers(line, answer, true, out reply);
         }
 
         /// <summary>The first meeting is optional. Reading a reply changes no quest, save or passage state.</summary>
@@ -330,6 +334,10 @@ namespace AreArpg.Core
     public enum SerachLine { Greeting, Flame, NotYet, Silence, Distrust, SilenceOthers, SilenceEmpty,
         DistrustYesterday, DistrustTomorrow, Death, Crypt, CryptName }
     public enum SerachAnswer { Ask, Deny, Silence, Distrust, Continue, AskDeath, AskCrypt }
-    public enum SerachQuestLine { None, Intro, Request, Explanation, Declined, Accepted }
-    public enum SerachQuestAnswer { AskLantern, AskMissing, AskWhy, Decline, Accept }
+    // Chapter 6 reports and chapter 7 returns follow the offer; each reply page directly follows its opening page.
+    public enum SerachQuestLine { None, Intro, Request, Explanation, Declined, Accepted,
+        EmberBell, EmberBellReply, EmberChapel, EmberChapelReply, EmberGrave, EmberGraveReply,
+        ReturnGood, ReturnGoodReply, ReturnNeutral, ReturnNeutralReply, ReturnDark, ReturnDarkReply }
+    public enum SerachQuestAnswer { AskLantern, AskMissing, AskWhy, Decline, Accept,
+        NameBarelyLegible, ChildVoices, DeadStillThere, OpenGraveNoBody, GraveWasEmpty, Continue, Complete }
 }

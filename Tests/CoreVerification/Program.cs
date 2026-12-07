@@ -64,6 +64,7 @@ internal static class Program
             NpcCalmTests.Run(Require);
             ArrivalSceneTests.Run(Require);
             CourtTests.Run(Require);
+            SerachEmberTests.Run(Require);
             CourtCompanionTests.Run(Require);
             KilnYardTests.Run(Require);
             SerachLoreTests.Run(Require);
