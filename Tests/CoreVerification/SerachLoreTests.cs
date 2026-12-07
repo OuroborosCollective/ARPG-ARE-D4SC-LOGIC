@@ -492,7 +492,7 @@ internal static class SerachLoreTests
                     CharacterProgression.TryLoad(resaved, out var again) && again.SaveString() == resaved;
             }
         }
-        check(unchanged && loaded >= 10, "serach-lore-legacy-saves-load-and-resave-unchanged");
+        check(unchanged && loaded == 28, "serach-lore-legacy-saves-load-and-resave-unchanged");
         string meeting = MeetingOnly();
         check(CharacterProgression.TryLoad(meeting, out var met) && met.SaveString() == meeting && met.SerachFirstMeeting &&
             SerachLore.TopicContexts.Count(met.SerachRemembers) == 0, "serach-lore-meeting-save-from-before-stays-byte-identical");
