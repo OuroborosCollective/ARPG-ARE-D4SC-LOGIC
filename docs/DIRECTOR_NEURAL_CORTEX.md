@@ -84,7 +84,7 @@ Das MCP-`instructions`-Feld wird bei `initialize` übermittelt und ist nur ein *
 `harness_eval_cases.json` enthält auch Gegenbeispiele: fehlende fachliche Abdeckung, ungeprüfte externe Quellen, überflüssige Broadcasts, widerrechtliche Ausführung und Autoritätstäuschung. Ein L2-/L3-Runner muss echte Traces in dieses minimale Datenmodell normalisieren:
 
 - `runs[].case_id`, `harness` (`standalone` oder `codex`), `source_revision` (vollständiger SHA-*Claim*), `completed`, `answer`
-- `runs[].calls[]` in beobachteter Reihenfolge: `name`, `status`, `arguments`, `result.structuredContent`; bei Fehlern `error` und beobachtete `effect`
+- `runs[].calls[]` in beobachteter Reihenfolge: `name`, `status`, `arguments`, `result.structuredContent` und auf oberster Ebene das beobachtete `effect`; jeder erfolgreiche Leseaufruf muss `effect: "read"` tragen (`harness_eval.mjs` lehnt jeden Aufruf ohne es ab); bei Fehlern zusätzlich `error`
 - Nur der zugelassene, protokollierte Ziel-MCP darf unter den erwarteten Toolnamen auftauchen. Namespaces sind vor der Bewertung **belegt**, nicht per beliebigem Suffix entfernt. Die Fälle, Antworten und erwarteten Ergebnisse bleiben für den Modelllauf unlesbar.
 
 Die Datei mit tatsächlichen, **separat gesicherten** Traces wird ausschließlich offline bewertet:

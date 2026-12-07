@@ -898,8 +898,12 @@ Grenzen: Ein älterer Build kann einen Token mit Himmelszeit nicht lesen. Offen 
 
 Der übergebene Verify-Lauf auf `0659c719cb93488623031bc20058d349eb944b7b`
 bleibt für die vollständigen autorisierten Bridge-Szenarien INCONCLUSIVE:
-Die QA-Installation enthielt keinen kanonischen Director. Die zwölf
-Image-Quellhashes stimmen mit den tatsächlichen Git-Blobs überein.
+Die QA-Installation enthielt keinen kanonischen Director. Zwei getrennte
+Nachprüfungen belegen die zwölf Image-Quellhashes gegen die tatsächlichen
+Git-Blobs: `ci-image-source-readback.json` für Image `sha256:865a986d…` auf
+Revision `e4027118…`, die Kandidaten-Artefakt-Nachprüfung
+(`verify-232-artifact-readback.json`) für Image `sha256:3adcbe6d…` auf
+Revision `8f53e887…`.
 
 Zusätzlich reproduziert: SIGTERM beim Eintritt in die Bereinigung konnte
 deren Signalsperre und damit die Containerentfernung überspringen. Reparatur

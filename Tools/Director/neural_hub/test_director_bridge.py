@@ -137,7 +137,7 @@ assert not output.getvalue(), output.getvalue()
         with tempfile.TemporaryDirectory() as root:
             ready = Path(root) / "closed-stream-child.pid"
             child = ("import os,pathlib,time;os.close(1);os.close(2);"
-                     "pathlib.Path(%r).write_text(str(os.getpid()));time.sleep(30)") % str(ready)
+                     "p=pathlib.Path(%r);t=p.with_name(p.name+'.tmp');t.write_text(str(os.getpid()));os.replace(t,p);time.sleep(30)") % str(ready)
             script = ("import signal,sys,director_bridge as bridge\n"
                       "signal.signal(signal.SIGTERM,bridge.handle_termination)\n"
                       "bridge.checked([sys.executable,'-c',%r],timeout=20)\n") % child
@@ -255,7 +255,7 @@ else:
         with tempfile.TemporaryDirectory() as root:
             child_pid = Path(root) / "child.pid"
             finalized = Path(root) / "finalized"
-            child = "import os,time,pathlib;pathlib.Path(%r).write_text(str(os.getpid()));time.sleep(30)" % str(child_pid)
+            child = "import os,time,pathlib;p=pathlib.Path(%r);t=p.with_name(p.name+'.tmp');t.write_text(str(os.getpid()));os.replace(t,p);time.sleep(30)" % str(child_pid)
             script = ("import signal,sys,pathlib,director_bridge as bridge\n"
                       "if hasattr(bridge,'handle_termination'):\n"
                       "    signal.signal(signal.SIGTERM,bridge.handle_termination)\n"
