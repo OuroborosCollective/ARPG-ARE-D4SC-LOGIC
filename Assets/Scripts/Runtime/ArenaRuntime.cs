@@ -1355,8 +1355,11 @@ namespace AreArpg.UnityClient
             }
             WriteCharacterCheckpoint(_game.Progression, _game.Progression.SaveString());
             if (_storageFault) return;
-            InstallNewRun(new ArenaSimulation(DemoSeed, _game.Progression, _game.CryptDepth, InstalledEquipmentCatalog(), _journeyMaps),
-                "Crypt restarted - character progression retained.");
+            var next = new ArenaSimulation(DemoSeed, _game.Progression, _game.CryptDepth, InstalledEquipmentCatalog(), _journeyMaps);
+            // Owner 7.12.: a following hunter re-enters beside the player (Core decides); the next checkpoint records it.
+            bool rejoined = next.RejoinCompanionAfterRestart();
+            InstallNewRun(next, "Crypt restarted - character progression retained.");
+            if (rejoined) SaveCharacter();
         }
 
         /// <summary>Commit and read back the next Core-approved checkpoint before switching its presentation.</summary>

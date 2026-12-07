@@ -179,6 +179,17 @@ namespace AreArpg.Core
                     if(CanStand(PlayerXmm+offset.Item1,PlayerZmm+offset.Item2)){c.Xmm=c.PreviousXmm=PlayerXmm+offset.Item1;c.Zmm=c.PreviousZmm=PlayerZmm+offset.Item2;break;}
             }
         }
+        /// <summary>Owner 7.12. (Option A): after a restart (death, then re-entry) a following, living companion appears
+        /// beside the player as on an area change. Waiting, dismissed and dead companions keep their place.
+        /// Call on the new simulation; true when the companion was moved.</summary>
+        public bool RejoinCompanionAfterRestart()
+        {
+            var c=Progression.Companion;
+            if(GameOver||c.Status!=CompanionStatus.Following||c.Health<=0||!CompanionPresent)return false;
+            long x=c.Xmm,z=c.Zmm,px=c.PreviousXmm,pz=c.PreviousZmm;
+            BindCompanion(true);
+            return c.Xmm!=x||c.Zmm!=z||c.PreviousXmm!=px||c.PreviousZmm!=pz;
+        }
         public SocialResult RecruitHunter()
         {
             var c=Progression.Companion;var r=new SocialResult();
