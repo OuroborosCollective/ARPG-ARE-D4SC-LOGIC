@@ -27,7 +27,16 @@ namespace AreArpg.UnityClient
                 case 3: return "ash_road";
                 case 4: return "mill";
                 case 8: return "west_forest";
-                case 10: return "freight";
+                case 10:
+                    switch (game.FjordPlace)
+                    {
+                        case FjordPlace.HarbourRoad: return "fjord_harbour";
+                        case FjordPlace.Village: return "fjord_village";
+                        case FjordPlace.CastleRoad: return "fjord_road";
+                        case FjordPlace.Bailey: return "fjord_bailey";
+                        case FjordPlace.Hall: return null; // the knights' hall is an interior
+                        default: return "freight";
+                    }
                 case 11: return "forest_road";
                 default: return null;
             }

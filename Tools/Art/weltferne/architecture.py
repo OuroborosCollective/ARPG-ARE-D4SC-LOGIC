@@ -730,7 +730,36 @@ def _road_shrine(b):
         b.box((x,-.87,tread+.153),(.14,.13,.33),"bone")
 
 
-_MODELS = {"bell": _bell, "kiln": _kiln, "village": _village, "mill": _mill,
+def _fjord_keep(b):
+    """The two gate towers, crenellated curtains and high hall of the north-facing approach to Rotwellen."""
+    # The single plinth carries the curtain and takes the art compiler's terrain survey.
+    b.box((0,0,.32),(15.6,10.4,.64),'basalt')
+    for x in (-5.85,5.85):
+        for y in (-3.55,3.55):
+            high = 9.4 if y<0 else 11.2
+            b.box((x,y,.64 + high/2),(2.65,2.65,high),'stone')
+            for z in (2.1,high-.6,high+.64):
+                b.box((x,y,z),(2.95,2.95,.28),'trim')
+            for j in (-1,0,1):
+                b.box((x+j*.92,y-1.28,high+1.12),(.45,.36,.78),'slate')
+                b.box((x+j*.92,y+1.28,high+1.12),(.45,.36,.78),'slate')
+            _slit(b,x,y-1.39,4.0,1.8,.24,lit=y<0)
+    for x in (-5.85,5.85):
+        b.box((x,0,3.15),(.8,7.1,5.2),'slate')
+    for x in (-4.05,4.05):
+        b.box((x,-3.6,3.0),(3.25,.84,4.9),'stone')
+    _arch(b,0,-3.6,2.35,2.35,2.65,.53,.9,steps=14)
+    for j in range(-5,6):
+        if abs(j)<3: continue
+        b.box((j*.91,-3.6,5.78),(.48,.84,.72),'trim')
+    b.box((0,1.50,5.20),(6.0,4.1,9.12),'stone')
+    _roof(b,0,1.5,9.76,6.65,4.7,3.4,'roof')
+    for x in (-1.83,0,1.83): _slit(b,x,-.60,6.3,1.62,.26,lit=True)
+    b.taper((0,1.5,12.95),(0,1.5,16.9),.09,.055,'iron',6)
+    b.face([(0,1.50,16.85),(2.65,1.75,16.24),(1.60,1.71,15.77),(2.28,1.76,15.42),(0,1.5,15.68)],'ember')
+
+
+_MODELS = {"fjord_keep": _fjord_keep, "bell": _bell, "kiln": _kiln, "village": _village, "mill": _mill,
            "granary": _granary, "toll": _toll, "crypt_crown": _crypt_crown,
            "abbey": _abbey, "aqueduct": _aqueduct, "road_shrine": _road_shrine}
 

@@ -11,8 +11,9 @@ namespace AreArpg.UnityClient
     {
         private Mesh _pine;
         private Material _foliage;
+        private FjordLayout _fjord;
 
-        public static ForgedWorldMap Build(Transform chapter, string region, ForgedWorldMap map = null)
+        public static ForgedWorldMap Build(Transform chapter, string region, ForgedWorldMap map = null, FjordLayout fjord = null)
         {
             if (map == null)
             {
@@ -25,6 +26,8 @@ namespace AreArpg.UnityClient
             var root = new GameObject("WorldForge_" + region);
             root.transform.SetParent(chapter, false);
             var landscape = root.AddComponent<BorderlandLandscape>();
+            // Act 10: the Rotwellen fjord lies west of the station; its basin is cut out of the relief.
+            landscape._fjord = region == RegionNetwork.Aschenzoll ? fjord : null;
             bool forest = region == RegionNetwork.Waldweg;
             var centre = new Vector2(forest ? 46 : 28, forest ? 58 : 28);
             landscape.BuildTerrain(map, centre, ground);
@@ -32,10 +35,22 @@ namespace AreArpg.UnityClient
             return map;
         }
 
-        private static float Surface(ForgedWorldMap map, Vector2 centre, float x, float z)
+        /// <summary>Metres outside the fjord basin (negative inside): the bake's extent west of the station plus every parcel.</summary>
+        private float FjordDistance(float x, float z)
+        {
+            if (_fjord == null) return float.PositiveInfinity;
+            float distance = Mathf.Max(Mathf.Max(-70f - x, x + 14f), Mathf.Max(-22f - z, z - 138f));
+            foreach (var zone in _fjord.Zones)
+                distance = Mathf.Min(distance, Mathf.Max(Mathf.Max(zone.West * .001f - x, x - zone.East * .001f),
+                    Mathf.Max(zone.South * .001f - z, z - zone.North * .001f)));
+            return distance;
+        }
+
+        private float Surface(ForgedWorldMap map, Vector2 centre, float x, float z)
         {
             if (BorderlandMaps.IsRegional(map.ContentHash)) return BorderlandMaps.HeightMm(map, Mathf.RoundToInt(x * 1000), Mathf.RoundToInt(z * 1000)) * .001f;
             float rim = Mathf.Max(Mathf.Abs(x) - centre.x, Mathf.Abs(z) - centre.y);
+            rim = Mathf.Min(rim, FjordDistance(x, z) - 8f);
             return -.37f + Mathf.SmoothStep(0, 1, Mathf.Clamp01(rim / 24f)) *
                 (.35f + map.HeightMm(Mathf.RoundToInt(x * 1000), Mathf.RoundToInt(z * 1000)) * .001f);
         }
@@ -54,7 +69,7 @@ namespace AreArpg.UnityClient
                     float wx = x0 + x * stepX, wz = z0 + z * stepZ;
                     vertices[i] = new Vector3(wx, Surface(map, centre, wx, wz), wz);
                     if (x == steps || z == steps || (Mathf.Abs(wx + stepX / 2) < centre.x - 3 &&
-                        Mathf.Abs(wz + stepZ / 2) < centre.y - 3)) continue;
+                        Mathf.Abs(wz + stepZ / 2) < centre.y - 3) || FjordDistance(wx + stepX / 2, wz + stepZ / 2) < 0) continue;
                     indices.Add(i); indices.Add(i + stride); indices.Add(i + 1);
                     indices.Add(i + 1); indices.Add(i + stride); indices.Add(i + stride + 1);
                 }
@@ -91,6 +106,7 @@ namespace AreArpg.UnityClient
             {
                 float x = anchor.Xmm * .001f, z = anchor.Zmm * .001f;
                 if (Mathf.Abs(x) < centre.x + 4 && Mathf.Abs(z) < centre.y + 4) continue;
+                if (FjordDistance(x, z) < 5f) continue;
                 float height = Surface(map, centre, x, z);
                 float size = .89f + (index % 11) * .049f;
                 batches[(x >= 0 ? 1 : 0) + (z >= 0 ? 2 : 0)].Add(

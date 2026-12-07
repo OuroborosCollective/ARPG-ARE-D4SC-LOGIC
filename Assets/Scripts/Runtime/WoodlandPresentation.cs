@@ -30,6 +30,7 @@ namespace AreArpg.UnityClient
             if (_game.InCourt) return CourtLayout.HeightMm(xMm, zMm) / 1000f;
             if (_game.InJourney) return _game.JourneyGeometry.HeightMm(xMm, zMm) / 1000f;
             if (_game.InForest) return _game.Progression.Woodland.Layout.HeightMm(xMm, zMm) / 1000f;
+            if (_game.FjordMap != null) return BorderlandMaps.FjordHeightMm(_game.FjordMap, xMm, zMm) / 1000f;
             // The start crypt: level in the nave, then the two ossuary stairs down to -6 m and -12 m.
             if (_game.ChapterId == 1 && _game.Progression.EntryAct == 1 && !_game.InDungeon) return ArenaSimulation.OssuaryHeightMm(zMm) / 1000f;
             return 0f;
@@ -220,12 +221,14 @@ namespace AreArpg.UnityClient
                 ChapterShape(PrimitiveType.Cube,"Aschenzoll_NoticeBoard",new Vector3(-5,1.3f,-12),new Vector3(2,2.6f,.2f),new Color(.41f,.3f,.21f));
                 FreightSign("Freight_NoticeSign","Aushang",new Vector3(-5,1.2f,-12.2f));
                 BuildFreightScenery();
+                BuildFjordScenery();
                 if(_game.Progression.Freight.Reported)WoodlandPortal("Waldweg jenseits von Aschenzoll",0,18);
             }
         }
         private void UpdateWoodlandPresentation()
         {
             UpdateFreightPresentation();
+            RefreshFjordRooms();
             foreach(var chunk in _woodlandChunks)if(chunk!=null) {var d=chunk.position-new Vector3(_game.PlayerXmm/1000f,0,_game.PlayerZmm/1000f);chunk.GetChild(0).gameObject.SetActive(d.sqrMagnitude<52*52);}
             for(int i=0;i<4;i++)if(_forestChestLids[i]!=null)_forestChestLids[i].localRotation=Quaternion.Euler((_game.Progression.Woodland.OpenChests&(1<<i))!=0?-65:0,0,0);
             for(int i=0;i<3;i++)if(_bearCubs[i]!=null)_bearCubs[i].gameObject.SetActive(_game.Progression.Woodland.Choice!=CubChoice.Skinned);
