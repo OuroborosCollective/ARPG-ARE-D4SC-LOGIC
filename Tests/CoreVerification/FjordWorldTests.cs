@@ -290,5 +290,43 @@ internal static class FjordWorldTests
         check(game.PlayerXmm == resumed.PlayerXmm && game.PlayerZmm == resumed.PlayerZmm &&
             game.Progression.Companion.Xmm == resumed.Progression.Companion.Xmm && game.Progression.Companion.Zmm == resumed.Progression.Companion.Zmm,
             "fjord-party-replay-after-restore");
+
+        // Owner 7.12. (#264): death in the hall restarts at the station and the following hunter rejoins beside the player,
+        // so after the first station tick no fjord coordinates remain. A waiting hunter keeps its place and its section.
+        foreach (bool waiting in new[] { false, true })
+        {
+            string tag = waiting ? "waiting" : "following";
+            if (!CharacterProgression.TryLoad(saved, maps, out var again)) throw new InvalidDataException("party hall fixture");
+            var doomed = new ArenaSimulation(71, again, BigInteger.One, LootCatalog.Version1, maps);
+            var h = doomed.Progression.Companion;
+            if (waiting) check(doomed.DismissCompanion().Accepted && h.Status == CompanionStatus.Waiting, "fjord-party-hunter-waits-in-hall");
+            long hx = h.Xmm, hz = h.Zmm;
+            for (int i = 0; i < 2000 && !doomed.GameOver; i++) { doomed.ApplyEnvironmentalDamage(1000); doomed.Step(); }
+            check(doomed.GameOver && doomed.FjordPlace == FjordPlace.Hall, "fjord-party-player-falls-in-hall-" + tag);
+            // Same calls as ArenaRuntime.Restart.
+            doomed.RestartBorderlandPlayer(); doomed.Progression.Road.RestartPlayer(); doomed.Progression.Investigation.RestartPlayer();
+            doomed.Progression.Woodland.RestartPlayer(); doomed.PrepareVillagePlayerRestart();
+            string checkpoint = doomed.Progression.SaveString();
+            check(CharacterProgression.TryLoad(checkpoint, maps, out var gate) && gate.SaveString() == checkpoint, "fjord-party-restart-checkpoint-loads-" + tag);
+            var back = new ArenaSimulation(71, doomed.Progression, doomed.CryptDepth, LootCatalog.Version1, maps);
+            bool rejoined = back.RejoinCompanionAfterRestart();
+            var c = back.Progression.Companion;
+            long dx = c.Xmm - back.PlayerXmm, dz = c.Zmm - back.PlayerZmm;
+            if (!waiting)
+                check(rejoined && back.InAschenzoll && back.PlayerXmm == 0 && back.PlayerZmm == -15000 && back.CompanionPresent &&
+                    dx * dx + dz * dz <= 1200L * 1200L && c.PreviousXmm == c.Xmm && c.PreviousZmm == c.Zmm && back.CanStand(c.Xmm, c.Zmm),
+                    "fjord-party-hunter-rejoins-beside-player-at-station");
+            else
+                check(!rejoined && c.Status == CompanionStatus.Waiting && c.Xmm == hx && c.Zmm == hz, "fjord-party-waiting-hunter-stays-in-hall");
+            back.SetMoveInput(0, 0); back.Step();
+            string station = back.Progression.SaveString();
+            bool section = station.Contains(CharacterProgression.FjordSectionName + "=");
+            if (!waiting)
+                check(!section && CharacterProgression.TryLoad(station, withoutFjord, out var plain) && plain.SaveString() == station &&
+                    CharacterProgression.TryLoad(station, out var bare) && bare.SaveString() == station, "fjord-party-station-save-after-restart-needs-no-bake");
+            else
+                check(section && !CharacterProgression.TryLoad(station, withoutFjord, out _) && CharacterProgression.TryLoad(station, maps, out var kept) &&
+                    kept.SaveString() == station, "fjord-party-waiting-hunter-keeps-fjord-section");
+        }
     }
 }
