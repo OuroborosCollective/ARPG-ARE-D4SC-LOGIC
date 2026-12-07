@@ -9,7 +9,8 @@ using Object = UnityEngine.Object;
 namespace AreArpg.EditMode.Tests
 {
     /// <summary>
-    /// Ridge trail scenery (owner decision 2026-12-07): planned only for a revision 2 forest, deterministic, never on cells the Core lets anyone stand on, and placed without collider, script or light.
+    /// Ridge trail and pilgrim path scenery (owner decision 2026-12-07): planned only for a revision 2 forest or the authored
+    /// paving, deterministic, never on cells the Core lets anyone stand on, and placed without collider, script or light.
     /// </summary>
     public sealed class PathDressingEditModeTests
     {
@@ -58,6 +59,36 @@ namespace AreArpg.EditMode.Tests
         }
 
         [Test]
+        public void PilgrimSceneryNeedsTheAuthoredPavingAndStandsBesideIt()
+        {
+            Assert.IsEmpty(PathDressing.PlanPilgerpfad(null));
+            var wrong = new Mesh { vertices = new Vector3[12] };
+            var paving = Paving();
+            try
+            {
+                Assert.IsEmpty(PathDressing.PlanPilgerpfad(wrong), "Any other mesh gets no scenery.");
+                var plan = PathDressing.PlanPilgerpfad(paving);
+                Assert.AreEqual(4, plan.Count(p => p.Role == "Pilgerstein"));
+                Assert.AreEqual(3, plan.Count(p => p.Role == "Andachtsnische"));
+                Assert.GreaterOrEqual(plan.Count(p => p.Role == "Kerzenrest"), 3);
+                Assert.LessOrEqual(plan.Count, 24, "Mobile budget: few pieces.");
+                var v = paving.vertices;
+                foreach (var piece in plan)
+                {
+                    // Distance in the ground plane from every paving centre exceeds that centre's half width.
+                    for (int c = 0; c < PathDressing.PavingVertices / 3; c++)
+                    {
+                        Vector3 middle = v[c * 3 + 1], edge = v[c * 3];
+                        float half = new Vector2(edge.x - middle.x, edge.z - middle.z).magnitude;
+                        float away = new Vector2(piece.Foot.x - middle.x, piece.Foot.z - middle.z).magnitude;
+                        Assert.Greater(away, half, piece.Role + " lies on the paving at centre " + c);
+                    }
+                }
+            }
+            finally { Object.DestroyImmediate(wrong); Object.DestroyImmediate(paving); }
+        }
+
+        [Test]
         public void PlacedPiecesCarryNoColliderScriptOrLight()
         {
             var root = new GameObject("PathDressing fixture");
@@ -65,12 +96,15 @@ namespace AreArpg.EditMode.Tests
             {
                 var map = new WoodlandLayout(71UL, WoodlandLayout.CurrentRevision);
                 foreach (var piece in PathDressing.PlanRidgeTrail(map)) PathDressing.Place(root.transform, piece, null, false);
-                Assert.Greater(root.GetComponentsInChildren<Renderer>(true).Length, 15);
+                var paving = Paving();
+                try { foreach (var piece in PathDressing.PlanPilgerpfad(paving)) PathDressing.Place(root.transform, piece, null, true); }
+                finally { Object.DestroyImmediate(paving); }
+                Assert.Greater(root.GetComponentsInChildren<Renderer>(true).Length, 20);
                 Assert.IsEmpty(root.GetComponentsInChildren<Collider>(true), "Scenery never decides where anyone walks.");
                 Assert.IsEmpty(root.GetComponentsInChildren<MonoBehaviour>(true));
                 Assert.IsEmpty(root.GetComponentsInChildren<Light>(true), "The lanterns are dark.");
                 Assert.IsEmpty(root.GetComponentsInChildren<ParticleSystem>(true));
-                foreach (var piece in root.GetComponentsInChildren<Transform>().Where(t => t.name == "Weg_Laterne" || t.name == "Weg_Reisespur-Buch"))
+                foreach (var piece in root.GetComponentsInChildren<Transform>().Where(t => t.name == "Weg_Laterne" || t.name == "Weg_Kerzenrest" || t.name == "Weg_Moos"))
                     foreach (var r in piece.GetComponentsInChildren<Renderer>())
                         Assert.AreEqual(UnityEngine.Rendering.ShadowCastingMode.Off, r.shadowCastingMode, "No real-time shadows on small pieces");
             }
@@ -82,6 +116,24 @@ namespace AreArpg.EditMode.Tests
             var cells = new List<bool>();
             for (int x = -10; x <= 10; x++) for (int z = -13; z <= 13; z++) cells.Add(map.IsFloor(x, z));
             return cells.ToArray();
+        }
+
+        // Same strip recipe as OssuaryAuthoring.WildwoodPath, flat: 91 road and 31 walk centres, three vertices each.
+        private static Mesh Paving()
+        {
+            var vertices = new List<Vector3>();
+            void Strip(Vector2[] centres, float width)
+            {
+                for (int i = 0; i < centres.Length; i++)
+                {
+                    var tangent = (centres[Mathf.Min(i + 1, centres.Length - 1)] - centres[Mathf.Max(0, i - 1)]).normalized;
+                    var side = new Vector2(-tangent.y, tangent.x);
+                    for (int edge = -1; edge <= 1; edge++) { var p = centres[i] + side * edge * width; vertices.Add(new Vector3(p.x, .048f, p.y)); }
+                }
+            }
+            Strip(Enumerable.Range(0, 91).Select(i => new Vector2(4.723f + i * .78f, 299.88f + Mathf.Sin(i * .036f) * 5.5f)).ToArray(), 1.45f);
+            Strip(Enumerable.Range(0, 31).Select(i => new Vector2(431.5f + i * .54f, 542.8f + i * .236f + Mathf.Sin(i * .1f) * .7f)).ToArray(), 1.12f);
+            return new Mesh { vertices = vertices.ToArray() };
         }
     }
 }

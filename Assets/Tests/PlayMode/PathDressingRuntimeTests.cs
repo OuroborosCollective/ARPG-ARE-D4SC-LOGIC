@@ -46,5 +46,32 @@ namespace AreArpg.PlayMode.Tests
             Assert.IsTrue(pieces.Where(p => p.name == "Weg_Wegstein").All(p => p.Find("Art_" + PathDressing.Waymark) != null), "Way stones use the reviewed art.");
             Assert.IsTrue(pieces.Where(p => p.name == "Weg_Mauerrest").All(p => p.Find("Art_" + PathDressing.Wall) != null));
         }
+
+        /// <summary>The pilgrim scenery exists exactly when the private paving binds, and is a passive picture.</summary>
+        [UnityTest]
+        public IEnumerator PilgrimSceneryOnlyAppearsWithThePavingAndIsPassive()
+        {
+            var wildwood = new GameObject("Wildwood");
+            try
+            {
+                var trail = (Transform)typeof(ArenaRuntime).GetMethod("AttachWildwoodPilgerpfad", BindingFlags.Static | BindingFlags.NonPublic)
+                    .Invoke(null, new object[] { wildwood.transform });
+                yield return null;
+                if (!PassiveArtVisuals.Has("WildwoodPilgerpfad"))
+                {
+                    Assert.IsNull(trail);
+                    Assert.AreEqual(0, wildwood.transform.childCount, "Without the paving there is no pilgrim scenery either.");
+                    Assert.Ignore("The private Wildwood pilgrim paving is not provisioned in this checkout.");
+                }
+                var holder = trail.Find(PathDressing.PilgrimHolder);
+                Assert.IsNotNull(holder, "The scenery hangs under the paving holder.");
+                Assert.AreEqual(PathDressing.PlanPilgerpfad(trail.Find("Art_WildwoodPilgerpfad").GetComponent<MeshFilter>().sharedMesh).Count, holder.childCount);
+                Assert.IsEmpty(holder.GetComponentsInChildren<Collider>(true));
+                Assert.IsEmpty(holder.GetComponentsInChildren<MonoBehaviour>(true));
+                Assert.IsEmpty(holder.GetComponentsInChildren<Light>(true), "The candles are cold.");
+                Assert.IsNotNull(trail.Find("Art_WildwoodPilgerpfad"), "The paving itself is unchanged.");
+            }
+            finally { Object.Destroy(wildwood); }
+        }
     }
 }

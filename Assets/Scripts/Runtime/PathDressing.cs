@@ -6,8 +6,8 @@ using UnityEngine.Rendering;
 namespace AreArpg.UnityClient
 {
     /// <summary>
-    /// Scenery along old outdoor ways (owner decision of 7 December 2026): the ridge trail of the act-8 forest
-    /// (WoodlandLayout revision 2). Pictures only: every piece is bound through
+    /// Scenery along two old outdoor ways (owner decision of 7 December 2026): the ridge trail of the act-8 forest
+    /// (WoodlandLayout revision 2) and the pilgrim paving of the Wildwood. Pictures only: every piece is bound through
     /// PassiveArtVisuals (no collider, no script, no light) or falls back to a collider-free primitive mesh, and the
     /// lanterns stay dark. Placement is a pure function of the layout or of the authored paving, so the same run always
     /// shows the same pieces; the Core, the saves and the world hash never see any of it.
@@ -35,6 +35,9 @@ namespace AreArpg.UnityClient
         public const string Waymark = "DungeonProp7", Rubble = "DungeonProp4", Candles = "DungeonProp3", CandleAltar = "DungeonProp6",
             DroppedBook = "DungeonProp2", Wall = "AshBrokenWall", Ruin = "AshRuin", Crate = "AshCrate", Lantern = "OldMillLantern",
             Moss = "AshFloraMoss";
+
+        /// <summary>Name of the holder under the Wildwood paving.</summary>
+        public const string PilgrimHolder = "Wildwood - Pilgerkulisse";
 
         // ---------------------------------------------------------------- Ridge trail (act-8 forest, revision 2)
 
@@ -134,6 +137,59 @@ namespace AreArpg.UnityClient
             }
         }
 
+        // ---------------------------------------------------------------- Pilgrim paving (Wildwood)
+
+        /// <summary>Vertices of the authored paving: 91 road and 31 walk centres, three each (left edge, centre, right edge).</summary>
+        public const int PavingVertices = 366, RoadCentres = 91, WalkCentres = 31;
+
+        /// <summary>
+        /// Plan the pilgrim scenery in the paving's own coordinates: weathered pilgrim stones, three small devotion places
+        /// (a candle altar with cold candle stubs at its foot), moss and broken setts at the paving edge. Everything stands
+        /// beside the paving, never on it. Empty when the mesh is not the authored paving.
+        /// </summary>
+        public static List<Piece> PlanPilgerpfad(Mesh paving)
+        {
+            var plan = new List<Piece>();
+            if (paving == null || !paving.isReadable || paving.vertexCount != PavingVertices) return plan;
+            var v = paving.vertices;
+
+            // side: -1 left edge vertex, +1 right edge vertex; offset in metres beyond that edge.
+            void Add(string role, string key, int centre, int side, float offset, float height, float span, bool shadow, float turn = 0f)
+            {
+                Vector3 edge = v[centre * 3 + 1 + side], middle = v[centre * 3 + 1];
+                Vector3 outward = edge - middle; outward.y = 0f;
+                if (outward.sqrMagnitude < 1e-4f) return;
+                outward.Normalize();
+                Vector3 foot = edge + outward * offset;
+                foot.y = edge.y - .048f - .05f; // the paving floats 4.8 cm above the Core's ground
+                // Face the paving: the piece's forward axis points back towards the walking line.
+                float yaw = Mathf.Atan2(-outward.x, -outward.z) * Mathf.Rad2Deg + turn;
+                plan.Add(new Piece(role, key, foot, yaw, height, span, shadow));
+            }
+            int Walk(int i) => RoadCentres + i;
+
+            // Weathered pilgrim stones.
+            Add("Pilgerstein", Waymark, 12, 1, .75f, 1.1f, .9f, false);
+            Add("Pilgerstein", Waymark, 44, -1, .75f, 1.15f, .9f, false);
+            Add("Pilgerstein", Waymark, 76, 1, .75f, 1.05f, .9f, false);
+            Add("Pilgerstein", Waymark, Walk(6), -1, .65f, 1.05f, .9f, false);
+            Add("Kerzenrest", Candles, 44, -1, .25f, .3f, .6f, false, 30f);
+
+            // Small devotion places: a candle altar set back in the trees, cold candle stubs at its foot.
+            foreach (var (centre, side) in new[] { (28, -1), (60, 1), (Walk(18), 1) })
+            {
+                Add("Andachtsnische", CandleAltar, centre, side, 1.5f, 1.5f, .9f, true);
+                Add("Kerzenrest", Candles, centre, side, .6f, .32f, .6f, false, 15f);
+            }
+
+            // Moss and broken setts along the old paving.
+            foreach (var (centre, side) in new[] { (9, -1), (36, 1), (52, -1), (84, 1), (Walk(12), -1) })
+                Add("Moos", Moss, centre, side, .25f, .22f, 1.1f, false);
+            foreach (var (centre, side) in new[] { (20, 1), (68, -1), (Walk(26), 1) })
+                Add("Bruchstein", Rubble, centre, side, .5f, .32f, .9f, false);
+            return plan;
+        }
+
         // ---------------------------------------------------------------- Binding
 
         private static Material _sharedFallback;
@@ -216,6 +272,21 @@ namespace AreArpg.UnityClient
             var bounds = renderers[0].bounds;
             foreach (var r in renderers) bounds.Encapsulate(r.bounds);
             return bounds;
+        }
+
+        /// <summary>Lay the pilgrim scenery under the bound paving holder. Returns the new holder, or null without the paving.</summary>
+        public static Transform DressPilgerpfad(Transform pavingHolder)
+        {
+            if (pavingHolder == null) return null;
+            var art = pavingHolder.Find("Art_" + ArenaRuntime.WildwoodPilgerpfadKey);
+            var filter = art != null ? art.GetComponent<MeshFilter>() : null;
+            var plan = PlanPilgerpfad(filter != null ? filter.sharedMesh : null);
+            if (plan.Count == 0) return null;
+            var holder = new GameObject(PilgrimHolder).transform;
+            holder.SetParent(pavingHolder, false);
+            // The paving art sits at identity under its holder, so paving vertices are holder-local positions.
+            foreach (var piece in plan) Place(holder, piece, null, true);
+            return holder;
         }
     }
 }
