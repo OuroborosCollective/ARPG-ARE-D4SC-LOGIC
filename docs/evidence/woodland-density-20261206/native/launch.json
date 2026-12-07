@@ -1,0 +1,16 @@
+{
+  "status": "started",
+  "launcher_pid": 4002744,
+  "started_utc": "2026-12-06T11:12:38.386501+00:00",
+  "source_base": "9ef9b1d2801cf607c47612430425dc8c06a6fdf8",
+  "source_manifest_sha256": "99718137e66ae4328db8cae82b7cff061dfe3c43ee6101db0c6a624b18cab571",
+  "tracked_files": 2942,
+  "source_files": {
+    "Assets/Scripts/Core/WoodlandLayout.cs": "db29a2a84a76ec9e18d9ef4fc73d44bfb9c5989f6cdbf560f9d85d98dd21a2c3",
+    "Assets/Scripts/Core/WoodlandState.cs": "b84d57f5fb20bf23d54554f2daba54cddd630999273c92349ae8e2d533bbddc2",
+    "Assets/Scripts/Core/LootItem.cs": "89ccd34965d8e5b5a644a9bd1981664ab36334f31b9084d57a086ab865aeee14",
+    "Assets/Scripts/Core/SupplyDrops.cs": "47daa69584aff6375a1e8e391d80a882fc3ddf5f01c0aaa52147ccced73ca432",
+    "Assets/Tests/PlayMode/WoodlandRuntimeTests.cs": "34b7f8fc0e27952f9d0d5f0e17afaaa6a87e5969c01bf2706effb00a8769246a"
+  },
+  "output": "/srv/ashen-source/woodland-density-readback-20261206/native-final"
+}

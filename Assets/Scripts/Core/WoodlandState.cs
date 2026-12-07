@@ -34,33 +34,35 @@ namespace AreArpg.Core
         internal long SavedX,SavedZ;
         internal readonly int[] SavedCooldowns=new int[4];
         internal ulong Rng0,Rng1;
-        public WoodlandState(ulong seed=0, int layoutRevision=WoodlandLayout.FirstRevision) { Seed=seed; LayoutRevision=layoutRevision; Build(); }
-        private void Build() { Layout=new WoodlandLayout(Seed,LayoutRevision); Monsters=Enumerable.Range(0,Layout.MonsterCount).Select(Layout.Monster).ToArray(); Loot.Clear(); OpenChests=0; }
-        internal void Accept(ulong seed) { Active=true;Seed=seed;LayoutRevision=WoodlandLayout.CurrentRevision;Build(); }
+        /// <summary>True for a forest laid with 24 creatures (newly laid runs since the density recovery); saves keep their roster.</summary>
+        public bool Expanded { get; private set; }
+        public WoodlandState(ulong seed=0, int layoutRevision=WoodlandLayout.FirstRevision, bool expanded=false) { Seed=seed; LayoutRevision=layoutRevision; Expanded=expanded; Build(); }
+        private void Build() { Layout=new WoodlandLayout(Seed,LayoutRevision,Expanded); Monsters=Enumerable.Range(0,Layout.MonsterCount).Select(Layout.Monster).ToArray(); Loot.Clear(); OpenChests=0; }
+        internal void Accept(ulong seed) { Active=true;Seed=seed;LayoutRevision=WoodlandLayout.CurrentRevision;Expanded=true;Build(); }
         internal void Enter()
         {
             // Only a newly laid run takes the current forest revision; a continued run keeps the forest it was saved with.
-            if(NeedsNewRun) { Seed=new DeterministicRng(Seed).Next64(); Run++;Tick=0;Rng0=Rng1=0;LayoutRevision=WoodlandLayout.CurrentRevision;Build(); }
+            if(NeedsNewRun) { Seed=new DeterministicRng(Seed).Next64(); Run++;Tick=0;Rng0=Rng1=0;LayoutRevision=WoodlandLayout.CurrentRevision;Expanded=true;Build(); }
             HasRun=true;NeedsNewRun=false;
         }
         public void RestartPlayer() { SavedAct=0; }
         private static string Numbers(params object[] values) => string.Join(",",values.Select(v=>Convert.ToString(v,CultureInfo.InvariantCulture)));
-        /// <summary>Token version: 1/2 forest revision 1 without/with a pending field pauldron, 3/4 the same for revision 2.</summary>
-        private static string Version(int layoutRevision, bool pendingShoulder)
+        /// <summary>Token version, odd without and even with a pending field pauldron: 1/2 revision-1 forest with 16 creatures,
+        /// 3/4 revision-2 forest with 16 creatures, 5/6 revision-2 forest with 24 creatures. A revision-1 forest with 24
+        /// creatures was never laid and has no version.</summary>
+        private static string Version(int layoutRevision, bool expanded, bool pendingShoulder)
         {
             int baseVersion;
-            switch (layoutRevision)
-            {
-                case WoodlandLayout.FirstRevision: baseVersion = 1; break;
-                case WoodlandLayout.RidgeTrailRevision: baseVersion = 3; break;
-                default: throw new InvalidOperationException("Unknown woodland layout revision " + layoutRevision);
-            }
+            if (layoutRevision == WoodlandLayout.FirstRevision && !expanded) baseVersion = 1;
+            else if (layoutRevision == WoodlandLayout.RidgeTrailRevision && !expanded) baseVersion = 3;
+            else if (layoutRevision == WoodlandLayout.RidgeTrailRevision && expanded) baseVersion = 5;
+            else throw new InvalidOperationException("Unknown woodland layout " + layoutRevision + (expanded ? " expanded" : ""));
             return (baseVersion + (pendingShoulder ? 1 : 0)).ToString(CultureInfo.InvariantCulture);
         }
         internal string Token()
         {
             var pendingShoulder = Loot.Find(l => l.HasFieldPauldron);
-            return string.Join(";",new[] {Version(LayoutRevision, pendingShoulder != null),Seed.ToString(CultureInfo.InvariantCulture),Run.ToString(CultureInfo.InvariantCulture),Tick.ToString(CultureInfo.InvariantCulture),NeedsNewRun?"1":"0",HasRun?"1":"0",ReachedAschenzoll?"1":"0",((int)Choice).ToString(CultureInfo.InvariantCulture),CubsInspected?"1":"0",CubsReported?"1":"0",ProtectionOrganized?"1":"0",ArmorCrafted?"1":"0",
+            return string.Join(";",new[] {Version(LayoutRevision, Expanded, pendingShoulder != null),Seed.ToString(CultureInfo.InvariantCulture),Run.ToString(CultureInfo.InvariantCulture),Tick.ToString(CultureInfo.InvariantCulture),NeedsNewRun?"1":"0",HasRun?"1":"0",ReachedAschenzoll?"1":"0",((int)Choice).ToString(CultureInfo.InvariantCulture),CubsInspected?"1":"0",CubsReported?"1":"0",ProtectionOrganized?"1":"0",ArmorCrafted?"1":"0",
                 Numbers(SavedAct,SavedX,SavedZ,SavedHealth,SavedResource,SavedCooldowns[0],SavedCooldowns[1],SavedCooldowns[2],SavedCooldowns[3],Rng0,Rng1),
                 string.Join("/",Monsters.Select(m=>Numbers(m.Xmm,m.Zmm,m.Health,m.SavedCooldown,m.LootGranted?1:0))),
                 string.Join("/",Loot.Select(l=>Numbers(l.Id,l.Xmm,l.Zmm,l.WeaponBonus)+","+(l.Item==null?"-":l.Item.Token()))),OpenChests.ToString(CultureInfo.InvariantCulture)}) +
@@ -71,14 +73,22 @@ namespace AreArpg.Core
         internal static bool TryRead(string token,int act,BigInteger kills,IEnumerable<LootItem> collected,IEnumerable<LootState> dungeonLoot,out WoodlandState state)
         {
             state=null; var f=token.Split(';');
-            // Versions 1 and 2 hold a revision-1 forest, 3 and 4 a revision-2 forest; 2 and 4 carry the pending pauldron.
-            if(f[0]!="1"&&f[0]!="2"&&f[0]!="3"&&f[0]!="4") return false;
-            bool hasShoulder = f[0] == "2" || f[0] == "4";
-            int layoutRevision = f[0] == "1" || f[0] == "2" ? WoodlandLayout.FirstRevision : WoodlandLayout.RidgeTrailRevision;
+            // 1/2 revision-1 forest, 3/4 revision-2 forest, both with 16 creatures; 5/6 revision-2 forest with 24 creatures.
+            // Even versions carry the pending pauldron.
+            if(f[0].Length!=1||f[0][0]<'1'||f[0][0]>'6') return false;
+            int version = f[0][0]-'0';
+            bool hasShoulder = version % 2 == 0;
+            int layoutRevision = version <= 2 ? WoodlandLayout.FirstRevision : WoodlandLayout.RidgeTrailRevision;
+            bool expanded = version >= 5;
             if(f.Length!=(hasShoulder?17:16)||!U(f[1],out var seed)||!U(f[3],out var tick)||
                 !BigInteger.TryParse(f[2],NumberStyles.None,CultureInfo.InvariantCulture,out var run)||run<1||run.ToString(CultureInfo.InvariantCulture)!=f[2]) return false;
             for(int i=4;i<=11;i++) if(!N(f[i],0,i==7?2:1,out _)) return false;
-            var w=new WoodlandState(seed,layoutRevision) { Active=true,Run=run,Tick=tick,NeedsNewRun=f[4]=="1",HasRun=f[5]=="1",ReachedAschenzoll=f[6]=="1",Choice=(CubChoice)int.Parse(f[7],CultureInfo.InvariantCulture),CubsInspected=f[8]=="1",CubsReported=f[9]=="1",ProtectionOrganized=f[10]=="1",ArmorCrafted=f[11]=="1" };
+            var w=new WoodlandState(seed,layoutRevision,expanded) { Active=true,Run=run,Tick=tick,NeedsNewRun=f[4]=="1",HasRun=f[5]=="1",ReachedAschenzoll=f[6]=="1",Choice=(CubChoice)int.Parse(f[7],CultureInfo.InvariantCulture),CubsInspected=f[8]=="1",CubsReported=f[9]=="1",ProtectionOrganized=f[10]=="1",ArmorCrafted=f[11]=="1" };
+            // Generation only advances from 16 to 24 creatures. These guaranteed receipts could never have been acquired
+            // in a 16-creature forest; generic historical receipts keep their old rules.
+            if(!w.Expanded && collected.Any(item => item.Flags == LootCatalog.GuaranteedFlag &&
+                item.SourceEnemyId >= WoodlandLayout.FirstMonsterId + WoodlandLayout.LegacyMonstersPerRun &&
+                item.SourceEnemyId < WoodlandLayout.FirstMonsterId + WoodlandLayout.MonstersPerRun)) return false;
             bool pastForest = act == 10 || act == CharacterProgression.NordwechselAct;
             if((act>=8&&(!w.HasRun||(!pastForest&&w.NeedsNewRun)))||(!w.HasRun&&(w.NeedsNewRun||run!=1||tick!=0||w.ReachedAschenzoll||w.CubsInspected))||
                 (w.Choice!=CubChoice.Undecided&&!w.CubsInspected)||(w.CubsReported&&w.Choice!=CubChoice.Spared)||(w.ProtectionOrganized&&!w.CubsReported)||(w.ArmorCrafted&&w.Choice!=CubChoice.Skinned)||(pastForest&&!w.ReachedAschenzoll)) return false;

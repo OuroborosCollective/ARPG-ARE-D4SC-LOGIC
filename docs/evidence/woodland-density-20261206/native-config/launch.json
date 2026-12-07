@@ -1,0 +1,8 @@
+{
+  "status": "started",
+  "launcher_pid": 4010113,
+  "started_utc": "2026-12-06T11:16:28.037560+00:00",
+  "source_base": "9ef9b1d2801cf607c47612430425dc8c06a6fdf8",
+  "source_manifest_sha256": "99718137e66ae4328db8cae82b7cff061dfe3c43ee6101db0c6a624b18cab571",
+  "output": "/srv/ashen-source/woodland-density-readback-20261206/native-final-config"
+}

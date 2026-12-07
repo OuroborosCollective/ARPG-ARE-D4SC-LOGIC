@@ -1,0 +1,9 @@
+name=accepted-before-entry	loaded=True	monsters=16	roundtrip=True
+name=forest	loaded=True	monsters=16	roundtrip=True
+name=pending-pauldron-low-hp-combat-fixture	loaded=True	monsters=16	roundtrip=True
+name=acquired-pauldron-low-hp-combat-fixture	loaded=True	monsters=16	roundtrip=True
+name=mill-awaiting-next-run	loaded=True	monsters=16	roundtrip=True
+name=forged-pending-supply216	loaded=False	monsters=-1	roundtrip=False
+name=forged-guaranteed-inventory216	loaded=False	monsters=-1	roundtrip=False
+name=new-public-state	monsters=24
+name=loaded-core-assembly	identity=AreArpg.Core, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null	module=34062fe7-6cba-4f9e-9b80-92091fd6a870

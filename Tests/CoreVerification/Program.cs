@@ -43,6 +43,7 @@ internal static class Program
                 if (args.Length == 1 && args[0] == "--combat-sensitivity") return CombatBenchmark.RunSensitivity();
                 throw new ArgumentException("Expected no arguments, --combat-benchmark or --combat-sensitivity.");
             }
+            WoodlandDensityTests.Run(Require);
             TestMath();
             TestReplay();
             TestCollisionAndMovement();

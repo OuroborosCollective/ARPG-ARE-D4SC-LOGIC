@@ -1,0 +1,11 @@
+{
+  "exitCode": 14,
+  "stdout": "",
+  "stderr": "error: 'script eval' did not complete within its 19.999 s timeout. It may still be running and its effects may still land. Pass a larger --timeout (seconds).\n",
+  "probe_sha256": "385d425bf49f9d270fd2317da9cd4329105cddc2f201067b8d6b9508910056ee",
+  "source_files": {
+    "Assets/Scripts/Core/WoodlandState.cs": "92ce7b7de9878e74b64663babf9d2291312f46a92f374a65840c64a1c656bf9c",
+    "Assets/Scripts/Core/SupplyDrops.cs": "f40db9e6a12e4f01cd7f88935df5ca6e75cb75db517d07ca4567684401ce7e9d"
+  },
+  "core_assembly_sha256": "7b037fac97b69ed8b22d6ed4415bc7ef81a46d871662e9d04a14735c8a4d6173"
+}

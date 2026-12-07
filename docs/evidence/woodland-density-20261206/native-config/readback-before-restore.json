@@ -1,0 +1,114 @@
+{
+  "assemblies": {
+    "Library/ScriptAssemblies/AreArpg.Core.dll": "72e1e2cb697925ad521e27c0710c96460c182a27f37c247a731513e1eb7e9c6c",
+    "Library/ScriptAssemblies/AreArpg.EditMode.Tests.dll": "f1908ce3b7f2b52db5418178d78fe3a8a68d04295f0f875e0d0b8744aa253df0",
+    "Library/ScriptAssemblies/AreArpg.PlayMode.Tests.dll": "145bc5c69f223a5ed94d08b99bb3d9c17b8457af350c73383b931b5aedc49784",
+    "Library/ScriptAssemblies/AreArpg.Runtime.dll": "3fac7828101560251c6cc81f14cd7151ee889d704767a69c02a651e211f8e033"
+  },
+  "editor_log_sha256": "bab3f2d12b2bcf5897432e22139a19ff425f93d3b388d9ee6889bb1c3bbd8fa1",
+  "exitCode": 0,
+  "runner_sha256": "05214e3d9e86366c189c365c58710054c57ac029ebc0b1bbe21fa04236e10427",
+  "same_line_count": true,
+  "settings_changes": [
+    {
+      "field": "ps4NPTitleSecret",
+      "had_separator": true,
+      "line_sha256": "128b9056cd733f4a27f83c72d9db1eb38258e9dbd92b3274deb86a8fa6038356",
+      "operation": "remove",
+      "value_empty": true
+    },
+    {
+      "field": "ps4NPTitleSecret",
+      "had_separator": true,
+      "line_sha256": "473f7eba1396790a5172c25c4aef49e87aebf56887eea978c260633f50b6b6fc",
+      "operation": "add",
+      "value_empty": true
+    },
+    {
+      "field": "ps4Passcode",
+      "had_separator": true,
+      "line_sha256": "8ee5dc82ae09b79570e24966f5317d4251015ff49a0e0d64c8c85bc475439a7b",
+      "operation": "remove",
+      "value_empty": true
+    },
+    {
+      "field": "ps4Passcode",
+      "had_separator": true,
+      "line_sha256": "e39be6100ae5d8a870d4e3e8c605c4b70b43f95e2758aa9e4374a6f407b86c5b",
+      "operation": "add",
+      "value_empty": false
+    },
+    {
+      "field": "metroCertificatePassword",
+      "had_separator": true,
+      "line_sha256": "abff5214993521977b1d033d54807726ce743bc5b59c59d8e012b10327012b4e",
+      "operation": "remove",
+      "value_empty": true
+    },
+    {
+      "field": "metroCertificatePassword",
+      "had_separator": true,
+      "line_sha256": "0608bf19013e2f589a4492ddc6a318ffc7cd7a516be5035245ab221ad98656f2",
+      "operation": "add",
+      "value_empty": true
+    }
+  ],
+  "source_files_unchanged": true,
+  "source_manifest_before_sha256": "99718137e66ae4328db8cae82b7cff061dfe3c43ee6101db0c6a624b18cab571",
+  "status": "completed",
+  "tracked_changes_during_run": {
+    "ProjectSettings/ProjectSettings.asset": {
+      "after": "60f4f41e117d4ecfeda714eaef83ddac381f1b63cf27621b316d1f376aa0e6ed",
+      "before": "364c846a222c3abadadcd8db14315970ce7d16173673b5c5cb0eb7b125b5bbf1"
+    }
+  },
+  "xml": {
+    "attributes": {
+      "asserts": "0",
+      "clr-version": "4.0.30319.42000",
+      "duration": "1.6133427",
+      "end-time": "2026-12-06 11:16:58Z",
+      "engine-version": "3.5.0.0",
+      "failed": "0",
+      "id": "2",
+      "inconclusive": "0",
+      "passed": "2",
+      "result": "Passed",
+      "skipped": "0",
+      "start-time": "2026-12-06 11:16:56Z",
+      "testcasecount": "2",
+      "total": "2"
+    },
+    "sha256": "ec4a16d2c3fd2ea85e6e2947c88acb97b9eedff82e5c6dfdaf73401487b167e9",
+    "test_cases": [
+      {
+        "asserts": "0",
+        "classname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests",
+        "duration": "1.043618",
+        "end-time": "2026-12-06 11:16:57Z",
+        "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.ExpandedWoodlandCreaturesAppearAndSurviveReload",
+        "id": "1231",
+        "methodname": "ExpandedWoodlandCreaturesAppearAndSurviveReload",
+        "name": "ExpandedWoodlandCreaturesAppearAndSurviveReload",
+        "result": "Passed",
+        "runstate": "Runnable",
+        "seed": "925566394",
+        "start-time": "2026-12-06 11:16:56Z"
+      },
+      {
+        "asserts": "0",
+        "classname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests",
+        "duration": "0.450975",
+        "end-time": "2026-12-06 11:16:58Z",
+        "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.LegacyWoodlandCreaturesAppearAndSurviveColdReload",
+        "id": "1232",
+        "methodname": "LegacyWoodlandCreaturesAppearAndSurviveColdReload",
+        "name": "LegacyWoodlandCreaturesAppearAndSurviveColdReload",
+        "result": "Passed",
+        "runstate": "Runnable",
+        "seed": "942376500",
+        "start-time": "2026-12-06 11:16:57Z"
+      }
+    ]
+  }
+}

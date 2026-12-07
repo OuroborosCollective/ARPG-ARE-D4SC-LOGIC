@@ -1,0 +1,40 @@
+schema_version: 1
+run_id: WOODLAND-20261206
+producer: pm
+revision: 1
+facts:
+  - id: FACT-001
+    subject: woodland.new_run.monster_count
+    relation: equals
+    value: 24
+    status: approved
+  - id: FACT-002
+    subject: woodland.legacy_saved_run.monster_count
+    relation: equals
+    value: 16
+    status: approved
+  - id: FACT-003
+    subject: woodland.population_migration.trigger
+    relation: equals
+    value: next_actual_run
+    status: approved
+  - id: FACT-004
+    subject: woodland.legacy_generation_rng_and_loot
+    relation: equals
+    value: preserved
+    status: approved
+  - id: FACT-005
+    subject: simulation.authoritative_tick_ms
+    relation: equals
+    value: 100
+    status: approved
+  - id: FACT-006
+    subject: integration.current_main_contracts
+    relation: equals
+    value: preserved
+    status: approved
+  - id: FACT-007
+    subject: integration.runtime_evidence
+    relation: equals
+    value: actual_revision_bound_execution
+    status: approved

@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "id": "EVD-9251c08a2761bcf7",
+  "run_id": "WOODLAND-20261206",
+  "task_id": "BA-001",
+  "command_id": "sdlc_validate",
+  "executable": "node",
+  "args": [
+    ".sdlc/runtime.cjs",
+    "validate-config"
+  ],
+  "cwd": ".",
+  "started_at": "2026-12-06T10:59:03.197Z",
+  "completed_at": "2026-12-06T10:59:03.790Z",
+  "exit_code": 0,
+  "result_status": "passed",
+  "evidence_path": "evidence/commands/EVD-9251c08a2761bcf7/evidence.json",
+  "stdout_path": "evidence/commands/EVD-9251c08a2761bcf7/stdout.txt",
+  "stderr_path": "evidence/commands/EVD-9251c08a2761bcf7/stderr.txt"
+}

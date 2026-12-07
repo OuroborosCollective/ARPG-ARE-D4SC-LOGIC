@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "id": "EVD-8a05101e4ac48578",
+  "run_id": "WOODLAND-20261206",
+  "task_id": "QC-001",
+  "command_id": "sdlc_typecheck",
+  "executable": "dotnet",
+  "args": [
+    "build",
+    "Tests/CoreVerification/CoreVerification.csproj",
+    "--configuration",
+    "Release",
+    "--no-restore"
+  ],
+  "cwd": ".",
+  "started_at": "2026-12-06T11:22:37.472Z",
+  "completed_at": "2026-12-06T11:22:38.313Z",
+  "exit_code": 0,
+  "result_status": "passed",
+  "evidence_path": "evidence/commands/EVD-8a05101e4ac48578/evidence.json",
+  "stdout_path": "evidence/commands/EVD-8a05101e4ac48578/stdout.txt",
+  "stderr_path": "evidence/commands/EVD-8a05101e4ac48578/stderr.txt"
+}

@@ -1,0 +1,41 @@
+{
+  "task": "5847cec3-2172-4720-b53e-03521c15c4c6",
+  "main_base": "9ef9b1d2801cf607c47612430425dc8c06a6fdf8",
+  "primary_head": "a029b0b2fe9a5f11ca2d2bd4a3f6b644f5b52fc6",
+  "primary_workspace": "/var/lib/unityarpg/workspaces/are-arpg-village-palisade-clean-native-20261116",
+  "recovered_files": {
+    "AGENTS.md": {
+      "sha256": "0928ea41763ac8273d044c685ef13dbfe55158817f5e98b3539a8740ae1b6bfb",
+      "bytes": 2756
+    },
+    "Assets/Scripts/Core/WoodlandLayout.cs": {
+      "sha256": "1d57de85fb2f0db79cb2296c39a7b577d0d25b5ae96fe013c0e43aac05d0f020",
+      "bytes": 5617
+    },
+    "Assets/Scripts/Core/WoodlandState.cs": {
+      "sha256": "92ce7b7de9878e74b64663babf9d2291312f46a92f374a65840c64a1c656bf9c",
+      "bytes": 9399
+    },
+    "Assets/Scripts/Core/LootItem.cs": {
+      "sha256": "89b7b865ad42258a51e31b0c33b698bf06e256c83b9804c214ac34d81511597a",
+      "bytes": 6257
+    },
+    "Assets/Tests/PlayMode/WoodlandRuntimeTests.cs": {
+      "sha256": "9a55799377d8d8455e664ee7cd8f7c500b2973bdf898b559b27a1b7dd366ef5d",
+      "bytes": 16568
+    },
+    "Tests/CoreVerification/WoodlandTests.cs": {
+      "sha256": "6caf907617962d76c8d884ff6e4f972f1dfc88e2b1939ca1a4f04979aa0cce61",
+      "bytes": 10505
+    },
+    "Tests/CoreVerification/LootV2Tests.cs": {
+      "sha256": "c16352790c23ff27f82e99ef2806c8be2846486c6e3841bcba4a014d84b3d6d7",
+      "bytes": 21013
+    }
+  },
+  "historical_test": {
+    "sha256": "149001db4a4d0f3d3a9667bc5f6d067f16afa5302f854a5945972cea3c37b316",
+    "bytes": 4009,
+    "source_binding": "incomplete; not evidence for current port"
+  }
+}

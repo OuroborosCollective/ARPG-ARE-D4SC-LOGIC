@@ -1,0 +1,5 @@
+{"network_enforcement": "linux-seccomp", "no_new_privileges": true, "inherited_fds_above_stderr_closed": true, "socket_probes": {"IPv4": "denied:EPERM", "IPv6": "denied:EPERM", "Unix": "denied:EPERM"}, "anonymous_local_socketpair_ipc": "allowed", "denied_syscalls": ["socket", "connect", "bind", "listen", "accept", "accept4", "sendto", "recvfrom", "sendmsg", "recvmsg", "sendmmsg", "recvmmsg", "io_uring_setup", "io_uring_enter", "io_uring_register"]}
+System.Exception: FAIL woodland-density-new-run-has-24-authoritative-monsters
+   at Program.Require(Boolean expression, String name) in /workspace/scratch/c9f52273df3b/arpg-task-integration/.worktrees/feature-woodland-density-recovery/Tests/CoreVerification/Program.cs:line 32
+   at WoodlandDensityTests.Run(Action`2 check) in /workspace/scratch/c9f52273df3b/arpg-task-integration/.worktrees/feature-woodland-density-recovery/Tests/CoreVerification/WoodlandDensityTests.cs:line 9
+   at Program.Main(String[] args) in /workspace/scratch/c9f52273df3b/arpg-task-integration/.worktrees/feature-woodland-density-recovery/Tests/CoreVerification/Program.cs:line 46

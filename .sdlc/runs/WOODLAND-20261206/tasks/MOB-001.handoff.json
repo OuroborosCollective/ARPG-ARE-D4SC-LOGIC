@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "run_id": "WOODLAND-20261206",
+  "task_id": "MOB-001",
+  "assignment_revision": 2,
+  "assignment_sha256": "b79c1ed20191c46f1302a41c98bf5a61b5d3a638fcce40a95183b3e8104abffa",
+  "report_sha256": "0c4e0a098cfbce06c055b323e30eb6e550982e390b24218aa2753e87762947bf",
+  "files": [
+    {
+      "path": "Assets/Scripts/Core/LootItem.cs",
+      "repository": "coordinator",
+      "type": "source",
+      "sha256": "89ccd34965d8e5b5a644a9bd1981664ab36334f31b9084d57a086ab865aeee14"
+    },
+    {
+      "path": "Assets/Scripts/Core/SupplyDrops.cs",
+      "repository": "coordinator",
+      "type": "source",
+      "sha256": "47daa69584aff6375a1e8e391d80a882fc3ddf5f01c0aaa52147ccced73ca432"
+    },
+    {
+      "path": "Assets/Scripts/Core/WoodlandLayout.cs",
+      "repository": "coordinator",
+      "type": "source",
+      "sha256": "db29a2a84a76ec9e18d9ef4fc73d44bfb9c5989f6cdbf560f9d85d98dd21a2c3"
+    },
+    {
+      "path": "Assets/Scripts/Core/WoodlandState.cs",
+      "repository": "coordinator",
+      "type": "source",
+      "sha256": "b84d57f5fb20bf23d54554f2daba54cddd630999273c92349ae8e2d533bbddc2"
+    },
+    {
+      "path": "Assets/Tests/PlayMode/WoodlandRuntimeTests.cs",
+      "repository": "coordinator",
+      "type": "test",
+      "sha256": "34b7f8fc0e27952f9d0d5f0e17afaaa6a87e5969c01bf2706effb00a8769246a"
+    },
+    {
+      "path": "Tests/CoreVerification/CoreVerification.csproj",
+      "repository": "coordinator",
+      "type": "test",
+      "sha256": "8312e248a569f8109632874ede2d15a8ad1affc3b2997cd9644c18988b777f2d"
+    },
+    {
+      "path": "Tests/CoreVerification/Fixtures/woodland-legacy-9ef9b1d-layouts.txt",
+      "repository": "coordinator",
+      "type": "test",
+      "sha256": "29901306aced642d08e391749832105251ea72252f8217d822692eeb96b8360b"
+    },
+    {
+      "path": "Tests/CoreVerification/Fixtures/woodland-legacy-9ef9b1d-provenance.md",
+      "repository": "coordinator",
+      "type": "test",
+      "sha256": "60ae500c405611f452eebd61e857ce3dfe13a6d607f739b73bb527042d0a5664"
+    },
+    {
+      "path": "Tests/CoreVerification/Fixtures/woodland-legacy-9ef9b1d-saves.txt",
+      "repository": "coordinator",
+      "type": "test",
+      "sha256": "a9bb1b6e4b2dd64b29467f45580592f404a12fdc729ef375b0e254e55e4eea46"
+    },
+    {
+      "path": "Tests/CoreVerification/Fixtures/woodland-legacy-9ef9b1d.capture.cs.txt",
+      "repository": "coordinator",
+      "type": "test",
+      "sha256": "9c504c677e2375b014367ea11ffda090b194c5f0d9bb881ee8f45be2f6f02458"
+    },
+    {
+      "path": "Tests/CoreVerification/LootV2Tests.cs",
+      "repository": "coordinator",
+      "type": "test",
+      "sha256": "34daaa73cfb18f2a3d4e2ae36a7e02e33ca3b28a7495ffb2d39ac0bb1bab85fc"
+    },
+    {
+      "path": "Tests/CoreVerification/Program.cs",
+      "repository": "coordinator",
+      "type": "test",
+      "sha256": "2fcee0b9f3d4291da443cb7b11c3ba7835699a4cd6ac44dd0b21fc4f1de1a9b0"
+    },
+    {
+      "path": "Tests/CoreVerification/WoodlandDensityTests.cs",
+      "repository": "coordinator",
+      "type": "test",
+      "sha256": "25e1e897aca59dc9ec6bbf7e63cf98eb1d89554b994d3dac22677b55e389cdcd"
+    },
+    {
+      "path": "Tests/CoreVerification/WoodlandTests.cs",
+      "repository": "coordinator",
+      "type": "test",
+      "sha256": "568d5d79a5cc9616e244544cdf2cebf32e6a234e148ffb0abe03bc2b28f3d79d"
+    }
+  ]
+}

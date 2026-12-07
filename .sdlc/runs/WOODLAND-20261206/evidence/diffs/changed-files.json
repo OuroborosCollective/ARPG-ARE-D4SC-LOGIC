@@ -1,0 +1,81 @@
+{
+  "files": [
+    "Assets/Scripts/Core/LootItem.cs",
+    "Assets/Scripts/Core/SupplyDrops.cs",
+    "Assets/Scripts/Core/WoodlandLayout.cs",
+    "Assets/Scripts/Core/WoodlandState.cs",
+    "Assets/Tests/PlayMode/WoodlandRuntimeTests.cs",
+    "Tests/CoreVerification/CoreVerification.csproj",
+    "Tests/CoreVerification/Fixtures/woodland-legacy-9ef9b1d-layouts.txt",
+    "Tests/CoreVerification/Fixtures/woodland-legacy-9ef9b1d-provenance.md",
+    "Tests/CoreVerification/Fixtures/woodland-legacy-9ef9b1d-saves.txt",
+    "Tests/CoreVerification/Fixtures/woodland-legacy-9ef9b1d.capture.cs.txt",
+    "Tests/CoreVerification/LootV2Tests.cs",
+    "Tests/CoreVerification/Program.cs",
+    "Tests/CoreVerification/WoodlandDensityTests.cs",
+    "Tests/CoreVerification/WoodlandTests.cs",
+    ".sdlc/runs/WOODLAND-20261206/artifacts/mobile/implementation-summary.md"
+  ],
+  "ownership": [
+    {
+      "path": "Assets/Scripts/Core/LootItem.cs",
+      "task_id": "MOB-001"
+    },
+    {
+      "path": "Assets/Scripts/Core/SupplyDrops.cs",
+      "task_id": "MOB-001"
+    },
+    {
+      "path": "Assets/Scripts/Core/WoodlandLayout.cs",
+      "task_id": "MOB-001"
+    },
+    {
+      "path": "Assets/Scripts/Core/WoodlandState.cs",
+      "task_id": "MOB-001"
+    },
+    {
+      "path": "Assets/Tests/PlayMode/WoodlandRuntimeTests.cs",
+      "task_id": "MOB-001"
+    },
+    {
+      "path": "Tests/CoreVerification/CoreVerification.csproj",
+      "task_id": "MOB-001"
+    },
+    {
+      "path": "Tests/CoreVerification/Fixtures/woodland-legacy-9ef9b1d-layouts.txt",
+      "task_id": "MOB-001"
+    },
+    {
+      "path": "Tests/CoreVerification/Fixtures/woodland-legacy-9ef9b1d-provenance.md",
+      "task_id": "MOB-001"
+    },
+    {
+      "path": "Tests/CoreVerification/Fixtures/woodland-legacy-9ef9b1d-saves.txt",
+      "task_id": "MOB-001"
+    },
+    {
+      "path": "Tests/CoreVerification/Fixtures/woodland-legacy-9ef9b1d.capture.cs.txt",
+      "task_id": "MOB-001"
+    },
+    {
+      "path": "Tests/CoreVerification/LootV2Tests.cs",
+      "task_id": "MOB-001"
+    },
+    {
+      "path": "Tests/CoreVerification/Program.cs",
+      "task_id": "MOB-001"
+    },
+    {
+      "path": "Tests/CoreVerification/WoodlandDensityTests.cs",
+      "task_id": "MOB-001"
+    },
+    {
+      "path": "Tests/CoreVerification/WoodlandTests.cs",
+      "task_id": "MOB-001"
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/artifacts/mobile/implementation-summary.md",
+      "task_id": "MOB-001"
+    }
+  ]
+}

@@ -1,0 +1,1087 @@
+{
+  "schema_version": 1,
+  "observed_at_utc": "2026-12-06T12:07:54.405963+00:00",
+  "repository": "OuroborosCollective/ARPG-ARE-D4SC-LOGIC",
+  "pr_url": "https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/pull/245",
+  "pr_number": 245,
+  "branch": "feature-woodland-density-recovery",
+  "published_head": "c84ed98049c9e6374059fff9c27a70d81df79de6",
+  "base_revision": "9ef9b1d2801cf607c47612430425dc8c06a6fdf8",
+  "parents": [
+    "9ef9b1d2801cf607c47612430425dc8c06a6fdf8"
+  ],
+  "published_tree": "e04f452b0118b9698ed74a6168ff585cbdaaa7ff",
+  "local_tested_tree": "e04f452b0118b9698ed74a6168ff585cbdaaa7ff",
+  "local_commit": "3e41b674b2a356e15fd52fa2fd287008fb07847a",
+  "git_tree_matches": true,
+  "remote_ref_matches": true,
+  "changed_file_count": 163,
+  "all_published_changed_blob_bytes_match": true,
+  "implementation_manifest_sha256": "b77124095653ed11e6204ea0eb52fc93b65bad3cb6706b80d4be518c8e26d0d1",
+  "implementation_file_count": 14,
+  "implementation_file_checks": [
+    {
+      "path": "Assets/Scripts/Core/LootItem.cs",
+      "sha256": "89ccd34965d8e5b5a644a9bd1981664ab36334f31b9084d57a086ab865aeee14",
+      "matches": true
+    },
+    {
+      "path": "Assets/Scripts/Core/SupplyDrops.cs",
+      "sha256": "47daa69584aff6375a1e8e391d80a882fc3ddf5f01c0aaa52147ccced73ca432",
+      "matches": true
+    },
+    {
+      "path": "Assets/Scripts/Core/WoodlandLayout.cs",
+      "sha256": "db29a2a84a76ec9e18d9ef4fc73d44bfb9c5989f6cdbf560f9d85d98dd21a2c3",
+      "matches": true
+    },
+    {
+      "path": "Assets/Scripts/Core/WoodlandState.cs",
+      "sha256": "b84d57f5fb20bf23d54554f2daba54cddd630999273c92349ae8e2d533bbddc2",
+      "matches": true
+    },
+    {
+      "path": "Assets/Tests/PlayMode/WoodlandRuntimeTests.cs",
+      "sha256": "34b7f8fc0e27952f9d0d5f0e17afaaa6a87e5969c01bf2706effb00a8769246a",
+      "matches": true
+    },
+    {
+      "path": "Tests/CoreVerification/CoreVerification.csproj",
+      "sha256": "8312e248a569f8109632874ede2d15a8ad1affc3b2997cd9644c18988b777f2d",
+      "matches": true
+    },
+    {
+      "path": "Tests/CoreVerification/Fixtures/woodland-legacy-9ef9b1d-layouts.txt",
+      "sha256": "29901306aced642d08e391749832105251ea72252f8217d822692eeb96b8360b",
+      "matches": true
+    },
+    {
+      "path": "Tests/CoreVerification/Fixtures/woodland-legacy-9ef9b1d-provenance.md",
+      "sha256": "60ae500c405611f452eebd61e857ce3dfe13a6d607f739b73bb527042d0a5664",
+      "matches": true
+    },
+    {
+      "path": "Tests/CoreVerification/Fixtures/woodland-legacy-9ef9b1d-saves.txt",
+      "sha256": "a9bb1b6e4b2dd64b29467f45580592f404a12fdc729ef375b0e254e55e4eea46",
+      "matches": true
+    },
+    {
+      "path": "Tests/CoreVerification/Fixtures/woodland-legacy-9ef9b1d.capture.cs.txt",
+      "sha256": "9c504c677e2375b014367ea11ffda090b194c5f0d9bb881ee8f45be2f6f02458",
+      "matches": true
+    },
+    {
+      "path": "Tests/CoreVerification/LootV2Tests.cs",
+      "sha256": "34daaa73cfb18f2a3d4e2ae36a7e02e33ca3b28a7495ffb2d39ac0bb1bab85fc",
+      "matches": true
+    },
+    {
+      "path": "Tests/CoreVerification/Program.cs",
+      "sha256": "2fcee0b9f3d4291da443cb7b11c3ba7835699a4cd6ac44dd0b21fc4f1de1a9b0",
+      "matches": true
+    },
+    {
+      "path": "Tests/CoreVerification/WoodlandDensityTests.cs",
+      "sha256": "25e1e897aca59dc9ec6bbf7e63cf98eb1d89554b994d3dac22677b55e389cdcd",
+      "matches": true
+    },
+    {
+      "path": "Tests/CoreVerification/WoodlandTests.cs",
+      "sha256": "568d5d79a5cc9616e244544cdf2cebf32e6a234e148ffb0abe03bc2b28f3d79d",
+      "matches": true
+    }
+  ],
+  "changed_files": [
+    {
+      "path": ".sdlc/requests/woodland-density-recovery-20261206.md",
+      "git_blob_sha": "803adc06d287c52dc7a0886a62af5e9b3a294345",
+      "sha256": "bf1f51531ab602fbfb2edd4dfa6b4aad2fe7cf454705345f1278a96f5560b44d",
+      "bytes": 2067
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/.sdlc-authority-version.json",
+      "git_blob_sha": "30f13413e985d5d5fb399cd02be134d351c32eb4",
+      "sha256": "f7270a5d093b95544bf28da2314df672abfd4de4677983082dd8d670d1122b17",
+      "bytes": 34
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/artifacts/ba/acceptance-criteria.md",
+      "git_blob_sha": "b4fa30672d3b43b71e91f43977f2d4ab2240bb91",
+      "sha256": "68fd3c85b7527ad01d00f0cae8b4cf0e878221068a9aacce676cf715c7018423",
+      "bytes": 6771
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/artifacts/ba/business-rules.md",
+      "git_blob_sha": "1588ac5a4d82b92419d3b73f4e5fa16164b1a85a",
+      "sha256": "8820ed0a7785c1b22b1c8453d2cb010714beb3dcb4610c477676763b0d1c6158",
+      "bytes": 1735
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/artifacts/ba/edge-cases.md",
+      "git_blob_sha": "f5d2b4d17d9f929d4f383f1a10180ecb9ed87f17",
+      "sha256": "daad90e10046418c43cfc4488a4ab19289adbe87471f323e992dccd84b019168",
+      "bytes": 2654
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/artifacts/ba/semantic-claims.yaml",
+      "git_blob_sha": "7014ac40bc9615a0424d4feaa5d63bba0c12472d",
+      "sha256": "1da9654117e6af4097870bca2581c8b20eb54f48e52afd428c064ce7245cdcf4",
+      "bytes": 1474
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/artifacts/ba/traceability.md",
+      "git_blob_sha": "242a11210fa114521ee8eb514f942e563391eaa2",
+      "sha256": "dced75ead5ce1083d3577a9ad8a5fe104a70ca73354b10d49cd3903913f0f999",
+      "bytes": 3456
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/artifacts/ba/user-stories.md",
+      "git_blob_sha": "f649c10e34c5b6c26c7879d986af973f1c662b60",
+      "sha256": "dd918df614a372b0b01c4b7460bcf692bc5c38a30845024e1b4de43f31c9904a",
+      "bytes": 1773
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/artifacts/ba/validation-rules.md",
+      "git_blob_sha": "618747f0a699339ba5e509e8768c855413bafc0e",
+      "sha256": "ee255872c89b4af281ad2b1ea0b5eb19b468b811f56abcdc058abb779956a005",
+      "bytes": 2292
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/artifacts/integration/integration-report.md",
+      "git_blob_sha": "b033bd64a73ea2bb88ac00d853b26c3593e733cb",
+      "sha256": "625833aea91e0588eb773496c300c9608060e71c552f8736a25c0e494885b917",
+      "bytes": 6819
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/artifacts/mobile/MOB-001-delivery-report.yaml",
+      "git_blob_sha": "cead66effff60972998da5121c261184671a7292",
+      "sha256": "0c4e0a098cfbce06c055b323e30eb6e550982e390b24218aa2753e87762947bf",
+      "bytes": 3479
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/artifacts/mobile/implementation-summary.md",
+      "git_blob_sha": "7b8c5dd3737715d12c8b04985bd8b7741997b62f",
+      "sha256": "fb0fde811cd8be9921a1648a6623ba5c58d5c5f02875f9ead1226d0284e120b8",
+      "bytes": 15125
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/artifacts/pm/MOB-001-task-input.json",
+      "git_blob_sha": "09bd2998bb659d40a7d441c02b1da2ae1eb11f7c",
+      "sha256": "64977cd93127ad46876562db10e3ede2a68cdaba7a7791b6373c833942ead2bb",
+      "bytes": 2185
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/artifacts/pm/discovery-report.md",
+      "git_blob_sha": "4e7ef5515193d7d1625ebbace58b897fed047639",
+      "sha256": "df2f8afc495db47bdb6d5ea4069e8cc8891b098ff65c7724e19f61d98b5cddf8",
+      "bytes": 2273
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/artifacts/pm/requirements-review.md",
+      "git_blob_sha": "924756016190fe5d031d62f6cfc89415a95e00a7",
+      "sha256": "35ea43a5cd6c442db0a1b597a3d0caebe8e376d391d41bd6252a6d410c31a836",
+      "bytes": 1500
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/artifacts/qc/defects.md",
+      "git_blob_sha": "93ca6c129f4b464a14b566fe1943c5c4d0e3dca0",
+      "sha256": "4d77acf884e6411d89167db0fcab4ba4740d62ac70764047f67ac74b1f0d1ae4",
+      "bytes": 3136
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/artifacts/qc/execution-results.md",
+      "git_blob_sha": "a258e82165b72503ca642a5cb2c3aee109984faf",
+      "sha256": "3df10b843f918335cc9c9d74dc61a88a2053790114ddf635a822031d8e643969",
+      "bytes": 8644
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/artifacts/qc/qc-recommendation.md",
+      "git_blob_sha": "9a816111044657d4d72f7fd55c0a8945c2ee2949",
+      "sha256": "4ae66b74cfa1883de4c5dcd1836130319ff7ff9f21ce26b78d811043ea8e4178",
+      "bytes": 1920
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/artifacts/qc/requirement-coverage.md",
+      "git_blob_sha": "bbf406cba59b7369a752a3eedf58eef49fc6e12d",
+      "sha256": "98c4193a49d328a72c4bf80d8cc0ea0f4467a648271e4f601484f158b84d9378",
+      "bytes": 1849
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/artifacts/qc/test-cases.md",
+      "git_blob_sha": "3f28b2a571b3e71cbbf238aed02af048dd19c7ee",
+      "sha256": "c316a74fa56a2699f970212e2996e3bf274ca7172f38336e06a01de31e53dee2",
+      "bytes": 9034
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/artifacts/qc/test-plan.md",
+      "git_blob_sha": "d300c530f0e3c7391be0a673e0e6b244119f4524",
+      "sha256": "ee1c867b1c9b154a4708415c53c9ba77c6d3005d3298fa62a38f43d731ca7fcf",
+      "bytes": 3102
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/assumptions.md",
+      "git_blob_sha": "e8137e4488f2304965c3e45173dc2dc7c16a6f34",
+      "sha256": "b6948383d97d06666608933e33e1d3b0c62b91b4cd01df725a09fbdc7e5f72aa",
+      "bytes": 877
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/evidence/commands/EVD-08c41a4860103edb/evidence.json",
+      "git_blob_sha": "c6f6a07e7dad556f8cf9f7425f98dbded02a8f3c",
+      "sha256": "197502d041bfaa3199c285ff84f7569ffd50e5083ee668d01e869ad1e52de5c8",
+      "bytes": 681
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/evidence/commands/EVD-08c41a4860103edb/stderr.txt",
+      "git_blob_sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/evidence/commands/EVD-08c41a4860103edb/stdout.txt",
+      "git_blob_sha": "8a054fa9f8db74c93958519befa5ef37ebbf9eb5",
+      "sha256": "3de2cbb316d99132dfb147870ef163c06436c24c358311b25d07652460632188",
+      "bytes": 260
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/evidence/commands/EVD-32d1f804acc5bcf2/evidence.json",
+      "git_blob_sha": "c78d0891012704b1f4e6d7581777ae9194585beb",
+      "sha256": "0410198212bf6d4cb4729402d4b5e4f0a1763a694ce4de7bc8629d73c3e8b2c8",
+      "bytes": 671
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/evidence/commands/EVD-32d1f804acc5bcf2/stderr.txt",
+      "git_blob_sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/evidence/commands/EVD-32d1f804acc5bcf2/stdout.txt",
+      "git_blob_sha": "ad0e5e81568af4c9c4918ce1ba25ff4fde7d13af",
+      "sha256": "d2f430c4339569bff7e97a9ef64a410a64c2277c6532725ab0ebb06615c17860",
+      "bytes": 1449436
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/evidence/commands/EVD-396f5f4ec2b765f8/evidence.json",
+      "git_blob_sha": "18c6b1b9c7fb6700b206ee688452d64ff6766dae",
+      "sha256": "e085168c151512ec6bdd2af1e897263dda98ac337a760ec5783e23e905126586",
+      "bytes": 681
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/evidence/commands/EVD-396f5f4ec2b765f8/stderr.txt",
+      "git_blob_sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/evidence/commands/EVD-396f5f4ec2b765f8/stdout.txt",
+      "git_blob_sha": "ac977e6accfa4d24e566e6f20ed82599a6d89e32",
+      "sha256": "0185b84bfc461ca4a01597b046bec8adba9c96145f57eee3e1199d4e9369077f",
+      "bytes": 260
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/evidence/commands/EVD-4cab06755b7bbe2d/evidence.json",
+      "git_blob_sha": "7f73793a230afbfe0a048b02bf3c89a23e297902",
+      "sha256": "5003ca1ac54fa253f8f72ffd9198286bb31ad1c230e2efd285730437c84a6c8f",
+      "bytes": 671
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/evidence/commands/EVD-4cab06755b7bbe2d/stderr.txt",
+      "git_blob_sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/evidence/commands/EVD-4cab06755b7bbe2d/stdout.txt",
+      "git_blob_sha": "14730adaf25e3b90a5aee413a564800a3c95ea2d",
+      "sha256": "00e381a88f8f9855021afca2803d13de44c893dd0388d9cbc2fdb75d47590ed9",
+      "bytes": 1450272
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/evidence/commands/EVD-59a269d57c76cd7e/evidence.json",
+      "git_blob_sha": "ec5baa5f00a72ac611464fe1fda23344354f39cd",
+      "sha256": "b034c0dff4b6b13386e73af039b09fd7121c36749a09c40fe6755e838750333f",
+      "bytes": 670
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/evidence/commands/EVD-59a269d57c76cd7e/stderr.txt",
+      "git_blob_sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/evidence/commands/EVD-59a269d57c76cd7e/stdout.txt",
+      "git_blob_sha": "14730adaf25e3b90a5aee413a564800a3c95ea2d",
+      "sha256": "00e381a88f8f9855021afca2803d13de44c893dd0388d9cbc2fdb75d47590ed9",
+      "bytes": 1450272
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/evidence/commands/EVD-662124360c90815e/evidence.json",
+      "git_blob_sha": "7e8b971f31e66758174e4fc762f4412dfd184620",
+      "sha256": "87fb8393612482f94448c3061e0f4ad51b9862f89f5b42147437fd57bc7f0677",
+      "bytes": 671
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/evidence/commands/EVD-662124360c90815e/stderr.txt",
+      "git_blob_sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/evidence/commands/EVD-662124360c90815e/stdout.txt",
+      "git_blob_sha": "14730adaf25e3b90a5aee413a564800a3c95ea2d",
+      "sha256": "00e381a88f8f9855021afca2803d13de44c893dd0388d9cbc2fdb75d47590ed9",
+      "bytes": 1450272
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/evidence/commands/EVD-7897f4d1afb64136/evidence.json",
+      "git_blob_sha": "b8724a663ecec444fda560b2c4ad09625212c85e",
+      "sha256": "41088a0624ac2ed943ac3accb6d91d58b910f38f10081e2df4e5be3f8dd3bc59",
+      "bytes": 642
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/evidence/commands/EVD-7897f4d1afb64136/stderr.txt",
+      "git_blob_sha": "d6a9fcd3ae878d8e6332eae5e396c243f0e3633d",
+      "sha256": "b7db38171ad28c9fa665372b9fbf37a2ca0440af4529445ed5c621096b9147dc",
+      "bytes": 12298
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/evidence/commands/EVD-7897f4d1afb64136/stdout.txt",
+      "git_blob_sha": "7ab033767aaa97c0fecdcce1197eb7820095758c",
+      "sha256": "40b6d7ea596fbbaef066f0a731f1e3958c881a094e39bd4a62084621192a6698",
+      "bytes": 72
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/evidence/commands/EVD-8a05101e4ac48578/evidence.json",
+      "git_blob_sha": "165bc49a88fa08014442f73620379c555502fd56",
+      "sha256": "1c48f0f4bb96a78badab04355c0aa5f291e534c2774dddbec32d62fd5c6606c3",
+      "bytes": 680
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/evidence/commands/EVD-8a05101e4ac48578/stderr.txt",
+      "git_blob_sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/evidence/commands/EVD-8a05101e4ac48578/stdout.txt",
+      "git_blob_sha": "8a054fa9f8db74c93958519befa5ef37ebbf9eb5",
+      "sha256": "3de2cbb316d99132dfb147870ef163c06436c24c358311b25d07652460632188",
+      "bytes": 260
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/evidence/commands/EVD-9251c08a2761bcf7/evidence.json",
+      "git_blob_sha": "18f3c70e39f34b8115b8dcf0dd00e9a3b4964f45",
+      "sha256": "6b054a8b06efbda085f0845f5f97d6d95589ec9e6592ab41f50834173a72b2bc",
+      "bytes": 600
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/evidence/commands/EVD-9251c08a2761bcf7/stderr.txt",
+      "git_blob_sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/evidence/commands/EVD-9251c08a2761bcf7/stdout.txt",
+      "git_blob_sha": "5aee725f70585ecd4206192589b06646a720ec12",
+      "sha256": "0f136d5ab417411db0f3af364b68efb7052b0e1d288c61bd5b51c15c31640df9",
+      "bytes": 27
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/evidence/commands/EVD-93f66b8ad8a975dd/evidence.json",
+      "git_blob_sha": "5760c15570128c051cfa38c71b8bc3705ed09818",
+      "sha256": "8bfea0813b7128cb0676ecd8a1b9e31225f68fd9890194fb97c3e75fdab7b80a",
+      "bytes": 641
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/evidence/commands/EVD-93f66b8ad8a975dd/stderr.txt",
+      "git_blob_sha": "aeb2216995252b497dd568a291ac66e64e7fdd03",
+      "sha256": "6da01615b1bb6c47ad5679d1f4a0bbc1cf022f7b55000c630542c7ac3156fa56",
+      "bytes": 12298
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/evidence/commands/EVD-93f66b8ad8a975dd/stdout.txt",
+      "git_blob_sha": "7ab033767aaa97c0fecdcce1197eb7820095758c",
+      "sha256": "40b6d7ea596fbbaef066f0a731f1e3958c881a094e39bd4a62084621192a6698",
+      "bytes": 72
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/evidence/commands/EVD-aa8af3cff7f64263/evidence.json",
+      "git_blob_sha": "b248be94f814cc5a3f5fe817c4237ee06fe7cdaf",
+      "sha256": "8c80e268378eb57924ff8632048bf7052d38ec41083fbc58d4537528f113b248",
+      "bytes": 642
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/evidence/commands/EVD-aa8af3cff7f64263/stderr.txt",
+      "git_blob_sha": "d1e22ed58b6515cd3d8ab06d41df5c069fe8f7e2",
+      "sha256": "80cb2aaf1051e8f9116a358b7b3de576c8d20c95f6db81663357882505318117",
+      "bytes": 12298
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/evidence/commands/EVD-aa8af3cff7f64263/stdout.txt",
+      "git_blob_sha": "7ab033767aaa97c0fecdcce1197eb7820095758c",
+      "sha256": "40b6d7ea596fbbaef066f0a731f1e3958c881a094e39bd4a62084621192a6698",
+      "bytes": 72
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/evidence/commands/EVD-c3fe715eb9f2598d/evidence.json",
+      "git_blob_sha": "b795e734fa39734914d6b7872d0501a766f2bf8c",
+      "sha256": "eff41dbf176e1bb4c1aacfaf00ec49e2f48e61bc927b6fb36cbcb070c567ef90",
+      "bytes": 642
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/evidence/commands/EVD-c3fe715eb9f2598d/stderr.txt",
+      "git_blob_sha": "ce453378dbff24c8405ac98a10093f5648b79380",
+      "sha256": "459076b6aaf9940ab52e16a2cc5ecc93e19e1cf0dd8f0526b96f1603a198b232",
+      "bytes": 12298
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/evidence/commands/EVD-c3fe715eb9f2598d/stdout.txt",
+      "git_blob_sha": "7ab033767aaa97c0fecdcce1197eb7820095758c",
+      "sha256": "40b6d7ea596fbbaef066f0a731f1e3958c881a094e39bd4a62084621192a6698",
+      "bytes": 72
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/evidence/commands/EVD-d2c98697a6ace6bd/evidence.json",
+      "git_blob_sha": "d2cdec044e8fab117f8431519cb9add1d3544429",
+      "sha256": "a4788de53aabc30d60f1cc3c1e30d8da273f8cf1f7bcf3b48abac23ba55d1c82",
+      "bytes": 671
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/evidence/commands/EVD-d2c98697a6ace6bd/stderr.txt",
+      "git_blob_sha": "16a847ae8afd59cf23a34ac9a5641b355b6c0309",
+      "sha256": "2c69cf30de7b7fa2cb645dfae7ae045201b6557fb8c909403ab6712451a0c4ea",
+      "bytes": 55
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/evidence/commands/EVD-d2c98697a6ace6bd/stdout.txt",
+      "git_blob_sha": "17b3b3209ff387181978a3c398cd8625dc5ffe2c",
+      "sha256": "137e7294d3c41e005276bc9db6b56096219ecd897ae625a36ed819e6adcfc3ff",
+      "bytes": 471
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/evidence/commands/EVD-f62fa98afa96f3d7/evidence.json",
+      "git_blob_sha": "43edfe405a607b0a7c1a47fa85e4c29303d9f313",
+      "sha256": "d5fb7a0d592b16f1e40146d6e8862ce08a35e2e02eda70828b26650bcb594f1f",
+      "bytes": 681
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/evidence/commands/EVD-f62fa98afa96f3d7/stderr.txt",
+      "git_blob_sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/evidence/commands/EVD-f62fa98afa96f3d7/stdout.txt",
+      "git_blob_sha": "39f0f003a42157b420b0278539aa86f97d527721",
+      "sha256": "7e31ffc48b40bc7036863d7a05bd8a29de1e6789ca0215440f32f8c31bb4e18d",
+      "bytes": 260
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/evidence/diffs/changed-files.json",
+      "git_blob_sha": "b750f78b0ec600114cb8b2106365d043cc3a9b16",
+      "sha256": "6155d21f8d6f0db5f2e952b7b533fe39a66518817574229eec5265d30bd9e53e",
+      "bytes": 2483
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/facts.yaml",
+      "git_blob_sha": "9a1c018405158c5a6bb9ca003b2050b39ce8f9b2",
+      "sha256": "419a0400a8b019312aace1575eaaf403a77c2b1914be22fdd043aa55a17f2547",
+      "bytes": 981
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/manifest.yaml",
+      "git_blob_sha": "4fec6e24931d1b5a1b11bc36b82e62ab1d855bff",
+      "sha256": "097f5c7239fb244197b87289914d2d0df707b484894ce2e3f7e25279bd066be1",
+      "bytes": 17143
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/request.md",
+      "git_blob_sha": "803adc06d287c52dc7a0886a62af5e9b3a294345",
+      "sha256": "bf1f51531ab602fbfb2edd4dfa6b4aad2fe7cf454705345f1278a96f5560b44d",
+      "bytes": 2067
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/scope.md",
+      "git_blob_sha": "c2c2b2b555f737cce339aad8c1350ac738708258",
+      "sha256": "3a37f63cfdcc291c9501cc4edf5a5debe1ef39967f9361141915897e3f6020da",
+      "bytes": 1033
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/tasks/MOB-001.assignment.yaml",
+      "git_blob_sha": "ea95d3d586989a59790838da15b439ce476ab469",
+      "sha256": "b79c1ed20191c46f1302a41c98bf5a61b5d3a638fcce40a95183b3e8104abffa",
+      "bytes": 3533
+    },
+    {
+      "path": ".sdlc/runs/WOODLAND-20261206/tasks/MOB-001.handoff.json",
+      "git_blob_sha": "a94cc95708a7b1b5460a41f2c3200ce9681a3dd9",
+      "sha256": "c8a3d64e015d74b315010a140c7a929b9afd302532291a7cb94151ce0be3f043",
+      "bytes": 3363
+    },
+    {
+      "path": "Assets/Scripts/Core/LootItem.cs",
+      "git_blob_sha": "f56ec957a9e7bec410f0fc2646ebf36be43ecaf2",
+      "sha256": "89ccd34965d8e5b5a644a9bd1981664ab36334f31b9084d57a086ab865aeee14",
+      "bytes": 6269
+    },
+    {
+      "path": "Assets/Scripts/Core/SupplyDrops.cs",
+      "git_blob_sha": "4c2e0fcf6213229840d40c56754e6f08124c9bb3",
+      "sha256": "47daa69584aff6375a1e8e391d80a882fc3ddf5f01c0aaa52147ccced73ca432",
+      "bytes": 13139
+    },
+    {
+      "path": "Assets/Scripts/Core/WoodlandLayout.cs",
+      "git_blob_sha": "cfae0cb0fdf1ffc3a125d8c18d8d6fecd775fc1e",
+      "sha256": "db29a2a84a76ec9e18d9ef4fc73d44bfb9c5989f6cdbf560f9d85d98dd21a2c3",
+      "bytes": 5388
+    },
+    {
+      "path": "Assets/Scripts/Core/WoodlandState.cs",
+      "git_blob_sha": "5a4f21571fb7527a448db8c349547d49a4e3e971",
+      "sha256": "b84d57f5fb20bf23d54554f2daba54cddd630999273c92349ae8e2d533bbddc2",
+      "bytes": 9969
+    },
+    {
+      "path": "Assets/Tests/PlayMode/WoodlandRuntimeTests.cs",
+      "git_blob_sha": "e77e0c59381cb3b9b86d8ae38bfe1037361b8f23",
+      "sha256": "34b7f8fc0e27952f9d0d5f0e17afaaa6a87e5969c01bf2706effb00a8769246a",
+      "bytes": 21907
+    },
+    {
+      "path": "Memory.md",
+      "git_blob_sha": "82e7683565964c1aa22a678a6293946a29c62d19",
+      "sha256": "b481a132f3aa5f68506b37119778d247719dcbce19de63967b5cd0d9d15c73b2",
+      "bytes": 183097
+    },
+    {
+      "path": "Tests/CoreVerification/CoreVerification.csproj",
+      "git_blob_sha": "0e09500ab7051a99b146afded835beb45bed9d6a",
+      "sha256": "8312e248a569f8109632874ede2d15a8ad1affc3b2997cd9644c18988b777f2d",
+      "bytes": 7787
+    },
+    {
+      "path": "Tests/CoreVerification/Fixtures/woodland-legacy-9ef9b1d-layouts.txt",
+      "git_blob_sha": "eb39085134c5f1cc590e231aafa1bd7f3f27779c",
+      "sha256": "29901306aced642d08e391749832105251ea72252f8217d822692eeb96b8360b",
+      "bytes": 118789
+    },
+    {
+      "path": "Tests/CoreVerification/Fixtures/woodland-legacy-9ef9b1d-provenance.md",
+      "git_blob_sha": "d2134cbc18ba6f9458f1bbe452dc8b73629e66a5",
+      "sha256": "60ae500c405611f452eebd61e857ce3dfe13a6d607f739b73bb527042d0a5664",
+      "bytes": 3678
+    },
+    {
+      "path": "Tests/CoreVerification/Fixtures/woodland-legacy-9ef9b1d-saves.txt",
+      "git_blob_sha": "b792241cead5463e69a4eefe6ae91c9f1f3c059d",
+      "sha256": "a9bb1b6e4b2dd64b29467f45580592f404a12fdc729ef375b0e254e55e4eea46",
+      "bytes": 7338
+    },
+    {
+      "path": "Tests/CoreVerification/Fixtures/woodland-legacy-9ef9b1d.capture.cs.txt",
+      "git_blob_sha": "672f325a29795ed5a7083fc8688a35b802ab3a2a",
+      "sha256": "9c504c677e2375b014367ea11ffda090b194c5f0d9bb881ee8f45be2f6f02458",
+      "bytes": 5375
+    },
+    {
+      "path": "Tests/CoreVerification/LootV2Tests.cs",
+      "git_blob_sha": "d70badadd8b1e191c449a5edbcca074daa0bd491",
+      "sha256": "34daaa73cfb18f2a3d4e2ae36a7e02e33ca3b28a7495ffb2d39ac0bb1bab85fc",
+      "bytes": 21101
+    },
+    {
+      "path": "Tests/CoreVerification/Program.cs",
+      "git_blob_sha": "0e9e1760d90116403a67b6e3dac077f6cafae876",
+      "sha256": "2fcee0b9f3d4291da443cb7b11c3ba7835699a4cd6ac44dd0b21fc4f1de1a9b0",
+      "bytes": 11995
+    },
+    {
+      "path": "Tests/CoreVerification/WoodlandDensityTests.cs",
+      "git_blob_sha": "11c3b9f2c211443dc7ced652d2ccd39753860861",
+      "sha256": "25e1e897aca59dc9ec6bbf7e63cf98eb1d89554b994d3dac22677b55e389cdcd",
+      "bytes": 26780
+    },
+    {
+      "path": "Tests/CoreVerification/WoodlandTests.cs",
+      "git_blob_sha": "471e559f225cd37a426b100e38b63294a6cd63f2",
+      "sha256": "568d5d79a5cc9616e244544cdf2cebf32e6a234e148ffb0abe03bc2b28f3d79d",
+      "bytes": 11394
+    },
+    {
+      "path": "docs/evidence/quality-sky-20261116/logbook-handoff.md",
+      "git_blob_sha": "26b9937b57858eeffcd0dde5230c0bfa220f1bd9",
+      "sha256": "6775cad244c89461f419bbe1fb42dbecaf659fd2545686838e864f5dbbe30987",
+      "bytes": 214410
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/WoodlandBaselineCapture.cs",
+      "git_blob_sha": "672f325a29795ed5a7083fc8688a35b802ab3a2a",
+      "sha256": "9c504c677e2375b014367ea11ffda090b194c5f0d9bb881ee8f45be2f6f02458",
+      "bytes": 5375
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/WoodlandInventoryForgeryProbe.cs",
+      "git_blob_sha": "9b98382b79e604585ef3b6fb74fcfcea6d27dc93",
+      "sha256": "440314966ea03d39309e29b6e42927436691edbd6419d0ddc8f2dab9c2dee163",
+      "bytes": 1343
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/WoodlandSupplyForgeryProbe.cs",
+      "git_blob_sha": "b5e7c8566ac79b24c595aaedc1982764d8adbb8e",
+      "sha256": "eef559b1c75201a8a32593b8c2c102e2a9d589e74dbca222e621c4c16fdb5504",
+      "bytes": 1224
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/acceptance.md",
+      "git_blob_sha": "3b757a9101a6ec664cafd0d39c543dc034cc5819",
+      "sha256": "24d3b43bf0241df13103c546e1915bfd5462a7e2e0c03b3aa6b04b7fed187ca9",
+      "bytes": 15097
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/baseline-capture.log",
+      "git_blob_sha": "dc64c0f846da80f9b097595cbc24494bd782be87",
+      "sha256": "768f7b65df782d2199d50bcd1dc5061d84d0aa24ac4292af289bcd517a33316d",
+      "bytes": 564
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/baseline-core-complete.log",
+      "git_blob_sha": "4ddcc4114c6eb2e7acf9f97862065ad00677897b",
+      "sha256": "9505fb234deee77c84b735f56b09f877e822aa9ba4923fddb998d47b34bfd1e8",
+      "bytes": 1325730
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/baseline-source-manifest.json",
+      "git_blob_sha": "c91c16646bf07cb0a0a50de63e6f11aeabd7f6be",
+      "sha256": "1cac55c35f4e27df7432551130f39facbdfa0aea35380162449b6312a92a8a53",
+      "bytes": 37878
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/historical/woodland-density.xml",
+      "git_blob_sha": "542b92eb0c769f259aed66b709dee4d5a5ef2a95",
+      "sha256": "149001db4a4d0f3d3a9667bc5f6d067f16afa5302f854a5945972cea3c37b316",
+      "bytes": 4009
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/implementation-product-manifest.json",
+      "git_blob_sha": "0d619a5b4e5936883bc1f4fc5283551c1895cc1a",
+      "sha256": "b77124095653ed11e6204ea0eb52fc93b65bad3cb6706b80d4be518c8e26d0d1",
+      "bytes": 2650
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/inventory-probe-baseline.log",
+      "git_blob_sha": "713a0b2ece0eb2d704e7bffe921d52a59ace7cc8",
+      "sha256": "7028c5c575e3e10cf3ee044b0745bc065705b5c94b7946b6730bd99450c7397b",
+      "bytes": 586
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/inventory-probe-baseline/generic-inventory.txt",
+      "git_blob_sha": "1becfc8de6f5fa817cd0e97a61e5b953eb69a740",
+      "sha256": "317edda89a107385be90de3771a66899133bc114f225662378a79fde9289caf1",
+      "bytes": 856
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/inventory-probe-baseline/generic-pending.txt",
+      "git_blob_sha": "ac64d3bbc19f278e803d0aa86d5a483e81638d05",
+      "sha256": "52aa9ae59386e2026f8ae593749acb38754940e5cda1c61f8d39c2503341a990",
+      "bytes": 871
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/inventory-probe-baseline/guaranteed-inventory.txt",
+      "git_blob_sha": "7b97d41f464371f797bdb23702f3863c22940c2c",
+      "sha256": "ff98a29eebd4fe44ec25ba94a31cfe1c7dd11dcc3ccb4ae014be74fce3a16ee3",
+      "bytes": 858
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/inventory-probe-baseline/guaranteed-pending.txt",
+      "git_blob_sha": "7ec0649851019508e2bf12596d9fdd406dd3dafe",
+      "sha256": "1e032f0f481a2b4f8a7bb2fb8fe4ba5510ee069bb259eb8b2275dcbb92be00c4",
+      "bytes": 873
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/inventory-probe-candidate.log",
+      "git_blob_sha": "9a7068ecd2d502397ac6db8acb00601a3551e6fe",
+      "sha256": "1cfd21dcc3700b6cd4c6a2b4499ae044cbe1698e4946dc091194233b782e3841",
+      "bytes": 585
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/inventory-probe-candidate/generic-inventory.txt",
+      "git_blob_sha": "1becfc8de6f5fa817cd0e97a61e5b953eb69a740",
+      "sha256": "317edda89a107385be90de3771a66899133bc114f225662378a79fde9289caf1",
+      "bytes": 856
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/inventory-probe-candidate/generic-pending.txt",
+      "git_blob_sha": "ac64d3bbc19f278e803d0aa86d5a483e81638d05",
+      "sha256": "52aa9ae59386e2026f8ae593749acb38754940e5cda1c61f8d39c2503341a990",
+      "bytes": 871
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/inventory-probe-candidate/guaranteed-inventory.txt",
+      "git_blob_sha": "7b97d41f464371f797bdb23702f3863c22940c2c",
+      "sha256": "ff98a29eebd4fe44ec25ba94a31cfe1c7dd11dcc3ccb4ae014be74fce3a16ee3",
+      "bytes": 858
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/inventory-probe-candidate/guaranteed-pending.txt",
+      "git_blob_sha": "7ec0649851019508e2bf12596d9fdd406dd3dafe",
+      "sha256": "1e032f0f481a2b4f8a7bb2fb8fe4ba5510ee069bb259eb8b2275dcbb92be00c4",
+      "bytes": 873
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/manifest.json",
+      "git_blob_sha": "8bd79480b2e30024480f6ac97ed8c41a4a331a72",
+      "sha256": "54abdd6b76575dedea24328bba85ccf530356a591f79d1f046173a1cadce26d9",
+      "bytes": 9349
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/native-config/exit.json",
+      "git_blob_sha": "b474dc1c9865ad0b5863659a28b2ab92f4be6a43",
+      "sha256": "47b8b6b49d4695fe6e036bd916538aff4f46773e212ca0d429db80f3963e2cfe",
+      "bytes": 15
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/native-config/launch.json",
+      "git_blob_sha": "1bec983fdfca2d30098d77eda528911146336d93",
+      "sha256": "cf5b97c94ab9dda0c980bcab0d7aa3c96c77c0a5c274c5ef7a3ab0103030b3dd",
+      "bytes": 351
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/native-config/readback-before-restore.json",
+      "git_blob_sha": "34232a568f5bb3877d2c0d9170f1a9bc0fbc601d",
+      "sha256": "336b67c2cf01ce7f1d05ba02ca71af86851200821959875bd2d6eba7a5500e1a",
+      "bytes": 4268
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/native-config/readback.json",
+      "git_blob_sha": "4c359d0e71aaeac31d7e9a4f00a44936e2b833cd",
+      "sha256": "7f2a08680c7a42a8cc0bde607e7c2a727570b556b0d49de8d94fa5021990085d",
+      "bytes": 4333
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/native-config/run-native.py",
+      "git_blob_sha": "36e30dfacad8e56e443937d363f0013f635c4e13",
+      "sha256": "05214e3d9e86366c189c365c58710054c57ac029ebc0b1bbe21fa04236e10427",
+      "bytes": 3569
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/native-config/woodland-density.xml",
+      "git_blob_sha": "0a42eb4c4112fad59a27ca601c4a7b995ad93c92",
+      "sha256": "ec4a16d2c3fd2ea85e6e2947c88acb97b9eedff82e5c6dfdaf73401487b167e9",
+      "bytes": 4893
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/native-full-source-before.json",
+      "git_blob_sha": "9a22a4cfa6c1716b8e1daad853e1a9cf997419cc",
+      "sha256": "99718137e66ae4328db8cae82b7cff061dfe3c43ee6101db0c6a624b18cab571",
+      "bytes": 360741
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/native/launch.json",
+      "git_blob_sha": "59cb7bcae98fc68e037fe784f869547bc9556e7e",
+      "sha256": "98225b51771fbdaf7fba74d662d4c805280246cbe4606c3693a446f4015b7831",
+      "bytes": 956
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/native/readback.json",
+      "git_blob_sha": "80266f3a7b8d0154aa1611b8348aaec8721d4b2a",
+      "sha256": "e8c86bdcd381938485236dd19ced9ab5af8996de5dee5b4f51331780ce29a473",
+      "bytes": 3266
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/native/woodland-density.xml",
+      "git_blob_sha": "003a8864b284cb7bd1913d0fac83f091e98e66e4",
+      "sha256": "7e00f263b0b3c1ab3662d0507389b508e1608915bddf552f55ff35d0f11fdb45",
+      "bytes": 4887
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/primary-guard-port.patch",
+      "git_blob_sha": "35af04011db75caab4f0b429e1efcfe9709a3fac",
+      "sha256": "301a609d485b8ad4a73d9d85228c9862fcb6d8934661c1bdd7d3ab280f1e2684",
+      "bytes": 3590
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/primary-guard-probe-inputs.json",
+      "git_blob_sha": "b3f94ae3ec2ee377eaa6ee995d9e32f9d8226ea4",
+      "sha256": "44b9fddd91de75e8fec4e89fc5cd811dbbd61b8f9ac96d01155319e21fa95e45",
+      "bytes": 925
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/primary-guard-probe.cs.txt",
+      "git_blob_sha": "6757605b3660f35af1bf2f0590cc32a7d98995cf",
+      "sha256": "385d425bf49f9d270fd2317da9cd4329105cddc2f201067b8d6b9508910056ee",
+      "bytes": 12330
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/primary/compilation-readback.json",
+      "git_blob_sha": "640cd2ea7a92902b001fee1b4d5e602ae1832b39",
+      "sha256": "d2b3f1ce39a2b63f648000e0b1f4a0c7d98c0bbce2eb895cfbce484036bd110d",
+      "bytes": 1454
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/primary/control-after-cancel.json",
+      "git_blob_sha": "86d210a1d018279dd9a08be914ef0047bec63b01",
+      "sha256": "96126950f9aa1afd0a4caf5aa437a0eba0d5d94aef7e6b7f86a87c90c2c8b248",
+      "bytes": 1872
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/primary/offline-verification.json",
+      "git_blob_sha": "da2d923b49f27a4e6165d8253148f6d9315efb3f",
+      "sha256": "ed31a41a606b6f50611b3e7caa6d863f50f86cb448ee5f7e6cdb7229f0fee46f",
+      "bytes": 6868
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/primary/offline/PrimaryGuardProbe.cs.txt",
+      "git_blob_sha": "ec14acb58722ec7f3b39eb1d25be975a9537178c",
+      "sha256": "65d885e94dcfbecdb727520c98fa2c6c29c21c7027786aeaedbbaab0001e3f35",
+      "bytes": 12616
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/primary/offline/baseline-run.json",
+      "git_blob_sha": "878d8c4cc69b484f9465322911541bf405130cdd",
+      "sha256": "039f9d08707d27448f90cceac310fda3bf789ba30c829706cabb15db92b42d7d",
+      "bytes": 957
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/primary/offline/baseline-run.stderr.txt",
+      "git_blob_sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/primary/offline/baseline-run.stdout.txt",
+      "git_blob_sha": "31daa7c410bcc8fd33608c32614343fc55f91012",
+      "sha256": "56c911e92ccaa8ce90b1dda1ee3316f15bb4bc5202f9ab41c934d127440640eb",
+      "bytes": 676
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/primary/offline/baseline/PrimaryGuardProbe.runtimeconfig.json",
+      "git_blob_sha": "dd4d966467774c9a24e51cf1df97b6851688de2b",
+      "sha256": "803e0ba6b40ce882bd07932022dd5f0c78e190ce50e6c93951d85cd2b5490c13",
+      "bytes": 106
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/primary/offline/candidate-compile.json",
+      "git_blob_sha": "595ca629e4f8fd3bfa89db48f448f7d5aa888378",
+      "sha256": "002c182149706fc43fa2986e632298e4a08aa8dabd0d78374af563143fe99d86",
+      "bytes": 263
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/primary/offline/candidate-compile.stderr.txt",
+      "git_blob_sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/primary/offline/candidate-compile.stdout.txt",
+      "git_blob_sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/primary/offline/candidate-rsp-replacements.json",
+      "git_blob_sha": "58ec62c2149376f83b08d896e47c84031b32a590",
+      "sha256": "1a939615af591cca7bc448f3bdcbcf75514f9f059267a4fbca8178e2ffa465a5",
+      "bytes": 845
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/primary/offline/candidate-run.json",
+      "git_blob_sha": "0f80ad518be55c668d7dad5dd5ee5c730e9cd2d2",
+      "sha256": "5bfad99a83dca777ee344bc4cc4dd61e231d9bd10c8a3ca8a91dd197013a55be",
+      "bytes": 261
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/primary/offline/candidate-run.stderr.txt",
+      "git_blob_sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/primary/offline/candidate-run.stdout.txt",
+      "git_blob_sha": "c624dd9c8ddadad8afa7b5a797c0a2cdf0554bfc",
+      "sha256": "0ea893e07e5e4de579b6a7ad97471a69c078c4f7f58c0d806a74fef2ba436832",
+      "bytes": 680
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/primary/offline/candidate.Core.rsp",
+      "git_blob_sha": "c27c311ff3748018a3f8289358711b611e8b8346",
+      "sha256": "e5ce26f044e6a76988fbd3e93a1527e59acb5f619c1bd99ef86942e173a8382c",
+      "bytes": 32380
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/primary/offline/candidate/PrimaryGuardProbe.runtimeconfig.json",
+      "git_blob_sha": "dd4d966467774c9a24e51cf1df97b6851688de2b",
+      "sha256": "803e0ba6b40ce882bd07932022dd5f0c78e190ce50e6c93951d85cd2b5490c13",
+      "bytes": 106
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/primary/offline/live-after/PrimaryGuardProbe.runtimeconfig.json",
+      "git_blob_sha": "dd4d966467774c9a24e51cf1df97b6851688de2b",
+      "sha256": "803e0ba6b40ce882bd07932022dd5f0c78e190ce50e6c93951d85cd2b5490c13",
+      "bytes": 106
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/primary/offline/live-after/command.json",
+      "git_blob_sha": "b8be17304be3c89e74dc6c7cd604f40e4e303786",
+      "sha256": "22e5d88ed833eb0b40b0b54fa41d42e32ab2ea2eb1ae6618950eca738b0dc934",
+      "bytes": 1023
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/primary/offline/live-after/result.json",
+      "git_blob_sha": "397f1b853103ffdf5f9e2ffce7ef3213a57aded3",
+      "sha256": "e5984cdfb17596346cd05c0927420a6aee106f0b680d7d7bc7f4201e14d284ec",
+      "bytes": 2232
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/primary/offline/live-after/run-probe.sh",
+      "git_blob_sha": "cae5efd190a886e5cf76c39e5bfb8893eb89d339",
+      "sha256": "d16e4544bb327ea04c96d590460abd8e6cb01e99a049567082df8ef21683d4dd",
+      "bytes": 350
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/primary/offline/live-after/stderr.txt",
+      "git_blob_sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/primary/offline/live-after/stdout.txt",
+      "git_blob_sha": "4aadace92bec20f3ebbfcf41c46324e456530b51",
+      "sha256": "0d2b45d19298024da22b150e81fe86956493913c1de0f531db9018b5547c7b14",
+      "bytes": 680
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/primary/offline/primary-source-manifest-after.json",
+      "git_blob_sha": "e87ace9aa77920dc7540b7dfdcd5b62582ea24c7",
+      "sha256": "d463d3d3afc94a48eebf12e90f58994df9bd91f3f7fc7ddd95319203b29387b1",
+      "bytes": 12549
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/primary/offline/primary-source-manifest-before.json",
+      "git_blob_sha": "e87ace9aa77920dc7540b7dfdcd5b62582ea24c7",
+      "sha256": "d463d3d3afc94a48eebf12e90f58994df9bd91f3f7fc7ddd95319203b29387b1",
+      "bytes": 12549
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/primary/offline/probe-compile.json",
+      "git_blob_sha": "2d98c9bdae584def4bd1a54d8f77e58c25feb256",
+      "sha256": "b9793c5f97412fd723acc62d57ab4ea34c08f080f9bfe37fd6fc1729fa00ea1c",
+      "bytes": 249
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/primary/offline/probe-compile.stderr.txt",
+      "git_blob_sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/primary/offline/probe-compile.stdout.txt",
+      "git_blob_sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/primary/offline/probe.rsp",
+      "git_blob_sha": "8ec0648c9a3ec4676d3ad5206c90500e93d41192",
+      "sha256": "3d349f62487d1bbf09aca0d2b552ec329d763b3f3c647b54367af5c63f68fca3",
+      "bytes": 19934
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/primary/offline/text-artifact-manifest.json",
+      "git_blob_sha": "d4c82764612e7c7f8f15293e34c89c0f27890842",
+      "sha256": "be1b08ac607b0e828ffc61767646acc615ea56e0d574f06fdb593e939cbb5516",
+      "bytes": 6442
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/primary/offline/verification.json",
+      "git_blob_sha": "da2d923b49f27a4e6165d8253148f6d9315efb3f",
+      "sha256": "ed31a41a606b6f50611b3e7caa6d863f50f86cb448ee5f7e6cdb7229f0fee46f",
+      "bytes": 6868
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/primary/probe-timeout.json",
+      "git_blob_sha": "186e237c855a3359d53b28f06b796e7c09f7dd4a",
+      "sha256": "671c9a7737841f436f159a823c44d0d47fd99deba46402a16e505afc62543939",
+      "bytes": 638
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/primary/source-application.json",
+      "git_blob_sha": "1fcbd1b3b63151acd716dbc44840045414fcb1ef",
+      "sha256": "9ca3514febba60ca7f2505c2346500f8de7599124e50b3ce988ace77a1e69430",
+      "bytes": 1443
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/recovery-source.json",
+      "git_blob_sha": "37360d9869513358333fa3b5f8401be4676b028a",
+      "sha256": "b52fef8b0bf93e96314c3a278b776819da60f1ecb571f7a6a5a405452b6cbcbc",
+      "bytes": 1584
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/run_without_network.py",
+      "git_blob_sha": "a025e405b3242d54490b4d952c97e360e8677209",
+      "sha256": "57baaeb0b516c30885583636ee50316da7f0ac38b3050adbcf39f690d9b8116c",
+      "bytes": 3934
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/supply-forgery-baseline-save.txt",
+      "git_blob_sha": "2d184bf43917ae6fca173e933ee9ed65b2432b10",
+      "sha256": "18c75f2ff23fa29d86982fd903843e5935c682cbac0f1ddad0291a12d097dc44",
+      "bytes": 1732
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/supply-forgery-candidate-save.txt",
+      "git_blob_sha": "2d184bf43917ae6fca173e933ee9ed65b2432b10",
+      "sha256": "18c75f2ff23fa29d86982fd903843e5935c682cbac0f1ddad0291a12d097dc44",
+      "bytes": 1732
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/supply-probe-baseline.log",
+      "git_blob_sha": "c05ef5e8ab18788e2547b9b0d610277c88412569",
+      "sha256": "deedb407f9015b6df89690a848ada50ca583ab63e2637b5e304546a1ec24b81c",
+      "bytes": 570
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/supply-probe-candidate.log",
+      "git_blob_sha": "37ade24d45af128f45cb0da42217f237bdcad22c",
+      "sha256": "8e47cb6f75338d6bcd9a8ad5bc7a675aa17787af46d045624a315757985b4e3a",
+      "bytes": 569
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/whitespace-readback.json",
+      "git_blob_sha": "c2491a00370322463b71459b218777aa6113a447",
+      "sha256": "c376e9e46d09f7d9c6794a118862c697377bdb73f2495141cb7856e358608fc8",
+      "bytes": 861
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/woodland-density-inventory-red.log",
+      "git_blob_sha": "5a73ee5aef22283d9e1f06c07c4048f2a3f078e5",
+      "sha256": "784b87a84762f7a60a5165c36a9bd4a0ca9dda35f558a00135c2e53f77a427b3",
+      "bytes": 106948
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/woodland-density-red.log",
+      "git_blob_sha": "7e27eff6bf1d8ca9a95a65a59f6e514c0b3eac5f",
+      "sha256": "b0783ddbb909dc3a940eda3ba7da65640226179b83871fb6c362fecce1a80448",
+      "bytes": 1111
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261206/woodland-density-supply-red.log",
+      "git_blob_sha": "a103cc0dfefbfdb4896ee39819ac7b7d0f89f362",
+      "sha256": "b0b264ae08daabfd494f36d173ba049e0cfefd0b65747cdc4f1f0975261c669a",
+      "bytes": 106860
+    }
+  ],
+  "limitations": [
+    "This observes the initial publication commit. A later documentation-only completion commit must preserve the same 14 implementation hashes.",
+    "This is a GitHub publication readback, not a new runtime test or owner acceptance."
+  ],
+  "commands": [
+    "git fetch --refetch origin main feature-woodland-density-recovery",
+    "git ls-remote origin refs/heads/feature-woodland-density-recovery",
+    "git rev-parse <head>^{tree}",
+    "git rev-list --parents -n 1 <head>",
+    "git ls-tree -rz <head>",
+    "git diff --name-only -z <base> <head>",
+    "git show <head>:<path> for every changed file and manifest source"
+  ]
+}

@@ -114,11 +114,11 @@ internal static class WoodlandRidgeTrailTests
         // A newly laid run carries revision 2 in the save and reads it back unchanged.
         var w = WoodlandTests.Enter();
         string save = w.Progression.SaveString(), token = WoodlandToken(save);
-        require(w.Progression.Woodland.LayoutRevision == 2 && w.Progression.Woodland.Layout.HasRidgeTrail && token.StartsWith("3;", StringComparison.Ordinal),
+        require(w.Progression.Woodland.LayoutRevision == 2 && w.Progression.Woodland.Layout.HasRidgeTrail && token.StartsWith("5;", StringComparison.Ordinal),
             "ridge-new-run-carries-forest-revision-two");
         var reloaded = WoodlandTests.Reload(w);
         require(reloaded.Progression.SaveString() == save && reloaded.Progression.Woodland.LayoutRevision == 2 &&
-                Signature(reloaded.Progression.Woodland.Layout) == Signature(new WoodlandLayout(w.Progression.Woodland.Seed, 2)), "ridge-new-run-save-roundtrip");
+                Signature(reloaded.Progression.Woodland.Layout) == Signature(new WoodlandLayout(w.Progression.Woodland.Seed, 2, true)), "ridge-new-run-save-roundtrip");
         require(WalkNorth(w) == WalkNorth(reloaded), "ridge-new-run-replays-identically-after-load");
         long ex = WoodlandLayout.RidgeTrailCellX * (long)WoodlandLayout.CellMm;
         var walker = WoodlandTests.Enter();
@@ -129,9 +129,9 @@ internal static class WoodlandRidgeTrailTests
         string Replace(string s, string head) => head + s.Substring(s.IndexOf(';'));
         WoodlandState Read(string t) => WoodlandState.TryRead(t, w.Progression.EntryAct, new System.Numerics.BigInteger(1000000), w.Progression.Items, Enumerable.Empty<LootState>(), out var r) ? r : null;
         require(Read(token)?.LayoutRevision == 2, "ridge-own-token-accepted-as-revision-two");
-        require(new[] { "0", "5", "9", "-3", "03", "" }.All(h => Read(Replace(token, h)) == null), "ridge-unknown-token-versions-rejected");
-        require(Read(Replace(token, "4")) == null && Read(Replace(token, "2")) == null, "ridge-token-version-must-match-the-pauldron-field");
-        require(Read(Replace(token, "1"))?.Layout.Revision == 1, "ridge-version-one-token-means-the-revision-one-forest");
+        require(new[] { "0", "7", "9", "-3", "03", "" }.All(h => Read(Replace(token, h)) == null), "ridge-unknown-token-versions-rejected");
+        require(Read(Replace(token, "6")) == null && Read(Replace(token, "4")) == null && Read(Replace(token, "2")) == null, "ridge-token-version-must-match-the-pauldron-field");
+        require(Read(Replace(token, "1")) == null && Read(Replace(token, "3")) == null, "ridge-expanded-token-cannot-be-relabelled-to-a-sixteen-creature-version");
 
         // An old run that ends lays its next run with the trail.
         var old = new ArenaSimulation(71, oldRun, 1, LootCatalog.Version1).Progression.Woodland;

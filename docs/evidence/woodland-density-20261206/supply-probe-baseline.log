@@ -1,0 +1,4 @@
+{"network_enforcement": "linux-seccomp", "no_new_privileges": true, "inherited_fds_above_stderr_closed": true, "socket_probes": {"IPv4": "denied:EPERM", "IPv6": "denied:EPERM", "Unix": "denied:EPERM"}, "anonymous_local_socketpair_ipc": "allowed", "denied_syscalls": ["socket", "connect", "bind", "listen", "accept", "accept4", "sendto", "recvfrom", "sendmsg", "recvmsg", "sendmmsg", "recvmmsg", "io_uring_setup", "io_uring_enter", "io_uring_register"]}
+legacy_population=16
+guaranteed_supply_source=216; current_map_has_source=False
+forged_pending_supply_accepted=False

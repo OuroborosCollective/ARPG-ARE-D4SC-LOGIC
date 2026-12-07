@@ -1,0 +1,106 @@
+schema_version: 1
+kind: delivery_report
+assignment_id: ASN-6477148562772244237
+assignment_revision: 2
+run_id: WOODLAND-20261206
+task_id: MOB-001
+revision: 2
+role: frontend
+producer: frontend
+target: mobile
+stage: mobile_implementation
+scenario: full_task
+disposition: proceed
+transition_request:
+  from: running
+  to: awaiting_review
+artifacts:
+  - path: .sdlc/runs/WOODLAND-20261206/artifacts/mobile/implementation-summary.md
+    artifact_kind: implementation_summary
+    producer: frontend
+    status: produced
+    revision: 1
+    sha256: fb0fde811cd8be9921a1648a6623ba5c58d5c5f02875f9ead1226d0284e120b8
+writes:
+  - path: Assets/Scripts/Core/LootItem.cs
+    type: source
+  - path: Assets/Scripts/Core/SupplyDrops.cs
+    type: source
+  - path: Assets/Scripts/Core/WoodlandLayout.cs
+    type: source
+  - path: Assets/Scripts/Core/WoodlandState.cs
+    type: source
+  - path: Assets/Tests/PlayMode/WoodlandRuntimeTests.cs
+    type: test
+  - path: Tests/CoreVerification/CoreVerification.csproj
+    type: test
+  - path: Tests/CoreVerification/Fixtures/woodland-legacy-9ef9b1d-layouts.txt
+    type: test
+  - path: Tests/CoreVerification/Fixtures/woodland-legacy-9ef9b1d-provenance.md
+    type: test
+  - path: Tests/CoreVerification/Fixtures/woodland-legacy-9ef9b1d-saves.txt
+    type: test
+  - path: Tests/CoreVerification/Fixtures/woodland-legacy-9ef9b1d.capture.cs.txt
+    type: test
+  - path: Tests/CoreVerification/LootV2Tests.cs
+    type: test
+  - path: Tests/CoreVerification/Program.cs
+    type: test
+  - path: Tests/CoreVerification/WoodlandDensityTests.cs
+    type: test
+  - path: Tests/CoreVerification/WoodlandTests.cs
+    type: test
+  - path: .sdlc/runs/WOODLAND-20261206/artifacts/mobile/implementation-summary.md
+    type: artifact
+evidence:
+  - evidence_id: EVD-4cab06755b7bbe2d
+    command_key: sdlc_test
+    owner: runtime_collector
+    reference: evidence/commands/EVD-4cab06755b7bbe2d/evidence.json
+    document_sha256: 5003ca1ac54fa253f8f72ffd9198286bb31ad1c230e2efd285730437c84a6c8f
+    status: passed
+  - evidence_id: EVD-08c41a4860103edb
+    command_key: sdlc_typecheck
+    owner: runtime_collector
+    reference: evidence/commands/EVD-08c41a4860103edb/evidence.json
+    document_sha256: 197502d041bfaa3199c285ff84f7569ffd50e5083ee668d01e869ad1e52de5c8
+    status: passed
+  - evidence_id: EVD-7897f4d1afb64136
+    command_key: mobile_analyze
+    owner: runtime_collector
+    reference: evidence/commands/EVD-7897f4d1afb64136/evidence.json
+    document_sha256: 41088a0624ac2ed943ac3accb6d91d58b910f38f10081e2df4e5be3f8dd3bc59
+    status: passed
+observations:
+  api_contract_status: approved
+  gaps: []
+  questions: []
+  requirement_results:
+    - requirement_id: REQ-001
+      capability: new_population
+      required: true
+      status: implemented
+    - requirement_id: REQ-002
+      capability: legacy_save_preservation
+      required: true
+      status: implemented
+    - requirement_id: REQ-003
+      capability: population_lifecycle
+      required: true
+      status: implemented
+    - requirement_id: REQ-004
+      capability: legacy_determinism_and_loot
+      required: true
+      status: implemented
+    - requirement_id: REQ-005
+      capability: authoritative_tick
+      required: true
+      status: implemented
+    - requirement_id: REQ-006
+      capability: current_main_contracts
+      required: true
+      status: implemented
+    - requirement_id: REQ-007
+      capability: revision_bound_evidence
+      required: true
+      status: implemented
