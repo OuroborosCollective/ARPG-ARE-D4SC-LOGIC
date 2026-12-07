@@ -120,6 +120,7 @@ internal static class Program
             RegionNetworkTests.Run(Require);
             DungeonBuilderTests.Run(Require);
             CryptRoomNetworkTests.Run(Require);
+            GeneratedWalkwayRevisionTests.Run(Require);
             BonusFloorTests.Run(Require);
             QuestContentTests.Run(Require);
             MonsterRoleTests.Run(Require);

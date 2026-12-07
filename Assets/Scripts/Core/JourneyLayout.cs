@@ -54,6 +54,8 @@ namespace AreArpg.Core
         protected JourneyGeometry(int size,int cellMm,long origin){Size=size;CellMm=cellMm;OriginMm=origin;Cells=new bool[size,size];}
         public bool IsFloor(int x,int z)=>x>=0&&z>=0&&x<Size&&z<Size&&Cells[x,z];
         public long Centre(int cell)=>OriginMm+(long)cell*CellMm;
+        /// <summary>Forge points in a chest: 12 per floor (the route counts as floor 1) unless a layout says otherwise.</summary>
+        public virtual int ChestBonus(int index,int depth)=>12*Math.Max(1,depth);
         public virtual bool CanStand(long x,long z)
         {
             if (!WithinLimit(x) || !WithinLimit(z)) return false;
@@ -88,15 +90,27 @@ namespace AreArpg.Core
         }
     }
 
-    /// <summary>Runtime routes are regenerated over an actual exported World Forge surface, separately from authoring.</summary>
+    /// <summary>
+    /// Runtime routes are regenerated over an actual exported World Forge surface, separately from authoring.
+    /// Revision 1: the route of every run laid before the walking shoulder (saves keep it byte for byte).
+    /// Revision 2 (owner decision of 7 December 2026): newly laid route runs open a second walking shoulder east of the
+    /// path where the ground is clear; anchors, chest and encounters are those of revision 1 for the same seed.
+    /// </summary>
     public sealed class JourneyRouteLayout:JourneyGeometry
     {
+        public const int FirstRevision = 1, ShoulderRevision = 2;
+        /// <summary>The revision a newly laid route run carries.</summary>
+        public const int CurrentRevision = ShoulderRevision;
+        public static bool IsKnownRevision(int revision) => revision == FirstRevision || revision == ShoulderRevision;
         public ForgedWorldMap Map { get; }
         public long CaveX { get; }
         public long CaveZ { get; }
-        public JourneyRouteLayout(ForgedWorldMap map,ulong seed):base(65, 2 * (map ?? throw new ArgumentNullException(nameof(map))).SpacingMm, map.OriginXmm)
+        public int Revision { get; }
+        public bool HasShoulder => Revision >= ShoulderRevision;
+        public JourneyRouteLayout(ForgedWorldMap map,ulong seed,int revision=FirstRevision):base(65, 2 * (map ?? throw new ArgumentNullException(nameof(map))).SpacingMm, map.OriginXmm)
         {
-            Map=map??throw new ArgumentNullException(nameof(map));
+            if(!IsKnownRevision(revision))throw new ArgumentOutOfRangeException(nameof(revision));
+            Map=map??throw new ArgumentNullException(nameof(map));Revision=revision;
             var entry=map.FindPoi("arrival");var exit=map.FindPoi("onward");var cave=map.FindPoi("cave");var treasure=map.FindPoi("treasure");var rest=map.FindPoi("rest");
             ReturnX=entry.Xmm;ReturnZ=entry.Zmm;ForwardX=exit.Xmm;ForwardZ=exit.Zmm;CaveX=cave.Xmm;CaveZ=cave.Zmm;
             var valid=new bool[Size,Size];
@@ -124,6 +138,20 @@ namespace AreArpg.Core
                 int at=(int)(encounter.Next64()%(ulong)candidates.Count);var c=candidates[at];candidates.RemoveAt(at);
                 AddMonster(1103+i,i,c.x,c.z,450+i*200);
                 candidates.RemoveAll(p=>FixedMath.Square(p.x-c.x)+FixedMath.Square(p.z-c.z)<FixedMath.Square(3000));
+            }
+            // Revision 2: a second walking shoulder opens along sparsely wooded stretches of the existing authored route.
+            // It only adds floor after every random draw and encounter, so revision 1 stays exactly as it was.
+            if(HasShoulder)
+            {
+                var path=(bool[,])Cells.Clone();
+                for(int z=2;z<Size-2;z++)for(int x=2;x<Size-2;x++)
+                {
+                    if(!path[x,z]||path[x+1,z]||!valid[x+1,z])continue;
+                    bool clear=true;
+                    for(int offset=250;offset<CellMm;offset+=250)
+                        if(!Map.CanStand(Centre(x)+offset,Centre(z),700)){clear=false;break;}
+                    if(clear)Cells[x+1,z]=true;
+                }
             }
             if(Spawns.Any(m=>!CanStand(m.Xmm,m.Zmm)))throw new InvalidOperationException("Authored encounter anchor blocked");
         }
@@ -158,16 +186,39 @@ namespace AreArpg.Core
         public override long HeightMm(long x,long z)=>Map.HeightMm(x,z);
     }
 
-    /// <summary>Independent optional cave generator; the legacy three-floor story crypt is unchanged.</summary>
+    /// <summary>
+    /// Independent optional cave generator; the legacy three-floor story crypt is unchanged.
+    /// Revision 1: caves of every run laid before the side chamber. Revision 2 (owner decision of 7 December 2026):
+    /// caves of newly laid runs add a side chamber south of the west room (even floors) or east room (odd floors).
+    /// </summary>
     public sealed class JourneyCaveLayout:JourneyGeometry
     {
+        public const int FirstRevision = 1, SideChamberRevision = 2;
+        /// <summary>The revision a newly laid cave run carries.</summary>
+        public const int CurrentRevision = SideChamberRevision;
+        public static bool IsKnownRevision(int revision) => revision == FirstRevision || revision == SideChamberRevision;
         public int Depth { get; }
         public int FloorCount { get; }
         public int RewardCount=>Depth+1;
         public int EnemyHealth=>380+Depth*140;
-        public JourneyCaveLayout(ulong seed,int depth,int floorCount):base(13,4000,-24000)
+        public int Revision { get; }
+        public bool HasSideChamber => Revision >= SideChamberRevision;
+        /// <summary>Centre cell of the side chamber (revision 2); its 3 x 3 cells are floor.</summary>
+        public int SideChamberCellX => Depth%2==0?2:10;
+        public const int SideChamberCellZ = 3;
+        /// <summary>
+        /// Revision 2: the side chamber holds a third chest (owner decision of 7 December 2026: a small amount). The other
+        /// cave chests hold 12 per floor and every other chest of the game 12; this one holds 4, 5 or 6, drawn from the cave
+        /// run seed and the floor on a stream of its own, so floor depth does not raise it.
+        /// </summary>
+        public const int SideChamberChestIndex = 2, SideChamberChestMinimumBonus = 4, SideChamberChestBonusSpan = 3;
+        public int SideChamberChestBonus { get; }
+        public override int ChestBonus(int index,int depth)=>HasSideChamber&&index==SideChamberChestIndex?SideChamberChestBonus:base.ChestBonus(index,depth);
+        public JourneyCaveLayout(ulong seed,int depth,int floorCount,int revision=FirstRevision):base(13,4000,-24000)
         {
             if(floorCount<3||floorCount>6||depth<1||depth>floorCount)throw new ArgumentOutOfRangeException(nameof(floorCount));
+            if(!IsKnownRevision(revision))throw new ArgumentOutOfRangeException(nameof(revision));
+            Revision=revision;
             Depth=depth;FloorCount=floorCount;ReturnX=ForwardX=0;ReturnZ=-24000;ForwardZ=24000;
             var rng=new DeterministicRng(seed^((ulong)depth*0x9E3779B97F4A7C15UL)^0x4341564531UL);
             var rooms=new List<(int x,int z)>{(6,1),(3+(int)(rng.Next64()%7),4),(2,6+(int)(rng.Next64()%2)),(10,6+(int)(rng.Next64()%2)),(6,10)};
@@ -176,7 +227,19 @@ namespace AreArpg.Core
             Join(rooms[1],rooms[4],rng);Cells[6,0]=Cells[6,12]=true;
             for(int i=1;i<rooms.Count;i++)AddMonster(1200+depth*10+i,i==rooms.Count-1?1:0,Centre(rooms[i].x),Centre(rooms[i].z),EnemyHealth+(i==rooms.Count-1?180:0));
             for(int i=0;i<depth-1;i++){var r=rooms[1+i%3];AddMonster(1205+depth*10+i,0,Centre(r.x)+(i<3?-1000:1000),Centre(r.z)+1000,EnemyHealth);}
+            if(HasSideChamber)
+            {
+                // A corridor from the west or east room leads south into a 3 x 3 side chamber; no creature, one small chest of forge fragments in its middle.
+                int side=SideChamberCellX;
+                for(int z=SideChamberCellZ;z<=7;z++)Cells[side,z]=true;
+                for(int x=side-1;x<=side+1;x++)for(int z=SideChamberCellZ-1;z<=SideChamberCellZ+1;z++)Cells[x,z]=true;
+            }
             Chests.Add((Centre(rooms[2].x)+1000,Centre(rooms[2].z)));Chests.Add((Centre(rooms[3].x)+1000,Centre(rooms[3].z)));
+            if(HasSideChamber)
+            {
+                Chests.Add((Centre(SideChamberCellX),Centre(SideChamberCellZ)));
+                SideChamberChestBonus=SideChamberChestMinimumBonus+(int)(new DeterministicRng(seed^((ulong)depth*0xD1B54A32D192ED03UL)^0x5349444543UL).Next64()%SideChamberChestBonusSpan);
+            }
         }
         private void Join((int x,int z)a,(int x,int z)b,DeterministicRng rng)
         {

@@ -103,10 +103,10 @@ internal static class CryptDungeonTests
         var map=w.Progression.Dungeon.Current.Layout;
         for(int i=1;i<map.RoomCount;i++) { map.Room(i,out var x,out var z); WalkFight(w,x,z); }
         foreach(var enemy in w.Monsters.ToArray()) if(!enemy.IsDead) WalkFight(w,enemy.Xmm,enemy.Zmm);
-        for(int i=0;i<2;i++) if(map.HasChest(i))
+        for(int i=0;i<CryptDungeonLayout.ChestSlots;i++) if(map.HasChest(i))
         {
             map.Chest(i,out var x,out var z); WalkFight(w,x,z);
-            w.ActOnHunger(i==0?HungerAction.OpenWestChest:HungerAction.OpenEastChest); w.TryCollectLoot();
+            w.ActOnHunger(i==0?HungerAction.OpenWestChest:i==1?HungerAction.OpenEastChest:HungerAction.OpenVaultChest); w.TryCollectLoot();
         }
         while(w.GroundLoot.Count>0) { var drop=w.GroundLoot[0]; WalkFight(w,drop.Xmm,drop.Zmm); w.TryCollectLoot(); }
     }

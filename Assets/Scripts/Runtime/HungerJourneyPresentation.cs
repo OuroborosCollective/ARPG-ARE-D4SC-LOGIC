@@ -115,7 +115,7 @@ namespace AreArpg.UnityClient
                 case HungerAction.OpenDungeonSeal: return "SIEGEL ENTLASTEN: Drei Kryptaebenen erkunden";
                 case HungerAction.BeginDungeonRun: return "AM OFFENEN SIEGEL: Neuen Dungeon-Run beginnen";
                 case HungerAction.BreakDungeonSeal: return "SIEGEL BRECHEN: Krypta betreten - Steinschlaggefahr!";
-                case HungerAction.OpenWestChest: case HungerAction.OpenEastChest: return "AN DER TRUHE: Oeffnen und Beute freilegen";
+                case HungerAction.OpenWestChest: case HungerAction.OpenEastChest: case HungerAction.OpenVaultChest: return "AN DER TRUHE: Oeffnen und Beute freilegen";
                 case HungerAction.InspectEmberPedestal: return "AM SOCKEL: Inschrift lesen";
                 case HungerAction.OpenSeal: return "SIEGEL ENTLASTEN: Zugang kontrolliert oeffnen";
                 case HungerAction.BreakSeal: return "SIEGEL BRECHEN: Gefahr durch lose Deckensteine!";

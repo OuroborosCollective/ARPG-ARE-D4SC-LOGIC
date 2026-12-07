@@ -6,8 +6,8 @@ namespace AreArpg.UnityClient
 {
     public sealed partial class ArenaRuntime
     {
-        private readonly Transform[] _dungeonLids = new Transform[2];
-        private readonly float[] _dungeonOpenAngles = new float[2];
+        private readonly Transform[] _dungeonLids = new Transform[CryptDungeonLayout.ChestSlots];
+        private readonly float[] _dungeonOpenAngles = new float[CryptDungeonLayout.ChestSlots];
         private Transform _dungeonGate;
         // Room network (#223): gate to the north hall, key, shrine glow and the trap plates' warning.
         private Transform _roomGate, _roomKey, _roomShrineGlow, _roomTrapWarning;
@@ -18,13 +18,13 @@ namespace AreArpg.UnityClient
         private HungerAction[] DungeonActions()
         {
             var actions=new List<HungerAction>(); var d=_game.Progression.Dungeon;
-            for(int i=0;i<2;i++)
+            for(int i=0;i<CryptDungeonLayout.ChestSlots;i++)
                 if(d.Current.Layout.HasChest(i) && (d.Current.OpenChests&(1<<i))==0)
                 {
                     d.Current.Layout.Chest(i,out var x,out var z);
                     long dx=x-_game.PlayerXmm,dz=z-_game.PlayerZmm;
                     if(dx*dx+dz*dz<=ArenaSimulation.NpcInteractionRadiusMm*ArenaSimulation.NpcInteractionRadiusMm)
-                        actions.Add(i==0?HungerAction.OpenWestChest:HungerAction.OpenEastChest);
+                        actions.Add(i==0?HungerAction.OpenWestChest:i==1?HungerAction.OpenEastChest:HungerAction.OpenVaultChest);
                 }
             if(d.Current.Layout.HasPedestal)
             {
@@ -49,7 +49,7 @@ namespace AreArpg.UnityClient
             ulong seed=d.Seed^((ulong)d.Depth<<40);
             // Tiles with a chest or a room centre stay free of props; a wall that carries a shrine stays plain.
             var reserved=new HashSet<long>(); var calm=new HashSet<long>();
-            for(int i=0;i<2;i++) if(map.HasChest(i)) { map.Chest(i,out var cx,out var cz); reserved.Add(DungeonTile(cx,cz)); }
+            for(int i=0;i<CryptDungeonLayout.ChestSlots;i++) if(map.HasChest(i)) { map.Chest(i,out var cx,out var cz); reserved.Add(DungeonTile(cx,cz)); }
             var shrines=new int[map.RoomCount][];
             for(int i=0;i<map.RoomCount;i++)
             {
@@ -80,7 +80,7 @@ namespace AreArpg.UnityClient
                 _dungeonLights.Add(light);
             }
             DungeonTiles("Dungeon_",-6,6,map.IsFloor,index=>index*CryptDungeonDressing.TileMetres,seed,reserved,calm,dressed,d.Depth);
-            for(int i=0;i<2;i++)
+            for(int i=0;i<CryptDungeonLayout.ChestSlots;i++)
             {
                 _dungeonLids[i]=null; if(!map.HasChest(i)) continue;
                 map.Chest(i,out var x,out var z); var at=new Vector3(x/1000f,.35f,z/1000f);
@@ -245,7 +245,7 @@ namespace AreArpg.UnityClient
         {
             Vector3 inward=CryptDungeonDressing.Inward(spot[2]);
             var at=new Vector3(spot[0]*4,0,spot[1]*4)-inward*(CryptDungeonDressing.TileMetres*.5f-.75f);
-            for(int i=0;i<2;i++)
+            for(int i=0;i<CryptDungeonLayout.ChestSlots;i++)
                 if(map.HasChest(i)) { map.Chest(i,out var cx,out var cz); if((new Vector3(cx/1000f,0,cz/1000f)-at).sqrMagnitude<2.6f*2.6f) return; }
             DungeonFlames(DungeonModule("Dungeon_Shrine_"+room,"DungeonShrine",at,CryptDungeonDressing.WallYaw(spot[2]),false,true));
         }
@@ -308,7 +308,7 @@ namespace AreArpg.UnityClient
         private void BuildRoomNetwork(CryptDungeonLayout map,bool dressed)
         {
             _roomGate=_roomKey=_roomShrineGlow=_roomTrapWarning=null;
-            if(map.Revision!=2) return;
+            if(!map.HasGate) return;
             float cell=CryptDungeonLayout.CellMm/1000f;
             _roomGate=ChapterShape(PrimitiveType.Cube,"Dungeon_Room_Gate",new Vector3(CryptDungeonLayout.GateCellX*cell,1.4f,CryptDungeonLayout.GateCellZ*cell),
                 new Vector3(3.9f,2.8f,.35f),new Color(.31f,.32f,.35f),dressed && PassiveArtVisuals.Has("DungeonGate")?"DungeonGate":"CryptDoor");
@@ -369,7 +369,7 @@ namespace AreArpg.UnityClient
             if(_roomShrineGlow!=null) _roomShrineGlow.gameObject.SetActive(!floor.ShrineUsed);
             if(_roomTrapWarning!=null) _roomTrapWarning.gameObject.SetActive(floor.Layout.TrapWarning(_game.CurrentTick));
             if(_dungeonGate!=null) _dungeonGate.gameObject.SetActive(!_game.DungeonForwardOpen);
-            for(int i=0;i<2;i++) if(_dungeonLids[i]!=null)
+            for(int i=0;i<CryptDungeonLayout.ChestSlots;i++) if(_dungeonLids[i]!=null)
                 _dungeonLids[i].localRotation=Quaternion.Euler((_game.Progression.Dungeon.Current.OpenChests&(1<<i))!=0?_dungeonOpenAngles[i]:0,0,0);
         }
     }
