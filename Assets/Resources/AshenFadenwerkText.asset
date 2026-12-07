@@ -75,3 +75,26 @@ MonoBehaviour:
   - "Sichere die zurückgelassene Beute in der Glutklamm."
   - "Folge dem nördlichen Ausgang in die nächste Tiefe."
   nordwechselSourceHash: 2866f44da98dd6838721f2e66b8a3b3beb05a7b9a17be3651314ad7b3cc7a85a
+  serachKeys:
+  - "offer.intro"
+  - "offer.request"
+  - "offer.explanation"
+  - "offer.declined"
+  - "offer.accepted"
+  - "answer.lantern"
+  - "answer.missing"
+  - "answer.why"
+  - "answer.decline"
+  - "answer.accept"
+  serachTexts:
+  - "Meine Flamme wird kleiner.\n\nNicht schw\u00e4cher. Kleiner.\n\nDas ist schlimmer."
+  - "Drei Namen wurden aus der Erde gerissen. Ihre Erinnerung brennt noch, aber sie hat keinen Ort mehr.\n\nBring mir die Funken zur\u00fcck."
+  - "Weil die Toten mich kennen.\n\nUnd weil sie mir noch zuh\u00f6ren.\n\nDich kennen sie nicht. Das macht dich f\u00fcr sie gef\u00e4hrlicher."
+  - "Das sagen alle, die bald keine Sorgen mehr haben werden.\n\nGeh. Aber nimm dich vor den Wegen in Acht.\n\nManche f\u00fchren zur\u00fcck. Manche f\u00fchren nur tiefer."
+  - "Dann sprich jeden Namen laut aus, bevor du die Glut ber\u00fchrst.\n\nNicht, weil es die Toten beruhigt.\n\nWeil es dich daran erinnert, was du gerade rettest."
+  - "Deine Laterne?"
+  - "Was fehlt ihr?"
+  - "Warum tust du es nicht selbst?"
+  - "Ich habe andere Sorgen."
+  - "Ich hole dir die Funken."
+  serachSourceHash: c0c93769fcee19ea02e00ce59c05a96ca2d0e857ca352ecaeaccde60e0c0cd6c

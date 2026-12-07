@@ -82,6 +82,31 @@ namespace AreArpg.Core
         }
     }
 
+    /// <summary>The separated room at the north end of the existing choir chapel, in court millimetres.</summary>
+    public static class ChildChapel
+    {
+        public const long DoorXmm = 0, DoorZmm = 64000, InteractionRadiusMm = 2200;
+        private const long HalfWidthMm = 3200, BackZmm = 66500, HalfWallMm = 125, HalfDoorMm = 1200;
+        public static bool IsBlocked(long x, long z, bool doorOpen)
+        {
+            long radius = ArenaSimulation.PlayerRadiusMm;
+            bool front = Math.Abs(z - DoorZmm) < HalfWallMm + radius && Math.Abs(x) < HalfWidthMm + radius;
+            if (front && !(doorOpen && Math.Abs(x) < HalfDoorMm - radius)) return true;
+            bool side = Math.Abs(Math.Abs(x) - HalfWidthMm) < HalfWallMm + radius &&
+                z > DoorZmm - HalfWallMm - radius && z < BackZmm + HalfWallMm + radius;
+            bool back = Math.Abs(z - BackZmm) < HalfWallMm + radius && Math.Abs(x) < HalfWidthMm + radius;
+            return side || back;
+        }
+
+        /// <summary>A character already behind the new sealed door can leave through its center, but cannot enter.</summary>
+        public static bool CanEscape(long fromZ, long x, long z)
+        {
+            long radius = ArenaSimulation.PlayerRadiusMm;
+            return Math.Abs(x) < HalfDoorMm - radius && z < fromZ && fromZ >= DoorZmm - HalfWallMm - radius &&
+                z > DoorZmm - HalfWallMm - radius && z < DoorZmm + HalfWallMm + radius;
+        }
+    }
+
     public sealed partial class CharacterProgression
     {
         /// <summary>A witnessed first meeting, owned by the existing NPC memory archive.</summary>
@@ -89,6 +114,31 @@ namespace AreArpg.Core
             k.Origin == KnowledgeOrigin.Self && k.Event.Kind == MemoryKind.Greeting &&
             k.Event.Actor == "player" && k.Event.Target == "resident.serach" &&
             k.Event.Context == "serach.first_meeting") == true;
+
+        private const string ChildChapelSection = "serach.chapel";
+        public bool ChildChapelOpen => TryGetSection(ChildChapelSection, out string value) && value == "1,o";
+        internal ulong? ChildChapelHash => TryGetSection(ChildChapelSection, out string value) ? HashText(value) : (ulong?)null;
+        private bool RestoreChildChapel() => !TryGetSection(ChildChapelSection, out string value) ||
+            value == "1,o" && SerachQuestStatus == "active";
+        internal void OpenChildChapel() { SetSection(ChildChapelSection, "1,o"); }
+
+        public const string SerachQuestSection = "serach.quest";
+        internal string SerachQuestToken => TryGetSection(SerachQuestSection, out string value) ? value : "";
+        /// <summary>The initial quest choice belongs to the existing progression save.</summary>
+        public string SerachQuestStatus => SerachQuestToken == "" || SerachQuestToken == "1,i" ||
+            SerachQuestToken == "1,o" || SerachQuestToken == "1,w" ? "available" :
+            SerachQuestToken == "1,d" ? "declined" : SerachQuestToken == "1,a" ? "active" : "invalid";
+        internal ulong? SerachQuestHash => TryGetSection(SerachQuestSection, out string value) ? HashText(value) : (ulong?)null;
+        private bool RestoreSerachQuest() => !TryGetSection(SerachQuestSection, out string value) ||
+            (SerachFirstMeeting && (value == "1,i" || value == "1,o" || value == "1,w" || value == "1,d" || value == "1,a"));
+        internal void SetSerachQuestPage(string value) { SetSection(SerachQuestSection, value); }
+        internal bool SetSerachQuestChoice(bool accept)
+        {
+            string status = SerachQuestStatus;
+            if (!SerachFirstMeeting || status == "active" || status == "invalid" || (!accept && status != "available")) return false;
+            SetSection(SerachQuestSection, accept ? "1,a" : "1,d");
+            return true;
+        }
         /// <summary>The traces of Aschenwacht the wanderer has read (bit = trace id); kept while he is there.</summary>
         public int CourtTraces { get; private set; }
 
@@ -181,6 +231,38 @@ namespace AreArpg.Core
         }
         public bool CanSpeakToSerach => InCourt && !GameOver && Near(CourtLore.SerachXmm, CourtLore.SerachZmm, NpcInteractionRadiusMm);
 
+        public bool CanOpenChildChapel => InCourt && !GameOver && Progression.SerachQuestStatus == "active" &&
+            !Progression.ChildChapelOpen && Near(ChildChapel.DoorXmm, ChildChapel.DoorZmm, ChildChapel.InteractionRadiusMm);
+        public bool TryOpenChildChapel()
+        {
+            if (!CanOpenChildChapel) return false;
+            Progression.OpenChildChapel();
+            return true;
+        }
+
+        /// <summary>Quest choices are separate from the optional, unchanged first-meeting dialogue.</summary>
+        public bool TryAnswerSerachQuest(SerachQuestLine line, SerachQuestAnswer answer, out SerachQuestLine reply)
+        {
+            reply = line;
+            if (!CanSpeakToSerach || !Progression.SerachFirstMeeting) return false;
+            string status = Progression.SerachQuestStatus;
+            if (line == SerachQuestLine.None && answer == SerachQuestAnswer.AskLantern && status == "available")
+                { Progression.SetSerachQuestPage("1,i"); reply = SerachQuestLine.Intro; return true; }
+            if (line == SerachQuestLine.Intro && answer == SerachQuestAnswer.AskMissing && Progression.SerachQuestToken == "1,i")
+                { Progression.SetSerachQuestPage("1,o"); reply = SerachQuestLine.Request; return true; }
+            if (line == SerachQuestLine.Request && answer == SerachQuestAnswer.AskWhy && Progression.SerachQuestToken == "1,o")
+                { Progression.SetSerachQuestPage("1,w"); reply = SerachQuestLine.Explanation; return true; }
+            bool offeredPage = line == SerachQuestLine.Request && Progression.SerachQuestToken == "1,o" ||
+                line == SerachQuestLine.Explanation && Progression.SerachQuestToken == "1,w";
+            if (offeredPage &&
+                answer == SerachQuestAnswer.Decline && Progression.SetSerachQuestChoice(false))
+                { reply = SerachQuestLine.Declined; return true; }
+            if ((offeredPage || line == SerachQuestLine.None && status == "declined") && answer == SerachQuestAnswer.Accept &&
+                Progression.SetSerachQuestChoice(true))
+                { reply = SerachQuestLine.Accepted; return true; }
+            return false;
+        }
+
         /// <summary>The first meeting is optional. Reading a reply changes no quest, save or passage state.</summary>
         public bool TryAnswerSerach(SerachLine line, SerachAnswer answer, out SerachLine reply)
         {
@@ -248,4 +330,6 @@ namespace AreArpg.Core
     public enum SerachLine { Greeting, Flame, NotYet, Silence, Distrust, SilenceOthers, SilenceEmpty,
         DistrustYesterday, DistrustTomorrow, Death, Crypt, CryptName }
     public enum SerachAnswer { Ask, Deny, Silence, Distrust, Continue, AskDeath, AskCrypt }
+    public enum SerachQuestLine { None, Intro, Request, Explanation, Declined, Accepted }
+    public enum SerachQuestAnswer { AskLantern, AskMissing, AskWhy, Decline, Accept }
 }

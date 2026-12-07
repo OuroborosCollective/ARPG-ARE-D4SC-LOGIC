@@ -25,6 +25,37 @@ namespace AreArpg.UnityClient
         public string[] nordwechselObjectives;
         public string nordwechselSourceHash;
 
+        public string[] serachKeys;
+        public string[] serachTexts;
+        public string serachSourceHash;
+
+        public string SerachContentHash()
+        {
+            if (serachKeys == null || serachTexts == null || serachKeys.Length != serachTexts.Length) return "";
+            var b = new StringBuilder();
+            Action<string> add = s => { s = s ?? ""; b.Append(s.Length.ToString(System.Globalization.CultureInfo.InvariantCulture)).Append(':').Append(s); };
+            add(AuthoredSerachBinding.Contract);
+            for (int i = 0; i < serachKeys.Length; i++) { add(serachKeys[i]); add(serachTexts[i]); }
+            using (var sha = SHA256.Create())
+                return BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(b.ToString()))).Replace("-", "").ToLowerInvariant();
+        }
+        public bool SerachValid
+        {
+            get
+            {
+                var required = AuthoredSerachBinding.Keys;
+                if (serachKeys == null || serachTexts == null || serachKeys.Length != required.Length || !ValidTexts(serachTexts, required.Length)) return false;
+                for (int i = 0; i < required.Length; i++) if (serachKeys[i] != required[i]) return false;
+                return !string.IsNullOrEmpty(serachSourceHash) && serachSourceHash == SerachContentHash();
+            }
+        }
+        public string SerachTextFor(string key)
+        {
+            if (!SerachValid) return null;
+            int index = Array.IndexOf(serachKeys, key);
+            return index < 0 ? null : serachTexts[index];
+        }
+
         public string NordwechselContentHash()
         {
             if (!ValidTexts(nordwechselObjectives, 3)) return "";
@@ -92,7 +123,8 @@ namespace AreArpg.UnityClient
             sourceHash==ContentHash() &&
             ((chronicleKeys==null && chronicleTexts==null && string.IsNullOrEmpty(chronicleSourceHash))
               || ChronicleValid) &&
-            (((nordwechselObjectives == null || nordwechselObjectives.Length == 0) && string.IsNullOrEmpty(nordwechselSourceHash)) || NordwechselValid); } }
+            (((nordwechselObjectives == null || nordwechselObjectives.Length == 0) && string.IsNullOrEmpty(nordwechselSourceHash)) || NordwechselValid) &&
+            (((serachKeys == null || serachKeys.Length == 0) && (serachTexts == null || serachTexts.Length == 0) && string.IsNullOrEmpty(serachSourceHash)) || SerachValid); } }
         static bool ValidTexts(string[] a,int count) { if(a==null||a.Length!=count)return false;foreach(var s in a)if(string.IsNullOrWhiteSpace(s)||s.Length>2000)return false;return true; }
     }
     public sealed partial class ArenaRuntime

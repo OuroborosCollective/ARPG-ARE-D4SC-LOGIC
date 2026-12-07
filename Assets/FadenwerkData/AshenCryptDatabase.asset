@@ -72,6 +72,39 @@ MonoBehaviour:
     offerText:
     progressText:
     completeText:
+  - id: ashen.serach
+    title: "Der Docht, der nicht erlischt"
+    description: "Serach bittet um drei Erinnerungsfunken."
+    giverNpcId: resident.serach
+    turnInNpcId:
+    requiredLevel: 1
+    repeatable: 0
+    prerequisiteQuestIds: []
+    objectives:
+    - type: custom
+      targetId: ashen.serach.north_grave
+      count: 1
+      text: "Lies den Namen am zerbrochenen Nordgrab."
+    - type: custom
+      targetId: ashen.serach.bell_guard
+      count: 1
+      text: "Hole den ersten Erinnerungsfunken aus der Glockenwacht."
+    - type: custom
+      targetId: ashen.serach.child_chapel
+      count: 1
+      text: "Berge den zweiten Funken aus der versiegelten Kinderkapelle."
+    - type: custom
+      targetId: ashen.serach.open_grave
+      count: 1
+      text: "Nimm den dritten Funken aus dem offenen Grab, ohne den Namen auszul\u00f6schen."
+    - type: custom
+      targetId: ashen.serach.return
+      count: 1
+      text: "Kehre zur Laterne des Dochtpilgers zur\u00fcck."
+    rewardKitId:
+    offerText:
+    progressText:
+    completeText:
   dialogues:
   - id: ashen.hunger.actions
     title: "Ilyan / M\xFChle \u2013 gebundene Handlungen"
@@ -371,6 +404,120 @@ MonoBehaviour:
     - id: line
       speaker:
       text: "Der Reisende sah, wie du den toten Jaeger beraubt hast."
+      choices:
+      - text: Weiter
+        nextNodeId:
+        action: end
+        actionParam:
+        requiresFlag:
+        conditionQuestId:
+        conditionState:
+  - id: ashen.serach.quest
+    title: "Serach / Erinnerungsfunken"
+    startNodeId: offer.intro
+    nodes:
+    - id: offer.intro
+      speaker:
+      text: "Meine Flamme wird kleiner.\n\nNicht schw\u00e4cher. Kleiner.\n\nDas ist schlimmer."
+      choices:
+      - text: Weiter
+        nextNodeId:
+        action: end
+        actionParam:
+        requiresFlag:
+        conditionQuestId:
+        conditionState:
+    - id: offer.request
+      speaker:
+      text: "Drei Namen wurden aus der Erde gerissen. Ihre Erinnerung brennt noch, aber sie hat keinen Ort mehr.\n\nBring mir die Funken zur\u00fcck."
+      choices:
+      - text: Weiter
+        nextNodeId:
+        action: end
+        actionParam:
+        requiresFlag:
+        conditionQuestId:
+        conditionState:
+    - id: offer.explanation
+      speaker:
+      text: "Weil die Toten mich kennen.\n\nUnd weil sie mir noch zuh\u00f6ren.\n\nDich kennen sie nicht. Das macht dich f\u00fcr sie gef\u00e4hrlicher."
+      choices:
+      - text: Weiter
+        nextNodeId:
+        action: end
+        actionParam:
+        requiresFlag:
+        conditionQuestId:
+        conditionState:
+    - id: offer.declined
+      speaker:
+      text: "Das sagen alle, die bald keine Sorgen mehr haben werden.\n\nGeh. Aber nimm dich vor den Wegen in Acht.\n\nManche f\u00fchren zur\u00fcck. Manche f\u00fchren nur tiefer."
+      choices:
+      - text: Weiter
+        nextNodeId:
+        action: end
+        actionParam:
+        requiresFlag:
+        conditionQuestId:
+        conditionState:
+    - id: offer.accepted
+      speaker:
+      text: "Dann sprich jeden Namen laut aus, bevor du die Glut ber\u00fchrst.\n\nNicht, weil es die Toten beruhigt.\n\nWeil es dich daran erinnert, was du gerade rettest."
+      choices:
+      - text: Weiter
+        nextNodeId:
+        action: end
+        actionParam:
+        requiresFlag:
+        conditionQuestId:
+        conditionState:
+    - id: answer.lantern
+      speaker:
+      text: "Deine Laterne?"
+      choices:
+      - text: Weiter
+        nextNodeId:
+        action: end
+        actionParam:
+        requiresFlag:
+        conditionQuestId:
+        conditionState:
+    - id: answer.missing
+      speaker:
+      text: "Was fehlt ihr?"
+      choices:
+      - text: Weiter
+        nextNodeId:
+        action: end
+        actionParam:
+        requiresFlag:
+        conditionQuestId:
+        conditionState:
+    - id: answer.why
+      speaker:
+      text: "Warum tust du es nicht selbst?"
+      choices:
+      - text: Weiter
+        nextNodeId:
+        action: end
+        actionParam:
+        requiresFlag:
+        conditionQuestId:
+        conditionState:
+    - id: answer.decline
+      speaker:
+      text: "Ich habe andere Sorgen."
+      choices:
+      - text: Weiter
+        nextNodeId:
+        action: end
+        actionParam:
+        requiresFlag:
+        conditionQuestId:
+        conditionState:
+    - id: answer.accept
+      speaker:
+      text: "Ich hole dir die Funken."
       choices:
       - text: Weiter
         nextNodeId:
