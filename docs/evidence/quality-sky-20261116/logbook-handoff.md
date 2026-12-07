@@ -30,6 +30,18 @@ Remaining acceptance gates: village composition and placement; forest/mill/caves
 
 Each new round records UTC date, incoming and resulting revisions, exact changed production/test/persistence/presentation surfaces, causal finding, real commands or native run labels, independent readback/hashes, failures and corrections, explicit limits, next step, and PR/CI state when relevant. Keep test fixtures distinct from owner runtime and device evidence. After saving the same document, update its private version record and a concise repository handoff. If document access is unavailable, preserve the round in the repository and report that document writeback is pending; never silently claim it was updated.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:95f2a7c5b2ad742127a7812f072be710246e7d9468a2fef37b6c916f42a2c828 -->
+
+## Serach bark eligibility regression — 7 December 2026
+
+- Local baseline `710c7c8089ce902323fddce9fd76bf39c5394b10`. Candidate Git blobs: `SerachLore.cs` `3ecf713be7b48c4a48674f7d31b36576f6a8cb48`; `SerachLoreTests.cs` `91781857f1f42373209598f7f1fc19f0c08ddc36`. The eligible-count modulus could pick the same bark on the two slots around AskPast. Selection now uses the fixed seed order and replaces an ineligible line with a line from the same alternating group. Full rotation, timing, meeting, distance and dialogue guards are preserved; cadence within a restricted pool changes. No new state or persistence changes.
+- `dotnet run --project Tests/CoreVerification/CoreVerification.csproj --configuration Release`: RED exited 1 at the new AskPast regression; GREEN exited 0 with 30,119 assertions, including the guard and save checks (GREEN log SHA-256 `66154e55d794511c2276a6e913ed98a00e2c5335425fcd31273e9c58ea30b568`). Historical save graph replay and static Unity/Android preflight passed locally (73 Python tests, 1 skipped). Local game design, Core, NPC and testing advisors abstained; the Core contracts and tests were checked directly.
+- No hosted CI or Unity runtime execution for the candidate. The owner DOCX is unavailable in this sandbox; writeback to the same document remains pending.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 ## Village hero pass - native continuation 2026-11-16
 
 - Current local branch: feat/village-hero-20261116, actual code commit 0e7db89fc8f2f14bbdb311193dbfb1a4a6014b8c and exact test code tree b614948de863d7c671aa2693f0594cdd62e7eb37. Not pushed and not merged. Source/test private asset boundaries unchanged.

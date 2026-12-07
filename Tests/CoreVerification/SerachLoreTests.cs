@@ -21,6 +21,7 @@ internal static class SerachLoreTests
         PriorityRule(check);
         BarkRhythm(check);
         BarkEligibility(check);
+        BarkAfterAskingPast(check);
         OfferTable(check);
         string portal = CourtAtPortal(91).Progression.SaveString();
         string warned = PlainCourtChain(portal, check);
@@ -138,6 +139,21 @@ internal static class SerachLoreTests
         check(Enumerable.Range(-1, 12).All(b => !SerachLore.BarkEligible(b, Context(met: false))) &&
             !SerachLore.BarkEligible(10, Context()) && !SerachLore.BarkEligible(-1, Context()),
             "serach-bark-eligibility-bounds");
+    }
+
+    private static void BarkAfterAskingPast(Action<bool, string> check)
+    {
+        var before = Context(pastTold: false);
+        var after = Context(pastTold: true);
+        bool noRepeat = true;
+        foreach (ulong seed in new ulong[] { 1, 91, 92 })
+            for (ulong slot = 1; slot <= 90; slot++)
+            {
+                int previous = SerachLore.BarkAt(seed, SerachLore.BarkTick(seed, slot), before, DialogueKind.None);
+                int next = SerachLore.BarkAt(seed, SerachLore.BarkTick(seed, slot + 1), after, DialogueKind.None);
+                noRepeat &= previous >= 0 && next >= 0 && previous != next;
+            }
+        check(noRepeat, "serach-bark-does-not-repeat-when-asking-about-the-past");
     }
 
     private static void OfferTable(Action<bool, string> check)

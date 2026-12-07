@@ -192,20 +192,22 @@ namespace AreArpg.Core
 
         /// <summary>
         /// The ambient line (0..9) Serach speaks on this tick, or -1: only in a slot, within earshot, after the first meeting and
-        /// while no dialogue runs. The eligible lines follow the seed's order, so two slots in a row never repeat a line while
-        /// two or more are eligible.
+        /// while no dialogue runs. Slots follow the seed's order, with ineligible lines replaced within the same alternating
+        /// group. Adjacent slots never repeat a line, even when eligibility changes.
         /// </summary>
         public static int BarkAt(ulong seed, ulong tick, in SerachLoreContext c, DialogueKind active)
         {
             ulong slot = BarkSlot(seed, tick);
             if (slot == 0 || !c.InEarshot || !c.Met || !DialoguePriority.MayStart(DialogueKind.Ambient, active)) return -1;
             int[] order = BarkOrder(seed);
-            int eligible = 0;
-            foreach (int bark in order) if (BarkEligible(bark, c)) eligible++;
-            if (eligible == 0) return -1;
-            int pick = (int)(slot % (ulong)eligible);
-            foreach (int bark in order)
-                if (BarkEligible(bark, c) && pick-- == 0) return bark;
+            int pick = (int)(slot % (ulong)order.Length);
+            // The ten lines split into two groups of five; at most two lines can be ineligible.
+            // Keep fallback choices in the slot's group so consecutive slots cannot choose the same line.
+            for (int offset = 0; offset < order.Length; offset += 2)
+            {
+                int bark = order[(pick + offset) % order.Length];
+                if (BarkEligible(bark, c)) return bark;
+            }
             return -1;
         }
 
