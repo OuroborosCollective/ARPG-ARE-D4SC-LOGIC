@@ -478,14 +478,20 @@ namespace AreArpg.UnityClient
         /// <summary>
         /// Lay the private pilgrim paving (the arrival road and the short walk east of the mansion) on the loaded Wildwood
         /// terrain. Only a picture: no collider, and the Core keeps deciding where the wanderer walks. A checkout without the
-        /// private prefab gets nothing, not even an empty holder.
+        /// private prefab gets nothing, not even an empty holder. The pilgrim scenery (PathDressing.PlanPilgerpfad) hangs under the
+        /// same holder and exists exactly when the paving does.
         /// </summary>
         internal static Transform AttachWildwoodPilgerpfad(Transform wildwood)
         {
             if (wildwood == null || !PassiveArtVisuals.Has(WildwoodPilgerpfadKey)) return null;
             var trail = new GameObject("Wildwood - Pilgerpflaster").transform;
             trail.SetParent(wildwood, false);
-            if (PassiveArtVisuals.TryBind(trail, WildwoodPilgerpfadKey)) return trail;
+            if (PassiveArtVisuals.TryBind(trail, WildwoodPilgerpfadKey))
+            {
+                // Pilgrim stones, devotion places with cold candle stubs, moss and broken setts beside the paving (pictures only).
+                PathDressing.DressPilgerpfad(trail);
+                return trail;
+            }
             if (Application.isPlaying) Destroy(trail.gameObject);
             else DestroyImmediate(trail.gameObject);
             return null;

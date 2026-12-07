@@ -81,11 +81,17 @@ namespace AreArpg.UnityClient
             var rng=new DeterministicRng(map.Seed ^ 0xA47UL);
             var grassRng = new DeterministicRng(map.Seed ^ 0x4752415353UL);
             bool grassAvailable = PassiveArtVisuals.Has("AshFloraGrass");
+            // Revision 2 ridge trail scenery (pictures only); planned first so its rest places can stand free of boulders.
+            var restCells = new HashSet<(int x, int z)>();
+            var ridgeDressing = PathDressing.PlanRidgeTrail(map, restCells);
+            bool rockArt = restCells.Count > 0 && PassiveArtVisuals.Has("WoodlandRock");
+            var vegetationByChunk = new Dictionary<(int x, int z), Transform>();
             // Eight metre chunks share the exact same world-space height and UV field; shared materials and distance culling.
             for(int cz=-14;cz<14;cz+=2)for(int cx=-12;cx<12;cx+=2)
             {
                 var chunk=new GameObject("Forest_Chunk_"+cx+"_"+cz).transform;chunk.position=new Vector3(cx*4+4,0,cz*4+4);_chapterScenery.Add(chunk);_woodlandChunks.Add(chunk);
                 var vegetation=new GameObject("Forest_Vegetation").transform;vegetation.SetParent(chunk,false);
+                vegetationByChunk[(cx,cz)]=vegetation;
                 var verts=new Vector3[81];var uv=new Vector2[81];var indices=new int[384];int ti=0;
                 for(int z=0;z<=8;z++)for(int x=0;x<=8;x++)
                 {
@@ -104,7 +110,12 @@ namespace AreArpg.UnityClient
                         PlantWoodland(vegetation,(rng.Next64()%2==0?"WoodlandTreeA":"WoodlandTreeB"),wx,wz,height,rng);
                         PlantWoodland(vegetation,"WoodlandShrub",wx+1.1f,wz+1.1f,.8f+(rng.Next64()%50)/100f,rng);
                         // Boundary boulders visibly mark impassable thickets without blocking the open path.
-                        if(map.IsFloor(x-1,z)||map.IsFloor(x+1,z)||map.IsFloor(x,z-1)||map.IsFloor(x,z+1))PlantWoodland(vegetation,"WoodlandRock",wx,wz,1.7f,rng);
+                        if(map.IsFloor(x-1,z)||map.IsFloor(x+1,z)||map.IsFloor(x,z-1)||map.IsFloor(x,z+1))
+                        {
+                            // A ridge trail rest place leaves its boulder out; the yaw draw is kept so the rest of the forest is unchanged.
+                            if(!restCells.Contains((x,z)))PlantWoodland(vegetation,"WoodlandRock",wx,wz,1.7f,rng);
+                            else if(rockArt)rng.Next64();
+                        }
                     }
                     else
                     {
@@ -118,6 +129,13 @@ namespace AreArpg.UnityClient
                         if(rng.Next64()%5==0)PlantWoodland(vegetation,rng.Next64()%2==0?"WoodlandMushroomRed":"WoodlandMushroomMoon",wx-1.4f,wz+1.4f,.3f,rng);
                     }
                 }
+            }
+            // Each piece hangs under the vegetation of its eight-metre chunk and shares that chunk's distance culling.
+            foreach(var piece in ridgeDressing)
+            {
+                int cellX=Mathf.FloorToInt((piece.Foot.x+2f)/4f),cellZ=Mathf.FloorToInt((piece.Foot.z+2f)/4f);
+                int chunkX=cellX-((cellX%2)+2)%2,chunkZ=cellZ-((cellZ%2)+2)%2;
+                if(vegetationByChunk.TryGetValue((chunkX,chunkZ),out var host))PathDressing.Place(host,piece,WoodlandFallbackMaterial,false);
             }
             WoodlandPortal("Zur Mühle",0,-48);WoodlandPortal("Aschenzoll",0,48);WoodlandPortal("Bärenhöhle",-36,0);
             for(int i=0;i<4;i++)
