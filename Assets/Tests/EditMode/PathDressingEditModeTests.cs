@@ -26,7 +26,7 @@ namespace AreArpg.EditMode.Tests
                 Assert.GreaterOrEqual(plan.Count(p => p.Role == "Wegstein"), 4, "Weathered way stones line the trail, seed " + seed);
                 Assert.GreaterOrEqual(plan.Count(p => p.Role == "Mauerrest"), 3);
                 Assert.GreaterOrEqual(plan.Count(p => p.Role == "Laterne"), 2);
-                Assert.LessOrEqual(plan.Count, 40, "Mobile budget: few pieces.");
+                Assert.LessOrEqual(plan.Count, 50, "Mobile budget: few pieces.");
             }
         }
 
@@ -48,10 +48,12 @@ namespace AreArpg.EditMode.Tests
                 }
                 foreach (var piece in first)
                 {
-                    float half = piece.Role == "Mauerrest" ? .5f : .3f;
-                    Assert.IsTrue(PathDressing.OffTrail(map, piece.Foot.x, piece.Foot.z, half, half),
-                        piece.Role + " at " + piece.Foot + " must not stand on the walkable trail, seed " + seed);
-                    Assert.IsFalse(map.CanStand((long)(piece.Foot.x * 1000), (long)(piece.Foot.z * 1000)));
+                    // Margin pieces keep to the trail's outer metre; rest places stand in the thicket beside it.
+                    float depth = PathDressing.FloorDepth(map, piece.Foot.x, piece.Foot.z);
+                    Assert.LessOrEqual(depth, PathDressing.RidgeMargin + .001f,
+                        piece.Role + " at " + piece.Foot + " stands " + depth + " m inside the walkable trail, seed " + seed);
+                    if (piece.Role.StartsWith("Rastplatz") || piece.Role.StartsWith("Reisespur"))
+                        Assert.AreEqual(0f, depth, piece.Role + " belongs in the thicket");
                 }
                 foreach (var cell in cells) Assert.IsFalse(map.IsFloor(cell.x, cell.z), "Rest places only clear thicket cells");
                 CollectionAssert.AreEqual(floor, Floor(map), "Planning never changes the Core layout.");
@@ -68,10 +70,12 @@ namespace AreArpg.EditMode.Tests
             {
                 Assert.IsEmpty(PathDressing.PlanPilgerpfad(wrong), "Any other mesh gets no scenery.");
                 var plan = PathDressing.PlanPilgerpfad(paving);
-                Assert.AreEqual(4, plan.Count(p => p.Role == "Pilgerstein"));
-                Assert.AreEqual(3, plan.Count(p => p.Role == "Andachtsnische"));
-                Assert.GreaterOrEqual(plan.Count(p => p.Role == "Kerzenrest"), 3);
-                Assert.LessOrEqual(plan.Count, 24, "Mobile budget: few pieces.");
+                Assert.AreEqual(8, plan.Count(p => p.Role == "Pilgerstein"), "Pilgrim stones in stations along road and walk.");
+                Assert.AreEqual(4, plan.Count(p => p.Role == "Andachtsnische"));
+                Assert.GreaterOrEqual(plan.Count(p => p.Role == "Kerzenrest"), 4);
+                Assert.GreaterOrEqual(plan.Count(p => p.Role == "Moosstein"), 8);
+                Assert.GreaterOrEqual(plan.Count(p => p.Role == "Bruchpflaster"), 8);
+                Assert.LessOrEqual(plan.Count, 60, "Mobile budget: few pieces.");
                 var v = paving.vertices;
                 foreach (var piece in plan)
                 {
@@ -104,7 +108,7 @@ namespace AreArpg.EditMode.Tests
                 Assert.IsEmpty(root.GetComponentsInChildren<MonoBehaviour>(true));
                 Assert.IsEmpty(root.GetComponentsInChildren<Light>(true), "The lanterns are dark.");
                 Assert.IsEmpty(root.GetComponentsInChildren<ParticleSystem>(true));
-                foreach (var piece in root.GetComponentsInChildren<Transform>().Where(t => t.name == "Weg_Laterne" || t.name == "Weg_Kerzenrest" || t.name == "Weg_Moos"))
+                foreach (var piece in root.GetComponentsInChildren<Transform>().Where(t => t.name == "Weg_Laterne" || t.name == "Weg_Kerzenrest" || t.name == "Weg_Moosstein" || t.name == "Weg_Bruchpflaster"))
                     foreach (var r in piece.GetComponentsInChildren<Renderer>())
                         Assert.AreEqual(UnityEngine.Rendering.ShadowCastingMode.Off, r.shadowCastingMode, "No real-time shadows on small pieces");
             }

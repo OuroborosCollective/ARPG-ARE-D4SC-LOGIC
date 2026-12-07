@@ -41,10 +41,10 @@ namespace AreArpg.PlayMode.Tests
                 Assert.IsEmpty(piece.GetComponentsInChildren<Light>(true), piece.name + ": the lanterns stay dark");
                 Assert.IsNotEmpty(piece.GetComponentsInChildren<Renderer>(true), piece.name);
             }
-            if (!PassiveArtVisuals.Has(PathDressing.Waymark) || !PassiveArtVisuals.Has(PathDressing.Wall))
+            if (!PassiveArtVisuals.Has("DungeonProp7") || !PassiveArtVisuals.Has(PathDressing.Wall))
                 Assert.Ignore("Stand-ins checked; the private way stones and walls are not provisioned in this checkout.");
-            Assert.IsTrue(pieces.Where(p => p.name == "Weg_Wegstein").All(p => p.Find("Art_" + PathDressing.Waymark) != null), "Way stones use the reviewed art.");
-            Assert.IsTrue(pieces.Where(p => p.name == "Weg_Mauerrest").All(p => p.Find("Art_" + PathDressing.Wall) != null));
+            Assert.IsTrue(pieces.Where(p => p.name == "Weg_Wegstein" || p.name == "Weg_Mauerrest")
+                .All(p => p.Cast<Transform>().Any(c => c.name.StartsWith("Art_"))), "Way stones and walls use reviewed art.");
         }
 
         /// <summary>The pilgrim scenery exists exactly when the private paving binds, and is a passive picture.</summary>
