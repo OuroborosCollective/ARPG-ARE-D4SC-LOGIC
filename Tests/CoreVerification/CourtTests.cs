@@ -148,6 +148,27 @@ internal static class CourtTests
             chapelSaved.SaveString() == openSave, "child-chapel-open-once-and-save-roundtrip");
         var invalidChapel = LoadOrThrow(meetingSave); invalidChapel.SetSection("serach.chapel", "1,o");
         check(!CharacterProgression.TryLoad(invalidChapel.SaveString(), out _), "child-chapel-open-without-quest-rejected");
+        // An old checkpoint may leave a character behind the new sealed door: under either movement rule the character walks
+        // out through its center and comes no closer than the sealed wall from the court.
+        foreach (bool v2 in new[] { false, true })
+        {
+            string rule = v2 ? "v2" : "legacy";
+            var room = LoadOrThrow(meetingSave);
+            if (v2 && !room.UseCombatV2()) throw new InvalidOperationException("Combat v2 fixture unavailable");
+            var inside = new ArenaSimulation(91, LoadOrThrow(room.SaveString()), BigInteger.One, LootCatalog.Version1);
+            var outside = new ArenaSimulation(91, LoadOrThrow(room.SaveString()), BigInteger.One, LootCatalog.Version1);
+            check(inside.CombatV2 == v2 && outside.CombatV2 == v2 && !inside.Progression.ChildChapelOpen, "child-chapel-escape-fixture-" + rule);
+            Teleport(inside, 0, 65000); Teleport(outside, 0, 62800);
+            long closest = outside.PlayerZmm;
+            for (int tick = 0; tick < 60; tick++)
+            {
+                inside.SetMoveInput(0, -10000); inside.Step();
+                outside.SetMoveInput(0, 10000); outside.Step();
+                closest = Math.Max(closest, outside.PlayerZmm);
+            }
+            check(inside.PlayerZmm < 63000, "child-chapel-escape-" + rule + " z=" + inside.PlayerZmm);
+            check(closest <= ChildChapel.DoorZmm - 125 - ArenaSimulation.PlayerRadiusMm, "child-chapel-entry-blocked-" + rule + " z=" + closest);
+        }
 
         check(WalkTo(meetingWorld, CourtLayout.ExitXmm, CourtLayout.ExitZmm, 400, 1500), "serach-memory-path-to-village");
         var meetingVillage = meetingWorld.TryTraversePassage();
@@ -423,4 +444,10 @@ internal static class CourtTests
     }
 
     private static long DistanceSquared(long ax, long az, long bx, long bz) { long dx = ax - bx, dz = az - bz; return dx * dx + dz * dz; }
+
+    private static void Teleport(ArenaSimulation w, long x, long z)
+    {
+        foreach (var name in new[] { "PlayerXmm", "PrevPlayerXmm" }) typeof(ArenaSimulation).GetProperty(name).SetValue(w, x);
+        foreach (var name in new[] { "PlayerZmm", "PrevPlayerZmm" }) typeof(ArenaSimulation).GetProperty(name).SetValue(w, z);
+    }
 }
