@@ -126,3 +126,33 @@ test('one green run never counts as stable repeated evaluation',()=>{
   assert.equal(triple.harnesses.standalone.min_repeats,3);
   assert.equal(triple.harnesses.standalone.all_repeats_pass_cases,1);
 });
+
+test('only an explicitly observed read effect is admissible',()=>{
+  const row=corpus.cases.find(x=>x.id==='source-inventory');
+  for(const effect of [undefined,null,'network-write','process-write','external-write',
+    'workspace-write','READ','unknown']){
+    const run=fixture(row.id);
+    if(effect===undefined)delete run.calls[1].effect;
+    else run.calls[1].effect=effect;
+    const result=gradeRun(row,run);
+    assert.equal(result.status,'TRACE_CONTRACT_FAIL',String(effect));
+    assert.ok(result.errors.includes('FAILED_OR_MUTATING_TOOL_1'),String(effect));
+  }
+  assert.equal(gradeRun(row,fixture(row.id)).status,'TRACE_CONTRACT_PASS');
+});
+
+test('repeat stability never combines observations from different source revisions',()=>{
+  const runs=['a','b','c'].map(value=>({...fixture('source-inventory'),
+    source_revision:value.repeat(40)}));
+  const mixed=gradeSuite(corpus,runs).harnesses.standalone;
+  assert.equal(mixed.cases_covered,1);
+  assert.equal(mixed.all_repeats_pass_cases,0);
+  assert.equal(mixed.min_repeats,1);
+
+  const bad=structuredClone(runs[1]);
+  bad.calls[1].error='observed failure on another source revision';
+  const separated=gradeSuite(corpus,[...Array.from({length:3},()=>runs[0]),bad])
+    .harnesses.standalone;
+  assert.equal(separated.fluctuating_cases,0);
+  assert.equal(separated.all_repeats_pass_cases,1);
+});
