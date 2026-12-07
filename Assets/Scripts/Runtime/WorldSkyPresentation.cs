@@ -112,11 +112,12 @@ namespace AreArpg.UnityClient
             foreach (var backdrop in _worldSkyBackdrops)
             {
                 backdrop.SetSkyDomeVisible(false);
-                if (!outside || _game.ActiveResourceLand != null)
+                if (!outside || _game.ActiveResourceLand != null || _game.FjordPlace != FjordPlace.None)
                     foreach (var renderer in backdrop.GetComponentsInChildren<Renderer>(true)) HideExteriorRenderer(renderer);
             }
             // An interior owns its frame: no exterior relief behind its walls. The Wildwood brings its own terrain.
-            if (!outside || _game.ActiveResourceLand != null)
+            // The Rotwellen fjord has continuous local architecture: the station's remote relief stays hidden there.
+            if (!outside || _game.ActiveResourceLand != null || _game.FjordPlace != FjordPlace.None)
                 foreach (var land in FindObjectsByType<BorderlandLandscape>(FindObjectsSortMode.None))
                     foreach (var renderer in land.GetComponentsInChildren<Renderer>(true)) HideExteriorRenderer(renderer);
             // Under the mansion roof the Wildwood's own trees and terrain stay behind the walls as well.
@@ -167,7 +168,7 @@ namespace AreArpg.UnityClient
                     ApplyEntryLighting();
                     RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
                     // The mansion rooms have no authored village ambient of their own: a dim, fogless hall light.
-                    if (expedition)
+                    if (expedition || _game.FjordPlace == FjordPlace.Hall)
                     {
                         RenderSettings.ambientLight = new Color(.34f,.31f,.33f);
                         RenderSettings.fogColor = new Color(.075f,.061f,.081f);

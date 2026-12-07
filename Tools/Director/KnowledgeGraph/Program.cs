@@ -142,8 +142,9 @@ internal static class Program
         {
             var road = regional.SingleOrDefault(map => map.ContentHash == BorderlandMaps.RoadHash);
             var mill = regional.SingleOrDefault(map => map.ContentHash == BorderlandMaps.MillHash);
-            borderland = new BorderlandMaps(road, mill);
+            borderland = new BorderlandMaps(road, mill, maps.SingleOrDefault(map => BorderlandMaps.IsFjord(map.ContentHash)));
         }
-        return new JourneyMapCatalog(borderland, maps.Where(map => !BorderlandMaps.IsRegional(map.ContentHash)).ToArray());
+        return new JourneyMapCatalog(borderland, maps.Where(map => !BorderlandMaps.IsRegional(map.ContentHash) &&
+            !BorderlandMaps.IsFjord(map.ContentHash)).ToArray());
     }
 }

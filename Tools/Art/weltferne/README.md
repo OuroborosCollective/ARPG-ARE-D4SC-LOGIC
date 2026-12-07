@@ -1,6 +1,6 @@
 # Weltferne für Ashen Crypt
 
-Die Kunst für die 16 gebauten Kartenorte besteht aus 21 nicht begehbaren 3D-Fernkulissen. Die vier Stufen der Seitenhöhle und die drei Stufen der Mühlenkrypta bekommen jeweils eigene Modelle. Zwei separat exportierbare Studien behandeln den König von Immergrün und den Sockel des Glutwächters. Der Gebietsschlüssel der Unity-Präsentation lässt beide Studien aus.
+Die Kunst für die 20 gebauten Kartenorte besteht aus 25 nicht begehbaren 3D-Fernkulissen; vier davon (`fjord_*`) gehören zum Rotwellen-Fjord westlich von Aschenzoll. Die vier Stufen der Seitenhöhle und die drei Stufen der Mühlenkrypta bekommen jeweils eigene Modelle. Zwei separat exportierbare Studien behandeln den König von Immergrün und den Sockel des Glutwächters. Der Gebietsschlüssel der Unity-Präsentation lässt beide Studien aus.
 
 ## Autorieren
 

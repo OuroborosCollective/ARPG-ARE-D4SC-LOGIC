@@ -87,7 +87,8 @@ namespace AreArpg.UnityClient
             _chapterScenery.Add(_regionalDetails);
             if (!_game.InJourney && (_game.IsVillage || _game.Progression.EntryAct == 3 ||
                 _game.Progression.EntryAct == 4 || _game.InForest || _game.InAschenzoll))
-                _conditionMap = BorderlandLandscape.Build(_regionalDetails, _conditionRegion, _game.RegionalMap);
+                _conditionMap = BorderlandLandscape.Build(_regionalDetails, _conditionRegion, _game.RegionalMap,
+                    _game.FjordMap != null ? _journeyMaps?.Borderland?.FjordLayout : null);
             float x = 5.2f, z = -15f;
             if (_game.InJourney)
             {
