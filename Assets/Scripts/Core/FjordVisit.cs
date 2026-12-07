@@ -15,9 +15,9 @@ namespace AreArpg.Core
     /// </summary>
     public sealed partial class BorderlandMaps
     {
-        public const ulong FjordHash = 0xAB9A36FB6A9605D6UL;
+        public const ulong FjordHash = 0xEF8F886F1C9BEC72UL;
         /// <summary>Resources-Name unter ARE/RegionalMaps.</summary>
-        public const string FjordAsset = "fjord.rotwellen.v1";
+        public const string FjordAsset = "fjord.rotwellen.v2";
         /// <summary>Westkante der Station: ab hier (x &lt; -14 m) entscheidet die Fjordkarte.</summary>
         public const long FjordEdgeXmm = -14000;
         /// <summary>Größte gespeicherte Koordinate im Fjord (die Karte reicht bis z 138 m).</summary>
@@ -28,29 +28,21 @@ namespace AreArpg.Core
         internal readonly bool RegionalScope;
         /// <summary>True only while a checkpoint with a valid fjord section is read; then act-10 positions may lie in the bake.</summary>
         internal readonly bool FjordSaveScope;
-        private readonly Zone[] _zones = Array.Empty<Zone>();
+        /// <summary>Teilräume und Gebäude aus den Ankern der Karte; null ohne Fjordkarte.</summary>
+        public readonly FjordLayout FjordLayout;
         private static readonly Func<long, long, bool> StationFloor = InStation;
-
-        private readonly struct Zone
-        {
-            public readonly FjordPlace Place;
-            public readonly long West, East, South, North;
-            public Zone(FjordPlace place, long west, long east, long south, long north)
-            { Place = place; West = west; East = east; South = south; North = north; }
-            public bool Covers(long x, long z) => x >= West && x <= East && z >= South && z <= North;
-        }
 
         public BorderlandMaps(ForgedWorldMap road, ForgedWorldMap mill, ForgedWorldMap fjord) : this(road, mill)
         {
             if (fjord == null) return;
             if (fjord.ContentHash != FjordHash) throw new ArgumentException("Act 10 requires the published Rotwellen fjord map.");
             Fjord = fjord;
-            _zones = ReadZones(fjord);
+            FjordLayout = FjordLayout.FromMap(fjord);
         }
 
         private BorderlandMaps(BorderlandMaps source, bool regional)
         {
-            Road = source.Road; Mill = source.Mill; Fjord = source.Fjord; _zones = source._zones;
+            Road = source.Road; Mill = source.Mill; Fjord = source.Fjord; FjordLayout = source.FjordLayout;
             RegionalScope = regional; FjordSaveScope = true;
         }
 
@@ -79,10 +71,7 @@ namespace AreArpg.Core
         public FjordPlace FjordPlaceAt(long x, long z)
         {
             if (Fjord == null || x >= FjordEdgeXmm) return FjordPlace.None;
-            // A threshold belongs to the space beyond it, above all the enclosed great hall.
-            for (int i = _zones.Length - 1; i >= 0; i--)
-                if (_zones[i].Covers(x, z)) return _zones[i].Place;
-            return FjordPlace.None;
+            return FjordLayout.PlaceAt(x, z);
         }
 
         public static long FjordHeightMm(ForgedWorldMap fjord, long x, long z) =>
@@ -100,20 +89,64 @@ namespace AreArpg.Core
                 default: return "Aschenzoll – Frachtplatz";
             }
         }
+    }
 
-        // Zone anchors carry "fjord-zone,place=<name>,rect=W:E:S:N" in millimetres; the bake is hash-pinned.
-        private static Zone[] ReadZones(ForgedWorldMap map)
+    /// <summary>Ein Rechteck der Fjordkarte in Millimetern: Parzelle (Teilraum) oder Gebäudegrundriss.</summary>
+    public sealed class FjordFootprint
+    {
+        public readonly string Id, Name;
+        public readonly FjordPlace Place;
+        public readonly long West, East, South, North, AnchorXmm, AnchorZmm;
+        internal FjordFootprint(string id, string name, FjordPlace place, long[] rect, long anchorX, long anchorZ)
         {
-            var zones = new List<Zone>();
+            Id = id; Name = name; Place = place; West = rect[0]; East = rect[1]; South = rect[2]; North = rect[3];
+            AnchorXmm = anchorX; AnchorZmm = anchorZ;
+        }
+        public bool Covers(long x, long z) => x >= West && x <= East && z >= South && z <= North;
+    }
+
+    /// <summary>
+    /// Teilräume und Gebäude des Fjords, gelesen aus den Ankern der hash-gebundenen Karte (Version 2):
+    /// "fjord-zone|fjord-building,place=…,name=…,rect=W:E:S:N". Präsentation und Werkzeuge lesen dieselben Daten.
+    /// </summary>
+    public sealed class FjordLayout
+    {
+        public IReadOnlyList<FjordFootprint> Zones { get; }
+        public IReadOnlyList<FjordFootprint> Buildings { get; }
+        private readonly FjordFootprint[] _zones;
+
+        private FjordLayout(FjordFootprint[] zones, FjordFootprint[] buildings)
+        {
+            _zones = zones;
+            Zones = Array.AsReadOnly(zones);
+            Buildings = Array.AsReadOnly(buildings);
+        }
+
+        /// <summary>A threshold belongs to the space beyond it (later parcel wins), above all the enclosed great hall.</summary>
+        public FjordPlace PlaceAt(long x, long z)
+        {
+            for (int i = _zones.Length - 1; i >= 0; i--)
+                if (_zones[i].Covers(x, z)) return _zones[i].Place;
+            return FjordPlace.None;
+        }
+
+        public static FjordLayout FromMap(ForgedWorldMap map)
+        {
+            if (map == null) throw new ArgumentNullException(nameof(map));
+            var zones = new List<FjordFootprint>();
+            var buildings = new List<FjordFootprint>();
             foreach (var poi in map.Pois)
             {
-                if (!poi.HasTag("fjord-zone")) continue;
+                bool zone = poi.HasTag("fjord-zone"), building = poi.HasTag("fjord-building");
+                if (!zone && !building) continue;
                 FjordPlace place = FjordPlace.None;
+                string name = null;
                 long[] rect = null;
                 foreach (string raw in poi.Tags.Split(','))
                 {
                     string tag = raw.Trim();
                     if (tag.StartsWith("place=", StringComparison.Ordinal)) place = ParsePlace(tag.Substring(6));
+                    else if (tag.StartsWith("name=", StringComparison.Ordinal)) name = tag.Substring(5);
                     else if (tag.StartsWith("rect=", StringComparison.Ordinal))
                     {
                         string[] f = tag.Substring(5).Split(':');
@@ -123,12 +156,13 @@ namespace AreArpg.Core
                             if (!long.TryParse(f[i], NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out rect[i])) { rect = null; break; }
                     }
                 }
-                if (place == FjordPlace.None || rect == null || rect[1] <= rect[0] || rect[3] <= rect[2])
-                    throw new ArgumentException("Malformed fjord zone anchor " + poi.Id);
-                zones.Add(new Zone(place, rect[0], rect[1], rect[2], rect[3]));
+                if (place == FjordPlace.None || string.IsNullOrEmpty(name) || rect == null || rect[1] <= rect[0] || rect[3] <= rect[2])
+                    throw new ArgumentException("Malformed fjord anchor " + poi.Id);
+                var footprint = new FjordFootprint(poi.Id, name, place, rect, poi.Xmm, poi.Zmm);
+                (zone ? zones : buildings).Add(footprint);
             }
-            if (zones.Count == 0) throw new ArgumentException("The fjord map carries no zone anchors.");
-            return zones.ToArray();
+            if (zones.Count == 0 || buildings.Count == 0) throw new ArgumentException("The fjord map lacks zone or building anchors.");
+            return new FjordLayout(zones.ToArray(), buildings.ToArray());
         }
 
         private static FjordPlace ParsePlace(string name)
@@ -156,7 +190,9 @@ namespace AreArpg.Core
             get
             {
                 if (EntryAct != 10 || !Woodland.Active) return false;
-                if (Woodland.SavedAct == 10 && Woodland.SavedX < BorderlandMaps.FjordEdgeXmm) return true;
+                // A restart keeps the last coordinates in the woodland record (only SavedAct is cleared), so the section
+                // stays until the player's next station tick overwrites them.
+                if (Woodland.SavedX < BorderlandMaps.FjordEdgeXmm) return true;
                 return Companion.HasJoined && Companion.Area == 10 &&
                     (Companion.Xmm < BorderlandMaps.FjordEdgeXmm || Companion.PreviousXmm < BorderlandMaps.FjordEdgeXmm);
             }

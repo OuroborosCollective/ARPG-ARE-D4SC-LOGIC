@@ -88,6 +88,18 @@ internal static class FjordWorldTests
             check(poi != null && borderland.CanStandAct10(poi.Xmm, poi.Zmm) && borderland.FjordPlaceAt(poi.Xmm, poi.Zmm) == anchor.Item2,
                 "fjord-route-anchor-" + anchor.Item1);
         }
+        // Version 2: every building carries name and footprint; its anchor stands reachable in front of it.
+        var layout = borderland.FjordLayout;
+        check(layout.Zones.Count == WFRotwellenFjordPlan.Parcels.Length && layout.Buildings.Count == WFRotwellenFjordPlan.Solids.Length &&
+            layout.Zones.Any(zone => zone.Name == "Rotwellenhafen" && zone.Place == FjordPlace.Village), "fjord-v2-zone-names");
+        var hall = layout.Buildings.FirstOrDefault(b => b.Name == "Halle der Roten");
+        check(hall != null && hall.Place == FjordPlace.Village && hall.West == -61000 && hall.East == -50000 && hall.South == 3000 && hall.North == 13000,
+            "fjord-v2-hall-of-the-reds-footprint");
+        foreach (var b in layout.Buildings)
+            check(borderland.CanStandAct10(b.AnchorXmm, b.AnchorZmm) && !b.Covers(b.AnchorXmm, b.AnchorZmm) &&
+                !borderland.CanStandAct10((b.West + b.East) / 2, (b.South + b.North) / 2), "fjord-v2-building-blocks-and-anchor-stands-" + b.Id);
+        check(layout.Buildings.Count(b => b.Place == FjordPlace.Village) == 4 && layout.Buildings.Count(b => b.Place == FjordPlace.Bailey) == 4 &&
+            layout.Buildings.Count(b => b.Place == FjordPlace.Hall) == 4, "fjord-v2-buildings-per-place");
         check(borderland.FjordPlaceAt(-42000, 15000) == FjordPlace.CastleRoad && borderland.FjordPlaceAt(-42000, 68000) == FjordPlace.Bailey &&
             borderland.FjordPlaceAt(-42000, 102000) == FjordPlace.Hall && borderland.FjordPlaceAt(-24000, -4000) == FjordPlace.Village &&
             borderland.FjordPlaceAt(-14000, -4000) == FjordPlace.None, "fjord-threshold-belongs-to-the-space-beyond");
@@ -157,5 +169,77 @@ internal static class FjordWorldTests
         }
         Walk(clone, 0, -18);
         check(clone.AtWoodlandPassage, "fjord-original-woodland-exit-reachable-after-return");
+
+        Respawn(check, maps, old);
+        Party(check, maps, withoutFjord);
+    }
+
+    // Owner 7.12.: death in the fjord or the cliff castle restarts at the Aschenzoll station (existing act-10 rule).
+    static void Respawn(Action<bool, string> check, JourneyMapCatalog maps, string station)
+    {
+        if (!CharacterProgression.TryLoad(station, maps, out var profile)) throw new InvalidDataException("station fixture");
+        var game = new ArenaSimulation(71, profile, BigInteger.One, LootCatalog.Version1, maps);
+        Walk(game, -10, -4); Walk(game, -42, -4); Walk(game, -42, 85); Walk(game, -42, 114);
+        var hurt = typeof(ArenaSimulation).GetMethod("ReceiveDamage", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+        for (int i = 0; i < 1000 && !game.GameOver; i++) { hurt.Invoke(game, new object[] { 1000 }); game.Step(); }
+        check(game.GameOver && game.FjordPlace == FjordPlace.Hall, "fjord-player-falls-in-knights-hall");
+        string fallen = game.Progression.SaveString();
+        check(fallen.Contains(CharacterProgression.FjordSectionName + "=") && CharacterProgression.TryLoad(fallen, maps, out _), "fjord-fallen-checkpoint-loads");
+        // Same calls as ArenaRuntime.Restart outside the journey.
+        game.RestartBorderlandPlayer(); game.Progression.Road.RestartPlayer(); game.Progression.Investigation.RestartPlayer();
+        game.Progression.Woodland.RestartPlayer(); game.PrepareVillagePlayerRestart();
+        string restart = game.Progression.SaveString();
+        bool reloaded = CharacterProgression.TryLoad(restart, maps, out var again);
+        check(reloaded && again.SaveString() == restart && !CharacterProgression.TryLoad(restart, out _), "fjord-restart-checkpoint-roundtrips-with-bake");
+        if (!reloaded) throw new InvalidDataException("restart checkpoint rejected");
+        var back = new ArenaSimulation(71, again, BigInteger.One, LootCatalog.Version1, maps);
+        check(back.InAschenzoll && !back.InFjord && back.FjordPlace == FjordPlace.None && back.PlayerXmm == 0 && back.PlayerZmm == -15000 &&
+            back.PlayerHealth == back.MaxPlayerHealth && !back.GameOver, "fjord-death-respawns-at-aschenzoll-station");
+        back.SetMoveInput(0, 0); back.Step();
+        restart = back.Progression.SaveString();
+        check(!restart.Contains(CharacterProgression.FjordSectionName + "=") && CharacterProgression.TryLoad(restart, maps, out _), "fjord-first-station-tick-drops-section");
+        check(CharacterProgression.TryLoad(restart, out _), "fjord-restart-at-station-needs-no-bake");
+    }
+
+    // The rescued hunter follows through real ticks into the hall; its position is checked against the bake.
+    static void Party(Action<bool, string> check, JourneyMapCatalog maps, JourneyMapCatalog withoutFjord)
+    {
+        var p = CompanionForgeTests.RescueFixture().Progression;
+        var rescue = new ArenaSimulation(73, p, 1, LootCatalog.Version1);
+        HunterEncounterTests.Move(rescue, HunterEncounter.HunterX, HunterEncounter.HunterZ);
+        if (!rescue.RecruitHunter().Accepted) throw new InvalidDataException("companion fixture recruit failed");
+        for (int i = p.HungerStage; i < 4; i++) p.DiscoverHungerClue();
+        p.ChooseHungerSupply(HungerChoice.Protect);
+        p.Investigation.Active = true; p.Investigation.Clues = 7; p.Investigation.Approach = SealApproach.Investigated; p.Investigation.TraceFound = true; p.Investigation.Reported = true;
+        p.Rattler.Active = true; p.Rattler.Creature.Health = 0; p.Rattler.Creature.LootGranted = true; p.Rattler.BrandExamined = true; p.Rattler.Reported = true;
+        p.Woodland.Accept(991); p.Woodland.Enter();
+        p.Woodland.ReachedAschenzoll = true; p.TravelHunger(10, false); p.Social.EnableForge();
+        p.AddWeaponUpgrade(2000); // Explicit station fixture as in JourneyPilotTests; everything below runs real ticks.
+        if (!CharacterProgression.TryLoad(p.SaveString(), maps, out var loaded)) throw new InvalidDataException("party station fixture");
+        var game = new ArenaSimulation(71, loaded, BigInteger.One, LootCatalog.Version1, maps);
+        var hunter = game.Progression.Companion;
+        check(game.CompanionPresent && hunter.Area == 10, "fjord-party-companion-at-station");
+        Walk(game, -10, -4); Walk(game, -42, -4); Walk(game, -42, 35); Walk(game, -42, 85); Walk(game, -42, 114);
+        for (int i = 0; i < 40; i++) { game.SetMoveInput(0, 0); game.Step(); }
+        check(game.CompanionPresent && hunter.Xmm < BorderlandMaps.FjordEdgeXmm && hunter.Zmm > 60000 &&
+            maps.Borderland.CanStandAct10(hunter.Xmm, hunter.Zmm), "fjord-party-companion-follows-into-hall");
+        string saved = game.Progression.SaveString();
+        check(CharacterProgression.TryLoad(saved, maps, out var restored) && restored.SaveString() == saved &&
+            restored.Companion.Xmm == hunter.Xmm && restored.Companion.Zmm == hunter.Zmm, "fjord-party-save-roundtrip");
+        check(!CharacterProgression.TryLoad(saved, withoutFjord, out _), "fjord-party-save-requires-bake");
+        var scope = maps.Borderland.ForFjordCheckpoint(false);
+        var token = restored.Companion.Token().Split(',');
+        check(CompanionState.TryRead(string.Join(",", token), restored, out _, scope) && !CompanionState.TryRead(string.Join(",", token), restored, out _),
+            "fjord-party-companion-position-needs-fjord-scope");
+        token[7] = token[9] = "-55000"; token[8] = token[10] = "8000";
+        check(!CompanionState.TryRead(string.Join(",", token), restored, out _, scope), "fjord-party-companion-inside-hall-of-the-reds-rejected");
+        var resumed = new ArenaSimulation(71, restored, BigInteger.One, LootCatalog.Version1, maps);
+        for (int tick = 0; tick < 20; tick++)
+        {
+            game.SetMoveInput(0, -10000); resumed.SetMoveInput(0, -10000); game.Step(); resumed.Step();
+        }
+        check(game.PlayerXmm == resumed.PlayerXmm && game.PlayerZmm == resumed.PlayerZmm &&
+            game.Progression.Companion.Xmm == resumed.Progression.Companion.Xmm && game.Progression.Companion.Zmm == resumed.Progression.Companion.Zmm,
+            "fjord-party-replay-after-restore");
     }
 }

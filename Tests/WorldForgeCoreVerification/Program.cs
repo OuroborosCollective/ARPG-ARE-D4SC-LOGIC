@@ -73,7 +73,7 @@ internal static class Program
             Check(first.SequenceEqual(File.ReadAllBytes(WFRotwellenFjordPlan.ResourceFolder + "/" + WFRotwellenFjordPlan.AssetName + ".bytes")),
                 "published fjord map is not the bake of the plan");
             var map = ForgedWorldMap.FromBytes(first);
-            Check(map.Pois.Count == WFRotwellenFjordPlan.Parcels.Length + 1 && map.FindPoi("fjord.hochsitz") != null, "zone anchors");
+            Check(map.Pois.Count == WFRotwellenFjordPlan.Parcels.Length + WFRotwellenFjordPlan.Solids.Length + 1 && map.FindPoi("fjord.hochsitz") != null, "zone anchors");
             Check(map.CanStand(-42000, 133000, 450) && !map.CanStand(-50000, 107000, 450) && !map.CanStand(-55000, 8000, 450), "floor, pillar, hall of the reds");
         });
         Run("plan-bake-rejects-off-grid-walls", () => {
