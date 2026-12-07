@@ -39,9 +39,9 @@ internal static class GeneratedWalkwayRevisionTests
         return seen;
     }
 
-    private static bool SameEncounters(JourneyGeometry a, JourneyGeometry b)
+    private static bool SameEncounters(JourneyGeometry a, JourneyGeometry b, int addedChests = 0)
     {
-        if (a.MonsterCount != b.MonsterCount || a.ChestCount != b.ChestCount || a.ReturnX != b.ReturnX || a.ReturnZ != b.ReturnZ || a.ForwardX != b.ForwardX || a.ForwardZ != b.ForwardZ) return false;
+        if (a.MonsterCount != b.MonsterCount || a.ChestCount + addedChests != b.ChestCount || a.ReturnX != b.ReturnX || a.ReturnZ != b.ReturnZ || a.ForwardX != b.ForwardX || a.ForwardZ != b.ForwardZ) return false;
         for (int i = 0; i < a.MonsterCount; i++) { var m = a.Monster(i); var n = b.Monster(i); if (m.Id != n.Id || m.Kind != n.Kind || m.Xmm != n.Xmm || m.Zmm != n.Zmm || m.MaxHealth != n.MaxHealth) return false; }
         for (int i = 0; i < a.ChestCount; i++) { a.Chest(i, out var ax, out var az); b.Chest(i, out var bx, out var bz); if (ax != bx || az != bz) return false; }
         return true;
@@ -56,6 +56,95 @@ internal static class GeneratedWalkwayRevisionTests
         Crypt(require);
         JourneySaves(require, maps);
         CryptSaves(require);
+        VaultChests(require, maps);
+    }
+
+    /// <summary>
+    /// Owner decision of 7 December 2026: the burial vault (crypt revision 3) and the cave side chamber (cave revision 2)
+    /// each hold a chest with a small amount of forge fragments: 4, 5 or 6 from the run seed, where every other chest
+    /// holds 12 (cave chests 12 per floor). Opened once through the existing chest bitmask, kept by the save.
+    /// </summary>
+    private static void VaultChests(Action<bool, string> require, JourneyMapCatalog maps)
+    {
+        bool cryptLayout = true, caveLayout = true; var cryptValues = new HashSet<int>(); var caveValues = new HashSet<int>();
+        for (ulong seed = 1; seed <= 200; seed++)
+            for (int depth = 1; depth <= 4; depth++)
+            {
+                var two = CryptDungeonLayout.Create(seed * 7919UL, depth, 2); var three = CryptDungeonLayout.Create(seed * 7919UL, depth, 3);
+                three.Chest(CryptDungeonLayout.VaultChestIndex, out var vx, out var vz);
+                three.GateOpen = false;
+                cryptLayout &= !two.HasChest(CryptDungeonLayout.VaultChestIndex) && (two.ChestMask | (1 << CryptDungeonLayout.VaultChestIndex)) == three.ChestMask &&
+                    three.HasChest(CryptDungeonLayout.VaultChestIndex) && three.InBurialVault(Cell(vx), Cell(vz)) && three.CanStand(vx, vz) && Reach(three, 0, -20000, Cell(vx), Cell(vz)) &&
+                    three.VaultChestBonus >= 4 && three.VaultChestBonus <= 6 && three.VaultChestBonus == CryptDungeonLayout.Create(seed * 7919UL, depth, 3).VaultChestBonus &&
+                    three.VaultChestLootId == 950 + depth;
+                cryptValues.Add(three.VaultChestBonus);
+                for (int count = 3; count <= 6 && depth <= count; count += 3)
+                {
+                    var one = new JourneyCaveLayout(seed, depth, count); var cave = new JourneyCaveLayout(seed, depth, count, 2);
+                    cave.Chest(JourneyCaveLayout.SideChamberChestIndex, out var cx, out var cz);
+                    caveLayout &= one.ChestCount == 2 && cave.ChestCount == 3 && cave.CanStand(cx, cz) && Reachable(cave, cave.ReturnX, cave.ReturnZ).Contains((cave.SideChamberCellX, JourneyCaveLayout.SideChamberCellZ)) &&
+                        cx == cave.Centre(cave.SideChamberCellX) && cz == cave.Centre(JourneyCaveLayout.SideChamberCellZ) &&
+                        cave.ChestBonus(2, depth) >= 4 && cave.ChestBonus(2, depth) <= 6 && cave.ChestBonus(0, depth) == 12 * depth && cave.ChestBonus(1, depth) == 12 * depth && one.ChestBonus(0, depth) == 12 * depth;
+                    caveValues.Add(cave.ChestBonus(2, depth));
+                }
+            }
+        require(cryptLayout, "vault-chest-only-in-revision-three-standable-reachable-small");
+        require(caveLayout, "side-chamber-chest-only-in-cave-revision-two-standable-reachable-small");
+        require(cryptValues.SetEquals(new[] { 4, 5, 6 }) && caveValues.SetEquals(new[] { 4, 5, 6 }), "vault-and-side-chamber-chests-hold-four-five-or-six");
+
+        // Crypt: open once, the fragments lie on the ground with their own id and amount, the save keeps both.
+        var w = CryptDungeonTests.Enter();
+        var map = w.Progression.Dungeon.Current.Layout; map.Chest(CryptDungeonLayout.VaultChestIndex, out var x, out var z);
+        require(!w.ActOnHunger(HungerAction.OpenVaultChest).Accepted, "vault-chest-needs-the-player-nearby");
+        CryptDungeonTests.WalkFight(w, x, z);
+        require(w.TryGetWorldStorySite(HungerAction.OpenVaultChest, out _, out _, out _), "vault-chest-is-a-world-site-when-near");
+        var opened = w.ActOnHunger(HungerAction.OpenVaultChest);
+        var drop = w.GroundLoot.Find(l => l.Id == map.VaultChestLootId);
+        require(opened.Accepted && drop != null && drop.WeaponBonus == map.VaultChestBonus && (w.Progression.Dungeon.Current.OpenChests & 4) == 4, "vault-chest-opens-with-its-small-amount");
+        require(!w.ActOnHunger(HungerAction.OpenVaultChest).Accepted && w.GroundLoot.Count(l => l.Id == map.VaultChestLootId) == 1, "vault-chest-opens-once");
+        string save = w.Progression.SaveString();
+        var back = CryptDungeonTests.Reload(w);
+        require(back.Progression.SaveString() == save && back.GroundLoot.Any(l => l.Id == map.VaultChestLootId && l.WeaponBonus == map.VaultChestBonus) &&
+                !back.ActOnHunger(HungerAction.OpenVaultChest).Accepted, "vault-chest-open-state-and-drop-survive-reload");
+        int bonusBefore = w.Progression.WeaponBonus;
+        require(w.TryCollectLoot() && w.Progression.WeaponBonus == bonusBefore + map.VaultChestBonus && !w.GroundLoot.Any(l => l.Id == map.VaultChestLootId), "vault-chest-fragments-raise-the-weapon-by-their-amount");
+        require(CryptDungeonTests.Reload(w).Progression.SaveString() == w.Progression.SaveString(), "vault-chest-collected-save-roundtrip");
+        string token = back.Progression.Dungeon.Token();
+        string Forge(string from, string to) => token.Replace(from, to);
+        string dropText = map.VaultChestLootId + "," + x + "," + z + "," + map.VaultChestBonus + ",-";
+        require(token.Contains(dropText) && !CryptDungeonState.TryRead(Forge(dropText, map.VaultChestLootId + "," + x + "," + z + ",12,-"), 6, out _) &&
+                !CryptDungeonState.TryRead(Forge(dropText, map.VaultChestLootId + "," + (x + 1000) + "," + z + "," + map.VaultChestBonus + ",-"), 6, out _),
+            "vault-chest-drop-with-wrong-amount-or-place-rejected");
+        require(!CryptDungeonState.TryRead("4" + token.Substring(1), 6, out _), "vault-chest-open-bit-rejected-on-a-revision-two-floor");
+        var fresh = CryptDungeonTests.Enter().Progression.Dungeon.Token();
+        var parts = fresh.Split(';'); var floors = parts[7].Split('^'); floors[0] = "8" + floors[0].Substring(floors[0].IndexOf('~')); parts[7] = string.Join("^", floors);
+        require(!CryptDungeonState.TryRead(string.Join(";", parts), 6, out _), "crypt-unknown-chest-bit-rejected");
+
+        // An old crypt save (revision 2) has no vault chest.
+        CharacterProgression.TryLoad(Fixture("walkways-main-b20b41c-crypt.txt"), out var oldCrypt);
+        var oldWorld = new ArenaSimulation(123, oldCrypt, 1, LootCatalog.Version1);
+        require(!oldWorld.Progression.Dungeon.Current.Layout.HasChest(CryptDungeonLayout.VaultChestIndex) && !oldWorld.ActOnHunger(HungerAction.OpenVaultChest).Accepted &&
+                oldWorld.Progression.SaveString() == Fixture("walkways-main-b20b41c-crypt.txt"), "vault-chest-absent-in-an-old-crypt-save");
+
+        // Journey cave: the side chamber chest of a new journey.
+        var j = JourneyPilotTests.Enter(maps);
+        var route = (JourneyRouteLayout)j.JourneyGeometry; JourneyPilotTests.Walk(j, route.CaveX, route.CaveZ); j = j.TryTraversePassage();
+        var sideCave = (JourneyCaveLayout)j.JourneyGeometry; sideCave.Chest(2, out var sx, out var sz);
+        require(j.InJourneyCave && sideCave.HasSideChamber && sideCave.ChestCount == 3, "side-chamber-chest-in-a-new-journey-cave");
+        JourneyPilotTests.Walk(j, sx, sz);
+        var caveOpen = j.ActOnHunger(HungerAction.OpenVaultChest);
+        var caveDrop = j.GroundLoot.Find(l => l.Id == 9002);
+        require(caveOpen.Accepted && caveDrop != null && caveDrop.WeaponBonus == sideCave.ChestBonus(2, 1) && caveDrop.WeaponBonus <= 6 && !j.ActOnHunger(HungerAction.OpenVaultChest).Accepted,
+            "side-chamber-chest-opens-once-with-its-small-amount");
+        string journeySave = j.Progression.SaveString();
+        require(CharacterProgression.TryLoad(journeySave, maps, out var jp) && jp.SaveString() == journeySave && (jp.Journey.Current.OpenChests & 4) == 4 &&
+                jp.Journey.Current.Loot.Any(l => l.Id == 9002 && l.WeaponBonus == caveDrop.WeaponBonus), "side-chamber-chest-survives-reload");
+        int journeyBonus = j.Progression.WeaponBonus;
+        require(j.TryCollectLoot() && j.Progression.WeaponBonus == journeyBonus + caveDrop.WeaponBonus, "side-chamber-fragments-raise-the-weapon-by-their-amount");
+
+        // An old journey (cave revision 1) has two cave chests and no third.
+        CharacterProgression.TryLoad(Fixture("walkways-main-b20b41c-journey.txt"), maps, out var oldJourney);
+        require(oldJourney.Journey.CaveFloor(1).Geometry.ChestCount == 2 && oldJourney.Journey.CaveFloor(1).Geometry.ChestBonus(1, 1) == 12, "side-chamber-chest-absent-in-an-old-journey");
     }
 
     private static void RouteAndCave(Action<bool, string> require, JourneyMapCatalog maps)
@@ -99,7 +188,7 @@ internal static class GeneratedWalkwayRevisionTests
                 for (int depth = 1; depth <= count; depth++)
                 {
                     var one = new JourneyCaveLayout(seed, depth, count); var two = new JourneyCaveLayout(seed, depth, count, JourneyCaveLayout.SideChamberRevision);
-                    sameCave &= SameEncounters(one, two) && !one.HasSideChamber && two.HasSideChamber;
+                    sameCave &= SameEncounters(one, two, 1) && !one.HasSideChamber && two.HasSideChamber;
                     int cx = two.SideChamberCellX, cz = JourneyCaveLayout.SideChamberCellZ;
                     var reach = Reachable(two, two.ReturnX, two.ReturnZ);
                     for (int x = cx - 1; x <= cx + 1; x++) for (int z = cz - 1; z <= cz + 1; z++) chamber &= two.IsFloor(x, z);
@@ -110,7 +199,7 @@ internal static class GeneratedWalkwayRevisionTests
                             caveSuperset &= two.IsFloor(x, z) == (one.IsFloor(x, z) || inChamber);
                         }
                 }
-        require(sameCave, "walkway-side-chamber-keeps-cave-encounters-and-chests");
+        require(sameCave, "walkway-side-chamber-keeps-cave-encounters-and-chests-and-adds-one-chest");
         require(caveSuperset, "walkway-side-chamber-adds-exactly-its-corridor-and-three-by-three-cells");
         require(chamber, "walkway-side-chamber-is-standable-and-reached-from-the-cave-entrance");
         require(Throws(() => new JourneyRouteLayout(maps.Primary, 1, 0)) && Throws(() => new JourneyRouteLayout(maps.Primary, 1, 3)) &&
@@ -150,7 +239,7 @@ internal static class GeneratedWalkwayRevisionTests
                 deterministic &= WalkwaySignatures.Crypt(three) == WalkwaySignatures.Crypt(CryptDungeonLayout.Create(seed * 7919UL, depth, 3));
                 sizes[Math.Min(3, three.BurialVaultWidth * three.BurialVaultLength / 2)]++; cells += three.BurialVaultWidth * three.BurialVaultLength;
                 // Revision 3 keeps every creature, chest, key, shrine and trap of revision 2.
-                sameDraws &= two.MonsterCount == three.MonsterCount && two.ChestMask == three.ChestMask && two.KeyXmm == three.KeyXmm && two.KeyZmm == three.KeyZmm &&
+                sameDraws &= two.MonsterCount == three.MonsterCount && two.ChestMask == (three.ChestMask & 3) && two.KeyXmm == three.KeyXmm && two.KeyZmm == three.KeyZmm &&
                     two.HasShrine == three.HasShrine && two.ShrineXmm == three.ShrineXmm && two.ShrineZmm == three.ShrineZmm && two.HasTrap == three.HasTrap &&
                     two.TrapCellX == three.TrapCellX && two.TrapCellZ == three.TrapCellZ &&
                     Enumerable.Range(0, two.MonsterCount).All(i => { var a = two.Monster(i); var b = three.Monster(i); return a.Id == b.Id && a.Kind == b.Kind && a.Role == b.Role && a.Xmm == b.Xmm && a.Zmm == b.Zmm && a.MaxHealth == b.MaxHealth; }) &&
@@ -174,7 +263,7 @@ internal static class GeneratedWalkwayRevisionTests
         Console.WriteLine("INFO walkway-vault-cells-per-floor six-or-more=" + sizes[3] + " four-or-five=" + sizes[2] + " two-or-three=" + sizes[1] + " one=" + sizes[0] + " mean=" + cells / 1200.0);
         require(vault, "walkway-revision-three-floors-have-a-burial-vault");
         require(deterministic, "walkway-burial-vault-is-deterministic");
-        require(sameDraws, "walkway-burial-vault-keeps-creatures-chests-key-shrine-and-trap");
+        require(sameDraws, "walkway-burial-vault-keeps-creatures-room-chests-key-shrine-and-trap");
         require(superset, "walkway-burial-vault-only-adds-floor");
         require(offHall && empty, "walkway-burial-vault-is-empty-and-off-the-hall-ring");
         require(reach, "walkway-burial-vault-is-reached-from-the-entrance-without-the-gate");

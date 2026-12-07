@@ -82,7 +82,7 @@ internal static class JourneyPilotTests
             check(!w.JourneyForwardOpen,"journey-forward-needs-real-cleared-floor-"+depth);
             ClearAndCollect(w);
             for(int chest=0;chest<w.JourneyGeometry.ChestCount;chest++)
-            {w.JourneyGeometry.Chest(chest,out var x,out var z);Walk(w,x,z);check(w.OpenJourneyChest(chest).Accepted&&w.GroundLoot.Single().WeaponBonus==12*depth&&w.TryCollectLoot(),"journey-depth-treasure-real-value-"+depth+"-"+chest);}
+            {w.JourneyGeometry.Chest(chest,out var x,out var z);Walk(w,x,z);check(w.OpenJourneyChest(chest).Accepted&&w.GroundLoot.Single().WeaponBonus==(chest<2?12*depth:w.JourneyGeometry.ChestBonus(chest,depth))&&(chest<2||w.GroundLoot.Single().WeaponBonus<=6)&&w.TryCollectLoot(),"journey-depth-treasure-real-value-"+depth+"-"+chest);}
             var reloaded=Reload(w,maps);
             check(reloaded.Progression.Regions.CurrentRegion(reloaded.Progression.EntryAct) == node &&
                 reloaded.Progression.Regions.IsCleared(node),

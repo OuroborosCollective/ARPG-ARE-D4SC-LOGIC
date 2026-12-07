@@ -10,9 +10,11 @@ namespace AreArpg.Core
         private readonly bool[,] _cells=new bool[13,13];
         private readonly List<(int x,int z)> _rooms=new List<(int,int)>();
         private readonly MonsterState[] _spawns;
-        private readonly (long x,long z)[] _chests=new (long,long)[2];
+        private readonly (long x,long z)[] _chests=new (long,long)[ChestSlots];
         public int Depth { get; }
-        public int ChestMask { get; }
+        /// <summary>Chest places: 0 and 1 in rooms; 2 the chest of the burial vault (layout revision 3 only).</summary>
+        public const int ChestSlots = 3, VaultChestIndex = 2;
+        public int ChestMask { get; private set; }
         public int MonsterCount { get { return _spawns.Length; } }
         public int RoomCount { get { return _rooms.Count; } }
         public void Room(int index,out long x,out long z) { x=_rooms[index].x*CellMm; z=_rooms[index].z*CellMm; }
@@ -122,7 +124,7 @@ namespace AreArpg.Core
         private static readonly int[] StepX={1,-1,0,0}, StepZ={0,0,1,-1};
         private static bool OnGate(long x,long z) { return x>=-26000 && x<26000 && z>=-26000 && z<26000 && CellOf(x)==GateCellX && CellOf(z)==GateCellZ; }
         private static int CellOf(long v) { return (int)((v+26000)/CellMm)-6; }
-        public bool HasChest(int index) { return index>=0 && index<2 && (ChestMask&(1<<index))!=0; }
+        public bool HasChest(int index) { return index>=0 && index<ChestSlots && (ChestMask&(1<<index))!=0; }
         public void Chest(int index,out long x,out long z) { x=_chests[index].x; z=_chests[index].z; }
         public MonsterState Monster(int index)
         {

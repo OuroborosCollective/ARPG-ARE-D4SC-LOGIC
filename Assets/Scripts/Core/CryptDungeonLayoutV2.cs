@@ -32,6 +32,15 @@ namespace AreArpg.Core
         /// <summary>A cell of the vault to stand in: its centre cell (south-west of the centre for an even extent).</summary>
         public int BurialVaultCellX { get { return BurialVaultMinCellX + (BurialVaultWidth - 1) / 2; } }
         public int BurialVaultCellZ { get { return BurialVaultMinCellZ + (BurialVaultLength - 1) / 2; } }
+        /// <summary>
+        /// Forge fragments in the vault chest (owner decision of 7 December 2026: a small amount). Every other chest of the
+        /// crypt, the forest and the journey route holds 12, a journey cave chest 12 per floor; the vault chest holds a third
+        /// to a half of the smallest of them: 4, 5 or 6, drawn from the run seed and the floor on a stream of its own.
+        /// </summary>
+        public int VaultChestBonus { get; private set; }
+        public const int VaultChestMinimumBonus = 4, VaultChestBonusSpan = 3;
+        /// <summary>Ground-loot id of the vault chest's fragments; the room chests use 900 + 2 x floor + index.</summary>
+        public int VaultChestLootId { get { return 950 + Depth; } }
         public bool InBurialVault(int x, int z)
         {
             return HasBurialVault && x >= BurialVaultMinCellX && x < BurialVaultMinCellX + BurialVaultWidth &&
@@ -56,6 +65,7 @@ namespace AreArpg.Core
         private int _trapPhase;
         private DungeonRoomKind[] _roomKinds = new DungeonRoomKind[0];
         private int _keyRoomIndex = -1;
+        private ulong _vaultSeed;
 
         /// <summary>Pick up the key, use the shrine: the player has to come this close.</summary>
         public const long TouchRadiusMm = 1200L;
@@ -80,7 +90,7 @@ namespace AreArpg.Core
             if (revision != RoomNetworkRevision && revision != BurialVaultRevision) throw new ArgumentOutOfRangeException(nameof(revision));
             if (depth < 1 || depth > 4) throw new ArgumentOutOfRangeException(nameof(depth));
             var layout = new CryptDungeonLayout(seed, depth, DungeonBuilderV2.BuildCompact(seed, depth));
-            if (revision == BurialVaultRevision) layout.AddBurialVault();
+            if (revision == BurialVaultRevision) { layout._vaultSeed = seed; layout.AddBurialVault(); }
             return layout;
         }
 
@@ -238,6 +248,10 @@ namespace AreArpg.Core
                         }
             // Should no empty cell off the ring border the network, the floor stays that of revision 2: a new run never fails.
             Revision = BurialVaultRevision;
+            if (!HasBurialVault) return;
+            _chests[VaultChestIndex] = (BurialVaultCellX * (long)CellMm, BurialVaultCellZ * (long)CellMm);
+            ChestMask |= 1 << VaultChestIndex;
+            VaultChestBonus = VaultChestMinimumBonus + (int)(new DeterministicRng(_vaultSeed ^ ((ulong)Depth * 0x9E3779B97F4A7C15UL) ^ 0x56415554UL).Next64() % VaultChestBonusSpan);
         }
 
         /// <summary>True if the block lies in the grid with empty cells off the hall ring; with <paramref name="apart"/> its

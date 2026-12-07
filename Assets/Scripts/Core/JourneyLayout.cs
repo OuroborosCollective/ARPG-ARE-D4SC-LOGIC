@@ -54,6 +54,8 @@ namespace AreArpg.Core
         protected JourneyGeometry(int size,int cellMm,long origin){Size=size;CellMm=cellMm;OriginMm=origin;Cells=new bool[size,size];}
         public bool IsFloor(int x,int z)=>x>=0&&z>=0&&x<Size&&z<Size&&Cells[x,z];
         public long Centre(int cell)=>OriginMm+(long)cell*CellMm;
+        /// <summary>Forge points in a chest: 12 per floor (the route counts as floor 1) unless a layout says otherwise.</summary>
+        public virtual int ChestBonus(int index,int depth)=>12*Math.Max(1,depth);
         public virtual bool CanStand(long x,long z)
         {
             if (!WithinLimit(x) || !WithinLimit(z)) return false;
@@ -204,6 +206,14 @@ namespace AreArpg.Core
         /// <summary>Centre cell of the side chamber (revision 2); its 3 x 3 cells are floor.</summary>
         public int SideChamberCellX => Depth%2==0?2:10;
         public const int SideChamberCellZ = 3;
+        /// <summary>
+        /// Revision 2: the side chamber holds a third chest (owner decision of 7 December 2026: a small amount). The other
+        /// cave chests hold 12 per floor and every other chest of the game 12; this one holds 4, 5 or 6, drawn from the cave
+        /// run seed and the floor on a stream of its own, so floor depth does not raise it.
+        /// </summary>
+        public const int SideChamberChestIndex = 2, SideChamberChestMinimumBonus = 4, SideChamberChestBonusSpan = 3;
+        public int SideChamberChestBonus { get; }
+        public override int ChestBonus(int index,int depth)=>HasSideChamber&&index==SideChamberChestIndex?SideChamberChestBonus:base.ChestBonus(index,depth);
         public JourneyCaveLayout(ulong seed,int depth,int floorCount,int revision=FirstRevision):base(13,4000,-24000)
         {
             if(floorCount<3||floorCount>6||depth<1||depth>floorCount)throw new ArgumentOutOfRangeException(nameof(floorCount));
@@ -225,6 +235,11 @@ namespace AreArpg.Core
                 for(int x=side-1;x<=side+1;x++)for(int z=SideChamberCellZ-1;z<=SideChamberCellZ+1;z++)Cells[x,z]=true;
             }
             Chests.Add((Centre(rooms[2].x)+1000,Centre(rooms[2].z)));Chests.Add((Centre(rooms[3].x)+1000,Centre(rooms[3].z)));
+            if(HasSideChamber)
+            {
+                Chests.Add((Centre(SideChamberCellX),Centre(SideChamberCellZ)));
+                SideChamberChestBonus=SideChamberChestMinimumBonus+(int)(new DeterministicRng(seed^((ulong)depth*0xD1B54A32D192ED03UL)^0x5349444543UL).Next64()%SideChamberChestBonusSpan);
+            }
         }
         private void Join((int x,int z)a,(int x,int z)b,DeterministicRng rng)
         {

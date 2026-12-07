@@ -8,7 +8,7 @@ namespace AreArpg.Core
         private void RememberStoryAction(HungerAction action)
         {
             var forge=Progression.Social.Forge;if(forge==null||action==HungerAction.ToggleSneak||action==HungerAction.BeginDungeonRun||
-                action==HungerAction.OpenWestChest||action==HungerAction.OpenEastChest||action>=HungerAction.ForestChest0&&action<=HungerAction.ForestChest3)return;
+                action==HungerAction.OpenWestChest||action==HungerAction.OpenEastChest||action==HungerAction.OpenVaultChest||action>=HungerAction.ForestChest0&&action<=HungerAction.ForestChest3)return;
             string contact=null;
             if(action==HungerAction.HearIlyan||action==HungerAction.Protect||action==HungerAction.ReportCrypt||action==HungerAction.ReportRoyalBrand||action==HungerAction.AcceptTransportLead||action==HungerAction.ReportFreightEvidence)contact="ilyan";
             if(action==HungerAction.Reveal||action==HungerAction.Replace||action==HungerAction.ReportCubs||action==HungerAction.OrganizeCubProtection||action==HungerAction.CraftPeltArmor)contact="mara";

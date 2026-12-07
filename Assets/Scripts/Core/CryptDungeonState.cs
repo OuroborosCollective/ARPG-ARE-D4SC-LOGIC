@@ -109,7 +109,7 @@ namespace AreArpg.Core
             for(int d=1;d<=r.FloorCount;d++)
             {
                 var f=floors[d-1].Split('~'); var floor=r.Floor(d);
-                if(f.Length!=(revision>=2?4:3) || !Number(f[0],0,3,out var chests) || (chests & ~floor.Layout.ChestMask)!=0) return false;
+                if(f.Length!=(revision>=2?4:3) || !Number(f[0],0,(1<<CryptDungeonLayout.ChestSlots)-1,out var chests) || (chests & ~floor.Layout.ChestMask)!=0) return false;
                 floor.OpenChests=(int)chests;
                 if(revision>=2)
                 {
@@ -164,8 +164,10 @@ namespace AreArpg.Core
                     }
                     else
                     {
-                        int chest=(int)id-(900+d*2);
-                        if(chest<0 || chest>1 || (chests & (1<<chest))==0 || bonus!=12 || v.Length!=5 || v[4]!="-") return false;
+                        // Room chests 900 + 2 x floor + index hold 12; the burial vault chest (revision 3) its own small amount.
+                        bool vault=floor.Layout.HasChest(CryptDungeonLayout.VaultChestIndex) && id==floor.Layout.VaultChestLootId;
+                        int chest=vault?CryptDungeonLayout.VaultChestIndex:(int)id-(900+d*2);
+                        if(chest<0 || chest>(vault?CryptDungeonLayout.VaultChestIndex:1) || (chests & (1<<chest))==0 || bonus!=(vault?floor.Layout.VaultChestBonus:12) || v.Length!=5 || v[4]!="-") return false;
                         floor.Layout.Chest(chest,out var cx,out var cz); if(x!=cx || z!=cz) return false;
                     }
                     floor.Loot.Add(new LootState {Id=(int)id,Xmm=x,Zmm=z,WeaponBonus=(int)bonus,Item=item});

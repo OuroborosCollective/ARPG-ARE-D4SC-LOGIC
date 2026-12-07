@@ -89,7 +89,7 @@ namespace AreArpg.Core
             var f=Progression.Journey.Current;int bit=1<<index;
             JourneyGeometry.Chest(index,out var x,out var z);
             if((f.OpenChests&bit)!=0||!Near(x,z,NpcInteractionRadiusMm)||!CombatSight(PlayerXmm,PlayerZmm,x,z))return r;
-            f.OpenChests|=bit;int value=12*(InJourneyCave?Progression.Journey.Depth:1);
+            f.OpenChests|=bit;int value=JourneyGeometry.ChestBonus(index,InJourneyCave?Progression.Journey.Depth:1);
             GroundLoot.Add(new LootState{Id=9000+index,Xmm=x,Zmm=z,WeaponBonus=value});SaveJourneyPlayer();
             r.Accepted=true;r.Text="Die Truhe enthält "+value+" Schmiedepunkte. Hebe die Beute auf.";return r;
         }

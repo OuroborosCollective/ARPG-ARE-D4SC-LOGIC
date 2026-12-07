@@ -67,7 +67,7 @@ namespace AreArpg.Core
                 else
                 {
                     int chest=id-9000;
-                    if(chest<0||chest>=Geometry.ChestCount||(OpenChests&(1<<chest))==0||v.Length!=5||v[4]!="-"||n[3]!=12*Math.Max(1,depth))return false;
+                    if(chest<0||chest>=Geometry.ChestCount||(OpenChests&(1<<chest))==0||v.Length!=5||v[4]!="-"||n[3]!=Geometry.ChestBonus(chest,depth))return false;
                     Geometry.Chest(chest,out var x,out var z);if(n[1]!=x||n[2]!=z)return false;
                 }
                 Loot.Add(new LootState{Id=id,Xmm=(long)n[1],Zmm=(long)n[2],WeaponBonus=(int)n[3],Item=item});
