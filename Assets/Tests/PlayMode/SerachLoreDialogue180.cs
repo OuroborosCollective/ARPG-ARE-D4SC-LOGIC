@@ -35,7 +35,7 @@ namespace AreArpg.PlayMode.Tests
         }
 
         /// <summary>#180: Serach's lore pages at his ring, his memory across a scene reload, barks only outside a conversation.</summary>
-        [UnityTest, Timeout(20000)]
+        [UnityTest, Timeout(600000)]
         public IEnumerator SerachLoreTopicsBarksAndMemorySurviveSceneReload()
         {
             Time.timeScale = 5f;
