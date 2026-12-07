@@ -22,6 +22,7 @@ namespace AreArpg.UnityClient
             public SupplyDrop Supply;
             public SerachLine SerachLine;
             public SerachQuestLine SerachQuestLine;
+            public SerachLoreLine SerachLoreLine;
         }
 
         private readonly List<WorldTarget> _worldTargets = new List<WorldTarget>();
@@ -318,6 +319,7 @@ namespace AreArpg.UnityClient
         {
             if (target.Kind == WorldTargetKind.Serach)
             {
+                if (target.SerachLoreLine != SerachLoreLine.None) return SerachLoreLineText(target.SerachLoreLine);
                 switch (target.SerachQuestLine)
                 {
                     case SerachQuestLine.Intro: return SerachQuestText("offer.intro");
@@ -371,7 +373,9 @@ namespace AreArpg.UnityClient
             var target = _worldConversation;
             if (target.Kind == WorldTargetKind.Serach)
             {
-                if (target.SerachQuestLine == SerachQuestLine.Intro)
+                if (target.SerachLoreLine != SerachLoreLine.None)
+                    AddSerachLoreAnswers(target);
+                else if (target.SerachQuestLine == SerachQuestLine.Intro)
                     AddSerachQuestAnswer(target, "answer.missing", SerachQuestAnswer.AskMissing);
                 else if (target.SerachQuestLine == SerachQuestLine.Request || target.SerachQuestLine == SerachQuestLine.Explanation)
                 {
@@ -393,6 +397,7 @@ namespace AreArpg.UnityClient
                         else if (_game.Progression.SerachQuestStatus == "declined")
                             AddSerachQuestAnswer(target, "answer.accept", SerachQuestAnswer.Accept);
                     }
+                    AddSerachLoreHub(target);
                 }
                 else if (target.SerachQuestLine == SerachQuestLine.None && target.SerachLine == SerachLine.Flame)
                     AddSerachAnswer(target, "Ich trage kein Feuer.", SerachAnswer.Deny);

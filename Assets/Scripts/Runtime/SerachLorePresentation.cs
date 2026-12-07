@@ -1,0 +1,99 @@
+using AreArpg.Core;
+using UnityEngine;
+
+namespace AreArpg.UnityClient
+{
+    /// <summary>
+    /// Serach's lore (owner template ASCHENWACHT chapters 8 and 9) at his existing conversation ring and his ambient lines
+    /// (chapter 11) as a short overlay. The Core decides which page, answer and bark exists; this only shows the published
+    /// Fadenwerk text. A bark never opens, pauses or interrupts anything.
+    /// </summary>
+    public sealed partial class ArenaRuntime
+    {
+        private string _serachBark;
+        private float _serachBarkSeconds;
+        private ArenaSimulation _serachBarkWorld;
+
+        /// <summary>The published line; paragraphs of one speech are shown on one page.</summary>
+        private string SerachLoreText(string key)
+        {
+            string text = AuthoredHunger?.SerachLoreTextFor(key);
+            return text?.Replace("\n\n", " ");
+        }
+
+        private string SerachLoreLineText(SerachLoreLine line) =>
+            SerachLoreText(AuthoredSerachLoreBinding.LineKey(line)) ?? CourtLore.SerachGreeting;
+
+        /// <summary>The dialogue currently on screen, for the shared priority rule.</summary>
+        private DialogueKind ActiveDialogueKind()
+        {
+            var conversation = _worldConversation;
+            if (conversation == null) return DialogueKind.None;
+            return conversation.Kind == WorldTargetKind.Serach && conversation.SerachQuestLine != SerachQuestLine.None ?
+                DialogueKind.Quest : DialogueKind.Conversation;
+        }
+
+        /// <summary>The greeting page offers the topics once Serach knows the wanderer and the texts are published.</summary>
+        private void AddSerachLoreHub(WorldTarget target) => AddSerachLoreAnswer(target, SerachLoreAnswer.OpenTopics, _game.SerachLoreContext);
+
+        private void AddSerachLoreAnswers(WorldTarget target)
+        {
+            var context = _game.SerachLoreContext;
+            foreach (SerachLoreAnswer answer in System.Enum.GetValues(typeof(SerachLoreAnswer)))
+                if (answer != SerachLoreAnswer.OpenTopics) AddSerachLoreAnswer(target, answer, context);
+        }
+
+        private void AddSerachLoreAnswer(WorldTarget target, SerachLoreAnswer answer, SerachLoreContext context)
+        {
+            if (!SerachLore.Offers(context, target.SerachLoreLine, answer)) return;
+            string label = SerachLoreText(AuthoredSerachLoreBinding.AnswerKey(answer));
+            if (string.IsNullOrEmpty(label) || string.IsNullOrEmpty(SerachLoreText(AuthoredSerachLoreBinding.LineKey(SerachLore.Reply(answer))))) return;
+            System.Action execute = () =>
+            {
+                int remembered = _game.Progression.Social.Forge?.Archive.Events.Count ?? 0;
+                if (_game.TryAnswerSerachLore(target.SerachLoreLine, answer, out var reply))
+                {
+                    target.SerachLoreLine = reply;
+                    if ((_game.Progression.Social.Forge?.Archive.Events.Count ?? 0) != remembered) SaveCharacter();
+                }
+                else _worldConversation = null;
+            };
+            // Answered on the next fixed tick like the quest choices: a first topic leaves a memory with Serach.
+            _serachQuestMutations.Add(execute);
+            _worldAnswers.Add((label, execute));
+        }
+
+        /// <summary>After each tick: the Core decides whether Serach speaks an ambient line now.</summary>
+        private void PollSerachBark()
+        {
+            if (!_game.InCourt) return;
+            int bark = _game.SerachBark(ActiveDialogueKind());
+            if (bark < 0) return;
+            string text = SerachLoreText(AuthoredSerachLoreBinding.BarkKey(bark));
+            if (string.IsNullOrEmpty(text)) return;
+            _serachBark = text;
+            _serachBarkWorld = _game;
+            _serachBarkSeconds = Mathf.Max(4f, text.Length / 12f);
+        }
+
+        /// <summary>A bark ends with its time, a conversation, another world or death.</summary>
+        private void UpdateSerachBark()
+        {
+            if (_serachBark == null) return;
+            _serachBarkSeconds -= Time.unscaledDeltaTime;
+            if (_serachBarkSeconds <= 0f || _worldConversation != null || _serachBarkWorld != _game || _game.GameOver || !_game.InCourt)
+            {
+                _serachBark = null;
+                _serachBarkWorld = null;
+            }
+        }
+
+        private void DrawSerachBark(ArenaHudLayout layout)
+        {
+            if (_serachBark == null || _worldConversation != null || _atmosphere != null && _atmosphere.Subtitle.Length > 0) return;
+            var rect = SpeechSubtitleRect(layout, _hungerJournalOpen, _game.Progression.UnspentMasteryPoints > 0);
+            var style = new GUIStyle(GUI.skin.box) { fontSize = 16, wordWrap = true, alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Italic };
+            GUI.Box(rect, CourtLore.SerachName + ": „" + _serachBark + "“", style);
+        }
+    }
+}

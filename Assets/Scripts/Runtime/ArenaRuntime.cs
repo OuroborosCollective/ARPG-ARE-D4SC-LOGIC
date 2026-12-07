@@ -1608,6 +1608,7 @@ namespace AreArpg.UnityClient
                 long stepStart = BeginStepTiming();
                 _game.Step();
                 EndStepTiming(stepStart);
+                PollSerachBark();
                 if (_game.CombatV2) PresentCombatTick(oldHealth, potionsBefore, blockedBefore, guardBefore);
                 _atmosphere.ObserveTick(_game, oldX, oldZ, oldHealth);
                 SaveWeaponLevelUps(); // a shield trains on incoming attacks inside the step
@@ -1630,6 +1631,7 @@ namespace AreArpg.UnityClient
             UpdatePresentation(Mathf.Clamp01(_accumulator / TickSeconds));
             RefreshWorldTargets(CurrentHudLayout());
             UpdateWorldCamera();
+            UpdateSerachBark();
             UpdateHud();
             UpdateMenu();
         }
@@ -1833,6 +1835,7 @@ namespace AreArpg.UnityClient
                 DrawVillageDoorHint(layout);
                 DrawWorldTargets();
                 DrawSpeechSubtitle(layout);
+                DrawSerachBark(layout);
             }
             finally
             {

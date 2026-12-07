@@ -64,6 +64,7 @@
     <Compile Include="../../Assets/Scripts/Core/CourtLore.cs" Link="CourtLore.cs" />
     <Compile Include="../../Assets/Scripts/Core/KilnLayout.cs" Link="KilnLayout.cs" />
     <Compile Include="../../Assets/Scripts/Core/KilnYard.cs" Link="KilnYard.cs" />
+    <Compile Include="../../Assets/Scripts/Core/SerachLore.cs" Link="SerachLore.cs" />
     <Compile Include="../../Assets/Scripts/Core/Aschbeter.cs" Link="Aschbeter.cs" />
     <Compile Include="../../Assets/Scripts/Core/AschenwachtGear.cs" Link="AschenwachtGear.cs" />
     <Compile Include="../../Assets/Scripts/Core/NachtvesperSet.cs" Link="NachtvesperSet.cs" />

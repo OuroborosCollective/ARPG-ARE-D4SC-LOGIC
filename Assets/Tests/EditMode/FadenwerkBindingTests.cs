@@ -12,6 +12,60 @@ namespace AreArpg.EditMode.Tests
         const string DbPath="Assets/FadenwerkData/AshenCryptDatabase.asset";
         [Test] public void PublishedTextIsBuildIncludedAndIntact()
         {var p=Resources.Load<AshenFadenwerkText>(AshenFadenwerkText.ResourceName);Assert.IsNotNull(p);Assert.IsTrue(p.Valid);}
+        /// <summary>#180: Serach's lore and barks have their own binding and hash, match the authoring and reveal no origin.</summary>
+        [Test] public void SerachLoreTextsMatchAuthoringAndRejectTampering()
+        {
+            var editor = Type.GetType("AshenFadenwerkEditor, Assembly-CSharp-Editor", true);
+            var db = AssetDatabase.LoadAssetAtPath<ScriptableObject>(DbPath);
+            var published = Resources.Load<AshenFadenwerkText>(AshenFadenwerkText.ResourceName);
+            var compiled = (AshenFadenwerkText)editor.GetMethod("Compile").Invoke(null, new object[] { db });
+            try
+            {
+                Assert.IsTrue(compiled.SerachLoreValid && published.SerachLoreValid && published.Valid && published.SerachValid);
+                CollectionAssert.AreEqual(AreArpg.Core.AuthoredSerachLoreBinding.PublishedKeys(), published.serachLoreKeys);
+                CollectionAssert.AreEqual(compiled.serachLoreKeys, published.serachLoreKeys);
+                CollectionAssert.AreEqual(compiled.serachLoreTexts, published.serachLoreTexts);
+                Assert.AreEqual(compiled.serachLoreSourceHash, published.serachLoreSourceHash);
+                Assert.AreEqual("Was weißt du über mich?", published.SerachLoreTextFor("warning.ask"));
+                Assert.AreEqual("Weil er den letzten Befehl noch trägt.\n\nNicht im Herzen. Im Metall.", published.SerachLoreTextFor("guard.line"));
+                Assert.AreEqual("Dein Schatten ist heute zu spät.", published.SerachLoreTextFor("bark.10"));
+                Assert.IsNull(published.SerachLoreTextFor("offer.intro"), "The lantern quest keeps its own texts");
+                Assert.IsNull(published.SerachTextFor("warning.ask"));
+                foreach (string text in published.serachLoreTexts)
+                    Assert.IsFalse(System.Text.RegularExpressions.Regex.IsMatch(text, @"\bKönig\b|Immergrün|Ehemann|Gemahl"), text);
+                compiled.serachLoreTexts[3] += "!";
+                Assert.IsFalse(compiled.SerachLoreValid);
+                Assert.IsFalse(compiled.Valid);
+                Assert.IsNull(compiled.SerachLoreTextFor("warning.line"));
+            }
+            finally { UnityEngine.Object.DestroyImmediate(compiled); }
+        }
+        /// <summary>A bark that gains a game effect or loses a line is refused at publication.</summary>
+        [Test] public void SerachLorePublicationRejectsEffectsAndMissingLines()
+        {
+            var editor = Type.GetType("AshenFadenwerkEditor, Assembly-CSharp-Editor", true);
+            foreach (bool effect in new[] { true, false })
+            {
+                var db = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<ScriptableObject>(DbPath));
+                try
+                {
+                    object barks = null;
+                    foreach (object dialogue in (System.Collections.IList)db.GetType().GetField("dialogues").GetValue(db))
+                        if ((string)dialogue.GetType().GetField("id").GetValue(dialogue) == AreArpg.Core.AuthoredSerachLoreBinding.BarksDialogueId) barks = dialogue;
+                    Assert.IsNotNull(barks);
+                    var nodes = (System.Collections.IList)barks.GetType().GetField("nodes").GetValue(barks);
+                    if (effect)
+                    {
+                        var choice = ((System.Collections.IList)nodes[4].GetType().GetField("choices").GetValue(nodes[4]))[0];
+                        choice.GetType().GetField("action").SetValue(choice, "giveKit");
+                    }
+                    else nodes.RemoveAt(9);
+                    var error = Assert.Throws<TargetInvocationException>(() => editor.GetMethod("Compile").Invoke(null, new object[] { db }));
+                    StringAssert.Contains(effect ? "keine eigene Spielwirkung" : "unvollständig", error.InnerException.Message);
+                }
+                finally { UnityEngine.Object.DestroyImmediate(db); }
+            }
+        }
         [Test] public void ValidDraftCompilesToPublishedHash()
         {
             var type=Type.GetType("AshenFadenwerkEditor, Assembly-CSharp-Editor",true);
