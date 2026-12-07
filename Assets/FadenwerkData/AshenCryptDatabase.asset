@@ -412,6 +412,344 @@ MonoBehaviour:
         requiresFlag:
         conditionQuestId:
         conditionState:
+  - id: ashen.serach.lore
+    title: "Serach / Der unbekannte Held und die Glockenwacht"
+    startNodeId: topics.ask
+    nodes:
+    - id: topics.ask
+      speaker:
+      text: "Ich habe Fragen."
+      choices:
+      - text: Weiter
+        nextNodeId:
+        action: end
+        actionParam:
+        requiresFlag:
+        conditionQuestId:
+        conditionState:
+    - id: topics.line
+      speaker:
+      text: "Eine Flamme zeigt den Weg. Sie entscheidet nicht, wohin du gehst."
+      choices:
+      - text: Weiter
+        nextNodeId:
+        action: end
+        actionParam:
+        requiresFlag:
+        conditionQuestId:
+        conditionState:
+    - id: warning.ask
+      speaker:
+      text: "Was wei\u00dft du \u00fcber mich?"
+      choices:
+      - text: Weiter
+        nextNodeId:
+        action: end
+        actionParam:
+        requiresFlag:
+        conditionQuestId:
+        conditionState:
+    - id: warning.line
+      speaker:
+      text: "Wenig genug, um dich nicht zu f\u00fcrchten.\n\nMehr als genug, um dich nicht allein zu lassen."
+      choices:
+      - text: Weiter
+        nextNodeId:
+        action: end
+        actionParam:
+        requiresFlag:
+        conditionQuestId:
+        conditionState:
+    - id: warning.memory.ask
+      speaker:
+      text: "Ich erinnere mich an nichts."
+      choices:
+      - text: Weiter
+        nextNodeId:
+        action: end
+        actionParam:
+        requiresFlag:
+        conditionQuestId:
+        conditionState:
+    - id: warning.memory.line
+      speaker:
+      text: "Erinnerung ist kein Beweis f\u00fcr Unschuld.\n\nAuch die Asche erinnert sich nicht an den Brand.\n\nSie zeigt nur, dass etwas gebrannt hat."
+      choices:
+      - text: Weiter
+        nextNodeId:
+        action: end
+        actionParam:
+        requiresFlag:
+        conditionQuestId:
+        conditionState:
+    - id: past.ask
+      speaker:
+      text: "War ich schon einmal hier?"
+      choices:
+      - text: Weiter
+        nextNodeId:
+        action: end
+        actionParam:
+        requiresFlag:
+        conditionQuestId:
+        conditionState:
+    - id: past.line
+      speaker:
+      text: "Deine Schritte kennen den Hof.\n\nDeine H\u00e4nde kennen den Stein.\n\nAber dein Name weicht der Flamme aus.\n\nDas gef\u00e4llt mir nicht."
+      choices:
+      - text: Weiter
+        nextNodeId:
+        action: end
+        actionParam:
+        requiresFlag:
+        conditionQuestId:
+        conditionState:
+    - id: hero.ask
+      speaker:
+      text: "Ich bin hier, um die Aschel\u00e4nder zu retten."
+      choices:
+      - text: Weiter
+        nextNodeId:
+        action: end
+        actionParam:
+        requiresFlag:
+        conditionQuestId:
+        conditionState:
+    - id: hero.line
+      speaker:
+      text: "Dann beginne damit, einen Toten nicht zu vergessen.\n\nRettung, die keine Namen kennt, ist nur ein anderer Name f\u00fcr Herrschaft."
+      choices:
+      - text: Weiter
+        nextNodeId:
+        action: end
+        actionParam:
+        requiresFlag:
+        conditionQuestId:
+        conditionState:
+    - id: queen.ask
+      speaker:
+      text: "Wer ist die Aschek\u00f6nigin?"
+      choices:
+      - text: Weiter
+        nextNodeId:
+        action: end
+        actionParam:
+        requiresFlag:
+        conditionQuestId:
+        conditionState:
+    - id: queen.line
+      speaker:
+      text: "Eine K\u00f6nigin ohne Krone.\n\nEine Mutter ohne Kinder.\n\nEine Flamme, die gelernt hat, dass sie keine Hand mehr braucht, um zu brennen."
+      choices:
+      - text: Weiter
+        nextNodeId:
+        action: end
+        actionParam:
+        requiresFlag:
+        conditionQuestId:
+        conditionState:
+    - id: queen.crypt.ask
+      speaker:
+      text: "Ist sie in der Krypta?"
+      choices:
+      - text: Weiter
+        nextNodeId:
+        action: end
+        actionParam:
+        requiresFlag:
+        conditionQuestId:
+        conditionState:
+    - id: queen.crypt.line
+      speaker:
+      text: "Nein.\n\nAber etwas in der Krypta hat ihren Hunger geerbt."
+      choices:
+      - text: Weiter
+        nextNodeId:
+        action: end
+        actionParam:
+        requiresFlag:
+        conditionQuestId:
+        conditionState:
+    - id: guard.ask
+      speaker:
+      text: "Warum bewacht der Ritter den Hof?"
+      choices:
+      - text: Weiter
+        nextNodeId:
+        action: end
+        actionParam:
+        requiresFlag:
+        conditionQuestId:
+        conditionState:
+    - id: guard.line
+      speaker:
+      text: "Weil er den letzten Befehl noch tr\u00e4gt.\n\nNicht im Herzen. Im Metall."
+      choices:
+      - text: Weiter
+        nextNodeId:
+        action: end
+        actionParam:
+        requiresFlag:
+        conditionQuestId:
+        conditionState:
+    - id: guard.release.ask
+      speaker:
+      text: "Kann man ihn erl\u00f6sen?"
+      choices:
+      - text: Weiter
+        nextNodeId:
+        action: end
+        actionParam:
+        requiresFlag:
+        conditionQuestId:
+        conditionState:
+    - id: guard.release.line
+      speaker:
+      text: "Man kann eine Glocke zum Schweigen bringen.\n\nMan kann aber nicht ungeschehen machen, was sie bereits verk\u00fcndet hat."
+      choices:
+      - text: Weiter
+        nextNodeId:
+        action: end
+        actionParam:
+        requiresFlag:
+        conditionQuestId:
+        conditionState:
+    - id: guard.proclaimed.ask
+      speaker:
+      text: "Und was hat sie verk\u00fcndet?"
+      choices:
+      - text: Weiter
+        nextNodeId:
+        action: end
+        actionParam:
+        requiresFlag:
+        conditionQuestId:
+        conditionState:
+    - id: guard.proclaimed.line
+      speaker:
+      text: "Dass jemand zur\u00fcckkehren w\u00fcrde.\n\nDie Glocke nannte keinen Namen.\n\nDarum f\u00fcrchtet sie euch beide."
+      choices:
+      - text: Weiter
+        nextNodeId:
+        action: end
+        actionParam:
+        requiresFlag:
+        conditionQuestId:
+        conditionState:
+  - id: ashen.serach.barks
+    title: "Serach / Zufallsdialoge im Vorhof"
+    startNodeId: bark.01
+    nodes:
+    - id: bark.01
+      speaker:
+      text: "Nicht auf die frische Asche treten. Sie merkt sich Gesichter."
+      choices:
+      - text: Weiter
+        nextNodeId:
+        action: end
+        actionParam:
+        requiresFlag:
+        conditionQuestId:
+        conditionState:
+    - id: bark.02
+      speaker:
+      text: "Die Glocke ist still. Das hei\u00dft nicht, dass sie schl\u00e4ft."
+      choices:
+      - text: Weiter
+        nextNodeId:
+        action: end
+        actionParam:
+        requiresFlag:
+        conditionQuestId:
+        conditionState:
+    - id: bark.03
+      speaker:
+      text: "Wenn du Schritte h\u00f6rst, z\u00e4hle nicht mit. Manche z\u00e4hlen zur\u00fcck."
+      choices:
+      - text: Weiter
+        nextNodeId:
+        action: end
+        actionParam:
+        requiresFlag:
+        conditionQuestId:
+        conditionState:
+    - id: bark.04
+      speaker:
+      text: "Eine Laterne zeigt dir den Weg. Der Schatten zeigt dir, wer ihn bereits gegangen ist."
+      choices:
+      - text: Weiter
+        nextNodeId:
+        action: end
+        actionParam:
+        requiresFlag:
+        conditionQuestId:
+        conditionState:
+    - id: bark.05
+      speaker:
+      text: "Heute riecht der Wind nach Eisen. Morgen vielleicht nach Namen."
+      choices:
+      - text: Weiter
+        nextNodeId:
+        action: end
+        actionParam:
+        requiresFlag:
+        conditionQuestId:
+        conditionState:
+    - id: bark.06
+      speaker:
+      text: "Die Gr\u00e4ber sind \u00e4lter als die Mauern. Vergiss das nicht."
+      choices:
+      - text: Weiter
+        nextNodeId:
+        action: end
+        actionParam:
+        requiresFlag:
+        conditionQuestId:
+        conditionState:
+    - id: bark.07
+      speaker:
+      text: "Du hast wieder diesen Blick. Den Blick von jemandem, der sich an etwas erinnern m\u00f6chte, das ihn t\u00f6ten k\u00f6nnte."
+      choices:
+      - text: Weiter
+        nextNodeId:
+        action: end
+        actionParam:
+        requiresFlag:
+        conditionQuestId:
+        conditionState:
+    - id: bark.08
+      speaker:
+      text: "Die Flamme neigt sich zu dir. Ich hoffe, sie irrt sich."
+      choices:
+      - text: Weiter
+        nextNodeId:
+        action: end
+        actionParam:
+        requiresFlag:
+        conditionQuestId:
+        conditionState:
+    - id: bark.09
+      speaker:
+      text: "Wenn der Donner dreimal kommt, schlie\u00df das Fenster. Beim vierten Mal ist es kein Donner mehr."
+      choices:
+      - text: Weiter
+        nextNodeId:
+        action: end
+        actionParam:
+        requiresFlag:
+        conditionQuestId:
+        conditionState:
+    - id: bark.10
+      speaker:
+      text: "Dein Schatten ist heute zu sp\u00e4t."
+      choices:
+      - text: Weiter
+        nextNodeId:
+        action: end
+        actionParam:
+        requiresFlag:
+        conditionQuestId:
+        conditionState:
   - id: ashen.serach.quest
     title: "Serach / Erinnerungsfunken"
     startNodeId: offer.intro

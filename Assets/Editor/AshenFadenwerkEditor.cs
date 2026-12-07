@@ -112,6 +112,36 @@ public static class AshenFadenwerkEditor
         }
         return riftTexts;
     }
+    /// <summary>Serach's lore (chapters 8-9) and barks (chapter 11): text-only nodes under their own binding and hash.</summary>
+    private static void ReadSerachLore(FadenwerkDatabase db, AshenFadenwerkText result)
+    {
+        var lore = db.dialogues.Where(d => d != null && d.id == AuthoredSerachLoreBinding.DialogueId).ToArray();
+        var barks = db.dialogues.Where(d => d != null && d.id == AuthoredSerachLoreBinding.BarksDialogueId).ToArray();
+        if (lore.Length == 0 && barks.Length == 0) return; // Older author databases remain publishable.
+        if (lore.Length != 1 || barks.Length != 1) throw new InvalidOperationException("Serachs Lore- und Bark-Dialog müssen genau einmal vorhanden sein.");
+        var texts = SerachLoreNodes(lore[0], AuthoredSerachLoreBinding.Keys, "Serach-Lore")
+            .Concat(SerachLoreNodes(barks[0], AuthoredSerachLoreBinding.BarkKeys, "Serach-Bark")).ToArray();
+        result.serachLoreKeys = AuthoredSerachLoreBinding.PublishedKeys(); result.serachLoreTexts = texts;
+        result.serachLoreSourceHash = result.SerachLoreContentHash();
+    }
+    private static string[] SerachLoreNodes(DialogueDef dialogue, string[] keys, string name)
+    {
+        if (dialogue.startNodeId != keys[0] || dialogue.nodes == null || dialogue.nodes.Count != keys.Length)
+            throw new InvalidOperationException(name + ": Textknoten sind unvollständig.");
+        var texts = new string[keys.Length];
+        for (int i = 0; i < keys.Length; i++)
+        {
+            var matches = dialogue.nodes.Where(n => n != null && n.id == keys[i]).ToArray();
+            if (matches.Length != 1) throw new InvalidOperationException(name + "-Text fehlt oder ist doppelt: " + keys[i]);
+            var node = matches[0]; var choice = node.choices != null && node.choices.Count == 1 ? node.choices[0] : null;
+            if (choice == null || choice.action != "end" || !string.IsNullOrEmpty(choice.actionParam) ||
+                !string.IsNullOrEmpty(choice.nextNodeId) || !string.IsNullOrEmpty(choice.requiresFlag) ||
+                !string.IsNullOrEmpty(choice.conditionQuestId) || !string.IsNullOrEmpty(choice.conditionState))
+                throw new InvalidOperationException(name + "-Textknoten dürfen keine eigene Spielwirkung haben.");
+            texts[i] = Text(node.text, name + "-Text");
+        }
+        return texts;
+    }
     private static void ReadSerach(FadenwerkDatabase db, AshenFadenwerkText result)
     {
         var quests = db.quests.Where(q => q != null && q.id == AuthoredSerachBinding.QuestId).ToArray();
@@ -207,6 +237,7 @@ public static class AshenFadenwerkEditor
         result.chronicleSourceHash = result.ChronicleContentHash();
         result.nordwechselObjectives = riftTexts;
         result.nordwechselSourceHash = result.NordwechselContentHash();
+        ReadSerachLore(db, result);
         ReadSerach(db, result);
         result.sourceHash=result.ContentHash();
         if (!result.Valid || !result.ChronicleValid)

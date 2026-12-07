@@ -56,6 +56,42 @@ namespace AreArpg.UnityClient
             return index < 0 ? null : serachTexts[index];
         }
 
+        // Serach's lore and barks (#180): an own key list and hash, independent of the lantern quest's texts.
+        public string[] serachLoreKeys;
+        public string[] serachLoreTexts;
+        public string serachLoreSourceHash;
+
+        public string SerachLoreContentHash()
+        {
+            if (serachLoreKeys == null || serachLoreTexts == null || serachLoreKeys.Length != serachLoreTexts.Length) return "";
+            var b = new StringBuilder();
+            Action<string> add = s => { s = s ?? ""; b.Append(s.Length.ToString(System.Globalization.CultureInfo.InvariantCulture)).Append(':').Append(s); };
+            add(AuthoredSerachLoreBinding.Contract);
+            for (int i = 0; i < serachLoreKeys.Length; i++) { add(serachLoreKeys[i]); add(serachLoreTexts[i]); }
+            using (var sha = SHA256.Create())
+                return BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(b.ToString()))).Replace("-", "").ToLowerInvariant();
+        }
+        public bool SerachLoreValid
+        {
+            get
+            {
+                var required = AuthoredSerachLoreBinding.PublishedKeys();
+                if (serachLoreKeys == null || serachLoreTexts == null || serachLoreKeys.Length != required.Length || !ValidTexts(serachLoreTexts, required.Length)) return false;
+                for (int i = 0; i < required.Length; i++) if (serachLoreKeys[i] != required[i]) return false;
+                return !string.IsNullOrEmpty(serachLoreSourceHash) && serachLoreSourceHash == SerachLoreContentHash();
+            }
+        }
+        /// <summary>Publications without Serach's lore stay valid; a present one must be complete and hash-bound.</summary>
+        private bool SerachLorePublicationValid =>
+            (serachLoreKeys == null || serachLoreKeys.Length == 0) && (serachLoreTexts == null || serachLoreTexts.Length == 0) &&
+            string.IsNullOrEmpty(serachLoreSourceHash) || SerachLoreValid;
+        public string SerachLoreTextFor(string key)
+        {
+            if (key == null || !SerachLoreValid) return null;
+            int index = Array.IndexOf(serachLoreKeys, key);
+            return index < 0 ? null : serachLoreTexts[index];
+        }
+
         public string NordwechselContentHash()
         {
             if (!ValidTexts(nordwechselObjectives, 3)) return "";
@@ -118,7 +154,7 @@ namespace AreArpg.UnityClient
             foreach(var list in new[]{objectives,labels,responses}) { b.Append((list==null?-1:list.Length).ToString(System.Globalization.CultureInfo.InvariantCulture)).Append(';'); if(list!=null)foreach(var s in list)add(s); }
             using(var h=SHA256.Create())return BitConverter.ToString(h.ComputeHash(Encoding.UTF8.GetBytes(b.ToString()))).Replace("-","").ToLowerInvariant();
         }
-        public bool Valid { get { return contract==AuthoredHungerBinding.Contract && !string.IsNullOrWhiteSpace(title) &&
+        public bool Valid { get { return SerachLorePublicationValid && contract==AuthoredHungerBinding.Contract && !string.IsNullOrWhiteSpace(title) &&
             ValidTexts(objectives,5) && ValidTexts(labels,7) && ValidTexts(responses,7) &&
             sourceHash==ContentHash() &&
             ((chronicleKeys==null && chronicleTexts==null && string.IsNullOrEmpty(chronicleSourceHash))

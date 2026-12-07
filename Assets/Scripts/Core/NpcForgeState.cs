@@ -88,7 +88,7 @@ namespace AreArpg.Core
                 var utf8=new UTF8Encoding(false,true);string inner=utf8.GetString(innerBytes);
                 if(inner.StartsWith("AC17|",StringComparison.Ordinal)||inner.StartsWith("AC18|",StringComparison.Ordinal)||inner.StartsWith("AC19|",StringComparison.Ordinal)||!TryLoadRestoring(inner,restoring,out var p,borderland: borderland)||!NpcForgeState.TryRead(utf8.GetString(forgeBytes),out var forge))return false;
                 if(!ForgeVillageCheckpoint.TryRead(forge.Checkpoint,out var checkpoint)||checkpoint!=null&&checkpoint.Health>CombatRules.HealthCeiling(p))return false;
-                p.Social.Forge=forge;progress=p;return true;
+                p.Social.Forge=forge;if(!p.RestoreSerachLore())return false;progress=p;return true;
             }
             catch(Exception e) when(e is FormatException||e is ArgumentException||e is OverflowException){return false;}
         }
