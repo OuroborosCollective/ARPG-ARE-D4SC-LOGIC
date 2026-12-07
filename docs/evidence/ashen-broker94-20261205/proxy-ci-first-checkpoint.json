@@ -1,0 +1,27 @@
+{
+  "schema": "sovereign.mcp-auth-proxy.ci-candidate.v1",
+  "sourceRepository": "OuroborosCollective/Sovereign-Studio-ato",
+  "sourceRevision": "9713805ce0dc54d6fa5e2d602a90eebd135e2ac7",
+  "sourceTree": "64b16835d623bf57a392207b22dc865b063e7560",
+  "imageId": "sha256:e59e2ab593f071a98415d55d6b5346c68a5a748f375972ec685b11ccd5d7326b",
+  "archiveSha256": "777c7104f7ce697406674da290c93cb57b06571e12903b2d57c0683f8db11299",
+  "capturedBaselineRevision": "6b2b55fbf76f506914a6d30e94bffc4552384a82",
+  "capturedBaselineServerSha256": "83b2248bab2387a1960c6c2ba1a11450d894662f0ae67155275a315dcf1fd1bc",
+  "baselineExitCode": 1,
+  "baselineLogSha256": "83c02346bd5d0c5853dd20e4dd9720f6eb38ac3d9d1a666908fd8f31b70b17a2",
+  "candidateLogSha256": "f92c1ec137de3641ed6077afe061e156afe050a48ece3ad96b74e11555977846",
+  "sourceFiles": {
+    "tools/sovereign-mcp-auth-proxy/src/auth.mjs": "5bc6bdef107e54465390582c745d741a0467832b79466c32c8b7bdd056257a23",
+    "tools/sovereign-mcp-auth-proxy/src/healthcheck.mjs": "f6e92a55660c2495e5acb262202087c8b5377d47932c99044604eece0920bee7",
+    "tools/sovereign-mcp-auth-proxy/src/mcpBoundary.mjs": "cbb3b380dd57cbc565a3c3e88502191c58c793a661b1a892bbdb9e969ab59574",
+    "tools/sovereign-mcp-auth-proxy/src/oauthBridge.mjs": "bd59b921cd66537be956b63ae646f997e1d46f6552172e50d04c847432b66230",
+    "tools/sovereign-mcp-auth-proxy/src/server.mjs": "67c3536083bc0910f7f06da141dc28212ac103c1df186b16c37ee8b2f1bdc7f8",
+    "tools/sovereign-mcp-auth-proxy/Dockerfile": "d32cbf1975e7ebff7476e724af2bb055e1ef0bf4e9581cff035532c75675dd31",
+    "tools/sovereign-mcp-auth-proxy/package.json": "3c0d013ea65223bac6165da58e4735d586734112230d9f036a92e9a5fe3f086d",
+    "tools/sovereign-mcp-auth-proxy/pnpm-lock.yaml": "5d763168283692fc1417642529dea75a72b9a7f4b641ea4bf11b0feebbea75d2"
+  },
+  "runUrl": "https://github.com/OuroborosCollective/Sovereign-Studio-ato/actions/runs/47501276958",
+  "scope": "CI_HTTP_AND_AUTHENTICATION_CONTRACTS",
+  "productionDeployed": false,
+  "liveOwnerAuthenticationVerified": false
+}

@@ -1,0 +1,30 @@
+{
+  "schema": "ashen.verify232.local-regression.v1",
+  "baselineRevision": "0659c719cb93488623031bc20058d349eb944b7b",
+  "candidateRevision": "8f53e8878510522818094bd00a05d61de90cd343",
+  "candidateTree": "6c84f25e386a82a2ee41fcd9f4a205e93561bb39",
+  "baselineBridgeSha256": "1365c3405c854055cd657bd24d23689cf50ff1b6a968f8cc3eb39a15acf39403",
+  "candidateBridgeSha256": "581454ccf3ecb2cdd1546c199a2035165b1d832940c22509014a8f3c4ce6e829",
+  "sameFinalTestFileSha256": "1a33abf8c325a7cf8580f68810b9fbeb36e5f2e2f9868990d4fe162c1f700ab3",
+  "red": {
+    "exitCode": 1,
+    "failures": 2,
+    "logSha256": "7efcfa861b2fa6880f19f5413dda8a46e4ff410ab6eb202d1841da87db2b1f42",
+    "tests": 1,
+    "subcases": 2,
+    "testSelection": "test_director_bridge.BridgeContractTests.test_cancellation_on_cleanup_entry_removes_owned_containers_before_blocking"
+  },
+  "green": {
+    "exitCode": 0,
+    "tests": 18,
+    "logSha256": "975918818ff9718172236721c368d967e1cf4bea5de1c73bdb3326f593c2bd12",
+    "testSelection": [
+      "test_director_bridge",
+      "test_image_source"
+    ]
+  },
+  "evidenceType": "REAL_SIGNALS_AND_PROCESSES_WITH_EXPLICIT_EXTERNAL_COMMAND_DOUBLES",
+  "dockerExecuted": false,
+  "fullBridgeVerified": false,
+  "unityRuntimeVerified": false
+}

@@ -1,0 +1,63 @@
+{
+  "schema": "ashen.issue94.local-contract-summary.v1",
+  "kind": "REVIEWER_SUMMARY_ORIGINAL_LOGS_RETAINED_PRIVATELY",
+  "base": "44843805d599151a83a20cb93de0583210632143",
+  "testedCodeHead": "e4027118cd8ef90a6749d8daf7f64d673b0238e7",
+  "red": [
+    {
+      "logName": "node-red.log",
+      "exitCode": 1,
+      "sha256": "f99f37e660ea4adbd8bbc66f837db03454c4c59afea56d66bc8a1f3f95c94740"
+    },
+    {
+      "logName": "python-image-red.log",
+      "exitCode": 1,
+      "sha256": "d77354f7273f6da4fd03b0b05e64d6abdc71aa3425caee34721572f3df18f11d"
+    },
+    {
+      "logName": "python-cancel-red.log",
+      "exitCode": 1,
+      "sha256": "20b3b4d66220f13fe4f4937e2efc03a299bd3e30d4dbb9ed875113230393595f"
+    }
+  ],
+  "cleanupRed": {
+    "exitCode": 1,
+    "logSha256": "6052485ff848e40a8d81ac753cdb4a06dc2fadfa98b0b239a81c66f522d83487",
+    "sourceSha256": "af57f5aa960a99926b5f941672c10e89c11335f5b48dbc3c80bc5fc39b6ac698"
+  },
+  "green": [
+    {
+      "logName": "node-green.log",
+      "exitCode": 0,
+      "sha256": "6c8d8af59fb7ecd439ccb11121074a367907120f294a781b11e561a9a227c88e"
+    },
+    {
+      "logName": "python-hub-green.log",
+      "exitCode": 0,
+      "sha256": "52710cff5ff743fa3b2801aaa613b303ba0bd7e2f21d38e990cd95d344c77327"
+    },
+    {
+      "logName": "python-director-green.log",
+      "exitCode": 0,
+      "sha256": "83717cf7b1359556a90ab04c28c9a09e10e5c5de0b3460805bddc2dbd0945a46"
+    },
+    {
+      "logName": "diff-check.log",
+      "exitCode": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "sourceFiles": {
+    ".github/workflows/core-checks.yml": "1139f2e2970c93df25e13d931f5491090e10477198ef8c4292eaf674881b3902",
+    "Tools/Director/neural_hub/Dockerfile.dockerignore": "507ef7476404ddf4d668af77ac15f1e8ccc919927ab5d7d0b027c11e9cdd08a2",
+    "Tools/Director/neural_hub/director_bridge.py": "1365c3405c854055cd657bd24d23689cf50ff1b6a968f8cc3eb39a15acf39403",
+    "Tools/Director/neural_hub/harness_eval.mjs": "bfe0167dec4d6d97a9956926ac26f56848fcf7173bc15b7dd82b5287bc11edc6",
+    "Tools/Director/neural_hub/harness_eval.test.mjs": "ac513e394a88beae0c9b32cc2c90b8e9b98873d8c0f679a7e2a03ab9d5b0781d",
+    "Tools/Director/neural_hub/mcp_probe.mjs": "e91b34da0b77cf8cb08e160dc063e664c3185738f1b5162ef69a88f5b3633e68",
+    "Tools/Director/neural_hub/mcp_probe_catalog.mjs": "4ac4ae37556c48403fb3b96660cdc4a6cfe73bb4db1c0f7d594e6d10287cdb14",
+    "Tools/Director/neural_hub/mcp_probe_catalog.test.mjs": "9a5d98a8d93220c04a02fb92a84b2fbad3ba7d954d65e1c4f81935449a5a9a63",
+    "Tools/Director/neural_hub/test_director_bridge.py": "f1829241cff22fbeca3ae047eb0f2e1d0c6653bdedf6aa150f3a6dceeee0158b",
+    "Tools/Director/neural_hub/test_image_source.py": "0375f9145fbdf7969282ac485e647bcf35a9f6f2a9a5e7c4c358afa07a023acf"
+  },
+  "productionRuntimeClaim": false
+}

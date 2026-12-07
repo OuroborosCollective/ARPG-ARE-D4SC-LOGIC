@@ -1,0 +1,47 @@
+{
+  "schema": "ashen.issue94.integration-checkpoint.v1",
+  "kind": "REVIEWER_PROJECTION_WITH_LINKED_EXECUTION_EVIDENCE",
+  "observedOn": "2026-12-05",
+  "status": "CI_VERIFIED_ARPG_LIVE_INTEGRATION_BLOCKED",
+  "issue": "https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/issues/94",
+  "arpg": {
+    "pullRequest": 232,
+    "base": "44843805d599151a83a20cb93de0583210632143",
+    "testedCodeHead": "e4027118cd8ef90a6749d8daf7f64d673b0238e7",
+    "tree": "2d3bc967259a1f1ea9b8eee736770ed5c70b2a1b",
+    "coreExecutionCommit": "cf8f288bbc6e20c1fc2767436003ebab3bbb72c1",
+    "fullTreeEqualityIndependentlyReadBack": true,
+    "ciRun": 47500280574,
+    "coreAssertions": 26267,
+    "preflightTests": 73,
+    "directorTests": 86,
+    "bridgeAndImageTests": 13,
+    "nodeTests": 46,
+    "imageId": "sha256:865a986d9435bc7d5268114fda5fe799b03c1cb6b70322228b24eef767e00ea0",
+    "imageArtifactId": 15924531679,
+    "imageArtifactZipSha256": "369673fa831557c3ab3754182ea874004b2fd129607b6b45e4b7968cecff3038",
+    "ciIssueData": "EXPLICIT_TEST_FIXTURE_NOT_LIVE_GITHUB",
+    "licensedUnityRun": 47500280588,
+    "licensedUnityConclusion": "skipped",
+    "productUnityVerified": false
+  },
+  "sovereign": {
+    "pullRequest": 2470,
+    "firstTestedHead": "9713805ce0dc54d6fa5e2d602a90eebd135e2ac7",
+    "proxyCiRun": 47501276958,
+    "proxyTests": 37,
+    "originalHttpFailures": 8,
+    "proxyImageId": "sha256:e59e2ab593f071a98415d55d6b5346c68a5a748f375972ec685b11ccd5d7326b",
+    "mcpCiRun": 47501276927,
+    "mcpCiPassed": 1537,
+    "mcpCiSkipped": 12,
+    "mcpCiFailed": 1,
+    "modernServerAndAuthenticatedPagination": "IN_PROGRESS"
+  },
+  "handoff": {
+    "originalDocumentName": "Ashen_Crypt_Evidenz_Logbuch.docx",
+    "documentWriteback": "PENDING",
+    "mergeAndClosure": "BLOCKED_REQUIRED_INDEPENDENT_ACCEPTANCE",
+    "detailedOperationalEvidence": "RETAINED_PRIVATELY_NOT_PUBLISHED"
+  }
+}

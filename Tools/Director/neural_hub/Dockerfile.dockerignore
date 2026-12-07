@@ -20,6 +20,8 @@
 !Tools/Director/neural_hub/sources.test.mjs
 !Tools/Director/neural_hub/upstream_sources.json
 !Tools/Director/neural_hub/mcp_probe.mjs
+!Tools/Director/neural_hub/mcp_probe_catalog.mjs
+!Tools/Director/neural_hub/mcp_probe_catalog.test.mjs
 !Tools/Director/neural_hub/mcp_modern_canary.mjs
 !Tools/Director/neural_hub/mcp_pagination.mjs
 !Tools/Director/neural_hub/mcp_pagination.test.mjs
