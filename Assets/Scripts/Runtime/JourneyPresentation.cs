@@ -23,8 +23,11 @@ namespace AreArpg.UnityClient
             if (wide != null) maps.Insert(0, ForgedWorldMap.FromBytes(wide.bytes));
             var road = Resources.Load<TextAsset>("ARE/RegionalMaps/" + RegionNetwork.Aschenstrasse);
             var mill = Resources.Load<TextAsset>("ARE/RegionalMaps/" + RegionNetwork.AlteMuehle);
+            // Akt 10: der Rotwellen-Fjord westlich der Aschenzoll-Station (gebackene WorldForge-Karte, hash-gebunden).
+            var fjord = Resources.Load<TextAsset>("ARE/RegionalMaps/" + BorderlandMaps.FjordAsset);
             var borderland = road != null && mill != null ?
-                new BorderlandMaps(ForgedWorldMap.FromBytes(road.bytes), ForgedWorldMap.FromBytes(mill.bytes)) : null;
+                new BorderlandMaps(ForgedWorldMap.FromBytes(road.bytes), ForgedWorldMap.FromBytes(mill.bytes),
+                    fjord != null ? ForgedWorldMap.FromBytes(fjord.bytes) : null) : null;
             return new JourneyMapCatalog(borderland, maps.ToArray());
         }
         private HungerAction[] JourneyActions()

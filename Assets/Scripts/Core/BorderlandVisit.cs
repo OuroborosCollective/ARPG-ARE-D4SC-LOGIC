@@ -6,7 +6,7 @@ using AshenCrypt.WorldForge.Core;
 namespace AreArpg.Core
 {
     /// <summary>Regional revision 1 keeps the original story floor and joins it to two immutable WorldForge bakes.</summary>
-    public sealed class BorderlandMaps
+    public sealed partial class BorderlandMaps
     {
         public const ulong RoadHash = 0xE7AC39E87A219974UL, MillHash = 0xB6E438669DB864E7UL;
         public readonly ForgedWorldMap Road, Mill;
@@ -16,6 +16,7 @@ namespace AreArpg.Core
                 throw new ArgumentException("Regional visit v1 requires the published road and mill maps.");
             Road = road;
             Mill = mill;
+            RegionalScope = true;
         }
 
         public ForgedWorldMap ForAct(int act) => act == 3 ? Road : act == 4 ? Mill : null;
@@ -23,6 +24,9 @@ namespace AreArpg.Core
         public static bool InCore(long x, long z) => x >= -27000 && x <= 27000 && z >= -27000 && z <= 27000;
         public bool CanStand(int act, long x, long z)
         {
+            if (act == 10) return CanStandAct10(x, z);
+            // A checkpoint without the AC23 envelope never carries road or mill positions beyond the old floor.
+            if (!RegionalScope) return false;
             var map = ForAct(act);
             return map != null && (InCore(x, z) ? ArenaSimulation.CanStandInHungerRegion(act, x, z) :
                 map.CanStand(x, z, ArenaSimulation.PlayerRadiusMm));
@@ -32,14 +36,21 @@ namespace AreArpg.Core
         {
             if (InCore(ax, az) && InCore(bx, bz)) return true;
             var map = ForAct(act);
-            if (map == null) return false;
+            return map != null && SegmentedSight(map, CoreFloor, ax, az, bx, bz);
+        }
+
+        private static readonly Func<long, long, bool> CoreFloor = InCore;
+
+        /// <summary>The authored floor (core, station) is open; every stretch of the ray beyond it asks the bake.</summary>
+        private static bool SegmentedSight(ForgedWorldMap map, Func<long, long, bool> inside, long ax, long az, long bx, long bz)
+        {
             long steps = Math.Max(Math.Abs(bx - ax), Math.Abs(bz - az)) / 250 + 1;
             long startX = ax, startZ = az;
-            bool outside = !InCore(ax, az);
+            bool outside = !inside(ax, az);
             for (long i = 1; i <= steps; i++)
             {
                 long x = ax + (bx - ax) * i / steps, z = az + (bz - az) * i / steps;
-                bool nextOutside = !InCore(x, z);
+                bool nextOutside = !inside(x, z);
                 if (outside && !nextOutside && !map.HasSight(startX, startZ, x, z)) return false;
                 if (!outside && nextOutside) { startX = x; startZ = z; }
                 outside = nextOutside;

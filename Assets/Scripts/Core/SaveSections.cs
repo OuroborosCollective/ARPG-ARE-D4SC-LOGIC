@@ -109,6 +109,7 @@ namespace AreArpg.Core
                 catch (FormatException) { return false; }
                 catch (DecoderFallbackException) { return false; }
             }
+            if (!FjordCheckpointScope(sections, maps, ref borderland)) return false;
             CharacterProgression p;
             bool ok = maps == null ? TryLoadRestoring(inner, null, out p) : TryLoadJourney(inner, maps, null, out p, borderland);
             if (!ok || p == null) return false;

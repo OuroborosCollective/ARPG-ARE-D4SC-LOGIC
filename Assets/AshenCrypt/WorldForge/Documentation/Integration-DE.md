@@ -39,3 +39,15 @@ Story- und Gameplay-Entscheidungen (welche Zone, welche Gegner wo) bleiben beim 
 
 - `Tests/Editor/WorldForgeEditModeTests.cs`, 9 Tests. Golden-Werte für Seed, RNG und Rauschen, Poisson, Determinismus des Höhen-Stacks, Kachelkanten, Core-Map-Roundtrip, Ablehnung beschädigter Daten. Dazu kommt **ein exakter Abgleich der mitgelieferten Referenzkarte mit der Python-Referenz** (48 Höhen, 48 CanStand, 38 Sichtlinien).
 - Der Unity-Editor-Lauf dieser Tests steht noch aus (siehe LIES_MICH_ZUERST).
+
+## Gebaute Orte aus einem Rechteckplan (Rotwellen-Fjord)
+
+Nicht jede Karte entsteht aus Gelände-Rauschen. Für gebaute Orte (Hafen, Burg) backt `WFPlanBake` einen ganzzahligen Rechteckplan in dasselbe WFMAP-Format: Böden werden begehbare Zellen, Gebäude, Mauern und Pfeiler bleiben gesperrte Zellen (damit blockieren sie auch die Sicht), Höhen kommen je Knoten aus dem Plan. Rechtecke müssen auf dem Raster liegen, sonst bricht der Bake ab.
+
+Der Rotwellen-Fjord mit der Klippenburg (Akt 10, westlich der Aschenzoll-Station) ist so gebaut:
+
+- Plan: `Editor/WFRotwellenFjordPlan.cs` (15 Parzellen, 12 Hindernisse, Throntreppe 0 → 2,4 m), Raster 1 m, x −70…−12 m, z −22…138 m.
+- Zonenanker: je Parzelle ein POI `fjord.<id>` mit Tags `fjord-zone,place=<raum>,rect=W:E:S:N` (mm), dazu der Pflichtanker `arrival` am Fährsteg. Der Core liest daraus die Teilräume (Fährsteg, Hafen, Burgweg, Burghof, Rittersaal).
+- Veröffentlicht: `Assets/Resources/ARE/RegionalMaps/fjord.rotwellen.v1.bytes`, Hash `AB9A36FB6A9605D6` (`BorderlandMaps.FjordHash`). Wie bei den übrigen Grenzregionen wird eine veröffentlichte Datei nie überschrieben; eine andere Karte braucht eine neue Version.
+- Erzeugen ohne Unity: `dotnet run --project Tests/WorldForgeCoreVerification -c Release -- --bake-fjord` (schreibt nur, wenn die Datei fehlt, sonst prüft es Byte-Gleichheit). Im Editor: *Tools › World Forge › Grenzregion › Rotwellen-Fjord backen*. Beide backen denselben Plan.
+- Prüfung: `WorldForgeCoreVerification` backt den Plan erneut und vergleicht mit der veröffentlichten Datei; alle Anker müssen mit dem Spielerradius erreichbar sein. `CoreVerification/FjordWorldTests` prüft Begehbarkeit, Wände, Sicht, Höhen, den echten Weg Station → Fährsteg → Hafen → Klippenweg → Vorburg → Rittersaal → Hochsitz und den Spielstand.

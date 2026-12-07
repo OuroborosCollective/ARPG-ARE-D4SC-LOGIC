@@ -65,6 +65,8 @@ namespace AreArpg.Core
             long positionLimit = journey && n[5] == 11 ? p.Journey.Route.Geometry.PositionLimitMm : journey ? 70000L : 60000L;
             bool regional = borderland != null && (n[5] == 3 || n[5] == 4);
             if (regional) positionLimit = 128000;
+            bool fjord = borderland != null && borderland.FjordSaveScope && n[5] == 10 && !journey && !court && !rift;
+            if (fjord) positionLimit = BorderlandMaps.FjordSaveBoundMm;
             bool outerRoute = false;
             for (int i = 7; i <= 10; i++)
             {
@@ -83,6 +85,13 @@ namespace AreArpg.Core
                 for (int i = 7; i <= 9; i += 2)
                     if (!BorderlandMaps.InCore((long)n[i], (long)n[i + 1]) &&
                         !borderland.CanStand((int)n[5], (long)n[i], (long)n[i + 1])) return false;
+            }
+            else if (fjord)
+            {
+                for (int i = 7; i <= 9; i += 2)
+                    // Beyond the old ±60 m bound or west of the station only the bake decides.
+                    if ((n[i] < BorderlandMaps.FjordEdgeXmm || n[i] > 60000 || BigInteger.Abs(n[i + 1]) > 60000) &&
+                        !borderland.CanStandAct10((long)n[i], (long)n[i + 1])) return false;
             }
             else if (outerRoute)
             {

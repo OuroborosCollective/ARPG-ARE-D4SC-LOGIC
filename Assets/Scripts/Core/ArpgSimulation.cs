@@ -780,7 +780,7 @@ namespace AreArpg.Core
         public bool CanStand(long x, long z)
         {
             if (InJourney) return JourneyGeometry.CanStand(x,z) && (!InJourneyCave || Progression.Journey.Depth==Progression.Journey.FloorCount || z<=21000 || JourneyForwardOpen);
-            if (InWoodlandRegion) return CanStandInWoodland(Progression.EntryAct, Progression.Woodland.Layout, x, z);
+            if (InWoodlandRegion) return FjordActive ? FjordMaps.CanStandAct10(x, z) : CanStandInWoodland(Progression.EntryAct, Progression.Woodland.Layout, x, z);
             if (IsVillage && Progression.EntryAct == 2)
             {
                 // The rooms of the village houses lie outside the square; inside one, its walls and furniture decide.
@@ -1260,6 +1260,7 @@ namespace AreArpg.Core
         {
             ulong h = 14695981039346656037UL;
             if (Progression.BorderlandUsed) { Mix(ref h, BorderlandMaps.RoadHash); Mix(ref h, BorderlandMaps.MillHash); }
+            if (InFjord) Mix(ref h, BorderlandMaps.FjordHash);
             Mix(ref h, CurrentTick); Mix(ref h, _rng.S0); Mix(ref h, _rng.S1);
             byte[] depthBytes = CryptDepth.ToByteArray();
             Mix(ref h, (ulong)depthBytes.Length);
