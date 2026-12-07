@@ -380,6 +380,7 @@ namespace AreArpg.UnityClient
             var importedRoots = _resourceScene.GetRootGameObjects();
             foreach (var root in importedRoots)
             {
+                if (root.name == "Wildwood") AttachWildwoodPilgerpfad(root.transform);
                 if (root.name == "Bauwerke")
                 {
                     var entrance = root.transform.Find("HauntedMansion_Seitenpfad/Mansion_Eingang");
@@ -469,6 +470,25 @@ namespace AreArpg.UnityClient
                 if (board.Raycast(ray, out RaycastHit hit, box.size.y + .4f)) top = Mathf.Max(top, hit.point.y);
             }
             return float.IsNegativeInfinity(top) ? terrain : top;
+        }
+
+        /// <summary>Resources key of the private pilgrim paving that OssuaryAuthoring.BuildWildwoodPilgerpfad bakes.</summary>
+        internal const string WildwoodPilgerpfadKey = "WildwoodPilgerpfad";
+
+        /// <summary>
+        /// Lay the private pilgrim paving (the arrival road and the short walk east of the mansion) on the loaded Wildwood
+        /// terrain. Only a picture: no collider, and the Core keeps deciding where the wanderer walks. A checkout without the
+        /// private prefab gets nothing, not even an empty holder.
+        /// </summary>
+        internal static Transform AttachWildwoodPilgerpfad(Transform wildwood)
+        {
+            if (wildwood == null || !PassiveArtVisuals.Has(WildwoodPilgerpfadKey)) return null;
+            var trail = new GameObject("Wildwood - Pilgerpflaster").transform;
+            trail.SetParent(wildwood, false);
+            if (PassiveArtVisuals.TryBind(trail, WildwoodPilgerpfadKey)) return trail;
+            if (Application.isPlaying) Destroy(trail.gameObject);
+            else DestroyImmediate(trail.gameObject);
+            return null;
         }
 
         private void ClearMansionBindings()
