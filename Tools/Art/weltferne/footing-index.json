@@ -32,18 +32,18 @@
     }
   },
   "freight": {
-    "surfaceTriangles": 11978,
+    "surfaceTriangles": 15260,
     "member": {
       "kind": "village",
-      "bearing": 270,
-      "distance": 108.0,
-      "originalDistance": 110.0,
-      "scale": 0.94,
+      "bearing": 83,
+      "distance": 128.0,
+      "originalDistance": 118.0,
+      "scale": 0.64,
       "turn": 0,
-      "x": -108.0,
-      "y": -1.983927814618712e-14,
-      "originZ": 10.35839375368816,
-      "firstTriangle": 25004,
+      "x": 127.04590741008921,
+      "y": 15.599275955858879,
+      "originZ": 14.443480577199253,
+      "firstTriangle": 28012,
       "triangleCount": 3584
     }
   }

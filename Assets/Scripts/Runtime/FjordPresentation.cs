@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using AreArpg.Core;
 using UnityEngine;
 
@@ -13,13 +14,13 @@ namespace AreArpg.UnityClient
     public sealed partial class ArenaRuntime
     {
         private const string FjordExteriorName = "Fjord und Außenburg", FjordInteriorName = "Saal und Seitenkammern";
-        private Transform _fjordExterior, _fjordInterior;
+        private Transform _fjordExterior, _fjordInterior, _fjordGorge;
         private readonly List<Light> _fjordLamps = new List<Light>();
 
         private void BuildFjordScenery()
         {
             _fjordLamps.Clear();
-            _fjordExterior = _fjordInterior = null;
+            _fjordExterior = _fjordInterior = _fjordGorge = null;
             var layout = _journeyMaps?.Borderland?.FjordLayout;
             if (_game.FjordMap == null || layout == null) return;
             var root = new GameObject("Rotwellen und Klippenburg").transform;
@@ -37,6 +38,7 @@ namespace AreArpg.UnityClient
                 _fjordInterior = new GameObject(FjordInteriorName).transform; _fjordInterior.SetParent(root, false);
                 BuildFjordPrimitives(layout);
             }
+            BuildFjordGorge(root, layout);
             FjordFire(_fjordExterior, "Hafenfenster", -55.5f, 2.4f, 1.8f, 9f, 2.7f);
             FjordFire(_fjordExterior, "Laterne am Nordtor", -46.5f, 5.6f, 15.3f, 11f, 3.8f);
             FjordFire(_fjordExterior, "Signalfeuer West", -48.1f, 4.79f, 65.6f, 16f, 7.1f);
@@ -90,6 +92,26 @@ namespace AreArpg.UnityClient
             vault.SetParent(_fjordInterior, true);
         }
 
+        /// <summary>
+        /// Owner 7.12.: Rotwellen stays hidden from outside. Rock massifs flank the ferry pier on the void cells west of
+        /// the station (x -24..-14 m); they and the pier stay visible from the station, the village only appears once the
+        /// player stands on the pier. The castle (bearing about 338 degrees) rises north of the massifs, as on the horizon plate.
+        /// </summary>
+        private void BuildFjordGorge(Transform root, FjordLayout layout)
+        {
+            _fjordGorge = new GameObject("Felsmassiv am Fährsteg").transform; _fjordGorge.SetParent(root, false);
+            var rock = new Color(.26f, .3f, .29f) * .8f; // WetStone
+            foreach (var (south, north, height) in new[] { (-20f, -7f, 8.5f), (-1f, 15f, 9.5f) })
+            {
+                var massif = ChapterShape(PrimitiveType.Cube, "Felsmassiv", new Vector3(-19.25f, height * .5f - .4f, (south + north) * .5f),
+                    new Vector3(9.5f, height, north - south), rock);
+                massif.SetParent(_fjordGorge, true);
+            }
+            foreach (var deck in _fjordExterior.GetComponentsInChildren<Transform>(true))
+                if (deck.parent == _fjordExterior && layout.Zones.Any(z => z.Place == FjordPlace.HarbourRoad && z.Name == deck.name))
+                { deck.SetParent(_fjordGorge, true); break; }
+        }
+
         private void FjordFire(Transform parent, string name, float x, float y, float z, float range, float intensity)
         {
             var lamp = new GameObject(name).AddComponent<Light>();
@@ -106,7 +128,9 @@ namespace AreArpg.UnityClient
             var place = _game.FjordPlace;
             bool hall = place == FjordPlace.Hall;
             bool hallVisible = hall || place == FjordPlace.Bailey || place == FjordPlace.CastleRoad;
-            if (_fjordExterior.gameObject.activeSelf == hall) _fjordExterior.gameObject.SetActive(!hall);
+            // From the station (place None) the fjord stays behind its massifs; only the gorge and pier are drawn.
+            bool exterior = place != FjordPlace.None && !hall;
+            if (_fjordExterior.gameObject.activeSelf != exterior) _fjordExterior.gameObject.SetActive(exterior);
             if (_fjordInterior.gameObject.activeSelf != hallVisible) _fjordInterior.gameObject.SetActive(hallVisible);
             var activeLights = hall ? _fjordInterior : _fjordExterior;
             Light first = null, second = null;

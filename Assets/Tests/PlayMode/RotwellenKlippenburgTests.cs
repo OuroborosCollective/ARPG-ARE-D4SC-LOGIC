@@ -38,6 +38,8 @@ namespace AreArpg.PlayMode.Tests
             Assert.IsEmpty(scenery.GetComponentsInChildren<Collider>(true).Where(c => c.enabled), "The bake alone decides walkability");
             var hero = (Transform)typeof(ArenaRuntime).GetField("_hero", Flags).GetValue(_runtime);
             float stationY = hero.position.y;
+            Assert.IsFalse(exterior.gameObject.activeInHierarchy, "From the station Rotwellen stays hidden behind its massifs.");
+            Assert.IsTrue(FjordRoom("_fjordGorge").gameObject.activeInHierarchy, "Massifs and ferry pier are drawn from the station.");
 
             FjordMove(-10, -4); FjordMove(-18, -4); Assert.AreEqual(FjordPlace.HarbourRoad, Game.FjordPlace);
             FjordMove(-42, -4); Assert.AreEqual(FjordPlace.Village, Game.FjordPlace);

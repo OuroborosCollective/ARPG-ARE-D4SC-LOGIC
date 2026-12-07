@@ -57,15 +57,22 @@ place("nest","Das Rattlernest",MAIN,"nest",186,
 place("west_forest","Der Wald nach Aschenzoll",WEST,"forest",350,
       "Durch das kahle Astwerk hängt im Norden die Waagschale des Zollkrans. Nach Westen verdichtet sich der dunkle Fels der Bärenhöhle.",
       "Südlicher Rückweg zur Mühle, Norden nach Aschenzoll, Westen zur Bärenhöhle.",
-      [("toll",0,73,1.34),("bear_den",269,65,1.08),("mill",178,108,1.04),("dead_oak",325,50,1),("dead_oak",25,60,.81),("standing_rock",222,78,.8)]),
+      # The castle above the station's northern saddle: centre -42/102 m in station coordinates, the station lying about
+      # 66 m north of the forest centre, gives 346 degrees at about 170 m; drawn at the 140 m horizon limit.
+      [("toll",0,73,1.34),("bear_den",269,65,1.08),("mill",178,108,1.04),("dead_oak",325,50,1),("dead_oak",25,60,.81),("standing_rock",222,78,.8),
+       ("fjord_keep",346,140,1.3)]),
 place("bear","Die Bärenhöhle",WEST,"bear",182,
       "Wurzeln fassen den einzigen helleren Spalt nach Süden ein. In den Seitenwänden liegen stumpfe, feuchte Basaltsäulen.",
       "Der südliche Höhlenausgang bringt die Figur in denselben Wald zurück.",
       [("bear_den",180,62,1.42),("dead_oak",192,83,1.16),("side_rift",254,86,.8),("standing_rock",151,54,1.04),("standing_rock",82,71,.92)]),
 place("freight","Aschenzoll · Der Frachtplatz",WEST,"toll",350,
       "Das lange Tau des Waagekrans hängt vor dem nördlichen Waldsattel. Im Süden ragen die abgestorbenen Leitbäume des Waldwegs auf.",
-      "Westlich liegt der begehbare Fjordort Rotwellen. Südlich führt der Weg zurück in den Wald, nördlich nach der Frachtmeldung auf den Waldweg.",
-      [("toll",343,60,1.28),("road_shrine",7,83,1.12),("dead_oak",18,75,.93),("village",270,110,.94),("dead_oak",185,75,1.25),("standing_rock",304,77,.88)]),
+      "Im Nordwesten steht eine Burg über den Felsmassiven, die den Westen abschirmen. Südlich führt der Weg zurück in den Wald, nördlich nach der Frachtmeldung auf den Waldweg.",
+      # Owner 7.12.: the fjord village stays hidden behind the rock massifs west of the station (true bearing of its
+      # centre -43.5/-2.5 m from the station: 267 degrees); the castle shows at its true bearing (centre -42/102 m:
+      # 337.6 degrees, 110 m). The eastern village of the original plate is not the fjord and stays as it was.
+      [("toll",343,60,1.28),("road_shrine",7,83,1.12),("dead_oak",18,75,.93),("village",83,118,.64),("dead_oak",185,75,1.25),("standing_rock",304,77,.88),
+       ("fjord_keep",338,110,1.45),("standing_rock",252,48,1.55),("standing_rock",268,46,1.7),("standing_rock",284,49,1.5)]),
 place("forest_road","Waldweg jenseits von Aschenzoll",WEST,"ridge",272,
       "Westlich der Rastlichtung schlitzt eine kalte Mineralader die Steilwand auf. Der östliche Schatzabzweig bleibt eine kleine Einsenkung zwischen Steinen.",
       "Südwärts zum Frachtplatz. Die Seitenhöhle liegt westlich, der Schatzabzweig östlich der Rastlichtung.",
