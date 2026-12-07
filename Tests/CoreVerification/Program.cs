@@ -100,6 +100,7 @@ internal static class Program
             RattlerEncounterTests.Run(Require);
             CryptDungeonTests.Run(Require);
             WoodlandTests.Run(Require);
+            WoodlandRidgeTrailTests.Run(Require);
             WeaponEquipmentTests.Run(Require);
             PersonalCognitionTests.Run(Require);
             NpcForgeTests.Run(Require);
