@@ -111,6 +111,65 @@ internal static class CourtTests
                 k.Event.Context == "serach.first_meeting" && k.Origin == AshenCrypt.MemoryForge.KnowledgeOrigin.Self) == 1 &&
             remembered.SaveString() == meetingSave, "serach-memory-canonical-save-roundtrip");
 
+        var questWorld = new ArenaSimulation(91, LoadOrThrow(meetingSave), BigInteger.One, LootCatalog.Version1);
+        check(WalkTo(questWorld, 1000, 55500, 1500), "serach-quest-speaker-reachable");
+        string beforeQuest = questWorld.Progression.SaveString();
+        ulong beforeQuestHash = questWorld.ComputeWorldHash();
+        check(!questWorld.TryAnswerSerachQuest(SerachQuestLine.Request, SerachQuestAnswer.Accept, out _) &&
+            !questWorld.TryAnswerSerachQuest(SerachQuestLine.None, SerachQuestAnswer.Accept, out _) &&
+            !questWorld.TryAnswerSerachQuest(SerachQuestLine.Intro, SerachQuestAnswer.Decline, out _) &&
+            questWorld.Progression.SaveString() == beforeQuest, "serach-quest-rejects-skipped-choices");
+        check(questWorld.TryAnswerSerachQuest(SerachQuestLine.None, SerachQuestAnswer.AskLantern, out var intro) &&
+            questWorld.TryAnswerSerachQuest(intro, SerachQuestAnswer.AskMissing, out var request) &&
+            questWorld.TryAnswerSerachQuest(request, SerachQuestAnswer.Decline, out var declined) &&
+            declined == SerachQuestLine.Declined && questWorld.Progression.SerachQuestStatus == "declined" &&
+            questWorld.ComputeWorldHash() != beforeQuestHash, "serach-decline-is-persistent-world-state");
+        string declinedSave = questWorld.Progression.SaveString();
+        check(CharacterProgression.TryLoad(declinedSave, out var refused) && refused.SerachQuestStatus == "declined" &&
+            refused.SaveString() == declinedSave, "serach-declined-roundtrip");
+        check(questWorld.TryAnswerSerachQuest(SerachQuestLine.None, SerachQuestAnswer.Accept, out var accepted) &&
+            accepted == SerachQuestLine.Accepted && questWorld.Progression.SerachQuestStatus == "active", "serach-accept-after-refusal");
+        string activeSave = questWorld.Progression.SaveString();
+        check(!questWorld.TryAnswerSerachQuest(SerachQuestLine.None, SerachQuestAnswer.Accept, out _) &&
+            questWorld.Progression.SaveString() == activeSave && CharacterProgression.TryLoad(activeSave, out var active) &&
+            active.SerachQuestStatus == "active" && active.SaveString() == activeSave, "serach-accept-once-and-roundtrip");
+        var corrupt = LoadOrThrow(meetingSave); corrupt.SetSection("serach.quest", "1,z");
+        check(!CharacterProgression.TryLoad(corrupt.SaveString(), out _), "serach-invalid-quest-token-rejected");
+
+        var lockedChapel = new ArenaSimulation(91, LoadOrThrow(meetingSave), BigInteger.One, LootCatalog.Version1);
+        check(WalkTo(lockedChapel, 0, 62800, 500) && !lockedChapel.CanOpenChildChapel && !lockedChapel.TryOpenChildChapel() &&
+            !lockedChapel.CanStand(0, 64000), "child-chapel-stays-sealed-before-quest");
+        check(!questWorld.TryOpenChildChapel(), "child-chapel-cannot-open-from-afar");
+        check(WalkTo(questWorld, 0, 62800, 500) && questWorld.CanOpenChildChapel && questWorld.TryOpenChildChapel() &&
+            questWorld.CanStand(0, 64000) && !questWorld.CanStand(-2000, 64000), "child-chapel-opens-only-the-door");
+        string openSave = questWorld.Progression.SaveString();
+        check(!questWorld.TryOpenChildChapel() && questWorld.Progression.SaveString() == openSave &&
+            CharacterProgression.TryLoad(openSave, out var chapelSaved) && chapelSaved.ChildChapelOpen &&
+            chapelSaved.SaveString() == openSave, "child-chapel-open-once-and-save-roundtrip");
+        var invalidChapel = LoadOrThrow(meetingSave); invalidChapel.SetSection("serach.chapel", "1,o");
+        check(!CharacterProgression.TryLoad(invalidChapel.SaveString(), out _), "child-chapel-open-without-quest-rejected");
+        // An old checkpoint may leave a character behind the new sealed door: under either movement rule the character walks
+        // out through its center and comes no closer than the sealed wall from the court.
+        foreach (bool v2 in new[] { false, true })
+        {
+            string rule = v2 ? "v2" : "legacy";
+            var room = LoadOrThrow(meetingSave);
+            if (v2 && !room.UseCombatV2()) throw new InvalidOperationException("Combat v2 fixture unavailable");
+            var inside = new ArenaSimulation(91, LoadOrThrow(room.SaveString()), BigInteger.One, LootCatalog.Version1);
+            var outside = new ArenaSimulation(91, LoadOrThrow(room.SaveString()), BigInteger.One, LootCatalog.Version1);
+            check(inside.CombatV2 == v2 && outside.CombatV2 == v2 && !inside.Progression.ChildChapelOpen, "child-chapel-escape-fixture-" + rule);
+            Teleport(inside, 0, 65000); Teleport(outside, 0, 62800);
+            long closest = outside.PlayerZmm;
+            for (int tick = 0; tick < 60; tick++)
+            {
+                inside.SetMoveInput(0, -10000); inside.Step();
+                outside.SetMoveInput(0, 10000); outside.Step();
+                closest = Math.Max(closest, outside.PlayerZmm);
+            }
+            check(inside.PlayerZmm < 63000, "child-chapel-escape-" + rule + " z=" + inside.PlayerZmm);
+            check(closest <= ChildChapel.DoorZmm - 125 - ArenaSimulation.PlayerRadiusMm, "child-chapel-entry-blocked-" + rule + " z=" + closest);
+        }
+
         check(WalkTo(meetingWorld, CourtLayout.ExitXmm, CourtLayout.ExitZmm, 400, 1500), "serach-memory-path-to-village");
         var meetingVillage = meetingWorld.TryTraversePassage();
         check(meetingVillage != null && meetingVillage.Progression.SerachFirstMeeting,
@@ -385,4 +444,10 @@ internal static class CourtTests
     }
 
     private static long DistanceSquared(long ax, long az, long bx, long bz) { long dx = ax - bx, dz = az - bz; return dx * dx + dz * dz; }
+
+    private static void Teleport(ArenaSimulation w, long x, long z)
+    {
+        foreach (var name in new[] { "PlayerXmm", "PrevPlayerXmm" }) typeof(ArenaSimulation).GetProperty(name).SetValue(w, x);
+        foreach (var name in new[] { "PlayerZmm", "PrevPlayerZmm" }) typeof(ArenaSimulation).GetProperty(name).SetValue(w, z);
+    }
 }

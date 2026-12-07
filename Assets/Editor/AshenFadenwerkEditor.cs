@@ -112,6 +112,45 @@ public static class AshenFadenwerkEditor
         }
         return riftTexts;
     }
+    private static void ReadSerach(FadenwerkDatabase db, AshenFadenwerkText result)
+    {
+        var quests = db.quests.Where(q => q != null && q.id == AuthoredSerachBinding.QuestId).ToArray();
+        var dialogues = db.dialogues.Where(d => d != null && d.id == AuthoredSerachBinding.DialogueId).ToArray();
+        if (quests.Length == 0 && dialogues.Length == 0) return; // Older author databases remain publishable.
+        if (quests.Length != 1 || dialogues.Length != 1) throw new InvalidOperationException("Serachs Quest und Dialog müssen genau einmal vorhanden sein.");
+        var quest = quests[0]; var dialogue = dialogues[0];
+        FadenwerkAuthoringBridge.ValidateQuestForPublication(db, AuthoredSerachBinding.QuestId);
+        string[] objectives = { "north_grave", "bell_guard", "child_chapel", "open_grave", "return" };
+        if (quest.giverNpcId != "resident.serach" || !string.IsNullOrEmpty(quest.turnInNpcId) || quest.repeatable ||
+            quest.requiredLevel != 1 || !string.IsNullOrEmpty(quest.rewardKitId) || quest.prerequisiteQuestIds == null ||
+            quest.prerequisiteQuestIds.Count != 0 || quest.objectives == null || quest.objectives.Count != objectives.Length)
+            throw new InvalidOperationException("Serachs Queststruktur muss an den Core gebunden bleiben.");
+        for (int i = 0; i < objectives.Length; i++)
+        {
+            var objective = quest.objectives[i];
+            if (objective == null || objective.type != "custom" || objective.count != 1 ||
+                objective.targetId != AuthoredSerachBinding.QuestId + "." + objectives[i])
+                throw new InvalidOperationException("Ungültiges Serach-Ziel: " + objectives[i]);
+            Text(objective.text, "Serach-Ziel");
+        }
+        var keys = AuthoredSerachBinding.Keys;
+        if (dialogue.startNodeId != keys[0] || dialogue.nodes == null || dialogue.nodes.Count != keys.Length)
+            throw new InvalidOperationException("Serachs Textknoten sind unvollständig.");
+        var texts = new string[keys.Length];
+        for (int i = 0; i < keys.Length; i++)
+        {
+            var matches = dialogue.nodes.Where(n => n != null && n.id == keys[i]).ToArray();
+            if (matches.Length != 1) throw new InvalidOperationException("Serach-Text fehlt oder ist doppelt: " + keys[i]);
+            var node = matches[0]; var choice = node.choices != null && node.choices.Count == 1 ? node.choices[0] : null;
+            if (choice == null || choice.action != "end" || !string.IsNullOrEmpty(choice.actionParam) ||
+                !string.IsNullOrEmpty(choice.nextNodeId) || !string.IsNullOrEmpty(choice.requiresFlag) ||
+                !string.IsNullOrEmpty(choice.conditionQuestId) || !string.IsNullOrEmpty(choice.conditionState))
+                throw new InvalidOperationException("Serach-Textknoten dürfen keine eigene Spielwirkung haben.");
+            texts[i] = Text(node.text, "Serach-Text");
+        }
+        result.serachKeys = (string[])keys.Clone(); result.serachTexts = texts;
+        result.serachSourceHash = result.SerachContentHash();
+    }
     public static AshenFadenwerkText Compile(FadenwerkDatabase db)
     {
         if(db==null)throw new InvalidOperationException("Ashen-Datenbank zuerst anbinden.");
@@ -168,6 +207,7 @@ public static class AshenFadenwerkEditor
         result.chronicleSourceHash = result.ChronicleContentHash();
         result.nordwechselObjectives = riftTexts;
         result.nordwechselSourceHash = result.NordwechselContentHash();
+        ReadSerach(db, result);
         result.sourceHash=result.ContentHash();
         if (!result.Valid || !result.ChronicleValid)
             throw new InvalidOperationException("Publizierte Chronik-Texte sind nicht pruefsummengebunden");

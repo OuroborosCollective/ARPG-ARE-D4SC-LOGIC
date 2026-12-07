@@ -788,7 +788,7 @@ namespace AreArpg.Core
                 if (room != VillagePlace.None) return VillagePlaceLayout.CanStandInRoom(room, x, z);
             }
             if (InKilnYard) return CanStandInKilnYard(x, z);
-            if (InCourt) return CourtLayout.CanStand(x, z);
+            if (InCourt) return CourtLayout.CanStand(x, z) && !ChildChapel.IsBlocked(x, z, Progression.ChildChapelOpen);
             if (RegionalMap != null) return _journeyMaps.Borderland.CanStand(Progression.EntryAct, x, z);
             if (ChapterId == 1 && Progression.EntryAct == 1 && !InDungeon)
             {
@@ -869,10 +869,13 @@ namespace AreArpg.Core
             long speed = baseSpeed * Progression.MoveSpeedBp / 10000L;
             long dx = _directionXbp * speed / 10000L;
             long dz = _directionZbp * speed / 10000L;
-            if (CanStand(PlayerXmm + dx, PlayerZmm + dz)) { PlayerXmm += dx; PlayerZmm += dz; }
-            else if (CanStand(PlayerXmm + dx, PlayerZmm)) PlayerXmm += dx;
-            else if (CanStand(PlayerXmm, PlayerZmm + dz)) PlayerZmm += dz;
+            if (CanStandForPlayer(PlayerXmm + dx, PlayerZmm + dz)) { PlayerXmm += dx; PlayerZmm += dz; }
+            else if (CanStandForPlayer(PlayerXmm + dx, PlayerZmm)) PlayerXmm += dx;
+            else if (CanStandForPlayer(PlayerXmm, PlayerZmm + dz)) PlayerZmm += dz;
         }
+
+        private bool CanStandForPlayer(long x, long z) => CanStand(x, z) ||
+            (InCourt && !Progression.ChildChapelOpen && CourtLayout.CanStand(x, z) && ChildChapel.CanEscape(PlayerZmm, x, z));
 
         public void Step()
         {
@@ -1267,6 +1270,8 @@ namespace AreArpg.Core
             Mix(ref h, (ulong)PlayerHealth); Mix(ref h, (ulong)Resource);
             Mix(ref h, Progression.StableHash); Mix(ref h, (ulong)Kills);
             if (Progression.CourtVisitHash is ulong courtVisit) Mix(ref h, courtVisit);
+            if (Progression.SerachQuestHash is ulong serachQuest) Mix(ref h, serachQuest);
+            if (Progression.ChildChapelHash is ulong childChapel) Mix(ref h, childChapel);
             Mix(ref h, (ulong)_nextLootId);
             Mix(ref h, (ulong)Npcs.Count);
             foreach (NpcAgent npc in Npcs)

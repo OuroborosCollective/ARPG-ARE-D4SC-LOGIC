@@ -2,6 +2,19 @@ using System;
 
 namespace AreArpg.Core
 {
+    /// <summary>Stable authoring IDs; the Core owns Serach's quest state and consequences.</summary>
+    public static class AuthoredSerachBinding
+    {
+        public const string Contract = "AshenCrypt.Fadenwerk.Serach.v1";
+        public const string QuestId = "ashen.serach";
+        public const string DialogueId = "ashen.serach.quest";
+        public static readonly string[] Keys =
+        {
+            "offer.intro", "offer.request", "offer.explanation", "offer.declined", "offer.accepted",
+            "answer.lantern", "answer.missing", "answer.why", "answer.decline", "answer.accept"
+        };
+    }
+
     /// <summary>Versioned authoring IDs, never a second quest, inventory or save owner.</summary>
     public static class AuthoredHungerBinding
     {

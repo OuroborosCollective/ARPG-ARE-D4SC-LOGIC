@@ -8,7 +8,7 @@ namespace AreArpg.UnityClient
 {
     public sealed partial class ArenaRuntime
     {
-        private enum WorldTargetKind { Story, Choice, Npc, Vase, CourtTrace, Relic, Loot, Supplies, KilnGate, Hunter, Orsel, Board, Site, HouseDoor, MillShortcut, Serach }
+        private enum WorldTargetKind { Story, Choice, Npc, Vase, CourtTrace, Relic, Loot, Supplies, KilnGate, Hunter, Orsel, Board, Site, HouseDoor, MillShortcut, Serach, ChildChapel }
         private sealed class WorldTarget
         {
             public WorldTargetKind Kind;
@@ -21,6 +21,7 @@ namespace AreArpg.UnityClient
             public LootState Loot;
             public SupplyDrop Supply;
             public SerachLine SerachLine;
+            public SerachQuestLine SerachQuestLine;
         }
 
         private readonly List<WorldTarget> _worldTargets = new List<WorldTarget>();
@@ -122,6 +123,8 @@ namespace AreArpg.UnityClient
                 AddWorldTarget(WorldTargetKind.Serach, 0, CourtLore.SerachXmm, CourtLore.SerachZmm, "Sprechen");
                 _worldTargets[_worldTargets.Count - 1].Anchor = _serachFigure.position + Vector3.up * 1.55f;
             }
+            if (_game.CanOpenChildChapel && _childChapelDoor != null)
+                AddWorldTarget(WorldTargetKind.ChildChapel, 0, ChildChapel.DoorXmm, ChildChapel.DoorZmm, "Siegel lösen", 1.2f);
             if (_game.InKilnYard)
             {
                 if (_game.NearKilnGate)
@@ -266,6 +269,9 @@ namespace AreArpg.UnityClient
                 case WorldTargetKind.Story: ExecuteWorldStory((HungerAction)target.Id); break;
                 case WorldTargetKind.CourtTrace: ApplyWorldResult(_game.ReadWorldTrace(target.Id)); break;
                 case WorldTargetKind.KilnGate: ApplyWorldResult(_game.ActOnHunger(HungerAction.OpenKilnGate)); break;
+                case WorldTargetKind.ChildChapel:
+                    if (_game.TryOpenChildChapel()) { SaveCharacter(); UpdateChildChapelDoor(); _message = "Das Siegel der Kinderkapelle löst sich."; }
+                    break;
                 case WorldTargetKind.Vase: ApplyWorldResult(_game.BreakWorldVase(target.Id)); break;
                 case WorldTargetKind.Relic: ApplyWorldResult(TakeRegionalRelic((RegionalRelic)target.Id)); break;
                 case WorldTargetKind.Board: if (_game.VillageBoardInReach) SetVillageBoardOpen(true); break;
@@ -304,11 +310,22 @@ namespace AreArpg.UnityClient
         }
 
         private readonly List<(string Label, Action Execute)> _worldAnswers = new List<(string, Action)>();
+        private readonly HashSet<Action> _serachQuestMutations = new HashSet<Action>();
+
+        private string SerachQuestText(string key) => AuthoredHunger?.SerachTextFor(key);
 
         private string WorldDialogueLine(WorldTarget target)
         {
             if (target.Kind == WorldTargetKind.Serach)
             {
+                switch (target.SerachQuestLine)
+                {
+                    case SerachQuestLine.Intro: return SerachQuestText("offer.intro");
+                    case SerachQuestLine.Request: return SerachQuestText("offer.request");
+                    case SerachQuestLine.Explanation: return SerachQuestText("offer.explanation");
+                    case SerachQuestLine.Declined: return SerachQuestText("offer.declined");
+                    case SerachQuestLine.Accepted: return SerachQuestText("offer.accepted");
+                }
                 switch (target.SerachLine)
                 {
                     case SerachLine.Flame: return "Die, die du mitgebracht hast.";
@@ -350,23 +367,40 @@ namespace AreArpg.UnityClient
         private void RefreshWorldAnswers()
         {
             _worldAnswers.Clear();
+            _serachQuestMutations.Clear();
             var target = _worldConversation;
             if (target.Kind == WorldTargetKind.Serach)
             {
-                if (target.SerachLine == SerachLine.Greeting)
+                if (target.SerachQuestLine == SerachQuestLine.Intro)
+                    AddSerachQuestAnswer(target, "answer.missing", SerachQuestAnswer.AskMissing);
+                else if (target.SerachQuestLine == SerachQuestLine.Request || target.SerachQuestLine == SerachQuestLine.Explanation)
+                {
+                    if (target.SerachQuestLine == SerachQuestLine.Request)
+                        AddSerachQuestAnswer(target, "answer.why", SerachQuestAnswer.AskWhy);
+                    AddSerachQuestAnswer(target, "answer.decline", SerachQuestAnswer.Decline);
+                    AddSerachQuestAnswer(target, "answer.accept", SerachQuestAnswer.Accept);
+                }
+                else if (target.SerachQuestLine == SerachQuestLine.None && target.SerachLine == SerachLine.Greeting)
                 {
                     AddSerachAnswer(target, "Welche Flamme?", SerachAnswer.Ask);
                     AddSerachAnswer(target, "Schweigen", SerachAnswer.Silence);
                     AddSerachAnswer(target, "Wer bist du?", SerachAnswer.Distrust);
                     AddSerachAnswer(target, "Was ist dort drinnen?", SerachAnswer.AskCrypt);
+                    if (_game.Progression.SerachFirstMeeting && AuthoredHunger?.SerachValid == true)
+                    {
+                        if (_game.Progression.SerachQuestStatus == "available")
+                            AddSerachQuestAnswer(target, "answer.lantern", SerachQuestAnswer.AskLantern);
+                        else if (_game.Progression.SerachQuestStatus == "declined")
+                            AddSerachQuestAnswer(target, "answer.accept", SerachQuestAnswer.Accept);
+                    }
                 }
-                else if (target.SerachLine == SerachLine.Flame)
+                else if (target.SerachQuestLine == SerachQuestLine.None && target.SerachLine == SerachLine.Flame)
                     AddSerachAnswer(target, "Ich trage kein Feuer.", SerachAnswer.Deny);
-                else if (target.SerachLine == SerachLine.DistrustTomorrow)
+                else if (target.SerachQuestLine == SerachQuestLine.None && target.SerachLine == SerachLine.DistrustTomorrow)
                     AddSerachAnswer(target, "Bist du tot?", SerachAnswer.AskDeath);
-                else if (target.SerachLine == SerachLine.Silence || target.SerachLine == SerachLine.SilenceOthers ||
+                else if (target.SerachQuestLine == SerachQuestLine.None && (target.SerachLine == SerachLine.Silence || target.SerachLine == SerachLine.SilenceOthers ||
                     target.SerachLine == SerachLine.Distrust || target.SerachLine == SerachLine.DistrustYesterday ||
-                    target.SerachLine == SerachLine.Crypt)
+                    target.SerachLine == SerachLine.Crypt))
                     AddSerachAnswer(target, "Weiter", SerachAnswer.Continue);
             }
             if (target.Actions != null)
@@ -418,6 +452,25 @@ namespace AreArpg.UnityClient
             }));
         }
 
+        private void AddSerachQuestAnswer(WorldTarget target, string key, SerachQuestAnswer answer)
+        {
+            string label = SerachQuestText(key);
+            if (string.IsNullOrEmpty(label)) return;
+            Action execute = () =>
+            {
+                bool hadBefore = _game.Progression.TryGetSection(CharacterProgression.SerachQuestSection, out string before);
+                if (_game.TryAnswerSerachQuest(target.SerachQuestLine, answer, out var reply))
+                {
+                    target.SerachQuestLine = reply;
+                    bool hasAfter = _game.Progression.TryGetSection(CharacterProgression.SerachQuestSection, out string after);
+                    if (hadBefore != hasAfter || before != after) SaveCharacter();
+                }
+                else _worldConversation = null;
+            };
+            _serachQuestMutations.Add(execute);
+            _worldAnswers.Add((label, execute));
+        }
+
         private static Rect WorldConversationPanel(ArenaHudLayout layout, int count)
         {
             float width = Mathf.Min(700f, layout.Width - 32f);
@@ -434,7 +487,7 @@ namespace AreArpg.UnityClient
             {
                 // Only the first response records an event. Later pages are presentation-only and
                 // must not advance the paused world while the player reads.
-                if (_game.Progression.SerachFirstMeeting)
+                if (_game.Progression.SerachFirstMeeting && !_serachQuestMutations.Contains(_worldAnswers[index].Execute))
                 {
                     _worldAnswers[index].Execute();
                     _worldAnswers.Clear();

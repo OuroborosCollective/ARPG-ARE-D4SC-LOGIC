@@ -37,6 +37,26 @@ namespace AreArpg.EditMode.Tests
             finally { UnityEngine.Object.DestroyImmediate(compiled); }
         }
 
+        [Test] public void SerachTextsMatchAuthoringAndRejectTampering()
+        {
+            var editor = Type.GetType("AshenFadenwerkEditor, Assembly-CSharp-Editor", true);
+            var db = AssetDatabase.LoadAssetAtPath<ScriptableObject>(DbPath);
+            var published = Resources.Load<AshenFadenwerkText>(AshenFadenwerkText.ResourceName);
+            var compiled = (AshenFadenwerkText)editor.GetMethod("Compile").Invoke(null, new object[] { db });
+            try
+            {
+                Assert.IsTrue(compiled.SerachValid && published.SerachValid);
+                CollectionAssert.AreEqual(compiled.serachKeys, published.serachKeys);
+                CollectionAssert.AreEqual(compiled.serachTexts, published.serachTexts);
+                Assert.AreEqual(compiled.serachSourceHash, published.serachSourceHash);
+                compiled.serachTexts[0] += "!";
+                Assert.IsFalse(compiled.SerachValid);
+                Assert.IsFalse(compiled.Valid);
+                Assert.IsNull(compiled.SerachTextFor("offer.intro"));
+            }
+            finally { UnityEngine.Object.DestroyImmediate(compiled); }
+        }
+
         [Test] public void NordwechselPublicationRejectsAnInvalidAuthoredObjective()
         {
             var editor = Type.GetType("AshenFadenwerkEditor, Assembly-CSharp-Editor", true);
