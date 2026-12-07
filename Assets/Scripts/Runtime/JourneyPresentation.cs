@@ -48,7 +48,9 @@ namespace AreArpg.UnityClient
             {
                 g.Chest(i,out var x,out var z);var at=new Vector3(x/1000f,GroundHeight(x/1000f,z/1000f),z/1000f);
                 var chest=new GameObject("Journey_Chest_"+i).transform;chest.position=at;_chapterScenery.Add(chest);
-                if(!PassiveArtVisuals.TryBindGrounded(chest,"AshChest",at.y))
+                bool sideChest=_game.InJourneyCave&&g is JourneyCaveLayout cave&&cave.HasSideChamber&&i==JourneyCaveLayout.SideChamberChestIndex;
+                if(sideChest)PlaceSideChamberChest(chest,i,at);
+                else if(!PassiveArtVisuals.TryBindGrounded(chest,"AshChest",at.y))
                     ChapterShape(PrimitiveType.Cube,"Journey_Chest_Fallback_"+i,at+Vector3.up*.35f,new Vector3(1.3f,.7f,.8f),new Color(.34f,.23f,.12f),"AshCrate");
                 _journeyLids[i]=ChapterShape(PrimitiveType.Cube,"Journey_Chest_Seal_"+i,at+Vector3.up*.8f,new Vector3(.6f,.08f,.45f),new Color(.75f,.57f,.22f));
             }
@@ -142,7 +144,11 @@ namespace AreArpg.UnityClient
             // Tiles of the passages and chests stay free of props.
             var reserved=new HashSet<long>{JourneyTile(map,map.ReturnX,map.ReturnZ),JourneyTile(map,map.ForwardX,map.ForwardZ)};
             for(int i=0;i<map.ChestCount;i++){map.Chest(i,out var cx,out var cz);reserved.Add(JourneyTile(map,cx,cz));}
-            DungeonTiles("Journey_Cave_",0,map.Size-1,map.IsFloor,index=>map.Centre(index)/1000f,map.LayoutHash,reserved,null,dressed);
+            var cave=map as JourneyCaveLayout;
+            bool sideChamber=cave!=null&&cave.HasSideChamber;
+            DungeonTiles("Journey_Cave_",0,map.Size-1,map.IsFloor,index=>map.Centre(index)/1000f,map.LayoutHash,reserved,null,dressed,0,
+                sideChamber?(x,z)=>InSideChamber(cave,x,z)?ChamberOwn:ChamberNone:(Func<int,int,int>)null);
+            if(sideChamber)BuildSideChamber(cave);
             _returnPassage=ChapterShape(PrimitiveType.Cylinder,"Journey_Return_Passage",new Vector3(map.ReturnX/1000f,.035f,map.ReturnZ/1000f),new Vector3(3.6f,.02f,3.6f),new Color(.35f,.68f,.85f));
             if(_game.Progression.Journey.Depth<_game.Progression.Journey.FloorCount)
             {
