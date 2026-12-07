@@ -39,7 +39,12 @@ namespace AreArpg.PlayMode.Tests
             var hero = (Transform)typeof(ArenaRuntime).GetField("_hero", Flags).GetValue(_runtime);
             float stationY = hero.position.y;
             Assert.IsFalse(exterior.gameObject.activeInHierarchy, "From the station Rotwellen stays hidden behind its massifs.");
-            Assert.IsTrue(FjordRoom("_fjordGorge").gameObject.activeInHierarchy, "Massifs and ferry pier are drawn from the station.");
+            var pier = FjordRoom("_fjordGorge").Find("Fährsteg");
+            Assert.IsNotNull(pier, "The ferry pier is separate from the hidden village.");
+            Assert.IsTrue(pier.gameObject.activeInHierarchy, "The ferry pier is drawn from the station.");
+            var water = Find("Fjordwasser");
+            if (Resources.Load<GameObject>("ARE/Visuals/FjordCastleRoute") == null)
+                Assert.IsNotNull(water, "The fallback scenery includes Fjord water.");
 
             FjordMove(-10, -4); FjordMove(-18, -4); Assert.AreEqual(FjordPlace.HarbourRoad, Game.FjordPlace);
             FjordMove(-42, -4); Assert.AreEqual(FjordPlace.Village, Game.FjordPlace);
@@ -53,6 +58,7 @@ namespace AreArpg.PlayMode.Tests
             Assert.IsTrue(interior.gameObject.activeInHierarchy, "The nave is visible from its exterior approach.");
             FjordMove(-42, 108); Assert.AreEqual(FjordPlace.Hall, Game.FjordPlace);
             Assert.IsFalse(exterior.gameObject.activeInHierarchy); Assert.IsTrue(interior.gameObject.activeInHierarchy);
+            if (water != null) Assert.IsTrue(water.activeInHierarchy, "Room culling keeps the Fjord water visible.");
             FjordMove(-42, 114); FjordMove(-64, 114); FjordMove(-20, 114); FjordMove(-42, 114); FjordMove(-42, 133);
             yield return null; DungeonProject();
             Assert.That(hero.position.y - stationY, Is.InRange(2.35f, 2.45f), "The player model climbs the 2.4 m throne dais.");
@@ -74,9 +80,11 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest, Timeout(300000)]
         public IEnumerator KlippenburgPrivateKunstIstGebunden()
         {
+            if (Resources.Load<GameObject>("ARE/Visuals/FjordCastleRoute") == null)
+                Assert.Ignore("Private Klippenburg art (Resources/ARE/Visuals/FjordCastleRoute) is not in this checkout.");
             InstallJourneyStationFixture(); yield return null; DungeonProject();
             var art = Find("Art_FjordCastleRoute");
-            if (art == null) Assert.Ignore("Private Klippenburg art (Resources/ARE/Visuals/FjordCastleRoute) is not in this checkout.");
+            Assert.IsNotNull(art, "The installed Klippenburg prefab must bind.");
             Assert.IsNotNull(art.transform.Find("Fjord und Außenburg")); Assert.IsNotNull(art.transform.Find("Saal und Seitenkammern"));
             var all = art.GetComponentsInChildren<Transform>(true);
             Assert.AreEqual(4, all.Count(n => n.name.StartsWith("ModularVikingVillage -")));

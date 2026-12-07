@@ -173,6 +173,26 @@ internal static class FjordWorldTests
         Respawn(check, maps, old);
         Party(check, maps, withoutFjord);
         RuntimeReadback(check, new JourneyMapCatalog(borderland, new[] { Read("JourneyMaps/Wald_256_731906"), forest, Read("JourneyMaps/Wald_v1_731905") }));
+        JourneyReturn(check, maps);
+    }
+
+    static void JourneyReturn(Action<bool, string> check, JourneyMapCatalog maps)
+    {
+        var journey = JourneyPilotTests.Enter(maps);
+        JourneyPilotTests.Walk(journey, journey.JourneyGeometry.ReturnX, journey.JourneyGeometry.ReturnZ);
+        var station = journey.TryTraversePassage() ?? throw new InvalidDataException("Journey return to Aschenzoll failed");
+        check(station.InAschenzoll && station.Progression.Journey.Active && station.Progression.Journey.RouteNeedsNewRun,
+            "fjord-journey-return-retains-route");
+        Walk(station, 0, -4); Walk(station, -18, -4);
+        string saved = station.Progression.SaveString();
+        var fields = saved.Split('|');
+        check(fields[0] == "AC22" && Encoding.UTF8.GetString(Convert.FromBase64String(fields[2])).StartsWith("AC20|", StringComparison.Ordinal),
+            "fjord-journey-return-save-wraps-ac20");
+        check(CharacterProgression.TryLoad(saved, maps, out var restored) && restored.SaveString() == saved &&
+            restored.Journey.RouteNeedsNewRun, "fjord-journey-return-save-roundtrip");
+        var resumed = new ArenaSimulation(71, restored, BigInteger.One, LootCatalog.Version1, maps);
+        check(resumed.FjordPlace == FjordPlace.HarbourRoad && resumed.PlayerXmm == station.PlayerXmm &&
+            resumed.PlayerZmm == station.PlayerZmm, "fjord-journey-return-restores-pier");
     }
 
     // PlayMode FjordhafenBisKlippenburg: the runtime fixture also carries the secured freight evidence (AC19) and, in a
@@ -271,6 +291,7 @@ internal static class FjordWorldTests
         Walk(game, -10, -4); Walk(game, -42, -4); Walk(game, -42, 35); Walk(game, -42, 85); Walk(game, -42, 114);
         for (int i = 0; i < 40; i++) { game.SetMoveInput(0, 0); game.Step(); }
         check(game.CompanionPresent && hunter.Xmm < BorderlandMaps.FjordEdgeXmm && hunter.Zmm > 60000 &&
+            maps.Borderland.FjordPlaceAt(hunter.Xmm, hunter.Zmm) == FjordPlace.Hall &&
             maps.Borderland.CanStandAct10(hunter.Xmm, hunter.Zmm), "fjord-party-companion-follows-into-hall");
         string saved = game.Progression.SaveString();
         check(CharacterProgression.TryLoad(saved, maps, out var restored) && restored.SaveString() == saved &&
@@ -290,6 +311,19 @@ internal static class FjordWorldTests
         check(game.PlayerXmm == resumed.PlayerXmm && game.PlayerZmm == resumed.PlayerZmm &&
             game.Progression.Companion.Xmm == resumed.Progression.Companion.Xmm && game.Progression.Companion.Zmm == resumed.Progression.Companion.Zmm,
             "fjord-party-replay-after-restore");
+
+        if (!CharacterProgression.TryLoad(saved, maps, out var waitingProfile)) throw new InvalidDataException("party hall fixture");
+        var leaving = new ArenaSimulation(71, waitingProfile, BigInteger.One, LootCatalog.Version1, maps);
+        check(leaving.DismissCompanion().Accepted, "fjord-party-dismiss-hunter-before-leaving-act10");
+        var waitingHunter = waitingProfile.Companion;
+        Walk(leaving, -42, 85); Walk(leaving, -42, 14); Walk(leaving, -42, -4); Walk(leaving, -10, -4); Walk(leaving, 0, -18);
+        var forest = leaving.TryTraversePassage() ?? throw new InvalidDataException("Fjord departure to forest failed");
+        string away = forest.Progression.SaveString();
+        check(forest.InForest && away.Contains(CharacterProgression.FjordSectionName + "=") &&
+            !CharacterProgression.TryLoad(away, withoutFjord, out _) &&
+            CharacterProgression.TryLoad(away, maps, out var awayProfile) && awayProfile.SaveString() == away &&
+            awayProfile.Companion.Status == CompanionStatus.Waiting && awayProfile.Companion.Area == 10 &&
+            awayProfile.Companion.Token() == waitingHunter.Token(), "fjord-party-waiting-hunter-roundtrip-after-leaving-act10");
 
         // Owner 7.12. (#264): death in the hall restarts at the station and the following hunter rejoins beside the player,
         // so after the first station tick no fjord coordinates remain. A waiting hunter keeps its place and its section.

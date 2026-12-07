@@ -189,10 +189,10 @@ namespace AreArpg.Core
         {
             get
             {
-                if (EntryAct != 10 || !Woodland.Active) return false;
                 // A restart keeps the last coordinates in the woodland record (only SavedAct is cleared), so the section
                 // stays until the player's next station tick overwrites them.
-                if (Woodland.SavedX < BorderlandMaps.FjordEdgeXmm) return true;
+                if (EntryAct == 10 && Woodland.Active && Woodland.SavedX < BorderlandMaps.FjordEdgeXmm) return true;
+                // A waiting companion retains its area and position even after the player leaves.
                 return Companion.HasJoined && Companion.Area == 10 &&
                     (Companion.Xmm < BorderlandMaps.FjordEdgeXmm || Companion.PreviousXmm < BorderlandMaps.FjordEdgeXmm);
             }

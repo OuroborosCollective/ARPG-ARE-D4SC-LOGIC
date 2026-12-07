@@ -65,8 +65,10 @@ public static class FjordBaukunst
         if(!batches.TryGetValue(mat,out var b)){b=new Builder();batches.Add(mat,b);}
         return b;
     }
-    static void Box(Material mat,float x,float y,float z,float width,float height,float depth) {
-        var b=Batch(mat);float w=width*.5f,d=depth*.5f;
+    static void Box(Material mat,float x,float y,float z,float width,float height,float depth) =>
+        Box(Batch(mat),x,y,z,width,height,depth);
+    static void Box(Builder b,float x,float y,float z,float width,float height,float depth) {
+        float w=width*.5f,d=depth*.5f;
         Vector3 A(int i,int j,int k)=>new Vector3(x+i*w,y+j*height,z+k*d);
         b.Face(A(-1,1,-1),A(-1,1,1),A(1,1,1),A(1,1,-1));
         b.Face(A(-1,0,1),A(-1,0,-1),A(1,0,-1),A(1,0,1));
@@ -77,16 +79,16 @@ public static class FjordBaukunst
     }
     static void Face(Material m,Vector3 a,Vector3 b,Vector3 c,Vector3 d) => Batch(m).Face(a,b,c,d);
     static void Flush(string area) {
-        foreach(var entry in batches){
-            var b=entry.Value;string key=area+"-"+entry.Key.name.Replace("/","_");
-            string path=Generated+key+".asset";var mesh=AssetDatabase.LoadAssetAtPath<Mesh>(path);
-            if(!mesh){mesh=new Mesh();AssetDatabase.CreateAsset(mesh,path);}else mesh.Clear();
-            mesh.name=key;mesh.SetVertices(b.V);mesh.SetUVs(0,b.U);mesh.SetTriangles(b.I,0);
-            mesh.RecalculateNormals();mesh.RecalculateTangents();mesh.RecalculateBounds();EditorUtility.SetDirty(mesh);
-            var fixture=Group(current,key);fixture.gameObject.AddComponent<MeshFilter>().sharedMesh=mesh;
-            fixture.gameObject.AddComponent<MeshRenderer>().sharedMaterial=entry.Key;
-        }
+        foreach(var entry in batches) WriteMesh(area+"-"+entry.Key.name.Replace("/","_"),entry.Key,entry.Value);
         batches.Clear();
+    }
+    static void WriteMesh(string key,Material mat,Builder b) {
+        string path=Generated+key+".asset";var mesh=AssetDatabase.LoadAssetAtPath<Mesh>(path);
+        if(!mesh){mesh=new Mesh();AssetDatabase.CreateAsset(mesh,path);}else mesh.Clear();
+        mesh.name=key;mesh.SetVertices(b.V);mesh.SetUVs(0,b.U);mesh.SetTriangles(b.I,0);
+        mesh.RecalculateNormals();mesh.RecalculateTangents();mesh.RecalculateBounds();EditorUtility.SetDirty(mesh);
+        var fixture=Group(current,key);fixture.gameObject.AddComponent<MeshFilter>().sharedMesh=mesh;
+        fixture.gameObject.AddComponent<MeshRenderer>().sharedMaterial=mat;
     }
     static void Fit(Transform parent,GameObject model,float x,float y,float z,float w,float h,float d,float yaw) {
         var obj=Object.Instantiate(model,parent,false);
@@ -512,7 +514,11 @@ public static class FjordBaukunst
             if((p.Place==FjordPlace.Hall)!=interior || p.Name=="Throntreppe" || p.Name=="Hochsitz")continue;
             var ground=p.Place==FjordPlace.Village?rough:p.Place==FjordPlace.HarbourRoad?deck:
                 p.Place==FjordPlace.CastleRoad && p.North<=59?rough:pavement;
-            Box(ground,(p.West+p.East)*.5f,-.21f,(p.South+p.North)*.5f,p.East-p.West,.24f,p.North-p.South);
+            // Runtime moves the named ferry pier out of the culled exterior group.
+            bool pier=p.Place==FjordPlace.HarbourRoad;
+            var floor=pier?new Builder():Batch(ground);
+            Box(floor,(p.West+p.East)*.5f,-.21f,(p.South+p.North)*.5f,p.East-p.West,.24f,p.North-p.South);
+            if(pier)WriteMesh(p.Name,ground,floor);
         }
     }
     [MenuItem("Ashen Crypt/Weltgestaltung/Rotwellen und Klippenburg bauen")]

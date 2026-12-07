@@ -1097,3 +1097,18 @@ Zweiter Nachtrag (Owner-Entscheide zu Titeln und Horizont): Rotwellen bleibt von
 - `forest_road` unverändert: die Reiseroute hat ein eigenes Koordinatensystem ohne Bezug zur Fjordkarte. Die `fjord_*`-Platten liegen im Fjord und bleiben wie in der Editor-Fassung.
 - Laufzeit: Von der Station aus ist die Außenburg des Fjords ausgeblendet; zwei Felsmassive (x −24…−14,5 m, z −20…−7 und −1…15, nur auf gesperrten Zellen) und der Fährsteg bleiben sichtbar, die Burg liegt nördlich der Massive in der Sichtlinie.
 - Alle 25 Platten mit dem öffentlichen Werkzeug zweimal gebaut und byte-gleich bestätigt; Preflight 73 OK, `test_grounding` 4 OK, CoreVerification 27.993, Kompilierreplay 0 Fehler.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+## Rotwellen Fjord review fixes — 7 December 2026
+
+- Baseline: `7536f94cbef9e03d3f6d1f6ab3eed89af1affc22`. Candidate Git blobs:
+  - `Assets/Editor/FjordBaukunst.cs`: `1de77730340f4c720241e6a6d87b630a79d8dc60`
+  - `Assets/Scripts/Core/FjordVisit.cs`: `f0e046cb15d9c0412121fcff75df84d0efb6f656`
+  - `Assets/Scripts/Core/JourneyState.cs`: `a3f6c2eb11fa19e67697eecac319bc770064333d`
+  - `Assets/Scripts/Runtime/FjordPresentation.cs`: `9897854fe520c2955eedabbd98b18b991a2521df`
+  - `Assets/Tests/PlayMode/RotwellenKlippenburgTests.cs`: `9abc8247c15a2fee652893026587bce9ad76e5c8`
+  - `Tests/CoreVerification/FjordWorldTests.cs`: `c75966156ef30714257b0133eee0eaf2e81948cc`
+- Saving after leaving the Fjord lost the map binding for the waiting hunter. After returning from a journey, the AC20 reader also rejected its own payload when it serialized the enclosing AC22 section too early. The save now keeps the hunter's map binding and checks each layer at the corresponding reader. The art builder names the existing pier mesh so the runtime can separate it from the village; fallback water stays active. The local Director routed Core, companions, testing and lighting as advisory candidates; the code and test results establish the findings.
+- `dotnet run --project Tests/CoreVerification/CoreVerification.csproj --configuration Release`: the companion and journey regressions each failed before their fixes; final run passed 30,303 assertions (log SHA-256 `849c532d7eda500f3c3a8f55fc562dfc5a41b4e1bde6678b5782ebc2a90a977e`). WorldForge Core passed 14/14; the KnowledgeGraph historical save and independent camp replay passed. Static Unity checks passed; Python preflight discovered 73 tests with one skip for absent licensed Mansion art.
+- Unity 6000.6.8f1 and the private Fjord prefab are absent here. Next: rebuild the prefab with `FjordBaukunst` and run the two Fjord PlayMode tests. No hosted CI or native run was performed. The owner DOCX is unavailable in this sandbox; writeback to the same document remains pending.

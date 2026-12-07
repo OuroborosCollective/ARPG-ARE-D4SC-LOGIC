@@ -36,7 +36,7 @@ namespace AreArpg.UnityClient
                 for (int i = root.childCount - 1; i >= 0; i--) Destroy(root.GetChild(i).gameObject);
                 _fjordExterior = new GameObject(FjordExteriorName).transform; _fjordExterior.SetParent(root, false);
                 _fjordInterior = new GameObject(FjordInteriorName).transform; _fjordInterior.SetParent(root, false);
-                BuildFjordPrimitives(layout);
+                BuildFjordPrimitives(root, layout);
             }
             BuildFjordGorge(root, layout);
             FjordFire(_fjordExterior, "Hafenfenster", -55.5f, 2.4f, 1.8f, 9f, 2.7f);
@@ -55,12 +55,12 @@ namespace AreArpg.UnityClient
             RefreshFjordRooms();
         }
 
-        private void BuildFjordPrimitives(FjordLayout layout)
+        private void BuildFjordPrimitives(Transform root, FjordLayout layout)
         {
             var map = _game.FjordMap;
             // Dark fjord water below every floor; the walk boundary stays the bake's.
             var water = ChapterShape(PrimitiveType.Cube, "Fjordwasser", new Vector3(-41f, -.75f, 58f), new Vector3(58f, .1f, 160f), new Color(.17f, .2f, .19f) * .6f); // WetStone, darkened
-            water.SetParent(_fjordExterior, true);
+            water.SetParent(root, true);
             foreach (var zone in layout.Zones)
             {
                 float x = (zone.West + zone.East) * .0005f, z = (zone.South + zone.North) * .0005f;
@@ -128,7 +128,7 @@ namespace AreArpg.UnityClient
             var place = _game.FjordPlace;
             bool hall = place == FjordPlace.Hall;
             bool hallVisible = hall || place == FjordPlace.Bailey || place == FjordPlace.CastleRoad;
-            // From the station (place None) the fjord stays behind its massifs; only the gorge and pier are drawn.
+            // From the station (place None) the village is hidden; the gorge, pier, and fallback water stay active.
             bool exterior = place != FjordPlace.None && !hall;
             if (_fjordExterior.gameObject.activeSelf != exterior) _fjordExterior.gameObject.SetActive(exterior);
             if (_fjordInterior.gameObject.activeSelf != hallVisible) _fjordInterior.gameObject.SetActive(hallVisible);

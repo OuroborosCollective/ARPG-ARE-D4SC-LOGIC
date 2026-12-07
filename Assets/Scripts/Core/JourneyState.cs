@@ -212,7 +212,9 @@ namespace AreArpg.Core
                 if(!inner.StartsWith("AC19|",StringComparison.Ordinal)||!TryLoadRestoring(inner,restoring,out var p,borderland: borderland)||p.Companion.HasJoined||!JourneyState.TryRead(DecodeJourney(f[2]),maps,p,out var j))return false;
                 p.Journey=j;string c=DecodeJourney(f[3]);
                 if(c!="-"){if(!CompanionState.TryRead(c,p,out var companion,borderland))return false;p.Companion=companion;}
-                if(p.SaveString()!=saved)return false;
+                // Compare AC20 alone; the enclosing reader validates any mastery and save sections.
+                string layer=p.Payload();
+                if(layer+"|"+HashText(layer).ToString("X16",CultureInfo.InvariantCulture)!=saved)return false;
                 progress=p;return true;
             }
             catch(Exception e)when(e is FormatException||e is ArgumentException||e is OverflowException||e is InvalidOperationException){return false;}
