@@ -23,10 +23,11 @@ namespace AreArpg.UnityClient
         public const string VaultCandleLight = "Dungeon_Vault_Candle_Light";
 
         // Swatch colours of the Aschenwacht originals (ashen_design_patterns): rock, earth, bark, linen, char, ash, bone, iron, wax.
-        private static readonly Color RockTone = new Color(.40f, .42f, .41f), EarthTone = new Color(.29f, .26f, .23f),
-            BarkTone = new Color(.33f, .29f, .24f), LinenTone = new Color(.36f, .33f, .27f), CharTone = new Color(.17f, .17f, .18f),
-            AshTone = new Color(.37f, .36f, .35f), BoneTone = new Color(.53f, .44f, .35f), IronTone = new Color(.29f, .31f, .33f),
-            ClayTone = new Color(.47f, .30f, .20f), WaxTone = new Color(.62f, .53f, .40f), TombTone = new Color(.49f, .46f, .40f);
+        private static readonly Color RockTone = new Color(.34f, .30f, .26f), EarthTone = new Color(.50f, .43f, .35f),
+            EarthFallback = new Color(.19f, .16f, .13f), RockShade = new Color(.50f, .44f, .38f), PlinthTone = new Color(.15f, .16f, .18f),
+            BarkTone = new Color(.22f, .17f, .12f), LinenTone = new Color(.36f, .33f, .27f), CharTone = new Color(.09f, .09f, .09f),
+            AshTone = new Color(.33f, .32f, .31f), BoneTone = new Color(.53f, .44f, .35f), IronTone = new Color(.29f, .31f, .33f),
+            ClayTone = new Color(.47f, .30f, .20f), WaxTone = new Color(.62f, .53f, .40f), TombTone = new Color(.36f, .35f, .33f);
 
         private static bool InSideChamber(JourneyCaveLayout cave, int x, int z)
         {
@@ -84,22 +85,47 @@ namespace AreArpg.UnityClient
             var collider = piece.GetComponent<Collider>();
             if (collider != null) { collider.enabled = false; Destroy(collider); }
             var renderer = piece.GetComponent<Renderer>();
-            if (stone && renderer != null)
-            {
-                var slate = Resources.Load<Material>("ARE/Borderland/RoughSlate");
-                if (slate != null)
-                {
-                    // The world-space rock texture of the public Ember Rift blockout, tinted per piece; no private art needed.
-                    renderer.sharedMaterial = slate;
-                    var block = new MaterialPropertyBlock();
-                    renderer.GetPropertyBlock(block);
-                    block.SetVector("_StoneTint", new Vector4(colour.r, colour.g, colour.b, 1f));
-                    block.SetFloat("_Metres", metres);
-                    renderer.SetPropertyBlock(block);
-                }
-            }
+            if (stone) ChamberSurface(renderer, "StoneMasonry", colour, metres);
             piece.SetParent(root, true);
             return piece;
+        }
+
+        /// <summary>
+        /// A textured private ground or rock surface (URP/Lit, Resources/ARE/Visuals/WorldSurfaces) with its colour map tinted
+        /// and tiled per metre; without it the plain colour stays. The tint keeps rock and earth dark and warm under the
+        /// crypt's cool fill light (photo review 2026-12-07: the untextured surfaces read pale and blue).
+        /// </summary>
+        private static void ChamberSurface(Renderer renderer, string surface, Color tint, float metres)
+        {
+            if (renderer == null) return;
+            var material = Resources.Load<Material>("ARE/Visuals/WorldSurfaces/" + surface);
+            if (material == null || !material.HasProperty("_BaseColor")) return;
+            renderer.sharedMaterial = material;
+            var block = new MaterialPropertyBlock();
+            renderer.GetPropertyBlock(block);
+            block.SetColor("_BaseColor", tint);
+            Vector3 size = renderer.transform.lossyScale;
+            float across = Mathf.Max(1f, Mathf.Max(size.x, size.z) / Mathf.Max(.5f, metres));
+            block.SetVector("_BaseMap_ST", new Vector4(across, across, 0f, 0f));
+            renderer.SetPropertyBlock(block);
+        }
+
+        /// <summary>Darkens and warms bound private art: every lit material's colour is multiplied by the tint.</summary>
+        private static void ChamberShade(Transform art, Color tint)
+        {
+            if (art == null) return;
+            var block = new MaterialPropertyBlock();
+            foreach (var renderer in art.GetComponentsInChildren<Renderer>(true))
+            {
+                var slots = renderer.sharedMaterials;
+                for (int i = 0; i < slots.Length; i++)
+                {
+                    if (slots[i] == null || !slots[i].HasProperty("_BaseColor")) continue;
+                    renderer.GetPropertyBlock(block, i);
+                    block.SetColor("_BaseColor", slots[i].GetColor("_BaseColor") * tint);
+                    renderer.SetPropertyBlock(block, i);
+                }
+            }
         }
 
         /// <summary>Binds a private visual on a holder at the foot of a wall; false when the art is missing.</summary>
@@ -132,8 +158,10 @@ namespace AreArpg.UnityClient
             for (int z = 0; z < cave.Size; z++) for (int x = 0; x < cave.Size; x++)
             {
                 if (!inside(x, z) || !cave.IsFloor(x, z)) continue;
-                ChamberPiece(root, PrimitiveType.Cube, "Cave_Chamber_Floor_" + x + "_" + z, new Vector3(centre(x), -.1f, centre(z)),
-                    new Vector3(tile, .2f, tile), EarthTone, Quaternion.identity, true, 3.6f);
+                // Dark earth with stones (textured soil of the private set), in the brightness range of the crypt floor around it.
+                var floor = ChamberPiece(root, PrimitiveType.Cube, "Cave_Chamber_Floor_" + x + "_" + z, new Vector3(centre(x), -.1f, centre(z)),
+                    new Vector3(tile, .2f, tile), EarthFallback, Quaternion.identity);
+                ChamberSurface(floor.GetComponent<Renderer>(), "VillageSoil", EarthTone, 2f);
             }
             var walls = ChamberWalls(inside, cave.IsFloor, centre, 0, cave.Size - 1, seed);
             foreach (var wall in walls) CaveRockWall(root, wall);
@@ -163,28 +191,33 @@ namespace AreArpg.UnityClient
         {
             string label = "Cave_Chamber_Rock_" + "WESN"[wall.Side] + "_" + wall.X + "_" + wall.Z;
             float lean = ((wall.Roll >> 4) % 9u) - 4f;
-            if (ChamberArt(root, label, "CaveRockWall", wall.At(.3f, 0f), wall.Yaw + lean) != null) return;
+            var rock = ChamberArt(root, label, "CaveRockWall", wall.At(.3f, 0f), wall.Yaw + lean);
+            if (rock != null) { ChamberShade(rock, RockShade); return; }
             // Rough rock in place of the crypt bricks: a leaning slab with a boulder at its foot, a little longer than the
             // tile so neighbouring walls close their corners.
             Quaternion turn = Quaternion.Euler(((wall.Roll >> 12) % 7u) - 3f, wall.Yaw + lean, ((wall.Roll >> 16) % 7u) - 3f);
-            ChamberPiece(root, PrimitiveType.Cube, label, wall.At(.45f, 0f) + Vector3.up * 1.5f, new Vector3(4.5f, 3.1f, .9f), RockTone, turn, true, 2.2f);
+            ChamberPiece(root, PrimitiveType.Cube, label, wall.At(.3f, 0f) + Vector3.up * 1.15f, new Vector3(4.4f, 2.3f, .8f), RockTone, turn, true, 2.2f);
             float foot = ((wall.Roll >> 20) % 1000u) / 999f * 2.4f - 1.2f;
-            ChamberPiece(root, PrimitiveType.Cube, label + "_Boulder", wall.At(.85f, foot) + Vector3.up * .4f, new Vector3(1.3f, .9f, 1.0f),
+            ChamberPiece(root, PrimitiveType.Cube, label + "_Boulder", wall.At(.75f, foot) + Vector3.up * .3f, new Vector3(1.0f, .65f, .8f),
                 RockTone * .9f, Quaternion.Euler(8f, wall.Yaw + foot * 23f, -6f), true, 1.6f);
         }
 
         private static void CaveRoots(Transform root, ChamberWall wall)
         {
-            // Thin roots hang from the top of the rock down its face; no root art exists, so these stay primitives.
-            int count = 2 + (int)(wall.Roll % 2u);
+            // Dark roots hang over the crest of the rock down its face and end in a short tip on the floor; neither the
+            // catalogue nor the installed packs hold root models, so these stay primitives (thick enough for the high camera).
+            int count = 3 + (int)(wall.Roll % 2u);
             for (int i = 0; i < count; i++)
             {
                 uint r = CryptDungeonDressing.Hash(wall.X, wall.Z, wall.Side * 8 + i, wall.Roll);
-                float slide = (r % 1000u) / 999f * 3f - 1.5f, length = 1.6f + ((r >> 10) % 100u) / 99f;
-                float sway = ((r >> 17) % 41u) - 20f;
-                Quaternion turn = Quaternion.LookRotation(wall.Inward, Vector3.up) * Quaternion.Euler(-12f, 0f, sway);
-                ChamberPiece(root, PrimitiveType.Cylinder, "Cave_Chamber_Root", wall.At(.55f, slide) + Vector3.up * (3.0f - length * .5f),
-                    new Vector3(.08f + ((r >> 24) % 5u) * .012f, length * .5f, .08f), BarkTone, turn);
+                float slide = (r % 1000u) / 999f * 3.2f - 1.6f, length = 1.3f + ((r >> 10) % 100u) / 99f * .9f;
+                float sway = ((r >> 17) % 41u) - 20f, thick = .13f + ((r >> 24) % 5u) * .02f;
+                Quaternion turn = Quaternion.LookRotation(wall.Inward, Vector3.up) * Quaternion.Euler(-14f, 0f, sway);
+                ChamberPiece(root, PrimitiveType.Cylinder, "Cave_Chamber_Root", wall.At(.62f, slide) + Vector3.up * (2.45f - length * .5f),
+                    new Vector3(thick, length * .5f, thick), BarkTone, turn);
+                if (i % 2 == 0)
+                    ChamberPiece(root, PrimitiveType.Cylinder, "Cave_Chamber_Root", wall.At(.85f, slide + .1f) + Vector3.up * .05f,
+                        new Vector3(thick * .8f, .35f, thick * .8f), BarkTone, Quaternion.Euler(0f, wall.Yaw + sway * 3f, 0f) * Quaternion.Euler(88f, 0f, 0f));
             }
         }
 
@@ -194,10 +227,12 @@ namespace AreArpg.UnityClient
             Vector3 along = wall.Along;
             int ax = Mathf.RoundToInt(along.x), az = Mathf.RoundToInt(along.z);
             float toward = !isFloor(wall.X + ax, wall.Z + az) ? 1f : -1f;
-            Vector3 corner = wall.Tile - wall.Inward * .95f + along * (toward * .95f);
-            if (ChamberArt(root, "Cave_Chamber_FirePit", "CaveFirePit", corner, wall.Roll % 360u) != null) return;
-            // Dead fire: grey ash, a ring of stones and three charred logs. No flame, no light.
-            ChamberPiece(root, PrimitiveType.Cylinder, "Cave_Chamber_FirePit", corner + Vector3.up * .02f, new Vector3(1.3f, .02f, 1.3f), AshTone, Quaternion.identity);
+            Vector3 corner = wall.Tile - wall.Inward * .65f + along * (toward * .65f);
+            // Dead fire: a bed of grey ash, then the stone ring and the charred logs (art or primitives). No flame, no light.
+            ChamberPiece(root, PrimitiveType.Cylinder, "Cave_Chamber_FirePit_Ash", corner + Vector3.up * .012f, new Vector3(1.6f, .012f, 1.6f), AshTone, Quaternion.identity);
+            ChamberPiece(root, PrimitiveType.Cylinder, "Cave_Chamber_FirePit_Ash", corner + new Vector3(.25f, .02f, -.15f), new Vector3(.8f, .01f, .7f), CharTone, Quaternion.identity);
+            var pit = ChamberArt(root, "Cave_Chamber_FirePit", "CaveFirePit", corner, wall.Roll % 360u);
+            if (pit != null) { ChamberShade(pit, new Color(.55f, .5f, .46f)); return; }
             for (int i = 0; i < 7; i++)
             {
                 float a = i * Mathf.PI * 2f / 7f + (wall.Roll % 100u) * .01f;
@@ -211,7 +246,7 @@ namespace AreArpg.UnityClient
 
         private void CaveBedding(Transform root, ChamberWall wall, float slide, int index)
         {
-            Vector3 at = wall.At(.95f, slide * .6f);
+            Vector3 at = wall.At(1.15f, slide * .6f);
             if (ChamberArt(root, "Cave_Chamber_Bedding_" + index, "CaveBedding", at, wall.Yaw) != null) return;
             // An old sleeping place along the wall: a flattened mat and a rolled blanket at its head.
             Quaternion turn = Quaternion.Euler(0f, wall.Yaw + (slide * 6f), 0f);
@@ -222,7 +257,7 @@ namespace AreArpg.UnityClient
 
         private void CaveVessels(Transform root, ChamberWall wall, float slide, int index)
         {
-            Vector3 at = wall.At(.6f, slide);
+            Vector3 at = wall.At(1.0f, slide);
             if (ChamberArt(root, "Cave_Chamber_Vessels_" + index, "CaveVessel", at, wall.Yaw + slide * 40f) != null) return;
             // One jar still stands, one lies on its side; shards around them.
             ChamberPiece(root, PrimitiveType.Cylinder, "Cave_Chamber_Vessels_" + index, at + Vector3.up * .22f, new Vector3(.34f, .22f, .34f), ClayTone, Quaternion.identity);
@@ -238,18 +273,20 @@ namespace AreArpg.UnityClient
 
         private void CaveLooseRock(Transform root, ChamberWall wall, float slide)
         {
-            Vector3 at = wall.At(.7f, slide);
-            if (ChamberArt(root, "Cave_Chamber_Loose_Rock", "CaveRock", at, wall.Roll % 360u) != null) return;
+            Vector3 at = wall.At(.9f, slide);
+            var rock = ChamberArt(root, "Cave_Chamber_Loose_Rock", "CaveRock", at, wall.Roll % 360u);
+            if (rock != null) { ChamberShade(rock, RockShade); return; }
             ChamberPiece(root, PrimitiveType.Cube, "Cave_Chamber_Loose_Rock", at + Vector3.up * .3f, new Vector3(.8f, .6f, .7f), RockTone, Quaternion.Euler(6f, wall.Roll % 360u, -4f), true, 1.2f);
         }
 
         /// <summary>
-        /// The side chamber's chest: a plain iron-bound wooden chest. The cave's chest art (AshChest) where present; else a
+        /// The side chamber's chest: a plain iron-bound wooden chest. The purchased chest (CaveChest), else the cave's chest art (AshChest); else a
         /// wooden box with two iron bands and an iron lock plate. The seal on top marks it unopened, as on every cave chest.
         /// </summary>
         private void PlaceSideChamberChest(Transform chest, int index, Vector3 at)
         {
-            if (PassiveArtVisuals.TryBindGrounded(chest, "AshChest", at.y)) return;
+            // A purchased stylised wooden chest with iron fittings first, then the cave's usual chest art.
+            if (PassiveArtVisuals.TryBindGrounded(chest, "CaveChest", at.y) || PassiveArtVisuals.TryBindGrounded(chest, "AshChest", at.y)) return;
             var body = ChapterShape(PrimitiveType.Cube, "Journey_Chest_Fallback_" + index, at + Vector3.up * .33f, new Vector3(1.2f, .66f, .75f), new Color(.36f, .25f, .14f), "AshCrate");
             body.SetParent(chest, true);
             for (int band = -1; band <= 1; band += 2)
@@ -364,8 +401,10 @@ namespace AreArpg.UnityClient
         /// </summary>
         private void PlaceVaultReliquary(int index, Vector3 floor)
         {
-            var plinth = ChapterShape(PrimitiveType.Cube, "Dungeon_Vault_Plinth", floor + Vector3.up * .13f, new Vector3(1.8f, .26f, 1.2f), TombTone);
+            // Dark stone like the masonry around it (photo review 2026-12-07: a pale block glared).
+            var plinth = ChapterShape(PrimitiveType.Cube, "Dungeon_Vault_Plinth", floor + Vector3.up * .13f, new Vector3(1.8f, .26f, 1.2f), PlinthTone);
             var plinthCollider = plinth.GetComponent<Collider>(); if (plinthCollider != null) plinthCollider.enabled = false;
+            ChamberSurface(plinth.GetComponent<Renderer>(), "StoneMasonry", new Color(.30f, .31f, .34f), 1.2f);
             var raised = floor + Vector3.up * .26f;
             if (PlaceTreasureChest(index, raised))
             {

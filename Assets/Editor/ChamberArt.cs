@@ -18,9 +18,9 @@ public static class ChamberArt
 {
     const string Visuals = "Assets/Resources/ARE/Visuals/";
     const string Aschenwacht = "Assets/PrivateArt/Aschenwacht_II_Game/Models/";
-    const string Inguz = "Assets/PrivateArt/DesignAssets/MedievalAndWarProps/Inguz Media Studio/The Beauty Medieval War Banners and PROPS/Meshs/";
-    const string LowPoly = "Assets/PrivateArt/DesignAssets/SimpleMedievalProps/LowPolyMedievalPropsLite/Models/";
-    const string Rpg = "Assets/PrivateArt/DesignAssets/RPGMedievalProps01/Medieval Props Pack 01/Universal Render Pipeline(URP)/Meshes/";
+    const string InguzPrefabs = "Assets/PrivateArt/DesignAssets/MedievalAndWarProps/Inguz Media Studio/The Beauty Medieval War Banners and PROPS/Prefab/";
+    const string LowPolyPrefabs = "Assets/PrivateArt/DesignAssets/SimpleMedievalProps/LowPolyMedievalPropsLite/Prefabs/";
+    const string RpgPrefabs = "Assets/PrivateArt/DesignAssets/RPGMedievalProps01/Medieval Props Pack 01/Universal Render Pipeline(URP)/Prefabs/";
     const string Armory = "Assets/Daniel Mistage/Stylized Fantasy Armory/Prefabs/Decorative Props/";
 
     sealed class Part { public string Path; public Vector3 At, Size; public float Yaw, Tilt; }
@@ -36,23 +36,28 @@ public static class ChamberArt
         // along the model's depth (as in the Totenhain), so it is turned a quarter to lie along the wall.
         new KeyValuePair<string, Part[]>("VaultTomb", new[] { P(Aschenwacht + "Grabmal_Grabplatte.fbx", 0, 0, 0, 1.05f, .85f, 2.2f, 90f) }),
         // Refuge: rough rock walls, a loose rock, a dead fire pit, an old sleeping place and broken vessels (purchased packs).
-        new KeyValuePair<string, Part[]>("CaveRockWall", new[] { P(Inguz + "Rock Wall 01.fbx", 0, 0, 0, 4.5f, 3.1f, 1.1f) }),
-        new KeyValuePair<string, Part[]>("CaveRock", new[] { P(Inguz + "Rock01.fbx", 0, 0, 0, .9f, .6f, .8f) }),
+        // The packs' own prefabs carry their textured materials; their bare FBX files import untextured (photo review 2026-12-07).
+        // The wall is low and shallow: its jagged crest stays below head height and off the walked floor.
+        new KeyValuePair<string, Part[]>("CaveRockWall", new[] { P(InguzPrefabs + "Rock_Wall.prefab", 0, 0, 0, 4.4f, 2.3f, .8f) }),
+        new KeyValuePair<string, Part[]>("CaveRock", new[] { P(InguzPrefabs + "Rock_A.prefab", 0, 0, 0, .9f, .55f, .8f) }),
         new KeyValuePair<string, Part[]>("CaveFirePit", new[]
         {
-            P(Inguz + "Firewood01.fbx", 0, 0, 0, .9f, .3f, .9f, 20f),
-            P(Inguz + "Rock02.fbx", .7f, 0, 0, .32f, .22f, .3f), P(Inguz + "Rock02.fbx", -.7f, 0, 0, .3f, .2f, .32f, 70f),
-            P(Inguz + "Rock02.fbx", 0, 0, .7f, .34f, .2f, .3f, 140f), P(Inguz + "Rock02.fbx", 0, 0, -.7f, .3f, .22f, .3f, 210f),
-            P(Inguz + "Rock02.fbx", .5f, 0, .5f, .28f, .2f, .28f, 280f), P(Inguz + "Rock02.fbx", -.5f, 0, -.5f, .3f, .2f, .3f, 330f),
+            P(InguzPrefabs + "Firewood_A.prefab", 0, 0, 0, .95f, .32f, .95f, 20f),
+            P(InguzPrefabs + "Rock_B.prefab", .72f, 0, 0, .34f, .24f, .32f), P(InguzPrefabs + "Rock_B.prefab", -.72f, 0, 0, .32f, .22f, .34f, 70f),
+            P(InguzPrefabs + "Rock_B.prefab", 0, 0, .72f, .36f, .22f, .32f, 140f), P(InguzPrefabs + "Rock_B.prefab", 0, 0, -.72f, .32f, .24f, .32f, 210f),
+            P(InguzPrefabs + "Rock_B.prefab", .51f, 0, .51f, .3f, .22f, .3f, 280f), P(InguzPrefabs + "Rock_B.prefab", -.51f, 0, -.51f, .32f, .22f, .32f, 330f),
+            P(InguzPrefabs + "Rock_B.prefab", .51f, 0, -.51f, .3f, .2f, .3f, 30f), P(InguzPrefabs + "Rock_B.prefab", -.51f, 0, .51f, .3f, .2f, .3f, 160f),
         }),
         new KeyValuePair<string, Part[]>("CaveBedding", new[]
         {
-            P(LowPoly + "Carpet_01.fbx", 0, 0, 0, 1.9f, .06f, .85f), P(LowPoly + "Bag_01.fbx", -.75f, .05f, 0, .5f, .35f, .55f, 90f),
+            P(LowPolyPrefabs + "Carpet_01.prefab", 0, 0, 0, 2.0f, .07f, 1.0f), P(LowPolyPrefabs + "Bag_01.prefab", -.8f, .05f, 0, .6f, .42f, .66f, 90f),
         }),
+        // The side chamber's chest: a plain wooden chest with iron fittings (Daniel Mistage, Stylized Fantasy Armory).
+        new KeyValuePair<string, Part[]>("CaveChest", new[] { P(Armory + "Chest/ChestS.001.prefab", 0, 0, 0, 1.2f, .8f, .8f) }),
         new KeyValuePair<string, Part[]>("CaveVessel", new[]
         {
-            P(Armory + "Vases/Vase.001.prefab", 0, 0, 0, .38f, .5f, .38f), P(Armory + "Vases/Vase.002.prefab", .5f, 0, .1f, .48f, .3f, .3f, 30f, 90f),
-            P(Rpg + "Clay Pot.fbx", -.45f, 0, -.05f, .32f, .3f, .32f),
+            P(Armory + "Vases/Vase.001.prefab", 0, 0, 0, .46f, .62f, .46f), P(Armory + "Vases/Vase.002.prefab", .62f, 0, .12f, .6f, .38f, .38f, 30f, 90f),
+            P(RpgPrefabs + "Clay Pot.prefab", -.55f, 0, -.05f, .4f, .38f, .4f),
         }),
     };
 

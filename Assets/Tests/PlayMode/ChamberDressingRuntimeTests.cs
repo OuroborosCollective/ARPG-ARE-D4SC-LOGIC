@@ -115,7 +115,7 @@ namespace AreArpg.PlayMode.Tests
             foreach (Transform piece in chamber.transform)
             {
                 if (piece.name.StartsWith("Cave_Chamber_Rock_", System.StringComparison.Ordinal) && !piece.name.EndsWith("_Boulder", System.StringComparison.Ordinal)) rocks++;
-                if (piece.name == "Cave_Chamber_FirePit") fire = true;
+                if (piece.name.StartsWith("Cave_Chamber_FirePit", System.StringComparison.Ordinal)) fire = true;
                 if (piece.name.StartsWith("Cave_Chamber_Bedding_", System.StringComparison.Ordinal)) bed = true;
                 int x = Mathf.RoundToInt((piece.position.x * 1000f - cave.OriginMm) / cave.CellMm), z = Mathf.RoundToInt((piece.position.z * 1000f - cave.OriginMm) / cave.CellMm);
                 Assert.IsTrue(Mathf.Abs(x - cave.SideChamberCellX) <= 1 && Mathf.Abs(z - JourneyCaveLayout.SideChamberCellZ) <= 1, piece.name + " stands in the side chamber");
@@ -134,9 +134,9 @@ namespace AreArpg.PlayMode.Tests
             var chest = Find("Journey_Chest_" + JourneyCaveLayout.SideChamberChestIndex);
             Assert.IsNotNull(chest);
             Assert.IsFalse(chest.GetComponentsInChildren<Transform>(true).Any(t => t.name == "Art_DungeonTreasureChest"), "No crypt reliquary in the cave");
-            bool art = chest.GetComponentsInChildren<Transform>(true).Any(t => t.name == "Art_AshChest");
+            bool art = chest.GetComponentsInChildren<Transform>(true).Any(t => t.name == "Art_CaveChest" || t.name == "Art_AshChest");
             if (!art) Assert.IsNotNull(Find("Journey_Chest_Iron_" + JourneyCaveLayout.SideChamberChestIndex), "Without the art an iron-bound wooden box stands in");
-            if (!PassiveArtVisuals.Has("AshChest")) Assert.Ignore("Art part requires the private chest visual (never in the repository)");
+            if (!PassiveArtVisuals.Has("CaveChest") && !PassiveArtVisuals.Has("AshChest")) Assert.Ignore("Art part requires the private chest visual (never in the repository)");
             Assert.IsTrue(art, "The side chamber's chest is the plain iron-bound wooden chest");
         }
     }
