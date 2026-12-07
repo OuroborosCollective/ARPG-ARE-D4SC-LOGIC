@@ -16,7 +16,7 @@ namespace AreArpg.Core
         public const int CurrentRevision = RidgeTrailRevision;
         /// <summary>Column of the eastern ridge trail and the rows where it meets the mill and customs clearings.</summary>
         public const int RidgeTrailCellX = 8, RidgeTrailSouthCellZ = -11, RidgeTrailNorthCellZ = 11;
-        internal const int FirstMonsterId = 200, MonstersPerRun = 16;
+        internal const int FirstMonsterId = 200, LegacyMonstersPerRun = 16, MonstersPerRun = 24;
         public const int CellMm = 4000, HalfWidth = 10, HalfLength = 13;
         private readonly bool[,] _floor = new bool[21,27];
         private readonly List<(int x,int z)> _clearings = new List<(int,int)>();
@@ -28,10 +28,13 @@ namespace AreArpg.Core
         public int Revision { get; }
         public bool HasRidgeTrail => Revision >= RidgeTrailRevision;
         public static bool IsKnownRevision(int revision) => revision == FirstRevision || revision == RidgeTrailRevision;
-        public WoodlandLayout(ulong seed, int revision = FirstRevision)
+        /// <summary>Expanded forests (24 creatures, owner order of 6 December 2026) append eight creatures after every legacy draw.</summary>
+        public bool Expanded { get; }
+        internal WoodlandLayout(ulong seed, bool expanded) : this(seed, FirstRevision, expanded) { }
+        public WoodlandLayout(ulong seed, int revision = FirstRevision, bool expanded = false)
         {
             if(!IsKnownRevision(revision)) throw new ArgumentOutOfRangeException(nameof(revision));
-            Seed=seed; Revision=revision; var rng=new DeterministicRng(seed ^ 0xF04E57UL);
+            Seed=seed; Revision=revision; Expanded=expanded; var rng=new DeterministicRng(seed ^ 0xF04E57UL);
             Clearing(0,-12); Clearing(0,12); Clearing(-9,0);
             for(int i=0;i<8;i++) Clearing((int)(rng.Next64()%13)-6,-7+i*2);
             Join(0,3,rng);
@@ -52,6 +55,14 @@ namespace AreArpg.Core
                 if(rng.Next64()%4!=0) mask|=1<<i;
             }
             ChestMask=mask;
+            // Append only after every legacy draw, preserving the first sixteen creatures and all chests.
+            for(int i=LegacyMonstersPerRun;i<_spawns.Length;i++)
+            {
+                var c=_clearings[3+i-LegacyMonstersPerRun]; int kind=rng.Next64()%3==0?1:0;
+                long x=c.x*CellMm, z=c.z*CellMm+(c.z<0?-2000:2000);
+                int hp=kind==0?380:640;
+                _spawns[i]=new MonsterState { Id=FirstMonsterId+i,Kind=kind,Xmm=x,Zmm=z,PreviousXmm=x,PreviousZmm=z,Health=hp,MaxHealth=hp };
+            }
             // Eastern ridge trail links the mill and customs clearings, independent of loot and spawns. It is painted
             // after every random draw, so the stream above stays that of revision 1.
             if(HasRidgeTrail)

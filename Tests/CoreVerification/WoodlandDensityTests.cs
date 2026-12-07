@@ -74,7 +74,7 @@ internal static class WoodlandDensityTests
         foreach(string row in rows)
         {
             var f=row.Split('\t');ulong seed=ulong.Parse(f[0],Inv);
-            var legacy=new WoodlandLayout(seed,false);var expanded=new WoodlandLayout(seed);
+            var legacy=new WoodlandLayout(seed,false);var expanded=new WoodlandLayout(seed, true);
             check(legacy.MonsterCount==16&&expanded.MonsterCount==24,"woodland-density-both-generation-counts-"+seed);
             foreach(var layout in new[]{legacy,expanded})
             {
@@ -121,7 +121,7 @@ internal static class WoodlandDensityTests
             var rows=token.Split(';')[13].Split('/');
             check(!AcceptsToken(Field(token,13,string.Join("/",rows.Take(15))),p)&&
                 !AcceptsToken(Field(token,13,string.Join("/",rows.Concat(new[]{rows[0]}))),p),"woodland-density-legacy-rejects-short-and-extra-roster-"+pair.Key);
-            check(!AcceptsToken(Field(token,0,token[0]=='1'?"3":"4"),p),"woodland-density-relabeling-legacy-cannot-upgrade-population-"+pair.Key);
+            check(!AcceptsToken(Field(token,0,token[0]=='1'?"5":"6"),p),"woodland-density-relabeling-legacy-cannot-upgrade-population-"+pair.Key);
         }
         var pending=Read(saves["pending-pauldron-low-hp-combat-fixture"]);
         check(pending.Woodland.Loot.Single().HasFieldPauldron&&!pending.Equipment.FieldPauldronOwned,
@@ -142,15 +142,15 @@ internal static class WoodlandDensityTests
             "woodland-density-historical-pending-next-run-migrates-only-at-passage");
 
         var fresh=WoodlandTests.Enter();string newToken=fresh.Progression.Woodland.Token();
-        check(newToken.StartsWith("3;",StringComparison.Ordinal)&&Reload(fresh).Progression.Woodland.Token()==newToken,
-            "woodland-density-new-token-three-full-progression-roundtrip");
+        check(newToken.StartsWith("5;",StringComparison.Ordinal)&&Reload(fresh).Progression.Woodland.Token()==newToken,
+            "woodland-density-new-token-five-full-progression-roundtrip");
         var newRows=newToken.Split(';')[13].Split('/');
         check(!AcceptsToken(Field(newToken,0,"1"),fresh.Progression)&&
             !AcceptsToken(Field(newToken,13,string.Join("/",newRows.Take(16))),fresh.Progression)&&
             !AcceptsToken(Field(newToken,13,string.Join("/",newRows.Concat(new[]{newRows[0]}))),fresh.Progression),
             "woodland-density-new-roster-rejects-downgrade-short-and-extra-shapes");
-        check(!AcceptsToken(Field(newToken,0,"5"),fresh.Progression)&&!AcceptsToken(newToken+";216",fresh.Progression)&&
-            !AcceptsToken(Field(newToken,0,"4"),fresh.Progression),"woodland-density-rejects-unknown-and-mismatched-version-shapes");
+        check(!AcceptsToken(Field(newToken,0,"7"),fresh.Progression)&&!AcceptsToken(newToken+";216",fresh.Progression)&&
+            !AcceptsToken(Field(newToken,0,"6"),fresh.Progression)&&!AcceptsToken(Field(newToken,0,"3"),fresh.Progression),"woodland-density-rejects-unknown-and-mismatched-version-shapes");
     }
 
     private static void KillAtEntry(ArenaSimulation world,int id)
@@ -193,7 +193,7 @@ internal static class WoodlandDensityTests
                 LootItem.TryRead(drop.Item.Token(),out _)&&SupplyBag.TryRead(bag.Token(),out _),
                 "woodland-density-appended-v2-knight-guaranteed-weapon-pauldron-and-supply-"+id);
             string token=world.Progression.Woodland.Token();
-            check(token.StartsWith("4;",StringComparison.Ordinal)&&token.EndsWith(";"+id,StringComparison.Ordinal),
+            check(token.StartsWith("6;",StringComparison.Ordinal)&&token.EndsWith(";"+id,StringComparison.Ordinal),
                 "woodland-density-new-token-four-binds-actual-appended-pauldron-"+id);
             var resumed=Reload(world,LootCatalog.Version2);
             check(resumed.Monsters.Count==24&&resumed.Progression.Woodland.Token()==token&&resumed.GroundSupplies.Single().Bag.Token()==bag.Token(),
@@ -337,7 +337,7 @@ internal static class WoodlandDensityTests
         var next=mill.TryTraversePassage();
         check(next!=null&&next.Monsters.Count==24&&next.Progression.Woodland.Run==run+1&&
             next.Progression.Woodland.Seed==new DeterministicRng(seed).Next64()&&!next.Progression.Woodland.NeedsNewRun&&
-            next.Monsters.All(m=>!m.IsDead)&&next.GroundLoot.Count==0&&next.Progression.Woodland.Token().StartsWith("3;",StringComparison.Ordinal),
+            next.Monsters.All(m=>!m.IsDead)&&next.GroundLoot.Count==0&&next.Progression.Woodland.Token().StartsWith("5;",StringComparison.Ordinal),
             label+"-actual-reentry-builds-24-and-advances-once");
         check(Reload(next).Progression.Woodland.Run==run+1,label+"-subsequent-load-does-not-advance-again");
     }
