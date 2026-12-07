@@ -22,7 +22,7 @@ namespace AreArpg.Core
         public const int CurrentRevision = BurialVaultRevision;
         public static bool IsKnownRevision(int revision) { return revision >= FixedRevision && revision <= BurialVaultRevision; }
         /// <summary>Revision 3 only: a vault of new floor cells off the room network, away from the north hall. No creature,
-        /// chest, key, shrine or trap is placed in it.</summary>
+        /// key, shrine or trap is placed in it; only the small vault chest of forge fragments.</summary>
         public bool HasBurialVault { get; private set; }
         /// <summary>South-west cell of the vault and its extent in cells along x and z.</summary>
         public int BurialVaultMinCellX { get; private set; }

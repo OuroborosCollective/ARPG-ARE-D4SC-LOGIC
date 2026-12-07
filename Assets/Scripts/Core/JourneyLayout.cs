@@ -229,7 +229,7 @@ namespace AreArpg.Core
             for(int i=0;i<depth-1;i++){var r=rooms[1+i%3];AddMonster(1205+depth*10+i,0,Centre(r.x)+(i<3?-1000:1000),Centre(r.z)+1000,EnemyHealth);}
             if(HasSideChamber)
             {
-                // A corridor from the west or east room leads south into a 3 x 3 side chamber; no creature, no chest.
+                // A corridor from the west or east room leads south into a 3 x 3 side chamber; no creature, one small chest of forge fragments in its middle.
                 int side=SideChamberCellX;
                 for(int z=SideChamberCellZ;z<=7;z++)Cells[side,z]=true;
                 for(int x=side-1;x<=side+1;x++)for(int z=SideChamberCellZ-1;z<=SideChamberCellZ+1;z++)Cells[x,z]=true;
