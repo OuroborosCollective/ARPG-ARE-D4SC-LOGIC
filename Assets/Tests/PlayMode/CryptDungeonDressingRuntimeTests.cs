@@ -42,7 +42,8 @@ namespace AreArpg.PlayMode.Tests
                 foreach (Collider collider in module.GetComponentsInChildren<Collider>(true))
                     Assert.IsFalse(collider.enabled, name + ": dressing never collides, the Core owns movement");
                 Assert.IsEmpty(module.GetComponentsInChildren<ParticleSystem>(true), name + ": flames are the game's own quads");
-                if (!name.StartsWith("Dungeon_Room_Light_", System.StringComparison.Ordinal) && !name.StartsWith("Dungeon_Portal_", System.StringComparison.Ordinal))
+                // The burial vault (crypt revision 3) carries one small candle light of its own; ChamberDressingRuntimeTests checks it.
+                if (!name.StartsWith("Dungeon_Room_Light_", System.StringComparison.Ordinal) && !name.StartsWith("Dungeon_Portal_", System.StringComparison.Ordinal) && name != ArenaRuntime.BurialVaultRoot)
                     Assert.IsEmpty(module.GetComponentsInChildren<Light>(true), name + ": only rooms and passages shine");
                 bool wall = name.StartsWith("Dungeon_Wall_", System.StringComparison.Ordinal), prop = name.StartsWith("Dungeon_Prop_", System.StringComparison.Ordinal);
                 if (name.StartsWith("Dungeon_Corner_", System.StringComparison.Ordinal)) corners++;

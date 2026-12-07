@@ -79,11 +79,15 @@ namespace AreArpg.UnityClient
                 _chapterScenery.Add(lamp.transform);
                 _dungeonLights.Add(light);
             }
-            DungeonTiles("Dungeon_",-6,6,map.IsFloor,index=>index*CryptDungeonDressing.TileMetres,seed,reserved,calm,dressed,d.Depth);
+            DungeonTiles("Dungeon_",-6,6,map.IsFloor,index=>index*CryptDungeonDressing.TileMetres,seed,reserved,calm,dressed,d.Depth,
+                map.HasBurialVault?(x,z)=>map.InBurialVault(x,z)?ChamberVault:ChamberNone:(System.Func<int,int,int>)null);
+            if(map.HasBurialVault) BuildBurialVault(map,seed,dressed);
             for(int i=0;i<CryptDungeonLayout.ChestSlots;i++)
             {
                 _dungeonLids[i]=null; if(!map.HasChest(i)) continue;
                 map.Chest(i,out var x,out var z); var at=new Vector3(x/1000f,.35f,z/1000f);
+                // The vault chest is a heavy reliquary on a plinth (owner decision of 7 December 2026); the others stay as they were.
+                if (i == CryptDungeonLayout.VaultChestIndex && map.HasBurialVault) { PlaceVaultReliquary(i, new Vector3(at.x, 0f, at.z)); continue; }
                 if (PlaceTreasureChest(i, new Vector3(at.x, 0f, at.z))) continue;
                 _dungeonOpenAngles[i] = -65f;
                 ChapterShape(PrimitiveType.Cube,"Dungeon_Chest_"+i,at,new Vector3(1.3f,.7f,.8f),new Color(.34f,.23f,.12f),"AshCrate");
@@ -156,9 +160,12 @@ namespace AreArpg.UnityClient
         /// share the four-metre grid: tile indexes run from min to max and centre turns an index into metres.
         /// Walls of the reworked set face their room and vary by tile and seed; the middle lane (passages, gate,
         /// story marks) and the walls named in calm stay plain, tiles named in reserved stay free of props.
+        /// chamber (owner decision of 7 December 2026) marks the tiles of a dressed chamber: <see cref="ChamberOwn"/> tiles
+        /// are left to the chamber's own builder (floor, walls, props and the corner pillars beside them),
+        /// <see cref="ChamberVault"/> tiles keep floor and masonry but carry grave-niche walls and no random props.
         /// </summary>
         private void DungeonTiles(string prefix,int min,int max,System.Func<int,int,bool> isFloor,System.Func<int,float> centre,ulong seed,
-            HashSet<long> reserved,HashSet<long> calm,bool dressed,int cryptDepth=0)
+            HashSet<long> reserved,HashSet<long> calm,bool dressed,int cryptDepth=0,System.Func<int,int,int> chamber=null)
         {
             string stone = cryptDepth == 1 ? "Moss" : cryptDepth == 2 ? "Limestone" : cryptDepth == 3 ? "Slate" : null;
             Texture2D wallTexture = stone == null ? null : Resources.Load<Texture2D>("ARE/Visuals/CryptMasonry/" + stone);
@@ -169,6 +176,8 @@ namespace AreArpg.UnityClient
             for(int z=min;z<=max;z++) for(int x=min;x<=max;x++)
             {
                 if(!isFloor(x,z)) continue;
+                int kind=chamber==null?ChamberNone:chamber(x,z);
+                if(kind==ChamberOwn) continue;
                 var tile=new Vector3(centre(x),0,centre(z));
                 DungeonModule(prefix+"Floor_"+x+"_"+z,"DungeonFloor",tile,0,true,dressed,floorTexture);
                 for(int side=CryptDungeonDressing.West;side<=CryptDungeonDressing.North;side++)
@@ -177,6 +186,13 @@ namespace AreArpg.UnityClient
                     if(isFloor(x-Mathf.RoundToInt(inward.x),z-Mathf.RoundToInt(inward.z))) continue;
                     bool quiet=Mathf.Abs(tile.x)<half || (calm!=null && calm.Contains(DungeonTileKey(x,z)*4+side));
                     int variant=quiet?0:CryptDungeonDressing.WallVariant(CryptDungeonDressing.Hash(x,z,side,seed),decorated);
+                    if(kind==ChamberVault)
+                    {
+                        var niche=DungeonModule(prefix+"Vault_Niche_"+"WESN"[side]+"_"+x+"_"+z,VaultWallKey(x,z,side,seed,dressed),
+                            tile-inward*half,dressed?CryptDungeonDressing.WallYaw(side):side<CryptDungeonDressing.South?90:0,false,dressed,wallTexture);
+                        if(dressed) DungeonFlames(niche);
+                        continue;
+                    }
                     var wall=DungeonModule(prefix+"Wall_"+"WESN"[side]+"_"+x+"_"+z,variant==0?"DungeonWall":"DungeonWall"+(char)('A'+variant),
                         tile-inward*half,dressed?CryptDungeonDressing.WallYaw(side):side<CryptDungeonDressing.South?90:0,false,dressed,wallTexture);
                     if(!dressed) continue;
@@ -191,7 +207,8 @@ namespace AreArpg.UnityClient
             }
             if(!dressed) return;
             for(int z=min;z<=max+1;z++) for(int x=min;x<=max+1;x++)
-                if(CryptDungeonDressing.CornerPillar(isFloor(x-1,z-1),isFloor(x,z-1),isFloor(x-1,z),isFloor(x,z)))
+                if(CryptDungeonDressing.CornerPillar(isFloor(x-1,z-1),isFloor(x,z-1),isFloor(x-1,z),isFloor(x,z)) &&
+                   (chamber==null || (chamber(x-1,z-1)!=ChamberOwn && chamber(x,z-1)!=ChamberOwn && chamber(x-1,z)!=ChamberOwn && chamber(x,z)!=ChamberOwn)))
                     DungeonModule(prefix+"Corner_"+x+"_"+z,"DungeonCorner",new Vector3(centre(x)-half,0,centre(z)-half),0,false,true);
         }
 
