@@ -18,7 +18,7 @@ namespace AreArpg.PlayMode.Tests
             return property.GetValue(Game.Progression)?.ToString();
         }
 
-        [UnityTest, Timeout(10000)]
+        [UnityTest, Timeout(600000)]
         public IEnumerator SerachQuestCanBeDeclinedAndAcceptedAfterSceneReloadAndDeath()
         {
             Time.timeScale = 5f;

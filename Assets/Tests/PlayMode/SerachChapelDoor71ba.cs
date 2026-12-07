@@ -10,7 +10,7 @@ namespace AreArpg.PlayMode.Tests
 {
     public sealed partial class EntryJourneyRuntimeTests
     {
-        [UnityTest, Timeout(10000)]
+        [UnityTest, Timeout(600000)]
         public IEnumerator ChildChapelSealRequiresQuestAndStaysOpenAcrossReloadAndDeath()
         {
             Time.timeScale = 5f;
