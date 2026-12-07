@@ -27,15 +27,18 @@ namespace AreArpg.UnityClient
 
         public string[] serachKeys;
         public string[] serachTexts;
+        /// <summary>The quest's objective texts in the order of AuthoredSerachBinding.ObjectiveIds.</summary>
+        public string[] serachObjectives;
         public string serachSourceHash;
 
         public string SerachContentHash()
         {
-            if (serachKeys == null || serachTexts == null || serachKeys.Length != serachTexts.Length) return "";
+            if (serachKeys == null || serachTexts == null || serachObjectives == null || serachKeys.Length != serachTexts.Length) return "";
             var b = new StringBuilder();
             Action<string> add = s => { s = s ?? ""; b.Append(s.Length.ToString(System.Globalization.CultureInfo.InvariantCulture)).Append(':').Append(s); };
             add(AuthoredSerachBinding.Contract);
             for (int i = 0; i < serachKeys.Length; i++) { add(serachKeys[i]); add(serachTexts[i]); }
+            foreach (string objective in serachObjectives) add(objective);
             using (var sha = SHA256.Create())
                 return BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(b.ToString()))).Replace("-", "").ToLowerInvariant();
         }
@@ -44,7 +47,8 @@ namespace AreArpg.UnityClient
             get
             {
                 var required = AuthoredSerachBinding.Keys;
-                if (serachKeys == null || serachTexts == null || serachKeys.Length != required.Length || !ValidTexts(serachTexts, required.Length)) return false;
+                if (serachKeys == null || serachTexts == null || serachKeys.Length != required.Length || !ValidTexts(serachTexts, required.Length) ||
+                    !ValidTexts(serachObjectives, AuthoredSerachBinding.ObjectiveIds.Length)) return false;
                 for (int i = 0; i < required.Length; i++) if (serachKeys[i] != required[i]) return false;
                 return !string.IsNullOrEmpty(serachSourceHash) && serachSourceHash == SerachContentHash();
             }
@@ -55,6 +59,9 @@ namespace AreArpg.UnityClient
             int index = Array.IndexOf(serachKeys, key);
             return index < 0 ? null : serachTexts[index];
         }
+        /// <summary>The text of a Core objective index (0 north grave … 4 return); null when unpublished or out of range.</summary>
+        public string SerachObjectiveFor(int objective) =>
+            SerachValid && objective >= 0 && objective < serachObjectives.Length ? serachObjectives[objective] : null;
 
         // Serach's lore and barks (#180): an own key list and hash, independent of the lantern quest's texts.
         public string[] serachLoreKeys;
@@ -160,7 +167,8 @@ namespace AreArpg.UnityClient
             ((chronicleKeys==null && chronicleTexts==null && string.IsNullOrEmpty(chronicleSourceHash))
               || ChronicleValid) &&
             (((nordwechselObjectives == null || nordwechselObjectives.Length == 0) && string.IsNullOrEmpty(nordwechselSourceHash)) || NordwechselValid) &&
-            (((serachKeys == null || serachKeys.Length == 0) && (serachTexts == null || serachTexts.Length == 0) && string.IsNullOrEmpty(serachSourceHash)) || SerachValid); } }
+            (((serachKeys == null || serachKeys.Length == 0) && (serachTexts == null || serachTexts.Length == 0) &&
+              (serachObjectives == null || serachObjectives.Length == 0) && string.IsNullOrEmpty(serachSourceHash)) || SerachValid); } }
         static bool ValidTexts(string[] a,int count) { if(a==null||a.Length!=count)return false;foreach(var s in a)if(string.IsNullOrWhiteSpace(s)||s.Length>2000)return false;return true; }
     }
     public sealed partial class ArenaRuntime
@@ -176,7 +184,8 @@ namespace AreArpg.UnityClient
             }
         }
         public string AuthoredHungerHash { get { var p=AuthoredHunger; return p!=null?p.sourceHash:""; } }
-        private string PresentedTrackerObjective() => _game.InNordwechselRift ? PresentedHungerObjective() : ObjectiveText(_game);
+        private string PresentedTrackerObjective() => _game.InNordwechselRift ? PresentedHungerObjective() :
+            PresentedSerachObjective() ?? ObjectiveText(_game);
 
         private string PresentedHungerObjective()
         {

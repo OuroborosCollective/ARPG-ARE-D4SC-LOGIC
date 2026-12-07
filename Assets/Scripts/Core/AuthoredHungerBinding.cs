@@ -5,14 +5,34 @@ namespace AreArpg.Core
     /// <summary>Stable authoring IDs; the Core owns Serach's quest state and consequences.</summary>
     public static class AuthoredSerachBinding
     {
-        public const string Contract = "AshenCrypt.Fadenwerk.Serach.v1";
+        public const string Contract = "AshenCrypt.Fadenwerk.Serach.v2";
         public const string QuestId = "ashen.serach";
         public const string DialogueId = "ashen.serach.quest";
+        /// <summary>Serach's dialogue states (template chapter 16); post_revelation is reserved for a later part.</summary>
+        public const string FirstMeeting = "first_meeting", LanternQuest = "lantern_quest", PostRevelation = "post_revelation";
+        public static readonly string[] States = { FirstMeeting, LanternQuest, PostRevelation };
+        /// <summary>The quest's objectives in order (ashen.serach.ID); the first four are the places of SerachSite.</summary>
+        public static readonly string[] ObjectiveIds = { "north_grave", "bell_guard", "child_chapel", "open_grave", "return" };
+        /// <summary>Text keys; "answer." marks the wanderer's lines. The first ten are the offer (chapter 5), the others the
+        /// reports about the embers (chapter 6) and the three returns (chapter 7).</summary>
         public static readonly string[] Keys =
         {
             "offer.intro", "offer.request", "offer.explanation", "offer.declined", "offer.accepted",
-            "answer.lantern", "answer.missing", "answer.why", "answer.decline", "answer.accept"
+            "answer.lantern", "answer.missing", "answer.why", "answer.decline", "answer.accept",
+            "ember.bell_guard", "ember.bell_guard.reply", "ember.child_chapel", "ember.child_chapel.reply",
+            "ember.open_grave", "ember.open_grave.reply",
+            "return.good", "return.good.reply", "return.neutral", "return.neutral.reply", "return.dark", "return.dark.reply",
+            "answer.ember.bell_guard", "answer.ember.child_chapel", "answer.ember.child_chapel.dead",
+            "answer.ember.open_grave", "answer.ember.open_grave.empty",
+            "answer.return.good", "answer.return.neutral", "answer.return.dark"
         };
+        private const int OfferKeys = 10;
+        /// <summary>The dialogue state a text belongs to; null for an unknown key.</summary>
+        public static string StateOf(string key)
+        {
+            int index = Array.IndexOf(Keys, key);
+            return index < 0 ? null : index < OfferKeys ? FirstMeeting : LanternQuest;
+        }
     }
 
     /// <summary>Versioned authoring IDs, never a second quest, inventory or save owner.</summary>

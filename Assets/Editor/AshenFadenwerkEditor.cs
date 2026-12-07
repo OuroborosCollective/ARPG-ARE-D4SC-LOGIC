@@ -150,18 +150,20 @@ public static class AshenFadenwerkEditor
         if (quests.Length != 1 || dialogues.Length != 1) throw new InvalidOperationException("Serachs Quest und Dialog müssen genau einmal vorhanden sein.");
         var quest = quests[0]; var dialogue = dialogues[0];
         FadenwerkAuthoringBridge.ValidateQuestForPublication(db, AuthoredSerachBinding.QuestId);
-        string[] objectives = { "north_grave", "bell_guard", "child_chapel", "open_grave", "return" };
+        // The Core owns order, places and completion; Fadenwerk supplies the five objective texts in that order.
+        string[] objectives = AuthoredSerachBinding.ObjectiveIds;
         if (quest.giverNpcId != "resident.serach" || !string.IsNullOrEmpty(quest.turnInNpcId) || quest.repeatable ||
             quest.requiredLevel != 1 || !string.IsNullOrEmpty(quest.rewardKitId) || quest.prerequisiteQuestIds == null ||
             quest.prerequisiteQuestIds.Count != 0 || quest.objectives == null || quest.objectives.Count != objectives.Length)
             throw new InvalidOperationException("Serachs Queststruktur muss an den Core gebunden bleiben.");
+        var objectiveTexts = new string[objectives.Length];
         for (int i = 0; i < objectives.Length; i++)
         {
             var objective = quest.objectives[i];
             if (objective == null || objective.type != "custom" || objective.count != 1 ||
                 objective.targetId != AuthoredSerachBinding.QuestId + "." + objectives[i])
                 throw new InvalidOperationException("Ungültiges Serach-Ziel: " + objectives[i]);
-            Text(objective.text, "Serach-Ziel");
+            objectiveTexts[i] = Text(objective.text, "Serach-Ziel");
         }
         var keys = AuthoredSerachBinding.Keys;
         if (dialogue.startNodeId != keys[0] || dialogue.nodes == null || dialogue.nodes.Count != keys.Length)
@@ -178,7 +180,7 @@ public static class AshenFadenwerkEditor
                 throw new InvalidOperationException("Serach-Textknoten dürfen keine eigene Spielwirkung haben.");
             texts[i] = Text(node.text, "Serach-Text");
         }
-        result.serachKeys = (string[])keys.Clone(); result.serachTexts = texts;
+        result.serachKeys = (string[])keys.Clone(); result.serachTexts = texts; result.serachObjectives = objectiveTexts;
         result.serachSourceHash = result.SerachContentHash();
     }
     public static AshenFadenwerkText Compile(FadenwerkDatabase db)

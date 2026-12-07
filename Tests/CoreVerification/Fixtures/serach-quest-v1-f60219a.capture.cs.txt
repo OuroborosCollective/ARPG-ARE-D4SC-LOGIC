@@ -1,0 +1,39 @@
+// Capture of serach-quest-v1-f60219a-saves.txt: run once on the unchanged Core of f60219af (first part, PR #257)
+// as Tests/CoreVerification/SerachFixtureGen.cs with Program.Main calling it for --serach-fixtures.
+// Each output line: world hash of new ArenaSimulation(91, loaded save) in hex, a space, the save.
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Numerics;
+using AreArpg.Core;
+
+/// <summary>Scratch generator, run on the unchanged first-part Core (f60219af): Serach quest saves of every version 1 state.</summary>
+internal static class SerachFixtureGen
+{
+    public static int Run()
+    {
+        var crypt = new ArenaSimulation(91, CharacterProgression.CreateEntryProfile(), BigInteger.One, LootCatalog.Version1);
+        foreach (var enemy in crypt.Monsters) { enemy.Xmm = 1000; enemy.Zmm = 0; enemy.Health = 1; }
+        crypt.ActivateSkill(3);
+        while (crypt.LootOnGround) if (!crypt.TryCollectLoot()) throw new Exception("loot");
+        HunterEncounterTests.Move(crypt, 0, 24000);
+        var court = crypt.TryTraversePassage();
+        if (court == null || !CourtTests.WalkTo(court, 1000, 55500, 1500) || !court.RecordSerachMeeting()) throw new Exception("meeting");
+        var saves = new List<string>();
+        void Keep() => saves.Add(court.Progression.SaveString());
+        Keep();
+        if (!court.TryAnswerSerachQuest(SerachQuestLine.None, SerachQuestAnswer.AskLantern, out var intro)) throw new Exception("i"); Keep();
+        if (!court.TryAnswerSerachQuest(intro, SerachQuestAnswer.AskMissing, out var request)) throw new Exception("o"); Keep();
+        if (!court.TryAnswerSerachQuest(request, SerachQuestAnswer.AskWhy, out var why)) throw new Exception("w"); Keep();
+        if (!court.TryAnswerSerachQuest(why, SerachQuestAnswer.Decline, out _)) throw new Exception("d"); Keep();
+        if (!court.TryAnswerSerachQuest(SerachQuestLine.None, SerachQuestAnswer.Accept, out _)) throw new Exception("a"); Keep();
+        if (!CourtTests.WalkTo(court, 0, 62800, 500) || !court.TryOpenChildChapel()) throw new Exception("chapel"); Keep();
+        foreach (string save in saves)
+        {
+            if (!CharacterProgression.TryLoad(save, out var loaded) || loaded.SaveString() != save) throw new Exception("roundtrip");
+            ulong hash = new ArenaSimulation(91, loaded, BigInteger.One, LootCatalog.Version1).ComputeWorldHash();
+            Console.WriteLine(hash.ToString("X16", CultureInfo.InvariantCulture) + " " + save);
+        }
+        return 0;
+    }
+}

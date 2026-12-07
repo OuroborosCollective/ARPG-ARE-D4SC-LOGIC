@@ -8,7 +8,7 @@ namespace AreArpg.UnityClient
 {
     public sealed partial class ArenaRuntime
     {
-        private enum WorldTargetKind { Story, Choice, Npc, Vase, CourtTrace, Relic, Loot, Supplies, KilnGate, Hunter, Orsel, Board, Site, HouseDoor, MillShortcut, Serach, ChildChapel }
+        private enum WorldTargetKind { Story, Choice, Npc, Vase, CourtTrace, Relic, Loot, Supplies, KilnGate, Hunter, Orsel, Board, Site, HouseDoor, MillShortcut, Serach, ChildChapel, SerachSite }
         private sealed class WorldTarget
         {
             public WorldTargetKind Kind;
@@ -126,6 +126,7 @@ namespace AreArpg.UnityClient
             }
             if (_game.CanOpenChildChapel && _childChapelDoor != null)
                 AddWorldTarget(WorldTargetKind.ChildChapel, 0, ChildChapel.DoorXmm, ChildChapel.DoorZmm, "Siegel lösen", 1.2f);
+            if (_game.InCourt) AddSerachSiteTargets();
             if (_game.InKilnYard)
             {
                 if (_game.NearKilnGate)
@@ -248,10 +249,13 @@ namespace AreArpg.UnityClient
         {
             if (_pendingWorldInteraction != null) return true;
             if (target.Kind == WorldTargetKind.Serach && !_game.CanSpeakToSerach) return false;
-            if (target.Kind == WorldTargetKind.Npc || target.Kind == WorldTargetKind.Choice ||
+            if (target.Kind == WorldTargetKind.Npc || target.Kind == WorldTargetKind.Choice || IsSerachEmberChoice(target) ||
                 target.Kind == WorldTargetKind.Hunter || target.Kind == WorldTargetKind.Orsel || target.Kind == WorldTargetKind.Serach)
             {
                 target.SerachLine = SerachLine.Greeting;
+                // Quest progress before the greeting: Serach opens with his report or the return (template chapter 16).
+                if (target.Kind == WorldTargetKind.Serach && AuthoredHunger?.SerachValid == true)
+                    target.SerachQuestLine = _game.SerachQuestOpening;
                 _worldConversation = target;
                 _interactionGlanceSeconds = 0;
                 ReleasePresentationTouches();
@@ -273,6 +277,7 @@ namespace AreArpg.UnityClient
                 case WorldTargetKind.ChildChapel:
                     if (_game.TryOpenChildChapel()) { SaveCharacter(); UpdateChildChapelDoor(); _message = "Das Siegel der Kinderkapelle löst sich."; }
                     break;
+                case WorldTargetKind.SerachSite: ExecuteSerachNorthGrave(); break;
                 case WorldTargetKind.Vase: ApplyWorldResult(_game.BreakWorldVase(target.Id)); break;
                 case WorldTargetKind.Relic: ApplyWorldResult(TakeRegionalRelic((RegionalRelic)target.Id)); break;
                 case WorldTargetKind.Board: if (_game.VillageBoardInReach) SetVillageBoardOpen(true); break;
@@ -328,6 +333,8 @@ namespace AreArpg.UnityClient
                     case SerachQuestLine.Declined: return SerachQuestText("offer.declined");
                     case SerachQuestLine.Accepted: return SerachQuestText("offer.accepted");
                 }
+                string emberPage = SerachEmberPage(target.SerachQuestLine);
+                if (emberPage != null) return emberPage;
                 switch (target.SerachLine)
                 {
                     case SerachLine.Flame: return "Die, die du mitgebracht hast.";
@@ -345,6 +352,7 @@ namespace AreArpg.UnityClient
                 }
             }
             if (target.Kind == WorldTargetKind.Orsel) return _game.OrselCourseText;
+            if (target.Kind == WorldTargetKind.SerachSite) return SerachEmberPrompt;
             if (target.Kind == WorldTargetKind.Hunter)
                 return _game.Progression.Road.HunterHealth > 0 ? "Du hast mir das Leben gerettet. Ich stehe in deiner Schuld." :
                     "Beim toten Jäger liegt ein Münzbeutel.";
@@ -375,6 +383,8 @@ namespace AreArpg.UnityClient
             {
                 if (target.SerachLoreLine != SerachLoreLine.None)
                     AddSerachLoreAnswers(target);
+                else if (target.SerachQuestLine >= SerachQuestLine.EmberBell)
+                    AddSerachEmberAnswers(target);
                 else if (target.SerachQuestLine == SerachQuestLine.Intro)
                     AddSerachQuestAnswer(target, "answer.missing", SerachQuestAnswer.AskMissing);
                 else if (target.SerachQuestLine == SerachQuestLine.Request || target.SerachQuestLine == SerachQuestLine.Explanation)
@@ -396,6 +406,7 @@ namespace AreArpg.UnityClient
                             AddSerachQuestAnswer(target, "answer.lantern", SerachQuestAnswer.AskLantern);
                         else if (_game.Progression.SerachQuestStatus == "declined")
                             AddSerachQuestAnswer(target, "answer.accept", SerachQuestAnswer.Accept);
+                        else AddSerachReportStarts(target);
                     }
                     AddSerachLoreHub(target);
                 }
@@ -435,6 +446,7 @@ namespace AreArpg.UnityClient
                     _worldAnswers.Add((label, () => ApplyWorldResult(selected == OrselLessonChoice ?
                         _game.LearnWundschluss() : _game.HelpOrsel((HealingCoursePath)selected))));
                 }
+            if (IsSerachEmberChoice(target)) AddSerachEmberChoices(target);
             if (target.Kind == WorldTargetKind.Hunter)
             {
                 bool corpse = _game.Progression.Road.HunterHealth == 0;
@@ -457,9 +469,9 @@ namespace AreArpg.UnityClient
             }));
         }
 
-        private void AddSerachQuestAnswer(WorldTarget target, string key, SerachQuestAnswer answer)
+        private void AddSerachQuestAnswer(WorldTarget target, string key, SerachQuestAnswer answer, string label = null)
         {
-            string label = SerachQuestText(key);
+            label = label ?? SerachQuestText(key);
             if (string.IsNullOrEmpty(label)) return;
             Action execute = () =>
             {
@@ -476,14 +488,33 @@ namespace AreArpg.UnityClient
             _worldAnswers.Add((label, execute));
         }
 
-        private static Rect WorldConversationPanel(ArenaHudLayout layout, int count)
+        private static Rect WorldConversationPanel(ArenaHudLayout layout, int count, string line = null)
         {
             float width = Mathf.Min(700f, layout.Width - 32f);
-            return new Rect((layout.Width - width) * .5f, layout.Height - 110f - count * 48f, width, 94f + count * 48f);
+            float extra = WorldDialogueExtra(layout, width, count, line);
+            return new Rect((layout.Width - width) * .5f, layout.Height - 110f - count * 48f - extra, width, 94f + count * 48f + extra);
         }
 
-        private static Rect WorldAnswerRect(Rect panel, int index) =>
-            new Rect(panel.x + 16f, panel.y + 88f + index * 48f, panel.width - 32f, 44f);
+        /// <summary>
+        /// Height a longer line needs beyond the two lines the panel always has (Serach's pages run to nine lines). Counted
+        /// from the text and the label width, so the touch poll and the drawing agree without a GUI call; the panel stays on screen.
+        /// </summary>
+        private static float WorldDialogueExtra(ArenaHudLayout layout, float width, int count, string line)
+        {
+            if (string.IsNullOrEmpty(line)) return 0f;
+            int perLine = Mathf.Max(12, Mathf.FloorToInt((width - 32f) / 7.6f)), lines = 0, run = 0;
+            for (int i = 0; i <= line.Length; i++)
+            {
+                if (i < line.Length && line[i] != '\n') { run++; continue; }
+                lines += Mathf.Max(1, (run + perLine - 1) / perLine);
+                run = 0;
+            }
+            return Mathf.Clamp(lines * 19f - 53f, 0f, Mathf.Max(0f, layout.Height - 118f - count * 48f));
+        }
+
+        // Answers keep their place at the bottom of the panel; a longer line grows the panel upwards.
+        private static Rect WorldAnswerRect(Rect panel, int index, int count) =>
+            new Rect(panel.x + 16f, panel.yMax - 6f - (count - index) * 48f, panel.width - 32f, 44f);
 
         private void SelectWorldAnswer(int index)
         {
@@ -515,17 +546,18 @@ namespace AreArpg.UnityClient
             if (Input.GetKeyDown(KeyCode.Escape) ||
                 _worldConversation.Kind == WorldTargetKind.Npc && !_game.CanTalkToWorldNpc(_worldConversation.Id) ||
                 _worldConversation.Kind == WorldTargetKind.Orsel && !_game.OrselInReach ||
-                _worldConversation.Kind == WorldTargetKind.Serach && !_game.CanSpeakToSerach)
+                _worldConversation.Kind == WorldTargetKind.Serach && !_game.CanSpeakToSerach ||
+                IsSerachEmberChoice(_worldConversation) && !_game.CanTakeSerachEmber((SerachSite)_worldConversation.Id))
             { _worldConversation = null; return true; }
             RefreshWorldAnswers();
-            Rect panel = WorldConversationPanel(layout, _worldAnswers.Count);
+            Rect panel = WorldConversationPanel(layout, _worldAnswers.Count, WorldDialogueLine(_worldConversation));
             for (int i = 0; i < Input.touchCount; i++)
             {
                 Touch touch = Input.GetTouch(i);
                 if (touch.phase != TouchPhase.Began || !layout.IsWithinSafeArea(touch.position)) continue;
                 Vector2 point = layout.ToGuiTouch(touch.position);
                 for (int j = 0; j < _worldAnswers.Count; j++)
-                    if (WorldAnswerRect(panel, j).Contains(point)) { SelectWorldAnswer(j); return true; }
+                    if (WorldAnswerRect(panel, j, _worldAnswers.Count).Contains(point)) { SelectWorldAnswer(j); return true; }
             }
             _game.SetMoveInput(0, 0);
             ReleasePresentationTouches();
@@ -536,15 +568,17 @@ namespace AreArpg.UnityClient
         {
             if (_worldConversation == null) return false;
             RefreshWorldAnswers();
-            Rect panel = WorldConversationPanel(layout, _worldAnswers.Count);
+            string line = WorldDialogueLine(_worldConversation);
+            Rect panel = WorldConversationPanel(layout, _worldAnswers.Count, line);
             bool npc = _worldConversation.Kind == WorldTargetKind.Npc || _worldConversation.Kind == WorldTargetKind.Hunter;
             GUI.Box(panel, npc ? WorldNpcName(_worldConversation.Id) :
                 _worldConversation.Kind == WorldTargetKind.Orsel ? "Orsel" :
-                _worldConversation.Kind == WorldTargetKind.Serach ? CourtLore.SerachName : "Entscheidung");
-            GUI.Label(new Rect(panel.x + 16, panel.y + 31, panel.width - 32, 53), WorldDialogueLine(_worldConversation), _smallStyle);
+                _worldConversation.Kind == WorldTargetKind.Serach ? CourtLore.SerachName :
+                IsSerachEmberChoice(_worldConversation) ? SerachEmberTitle : "Entscheidung");
+            GUI.Label(new Rect(panel.x + 16, panel.y + 31, panel.width - 32, panel.height - 41 - _worldAnswers.Count * 48), line, _smallStyle);
             for (int i = 0; i < _worldAnswers.Count; i++)
             {
-                Rect rect = WorldAnswerRect(panel, i);
+                Rect rect = WorldAnswerRect(panel, i, _worldAnswers.Count);
                 if (Application.isMobilePlatform) GUI.Box(rect, _worldAnswers[i].Label);
                 else if (GUI.Button(rect, _worldAnswers[i].Label)) { SelectWorldAnswer(i); break; }
             }
