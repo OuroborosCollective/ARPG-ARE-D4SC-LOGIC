@@ -82,7 +82,7 @@ internal static class JourneyPilotTests
             check(!w.JourneyForwardOpen,"journey-forward-needs-real-cleared-floor-"+depth);
             ClearAndCollect(w);
             for(int chest=0;chest<w.JourneyGeometry.ChestCount;chest++)
-            {w.JourneyGeometry.Chest(chest,out var x,out var z);Walk(w,x,z);check(w.OpenJourneyChest(chest).Accepted&&w.GroundLoot.Single().WeaponBonus==12*depth&&w.TryCollectLoot(),"journey-depth-treasure-real-value-"+depth+"-"+chest);}
+            {w.JourneyGeometry.Chest(chest,out var x,out var z);Walk(w,x,z);check(w.OpenJourneyChest(chest).Accepted&&w.GroundLoot.Single().WeaponBonus==(chest<2?12*depth:w.JourneyGeometry.ChestBonus(chest,depth))&&(chest<2||w.GroundLoot.Single().WeaponBonus<=6)&&w.TryCollectLoot(),"journey-depth-treasure-real-value-"+depth+"-"+chest);}
             var reloaded=Reload(w,maps);
             check(reloaded.Progression.Regions.CurrentRegion(reloaded.Progression.EntryAct) == node &&
                 reloaded.Progression.Regions.IsCleared(node),
@@ -255,7 +255,7 @@ internal static class JourneyPilotTests
     {
         string outer=w.Progression.SaveString();string original=WeaponMasteryTests.Unwrapped(outer);var parts=original.Split('|');string token=Encoding.UTF8.GetString(Convert.FromBase64String(parts[2]));
         var f=token.Split(';');var head=f[0].Split(',');
-        foreach(var mutation in new[]{(0,"2"),(2,"7"),(4,"2"),(4,"7"),(5,"0"),(8,"0")})
+        foreach(var mutation in new[]{(0,"3"),(2,"7"),(4,"2"),(4,"7"),(5,"0"),(8,"0")})
         {
             var copy=(string[])head.Clone();copy[mutation.Item1]=mutation.Item2;var fields=(string[])f.Clone();fields[0]=string.Join(",",copy);var envelope=(string[])parts.Clone();envelope[2]=Convert.ToBase64String(Encoding.UTF8.GetBytes(string.Join(";",fields)));
             string body=string.Join("|",envelope.Take(4));check(!CharacterProgression.TryLoad(WeaponMasteryTests.Rewrap(outer,body+"|"+LootCatalog.HashText(body).ToString("X16")),maps,out _),"journey-rechecksummed-impossible-state-"+mutation.Item1+"-"+mutation.Item2);

@@ -13,7 +13,7 @@ using UnityEngine.TestTools;
 
 namespace AreArpg.PlayMode.Tests
 {
-    public sealed class HauntedMansionRouteTests
+    public sealed partial class HauntedMansionRouteTests
     {
         private const string Slot = "ARE_QA_HauntedMansion_v1";
         private const string Zone = "Assets/PrivateArt/Ressourcenland/Ressourcenland_Wildwood.unity";
@@ -441,6 +441,87 @@ namespace AreArpg.PlayMode.Tests
             }
         }
 
+        private void CheckReadingPlace(bool capture)
+        {
+            var zone = SceneManager.GetSceneByPath(Zone);
+            var buildings = zone.GetRootGameObjects().Single(r => r.name == "Bauwerke").transform;
+            var room = buildings.Find("HauntedMansion_Seitenpfad/Mansion_WestbibliothekLesezimmer");
+            var furniture = room.Find("Mansion_Leseplatz");
+            Assert.IsTrue(furniture && furniture.gameObject.activeInHierarchy);
+            const string prefab = "Assets/PrivateArt/Ressourcenland/Mansion/Mansion_Leseplatz.prefab";
+            // SceneManager strips editor prefab provenance on runtime-loaded scenes.
+            // Compare the actual mesh and material objects against the source asset.
+            var source = AssetDatabase.LoadAssetAtPath<GameObject>(prefab);
+            Assert.IsNotNull(source);
+            var expectedMeshes = source.GetComponentsInChildren<MeshFilter>().Select(f => f.sharedMesh).ToArray();
+            Assert.AreEqual(7, expectedMeshes.Length);
+            CollectionAssert.AreEquivalent(expectedMeshes,
+                furniture.GetComponentsInChildren<MeshFilter>().Select(f => f.sharedMesh).ToArray());
+            CollectionAssert.AreEquivalent(
+                source.GetComponentsInChildren<MeshRenderer>().SelectMany(r => r.sharedMaterials).ToArray(),
+                furniture.GetComponentsInChildren<MeshRenderer>().SelectMany(r => r.sharedMaterials).ToArray());
+            Assert.IsNotNull(furniture.Find("Lesetisch"));
+            Assert.IsNotNull(furniture.Find("Buecherregal/Regal_Band_04"));
+            Assert.IsNotNull(furniture.Find("Offenes_Buch"));
+            Assert.IsNotNull(furniture.Find("Buchstapel"));
+            var meshes = furniture.GetComponentsInChildren<MeshRenderer>();
+            Assert.AreEqual(7, meshes.Length);
+            Assert.IsTrue(meshes.All(m => m.enabled && !m.forceRenderingOff && m.sharedMaterials.All(
+                material => material && material.shader && material.shader.isSupported && material.GetTexture("_BaseMap"))));
+            Assert.IsEmpty(furniture.GetComponentsInChildren<MonoBehaviour>(true));
+            Assert.That(Vector2.Distance(new Vector2(furniture.position.x, furniture.position.z),
+                new Vector2(Field<Transform>("_hero").position.x, Field<Transform>("_hero").position.z)), Is.GreaterThan(3.5f));
+            var floor = room.Find("SM_Wood_Internal_Floor01_Westbibliothek");
+            var ray = new Ray(furniture.position + Vector3.up, Vector3.down);
+            Physics.SyncTransforms();
+            Assert.IsTrue(floor.GetComponent<BoxCollider>().Raycast(ray, out var board, 2f));
+            Assert.That(board.point.y, Is.EqualTo(furniture.position.y).Within(.01f));
+            var candle = room.Find("Mansion_LeseplatzKerze");
+            Assert.IsNotNull(candle);
+            var light = candle.GetComponentsInChildren<Light>().Single();
+            Assert.IsTrue(light.isActiveAndEnabled && light.type == LightType.Point);
+            Assert.AreEqual(LightShadows.None, light.shadows);
+            Assert.That(light.range, Is.InRange(1.7f, 1.8f));
+            Assert.IsEmpty(candle.GetComponentsInChildren<Collider>());
+            if (!capture) return;
+
+            var camera = Field<Camera>("_camera");
+            var position = camera.transform.position;
+            var rotation = camera.transform.rotation;
+            try
+            {
+                camera.transform.position = floor.TransformPoint(new Vector3(3.35f, 2.1f, -1.65f));
+                camera.transform.LookAt(furniture.position + Vector3.up * .83f);
+                var present = Photograph(camera, "mansion-leseplatz-kerzenschein");
+                light.enabled = false;
+                var unlit = Photograph(camera, "mansion-leseplatz-kerzenschein-aus");
+                light.enabled = true;
+                int brightened = 0;
+                for (int y = 145; y < 255; ++y)
+                    for (int x = 220; x < 420; ++x)
+                    {
+                        int i = y * 640 + x;
+                        var lit = present[i];
+                        var dark = unlit[i];
+                        if (lit.r + lit.g + lit.b - dark.r - dark.g - dark.b > 24) ++brightened;
+                    }
+                TestContext.WriteLine("Reading place pixels brightened by the candle: " + brightened);
+                Assert.Greater(brightened, 1024, "The candle must light the book and desk in the game camera.");
+                furniture.gameObject.SetActive(false);
+                var empty = Photograph(camera, "mansion-leseplatz-live-ohne");
+                int changed = present.Zip(empty, (a, b) =>
+                    Mathf.Abs(a.r - b.r) + Mathf.Abs(a.g - b.g) + Mathf.Abs(a.b - b.b) > 24).Count(v => v);
+                TestContext.WriteLine("Reading place visible pixels: " + changed);
+                Assert.Greater(changed, 1024, "The reading place needs to be visible in the loaded game scene");
+            }
+            finally
+            {
+                light.enabled = true;
+                furniture.gameObject.SetActive(true);
+                camera.transform.SetPositionAndRotation(position, rotation);
+            }
+        }
+
         private void CheckClearedMansionFloor(string module, string floorName, float x, float z, string label)
         {
             var roots = SceneManager.GetSceneByPath(Zone).GetRootGameObjects();
@@ -799,6 +880,52 @@ namespace AreArpg.PlayMode.Tests
             Assert.IsTrue(Field<Transform>("_mansionTraveler").gameObject.activeInHierarchy);
             Assert.IsFalse(Field<Transform>("_mansionBowl").gameObject.activeSelf);
             Assert.IsFalse(SpeakOrTake());
+
+            var inspect = typeof(ArenaRuntime).GetMethod("QueueMansionGuestBook", Hidden);
+            var showClue = typeof(ArenaRuntime).GetProperty("ShowMansionGuestBookClue", Hidden);
+            Assert.IsNotNull(inspect);
+            Assert.IsNotNull(showClue);
+            bool InspectBook() => (bool)inspect.Invoke(_runtime, null);
+            bool ShowsClue() => (bool)showClue.GetValue(_runtime);
+            Assert.IsFalse(InspectBook());
+
+            for (int i = 0; i < 24; i++) StepLand(2126, 9771);
+            for (int i = 0; i < 8; i++) StepLand(9781, -2079);
+            for (int i = 0; i < 8; i++) StepLand(2126, 9771);
+            for (int i = 0; i < 26; i++) StepLand(-9781, 2079);
+            for (int i = 0; i < 3; i++) StepLand(0, 10000);
+            yield return Rest();
+            Assert.AreEqual(452297, Land.Xmm);
+            Assert.AreEqual(598258, Land.Zmm);
+            Assert.AreEqual(-1, Land.ActiveEncounterIndex, "No guard follows the reader into the west library.");
+            var book = Field<Transform>("_mansionGuestBook");
+            Assert.IsTrue(book && book.gameObject.activeInHierarchy);
+            var offsetField = typeof(ArenaRuntime).GetField("ResourceLandOffset", BindingFlags.Static | BindingFlags.NonPublic);
+            Assert.IsNotNull(offsetField);
+            var authoredBookPosition = book.position - (Vector3)offsetField.GetValue(null);
+            Assert.That(authoredBookPosition.x * 1000f,
+                Is.EqualTo(ResourceLandExpedition.MansionGuestBookXmm).Within(1f));
+            Assert.That(authoredBookPosition.z * 1000f,
+                Is.EqualTo(ResourceLandExpedition.MansionGuestBookZmm).Within(1f));
+            Assert.IsTrue(book.GetComponentInChildren<MeshRenderer>().sharedMaterial.GetTexture("_BaseMap"));
+            Assert.IsFalse(ShowsClue());
+            Assert.IsTrue(InspectBook());
+            Assert.IsFalse(InspectBook());
+            Assert.IsFalse(_runtime.Simulation.Progression.MansionGuestBookMatched);
+            StepLand(0, 0);
+            Assert.IsTrue(_runtime.Simulation.Progression.MansionGuestBookMatched && ShowsClue());
+            Assert.IsFalse(InspectBook());
+            string matched = PlayerPrefs.GetString(Slot);
+            Assert.IsTrue(CharacterProgression.TryLoad(matched, out var bookProgress) &&
+                bookProgress.MansionGuestBookMatched && bookProgress.MansionBowlTaken);
+            yield return ShutDown();
+            Boot();
+            yield return WaitForZone();
+            Assert.AreEqual(452297, Land.Xmm);
+            Assert.AreEqual(598258, Land.Zmm);
+            Assert.AreEqual(matched, PlayerPrefs.GetString(Slot));
+            Assert.IsTrue(ShowsClue());
+            Assert.IsFalse(InspectBook());
         }
 
         [UnityTest, Timeout(1200000)]
@@ -937,6 +1064,7 @@ namespace AreArpg.PlayMode.Tests
                 "The reading-room outer wall must remain solid.");
             CheckClearedMansionFloor("Mansion_WestbibliothekLesezimmer",
                 "SM_Wood_Internal_Floor01_Westbibliothek", 453.835f, 599.633f, "westbibliothek");
+            CheckReadingPlace(true);
             Assert.IsFalse(Gate(), "The west library remains inside the Mansion route.");
             Assert.IsTrue(Land.CanStand(442208, 596631),
                 "The acquired ancestor gallery and map room must continue west through the reading-room doorway.");
@@ -992,6 +1120,7 @@ namespace AreArpg.PlayMode.Tests
             for (int i = 0; i < 28; i++) StepLand(9781, -2079);
             for (int i = 0; i < 3; i++) StepLand(2126, 9771);
             Assert.AreEqual(459569, Land.Xmm); Assert.AreEqual(594862, Land.Zmm);
+            CheckReadingPlace(false);
             for (int i = 0; i < 14; i++) StepLand(9781, -2079);
             Assert.AreEqual(468053, Land.Xmm); Assert.AreEqual(593070, Land.Zmm);
             for (int i = 0; i < 8; i++) StepLand(-2126, -9771);

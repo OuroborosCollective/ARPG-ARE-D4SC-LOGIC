@@ -44,7 +44,9 @@ namespace AreArpg.Core
         internal string Token()
         {
             object[] values={2,(int)Status,Health,Hunger,Fatigue,Area,AreaSeed,Xmm,Zmm,PreviousXmm,PreviousZmm,AttackCooldown,AttackFlash,TargetId,TotalExperience,_practice[0],_practice[1],_practice[2],_practice[3],WeaponOrdinal,ShieldOrdinal,LastPracticeTick,AreaDepth};
-            if(LifetimeKills>0||Area>10){values[0]=Area==CharacterProgression.NordwechselAct?5:Area>10?4:3;values=values.Concat(new object[]{LifetimeKills}).ToArray();}
+            // Version 6 names the two authored Aschenwacht places: Area 1, seed 0 for the court, 1 for the kiln yard.
+            // It also applies to a waiting hunter while the player is elsewhere; older area contracts stay unchanged.
+            if(Area==1||LifetimeKills>0||Area>10){values[0]=Area==1?6:Area==CharacterProgression.NordwechselAct?5:Area>10?4:3;values=values.Concat(new object[]{LifetimeKills}).ToArray();}
             return string.Join(",",values.Select(x=>Convert.ToString(x,CultureInfo.InvariantCulture)));
         }
         internal static bool TryRead(string token,CharacterProgression p,out CompanionState state, BorderlandMaps borderland = null)
@@ -52,10 +54,13 @@ namespace AreArpg.Core
             state=null;var f=token.Split(',');bool legacy=f.Length==22&&f[0]=="1";
             bool journey=f.Length==24&&f[0]=="4"&&p.Journey.Active;
             bool rift=f.Length==24 && f[0]=="5" && p.EntryAct==CharacterProgression.NordwechselAct;
-            bool attributed=f.Length==24&&(f[0]=="3"||journey||rift);
+            bool court=f.Length==24 && f[0]=="6" && p.EntryAct>=2;
+            bool attributed=f.Length==24&&(f[0]=="3"||journey||rift||court);
             if(!legacy&&!attributed&&(f.Length!=23||f[0]!="2")||p.Social.Forge==null||!p.Road.Rescued)return false;
             var n=new BigInteger[f.Length];for(int i=0;i<n.Length;i++)if(!BigInteger.TryParse(f[i],NumberStyles.AllowLeadingSign,CultureInfo.InvariantCulture,out n[i])||n[i].ToString(CultureInfo.InvariantCulture)!=f[i])return false;
-            if(n[1]<1||n[1]>3||n[2]<0||n[2]>MaximumHealth||(n[1]==3)!=(n[2]==0)||n[3]<0||n[3]>1000||n[4]<0||n[4]>1000||n[5]<2||n[5]>(rift?CharacterProgression.NordwechselAct:journey?12:10)||n[6]<0||n[6]>ulong.MaxValue)return false;
+            if(n[1]<1||n[1]>3||n[2]<0||n[2]>MaximumHealth||(n[1]==3)!=(n[2]==0)||n[3]<0||n[3]>1000||n[4]<0||n[4]>1000||
+                (court?n[5]!=1:n[5]<2||n[5]>(rift?CharacterProgression.NordwechselAct:journey?12:10))||n[6]<0||n[6]>ulong.MaxValue)return false;
+            if(court && (n[6]>1 || n[22]!=0))return false;
             if(rift && (n[5]!=CharacterProgression.NordwechselAct || n[6]!=0)) return false;
             long positionLimit = journey && n[5] == 11 ? p.Journey.Route.Geometry.PositionLimitMm : journey ? 70000L : 60000L;
             bool regional = borderland != null && (n[5] == 3 || n[5] == 4);
@@ -63,10 +68,17 @@ namespace AreArpg.Core
             bool outerRoute = false;
             for (int i = 7; i <= 10; i++)
             {
-                if (n[i] < -positionLimit || n[i] > positionLimit) return false;
+                if (!court && (n[i] < -positionLimit || n[i] > positionLimit)) return false;
                 if (n[i] < -70000 || n[i] > 70000) outerRoute = true;
             }
-            if (regional)
+            if (court)
+            {
+                // This token is inside the legacy base, before the outer court.visit section is restored.
+                // Validate its own explicit place against that place's baked geometry, including the Totenhain.
+                for (int i = 7; i <= 9; i += 2)
+                    if (!CourtPosition(n[i], n[i + 1], n[6] == 1)) return false;
+            }
+            else if (regional)
             {
                 for (int i = 7; i <= 9; i += 2)
                     if (!BorderlandMaps.InCore((long)n[i], (long)n[i + 1]) &&
@@ -74,9 +86,10 @@ namespace AreArpg.Core
             }
             else if (outerRoute)
             {
-                // A waiting hunter can remain on a previous route run. Check that run against the retained map.
+                // A waiting hunter can remain on a previous route run. Check that run against the retained map. Route
+                // revisions only grow and a later one only adds floor, so the current revision covers every earlier run.
                 var layout = (ulong)n[6] == p.Journey.RouteSeed ? p.Journey.Route.Geometry :
-                    new JourneyRouteLayout(p.Journey.Maps.Resolve(p.Journey.MapHash), (ulong)n[6]);
+                    new JourneyRouteLayout(p.Journey.Maps.Resolve(p.Journey.MapHash), (ulong)n[6], p.Journey.RouteRevision);
                 if (!layout.CanStand((long)n[7], (long)n[8]) || !layout.CanStand((long)n[9], (long)n[10])) return false;
             }
             if(n[11]<0||n[11]>100||n[12]<0||n[12]>3||n[13]<-1||n[13]>int.MaxValue)return false;
@@ -92,7 +105,7 @@ namespace AreArpg.Core
             // Crypt bonus floor (#188): depth 4. The place may belong to an earlier run (a fallen or waiting hunter stays
             // where he was), so the limit does not follow the floors of the current run.
             else if(!legacy){if(n[22]<0||n[22]>(journey?6:4))return false;c.AreaDepth=(int)n[22];}
-            if(attributed){if(n[23]<(journey||rift?0:1)||n[23]>p.LootOrdinal)return false;c.LifetimeKills=n[23];}
+            if(attributed){if(n[23]<(journey||rift||court?0:1)||n[23]>p.LootOrdinal)return false;c.LifetimeKills=n[23];}
             if(c.AreaDepth>0&&c.Area!=6&&c.Area!=7&&!(journey&&c.Area==12))return false;
             if(journey&&(c.Area<11||c.Area==11&&c.AreaDepth!=0||c.Area==12&&(c.AreaDepth<1||c.AreaDepth>p.Journey.FloorCount)))return false;
             foreach(var ordinal in new[]{c.WeaponOrdinal,c.ShieldOrdinal})if(ordinal>0&&(!p.Items.Any(x=>x.KillOrdinal==ordinal)||ordinal==p.Equipment.Weapon?.Ordinal||ordinal==p.Equipment.Shield?.Ordinal))return false;
@@ -105,6 +118,16 @@ namespace AreArpg.Core
                 !p.Social.Forge.Archive.Events.Any(e => e.Kind == MemoryKind.Death && e.Target == "hunter" && e.Context == "companion.death" && e.Essential)) return false;
             if(p.Social.Forge.Archive.Get("hunter")?.Controller.ArchetypeId!="companion")return false;
             state=c;return true;
+        }
+
+        private static bool CourtPosition(BigInteger x, BigInteger z, bool kiln)
+        {
+            long minX = kiln ? KilnLayout.MinXmm : CourtLayout.MinXmm;
+            long minZ = kiln ? KilnLayout.MinZmm : CourtLayout.MinZmm;
+            long width = kiln ? KilnLayout.Columns * KilnLayout.CellMm : CourtLayout.Columns * CourtLayout.CellMm;
+            long depth = kiln ? KilnLayout.RowCount * KilnLayout.CellMm : CourtLayout.RowCount * CourtLayout.CellMm;
+            return x >= minX && x < minX + width && z >= minZ && z < minZ + depth &&
+                (kiln ? KilnLayout.CanStand((long)x, (long)z) : CourtLayout.CanStand((long)x, (long)z));
         }
     }
     public sealed partial class CharacterProgression
@@ -141,7 +164,7 @@ namespace AreArpg.Core
             forge.Archive.Perceive("hunter",e.Id,KnowledgeOrigin.Self,forge.ProcessedTicks,new EpisodeDetails("food","","provision"));
             r.Accepted=true;r.Text="Jäger: Danke für den Proviant. Ich erinnere mich an deine Hilfe.";return r;
         }
-        private ulong CompanionAreaSeed => InJourney?JourneySeed:InForest?Progression.Woodland.Seed:InDungeon?Progression.Dungeon.Seed:0;
+        private ulong CompanionAreaSeed => InKilnYard?1UL:InJourney?JourneySeed:InForest?Progression.Woodland.Seed:InDungeon?Progression.Dungeon.Seed:0;
         private int CompanionAreaDepth => InJourneyCave?Progression.Journey.Depth:InDungeon?Progression.Dungeon.Depth:0;
         public bool CompanionPresent => Progression.Companion.HasJoined&&Progression.Companion.Area==CurrentAreaId&&Progression.Companion.AreaSeed==CompanionAreaSeed&&Progression.Companion.AreaDepth==CompanionAreaDepth;
         private void BindCompanion(bool passageArrival=false)

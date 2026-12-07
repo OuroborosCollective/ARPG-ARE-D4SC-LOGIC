@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Linq;
 using System.Reflection;
 using AreArpg.Core;
 using AreArpg.UnityClient;
@@ -10,6 +11,144 @@ namespace AreArpg.PlayMode.Tests
 {
     public sealed partial class EntryJourneyRuntimeTests
     {
+        [UnityTest, Timeout(600000)]
+        public IEnumerator WorldInteractionSerachUsesTheCourtRingAndLeavesTheVillagePassageOpen()
+        {
+            _runtime.enabled = false;
+            Assert.AreEqual(3, ArrangeCryptKill().Kills);
+            CollectCryptLoot();
+            MoveStory(0, 24000);
+            CallWorldInteraction("AdvanceCrypt");
+            Assert.IsTrue(Game.InCourt);
+            yield return null;
+            var serach = Find(CourtLore.SerachName);
+            Assert.IsNotNull(serach);
+            Assert.IsNotNull(Find("Serach_Grabstein"));
+            const string model = "ARE/Visuals/Serach_Pilgerkutte";
+#if UNITY_EDITOR
+            if (System.IO.File.Exists("Assets/Resources/" + model + ".prefab"))
+                Assert.IsNotNull(Resources.Load<GameObject>(model), "The installed private prefab must import and load");
+#endif
+            if (Resources.Load<GameObject>(model) != null)
+            {
+                Assert.IsNotNull(serach.transform.Find("Art_Serach_Pilgerkutte"), "Use the existing unique figure when installed");
+                bool redFlame = false;
+                var properties = new MaterialPropertyBlock();
+                foreach (var renderer in serach.GetComponentsInChildren<Renderer>())
+                {
+                    var materials = renderer.sharedMaterials;
+                    for (int i = 0; i < materials.Length; i++)
+                    {
+                        if (materials[i] == null || materials[i].name != "MAT_AW_Dochtpilger_Lantern") continue;
+                        renderer.GetPropertyBlock(properties, i);
+                        var color = properties.GetColor("_EmissionColor");
+                        redFlame |= color.r > .4f && color.r < 1f && color.g < .1f && color.b < .1f;
+                    }
+                }
+                Assert.IsTrue(redFlame, "The private lantern has a dark red memory flame");
+            }
+            else
+            {
+                Assert.IsNotNull(Find("Serach_Schleier"));
+                Assert.IsNotNull(Find("Serach_Stabkrümmung"));
+                Assert.IsNotNull(Find("Serach_Erinnerungsflamme"));
+            }
+            Assert.IsFalse(Game.CanSpeakToSerach);
+            var layout = (ArenaHudLayout)CallWorldInteraction("CurrentHudLayout");
+            CallWorldInteraction("RefreshWorldTargets", layout);
+            foreach (var target in (IList)WorldRuntimeField("_worldTargets"))
+                Assert.AreNotEqual("Serach", target.GetType().GetField("Kind").GetValue(target).ToString());
+
+            Assert.IsTrue(WalkCourt(1000, 55500, 500, 720));
+            Assert.IsTrue(Game.CanSpeakToSerach);
+            CallWorldInteraction("UpdatePresentation", 1f);
+            var camera = Camera.main.GetComponent<ArenaCameraRig>();
+            camera.SnapToTarget();
+            string before = Game.Progression.SaveString();
+            TapWorldLabel("Serach", 0);
+            Assert.AreEqual(CourtLore.SerachGreeting, SerachDialogueLine());
+            CallWorldInteraction("UpdateHud");
+            Assert.IsFalse(((GameObject)WorldRuntimeField("_hudGameplay")).activeSelf);
+            CallWorldInteraction("UpdateWorldCamera");
+            camera.AdvancePresentation(.1f);
+            Assert.AreEqual(HeroFraming.Dialogue, camera.Framing);
+            SelectSerachAnswer("Verlassen");
+            Assert.IsNull(WorldRuntimeField("_worldConversation"));
+            Assert.AreEqual(before, Game.Progression.SaveString(), "An aborted greeting writes no memory");
+            CallWorldInteraction("UpdateHud");
+            Assert.IsTrue(((GameObject)WorldRuntimeField("_hudGameplay")).activeSelf);
+            CallWorldInteraction("UpdateWorldCamera");
+            camera.AdvancePresentation(.1f);
+            Assert.AreNotEqual(HeroFraming.Dialogue, camera.Framing);
+            camera.SnapToTarget();
+
+            TapWorldLabel("Serach", 0);
+            Assert.AreEqual(CourtLore.SerachGreeting, SerachDialogueLine());
+            SelectSerachAnswer("Welche Flamme?");
+            Assert.AreEqual(before, Game.Progression.SaveString(), "The answer waits for a simulation tick");
+            SelectSerachAnswer("Verlassen");
+            Assert.IsNotNull(WorldRuntimeField("_worldConversation"), "A queued response cannot be cancelled by another click");
+            TickOnce();
+            Assert.AreEqual("Die, die du mitgebracht hast.", SerachDialogueLine());
+            Assert.IsTrue(Game.Progression.SerachFirstMeeting);
+            Assert.IsTrue(CharacterProgression.TryLoad(PlayerPrefs.GetString(_keys[0]), out var meetingSave));
+            Assert.IsTrue(meetingSave.SerachFirstMeeting, "Serach's confirmed meeting is saved");
+            ulong frozenTick = Game.CurrentTick;
+            SelectSerachAnswer("Ich trage kein Feuer.");
+            TickOnce();
+            Assert.AreEqual("Noch nicht.", SerachDialogueLine());
+            Assert.AreEqual(frozenTick, Game.CurrentTick, "Reading another page leaves the world paused");
+            SelectSerachAnswer("Verlassen");
+            TapWorldLabel("Serach", 0);
+            SelectSerachAnswer("Schweigen");
+            TickOnce();
+            Assert.AreEqual("Du riechst nach kaltem Stein und ungelebtem Morgen. Das ist selten.", SerachDialogueLine());
+            SelectSerachAnswer("Weiter"); TickOnce();
+            Assert.AreEqual("Die meisten, die hierherkommen, bringen Blut, Gold oder einen Namen mit.", SerachDialogueLine());
+            SelectSerachAnswer("Weiter"); TickOnce();
+            Assert.AreEqual("Du bringst Leere.", SerachDialogueLine());
+            SelectSerachAnswer("Verlassen");
+            TapWorldLabel("Serach", 0);
+            SelectSerachAnswer("Wer bist du?");
+            TickOnce();
+            Assert.AreEqual("Heute? Serach.", SerachDialogueLine());
+            SelectSerachAnswer("Weiter"); TickOnce();
+            Assert.AreEqual("Gestern war ich ein Sohn, ein Glockengießer, ein Mann mit warmen Händen.", SerachDialogueLine());
+            SelectSerachAnswer("Weiter"); TickOnce();
+            Assert.AreEqual("Morgen bin ich vielleicht nur noch der Docht in dieser Laterne.", SerachDialogueLine());
+            SelectSerachAnswer("Bist du tot?"); TickOnce();
+            Assert.AreEqual("Das ist eine Frage für jene, die noch an klare Grenzen glauben.", SerachDialogueLine());
+            SelectSerachAnswer("Verlassen");
+            TapWorldLabel("Serach", 0);
+            SelectSerachAnswer("Was ist dort drinnen?"); TickOnce();
+            Assert.AreEqual("Ein Grab, das sich an seinen Besitzer nicht mehr erinnert.", SerachDialogueLine());
+            SelectSerachAnswer("Weiter"); TickOnce();
+            Assert.AreEqual("Und etwas, das gerade versucht, sich selbst wieder einen Namen zu geben.", SerachDialogueLine());
+            SelectSerachAnswer("Verlassen");
+            Assert.AreEqual(1, Game.Progression.Social.Forge.Archive.Get("resident.serach").Known.Count(k =>
+                k.Event.Context == "serach.first_meeting"), "Reopening cannot duplicate the meeting");
+
+            CrossCourt();
+            Assert.IsTrue(Game.IsVillage);
+            Assert.IsFalse(Game.CanSpeakToSerach);
+        }
+
+        private string SerachDialogueLine() =>
+            (string)CallWorldInteraction("WorldDialogueLine", WorldRuntimeField("_worldConversation"));
+
+        private void SelectSerachAnswer(string text)
+        {
+            CallWorldInteraction("RefreshWorldAnswers");
+            var answers = (IList)WorldRuntimeField("_worldAnswers");
+            for (int i = 0; i < answers.Count; i++)
+                if ((string)answers[i].GetType().GetField("Item1").GetValue(answers[i]) == text)
+                {
+                    CallWorldInteraction("SelectWorldAnswer", i);
+                    return;
+                }
+            Assert.Fail("Missing Serach reply: " + text);
+        }
+
         [UnityTest]
         public IEnumerator WorldInteractionMaraWaitsForAnExplicitAnswer()
         {

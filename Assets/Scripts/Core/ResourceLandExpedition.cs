@@ -5,7 +5,7 @@ using System.Security.Cryptography;
 namespace AreArpg.Core
 {
     /// <summary>A bounded excursion using the authored Wildwood heights in integer millimetres.</summary>
-    public sealed class ResourceLandExpedition
+    public sealed partial class ResourceLandExpedition
     {
         public const long EntranceXmm = 20000, EntranceZmm = 0;
         public const long MansionApproachXmm = 447723, MansionApproachZmm = 549880;
@@ -51,6 +51,27 @@ namespace AreArpg.Core
         public bool CanTakeMansionBowl => _village != null && InMansion && _village.Progression.MansionTravelerHeard &&
             !_village.Progression.MansionBowlTaken && Within(Xmm, Zmm, 460300, 575580, 1700);
 
+        // The acquired open book on the reading table at the back of the west library.
+        public const int MansionGuestBookXmm = 451373, MansionGuestBookZmm = 599047;
+        public bool AtMansionGuestBook => _village != null && InMansion && MansionGuestBookReachAt(Xmm, Zmm);
+
+        // Within reach of the book and inside the west library/reading room itself, never through its west wall.
+        internal static bool MansionGuestBookReachAt(long x, long z)
+        {
+            if (!UnderMansionRoofAt(x, z) || !Within(x, z, MansionGuestBookXmm, MansionGuestBookZmm, 1500)) return false;
+            MansionLocal(x, z, out long localX, out long localZ);
+            return localX >= -9000 && localX <= 400 && localZ >= 33000 && localZ <= 39000;
+        }
+        public bool CanInspectMansionGuestBook => AtMansionGuestBook && ActiveEncounterIndex < 0 &&
+            _village.Progression.MansionBowlTaken && !_village.Progression.MansionGuestBookMatched;
+
+        public bool TryInspectMansionGuestBook()
+        {
+            if (!CanInspectMansionGuestBook) return false;
+            _village.Progression.MarkMansionGuestBookMatched();
+            return true;
+        }
+
         public bool TryHearMansionTraveler()
         {
             if (!CanHearMansionTraveler) return false;
@@ -87,7 +108,7 @@ namespace AreArpg.Core
         public bool AtReturn => Within(Xmm, Zmm, _spawnX, _spawnZ);
 
         public static bool CanDepart(ArenaSimulation game) =>
-            game != null && game.Progression.EntryAct == 2 && !game.Progression.ResourceLandRoute.HasValue && game.InsidePlace == VillagePlace.None &&
+            game != null && game.IsVillage && game.Progression.EntryAct == 2 && !game.Progression.ResourceLandRoute.HasValue && game.InsidePlace == VillagePlace.None &&
             !game.GameOver && !game.LootOnGround && ValidVillageAnchor(game.PlayerXmm, game.PlayerZmm);
 
         internal static bool ValidVillageAnchor(long x, long z) =>
@@ -234,7 +255,7 @@ namespace AreArpg.Core
 
         public bool TryBind(ArenaSimulation game)
         {
-            if (_village != null || game == null || game.ActiveResourceLand != null || game.Progression.EntryAct != 2 || game.Progression.Journey.Active ||
+            if (_village != null || game == null || game.ActiveResourceLand != null || !game.IsVillage || game.Progression.EntryAct != 2 || game.Progression.Journey.Active ||
                 game.InsidePlace != VillagePlace.None || game.GameOver || game.LootOnGround) return false;
             var saved = game.Progression.ResourceLandRoute;
             if (saved.HasValue)
@@ -262,7 +283,7 @@ namespace AreArpg.Core
 
         public bool TrySetMansion(bool enter)
         {
-            if (_village == null || !AtMansionApproach || InMansion == enter) return false;
+            if (_village == null || !AtMansionApproach || InMansion == enter || ActiveEncounterIndex >= 0) return false;
             InMansion = enter;
             Remember();
             return true;
@@ -270,7 +291,9 @@ namespace AreArpg.Core
 
         public bool TryReturn()
         {
-            if (_village == null || InMansion || !AtReturn) return false;
+            if (_village == null || InMansion || !AtReturn || ActiveEncounterIndex >= 0) return false;
+            if (Fight != null) _village.ReturnFromWildwood(Fight.HeroHealth);
+            _village.Progression.WildwoodFight = null;
             _village.Progression.ResourceLandRoute = null;
             _village.ActiveResourceLand = null;
             SkyTicks = 0;
@@ -322,7 +345,11 @@ namespace AreArpg.Core
         }
 
         /// <summary>Advance exactly one game tick with the usual normalized directional input.</summary>
-        public void Step(long xbp, long zbp, long moveSpeedBp) => TryMove(xbp, zbp, moveSpeedBp);
+        public void Step(long xbp, long zbp, long moveSpeedBp)
+        {
+            MoveEncounterPlayer(xbp, zbp, moveSpeedBp, false);
+            StepEncounters(false, false);
+        }
 
         public bool TryMove(long xbp, long zbp, long moveSpeedBp)
         {

@@ -287,8 +287,8 @@ namespace AreArpg.Core
             x = z = 0;
             if (GameOver || InJourney || !RegionalRelics.Valid(id) || Progression.Equipment.OwnsRegionalRelic(id)) return false;
             var source = RegionalRelics.Get(id);
-            if (source.Granted || source.Act != Progression.EntryAct || !source.HistoricalSource(Progression)) return false;
             if ((source.Required == RegionalRelics.Unlock.Kiln) != InKilnYard) return false; // the yard's finds lie only there
+            if (source.Granted || (!InKilnYard && source.Act != Progression.EntryAct) || !source.HistoricalSource(Progression)) return false;
             if (source.Required == RegionalRelics.Unlock.Loot) return false; // found under loot, never lying in the world
             if (id == RegionalRelic.Grubenlicht)
             {
@@ -330,7 +330,15 @@ namespace AreArpg.Core
         }
         public bool TrySetRegionalRelicEquipped(RegionalRelic id, bool equipped)
         {
-            if (GameOver || !Progression.Equipment.SetRegionalRelicEquipped(id, equipped)) return false;
+            var equipment = Progression.Equipment;
+            if (GameOver || !equipment.OwnsRegionalRelic(id)) return false;
+            var slot = RegionalRelics.Slot(id);
+            var weapon = equipment.Weapon;
+            var shield = equipment.Shield;
+            if (slot == RegionalRelicSlot.Weapon) weapon = equipped ? new WeaponItem(RegionalRelics.HandDefinition(id)) : null;
+            if (slot == RegionalRelicSlot.Shield) shield = equipped ? new WeaponItem(RegionalRelics.HandDefinition(id)) : null;
+            if (slot == RegionalRelicSlot.Utility && equipped) shield = null;
+            if (!KeepsWildwoodStrikeValid(weapon, shield) || !equipment.SetRegionalRelicEquipped(id, equipped)) return false;
             KeepWithinPools();
             return true;
         }

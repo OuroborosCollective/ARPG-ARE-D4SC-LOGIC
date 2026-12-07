@@ -134,6 +134,7 @@ namespace AreArpg.Core
             m.LootGranted = true; m.BossWindupTicks = 0;
             if(playerCredit){result.Kills++;Kills++;Progression.RecordKill();Progression.EarnExperience(1200);}
             else Progression.RecordCompanionKill();
+            Progression.AwardJewelry(InDungeon ? Progression.Dungeon.Seed : _runSeed);
             if (InDungeon)
             {
                 // Under loot revision 2 the rattler drops like a boss: always a weapon and a full bag.

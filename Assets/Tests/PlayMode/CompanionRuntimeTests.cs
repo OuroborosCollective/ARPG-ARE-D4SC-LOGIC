@@ -234,6 +234,93 @@ namespace AreArpg.PlayMode.Tests
         }
 
         [UnityTest]
+        public IEnumerator JewelryInventoryEquipsBothSlotsAndPersistsThem()
+        {
+            _runtime.enabled = false;
+            var p = Game.Progression;
+            p.EnableJewelryDrops();
+            var award = typeof(CharacterProgression).GetMethod("AwardJewelry", Flags);
+            for (int kill = 0; kill < 200 && !(p.Jewelry.Any(j => j.IsRing) && p.Jewelry.Any(j => !j.IsRing)); kill++)
+            {
+                p.RecordKill();
+                award.Invoke(p, new object[] { 73UL });
+            }
+            var pieces = p.Jewelry.ToArray();
+            var ring = pieces.FirstOrDefault(j => j.IsRing);
+            var necklace = pieces.FirstOrDefault(j => !j.IsRing);
+            Assert.IsNotNull(ring);
+            Assert.IsNotNull(necklace);
+            Assert.IsEmpty(p.Items, "Fresh fixture has no weapon receipts before the jewelry cells");
+
+            _runtime.OpenMenu(ArenaRuntime.MenuInventory);
+            yield return null;
+            foreach (var piece in new[] { ring, necklace })
+            {
+                var cell = Find("Cell" + System.Array.IndexOf(pieces, piece));
+                Assert.IsNotNull(cell);
+                cell.GetComponent<Button>().onClick.Invoke();
+                yield return null;
+                var detail = Find("Detail").transform.Find("Text").GetComponent<Text>();
+                StringAssert.Contains(piece.Name, detail.text);
+                StringAssert.Contains((piece.BonusBp / 100m).ToString("0.##") + " %", detail.text);
+                var equip = Find("EquipJewelry").GetComponent<Button>();
+                Assert.IsTrue(equip.interactable);
+                equip.onClick.Invoke();
+                yield return null;
+            }
+
+            Assert.AreSame(ring, p.EquippedRing);
+            Assert.AreSame(necklace, p.EquippedNecklace);
+            Assert.IsTrue(CharacterProgression.TryLoad(PlayerPrefs.GetString(_keys[0]), out var saved));
+            Assert.AreEqual(ring.Ordinal, saved.EquippedRing?.Ordinal);
+            Assert.AreEqual(necklace.Ordinal, saved.EquippedNecklace?.Ordinal);
+            Assert.AreEqual(ring.BonusBp, saved.EquippedRing?.BonusBp);
+            Assert.AreEqual(necklace.BonusBp, saved.EquippedNecklace?.BonusBp);
+        }
+
+        [UnityTest]
+        public IEnumerator CompanionJewelryIsSavedOnItsWinningTick()
+        {
+            _runtime.enabled = false;
+            var p = CharacterProgression.CreateEntryProfile();
+            typeof(CharacterProgression).GetMethod("EnterVillage", Flags).Invoke(p, null);
+            typeof(CharacterProgression).GetMethod("DiscoverHungerClue", Flags).Invoke(p, null);
+            typeof(CharacterProgression).GetMethod("TravelHunger", Flags).Invoke(p, new object[] { 3, false });
+            p.Social.EnableForge(); p.Equipment.Enable(p);
+            var world = new ArenaSimulation(73, p, 1, LootCatalog.Version1);
+            DungeonFixtureSet(p.Road, "Started", true);
+            p.Road.Bear.Xmm = world.PlayerXmm + 1000; p.Road.Bear.Zmm = world.PlayerZmm; p.Road.Bear.Health = 1;
+            Assert.Greater(world.ActivateSkill(0).Hits, 0);
+            typeof(ArenaRuntime).GetMethod("InstallNewRun", Flags).Invoke(_runtime, new object[] { world, "Jäger gerettet" });
+            MoveStory(2000, 9000); yield return null;
+            typeof(ArenaRuntime).GetMethod("QueueCompanionAction", Flags).Invoke(_runtime, new object[] { 0 });
+            TickOnce();
+            Assert.AreEqual(CompanionStatus.Following, p.Companion.Status);
+            p.EnableJewelryDrops();
+            var ordinal = typeof(CharacterProgression).GetProperty("LootOrdinal", Flags);
+            var roll = typeof(JewelryItem).GetMethod("Roll", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
+            Assert.IsNotNull(ordinal); Assert.IsNotNull(roll);
+            // Advance only the deterministic receipt ordinal; the next real companion kill wins jewelry.
+            for (int i = 0; i < 200 && roll.Invoke(null, new object[] { 73UL, (System.Numerics.BigInteger)ordinal.GetValue(p) + 1 }) == null; i++) p.RecordKill();
+            Assert.IsNotNull(roll.Invoke(null, new object[] { 73UL, (System.Numerics.BigInteger)ordinal.GetValue(p) + 1 }));
+            typeof(ArenaRuntime).GetMethod("SaveCharacter", Flags, null, System.Type.EmptyTypes, null).Invoke(_runtime, null);
+            while ((Game.CurrentTick + 1) % 10 == 0) TickOnce();
+            DungeonFixtureSet(p.Companion, "AttackCooldown", 0);
+            var enemy = new MonsterState { Id = 91, Kind = 0, Xmm = p.Companion.Xmm + 1400, Zmm = p.Companion.Zmm, Health = 1, MaxHealth = 1000 };
+            Game.Monsters.Add(enemy);
+            for (int i = 0; i < 9 && !enemy.IsDead; i++)
+            {
+                Assert.AreNotEqual(0, (Game.CurrentTick + 1) % 10, "Keep the periodic road checkpoint out of this test");
+                TickOnce();
+            }
+            Assert.IsTrue(enemy.IsDead, "A real companion strike must win the encounter");
+            Assert.AreEqual(1, p.Jewelry.Count, "The deterministic next roll must award jewelry");
+            Assert.IsTrue(CharacterProgression.TryLoad(PlayerPrefs.GetString(_keys[0]), out var saved));
+            Assert.AreEqual(1, saved.Jewelry.Count, "The win must be persisted before another checkpoint or application pause");
+            Assert.AreEqual(p.Jewelry.First().ModelKey, saved.Jewelry.Single().ModelKey);
+        }
+
+        [UnityTest]
         public IEnumerator RescuedCompanionHasRealModelControlsCombatAndSavedIndividualProgress()
         {
             _runtime.enabled=false;

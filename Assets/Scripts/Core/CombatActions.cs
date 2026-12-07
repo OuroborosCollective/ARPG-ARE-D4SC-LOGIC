@@ -191,7 +191,7 @@ namespace AreArpg.Core
         /// <summary>Nominal primary interval from action and cooldown; stamina exhaustion can add resting ticks.</summary>
         public int PrimaryAttackIntervalTicks => CombatV2
             ? Math.Max(AttackCooldown(0), CombatV2Rules.Primary(Progression.Equipment.Weapon?.Definition,
-                Progression.Equipment.Bonus(WeaponAffix.Haste)).Total)
+                Progression.GearBonus(WeaponAffix.Haste)).Total)
             : AttackCooldown(0);
         private ActionTiming _timing;
         private long _dodgeXbp, _dodgeZbp;
@@ -239,7 +239,7 @@ namespace AreArpg.Core
             if (Cooldowns[slot] > 0) { result.Message = "Ability cooling down"; return result; }
             if (Resource < skill.FocusCost) { result.Message = "Insufficient focus"; return result; }
             var weapon = Progression.Equipment.Weapon?.Definition;
-            int haste = Progression.Equipment.Bonus(WeaponAffix.Haste);
+            int haste = Progression.GearBonus(WeaponAffix.Haste);
             var timing = slot == 0 ? CombatV2Rules.Primary(weapon, haste) : slot == 1 ? CombatV2Rules.Heavy(weapon, haste) : CombatV2Rules.Ruin;
             if (Stamina < timing.Stamina) { result.Message = "Nicht genug Ausdauer"; return result; }
             Resource -= skill.FocusCost;

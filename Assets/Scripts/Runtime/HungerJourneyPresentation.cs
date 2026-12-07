@@ -115,7 +115,7 @@ namespace AreArpg.UnityClient
                 case HungerAction.OpenDungeonSeal: return "SIEGEL ENTLASTEN: Drei Kryptaebenen erkunden";
                 case HungerAction.BeginDungeonRun: return "AM OFFENEN SIEGEL: Neuen Dungeon-Run beginnen";
                 case HungerAction.BreakDungeonSeal: return "SIEGEL BRECHEN: Krypta betreten - Steinschlaggefahr!";
-                case HungerAction.OpenWestChest: case HungerAction.OpenEastChest: return "AN DER TRUHE: Oeffnen und Beute freilegen";
+                case HungerAction.OpenWestChest: case HungerAction.OpenEastChest: case HungerAction.OpenVaultChest: return "AN DER TRUHE: Oeffnen und Beute freilegen";
                 case HungerAction.InspectEmberPedestal: return "AM SOCKEL: Inschrift lesen";
                 case HungerAction.OpenSeal: return "SIEGEL ENTLASTEN: Zugang kontrolliert oeffnen";
                 case HungerAction.BreakSeal: return "SIEGEL BRECHEN: Gefahr durch lose Deckensteine!";
@@ -289,7 +289,9 @@ namespace AreArpg.UnityClient
         {
             if (key == "MillHouse" || key == "MillWheel")
             {
-                if (!PassiveArtVisuals.TryBindGroundedPrefab(host, BorderlandArt.LoadVisual(key), 0f)) return;
+                var wheel = key == "MillWheel" ? Resources.Load<GameObject>("ARE/Visuals/OldMillWaterwheel") : null;
+                if (!PassiveArtVisuals.TryBindGroundedPrefab(host, wheel, 0f) &&
+                    !PassiveArtVisuals.TryBindGroundedPrefab(host, BorderlandArt.LoadVisual(key), 0f)) return;
             }
             else if (!PassiveArtVisuals.TryBindGrounded(host, key, 0f)) return;
             Transform art = host.GetChild(host.childCount - 1);

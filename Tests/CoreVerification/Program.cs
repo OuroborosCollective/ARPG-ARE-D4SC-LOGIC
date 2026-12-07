@@ -63,9 +63,11 @@ internal static class Program
             NpcCalmTests.Run(Require);
             ArrivalSceneTests.Run(Require);
             CourtTests.Run(Require);
+            CourtCompanionTests.Run(Require);
             KilnYardTests.Run(Require);
             TestSelectedWorldPickup();
             AschbeterTests.Run(Require);
+            OssuaryWalkTests.Run(Require);
             AschenwachtGearTests.Run(Require);
             NachtvesperTests.Run(Require);
             HunterCantorTests.Run(Require);
@@ -98,6 +100,7 @@ internal static class Program
             RattlerEncounterTests.Run(Require);
             CryptDungeonTests.Run(Require);
             WoodlandTests.Run(Require);
+            WoodlandRidgeTrailTests.Run(Require);
             WeaponEquipmentTests.Run(Require);
             PersonalCognitionTests.Run(Require);
             NpcForgeTests.Run(Require);
@@ -117,6 +120,7 @@ internal static class Program
             RegionNetworkTests.Run(Require);
             DungeonBuilderTests.Run(Require);
             CryptRoomNetworkTests.Run(Require);
+            GeneratedWalkwayRevisionTests.Run(Require);
             BonusFloorTests.Run(Require);
             QuestContentTests.Run(Require);
             MonsterRoleTests.Run(Require);
@@ -133,6 +137,8 @@ internal static class Program
             VillageEconomyJourneyTests.Run(Require);
             VillageEconomyErrandTests.Run(Require);
             VillagePlaceTests.Run(Require);
+            WildwoodFightTests.Run(Require);
+            JewelryTests.Run(Require);
         VillageBuildingSiteTests.Run(Require);
             Console.WriteLine("ALL PASS: " + _checks + " deterministic core assertions");
             return 0;

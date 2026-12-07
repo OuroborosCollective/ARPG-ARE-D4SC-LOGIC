@@ -260,6 +260,9 @@ namespace AreArpg.PlayMode.Tests
                         .Any(mesh => mesh.enabled && mesh.GetComponent<MeshFilter>()?.sharedMesh != null),
                         name + " must have visible mesh geometry.");
                 }
+                var pilgrimPaving = zoneRoots.Single(r => r.name == "Wildwood").transform.Find("Wildwood - Pilgerpflaster/Art_WildwoodPilgerpfad");
+                Assert.AreEqual(PassiveArtVisuals.Has("WildwoodPilgerpfad"), pilgrimPaving != null,
+                    "The pilgrim paving lies on the loaded Wildwood exactly when its private art is provisioned.");
                 var excursion = (ResourceLandExpedition)Read(runtime, "_resourceLand");
                 var hero = (Transform)Read(runtime, "_hero");
                 // The camera keeps its village controls on the route: a right drag on free ground turns it, and the

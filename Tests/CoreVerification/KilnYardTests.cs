@@ -247,7 +247,7 @@ internal static class KilnYardTests
     /// Walk the way with the stick, one tick at a time, as the Aschenwacht checks do (CourtTests.WalkTo), with the gate as the
     /// rules see it. <paramref name="straight"/> pushes straight at the goal instead, to show that a closed gate holds.
     /// </summary>
-    private static bool WalkTo(ArenaSimulation w, long x, long z, int limit, long stopMm, bool straight = false)
+    internal static bool WalkTo(ArenaSimulation w, long x, long z, int limit, long stopMm, bool straight = false)
     {
         var way = straight ? new List<long[]> { new[] { x, z } } : Way(w.Progression.KilnGateOpen, w.PlayerXmm, w.PlayerZmm, x, z);
         if (way.Count == 0) return false;

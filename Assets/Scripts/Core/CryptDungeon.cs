@@ -42,7 +42,7 @@ namespace AreArpg.Core
             }
             var result=new SocialResult { Text="Gehe nahe an eine noch geschlossene Truhe." };
             if(!InDungeon || GameOver) return result;
-            int index=action==HungerAction.OpenWestChest?0:action==HungerAction.OpenEastChest?1:-1;
+            int index=action==HungerAction.OpenWestChest?0:action==HungerAction.OpenEastChest?1:action==HungerAction.OpenVaultChest?CryptDungeonLayout.VaultChestIndex:-1;
             if(index<0) return result;
             var d=Progression.Dungeon; int bit=1<<index;
             if(!d.Current.Layout.HasChest(index)) return result;
@@ -50,7 +50,8 @@ namespace AreArpg.Core
             if((d.Current.OpenChests&bit)!=0 || DistanceSquared(PlayerXmm,PlayerZmm,x,z)>FixedMath.Square(NpcInteractionRadiusMm) ||
                 !d.Current.Layout.HasSight(PlayerXmm,PlayerZmm,x,z)) return result;
             d.Current.OpenChests|=bit;
-            GroundLoot.Add(new LootState { Id=900+d.Depth*2+index,Xmm=x,Zmm=z,WeaponBonus=12 });
+            bool vault=index==CryptDungeonLayout.VaultChestIndex;
+            GroundLoot.Add(new LootState { Id=vault?d.Current.Layout.VaultChestLootId:900+d.Depth*2+index,Xmm=x,Zmm=z,WeaponBonus=vault?d.Current.Layout.VaultChestBonus:12 });
             SaveDungeonPlayer(); result.Accepted=true; result.Text="In der Truhe liegen Schmiedefragmente. Sammle die Beute ein, um deine Waffe zu verbessern.";
             return result;
         }
@@ -63,7 +64,7 @@ namespace AreArpg.Core
         {
             if(!InDungeon || GameOver) return;
             var floor=Progression.Dungeon.Current; var map=floor.Layout;
-            if(map.Revision!=2) return;
+            if(!map.HasGate) return;
             long touch=FixedMath.Square(CryptDungeonLayout.TouchRadiusMm);
             if(!floor.KeyTaken && DistanceSquared(PlayerXmm,PlayerZmm,map.KeyXmm,map.KeyZmm)<=touch) floor.KeyTaken=true;
             if(map.HasShrine && !floor.ShrineUsed && PlayerHealth<MaxPlayerHealth && DistanceSquared(PlayerXmm,PlayerZmm,map.ShrineXmm,map.ShrineZmm)<=touch)
@@ -78,7 +79,7 @@ namespace AreArpg.Core
         private ArenaSimulation TraverseDungeon(bool backwards)
         {
             if(GameOver || LootOnGround || (!backwards && !DungeonForwardOpen)) return null;
-            if(!CharacterProgression.TryLoad(Progression.SaveString(),_journeyMaps,out var p)) return null;
+            if(!TryCopyProgressionForTravel(out var p)) return null;
             int depth=p.Dungeon.Depth+(backwards?-1:1);
             if(depth==0) { p.TravelHunger(5,true); p.Dungeon.NeedsNewRun=true; }
             else

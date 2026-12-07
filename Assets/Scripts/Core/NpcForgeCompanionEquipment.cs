@@ -17,6 +17,10 @@ namespace AreArpg.Core
         {
             var c=Progression.Companion;var item=CompanionItem(ordinal);
             if(!CanManageCompanionEquipment||c.Status==CompanionStatus.Dead||item==null)return false;
+            var equipment=Progression.Equipment;
+            // Validate the player's resulting hands before changing either owner's slots.
+            if(!KeepsWildwoodStrikeValid(equipment.Weapon?.Ordinal==ordinal?null:equipment.Weapon,
+                equipment.Shield?.Ordinal==ordinal?null:equipment.Shield))return false;
             if(item.Definition.Family==WeaponFamily.Shield)
             {if(CompanionWeaponDefinition.TwoHanded)return false;c.ShieldOrdinal=ordinal;}
             else {c.WeaponOrdinal=ordinal;if(item.Definition.TwoHanded)c.ShieldOrdinal=0;}

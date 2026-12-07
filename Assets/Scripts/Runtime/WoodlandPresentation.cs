@@ -30,6 +30,8 @@ namespace AreArpg.UnityClient
             if (_game.InCourt) return CourtLayout.HeightMm(xMm, zMm) / 1000f;
             if (_game.InJourney) return _game.JourneyGeometry.HeightMm(xMm, zMm) / 1000f;
             if (_game.InForest) return _game.Progression.Woodland.Layout.HeightMm(xMm, zMm) / 1000f;
+            // The start crypt: level in the nave, then the two ossuary stairs down to -6 m and -12 m.
+            if (_game.ChapterId == 1 && _game.Progression.EntryAct == 1 && !_game.InDungeon) return ArenaSimulation.OssuaryHeightMm(zMm) / 1000f;
             return 0f;
         }
         private HungerAction[] WoodlandActions()

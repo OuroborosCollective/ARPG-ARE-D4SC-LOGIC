@@ -108,7 +108,7 @@ namespace AreArpg.Core
 
         internal bool EnterKilnYard()
         {
-            if (EntryAct != 1 || !InCourt || InKilnYard) return false;
+            if (!InCourt || InKilnYard) return false;
             KilnState |= KilnYard.InsideBit | KilnYard.VisitedBit;
             return true;
         }
@@ -162,7 +162,7 @@ namespace AreArpg.Core
     public sealed partial class ArenaSimulation
     {
         /// <summary>In the Brennerhof, the side yard of Aschenwacht.</summary>
-        public bool InKilnYard { get { return Progression.EntryAct == 1 && Progression.InCourt && Progression.InKilnYard; } }
+        public bool InKilnYard { get { return Progression.InCourt && Progression.InKilnYard; } }
 
         /// <summary>In Aschenwacht's forecourt at the side gate to the Brennerhof.</summary>
         public bool AtKilnSideGate { get { return InCourt && DistanceSquared(PlayerXmm, PlayerZmm, KilnYard.SideGateXmm, KilnYard.SideGateZmm) <= FixedMath.Square(PassageRadiusMm); } }
@@ -219,7 +219,7 @@ namespace AreArpg.Core
         {
             if (!InCourt || !AtKilnSideGate || GameOver) return null;
             CharacterProgression nextProgress;
-            if (!CharacterProgression.TryLoad(Progression.SaveString(), _journeyMaps, out nextProgress) || !nextProgress.EnterKilnYard()) return null;
+            if (!TryCopyProgressionForTravel(out nextProgress) || !nextProgress.EnterKilnYard()) return null;
             return new ArenaSimulation(_runSeed, nextProgress, CryptDepth, _lootCatalog, _journeyMaps);
         }
 
@@ -228,7 +228,7 @@ namespace AreArpg.Core
         {
             if (!InKilnYard || !AtWorldPassage || GameOver) return null;
             CharacterProgression nextProgress;
-            if (!CharacterProgression.TryLoad(Progression.SaveString(), _journeyMaps, out nextProgress) || !nextProgress.LeaveKilnYard()) return null;
+            if (!TryCopyProgressionForTravel(out nextProgress) || !nextProgress.LeaveKilnYard()) return null;
             return new ArenaSimulation(_runSeed, nextProgress, CryptDepth, _lootCatalog, _journeyMaps);
         }
 

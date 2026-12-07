@@ -10,8 +10,9 @@ namespace AreArpg.EditMode.Tests
     /// <summary>
     /// Aschenwacht's built prefab (owner decision 2026-11-25) keeps every placement of the owner's two sets, stays a passive
     /// picture (no collider, no script: the Core's CourtLayout decides where the wanderer walks), wears the sets' own URP
-    /// materials, keeps within the tablet's triangle budget and covers the walkable area of the rules. The prefab is private
-    /// art: without it the test is ignored.
+    /// materials, keeps within the tablet's triangle budget and covers the walkable area of the rules. The ossuary builders'
+    /// later groups (Totenhain, threshold, Grabhain) are held to the same picture rules but are not placements. The prefab is
+    /// private art: without it the test is ignored.
     /// </summary>
     public sealed class AschenwachtCourtArtTests
     {
@@ -24,10 +25,22 @@ namespace AreArpg.EditMode.Tests
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Prefab);
             if (prefab == null || !File.Exists(Placements)) Assert.Ignore("Requires the private Aschenwacht sets");
-            int rows = File.ReadAllLines(Placements).Skip(1).Count(line => line.Length > 0);
-            Transform[] holders = prefab.transform.Cast<Transform>().SelectMany(group => group.Cast<Transform>()).ToArray();
-            Assert.AreEqual(rows, holders.Length, "one holder per placement of the two sets");
-            Assert.IsTrue(holders.All(h => h.childCount == 1 && h.GetComponentsInChildren<Renderer>(true).Length > 0), "every holder shows its model");
+            string[] models = File.ReadAllLines(Placements).Skip(1).Where(line => line.Length > 0).Select(line => line.Split('\t')[2]).ToArray();
+            Transform[] pieces = prefab.transform.Cast<Transform>().SelectMany(group => group.Cast<Transform>()).ToArray();
+            // A row of the station table becomes a holder around an instance of the set's model, named like it. The ossuary,
+            // threshold and Grabhain builders add groups of their own (one of them is also called Prozessionsweg) whose pieces
+            // hold plain copies ("Name(Clone)") or are slabs without a child, so a placement is told apart by what it holds.
+            Transform[] holders = pieces.Where(h => h.childCount == 1 && h.GetChild(0).name == h.name).ToArray();
+            Transform[] added = pieces.Except(holders).ToArray();
+            Assert.AreEqual(models.Length, holders.Length, "one holder per placement of the two sets");
+            CollectionAssert.AreEquivalent(models, holders.Select(h => h.name).ToArray(), "every placement keeps its own model");
+            Assert.IsTrue(holders.All(h => h.GetComponentsInChildren<Renderer>(true).Length > 0), "every holder shows its model");
+            Assert.IsTrue(added.All(piece => piece.GetComponentsInChildren<Renderer>(true).Length > 0), "every piece the later builders add shows a mesh");
+            // The builders replace their own groups when they run again, so none stands twice (the station set has its own Prozessionsweg).
+            string[] groups = prefab.transform.Cast<Transform>().Select(group => group.name).ToArray();
+            foreach (string own in new[] { "Westlicher Totenhain", "Grabhain - Sockel und Bewuchs", "Familiengraeber" })
+                Assert.LessOrEqual(groups.Count(name => name == own), 1, own + " stands once");
+            Assert.LessOrEqual(groups.Count(name => name == "Prozessionsweg"), 2, "the station set's Prozessionsweg and the threshold's");
 
             Assert.IsEmpty(prefab.GetComponentsInChildren<Collider>(true), "the rules decide the walk, not physics");
             Assert.IsEmpty(prefab.GetComponentsInChildren<Light>(true), "the art binding rejects lights; the runtime lights the fire baskets");
@@ -43,21 +56,25 @@ namespace AreArpg.EditMode.Tests
             Assert.IsTrue(figure.GetComponentsInChildren<Component>(true).All(c => c is Transform || c is Animator || c is Renderer || c is MeshFilter),
                 "his figure stays passive: no script, no collider");
 
+            // Everything below covers the whole picture, the later builders' pieces as much as the placements.
             var renderers = prefab.GetComponentsInChildren<Renderer>(true);
-            long triangles = 0;
+            var placed = new HashSet<Renderer>(holders.SelectMany(h => h.GetComponentsInChildren<Renderer>(true)));
+            long triangles = 0, addedTriangles = 0;
             var materials = new HashSet<Material>();
             foreach (Renderer renderer in renderers)
             {
                 Mesh mesh = renderer is SkinnedMeshRenderer skinned ? skinned.sharedMesh : renderer.GetComponent<MeshFilter>()?.sharedMesh;
                 Assert.IsNotNull(mesh, renderer.name + " has its mesh");
                 triangles += mesh.triangles.Length / 3;
+                if (!placed.Contains(renderer)) addedTriangles += mesh.triangles.Length / 3;
                 foreach (Material material in renderer.sharedMaterials)
                 {
                     Assert.IsNotNull(material, renderer.name + " has every material slot filled");
                     materials.Add(material);
                 }
             }
-            Assert.LessOrEqual(triangles, TriangleBudget, "all placements together stay within the tablet budget");
+            Assert.LessOrEqual(triangles, TriangleBudget, "all placements and the later builders' pieces together stay within the tablet budget (" +
+                addedTriangles + " of " + triangles + " triangles from the later builders)");
             foreach (Material material in materials)
             {
                 Assert.AreEqual("Universal Render Pipeline/Lit", material.shader.name, material.name);

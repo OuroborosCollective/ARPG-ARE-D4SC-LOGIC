@@ -194,7 +194,7 @@ namespace AreArpg.Core
 
         internal bool FellAschbeter()
         {
-            if (EntryAct != 1 || !InCourt || AschbeterFallen) return false;
+            if (!InCourt || AschbeterFallen) return false;
             AschbeterFallen = true;
             return true;
         }
@@ -258,7 +258,14 @@ namespace AreArpg.Core
         /// <summary>He falls like a guardian of the crypt: experience, a kill, and a guaranteed drop where he lies.</summary>
         private void DropAschbeterLoot(AschbeterState a)
         {
+            if (Progression.EntryAct == 2)
+            {
+                ResolveMonsterDefeat(new MonsterState { Id = AschbeterLootId, Kind = 0,
+                    Health = 0, Xmm = a.Xmm, Zmm = a.Zmm }, new SkillResult());
+                return;
+            }
             Kills++; Progression.RecordKill();
+            Progression.AwardJewelry(_runSeed);
             Progression.EarnExperience(new System.Numerics.BigInteger(1200));
             bool second = LootRevisionTwo;
             LootItem item = _lootCatalog == null ? null :

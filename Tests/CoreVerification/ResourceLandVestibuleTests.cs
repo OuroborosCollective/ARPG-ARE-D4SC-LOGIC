@@ -12,22 +12,25 @@ internal static class ResourceLandVestibuleTests
         ("vestibule", 456393, 562634), ("first-room", 459013, 574734), ("second-room", 460323, 580784),
         ("side-chamber", 463959, 580016), ("dining-hall", 462157, 589254), ("north-gallery", 467005, 588230),
         ("west-library-door", 468053, 593070), ("reading-room", 459569, 594862), ("ancestor-gallery-door", 459176, 593047),
-        ("map-room", 442208, 596631), ("west-chapel", 430088, 599191), ("sacristy", 420168, 599191)
+        ("map-room", 442208, 596631), ("west-chapel", 430088, 599191), ("sacristy", 420168, 599191),
+        ("guest-book", 452297, 598258)
     };
 
     public static void Run(Action<bool, string> require)
     {
         SectionContract(require);
+        GuestBookContract(require);
         SkyOrbitToken(require);
         if (File.Exists(WildwoodLayoutPath))
         {
-            Console.WriteLine("RESOURCE_LAND_LAYOUT authored Wildwood.bytes; mansion candle and traveler route runs");
+            Console.WriteLine("RESOURCE_LAND_LAYOUT authored Wildwood.bytes; mansion candle, traveler and guest-book route runs");
             AuthoredVestibule(require);
             AuthoredOldSaveInHouse(require);
             AuthoredSkyOrbit(require);
         }
-        else Console.WriteLine("RESOURCE_LAND_LAYOUT absent (owner-provisioned, gitignored); authored mansion route skipped");
+        else Console.WriteLine("RESOURCE_LAND_LAYOUT absent (owner-provisioned, gitignored); authored mansion route (candle, traveler, guest book) skipped");
         PassageWalk(require);
+        GuestBookApproach(require);
         WildwoodWingWalls(require);
     }
 
@@ -150,6 +153,48 @@ internal static class ResourceLandVestibuleTests
     private static bool AtApproachKeepingFields(ResourceLandRouteState route) => !route.InMansion &&
         route.Xmm == ResourceLandExpedition.MansionApproachXmm && route.Zmm == ResourceLandExpedition.MansionApproachZmm &&
         route.VillageSeed == 0x2687 && route.ParkedTick == 69 && route.VillageXmm == 20000 && route.VillageZmm == 0;
+
+    /// <summary>Layout-free: the optional guest-book section (owner 2026-12-05) appears only after the player's comparison,
+    /// reads back byte-identically and is refused without the taken bowl, without the earlier steps or with another value.</summary>
+    private static void GuestBookContract(Action<bool, string> require)
+    {
+        const string section = "mansion-guest-book.v1";
+        var progress = CharacterProgression.CreateEntryProfile();
+        require(progress.EnterVillage(), "mansion-guest-book-village-entry");
+        string untouched = progress.SaveString();
+        progress.MarkMansionCandleReceived();
+        progress.MarkMansionCandlePlaced();
+        progress.MarkMansionTravelerHeard();
+        string heard = progress.SaveString();
+        progress.MarkMansionBowlTaken();
+        string taken = progress.SaveString();
+        require(CharacterProgression.TryLoad(taken, out var legacy) && legacy.SaveString() == taken &&
+            !legacy.TryGetSection(section, out _) && !legacy.MansionGuestBookMatched, "mansion-guest-book-absent-until-the-player-acts");
+        progress.MarkMansionGuestBookMatched();
+        string matched = progress.SaveString();
+        require(matched != taken && CharacterProgression.TryLoad(matched, out var matchedLoad) && matchedLoad.SaveString() == matched &&
+            matchedLoad.MansionGuestBookMatched && matchedLoad.MansionBowlTaken &&
+            matchedLoad.TryGetSection(section, out var stage) && stage == "matched", "mansion-guest-book-matched-layout-free-roundtrip");
+        // A route parked at the reading table keeps its nine-field token next to the new section.
+        progress.ResourceLandRoute = new ResourceLandRouteState(true, 452297, 598258, 0x2687, 69, 20000, 0);
+        string routed = progress.SaveString();
+        string token = progress.ResourceLandRoute.Value.Token();
+        require(CharacterProgression.TryLoad(routed, out var routedLoad) && routedLoad.SaveString() == routed &&
+            routedLoad.MansionGuestBookMatched && routedLoad.ResourceLandRoute.Value.Token() == token &&
+            token.Split('|').Length == 9, "mansion-guest-book-route-at-table-roundtrip");
+        foreach (var value in new[] { "unknown", "", "Matched", "matched ", "heard", "taken" })
+        {
+            require(CharacterProgression.TryLoad(matched, out var bad), "mansion-guest-book-invalid-fixture");
+            bad.SetSection(section, value);
+            require(!CharacterProgression.TryLoad(bad.SaveString(), out _), "mansion-guest-book-invalid-stage-rejected-" + value);
+        }
+        require(CharacterProgression.TryLoad(heard, out var noBowl) && !noBowl.MansionBowlTaken, "mansion-guest-book-no-bowl-fixture");
+        noBowl.SetSection(section, "matched");
+        require(!CharacterProgression.TryLoad(noBowl.SaveString(), out _), "mansion-guest-book-rejects-matched-without-bowl");
+        require(CharacterProgression.TryLoad(untouched, out var orphan), "mansion-guest-book-orphan-fixture");
+        orphan.SetSection(section, "matched");
+        require(!CharacterProgression.TryLoad(orphan.SaveString(), out _), "mansion-guest-book-without-earlier-mansion-steps-rejected");
+    }
 
     // World point of a point in the imported hall's frame (Mansion root, yaw 12 degrees), as ResourceLandExpedition reads it.
     private static (long X, long Z) World(long localX, long localZ) =>
@@ -310,6 +355,48 @@ internal static class ResourceLandVestibuleTests
         takenSave.SetSection("mansion-traveler.v1", "taken");
         takenSave.SetSection("mansion-candle.v1", "received");
         require(!CharacterProgression.TryLoad(takenSave.SaveString(), out _), "mansion-traveler-rejects-impossible-order");
+
+        var inspectBook = typeof(ResourceLandExpedition).GetMethod("TryInspectMansionGuestBook");
+        require(inspectBook != null, "mansion-guest-book-has-tick-action");
+        require(!Invoke(inspectBook, land) && taken == progress.SaveString(),
+            "mansion-guest-book-refuses-action-from-traveler-room");
+        for (int i = 0; i < 10; i++) land.TryMove(2126, 9771, 10000);
+        for (int i = 0; i < 14; i++) land.TryMove(2126, 9771, 10000);
+        for (int i = 0; i < 8; i++) land.TryMove(9781, -2079, 10000);
+        for (int i = 0; i < 8; i++) land.TryMove(2126, 9771, 10000);
+        for (int i = 0; i < 26; i++) land.TryMove(-9781, 2079, 10000);
+        for (int i = 0; i < 3; i++) land.TryMove(0, 10000, 10000);
+        require(land.Xmm == 452297 && land.Zmm == 598258, "mansion-guest-book-walkable-approach");
+        var atBook = progress.SaveString();
+        require(CharacterProgression.TryLoad(atBook, out var noBowl), "mansion-guest-book-loads-real-route");
+        noBowl.SetSection("mansion-traveler.v1", "heard");
+        var noBowlGame = new ArenaSimulation(9863, noBowl);
+        var noBowlLand = new ResourceLandExpedition(File.ReadAllBytes(WildwoodLayoutPath));
+        require(noBowlLand.TryBind(noBowlGame) && noBowlLand.AtMansionGuestBook && !Invoke(inspectBook, noBowlLand),
+            "mansion-guest-book-requires-the-wooden-bowl");
+        // A guard fight blocks the comparison (the editor's ActiveEncounterIndex rule); the side chamber's Hüter is the Mansion guard.
+        var guard = ResourceLandExpedition.Watch[5];
+        var calm = progress.WildwoodFight;
+        progress.WildwoodFight = new WildwoodFightState(village.PlayerHealth, 0x4755455354UL) { Active = 5, X = guard.HomeX, Z = guard.HomeZ };
+        string fighting = progress.SaveString();
+        require(guard.Mansion && land.ActiveEncounterIndex == 5 && land.AtMansionGuestBook && !land.CanInspectMansionGuestBook &&
+            !Invoke(inspectBook, land) && fighting == progress.SaveString() && !progress.MansionGuestBookMatched,
+            "mansion-guest-book-refused-during-guard-encounter");
+        progress.WildwoodFight = calm;
+        require(progress.SaveString() == atBook && land.CanInspectMansionGuestBook, "mansion-guest-book-open-after-the-fight");
+        require(Invoke(inspectBook, land), "mansion-guest-book-matches-the-name-once");
+        var inspected = progress.SaveString();
+        require(!Invoke(inspectBook, land) && inspected == progress.SaveString(), "mansion-guest-book-repeat-is-inert");
+        require(CharacterProgression.TryLoad(inspected, out var bookSave) && bookSave.SaveString() == inspected &&
+            bookSave.TryGetSection("mansion-guest-book.v1", out var bookState) && bookState == "matched",
+            "mansion-guest-book-preserves-matched-name-on-load");
+        bookSave.SetSection("mansion-guest-book.v1", "unknown");
+        require(!CharacterProgression.TryLoad(bookSave.SaveString(), out _), "mansion-guest-book-rejects-unknown-stage");
+        bookSave.SetSection("mansion-guest-book.v1", "matched");
+        bookSave.SetSection("mansion-traveler.v1", "heard");
+        require(!CharacterProgression.TryLoad(bookSave.SaveString(), out _), "mansion-guest-book-rejects-missing-bowl-in-save");
+        require(CharacterProgression.TryLoad(atBook, out var bookLegacy) && bookLegacy.SaveString() == atBook &&
+            !bookLegacy.TryGetSection("mansion-guest-book.v1", out _), "mansion-guest-book-old-save-unchanged");
     }
 
     /// <summary>Needs the authored Wildwood heights: an old save with a Wildwood point in the reading room loads, binds with the
@@ -592,6 +679,49 @@ internal static class ResourceLandVestibuleTests
             require(ResourceLandExpedition.UnderMansionRoofAt(room.X, room.Z), "mansion-room-under-roof-" + room.Name);
             require(!ResourceLandExpedition.ValidPosition(room.X, room.Z, false), "mansion-room-closed-from-wildwood-" + room.Name);
         }
+    }
+
+    /// <summary>Layout-free: from the bowl in the first room the reader reaches the reading table on fixed ticks under the roof
+    /// (the walk of the authored test and the PlayMode route). No tick of that way and not the table itself lies within the
+    /// leash of a Mansion guard, so the side chamber's Hüter (Watch[5]) can neither spot nor follow the reader there.</summary>
+    private static void GuestBookApproach(Action<bool, string> require)
+    {
+        // Review 2026-12-05: the book is read inside the reading room, not through its west wall from the next room.
+        require(ResourceLandExpedition.MansionGuestBookReachAt(452297, 598258), "guest-book-reachable-at-the-reading-table");
+        require(!ResourceLandExpedition.MansionGuestBookReachAt(449922, 599095) && ResourceLandExpedition.UnderMansionRoofAt(449922, 599095),
+            "guest-book-not-through-the-west-wall-from-the-next-room");
+        long x = 459013, z = 574734, nearest = long.MaxValue;
+        int ticks = 0;
+        var legs = new (string Name, int Ticks, long Dx, long Dz)[] {
+            ("dining-hall", 24, 131, 605), ("north-gallery", 8, 606, -128), ("west-library-door", 8, 131, 605),
+            ("reading-room", 26, -606, 128), ("table", 3, 0, 620) };
+        long Nearest(long px, long pz)
+        {
+            long best = long.MaxValue;
+            foreach (var guard in ResourceLandExpedition.Watch)
+            {
+                if (!guard.Mansion) continue;
+                long dx = px - guard.HomeX, dz = pz - guard.HomeZ;
+                best = Math.Min(best, FixedMath.IntegerSqrt(dx * dx + dz * dz) - (guard.AlertMm + 600));
+            }
+            return best;
+        }
+        foreach (var leg in legs)
+            for (int tick = 0; tick < leg.Ticks; tick++, ticks++)
+            {
+                x += leg.Dx;
+                z += leg.Dz;
+                require(ResourceLandExpedition.ValidPosition(x, z, true) && ResourceLandExpedition.UnderMansionRoofAt(x, z),
+                    "mansion-guest-book-approach-" + leg.Name + "-tick-" + tick);
+                nearest = Math.Min(nearest, Nearest(x, z));
+            }
+        require(x == 452297 && z == 598258, "mansion-guest-book-approach-fixed-tick-target");
+        long bx = x - ResourceLandExpedition.MansionGuestBookXmm, bz = z - ResourceLandExpedition.MansionGuestBookZmm;
+        require(bx * bx + bz * bz <= 1500L * 1500L, "mansion-guest-book-table-within-reach");
+        long table = Nearest(ResourceLandExpedition.MansionGuestBookXmm, ResourceLandExpedition.MansionGuestBookZmm);
+        Console.WriteLine("GUEST_BOOK_APPROACH " + ticks + " ticks; closest Mansion guard leash margin " + nearest +
+            " mm on the way, " + table + " mm at the table");
+        require(nearest > 0 && table > 0, "mansion-guest-book-way-outside-mansion-guard-leash");
     }
 
     /// <summary>Layout-free: on the Wildwood route the house is solid up to the art's outer wall faces plus the hero's radius.

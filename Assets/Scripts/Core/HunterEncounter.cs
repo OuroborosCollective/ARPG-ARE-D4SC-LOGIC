@@ -190,6 +190,7 @@ namespace AreArpg.Core
             if (h.PlayerDamage > 0)
             {
                 Kills++; Progression.RecordKill(); Progression.EarnExperience(1200);
+                Progression.AwardJewelry(_runSeed);
                 Progression.AddWeaponUpgrade(12); // One real upgrade/provision through the existing inventory owner.
             }
             if (h.Rescued) Progression.Social.RecordRoadFact(RoadFact.Rescue,
