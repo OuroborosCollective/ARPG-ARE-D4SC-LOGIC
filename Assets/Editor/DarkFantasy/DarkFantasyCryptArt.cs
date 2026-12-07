@@ -135,6 +135,18 @@ namespace AreArpg.EditorTools
                 new Piece { Key = "DungeonProp5", Parts = new[] { P("Decorative/Skull_low_02", 0, 0, 0, .5f), P("Decorative/Bones_Stack_03", .55f, 0, .3f, 2f, 25f) } },
                 new Piece { Key = "DungeonProp6", Parts = new[] { P("Fundamentals/Altar_03", 0, 0, 0, 1.9f), P("Decorative/Candle_x2_Light", .5f, 0, .15f, 2f) } },
                 new Piece { Key = "DungeonProp7", Parts = new[] { P("Stones/Stone_Pillar", 0, 0, 0, .55f) } },
+                // Burial vault of crypt revision 3 (owner decision 2026-12-07): a grave-niche wall of the same height and wall
+                // line as the others, a skull pillar of the ossuary and a group of faint candles. Flames stay markers.
+                new Piece { Key = "VaultNiche", Slabs = Wall(), Parts = new[]
+                {
+                    P("Fundamentals/Wall_Holder_Arch_01", 0, 0, front + .26f, 1.3f),
+                    P("Decorative/Skull_with_candle_x1", -.9f, 0, front + .45f, 1.6f, 10f), P("Decorative/Bones_Stack_02", .85f, 0, front + .45f, 1.6f, -20f),
+                } },
+                new Piece { Key = "VaultOssuary", Parts = new[] { P("Decorative/Skulls_In_Pillar", 0, 0, 0, 1f) } },
+                new Piece { Key = "VaultCandles", Parts = new[]
+                {
+                    P("Decorative/Skull_with_candle_x2_light", 0, 0, 0, 2f), P("Decorative/Candle_x3_Light", .55f, 0, .15f, 2.2f), P("Decorative/Candle_x2_Light", -.5f, 0, .2f, 2f),
+                } },
             };
         }
 

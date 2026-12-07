@@ -75,7 +75,10 @@ namespace AreArpg.Core
                     !TryLoadRestoring(inner,restoring,out var p,borderland: borderland) || !p.Woodland.Active || !p.Woodland.ReachedAschenzoll ||
                     !FreightState.TryRead(f[2],out var freight)) return false;
                 p.Freight=freight;
-                if(p.SaveString()!=saved) return false;
+                // Compare this layer only: SaveString() would add the outer container sections (e.g. fjord.v1) that the
+                // enclosing AC22 reader validates and re-saves itself.
+                string layer=p.FreightPayload();
+                if(layer+"|"+HashText(layer).ToString("X16",CultureInfo.InvariantCulture)!=saved) return false;
                 progress=p;return true;
             }
             catch(Exception e) when(e is FormatException || e is ArgumentException || e is OverflowException) { return false; }

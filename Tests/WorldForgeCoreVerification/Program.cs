@@ -28,8 +28,21 @@ internal static class Program
         try { test();Console.WriteLine("PASS "+name); }
         catch(Exception e) { failures++;Console.Error.WriteLine("FAIL "+name+": "+e.Message); }
     }
-    static int Main()
+    static int Main(string[] args)
     {
+        // Erzeugt die Fjordkarte reproduzierbar ohne Unity. Veröffentlichte Bytes werden nie überschrieben, nur bestätigt.
+        if (args.Length == 1 && args[0] == "--bake-fjord")
+        {
+            string path = WFRotwellenFjordPlan.ResourceFolder + "/" + WFRotwellenFjordPlan.AssetName + ".bytes";
+            byte[] baked = WFRotwellenFjordPlan.Bake().ToBytes();
+            if (File.Exists(path))
+            {
+                if (!File.ReadAllBytes(path).SequenceEqual(baked)) { Console.Error.WriteLine("Veröffentlichte Fjordkarte weicht ab; neue Version backen: " + path); return 1; }
+            }
+            else File.WriteAllBytes(path, baked);
+            Console.WriteLine(path + ": " + ForgedWorldMap.FromBytes(baked).ContentHash.ToString("X16"));
+            return 0;
+        }
         Run("regional-bake-rejects-isolated-but-standable-anchor", () => {
             var cells = Enumerable.Repeat(true, 25).ToArray();
             for (int row = 0; row < 5; row++) cells[row * 5 + 2] = false;
@@ -46,13 +59,29 @@ internal static class Program
         Run("published-borderland-maps-reach-every-authored-anchor", () => {
             var maps = Directory.GetFiles("Assets/Resources/ARE/RegionalMaps", "*.bytes").OrderBy(path => path, StringComparer.Ordinal)
                 .Concat(new[]{"Assets/Resources/ARE/JourneyMaps/Wald_256_731906.bytes"}).ToArray();
-            Check(maps.Length == 6, "pilot and five regional landscapes");
+            Check(maps.Length == 7, "pilot, five regional landscapes and the Rotwellen fjord");
             foreach (var path in maps) {
                 var map = ForgedWorldMap.FromBytes(File.ReadAllBytes(path));
                 var report = WFRegionalWalkability.Measure(map, 450);
                 Check(report.UnreachableAnchors.Length == 0, path + ": " + string.Join(", ", report.UnreachableAnchors));
                 Console.WriteLine($"{path}: {map.ContentHash:X16}, {report.UnwalkableCellCount}/{report.CellCount} blocked cells, {map.Pois.Count} anchors reachable");
             }
+        });
+        Run("fjord-plan-bakes-the-published-bytes", () => {
+            byte[] first = WFRotwellenFjordPlan.Bake().ToBytes(), second = WFRotwellenFjordPlan.Bake().ToBytes();
+            Check(first.SequenceEqual(second), "repeated bake differs");
+            Check(first.SequenceEqual(File.ReadAllBytes(WFRotwellenFjordPlan.ResourceFolder + "/" + WFRotwellenFjordPlan.AssetName + ".bytes")),
+                "published fjord map is not the bake of the plan");
+            var map = ForgedWorldMap.FromBytes(first);
+            Check(map.Pois.Count == WFRotwellenFjordPlan.Parcels.Length + WFRotwellenFjordPlan.Solids.Length + 1 && map.FindPoi("fjord.hochsitz") != null, "zone anchors");
+            Check(map.CanStand(-42000, 133000, 450) && !map.CanStand(-50000, 107000, 450) && !map.CanStand(-55000, 8000, 450), "floor, pillar, hall of the reds");
+        });
+        Run("plan-bake-rejects-off-grid-walls", () => {
+            Check(Throws(() => WFPlanBake.Bake(0, 0, 1000, 3, 3, new[] { new WFPlanBake.Rect("a", 0, 2000, 0, 2000) },
+                new[] { new WFPlanBake.Rect("b", 500, 1000, 0, 1000) }, (x, z) => 0, null)), "off-grid solid accepted");
+            var map = WFPlanBake.Bake(0, 0, 1000, 3, 3, new[] { new WFPlanBake.Rect("a", 0, 2000, 0, 2000) },
+                new[] { new WFPlanBake.Rect("b", 1000, 2000, 0, 1000) }, (x, z) => (int)z, null);
+            Check(map.IsWalkableCell(0, 0) && !map.IsWalkableCell(1, 0) && map.IsWalkableCell(1, 1) && map.HeightMm(0, 1500) == 1500, "cells and heights");
         });
         Run("obstacle-exposure-cannot-change-collision-or-hash",()=>{
             var m=Map();byte[] before=m.ToBytes();ulong hash=m.ContentHash;

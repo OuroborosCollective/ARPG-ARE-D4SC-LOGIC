@@ -70,7 +70,7 @@ namespace AreArpg.Core
         }
         private static bool N(string s,long min,long max,out long v) => long.TryParse(s,NumberStyles.AllowLeadingSign,CultureInfo.InvariantCulture,out v)&&v>=min&&v<=max&&v.ToString(CultureInfo.InvariantCulture)==s;
         private static bool U(string s,out ulong v) => ulong.TryParse(s,NumberStyles.None,CultureInfo.InvariantCulture,out v)&&v.ToString(CultureInfo.InvariantCulture)==s;
-        internal static bool TryRead(string token,int act,BigInteger kills,IEnumerable<LootItem> collected,IEnumerable<LootState> dungeonLoot,out WoodlandState state)
+        internal static bool TryRead(string token,int act,BigInteger kills,IEnumerable<LootItem> collected,IEnumerable<LootState> dungeonLoot,out WoodlandState state,BorderlandMaps borderland=null)
         {
             state=null; var f=token.Split(';');
             // 1/2 revision-1 forest, 3/4 revision-2 forest, both with 16 creatures; 5/6 revision-2 forest with 24 creatures.
@@ -93,8 +93,10 @@ namespace AreArpg.Core
             if((act>=8&&(!w.HasRun||(!pastForest&&w.NeedsNewRun)))||(!w.HasRun&&(w.NeedsNewRun||run!=1||tick!=0||w.ReachedAschenzoll||w.CubsInspected))||
                 (w.Choice!=CubChoice.Undecided&&!w.CubsInspected)||(w.CubsReported&&w.Choice!=CubChoice.Spared)||(w.ProtectionOrganized&&!w.CubsReported)||(w.ArmorCrafted&&w.Choice!=CubChoice.Skinned)||(pastForest&&!w.ReachedAschenzoll)) return false;
             var c=f[12].Split(','); if(c.Length!=11) return false; var v=new long[9];
-            for(int i=0;i<9;i++) if(!N(c[i],i==1||i==2?-53000:0,i==1||i==2?53000:i==0?10:i==3?int.MaxValue:i==4?100:300,out v[i])) return false;
-            if(!U(c[9],out w.Rng0)||!U(c[10],out w.Rng1)||(v[0]!=0&&(v[0]!=act||act<8||(w.Rng0|w.Rng1)==0||!ArenaSimulation.CanStandInWoodland(act,w.Layout,v[1],v[2])))) return false;
+            // Only a checkpoint bound to the Rotwellen fjord bake may hold an act-10 position west of the station.
+            bool fjord=act==10&&borderland!=null&&borderland.FjordSaveScope;long bound=fjord?BorderlandMaps.FjordSaveBoundMm:53000;
+            for(int i=0;i<9;i++) if(!N(c[i],i==1||i==2?-bound:0,i==1||i==2?bound:i==0?10:i==3?int.MaxValue:i==4?100:300,out v[i])) return false;
+            if(!U(c[9],out w.Rng0)||!U(c[10],out w.Rng1)||(v[0]!=0&&(v[0]!=act||act<8||(w.Rng0|w.Rng1)==0||!(fjord?borderland.CanStandAct10(v[1],v[2]):ArenaSimulation.CanStandInWoodland(act,w.Layout,v[1],v[2]))))) return false;
             w.SavedAct=(int)v[0];w.SavedX=v[1];w.SavedZ=v[2];w.SavedHealth=(int)v[3];w.SavedResource=(int)v[4];for(int i=0;i<4;i++)w.SavedCooldowns[i]=(int)v[5+i];
             if(!N(f[15],0,15,out var open)||(open&~w.Layout.ChestMask)!=0) return false;w.OpenChests=(int)open;
             var ms=f[13].Split('/'); if(ms.Length!=w.Monsters.Length) return false;

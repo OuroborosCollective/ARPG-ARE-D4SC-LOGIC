@@ -109,7 +109,9 @@ internal static class Program
             NpcForgeTests.Run(Require);
             NpcForgeIntegrationTests.Run(Require);
             CompanionForgeTests.Run(Require);
+            CompanionRestartTests.Run(Require);
             AschenzollTests.Run(Require);
+            FjordWorldTests.Run(Require);
             NordwechselTests.Run(Require);
             ForgePolicyTests.Run(Require);
             CausalPolicyTests.Run(Require);

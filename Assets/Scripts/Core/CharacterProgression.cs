@@ -218,7 +218,7 @@ namespace AreArpg.Core
         public ulong StableHash { get { return HashText(WeaponMasteryPayload()); } }
         /// <summary>Write the legacy chain, wrapped in the AC22 section container only when a section exists.</summary>
         public string SaveString() { CaptureBorderland?.Invoke(); return WrapBorderland(BaseSaveString()); }
-        private string BaseSaveString() { SyncRegionSection(); SyncContentSection(); SyncCraftSection(); SyncCompanionRecoverySection(); SyncVillageSection(); SyncHousesSection(); SyncEconomySection(); SyncArmorSection(); SyncCombatSection(); SyncHealingSection(); SyncSuppliesSection(); SyncResourceLandSection(); SyncJewelrySection(); SyncCourtVisit(); return SectionContainer(WeaponMasteryPayload() + "|" + StableHash.ToString("X16", CultureInfo.InvariantCulture)); }
+        private string BaseSaveString() { SyncRegionSection(); SyncContentSection(); SyncCraftSection(); SyncCompanionRecoverySection(); SyncVillageSection(); SyncHousesSection(); SyncEconomySection(); SyncArmorSection(); SyncCombatSection(); SyncHealingSection(); SyncSuppliesSection(); SyncResourceLandSection(); SyncJewelrySection(); SyncCourtVisit(); SyncFjordSection(); return SectionContainer(WeaponMasteryPayload() + "|" + StableHash.ToString("X16", CultureInfo.InvariantCulture)); }
 
         private static bool CanonicalNonNegative(string text, out BigInteger value)
         {
@@ -340,7 +340,7 @@ namespace AreArpg.Core
             }
             var woodland = new WoodlandState();
             if (ac15 && (!rattler.Reported || !WoodlandState.TryRead(parts[21], entryAct, kills, items,
-                ac14 ? Enumerable.Range(1,dungeon.FloorCount).SelectMany(d=>dungeon.Floor(d).Loot) : Enumerable.Empty<LootState>(), out woodland))) return false;
+                ac14 ? Enumerable.Range(1,dungeon.FloorCount).SelectMany(d=>dungeon.Floor(d).Loot) : Enumerable.Empty<LootState>(), out woodland, borderland))) return false;
             // A marked woodland drop exists only after equipment was enabled. Its AC16 envelope
             // checks the activation ordinal and exclusive ownership after this base checkpoint is read.
             if (!insideEquipment && woodland.Loot.Exists(drop => drop.HasFieldPauldron)) return false;

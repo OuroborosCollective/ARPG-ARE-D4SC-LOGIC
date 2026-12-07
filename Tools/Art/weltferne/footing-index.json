@@ -32,7 +32,7 @@
     }
   },
   "freight": {
-    "surfaceTriangles": 11848,
+    "surfaceTriangles": 15260,
     "member": {
       "kind": "village",
       "bearing": 83,
@@ -43,7 +43,7 @@
       "x": 127.04590741008921,
       "y": 15.599275955858879,
       "originZ": 14.443480577199253,
-      "firstTriangle": 24965,
+      "firstTriangle": 28012,
       "triangleCount": 3584
     }
   }

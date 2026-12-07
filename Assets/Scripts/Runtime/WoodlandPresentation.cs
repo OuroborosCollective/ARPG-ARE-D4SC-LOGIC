@@ -30,6 +30,7 @@ namespace AreArpg.UnityClient
             if (_game.InCourt) return CourtLayout.HeightMm(xMm, zMm) / 1000f;
             if (_game.InJourney) return _game.JourneyGeometry.HeightMm(xMm, zMm) / 1000f;
             if (_game.InForest) return _game.Progression.Woodland.Layout.HeightMm(xMm, zMm) / 1000f;
+            if (_game.FjordMap != null) return BorderlandMaps.FjordHeightMm(_game.FjordMap, xMm, zMm) / 1000f;
             // The start crypt: level in the nave, then the two ossuary stairs down to -6 m and -12 m.
             if (_game.ChapterId == 1 && _game.Progression.EntryAct == 1 && !_game.InDungeon) return ArenaSimulation.OssuaryHeightMm(zMm) / 1000f;
             return 0f;
@@ -81,11 +82,17 @@ namespace AreArpg.UnityClient
             var rng=new DeterministicRng(map.Seed ^ 0xA47UL);
             var grassRng = new DeterministicRng(map.Seed ^ 0x4752415353UL);
             bool grassAvailable = PassiveArtVisuals.Has("AshFloraGrass");
+            // Revision 2 ridge trail scenery (pictures only); planned first so its rest places can stand free of boulders.
+            var restCells = new HashSet<(int x, int z)>();
+            var ridgeDressing = PathDressing.PlanRidgeTrail(map, restCells);
+            bool rockArt = restCells.Count > 0 && PassiveArtVisuals.Has("WoodlandRock");
+            var vegetationByChunk = new Dictionary<(int x, int z), Transform>();
             // Eight metre chunks share the exact same world-space height and UV field; shared materials and distance culling.
             for(int cz=-14;cz<14;cz+=2)for(int cx=-12;cx<12;cx+=2)
             {
                 var chunk=new GameObject("Forest_Chunk_"+cx+"_"+cz).transform;chunk.position=new Vector3(cx*4+4,0,cz*4+4);_chapterScenery.Add(chunk);_woodlandChunks.Add(chunk);
                 var vegetation=new GameObject("Forest_Vegetation").transform;vegetation.SetParent(chunk,false);
+                vegetationByChunk[(cx,cz)]=vegetation;
                 var verts=new Vector3[81];var uv=new Vector2[81];var indices=new int[384];int ti=0;
                 for(int z=0;z<=8;z++)for(int x=0;x<=8;x++)
                 {
@@ -104,7 +111,12 @@ namespace AreArpg.UnityClient
                         PlantWoodland(vegetation,(rng.Next64()%2==0?"WoodlandTreeA":"WoodlandTreeB"),wx,wz,height,rng);
                         PlantWoodland(vegetation,"WoodlandShrub",wx+1.1f,wz+1.1f,.8f+(rng.Next64()%50)/100f,rng);
                         // Boundary boulders visibly mark impassable thickets without blocking the open path.
-                        if(map.IsFloor(x-1,z)||map.IsFloor(x+1,z)||map.IsFloor(x,z-1)||map.IsFloor(x,z+1))PlantWoodland(vegetation,"WoodlandRock",wx,wz,1.7f,rng);
+                        if(map.IsFloor(x-1,z)||map.IsFloor(x+1,z)||map.IsFloor(x,z-1)||map.IsFloor(x,z+1))
+                        {
+                            // A ridge trail rest place leaves its boulder out; the yaw draw is kept so the rest of the forest is unchanged.
+                            if(!restCells.Contains((x,z)))PlantWoodland(vegetation,"WoodlandRock",wx,wz,1.7f,rng);
+                            else if(rockArt)rng.Next64();
+                        }
                     }
                     else
                     {
@@ -118,6 +130,13 @@ namespace AreArpg.UnityClient
                         if(rng.Next64()%5==0)PlantWoodland(vegetation,rng.Next64()%2==0?"WoodlandMushroomRed":"WoodlandMushroomMoon",wx-1.4f,wz+1.4f,.3f,rng);
                     }
                 }
+            }
+            // Each piece hangs under the vegetation of its eight-metre chunk and shares that chunk's distance culling.
+            foreach(var piece in ridgeDressing)
+            {
+                int cellX=Mathf.FloorToInt((piece.Foot.x+2f)/4f),cellZ=Mathf.FloorToInt((piece.Foot.z+2f)/4f);
+                int chunkX=cellX-((cellX%2)+2)%2,chunkZ=cellZ-((cellZ%2)+2)%2;
+                if(vegetationByChunk.TryGetValue((chunkX,chunkZ),out var host))PathDressing.Place(host,piece,WoodlandFallbackMaterial,false);
             }
             WoodlandPortal("Zur Mühle",0,-48);WoodlandPortal("Aschenzoll",0,48);WoodlandPortal("Bärenhöhle",-36,0);
             for(int i=0;i<4;i++)
@@ -202,12 +221,14 @@ namespace AreArpg.UnityClient
                 ChapterShape(PrimitiveType.Cube,"Aschenzoll_NoticeBoard",new Vector3(-5,1.3f,-12),new Vector3(2,2.6f,.2f),new Color(.41f,.3f,.21f));
                 FreightSign("Freight_NoticeSign","Aushang",new Vector3(-5,1.2f,-12.2f));
                 BuildFreightScenery();
+                BuildFjordScenery();
                 if(_game.Progression.Freight.Reported)WoodlandPortal("Waldweg jenseits von Aschenzoll",0,18);
             }
         }
         private void UpdateWoodlandPresentation()
         {
             UpdateFreightPresentation();
+            RefreshFjordRooms();
             foreach(var chunk in _woodlandChunks)if(chunk!=null) {var d=chunk.position-new Vector3(_game.PlayerXmm/1000f,0,_game.PlayerZmm/1000f);chunk.GetChild(0).gameObject.SetActive(d.sqrMagnitude<52*52);}
             for(int i=0;i<4;i++)if(_forestChestLids[i]!=null)_forestChestLids[i].localRotation=Quaternion.Euler((_game.Progression.Woodland.OpenChests&(1<<i))!=0?-65:0,0,0);
             for(int i=0;i<3;i++)if(_bearCubs[i]!=null)_bearCubs[i].gameObject.SetActive(_game.Progression.Woodland.Choice!=CubChoice.Skinned);

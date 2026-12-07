@@ -37,6 +37,10 @@
     <Compile Include="../../Assets/Scripts/Core/JewelryLoot.cs" Link="JewelryLoot.cs" />
     <Compile Include="../../Assets/Scripts/Core/RegionalRelics.cs" Link="RegionalRelics.cs" />
     <Compile Include="../../Assets/Scripts/Core/BorderlandVisit.cs" Link="BorderlandVisit.cs" />
+    <Compile Include="../../Assets/Scripts/Core/FjordVisit.cs" Link="FjordVisit.cs" />
+    <Compile Include="../../Assets/AshenCrypt/WorldForge/Editor/WFPlanBake.cs" Link="WorldForge/WFPlanBake.cs" />
+    <Compile Include="../../Assets/AshenCrypt/WorldForge/Editor/WFRegionalWalkability.cs" Link="WorldForge/WFRegionalWalkability.cs" />
+    <Compile Include="../../Assets/AshenCrypt/WorldForge/Editor/WFRotwellenFjordPlan.cs" Link="WorldForge/WFRotwellenFjordPlan.cs" />
     <Compile Include="../../Assets/Scripts/Core/RegionNetwork.cs" Link="RegionNetwork.cs" />
     <Compile Include="../../Assets/Scripts/Core/DungeonBuilderV2.cs" Link="DungeonBuilderV2.cs" />
     <Compile Include="../../Assets/Scripts/Core/CryptDungeonLayoutV2.cs" Link="CryptDungeonLayoutV2.cs" />
