@@ -36,7 +36,8 @@ namespace AreArpg.Core
             if (enemyId < WoodlandLayout.FirstMonsterId || enemyId >= WoodlandLayout.FirstMonsterId + WoodlandLayout.MonstersPerRun)
                 return false;
             ulong seed = ulong.Parse(context[1], NumberStyles.HexNumber, CultureInfo.InvariantCulture);
-            var layout = character.Woodland.Seed == seed ? character.Woodland.Layout : new WoodlandLayout(seed, true); // the 24-creature roster contains the 16 legacy creatures
+            // A foreign seed cannot expand the saved population; both layout revisions share the same roster.
+            var layout = character.Woodland.Seed == seed ? character.Woodland.Layout : new WoodlandLayout(seed, character.Woodland.Expanded);
             if (enemyId - WoodlandLayout.FirstMonsterId >= layout.MonsterCount) return false;
             return layout.Monster(enemyId - WoodlandLayout.FirstMonsterId).Kind == 1;
         }

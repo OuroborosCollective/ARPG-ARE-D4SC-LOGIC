@@ -1,0 +1,41 @@
+{
+  "kind": "author_actual_installation_readback",
+  "checked_at": "2026-12-07T10:43:29.921188+00:00",
+  "coordinator_head": "cc9731e0f08acc6426f40e49f91536250ae4ca5e",
+  "fixture_source_json_sha256": "684bad2b514c550fbe09ef8cec43d104894ec84844640af704e694d46a5dea48",
+  "fixture_source_save_sha256": "c22b3476e89b5eb0d40ccfb42514c1a95858b4b0b93f74f2612d625ed8017291",
+  "files": [
+    {
+      "path": "Assets/Tests/PlayMode/WoodlandEightDeadOriginal.cs",
+      "bytes": 3637,
+      "sha256": "31b08bc57bd2d6c9888dcf206d3e93d475daed6963a35d035ca4955935247e84",
+      "mode": "0644"
+    },
+    {
+      "path": "Assets/Tests/PlayMode/WoodlandEightDeadOriginal.cs.meta",
+      "bytes": 243,
+      "sha256": "261da7bc5db9fd3ea975749d4dffda907ea2624dfe16b8643ba4636947ceb867",
+      "mode": "0644"
+    },
+    {
+      "path": "Assets/Tests/PlayMode/WoodlandEightDeadRuntimeTests.cs",
+      "bytes": 5749,
+      "sha256": "3af7c6d8648c6c7445908d04f8418673a55601922f467c0d4ed43ff16ae62ada",
+      "mode": "0644"
+    },
+    {
+      "path": "Assets/Tests/PlayMode/WoodlandEightDeadRuntimeTests.cs.meta",
+      "bytes": 243,
+      "sha256": "b32729b66422d374dbc6b47fbb65228648edcfeed284647d081716fda4a06a9b",
+      "mode": "0644"
+    }
+  ],
+  "new_metadata_guids": {
+    "Assets/Tests/PlayMode/WoodlandEightDeadOriginal.cs.meta": "5a1c9e87935d4b32959651853a0855b7",
+    "Assets/Tests/PlayMode/WoodlandEightDeadRuntimeTests.cs.meta": "1af8d7c057594f708a43392d5369d631"
+  },
+  "metadata_provenance": "New GUIDs allocated for these additive tests; no prior asset identity is claimed.",
+  "nunit_case": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.OriginalPrWoodlandWithEightDeadSurvivesActualSceneReload",
+  "native_execution": "NOT_EXECUTED_BY_TEST_AUTHOR",
+  "current_core_reader_execution": "NOT_EXECUTED_BY_TEST_AUTHOR"
+}

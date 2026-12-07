@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "derived_public_view": true,
+  "byte_identical_to_original": false,
+  "original_raw_evidence_retained_locally": true,
+  "own_sha256_record": "result-index.json",
+  "removed_field_types": [
+    "absolute_host_and_toolchain_paths",
+    "full_stack_traces",
+    "process_and_command_blocks",
+    "environment_blocks",
+    "session_and_grant_data"
+  ],
+  "truth_boundary": "A deliberately reduced public view of the identified actual evidence, not the original raw record and not a new execution.",
+  "evidence_kind": "core_verification",
+  "phase": "pre_product_regression_red",
+  "git_base": "e31f50568cb23e05dc6ee3a0abec2178f51b1f2c",
+  "git_base_tree": "20bedcbe47ebe3f2749c95ad043713293dd9d70b",
+  "original_record": {
+    "label": "core-red-e31-record.json",
+    "bytes": 25935,
+    "sha256": "47cc21ef5f164aa6b683bc0396cba32dc24851a169a1785a2dee86934dde39ed"
+  },
+  "original_source_manifests": [
+    {
+      "label": "core-red-e31-source-before.json",
+      "bytes": 604829,
+      "sha256": "df352deaeec94d6e9428a06348ca1dbc4249b4c3009cae3c3ff38ec5b65af64f"
+    },
+    {
+      "label": "core-red-e31-source-after.json",
+      "bytes": 604829,
+      "sha256": "c66d1b7fcb8b91b21e1b9aad2a24d7af0dd5342a2b9c8271bab64f42551d9fa6"
+    }
+  ],
+  "source_unchanged": true,
+  "source_file_count": 3213,
+  "build_results": [
+    {
+      "name": "core-build",
+      "exit_code": 0,
+      "timed_out": false
+    },
+    {
+      "name": "collision-runner-build",
+      "exit_code": 0,
+      "timed_out": false
+    }
+  ],
+  "diagnostics": [
+    {
+      "name": "collision",
+      "assertions": {
+        "attempted": 438,
+        "passed": 437,
+        "failed": 1
+      },
+      "exit_code": 1,
+      "timed_out": false,
+      "network_enforcement_verified": true,
+      "failure_assertions": [
+        "FAIL woodland-collision-loads-original-pr-forest"
+      ],
+      "original_stdout": {
+        "label": "core-red-collision-stdout.log",
+        "bytes": 31040,
+        "sha256": "35e64c5356508efeea3232d447e78f6f49fcf08965c6fc532bd1592c92bacc4e"
+      },
+      "original_stderr": {
+        "label": "core-red-collision-stderr.log",
+        "bytes": 1506,
+        "sha256": "28fc1352fded29bb22810c053ce50d42909d1b2f5a5347cb8084090746ce41b2"
+      },
+      "byte_identical_public_stdout_path": "recovery-evidence/e31-rebind-20261207/core-red-e31/collision.stdout.log"
+    },
+    {
+      "name": "generic",
+      "assertions": {
+        "attempted": 385,
+        "passed": 353,
+        "failed": 32
+      },
+      "exit_code": 1,
+      "timed_out": false,
+      "network_enforcement_verified": true,
+      "failure_assertions": [
+        "FAIL woodland-generic-rejects-forged-complete-equipment-save-legacy-forest-v1-foreign-216",
+        "FAIL woodland-generic-rejects-forged-complete-equipment-save-legacy-forest-v1-foreign-217",
+        "FAIL woodland-generic-rejects-forged-complete-equipment-save-legacy-forest-v1-foreign-218",
+        "FAIL woodland-generic-rejects-forged-complete-equipment-save-legacy-forest-v1-foreign-219",
+        "FAIL woodland-generic-rejects-forged-complete-equipment-save-legacy-forest-v1-foreign-220",
+        "FAIL woodland-generic-rejects-forged-complete-equipment-save-legacy-forest-v1-foreign-221",
+        "FAIL woodland-generic-rejects-forged-complete-equipment-save-legacy-forest-v1-foreign-222",
+        "FAIL woodland-generic-rejects-forged-complete-equipment-save-legacy-forest-v1-foreign-223",
+        "FAIL woodland-generic-rejects-forged-complete-equipment-save-legacy-forest-v2-foreign-216",
+        "FAIL woodland-generic-rejects-forged-complete-equipment-save-legacy-forest-v2-foreign-217",
+        "FAIL woodland-generic-rejects-forged-complete-equipment-save-legacy-forest-v2-foreign-218",
+        "FAIL woodland-generic-rejects-forged-complete-equipment-save-legacy-forest-v2-foreign-219",
+        "FAIL woodland-generic-rejects-forged-complete-equipment-save-legacy-forest-v2-foreign-220",
+        "FAIL woodland-generic-rejects-forged-complete-equipment-save-legacy-forest-v2-foreign-221",
+        "FAIL woodland-generic-rejects-forged-complete-equipment-save-legacy-forest-v2-foreign-222",
+        "FAIL woodland-generic-rejects-forged-complete-equipment-save-legacy-forest-v2-foreign-223",
+        "FAIL woodland-generic-rejects-forged-complete-equipment-save-main-forest-v1-foreign-216",
+        "FAIL woodland-generic-rejects-forged-complete-equipment-save-main-forest-v1-foreign-217",
+        "FAIL woodland-generic-rejects-forged-complete-equipment-save-main-forest-v1-foreign-218",
+        "FAIL woodland-generic-rejects-forged-complete-equipment-save-main-forest-v1-foreign-219",
+        "FAIL woodland-generic-rejects-forged-complete-equipment-save-main-forest-v1-foreign-220",
+        "FAIL woodland-generic-rejects-forged-complete-equipment-save-main-forest-v1-foreign-221",
+        "FAIL woodland-generic-rejects-forged-complete-equipment-save-main-forest-v1-foreign-222",
+        "FAIL woodland-generic-rejects-forged-complete-equipment-save-main-forest-v1-foreign-223",
+        "FAIL woodland-generic-rejects-forged-complete-equipment-save-main-forest-v2-foreign-216",
+        "FAIL woodland-generic-rejects-forged-complete-equipment-save-main-forest-v2-foreign-217",
+        "FAIL woodland-generic-rejects-forged-complete-equipment-save-main-forest-v2-foreign-218",
+        "FAIL woodland-generic-rejects-forged-complete-equipment-save-main-forest-v2-foreign-219",
+        "FAIL woodland-generic-rejects-forged-complete-equipment-save-main-forest-v2-foreign-220",
+        "FAIL woodland-generic-rejects-forged-complete-equipment-save-main-forest-v2-foreign-221",
+        "FAIL woodland-generic-rejects-forged-complete-equipment-save-main-forest-v2-foreign-222",
+        "FAIL woodland-generic-rejects-forged-complete-equipment-save-main-forest-v2-foreign-223"
+      ],
+      "original_stdout": {
+        "label": "core-red-generic-stdout.log",
+        "bytes": 33238,
+        "sha256": "17f713c6dff86ef4c655adde01b5bdf4e402d0440667c322f20d6533eacf398b"
+      },
+      "original_stderr": {
+        "label": "core-red-generic-stderr.log",
+        "bytes": 453,
+        "sha256": "b00012ce268ab66377f30a840f61361d652e8f6de5584b0d94c20c37eb6888f4"
+      },
+      "byte_identical_public_stdout_path": "recovery-evidence/e31-rebind-20261207/core-red-e31/generic.stdout.log"
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "derived_public_view": true,
+  "byte_identical_to_original": false,
+  "original_raw_evidence_retained_locally": true,
+  "own_sha256_record": "result-index.json",
+  "removed_field_types": [
+    "absolute_host_and_toolchain_paths",
+    "full_stack_traces",
+    "process_and_command_blocks",
+    "environment_blocks",
+    "session_and_grant_data"
+  ],
+  "truth_boundary": "A deliberately reduced public view of the identified actual evidence, not the original raw record and not a new execution.",
+  "evidence_kind": "core_verification",
+  "phase": "post_product_full_core_green",
+  "git_base": "e31f50568cb23e05dc6ee3a0abec2178f51b1f2c",
+  "git_base_tree": "20bedcbe47ebe3f2749c95ad043713293dd9d70b",
+  "original_record": {
+    "label": "core-green-e31-record.json",
+    "bytes": 10980,
+    "sha256": "62840a7b69581ce202d33cbacd00a20fafe5c18319772d0379142d2aaa925161"
+  },
+  "original_streams": [
+    {
+      "label": "core-green-e31-stdout.log",
+      "bytes": 1563324,
+      "sha256": "dd01eda917010e4b5b934861d0c9faeac037e2ca6f49a667d52b539f48e18b7b"
+    },
+    {
+      "label": "core-green-e31-stderr.log",
+      "bytes": 453,
+      "sha256": "b00012ce268ab66377f30a840f61361d652e8f6de5584b0d94c20c37eb6888f4"
+    }
+  ],
+  "original_source_manifests": [
+    {
+      "label": "core-green-e31-source-before.json",
+      "bytes": 604778,
+      "sha256": "3eb628e873fa616d670047c555dc2c27d50f23770bdd57fa9a3f3bafcfa1c00e"
+    },
+    {
+      "label": "core-green-e31-source-after.json",
+      "bytes": 604778,
+      "sha256": "37793c26d5e13946fefcf858eb728b81b6e2eb9a96121444f570eb88250c863e"
+    }
+  ],
+  "result": {
+    "status": "passed",
+    "assertions": {
+      "attempted": 31526,
+      "passed": 31526,
+      "failed": 0
+    },
+    "exit_code": 0,
+    "timed_out": false,
+    "source_unchanged": true,
+    "source_file_count": 3213,
+    "network_enforcement_verified": true,
+    "original_summary_line": "ALL PASS: 31526 deterministic core assertions"
+  },
+  "complete_raw_stdout_included": false
+}

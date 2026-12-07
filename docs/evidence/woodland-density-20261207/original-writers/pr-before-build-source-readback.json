@@ -1,0 +1,9 @@
+{
+  "family": "pr",
+  "author_sha": "f7050bcd7f37687d067f4c4c9483375d3b56da49",
+  "phase": "before-build",
+  "checked_at": "2026-12-07T06:45:38.267174+00:00",
+  "original_files": 321,
+  "changed_originals": [],
+  "source_manifest_sha256": "31b13a70da7a8683e539b7d7e56c3fdd5a47965bc13bc28db4951f5486c64621"
+}

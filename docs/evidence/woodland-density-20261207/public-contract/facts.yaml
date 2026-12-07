@@ -1,0 +1,40 @@
+schema_version: 1
+run_id: WOODRECOVER-20261207
+producer: pm
+revision: 1
+facts:
+  - id: FACT-001
+    subject: woodland.new_run.population
+    relation: equals
+    value: 24
+    status: approved
+  - id: FACT-002
+    subject: woodland.saved_run.preserve_existing_state
+    relation: equals
+    value: true
+    status: approved
+  - id: FACT-003
+    subject: woodland.population_migration.trigger
+    relation: equals
+    value: new_run_only
+    status: approved
+  - id: FACT-004
+    subject: woodland.legacy_generation.preserve_rng_and_loot
+    relation: equals
+    value: true
+    status: approved
+  - id: FACT-005
+    subject: core.tick.milliseconds
+    relation: equals
+    value: 100
+    status: approved
+  - id: FACT-006
+    subject: integration.main.preserve_existing_contracts
+    relation: equals
+    value: true
+    status: approved
+  - id: FACT-007
+    subject: integration.verification.requires_real_source_bound_evidence
+    relation: equals
+    value: true
+    status: approved

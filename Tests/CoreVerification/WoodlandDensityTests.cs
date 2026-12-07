@@ -150,7 +150,14 @@ internal static class WoodlandDensityTests
             !AcceptsToken(Field(newToken,13,string.Join("/",newRows.Concat(new[]{newRows[0]}))),fresh.Progression),
             "woodland-density-new-roster-rejects-downgrade-short-and-extra-shapes");
         check(!AcceptsToken(Field(newToken,0,"7"),fresh.Progression)&&!AcceptsToken(newToken+";216",fresh.Progression)&&
-            !AcceptsToken(Field(newToken,0,"6"),fresh.Progression)&&!AcceptsToken(Field(newToken,0,"3"),fresh.Progression),"woodland-density-rejects-unknown-and-mismatched-version-shapes");
+            !AcceptsToken(Field(newToken,0,"6"),fresh.Progression),"woodland-density-rejects-unknown-and-mismatched-version-shapes");
+        string historicalToken=Field(newToken,0,"3");
+        string historicalSave=AreArpg.TestFixtures.WoodlandCollisionFixtureContract.ReplaceWoodlandToken(fresh.Progression.SaveString(),historicalToken);
+        var historical=Read(historicalSave);
+        check(historical.Woodland.LayoutRevision==WoodlandLayout.FirstRevision&&historical.Woodland.Expanded&&
+            historical.Woodland.Monsters.Length==24&&!historical.Woodland.Layout.HasRidgeTrail&&
+            historical.Woodland.Token()==historicalToken&&historical.SaveString()==historicalSave,
+            "woodland-density-historical-three-with-24-rows-full-progression-roundtrip");
     }
 
     private static void KillAtEntry(ArenaSimulation world,int id)

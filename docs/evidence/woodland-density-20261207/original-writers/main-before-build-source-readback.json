@@ -1,0 +1,9 @@
+{
+  "family": "main",
+  "author_sha": "652db178d47a78fdc580fbafebc56f0fbca7083b",
+  "phase": "before-build",
+  "checked_at": "2026-12-07T06:45:30.040034+00:00",
+  "original_files": 321,
+  "changed_originals": [],
+  "source_manifest_sha256": "3ecedb4bd515e4acfc5a8882a767f351a55b2ab9f6fa128df9bd0aaebd7bff35"
+}

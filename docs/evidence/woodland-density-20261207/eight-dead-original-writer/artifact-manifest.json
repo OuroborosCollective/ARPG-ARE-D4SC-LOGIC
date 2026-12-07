@@ -1,0 +1,376 @@
+{
+  "kind": "public_additive_fixture_artifact_manifest",
+  "created_at": "2026-12-07T10:43:30.031931+00:00",
+  "files": [
+    {
+      "path": "docs/evidence/woodland-density-20261207/eight-dead-original-writer/README.md",
+      "bytes": 9161,
+      "sha256": "8af30678088d81ddf17687d46bfe124fafe4b6e9f3ee2ea6a6662cdd2f360588",
+      "mode": "0644"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/eight-dead-original-writer/WoodlandCollisionFixtureContract.cs",
+      "bytes": 7451,
+      "sha256": "6872d088f32ca0856af233bd09a4e794f797ad5d63a8c5b09145a85474a74bb8",
+      "mode": "0644"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/eight-dead-original-writer/WoodlandEightDeadFixtureExporter.cs",
+      "bytes": 12340,
+      "sha256": "34f17cab80b94becb02bff2be63c5d84e66cd7a6e2f882951d437e6c295977ec",
+      "mode": "0644"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/eight-dead-original-writer/after-build-source-readback.json",
+      "bytes": 323,
+      "sha256": "56a055bd37c46f8ac7017173fd4b1b8fd06c884daed81628dbfbcbefb5201d05",
+      "mode": "0644"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/eight-dead-original-writer/after-export-source-readback.json",
+      "bytes": 324,
+      "sha256": "0cf56e0a5f64d469c233367d7871bbcee63030eef223bead35267103b19e2024",
+      "mode": "0644"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/eight-dead-original-writer/archive-process.json",
+      "bytes": 1054,
+      "sha256": "84ba75365d86b30b6d2fb59fbd1d2d110c7ee9a7fce204b775068f436f8b44c2",
+      "mode": "0644"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/eight-dead-original-writer/archive.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mode": "0644"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/eight-dead-original-writer/attempt-01-not-selected/WoodlandEightDeadFixtureExporter.cs",
+      "bytes": 10313,
+      "sha256": "86649069c7fcc854a300845568cc022a09bf00e3f6574700a9320b51c3310544",
+      "mode": "0644"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/eight-dead-original-writer/attempt-01-not-selected/after-build-source-readback.json",
+      "bytes": 323,
+      "sha256": "2158a9d2489a962710b844b0c946935d26442b2117f4001b7d582e62a2ac6ee4",
+      "mode": "0644"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/eight-dead-original-writer/attempt-01-not-selected/after-export-source-readback.json",
+      "bytes": 324,
+      "sha256": "0faa3aac2ffb4509f311b746495d7be286b977cbcde9137ac329f2c654ddc609",
+      "mode": "0644"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/eight-dead-original-writer/attempt-01-not-selected/before-build-source-readback.json",
+      "bytes": 324,
+      "sha256": "f3789704c953897032ddaf039469e0a5af286dd48bf12e06610cf9c91c3822e3",
+      "mode": "0644"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/eight-dead-original-writer/attempt-01-not-selected/build-process.json",
+      "bytes": 1702,
+      "sha256": "d38c31df998442efe0ed922e5f5004b68ca7e36dc7652c24af253155ee2edfec",
+      "mode": "0644"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/eight-dead-original-writer/attempt-01-not-selected/build.stderr",
+      "bytes": 453,
+      "sha256": "b00012ce268ab66377f30a840f61361d652e8f6de5584b0d94c20c37eb6888f4",
+      "mode": "0644"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/eight-dead-original-writer/attempt-01-not-selected/build.stdout",
+      "bytes": 412,
+      "sha256": "4e1b9c16ce973a1ba4117a93521b21e438c0349fd0334e1e48df819856d96e8d",
+      "mode": "0644"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/eight-dead-original-writer/attempt-01-not-selected/export-plan.json",
+      "bytes": 2157,
+      "sha256": "466bee5381239d9a4d94fa051b346b73525da47ab188874b95fbb6b82f69ae36",
+      "mode": "0644"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/eight-dead-original-writer/attempt-01-not-selected/export-process.json",
+      "bytes": 1748,
+      "sha256": "df640e9e019885725b8fd3ca1a98222a90a786dc18a1f9fe333f135a497d7ed5",
+      "mode": "0644"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/eight-dead-original-writer/attempt-01-not-selected/export-result.json",
+      "bytes": 1054,
+      "sha256": "07099bf57d1d24d8a657bc29dd890d9b7f954276941637d598f34ae2a2a55367",
+      "mode": "0644"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/eight-dead-original-writer/attempt-01-not-selected/export.stderr",
+      "bytes": 453,
+      "sha256": "b00012ce268ab66377f30a840f61361d652e8f6de5584b0d94c20c37eb6888f4",
+      "mode": "0644"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/eight-dead-original-writer/attempt-01-not-selected/export.stdout",
+      "bytes": 6590,
+      "sha256": "626b476dfc8765e0d653585dee166c343e37a71ff8c61af4424c134036f81207",
+      "mode": "0644"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/eight-dead-original-writer/attempt-01-not-selected/pr-eight-dead-original.json",
+      "bytes": 7925,
+      "sha256": "cc593080c3a5b7b29b8ab8ee884a30c32267e50c552b04bb324a3b557fa41da4",
+      "mode": "0644"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/eight-dead-original-writer/attempt-01-not-selected/pr-eight-dead-original.save.txt",
+      "bytes": 1554,
+      "sha256": "cc0b1ad43e70e349198b4acd32b6163361be0cf537fd72af10212b1729491349",
+      "mode": "0644"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/eight-dead-original-writer/attempt-01-not-selected/pr-eight-dead-original.token.txt",
+      "bytes": 1195,
+      "sha256": "7aa3e54edf691f2779e05bd2b3ee5cb46ac418d12ea25f9e0689a9d64c3dd1bb",
+      "mode": "0644"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/eight-dead-original-writer/attempt-01-not-selected/prepare_eight_dead.py",
+      "bytes": 7344,
+      "sha256": "3e3518b4d320b391d8fc012cd7a1fd699c66eb5a48114496479c69b3379557f5",
+      "mode": "0644"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/eight-dead-original-writer/attempt-01-not-selected/run_export.py",
+      "bytes": 6348,
+      "sha256": "95a2de37a1a3c14ddff8be7fa874986da78d8919da21743f59b4ad459e51bb53",
+      "mode": "0644"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/eight-dead-original-writer/before-build-source-readback.json",
+      "bytes": 324,
+      "sha256": "ab5969fffdc658c63d9aa61ea2bbd88b719880e8675e1a69738117f349f5f87c",
+      "mode": "0644"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/eight-dead-original-writer/build-process.json",
+      "bytes": 1735,
+      "sha256": "20213422fdb4f450fb1196846bcf9f7160519414688d21516affe8928d306cbb",
+      "mode": "0644"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/eight-dead-original-writer/build.stderr",
+      "bytes": 453,
+      "sha256": "b00012ce268ab66377f30a840f61361d652e8f6de5584b0d94c20c37eb6888f4",
+      "mode": "0644"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/eight-dead-original-writer/build.stdout",
+      "bytes": 434,
+      "sha256": "d17e6b6602f38d875bbc0027b456a9f99dd0c73c9fc9e73ed2e2c96da28a0de3",
+      "mode": "0644"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/eight-dead-original-writer/export-plan.json",
+      "bytes": 2230,
+      "sha256": "e5332abe4f1040e222f3c9b715b6b944cf2a41e5927679aa1221318ca6feca7d",
+      "mode": "0644"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/eight-dead-original-writer/export-process.json",
+      "bytes": 1803,
+      "sha256": "822be3964244c8b52a61bda38d04a6336ec98293107269588b4368df2e5a8c46",
+      "mode": "0644"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/eight-dead-original-writer/export-result.json",
+      "bytes": 1106,
+      "sha256": "588f47f63102c4bfea2da2097497ea1ae1a327b941352f52b9cfd8db442a92a1",
+      "mode": "0644"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/eight-dead-original-writer/export.stderr",
+      "bytes": 453,
+      "sha256": "b00012ce268ab66377f30a840f61361d652e8f6de5584b0d94c20c37eb6888f4",
+      "mode": "0644"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/eight-dead-original-writer/export.stdout",
+      "bytes": 5838,
+      "sha256": "bb4b52546d19a9bfa186b3c400918a261e385200560801dddac8e9abc759a8d0",
+      "mode": "0644"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/eight-dead-original-writer/frozen-fourteen-before.json",
+      "bytes": 3212,
+      "sha256": "15771fedf5c3c8f611298e53a824391a8ee9193bfd6a0bce0577215fd877cc79",
+      "mode": "0644"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/eight-dead-original-writer/import-readback.json",
+      "bytes": 15453,
+      "sha256": "200a8ec549006a6d088219e9a7a3ef75d5fe667e523f88941fa73f8a3ab86e1d",
+      "mode": "0644"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/eight-dead-original-writer/install_additive_fixture.py",
+      "bytes": 18882,
+      "sha256": "30bc8b1010bc010edfd6b3b1fcf3609e9400cc13fd5c0adceeca63c401ac20c3",
+      "mode": "0644"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/eight-dead-original-writer/installed-fixture-readback.json",
+      "bytes": 1816,
+      "sha256": "68e5be734fb80b696ed60d25c809e35756ddb995341047e044cd2a10b86191f7",
+      "mode": "0644"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/eight-dead-original-writer/launch.json",
+      "bytes": 430,
+      "sha256": "37b2c5e0557d8b1b8306bd41a0abfcdcec5d2be9ebe18d03f10cf40dd84c8ce9",
+      "mode": "0644"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/eight-dead-original-writer/pr-eight-dead-original.json",
+      "bytes": 8102,
+      "sha256": "684bad2b514c550fbe09ef8cec43d104894ec84844640af704e694d46a5dea48",
+      "mode": "0644"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/eight-dead-original-writer/pr-eight-dead-original.save.txt",
+      "bytes": 1548,
+      "sha256": "c22b3476e89b5eb0d40ccfb42514c1a95858b4b0b93f74f2612d625ed8017291",
+      "mode": "0644"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/eight-dead-original-writer/pr-eight-dead-original.token.txt",
+      "bytes": 1189,
+      "sha256": "c2ac9621de78794f876763b9dfcbac1a9e826f3437ebed72c2ce6d044b4297bf",
+      "mode": "0644"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/eight-dead-original-writer/pr-source-manifest.json",
+      "bytes": 81926,
+      "sha256": "31b13a70da7a8683e539b7d7e56c3fdd5a47965bc13bc28db4951f5486c64621",
+      "mode": "0644"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/eight-dead-original-writer/prepare-process.json",
+      "bytes": 665,
+      "sha256": "f34f97831707e36fdf309e064b51a6e5ef7a28ecda845a954fd0fa812ea9dd01",
+      "mode": "0644"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/eight-dead-original-writer/prepare-result.json",
+      "bytes": 461,
+      "sha256": "bc0ac3616bb6f6a893141ac7918e8d29737ba8d529df052d74ffa2ea6aec3e52",
+      "mode": "0644"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/eight-dead-original-writer/prepare.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mode": "0644"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/eight-dead-original-writer/prepare.stdout",
+      "bytes": 243,
+      "sha256": "953b71196df7abcddbd694ac48b3024c163c80c77835760b8c8cda6d626f9c29",
+      "mode": "0644"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/eight-dead-original-writer/prepare_eight_dead.py",
+      "bytes": 7417,
+      "sha256": "71ca10ad479afe1d1c1c3b02314d0b6fd33adf3803ae665393d6c6e0e504932c",
+      "mode": "0644"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/eight-dead-original-writer/previous-original-writers-before.json",
+      "bytes": 270023,
+      "sha256": "df6794f41954d131b25651f56c58c33b424ffafbe3b48a5e7d07bb32b945dd6a",
+      "mode": "0644"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/eight-dead-original-writer/protected-files-after.json",
+      "bytes": 2204,
+      "sha256": "11adf47de7fa4049fb361bb72cd78ba7574dacb8ee4bfc8f3273c79148baa5e9",
+      "mode": "0644"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/eight-dead-original-writer/protected-repository-before.json",
+      "bytes": 114905,
+      "sha256": "ab97d18d8fb732d1c008224f4f262399fe2c2a3a3bf5af0b9efa3aecbfd06833",
+      "mode": "0644"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/eight-dead-original-writer/run_export.py",
+      "bytes": 6628,
+      "sha256": "b238c0eded50f3901e579c42512d24c820dd4ac1a8efef33a89167b35e6d159f",
+      "mode": "0644"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/eight-dead-original-writer/sdk-info-process.json",
+      "bytes": 1502,
+      "sha256": "ef49a18ea44d4bf74830ce84dce82a53ab80a7ac610dd6cf301a2b83555b37b4",
+      "mode": "0644"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/eight-dead-original-writer/sdk-info.stderr",
+      "bytes": 453,
+      "sha256": "b00012ce268ab66377f30a840f61361d652e8f6de5584b0d94c20c37eb6888f4",
+      "mode": "0644"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/eight-dead-original-writer/sdk-info.stdout",
+      "bytes": 1255,
+      "sha256": "b5799e5dab730be14db06d60913190cf84ddb922157c92a6f40fe73d732c4969",
+      "mode": "0644"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/eight-dead-original-writer/sdk-version-process.json",
+      "bytes": 1508,
+      "sha256": "9957a4776dcd2547d4b5933c800d13b09449717cdf4279c5c3729da738a66436",
+      "mode": "0644"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/eight-dead-original-writer/sdk-version.stderr",
+      "bytes": 453,
+      "sha256": "b00012ce268ab66377f30a840f61361d652e8f6de5584b0d94c20c37eb6888f4",
+      "mode": "0644"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/eight-dead-original-writer/sdk-version.stdout",
+      "bytes": 8,
+      "sha256": "889bcd977affaed790bc08b12d1d934e807005b95d1678b47f137170447520c1",
+      "mode": "0644"
+    }
+  ],
+  "installed_tests": [
+    {
+      "path": "Assets/Tests/PlayMode/WoodlandEightDeadOriginal.cs",
+      "bytes": 3637,
+      "sha256": "31b08bc57bd2d6c9888dcf206d3e93d475daed6963a35d035ca4955935247e84",
+      "mode": "0644"
+    },
+    {
+      "path": "Assets/Tests/PlayMode/WoodlandEightDeadOriginal.cs.meta",
+      "bytes": 243,
+      "sha256": "261da7bc5db9fd3ea975749d4dffda907ea2624dfe16b8643ba4636947ceb867",
+      "mode": "0644"
+    },
+    {
+      "path": "Assets/Tests/PlayMode/WoodlandEightDeadRuntimeTests.cs",
+      "bytes": 5749,
+      "sha256": "3af7c6d8648c6c7445908d04f8418673a55601922f467c0d4ed43ff16ae62ada",
+      "mode": "0644"
+    },
+    {
+      "path": "Assets/Tests/PlayMode/WoodlandEightDeadRuntimeTests.cs.meta",
+      "bytes": 243,
+      "sha256": "b32729b66422d374dbc6b47fbb65228648edcfeed284647d081716fda4a06a9b",
+      "mode": "0644"
+    }
+  ],
+  "native_execution": "NOT_EXECUTED_BY_TEST_AUTHOR",
+  "includes_itself": false
+}

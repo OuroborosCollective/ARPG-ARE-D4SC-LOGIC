@@ -48,14 +48,13 @@ namespace AreArpg.Core
         public void RestartPlayer() { SavedAct=0; }
         private static string Numbers(params object[] values) => string.Join(",",values.Select(v=>Convert.ToString(v,CultureInfo.InvariantCulture)));
         /// <summary>Token version, odd without and even with a pending field pauldron: 1/2 revision-1 forest with 16 creatures,
-        /// 3/4 revision-2 forest with 16 creatures, 5/6 revision-2 forest with 24 creatures. A revision-1 forest with 24
-        /// creatures was never laid and has no version.</summary>
+        /// 3/4 revision-2 forest with 16 creatures or historical revision-1 forest with 24 creatures,
+        /// 5/6 revision-2 forest with 24 creatures. The complete saved roster disambiguates 3/4.</summary>
         private static string Version(int layoutRevision, bool expanded, bool pendingShoulder)
         {
             int baseVersion;
-            if (layoutRevision == WoodlandLayout.FirstRevision && !expanded) baseVersion = 1;
-            else if (layoutRevision == WoodlandLayout.RidgeTrailRevision && !expanded) baseVersion = 3;
-            else if (layoutRevision == WoodlandLayout.RidgeTrailRevision && expanded) baseVersion = 5;
+            if (layoutRevision == WoodlandLayout.FirstRevision) baseVersion = expanded ? 3 : 1;
+            else if (layoutRevision == WoodlandLayout.RidgeTrailRevision) baseVersion = expanded ? 5 : 3;
             else throw new InvalidOperationException("Unknown woodland layout " + layoutRevision + (expanded ? " expanded" : ""));
             return (baseVersion + (pendingShoulder ? 1 : 0)).ToString(CultureInfo.InvariantCulture);
         }
@@ -73,15 +72,26 @@ namespace AreArpg.Core
         internal static bool TryRead(string token,int act,BigInteger kills,IEnumerable<LootItem> collected,IEnumerable<LootState> dungeonLoot,out WoodlandState state,BorderlandMaps borderland=null)
         {
             state=null; var f=token.Split(';');
-            // 1/2 revision-1 forest, 3/4 revision-2 forest, both with 16 creatures; 5/6 revision-2 forest with 24 creatures.
-            // Even versions carry the pending pauldron.
+            // Even versions carry the pending pauldron. Header and complete saved roster select one family;
+            // dead enemies still count, and content validation never retries another family.
             if(f[0].Length!=1||f[0][0]<'1'||f[0][0]>'6') return false;
             int version = f[0][0]-'0';
             bool hasShoulder = version % 2 == 0;
-            int layoutRevision = version <= 2 ? WoodlandLayout.FirstRevision : WoodlandLayout.RidgeTrailRevision;
-            bool expanded = version >= 5;
             if(f.Length!=(hasShoulder?17:16)||!U(f[1],out var seed)||!U(f[3],out var tick)||
                 !BigInteger.TryParse(f[2],NumberStyles.None,CultureInfo.InvariantCulture,out var run)||run<1||run.ToString(CultureInfo.InvariantCulture)!=f[2]) return false;
+            var ms=f[13].Split('/');
+            int layoutRevision; bool expanded;
+            if(ms.Length==WoodlandLayout.LegacyMonstersPerRun && version<=4)
+            {
+                expanded=false;
+                layoutRevision=version<=2?WoodlandLayout.FirstRevision:WoodlandLayout.RidgeTrailRevision;
+            }
+            else if(ms.Length==WoodlandLayout.MonstersPerRun && version>=3)
+            {
+                expanded=true;
+                layoutRevision=version<=4?WoodlandLayout.FirstRevision:WoodlandLayout.RidgeTrailRevision;
+            }
+            else return false;
             for(int i=4;i<=11;i++) if(!N(f[i],0,i==7?2:1,out _)) return false;
             var w=new WoodlandState(seed,layoutRevision,expanded) { Active=true,Run=run,Tick=tick,NeedsNewRun=f[4]=="1",HasRun=f[5]=="1",ReachedAschenzoll=f[6]=="1",Choice=(CubChoice)int.Parse(f[7],CultureInfo.InvariantCulture),CubsInspected=f[8]=="1",CubsReported=f[9]=="1",ProtectionOrganized=f[10]=="1",ArmorCrafted=f[11]=="1" };
             // Generation only advances from 16 to 24 creatures. These guaranteed receipts could never have been acquired
@@ -99,7 +109,7 @@ namespace AreArpg.Core
             if(!U(c[9],out w.Rng0)||!U(c[10],out w.Rng1)||(v[0]!=0&&(v[0]!=act||act<8||(w.Rng0|w.Rng1)==0||!(fjord?borderland.CanStandAct10(v[1],v[2]):ArenaSimulation.CanStandInWoodland(act,w.Layout,v[1],v[2]))))) return false;
             w.SavedAct=(int)v[0];w.SavedX=v[1];w.SavedZ=v[2];w.SavedHealth=(int)v[3];w.SavedResource=(int)v[4];for(int i=0;i<4;i++)w.SavedCooldowns[i]=(int)v[5+i];
             if(!N(f[15],0,15,out var open)||(open&~w.Layout.ChestMask)!=0) return false;w.OpenChests=(int)open;
-            var ms=f[13].Split('/'); if(ms.Length!=w.Monsters.Length) return false;
+            if(ms.Length!=w.Monsters.Length) return false;
             for(int i=0;i<ms.Length;i++)
             {
                 var m=w.Monsters[i];var n=ms[i].Split(',');if(n.Length!=5||!N(n[0],-41000,41000,out var x)||!N(n[1],-53000,53000,out var z)||!w.Layout.CanStand(x,z)||!N(n[2],0,m.MaxHealth,out var hp)||!N(n[3],0,MonsterState.SavedCompanionTarget+MonsterState.LongestSavedCooldownOfAnyRole,out var cd)||(n[4]!=(hp==0?"1":"0"))) return false;

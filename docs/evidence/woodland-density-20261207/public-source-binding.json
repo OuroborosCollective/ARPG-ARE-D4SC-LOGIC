@@ -1,0 +1,205 @@
+{
+  "schema_version": 1,
+  "derived_public_view": true,
+  "purpose": "Public binding of the exact 23 current product and test files to the actual successful Core run.",
+  "git_base": "e31f50568cb23e05dc6ee3a0abec2178f51b1f2c",
+  "git_base_tree": "20bedcbe47ebe3f2749c95ad043713293dd9d70b",
+  "file_count": 23,
+  "files": [
+    {
+      "path": "Assets/Scripts/Core/LootItem.cs",
+      "mode": "100644",
+      "bytes": 6409,
+      "sha256": "1e275b5c07bf21e360b0e1dc416fe6548d179b79c30515c7c946b68bdba22916",
+      "git_blob": "860fb0896bb1ebd81d746483b406158ea4a3312a"
+    },
+    {
+      "path": "Assets/Scripts/Core/WoodlandState.cs",
+      "mode": "100644",
+      "bytes": 12605,
+      "sha256": "25015745489917cf30bd200b60e5a4323682ddc13324360a2ca6e89ccdf905ef",
+      "git_blob": "8ccfd23291dea71774c06df680d4dced8693bf87"
+    },
+    {
+      "path": "Assets/Tests/PlayMode/WoodlandCollisionFixtureContract.cs",
+      "mode": "100644",
+      "bytes": 7451,
+      "sha256": "6872d088f32ca0856af233bd09a4e794f797ad5d63a8c5b09145a85474a74bb8",
+      "git_blob": "e40fe670a82f655c066fb7cb7ba08f98bd81e76e"
+    },
+    {
+      "path": "Assets/Tests/PlayMode/WoodlandCollisionFixtureContract.cs.meta",
+      "mode": "100644",
+      "bytes": 149,
+      "sha256": "fc48ea90275404c4131a4bf690ffd86f52ab00d3098171209787c95965087f4f",
+      "git_blob": "9cf9390e1437b3ba5303f8a7ac8e99bf0f9c578d"
+    },
+    {
+      "path": "Assets/Tests/PlayMode/WoodlandCollisionOriginals.cs",
+      "mode": "100644",
+      "bytes": 11956,
+      "sha256": "8a14b4f8a4beda3559fc1c923a0d305a933b6e51c55c439f9b9b2daaabe5d565",
+      "git_blob": "bb30c5797d8d151b4ae5419f90b1d06534e86349"
+    },
+    {
+      "path": "Assets/Tests/PlayMode/WoodlandCollisionOriginals.cs.meta",
+      "mode": "100644",
+      "bytes": 243,
+      "sha256": "2ac0636782a462cea6a3556884eacf5182da089c4c2d33ca7f591868974b6fa5",
+      "git_blob": "cf8fb2a10d1468d14918a7f99378023619354b13"
+    },
+    {
+      "path": "Assets/Tests/PlayMode/WoodlandEightDeadOriginal.cs",
+      "mode": "100644",
+      "bytes": 3637,
+      "sha256": "31b08bc57bd2d6c9888dcf206d3e93d475daed6963a35d035ca4955935247e84",
+      "git_blob": "4977a8d8e6aa3880d190660980d0a960882ecebe"
+    },
+    {
+      "path": "Assets/Tests/PlayMode/WoodlandEightDeadOriginal.cs.meta",
+      "mode": "100644",
+      "bytes": 243,
+      "sha256": "261da7bc5db9fd3ea975749d4dffda907ea2624dfe16b8643ba4636947ceb867",
+      "git_blob": "398ebe5c5268d390e838869e82db95c30d94481c"
+    },
+    {
+      "path": "Assets/Tests/PlayMode/WoodlandEightDeadRuntimeTests.cs",
+      "mode": "100644",
+      "bytes": 5749,
+      "sha256": "3af7c6d8648c6c7445908d04f8418673a55601922f467c0d4ed43ff16ae62ada",
+      "git_blob": "88362ac87a21df1b7ebae04fdbb732baf7800baf"
+    },
+    {
+      "path": "Assets/Tests/PlayMode/WoodlandEightDeadRuntimeTests.cs.meta",
+      "mode": "100644",
+      "bytes": 243,
+      "sha256": "b32729b66422d374dbc6b47fbb65228648edcfeed284647d081716fda4a06a9b",
+      "git_blob": "3e3a01c52a71fe1d8ab60347abbc96071eea8d68"
+    },
+    {
+      "path": "Assets/Tests/PlayMode/WoodlandGenericPauldronFixture.cs",
+      "mode": "100644",
+      "bytes": 10588,
+      "sha256": "4278d8085b4b0c81f12a09aebb9de5b53282fcc29cc3fdab29505883d6f74673",
+      "git_blob": "3ae892c6d730ff3f28cb8562f925b49b29715d4c"
+    },
+    {
+      "path": "Assets/Tests/PlayMode/WoodlandGenericPauldronFixture.cs.meta",
+      "mode": "100644",
+      "bytes": 240,
+      "sha256": "343759ddfc440f54ecf6dedd152d662d4d4756249539b0d7e24453a9a158c412",
+      "git_blob": "f37453323fd513ca1365184fc20f3780b82c597e"
+    },
+    {
+      "path": "Assets/Tests/PlayMode/WoodlandGenericPauldronRuntimeTests.cs",
+      "mode": "100644",
+      "bytes": 4727,
+      "sha256": "b3e8bb1f755b854119b20ba54d593992c679e2c902c257a4f0356e753e06b11e",
+      "git_blob": "e421e7ba4de7f53994b6977b0e0385a3572009d8"
+    },
+    {
+      "path": "Assets/Tests/PlayMode/WoodlandGenericPauldronRuntimeTests.cs.meta",
+      "mode": "100644",
+      "bytes": 240,
+      "sha256": "ae5354922551de7c41d51e9a0fee45cfa0413787c259850296be3c18f69619a5",
+      "git_blob": "6297b39fee7bd54df924ce945b71679b780294cf"
+    },
+    {
+      "path": "Assets/Tests/PlayMode/WoodlandRuntimeTests.cs",
+      "mode": "100644",
+      "bytes": 22152,
+      "sha256": "a58cd9551f90be35ed8d3b22dbf28de187243478ddf478b44d7b81bca0967c81",
+      "git_blob": "17a6895a6352144f6ac0adc1b153e875362d3b6a"
+    },
+    {
+      "path": "Assets/Tests/PlayMode/WoodlandTokenCollisionRuntimeTests.cs",
+      "mode": "100644",
+      "bytes": 19830,
+      "sha256": "779aab33a7a05e12aa2d58d4d1bdc6434d4f12f26cf66bd9776819ef0e86d599",
+      "git_blob": "099c36a9a7258735f778a669fec8ef82e284818e"
+    },
+    {
+      "path": "Assets/Tests/PlayMode/WoodlandTokenCollisionRuntimeTests.cs.meta",
+      "mode": "100644",
+      "bytes": 149,
+      "sha256": "7d417d59dbb0a5e3ce3089b3e8e6eb94cdb5916b32192f99c999be477143735a",
+      "git_blob": "f838a1401ddae810717bc43f805cbeaae13ed756"
+    },
+    {
+      "path": "Tests/CoreVerification/CoreVerification.csproj",
+      "mode": "100644",
+      "bytes": 8845,
+      "sha256": "caaa70e4e65fd7e212a02534e8872e3858276022b64a02e412a05e8a2ad10d28",
+      "git_blob": "26ccc0b9608a9566a6400cfc32dbfafc42955423"
+    },
+    {
+      "path": "Tests/CoreVerification/Program.cs",
+      "mode": "100644",
+      "bytes": 12501,
+      "sha256": "744ad913ad452545ea5056a22c5d946c96941d65027677d271a54813c15eb33f",
+      "git_blob": "4cc74b41e3244ae7bef061f8d98e90e5f7233504"
+    },
+    {
+      "path": "Tests/CoreVerification/WoodlandDensityTests.cs",
+      "mode": "100644",
+      "bytes": 27435,
+      "sha256": "3bd285c8e716703e75f732d79ac8467273897e02dd71a862e3c09d8a8b2050a2",
+      "git_blob": "d21dc08ac85fcc8dac2938a071c7e9d2476c2561"
+    },
+    {
+      "path": "Tests/CoreVerification/WoodlandGenericPauldronTests.cs",
+      "mode": "100644",
+      "bytes": 3555,
+      "sha256": "78b851a949fc69b8d01a353e7f14328f24d78dc915795d1f77eaa84eedff1e44",
+      "git_blob": "5cf267b9f0ab25b3a58c224b289c20cf5ab01047"
+    },
+    {
+      "path": "Tests/CoreVerification/WoodlandRidgeTrailTests.cs",
+      "mode": "100644",
+      "bytes": 13771,
+      "sha256": "8d54eacc734d1cc6a2f78c9e2a50851ed89017cf2116a4d52a77db1f87ea2a78",
+      "git_blob": "6815d95a222c249923582473b10f9f1e5dad8d97"
+    },
+    {
+      "path": "Tests/CoreVerification/WoodlandTokenCollisionTests.cs",
+      "mode": "100644",
+      "bytes": 35051,
+      "sha256": "c3c9eded6ed47827f88c0752ae829e758c3756bed19e0fa4da8b12039c6998d5",
+      "git_blob": "0a52350fbf9174dfaae2acc936ca3bb67fec894b"
+    }
+  ],
+  "original_evidence_hashes": [
+    {
+      "label": "native-test-input-manifest-v4.json",
+      "bytes": 7395,
+      "sha256": "1d20c16362c8065d5f644a051104d42bd6c01f7d73022d359676d88037ef4b7e"
+    },
+    {
+      "label": "implementation-e31-patch-record.json",
+      "bytes": 1929,
+      "sha256": "b5496e8b09daba2cc18e3aa65b53b370cbf2a88a0167ca82feded84c5a52c847"
+    },
+    {
+      "label": "core-green-e31-record.json",
+      "bytes": 10980,
+      "sha256": "62840a7b69581ce202d33cbacd00a20fafe5c18319772d0379142d2aaa925161"
+    },
+    {
+      "label": "core-green-e31-source-before.json",
+      "bytes": 604778,
+      "sha256": "3eb628e873fa616d670047c555dc2c27d50f23770bdd57fa9a3f3bafcfa1c00e"
+    },
+    {
+      "label": "core-green-e31-source-after.json",
+      "bytes": 604778,
+      "sha256": "37793c26d5e13946fefcf858eb728b81b6e2eb9a96121444f570eb88250c863e"
+    }
+  ],
+  "all_23_match_actual_core_green_source_after": true,
+  "all_18_test_overlay_files_match_v4": true,
+  "all_5_product_and_existing_test_files_match_implementation_record": true,
+  "code_or_fixture_sanitization_performed": false,
+  "historical_fixture_count": 7,
+  "historical_fixture_integer_handling": "Original fixture bytes were copied without JSON serialization. JSON inspection used arbitrary-precision integers.",
+  "truth_boundary": "An uncommitted file overlay on the stated published base. This binding creates no commit, review approval, release decision, or runtime result."
+}

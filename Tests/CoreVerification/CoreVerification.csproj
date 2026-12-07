@@ -7,6 +7,9 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../../Assets/Tests/PlayMode/WoodlandCollisionFixtureContract.cs" Link="Fixtures/WoodlandCollisionFixtureContract.cs" />
+    <Compile Include="../../Assets/Tests/PlayMode/WoodlandCollisionOriginals.cs" Link="Fixtures/WoodlandCollisionOriginals.cs" />
+    <Compile Include="../../Assets/Tests/PlayMode/WoodlandGenericPauldronFixture.cs" Link="Fixtures/WoodlandGenericPauldronFixture.cs" />
     <None Update="Fixtures/road-before-meeting-*.txt" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Fixtures/causal-legacy-*.txt" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Fixtures/causal-migration-*.txt" CopyToOutputDirectory="PreserveNewest" />

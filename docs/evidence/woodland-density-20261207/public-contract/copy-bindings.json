@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "derived_public_view": true,
+  "authoritative": false,
+  "purpose": "Byte-identical historical contract copies for public review; this directory is not a canonical SDLC run and conveys no current task or gate approval.",
+  "original_full_run_retained_locally": true,
+  "copies": [
+    {
+      "original_repository_path": ".sdlc/runs/WOODRECOVER-20261207/artifacts/ba/acceptance-criteria.md",
+      "copy_repository_path": "docs/evidence/woodland-density-20261207/public-contract/artifacts/ba/acceptance-criteria.md",
+      "original_sha256": "ead2fcf006d3e49277ef77a438b71755c631330afac8ee7e562e6f7d06cad91d",
+      "copy_sha256": "ead2fcf006d3e49277ef77a438b71755c631330afac8ee7e562e6f7d06cad91d",
+      "bytes": 17786
+    },
+    {
+      "original_repository_path": ".sdlc/runs/WOODRECOVER-20261207/artifacts/ba/business-rules.md",
+      "copy_repository_path": "docs/evidence/woodland-density-20261207/public-contract/artifacts/ba/business-rules.md",
+      "original_sha256": "c1a20cb01cd671d104ed3a715eff75b13fa4449c13f68f7afffe91061e8aef4e",
+      "copy_sha256": "c1a20cb01cd671d104ed3a715eff75b13fa4449c13f68f7afffe91061e8aef4e",
+      "bytes": 5205
+    },
+    {
+      "original_repository_path": ".sdlc/runs/WOODRECOVER-20261207/artifacts/ba/edge-cases.md",
+      "copy_repository_path": "docs/evidence/woodland-density-20261207/public-contract/artifacts/ba/edge-cases.md",
+      "original_sha256": "fae5ee0cc5c2e2a58f7913d8043e5e75de124faf7383b3fe93ccc3bafd615f3b",
+      "copy_sha256": "fae5ee0cc5c2e2a58f7913d8043e5e75de124faf7383b3fe93ccc3bafd615f3b",
+      "bytes": 5612
+    },
+    {
+      "original_repository_path": ".sdlc/runs/WOODRECOVER-20261207/artifacts/ba/semantic-claims.yaml",
+      "copy_repository_path": "docs/evidence/woodland-density-20261207/public-contract/artifacts/ba/semantic-claims.yaml",
+      "original_sha256": "dce743199ddd675ed9cfef64b959070f04a171588caae1580c1974ddf9439c6f",
+      "copy_sha256": "dce743199ddd675ed9cfef64b959070f04a171588caae1580c1974ddf9439c6f",
+      "bytes": 1607
+    },
+    {
+      "original_repository_path": ".sdlc/runs/WOODRECOVER-20261207/artifacts/ba/user-stories.md",
+      "copy_repository_path": "docs/evidence/woodland-density-20261207/public-contract/artifacts/ba/user-stories.md",
+      "original_sha256": "e44da92695360eab37f56f1531578ac19878b9617e1ecfa37d44396f1582130f",
+      "copy_sha256": "e44da92695360eab37f56f1531578ac19878b9617e1ecfa37d44396f1582130f",
+      "bytes": 3354
+    },
+    {
+      "original_repository_path": ".sdlc/runs/WOODRECOVER-20261207/artifacts/ba/validation-rules.md",
+      "copy_repository_path": "docs/evidence/woodland-density-20261207/public-contract/artifacts/ba/validation-rules.md",
+      "original_sha256": "c0d02a8a414f7b933376f6d0236ccdbf8e2b5d808b0effcf377572f1da5a0bd5",
+      "copy_sha256": "c0d02a8a414f7b933376f6d0236ccdbf8e2b5d808b0effcf377572f1da5a0bd5",
+      "bytes": 5728
+    },
+    {
+      "original_repository_path": ".sdlc/runs/WOODRECOVER-20261207/artifacts/pm/discovery-report.md",
+      "copy_repository_path": "docs/evidence/woodland-density-20261207/public-contract/artifacts/pm/discovery-report.md",
+      "original_sha256": "ad58f49357bf0a86f9b09aeb553ef6af063b5dd4de97a3fa9b63dc003cf4c805",
+      "copy_sha256": "ad58f49357bf0a86f9b09aeb553ef6af063b5dd4de97a3fa9b63dc003cf4c805",
+      "bytes": 4683
+    },
+    {
+      "original_repository_path": ".sdlc/runs/WOODRECOVER-20261207/artifacts/pm/intake-review.md",
+      "copy_repository_path": "docs/evidence/woodland-density-20261207/public-contract/artifacts/pm/intake-review.md",
+      "original_sha256": "0dc5710bfbf8a6d1b70a196c24afb741c67393e6305745a0ba841f534aa58e47",
+      "copy_sha256": "0dc5710bfbf8a6d1b70a196c24afb741c67393e6305745a0ba841f534aa58e47",
+      "bytes": 1246
+    },
+    {
+      "original_repository_path": ".sdlc/runs/WOODRECOVER-20261207/assumptions.md",
+      "copy_repository_path": "docs/evidence/woodland-density-20261207/public-contract/assumptions.md",
+      "original_sha256": "b8733be89f76dd059108fdbd561180de17ef801236ccf9404814c2453fdc5821",
+      "copy_sha256": "b8733be89f76dd059108fdbd561180de17ef801236ccf9404814c2453fdc5821",
+      "bytes": 1849
+    },
+    {
+      "original_repository_path": ".sdlc/runs/WOODRECOVER-20261207/facts.yaml",
+      "copy_repository_path": "docs/evidence/woodland-density-20261207/public-contract/facts.yaml",
+      "original_sha256": "f31a698112ea0872187c34967944339df148bb4b2e58b7239f93e9d589e94ff0",
+      "copy_sha256": "f31a698112ea0872187c34967944339df148bb4b2e58b7239f93e9d589e94ff0",
+      "bytes": 987
+    },
+    {
+      "original_repository_path": ".sdlc/runs/WOODRECOVER-20261207/scope.md",
+      "copy_repository_path": "docs/evidence/woodland-density-20261207/public-contract/scope.md",
+      "original_sha256": "b3698a0a12cf4623f4feee49d8ecc6a9fad193ee7338640a579233920f277486",
+      "copy_sha256": "b3698a0a12cf4623f4feee49d8ecc6a9fad193ee7338640a579233920f277486",
+      "bytes": 2612
+    }
+  ]
+}

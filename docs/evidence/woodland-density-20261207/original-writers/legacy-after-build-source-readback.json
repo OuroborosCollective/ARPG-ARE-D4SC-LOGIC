@@ -1,0 +1,9 @@
+{
+  "family": "legacy",
+  "author_sha": "9ef9b1d2801cf607c47612430425dc8c06a6fdf8",
+  "phase": "after-build",
+  "checked_at": "2026-12-07T06:45:29.740421+00:00",
+  "original_files": 316,
+  "changed_originals": [],
+  "source_manifest_sha256": "200df7180a6a9ff423eb9ee50febd09bab991220568036c0855f7b7d653b39cc"
+}

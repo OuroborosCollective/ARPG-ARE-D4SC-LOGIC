@@ -1,0 +1,4024 @@
+{
+  "schema_version": 1,
+  "derived_public_view": true,
+  "byte_identical_to_original": false,
+  "original_raw_evidence_retained_locally": true,
+  "own_sha256_record": "main-886-result-index-v3.json",
+  "removed_field_types": [
+    "absolute_host_and_toolchain_paths",
+    "full_stack_traces",
+    "process_and_command_blocks",
+    "environment_blocks",
+    "session_and_grant_data",
+    "suite_wrapper_metadata",
+    "case_properties",
+    "case_ids_and_random_seed",
+    "start_and_end_timestamps"
+  ],
+  "evidence_kind": "native_before_after_comparison",
+  "phase": "e31_v30_full_to_integrated_main_886_v31_full",
+  "original_v30_xml": {
+    "label": "v30-full-results.xml",
+    "bytes": 378763,
+    "sha256": "57a034e06965ebefee058f27a5272f9c409842cd9b32766e929e9b6d0a6faa3a"
+  },
+  "original_v31_xml": {
+    "label": "v31-full-results.xml",
+    "bytes": 380664,
+    "sha256": "ce48cecd219ee40baf7b2a7ece2640fb218fbedfd17526c7b94f0fca0e89620b"
+  },
+  "original_comparison_records": [
+    {
+      "label": "v30-to-v31-verdict-comparison.json",
+      "bytes": 14954,
+      "sha256": "037cfe58bd362d627598cf72cb6b9faa32435d05d2f3d7304f2ec8bb4abcd20b"
+    },
+    {
+      "label": "complete-369-plus-2-verdict-comparison.json",
+      "bytes": 686365,
+      "sha256": "af582554bf7a029fb81ea2b5b4fcf81079d1e59a66745b7df2070b00997b5ca6"
+    }
+  ],
+  "v30_counts": {
+    "total": 369,
+    "passed": 247,
+    "failed": 61,
+    "skipped": 61,
+    "inconclusive": 0
+  },
+  "v31_counts": {
+    "total": 371,
+    "passed": 248,
+    "failed": 61,
+    "skipped": 62,
+    "inconclusive": 0
+  },
+  "shared_case_count": 369,
+  "existing_case_verdicts": [
+    {
+      "fullname": "AreArpg.PlayMode.Tests.ArenaBootSmokeTests.ClientBuildsArenaWithHeroCameraAndEnemies",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.ArenaBootSmokeTests.ClientBuildsPassageAndKeepsSimulationAdvancing",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.ArenaBootSmokeTests.ClientProjectsAnAutonomousNpc",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.ArenaCameraRigTests.CollapsedPinchRebasesWithoutInvalidDistance",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.ArenaCameraRigTests.ContextFramesIdleMotionAndDangerWithoutOverridingManualZoom",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.ArenaCameraRigTests.EntryFramingIsACloseViewFromBehindTheHero",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.ArenaCameraRigTests.HudStartedTouchCannotBecomeAPinchFinger",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.ArenaCameraRigTests.HudStartedTouchCannotTurnTheView",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.ArenaCameraRigTests.LegacyResetRestoresTheDefaultHeadingAfterOrbit",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.ArenaCameraRigTests.MissingOrCanceledFingerCannotJumpTheCamera",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.ArenaCameraRigTests.NearbyWallCannotPushCameraPastItsFirstIntersection",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.ArenaCameraRigTests.OneFingerDragTurnsAndTiltsTheView",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.ArenaCameraRigTests.PinchTracksFingerIdsAndCanResetItsFraming",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.ArenaCameraRigTests.ReplacementFingerCanContinuePinching(True,Ended)",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.ArenaCameraRigTests.ReplacementFingerCanContinuePinching(False,Ended)",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.ArenaCameraRigTests.ReplacementFingerCanContinuePinching(True,Canceled)",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.ArenaCameraRigTests.ReplacementFingerCanContinuePinching(False,Canceled)",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.ArenaCameraRigTests.ReplacementFingerCanReplaceAMissingContact",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.ArenaCameraRigTests.SceneryBehindTheHeroPullsTheCameraIn",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.ArenaCameraRigTests.StepZoomClampsAndResetsPerProfile",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.ArenaCameraRigTests.WalkingHeroPullsTheViewBehindThem",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.ArenaCameraRigTests.WardenFramingKeepsBothFightersInViewAndRespectsZoom(True)",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.ArenaCameraRigTests.WardenFramingKeepsBothFightersInViewAndRespectsZoom(False)",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.ArenaCameraRigTests.ZoomTargetsFitAndExcludeGameplayTouches(720.0f,405.0f)",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.ArenaCameraRigTests.ZoomTargetsFitAndExcludeGameplayTouches(1340.0f,800.0f)",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.ArenaCameraRigTests.ZoomTargetsFitAndExcludeGameplayTouches(1007.0f,601.0f)",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.ArenaHudLayoutTests.CapturedMoveContinuesOutsideVisibleRectUntilRelease",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.ArenaHudLayoutTests.EntryRationControlIsExplicitAndDoesNotOverlapMovement",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.ArenaHudLayoutTests.ExperienceBarStaysFiniteBeyondDoubleRange",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.ArenaHudLayoutTests.GameOverHidesGameplayActions",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.ArenaHudLayoutTests.HudFitsCompactGameView_720x405",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.ArenaHudLayoutTests.HudFitsDesktop_960x540",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.ArenaHudLayoutTests.HudFitsTablet_1007x601",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.ArenaHudLayoutTests.HudScalesUpOnModernPhonesAndTablets",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.ArenaHudLayoutTests.MobileDefeatInstructionsMatchTouchRestartAction",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.ArenaHudLayoutTests.MoveCaptureIgnoresSecondFingerAndCanceledTouchReleases",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.ArenaHudLayoutTests.MoveStickFloatsFromFirstContact",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.ArenaHudLayoutTests.QuestChronicleReadsPersistedCoreProgressOnly",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.ArenaHudLayoutTests.SafeAreaInsetsAreAppliedToVisualsAndTouch",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.ArenaHudLayoutTests.TouchHitTestMatchesRenderedButton",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.AschengrenzeArrivalTests.ArrivalBuildsRecognizableVillageAndPreservesCoreOwners",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.AschengrenzeArtTests.BlockoutPartsAreAbsorbedOnlyByTheirOwnLandmark",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.AschengrenzeArtTests.CoreOwnedProjectionsAreNeverReplacedOrAbsorbed",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.AschengrenzeArtTests.LandmarksMapToReviewedVillageVisualKeys",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.AschengrenzeMarketGoodsTests.AschengrenzeProjectsGoodsInsideTheOriginalFootprints",
+      "v30_result": "Skipped",
+      "v31_result": "Skipped",
+      "v30_label": "Ignored",
+      "v31_label": "Ignored",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.DungeonTreasureRuntimeTests.OpenedTreasureChestRaisesItsLidAndSurvivesReload",
+      "v30_result": "Skipped",
+      "v31_result": "Skipped",
+      "v30_label": "Ignored",
+      "v31_label": "Ignored",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.AcceptedDialogueMovesTheActualCameraCloser",
+      "v30_result": "Failed",
+      "v31_result": "Failed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.AcceptedSpeechWaitsForAppResume",
+      "v30_result": "Failed",
+      "v31_result": "Failed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.ALostScrollFingerDoesNotLockTheBoard",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.AnOldCryptSaveKeepsItsUndressedFloorAndItsSave",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.APlayerFinishesTheMillChapterWithStickAndTapsAlone",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.ArmedRunKeepsTheReviewedGrip",
+      "v30_result": "Failed",
+      "v31_result": "Failed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.ArrivalSceneExplainsTheMissingRationsBeforeAnyChoice",
+      "v30_result": "Failed",
+      "v31_result": "Failed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.ArrivalSceneOwnsAllInputUntilItEnds",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.AschenwachtLiesBetweenCryptAndVillageAndIsWalkedOnFoot",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.AschenzollOriginalEvidenceSurvivesNativeSaveAndPersonalReport",
+      "v30_result": "Failed",
+      "v31_result": "Failed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.AschenzollReleasedCargoRequiresActualUpperRampInspection",
+      "v30_result": "Failed",
+      "v31_result": "Failed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.AschepassLandmarksFollowTheRealChapterJourney",
+      "v30_result": "Failed",
+      "v31_result": "Failed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.AschepassStoreAndCryptFollowTheSavedInvestigation",
+      "v30_result": "Failed",
+      "v31_result": "Failed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.AshFieldGrowsEmberPlantsWhereTheScatterPutsThemAndNowhereElse",
+      "v30_result": "Skipped",
+      "v31_result": "Skipped",
+      "v30_label": "Ignored",
+      "v31_label": "Ignored",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.AshWardensAndMillRingerAppearWearAndPersistThroughTheRoad",
+      "v30_result": "Failed",
+      "v31_result": "Failed",
+      "v30_label": "Error",
+      "v31_label": "Error",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.AskingIlyanIsTheDecisionAndRemovesTheRationPanel",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.AudioPreferencesAndReducedParticlesRemainPresentationOnly",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.AuthoredRoleSilhouetteFollowsTheCoreMonster(Ranged,\"RangedQuiver\")",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.AuthoredRoleSilhouetteFollowsTheCoreMonster(Shield,\"ShieldPlate\")",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.AuthoredRoleSilhouetteFollowsTheCoreMonster(Swarm,\"SwarmSpines\")",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.AuthoredRoleSilhouetteFollowsTheCoreMonster(Elite,\"EliteCrest\")",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.BauModusPlanReachesTheRunningVillageLive",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.BurialVaultIsDressedAsAGraveChamberWithAReliquaryOnlyInCryptRevisionThree",
+      "v30_result": "Skipped",
+      "v31_result": "Skipped",
+      "v30_label": "Ignored",
+      "v31_label": "Ignored",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.BuriedVillageActorMustFailTheVisibleGroundContract",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.CameraZoomChangesProjectionWithoutChangingTheCore",
+      "v30_result": "Failed",
+      "v31_result": "Failed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.CampFiguresWearTheMoodOfTheirRole",
+      "v30_result": "Failed",
+      "v31_result": "Failed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.CaveSideChamberIsANaturalRefugeWithAPlainChestOnlyInCaveRevisionTwo",
+      "v30_result": "Skipped",
+      "v31_result": "Skipped",
+      "v30_label": "Ignored",
+      "v31_label": "Ignored",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.ChapterChangeRegradesTheExistingVolume",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.ChestBundleUsesTheGroundedBagUntilTheRealPickup",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.ChildChapelSealRequiresQuestAndStaysOpenAcrossReloadAndDeath",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.ColdCombatSaveKeepsWoundsAndDeadEnemiesWithIdleHands",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.CombatV2FacingFollowsHasteHeavyThroughEveryPhase",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.CombatV2FacingKeepsAnAcceptedSwingIntoEmptySpace",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.CombatV2FacingReleasesImmediatelyForRecoveryDodge",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.CombatV2FacingSurvivesPausedHeavyWithoutAdvancingTheCore",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.CombatV2ValuesNameUnlearnedWundschlussInsteadOfFreeGuardHealing",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.CombatV2ValuesPreviewWundschlussWithStaffAndEffectiveArmor",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.CombatV2ValuesRequireAStaffAfterLearningWundschluss",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.CombatV2ValuesUseHasteRecoveryForTempoAndDps",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.CompanionJewelryIsSavedOnItsWinningTick",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.CompanionShortcutLeavesNpcAttackInputAvailable",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.CompletedLegacyStoryOffersDungeonAndDoesNotAskToRediscoverBrand",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.ConfirmedHitMotesContinueAgingAfterAppResume",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.CorruptedJourneyCheckpointRecoversOnlyFromAMatchingJourneyBackup",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.CorruptedWeaponSkillJourneyCheckpointNeverFallsBackToAnOlderBackup",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.CryptInvestigationOpensSafelyAndReportsLocally",
+      "v30_result": "Failed",
+      "v31_result": "Failed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.CryptLeadsToVillageAndResumesItsCheckpoint",
+      "v30_result": "Failed",
+      "v31_result": "Failed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.CryptSealBreakPersistsWarningDamageAndSpentTrap",
+      "v30_result": "Failed",
+      "v31_result": "Failed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.DefeatedEnemiesStayFrozenAfterHitStop",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.DevelopmentVillageShowsEveryCanonicalBuilding",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.DressedCryptFacesItsWallsInwardKeepsTheLaneFreeAndStaysPassive",
+      "v30_result": "Skipped",
+      "v31_result": "Skipped",
+      "v30_label": "Ignored",
+      "v31_label": "Ignored",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.EnemyAttackShowsUnderTheOldCombatToo",
+      "v30_result": "Skipped",
+      "v31_result": "Skipped",
+      "v30_label": "Ignored",
+      "v31_label": "Ignored",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.EnemyClipsFollowTheCoresWindupHitsAndDefeat",
+      "v30_result": "Skipped",
+      "v31_result": "Skipped",
+      "v30_label": "Ignored",
+      "v31_label": "Ignored",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.EnemyDeathFinishesAfterAnimatorHitStop",
+      "v30_result": "Failed",
+      "v31_result": "Failed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.EnemyFacesItsAcceptedCoreDisplacement",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.EntryCameraStartsAtTheCloserHeroDistance",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.EveryExecutedAbilityShowsAVisibleHeroAction",
+      "v30_result": "Failed",
+      "v31_result": "Failed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.EveryOwnedWeaponBindsAndInventoryChangesTheActualHandModel",
+      "v30_result": "Failed",
+      "v31_result": "Failed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": false
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.EveryRegionalLootSetPieceLoadsItsEquippedGeometry",
+      "v30_result": "Failed",
+      "v31_result": "Failed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.ExpandedWoodlandCreaturesAppearAndSurviveReload",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.ExplicitVillageRestartRevivesPlayerWhileDeadSaveAndNpcHistoryRemainValid",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.FadenwerkTextUsesRealStoryInputAndExistingSaveWithoutDuplicateAuthority",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.FieldHealerKnightDropFitsThroughMotionAndFreshSave",
+      "v30_result": "Skipped",
+      "v31_result": "Skipped",
+      "v30_label": "Ignored",
+      "v31_label": "Ignored",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.FieldHealerShoulderFitUsesThePurchasedHumanoid",
+      "v30_result": "Skipped",
+      "v31_result": "Skipped",
+      "v30_label": "Ignored",
+      "v31_label": "Ignored",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.FieldHealerShoulderRequiresAnImportedThreeLevelModel",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.FieldHealerUnarmouredReferencePortrait",
+      "v30_result": "Skipped",
+      "v31_result": "Skipped",
+      "v30_label": "Ignored",
+      "v31_label": "Ignored",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.FinishedHomesGlowWithAmberWindowsAndUnbuiltLotsStayDark",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.FirstVillageVisitShowsTheActualStoreAndItsUnstaffedWork",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.FjordhafenBisKlippenburg",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.ForestMillCryptAndEmberRiftReuseBoundedNativeParticles",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.GlutArmoryBindsReviewedMeshesAndIcons",
+      "v30_result": "Skipped",
+      "v31_result": "Skipped",
+      "v30_label": "Ignored",
+      "v31_label": "Ignored",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.GlutFindTravelsFromFloorToHandAndSave",
+      "v30_result": "Skipped",
+      "v31_result": "Skipped",
+      "v30_label": "Ignored",
+      "v31_label": "Ignored",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.HcapAcceptedStrikeSamplesPrivateHero",
+      "v30_result": "Skipped",
+      "v31_result": "Skipped",
+      "v30_label": "Ignored",
+      "v31_label": "Ignored",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.HcapAdditionalWeaponFamiliesFollowFourAcceptedPrimaryStrikes",
+      "v30_result": "Skipped",
+      "v31_result": "Skipped",
+      "v30_label": "Ignored",
+      "v31_label": "Ignored",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.HcapDodgeSamplesTheNewBank",
+      "v30_result": "Skipped",
+      "v31_result": "Skipped",
+      "v30_label": "Ignored",
+      "v31_label": "Ignored",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.HcapGreatswordFollowsFourAcceptedStrikes",
+      "v30_result": "Skipped",
+      "v31_result": "Skipped",
+      "v30_label": "Ignored",
+      "v31_label": "Ignored",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.HcapHasteShortensAcceptedPrimaryAndHeavyRecovery",
+      "v30_result": "Skipped",
+      "v31_result": "Skipped",
+      "v30_label": "Ignored",
+      "v31_label": "Ignored",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.HeroClipsFollowTheCoresActions",
+      "v30_result": "Skipped",
+      "v31_result": "Skipped",
+      "v30_label": "Ignored",
+      "v31_label": "Ignored",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.HistoricalAppendedKnightPauldronSurvivesActualSeedAndLayoutChange",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.HistoricalLegacyWoodlandDeathAndRestartPreserveBothAxes",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.HistoricalMainWoodlandDeathAndRestartPreserveBothAxes",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.HistoricalPrWoodlandDeathAndRestartPreserveBothAxes",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.HitsReactOpticallyKillsToppleAndLevelUpsShine",
+      "v30_result": "Failed",
+      "v31_result": "Failed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.HouseGroundProbeMeasuresTheSlopeAtTheFootAndRejectsMissingSoil",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.HousesShowTheirRoomsAsTheCoreHasThem",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.HungerJourneyReturnsAndPersistsReplacement",
+      "v30_result": "Failed",
+      "v31_result": "Failed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.HunterBearRescuePersistsAndProjectsReviewedAnimations",
+      "v30_result": "Failed",
+      "v31_result": "Failed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.HunterBowShotMovesTheHumanoidArmsAndReturnsWithoutChangingCoreOrSave",
+      "v30_result": "Failed",
+      "v31_result": "Failed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.IlyanRemembersActualHelpAndReactsAfterNativeSaveReload",
+      "v30_result": "Failed",
+      "v31_result": "Failed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.ImageFinishIsOneMobileSafeVolumeAndObeysReducedEffects",
+      "v30_result": "Failed",
+      "v31_result": "Failed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.JewelryInventoryEquipsBothSlotsAndPersistsThem",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.KlippenburgPrivateKunstIstGebunden",
+      "v30_result": "Skipped",
+      "v31_result": "Skipped",
+      "v30_label": "Ignored",
+      "v31_label": "Ignored",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.LegacySixteenWoodlandRejectsForgedGenericPauldronAtActualReload",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.LegacyValuesKeepFreeGuardHealingAndPassiveShieldChance",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.LegacyValuesKeepHasteCooldownTempoAndDps",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.LegacyWoodlandCreaturesAppearAndSurviveColdReload",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.LivingChronicleShowsRealNpcReportOnlyAfterPlayerConversationAndReload",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.LivingRoadRumorReachesVisibleHudAndChronicleThroughRealQueueAndColdReload",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.LotsShowWhatWasBroughtAndBecomeHousesWhenThePlayerComesAgain",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.MeleeAnimationRequiresAnAcceptedCoreStrike",
+      "v30_result": "Failed",
+      "v31_result": "Failed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.MillPatientArtPreservesSavedPopulation",
+      "v30_result": "Skipped",
+      "v31_result": "Skipped",
+      "v30_label": "Ignored",
+      "v31_label": "Ignored",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.MillRefugeKeepsCluesAndTravelAccessible",
+      "v30_result": "Failed",
+      "v31_result": "Failed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.MillShortcutOpensAfterTheBedsAndSavesTheVillageReturn",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.MissingAuthoredJourneyMapDoesNotLoadOlderBackupOrOverwritePrimary",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.MissingGroundTextureRejectsTheArtBuild",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.MissingRationAssetStillShowsStock",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.MoonWanesToACrescentAndReturnsFullWithoutSetting",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.MovementAndCombatUseRealMediaWithoutAllocatingSources",
+      "v30_result": "Failed",
+      "v31_result": "Failed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.MovingHeroKeepsTheCloserTravelFraming",
+      "v30_result": "Failed",
+      "v31_result": "Failed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.NeueGrabgruppenAmSpielweg",
+      "v30_result": "Skipped",
+      "v31_result": "Skipped",
+      "v30_label": "Ignored",
+      "v31_label": "Ignored",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.NewCombinedWoodlandPendingPauldronUsesSixAndReloads",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.NewCombinedWoodlandRunUsesFiveAcrossReloadAndActualReentry",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.NewlyAcceptedDonationsEachReplaceTheActiveResponse",
+      "v30_result": "Failed",
+      "v31_result": "Failed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.NightInteriorHidesTheOutdoorSceneryAndRestoresItOutside",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.NightOpeningCryptSuppressesEveryOutdoorProjection",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.NightVillageShowsTheMoonOverItsOwnHorizon",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.NordbogenCameraSeesThroughOpeningAndStopsAtStone",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.NordwechselCommitsChapterTwoBeforeSwitchAndRestoresItInAshenEntry",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.NordwechselReadbackFailureKeepsTheStationWorldActive",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.OneMistakenAttackDoesNotLockIlyansMainQuest",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.OpeningCryptKeepsTheHorizonEmpty",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.OriginalLegacyWoodlandOneSurvivesActualSceneReload",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.OriginalLegacyWoodlandTwoKeepsItsPendingFieldPauldron",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.OriginalMainWoodlandFourKeepsItsPendingFieldPauldron",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.OriginalMainWoodlandThreeSurvivesActualSceneReload",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.OriginalPrWoodlandFourKeepsItsPendingFieldPauldron",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.OriginalPrWoodlandThreeSurvivesActualSceneReload",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.OriginalPrWoodlandWithEightDeadSurvivesActualSceneReload",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.OrselBlinksKeepsHerMoodAndMovesHerLips",
+      "v30_result": "Failed",
+      "v31_result": "Failed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.OrselTeachesWundschlussAndThePlayerHealsAPatient",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.OssuaryFallbackStandsWhereTheCoreBlocksAndOnItsHeights",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.OssuaryKeepsItsSlateLightAndStairsUnderDauernacht",
+      "v30_result": "Skipped",
+      "v31_result": "Skipped",
+      "v30_label": "Ignored",
+      "v31_label": "Ignored",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.OutdoorBackdropFollowsTravelWithoutChangingTheCore",
+      "v30_result": "Failed",
+      "v31_result": "Failed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.PalisadeHidesFlatWorldEdgeAndCoreStillOwnsTravelCollision",
+      "v30_result": "Failed",
+      "v31_result": "Failed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": false
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.PersonalMemoryChangesAnActualGreetingAndSurvivesThreeDays",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.PilgrimSceneryOnlyAppearsWithThePavingAndIsPassive",
+      "v30_result": "Skipped",
+      "v31_result": "Skipped",
+      "v30_label": "Ignored",
+      "v31_label": "Ignored",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.PlayerBowShotMovesAfterAcceptedHitAndInventoryRestoresMelee",
+      "v30_result": "Failed",
+      "v31_result": "Failed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.PrivateVillageActorsAllContainSkinnedBodies",
+      "v30_result": "Failed",
+      "v31_result": "Failed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": false
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.PrivateVillageNpcFallbackFeetTouchTheGround",
+      "v30_result": "Failed",
+      "v31_result": "Failed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": false
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.PrivateVillageNpcRigsHavePlayableLocomotionControllers",
+      "v30_result": "Failed",
+      "v31_result": "Failed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": false
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.ProceduralDungeonThreeFloorsUseRealTravelLootSavesAndNewRuns",
+      "v30_result": "Failed",
+      "v31_result": "Failed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.ProfiledVillageRoute",
+      "v30_result": "Skipped",
+      "v31_result": "Skipped",
+      "v30_label": "Explicit",
+      "v31_label": "Explicit",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.PublishedRoadAndMillOuterGroundUsesRealSlotsAndColdResume",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.QuestMenuOpensChronicleAndKeepsTheSpurenEntrySeparate",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.QuietStandingShowsReadableArmourWithoutChangingTheWorld",
+      "v30_result": "Failed",
+      "v31_result": "Failed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.RattlerDenUsesBlindCombatAndPersistsTheRoyalBrand",
+      "v30_result": "Failed",
+      "v31_result": "Failed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.RattlerExecutesItsExplicitlyAdmittedWaitPolicyInTheActualRuntime",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.RattlerPrivateAssetBindsBoneAnimationAndBrand",
+      "v30_result": "Failed",
+      "v31_result": "Failed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.RecordedOrbitRendersALunarDiscStarsAndCloudTransit",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.RefutingAReportRestoresIlyansGreetingAfterNativeReload",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.RegionalArsenalModelsAndLiveHandsMatchTheCatalog",
+      "v30_result": "Failed",
+      "v31_result": "Failed",
+      "v30_label": "Error",
+      "v31_label": "Error",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.RegionalSceneryTravelsWithTheRealVillageAndAshRoad",
+      "v30_result": "Failed",
+      "v31_result": "Failed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.RescuedCompanionHasRealModelControlsCombatAndSavedIndividualProgress",
+      "v30_result": "Failed",
+      "v31_result": "Failed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.RescuedHunterMovesHisMouthWhileHisThanksAreHeard",
+      "v30_result": "Failed",
+      "v31_result": "Failed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.ResidentsAreSeenWhereTheCoreHasThemAndHiddenFiguresChangeNothing",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.ResidentsWearFiguresOfThePool",
+      "v30_result": "Skipped",
+      "v31_result": "Skipped",
+      "v30_label": "Ignored",
+      "v31_label": "Ignored",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.RidgeSixteenWoodlandRejectsForgedGenericPauldronAtActualReload",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.RidgeTrailSceneryIsPassiveAndLeavesTheWorldAlone",
+      "v30_result": "Skipped",
+      "v31_result": "Skipped",
+      "v30_label": "Ignored",
+      "v31_label": "Ignored",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.RoadBearReactsToHitsOptically",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.RoadTravelerReportsTheWitnessedDeathOnlyAtAVillageMeeting",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.RoadWitnessStaysOnTheGroundWhileFollowingTheCorePosition",
+      "v30_result": "Skipped",
+      "v31_result": "Skipped",
+      "v30_label": "Ignored",
+      "v31_label": "Ignored",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.SameTickAbilitiesEachShowAnAction",
+      "v30_result": "Failed",
+      "v31_result": "Failed",
+      "v30_label": "Error",
+      "v31_label": "Error",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.SchwarzArmoryBindsReviewedMeshesAndIcons",
+      "v30_result": "Skipped",
+      "v31_result": "Skipped",
+      "v30_label": "Ignored",
+      "v31_label": "Ignored",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.SerachCanBeRevisitedFromTheVillageAndAfterSceneReload",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.SerachLoreTopicsBarksAndMemorySurviveSceneReload",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.SerachQuestCanBeDeclinedAndAcceptedAfterSceneReloadAndDeath",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.ShieldLevelUpFromAnIncomingAttackIsSaved",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.SkillsAndValuesTabsShowLevelsPointsAndExactDamage",
+      "v30_result": "Failed",
+      "v31_result": "Failed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.SkyDisposalRestoresLightingOutsideShader",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.SkyRebindsAfterSameAreaRebuildAndKeepsInteriorLight",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.SnowAshAndBloodcapUseTheSavedSkyAndReducedEffects",
+      "v30_result": "Failed",
+      "v31_result": "Failed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.StandingWeaponChainsMoveTheEquippedHero",
+      "v30_result": "Skipped",
+      "v31_result": "Skipped",
+      "v30_label": "Ignored",
+      "v31_label": "Ignored",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.StealingFromMaraIsTheDecisionAndRemovesTheRationPanel",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.StoreScreenshotsOfTheCryptVillageRoadAndMill",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.StoreScreenshotsOfTheStoreAndTheHiddenCrypt",
+      "v30_result": "Failed",
+      "v31_result": "Failed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.StorySpeechPlaysOnlyAfterAcceptedContactAndStopsOnTravel",
+      "v30_result": "Failed",
+      "v31_result": "Failed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.StrikeReleasesGripAndResumesRunning",
+      "v30_result": "Failed",
+      "v31_result": "Failed",
+      "v30_label": "Error",
+      "v31_label": "Error",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.SubtitlesRemainClearOfAvailableMasteryControls",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.SwordsSoundLikeSwordsAndEveryStepTakeIsThere",
+      "v30_result": "Failed",
+      "v31_result": "Failed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.TargetFacingHoldsWhileRunningDuringTheAction",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.TextureAudit01_Krypta",
+      "v30_result": "Skipped",
+      "v31_result": "Skipped",
+      "v30_label": "Explicit",
+      "v31_label": "Explicit",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.TextureAudit02_Aschenwacht",
+      "v30_result": "Skipped",
+      "v31_result": "Skipped",
+      "v30_label": "Explicit",
+      "v31_label": "Explicit",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.TextureAudit03_Brennerhof",
+      "v30_result": "Skipped",
+      "v31_result": "Skipped",
+      "v30_label": "Explicit",
+      "v31_label": "Explicit",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.TextureAudit04_Aschengrenze",
+      "v30_result": "Skipped",
+      "v31_result": "Skipped",
+      "v30_label": "Explicit",
+      "v31_label": "Explicit",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.TextureAudit05_Aschestrasse",
+      "v30_result": "Skipped",
+      "v31_result": "Skipped",
+      "v30_label": "Explicit",
+      "v31_label": "Explicit",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.TextureAudit06_Muehle",
+      "v30_result": "Skipped",
+      "v31_result": "Skipped",
+      "v30_label": "Explicit",
+      "v31_label": "Explicit",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.TextureAudit07_Speicher",
+      "v30_result": "Skipped",
+      "v31_result": "Skipped",
+      "v30_label": "Explicit",
+      "v31_label": "Explicit",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.TextureAudit08_VerborgeneKrypta",
+      "v30_result": "Skipped",
+      "v31_result": "Skipped",
+      "v30_label": "Explicit",
+      "v31_label": "Explicit",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.TextureAudit09_Rattlernest",
+      "v30_result": "Skipped",
+      "v31_result": "Skipped",
+      "v30_label": "Explicit",
+      "v31_label": "Explicit",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.TextureAudit10_KryptaEbene1",
+      "v30_result": "Skipped",
+      "v31_result": "Skipped",
+      "v30_label": "Explicit",
+      "v31_label": "Explicit",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.TextureAudit11_Wald",
+      "v30_result": "Skipped",
+      "v31_result": "Skipped",
+      "v30_label": "Explicit",
+      "v31_label": "Explicit",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.TextureAudit12_Baerenhoehle",
+      "v30_result": "Skipped",
+      "v31_result": "Skipped",
+      "v30_label": "Explicit",
+      "v31_label": "Explicit",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.TextureAudit13_Aschenzoll",
+      "v30_result": "Skipped",
+      "v31_result": "Skipped",
+      "v30_label": "Explicit",
+      "v31_label": "Explicit",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.TextureAudit14_Waldweg",
+      "v30_result": "Skipped",
+      "v31_result": "Skipped",
+      "v30_label": "Explicit",
+      "v31_label": "Explicit",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.TextureAudit15_Seitenhoehle",
+      "v30_result": "Skipped",
+      "v31_result": "Skipped",
+      "v30_label": "Explicit",
+      "v31_label": "Explicit",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.TheAschbeterTurnsToTheWandererAndFallsToASwingFromBehind",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.TheBrennerhofOpensBesideAschenwachtAndItsVasesBreak",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.ThePerformanceLogWritesALineEverySecond",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.ThreeOrdersBindToTheAnimatedHero",
+      "v30_result": "Skipped",
+      "v31_result": "Skipped",
+      "v30_label": "Ignored",
+      "v31_label": "Ignored",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.TiefscharrerKeepsHisBrandAndDropsAnEquipableGrubenlicht",
+      "v30_result": "Failed",
+      "v31_result": "Failed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.ValuesTabShowsShieldBlockBowAccuracyAndWeaponProfile",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.ValuesTabShowsTheStaffsMagicFocus",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.VillageApproachShowsNativeRoadFeatherWithoutChangingWorldOrSave",
+      "v30_result": "Failed",
+      "v31_result": "Failed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": false
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.VillageArtAndVillagersStandOnTheVisibleGround",
+      "v30_result": "Failed",
+      "v31_result": "Failed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": false
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.VillageEconomyPicturesOnRequest",
+      "v30_result": "Failed",
+      "v31_result": "Failed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.VillageGreetingAskingAndRationsBehaveLikeTheShownObjective",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.VillageHeroArrivalKeepsCoreAndShowsEightPassiveVikingGroups",
+      "v30_result": "Failed",
+      "v31_result": "Failed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": false
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.VillageHomeWallsAndPostsMeetTheRenderedGroundAcrossTheirFootprints",
+      "v30_result": "Skipped",
+      "v31_result": "Skipped",
+      "v30_label": "Ignored",
+      "v31_label": "Ignored",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.VillageHousePicturesOnRequest",
+      "v30_result": "Failed",
+      "v31_result": "Failed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.VillageSkyProjectsCoreTicksWithoutWritingAnyRules",
+      "v30_result": "Failed",
+      "v31_result": "Failed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.VillageTorchesFollowTheSavedDuskOnAMobileLightBudget",
+      "v30_result": "Failed",
+      "v31_result": "Failed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.VillageWorkShowsTheCoresStockAndNeverChangesIt",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.VisibleFallbackMeshHasMeasurableGroundContact",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.WeaponLevelUpFromANonKillingHitIsSaved",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.WoodlandDistantGroundHasNoCullingHoles",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.WoodlandFallbackMaterialsAreSharedAndReleasedWithScenery",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.WoodlandUsesApprovedArtHillsRealTravelAndPersistentCubs",
+      "v30_result": "Failed",
+      "v31_result": "Failed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": false
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.WorkplacesStandOnFreeGround",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.WorkshopModelsAndAschepassMaterialsLoadFromTheShippedProject",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.WorldForgePilotWalksFightsSavesAndRegeneratesItsFourFloorSideCave",
+      "v30_result": "Failed",
+      "v31_result": "Failed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.WorldInteractionBreaksTheTappedVaseAndKeepsTheHud",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.WorldInteractionCollectsASupplyAndFindsTheRoadMarker",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.WorldInteractionMaraWaitsForAnExplicitAnswer",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.WorldInteractionSerachUsesTheCourtRingAndLeavesTheVillagePassageOpen",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.GothicCryptLookbook.StartkryptaLookbook",
+      "v30_result": "Skipped",
+      "v31_result": "Skipped",
+      "v30_label": "Explicit",
+      "v31_label": "Explicit",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.HauntedMansionRouteTests.BothBrickSlotsBindTheAcquiredNormalMap",
+      "v30_result": "Skipped",
+      "v31_result": "Skipped",
+      "v30_label": "Ignored",
+      "v31_label": "Ignored",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.HauntedMansionRouteTests.BrickNormalShaderAffectsLitQuad",
+      "v30_result": "Skipped",
+      "v31_result": "Skipped",
+      "v30_label": "Ignored",
+      "v31_label": "Ignored",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.HauntedMansionRouteTests.MansionVestibuleUsesPurchasedModulesAndOriginalTextures",
+      "v30_result": "Skipped",
+      "v31_result": "Skipped",
+      "v30_label": "Ignored",
+      "v31_label": "Ignored",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.HauntedMansionRouteTests.PlaceMansionCandleOnceAndRestoreItAfterRestart",
+      "v30_result": "Skipped",
+      "v31_result": "Skipped",
+      "v30_label": "Ignored",
+      "v31_label": "Ignored",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.HauntedMansionRouteTests.WalkToTheMansionRestartAtTheEntranceAndReturnToTheVillage",
+      "v30_result": "Skipped",
+      "v31_result": "Skipped",
+      "v30_label": "Ignored",
+      "v31_label": "Ignored",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.HauntedMansionRouteTests.WildwoodMansionGuardUsesThePurchasedFloorAndSurvivesSceneReload",
+      "v30_result": "Skipped",
+      "v31_result": "Skipped",
+      "v30_label": "Ignored",
+      "v31_label": "Ignored",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.HauntedMansionRouteTests.WildwoodNightFarmPersistsDamageCoinsAndPhysicalReentry",
+      "v30_result": "Skipped",
+      "v31_result": "Skipped",
+      "v30_label": "Ignored",
+      "v31_label": "Ignored",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.LearningEvidencePlayModeTests.NativeColdLoadedBearSettlesOriginalActionExactlyOnce",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.LearningEvidencePlayModeTests.NativeObserverOnOffKeepsWorldAndSaveIdentical",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.LearningEvidencePlayModeTests.NativeOneRattlerStrikePreservesBothPhysicalTargets",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.LootAffixRuntimeTests.CanonicalKillProjectsAndPersistsVersionedLoot",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.MobileUiRuntimeTests.CharacterScreenRendersTheActualHeroOnly",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.MobileUiRuntimeTests.CharacterValuesStayInsideTheirPanelOnPhoneAndTablet",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.MobileUiRuntimeTests.HudProjectsTheSharedLayoutWithoutRaycasts",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.MobileUiRuntimeTests.InterruptedPresentationInputReleasesMouseOrbit",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.MobileUiRuntimeTests.InventoryPagingKeepsEveryCollectedReceiptReachable",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.MobileUiRuntimeTests.LateralInputDoesNotFeedCameraFollowBackIntoMovement",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.MobileUiRuntimeTests.MenuButtonsOpenModalMenusThatPauseTheCore",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.MobileUiRuntimeTests.MouseOrbitRequiresAnUnblockedFreshPress",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.MobileUiRuntimeTests.OpenMenuReflowsWhenViewportChanges",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.MobileUiRuntimeTests.PortraitRestoresMixedHeroLayersWhenClosedOrSwitched",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.OldMillArtRuntimeTests.RoadClueLeadsToTheTexturedWaterwheelAndBack",
+      "v30_result": "Skipped",
+      "v31_result": "Skipped",
+      "v30_label": "Ignored",
+      "v31_label": "Ignored",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.OldStoreGateTests.FollowTheThreeCluesAndWalkThroughTheStoreGate",
+      "v30_result": "Skipped",
+      "v31_result": "Skipped",
+      "v30_label": "Ignored",
+      "v31_label": "Ignored",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.PassiveArtVisualsTests.DisabledMeshKeepsFallbackVisible",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.PassiveArtVisualsTests.ForeignPipelineMaterialIsAdaptedWithoutTouchingTheSourceMaterial",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.PassiveArtVisualsTests.GroundedBindKeepsArtAtWorldScaleOnTheGround",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.PassiveArtVisualsTests.GroundedBindRejectsNonPassivePrefabsLikeTheNormalBind",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.PassiveArtVisualsTests.MissingAssetKeepsPrimitiveFallbackVisible",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.PassiveArtVisualsTests.MissingMeshKeepsFallbackVisible(False)",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.PassiveArtVisualsTests.MissingMeshKeepsFallbackVisible(True)",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.PassiveArtVisualsTests.PassiveMeshReplacesPrimitiveRendererWithoutChangingHostTransform",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.PassiveArtVisualsTests.PrefabWithColliderIsRejectedBeforeInstantiation",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.ResourceLandPlayTests.DestroyingTheRuntimeDuringEntryUnloadsOnlyItsWildwoodScene",
+      "v30_result": "Skipped",
+      "v31_result": "Skipped",
+      "v30_label": "Ignored",
+      "v31_label": "Ignored",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.ResourceLandPlayTests.ExistingVillageLoadsWildwoodMovesHeroAndReturns",
+      "v30_result": "Skipped",
+      "v31_result": "Skipped",
+      "v30_label": "Ignored",
+      "v31_label": "Ignored",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.ResourceLandPlayTests.WildwoodFixedTicksReplayAndRejectTheBoundary",
+      "v30_result": "Skipped",
+      "v31_result": "Skipped",
+      "v30_label": "Ignored",
+      "v31_label": "Ignored",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.SupplyDisputeArrivalTests.ExistingWorldShowsMissingRationsWithoutSecondGameplayOwner",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.TextureAuditDetectorTests.AtlasIslandsOnADarkGroundKeepTheirDetail",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.TextureAuditDetectorTests.BrokenGpuIndicesAreSkippedNotFollowed",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.TextureAuditDetectorTests.BuiltInPrimitivesArePlaceholdersUnlessFlat",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.TextureAuditDetectorTests.CollapsedSubmeshUvsDoNotBorrowDensityFromOtherSlots",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.TextureAuditDetectorTests.ColumnsAreJudgedByTheirFacetSteps",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.TextureAuditDetectorTests.CurvedShapesNeedEnoughTriangles",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.TextureAuditDetectorTests.CutOutSilhouettesAreStructure",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.TextureAuditDetectorTests.DetailedTextureKeepsItsFullResolution",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.TextureAuditDetectorTests.ExitsOutOfReachAreReported",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.TextureAuditDetectorTests.FlatAndQuietTexturesAreStructureless",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.TextureAuditDetectorTests.FlatAuthoredWallsPassButBareBlocksFail",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.TextureAuditDetectorTests.FourTimesUpscaledTextureReadsAsItsTrueSize",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.TextureAuditDetectorTests.GpuReadbackKeepsSrgbValuesOfNonReadableTextures",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.TextureAuditDetectorTests.MainRouteCrossesOpenGroundInAStraightLine",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.TextureAuditDetectorTests.MainRouteFloorNeedsATiledDetailedTexture",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.TextureAuditDetectorTests.MainRouteRunsFromTheArrivalToThePlacesThatMatter",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.TextureAuditDetectorTests.MeasuredZeroDensityIsStretchedNotUnknown",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.TextureAuditDetectorTests.NonReadableMeshesAreReadFromTheGpu",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.TextureAuditDetectorTests.NormalMapStrengthAndKeywordDecideItsRelief",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.TextureAuditDetectorTests.OddSizedSmoothTexturesAreMeasuredNotWaivedThrough",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.TextureAuditDetectorTests.OnlyActiveDetailWithRealStructureOffsetsStretching",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.TextureAuditDetectorTests.PassageGlowIsASignalButItsArchIsArchitecture",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.TextureAuditDetectorTests.PropertyBlockTintCounts",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.TextureAuditDetectorTests.ReducedReadbackDoesNotInflateTheDetail",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.TextureAuditDetectorTests.ReliefInTheNormalMapCountsAsStructure",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.TextureAuditDetectorTests.RepeatedPiecesShareOneReportRow",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.TextureAuditDetectorTests.RingAroundTheFieldIsFarDespiteItsBoundingBox",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.TextureAuditDetectorTests.RouteShortcutsTestEveryCrossedCell",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.TextureAuditDetectorTests.SharpNormalMapDoesNotHideBlurredColour",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.TextureAuditDetectorTests.SmallVegetationStaysOutButGroundWallsAndTreesStayIn",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.TextureAuditDetectorTests.TexelDensityComesFromUvsAndTiling",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.TextureAuditDetectorTests.TextureSmallerThanItsTierFails",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.TextureAuditDetectorTests.TierFollowsTheOwnersRule",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.TextureAuditDetectorTests.TransparentSurfacesCountOnlyWithATexture",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.TextureAuditDetectorTests.UnreadableAuthoredGeometryHasAnExplicitVerdict",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.TextureAuditDetectorTests.UpscaledTextureIsWashedOut",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.WildwoodPilgerpfadPlayTests.PilgerpfadIsPassivePavingAndOnlyAppearsWithPrivateArt",
+      "v30_result": "Skipped",
+      "v31_result": "Skipped",
+      "v30_label": "Ignored",
+      "v31_label": "Ignored",
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.WorldSurfacePresentationTests.ActorsUiAndSignalsDoNotReceiveSceneryMaterials(\"Wanderer\")",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.WorldSurfacePresentationTests.ActorsUiAndSignalsDoNotReceiveSceneryMaterials(\"ARE_NPC_0\")",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.WorldSurfacePresentationTests.ActorsUiAndSignalsDoNotReceiveSceneryMaterials(\"ARE_World_Passage\")",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.WorldSurfacePresentationTests.ActorsUiAndSignalsDoNotReceiveSceneryMaterials(\"ARE_Return_Passage\")",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.WorldSurfacePresentationTests.ActorsUiAndSignalsDoNotReceiveSceneryMaterials(\"HiddenCrypt_FallWarning\")",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.WorldSurfacePresentationTests.ActorsUiAndSignalsDoNotReceiveSceneryMaterials(\"OldStore_Door_Seal\")",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.WorldSurfacePresentationTests.ActorsUiAndSignalsDoNotReceiveSceneryMaterials(\"Ground\")",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.WorldSurfacePresentationTests.ActorsUiAndSignalsDoNotReceiveSceneryMaterials(\"OldMill_Patient_0\")",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.WorldSurfacePresentationTests.ActorsUiAndSignalsDoNotReceiveSceneryMaterials(\"OldMill_Torn_Bandage\")",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.WorldSurfacePresentationTests.ActorsUiAndSignalsDoNotReceiveSceneryMaterials(null)",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.WorldSurfacePresentationTests.ExistingSceneryHasExplicitSurfaceIdentity(\"AshRoad_Ground\",\"OutdoorGround\")",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.WorldSurfacePresentationTests.ExistingSceneryHasExplicitSurfaceIdentity(\"OldMill_Ground\",\"OutdoorGround\")",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.WorldSurfacePresentationTests.ExistingSceneryHasExplicitSurfaceIdentity(\"HiddenCrypt_Ground\",\"CryptSubfloor\")",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.WorldSurfacePresentationTests.ExistingSceneryHasExplicitSurfaceIdentity(\"OldMill_Wheel\",\"MillWood\")",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.WorldSurfacePresentationTests.ExistingSceneryHasExplicitSurfaceIdentity(\"OldMill_Bed_0\",\"BedWood\")",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.WorldSurfacePresentationTests.ExistingSceneryHasExplicitSurfaceIdentity(\"Grass verge\",\"GrassVerge\")",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.WorldSurfacePresentationTests.ExistingSceneryHasExplicitSurfaceIdentity(\"Mill wooden board\",\"MillBoard\")",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.WorldSurfacePresentationTests.ExistingSceneryHasExplicitSurfaceIdentity(\"Mill shallow puddle\",\"MillWater\")",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.WorldSurfacePresentationTests.ExistingSceneryHasExplicitSurfaceIdentity(\"Ember_Rift_Basalt_-7_7\",\"BasaltStructure\")",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.WorldSurfacePresentationTests.RiftBasaltKeepsAuthoredSurfacesOrUsesTexturedPublicSlate(\"Ember_Rift_Ground\",\"BasaltGround\",5.4f)",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.WorldSurfacePresentationTests.RiftBasaltKeepsAuthoredSurfacesOrUsesTexturedPublicSlate(\"Ember_Rift_Causeway\",\"BasaltRoad\",1.65f)",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.WorldSurfacePresentationTests.RiftBasaltKeepsAuthoredSurfacesOrUsesTexturedPublicSlate(\"Ember_Rift_Basalt_7_7\",\"BasaltStructure\",2.8f)",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AshenCrypt.MemoryForge.Tests.RememberingVillageTests.ActualExampleRemembersHelpRestoresSaveAndRejectsOccludedWitness",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AshenCrypt.MemoryForge.Tests.RememberingVillageTests.RenderingCannotAdvanceCanonicalSampleTicks",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    },
+    {
+      "fullname": "AshenCrypt.MemoryForge.Tests.RememberingVillageTests.SightLineMaterialTracksActualClearAndOccludedSight",
+      "v30_result": "Passed",
+      "v31_result": "Passed",
+      "v30_label": null,
+      "v31_label": null,
+      "failure_messages_equal": true,
+      "skip_reasons_equal": true,
+      "failure_stack_text_equal": true
+    }
+  ],
+  "existing_verdict_or_label_changes": [],
+  "existing_failure_message_changes": [],
+  "existing_skip_reason_changes": [],
+  "new_cases": [
+    {
+      "name": "SerachEmberPlacesSitOnTheirCourtArt",
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.SerachEmberPlacesSitOnTheirCourtArt",
+      "classname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests",
+      "methodname": "SerachEmberPlacesSitOnTheirCourtArt",
+      "result": "Skipped",
+      "label": "Ignored",
+      "runstate": "Runnable",
+      "duration": "0.450949",
+      "asserts": "0",
+      "failure_messages": [],
+      "skip_reasons": [
+        "Requires the private Aschenwacht court art with the Glockenwacht and the Totenhain beds"
+      ]
+    },
+    {
+      "name": "SerachEmbersAreWalkedReportedAndReturnedAcrossReload",
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.SerachEmbersAreWalkedReportedAndReturnedAcrossReload",
+      "classname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests",
+      "methodname": "SerachEmbersAreWalkedReportedAndReturnedAcrossReload",
+      "result": "Passed",
+      "runstate": "Runnable",
+      "duration": "2.554620",
+      "asserts": "0",
+      "failure_messages": [],
+      "skip_reasons": []
+    }
+  ],
+  "new_case_counts": {
+    "passed": 1,
+    "failed": 0,
+    "skipped": 1
+  },
+  "removed_cases": [],
+  "failure_stack_changes": [
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.EveryOwnedWeaponBindsAndInventoryChangesTheActualHandModel",
+      "stack_index": 0,
+      "v30_decoded_xml_stack_text_sha256": "757c315607702711ce881dff59ced5b6cfe36a06d8038c8a8fc25d307f8d6e3b",
+      "v31_decoded_xml_stack_text_sha256": "ea384a7c8ae2889f4745c817380b539d25a9134d7e89105e53a363919a6962cd",
+      "changed_compiler_generated_state_machine_suffixes": [
+        {
+          "previous": 449,
+          "current": 460,
+          "delta": 11
+        }
+      ],
+      "all_other_characters_equal": true,
+      "source_line_references_equal": true,
+      "il_offsets_equal": true,
+      "original_stack_text_modified": false
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.PalisadeHidesFlatWorldEdgeAndCoreStillOwnsTravelCollision",
+      "stack_index": 0,
+      "v30_decoded_xml_stack_text_sha256": "bb939a5afc09d612e12f49f9dd486c828a13ed5ba56337919ce624b5e0e05b3e",
+      "v31_decoded_xml_stack_text_sha256": "a971b596ddb98abad9928826dd96ceedca8f56b0777f6813f01c92ec142f3809",
+      "changed_compiler_generated_state_machine_suffixes": [
+        {
+          "previous": 381,
+          "current": 392,
+          "delta": 11
+        }
+      ],
+      "all_other_characters_equal": true,
+      "source_line_references_equal": true,
+      "il_offsets_equal": true,
+      "original_stack_text_modified": false
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.PrivateVillageActorsAllContainSkinnedBodies",
+      "stack_index": 0,
+      "v30_decoded_xml_stack_text_sha256": "7d630c612052e30ac298656e075c1c2c1cff2df7b444702a404e91522b3570f0",
+      "v31_decoded_xml_stack_text_sha256": "59e9e9883a81433aa63f5d7059b5d885120e5ff8ff568e69cc76f2e3a2e0da25",
+      "changed_compiler_generated_state_machine_suffixes": [
+        {
+          "previous": 363,
+          "current": 374,
+          "delta": 11
+        }
+      ],
+      "all_other_characters_equal": true,
+      "source_line_references_equal": true,
+      "il_offsets_equal": true,
+      "original_stack_text_modified": false
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.PrivateVillageNpcFallbackFeetTouchTheGround",
+      "stack_index": 0,
+      "v30_decoded_xml_stack_text_sha256": "2c23e970de8f571f729cf8ddb875dc323d39167be37fc15d4daf100fb024b508",
+      "v31_decoded_xml_stack_text_sha256": "eeb1fc20e1ec3a35220651bdc2ba7f56dd089c750be854abcbe520931742c1da",
+      "changed_compiler_generated_state_machine_suffixes": [
+        {
+          "previous": 364,
+          "current": 375,
+          "delta": 11
+        }
+      ],
+      "all_other_characters_equal": true,
+      "source_line_references_equal": true,
+      "il_offsets_equal": true,
+      "original_stack_text_modified": false
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.PrivateVillageNpcRigsHavePlayableLocomotionControllers",
+      "stack_index": 0,
+      "v30_decoded_xml_stack_text_sha256": "4ec7b4d93b19e8ba660a3b3905283457f5f43e8d5a8a1c60b0673b8558b9501c",
+      "v31_decoded_xml_stack_text_sha256": "24a070ecffdc14446861fc0ea616d6776d344df0c2b049c095fa2135491858d7",
+      "changed_compiler_generated_state_machine_suffixes": [
+        {
+          "previous": 362,
+          "current": 373,
+          "delta": 11
+        }
+      ],
+      "all_other_characters_equal": true,
+      "source_line_references_equal": true,
+      "il_offsets_equal": true,
+      "original_stack_text_modified": false
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.VillageApproachShowsNativeRoadFeatherWithoutChangingWorldOrSave",
+      "stack_index": 0,
+      "v30_decoded_xml_stack_text_sha256": "3c03f7dfc11825e0c654b5d1621be8160cf57da4261cdfe092d21830458831c3",
+      "v31_decoded_xml_stack_text_sha256": "91157d3b9d81329e8dde2cb3e9c338dd6f9496226eaab849f2890efd445e30b9",
+      "changed_compiler_generated_state_machine_suffixes": [
+        {
+          "previous": 332,
+          "current": 343,
+          "delta": 11
+        }
+      ],
+      "all_other_characters_equal": true,
+      "source_line_references_equal": true,
+      "il_offsets_equal": true,
+      "original_stack_text_modified": false
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.VillageArtAndVillagersStandOnTheVisibleGround",
+      "stack_index": 0,
+      "v30_decoded_xml_stack_text_sha256": "0ae128c3c52f17ff6e5d61b0038d044fc80a0dc08ed31a205aeb978dd015fb38",
+      "v31_decoded_xml_stack_text_sha256": "9b12152ceba297d280ada75d0b754c8b597d4cc00ec668e8fb21f0d81b74d7c3",
+      "changed_compiler_generated_state_machine_suffixes": [
+        {
+          "previous": 365,
+          "current": 376,
+          "delta": 11
+        }
+      ],
+      "all_other_characters_equal": true,
+      "source_line_references_equal": true,
+      "il_offsets_equal": true,
+      "original_stack_text_modified": false
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.VillageHeroArrivalKeepsCoreAndShowsEightPassiveVikingGroups",
+      "stack_index": 0,
+      "v30_decoded_xml_stack_text_sha256": "2e0fef18a3d77b1cf555862b33155346b7884d17be6aca8eec58d35e80d1758d",
+      "v31_decoded_xml_stack_text_sha256": "747271c3e6f21a40f6f0dc864c708017f83112326b324cf8ef652a6d06cb5ccd",
+      "changed_compiler_generated_state_machine_suffixes": [
+        {
+          "previous": 372,
+          "current": 383,
+          "delta": 11
+        }
+      ],
+      "all_other_characters_equal": true,
+      "source_line_references_equal": true,
+      "il_offsets_equal": true,
+      "original_stack_text_modified": false
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.WoodlandUsesApprovedArtHillsRealTravelAndPersistentCubs",
+      "stack_index": 0,
+      "v30_decoded_xml_stack_text_sha256": "d2644b3704fc213659c164e754b68ba70b50a269419267ea743e4a7f2eac7cff",
+      "v31_decoded_xml_stack_text_sha256": "e8d8c57d611bba2901b1cf0b843caaafea7fd5cc67f30962a3be9c5b82b298db",
+      "changed_compiler_generated_state_machine_suffixes": [
+        {
+          "previous": 448,
+          "current": 459,
+          "delta": 11
+        }
+      ],
+      "all_other_characters_equal": true,
+      "source_line_references_equal": true,
+      "il_offsets_equal": true,
+      "original_stack_text_modified": false
+    }
+  ],
+  "failure_stack_change_count": 9,
+  "stack_comparison_method": "Compare exact literal segments around d__decimal tokens. Each changed token increases by exactly 11; all other characters, source line references and IL offsets are equal. No original XML or stack text is normalized or rewritten.",
+  "comparison_scope": "Verdicts, labels, failure messages, skip reasons and failure stack text for shared cases. Timing and generated run identifiers are not compared.",
+  "targeted15_verdicts_in_full_suite": [
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.HistoricalAppendedKnightPauldronSurvivesActualSeedAndLayoutChange",
+      "result": "Passed",
+      "label": null
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.HistoricalLegacyWoodlandDeathAndRestartPreserveBothAxes",
+      "result": "Passed",
+      "label": null
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.HistoricalMainWoodlandDeathAndRestartPreserveBothAxes",
+      "result": "Passed",
+      "label": null
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.HistoricalPrWoodlandDeathAndRestartPreserveBothAxes",
+      "result": "Passed",
+      "label": null
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.LegacySixteenWoodlandRejectsForgedGenericPauldronAtActualReload",
+      "result": "Passed",
+      "label": null
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.NewCombinedWoodlandPendingPauldronUsesSixAndReloads",
+      "result": "Passed",
+      "label": null
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.NewCombinedWoodlandRunUsesFiveAcrossReloadAndActualReentry",
+      "result": "Passed",
+      "label": null
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.OriginalLegacyWoodlandOneSurvivesActualSceneReload",
+      "result": "Passed",
+      "label": null
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.OriginalLegacyWoodlandTwoKeepsItsPendingFieldPauldron",
+      "result": "Passed",
+      "label": null
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.OriginalMainWoodlandFourKeepsItsPendingFieldPauldron",
+      "result": "Passed",
+      "label": null
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.OriginalMainWoodlandThreeSurvivesActualSceneReload",
+      "result": "Passed",
+      "label": null
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.OriginalPrWoodlandFourKeepsItsPendingFieldPauldron",
+      "result": "Passed",
+      "label": null
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.OriginalPrWoodlandThreeSurvivesActualSceneReload",
+      "result": "Passed",
+      "label": null
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.OriginalPrWoodlandWithEightDeadSurvivesActualSceneReload",
+      "result": "Passed",
+      "label": null
+    },
+    {
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.RidgeSixteenWoodlandRejectsForgedGenericPauldronAtActualReload",
+      "result": "Passed",
+      "label": null
+    }
+  ],
+  "full_suite_passed": false,
+  "truth_boundary": "All 369 prior verdicts, labels, failure messages and skip reasons remain unchanged. Two actual new Serach cases add one Passed and one Skipped/Ignored result. Nine raw stack-text fields differ solely in compiler-generated state-machine suffixes; their exact original hashes are retained."
+}

@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "derived_public_view": true,
+  "final_manifest_frozen": false,
+  "git_base": "88692b9030ddd7b24546a3b61f30cddaab783a7a",
+  "input_candidate_tree": "326a26e6be44f209160f4fc97a9c572708d34ab4",
+  "purpose": "Own SHA256 values of actual integrated-main result views, including the completed V31 full suite and the direct V30-to-V31 comparison.",
+  "previous_index": {
+    "path": "docs/evidence/woodland-density-20261207/public-results/main-886-result-index-v2.json",
+    "sha256": "1c1252724d347bcc72fe71f717a7c13510a9a98d945f54c46024c37d89c4d07a"
+  },
+  "views": [
+    {
+      "path": "docs/evidence/woodland-density-20261207/public-results/core-main-886.json",
+      "bytes": 2810,
+      "sha256": "b841ba2b824b41f0d763060e98c18e64c4b2aa8d4641730df4218df47e740ba7"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/public-results/native-v31-targeted-green.json",
+      "bytes": 13023,
+      "sha256": "e4e97851ca282064382649a2e2df800290ef1783be6d57f96772d8e25e0fb700"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/public-results/native-v31-full-regression.json",
+      "bytes": 205168,
+      "sha256": "ebde1524e7d1afb591b2781ed51f206be9be7d5a469a6fa9447803479e757ed3"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/public-results/native-v30-to-v31-comparison.json",
+      "bytes": 143476,
+      "sha256": "c50655f63f87b80c5bbf71c641683888852aaac92aa4641cc5ef59fff6a0649c"
+    }
+  ],
+  "historical_fix_phase_index_path": "docs/evidence/woodland-density-20261207/public-results/result-index.json",
+  "native_v31_targeted_results_included": true,
+  "native_v31_full_suite_results_included": true,
+  "full_suite_passed": false,
+  "truth_boundary": "The completed Core and targeted checks pass. The actual full native suite retains 61 failures and 62 skips. This index is evidence, not final task or gate approval."
+}

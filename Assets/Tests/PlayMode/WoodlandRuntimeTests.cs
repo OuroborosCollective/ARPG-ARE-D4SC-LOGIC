@@ -70,7 +70,10 @@ namespace AreArpg.PlayMode.Tests
         {
             InstallWoodlandFixture();
             yield return null;
-            Assert.That(WoodlandProjectionToken(Game.Progression.Woodland), Does.StartWith("3;"));
+            Assert.That(WoodlandProjectionToken(Game.Progression.Woodland), Does.StartWith("5;"));
+            Assert.AreEqual(WoodlandLayout.RidgeTrailRevision, Game.Progression.Woodland.LayoutRevision);
+            Assert.IsTrue(Game.Progression.Woodland.Expanded);
+            Assert.AreEqual(24, Game.Progression.Woodland.Monsters.Length);
             yield return CheckWoodlandColdProjection(24);
         }
 
