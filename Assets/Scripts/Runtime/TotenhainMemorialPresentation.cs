@@ -38,6 +38,13 @@ namespace AreArpg.UnityClient
             MemorialShape(PrimitiveType.Sphere, "Gedenkgrab_Blume_Bluete", new Vector3(fx, .38f, fz), new Vector3(.14f, .09f, .14f), MemorialPetal);
         }
 
+        /// <summary>The ground around stone and flower that the Totenhain's stand-in blocks leave free.</summary>
+        private static bool MemorialFootprint(long x, long z)
+        {
+            long dx = x - TotenhainMemorial.StoneXmm, dz = z - TotenhainMemorial.StoneZmm;
+            return dx * dx + dz * dz <= 1250L * 1250L;
+        }
+
         private Transform MemorialShape(PrimitiveType primitive, string label, Vector3 local, Vector3 size, Color color)
         {
             var shape = Shape(primitive, label, Vector3.zero, size, color);

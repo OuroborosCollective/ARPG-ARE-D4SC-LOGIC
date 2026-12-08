@@ -960,6 +960,9 @@ namespace AreArpg.UnityClient
             _chapterScenery.Add(graves.transform);
         }
 
+        // The memorial's stand-in stone and flower stay visible: no fallback block is laid over their ground.
+        private static bool TotenhainFallbackBlocked(long x, long z) => !CourtLayout.CanStand(x, z) && !MemorialFootprint(x, z);
+
         private static Mesh TotenhainFallbackMesh()
         {
             const long Step = 500L, West = -125000L, East = -42500L;
@@ -968,9 +971,9 @@ namespace AreArpg.UnityClient
             for (long z = -45000L; z < 45000L; z += Step)
                 for (long x = West; x < East; x += Step)
                 {
-                    if (CourtLayout.CanStand(x + Step / 2, z + Step / 2)) continue;
+                    if (!TotenhainFallbackBlocked(x + Step / 2, z + Step / 2)) continue;
                     long end = x; // one block per blocked run along the row
-                    while (end + Step < East && !CourtLayout.CanStand(end + Step + Step / 2, z + Step / 2)) end += Step;
+                    while (end + Step < East && TotenhainFallbackBlocked(end + Step + Step / 2, z + Step / 2)) end += Step;
                     AddFallbackBlock(vertices, triangles, x * .001f, (end + Step) * .001f, z * .001f, (z + Step) * .001f, .6f);
                     x = end;
                 }

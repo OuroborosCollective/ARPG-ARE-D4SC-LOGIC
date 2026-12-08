@@ -181,8 +181,10 @@ namespace AreArpg.PlayMode.Tests
             CallWorldInteraction("AdvanceCrypt");
             yield return null; yield return null;
             Assert.IsTrue(Game.InCourt);
+            if (Resources.Load<GameObject>("ARE/Visuals/" + ArenaRuntime.MemorialArtKey) == null)
+                Assert.Ignore("Requires the private memorial art (ARE ARPG/Art/Build Gedenkgrab)");
             var art = Find("Art_" + ArenaRuntime.MemorialArtKey);
-            if (art == null) Assert.Ignore("Requires the private memorial art (ARE ARPG/Art/Build Gedenkgrab)");
+            Assert.IsNotNull(art, "The installed memorial art must bind; a rejected prefab is a failure, not a skip");
             AssertMemorialStands();
             var stone = art.transform.Find("Grabmal_Bruch");
             var flower = art.transform.Find("Weisse_Blume");
