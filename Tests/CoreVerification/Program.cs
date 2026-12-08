@@ -67,6 +67,7 @@ internal static class Program
             CourtTests.Run(Require);
             SerachEmberTests.Run(Require);
             SerachTradeTests.Run(Require);
+            SettlementRulesTests.Run(Require);
             TotenhainMemorialTests.Run(Require);
             SerachCourtReturnTests.Run(Require);
             CourtCompanionTests.Run(Require);
