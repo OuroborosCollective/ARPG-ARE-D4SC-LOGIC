@@ -19,14 +19,19 @@ Paket A legt fest, **wem** Siedlungen, Personen, Gebäude und Waren gehören, un
 
 Noch nicht festgelegt und deshalb Parameter: HP₀, P₀, G₀, der Überbelegungs-Spielraum und die Ausbaukosten. Ungültige Eingaben werfen eine Ausnahme statt still geklemmt zu werden.
 
-Einen New-Game+-Zähler gibt es im Code noch nicht. Bis es ihn gibt, ist k = 0. Laut Owner gehen Gebäude und Stufen ins New Game+ über. Die vollständige Übernahmematrix aus §15 bleibt offen.
+Einen New-Game+-Zähler gibt es im Code noch nicht. Bis es ihn gibt, ist k = 0.
+
+Abgeleitet, nicht ausdrücklich entschieden: Die Antwort „12 Stufen je Durchlauf, jedes New Game+ immer 12 weitere“ setzt voraus, dass Gebäude und Stufen ins New Game+ übergehen. Ebenso offen ist die Lesart der Obergrenze. Der Code liest sie kumulativ und je Gebäude, ein Gebäude kann in NG+1 also von 0 bis 24 aufholen. Beides bestätigt der Owner vor der NG+-Integration. Die vollständige Übernahmematrix aus §15 bleibt offen.
 
 ## Zuständigkeiten (Plan)
 
 Keine Parallelstruktur. Die bestehenden Owner werden erweitert. Die Pfade unten beziehen sich auf main `99ddda75`.
 
 - **Siedlung:** `VillageEconomyState` (VillageEconomyState.cs) ist heute die einzige Gemeinde, nämlich Aschengrenze. Sie wird die erste Instanz eines Siedlungsvertrags mit eigener ID. Fjorddorf und Schieferstadt bekommen eigene Instanzen mit eigenem Commons, eigenen Quellen und eigenem Wohnraum. Die Bilanz „Start + gemacht + erhalten − verbraucht − ausgegeben“ bleibt pro Siedlung bestehen.
-- **Personen:** `VillageResidentState` bekommt einen Skill-Schnappschuss und einen Lebenszustand (lebend oder offener Tod mit Ereignis-ID, Tick, Ort und Ursache). Die stabile Personen-ID kommt aus dem bestehenden AC17-Archiv (`resident.*`). Ein Umzug erzeugt keine neue Person. Story-NPCs, Gefährten (Orsels Erholung) und Serach bleiben eigene Verträge (§10.3).
+- **Personen:** `VillageResidentState` bekommt einen Skill-Schnappschuss und einen Lebenszustand (lebend oder offener Tod mit Ereignis-ID, Tick, Ort und Ursache). Story-NPCs, Gefährten (Orsels Erholung) und Serach bleiben eigene Verträge (§10.3).
+  - **ID:** Die ID ist heute `"resident.village." + Ordinal` (VillageEconomyState.cs:46). Das ist eine Position in der Bevölkerung von Aschengrenze; sie kollidiert bei einer zweiten Siedlung und ändert sich bei einem Umzug, beides gegen §10.2.
+  - **Neues Schema:** Neue Personen bekommen eine stabile, siedlungsunabhängige ID, vergeben aus einem gespeicherten Zähler. Der Wohnort ist ein eigenes Feld; ein Umzug ändert ihn, nicht die ID.
+  - **Migration:** Bestehende Archiv-Schlüssel `resident.village.N` werden genau einmal auf das neue Schema abgebildet. Ihr AC17-Gedächtnis bleibt erhalten.
 - **Gebäude:** `VillageBuildingSites` bekommt pro Gebäude eine Ausbaustufe u, aktuelle HP und Wachzuweisungen. Die Werte rechnet `SettlementRules`.
 - **Bevölkerung:** `Population = 3 + MainQuestsCompleted` (VillageServices.cs) bleibt für die Story-Bewohner gültig. Zugezogene zählen zusätzlich und sind durch Betten und den Spielraum begrenzt.
 - **Waren:** Rationen für Zuzug und Wiederbelebung kommen aus dem Commons der Siedlung, nicht aus dem Vorrat des Spielers.
@@ -35,9 +40,14 @@ Keine Parallelstruktur. Die bestehenden Owner werden erweitert. Die Pfade unten 
 
 - **Wirtschaft:** Der Leser akzeptiert heute nur Revision 1 oder die aktuelle Revision 2. Revision 3 fügt Lebenszustand, Skills und Siedlungs-ID hinzu. Die Leser für 1 und 2 bleiben für immer erhalten.
 - **Träge Hebung:** Der Schreiber schreibt Revision 3 erst, wenn ein Zustand sie braucht, zum Beispiel ein Toter, ein Skill über 0 oder eine zweite Siedlung. Alte Stände bleiben bis dahin bytegleich und behalten ihren Welt-Hash.
-- **Häuser:** Das Token `houses` (heute exakt 2 + 3 Teile) bekommt eine Version 2 mit Stufe, HP und Wachen pro Gebäude, nach derselben trägen Hebung.
-- **Prüfung beim Laden:** Neue Prüfungen kommen in die `Restore…`-Kette in `SaveSections.cs`, nach Houses und Economy. Geprüft wird, dass ein offener Tod genau einmal bezahlt wird, Wiederbelebung und Zuzug keine Personen oder Rationen verdoppeln und Stufen die Obergrenze einhalten.
-- **Welt-Hash:** Neue Felder gehen nur ein, wenn sie vorhanden sind (Tag + Hash, wie bei `MixEconomy` und `MixHouses`).
+- **Häuser:** Das Token `houses` (heute exakt 2 + 3 Teile) bekommt eine Version 2, nach derselben trägen Hebung. Pro Gebäude enthält sie Stufe, HP, Wachen und den Produktionsrest (0–19) je erzeugter Ware. Ohne gespeicherten Rest würde Laden ihn löschen, das verbietet §6.3.
+- **Prüfung beim Laden:** Neue Prüfungen kommen in die `Restore…`-Kette in `SaveSections.cs`, nach Houses und Economy. Geprüft wird:
+  - Ein offener Tod wird genau einmal bezahlt.
+  - Wiederbelebung und Zuzug verdoppeln weder Personen noch Rationen.
+  - Stufen halten die Obergrenze ein.
+  - Jeder Produktionsrest liegt in 0 ≤ r < 20.
+  - Personen-IDs sind eindeutig.
+- **Welt-Hash:** Neue Felder gehen nur ein, wenn sie vorhanden sind (Tag + Hash, wie bei `MixEconomy` und `MixHouses`), die Produktionsreste eingeschlossen.
 - **Bestehende Lücke:** Laut statischer Lesung mischt `ComputeWorldHash` die Sections `village`, `regions`, `crafting`, `companion` und `resource-land.v1` nicht. Das wird in Paket A geprüft und entweder begründet oder geschlossen.
 
 ## Konflikte mit bestehendem Code
@@ -46,6 +56,12 @@ Keine Parallelstruktur. Die bestehenden Owner werden erweitert. Die Pfade unten 
 - **Zwei Kampfschleifen:** `WildwoodFightState` ist eine eigene Kampfschleife. Paket F braucht einen gemeinsamen Treffervertrag.
 - **Beute:** Wächter-Beute im Wildwald geht in die Rationen des Spielers. Für den Zuzugspreis zählt nur das Commons der Siedlung.
 - **Hof:** Im Hof ist `IsVillage` false. Eine Gemeinde in Aschenwacht braucht ein eigenes Gating.
+
+## Prüfpunkte für Paket E (Tod, Wiederbelebung, Zuzug)
+
+- **Bett:** Behält ein offener Tod sein Bett? Wenn nicht, darf eine Wiederbelebung die harte Wohnraumgrenze trotzdem nicht umgehen. Die Wiederbelebung prüft dann dieselbe Grenze wie ein Zuzug.
+- **Missbrauch:** Die kostenlose Wiederbelebung bei Level 0 braucht vor der Umsetzung Regeln für Berechtigung, Ort und Zeit, gegen Teleport, Opfer-Spam und doppelte Güter oder XP (§10.1).
+- **Schnappschuss:** Der abrechenbare Skill kommt aus dem Todes-Schnappschuss, nie aus späterer Ausrüstung oder einem Berufswechsel.
 
 ## Pakete
 

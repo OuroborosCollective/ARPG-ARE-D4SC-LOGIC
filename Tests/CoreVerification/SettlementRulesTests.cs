@@ -34,6 +34,13 @@ internal static class SettlementRulesTests
         }
         check(SettlementRules.ProductionStepBp == 500 && SettlementRules.ConstructionHpPerLevel == 335 &&
             SettlementRules.LevelsPerGuardSlot == 3, "settlement-fixed-r08-constants");
+        // The §6.3 table as fixed numbers, not the formula mirrored.
+        int[] tableLevels = { 3, 6, 9, 12, 20, 30, 50 }, tableHp = { 1005, 2010, 3015, 4020, 6700, 10050, 16750 };
+        for (int i = 0; i < tableLevels.Length; i++)
+            check(SettlementRules.ConstructionHp(0, tableLevels[i]) == tableHp[i], "settlement-hp-table-" + tableLevels[i]);
+        // Produce pays 5 % through (20+u)/20; the basis points must say the same, or the two drift apart unnoticed.
+        check(SettlementRules.ProductionStepBp * SettlementRules.RemainderDenominator == SettlementRules.BaseProductionBp,
+            "settlement-remainder-and-basis-points-agree");
     }
 
     /// <summary>
@@ -115,8 +122,17 @@ internal static class SettlementRulesTests
             "settlement-refuses-impossible-playthroughs");
         check(Throws(() => SettlementRules.RevivalRations(new[] { 3, -1 })) && Throws(() => SettlementRules.RevivalRations(null)),
             "settlement-refuses-broken-skill-snapshots");
-        check(Throws(() => SettlementRules.CanTakeNewcomer(-1, 4, 0)) && Throws(() => SettlementRules.CanTakeNewcomer(1, 4, -1)),
-            "settlement-refuses-negative-housing");
+        check(Throws(() => SettlementRules.CanTakeNewcomer(-1, 4, 0)) && Throws(() => SettlementRules.CanTakeNewcomer(1, 4, -1)) &&
+            Throws(() => SettlementRules.CanTakeNewcomer(1, -4, 0)) && Throws(() => SettlementRules.IsOvercrowded(-1, 4)) &&
+            Throws(() => SettlementRules.IsOvercrowded(1, -4)), "settlement-refuses-negative-housing");
+        check(Throws(() => SettlementRules.ConstructionHp(0, -1)) && Throws(() => SettlementRules.GuardSlots(0, -1)) &&
+            Throws(() => SettlementRules.CanUpgrade(-1, 0)) && Throws(() => SettlementRules.Produce(1, -1, ref rest)) && rest == 0,
+            "settlement-refuses-negative-level-everywhere");
+        check(Throws(() => SettlementRules.RevivalRations(new[] { int.MaxValue / 10 + 1 })) &&
+            Throws(() => SettlementRules.ProductionBp(int.MaxValue / 500)) && Throws(() => SettlementRules.ConstructionHp(int.MaxValue, 1)),
+            "settlement-refuses-overflow");
+        check(SettlementRules.Produce(int.MaxValue, 100, ref rest) == (long)int.MaxValue * 120 / 20 && rest == 0,
+            "settlement-produce-large-base-stays-exact");
     }
 
     private static bool Throws(Action action)
