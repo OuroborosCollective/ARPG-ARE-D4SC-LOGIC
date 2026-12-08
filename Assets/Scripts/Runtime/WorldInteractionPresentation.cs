@@ -8,7 +8,7 @@ namespace AreArpg.UnityClient
 {
     public sealed partial class ArenaRuntime
     {
-        private enum WorldTargetKind { Story, Choice, Npc, Vase, CourtTrace, Relic, Loot, Supplies, KilnGate, Hunter, Orsel, Board, Site, HouseDoor, MillShortcut, Serach, ChildChapel, SerachSite }
+        private enum WorldTargetKind { Story, Choice, Npc, Vase, CourtTrace, Relic, Loot, Supplies, KilnGate, Hunter, Orsel, Board, Site, HouseDoor, MillShortcut, Serach, ChildChapel, SerachSite, Memorial }
         private sealed class WorldTarget
         {
             public WorldTargetKind Kind;
@@ -23,6 +23,8 @@ namespace AreArpg.UnityClient
             public SerachLine SerachLine;
             public SerachQuestLine SerachQuestLine;
             public SerachLoreLine SerachLoreLine;
+            public int MemorialPage;
+            public bool SerachMemorial;
         }
 
         private readonly List<WorldTarget> _worldTargets = new List<WorldTarget>();
@@ -126,7 +128,7 @@ namespace AreArpg.UnityClient
             }
             if (_game.CanOpenChildChapel && _childChapelDoor != null)
                 AddWorldTarget(WorldTargetKind.ChildChapel, 0, ChildChapel.DoorXmm, ChildChapel.DoorZmm, "Siegel lösen", 1.2f);
-            if (_game.InCourt) AddSerachSiteTargets();
+            if (_game.InCourt) { AddSerachSiteTargets(); AddMemorialTarget(); }
             if (_game.InKilnYard)
             {
                 if (_game.NearKilnGate)
@@ -249,10 +251,13 @@ namespace AreArpg.UnityClient
         {
             if (_pendingWorldInteraction != null) return true;
             if (target.Kind == WorldTargetKind.Serach && !_game.CanSpeakToSerach) return false;
+            if (target.Kind == WorldTargetKind.Memorial && !OpenMemorial(target)) return false;
             if (target.Kind == WorldTargetKind.Npc || target.Kind == WorldTargetKind.Choice || IsSerachEmberChoice(target) ||
-                target.Kind == WorldTargetKind.Hunter || target.Kind == WorldTargetKind.Orsel || target.Kind == WorldTargetKind.Serach)
+                target.Kind == WorldTargetKind.Hunter || target.Kind == WorldTargetKind.Orsel || target.Kind == WorldTargetKind.Serach ||
+                target.Kind == WorldTargetKind.Memorial)
             {
                 target.SerachLine = SerachLine.Greeting;
+                target.SerachMemorial = false;
                 // Quest progress before the greeting: Serach opens with his report or the return (template chapter 16).
                 if (target.Kind == WorldTargetKind.Serach && AuthoredHunger?.SerachValid == true)
                     target.SerachQuestLine = _game.SerachQuestOpening;
@@ -322,8 +327,10 @@ namespace AreArpg.UnityClient
 
         private string WorldDialogueLine(WorldTarget target)
         {
+            if (target.Kind == WorldTargetKind.Memorial) return MemorialPageText(target.MemorialPage);
             if (target.Kind == WorldTargetKind.Serach)
             {
+                if (target.SerachMemorial) return MemorialSerachText();
                 if (target.SerachLoreLine != SerachLoreLine.None) return SerachLoreLineText(target.SerachLoreLine);
                 switch (target.SerachQuestLine)
                 {
@@ -379,7 +386,8 @@ namespace AreArpg.UnityClient
             _worldAnswers.Clear();
             _serachQuestMutations.Clear();
             var target = _worldConversation;
-            if (target.Kind == WorldTargetKind.Serach)
+            if (target.Kind == WorldTargetKind.Memorial) AddMemorialAnswers(target);
+            if (target.Kind == WorldTargetKind.Serach && !target.SerachMemorial)
             {
                 if (target.SerachLoreLine != SerachLoreLine.None)
                     AddSerachLoreAnswers(target);
@@ -409,6 +417,7 @@ namespace AreArpg.UnityClient
                         else AddSerachReportStarts(target);
                     }
                     AddSerachLoreHub(target);
+                    AddSerachMemorialAnswer(target);
                 }
                 else if (target.SerachQuestLine == SerachQuestLine.None && target.SerachLine == SerachLine.Flame)
                     AddSerachAnswer(target, "Ich trage kein Feuer.", SerachAnswer.Deny);
@@ -519,6 +528,13 @@ namespace AreArpg.UnityClient
         private void SelectWorldAnswer(int index)
         {
             if (_pendingWorldInteraction != null) return;
+            // Turning a page of the memorial is reading only: no tick, no save, the panel stays open.
+            if (_worldConversation.Kind == WorldTargetKind.Memorial && _worldAnswers[index].Execute != null)
+            {
+                _worldAnswers[index].Execute();
+                _worldAnswers.Clear();
+                return;
+            }
             if (_worldConversation.Kind == WorldTargetKind.Serach && _worldAnswers[index].Execute != null)
             {
                 // Only the first response records an event. Later pages are presentation-only and
@@ -547,6 +563,7 @@ namespace AreArpg.UnityClient
                 _worldConversation.Kind == WorldTargetKind.Npc && !_game.CanTalkToWorldNpc(_worldConversation.Id) ||
                 _worldConversation.Kind == WorldTargetKind.Orsel && !_game.OrselInReach ||
                 _worldConversation.Kind == WorldTargetKind.Serach && !_game.CanSpeakToSerach ||
+                _worldConversation.Kind == WorldTargetKind.Memorial && !_game.CanReadMemorial ||
                 IsSerachEmberChoice(_worldConversation) && !_game.CanTakeSerachEmber((SerachSite)_worldConversation.Id))
             { _worldConversation = null; return true; }
             RefreshWorldAnswers();
@@ -574,8 +591,10 @@ namespace AreArpg.UnityClient
             GUI.Box(panel, npc ? WorldNpcName(_worldConversation.Id) :
                 _worldConversation.Kind == WorldTargetKind.Orsel ? "Orsel" :
                 _worldConversation.Kind == WorldTargetKind.Serach ? CourtLore.SerachName :
+                _worldConversation.Kind == WorldTargetKind.Memorial ? MemorialTitle :
                 IsSerachEmberChoice(_worldConversation) ? SerachEmberTitle : "Entscheidung");
-            GUI.Label(new Rect(panel.x + 16, panel.y + 31, panel.width - 32, panel.height - 41 - _worldAnswers.Count * 48), line, _smallStyle);
+            GUI.Label(new Rect(panel.x + 16, panel.y + 31, panel.width - 32, panel.height - 41 - _worldAnswers.Count * 48), line,
+                _worldConversation.Kind == WorldTargetKind.Memorial ? MemorialStyle() : _smallStyle);
             for (int i = 0; i < _worldAnswers.Count; i++)
             {
                 Rect rect = WorldAnswerRect(panel, i, _worldAnswers.Count);

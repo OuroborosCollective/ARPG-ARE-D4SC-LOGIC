@@ -488,6 +488,7 @@ namespace AreArpg.UnityClient
                 if (part != null) Destroy(part.gameObject);
             _chapterScenery.Clear();
             _serachFigure = null;
+            _memorialGrave = null;
             _woodlandFallbackMaterial=null;
             _woodlandChunks.Clear(); _woodlandPortals.Clear();
             _campRationVisuals.Clear();
@@ -809,7 +810,7 @@ namespace AreArpg.UnityClient
             string key = _game.IsVillage ? "EntryVillageWorld" : _game.InKilnYard ? "EntryKilnWorld" : _game.InCourt ? "EntryCourtWorld" : "EntryCryptWorld";
             if (!PassiveArtVisuals.TryBind(root.transform, key)) { Destroy(root); return false; }
             _chapterScenery.Add(root.transform);
-            if (_game.InCourt) { PlaceSerach(root.transform); BuildChildChapel(root.transform); BuildSerachEmbers(root.transform); AddCourtFireLights(root.transform); AddCourtAshPlain(root.transform); AddKilnSideGate(root.transform); }
+            if (_game.InCourt) { PlaceSerach(root.transform); BuildChildChapel(root.transform); BuildSerachEmbers(root.transform); BuildMemorialGrave(root.transform); AddCourtFireLights(root.transform); AddCourtAshPlain(root.transform); AddKilnSideGate(root.transform); }
             // Court art authored before the Totenhain: its walkable ground west of the gate still needs something to stand on.
             if (_game.InCourt && root.transform.Find("Art_EntryCourtWorld/Westlicher Totenhain") == null) BuildTotenhainFallback();
             // Crypt art authored before the ossuary: open its south wall at the stair as the builder does and put the nave
@@ -887,6 +888,7 @@ namespace AreArpg.UnityClient
             PlaceSerach(serachSite);
             BuildChildChapel(serachSite);
             BuildSerachEmbers(serachSite);
+            BuildMemorialGrave(serachSite);
             ChapterShape(PrimitiveType.Cube, "Aschenwacht_FallbackFloor", new Vector3(0f, -.05f, 12f), new Vector3(86f, .1f, 120f), new Color(.30f, .30f, .32f));
             _worldPassage = ChapterShape(PrimitiveType.Cylinder, "ARE_World_Passage",
                 new Vector3(CourtLayout.ExitXmm / 1000f, .03f, CourtLayout.ExitZmm / 1000f), new Vector3(3.6f, .02f, 3.6f), new Color(.25f, .68f, .72f));
@@ -958,6 +960,9 @@ namespace AreArpg.UnityClient
             _chapterScenery.Add(graves.transform);
         }
 
+        // The memorial's stand-in stone and flower stay visible: no fallback block is laid over their ground.
+        private static bool TotenhainFallbackBlocked(long x, long z) => !CourtLayout.CanStand(x, z) && !MemorialFootprint(x, z);
+
         private static Mesh TotenhainFallbackMesh()
         {
             const long Step = 500L, West = -125000L, East = -42500L;
@@ -966,9 +971,9 @@ namespace AreArpg.UnityClient
             for (long z = -45000L; z < 45000L; z += Step)
                 for (long x = West; x < East; x += Step)
                 {
-                    if (CourtLayout.CanStand(x + Step / 2, z + Step / 2)) continue;
+                    if (!TotenhainFallbackBlocked(x + Step / 2, z + Step / 2)) continue;
                     long end = x; // one block per blocked run along the row
-                    while (end + Step < East && !CourtLayout.CanStand(end + Step + Step / 2, z + Step / 2)) end += Step;
+                    while (end + Step < East && TotenhainFallbackBlocked(end + Step + Step / 2, z + Step / 2)) end += Step;
                     AddFallbackBlock(vertices, triangles, x * .001f, (end + Step) * .001f, z * .001f, (z + Step) * .001f, .6f);
                     x = end;
                 }
