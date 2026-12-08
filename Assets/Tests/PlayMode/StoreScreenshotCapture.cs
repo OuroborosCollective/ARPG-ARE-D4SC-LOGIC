@@ -5,6 +5,7 @@ using AreArpg.Core;
 using AreArpg.UnityClient;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 
 namespace AreArpg.PlayMode.Tests
@@ -97,6 +98,55 @@ namespace AreArpg.PlayMode.Tests
             MoveStory(0, -3000); MoveStory(0, 18000); yield return StoryAction(HungerAction.InspectSeal);
             yield return StoryAction(HungerAction.OpenSeal); MoveStory(0, 24000); TravelStory();
             yield return StoreFrame(output, "verborgene-krypta", "Bau_b0003_CryptArch", new Vector3(1.9f, 1.15f, -6.9f), 1.8f);
+        }
+
+        /// <summary>The game's own chase camera at the place the wanderer stands, without a staged view.</summary>
+        private IEnumerator StoreGameView(string output, string name)
+        {
+            typeof(ArenaRuntime).GetMethod("UpdatePresentation", Flags).Invoke(_runtime, new object[] { 1f });
+            yield return null;
+            var camera = Camera.main; Assert.IsNotNull(camera);
+            camera.GetComponent<ArenaCameraRig>().SnapToTarget();
+            yield return null;
+            StoreRender(camera, System.IO.Path.Combine(output, name + "-spiel.png"));
+        }
+
+        /// <summary>Rotwellen (owner request 2026-12-08): the harbour of the red clan and the road up to the Klippenburg.</summary>
+        [UnityTest, Category("PrivateArt"), Timeout(1200000)]
+        public IEnumerator StoreScreenshotsOfRotwellen()
+        {
+            string output = StoreOutput();
+            InstallJourneyStationFixture(); yield return null; DungeonProject();
+            FjordMove(-10, -4); FjordMove(-18, -4); FjordMove(-42, -4);
+            Assert.AreEqual(FjordPlace.Village, Game.FjordPlace);
+            yield return null; DungeonProject();
+            yield return StoreGameView(output, "rotwellen-hafen");
+            FjordMove(-42, 14); FjordMove(-42, 55);
+            Assert.AreEqual(FjordPlace.CastleRoad, Game.FjordPlace);
+            yield return null; DungeonProject();
+            yield return StoreGameView(output, "rotwellen-klippenweg");
+        }
+
+        /// <summary>Aschenwacht at night (owner request 2026-12-08): the Totenhain from its central lane.</summary>
+        [UnityTest, Category("PrivateArt"), Timeout(1200000)]
+        public IEnumerator StoreScreenshotsOfAschenwacht()
+        {
+            string output = StoreOutput();
+            yield return SceneManager.LoadSceneAsync("AshenEntry", LoadSceneMode.Additive);
+            var scene = SceneManager.GetSceneByPath("Assets/Scenes/AshenEntry.unity");
+            Assert.IsTrue(scene.IsValid() && scene.isLoaded);
+            Assert.IsTrue(SceneManager.SetActiveScene(scene));
+            yield return SceneManager.UnloadSceneAsync(_scene);
+            _scene = scene;
+            _runtime = new GameObject("Store_Aschenwacht_Runtime").AddComponent<ArenaRuntime>();
+            _runtime.enabled = false;
+            Assert.AreEqual(3, ArrangeCryptKill().Kills);
+            CollectCryptLoot();
+            MoveStory(0, 24000);
+            CallWorldInteraction("AdvanceCrypt");
+            Assert.IsTrue(Game.InCourt);
+            Assert.IsTrue(WalkCourt(-60000, 2500, 500, 2600), "The Totenhain is reached on foot");
+            yield return StoreGameView(output, "aschenwacht-totenhain");
         }
     }
 }

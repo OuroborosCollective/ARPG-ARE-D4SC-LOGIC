@@ -15,8 +15,11 @@ namespace AreArpg.PlayMode.Tests
     /// </summary>
     public sealed partial class EntryJourneyRuntimeTests
     {
-        // Standing spots beside each place (the free cells nearest to SerachQuestSites, as the Core test finds them).
-        private static readonly long[] NorthGraveSpot = { -105625, 36875 }, BellGuardSpot = { -375, 59125 },
+        // Standing spots beside each place (the free cells nearest to SerachQuestSites, as the Core test finds them). The
+        // Glockenwacht is the exception: its nearest free cell lies north of the figure, where the figure stands between the
+        // resting camera (behind the hero, from the south) and the hero and pulls the camera in front of itself, so the place
+        // is behind the camera. The spot south of it, 1.4 m away, is where a wanderer coming from Serach stands anyway.
+        private static readonly long[] NorthGraveSpot = { -105625, 36875 }, BellGuardSpot = { -375, 56875 },
             OpenGraveSpot = { -55625, -11125 }, ChapelInsideSpot = { 125, 64875 };
 
         private void TapSerachPlace(string kind, int id)

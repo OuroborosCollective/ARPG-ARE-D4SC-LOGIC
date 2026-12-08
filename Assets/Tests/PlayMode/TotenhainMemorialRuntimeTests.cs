@@ -203,6 +203,20 @@ namespace AreArpg.PlayMode.Tests
             int triangles = art.GetComponentsInChildren<MeshFilter>().Where(f => f.sharedMesh != null).Sum(f =>
                 Enumerable.Range(0, f.sharedMesh.subMeshCount).Sum(i => (int)(f.sharedMesh.GetIndexCount(i) / 3)));
             Assert.Less(triangles, 2500, "A small piece: " + triangles + " triangles");
+            Assert.Greater(flower.GetComponent<MeshFilter>().sharedMesh.triangles.Length / 3, 200, "The bloom has a real shape, not a few shards");
+#if UNITY_EDITOR
+            // A release build has no glTF importer: nothing of the installed art may come out of a .glb or .gltf file.
+            foreach (var renderer in art.GetComponentsInChildren<MeshRenderer>())
+            {
+                string mesh = UnityEditor.AssetDatabase.GetAssetPath(renderer.GetComponent<MeshFilter>().sharedMesh);
+                Assert.IsFalse(mesh.EndsWith(".glb") || mesh.EndsWith(".gltf"), "Mesh from a glTF file: " + mesh);
+                foreach (var material in renderer.sharedMaterials)
+                {
+                    string path = UnityEditor.AssetDatabase.GetAssetPath(material);
+                    Assert.IsFalse(path.EndsWith(".glb") || path.EndsWith(".gltf"), "Material from a glTF file: " + path);
+                }
+            }
+#endif
 
             // Optional picture from the game's own chase camera, a few steps south-east of the stone.
             Assert.IsTrue(WalkCourt(MemorialSpot[0] + 1500, MemorialSpot[1] - 1250, 400, 2600));
