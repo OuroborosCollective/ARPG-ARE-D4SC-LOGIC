@@ -71,6 +71,7 @@
     <Compile Include="../../Assets/Scripts/Core/CourtLayout.cs" Link="CourtLayout.cs" />
     <Compile Include="../../Assets/Scripts/Core/CourtLore.cs" Link="CourtLore.cs" />
     <Compile Include="../../Assets/Scripts/Core/SerachEmbers.cs" Link="SerachEmbers.cs" />
+    <Compile Include="../../Assets/Scripts/Core/TotenhainMemorial.cs" Link="TotenhainMemorial.cs" />
     <Compile Include="../../Assets/Scripts/Core/KilnLayout.cs" Link="KilnLayout.cs" />
     <Compile Include="../../Assets/Scripts/Core/KilnYard.cs" Link="KilnYard.cs" />
     <Compile Include="../../Assets/Scripts/Core/SerachLore.cs" Link="SerachLore.cs" />
