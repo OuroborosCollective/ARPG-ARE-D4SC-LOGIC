@@ -198,7 +198,7 @@ internal static class SerachEmberTests
     }
 
     /// <summary>Tell Serach every open report in the order of the embers; at the return, go on to his return page.</summary>
-    private static int Report(Action<bool, string> check, ArenaSimulation w, string label, List<SerachEmberState> states, int heard, bool toReturn)
+    internal static int Report(Action<bool, string> check, ArenaSimulation w, string label, List<SerachEmberState> states, int heard, bool toReturn)
     {
         bool Taken(int k) => k < states.Count && states[k] != SerachEmberState.Extinguished;
         bool bell = Taken(0) && (heard & 1) == 0, chapel = Taken(1) && (heard & 2) == 0, grave = Taken(2) && (heard & 4) == 0;
@@ -349,7 +349,7 @@ internal static class SerachEmberTests
         spot.Length == 2 && CourtTests.WalkTo(w, spot[0], spot[1], 2600, stopMm) && !w.GameOver;
 
     /// <summary>The free cell nearest to a place that the court's spawn reaches, as {x, z}.</summary>
-    private static long[] Spot(SerachSite site)
+    internal static long[] Spot(SerachSite site)
     {
         long sx = SerachQuestSites.Xmm(site), sz = SerachQuestSites.Zmm(site), best = long.MaxValue, reach = SerachQuestSites.InteractionRadiusMm;
         long[] found = new long[0];
