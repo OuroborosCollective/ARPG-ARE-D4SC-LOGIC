@@ -18,7 +18,11 @@ public static class GedenkgrabArt
     const string Visuals = "Assets/Resources/ARE/Visuals/";
     public const string Key = "TotenhainGedenkgrab";
     const string Stone = "Assets/PrivateArt/Aschenwacht_II_Game/Models/Grabmal_Bruch.fbx";
+    // The detailed glTF original gives the shape (its game-ready FBX has only a few triangles per stem). This builder runs
+    // in the main editor, which imports glTF. A release build has no glTF importer, so the RESULT must not depend on the
+    // .glb: the flower's mesh is saved as an asset of its own and its materials come from the game-ready set.
     const string Hellebore = "Assets/PrivateArt/Aschenwacht_II/Modelle/Umgebung/Bewuchs/Nieswurz_02.glb";
+    const string GameMaterials = "Assets/PrivateArt/Aschenwacht_II_Game/Materials/";
     // The flower beside the stone, in metres from the stone: TotenhainMemorial.Flower minus TotenhainMemorial.Stone.
     // West of the stone, where no root of the ash runs.
     static readonly Vector3 FlowerAt = new Vector3(-.75f, 0f, -.05f);
@@ -104,13 +108,26 @@ public static class GedenkgrabArt
         var model = AssetDatabase.LoadAssetAtPath<GameObject>(Hellebore);
         if (!model) throw new Exception("Missing model " + Hellebore);
         var filter = model.GetComponentInChildren<MeshFilter>();
-        var source = filter.sharedMesh;
+        // A copy is readable in the Editor whatever the model's import setting says.
+        var source = Object.Instantiate(filter.sharedMesh);
         var materials = filter.GetComponent<MeshRenderer>().sharedMaterials;
-        int leaf = Array.FindIndex(materials, m => m.name == "Leaf"), petal = Array.FindIndex(materials, m => m.name == "Garnet"),
-            heart = Array.FindIndex(materials, m => m.name == "Bronze");
-        if (!source.isReadable || leaf < 0 || petal < 0 || heart < 0 || source.subMeshCount != materials.Length)
+        int leaf = Array.FindIndex(materials, m => m && m.name.StartsWith("Leaf")), petal = Array.FindIndex(materials, m => m && m.name.StartsWith("Garnet")),
+            heart = Array.FindIndex(materials, m => m && m.name.StartsWith("Bronze"));
+        try
+        {
+            return BuildFlower(root, filter, source, materials, leaf, petal, heart);
+        }
+        finally { Object.DestroyImmediate(source); }
+    }
+
+    static int BuildFlower(Transform root, MeshFilter filter, Mesh source, Material[] materials, int leaf, int petal, int heart)
+    {
+        if (leaf < 0 || petal < 0 || heart < 0 || source.subMeshCount != materials.Length)
             throw new Exception("Unexpected hellebore model " + Hellebore);
+        // The model's own node transform (unit scale, axis turn) is baked into the copied vertices below.
+        var toRoot = filter.transform.localToWorldMatrix;
         var vertices = source.vertices;
+        for (int i = 0; i < vertices.Length; i++) vertices[i] = toRoot.MultiplyPoint3x4(vertices[i]);
         var blooms = Islands(source, petal, vertices);
         var leaves = Islands(source, leaf, vertices);
         var hearts = Islands(source, heart, vertices);
@@ -138,6 +155,8 @@ public static class GedenkgrabArt
             }
         }
         var normals = source.normals; var uv = source.uv; var tangents = source.tangents;
+        for (int i = 0; i < normals.Length; i++) normals[i] = toRoot.MultiplyVector(normals[i]).normalized;
+        for (int i = 0; i < tangents.Length; i++) { Vector3 t = toRoot.MultiplyVector(tangents[i]).normalized; tangents[i] = new Vector4(t.x, t.y, t.z, tangents[i].w); }
         var mesh = new Mesh { name = Key + "_Blume" };
         mesh.SetVertices(kept.Select(i => vertices[i] - foot).ToList());
         if (normals.Length == vertices.Length) mesh.SetNormals(kept.Select(i => normals[i]).ToList());
@@ -162,7 +181,10 @@ public static class GedenkgrabArt
 
         var flower = new GameObject("Weisse_Blume");
         flower.AddComponent<MeshFilter>().sharedMesh = mesh;
-        flower.AddComponent<MeshRenderer>().sharedMaterials = new[] { materials[leaf], white, materials[heart] };
+        var leafMaterial = AssetDatabase.LoadAssetAtPath<Material>(GameMaterials + "Leaf.mat");
+        var heartMaterial = AssetDatabase.LoadAssetAtPath<Material>(GameMaterials + "Bronze.mat");
+        if (!leafMaterial || !heartMaterial) throw new Exception("Missing game-ready materials under " + GameMaterials);
+        flower.AddComponent<MeshRenderer>().sharedMaterials = new[] { leafMaterial, white, heartMaterial };
         Vector3 lean = bloom.Bounds.center - foot; lean.y = 0f;
         flower.transform.rotation = lean.sqrMagnitude < 1e-6f ? Quaternion.identity :
             Quaternion.FromToRotation(lean.normalized, FlowerLean.normalized);
