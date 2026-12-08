@@ -16,7 +16,7 @@ using AshenCrypt.MemoryForge;
 internal static class SerachEmberTests
 {
     private const SerachEmberChoice Speak = SerachEmberChoice.SpeakAndTake, Silent = SerachEmberChoice.Take, Erase = SerachEmberChoice.Extinguish;
-    private static readonly long[] SerachSpot = { 1000, 55500 }, ChapelDoorSpot = { 0, 62800 }, ChapelInsideSpot = { 125, 64875 };
+    internal static readonly long[] SerachSpot = { 1000, 55500 }, ChapelDoorSpot = { 0, 62800 }, ChapelInsideSpot = { 125, 64875 };
 
     public static void Run(Action<bool, string> check)
     {
@@ -327,7 +327,7 @@ internal static class SerachEmberTests
     private static CharacterProgression LoadOrThrow(string save) =>
         CharacterProgression.TryLoad(save, out var p) ? p : throw new Exception("serach ember save refused");
 
-    private static string[] SerachQuestEvents(CharacterProgression p) => p.Social.Forge == null ? new string[0] :
+    internal static string[] SerachQuestEvents(CharacterProgression p) => p.Social.Forge == null ? new string[0] :
         p.Social.Forge.Archive.Events.Where(e => e.Kind == MemoryKind.Quest && e.Actor == "player" && e.Target == "resident.serach")
             .Select(e => e.Context).ToArray();
 
@@ -339,13 +339,13 @@ internal static class SerachEmberTests
             .All(e => serach?.Knowledge(e.Id)?.Origin == KnowledgeOrigin.Self);
     }
 
-    private static ArenaSimulation World(string save)
+    internal static ArenaSimulation World(string save)
     {
         if (!CharacterProgression.TryLoad(save, out var p)) throw new Exception("serach ember save refused");
         return new ArenaSimulation(91, p, BigInteger.One, LootCatalog.Version1);
     }
 
-    private static bool Walk(ArenaSimulation w, long[] spot, long stopMm = 400) =>
+    internal static bool Walk(ArenaSimulation w, long[] spot, long stopMm = 400) =>
         spot.Length == 2 && CourtTests.WalkTo(w, spot[0], spot[1], 2600, stopMm) && !w.GameOver;
 
     /// <summary>The free cell nearest to a place that the court's spawn reaches, as {x, z}.</summary>

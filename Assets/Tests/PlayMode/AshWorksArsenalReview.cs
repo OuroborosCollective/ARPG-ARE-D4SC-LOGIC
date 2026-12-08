@@ -112,7 +112,8 @@ namespace AreArpg.PlayMode.Tests
             var drops=LootSetPieces();
             Assert.AreEqual(23,all.Count);
             Assert.AreEqual(2,kiln.Count);
-            CollectionAssert.AreEquivalent(new[] { RegionalRelic.M_Heilerstab }, granted);
+            // Serach's brass pendant (#181) is handed over for Wärme and has no model of its own.
+            CollectionAssert.AreEquivalent(new[] { RegionalRelic.M_Heilerstab, RegionalRelic.S_Messinganhaenger }, granted);
             Assert.AreEqual(48, drops.Distinct().Count());
             CollectionAssert.AreEquivalent(RegionalRelics.All, all.Concat(granted).Concat(kiln).Concat(drops).ToArray());
             foreach(var id in kiln)

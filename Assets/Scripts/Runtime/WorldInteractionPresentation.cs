@@ -25,6 +25,7 @@ namespace AreArpg.UnityClient
             public SerachLoreLine SerachLoreLine;
             public int MemorialPage;
             public bool SerachMemorial;
+            public SerachTradePage TradePage;
         }
 
         private readonly List<WorldTarget> _worldTargets = new List<WorldTarget>();
@@ -258,6 +259,7 @@ namespace AreArpg.UnityClient
             {
                 target.SerachLine = SerachLine.Greeting;
                 target.SerachMemorial = false;
+                target.TradePage = SerachTradePage.None;
                 // Quest progress before the greeting: Serach opens with his report or the return (template chapter 16).
                 if (target.Kind == WorldTargetKind.Serach && AuthoredHunger?.SerachValid == true)
                     target.SerachQuestLine = _game.SerachQuestOpening;
@@ -331,6 +333,7 @@ namespace AreArpg.UnityClient
             if (target.Kind == WorldTargetKind.Serach)
             {
                 if (target.SerachMemorial) return MemorialSerachText();
+                if (target.TradePage != SerachTradePage.None) return SerachTradeText(target);
                 if (target.SerachLoreLine != SerachLoreLine.None) return SerachLoreLineText(target.SerachLoreLine);
                 switch (target.SerachQuestLine)
                 {
@@ -389,7 +392,9 @@ namespace AreArpg.UnityClient
             if (target.Kind == WorldTargetKind.Memorial) AddMemorialAnswers(target);
             if (target.Kind == WorldTargetKind.Serach && !target.SerachMemorial)
             {
-                if (target.SerachLoreLine != SerachLoreLine.None)
+                if (target.TradePage != SerachTradePage.None)
+                    AddSerachTradeAnswers(target);
+                else if (target.SerachLoreLine != SerachLoreLine.None)
                     AddSerachLoreAnswers(target);
                 else if (target.SerachQuestLine >= SerachQuestLine.EmberBell)
                     AddSerachEmberAnswers(target);
@@ -417,6 +422,7 @@ namespace AreArpg.UnityClient
                         else AddSerachReportStarts(target);
                     }
                     AddSerachLoreHub(target);
+                    AddSerachTradeHub(target);
                     AddSerachMemorialAnswer(target);
                 }
                 else if (target.SerachQuestLine == SerachQuestLine.None && target.SerachLine == SerachLine.Flame)

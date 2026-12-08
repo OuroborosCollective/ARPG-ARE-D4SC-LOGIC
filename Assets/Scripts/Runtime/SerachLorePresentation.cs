@@ -38,6 +38,7 @@ namespace AreArpg.UnityClient
         {
             var conversation = _worldConversation;
             if (conversation == null) return DialogueKind.None;
+            if (conversation.Kind == WorldTargetKind.Serach && conversation.TradePage != SerachTradePage.None) return DialogueKind.Trade;
             return conversation.Kind == WorldTargetKind.Serach && conversation.SerachQuestLine != SerachQuestLine.None ?
                 DialogueKind.Quest : DialogueKind.Conversation;
         }
