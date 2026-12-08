@@ -170,24 +170,16 @@ namespace AreArpg.Core
                 !ReadCourtToken(token.Substring(3), out int traces, out int kiln, out bool fallen)) return false;
             if (token[0] == '0')
                 return (kiln & KilnYard.InsideBit) == 0 && (traces != 0 || kiln != 0 || fallen);
-            // A stay in the court after the journey began exists only through Serach's quest: while it runs, or just completed there.
-            if (token[0] != '1' || EntryAct != 2 || Journey.Active && !SerachQuestOpensCourt && SerachQuestStatus != "completed" ||
-                _sections.ContainsKey(ResourceLandSection)) return false;
+            // Owner 2026-12-08: the court is open at any time, also after the journey beyond Aschenzoll has begun.
+            if (token[0] != '1' || EntryAct != 2 || _sections.ContainsKey(ResourceLandSection)) return false;
             InCourt = true;
             CourtTraces = traces; KilnState = kiln; AschbeterFallen = fallen;
             return true;
         }
 
-        /// <summary>
-        /// Owner 2026-12-08 (#179, 2 A): once the journey beyond Aschenzoll has begun the court gate stays shut, except while
-        /// Serach's lantern quest is accepted and unfinished, so that it can still be completed.
-        /// </summary>
-        internal bool SerachQuestOpensCourt => SerachQuestStatus == "active";
-        internal bool JourneyShutsCourt => Journey.Active && !SerachQuestOpensCourt;
-
         internal bool RevisitCourt()
         {
-            if (EntryAct != 2 || InCourt || JourneyShutsCourt || ResourceLandRoute.HasValue) return false;
+            if (EntryAct != 2 || InCourt || ResourceLandRoute.HasValue) return false;
             if (TryGetSection(CourtVisitSection, out string token))
             {
                 if (!ReadCourtToken(token.Substring(3), out int traces, out int kiln, out bool fallen)) return false;
@@ -218,7 +210,7 @@ namespace AreArpg.Core
         public const long VillageCourtGateRadiusMm = 850;
         private const long CourtRevisitXmm = 1000, CourtRevisitZmm = 55500;
         public bool AtVillageCourtGate => IsVillage && Progression.EntryAct == 2 &&
-            !ArrivalScenePending && InsidePlace == VillagePlace.None && !Progression.JourneyShutsCourt &&
+            !ArrivalScenePending && InsidePlace == VillagePlace.None &&
             !Progression.ResourceLandRoute.HasValue &&
             Near(0, ReturnPassageZmm, VillageCourtGateRadiusMm);
 
