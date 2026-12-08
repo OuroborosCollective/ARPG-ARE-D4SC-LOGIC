@@ -1273,6 +1273,7 @@ namespace AreArpg.Core
             if (Progression.CourtVisitHash is ulong courtVisit) Mix(ref h, courtVisit);
             if (Progression.SerachQuestHash is ulong serachQuest) Mix(ref h, serachQuest);
             if (Progression.ChildChapelHash is ulong childChapel) Mix(ref h, childChapel);
+            if (Progression.SerachWarmthHash is ulong serachWarmth) Mix(ref h, serachWarmth);
             Mix(ref h, (ulong)_nextLootId);
             Mix(ref h, (ulong)Npcs.Count);
             foreach (NpcAgent npc in Npcs)

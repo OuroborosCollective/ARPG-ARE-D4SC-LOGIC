@@ -1,3 +1,4 @@
+using AreArpg.Core;
 using UnityEngine;
 
 namespace AreArpg.UnityClient
@@ -13,10 +14,25 @@ namespace AreArpg.UnityClient
         public const string HeroLightName = "ARE Hero light";
         /// <summary>Reach of the circle in metres and its strength: enough to read the hero, not enough to light the village.</summary>
         public const float HeroLightRange = 6.5f, HeroLightIntensity = 1.8f;
+        /// <summary>
+        /// With Serach's lantern core (#181) the same light burns brighter and a little wider; still well below a village torch
+        /// (5.5 at 11 m). Presentation only: the Core records the core, no rule reads it.
+        /// </summary>
+        public const float LanternCoreRange = 8f, LanternCoreIntensity = 2.4f;
         /// <summary>Height above the hero's middle and the step towards the camera, in metres.</summary>
         private const float HeroLightHeight = .6f, HeroLightLead = 1.2f;
         private static readonly Color HeroLightColor = new Color(1f, .78f, .52f);
         private Light _heroLight;
+        private string _lanternCoreToken;
+        private bool _lanternCore;
+
+        /// <summary>Read once per change of the trade record, not every frame (the light refreshes with the sky).</summary>
+        private bool LanternCoreOwned()
+        {
+            if (_game == null || !_game.Progression.TryGetSection(SerachTrade.Section, out string token)) return false;
+            if (!ReferenceEquals(token, _lanternCoreToken)) { _lanternCoreToken = token; _lanternCore = _game.Progression.SerachLanternCoreOwned; }
+            return _lanternCore;
+        }
 
         /// <summary>
         /// Called by the sky with the night share of the saved tick (0 by day, 1 once the sky is dark); 0 wherever a
@@ -36,9 +52,10 @@ namespace AreArpg.UnityClient
                 _heroLight.type = LightType.Point;
                 _heroLight.shadows = LightShadows.None;
                 _heroLight.color = HeroLightColor;
-                _heroLight.range = HeroLightRange;
             }
-            _heroLight.intensity = HeroLightIntensity * Mathf.Clamp01(night);
+            bool core = LanternCoreOwned();
+            _heroLight.range = core ? LanternCoreRange : HeroLightRange;
+            _heroLight.intensity = (core ? LanternCoreIntensity : HeroLightIntensity) * Mathf.Clamp01(night);
             _heroLight.enabled = true;
             FollowHeroLight();
         }

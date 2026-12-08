@@ -185,6 +185,8 @@ namespace AreArpg.Core
         public static bool TryLoad(string saved, JourneyMapCatalog maps, out CharacterProgression progress)
         {
             if (!TryLoadAsWritten(saved, maps, out progress)) return false;
+            // A save without sections never passes RestoreSerachWarmth: there, too, the pendant needs its purchase (#181).
+            if (!progress.SerachPendantMatchesTrade) { progress = null; return false; }
             progress.ResumeResourceLandRoute();
             return true;
         }

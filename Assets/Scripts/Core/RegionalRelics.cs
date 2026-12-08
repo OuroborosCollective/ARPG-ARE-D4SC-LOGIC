@@ -20,7 +20,8 @@ namespace AreArpg.Core
         K_Kapuze, K_Kittel, K_Pelerine, K_Aermel, K_Handschuhe, K_Gurt, K_Beinkleid, K_Stiefel, K_Kurzstab, K_Langstab,
         Rostkeil_Kopf, Rostkeil_Brust, Rostkeil_Haende, Rostkeil_Beine, Rostkeil_Fuesse,
         Moorvogt_Kopf, Moorvogt_Brust, Moorvogt_Haende, Moorvogt_Beine, Moorvogt_Fuesse,
-        Konvent_Kopf, Konvent_Brust, Konvent_Haende, Konvent_Beine, Konvent_Fuesse
+        Konvent_Kopf, Konvent_Brust, Konvent_Haende, Konvent_Beine, Konvent_Fuesse,
+        S_Messinganhaenger
     }
 
     /// <summary>
@@ -32,7 +33,7 @@ namespace AreArpg.Core
     /// <summary>Fixed sources for the regional gear. Version-one random weapon rolls have their own frozen catalog.</summary>
     public static class RegionalRelics
     {
-        internal enum Unlock { Trail, Shelter, Beds, Trace, Brand, Toll, Kiln, Loot }
+        internal enum Unlock { Trail, Shelter, Beds, Trace, Brand, Toll, Kiln, Loot, Serach }
         internal sealed class Source
         {
             public readonly RegionalRelic Id;
@@ -71,6 +72,9 @@ namespace AreArpg.Core
                     // Aschenwacht's gear and the Nachtvesper are found under ordinary loot (AschenwachtGear, NachtvesperSet):
                     // they never lie anywhere by themselves.
                     case Unlock.Loot: return true;
+                    // Serach's pendant is bought for Wärme. The base is read before the sections, so the trade section
+                    // checks afterwards that the piece exists exactly when it was bought (RestoreSerachWarmth).
+                    case Unlock.Serach: return true;
                     default: return false;
                 }
             }
@@ -166,7 +170,11 @@ namespace AreArpg.Core
             new Source(RegionalRelic.Konvent_Brust, "Skapulier des Konvents der Roten Glut", RegionalRelicSlot.Body, 0, 0, 0, Unlock.Loot, "Krypta III"),
             new Source(RegionalRelic.Konvent_Haende, "Leinenhandschuhe des Konvents der Roten Glut", RegionalRelicSlot.Hands, 0, 0, 0, Unlock.Loot, "Krypta III"),
             new Source(RegionalRelic.Konvent_Beine, "Ordensrock des Konvents der Roten Glut", RegionalRelicSlot.Legs, 0, 0, 0, Unlock.Loot, "Krypta III"),
-            new Source(RegionalRelic.Konvent_Fuesse, "Ordensschuhe des Konvents der Roten Glut", RegionalRelicSlot.Feet, 0, 0, 0, Unlock.Loot, "Krypta III")
+            new Source(RegionalRelic.Konvent_Fuesse, "Ordensschuhe des Konvents der Roten Glut", RegionalRelicSlot.Feet, 0, 0, 0, Unlock.Loot, "Krypta III"),
+            // Owner decision 2026-12-08 (#181): Serach hands it over for Wärme; worn at the belt, not at the heart (template
+            // chapter 10). It never lies in the world and has no model of its own; its protection is SerachTrade's.
+            new Source(RegionalRelic.S_Messinganhaenger, "Serachs Messinganhänger", RegionalRelicSlot.Belt, 0, 0, 0, Unlock.Serach,
+                "Aschenwacht · von Serach gegen Wärme", granted: true)
         };
         private const string RotfaehrteLocation = "Seltene Beute · oft in den Wäldern";
         private const string RusskantorLocation = "Seltene Beute · oft bei Ghulen";

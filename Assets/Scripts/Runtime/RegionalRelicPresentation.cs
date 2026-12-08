@@ -300,6 +300,8 @@ namespace AreArpg.UnityClient
                     "\nGrundschaden " + definition.BasePower + " · Reichweite " + (definition.RangeMm / 1000f).ToString("0.0") + " m";
             }
             else if (IsBakedArmor(id)) description = ArmourDescription(id);
+            else if (id == SerachTrade.Pendant)
+                description = "Anhänger · " + (SerachTrade.PendantProtectionBp / 100f).ToString("0.#") + " % Schadensminderung";
             else
             {
                 var slot = RegionalRelics.Slot(id);

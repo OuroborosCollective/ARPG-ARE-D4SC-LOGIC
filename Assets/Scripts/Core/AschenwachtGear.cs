@@ -93,7 +93,8 @@ namespace AreArpg.Core
         }
 
         /// <summary>Physical protection of everything worn, in basis points.</summary>
-        public int WornProtectionBp { get { return ArmorRules.Protection(EffectiveArmor()) + 200 * ThreeOrderSet.Rostkeil.Tier(Equipment); } }
+        public int WornProtectionBp { get { return ArmorRules.Protection(EffectiveArmor()) + 200 * ThreeOrderSet.Rostkeil.Tier(Equipment) +
+            (Equipment.IsRegionalRelicEquipped(SerachTrade.Pendant) ? SerachTrade.PendantProtectionBp : 0); } }
         /// <summary>Outgoing healing of everything worn, in basis points.</summary>
         public int WornHealingEfficiencyBp { get { return ArmorRules.HealingEfficiency(EffectiveArmor()); } }
     }
