@@ -1,0 +1,261 @@
+{
+  "schema_version": 1,
+  "derived_public_view": true,
+  "byte_identical_to_original": false,
+  "original_raw_evidence_retained_locally": true,
+  "own_sha256_record": "result-index.json",
+  "removed_field_types": [
+    "absolute_host_and_toolchain_paths",
+    "full_stack_traces",
+    "process_and_command_blocks",
+    "environment_blocks",
+    "session_and_grant_data"
+  ],
+  "truth_boundary": "A deliberately reduced public view of the identified actual evidence, not the original raw record and not a new execution.",
+  "evidence_kind": "native_unity_playmode",
+  "phase": "post_product_targeted_green",
+  "run_version": "v30",
+  "git_base": "e31f50568cb23e05dc6ee3a0abec2178f51b1f2c",
+  "git_base_tree": "20bedcbe47ebe3f2749c95ad043713293dd9d70b",
+  "original_xml": {
+    "label": "v30-results.xml",
+    "bytes": 17209,
+    "sha256": "fbe7cb9ae3cae7d6850373c1ea26b6ba9bdcdc0577a04da88f1fea32c1df4a35"
+  },
+  "original_related_records": [
+    {
+      "label": "v30-exit.json",
+      "bytes": 416900,
+      "sha256": "632b9299ce04b03fe401c2b5d905ada8dbc2f42ca6c95cd5d5e8425b7292f3ee"
+    },
+    {
+      "label": "v30-source-after-raw.json",
+      "bytes": 415987,
+      "sha256": "a3e7ca3e331846edff5684f25c6d195fbf2db5aaf4271eb03c7574bfc4aef902"
+    },
+    {
+      "label": "v30-launch.json",
+      "bytes": 424663,
+      "sha256": "e7e68924ca3cf28a6891482e701f2fcb4f0c6340414c3493b1f2717bea305cac"
+    },
+    {
+      "label": "v30-result-summary.json",
+      "bytes": 81530,
+      "sha256": "278c7ca97f742c174f083f9a81fc6e8240ea6fc71f5eb04c3aed268cc2aaa99f"
+    },
+    {
+      "label": "v30-targeted-green-result.json",
+      "bytes": 12293,
+      "sha256": "9f94017bdff581949b615055a988a99bc74d049997c47856bb19ca7cd5c225f8"
+    }
+  ],
+  "original_root_result": "Passed",
+  "counts": {
+    "total": 15,
+    "passed": 15,
+    "failed": 0,
+    "skipped": 0
+  },
+  "inconclusive": 0,
+  "duration": "123.8656624",
+  "native_exit_code": 0,
+  "test_timeouts_changed": false,
+  "cases": [
+    {
+      "name": "HistoricalAppendedKnightPauldronSurvivesActualSeedAndLayoutChange",
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.HistoricalAppendedKnightPauldronSurvivesActualSeedAndLayoutChange",
+      "classname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests",
+      "methodname": "HistoricalAppendedKnightPauldronSurvivesActualSeedAndLayoutChange",
+      "result": "Passed",
+      "runstate": "Runnable",
+      "duration": "24.060360",
+      "asserts": "0",
+      "failure_messages": [],
+      "skip_reasons": []
+    },
+    {
+      "name": "HistoricalLegacyWoodlandDeathAndRestartPreserveBothAxes",
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.HistoricalLegacyWoodlandDeathAndRestartPreserveBothAxes",
+      "classname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests",
+      "methodname": "HistoricalLegacyWoodlandDeathAndRestartPreserveBothAxes",
+      "result": "Passed",
+      "runstate": "Runnable",
+      "duration": "18.414633",
+      "asserts": "0",
+      "failure_messages": [],
+      "skip_reasons": []
+    },
+    {
+      "name": "HistoricalMainWoodlandDeathAndRestartPreserveBothAxes",
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.HistoricalMainWoodlandDeathAndRestartPreserveBothAxes",
+      "classname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests",
+      "methodname": "HistoricalMainWoodlandDeathAndRestartPreserveBothAxes",
+      "result": "Passed",
+      "runstate": "Runnable",
+      "duration": "16.876555",
+      "asserts": "0",
+      "failure_messages": [],
+      "skip_reasons": []
+    },
+    {
+      "name": "HistoricalPrWoodlandDeathAndRestartPreserveBothAxes",
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.HistoricalPrWoodlandDeathAndRestartPreserveBothAxes",
+      "classname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests",
+      "methodname": "HistoricalPrWoodlandDeathAndRestartPreserveBothAxes",
+      "result": "Passed",
+      "runstate": "Runnable",
+      "duration": "17.909760",
+      "asserts": "0",
+      "failure_messages": [],
+      "skip_reasons": []
+    },
+    {
+      "name": "LegacySixteenWoodlandRejectsForgedGenericPauldronAtActualReload",
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.LegacySixteenWoodlandRejectsForgedGenericPauldronAtActualReload",
+      "classname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests",
+      "methodname": "LegacySixteenWoodlandRejectsForgedGenericPauldronAtActualReload",
+      "result": "Passed",
+      "runstate": "Runnable",
+      "duration": "7.182450",
+      "asserts": "0",
+      "failure_messages": [],
+      "skip_reasons": []
+    },
+    {
+      "name": "NewCombinedWoodlandPendingPauldronUsesSixAndReloads",
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.NewCombinedWoodlandPendingPauldronUsesSixAndReloads",
+      "classname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests",
+      "methodname": "NewCombinedWoodlandPendingPauldronUsesSixAndReloads",
+      "result": "Passed",
+      "runstate": "Runnable",
+      "duration": "4.642870",
+      "asserts": "0",
+      "failure_messages": [],
+      "skip_reasons": []
+    },
+    {
+      "name": "NewCombinedWoodlandRunUsesFiveAcrossReloadAndActualReentry",
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.NewCombinedWoodlandRunUsesFiveAcrossReloadAndActualReentry",
+      "classname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests",
+      "methodname": "NewCombinedWoodlandRunUsesFiveAcrossReloadAndActualReentry",
+      "result": "Passed",
+      "runstate": "Runnable",
+      "duration": "4.048425",
+      "asserts": "0",
+      "failure_messages": [],
+      "skip_reasons": []
+    },
+    {
+      "name": "OriginalLegacyWoodlandOneSurvivesActualSceneReload",
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.OriginalLegacyWoodlandOneSurvivesActualSceneReload",
+      "classname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests",
+      "methodname": "OriginalLegacyWoodlandOneSurvivesActualSceneReload",
+      "result": "Passed",
+      "runstate": "Runnable",
+      "duration": "3.208883",
+      "asserts": "0",
+      "failure_messages": [],
+      "skip_reasons": []
+    },
+    {
+      "name": "OriginalLegacyWoodlandTwoKeepsItsPendingFieldPauldron",
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.OriginalLegacyWoodlandTwoKeepsItsPendingFieldPauldron",
+      "classname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests",
+      "methodname": "OriginalLegacyWoodlandTwoKeepsItsPendingFieldPauldron",
+      "result": "Passed",
+      "runstate": "Runnable",
+      "duration": "3.531182",
+      "asserts": "0",
+      "failure_messages": [],
+      "skip_reasons": []
+    },
+    {
+      "name": "OriginalMainWoodlandFourKeepsItsPendingFieldPauldron",
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.OriginalMainWoodlandFourKeepsItsPendingFieldPauldron",
+      "classname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests",
+      "methodname": "OriginalMainWoodlandFourKeepsItsPendingFieldPauldron",
+      "result": "Passed",
+      "runstate": "Runnable",
+      "duration": "3.393428",
+      "asserts": "0",
+      "failure_messages": [],
+      "skip_reasons": []
+    },
+    {
+      "name": "OriginalMainWoodlandThreeSurvivesActualSceneReload",
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.OriginalMainWoodlandThreeSurvivesActualSceneReload",
+      "classname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests",
+      "methodname": "OriginalMainWoodlandThreeSurvivesActualSceneReload",
+      "result": "Passed",
+      "runstate": "Runnable",
+      "duration": "3.002989",
+      "asserts": "0",
+      "failure_messages": [],
+      "skip_reasons": []
+    },
+    {
+      "name": "OriginalPrWoodlandFourKeepsItsPendingFieldPauldron",
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.OriginalPrWoodlandFourKeepsItsPendingFieldPauldron",
+      "classname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests",
+      "methodname": "OriginalPrWoodlandFourKeepsItsPendingFieldPauldron",
+      "result": "Passed",
+      "runstate": "Runnable",
+      "duration": "3.525181",
+      "asserts": "0",
+      "failure_messages": [],
+      "skip_reasons": []
+    },
+    {
+      "name": "OriginalPrWoodlandThreeSurvivesActualSceneReload",
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.OriginalPrWoodlandThreeSurvivesActualSceneReload",
+      "classname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests",
+      "methodname": "OriginalPrWoodlandThreeSurvivesActualSceneReload",
+      "result": "Passed",
+      "runstate": "Runnable",
+      "duration": "2.980724",
+      "asserts": "0",
+      "failure_messages": [],
+      "skip_reasons": []
+    },
+    {
+      "name": "OriginalPrWoodlandWithEightDeadSurvivesActualSceneReload",
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.OriginalPrWoodlandWithEightDeadSurvivesActualSceneReload",
+      "classname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests",
+      "methodname": "OriginalPrWoodlandWithEightDeadSurvivesActualSceneReload",
+      "result": "Passed",
+      "runstate": "Runnable",
+      "duration": "3.132613",
+      "asserts": "0",
+      "failure_messages": [],
+      "skip_reasons": []
+    },
+    {
+      "name": "RidgeSixteenWoodlandRejectsForgedGenericPauldronAtActualReload",
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.RidgeSixteenWoodlandRejectsForgedGenericPauldronAtActualReload",
+      "classname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests",
+      "methodname": "RidgeSixteenWoodlandRejectsForgedGenericPauldronAtActualReload",
+      "result": "Passed",
+      "runstate": "Runnable",
+      "duration": "7.117541",
+      "asserts": "0",
+      "failure_messages": [],
+      "skip_reasons": []
+    }
+  ],
+  "case_labels_preserved": true,
+  "all_case_names_results_and_durations_preserved": true,
+  "all_failure_messages_and_skip_reasons_preserved_except_explicit_path_neutralization": true,
+  "absolute_path_replacements": 0,
+  "omitted_xml_elements": {
+    "stack_traces": 0,
+    "outputs": 5,
+    "environment_elements": 0
+  },
+  "additional_omissions": [
+    "suite_wrapper_metadata",
+    "case_properties",
+    "case_ids_and_random_seed",
+    "start_and_end_timestamps"
+  ],
+  "binding_scope": "The hashes identify this run. Different phases retain their own source evidence; baseline and RED are not represented as executions of the current GREEN file overlay."
+}

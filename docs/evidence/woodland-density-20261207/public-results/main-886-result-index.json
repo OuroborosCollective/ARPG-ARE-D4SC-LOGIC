@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "derived_public_view": true,
+  "final_manifest_frozen": false,
+  "git_base": "88692b9030ddd7b24546a3b61f30cddaab783a7a",
+  "input_candidate_tree": "326a26e6be44f209160f4fc97a9c572708d34ab4",
+  "purpose": "Own SHA256 values of actual integrated-main public result views; historical E31 views retain their separate original index.",
+  "views": [
+    {
+      "path": "docs/evidence/woodland-density-20261207/public-results/core-main-886.json",
+      "bytes": 2810,
+      "sha256": "b841ba2b824b41f0d763060e98c18e64c4b2aa8d4641730df4218df47e740ba7"
+    }
+  ],
+  "historical_fix_phase_index_path": "docs/evidence/woodland-density-20261207/public-results/result-index.json",
+  "native_v31_results_included": false,
+  "truth_boundary": "Only completed original evidence is represented. The integrated Native V31 views will be added after their actual records are available."
+}

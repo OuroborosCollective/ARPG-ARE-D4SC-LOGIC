@@ -41,7 +41,8 @@ internal static class Program
             {
                 if (args.Length == 1 && args[0] == "--combat-benchmark") return CombatBenchmark.Run();
                 if (args.Length == 1 && args[0] == "--combat-sensitivity") return CombatBenchmark.RunSensitivity();
-                throw new ArgumentException("Expected no arguments, --combat-benchmark or --combat-sensitivity.");
+                if (args.Length == 1 && args[0] == "--woodland-generic-pauldron") return WoodlandGenericPauldronTests.Diagnose();
+                throw new ArgumentException("Expected no arguments, --combat-benchmark, --combat-sensitivity or --woodland-generic-pauldron.");
             }
             WoodlandDensityTests.Run(Require);
             TestMath();
@@ -104,6 +105,8 @@ internal static class Program
             CryptDungeonTests.Run(Require);
             WoodlandTests.Run(Require);
             WoodlandRidgeTrailTests.Run(Require);
+            WoodlandGenericPauldronTests.Run(Require);
+            WoodlandTokenCollisionTests.Run(Require);
             WeaponEquipmentTests.Run(Require);
             PersonalCognitionTests.Run(Require);
             NpcForgeTests.Run(Require);

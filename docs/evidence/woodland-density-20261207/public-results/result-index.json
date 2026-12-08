@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "derived_public_view": true,
+  "purpose": "Exact byte hashes of the deliberately reduced public result views. These are not hashes of the original raw XML or records.",
+  "views": [
+    {
+      "path": "docs/evidence/woodland-density-20261207/public-results/core-baseline-e31.json",
+      "bytes": 2042,
+      "sha256": "869dafa16462df6061a9c29edcdba77a57d95e2ac9a330aded56a0e776899b8b"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/public-results/core-red-e31.json",
+      "bytes": 6366,
+      "sha256": "765488c51a0b10a1a18b43010ec6e9634e13947271d896436411119836e381d4"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/public-results/core-green-e31.json",
+      "bytes": 2031,
+      "sha256": "aa762dfb79998b785e04c8a4e43b96c1ac2a5a108c39483a8e21fc39a1dd7d61"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/public-results/native-v26-baseline.json",
+      "bytes": 192989,
+      "sha256": "19072fd83f870942a608d56a197b268e45d0f82cbbbc66357b95612072cb7580"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/public-results/native-v28-regression-red.json",
+      "bytes": 12090,
+      "sha256": "5eb61584bd34797444c23284a70c6cc74264fb29740c404e85c39f51eed526a2"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/public-results/native-v29-positive-controls.json",
+      "bytes": 3530,
+      "sha256": "717fa5ad9dcf22fc3ac15a209c782772c5a3c7eaa20a2a26cc639aecbd5bada7"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/public-results/native-v30-regression-green.json",
+      "bytes": 10480,
+      "sha256": "0c57d28d913b7909b8c40e2f0d88980a84663c1c0e0efec53201840b1ac0453f"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/public-results/native-v30-full-regression.json",
+      "bytes": 200564,
+      "sha256": "7f56ed924eb601040b6f115df8931fd8bdfead81f11244b56d0ff9357f6aebf0"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/public-results/native-v26-to-v30-comparison.json",
+      "bytes": 128073,
+      "sha256": "8b72ddf132e275824529802fd3bc983ba59e0a7b431a18e9f5a02b14becb0f0c"
+    }
+  ],
+  "raw_originals_retained_locally": true,
+  "full_369_case_suite_result_included": true,
+  "full_suite_result_boundary": "The actual completed full suite is included with 247 Passed, 61 Failed, 61 Skipped and native exit 2. It is not described as an entirely passing suite."
+}

@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "derived_public_view": true,
+  "byte_identical_to_original": false,
+  "evidence_kind": "core_verification",
+  "phase": "integrated_main_886_core",
+  "git_base": "88692b9030ddd7b24546a3b61f30cddaab783a7a",
+  "git_base_tree": "481055384a363d886ec17f44fbe9625b0ee3ce21",
+  "input_candidate_tree": "326a26e6be44f209160f4fc97a9c572708d34ab4",
+  "original_raw_evidence_retained_locally": true,
+  "own_sha256_record": "main-886-result-index.json",
+  "original_records": [
+    {
+      "label": "INT-001-core-886-evidence.json",
+      "bytes": 674,
+      "sha256": "c948b525e2163892bd801179dc04207f38df52cc01a33972923bc6c3c4602295"
+    },
+    {
+      "label": "INT-001-core-886-invocation.json",
+      "bytes": 4451,
+      "sha256": "905881bd2b16fb72c8c5ee8a810334654ed9cbf0541b3d7a7dccbfe2c00438c1"
+    }
+  ],
+  "original_streams": [
+    {
+      "label": "INT-001-core-886-stdout.txt",
+      "bytes": 1579284,
+      "sha256": "9a5d4e3d891fb4edbc0ec3c7aa7b62e7ce4fe370f225b8cb217f7e35455ba68b"
+    },
+    {
+      "label": "INT-001-core-886-stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "INT-001-core-886-invocation-stderr.log",
+      "bytes": 453,
+      "sha256": "b00012ce268ab66377f30a840f61361d652e8f6de5584b0d94c20c37eb6888f4"
+    }
+  ],
+  "original_source_manifests": [
+    {
+      "label": "INT-001-core-886-source-before.json",
+      "bytes": 902997,
+      "sha256": "844e21203a39db9b4c78cd701cbd9c7c5f494696abe5a540c7d5a5005b8426ce"
+    },
+    {
+      "label": "INT-001-core-886-source-after.json",
+      "bytes": 699240,
+      "sha256": "371ca58e024c2bdb293b3028c8a2465c1fbdcf867c0acb0716f63571f3c599b2"
+    }
+  ],
+  "collector_evidence_id": "EVD-21064f9db7acf510",
+  "collector_task_id": "INT-001",
+  "collector_command_id": "sdlc_test",
+  "result": {
+    "status": "passed",
+    "assertions": {
+      "attempted": 31835,
+      "passed": 31835,
+      "failed": 0
+    },
+    "exit_code": 0,
+    "timed_out": false,
+    "started_at": "2026-12-07T14:39:02.724Z",
+    "completed_at": "2026-12-07T14:39:37.526Z",
+    "original_summary_line": "ALL PASS: 31835 deterministic core assertions",
+    "source_file_count": 3285,
+    "source_bytes_and_modes_unchanged": true,
+    "selected87_package_sources_match_actual_run": true,
+    "network_enforcement_verified": true
+  },
+  "complete_raw_stdout_included": false,
+  "removed_field_types": [
+    "absolute_host_and_toolchain_paths",
+    "process_and_command_blocks",
+    "environment_blocks",
+    "session_and_grant_data"
+  ],
+  "truth_boundary": "A reduced view of the actual integrated Core execution, not a new execution or task/gate approval. The historical E31 Core view remains unchanged. This record makes no Native V31 result claim."
+}

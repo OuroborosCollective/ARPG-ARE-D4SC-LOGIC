@@ -131,7 +131,24 @@ internal static class WoodlandRidgeTrailTests
         require(Read(token)?.LayoutRevision == 2, "ridge-own-token-accepted-as-revision-two");
         require(new[] { "0", "7", "9", "-3", "03", "" }.All(h => Read(Replace(token, h)) == null), "ridge-unknown-token-versions-rejected");
         require(Read(Replace(token, "6")) == null && Read(Replace(token, "4")) == null && Read(Replace(token, "2")) == null, "ridge-token-version-must-match-the-pauldron-field");
-        require(Read(Replace(token, "1")) == null && Read(Replace(token, "3")) == null, "ridge-expanded-token-cannot-be-relabelled-to-a-sixteen-creature-version");
+        require(Read(Replace(token, "1")) == null, "ridge-expanded-token-cannot-use-the-original-sixteen-creature-version");
+        var historicalExpanded = Read(Replace(token, "3"));
+        require(historicalExpanded != null && historicalExpanded.LayoutRevision == WoodlandLayout.FirstRevision &&
+                historicalExpanded.Expanded && historicalExpanded.Monsters.Length == 24 && !historicalExpanded.Layout.HasRidgeTrail &&
+                historicalExpanded.Token() == Replace(token, "3"), "ridge-three-with-24-rows-is-the-historical-revision-one-family");
+        long ridgeZ = Enumerable.Range(-44, 89).Select(z => z * 1000L).First(z =>
+            w.Progression.Woodland.Layout.CanStand(ex, z) && !historicalExpanded.Layout.CanStand(ex, z));
+        var ridgeFields = token.Split(';'); var ridgePose = ridgeFields[12].Split(',');
+        ridgePose[1] = ex.ToString(CultureInfo.InvariantCulture); ridgePose[2] = ridgeZ.ToString(CultureInfo.InvariantCulture);
+        ridgeFields[12] = string.Join(",", ridgePose); string ridgePlayerToken = string.Join(";", ridgeFields);
+        require(Read(ridgePlayerToken)?.LayoutRevision == WoodlandLayout.RidgeTrailRevision && Read(Replace(ridgePlayerToken, "3")) == null,
+            "ridge-player-position-rejected-by-historical-three-with-24-rows");
+        ridgeFields = token.Split(';'); var ridgeRows = ridgeFields[13].Split('/'); var ridgeMonster = ridgeRows[0].Split(',');
+        ridgeMonster[0] = ex.ToString(CultureInfo.InvariantCulture); ridgeMonster[1] = ridgeZ.ToString(CultureInfo.InvariantCulture);
+        ridgeRows[0] = string.Join(",", ridgeMonster); ridgeFields[13] = string.Join("/", ridgeRows);
+        string ridgeMonsterToken = string.Join(";", ridgeFields);
+        require(Read(ridgeMonsterToken)?.LayoutRevision == WoodlandLayout.RidgeTrailRevision && Read(Replace(ridgeMonsterToken, "3")) == null,
+            "ridge-monster-position-rejected-by-historical-three-with-24-rows");
 
         // An old run that ends lays its next run with the trail.
         var old = new ArenaSimulation(71, oldRun, 1, LootCatalog.Version1).Progression.Woodland;

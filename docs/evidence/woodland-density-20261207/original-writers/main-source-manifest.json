@@ -1,0 +1,2249 @@
+[
+  {
+    "path": "Assets/AshenCrypt/MemoryForge/Core/AshenCrypt.MemoryForge.asmdef",
+    "git_mode": "100644",
+    "git_blob": "6c4b6c5cde6c340ffe68bac96285c21f4fb78c1d",
+    "bytes": 160,
+    "sha256": "7df87f98862749ced9bcc3825210d0a272778d5c3442d048b73be58f7e331761"
+  },
+  {
+    "path": "Assets/AshenCrypt/MemoryForge/Core/AshenCrypt.MemoryForge.asmdef.meta",
+    "git_mode": "100644",
+    "git_blob": "d2884dfb41fec53956af45bd6d1ca322af2001d3",
+    "bytes": 166,
+    "sha256": "505e247a6c7329c6bb1acc004aaeea3adb46ea69e04eb3af73a745e8d96535d7"
+  },
+  {
+    "path": "Assets/AshenCrypt/MemoryForge/Core/CausalKnowledgeGraph.cs",
+    "git_mode": "100644",
+    "git_blob": "1e7158684a64451af403f080ecc618ee02b4eb5d",
+    "bytes": 11757,
+    "sha256": "5dc832446c0a8397ad586451b72fbaad6f1f4c44035282b9f6ca7b405a1d16c1"
+  },
+  {
+    "path": "Assets/AshenCrypt/MemoryForge/Core/CausalKnowledgeGraph.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "8920ebd153adf078031ea66d5ec2df69f8017feb",
+    "bytes": 240,
+    "sha256": "c71ca78de04eab7ed3e96919283bff992500598602cda9aeadd8a324931fc6a0"
+  },
+  {
+    "path": "Assets/AshenCrypt/MemoryForge/Core/ControllerMigration.cs",
+    "git_mode": "100644",
+    "git_blob": "96b815b069d4d34ef48c4c92d65815f8b9b9e5f7",
+    "bytes": 4753,
+    "sha256": "1eb85780ac085d9994fd5f6b637c7118885fb30c99d21ed7196701bcfbe7ca1d"
+  },
+  {
+    "path": "Assets/AshenCrypt/MemoryForge/Core/ControllerMigration.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "0a6516a9f432373ba9be8988a8edb5cbb06fef48",
+    "bytes": 243,
+    "sha256": "6a3aecd5c594836d80c5b47080d159c4fb3240c8656ae174eec8199d62deedcc"
+  },
+  {
+    "path": "Assets/AshenCrypt/MemoryForge/Core/ControllerRegistry.cs",
+    "git_mode": "100644",
+    "git_blob": "ff42b630f4ff08b811743d9e3d63aa1deae024ca",
+    "bytes": 10599,
+    "sha256": "ecc866eaacdf9f75eb704c7999aefef2265a3e3280d003934223add569afd966"
+  },
+  {
+    "path": "Assets/AshenCrypt/MemoryForge/Core/ControllerRegistry.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "737f01cf967a0ed4de8e75592da6cb5ddcfa9174",
+    "bytes": 243,
+    "sha256": "4be27906b3f04b3fecefac0794180da29cfc2538a279ed209d51891bfac8aa7b"
+  },
+  {
+    "path": "Assets/AshenCrypt/MemoryForge/Core/ForgeContracts.cs",
+    "git_mode": "100644",
+    "git_blob": "346aabe3ce36a46d2e7f726d62dea8e4a8b5658b",
+    "bytes": 4930,
+    "sha256": "53c48b7a11d4e392619f50499c2b38bb1ac2c99a496e8b4e5cc57c1280643107"
+  },
+  {
+    "path": "Assets/AshenCrypt/MemoryForge/Core/ForgeContracts.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "712b624b82b6bb9daf789c5017748503d51cf284",
+    "bytes": 243,
+    "sha256": "0e4730bdd2f785688c41b1e7210a49e403635d1c6189cec277c737c5352ce0d7"
+  },
+  {
+    "path": "Assets/AshenCrypt/MemoryForge/Core/ForgeDefaults.cs",
+    "git_mode": "100644",
+    "git_blob": "7cf2c81164275ba76eb3578e0904f2155cd523f6",
+    "bytes": 5065,
+    "sha256": "90fb45f588d385de926228b8d5bc54ef57021cabb8062b23de136a4f3f875c49"
+  },
+  {
+    "path": "Assets/AshenCrypt/MemoryForge/Core/ForgeDefaults.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "5622f36f765cb3de746e98b784ad9ec3bf02fa4b",
+    "bytes": 243,
+    "sha256": "ce11e69971ce80bfe3d417f3b059ff0fa941d2861acfdeab4e9cea5a99e049be"
+  },
+  {
+    "path": "Assets/AshenCrypt/MemoryForge/Core/LearningEvidence.cs",
+    "git_mode": "100644",
+    "git_blob": "7e87f6058b286da1fbc79524d78add3cf7a5f039",
+    "bytes": 18035,
+    "sha256": "850364a9b30e9399d4b50d9efb129c60843d85402a072dbd687cab7fa819e0d3"
+  },
+  {
+    "path": "Assets/AshenCrypt/MemoryForge/Core/LearningEvidence.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "a88cb1fb743c017977e1a8c39889437eef7247cd",
+    "bytes": 240,
+    "sha256": "14d4542fb17286c6e954a78a986be30a7b49190f99105dea582ab6538c8df5f5"
+  },
+  {
+    "path": "Assets/AshenCrypt/MemoryForge/Core/MemoryPersistence.cs",
+    "git_mode": "100644",
+    "git_blob": "41f569a66916592b3dbc007871c3b942643eee68",
+    "bytes": 10895,
+    "sha256": "66b026c9243f04ea8139e4cf224b0ad17cda3588381f92792f11c8b551ebd2a3"
+  },
+  {
+    "path": "Assets/AshenCrypt/MemoryForge/Core/MemoryPersistence.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "c591ba559d4c4fcee827a334781dc83c74676a2b",
+    "bytes": 240,
+    "sha256": "6cb75b52ff86e50d2feb856a26703d1d0530767086d71b3d3f1e875d06ed0743"
+  },
+  {
+    "path": "Assets/AshenCrypt/MemoryForge/Core/NpcMemory.cs",
+    "git_mode": "100644",
+    "git_blob": "e9c8c007fd63bfb07050da8fd47961f832b4bba8",
+    "bytes": 16085,
+    "sha256": "e18544e2817c4cc5457f65290f060ea1556dcb7f9bf8b078686eac2bc815a384"
+  },
+  {
+    "path": "Assets/AshenCrypt/MemoryForge/Core/NpcMemory.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "9f55bd03c7da094817329dc07ce23168653b1c3f",
+    "bytes": 240,
+    "sha256": "ac334f1618ece1b3e1dbf07ce93fbabd0d1faa086084ec0954d5fda21643ed64"
+  },
+  {
+    "path": "Assets/AshenCrypt/MemoryForge/Core/PersonalCognition.cs",
+    "git_mode": "100644",
+    "git_blob": "6aeacfa2376fc19cb6af7c5c767ad9a734354a0a",
+    "bytes": 18873,
+    "sha256": "4bc7d2ddaf42b69b623a5001637c0d3d34d27eaa24da2be1b70a9fe82a768d5a"
+  },
+  {
+    "path": "Assets/AshenCrypt/MemoryForge/Core/PersonalCognition.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "342d5bd1246fbe1400a9fc59bf594089e19b4f88",
+    "bytes": 240,
+    "sha256": "f73f9d5400ee711f7c7db404cdc5c76afae38d03a708efd00c0cdf09008cb5fe"
+  },
+  {
+    "path": "Assets/AshenCrypt/MemoryForge/Core/QuantizedNetwork.cs",
+    "git_mode": "100644",
+    "git_blob": "64430b260a2584f8741dbfa8d38b0712b2786184",
+    "bytes": 2992,
+    "sha256": "f594b323a8fd9ffaa073f195f8b48391e3051f44d3e95c82e5d2e1983af7e5bd"
+  },
+  {
+    "path": "Assets/AshenCrypt/MemoryForge/Core/QuantizedNetwork.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "9c30f9e1a81aa39faa98d825a1a2881a14222351",
+    "bytes": 243,
+    "sha256": "478f4f4cc4e16c80aae9c2f56c95a8e2b96003fbe3790c6968664d3207a180d3"
+  },
+  {
+    "path": "Assets/AshenCrypt/MemoryForge/Core/ShadowEvaluation.cs",
+    "git_mode": "100644",
+    "git_blob": "92ece74ab0e282373c303f5fa727998881558b5a",
+    "bytes": 26256,
+    "sha256": "4a8e138e23d067e77abea1636b9fa47f295787d28726832908497e9b81c72220"
+  },
+  {
+    "path": "Assets/AshenCrypt/MemoryForge/Core/ShadowEvaluation.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "4b9c79135aea58723ce851ac7e56cbe087343670",
+    "bytes": 243,
+    "sha256": "c96863fe8d885cf977d7c1d760a92eea5954801176cf59e17d3e27372601f15b"
+  },
+  {
+    "path": "Assets/AshenCrypt/MemoryForge/Core/ShadowRotation.cs",
+    "git_mode": "100644",
+    "git_blob": "5572139c1092f8b817077a4fe03dab445092be53",
+    "bytes": 3774,
+    "sha256": "c03bf2273972ca68bef30916543a14452f8d8736ac2f67fa2d2815c21c3b0eec"
+  },
+  {
+    "path": "Assets/AshenCrypt/MemoryForge/Core/ShadowRotation.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "c741055c57a7ad9c47efcc0b55dfe16be4ca2bba",
+    "bytes": 243,
+    "sha256": "5e28a234b93ee155f421bc0e9037e7bf304bef241b83af1ec46b008bb6554d7d"
+  },
+  {
+    "path": "Assets/AshenCrypt/MemoryForge/Core/UtilityEvaluator.cs",
+    "git_mode": "100644",
+    "git_blob": "bf32124c2c98bc950e49932056d01d6049a97d4f",
+    "bytes": 7073,
+    "sha256": "b23a38009defb844b2d82497b7c2c1f935a8bde31cb8bbb5e7e3267ef3832ac6"
+  },
+  {
+    "path": "Assets/AshenCrypt/MemoryForge/Core/UtilityEvaluator.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "f1aecab83590fd877c250a12fbf4b0cad50b865d",
+    "bytes": 243,
+    "sha256": "89e33861706df3000d5f1f91e082eda0dc833e34ff59ce85f3da287da0dacbf1"
+  },
+  {
+    "path": "Assets/AshenCrypt/WorldForge/Core/AshenCrypt.WorldForge.Core.asmdef",
+    "git_mode": "100644",
+    "git_blob": "b7276f1aff12382cfbfc06509f01b5f55c168ce0",
+    "bytes": 168,
+    "sha256": "4bc031578689d0c71e71826b565781e89fee43f371de493532f0817718a29ef4"
+  },
+  {
+    "path": "Assets/AshenCrypt/WorldForge/Core/AshenCrypt.WorldForge.Core.asmdef.meta",
+    "git_mode": "100644",
+    "git_blob": "1a9ea33ed85072aacaac4d3d50877ab4cf30a399",
+    "bytes": 163,
+    "sha256": "4a7c9fa594c89ed994f786054bf38546d52706e6dcf9abd6681cbc3cedcc4a8a"
+  },
+  {
+    "path": "Assets/AshenCrypt/WorldForge/Core/ForgedWorldMap.cs",
+    "git_mode": "100644",
+    "git_blob": "a0efe3bb7021137d32a98208c84575fdde0a2076",
+    "bytes": 19495,
+    "sha256": "3986bb49d64a48b0075fc113290bdae600ce64dbf1aaf0ea931cc4c19e1eb06e"
+  },
+  {
+    "path": "Assets/AshenCrypt/WorldForge/Core/ForgedWorldMap.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "e8c921e1c1b4d20decf6e21e616a642bb5b5df96",
+    "bytes": 240,
+    "sha256": "64c64d55f88298bb2d7f0319624bfa996ceb3002e2dc3b3dce3acdd08fd0fa26"
+  },
+  {
+    "path": "Assets/Scripts/Core/AreArpg.Core.asmdef",
+    "git_mode": "100644",
+    "git_blob": "897de703586e4a5afa9cd2f4bd79b2ec09faefd6",
+    "bytes": 194,
+    "sha256": "72da79ca161056208020d61e4fea1b5428d5e1c657618e16535bd99d6833f81b"
+  },
+  {
+    "path": "Assets/Scripts/Core/AreArpg.Core.asmdef.meta",
+    "git_mode": "100644",
+    "git_blob": "a30d00deb03361486d67ff281383480c4f0d02fa",
+    "bytes": 163,
+    "sha256": "fcc3e26aa3421f0331ae207e2347b1f3685a798236fd43dd5f54aaa444d9857c"
+  },
+  {
+    "path": "Assets/Scripts/Core/ArmorRules.cs",
+    "git_mode": "100644",
+    "git_blob": "3211cd1a170c7ce2fb13a7d1ae372f94851d2d3a",
+    "bytes": 9493,
+    "sha256": "255a25133a3fdc78e5b4f3ccd35ec80051686bcb4ad153f10578e39bc82c5783"
+  },
+  {
+    "path": "Assets/Scripts/Core/ArmorRules.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "ed2cfc81ec24ab328e4656cd5d04987998ec09f7",
+    "bytes": 240,
+    "sha256": "eb1155a847572b5fbd43c45e8b3e6a1e28d7ee113a4d61efbc03f24cd6ebfca3"
+  },
+  {
+    "path": "Assets/Scripts/Core/ArpgSimulation.cs",
+    "git_mode": "100644",
+    "git_blob": "2c0683c31fe341a366875f89a384aa1715de3a4f",
+    "bytes": 78730,
+    "sha256": "b0f10e3989c99c91079e0014ce8616e0da22af0d15f04547c20c499a84188e16"
+  },
+  {
+    "path": "Assets/Scripts/Core/ArpgSimulation.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "b2a1b02c2b8e53109e50baac225d6e2a1e2ec7be",
+    "bytes": 240,
+    "sha256": "c770371ae8685a445f75233670df20ec9a4687a9a89a870516f06ae6e6b1f1d5"
+  },
+  {
+    "path": "Assets/Scripts/Core/Aschbeter.cs",
+    "git_mode": "100644",
+    "git_blob": "c15d499cc6ab7de0cd7d018669e04cf99fb6786c",
+    "bytes": 15324,
+    "sha256": "df5f862c43fd52591f95864326e57ad429fc728d0376211c03372fab05c25066"
+  },
+  {
+    "path": "Assets/Scripts/Core/Aschbeter.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "ff62830cd91a3662a5d3e0fa4131e082945b1e68",
+    "bytes": 240,
+    "sha256": "21b24c96b5cab2fce4936224401811453f6b1d94bd6a964df3bc0f5290de519d"
+  },
+  {
+    "path": "Assets/Scripts/Core/AschenwachtGear.cs",
+    "git_mode": "100644",
+    "git_blob": "e80225bf95505843c9539e4c8e04cf700c1b16a4",
+    "bytes": 8130,
+    "sha256": "37676a6c2ecb4b2e9e262d5dbfcac875020bfa6dc6e0fe3a52fe3e00cddc5e60"
+  },
+  {
+    "path": "Assets/Scripts/Core/AschenwachtGear.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "4ebbc8593b28fd611d669776c0a937845105cc22",
+    "bytes": 240,
+    "sha256": "804ebc92236bb516b68852ef23ff395c998c1b7431d34d720ab225777d5743de"
+  },
+  {
+    "path": "Assets/Scripts/Core/AschenzollFreight.cs",
+    "git_mode": "100644",
+    "git_blob": "20355a1abe27ef13b83714300be77a017ea71a68",
+    "bytes": 10939,
+    "sha256": "466b002f4b581194667b288786ca7fba7602e41938fe867bd94b4d6d1bc104a2"
+  },
+  {
+    "path": "Assets/Scripts/Core/AschenzollFreight.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "c3bea08a38b5a44d6d4e5c877351ca5d76f5e279",
+    "bytes": 240,
+    "sha256": "deaa5af2eb780023c8f72ba4ff3a4dec602b4a7e742f4267faf49ce264ddac3b"
+  },
+  {
+    "path": "Assets/Scripts/Core/AuthoredHungerBinding.cs",
+    "git_mode": "100644",
+    "git_blob": "43228f32e0bb0014bc34e8082c05280dd934cb23",
+    "bytes": 3056,
+    "sha256": "973215adeb464cfa419626d5097c4e445700af99a12d6303afd2b6173a7c058e"
+  },
+  {
+    "path": "Assets/Scripts/Core/AuthoredHungerBinding.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "f9c2c50791993ecf6a05dc3eac656eafea3da366",
+    "bytes": 240,
+    "sha256": "9fb39d28ecd5eb13dd06ddda31de0fdc2e47212cd4798c2df9b409b6e3f3ea00"
+  },
+  {
+    "path": "Assets/Scripts/Core/BorderlandVisit.cs",
+    "git_mode": "100644",
+    "git_blob": "f1553f56db36449614fb5aaa6e1b5dfff586299c",
+    "bytes": 9684,
+    "sha256": "ff2f5ef29c6b35c8bbadb924a4e83bbfdeb9d138a43ba2d75d8e51a852a72d48"
+  },
+  {
+    "path": "Assets/Scripts/Core/BorderlandVisit.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "c784a8ac506fa3fb133d2b505e29457c6f02772b",
+    "bytes": 240,
+    "sha256": "3358fc3a2afa28b85eddabcddcfe2bdee3b1d0acb0c9fbdba2cc53003cbae45d"
+  },
+  {
+    "path": "Assets/Scripts/Core/CharacterProgression.cs",
+    "git_mode": "100644",
+    "git_blob": "1bf9201853a651599653a81bfe490beb44c00a83",
+    "bytes": 24194,
+    "sha256": "1bb823226e28bb300f01d0a751aa0dc769518a5f58da458d68c4c7fd09585831"
+  },
+  {
+    "path": "Assets/Scripts/Core/CharacterProgression.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "7cec32021e2b194f0b99edc5e38d50168a9e7f78",
+    "bytes": 240,
+    "sha256": "330fd966706ddcecd3e3a76c8c2398bacfbec52ce27e069f85f51b3ac3114ca6"
+  },
+  {
+    "path": "Assets/Scripts/Core/ChronicleKnowledge.cs",
+    "git_mode": "100644",
+    "git_blob": "99b8b1979eaa13fa65456621adfd9293a0c03126",
+    "bytes": 12030,
+    "sha256": "dfbdc14ebc3f88935587e9885726caae70f50c4505a084ffebb0ca3ff04683c2"
+  },
+  {
+    "path": "Assets/Scripts/Core/ChronicleKnowledge.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "352fb8e0c2d7513d27327125d5e2ada2771b48b6",
+    "bytes": 240,
+    "sha256": "1b83ce904e5e73d025d1eb0c96eeee2b6af2698123d13c4b56e3ed7502b50911"
+  },
+  {
+    "path": "Assets/Scripts/Core/CoinDenominations.cs",
+    "git_mode": "100644",
+    "git_blob": "ad4575c3b72d8f3cb667651a37d7ea5d42dee82e",
+    "bytes": 1869,
+    "sha256": "be9adcd5e7fa571fb9a49595730657e4aa6c824d5976992d1c55838c3b26086a"
+  },
+  {
+    "path": "Assets/Scripts/Core/CoinDenominations.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "4ead35103f9d8a98bd43197e2fd48ddb6339c13f",
+    "bytes": 240,
+    "sha256": "3ea7474a7c434e3e27f00febf893ae1762e46daf708acb33785400397a7d053e"
+  },
+  {
+    "path": "Assets/Scripts/Core/CombatActions.cs",
+    "git_mode": "100644",
+    "git_blob": "591234de76545c9f0218c288691f5c913d85336b",
+    "bytes": 30688,
+    "sha256": "56f826def58ab99bf2cdb15c7023a6bdeb4e63dee16bf684b966ce621386db5d"
+  },
+  {
+    "path": "Assets/Scripts/Core/CombatActions.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "27842d6ed5947108bcf8565f28b1be208583a7fb",
+    "bytes": 240,
+    "sha256": "8d0cea9485931684fb1387724a526e415f13ee4014e4b46411c48f33549da8de"
+  },
+  {
+    "path": "Assets/Scripts/Core/CombatHealthCheckpoint.cs",
+    "git_mode": "100644",
+    "git_blob": "62614ec89d0027d44e83d009d28aa73e8f6d2874",
+    "bytes": 9696,
+    "sha256": "35c9ccc31f8f3f11b8683d3820962ff15cb4bdda309ea8bd451a0fbc6ccdef73"
+  },
+  {
+    "path": "Assets/Scripts/Core/CombatHealthCheckpoint.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "f50bb41138d5d730211f66ce540918f78819ff5c",
+    "bytes": 240,
+    "sha256": "c1dfeb89cb4ed713fc99db524d690c88d9663230210806913daee288d4f7424d"
+  },
+  {
+    "path": "Assets/Scripts/Core/CombatRules.cs",
+    "git_mode": "100644",
+    "git_blob": "dc85e76c7bea176bdf2cc521723f3d64321ec243",
+    "bytes": 6715,
+    "sha256": "84ed3d5a1ad482a515b1ff09ef4c6b55526d28127368a3e031445bd3d900d863"
+  },
+  {
+    "path": "Assets/Scripts/Core/CombatRules.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "62c55906559a6e2e5cd65ec4ed20f05520c26c99",
+    "bytes": 240,
+    "sha256": "6e7a0ecdfa9034d356ca6cbc4e9f88fb61bdcd6ed4b336d4c47a6f203fe730ad"
+  },
+  {
+    "path": "Assets/Scripts/Core/CompanionRecovery.cs",
+    "git_mode": "100644",
+    "git_blob": "33f032126d1d506f522785ec6d6f1f848b95c1ad",
+    "bytes": 8821,
+    "sha256": "2a65e7ad2163e07decf3614c7e516111400ae0dcc470b18492f31f3240acf1c5"
+  },
+  {
+    "path": "Assets/Scripts/Core/CompanionRecovery.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "f7bfde5fb3ad2ddf238ba4fe2bf4696aa8a15f06",
+    "bytes": 240,
+    "sha256": "db54e7057ecdab46f8b0e6b0c5f54a4c4a33328ca61fdf8cfb87615feb25b5db"
+  },
+  {
+    "path": "Assets/Scripts/Core/CourtLayout.cs",
+    "git_mode": "100644",
+    "git_blob": "c4449ea6487df5b116365e6280699ecd002ba09d",
+    "bytes": 122019,
+    "sha256": "02140644ede2d4da203995e7535ffb5e6a586f266b643e2dc8e53d7d0e1be831"
+  },
+  {
+    "path": "Assets/Scripts/Core/CourtLayout.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "24bfec797ea0c092850ebd67d2b64489b5a50b06",
+    "bytes": 240,
+    "sha256": "66e0543916cda86ec25a9f3175e24128bf5023026f1ac01b7dcde4bab013a288"
+  },
+  {
+    "path": "Assets/Scripts/Core/CourtLore.cs",
+    "git_mode": "100644",
+    "git_blob": "02171333e0d464203ca961096d63aebc46fa27ed",
+    "bytes": 13608,
+    "sha256": "ba8bbe3974d45af646158b1fc83f4f961e55ea98ec6f3c9f6b7b82df6f4cd757"
+  },
+  {
+    "path": "Assets/Scripts/Core/CourtLore.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "c6a78eafcccd16ae3b7f6a8b54c86321f845e77e",
+    "bytes": 240,
+    "sha256": "d3d502034fd1a2bd9eaed0e8d90240b6d201d3d92a75d02a1f6d0109203eb0eb"
+  },
+  {
+    "path": "Assets/Scripts/Core/CraftingRules.cs",
+    "git_mode": "100644",
+    "git_blob": "1834e5b2a36687094b099dddb8be1ba681433818",
+    "bytes": 6390,
+    "sha256": "059f2a49f929955ee52d3f20fccda0c957c0629e860346769b573df8e1476dff"
+  },
+  {
+    "path": "Assets/Scripts/Core/CraftingRules.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "45b0f22fd4dc9e4e3918289a1d2ce9126aba73a7",
+    "bytes": 240,
+    "sha256": "634b8f82d56bad249fb1b87da0caecf6125999dcfe9fe7f749a42eb9ed3961b6"
+  },
+  {
+    "path": "Assets/Scripts/Core/CraftingState.cs",
+    "git_mode": "100644",
+    "git_blob": "7e2317d6294372dd7e93bcc3afb23b1980e01f3d",
+    "bytes": 21087,
+    "sha256": "200e108938028d57fb0826471a7a48cbc110793dc5a2cea5c2ac26ed3e82f0c4"
+  },
+  {
+    "path": "Assets/Scripts/Core/CraftingState.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "7144a2ab77d23e8bfae389d938759f9a0f4c4b51",
+    "bytes": 240,
+    "sha256": "c2e27f2ce25b7c4fc97e649d2b18c98de371c479bd790b8b7ce8699f7f7bdf66"
+  },
+  {
+    "path": "Assets/Scripts/Core/CryptDungeon.cs",
+    "git_mode": "100644",
+    "git_blob": "806e5a9509a6413bf58aaef210a6dbae071e8565",
+    "bytes": 9253,
+    "sha256": "e98aba734d6965203f636985c070282aff7197ca1204d686e9340dfd51f830c7"
+  },
+  {
+    "path": "Assets/Scripts/Core/CryptDungeon.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "37c688cf723f0442814b7958ace561f3f15fc103",
+    "bytes": 243,
+    "sha256": "bb06a8f569c4c910e2858b2e65e5e98fd364a9c9362a8d56607d7de63ec2e610"
+  },
+  {
+    "path": "Assets/Scripts/Core/CryptDungeonLayout.cs",
+    "git_mode": "100644",
+    "git_blob": "a82dad4feb3d81908ddc9201f8401e0baac330de",
+    "bytes": 7347,
+    "sha256": "caf3551ac0c01c63121a342795291d605a525f731bcf7b7de46d406c5a7bfdc2"
+  },
+  {
+    "path": "Assets/Scripts/Core/CryptDungeonLayout.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "ad3117cb7fb16123feeeee6b23e3ca1ea37b4c5d",
+    "bytes": 243,
+    "sha256": "058ffabe6ccceb991dff0e45d31cf8b296e288ff970c089b3f7677ae1317e3dc"
+  },
+  {
+    "path": "Assets/Scripts/Core/CryptDungeonLayoutV2.cs",
+    "git_mode": "100644",
+    "git_blob": "78d890e935203f38cb25ea8e11f7dc5840602a05",
+    "bytes": 21087,
+    "sha256": "d87ecbcd046be0f75213905d9fa068dd36138a08f293ea43ef43055502fc2578"
+  },
+  {
+    "path": "Assets/Scripts/Core/CryptDungeonLayoutV2.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "0d20d9727b68e5945ebc862b48dc6474881d18b7",
+    "bytes": 240,
+    "sha256": "b094b1c3a208984d840d63c24c73a4fdf500f84a8c9ec04823edde9e142e780a"
+  },
+  {
+    "path": "Assets/Scripts/Core/CryptDungeonState.cs",
+    "git_mode": "100644",
+    "git_blob": "0d351282861c1b2b2fc3e32e2ac0f9ed46da48ec",
+    "bytes": 13936,
+    "sha256": "57f7a246dbe6d7a8f3660a50c0d6d28338ae97e322f0b922b53882fd1425d7a7"
+  },
+  {
+    "path": "Assets/Scripts/Core/CryptDungeonState.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "c61e7739804b5c383ce113f408da625503fd6d5d",
+    "bytes": 243,
+    "sha256": "a3d972874e5e9e98a38ab1364f435528ad7642d3384ce88e02b65f0175dbcbb6"
+  },
+  {
+    "path": "Assets/Scripts/Core/CryptInvestigation.cs",
+    "git_mode": "100644",
+    "git_blob": "61a7ab5e3deb6c95289eddb11c2691383242c3e7",
+    "bytes": 12517,
+    "sha256": "cfda45586caff0e056648baf6388fbeb86e628db176874c578c209433a1e72bd"
+  },
+  {
+    "path": "Assets/Scripts/Core/CryptInvestigation.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "ae1a078f2355e087b1a5451b843061d25e104d78",
+    "bytes": 243,
+    "sha256": "fd34277206fee6d5451b41b55154384677c997f28e3c93af59a71fa17551e2d6"
+  },
+  {
+    "path": "Assets/Scripts/Core/DungeonBuilderV2.cs",
+    "git_mode": "100644",
+    "git_blob": "23855f8e19d8f6bded0fca24ab4f381aeee87b49",
+    "bytes": 8075,
+    "sha256": "6aeb0ccaa09c6ea4abf765c634a568fd5aa0848159abfc29fd4667a6663cede4"
+  },
+  {
+    "path": "Assets/Scripts/Core/DungeonBuilderV2.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "00d70ee2259ec15d381c6a5e21a8ef547aea9da0",
+    "bytes": 240,
+    "sha256": "dfd9aba7f41f4bfffbdaf8fd57da0f41fa05f34e9b3277f72dea2ca04b9d04aa"
+  },
+  {
+    "path": "Assets/Scripts/Core/EntryWorldLayout.cs",
+    "git_mode": "100644",
+    "git_blob": "6384b6475d26b1442fd6209ab274e0c5bdaa5643",
+    "bytes": 3732,
+    "sha256": "0d0a604c497eb521ef3f60f5a510aea4d95b23beeb394a77a7cd239321304280"
+  },
+  {
+    "path": "Assets/Scripts/Core/EntryWorldLayout.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "4c8f9a04fcc67c6068a99b0141a0c3215a186646",
+    "bytes": 240,
+    "sha256": "e7606f7fbd1aa22a1d61aa12eb4aa4a51f556fcf62d3d79042bd00bc155abafc"
+  },
+  {
+    "path": "Assets/Scripts/Core/HealingCourse.cs",
+    "git_mode": "100644",
+    "git_blob": "02dadc234c7ae1b3024ddc6d70321d6967fabc58",
+    "bytes": 29354,
+    "sha256": "c633a2c9591cab25285fe1d8c0e409f344d96bd6bfe9c187336d07fe06f32c22"
+  },
+  {
+    "path": "Assets/Scripts/Core/HealingCourse.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "461c0fdcf3dd87b25571fc1d8b8f9da5c9579189",
+    "bytes": 240,
+    "sha256": "af3f6ed73dbfe4dbd5ca6e1ae996dba7f903228f1c0e550f98ae32ec6ff8a0cb"
+  },
+  {
+    "path": "Assets/Scripts/Core/HungerJourney.cs",
+    "git_mode": "100644",
+    "git_blob": "58895e9931b25486b598029e859bca1648206aec",
+    "bytes": 18643,
+    "sha256": "004a42615a4c12ed140d502dd989836358f3fc7d2cd5219a823f76175cf3fd8b"
+  },
+  {
+    "path": "Assets/Scripts/Core/HungerJourney.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "fc55654eec3e53f25160a2e2576b6ea35f340688",
+    "bytes": 243,
+    "sha256": "d5025430026a5426a512f64af3592fc7569aca9209fa866da1f2e01ec64ac14a"
+  },
+  {
+    "path": "Assets/Scripts/Core/HunterCantorSets.cs",
+    "git_mode": "100644",
+    "git_blob": "97cb91e379661b43f0ef89cef34763fd0df0ad3f",
+    "bytes": 8828,
+    "sha256": "cd3bd2519acb1903668471b6213cb2ae3fb51483210bc04087bb4d6d9e2fedd1"
+  },
+  {
+    "path": "Assets/Scripts/Core/HunterCantorSets.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "610c8fe3461540b07fae71000e1ad1247fd65c11",
+    "bytes": 240,
+    "sha256": "50f12b2f14330f844e8a908b3bd65530b4b204dc4df1ad58b7918be1115e6422"
+  },
+  {
+    "path": "Assets/Scripts/Core/HunterEncounter.cs",
+    "git_mode": "100644",
+    "git_blob": "e453f86b5ba4b487f947346d5738a1962015a17b",
+    "bytes": 18656,
+    "sha256": "2e8e00e3a01af048e6976f0475dc6bfaa0fb41eda8d8103c5b32aa1d820f5808"
+  },
+  {
+    "path": "Assets/Scripts/Core/HunterEncounter.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "fdeec5364ed4d84dc1e21cedb9d5f4c491ffb86e",
+    "bytes": 243,
+    "sha256": "87fba7af4ec7f7370c2ff19fc8ea9a27cd9ff69bacd8dfc9e52dc61dd69bbb6b"
+  },
+  {
+    "path": "Assets/Scripts/Core/JewelryLoot.cs",
+    "git_mode": "100644",
+    "git_blob": "07a886ffb0c1af69e9d82e73dc15d26029a48c38",
+    "bytes": 7454,
+    "sha256": "43a6a6ae83f1e812a3692bd0cf6f36fe210b86ab0122c2c21259c22d02c7e035"
+  },
+  {
+    "path": "Assets/Scripts/Core/JewelryLoot.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "7a68f28ab0d9bcd1d0a672ef55f3bc1fd9c60565",
+    "bytes": 240,
+    "sha256": "503d3f2aa265a8efbbca4912c875648c71f70d0971794d27fcf7bdab80ab0fd0"
+  },
+  {
+    "path": "Assets/Scripts/Core/JourneyLayout.cs",
+    "git_mode": "100644",
+    "git_blob": "09ca0c9700ee644ebf084b5d81d2c161fa467954",
+    "bytes": 16383,
+    "sha256": "e4982e1dfb4de8f5eddbd4d409f4ef9fb9b8499a238f551560605543cdcfe421"
+  },
+  {
+    "path": "Assets/Scripts/Core/JourneyLayout.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "9ab84207917efc4c1a0b88503a47b1bdfa60bdfb",
+    "bytes": 243,
+    "sha256": "ba21c9e4060729c2c9f283eb10b74d470cceb17cfc89b453f2a66f91b92a89fd"
+  },
+  {
+    "path": "Assets/Scripts/Core/JourneySimulation.cs",
+    "git_mode": "100644",
+    "git_blob": "2a07fcbb6eeab556c4198128eb615b8796308bb7",
+    "bytes": 7256,
+    "sha256": "481fb7a324d4b1aaae39d78a68ed7fab97c8af4682bfe43681f478017f69eeff"
+  },
+  {
+    "path": "Assets/Scripts/Core/JourneySimulation.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "093a638fa888908dd535274dc4855b2a3da44eb0",
+    "bytes": 243,
+    "sha256": "ceb1b1ccbf9edb83f5e81a07315fd1a66b6484d59fa6586cbfb0eefe52980003"
+  },
+  {
+    "path": "Assets/Scripts/Core/JourneyState.cs",
+    "git_mode": "100644",
+    "git_blob": "c33fc5487c0d9a9234208e7c23640247da6ba35d",
+    "bytes": 16814,
+    "sha256": "1addf02a01d85a24632ac49643a004957b48715dc6c8e63fe73923c0c9b13797"
+  },
+  {
+    "path": "Assets/Scripts/Core/JourneyState.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "27127b9d0453f4569b622afe4aeee05370d35dcd",
+    "bytes": 243,
+    "sha256": "38595f0bfe42acde97860366e9848979e496d9770b2fb0a542455e1378e09bdc"
+  },
+  {
+    "path": "Assets/Scripts/Core/KilnLayout.cs",
+    "git_mode": "100644",
+    "git_blob": "e6cc625a8eda04ad6861529954566e6cccf5256b",
+    "bytes": 100715,
+    "sha256": "1e80829aea8170edf0e52d95725a5c7ceb5ee702079a714e47bf3a76f83e0b86"
+  },
+  {
+    "path": "Assets/Scripts/Core/KilnLayout.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "e42297280da356ad25ebd7ec53b41b2818fb2a58",
+    "bytes": 240,
+    "sha256": "2ac66d88de1f4920663d44f63c8d4d1b7fd093f26dc6abe98e6907fbfccc14a0"
+  },
+  {
+    "path": "Assets/Scripts/Core/KilnYard.cs",
+    "git_mode": "100644",
+    "git_blob": "88edcdd5e44c261a35febc5f4cc5acc72ea19b67",
+    "bytes": 13841,
+    "sha256": "8e1a3f5a6b951ab9669ab3daba30e69207fbb914131bcac343e70591656fe83d"
+  },
+  {
+    "path": "Assets/Scripts/Core/KilnYard.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "19a072ed0b6126bd1f6b75cf82e590bef52796c9",
+    "bytes": 240,
+    "sha256": "eed00b5093f37c8e92f240147fb176c3e08220751c033d5dfafdb94df0b7e235"
+  },
+  {
+    "path": "Assets/Scripts/Core/LootCatalog.cs",
+    "git_mode": "100644",
+    "git_blob": "80ad55a11abbf3939f84596d8d0cb73ba42e2d70",
+    "bytes": 17676,
+    "sha256": "2bce7c9988ae6eca3fe372170186e6e627bb1a236b3fab485d6b8647fecb9c4e"
+  },
+  {
+    "path": "Assets/Scripts/Core/LootCatalog.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "205cb6674a7cfe9c5e282306ff82d18bf595b2b7",
+    "bytes": 240,
+    "sha256": "81a210c5eac8476eb72b7b5b749790ef5abeb235e5d1fb3130ef7710aac50312"
+  },
+  {
+    "path": "Assets/Scripts/Core/LootItem.cs",
+    "git_mode": "100644",
+    "git_blob": "bf7219d943010f544cb4ee23fde424c847109361",
+    "bytes": 6175,
+    "sha256": "a1c13dfaaee0477ede3f72bcca15f8fa423409d58d22983a66d1b0ea013719be"
+  },
+  {
+    "path": "Assets/Scripts/Core/LootItem.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "644689c5c2c06839af6c5956998d81eac28387ab",
+    "bytes": 240,
+    "sha256": "9b1a2b4aaabdb98020a56bac7ef08d2a8d5ff17b27bd500989a9dae9a3e1f69f"
+  },
+  {
+    "path": "Assets/Scripts/Core/MonsterCatalog.cs",
+    "git_mode": "100644",
+    "git_blob": "462c14c3d1d2d0938f84e0c2c1cc6979ee1901b8",
+    "bytes": 4639,
+    "sha256": "8a086f9c7484ba105e1667a029156a1de64c4c74cfc23259952e8bc35401ed68"
+  },
+  {
+    "path": "Assets/Scripts/Core/MonsterCatalog.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "3014f1eab3d05aef525375415d9b2642c1c67d3c",
+    "bytes": 240,
+    "sha256": "51464d28203a55effa98ca7db5a4dc07dd514bdb85bfddaaedd177c9319907f4"
+  },
+  {
+    "path": "Assets/Scripts/Core/MonsterRoles.cs",
+    "git_mode": "100644",
+    "git_blob": "3410c28112d3edd0c19256060899ffd01dd81435",
+    "bytes": 4581,
+    "sha256": "19728a6daf3c11ce606c061b551bb200aa7b565e0cf711aeb4b33140b914563a"
+  },
+  {
+    "path": "Assets/Scripts/Core/MonsterRoles.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "612615bab12c2e0fda98cafc8c9a4901465ebe7a",
+    "bytes": 240,
+    "sha256": "1a23a3efbca6a5e1ea7e2cc2f8924307409fc58c5a4ca33128755797d69c1cff"
+  },
+  {
+    "path": "Assets/Scripts/Core/MonsterTactics.cs",
+    "git_mode": "100644",
+    "git_blob": "700946ebaf4634958b255c15fb5ed5ae2ade8aa0",
+    "bytes": 19488,
+    "sha256": "b03a4bfa90d515d3d215b3949988e476e1628f48893f3551b190b6dfc1153529"
+  },
+  {
+    "path": "Assets/Scripts/Core/MonsterTactics.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "30d695222e2a0341e9f81d29757c2161c670b633",
+    "bytes": 240,
+    "sha256": "e7e9c960707ec5bf95b7de19bf93b5d188afd3d56326f8c20bd985c0482b171c"
+  },
+  {
+    "path": "Assets/Scripts/Core/NachtvesperSet.cs",
+    "git_mode": "100644",
+    "git_blob": "44cd290f1b8946be07d1aa7b6ec636a58eed78e7",
+    "bytes": 5604,
+    "sha256": "9783c76f0496c21cc475e2b3cca28f67898046b7b44419ac208577eea497a5ce"
+  },
+  {
+    "path": "Assets/Scripts/Core/NachtvesperSet.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "68d3621a5074d9cf4f28669eb90a61a867259d2a",
+    "bytes": 240,
+    "sha256": "fc9d8f5e0ed08d5c9f272e4c75ab5ab8dbfa6a6693c33eaeb0528033c2aac3d6"
+  },
+  {
+    "path": "Assets/Scripts/Core/NpcForgeArrival.cs",
+    "git_mode": "100644",
+    "git_blob": "1d4c70feb1801ff4558fbcb99f33abbfcbb6c4c7",
+    "bytes": 5686,
+    "sha256": "9710fa401f78abf56afa288fb00062bf9756f64bb24762e976fbcd32da673555"
+  },
+  {
+    "path": "Assets/Scripts/Core/NpcForgeArrival.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "0ead3c5665a40e7362de23cd039fd3b8161bd61e",
+    "bytes": 240,
+    "sha256": "053265099435284ca5fe7996ecc2320dbac2127015d6eeaaeff4dca3ab77bca5"
+  },
+  {
+    "path": "Assets/Scripts/Core/NpcForgeBehavior.cs",
+    "git_mode": "100644",
+    "git_blob": "9bf4e2da46037e6246bfe3a3ad0460c478ec5fa7",
+    "bytes": 7281,
+    "sha256": "7d79fc1e37e2c22cb38ec4f3ed1e9ad8b8668d5930565d9655b5f9d612f71890"
+  },
+  {
+    "path": "Assets/Scripts/Core/NpcForgeBehavior.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "c0283ffb654d47faa8184dff98231e791be5b32d",
+    "bytes": 240,
+    "sha256": "c1fc0dea0218c90d60a343c766a08a82cc7cf19c2abb75ef896680552600c2a0"
+  },
+  {
+    "path": "Assets/Scripts/Core/NpcForgeCalm.cs",
+    "git_mode": "100644",
+    "git_blob": "f727b0b6fdb3dc481fb560c2aabaa670df3a75e6",
+    "bytes": 9566,
+    "sha256": "5550a4062238ace333613c5e9dec621a3ec7073c4f3dee611c8f0d7f5535f9d5"
+  },
+  {
+    "path": "Assets/Scripts/Core/NpcForgeCalm.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "775a9ac7500836572705c8cc36e1e9b211224608",
+    "bytes": 240,
+    "sha256": "6441df089fe7a1b4437afe48f6e24cf300d0a166f5f012ccb3590f906911dfd9"
+  },
+  {
+    "path": "Assets/Scripts/Core/NpcForgeCompanion.cs",
+    "git_mode": "100644",
+    "git_blob": "123fe363060d84816278a9ecf5d134367fe2827f",
+    "bytes": 21844,
+    "sha256": "ff54e2aa81bc2d4577c25984f739511c3713a03248da1a8285d3732f309806a8"
+  },
+  {
+    "path": "Assets/Scripts/Core/NpcForgeCompanion.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "fb8f83919b5518e471a2328dff1008d3b60dcffc",
+    "bytes": 243,
+    "sha256": "2676351670f880333a1b5855b32d9d8c497ca889d8413bf5832e961598ebd9d5"
+  },
+  {
+    "path": "Assets/Scripts/Core/NpcForgeCompanionCombat.cs",
+    "git_mode": "100644",
+    "git_blob": "99061069f5d05b9f12966de15cf26930d000bd5a",
+    "bytes": 9910,
+    "sha256": "0a308f40dc596b69546b68eae314394e5c3c73674cd808d5ff882cb2b328c300"
+  },
+  {
+    "path": "Assets/Scripts/Core/NpcForgeCompanionCombat.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "2c9eed16c33409ba24ca7258fc496c9f8d34c3c5",
+    "bytes": 243,
+    "sha256": "9fb09dcfd882c1d3918068216edc09e8402fa08aa802239b63311cc0acc1e198"
+  },
+  {
+    "path": "Assets/Scripts/Core/NpcForgeCompanionEquipment.cs",
+    "git_mode": "100644",
+    "git_blob": "29e114c7dd47a7b2a69d88caf30b29031ebe0652",
+    "bytes": 2600,
+    "sha256": "3659456d855e313307780aed09a07ffdaffbf9a918e7d8ff11806a2d66ebb5fb"
+  },
+  {
+    "path": "Assets/Scripts/Core/NpcForgeCompanionEquipment.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "46dce7632af4ba30ebfce075cb3d47a3eb333f70",
+    "bytes": 243,
+    "sha256": "61f00cc3e1f759ccff7b50ba7862c412ecd4d829df110df9544273d6f6917ae5"
+  },
+  {
+    "path": "Assets/Scripts/Core/NpcForgeLearningEvidence.cs",
+    "git_mode": "100644",
+    "git_blob": "0b4de4fbf054daf0a17f21f70a4c06112b43348e",
+    "bytes": 1730,
+    "sha256": "c79d468d71e21feb92e504d379e45b2c96c923a01534aec5db1e9d78a69d0949"
+  },
+  {
+    "path": "Assets/Scripts/Core/NpcForgeLearningEvidence.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "cefdfc7ebea3f97b1381d9191adcb9531988302a",
+    "bytes": 240,
+    "sha256": "e5677cc8d5588b11552123f05ad0a1fd4d66f5a7e79a95e9a4c3e36e93d73eb7"
+  },
+  {
+    "path": "Assets/Scripts/Core/NpcForgePopulation.cs",
+    "git_mode": "100644",
+    "git_blob": "166262b52e4d36159f997263c2529bb74bc49acf",
+    "bytes": 8481,
+    "sha256": "3e71064e8be5184f8d983a5731d2654c350756ca168be48e32e0059ea93eaa88"
+  },
+  {
+    "path": "Assets/Scripts/Core/NpcForgePopulation.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "cea177498153e196cfbf207b9cedf6164a427e34",
+    "bytes": 240,
+    "sha256": "71a0aecb569424977b0eb9e912ce11f5466d17b84eaf7c99549cbe4102a23eb1"
+  },
+  {
+    "path": "Assets/Scripts/Core/NpcForgeRoadMemory.cs",
+    "git_mode": "100644",
+    "git_blob": "ea118aaacae4623d369bd4e6df6b4b0119702c19",
+    "bytes": 2284,
+    "sha256": "0329089e590fbaae203da70bfdc7593264bed969cc46593c7e6619640947b681"
+  },
+  {
+    "path": "Assets/Scripts/Core/NpcForgeRoadMemory.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "8ba9089221de628f35d6f0942b2f3226e95065da",
+    "bytes": 243,
+    "sha256": "efd2a8f0d536b41fa8489c10497dfbc7acbd0e92e3639186d8972a992519da21"
+  },
+  {
+    "path": "Assets/Scripts/Core/NpcForgeState.cs",
+    "git_mode": "100644",
+    "git_blob": "9ada203f06cb66c1381b87e9e8ac3231b1658c9c",
+    "bytes": 7096,
+    "sha256": "017efc3b898f4b5e220d890d5d4bcb99438e84930069948c78feeb59f9ec5e4e"
+  },
+  {
+    "path": "Assets/Scripts/Core/NpcForgeState.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "f3921744319449e4b2c2dad91140249981180ad7",
+    "bytes": 240,
+    "sha256": "1368af62ea774cdab1f062fca9e7bd9035ccb9d4e3946b73a22726c50eb8dd06"
+  },
+  {
+    "path": "Assets/Scripts/Core/NpcForgeStory.cs",
+    "git_mode": "100644",
+    "git_blob": "a53c28a01ccdfcd9624409f8a19240e8de1fcdf3",
+    "bytes": 2281,
+    "sha256": "312d6e963ad99a8e6d210f0adaca436c91742a7fc43947560cd870780c66f219"
+  },
+  {
+    "path": "Assets/Scripts/Core/NpcForgeStory.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "bb993198a31361847c5b00296306dcd997cb86c3",
+    "bytes": 240,
+    "sha256": "8b41e1885088299a89c5d3ac96c7cde47f293330613db0c1f9d8d03981ceb58b"
+  },
+  {
+    "path": "Assets/Scripts/Core/NpcForgeVillageCheckpoint.cs",
+    "git_mode": "100644",
+    "git_blob": "89da4af22b4610f5910700b713a03e889440d4d3",
+    "bytes": 6566,
+    "sha256": "b5d6a6d176efd6717691be1cbb26c3b77928ef7e3569b07d85a2aa2b4a443c93"
+  },
+  {
+    "path": "Assets/Scripts/Core/NpcForgeVillageCheckpoint.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "575e78263b3460db820e098a651cbd0562847080",
+    "bytes": 240,
+    "sha256": "791a24e19dff56bbc7404827229282bf087a188221c4cf82057034dedef9064e"
+  },
+  {
+    "path": "Assets/Scripts/Core/NpcRelations.cs",
+    "git_mode": "100644",
+    "git_blob": "bd9a8f59ba69f33408620821e3b71b0675547947",
+    "bytes": 13178,
+    "sha256": "efe2c29c7818b0b18e2c9b67cd98e050ed13ab3ca5a279ccad8edc3f0144804d"
+  },
+  {
+    "path": "Assets/Scripts/Core/NpcRelations.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "4933a5360894278612dedb6c3a7cb84ae071595e",
+    "bytes": 240,
+    "sha256": "22b1bec6e5d8b8c989039fdab634dba4b8d603660f760577ca792bb92f803169"
+  },
+  {
+    "path": "Assets/Scripts/Core/NpcSpeech.cs",
+    "git_mode": "100644",
+    "git_blob": "fdc9e31f3ab807a26d6b566d20bd227e823c47f1",
+    "bytes": 5216,
+    "sha256": "7e824fbf3d08ded5a4ed5f68468affe32802b1dddcb24cea474270c26c00cf2d"
+  },
+  {
+    "path": "Assets/Scripts/Core/NpcSpeech.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "d316dc1e45b90e688bb385a28407fe40dbd00212",
+    "bytes": 243,
+    "sha256": "376d0a8285e70854867d74dd8310c4be138a8ebee7abe6fbfe41bc5042ec040d"
+  },
+  {
+    "path": "Assets/Scripts/Core/PracticeRules.cs",
+    "git_mode": "100644",
+    "git_blob": "ab35e6c964fa7da2475624593058a7aac3aa2279",
+    "bytes": 1925,
+    "sha256": "eb12e27f42b2a6a72f13fb5b9192ace6e6a07c79c7424b7b10268114c793fb77"
+  },
+  {
+    "path": "Assets/Scripts/Core/PracticeRules.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "12e55c4d4d10f7c3ecb6fe935ec97be74a8453ff",
+    "bytes": 240,
+    "sha256": "f21853676ecef8612a9a13c9d7158a311e1d7de7774e14cfd0509afc4e0afdb3"
+  },
+  {
+    "path": "Assets/Scripts/Core/QuestContent.cs",
+    "git_mode": "100644",
+    "git_blob": "630f9c612f9d1c471eafe487825f177c5cd9ba68",
+    "bytes": 9164,
+    "sha256": "954d4d86825fdfec4e6e8bc8730c2b098306437e76e4e6f6ae549c62805231d7"
+  },
+  {
+    "path": "Assets/Scripts/Core/QuestContent.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "a20979ecedc10ff17aee157515ca404ae2d875c4",
+    "bytes": 240,
+    "sha256": "c21fef623b0ec521c71b2a6ac7b20d41100f1cc9e32fbfc8dc10198943e5ff79"
+  },
+  {
+    "path": "Assets/Scripts/Core/RattlerEncounter.cs",
+    "git_mode": "100644",
+    "git_blob": "ad057485b240eb11802f2589502da30d80e50915",
+    "bytes": 12514,
+    "sha256": "ff31e7b493375c9a94a5a4bd8822c39b666c8dca65958cd17e6cc8b238faf32e"
+  },
+  {
+    "path": "Assets/Scripts/Core/RattlerEncounter.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "27b996cacf56b2ba879e3ddcb9c27613bc792b09",
+    "bytes": 243,
+    "sha256": "c4ef27970c16c9817a71b5521d51a7763094dcc22602c09e06682d7cf3768b8b"
+  },
+  {
+    "path": "Assets/Scripts/Core/RegionNetwork.cs",
+    "git_mode": "100644",
+    "git_blob": "4a885405a5de7f4d56ebac909fed78daef97533d",
+    "bytes": 14194,
+    "sha256": "0ac62fd1692fc963f10f0fbc91eb653d3b18083535341656b317314a35675750"
+  },
+  {
+    "path": "Assets/Scripts/Core/RegionNetwork.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "a2de0383a19c1eccead6091f49a95d7d9d14426a",
+    "bytes": 240,
+    "sha256": "6ec17ad21b0b838226046de6d622a53197463728a07304072af1b20727d0e572"
+  },
+  {
+    "path": "Assets/Scripts/Core/RegionalRelics.cs",
+    "git_mode": "100644",
+    "git_blob": "3872c73dfc0ecded6e81d35f8f2dc80fb2fd4ecc",
+    "bytes": 28336,
+    "sha256": "9c027e8cbddd3339a317ed2e98fa5920bc758f735fe4acad78fa02d5afb5f4f0"
+  },
+  {
+    "path": "Assets/Scripts/Core/RegionalRelics.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "32eb1c8744c64d991fe65b8cc9df05d68ae9d29c",
+    "bytes": 243,
+    "sha256": "98052afff91af2189fd670f22399c4b69c379cc1c3c24c6f0d9cdd63ec184074"
+  },
+  {
+    "path": "Assets/Scripts/Core/ResourceLandEncounters.cs",
+    "git_mode": "100644",
+    "git_blob": "f0176ece74247dc1c163ca37af4c13c3fffc0b88",
+    "bytes": 19881,
+    "sha256": "91f3ba4e66e96e645d35b82813f46ca105d919dc7d7ddd808e4cc509e14431a2"
+  },
+  {
+    "path": "Assets/Scripts/Core/ResourceLandEncounters.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "43b195e4480cbf6f531cc78997aeb4d3c8ba6169",
+    "bytes": 240,
+    "sha256": "35dce23b289de47b073b5e7db08b98dffda8af407583f5257b716559e6c4b284"
+  },
+  {
+    "path": "Assets/Scripts/Core/ResourceLandExpedition.cs",
+    "git_mode": "100644",
+    "git_blob": "8fc4d51df61b9d1a664e850020be4f708f67ec9c",
+    "bytes": 19513,
+    "sha256": "3aa80abf1d993b2164d2a43b850e3d2fb556ff68fdd4b11429e85a5562fef8e7"
+  },
+  {
+    "path": "Assets/Scripts/Core/ResourceLandExpedition.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "c191643eb8e49fd7bad90bba59e9542940fc89e1",
+    "bytes": 240,
+    "sha256": "0a1b7eb77f0ac14ca14533132a9c8e212e08c2f22f8631c877705f31499b0b6d"
+  },
+  {
+    "path": "Assets/Scripts/Core/ResourceLandRouteState.cs",
+    "git_mode": "100644",
+    "git_blob": "771b8a9c9a234d7ae0d08bd00a05022d395e2d6f",
+    "bytes": 8809,
+    "sha256": "2e50febfc823b938c5b67908b61ec9bf17b591da4b25669f7d2227cbf2979168"
+  },
+  {
+    "path": "Assets/Scripts/Core/ResourceLandRouteState.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "b60ffea53eddacedc4daf3f88dd171e7300976e7",
+    "bytes": 240,
+    "sha256": "c9fab9200f1a505aaec17cfcb82789be3b10d4f6e0f160c1f405d0227e5ee566"
+  },
+  {
+    "path": "Assets/Scripts/Core/SaveSections.cs",
+    "git_mode": "100644",
+    "git_blob": "8b10274c289e36e97a648147475cac54f04fd50e",
+    "bytes": 7490,
+    "sha256": "ba89608c690daaf42d14a8d5c6d863df648fa16a932157009ea7ac493dbabe8f"
+  },
+  {
+    "path": "Assets/Scripts/Core/SaveSections.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "2916580186df9831f556161c78e59d3f83b3eb5f",
+    "bytes": 240,
+    "sha256": "86e3f2ad90b0509887dd4e101ae3929f2c71bdc7d3ebd41ace01800d145ba546"
+  },
+  {
+    "path": "Assets/Scripts/Core/SkillCatalog.cs",
+    "git_mode": "100644",
+    "git_blob": "7ed77901b18af928a3383c6420bb692e52093ce7",
+    "bytes": 2714,
+    "sha256": "3d7889b9ce2ca86538858a9b1cd6cf8bf9ea32be3fb6b5aa97a652b9a3f03681"
+  },
+  {
+    "path": "Assets/Scripts/Core/SkillCatalog.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "8d0d5a3d072e59c26ec928b09f5681229248b41b",
+    "bytes": 240,
+    "sha256": "c721f20f74d22b36e2ff577f6125c3bfea8ac8e34110ec3b19975da7ff2ba6df"
+  },
+  {
+    "path": "Assets/Scripts/Core/SupplyDrops.cs",
+    "git_mode": "100644",
+    "git_blob": "31781b89e8c478fe6e1c4f52e311356b9cff4e6e",
+    "bytes": 11989,
+    "sha256": "fdd16b368aece0d59b6ff6bef3d531dafadc2499a0ed90bbcde05590ea0f33d9"
+  },
+  {
+    "path": "Assets/Scripts/Core/SupplyDrops.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "f8f8fa3c01cfca82b8ad9d9c0e9bc554ea27005a",
+    "bytes": 240,
+    "sha256": "ba7b3e2cf266a0c5cbe803d2dcd44a767589a33b4ee47e8465803bd196faa6dd"
+  },
+  {
+    "path": "Assets/Scripts/Core/ThreeOrderSet.cs",
+    "git_mode": "100644",
+    "git_blob": "0f7db9dcdc607773c6b5545e872606588cf8351a",
+    "bytes": 3796,
+    "sha256": "c7585cc356f2bcad111c58953f6d9d5725294eccd0e77ff52de2900033deaeaf"
+  },
+  {
+    "path": "Assets/Scripts/Core/ThreeOrderSet.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "692eebf7722d15f9a74cc648ab477c3c9cd759a7",
+    "bytes": 240,
+    "sha256": "3acf828dbbba63f8f79b84ae6c32f582cfbc6ab2482b7b50b28be3042c97c447"
+  },
+  {
+    "path": "Assets/Scripts/Core/VillageBuildingSites.cs",
+    "git_mode": "100644",
+    "git_blob": "eba3dff71d904c40fa61a663b45d6b2182fc8cdb",
+    "bytes": 24431,
+    "sha256": "29218becfeaf14cb4e95c7703b1fd5ca6bc79555c1c77e44854406f02ed41fdb"
+  },
+  {
+    "path": "Assets/Scripts/Core/VillageBuildingSites.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "a6e5293b72b2c7322d2939f5260d1874b76d01a0",
+    "bytes": 240,
+    "sha256": "1430962837a535b93d86e5c26e5af32e7e359a0feb5fa230cfed7667a4b048af"
+  },
+  {
+    "path": "Assets/Scripts/Core/VillageEconomy.cs",
+    "git_mode": "100644",
+    "git_blob": "ebafbeb20e8e993cde0752f60f59b09355e365f6",
+    "bytes": 38289,
+    "sha256": "385a49e975f74ee7ca0560c8dcd4f5bd73119f201457b1187f88f75f58e6f40d"
+  },
+  {
+    "path": "Assets/Scripts/Core/VillageEconomy.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "e0175631b977d15fefd5c91d78867ff7b70617c5",
+    "bytes": 240,
+    "sha256": "cb9e23d61078b023208b92fd57aab3fd79bdf0a3c597cae263497a9ec023ebac"
+  },
+  {
+    "path": "Assets/Scripts/Core/VillageEconomyBoard.cs",
+    "git_mode": "100644",
+    "git_blob": "ac448940a60ba200dedf94dbed3c71619b29a37e",
+    "bytes": 11658,
+    "sha256": "268a8014a3e1c23112bfb8ed5d8d3aab0efa69e8a1c8606ca2e13fe40c2db3d1"
+  },
+  {
+    "path": "Assets/Scripts/Core/VillageEconomyBoard.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "94a7508984a404c0e2d93b30082b820b1cf604b4",
+    "bytes": 240,
+    "sha256": "8b47fa41d065480e502305a1e3c03e5c981405f2e3198e559693b0e4cc383119"
+  },
+  {
+    "path": "Assets/Scripts/Core/VillageEconomyCommunity.cs",
+    "git_mode": "100644",
+    "git_blob": "060c969c773e087556fc5b65b6afb9e6c39862fe",
+    "bytes": 22534,
+    "sha256": "25fda6e014e68c01d2ae2c6d01bbeaf0c8cba60bcb62f92ea2c1d038f5f06719"
+  },
+  {
+    "path": "Assets/Scripts/Core/VillageEconomyCommunity.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "1a31debc46ecfc7fcc8ebdb68d857dbea6bb931f",
+    "bytes": 240,
+    "sha256": "4ba5b6def3b303db88b3e7f83aca463bb6de48c55cb883ab48e7509090fe8ced"
+  },
+  {
+    "path": "Assets/Scripts/Core/VillageEconomyLayout.cs",
+    "git_mode": "100644",
+    "git_blob": "bec468994ac24678518ad52b267dc4bbf8a43ea8",
+    "bytes": 8144,
+    "sha256": "c4005fec4bf98c2617e1068fce31d99b20aa0b5fb417f5bcfd46ad6730aaa8c2"
+  },
+  {
+    "path": "Assets/Scripts/Core/VillageEconomyLayout.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "25b0acbfbfe4f11431df1d99fa64fdccb0862367",
+    "bytes": 240,
+    "sha256": "4eff051335088cfd67f64641322abad7b0363c2fdfbc35717b02b0bbae7efbd5"
+  },
+  {
+    "path": "Assets/Scripts/Core/VillageEconomyProduction.cs",
+    "git_mode": "100644",
+    "git_blob": "4a69f531e394f248ba878bb8045ceddc91b2567f",
+    "bytes": 12711,
+    "sha256": "d74da1d1fa8bf584c503b58238562a74af62bcd7042b4af68b4007fb0828ef1e"
+  },
+  {
+    "path": "Assets/Scripts/Core/VillageEconomyProduction.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "2ecbf1ef6dfbd16b37503e828ffbaa143e597610",
+    "bytes": 240,
+    "sha256": "bd308147c6fff916fd5c6403e2bfc6d6d4e5ec0b7658838b41e8194872f041d3"
+  },
+  {
+    "path": "Assets/Scripts/Core/VillageEconomyRules.cs",
+    "git_mode": "100644",
+    "git_blob": "e3a9abbb9d3a301d42ee749e16a245dc4201dfe5",
+    "bytes": 21710,
+    "sha256": "b27e57d17d16b819835c36ba200014ae901e69e7bfc313af9fe041fbf5d4f8e2"
+  },
+  {
+    "path": "Assets/Scripts/Core/VillageEconomyRules.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "50bf29fff9eab86c5cdd0d9074533abe921b17e9",
+    "bytes": 240,
+    "sha256": "08484529f7fc7fc268f64e44e04305246b97e22bd7d3fa55408bb9c8f9623509"
+  },
+  {
+    "path": "Assets/Scripts/Core/VillageEconomyState.cs",
+    "git_mode": "100644",
+    "git_blob": "d5c084ab273e99829938b993fd54207fd22e90d3",
+    "bytes": 27784,
+    "sha256": "ecc67b20de63e3ec2c935d6bc032e5f7d9ddefb90abfbc905f1c7c1e18bf495d"
+  },
+  {
+    "path": "Assets/Scripts/Core/VillageEconomyState.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "a388660fe41e0adfe79cc17c632bf157e24c502f",
+    "bytes": 240,
+    "sha256": "86b23dfdb1f3bfdc72056c49cd1bccbf5749fbd66cab996b23591bb9ec1ef793"
+  },
+  {
+    "path": "Assets/Scripts/Core/VillagePlaces.cs",
+    "git_mode": "100644",
+    "git_blob": "f8038737c5f4dd703204532dd102d0368bc2bd33",
+    "bytes": 14783,
+    "sha256": "fea60f5d3895e38adf3169c145308a6aad71ab2036fbc718f5c96768fe46d640"
+  },
+  {
+    "path": "Assets/Scripts/Core/VillagePlaces.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "c0030bd71c854f1d9f93889ee0aa1f3c31999734",
+    "bytes": 240,
+    "sha256": "8813c001e62e22e69d88bbac5a509306a3cbd1dc59484fd5cd8727e696b7db68"
+  },
+  {
+    "path": "Assets/Scripts/Core/VillageServices.cs",
+    "git_mode": "100644",
+    "git_blob": "db76fb5e56a878498722689c29e81deab1bb23e2",
+    "bytes": 15231,
+    "sha256": "45d4b8f90d8b1dead6b9cf8366c2898951fe46db4cccdb5337aabc517486ab00"
+  },
+  {
+    "path": "Assets/Scripts/Core/VillageServices.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "ec4faf73c4ada55cca6aba1cb24d163e205747df",
+    "bytes": 240,
+    "sha256": "43882ce7f09647c40fb13b79bf7520e440bfa6b8841d5f19d63be7c8b62e6b0f"
+  },
+  {
+    "path": "Assets/Scripts/Core/VillageWorkController.cs",
+    "git_mode": "100644",
+    "git_blob": "b1c6c627b1fbaaaa5785bb334d8e8ed544f09f58",
+    "bytes": 6164,
+    "sha256": "1386dd5562ce20effee587c02421600f3b3a63337e2478a5093c3d96b17f0e9c"
+  },
+  {
+    "path": "Assets/Scripts/Core/VillageWorkController.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "93b5cda6b03824e68c313dbc05eda270c8ec3418",
+    "bytes": 240,
+    "sha256": "c877ae72bb6076809b3084fbffa10237381318f085e07385b00fa50af4d6a57e"
+  },
+  {
+    "path": "Assets/Scripts/Core/WeaponCatalog.cs",
+    "git_mode": "100644",
+    "git_blob": "617aeddcab2eb4d99d3764ef666b643af04ba580",
+    "bytes": 12094,
+    "sha256": "e7a086c7657164aa9eb4bce116b3c0647219cfd58a7b6bfaff2674ed236b5abe"
+  },
+  {
+    "path": "Assets/Scripts/Core/WeaponCatalog.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "a85aade4d0a5b20975db9d0c8b0b0069b47ab28a",
+    "bytes": 243,
+    "sha256": "a4338aa8b3b1c66f2c11959866b17c66e641539d64a655ac378472e1a2c2b0ec"
+  },
+  {
+    "path": "Assets/Scripts/Core/WeaponEquipment.cs",
+    "git_mode": "100644",
+    "git_blob": "dab5e36a367e2bde9e3d991aa8a33b917407a8e8",
+    "bytes": 13966,
+    "sha256": "0d3f4ea77a62ea5958ba1999819cde3235e8c072ecfe612fcce71244d2144203"
+  },
+  {
+    "path": "Assets/Scripts/Core/WeaponEquipment.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "c6676e4176f7cc3d0bf696f61ff0b75355c81dd4",
+    "bytes": 243,
+    "sha256": "f842d14cbc53ea5be085fe622268bdfd9cb3d6513cf3e0cc5c2341e6e3b5ca38"
+  },
+  {
+    "path": "Assets/Scripts/Core/WeaponMastery.cs",
+    "git_mode": "100644",
+    "git_blob": "c78baf3b2984c3de7c9c40f5cd066effa3a36610",
+    "bytes": 15671,
+    "sha256": "486f2d2479c060cf2e344923387cc2887cd7d26c0c9ab46bd7b3c0af1a545478"
+  },
+  {
+    "path": "Assets/Scripts/Core/WeaponMastery.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "d6ce5074b373281e4e3929fb9abb187a2d02bf21",
+    "bytes": 240,
+    "sha256": "a5bf70559eedad0838471b27f66a0a5fdf989950e83654ee02639a7a1add8463"
+  },
+  {
+    "path": "Assets/Scripts/Core/WeaponProfiles.cs",
+    "git_mode": "100644",
+    "git_blob": "31b720c919e6e8261d4e38d5d1e0452159504715",
+    "bytes": 6319,
+    "sha256": "2dc874459002d344cf0aa83b2b0b4835dabd9a2a0d9f7258b0effa84985d183d"
+  },
+  {
+    "path": "Assets/Scripts/Core/WeaponProfiles.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "b6e6569401e06b7230b55a28335d0f56daade3b8",
+    "bytes": 240,
+    "sha256": "9479fab5bb8ec062dab06be9d8ae15a4ed7e6e36bee41e12670b06e0aaa69cae"
+  },
+  {
+    "path": "Assets/Scripts/Core/WoodlandJourney.cs",
+    "git_mode": "100644",
+    "git_blob": "34a9a54585563c6ccbb8b8c4a86509ed1872196f",
+    "bytes": 12313,
+    "sha256": "aad975abc23c137c595858f2749b8c332326d9fb3f0e7ca671acf6414e7a5d76"
+  },
+  {
+    "path": "Assets/Scripts/Core/WoodlandJourney.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "814659c359951bb46cb0df58e4ca877abfab82f9",
+    "bytes": 243,
+    "sha256": "cc45e93ee76d9658b434eacb2522b2e58e470a81062bc2c19f3387ab175355d1"
+  },
+  {
+    "path": "Assets/Scripts/Core/WoodlandLayout.cs",
+    "git_mode": "100644",
+    "git_blob": "dd56834431a2e5e6a423fcecb4e958869c768b24",
+    "bytes": 6350,
+    "sha256": "81277f3256c4ab9d060ce5687b571bb0bcb6b8fd021c265b394a2c49fbabe253"
+  },
+  {
+    "path": "Assets/Scripts/Core/WoodlandLayout.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "bd84cfdaf53901df6086768a51a213744917c70a",
+    "bytes": 243,
+    "sha256": "d5c649274db551b956444f55ed9bcec16233a3fefe97b6a9119f3023db20124b"
+  },
+  {
+    "path": "Assets/Scripts/Core/WoodlandState.cs",
+    "git_mode": "100644",
+    "git_blob": "cff39adf21ad9313ca231643fd7c510c49de33dd",
+    "bytes": 10690,
+    "sha256": "ddbab7fbc1167803baa7c171cf033e670a381aa863c81b64cd1e6a8edbfffe52"
+  },
+  {
+    "path": "Assets/Scripts/Core/WoodlandState.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "b61abb54111e00e9e835888229d8f97c3e61a1b2",
+    "bytes": 243,
+    "sha256": "c08b784cc6a19d58d70e4d2e1add66355cd727df5c6787188c4aa251ca6b0b05"
+  },
+  {
+    "path": "Assets/Scripts/Core/WorldInteraction.cs",
+    "git_mode": "100644",
+    "git_blob": "a6beced004f60265dd5fd1a7814da457e570c213",
+    "bytes": 10870,
+    "sha256": "d37a7b30335ab93f47d48c1f2b9b2258133629d868ed6009d475c342f94f4c57"
+  },
+  {
+    "path": "Assets/Scripts/Core/WorldInteraction.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "1d93f46964bb371b0eb5f8776e75e94c7494793d",
+    "bytes": 240,
+    "sha256": "5009eadb48caa0afae994fe7773ab35092c21ac278ea54c871759a1f70fb3fb9"
+  },
+  {
+    "path": "Assets/Scripts/Core/WorldSkyClock.cs",
+    "git_mode": "100644",
+    "git_blob": "4b4a8f70830e96aca4774cde51c792ccb7a568f1",
+    "bytes": 2244,
+    "sha256": "1b01f7b2a93629218823e03020726c8ffc02a008c17fd89be961399e118c540d"
+  },
+  {
+    "path": "Assets/Scripts/Core/WorldSkyClock.cs.meta",
+    "git_mode": "100644",
+    "git_blob": "506723665cdfe09ec62ca09764187d972e1aa650",
+    "bytes": 240,
+    "sha256": "30e3f3e0fc23f519b42ebdba15c08d4225bebd5036b0bcbff8c69dd03dbfa5ab"
+  },
+  {
+    "path": "Assets/Scripts/Runtime/StandingMeleeChain.cs",
+    "git_mode": "100644",
+    "git_blob": "30df3c0c9d9550680cf4ce09aacbcdd03d1a5624",
+    "bytes": 3498,
+    "sha256": "b8987c511ee0a47b0a552ea7e679418037c605c7bff32e897bd8aa158c324412"
+  },
+  {
+    "path": "Assets/Scripts/Runtime/WorldHorizonSite.cs",
+    "git_mode": "100644",
+    "git_blob": "bd662ce297a0adbf2ed7f4e1cf109b33aca976b0",
+    "bytes": 1745,
+    "sha256": "f565b5e1bef4a3a7111de3fb4c785e1951a001068fa87555197641fb11603e53"
+  },
+  {
+    "path": "Tests/CoreVerification/ArrivalSceneTests.cs",
+    "git_mode": "100644",
+    "git_blob": "346e377f9e8388574afe935092198ef70fc939d2",
+    "bytes": 2668,
+    "sha256": "72df58810dc7ad144f03133cdcbb99f86f30cc8fe0a4d1ce569c29f8424f6ccf"
+  },
+  {
+    "path": "Tests/CoreVerification/AschbeterTests.cs",
+    "git_mode": "100644",
+    "git_blob": "21df47b8c142b0539359482d215c52be87916dff",
+    "bytes": 20087,
+    "sha256": "0fce610cbb2caff1a802a7515a701d1ff37ec18396066581200cb583625204fe"
+  },
+  {
+    "path": "Tests/CoreVerification/AschenwachtGearTests.cs",
+    "git_mode": "100644",
+    "git_blob": "1e6e618ac84ba52b078880e3a1c38e9c07823cdd",
+    "bytes": 9632,
+    "sha256": "f8e07db2884426f3980ec06eeb6e3fdcf8eb5bc8244ba60d176cdfd1f4268f7e"
+  },
+  {
+    "path": "Tests/CoreVerification/AschenzollTests.cs",
+    "git_mode": "100644",
+    "git_blob": "9e254c19b8c08a582cfde9a01dfc4a9ad0e89142",
+    "bytes": 9471,
+    "sha256": "b9da7e715f63f2096306cb86d8f99dceb42abaec5b11fb7efe40b64bb16dd75d"
+  },
+  {
+    "path": "Tests/CoreVerification/AttackTokenTests.cs",
+    "git_mode": "100644",
+    "git_blob": "49716145ea46a1dc22b212e8e27ebc1d45e9be07",
+    "bytes": 20280,
+    "sha256": "c5f2d2960289007802353d46988ac4753172d53ad4d29181b6438d4dddeeccd0"
+  },
+  {
+    "path": "Tests/CoreVerification/AuthoredHungerTests.cs",
+    "git_mode": "100644",
+    "git_blob": "00311fb3147b03c04df89a34d8eab452a4d8de51",
+    "bytes": 2281,
+    "sha256": "25c5b9dd005e445614a5ec4d1b78d4352cc86cf8fd47b22faec4c1833c361523"
+  },
+  {
+    "path": "Tests/CoreVerification/BonusFloorTests.cs",
+    "git_mode": "100644",
+    "git_blob": "4ce15e030899f07bada8a1088a8dc681d7714fc2",
+    "bytes": 18280,
+    "sha256": "ee18c8ab1b1b311af7fd5e71976decd5470cf69c42580145deb2197746ec4024"
+  },
+  {
+    "path": "Tests/CoreVerification/BorderlandVisitTests.cs",
+    "git_mode": "100644",
+    "git_blob": "03829495e5e9ee10d32e0d329055d28764f8a4b3",
+    "bytes": 11502,
+    "sha256": "4c8892e887b1917c78ac98890a3df7653621b35540783e93e38619eeccd8a5d5"
+  },
+  {
+    "path": "Tests/CoreVerification/CampDecisionTests.cs",
+    "git_mode": "100644",
+    "git_blob": "7ab3db26b77498bfff456ff6c696aa5d1f524cc4",
+    "bytes": 11779,
+    "sha256": "6b8e780dabd7562c07cb5a5e1a1b9797e0bc6155e398b4d8276eb42b3da2f8e6"
+  },
+  {
+    "path": "Tests/CoreVerification/CausalArchiveTests.cs",
+    "git_mode": "100644",
+    "git_blob": "01cd0f759efb11b5b78dce5805867c95b5bdf9b5",
+    "bytes": 12216,
+    "sha256": "62b923c2aac5b21c1e7986452f53a1729bd5fd7c2a44181453b4fadbce891097"
+  },
+  {
+    "path": "Tests/CoreVerification/CausalCampSliceTests.cs",
+    "git_mode": "100644",
+    "git_blob": "7ac07cc1a33a49a9b2291bd16f8bc4a087712caf",
+    "bytes": 11031,
+    "sha256": "2d02a3a7a63df19e523e69a13e9e05ed8a65933833e67fe61f7d3941ee219bda"
+  },
+  {
+    "path": "Tests/CoreVerification/CausalKnowledgeGraphTests.cs",
+    "git_mode": "100644",
+    "git_blob": "113dab6903182ac61f0de629584ff04fe1178757",
+    "bytes": 12700,
+    "sha256": "16f62a0426e661f84a399c5ff1f26aa620fb26e1c548d85fe4a93ed8dd7852bd"
+  },
+  {
+    "path": "Tests/CoreVerification/CausalPolicyTests.cs",
+    "git_mode": "100644",
+    "git_blob": "fd320ddf15b402c9e7222068ee1cb8ee00224082",
+    "bytes": 10538,
+    "sha256": "6b8dab47f52505c9831d406170ea462df88ce67c7fc338e078aa02b21e5f078d"
+  },
+  {
+    "path": "Tests/CoreVerification/CausalRegressionTests.cs",
+    "git_mode": "100644",
+    "git_blob": "74facc6a5f67d5db676bce7c093bc81c4ec4d339",
+    "bytes": 33303,
+    "sha256": "af00008e43a73dca0a2f477d4777c283ed2089100eff6b3e3621ad5838d30ef0"
+  },
+  {
+    "path": "Tests/CoreVerification/ChapterTwoTests.cs",
+    "git_mode": "100644",
+    "git_blob": "38794b813d0a75ae6474da571540f9f1110fb44b",
+    "bytes": 4214,
+    "sha256": "6339eef9cfb9c78d92d8d0691385f1a8bc04c6096a4ba30ebae2f6d32b389e68"
+  },
+  {
+    "path": "Tests/CoreVerification/CheckpointTests.cs",
+    "git_mode": "100644",
+    "git_blob": "7f7beb5373223c4a0df53813c303a5064595c2d6",
+    "bytes": 5175,
+    "sha256": "8a07b1ab71dc9c515177e61bf7693e4432de39dc44f406d9af23bb73394ca9e3"
+  },
+  {
+    "path": "Tests/CoreVerification/CoinDenominationTests.cs",
+    "git_mode": "100644",
+    "git_blob": "4c09af9206fcce09ce6c5276680aed6a3882a19e",
+    "bytes": 1596,
+    "sha256": "330a1c078297d19ff23e01ec9525eb48c26a814a2d198315571b946d450095af"
+  },
+  {
+    "path": "Tests/CoreVerification/CombatBenchmark.cs",
+    "git_mode": "100644",
+    "git_blob": "fc0409269c76d78915f203035ce69000616880b1",
+    "bytes": 11167,
+    "sha256": "51cd8828fd0ec3315b69a47f425c2ce3855f95c97fa443843162f4db4f7af52f"
+  },
+  {
+    "path": "Tests/CoreVerification/CombatBenchmarkSensitivity.cs",
+    "git_mode": "100644",
+    "git_blob": "11829eb670f2e3cbafb67593aab08b65ca70df28",
+    "bytes": 3594,
+    "sha256": "25f7e0db6a8e4c29b3b6fa33e49a767ef746a161c2b0a730b34e6a1271deddbf"
+  },
+  {
+    "path": "Tests/CoreVerification/CombatStatsTests.cs",
+    "git_mode": "100644",
+    "git_blob": "d3bfc0c245cae21cfa5dc476090a03927eba6f1f",
+    "bytes": 1630,
+    "sha256": "0cef9db7ece32b2377faedc6fd093f8624c788ef8c16a28a2f6b294a4a9384fa"
+  },
+  {
+    "path": "Tests/CoreVerification/CombatV2Tests.cs",
+    "git_mode": "100644",
+    "git_blob": "439a56ee0a61a012916ea8dfcf60b27611a052fd",
+    "bytes": 99750,
+    "sha256": "b06d4d93d181f21670e412686717db361653eab92235245cfb0886b0bcc66d73"
+  },
+  {
+    "path": "Tests/CoreVerification/CompanionDefeatTests.cs",
+    "git_mode": "100644",
+    "git_blob": "cf3c7c5914f6dd233b01c7fc53416a1a4a678add",
+    "bytes": 10193,
+    "sha256": "1fcb4c9d41bc7b661da2fba001daed5439f3ef7b68fb12c5df5a75e9913bd33f"
+  },
+  {
+    "path": "Tests/CoreVerification/CompanionForgeTests.cs",
+    "git_mode": "100644",
+    "git_blob": "f267c012cf100c8801959fb27984b0112e8a2b47",
+    "bytes": 15019,
+    "sha256": "78ba9bb3f40b189eed2544fb5f915f77edc37ab2c71b442bfd206ba464c385b2"
+  },
+  {
+    "path": "Tests/CoreVerification/CoreVerification.csproj",
+    "git_mode": "100644",
+    "git_blob": "6d072a163ea57dc25cf96d93cb0b6dee204e1d19",
+    "bytes": 7785,
+    "sha256": "c9e12f0497bee19d64a4138402675be5d4bb958132619209ae87f5abc4e6d6b8"
+  },
+  {
+    "path": "Tests/CoreVerification/CourtCompanionTests.cs",
+    "git_mode": "100644",
+    "git_blob": "22c1e058998ec3797c87acae1e5339c98904d451",
+    "bytes": 12772,
+    "sha256": "a8ecd8df4766d1502fb31eb3c89738a9064f05da714cc228ad0e1480c208bc87"
+  },
+  {
+    "path": "Tests/CoreVerification/CourtTests.cs",
+    "git_mode": "100644",
+    "git_blob": "bf8908a22dcddaf091f9576f6d123597d02f19e8",
+    "bytes": 26994,
+    "sha256": "76135426ea24f404289de7d23aba1c14510d244029ac6c19cb352cb11baa3b71"
+  },
+  {
+    "path": "Tests/CoreVerification/CraftingTests.cs",
+    "git_mode": "100644",
+    "git_blob": "6ceafed550d43d074d53deab0bb25ae898d3ac6a",
+    "bytes": 11529,
+    "sha256": "3943f5c0732f7f12779aa798bf77a6ec0677070dfc306e25e4d7070386a5e2b5"
+  },
+  {
+    "path": "Tests/CoreVerification/CryptDungeonTests.cs",
+    "git_mode": "100644",
+    "git_blob": "f2ada86fec6184084217a07c8b153e8789d6f91d",
+    "bytes": 19139,
+    "sha256": "4988d09714df0f0ed54343da7fe035470f3f233aa9f93c4fe9547f28c3abe9c0"
+  },
+  {
+    "path": "Tests/CoreVerification/CryptLoopTests.cs",
+    "git_mode": "100644",
+    "git_blob": "1ba0b621775296afdf15133083e7a81c53e07d57",
+    "bytes": 3665,
+    "sha256": "9273eeb0a177a66b48add7cee94812df9411a1d8d1f2a67496431f3ae79222c9"
+  },
+  {
+    "path": "Tests/CoreVerification/CryptRoomNetworkTests.cs",
+    "git_mode": "100644",
+    "git_blob": "7dc2ab01f531d7c61acbfba932f2a59b67c5bc12",
+    "bytes": 14172,
+    "sha256": "39d317f21c7be925643962f49559ebedf77bde4722801e46546bfd65f8a6dfd1"
+  },
+  {
+    "path": "Tests/CoreVerification/DungeonBuilderTests.cs",
+    "git_mode": "100644",
+    "git_blob": "ec8c720e87d656e8a59533f5379de4e3eba07e23",
+    "bytes": 5551,
+    "sha256": "3aba0c1d303361197e7ffaf0bf097b7fca34cfe585f94295e4dbac05cceb8c2b"
+  },
+  {
+    "path": "Tests/CoreVerification/EnemyFamilyTests.cs",
+    "git_mode": "100644",
+    "git_blob": "60d518a07009f80ed21011d87fadcd3023f9e167",
+    "bytes": 3633,
+    "sha256": "c6b3cd763c4e2924f7dd92263c47680b6ad2a35b571038a0b2e004a9b8242ce2"
+  },
+  {
+    "path": "Tests/CoreVerification/EntryJourneyTests.cs",
+    "git_mode": "100644",
+    "git_blob": "a4ba2810e3d17724ec860a35daf44a037bae6af7",
+    "bytes": 8127,
+    "sha256": "ac1e833ce4aea44596334c6a6bf786e920883d5e4951c91f457acb979e3ec8b6"
+  },
+  {
+    "path": "Tests/CoreVerification/FieldPauldronTests.cs",
+    "git_mode": "100644",
+    "git_blob": "c047d7f6120720b1595e8cd88ac7d9baead787e5",
+    "bytes": 11313,
+    "sha256": "7eac6bc54fd102ad3ec966e51a6e93ec502dd9abd0d681eeebc84f1ee56b8207"
+  },
+  {
+    "path": "Tests/CoreVerification/Fixtures/causal-legacy-refill.txt",
+    "git_mode": "100644",
+    "git_blob": "dc73042ade7154f24ec2e41b168bb76bfe832583",
+    "bytes": 3643,
+    "sha256": "f870335771f54405ca99237035dc408d33c129392b7e8d2d49f1bd1f7d562c79"
+  },
+  {
+    "path": "Tests/CoreVerification/Fixtures/causal-legacy-saves.txt",
+    "git_mode": "100644",
+    "git_blob": "74bab2d93e3c4b0731d10eb133015e67d9e00dc0",
+    "bytes": 18142,
+    "sha256": "15beacd7c2a57eeb93b4790378dd576ae45e394d1401af65fc0185d5b54a4d32"
+  },
+  {
+    "path": "Tests/CoreVerification/Fixtures/causal-migration-current.txt",
+    "git_mode": "100644",
+    "git_blob": "6e04c3bff65e928e4990384d272c1f961a61b84a",
+    "bytes": 18860,
+    "sha256": "c820f7b94a77824b3d387c6d4ad2f6a0019796e1fddb2f837ff994239ecbaa48"
+  },
+  {
+    "path": "Tests/CoreVerification/Fixtures/economy-ac22-v1-broken-axe.txt",
+    "git_mode": "100644",
+    "git_blob": "4a3b8e85f932a18c45d4ce49493f7d754973a7bf",
+    "bytes": 46781,
+    "sha256": "47a2614c5b9d7783e1ae60050c1003495051d824f79f104b42213733116f0763"
+  },
+  {
+    "path": "Tests/CoreVerification/Fixtures/economy-ac22-v1.txt",
+    "git_mode": "100644",
+    "git_blob": "87c74798cc8c9774f8c02bcf5f726553f230f7af",
+    "bytes": 5317,
+    "sha256": "6660a95772f50181be8e9f677b0c6c19621d98750d864659f62f6989e320a628"
+  },
+  {
+    "path": "Tests/CoreVerification/Fixtures/region-checkpoints-2f296b2.txt",
+    "git_mode": "100644",
+    "git_blob": "9e245eda55373e4c6896b5abcd79609aa9ed936a",
+    "bytes": 21203,
+    "sha256": "e2f8a48d7be9ef666e9f470a799e34871e7beb7e1ba6d25e1688b4f745570311"
+  },
+  {
+    "path": "Tests/CoreVerification/Fixtures/road-before-meeting-NMF1.txt",
+    "git_mode": "100644",
+    "git_blob": "2244df3020db6b0d2dc971ddb11da604eef5bf05",
+    "bytes": 4307,
+    "sha256": "de8d97c7c0f92919bf17a68eccb476f12372e4fef4cf035eb7313002b8e5a466"
+  },
+  {
+    "path": "Tests/CoreVerification/Fixtures/road-before-meeting-NMF2.txt",
+    "git_mode": "100644",
+    "git_blob": "1fea0c05e7818f53f0b49e66e522e7c90f5764d7",
+    "bytes": 4983,
+    "sha256": "5094d346518568c1f40dad3c9d20e4ab4c255c21cade4d95caa6a39d91a06a5c"
+  },
+  {
+    "path": "Tests/CoreVerification/Fixtures/walkways-main-b20b41c-crypt.txt",
+    "git_mode": "100644",
+    "git_blob": "378cb6f39ff8b57275cc28ac550040d9cb4fc1f9",
+    "bytes": 903,
+    "sha256": "c6c6f68c47b25e38254037529c752fd3115656000885539d83784efd28b77f1d"
+  },
+  {
+    "path": "Tests/CoreVerification/Fixtures/walkways-main-b20b41c-journey.txt",
+    "git_mode": "100644",
+    "git_blob": "84c3b9db70e12f850084d3ebe951b7d316d66baf",
+    "bytes": 7724,
+    "sha256": "8cbafdf46b20559a9bcb6ee3839069533686e257abe9e63186b43737dcf34db1"
+  },
+  {
+    "path": "Tests/CoreVerification/ForgePolicyTests.cs",
+    "git_mode": "100644",
+    "git_blob": "f2ea2f3ba162d60037d75cfecb3d149904aeaa09",
+    "bytes": 4895,
+    "sha256": "a8cb88640d8dd27c2a8cd17d345faa590aa397d6ff91e051e077649cf2d22c00"
+  },
+  {
+    "path": "Tests/CoreVerification/ForgePopulationTests.cs",
+    "git_mode": "100644",
+    "git_blob": "38ae1ee88bbd21d4fe8057af221f3e8b66fe5ec3",
+    "bytes": 5094,
+    "sha256": "dd48cbbb7061b8171a65ec687bd5da208240741d684a4eb55bbff422a954364f"
+  },
+  {
+    "path": "Tests/CoreVerification/GeneratedWalkwayRevisionTests.cs",
+    "git_mode": "100644",
+    "git_blob": "9d766406023b15d7abfb13fb6f2e2ceaba6eda1e",
+    "bytes": 30555,
+    "sha256": "3a738abe38ad4e50a829b1ffa51de985c471753daca28ab2c6e9b0dd141384b5"
+  },
+  {
+    "path": "Tests/CoreVerification/GlutLootTests.cs",
+    "git_mode": "100644",
+    "git_blob": "e5af85239b5f3f99190dda62860c4b90a5919a09",
+    "bytes": 3290,
+    "sha256": "bdfd7827049d93235de06657964e680f4d249e6a2bd2045f086414799622e350"
+  },
+  {
+    "path": "Tests/CoreVerification/HealingCourseTests.cs",
+    "git_mode": "100644",
+    "git_blob": "700e076649a2fa4d88bfe769d35fe6a1c806b61e",
+    "bytes": 21129,
+    "sha256": "692255ab8245dacaba2285385ff35036a30480cfac5c3bc974abc208ce426a22"
+  },
+  {
+    "path": "Tests/CoreVerification/HungerJourneyTests.cs",
+    "git_mode": "100644",
+    "git_blob": "b3d7bc2a36cbc5545d4824189ddb727e3a77d7f4",
+    "bytes": 12943,
+    "sha256": "975d3d8f657a3392ee8c3dcc8b09100b265dc3043bc5da783c79e28e4e0879da"
+  },
+  {
+    "path": "Tests/CoreVerification/HunterCantorTests.cs",
+    "git_mode": "100644",
+    "git_blob": "464a1628a5e8aef71538ed5df96cd4b174c3f07f",
+    "bytes": 16445,
+    "sha256": "1b07bf6920cd342383b055751127b7605b204c7799e6b1a472bf783ff57216bc"
+  },
+  {
+    "path": "Tests/CoreVerification/HunterEncounterTests.cs",
+    "git_mode": "100644",
+    "git_blob": "3093311680ffabf46ea6292e924ce8eb4bc2ab41",
+    "bytes": 8441,
+    "sha256": "ae542549636083f6478e6e0be2daf57bb79b254b49d29c3672b9d2cbd5f5d26c"
+  },
+  {
+    "path": "Tests/CoreVerification/InvestigationJourneyTests.cs",
+    "git_mode": "100644",
+    "git_blob": "3d06e0a7ccb19ab417e7a955164130c0fcce4263",
+    "bytes": 8810,
+    "sha256": "41eedfc659d3a22a043f16bafe275e745bcc38145498c3685b758874487895c4"
+  },
+  {
+    "path": "Tests/CoreVerification/JewelryTests.cs",
+    "git_mode": "100644",
+    "git_blob": "43f98157adbc0ebc87cf65d0f0195a8d2286c034",
+    "bytes": 23642,
+    "sha256": "99a32fd3a375257c647c0ef433cec0f5ad452a44c15841a5038e63eaafc55e70"
+  },
+  {
+    "path": "Tests/CoreVerification/JourneyPilotTests.cs",
+    "git_mode": "100644",
+    "git_blob": "e58e6b6015d1c182aaca84657a15c36fa150a8a4",
+    "bytes": 27145,
+    "sha256": "ee484da53e2f723cc95a0274a771f31f424bd1931d67eef224f64564d6899259"
+  },
+  {
+    "path": "Tests/CoreVerification/KilnYardTests.cs",
+    "git_mode": "100644",
+    "git_blob": "34811307fefefa9bd72279d2ade62ab7fdeb4d5e",
+    "bytes": 22473,
+    "sha256": "96f297acf43a893cee2264d617ed45278fcd6fb0248279febe5e2c9ee8a7894e"
+  },
+  {
+    "path": "Tests/CoreVerification/LearningEvidenceTests.cs",
+    "git_mode": "100644",
+    "git_blob": "77fe8d03d3684df76e5c7096de3796d6895d79a5",
+    "bytes": 17537,
+    "sha256": "1b1740346cb34df4141ca38814ccec3782fd3ee62b664d53d33291f402254e31"
+  },
+  {
+    "path": "Tests/CoreVerification/LivingChronicleTests.cs",
+    "git_mode": "100644",
+    "git_blob": "879e6ea29e7e1ad316c51f72faac08f04e470998",
+    "bytes": 16252,
+    "sha256": "59a6327d1ba7908ef2203f210f69692364497a04c5ebd61891ce2ec1eeca96dd"
+  },
+  {
+    "path": "Tests/CoreVerification/LootAffixTests.cs",
+    "git_mode": "100644",
+    "git_blob": "1e7103f21e1008a8734e9c6d05f533317f7be535",
+    "bytes": 11024,
+    "sha256": "e7aabc2a9a5e409c11b55fc0e93181740f19a5c03893d883c0e562c1b780fa80"
+  },
+  {
+    "path": "Tests/CoreVerification/LootV2Tests.cs",
+    "git_mode": "100644",
+    "git_blob": "5f8535c52a898a4b9113146b4ca9e51fc539f8ea",
+    "bytes": 21013,
+    "sha256": "c16352790c23ff27f82e99ef2806c8be2846486c6e3841bcba4a014d84b3d6d7"
+  },
+  {
+    "path": "Tests/CoreVerification/MasteryTests.cs",
+    "git_mode": "100644",
+    "git_blob": "e91ca9a0668f403bec66c232caa0f97e0775c339",
+    "bytes": 6403,
+    "sha256": "812167da485b577104c67911639613a55ec5787e1e9708bc21d68b0ba15e22ef"
+  },
+  {
+    "path": "Tests/CoreVerification/MonsterRoleTests.cs",
+    "git_mode": "100644",
+    "git_blob": "f7e9f7d5f61cd020080d1f9e3232c117aae4b366",
+    "bytes": 7092,
+    "sha256": "7c3c4e30d3910203e12980f2090117df7d34fca5bffd8890d7299e39040b0f54"
+  },
+  {
+    "path": "Tests/CoreVerification/MonsterTacticsTests.cs",
+    "git_mode": "100644",
+    "git_blob": "16f83b9c1c4d50ed3c62f0efa61b45e3d2e09bdc",
+    "bytes": 15627,
+    "sha256": "36f280c39e353b0416fb7f7547994c48329dfde5fd1d7ca17cf87924ec9392b3"
+  },
+  {
+    "path": "Tests/CoreVerification/NachtvesperTests.cs",
+    "git_mode": "100644",
+    "git_blob": "d31fd972aadef6ec17598d6185e0129c2da02c18",
+    "bytes": 12803,
+    "sha256": "060d0afeb58ee594b937c01a26b887e2877d8dfad75e8a128153f5486296436c"
+  },
+  {
+    "path": "Tests/CoreVerification/NordwechselTests.cs",
+    "git_mode": "100644",
+    "git_blob": "3aa0721f8ce4a3280f7a1c328943d9778b945378",
+    "bytes": 13854,
+    "sha256": "4abe236e91c7c227a92ca914745a1052c29a2d0dd084b8a7a8db74a5c2c03efd"
+  },
+  {
+    "path": "Tests/CoreVerification/NpcCalmTests.cs",
+    "git_mode": "100644",
+    "git_blob": "2f2907e995ae3aa0aa26236028ffa51d0ae51b9b",
+    "bytes": 11080,
+    "sha256": "58b7cb8c7e585e45ca08ccce4277f990c86d2e0f3e568b583646747ca6d8bebb"
+  },
+  {
+    "path": "Tests/CoreVerification/NpcForgeIntegrationTests.cs",
+    "git_mode": "100644",
+    "git_blob": "7f9c007594a918a9decacaf2fdc5d7fa96f322b4",
+    "bytes": 5124,
+    "sha256": "1d026bbc4c6e610e153eb5215145e8816c139d137f2cb4deb74368cd7b785fcd"
+  },
+  {
+    "path": "Tests/CoreVerification/NpcForgeTests.cs",
+    "git_mode": "100644",
+    "git_blob": "bf50a3c7dc00d966830cbca822117b7144a2a498",
+    "bytes": 8792,
+    "sha256": "04aeb2df476f5ae3503d547df1967831e2284dac316a8fca337c3d48e2ec8b51"
+  },
+  {
+    "path": "Tests/CoreVerification/NpcSocialTests.cs",
+    "git_mode": "100644",
+    "git_blob": "c78be9bfd87f7aa68d8bc36fac6fdf51f4a8a5bd",
+    "bytes": 9759,
+    "sha256": "07818d0cfdb01373b3c2eed6a23287fd89c8a132ee7a9d9afdd832169157c1cd"
+  },
+  {
+    "path": "Tests/CoreVerification/NpcSpeechTests.cs",
+    "git_mode": "100644",
+    "git_blob": "3636cc815d1c34e0d691681639d103309bea024b",
+    "bytes": 2563,
+    "sha256": "cdb5f210c65637fd77346c6105ae43ad0e7781e5e63149e5e2c687162c824966"
+  },
+  {
+    "path": "Tests/CoreVerification/OfflineNeuralTests.cs",
+    "git_mode": "100644",
+    "git_blob": "4e77f76283452d6c915130495d1f79311b7afe0c",
+    "bytes": 6471,
+    "sha256": "7fbadfa5c6b16c810691567930adfee599a8a998ac2d4e4e8e45c6a0130d645e"
+  },
+  {
+    "path": "Tests/CoreVerification/OssuaryWalkTests.cs",
+    "git_mode": "100644",
+    "git_blob": "afda084faf6bb70adaa3bc2f66c5869ee239c82b",
+    "bytes": 20249,
+    "sha256": "106fb1da560dd6bb10d51bb73c32fca27696fa442e75e0e445a52682fd8b2cec"
+  },
+  {
+    "path": "Tests/CoreVerification/PersonalCognitionTests.cs",
+    "git_mode": "100644",
+    "git_blob": "52bb0cff0b279821c6361f393ea31b530cbf0e00",
+    "bytes": 22101,
+    "sha256": "1c7eb4724dce4d209c03a93d084216cf5d34fdba7c003f4edefcac4f4488565c"
+  },
+  {
+    "path": "Tests/CoreVerification/PracticeRuleTests.cs",
+    "git_mode": "100644",
+    "git_blob": "74ee6161c0019d37eec6ae7a163be5cf8b890233",
+    "bytes": 2089,
+    "sha256": "b5578969e39312161d4c309c1a1234d1e216a7a159965c07f64b6218428235a6"
+  },
+  {
+    "path": "Tests/CoreVerification/PracticeWorldTests.cs",
+    "git_mode": "100644",
+    "git_blob": "646ce76809ed804f4919c1659949bc1c90fdefc9",
+    "bytes": 6637,
+    "sha256": "c7211a4499af6bc8d842a15799fcfb97cfd8b1c037651ae7a63a93b28af04a29"
+  },
+  {
+    "path": "Tests/CoreVerification/Program.cs",
+    "git_mode": "100644",
+    "git_blob": "e49c98219c16cfe3e7497504b472547af76c8564",
+    "bytes": 12054,
+    "sha256": "3dafe14feb3692d6ab3e0be7a8b40fb0c7fbfd3f81568afdaff5e90361051e8c"
+  },
+  {
+    "path": "Tests/CoreVerification/ProgressionTests.cs",
+    "git_mode": "100644",
+    "git_blob": "b17c1c655b7434be5465063ff1c0c52ab70e04e2",
+    "bytes": 5324,
+    "sha256": "d20c3365ac65a5c28b239c399d9c2a4d953d42325b59ac9064b249788cfbf80d"
+  },
+  {
+    "path": "Tests/CoreVerification/QuestContentTests.cs",
+    "git_mode": "100644",
+    "git_blob": "2b5ec9d81f3e11d58fc261f56bafe7dbc0e317fa",
+    "bytes": 7251,
+    "sha256": "f7e38b24105edb07dc0eaeffe92bf1553f060707d25bac5ecf8c03fae73d683c"
+  },
+  {
+    "path": "Tests/CoreVerification/RattlerEncounterTests.cs",
+    "git_mode": "100644",
+    "git_blob": "5241dcadf8eeb58dcd4a39601b289c6cdb890bf3",
+    "bytes": 10198,
+    "sha256": "de1b4583c045a31a7bfe652759dbc7a33cef1e096dd5f493230137f576398442"
+  },
+  {
+    "path": "Tests/CoreVerification/RegionNetworkTests.cs",
+    "git_mode": "100644",
+    "git_blob": "e720c05a7dc622e1a61a4563af687c24418a9031",
+    "bytes": 10382,
+    "sha256": "903bbf3732251f7d5f992cba223d8305c6ba2feb8a36200cc3e0074147142ca2"
+  },
+  {
+    "path": "Tests/CoreVerification/RegionalRelicTests.cs",
+    "git_mode": "100644",
+    "git_blob": "a593d5ac5d6008dd0417bc9d9d5e43ff778d4a66",
+    "bytes": 15011,
+    "sha256": "94dc162b943c4df8ef38422979b93d776a42c511c520661903a99367ee77ad89"
+  },
+  {
+    "path": "Tests/CoreVerification/ResourceLandVestibuleTests.cs",
+    "git_mode": "100644",
+    "git_blob": "b26df7240239ed350301c789e644cd27d075f277",
+    "bytes": 50746,
+    "sha256": "be17d1074277d7d6dd8619c4ac61ac1e2116b4b57c5a049b85efe76187a0d00c"
+  },
+  {
+    "path": "Tests/CoreVerification/RoadReportTests.cs",
+    "git_mode": "100644",
+    "git_blob": "507c1cfc4387b44307753c87fcd79de1099df139",
+    "bytes": 30527,
+    "sha256": "bfe81389bd0bca9480298d5c03642d4fa6d16439816f7dbb30301bd86b7176ba"
+  },
+  {
+    "path": "Tests/CoreVerification/SaveSectionTests.cs",
+    "git_mode": "100644",
+    "git_blob": "5aac7d2455e7484d0993ca0bbcd860dfd437b630",
+    "bytes": 12952,
+    "sha256": "704f9d569eabe32c58bf9a89f8b9058cdfdf08b7696ce8d3435dbb1e429bcc61"
+  },
+  {
+    "path": "Tests/CoreVerification/SchwarzLootTests.cs",
+    "git_mode": "100644",
+    "git_blob": "550c9db67de9ff5e09e17c6f6d832284d9e93215",
+    "bytes": 4111,
+    "sha256": "8508f11d5bb89fe6abb5f790451320359aad4d99e6416e2eef0b4a41674f00e0"
+  },
+  {
+    "path": "Tests/CoreVerification/ShadowEvaluationTests.cs",
+    "git_mode": "100644",
+    "git_blob": "69fdd1d5e86015d75fd653355fe89eabcaa51ee5",
+    "bytes": 36235,
+    "sha256": "d0db526480b628a4ba969a511b21f166feef8dfa9e0f9321503808faf473e767"
+  },
+  {
+    "path": "Tests/CoreVerification/SkillContractTests.cs",
+    "git_mode": "100644",
+    "git_blob": "862055c915c7d8f9b3cd64fa9867fc8d9101f2d2",
+    "bytes": 2951,
+    "sha256": "1d9c306eca0eac63c384312975d2952586690a409621354b234e4a8d7d70a063"
+  },
+  {
+    "path": "Tests/CoreVerification/SupplyTheftTests.cs",
+    "git_mode": "100644",
+    "git_blob": "a5f9021edd630a9de51f9da908ea8880afa7514d",
+    "bytes": 9581,
+    "sha256": "9bb0ea75f13a7e1bab32a83029793969dbeb638713cd05a41e3519338de0cc02"
+  },
+  {
+    "path": "Tests/CoreVerification/ThreeOrderSetTests.cs",
+    "git_mode": "100644",
+    "git_blob": "0caa1ed9db0e1011f8370e3f84d2b50966c04414",
+    "bytes": 6092,
+    "sha256": "6b5b44b7429dacc73aa21b3f64c2bfeb4dccacc19e5d0eca925e9cc794ca76d1"
+  },
+  {
+    "path": "Tests/CoreVerification/VillageBuildingSiteTests.cs",
+    "git_mode": "100644",
+    "git_blob": "993e02dbb03205defb52afebbf6a368b325b9c5f",
+    "bytes": 25547,
+    "sha256": "2cdd44627305a28505dfbde22fdfceafca32b732dc2361a8d3c2763f4ceee59d"
+  },
+  {
+    "path": "Tests/CoreVerification/VillageEconomyCommunityTests.cs",
+    "git_mode": "100644",
+    "git_blob": "7d50eeb11d0019b88d4aa5b5f4a55221fcb91469",
+    "bytes": 11717,
+    "sha256": "f4594f09e7e83936a817e1c04d450a91d5985b4fc394afbddf4dd0fa368fd098"
+  },
+  {
+    "path": "Tests/CoreVerification/VillageEconomyErrandTests.cs",
+    "git_mode": "100644",
+    "git_blob": "ca2b8a73a21d4a76620e5016c62c42d200c3ea1d",
+    "bytes": 17545,
+    "sha256": "1e6f790c4144408fd8f096b84bfbb0403187182346ddfe1abae2b70696bd363a"
+  },
+  {
+    "path": "Tests/CoreVerification/VillageEconomyJourneyTests.cs",
+    "git_mode": "100644",
+    "git_blob": "0e9c50e0f15d5bea495ecfb6e51514c06174b0b4",
+    "bytes": 4738,
+    "sha256": "43e0debd354294c3b30c7c7b4456a5d97f9c8c8d544c928cade8a60de768442a"
+  },
+  {
+    "path": "Tests/CoreVerification/VillageEconomyMigrationTests.cs",
+    "git_mode": "100644",
+    "git_blob": "5aa610be796c6be6fbcc5178dc35546e37b2797d",
+    "bytes": 8381,
+    "sha256": "df06aa87636e54248cde5868b85e8158ad7e9d3391a622335584ddcc3508e16e"
+  },
+  {
+    "path": "Tests/CoreVerification/VillageEconomyTests.cs",
+    "git_mode": "100644",
+    "git_blob": "b38c100e3a6e3317ca698ac26bbe230cd7d8dd53",
+    "bytes": 83225,
+    "sha256": "abfeeb750108c661193f0ef4c682ff67d61f49c08c9d8960a43096c9a14c43df"
+  },
+  {
+    "path": "Tests/CoreVerification/VillageHeroLayoutTests.cs",
+    "git_mode": "100644",
+    "git_blob": "df82472211e0b3f832a8c8e505d33568c6dc757e",
+    "bytes": 4082,
+    "sha256": "fe593421eacdede1559cc4c706e7a5288fe2dad0431dd984f1b6c70e4f318fae"
+  },
+  {
+    "path": "Tests/CoreVerification/VillagePlaceTests.cs",
+    "git_mode": "100644",
+    "git_blob": "49b682dfb965bb5db07860cbe5abe436d4d36932",
+    "bytes": 31459,
+    "sha256": "ea3dfe23defe9eaa68fa51b8108128d9b48dba2dc366203a94dfbfcbf78e0005"
+  },
+  {
+    "path": "Tests/CoreVerification/VillageProductionTests.cs",
+    "git_mode": "100644",
+    "git_blob": "69df07e072b78427de1330b40792bd4433d150f6",
+    "bytes": 7625,
+    "sha256": "32fd1f9c49723e7a04b3eaa310a0b24bdaf645eabb6093e35e3383a9956537e1"
+  },
+  {
+    "path": "Tests/CoreVerification/VillageServicesTests.cs",
+    "git_mode": "100644",
+    "git_blob": "59cd155f401f8dd68c9753b7107d923822d6c6e1",
+    "bytes": 9204,
+    "sha256": "7b463d48b30d6d06afaf0fd0b047a45687690ba0162b4d9380fc45e3b0c923aa"
+  },
+  {
+    "path": "Tests/CoreVerification/WalkwaySignatures.cs",
+    "git_mode": "100644",
+    "git_blob": "c731d2ed20908b1fc2e628d8d02c8d1d719ed2fb",
+    "bytes": 3726,
+    "sha256": "6270235d9bbcf899bcbd5fed4aecb22baf1eb053c0d53b56f5eeb3045bd0d522"
+  },
+  {
+    "path": "Tests/CoreVerification/WeaponEquipmentTests.cs",
+    "git_mode": "100644",
+    "git_blob": "2e6180d2f7b5f5dd387da7b00b043c5984e9ce21",
+    "bytes": 5489,
+    "sha256": "d0660009d602b8271df0426a0a29913195de1eba52f2b981560c13e4f9f7d6eb"
+  },
+  {
+    "path": "Tests/CoreVerification/WeaponMasteryTests.cs",
+    "git_mode": "100644",
+    "git_blob": "025ba948506d149a74469844ac7603f43cee4ce8",
+    "bytes": 27262,
+    "sha256": "102e400adcd17211be48b5b412e479970859a99f0840e641243d11ea019628e5"
+  },
+  {
+    "path": "Tests/CoreVerification/WeaponProfileTests.cs",
+    "git_mode": "100644",
+    "git_blob": "320ce13e398b858db09254f54c36269197e610f2",
+    "bytes": 15836,
+    "sha256": "5cc19f80993a839f02f09bc4e5e5ab3d6bcf8663ebb138536c912ee978fb7717"
+  },
+  {
+    "path": "Tests/CoreVerification/WildwoodFightTests.cs",
+    "git_mode": "100644",
+    "git_blob": "880b2a53649fcc833f1416913cc69635a1df3b13",
+    "bytes": 23399,
+    "sha256": "3c2c6b23c00fbda25a320ff86552829a0c4f1fc87d679d7c4413f9fdc0cb75d0"
+  },
+  {
+    "path": "Tests/CoreVerification/WoodlandRidgeTrailTests.cs",
+    "git_mode": "100644",
+    "git_blob": "ccd9e373aa21db5d2b13d8785d1086d53be3e365",
+    "bytes": 11891,
+    "sha256": "e10a139b47ac1434a4bfdd0ff49bc053f0d875796716f4dcf4a85be4c2564cc5"
+  },
+  {
+    "path": "Tests/CoreVerification/WoodlandTests.cs",
+    "git_mode": "100644",
+    "git_blob": "cd7b0ec4e3c17c6039554ee30d4a739c4985998b",
+    "bytes": 11394,
+    "sha256": "3cad90a20e25323ddf12eb342e6914f207d1a985c3e649d1423d7920850557db"
+  },
+  {
+    "path": "Tests/CoreVerification/WorldHorizonSiteTests.cs",
+    "git_mode": "100644",
+    "git_blob": "98cdb6fd7d156203a4a1f920ea5538506fb4a5ef",
+    "bytes": 5100,
+    "sha256": "3020a173fd9d77fa8134c3c20d332b6aa37cba3156342d20e89004e6447fe5aa"
+  },
+  {
+    "path": "Tests/CoreVerification/WorldSkyClockTests.cs",
+    "git_mode": "100644",
+    "git_blob": "79e62cd34977e2f45030a48cfadabfa00dc08d3e",
+    "bytes": 2314,
+    "sha256": "4652105c1d4f2dcaddc7cd8eb04daea93868e7d1d33a5fe30f82588aff778bbc"
+  },
+  {
+    "path": "Tools/Art/aschenwacht/totenhain_grabgruppen.csv",
+    "git_mode": "100644",
+    "git_blob": "9243b855f3515a7592e8a3f57519a534a2d3cd6e",
+    "bytes": 2663,
+    "sha256": "654a13a12e0a3deebb31d62b29deb5c7308978eef89e649bf08105e68e80d30b"
+  },
+  {
+    "path": "Tools/Director/KnowledgeGraph/OfflineNeuralMath.cs",
+    "git_mode": "100644",
+    "git_blob": "52f82df75b42418c35e54a85e3d234e857579cf9",
+    "bytes": 7302,
+    "sha256": "4c78403ddbd10fec684647abc8652bcabb979ae4835647c09380656089bb57a6"
+  },
+  {
+    "path": "global.json",
+    "git_mode": "100644",
+    "git_blob": "4c4c3ae5ed709aa83aa03569d2c1f6792c553165",
+    "bytes": 110,
+    "sha256": "84aa96f48aa20d14456121b5ac5f18967f29f7da504c6f886218c701687f47fa"
+  }
+]

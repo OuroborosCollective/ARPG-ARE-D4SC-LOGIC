@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "derived_public_view": true,
+  "byte_identical_to_original": false,
+  "original_raw_evidence_retained_locally": true,
+  "own_sha256_record": "result-index.json",
+  "removed_field_types": [
+    "absolute_host_and_toolchain_paths",
+    "full_stack_traces",
+    "process_and_command_blocks",
+    "environment_blocks",
+    "session_and_grant_data"
+  ],
+  "truth_boundary": "A deliberately reduced public view of the identified actual evidence, not the original raw record and not a new execution.",
+  "evidence_kind": "native_unity_playmode",
+  "phase": "pre_product_positive_controls",
+  "run_version": "v29",
+  "git_base": "e31f50568cb23e05dc6ee3a0abec2178f51b1f2c",
+  "git_base_tree": "20bedcbe47ebe3f2749c95ad043713293dd9d70b",
+  "original_xml": {
+    "label": "v29-results.xml",
+    "bytes": 5278,
+    "sha256": "fce70ff14362b023959b7efaf9ae3aae5a16bd78579ff9353c1c55929d5ae1c8"
+  },
+  "original_related_records": [
+    {
+      "label": "v29-exit.json",
+      "bytes": 416642,
+      "sha256": "1b03f0e32f9b025f4cd6edaa76889e81beb995dcb7157711ee30f8e91060c0e8"
+    },
+    {
+      "label": "v29-source-after-raw.json",
+      "bytes": 415728,
+      "sha256": "04bfc5c781ae93bec7a6898b052f24715f7a94af9af331c193d6c4da6724830e"
+    },
+    {
+      "label": "v29-launch.json",
+      "bytes": 420174,
+      "sha256": "18dc452928888f85c1bf436e0a3544c3c02e192590720408fd723f85dd55a3ba"
+    },
+    {
+      "label": "v29-result-summary.json",
+      "bytes": 76349,
+      "sha256": "338dc5c8d0023debd95a36af58099cadd8dda4c442ed59a1c59e7eeecd3b996b"
+    }
+  ],
+  "original_root_result": "Passed",
+  "counts": {
+    "total": 2,
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0
+  },
+  "inconclusive": 0,
+  "duration": "28.3965558",
+  "native_exit_code": 0,
+  "test_timeouts_changed": false,
+  "cases": [
+    {
+      "name": "NewCombinedWoodlandPendingPauldronUsesSixAndReloads",
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.NewCombinedWoodlandPendingPauldronUsesSixAndReloads",
+      "classname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests",
+      "methodname": "NewCombinedWoodlandPendingPauldronUsesSixAndReloads",
+      "result": "Passed",
+      "runstate": "Runnable",
+      "duration": "23.135539",
+      "asserts": "0",
+      "failure_messages": [],
+      "skip_reasons": []
+    },
+    {
+      "name": "NewCombinedWoodlandRunUsesFiveAcrossReloadAndActualReentry",
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.NewCombinedWoodlandRunUsesFiveAcrossReloadAndActualReentry",
+      "classname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests",
+      "methodname": "NewCombinedWoodlandRunUsesFiveAcrossReloadAndActualReentry",
+      "result": "Passed",
+      "runstate": "Runnable",
+      "duration": "4.428000",
+      "asserts": "0",
+      "failure_messages": [],
+      "skip_reasons": []
+    }
+  ],
+  "case_labels_preserved": true,
+  "all_case_names_results_and_durations_preserved": true,
+  "all_failure_messages_and_skip_reasons_preserved_except_explicit_path_neutralization": true,
+  "absolute_path_replacements": 0,
+  "omitted_xml_elements": {
+    "stack_traces": 0,
+    "outputs": 2,
+    "environment_elements": 0
+  },
+  "additional_omissions": [
+    "suite_wrapper_metadata",
+    "case_properties",
+    "case_ids_and_random_seed",
+    "start_and_end_timestamps"
+  ],
+  "binding_scope": "The hashes identify this run. Different phases retain their own source evidence; baseline and RED are not represented as executions of the current GREEN file overlay."
+}

@@ -1,0 +1,35 @@
+{
+  "kind": "actual_original_core_export_result",
+  "completed_at": "2026-12-07T10:41:26.658698+00:00",
+  "source_revision": "f7050bcd7f37687d067f4c4c9483375d3b56da49",
+  "build_exit": 0,
+  "export_exit": 0,
+  "fixture_json": {
+    "path": "pr-eight-dead-original.json",
+    "bytes": 8102,
+    "sha256": "684bad2b514c550fbe09ef8cec43d104894ec84844640af704e694d46a5dea48"
+  },
+  "save_sha256": "c22b3476e89b5eb0d40ccfb42514c1a95858b4b0b93f74f2612d625ed8017291",
+  "token_sha256": "c2ac9621de78794f876763b9dfcbac1a9e826f3437ebed72c2ce6d044b4297bf",
+  "assembly_sha256": "3ae92d87d79da9c3a89dcabfa87f409376b756d07a2e84ed4a4231bb4a968477",
+  "total_rows": 24,
+  "dead_rows": 8,
+  "living_rows": 16,
+  "dead_monster_ids": [
+    200,
+    202,
+    203,
+    206,
+    208,
+    210,
+    211,
+    212
+  ],
+  "own_old_tryload": true,
+  "own_old_byte_roundtrip": true,
+  "own_old_combat_migration_preserves_token": true,
+  "old_source_bytes_and_modes_unchanged": true,
+  "network_denied_for_executions": true,
+  "native_execution": "NOT_RUN_BY_THIS_EXPORTER",
+  "current_reader_execution": "NOT_RUN_BY_THIS_EXPORTER"
+}

@@ -1,0 +1,62 @@
+schema_version: 1
+run_id: "WOODRECOVER-20261207"
+task_id: BA-001
+producer: ba
+revision: 1
+claims:
+  - id: CLAIM-001
+    source_fact_id: FACT-001
+    subject: woodland.new_run.population
+    relation: equals
+    value: 24
+    status: approved
+    requirement_ids: [REQ-001]
+    question_ids: []
+  - id: CLAIM-002
+    source_fact_id: FACT-002
+    subject: woodland.saved_run.preserve_existing_state
+    relation: equals
+    value: true
+    status: approved
+    requirement_ids: [REQ-002, REQ-003]
+    question_ids: []
+  - id: CLAIM-003
+    source_fact_id: FACT-003
+    subject: woodland.population_migration.trigger
+    relation: equals
+    value: new_run_only
+    status: approved
+    requirement_ids: [REQ-001, REQ-003]
+    question_ids: []
+  - id: CLAIM-004
+    source_fact_id: FACT-004
+    subject: woodland.legacy_generation.preserve_rng_and_loot
+    relation: equals
+    value: true
+    status: approved
+    requirement_ids: [REQ-004, REQ-005]
+    question_ids: []
+  - id: CLAIM-005
+    source_fact_id: FACT-005
+    subject: core.tick.milliseconds
+    relation: equals
+    value: 100
+    status: approved
+    requirement_ids: [REQ-006]
+    question_ids: []
+  - id: CLAIM-006
+    source_fact_id: FACT-006
+    subject: integration.main.preserve_existing_contracts
+    relation: equals
+    value: true
+    status: approved
+    requirement_ids: [REQ-007]
+    question_ids: []
+  - id: CLAIM-007
+    source_fact_id: FACT-007
+    subject: integration.verification.requires_real_source_bound_evidence
+    relation: equals
+    value: true
+    status: approved
+    requirement_ids: [REQ-008]
+    question_ids: []

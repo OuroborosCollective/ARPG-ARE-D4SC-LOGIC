@@ -1,0 +1,37 @@
+diff --git a/Tests/CoreVerification/CoreVerification.csproj b/Tests/CoreVerification/CoreVerification.csproj
+index bd25f2eb..26ccc0b9 100644
+--- a/Tests/CoreVerification/CoreVerification.csproj
++++ b/Tests/CoreVerification/CoreVerification.csproj
+@@ -7,6 +7,9 @@
+     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+   </PropertyGroup>
+   <ItemGroup>
++    <Compile Include="../../Assets/Tests/PlayMode/WoodlandCollisionFixtureContract.cs" Link="Fixtures/WoodlandCollisionFixtureContract.cs" />
++    <Compile Include="../../Assets/Tests/PlayMode/WoodlandCollisionOriginals.cs" Link="Fixtures/WoodlandCollisionOriginals.cs" />
++    <Compile Include="../../Assets/Tests/PlayMode/WoodlandGenericPauldronFixture.cs" Link="Fixtures/WoodlandGenericPauldronFixture.cs" />
+     <None Update="Fixtures/road-before-meeting-*.txt" CopyToOutputDirectory="PreserveNewest" />
+     <None Update="Fixtures/causal-legacy-*.txt" CopyToOutputDirectory="PreserveNewest" />
+     <None Update="Fixtures/causal-migration-*.txt" CopyToOutputDirectory="PreserveNewest" />
+diff --git a/Tests/CoreVerification/Program.cs b/Tests/CoreVerification/Program.cs
+index 966466f8..4cc74b41 100644
+--- a/Tests/CoreVerification/Program.cs
++++ b/Tests/CoreVerification/Program.cs
+@@ -41,7 +41,8 @@ internal static class Program
+             {
+                 if (args.Length == 1 && args[0] == "--combat-benchmark") return CombatBenchmark.Run();
+                 if (args.Length == 1 && args[0] == "--combat-sensitivity") return CombatBenchmark.RunSensitivity();
+-                throw new ArgumentException("Expected no arguments, --combat-benchmark or --combat-sensitivity.");
++                if (args.Length == 1 && args[0] == "--woodland-generic-pauldron") return WoodlandGenericPauldronTests.Diagnose();
++                throw new ArgumentException("Expected no arguments, --combat-benchmark, --combat-sensitivity or --woodland-generic-pauldron.");
+             }
+             WoodlandDensityTests.Run(Require);
+             TestMath();
+@@ -103,6 +104,8 @@ internal static class Program
+             CryptDungeonTests.Run(Require);
+             WoodlandTests.Run(Require);
+             WoodlandRidgeTrailTests.Run(Require);
++            WoodlandGenericPauldronTests.Run(Require);
++            WoodlandTokenCollisionTests.Run(Require);
+             WeaponEquipmentTests.Run(Require);
+             PersonalCognitionTests.Run(Require);
+             NpcForgeTests.Run(Require);

@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "derived_public_view": true,
+  "integration_binding_only": true,
+  "prepared_at_utc": "2026-12-07T14:39:39.016103+00:00",
+  "historical_fix_phase": {
+    "git_base": "e31f50568cb23e05dc6ee3a0abec2178f51b1f2c",
+    "git_base_tree": "20bedcbe47ebe3f2749c95ad043713293dd9d70b",
+    "public_package_manifest_sha256": "caa71bf8699be208c7d47e30fbb86a972cf1f5b6cc89ec30d922dd5324245ade",
+    "source_binding_path": "docs/evidence/woodland-density-20261207/public-source-binding.json",
+    "result_index_path": "docs/evidence/woodland-density-20261207/public-results/result-index.json",
+    "interpretation": "The unchanged E31 result views, PUBLIC-EVIDENCE document, source binding and recovery acceptance describe the historical E31 fix phase. Their use of current refers to that phase, not to the integrated 886 candidate."
+  },
+  "additional_integrated_phase": {
+    "git_base": "88692b9030ddd7b24546a3b61f30cddaab783a7a",
+    "git_base_tree": "481055384a363d886ec17f44fbe9625b0ee3ce21",
+    "actual_staged_candidate_tree": "326a26e6be44f209160f4fc97a9c572708d34ab4",
+    "candidate_tree_file_count": 3285,
+    "actual_index_matches_candidate_tree": true,
+    "selected_package_files": 87,
+    "selected_files_match_worktree_and_candidate_tree": true
+  },
+  "changed_package_files": [
+    {
+      "path": "Memory.md",
+      "historical_e31": {
+        "mode": "100644",
+        "bytes": 212774,
+        "sha256": "885fd523987d9f52d23032f2e03d9df0a7963d2671c0adb603cfad644a8ab07a",
+        "expected_git_sha": "c8c988e370bcc9f9beb1106fa1c4996c4214c3a9"
+      },
+      "integrated_main_886": {
+        "mode": "100644",
+        "bytes": 214660,
+        "sha256": "67ed60f6c12d3bf45738b7ec833bf41bcefca5d18fea6509a3b206ce8dd7d001",
+        "expected_git_sha": "12362b3f4e7e61dfaf249dbfdf73dd82209166ce"
+      }
+    },
+    {
+      "path": "Tests/CoreVerification/CoreVerification.csproj",
+      "historical_e31": {
+        "mode": "100644",
+        "bytes": 8845,
+        "sha256": "caaa70e4e65fd7e212a02534e8872e3858276022b64a02e412a05e8a2ad10d28",
+        "expected_git_sha": "26ccc0b9608a9566a6400cfc32dbfafc42955423"
+      },
+      "integrated_main_886": {
+        "mode": "100644",
+        "bytes": 9028,
+        "sha256": "699dadecd8f0cb02ef2ca1cf0c04f63cae6c92dd1c1f8bcff9e7671dc8af3085",
+        "expected_git_sha": "8c36043476a0ca691b836dd3bd673bc931ea9e1d"
+      }
+    },
+    {
+      "path": "Tests/CoreVerification/Program.cs",
+      "historical_e31": {
+        "mode": "100644",
+        "bytes": 12501,
+        "sha256": "744ad913ad452545ea5056a22c5d946c96941d65027677d271a54813c15eb33f",
+        "expected_git_sha": "4cc74b41e3244ae7bef061f8d98e90e5f7233504"
+      },
+      "integrated_main_886": {
+        "mode": "100644",
+        "bytes": 12544,
+        "sha256": "4e9b64b1daeab514a065987a00bfe1338999d70d219fb7d25c2ae816b0f9d005",
+        "expected_git_sha": "fa23fe99fb7825149bc3521b1a4f6b1473c5269c"
+      }
+    }
+  ],
+  "unchanged_package_file_count": 84,
+  "integration_record_hashes": [
+    {
+      "label": "integration-record.json",
+      "bytes": 43924,
+      "sha256": "5401b8c576a3b5c0fefecf06d11b1e085747e96424b5d6d7fd16af6097e69a4d"
+    },
+    {
+      "label": "coordinator-ff-readback.json",
+      "bytes": 3009,
+      "sha256": "950d06eb2d7086f9b7ef36c86f401220d9bf52c578abed8cbddf8a4cc2595fae"
+    }
+  ],
+  "validation_boundary": {
+    "new_base_pass_claim": false,
+    "historical_e31_result_bytes_unchanged": true,
+    "new_base_results_included_in_this_binding": false,
+    "required_separate_observations": [
+      "actual integrated Core result",
+      "actual Native V31 targeted results",
+      "actual Native V31 full discovery and suite results"
+    ],
+    "final_publication_manifest_frozen": false
+  },
+  "publication_state": "Local preparation only; all uploads remain paused pending the explicit user response.",
+  "integer_fixture_handling": "All fixture JSON, save and token bytes are copied without reserialization.",
+  "truth_boundary": "This file binds integration inputs and makes no execution or acceptance claim for the new base. It is an additional derived publication artifact and is not included in the identified input candidate tree."
+}

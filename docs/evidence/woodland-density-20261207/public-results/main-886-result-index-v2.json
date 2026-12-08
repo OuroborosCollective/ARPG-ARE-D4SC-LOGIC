@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "derived_public_view": true,
+  "final_manifest_frozen": false,
+  "git_base": "88692b9030ddd7b24546a3b61f30cddaab783a7a",
+  "input_candidate_tree": "326a26e6be44f209160f4fc97a9c572708d34ab4",
+  "purpose": "Own SHA256 values of completed integrated-main public result views. Earlier phase files and indexes remain unchanged.",
+  "previous_index": {
+    "path": "docs/evidence/woodland-density-20261207/public-results/main-886-result-index.json",
+    "sha256": "0d389f1fbcc496110443e423585652d299998f11ad53f27bae4d6b0125ed6027"
+  },
+  "views": [
+    {
+      "path": "docs/evidence/woodland-density-20261207/public-results/core-main-886.json",
+      "bytes": 2810,
+      "sha256": "b841ba2b824b41f0d763060e98c18e64c4b2aa8d4641730df4218df47e740ba7"
+    },
+    {
+      "path": "docs/evidence/woodland-density-20261207/public-results/native-v31-targeted-green.json",
+      "bytes": 13023,
+      "sha256": "e4e97851ca282064382649a2e2df800290ef1783be6d57f96772d8e25e0fb700"
+    }
+  ],
+  "historical_fix_phase_index_path": "docs/evidence/woodland-density-20261207/public-results/result-index.json",
+  "native_v31_targeted_results_included": true,
+  "native_v31_full_suite_results_included": false,
+  "truth_boundary": "Only completed original evidence is represented. The full V31 suite will be added after its actual final records are available."
+}

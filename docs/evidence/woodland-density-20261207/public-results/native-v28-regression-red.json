@@ -1,0 +1,274 @@
+{
+  "schema_version": 1,
+  "derived_public_view": true,
+  "byte_identical_to_original": false,
+  "original_raw_evidence_retained_locally": true,
+  "own_sha256_record": "result-index.json",
+  "removed_field_types": [
+    "absolute_host_and_toolchain_paths",
+    "full_stack_traces",
+    "process_and_command_blocks",
+    "environment_blocks",
+    "session_and_grant_data"
+  ],
+  "truth_boundary": "A deliberately reduced public view of the identified actual evidence, not the original raw record and not a new execution.",
+  "evidence_kind": "native_unity_playmode",
+  "phase": "pre_product_targeted_red",
+  "run_version": "v28",
+  "git_base": "e31f50568cb23e05dc6ee3a0abec2178f51b1f2c",
+  "git_base_tree": "20bedcbe47ebe3f2749c95ad043713293dd9d70b",
+  "original_xml": {
+    "label": "v28-results.xml",
+    "bytes": 24006,
+    "sha256": "5c7e080390c66a3ece072e5ba35a1307b94548bba393b730886c87524d4c605e"
+  },
+  "original_related_records": [
+    {
+      "label": "v28-exit.json",
+      "bytes": 416639,
+      "sha256": "c7c92aedc9d07f3e3dd014ca8f369b4ad9d78157cc22a8d0ca51085cb45e5fd2"
+    },
+    {
+      "label": "v28-source-after-raw.json",
+      "bytes": 415728,
+      "sha256": "d5eb8d38ef67d5b445d52de2dd9403cc9e59ad669ab0d43aa56bd1a654f6fc9c"
+    },
+    {
+      "label": "v28-launch.json",
+      "bytes": 422680,
+      "sha256": "8bd3290d15ee2459459530f50d9fbef1d4dee3c92cca07b43ac7542517c6e6b9"
+    },
+    {
+      "label": "v28-result-summary.json",
+      "bytes": 83147,
+      "sha256": "b492d53073356d5f7d43691f22585042c46d03ead45ad89797b6ab5808663f0f"
+    }
+  ],
+  "original_root_result": "Failed(Child)",
+  "counts": {
+    "total": 15,
+    "passed": 6,
+    "failed": 9,
+    "skipped": 0
+  },
+  "inconclusive": 0,
+  "duration": "82.2745346",
+  "native_exit_code": 2,
+  "test_timeouts_changed": false,
+  "cases": [
+    {
+      "name": "HistoricalAppendedKnightPauldronSurvivesActualSeedAndLayoutChange",
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.HistoricalAppendedKnightPauldronSurvivesActualSeedAndLayoutChange",
+      "classname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests",
+      "methodname": "HistoricalAppendedKnightPauldronSurvivesActualSeedAndLayoutChange",
+      "result": "Failed",
+      "runstate": "Runnable",
+      "duration": "17.369366",
+      "asserts": "0",
+      "failure_messages": [
+        "Unhandled log message: '[Error] ARPG character save could not be validated; refusing to overwrite character progress.'. Use UnityEngine.TestTools.LogAssert.Expect"
+      ],
+      "skip_reasons": []
+    },
+    {
+      "name": "HistoricalLegacyWoodlandDeathAndRestartPreserveBothAxes",
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.HistoricalLegacyWoodlandDeathAndRestartPreserveBothAxes",
+      "classname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests",
+      "methodname": "HistoricalLegacyWoodlandDeathAndRestartPreserveBothAxes",
+      "result": "Passed",
+      "runstate": "Runnable",
+      "duration": "18.302764",
+      "asserts": "0",
+      "failure_messages": [],
+      "skip_reasons": []
+    },
+    {
+      "name": "HistoricalMainWoodlandDeathAndRestartPreserveBothAxes",
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.HistoricalMainWoodlandDeathAndRestartPreserveBothAxes",
+      "classname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests",
+      "methodname": "HistoricalMainWoodlandDeathAndRestartPreserveBothAxes",
+      "result": "Passed",
+      "runstate": "Runnable",
+      "duration": "16.129911",
+      "asserts": "0",
+      "failure_messages": [],
+      "skip_reasons": []
+    },
+    {
+      "name": "HistoricalPrWoodlandDeathAndRestartPreserveBothAxes",
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.HistoricalPrWoodlandDeathAndRestartPreserveBothAxes",
+      "classname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests",
+      "methodname": "HistoricalPrWoodlandDeathAndRestartPreserveBothAxes",
+      "result": "Failed",
+      "runstate": "Runnable",
+      "duration": "0.839249",
+      "asserts": "0",
+      "failure_messages": [
+        "Unhandled log message: '[Error] ARPG character save could not be validated; refusing to overwrite character progress.'. Use UnityEngine.TestTools.LogAssert.Expect"
+      ],
+      "skip_reasons": []
+    },
+    {
+      "name": "LegacySixteenWoodlandRejectsForgedGenericPauldronAtActualReload",
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.LegacySixteenWoodlandRejectsForgedGenericPauldronAtActualReload",
+      "classname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests",
+      "methodname": "LegacySixteenWoodlandRejectsForgedGenericPauldronAtActualReload",
+      "result": "Failed",
+      "runstate": "Runnable",
+      "duration": "5.397264",
+      "asserts": "0",
+      "failure_messages": [
+        "Expected log did not appear: [Error] ARPG character save could not be validated; refusing to overwrite character progress."
+      ],
+      "skip_reasons": []
+    },
+    {
+      "name": "NewCombinedWoodlandPendingPauldronUsesSixAndReloads",
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.NewCombinedWoodlandPendingPauldronUsesSixAndReloads",
+      "classname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests",
+      "methodname": "NewCombinedWoodlandPendingPauldronUsesSixAndReloads",
+      "result": "Failed",
+      "runstate": "Runnable",
+      "duration": "1.950993",
+      "asserts": "0",
+      "failure_messages": [
+        "  Expected string length 1370 but was 13642. Strings differ at index 2.\n  Expected: \"AC16|QUMxNXw0MTB8MHwwfDF8MHwwfDB8MXwxfDB8MHwwfDMsMCw4OzAsMCww...\"\n  But was:  \"AC22|1|QUMxN3xRVU14Tm54UlZVMTRUbGgzTUUxVVFqaE5TSGQzWmtSR09FMU...\"\n  -------------^\n"
+      ],
+      "skip_reasons": []
+    },
+    {
+      "name": "NewCombinedWoodlandRunUsesFiveAcrossReloadAndActualReentry",
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.NewCombinedWoodlandRunUsesFiveAcrossReloadAndActualReentry",
+      "classname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests",
+      "methodname": "NewCombinedWoodlandRunUsesFiveAcrossReloadAndActualReentry",
+      "result": "Failed",
+      "runstate": "Runnable",
+      "duration": "1.974297",
+      "asserts": "0",
+      "failure_messages": [
+        "  Cold load keeps the adapter-written checkpoint.\n  Expected string length 924 but was 13450. Strings differ at index 2.\n  Expected: \"AC15|0|0|0|0|0|0|0|1|0|0|0|0|3,0,8;0,0,0,0,0,600,500,450,6,0,...\"\n  But was:  \"AC22|1|QUMxN3xRVU14Tm54UlZVMTRUbGgzZDJaRVFqaE5TSGQzWmtSQ09FMU...\"\n  -------------^\n"
+      ],
+      "skip_reasons": []
+    },
+    {
+      "name": "OriginalLegacyWoodlandOneSurvivesActualSceneReload",
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.OriginalLegacyWoodlandOneSurvivesActualSceneReload",
+      "classname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests",
+      "methodname": "OriginalLegacyWoodlandOneSurvivesActualSceneReload",
+      "result": "Passed",
+      "runstate": "Runnable",
+      "duration": "3.142464",
+      "asserts": "0",
+      "failure_messages": [],
+      "skip_reasons": []
+    },
+    {
+      "name": "OriginalLegacyWoodlandTwoKeepsItsPendingFieldPauldron",
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.OriginalLegacyWoodlandTwoKeepsItsPendingFieldPauldron",
+      "classname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests",
+      "methodname": "OriginalLegacyWoodlandTwoKeepsItsPendingFieldPauldron",
+      "result": "Passed",
+      "runstate": "Runnable",
+      "duration": "3.468680",
+      "asserts": "0",
+      "failure_messages": [],
+      "skip_reasons": []
+    },
+    {
+      "name": "OriginalMainWoodlandFourKeepsItsPendingFieldPauldron",
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.OriginalMainWoodlandFourKeepsItsPendingFieldPauldron",
+      "classname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests",
+      "methodname": "OriginalMainWoodlandFourKeepsItsPendingFieldPauldron",
+      "result": "Passed",
+      "runstate": "Runnable",
+      "duration": "3.505535",
+      "asserts": "0",
+      "failure_messages": [],
+      "skip_reasons": []
+    },
+    {
+      "name": "OriginalMainWoodlandThreeSurvivesActualSceneReload",
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.OriginalMainWoodlandThreeSurvivesActualSceneReload",
+      "classname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests",
+      "methodname": "OriginalMainWoodlandThreeSurvivesActualSceneReload",
+      "result": "Passed",
+      "runstate": "Runnable",
+      "duration": "3.032075",
+      "asserts": "0",
+      "failure_messages": [],
+      "skip_reasons": []
+    },
+    {
+      "name": "OriginalPrWoodlandFourKeepsItsPendingFieldPauldron",
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.OriginalPrWoodlandFourKeepsItsPendingFieldPauldron",
+      "classname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests",
+      "methodname": "OriginalPrWoodlandFourKeepsItsPendingFieldPauldron",
+      "result": "Failed",
+      "runstate": "Runnable",
+      "duration": "0.696463",
+      "asserts": "0",
+      "failure_messages": [
+        "Unhandled log message: '[Error] ARPG character save could not be validated; refusing to overwrite character progress.'. Use UnityEngine.TestTools.LogAssert.Expect"
+      ],
+      "skip_reasons": []
+    },
+    {
+      "name": "OriginalPrWoodlandThreeSurvivesActualSceneReload",
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.OriginalPrWoodlandThreeSurvivesActualSceneReload",
+      "classname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests",
+      "methodname": "OriginalPrWoodlandThreeSurvivesActualSceneReload",
+      "result": "Failed",
+      "runstate": "Runnable",
+      "duration": "0.664169",
+      "asserts": "0",
+      "failure_messages": [
+        "Unhandled log message: '[Error] ARPG character save could not be validated; refusing to overwrite character progress.'. Use UnityEngine.TestTools.LogAssert.Expect"
+      ],
+      "skip_reasons": []
+    },
+    {
+      "name": "OriginalPrWoodlandWithEightDeadSurvivesActualSceneReload",
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.OriginalPrWoodlandWithEightDeadSurvivesActualSceneReload",
+      "classname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests",
+      "methodname": "OriginalPrWoodlandWithEightDeadSurvivesActualSceneReload",
+      "result": "Failed",
+      "runstate": "Runnable",
+      "duration": "0.682783",
+      "asserts": "0",
+      "failure_messages": [
+        "Unhandled log message: '[Error] ARPG character save could not be validated; refusing to overwrite character progress.'. Use UnityEngine.TestTools.LogAssert.Expect"
+      ],
+      "skip_reasons": []
+    },
+    {
+      "name": "RidgeSixteenWoodlandRejectsForgedGenericPauldronAtActualReload",
+      "fullname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests.RidgeSixteenWoodlandRejectsForgedGenericPauldronAtActualReload",
+      "classname": "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests",
+      "methodname": "RidgeSixteenWoodlandRejectsForgedGenericPauldronAtActualReload",
+      "result": "Failed",
+      "runstate": "Runnable",
+      "duration": "4.387585",
+      "asserts": "0",
+      "failure_messages": [
+        "Expected log did not appear: [Error] ARPG character save could not be validated; refusing to overwrite character progress."
+      ],
+      "skip_reasons": []
+    }
+  ],
+  "case_labels_preserved": true,
+  "all_case_names_results_and_durations_preserved": true,
+  "all_failure_messages_and_skip_reasons_preserved_except_explicit_path_neutralization": true,
+  "absolute_path_replacements": 0,
+  "omitted_xml_elements": {
+    "stack_traces": 7,
+    "outputs": 9,
+    "environment_elements": 0
+  },
+  "additional_omissions": [
+    "suite_wrapper_metadata",
+    "case_properties",
+    "case_ids_and_random_seed",
+    "start_and_end_timestamps"
+  ],
+  "binding_scope": "The hashes identify this run. Different phases retain their own source evidence; baseline and RED are not represented as executions of the current GREEN file overlay."
+}
