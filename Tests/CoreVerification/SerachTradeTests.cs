@@ -193,9 +193,11 @@ internal static class SerachTradeTests
             Section(p) == "1,2,1,0,0" && p.SerachWarmthLeft == 0, "serach-trade-oil-used-once");
         RoundTrip(check, w, "serach-trade-oil-used-saved");
 
-        // With the best outcome three oils exhaust the Wärme; the section counts them, the pack holds them.
+        // With the best outcome three oils exhaust the Wärme; the section counts them, the pack holds them. Three heal potions
+        // need a flask with room for them (#277; the start flask takes one oil, HealingFlaskTests).
         w = AtSerach(six);
         p = w.Progression;
+        p.SetFlaskLevel(2);
         potions = p.Crafting.PotionCount(PotionType.Heal, PotionTier.Small);
         for (int n = 1; n <= 3; n++)
         {

@@ -81,6 +81,21 @@ namespace AreArpg.Core
             return PotionTier.Small;
         }
 
+        /// <summary>
+        /// What brewing one potion of the type consumes. The tier is a rolled affix, so every tier costs the same; the healing
+        /// flask (#277) gives back exactly this for a heal potion a save from before the flask carries beyond its capacity.
+        /// </summary>
+        public static void PotionRecipe(PotionType type, out MaterialKind first, out int firstCount, out MaterialKind second, out int secondCount)
+        {
+            switch (type)
+            {
+                case PotionType.Heal: first = MaterialKind.Ashenflieder; firstCount = 2; second = MaterialKind.Glutklee; secondCount = 1; break;
+                case PotionType.Ward: first = MaterialKind.Grauwurz; firstCount = 1; second = MaterialKind.Dornbeere; secondCount = 1; break;
+                case PotionType.Regen: first = MaterialKind.Honig; firstCount = 1; second = MaterialKind.Nachtbluete; secondCount = 1; break;
+                default: first = MaterialKind.Glutklee; firstCount = 1; second = MaterialKind.Nachtbluete; secondCount = 1; break;
+            }
+        }
+
         /// <summary>Buff duration in 100-ms ticks: small 3 min, medium 6 min, large 9 min.</summary>
         public static int DurationTicks(PotionTier tier)
         {

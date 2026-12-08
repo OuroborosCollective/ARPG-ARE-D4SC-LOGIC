@@ -10,8 +10,9 @@ namespace AreArpg.PlayMode.Tests
 {
     /// <summary>
     /// Serach's trade (#181) through the real interaction path: earn two Wärme on foot (two names spoken), open "Handel" at
-    /// his greeting, buy the oil on the next fixed tick and meet the template's decline once the Wärme is spent. Prices, save
-    /// format and refusals are proven in SerachTradeTests; this checks the projection and the stored checkpoint.
+    /// his greeting, find the oil refused while the start charge fills the healing flask (#277), drink it, buy the oil on the
+    /// next fixed tick and meet the template's decline once the Wärme is spent. Prices, save format and refusals are proven in
+    /// SerachTradeTests and HealingFlaskTests; this checks the projection and the stored checkpoint.
     /// </summary>
     public sealed partial class EntryJourneyRuntimeTests
     {
@@ -97,6 +98,25 @@ namespace AreArpg.PlayMode.Tests
                 Assert.AreEqual(5, SerachAnswerCount(), "Three wares, Zurück and Verlassen fit the panel");
                 Assert.IsTrue(SerachAnswerOffered("Serachs Messinganhänger · 4 Wärme"));
                 Assert.IsTrue(SerachAnswerOffered("Laternenkern · 5 Wärme"));
+
+                // #277: the hero set out with one heal charge; while the flask is full the oil shows "Flasche voll", offers
+                // neither "Kaufen" nor "Zu teuer." and costs nothing. Drunk through the flask control, the slot is free again.
+                Assert.AreEqual(1, Game.Progression.Crafting.FlaskCharges, "The start charge is still in the flask");
+                string oilFull = SerachTrade.Name(SerachWare.LanternOil) + " · " + HealingFlask.FullLabel;
+                SelectSerachAnswer(oilFull);
+                StringAssert.Contains(oilFull, SerachDialogueLine());
+                Assert.IsFalse(SerachAnswerOffered(SerachTrade.BuyLabel), "A full flask takes no oil");
+                Assert.IsFalse(SerachAnswerOffered(SerachTrade.Decline), "and it is no question of price");
+                SelectSerachAnswer(SerachTrade.BackLabel);
+                SelectSerachAnswer("Verlassen");
+                Assert.AreEqual(2, Game.Progression.SerachWarmthLeft, "Nothing was paid");
+                Assert.IsFalse(Game.Progression.TryGetSection(SerachTrade.Section, out _), "Nothing was bought");
+                typeof(ArenaRuntime).GetMethod("RouteHudControl", Flags).Invoke(_runtime, new object[] { ArenaHudControl.Flask });
+                for (int tick = 0; tick <= CombatV2Rules.Drink.Total && Game.Progression.Crafting.FlaskCharges > 0; tick++) TickOnce();
+                Assert.AreEqual(0, Game.Progression.Crafting.FlaskCharges, "The charge is drunk");
+                for (int tick = 0; tick < 10 && Game.ActionKind != CombatActionKind.None; tick++) TickOnce();
+                TapSerachPlace("Serach", 0);
+                SelectSerachAnswer(SerachTrade.TradeLabel);
 
                 // The oil: his chapter 10 line, then "Kaufen" runs on the next fixed tick and is stored.
                 SelectSerachAnswer("Laternenöl · 2 Wärme");

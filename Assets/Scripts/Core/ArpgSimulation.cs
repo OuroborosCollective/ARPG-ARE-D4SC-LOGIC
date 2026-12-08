@@ -883,6 +883,9 @@ namespace AreArpg.Core
             // What one tick decided is read by the presentation after it; a tick after defeat must not repeat it.
             Impacts.Clear();
             Heals.Clear();
+            // #277: a save from before the flask may carry more heal potions than it holds; the first step after the load
+            // gives the excess back as herbs, once (Restore keeps the save as written for its byte round trip).
+            FlaskExcessConverted = Progression.Crafting.SettleFlaskExcess();
             if (Progression.Crafting.ActiveRegenTicks > 0 && PlayerHealth > 0)
                 PlayerHealth = Math.Min(MaxPlayerHealth, PlayerHealth + Progression.Crafting.RegenPerTick);
             Progression.Crafting.AdvanceTick();
@@ -1274,6 +1277,7 @@ namespace AreArpg.Core
             if (Progression.SerachQuestHash is ulong serachQuest) Mix(ref h, serachQuest);
             if (Progression.ChildChapelHash is ulong childChapel) Mix(ref h, childChapel);
             if (Progression.SerachWarmthHash is ulong serachWarmth) Mix(ref h, serachWarmth);
+            if (Progression.FlaskHash is ulong flask) Mix(ref h, flask); // the healing flask's level, only from level 1 (#277)
             Mix(ref h, (ulong)_nextLootId);
             Mix(ref h, (ulong)Npcs.Count);
             foreach (NpcAgent npc in Npcs)

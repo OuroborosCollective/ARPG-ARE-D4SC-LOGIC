@@ -71,20 +71,75 @@ namespace AreArpg.Core
 
         public int PotionCount(PotionType type, PotionTier tier) { return _potions[(int)type * CraftingRules.TierCount + (int)tier]; }
         public int PotionCount(PotionType type) { int n = 0; for (int t = 0; t < CraftingRules.TierCount; t++) n += PotionCount(type, (PotionTier)t); return n; }
-        public void AddPotion(PotionType type, PotionTier tier) { _potions[(int)type * CraftingRules.TierCount + (int)tier]++; }
 
-        /// <summary>Brew one potion of the type; the tier is a level-based random affix, never a chosen item.</summary>
+        // ---- The healing flask (#277): the heal-potion counts above are its charges; HealingFlask holds the rules. ----
+
+        /// <summary>The owner's flask level (its own save section); a state without an owner has the start flask.</summary>
+        public int FlaskLevel { get { return Owner?.FlaskLevel ?? 0; } }
+        public int FlaskCapacity { get { return HealingFlask.Capacity(FlaskLevel); } }
+        /// <summary>Heal potions of every tier together.</summary>
+        public int FlaskCharges { get { return PotionCount(PotionType.Heal); } }
+        public bool FlaskFull { get { return FlaskCharges >= FlaskCapacity; } }
+
+        /// <summary>One more potion of the type fits: a heal potion only into an empty flask slot, the others always.</summary>
+        public bool HasRoomFor(PotionType type) { return type != PotionType.Heal || !FlaskFull; }
+
+        /// <summary>
+        /// The one way a potion enters the pack. A heal potion fills an empty flask slot; with the flask full it is refused
+        /// (false) and nothing changes. Ward, Might and Regen stay unlimited.
+        /// </summary>
+        public bool AddPotion(PotionType type, PotionTier tier)
+        {
+            if (!HasRoomFor(type)) return false;
+            _potions[(int)type * CraftingRules.TierCount + (int)tier]++;
+            return true;
+        }
+
+        /// <summary>
+        /// A rest point: every empty slot fills with a Medium charge for free. Charges already in the flask keep their tier, so
+        /// a brewed Large is never downgraded. Returns how many slots were filled.
+        /// </summary>
+        public int RefillFlaskAtRest()
+        {
+            int empty = FlaskCapacity - FlaskCharges;
+            if (empty <= 0) return 0;
+            _potions[(int)PotionType.Heal * CraftingRules.TierCount + (int)HealingFlask.RestTier] += empty;
+            return empty;
+        }
+
+        /// <summary>Set on loading a save from before #277 that carries more heal potions than the start flask holds.</summary>
+        internal bool FlaskExcessPending { get; set; }
+
+        /// <summary>
+        /// The legacy migration, run once by the first simulation step after such a load: the best charges up to the capacity
+        /// stay, every heal potion above it goes back into exactly the herbs its recipe consumes (one recipe for every tier).
+        /// Returns how many potions were given back.
+        /// </summary>
+        internal int SettleFlaskExcess()
+        {
+            if (!FlaskExcessPending) return 0;
+            FlaskExcessPending = false;
+            long excess = (long)FlaskCharges - FlaskCapacity;
+            if (excess <= 0) return 0;
+            long returned = 0;
+            for (int t = 0; t < CraftingRules.TierCount && excess > 0; t++) // lowest tier first: the best charges stay
+            {
+                int i = (int)PotionType.Heal * CraftingRules.TierCount + t;
+                int take = (int)Math.Min(_potions[i], excess);
+                _potions[i] -= take; excess -= take; returned += take;
+            }
+            CraftingRules.PotionRecipe(PotionType.Heal, out MaterialKind a, out int ca, out MaterialKind b, out int cb);
+            AddMaterial(a, (int)Math.Min(int.MaxValue, ca * returned));
+            AddMaterial(b, (int)Math.Min(int.MaxValue, cb * returned));
+            return (int)Math.Min(int.MaxValue, returned);
+        }
+
+        /// <summary>Brew one potion of the type; the tier is a level-based random affix, never a chosen item. A heal potion
+        /// needs an empty flask slot: a full flask refuses the brew before any material is taken.</summary>
         public bool BrewPotion(PotionType type, ulong seed)
         {
-            MaterialKind a, b; int ca, cb;
-            switch (type)
-            {
-                case PotionType.Heal: a = MaterialKind.Ashenflieder; ca = 2; b = MaterialKind.Glutklee; cb = 1; break;
-                case PotionType.Ward: a = MaterialKind.Grauwurz; ca = 1; b = MaterialKind.Dornbeere; cb = 1; break;
-                case PotionType.Regen: a = MaterialKind.Honig; ca = 1; b = MaterialKind.Nachtbluete; cb = 1; break;
-                default: a = MaterialKind.Glutklee; ca = 1; b = MaterialKind.Nachtbluete; cb = 1; break;
-            }
-            if (!Has(a, ca) || !Has(b, cb)) return false;
+            CraftingRules.PotionRecipe(type, out MaterialKind a, out int ca, out MaterialKind b, out int cb);
+            if (!HasRoomFor(type) || !Has(a, ca) || !Has(b, cb)) return false;
             Take(a, ca); Take(b, cb);
             AddPotion(type, CraftingRules.RollTier(Level(CraftSkill.Alchemy), seed));
             RecordExperience(CraftSkill.Alchemy, CraftingRules.ExperienceFromEffectiveAmount(ca + cb));

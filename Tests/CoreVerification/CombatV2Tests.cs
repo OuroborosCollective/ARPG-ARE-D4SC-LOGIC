@@ -795,6 +795,7 @@ public static class CombatV2Tests
     private static void PotionWorksOnlyOnItsEffectTick(Action<bool, string> check)
     {
         var w = V2World(15, out var p);
+        p.SetFlaskLevel(1); // #277: two charges need a flask that holds two (the start flask holds one)
         p.Crafting.AddPotion(PotionType.Heal, PotionTier.Small);
         p.Crafting.AddPotion(PotionType.Heal, PotionTier.Small);
         w.ApplyEnvironmentalDamage(500);
