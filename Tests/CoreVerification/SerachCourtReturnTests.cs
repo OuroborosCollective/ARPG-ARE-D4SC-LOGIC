@@ -5,9 +5,9 @@ using AreArpg.Core;
 using AshenCrypt.MemoryForge;
 
 /// <summary>
-/// Owner decision 2026-12-08 (#179, "2 A"): the court of Aschenwacht stays reachable while Serach's lantern quest runs,
-/// also after the journey beyond Aschenzoll has begun. Until now that journey shut the village's court gate for good, and
-/// an open quest could never be finished. Without a running quest the gate stays shut exactly as before.
+/// Owner decisions 2026-12-08: the court of Aschenwacht is reachable at any time, also after the journey beyond Aschenzoll
+/// has begun (first only while Serach's lantern quest ran, #271; later the same day: "Spieler kommen jederzeit wieder in den
+/// Hof"). Until #271 that journey shut the village's court gate for good, and an open quest could never be finished.
 /// </summary>
 internal static class SerachCourtReturnTests
 {
@@ -18,14 +18,17 @@ internal static class SerachCourtReturnTests
     {
         var maps = JourneyPilotTests.Maps();
 
-        // Without a running quest nothing changes: no quest, an offer not yet answered, a declined offer.
+        // In every state of Serach's quest the gate opens and the court can be saved: no quest, an offer not yet answered,
+        // a declined offer.
         foreach (string token in new[] { null, "1,w", "1,d" })
         {
             var idle = VillageAfterJourney(maps, token);
-            string label = "court-return-gate-stays-shut-" + (token == null ? "without-quest" : token == "1,w" ? "with-open-offer" : "after-declining");
+            string label = "court-return-gate-opens-" + (token == null ? "without-quest" : token == "1,w" ? "with-open-offer" : "after-declining");
             VillagePlaceTests.Walk(idle, 0, ArenaSimulation.ReturnPassageZmm);
-            check(idle.Progression.Journey.Active && idle.IsVillage && Roundtrip(idle, maps) && !idle.AtVillageCourtGate &&
-                idle.TryTraversePassage() == null, label);
+            check(idle.Progression.Journey.Active && idle.IsVillage && Roundtrip(idle, maps) && idle.AtVillageCourtGate, label);
+            var stay = idle.TryTraversePassage();
+            check(stay != null && stay.InCourt && Roundtrip(stay, maps) && stay.Progression.SerachQuestToken == (token ?? ""),
+                label + "-court-entered-and-saved");
         }
 
         // With the quest accepted the gate opens although the journey has begun.
@@ -41,9 +44,10 @@ internal static class SerachCourtReturnTests
         for (int i = 0; i < 30; i++) court.Step();
         check(Roundtrip(court, maps) && !court.GameOver, "court-return-court-ticks-and-saves");
 
-        // A stay in the court without a running quest is no save of this game, whatever the journey says.
-        foreach (string forged in new[] { "1,d", "1,w", "1,i" })
-            check(!LoadsWithQuest(court, maps, forged), "court-return-forged-stay-rejected-" + forged);
+        // A stay in the court loads in every quest state now; a broken quest token is still refused.
+        foreach (string other in new[] { "1,d", "1,w", "1,i" })
+            check(LoadsWithQuest(court, maps, other), "court-return-stay-loads-with-quest-" + other);
+        check(!LoadsWithQuest(court, maps, "9,x"), "court-return-broken-quest-token-still-refused");
 
         // The quest moves on, the wanderer leaves and comes back.
         long[] north = SerachEmberTests.Spot(SerachSite.NorthGrave);
@@ -78,7 +82,7 @@ internal static class SerachCourtReturnTests
         // The wanderer still stands in the court: this very save must load.
         check(Roundtrip(again, maps), "court-return-completed-stay-still-loads");
 
-        // After the completion the gate is shut again as before.
+        // After the completion the court stays open.
         check(Walk(again, new[] { CourtLayout.ExitXmm, CourtLayout.ExitZmm }, 1500), "court-return-leaves-after-the-completion");
         var done = again.TryTraversePassage();
         check(done != null && done.IsVillage && done.Progression.SerachQuestStatus == "completed" && Roundtrip(done, maps),
@@ -86,7 +90,10 @@ internal static class SerachCourtReturnTests
         if (done == null) return;
         VillagePlaceTests.Walk(done, 0, -18000);
         VillagePlaceTests.Walk(done, 0, ArenaSimulation.ReturnPassageZmm);
-        check(!done.AtVillageCourtGate && done.TryTraversePassage() == null, "court-return-gate-shut-again-after-the-completion");
+        check(done.AtVillageCourtGate, "court-return-gate-still-open-after-the-completion");
+        var later = done.TryTraversePassage();
+        check(later != null && later.InCourt && later.Progression.SerachQuestStatus == "completed" && Roundtrip(later, maps),
+            "court-return-court-entered-after-the-completion");
     }
 
     /// <summary>
