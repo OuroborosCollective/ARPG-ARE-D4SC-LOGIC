@@ -43,6 +43,34 @@ internal static class Program
             Console.WriteLine(path + ": " + ForgedWorldMap.FromBytes(baked).ContentHash.ToString("X16"));
             return 0;
         }
+        // Backt ein gemessenes Raster (private Orte wie Immergrün) ohne Unity. Eine vorhandene, abweichende Karte bleibt unberührt.
+        if (args.Length == 3 && args[0] == "--bake-grid")
+        {
+            byte[] baked;
+            using (var reader = new StreamReader(args[1])) baked = WFGridBake.Read(reader).ToBytes();
+            if (File.Exists(args[2]) && !File.ReadAllBytes(args[2]).SequenceEqual(baked)) { Console.Error.WriteLine("Vorhandene Karte weicht ab; erst entfernen: " + args[2]); return 1; }
+            if (!File.Exists(args[2])) File.WriteAllBytes(args[2], baked);
+            Console.WriteLine(args[2] + ": " + ForgedWorldMap.FromBytes(baked).ContentHash.ToString("X16"));
+            return 0;
+        }
+        Run("grid-bake-reads-a-measured-grid-byte-for-byte", () => {
+            var heights = new[] { 5, -7, 70000, 0, 1, 2, -90000, 3, 4 };
+            var cells = new[] { true, false, true, true };
+            var pois = new[] { new ForgedPoiRecord("arrival", ForgedPoiKind.Waypoint, 250, 250, 3000, "exit"), new ForgedPoiRecord("hall", ForgedPoiKind.Landmark, 750, 750, 0, "") };
+            var expected = new ForgedWorldMap(-500, -500, 500, 3, 3, heights, cells, Array.Empty<ForgedObstacle>(), pois);
+            string h = Convert.ToBase64String(heights.SelectMany(BitConverter.GetBytes).ToArray()), w = Convert.ToBase64String(cells.Select(c => (byte)(c ? 1 : 0)).ToArray());
+            string text = "WFGRID 1\nmap -500 -500 500 3 3\npoi arrival Waypoint 250 250 3000 exit\npoi hall Landmark 750 750 0 -\nheights " + h + "\nwalk " + w + "\n";
+            var map = WFGridBake.Read(new StringReader(text));
+            Check(map.ToBytes().SequenceEqual(expected.ToBytes()) && map.ContentHash == expected.ContentHash, "grid text and constructor give the same bytes");
+            Check(map.IsWalkableCell(0, 0) && !map.IsWalkableCell(1, 0) && map.FindPoi("hall").Tags == "" && map.HeightMm(500, -500) == 70000, "cells, anchors and heights as written");
+            foreach (string bad in new[] { text.Replace("WFGRID 1", "WFGRID 2"), text.Replace("map -500 -500 500 3 3", "map -500 -500 500 4 3"), text.Replace("Waypoint", "Harbour"),
+                         text.Replace("walk " + w, "walk " + Convert.ToBase64String(new byte[] { 1, 0, 2, 1 })), text.Replace("heights " + h + "\n", ""), text + "walk " + w + "\n" })
+            {
+                bool refused = false;
+                try { WFGridBake.Read(new StringReader(bad)); } catch (FormatException) { refused = true; }
+                Check(refused, "a wrong grid file is refused");
+            }
+        });
         Run("regional-bake-rejects-isolated-but-standable-anchor", () => {
             var cells = Enumerable.Repeat(true, 25).ToArray();
             for (int row = 0; row < 5; row++) cells[row * 5 + 2] = false;

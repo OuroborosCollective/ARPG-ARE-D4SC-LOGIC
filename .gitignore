@@ -123,3 +123,7 @@ Tools/Director/KnowledgeGraph/obj/
 # Recorded character voices (owner TTS deliveries) are private game content
 /Assets/Resources/ARE/Voice/
 /Assets/Resources/ARE/Voice.meta
+
+# Immergrün: private baked walk map (cut from the purchased city scene)
+/Assets/Resources/ARE/JourneyMaps/Immergruen.bytes
+/Assets/Resources/ARE/JourneyMaps/Immergruen.bytes.meta
