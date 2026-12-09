@@ -64,10 +64,12 @@ namespace AreArpg.Core
         public long Centre(int cell)=>OriginMm+(long)cell*CellMm;
         /// <summary>Forge points in a chest: 12 per floor (the route counts as floor 1) unless a layout says otherwise.</summary>
         public virtual int ChestBonus(int index,int depth)=>12*Math.Max(1,depth);
+        /// <summary>Radius of the standing circle. A layout whose cells already include the walls' reach may check a smaller one.</summary>
+        protected virtual long StandRadiusMm=>ArenaSimulation.PlayerRadiusMm;
         public virtual bool CanStand(long x,long z)
         {
             if (!WithinLimit(x) || !WithinLimit(z)) return false;
-            const long r=ArenaSimulation.PlayerRadiusMm;
+            long r=StandRadiusMm;
             if(x-r<OriginMm-CellMm/2||z-r<OriginMm-CellMm/2||x+r>=OriginMm+(Size-1L)*CellMm+CellMm/2||z+r>=OriginMm+(Size-1L)*CellMm+CellMm/2)return false;
             int ax=(int)((x-r-OriginMm+CellMm/2)/CellMm),bx=(int)((x+r-OriginMm+CellMm/2)/CellMm);
             int az=(int)((z-r-OriginMm+CellMm/2)/CellMm),bz=(int)((z+r-OriginMm+CellMm/2)/CellMm);

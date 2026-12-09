@@ -15,7 +15,7 @@ namespace AreArpg.Core
     public sealed class ImmergruenLayout : JourneyGeometry
     {
         /// <summary>Content hash of the published private bake; 0 while no bake is published.</summary>
-        public const ulong PublishedMapHash = 0UL;
+        public const ulong PublishedMapHash = 0x4E6B09839D5B85FDUL;
         /// <summary>Resources name under ARE/JourneyMaps.</summary>
         public const string MapAsset = "Immergruen";
         /// <summary>Anchors the published bake carries: the arrival from the long road, the castle gate, the market, the great hall and the throne.</summary>
@@ -65,6 +65,13 @@ namespace AreArpg.Core
         }
 
         public override long HeightMm(long x, long z) => Map.HeightMm(x, z);
+
+        /// <summary>
+        /// The bake blocks every half-metre cell that a wall, railing or prop touches, so obstacles are already widened by
+        /// up to a cell. Checking the full body radius on top would shut the keep's narrow diagonal stairs and doorways.
+        /// </summary>
+        public const long BodyRadiusMm = 300;
+        protected override long StandRadiusMm => BodyRadiusMm;
     }
 
     public sealed partial class JourneyState

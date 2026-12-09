@@ -873,9 +873,16 @@ namespace AreArpg.Core
             long speed = baseSpeed * Progression.MoveSpeedBp / 10000L;
             long dx = _directionXbp * speed / 10000L;
             long dz = _directionZbp * speed / 10000L;
-            if (CanStandForPlayer(PlayerXmm + dx, PlayerZmm + dz)) { PlayerXmm += dx; PlayerZmm += dz; }
-            else if (CanStandForPlayer(PlayerXmm + dx, PlayerZmm)) PlayerXmm += dx;
-            else if (CanStandForPlayer(PlayerXmm, PlayerZmm + dz)) PlayerZmm += dz;
+            // Immergrün's ground has half-metre cells, shorter than one stride: there the stride is taken in quarters, each
+            // with its own slide along a wall, so the hero enters lanes and stairs instead of stopping before them.
+            int parts = InImmergruen ? 4 : 1;
+            for (int i = 0; i < parts; i++)
+            {
+                long sx = dx * (i + 1) / parts - dx * i / parts, sz = dz * (i + 1) / parts - dz * i / parts;
+                if (CanStandForPlayer(PlayerXmm + sx, PlayerZmm + sz)) { PlayerXmm += sx; PlayerZmm += sz; }
+                else if (CanStandForPlayer(PlayerXmm + sx, PlayerZmm)) PlayerXmm += sx;
+                else if (CanStandForPlayer(PlayerXmm, PlayerZmm + sz)) PlayerZmm += sz;
+            }
         }
 
         private bool CanStandForPlayer(long x, long z) => CanStand(x, z) ||

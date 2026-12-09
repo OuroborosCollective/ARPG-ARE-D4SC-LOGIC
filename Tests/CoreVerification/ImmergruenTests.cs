@@ -25,6 +25,12 @@ internal static class ImmergruenTests
                 layout.HeightMm(4000, -12000) == city.HeightMm(4000, -12000) && layout.ReturnX == 0 && layout.ReturnZ == -12000 && layout.MonsterCount == 0,
             "immergruen-layout-follows-the-baked-map");
         require(ReferenceEquals(layout, ImmergruenLayout.For(city)), "immergruen-layout-is-built-once-per-map");
+        // The bake blocks every half-metre cell that anything touches, so walls are already widened by up to a cell. The
+        // hero's circle is therefore checked with a smaller radius here (30 cm): he fits between four pillars set one cell
+        // apart diagonally, as on the keep's narrow diagonal stairs. A lane one metre wide carries him, half a metre does not.
+        require(layout.CanStand(6750, 4750) && !layout.CanStand(6250, 4250) && !layout.CanStand(6450, 4750 - 300), "immergruen-hero-fits-between-four-pillars");
+        require(layout.CanStand(-10000, 12000) && layout.CanStand(-10000, 12250) && !layout.CanStand(-10500, 12000), "immergruen-one-metre-lane-carries-the-hero");
+        require(!layout.CanStand(-5750, 12000) && !layout.CanStand(-5750, 12250), "immergruen-half-metre-gap-stays-shut");
         bool refused = false;
         try { ImmergruenLayout.For(new ForgedWorldMap(-16000, -16000, 500, 65, 65, new int[65 * 65], Enumerable.Repeat(true, 64 * 64).ToArray(), null, null)); }
         catch (ArgumentException) { refused = true; }
@@ -75,6 +81,16 @@ internal static class ImmergruenTests
         require(resumed.PlayerZmm > 1000, "immergruen-walls-stop-the-hero");
         string walked = resumed.Progression.SaveString();
         require(CharacterProgression.TryLoad(walked, maps, out var walkedBack) && walkedBack.SaveString() == walked, "immergruen-walked-checkpoint-round-trips");
+
+        // One stride (62 cm) is longer than a half-metre cell: in the city the hero moves in quarter strides, so he slides
+        // into a one-metre lane he approaches at an angle instead of drifting past it.
+        Teleport(resumed, -10600, 11300);
+        resumed.SetMoveInput(10000, 10000);
+        for (int i = 0; i < 12; i++) resumed.Step();
+        resumed.SetMoveInput(0, 0);
+        require(resumed.PlayerZmm > 12800 && resumed.PlayerXmm > -10300 && resumed.PlayerXmm < 0 && resumed.CanStand(resumed.PlayerXmm, resumed.PlayerZmm),
+            "immergruen-hero-slides-into-a-narrow-lane");
+        Teleport(resumed, 0, 9000);
 
         // Defeat brings him back to the arrival, as on every journey floor.
         resumed.RestartJourneyPlayer();
@@ -164,7 +180,7 @@ internal static class ImmergruenTests
             require(poi != null && layout.CanStand(poi.Xmm, poi.Zmm), "immergruen-published-anchor-is-standable-" + id);
             if (poi == null) continue;
             bool reached = true;
-            try { JourneyPilotTests.Walk(town, poi.Xmm, poi.Zmm, false); } catch (Exception) { reached = false; }
+            try { JourneyPilotTests.Walk(town, poi.Xmm, poi.Zmm, false); } catch (Exception e) { reached = false; Console.WriteLine("IMMERGRUEN walk to " + id + " failed: " + e.Message); }
             require(reached, "immergruen-published-anchor-is-reached-on-foot-" + id);
         }
         string saved = town.Progression.SaveString();
@@ -186,7 +202,11 @@ internal static class ImmergruenTests
             {
                 bool edge = x < 2 || z < 2 || x >= cells - 2 || z >= cells - 2;
                 bool wall = z >= 30 && z < 34 && x < 52;
-                walk[z * cells + x] = !edge && !wall;
+                // A second, thin wall in the north (z 12 .. 12.5 m) with a lane of two cells (x -10.5 .. -9.5 m) and a gap of one cell (x -6 .. -5.5 m).
+                bool north = z == 56 && x < 40 && x != 11 && x != 12 && x != 20;
+                // Four pillars around the cell (45, 41), each one cell away diagonally.
+                bool pillar = (x == 44 || x == 46) && (z == 40 || z == 42);
+                walk[z * cells + x] = !edge && !wall && !north && !pillar;
             }
         return new ForgedWorldMap(-16000, -16000, 500, nodes, nodes, heights, walk, null, new[]
         {
@@ -200,6 +220,12 @@ internal static class ImmergruenTests
     {
         JourneyPilotTests.ClearAndCollect(w);
         JourneyPilotTests.Walk(w, w.JourneyGeometry.ForwardX, w.JourneyGeometry.ForwardZ);
+    }
+
+    private static void Teleport(ArenaSimulation w, long x, long z)
+    {
+        foreach (var name in new[] { "PlayerXmm", "PrevPlayerXmm" }) typeof(ArenaSimulation).GetProperty(name).SetValue(w, x);
+        foreach (var name in new[] { "PlayerZmm", "PrevPlayerZmm" }) typeof(ArenaSimulation).GetProperty(name).SetValue(w, z);
     }
 
     private static CharacterProgression Load(string saved, JourneyMapCatalog maps)
