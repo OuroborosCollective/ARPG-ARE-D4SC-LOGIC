@@ -212,9 +212,13 @@ namespace AreArpg.UnityClient
                     DungeonModule(prefix+"Corner_"+x+"_"+z,"DungeonCorner",new Vector3(centre(x)-half,0,centre(z)-half),0,false,true);
         }
 
+        /// <summary>Tinted copies of the Hivemind kit's stone, one per material and crypt depth, shared by all modules.</summary>
+        private static readonly Dictionary<Material, Material[]> DepthStone = new Dictionary<Material, Material[]>();
+
         /// <summary>
-        /// Crypt material by depth: the older set's metric stone takes the depth's masonry map, the Hivemind kit's wall
-        /// and floor stone the depth's tint (<see cref="CryptDungeonDressing.KitStoneTint"/>).
+        /// Crypt material by depth: the older set's metric stone takes the depth's masonry map; the Hivemind kit's wall
+        /// and floor stone becomes a tinted copy of its material (<see cref="CryptDungeonDressing.KitStoneTint"/>). A copy
+        /// instead of a property block keeps the SRP batcher batching the floor's hundreds of modules.
         /// </summary>
         private static void ApplyCryptMasonry(Transform module, Texture2D texture, bool floor, int cryptDepth)
         {
@@ -227,19 +231,33 @@ namespace AreArpg.UnityClient
             foreach (var renderer in module.GetComponentsInChildren<MeshRenderer>())
             {
                 var slots = renderer.sharedMaterials;
+                bool swapped = false;
                 for (int i = 0; i < slots.Length; i++)
                 {
                     var material = slots[i];
                     if (material == null) continue;
-                    bool map = texture != null && material.name == surface && material.HasProperty("_BaseMap");
-                    bool stone = tinted && material.name == kitStone && material.HasProperty("_BaseColor");
-                    if (!map && !stone) continue;
+                    if (tinted && material.name == kitStone && material.HasProperty("_BaseColor"))
+                    {
+                        slots[i] = TintedStone(material, cryptDepth, tint);
+                        swapped = true;
+                        continue;
+                    }
+                    if (texture == null || material.name != surface || !material.HasProperty("_BaseMap")) continue;
                     renderer.GetPropertyBlock(block, i);
-                    if (map) block.SetTexture("_BaseMap", texture);
-                    if (stone) block.SetColor("_BaseColor", material.GetColor("_BaseColor") * tint);
+                    block.SetTexture("_BaseMap", texture);
                     renderer.SetPropertyBlock(block, i);
                 }
+                if (swapped) renderer.sharedMaterials = slots;
             }
+        }
+
+        private static Material TintedStone(Material kit, int cryptDepth, Color tint)
+        {
+            if (!DepthStone.TryGetValue(kit, out var copies)) DepthStone[kit] = copies = new Material[4];
+            if (copies[cryptDepth] != null) return copies[cryptDepth];
+            var copy = new Material(kit) { name = kit.name + " (Ebene " + cryptDepth + ")" };
+            copy.SetColor("_BaseColor", kit.GetColor("_BaseColor") * tint);
+            return copies[cryptDepth] = copy;
         }
 
         private const float DungeonCandleLight=24f;

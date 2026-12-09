@@ -78,9 +78,10 @@ public static class ChamberArt
             }
             finally { Object.DestroyImmediate(root); }
         }
-        // The vault's niche wall and candles come from the Hivemind kit when it is installed; the ossuary pillar (and,
+        // The vault's niche wall and candles come from the Hivemind kit when the crypt is built from it; the ossuary pillar (and,
         // without the kit, niche and candles) from the dark fantasy set, which keeps whatever the kit has built.
-        if (AreArpg.EditorTools.HivemindCryptArt.Installed)
+        // Only where the crypt itself is built from the kit: a kit niche among the older set's lower walls would not line up.
+        if (AreArpg.EditorTools.HivemindCryptArt.Owns("DungeonWall"))
             AreArpg.EditorTools.HivemindCryptArt.Build(new[] { "VaultNiche", "VaultCandles" });
         if (AreArpg.EditorTools.DarkFantasyCryptArt.Installed)
             AreArpg.EditorTools.DarkFantasyCryptArt.Build(new[] { "VaultNiche", "VaultOssuary", "VaultCandles" });

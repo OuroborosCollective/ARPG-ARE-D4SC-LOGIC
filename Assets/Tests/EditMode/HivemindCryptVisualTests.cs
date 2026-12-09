@@ -73,10 +73,16 @@ namespace AreArpg.EditMode.Tests
             // The kit has no hanging lantern and no skull pillar: those stay from the dark fantasy set.
             CollectionAssert.DoesNotContain(keys, "DungeonLantern");
             CollectionAssert.DoesNotContain(keys, "VaultOssuary");
+            // DungeonProp2 is also the dropped book of the travellers' rest places (PathDressing.DroppedBook, no
+            // fallback): it stays the older set's stone with a book, the kit has no book.
+            CollectionAssert.DoesNotContain(keys, "DungeonProp2");
+            Assert.AreEqual("DungeonProp2", PathDressing.DroppedBook);
             CollectionAssert.AllItemsAreUnique(keys);
-            // Props are numbered without gaps: the crypt counts them from 0 until the first missing one.
-            for (int i = 0; i < keys.Count(k => k.StartsWith("DungeonProp", StringComparison.Ordinal)); i++)
-                CollectionAssert.Contains(keys, "DungeonProp" + i);
+            // Props are numbered without gaps (the crypt counts them from 0 until the first missing one); number 2 is
+            // the older set's.
+            int props = keys.Count(k => k.StartsWith("DungeonProp", StringComparison.Ordinal));
+            for (int i = 0; i <= props; i++)
+                if (i != 2) CollectionAssert.Contains(keys, "DungeonProp" + i);
             Assert.IsFalse(Owns(Kit(), "EntryEnemy0"), "Only its own visuals belong to the kit");
         }
 
@@ -87,13 +93,19 @@ namespace AreArpg.EditMode.Tests
             Assert.IsNotNull(occlude, "Occlude(Color, float, float)");
             Func<Color, float, float, Color> o = (c, a, s) => (Color)occlude.Invoke(null, new object[] { c, a, s });
             var white = new Color(1f, 1f, 1f, .4f);
-            Assert.AreEqual(white, o(white, 1f, 1.5f), "Open surfaces keep their colour");
+            Color open = o(white, 1f, 1.5f);
+            Assert.AreEqual(1f, open.r, .001f, "Open surfaces keep their colour"); Assert.AreEqual(1f, open.b, .001f);
+            // The kit's graph multiplies its occlusion (red channel times strength) onto light, i.e. in linear space;
+            // the colour map is sRGB, so the bake decodes, multiplies and encodes again.
             Color half = o(white, .5f, 1f);
-            Assert.AreEqual(.5f, half.r, .001f); Assert.AreEqual(.5f, half.g, .001f); Assert.AreEqual(.5f, half.b, .001f);
+            Assert.AreEqual(.5f, Mathf.GammaToLinearSpace(half.r), .003f, "Half occlusion halves the linear brightness");
+            Assert.AreEqual(.5f, Mathf.GammaToLinearSpace(half.b), .003f);
             Assert.AreEqual(.4f, half.a, .001f, "Alpha is untouched");
-            Assert.Less(o(white, .5f, 1.5f).r, half.r, "A stronger kit setting darkens creases more");
-            Assert.AreEqual(1f, o(white, .2f, 0f).r, .001f, "Strength 0 leaves the colour alone");
-            Color clamped = o(new Color(.8f, .6f, .4f, 1f), -1f, 9f);
+            Assert.Greater(o(white, .5f, 1.5f).r, half.r, "Like the kit, a strength above 1 lifts the occlusion");
+            var stone = new Color(.6f, .5f, .4f, 1f);
+            Color lifted = o(stone, .9f, 3f);
+            Assert.AreEqual(stone.r, lifted.r, .003f, "Lifted occlusion is capped at 1: never brighter than the map");
+            Color clamped = o(new Color(.8f, .6f, .4f, 1f), -1f, 1f);
             Assert.That(clamped.r, Is.InRange(0f, .8f)); Assert.That(clamped.b, Is.InRange(0f, .4f));
         }
 
@@ -159,8 +171,14 @@ namespace AreArpg.EditMode.Tests
         public void TheDarkFantasySetLeavesTheKitsVisualsAlone()
         {
             Type older = Find("DarkFantasyCryptArt");
+            MethodInfo rebuilds = older.GetMethod("Rebuilds", Any);
+            Assert.IsNotNull(rebuilds, "DarkFantasyCryptArt.Rebuilds(string): the rule its Build follows");
+            Assert.IsTrue((bool)rebuilds.Invoke(null, new object[] { "DungeonLantern" }), "The lantern stays the older set's to build");
             foreach (string key in Built())
-                Assert.IsFalse(Owns(older, key), key + " is built by the Hivemind kit; the older set must not claim or rebuild it");
+            {
+                Assert.IsFalse((bool)rebuilds.Invoke(null, new object[] { key }), key + " is built by the Hivemind kit; rebuilding the older set must skip it");
+                Assert.IsFalse(Owns(older, key), key + ": the older set must not claim it either");
+            }
         }
 
         [Test]
@@ -246,6 +264,10 @@ namespace AreArpg.EditMode.Tests
             }
             if (built.Contains("DungeonPortal"))
             {
+                var veil = AssetDatabase.LoadAssetAtPath<Material>("Assets/PrivateArt/DarkFantasy/Materials/PortalVeil.mat");
+                if (veil != null)
+                    CollectionAssert.Contains(Resources.Load<GameObject>("ARE/Visuals/DungeonPortal").GetComponentInChildren<MeshRenderer>().sharedMaterials, veil,
+                        "The passage frame carries the glowing veil whenever it can be built");
                 Bounds portal = MeshOf("DungeonPortal").bounds;
                 Assert.LessOrEqual(portal.size.x, 3.6f, "The passage frame fits the middle lane");
                 Assert.LessOrEqual(portal.size.z, 1.3f, "and stands in front of the end wall");

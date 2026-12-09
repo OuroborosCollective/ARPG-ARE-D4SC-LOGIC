@@ -64,6 +64,9 @@ namespace AreArpg.EditorTools
 
         public static string[] Keys() { return Pieces().Select(p => p.Key).ToArray(); }
 
+        /// <summary>Whether building this set may write the visual: never over one built from the newer Hivemind kit.</summary>
+        internal static bool Rebuilds(string key) { return !HivemindCryptArt.Owns(key); }
+
         static string MeshPath(string key) { return WorkFolder + "/Meshes/" + key + ".asset"; }
 
         static Part P(string prefab, float x, float y, float z, float scale = 1f, float yaw = 0f)
@@ -169,8 +172,7 @@ namespace AreArpg.EditorTools
                 foreach (Piece piece in Pieces())
                 {
                     if (only != null && !only.Contains(piece.Key)) continue;
-                    // Rebuilding this set never replaces a visual of the newer Hivemind kit.
-                    if (HivemindCryptArt.Owns(piece.Key)) { report.AppendLine(piece.Key + "\tkept: built from the Hivemind kit"); continue; }
+                    if (!Rebuilds(piece.Key)) { report.AppendLine(piece.Key + "\tkept: built from the Hivemind kit"); continue; }
                     report.AppendLine(BuildPiece(piece));
                 }
             }

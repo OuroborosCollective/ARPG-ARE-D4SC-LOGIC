@@ -23,8 +23,8 @@ namespace AreArpg.EditorTools
     /// the game dresses with its own flame. The kit's own Shader Graph keeps its crevice shading in an ORM map that
     /// URP/Lit does not read; that shading is baked into a private copy of the colour map. Stone stays matt without
     /// reflections (cheaper on phones, and no sky sheen underground).
-    /// Visuals built here replace those of the dark fantasy set; the hanging lantern and the skull pillar of the burial
-    /// vault stay from that set, because the kit has neither.
+    /// Visuals built here replace those of the dark fantasy set; the hanging lantern, the skull pillar of the burial
+    /// vault and the stone with a book (DungeonProp2) stay from that set, because the kit has none of them.
     /// </summary>
     public static class HivemindCryptArt
     {
@@ -80,7 +80,10 @@ namespace AreArpg.EditorTools
 
         static readonly Dictionary<Material, Material> Converted = new Dictionary<Material, Material>();
         static readonly List<Mesh> Scratch = new List<Mesh>();
-        static string ReportPath { get { return Path.Combine(Directory.GetCurrentDirectory(), "Library/HivemindCrypt/report.txt"); } }
+        static string ReportPath(bool partial)
+        {
+            return Path.Combine(Directory.GetCurrentDirectory(), partial ? "Library/HivemindCrypt/report-partial.txt" : "Library/HivemindCrypt/report.txt");
+        }
 
         public static bool Installed { get { return AssetDatabase.IsValidFolder(KitRoot + "/Art/Prefabs"); } }
 
@@ -168,7 +171,8 @@ namespace AreArpg.EditorTools
                 // 28 at level 4, 25 at level 3 with four times the triangles; small things may have 23), so it keeps the cheapest.
                 new Piece("DungeonProp0", P(bones, 0f, 0f, 0f, 1f, 0f, 5)),
                 new Piece("DungeonProp1", P("SM_SKull_01", 0f, 0f, 0f, 1.3f, 20f, 2), P("SM_BrokenTile_01", .35f, 0f, .1f, .8f, 35f)),
-                new Piece("DungeonProp2", P("SM_Rubble_03", 0f, 0f, 0f, .8f, 0f, 3), P("SM_BrokenTile_02", .6f, 0f, .3f, .6f, -30f)),
+                // No DungeonProp2: that key is also the dropped book of the travellers' rest places (PathDressing.DroppedBook)
+                // and stays the older set's stone with a book.
                 new Piece("DungeonProp3", Candles(0f, 0f, 0f)),
                 new Piece("DungeonProp4", P("SM_RubblePile", 0f, 0f, 0f, 3f, 0f, 4), P("SM_Rubble_05", .5f, 0f, .2f, .7f, 40f, 3)),
                 new Piece("DungeonProp5", P("SM_SKull_02", 0f, 0f, 0f, 1.2f, -25f, 2), P("SM_CandleFat_02", .32f, 0f, .12f, 1f, 0f, 1)),
@@ -214,9 +218,10 @@ namespace AreArpg.EditorTools
                 Scratch.Clear();
             }
             AssetDatabase.SaveAssets();
-            Directory.CreateDirectory(Path.GetDirectoryName(ReportPath));
-            File.WriteAllText(ReportPath, report.ToString());
-            Debug.Log("ARE_HIVEMIND_CRYPT: " + (only == null ? Pieces().Length : only.Length) + " visuals built; report " + ReportPath);
+            string reportPath = ReportPath(only != null);
+            Directory.CreateDirectory(Path.GetDirectoryName(reportPath));
+            File.WriteAllText(reportPath, report.ToString());
+            Debug.Log("ARE_HIVEMIND_CRYPT: " + (only == null ? Pieces().Length : only.Length) + " visuals built; report " + reportPath);
         }
 
         static string BuildPiece(Piece piece, Scene stage)
@@ -229,11 +234,18 @@ namespace AreArpg.EditorTools
                 var order = new List<Material>();
                 var markers = new List<KeyValuePair<string, Vector3>>();
                 foreach (Part part in piece.Parts) AddPart(part, stage, byMaterial, order, markers);
+                string note = "";
                 if (piece.Veil != Vector2.zero)
                 {
                     var veil = AssetDatabase.LoadAssetAtPath<Material>(VeilMaterial);
                     if (veil != null)
                         Add(byMaterial, order, veil, new CombineInstance { mesh = Quad(piece.Veil), transform = Matrix4x4.Translate(new Vector3(0f, piece.Veil.y * .5f, 0f)) });
+                    else
+                    {
+                        // The veil's material comes from the dark fantasy set: build that set once, then this visual again.
+                        note = "\tveil missing: " + VeilMaterial;
+                        Debug.LogWarning("ARE_HIVEMIND_CRYPT: " + piece.Key + " built without its veil; build the dark fantasy crypt set, then this visual again");
+                    }
                 }
                 markers.AddRange(piece.Markers);
                 if (order.Count == 0) throw new InvalidOperationException("Leeres Visual: " + piece.Key);
@@ -266,7 +278,7 @@ namespace AreArpg.EditorTools
                 for (int sub = 0; sub < saved.subMeshCount; sub++) triangles += saved.GetIndexCount(sub) / 3;
                 Bounds b = saved.bounds;
                 return piece.Key + "\ttris=" + triangles + "\tmaterials=" + order.Count + "\tmarkers=" + markers.Count +
-                       "\tmin=" + b.min.ToString("0.00") + "\tmax=" + b.max.ToString("0.00");
+                       "\tmin=" + b.min.ToString("0.00") + "\tmax=" + b.max.ToString("0.00") + note;
             }
             finally { Object.DestroyImmediate(root); }
         }
@@ -351,13 +363,16 @@ namespace AreArpg.EditorTools
         }
 
         /// <summary>
-        /// Darken a colour by the kit's ambient occlusion: occlusion 1 leaves it as it is, the kit's strength setting
-        /// works as an exponent. Alpha is never changed.
+        /// Darken an sRGB colour by the kit's ambient occlusion the way its graph does: occlusion times the kit's
+        /// strength, capped at 1, multiplied onto light in linear space. Alpha is never changed.
         /// </summary>
         internal static Color Occlude(Color colour, float occlusion, float strength)
         {
-            float shade = Mathf.Pow(Mathf.Clamp01(occlusion), Mathf.Clamp(strength, 0f, 3f));
-            return new Color(colour.r * shade, colour.g * shade, colour.b * shade, colour.a);
+            float shade = Mathf.Clamp01(Mathf.Clamp01(occlusion) * Mathf.Max(0f, strength));
+            Color linear = colour.linear;
+            Color shaded = new Color(linear.r * shade, linear.g * shade, linear.b * shade, 1f).gamma;
+            shaded.a = colour.a;
+            return shaded;
         }
 
         static void Add(Dictionary<Material, List<CombineInstance>> byMaterial, List<Material> order, Material material, CombineInstance instance)

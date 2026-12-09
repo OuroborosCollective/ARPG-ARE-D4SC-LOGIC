@@ -23,6 +23,21 @@ namespace AreArpg.PlayMode.Tests
                 .Where(t => t.parent == null && t.name.StartsWith("Dungeon_", System.StringComparison.Ordinal)).ToArray();
         }
 
+        /// <summary>
+        /// Crypt material by depth for the Hivemind kit: the stone of a wall or floor is a tinted copy of the kit's
+        /// material, not a property block, so the SRP batcher keeps batching the floor's hundreds of modules.
+        /// </summary>
+        private static void AssertDepthStone(Transform module, string stoneName, string key, int depth)
+        {
+            MeshRenderer renderer = module.GetComponentInChildren<MeshRenderer>();
+            Material stone = renderer == null ? null : renderer.sharedMaterials.FirstOrDefault(m => m != null && m.name.StartsWith(stoneName, System.StringComparison.Ordinal));
+            if (stone == null) return;
+            Assert.IsFalse(renderer.HasPropertyBlock(), module.name + ": the depth's stone is a material of its own, no property block");
+            Material kit = Resources.Load<GameObject>("ARE/Visuals/" + key).GetComponentInChildren<MeshRenderer>().sharedMaterials.First(m => m != null && m.name == stoneName);
+            Color expected = kit.color * CryptDungeonDressing.KitStoneTint(depth);
+            Assert.Less(((Vector4)(stone.color - expected)).magnitude, .01f, module.name + ": stone tinted for crypt depth " + depth);
+        }
+
         private static string[] DungeonLayoutPrint(Transform[] modules)
         {
             return modules.Select(t => t.name + "@" + t.position.ToString("0.00") + "/" + Mathf.RoundToInt(t.eulerAngles.y)).OrderBy(s => s, System.StringComparer.Ordinal).ToArray();
@@ -41,6 +56,7 @@ namespace AreArpg.PlayMode.Tests
             Assert.IsTrue(Game.InDungeon);
             if (!PassiveArtVisuals.Has("DungeonCorner")) Assert.Ignore("Requires the private reworked crypt set (purchased pack, never in the repository)");
             var map = Game.Progression.Dungeon.Current.Layout;
+            int depth = Game.Progression.Dungeon.Depth;
             Transform[] modules = DungeonModules();
             int walls = 0, props = 0, corners = 0, relief = 0;
             foreach (Transform module in modules)
@@ -54,6 +70,7 @@ namespace AreArpg.PlayMode.Tests
                     Assert.IsEmpty(module.GetComponentsInChildren<Light>(true), name + ": only rooms and passages shine");
                 bool wall = name.StartsWith("Dungeon_Wall_", System.StringComparison.Ordinal), prop = name.StartsWith("Dungeon_Prop_", System.StringComparison.Ordinal);
                 if (name.StartsWith("Dungeon_Corner_", System.StringComparison.Ordinal)) corners++;
+                if (name.StartsWith("Dungeon_Floor_", System.StringComparison.Ordinal)) AssertDepthStone(module, CryptDungeonDressing.KitFloorStone, "DungeonFloor", depth);
                 if (!wall && !prop) continue;
                 string[] parts = name.Split('_');
                 int side = "WESN".IndexOf(parts[2][0]), x = int.Parse(parts[3]), z = int.Parse(parts[4]);
@@ -63,17 +80,15 @@ namespace AreArpg.PlayMode.Tests
                 if (wall)
                 {
                     walls++;
-                    // Crypt material by depth: the kit's wall stone takes the colour of the floor it stands on.
-                    MeshRenderer stone = module.GetComponentInChildren<MeshRenderer>();
-                    if (stone != null && stone.sharedMaterials.Any(m => m != null && m.name == "M_StoneWall_01"))
-                        Assert.IsTrue(stone.HasPropertyBlock(), name + ": the kit's stone is tinted for its crypt depth");
+                    AssertDepthStone(module, CryptDungeonDressing.KitWallStone, "DungeonWall", depth);
+                    if (x == 0) Assert.IsNotNull(module.Find("Art_DungeonWall"), name + ": the middle lane keeps plain walls");
                     Assert.AreEqual(0f, Mathf.DeltaAngle(CryptDungeonDressing.WallYaw(side), module.eulerAngles.y), .01f, name + " must face its room");
                     Assert.Less((module.position - CryptDungeonDressing.WallCentre(x, z, side)).magnitude, .001f, name + " stands on the tile border");
                     MeshFilter mesh = module.GetComponentInChildren<MeshFilter>();
                     if (mesh != null && mesh.sharedMesh.bounds.max.z > .5f)
                     {
                         relief++;
-                        Assert.AreNotEqual(0, x, name + ": the middle lane keeps plain walls");
+                        Assert.AreNotEqual(0, x, name + ": the middle lane carries no relief");
                     }
                 }
                 else
