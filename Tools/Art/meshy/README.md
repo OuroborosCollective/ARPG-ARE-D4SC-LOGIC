@@ -25,7 +25,7 @@ Rebuild, in this order:
    - weapons from the game's own visuals on the hand bones.
 
 `meshy_spirit_setup.cs.txt` builds the red ancestor spirit the same way. It gets a talk controller (Stand_Talking_Angry from the start; the integer
-`Gesture` adds the raised hand or the shrug) and a material that glows in its own colours. It carries no weapon: its axe stance
+`Gesture` adds the raised hand or the shrug; it latches, so the caller resets it to 0 once the gesture has started) and a material that glows in its own colours. It carries no weapon: its axe stance
 could not be fitted to the finger-less rig, and the axe went 0.26 m into the ground.
 
 URP keeps a new material's `_EMISSION` only when its global-illumination flag is emissive. A material created with
