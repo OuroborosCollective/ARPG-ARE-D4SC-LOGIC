@@ -6,8 +6,8 @@ namespace AreArpg.Core
     /// <summary>Serach's wares (owner template ASCHENWACHT chapters 10 and 14; owner decisions 2026-12-08, #181).</summary>
     public enum SerachWare { LanternOil, BrassPendant, LanternCore }
 
-    /// <summary>What a ware is to the wanderer right now.</summary>
-    public enum SerachOffer { Unavailable, Buyable, TooExpensive, AlreadyOwned }
+    /// <summary>What a ware is to the wanderer right now. FlaskFull: the oil while the healing flask has no empty slot (#277).</summary>
+    public enum SerachOffer { Unavailable, Buyable, TooExpensive, AlreadyOwned, FlaskFull }
 
     /// <summary>
     /// The deeds that earn Wärme. Each source is read from a value the save already holds; no "earned" number is stored. A
@@ -208,16 +208,21 @@ namespace AreArpg.Core
         public bool CanTradeWithSerach => InSerachReach && Progression.SerachFirstMeeting &&
             Progression.TryGetSerachProgress(out var progress) && !SerachQuestWaits(progress);
 
+        /// <summary>
+        /// The price answers first; the oil, a heal potion, then also needs an empty slot in the healing flask (#277): while
+        /// the flask is full it is not for sale.
+        /// </summary>
         public SerachOffer SerachWareOffer(SerachWare ware)
         {
             if (ware < SerachWare.LanternOil || ware > SerachWare.LanternCore || !CanTradeWithSerach) return SerachOffer.Unavailable;
             if (SerachTrade.OneTime(ware) && Progression.SerachWareCount(ware) != 0) return SerachOffer.AlreadyOwned;
-            return Progression.SerachWarmthLeft >= SerachTrade.Price(ware) ? SerachOffer.Buyable : SerachOffer.TooExpensive;
+            if (Progression.SerachWarmthLeft < SerachTrade.Price(ware)) return SerachOffer.TooExpensive;
+            return ware == SerachWare.LanternOil && !Progression.Crafting.HasRoomFor(PotionType.Heal) ? SerachOffer.FlaskFull : SerachOffer.Buyable;
         }
 
         /// <summary>
-        /// One purchase: the good goes to its existing owner (the pack's potions, the regional pieces) or, for the core, to the
-        /// record; the record stores what was paid. Nothing enters Serach's memory or the quest.
+        /// One purchase: the good goes to its existing owner (the flask, the regional pieces) or, for the core, to the record;
+        /// the record stores what was paid, only once the good was accepted. Nothing enters Serach's memory or the quest.
         /// </summary>
         public bool TryBuyFromSerach(SerachWare ware)
         {
@@ -225,7 +230,7 @@ namespace AreArpg.Core
             var p = Progression;
             p.TryGetSerachTrade(out var record);
             if (ware == SerachWare.BrassPendant && !p.Equipment.ClaimRegionalRelic(p, SerachTrade.Pendant)) return false;
-            if (ware == SerachWare.LanternOil) p.Crafting.AddPotion(PotionType.Heal, SerachTrade.OilTier);
+            if (ware == SerachWare.LanternOil && !p.Crafting.AddPotion(PotionType.Heal, SerachTrade.OilTier)) return false;
             p.RecordSerachPurchase(record.With(ware));
             return true;
         }

@@ -373,6 +373,10 @@ namespace AreArpg.UnityClient
             HudButton("Restart", _hudDefeat.transform, l.RestartRect, "NEU BEGINNEN", new Color(0.50f, 0.20f, 0.14f, 1f), 16);
         }
 
+        /// <summary>The flask button (#277): its charges and capacity, "FLASCHE 1/1", inside the 70-unit round button.</summary>
+        public static string FlaskButtonLabel(CraftingState crafting, bool mobile) =>
+            (mobile ? "FLASCHE\n" : "FLASCHE (Q)\n") + crafting.FlaskCharges + "/" + crafting.FlaskCapacity;
+
         /// <summary>Current quest objective for the tracker; Core-owned texts first.</summary>
         public static string ObjectiveText(ArenaSimulation game)
         {
@@ -442,7 +446,7 @@ namespace AreArpg.UnityClient
             {
                 _hudStaminaFill.fillAmount = Mathf.Clamp01(_game.Stamina / (float)_game.MaxStamina);
                 _hudDodgeFace.color = _game.Stamina >= _game.DodgeStaminaCost ? Color.white : new Color(0.55f, 0.55f, 0.65f, 1f);
-                _hudFlaskText.text = (Application.isMobilePlatform ? "TRANK\n" : "TRANK (Q)\n") + p.Crafting.PotionCount(PotionType.Heal);
+                _hudFlaskText.text = FlaskButtonLabel(p.Crafting, Application.isMobilePlatform);
             }
             _hudXpFill.fillAmount = ExperienceFraction(p);
             string objective = PresentedTrackerObjective();

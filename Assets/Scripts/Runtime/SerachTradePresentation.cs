@@ -8,7 +8,8 @@ namespace AreArpg.UnityClient
     /// the Wärme left and one answer per ware with its price; a ware page shows his line about it and "Kaufen" or, without
     /// enough Wärme, the template's "Zu teuer." with his reply. The Core decides what is offered; a purchase runs on the next
     /// fixed tick like a quest answer and is saved. Every other page is presentation only and keeps the world paused.
-    /// At most five answer rows per page (three wares, "Zurück", "Verlassen").
+    /// At most five answer rows per page (three wares, "Zurück", "Verlassen"). While the healing flask is full the oil shows
+    /// "Flasche voll" instead of its price, and its page offers neither "Kaufen" nor "Zu teuer." (#277).
     /// </summary>
     public sealed partial class ArenaRuntime
     {
@@ -31,9 +32,13 @@ namespace AreArpg.UnityClient
             }));
         }
 
-        /// <summary>Name and price, or the neutral hint for a one-time ware already received.</summary>
-        private string SerachWareLabel(SerachWare ware) => SerachTrade.Name(ware) + " · " +
-            (_game.SerachWareOffer(ware) == SerachOffer.AlreadyOwned ? SerachTrade.AlreadyReceived : SerachTrade.Price(ware) + " Wärme");
+        /// <summary>Name and price, or the neutral hint for a one-time ware already received or, for the oil, a full flask (#277).</summary>
+        private string SerachWareLabel(SerachWare ware)
+        {
+            var offer = _game.SerachWareOffer(ware);
+            return SerachTrade.Name(ware) + " · " + (offer == SerachOffer.AlreadyOwned ? SerachTrade.AlreadyReceived :
+                offer == SerachOffer.FlaskFull ? HealingFlask.FullLabel : SerachTrade.Price(ware) + " Wärme");
+        }
 
         private string SerachTradeText(WorldTarget target)
         {

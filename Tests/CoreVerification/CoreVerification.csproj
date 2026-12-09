@@ -53,6 +53,7 @@
     <Compile Include="../../Assets/Scripts/Core/MonsterCatalog.cs" Link="MonsterCatalog.cs" />
     <Compile Include="../../Assets/Scripts/Core/CraftingRules.cs" Link="CraftingRules.cs" />
     <Compile Include="../../Assets/Scripts/Core/CraftingState.cs" Link="CraftingState.cs" />
+    <Compile Include="../../Assets/Scripts/Core/HealingFlask.cs" Link="HealingFlask.cs" />
     <Compile Include="../../Assets/Scripts/Core/CompanionRecovery.cs" Link="CompanionRecovery.cs" />
     <Compile Include="../../Assets/Scripts/Core/VillageServices.cs" Link="VillageServices.cs" />
     <Compile Include="../../Assets/Scripts/Core/VillageEconomy*.cs" LinkBase="Core" />

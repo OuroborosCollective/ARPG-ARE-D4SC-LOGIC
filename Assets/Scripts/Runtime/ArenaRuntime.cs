@@ -169,7 +169,8 @@ namespace AreArpg.UnityClient
             string backup = PlayerPrefs.GetString(CharacterBackupKey, "");
             if (!_regionalSaveSlot && string.IsNullOrEmpty(primary) && string.IsNullOrEmpty(backup))
             {
-                saved = _entryProfile ? CharacterProgression.CreateEntryProfile() : new CharacterProgression();
+                // #277: a new hero sets out with one heal charge in his flask.
+                saved = _entryProfile ? CharacterProgression.NewEntryGame() : new CharacterProgression();
                 return true;
             }
             if ((!_regionalSaveSlot || primary.StartsWith("AC23|", StringComparison.Ordinal)) &&
@@ -1346,25 +1347,20 @@ namespace AreArpg.UnityClient
             else if (control == 2) _cameraRig.ResetZoom();
         }
 
-        /// <summary>Restart the checkpoint using the shipped catalog while retaining acquired progression.</summary>
+        /// <summary>Restart the checkpoint using the shipped catalog while retaining acquired progression. The Core treats it
+        /// as the rest point (#277): full health as before, and the flask refills for free.</summary>
         private void Restart()
         {
             if (_storageFault) return;
-            if(_game.InJourney)_game.RestartJourneyPlayer();
-            else
-            {
-                _game.RestartBorderlandPlayer();
-                _game.Progression.Road.RestartPlayer();
-                _game.Progression.Investigation.RestartPlayer();
-                _game.Progression.Woodland.RestartPlayer();
-                _game.PrepareVillagePlayerRestart();
-            }
+            int refilled = _game.RestAtCheckpoint();
             WriteCharacterCheckpoint(_game.Progression, _game.Progression.SaveString());
             if (_storageFault) return;
             var next = new ArenaSimulation(DemoSeed, _game.Progression, _game.CryptDepth, InstalledEquipmentCatalog(), _journeyMaps);
             // Owner 7.12.: a following hunter re-enters beside the player (Core decides); the next checkpoint records it.
             bool rejoined = next.RejoinCompanionAfterRestart();
-            InstallNewRun(next, "Crypt restarted - character progression retained.");
+            var flask = next.Progression.Crafting;
+            InstallNewRun(next, refilled > 0 ? HealingFlask.RefilledLabel(flask.FlaskCharges, flask.FlaskCapacity) :
+                "Crypt restarted - character progression retained.");
             if (rejoined) SaveCharacter();
         }
 
@@ -1596,7 +1592,7 @@ namespace AreArpg.UnityClient
                 {
                     _pendingFlask = false;
                     if (_game.DrinkPotion(PotionType.Heal)) _message = "Du setzt einen Heiltrank an …";
-                    else _message = _game.Progression.Crafting.PotionCount(PotionType.Heal) == 0 ? "Kein Heiltrank in der Tasche." : "Erst die laufende Bewegung beenden.";
+                    else _message = _game.Progression.Crafting.FlaskCharges == 0 ? HealingFlask.EmptyLabel : "Erst die laufende Bewegung beenden.";
                 }
                 if (_pendingHeal)
                 {
@@ -1618,7 +1614,10 @@ namespace AreArpg.UnityClient
                 _game.Step();
                 EndStepTiming(stepStart);
                 PollSerachBark();
-                if (_game.CombatV2) PresentCombatTick(oldHealth, potionsBefore, blockedBefore, guardBefore);
+                // #277: a save from before the flask gave its excess heal potions back as herbs on this first step.
+                int returned = _game.FlaskExcessConverted;
+                if (returned > 0) { _message = HealingFlask.ExcessReturnedLabel(returned); SaveCharacter(); }
+                if (_game.CombatV2) PresentCombatTick(oldHealth, potionsBefore - returned, blockedBefore, guardBefore);
                 _atmosphere.ObserveTick(_game, oldX, oldZ, oldHealth);
                 SaveWeaponLevelUps(); // a shield trains on incoming attacks inside the step
                 if ((_game.Progression.Road.Started || _game.Progression.Investigation.Active) && _game.CurrentTick % 10 == 0) SaveCharacter();
