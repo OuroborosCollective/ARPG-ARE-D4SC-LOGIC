@@ -154,6 +154,8 @@ namespace AreArpg.Core
 
         private void SyncImmergruenSection()
         {
+            // The base save captures the running journey floor while it is written; this section is written before it.
+            JourneyCapture?.Invoke();
             string token = Journey.CityToken();
             if (token != null) SetSection(ImmergruenSectionName, token);
             else _sections.Remove(ImmergruenSectionName);

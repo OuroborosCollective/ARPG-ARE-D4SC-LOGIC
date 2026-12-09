@@ -81,6 +81,13 @@ internal static class ImmergruenTests
         require(resumed.PlayerZmm > 1000, "immergruen-walls-stop-the-hero");
         string walked = resumed.Progression.SaveString();
         require(CharacterProgression.TryLoad(walked, maps, out var walkedBack) && walkedBack.SaveString() == walked, "immergruen-walked-checkpoint-round-trips");
+        // The checkpoint written after walking holds where he stands now, not where the save before it left him (review of PR #295).
+        if (walkedBack != null)
+        {
+            var afterWalk = new ArenaSimulation(71, walkedBack, 1, LootCatalog.Version1, maps);
+            require(afterWalk.PlayerXmm == resumed.PlayerXmm && afterWalk.PlayerZmm == resumed.PlayerZmm && afterWalk.CurrentTick == resumed.CurrentTick,
+                "immergruen-checkpoint-holds-the-place-he-walked-to");
+        }
 
         // One stride (62 cm) is longer than a half-metre cell: in the city the hero moves in quarter strides, so he slides
         // into a one-metre lane he approaches at an angle instead of drifting past it.
@@ -91,6 +98,10 @@ internal static class ImmergruenTests
         require(resumed.PlayerZmm > 12800 && resumed.PlayerXmm > -10300 && resumed.PlayerXmm < 0 && resumed.CanStand(resumed.PlayerXmm, resumed.PlayerZmm),
             "immergruen-hero-slides-into-a-narrow-lane");
         Teleport(resumed, 0, 9000);
+        // A checkpoint written between two ticks captures the hero first, like the route and the caves in the base save.
+        var between = Load(resumed.Progression.SaveString(), maps);
+        require(between.Journey.City.Token() == resumed.Progression.Journey.City.Token() &&
+                new ArenaSimulation(71, between, 1, LootCatalog.Version1, maps).PlayerZmm == 9000, "immergruen-section-captures-the-hero-before-it-is-written");
 
         // Defeat brings him back to the arrival, as on every journey floor.
         resumed.RestartJourneyPlayer();
