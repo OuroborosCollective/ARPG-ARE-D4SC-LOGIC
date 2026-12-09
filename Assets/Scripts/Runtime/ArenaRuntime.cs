@@ -1656,6 +1656,7 @@ namespace AreArpg.UnityClient
             UpdateWorldCamera();
             UpdateSerachBark();
             UpdateSerachPresence();
+            UpdateSerachVoice();
             UpdateHud();
             UpdateMenu();
         }

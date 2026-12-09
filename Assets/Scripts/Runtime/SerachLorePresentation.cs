@@ -85,7 +85,8 @@ namespace AreArpg.UnityClient
             if (string.IsNullOrEmpty(text)) return;
             _serachBark = text;
             _serachBarkWorld = _game;
-            _serachBarkSeconds = Mathf.Max(4f, text.Length / 12f);
+            // The bark stays until its recording, if any, has been spoken (review of PR #293).
+            _serachBarkSeconds = SerachVoice.BarkSeconds(text, SerachVoice.Clips(text));
         }
 
         /// <summary>A bark ends with its time, a conversation, another world or death.</summary>
