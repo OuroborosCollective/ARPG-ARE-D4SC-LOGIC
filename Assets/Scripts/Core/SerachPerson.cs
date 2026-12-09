@@ -78,6 +78,10 @@ namespace AreArpg.Core
             TryGetSection(SerachPersonState.Section, out string token) && SerachPersonState.TryRead(token, out var state) ?
                 state : SerachPersonState.Default;
 
+        /// <summary>The person section joins the world hash only when it exists, so old saves keep their hash.</summary>
+        internal ulong? SerachPersonHash =>
+            TryGetSection(SerachPersonState.Section, out string value) ? HashText(value) : (ulong?)null;
+
         /// <summary>Rejects a forged or impossible section; absence is the wickwarden alive and stays byte-identical.</summary>
         internal bool RestoreSerachPerson()
         {
