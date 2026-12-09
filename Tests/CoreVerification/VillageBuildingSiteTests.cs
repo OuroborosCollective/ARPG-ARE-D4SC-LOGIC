@@ -106,8 +106,8 @@ internal static class VillageBuildingSiteTests
         p.Crafting.AddMaterial(MaterialKind.Ashenflieder, 3);
         string withHerbs = p.SaveString();
         check(!world.GiveToSite(VillageGood.Wood).Accepted && !world.GiveToSite(VillageGood.Herb).Accepted && !world.GiveToSite(VillageGood.Game).Accepted &&
-            p.SaveString() == withHerbs && before != withHerbs && world.ComputeWorldHash() == hash && !houses.HasProgress,
-            "an-empty-pack-and-the-wrong-material-change-nothing");
+            p.SaveString() == withHerbs && before != withHerbs && world.ComputeWorldHash() != hash && !houses.HasProgress,
+            "an-empty-pack-and-the-wrong-material-change-nothing-at-the-lot");
 
         p.Crafting.AddMaterial(MaterialKind.Holz, 4);
         var first = world.GiveToSite(VillageGood.Wood);
