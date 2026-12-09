@@ -121,7 +121,18 @@ namespace AreArpg.Core
                 Progression.Investigation.RestartPlayer();
                 Progression.Woodland.RestartPlayer();
                 PrepareVillagePlayerRestart();
+                // The non-journey restart paths only clear their saved poses; the current simulation must stand up at the
+                // same authored checkpoint as the next one. The journey path already places a safe arrival offset.
+                if (TryGetCheckpointLanternAnchor(out long x, out long z))
+                {
+                    PlayerXmm = PrevPlayerXmm = x;
+                    PlayerZmm = PrevPlayerZmm = z;
+                }
             }
+            PlayerHealth = MaxPlayerHealth;
+            Resource = 100;
+            Array.Clear(Cooldowns, 0, Cooldowns.Length);
+            _directionXbp = _directionZbp = 0;
             return Progression.Crafting.RefillFlaskAtRest();
         }
     }

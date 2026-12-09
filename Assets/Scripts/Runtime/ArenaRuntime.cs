@@ -72,6 +72,7 @@ namespace AreArpg.UnityClient
         private EntryWeaponGrip _chainGrip;
         private readonly Queue<int> _pendingSkills = new Queue<int>();
         private bool _pendingPickup;
+        private bool _pendingLantern;
         // Combat v2 (issue #127): dodge and flask are queued like skills; SCHUTZ is held by a finger, a mouse or key 3.
         private bool _pendingDodge, _pendingFlask, _pendingHeal, _guardMouse;
         /// <summary>Practice ranks before a combat-v2 tick: a hit trains on its impact tick, inside the step.</summary>
@@ -1293,7 +1294,12 @@ namespace AreArpg.UnityClient
             if (Input.GetKeyDown(KeyCode.Alpha2)) _pendingSkills.Enqueue(1);
             if (Input.GetKeyDown(KeyCode.Alpha3) && !_game.CombatV2) _pendingSkills.Enqueue(2);
             if (Input.GetKeyDown(KeyCode.Alpha4)) _pendingSkills.Enqueue(3);
-            if (Input.GetKeyDown(KeyCode.E)) _pendingPickup = true;
+            if (Input.GetKeyDown(KeyCode.E))
+            {
+                // #277 step 2: the checkpoint lantern takes the interaction key while the hero stands at it.
+                if (_game.NearCheckpointLantern) _pendingLantern = true;
+                else _pendingPickup = true;
+            }
             if (Input.GetKeyDown(KeyCode.F5)) _pendingMastery.Enqueue(MasteryPath.Might);
             if (Input.GetKeyDown(KeyCode.F6)) _pendingMastery.Enqueue(MasteryPath.Vitality);
             if (Input.GetKeyDown(KeyCode.F7)) _pendingMastery.Enqueue(MasteryPath.Resolve);
@@ -1421,6 +1427,7 @@ namespace AreArpg.UnityClient
             _pendingSkills.Clear();
             _pendingMastery.Clear();
             _pendingPickup = false;
+            _pendingLantern = false;
             _pendingDodge = false; _pendingFlask = false; _pendingHeal = false; _guardFinger = -1; _guardMouse = false;
             ResetOrselPanel();
             _pendingCampDonation = false;
@@ -1600,6 +1607,14 @@ namespace AreArpg.UnityClient
                     HealResult cast = _game.CastWundschluss();
                     _message = cast.Message;
                     if (cast.Activated) PresentCastStart(cast);
+                }
+                if (_pendingLantern)
+                {
+                    _pendingLantern = false;
+                    CheckpointLanternResult lantern = _game.UseCheckpointLantern();
+                    _message = lantern.Text;
+                    if (lantern.Accepted) SaveCharacter();
+                    if (_storageFault) break;
                 }
                 if (_pendingPickup)
                 {

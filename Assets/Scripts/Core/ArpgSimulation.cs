@@ -350,7 +350,7 @@ namespace AreArpg.Core
             Progression.Supplies.EnterArea(SupplyArea);
             PlayerHealth = MaxPlayerHealth;
             _rng = new DeterministicRng(InJourney ? JourneySeed : InForest ? Progression.Woodland.Seed : InDungeon ? Progression.Dungeon.Seed : seed);
-            if (InJourney) { InitializeJourney(); Progression.JourneyCapture = SaveJourneyPlayer; BindForge(); return; }
+            if (InJourney) { InitializeJourney(); Progression.JourneyCapture = SaveJourneyPlayer; BindForge(); CaptureRestSpawns(); return; }
             Progression.JourneyCapture = SaveJourneyPlayer;
             if (IsVillage)
             {
@@ -362,7 +362,7 @@ namespace AreArpg.Core
             if (Progression.EntryAct >= 2 && !InNordwechselRift && !Progression.InCourt)
             {
                 PlayerZmm = PrevPlayerZmm = Progression.HungerStage > 0 ? (Progression.EntryFromNorth ? 21000L : -21000L) : -23000L;
-                if (InWoodlandRegion) { InitializeWoodland(); BindForge(); return; }
+                if (InWoodlandRegion) { InitializeWoodland(); BindForge(); CaptureRestSpawns(); return; }
                 InitializeRoadEncounter();
                 InitializeInvestigation();
                 InitializeBorderlandVisit();
@@ -374,6 +374,7 @@ namespace AreArpg.Core
                 }
                 if (Progression.EntryAct == 7) Monsters.Add(Progression.Rattler.Creature);
                 BindForge();
+                CaptureRestSpawns();
                 return;
             }
             if (InKilnYard)
@@ -382,6 +383,7 @@ namespace AreArpg.Core
                 PlayerXmm = PrevPlayerXmm = KilnLayout.SpawnXmm;
                 PlayerZmm = PrevPlayerZmm = KilnLayout.SpawnZmm;
                 BindForge();
+                CaptureRestSpawns();
                 return;
             }
             if (InCourt)
@@ -397,11 +399,13 @@ namespace AreArpg.Core
                 }
                 PlaceAschbeter();
                 BindForge();
+                CaptureRestSpawns();
                 return;
             }
             if (InNordwechselRift) PlayerZmm = PrevPlayerZmm = -23000L;
             AddCryptRoster(Monsters, cryptDepth);
             BindForge();
+            CaptureRestSpawns();
         }
 
         internal static void AddCryptRoster(List<MonsterState> roster, System.Numerics.BigInteger cryptDepth)
@@ -1281,6 +1285,7 @@ namespace AreArpg.Core
             if (Progression.ChildChapelHash is ulong childChapel) Mix(ref h, childChapel);
             if (Progression.SerachWarmthHash is ulong serachWarmth) Mix(ref h, serachWarmth);
             if (Progression.FlaskHash is ulong flask) Mix(ref h, flask); // the healing flask's level, only from level 1 (#277)
+            if (Progression.CheckpointLanternHash is ulong lantern) Mix(ref h, lantern); // lit lanterns only (#277 step 2)
             Mix(ref h, (ulong)_nextLootId);
             Mix(ref h, (ulong)Npcs.Count);
             foreach (NpcAgent npc in Npcs)
