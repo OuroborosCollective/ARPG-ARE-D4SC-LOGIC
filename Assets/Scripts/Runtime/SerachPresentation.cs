@@ -70,6 +70,7 @@ namespace AreArpg.UnityClient
             if (PassiveArtVisuals.TryBind(_serachFigure, "Serach_Pilgerkutte")) TintSerachLantern();
             else BuildSerachFallback();
             if (old != null) old.gameObject.SetActive(false);
+            _serachFigure.gameObject.SetActive(_game.Progression.SerachPerson.CanSpeak);
 
             // The grave is a visual marker. It stays east of the pilgrim path and adds no collision.
             var grave = SerachShape(PrimitiveType.Cube, "Serach_Grabstein", new Vector3(-.9f, .28f, -.3f),

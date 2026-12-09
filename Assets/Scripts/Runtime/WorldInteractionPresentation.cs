@@ -345,6 +345,13 @@ namespace AreArpg.UnityClient
                 }
                 string emberPage = SerachEmberPage(target.SerachQuestLine);
                 if (emberPage != null) return emberPage;
+                // After the return Serach opens with his already published reply, not the first-meeting greeting.
+                if (target.SerachQuestLine == SerachQuestLine.None && target.SerachLoreLine == SerachLoreLine.None &&
+                    _game.Progression.SerachQuestStatus == "completed")
+                {
+                    string completedLine = SerachQuestText(SerachLore.CompletedLineKey(_game.Progression.SerachEnding));
+                    if (!string.IsNullOrEmpty(completedLine)) return completedLine;
+                }
                 switch (target.SerachLine)
                 {
                     case SerachLine.Flame: return "Die, die du mitgebracht hast.";

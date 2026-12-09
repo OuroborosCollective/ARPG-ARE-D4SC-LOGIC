@@ -74,6 +74,7 @@ internal static class Program
             CourtCompanionTests.Run(Require);
             KilnYardTests.Run(Require);
             SerachLoreTests.Run(Require);
+            SerachPersonTests.Run(Require);
             TestSelectedWorldPickup();
             AschbeterTests.Run(Require);
             OssuaryWalkTests.Run(Require);

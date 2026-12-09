@@ -548,7 +548,7 @@ internal static class SerachLoreTests
         return _meetingOnly = court.Progression.SaveString();
     }
 
-    private static ArenaSimulation CourtAtPortal(ulong seed)
+    internal static ArenaSimulation CourtAtPortal(ulong seed)
     {
         var crypt = new ArenaSimulation(seed, CharacterProgression.CreateEntryProfile(), BigInteger.One, LootCatalog.Version1);
         foreach (var enemy in crypt.Monsters) { enemy.Xmm = 1000; enemy.Zmm = 0; enemy.Health = 1; }

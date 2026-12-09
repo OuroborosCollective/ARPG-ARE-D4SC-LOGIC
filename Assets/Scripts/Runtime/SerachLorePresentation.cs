@@ -107,5 +107,17 @@ namespace AreArpg.UnityClient
             var style = new GUIStyle(GUI.skin.box) { fontSize = 16, wordWrap = true, alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Italic };
             GUI.Box(rect, CourtLore.SerachName + ": „" + _serachBark + "“", style);
         }
+
+        /// <summary>The Core's person state is the only owner of Serach's presence; a dead figure keeps the archive only.</summary>
+        private void UpdateSerachPresence()
+        {
+            bool visible = _game.Progression.SerachPerson.CanSpeak;
+            if (_serachFigure != null && _serachFigure.gameObject.activeSelf != visible) _serachFigure.gameObject.SetActive(visible);
+            if (!visible && _serachBark != null)
+            {
+                _serachBark = null;
+                _serachBarkWorld = null;
+            }
+        }
     }
 }

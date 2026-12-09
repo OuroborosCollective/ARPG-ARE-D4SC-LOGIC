@@ -75,12 +75,17 @@ namespace AreArpg.Core
         /// <summary>The wanderer has looked at the bell guard (trace "Die letzte Wache").</summary>
         public readonly bool KnowsBellGuard;
         public readonly BellState Bell;
+        /// <summary>Serach's current form; the human and the wickwarden share every page and bark.</summary>
+        public readonly SerachRole Role;
+        /// <summary>A dead Serach keeps the archive but offers no page and no bark.</summary>
+        public readonly SerachLife Life;
 
         public SerachLoreContext(bool inReach, bool inEarshot, bool met, bool warned, bool pastTold, HeroMemoryState memory,
-            bool knowsQueenName, bool knowsBellGuard, BellState bell)
+            bool knowsQueenName, bool knowsBellGuard, BellState bell, SerachRole role = SerachRole.Wickwarden,
+            SerachLife life = SerachLife.Alive)
         {
             InReach = inReach; InEarshot = inEarshot; Met = met; Warned = warned; PastTold = pastTold; Memory = memory;
-            KnowsQueenName = knowsQueenName; KnowsBellGuard = knowsBellGuard; Bell = bell;
+            KnowsQueenName = knowsQueenName; KnowsBellGuard = knowsBellGuard; Bell = bell; Role = role; Life = life;
         }
     }
 
@@ -119,7 +124,7 @@ namespace AreArpg.Core
         /// <summary>Whether the answer is offered on the shown page. Every topic needs the first meeting and talking reach.</summary>
         public static bool Offers(in SerachLoreContext c, SerachLoreLine line, SerachLoreAnswer answer)
         {
-            if (!c.InReach || !c.Met) return false;
+            if (!c.InReach || !c.Met || c.Life != SerachLife.Alive) return false;
             switch (answer)
             {
                 case SerachLoreAnswer.OpenTopics: return line == SerachLoreLine.None;
@@ -156,6 +161,18 @@ namespace AreArpg.Core
             }
         }
 
+        /// <summary>The published reply of the completed lantern quest, by its ending; null before an ending exists.</summary>
+        public static string CompletedLineKey(SerachQuestEnding ending)
+        {
+            switch (ending)
+            {
+                case SerachQuestEnding.Good: return "return.good.reply";
+                case SerachQuestEnding.Neutral: return "return.neutral.reply";
+                case SerachQuestEnding.Dark: return "return.dark.reply";
+                default: return null;
+            }
+        }
+
         /// <summary>The memory a topic's opening question leaves with Serach; later pages leave none.</summary>
         public static string MemoryContext(SerachLoreAnswer answer)
         {
@@ -172,7 +189,7 @@ namespace AreArpg.Core
 
         /// <summary>Ambient lines follow the first meeting; two of them depend on the bell and on Serach's memory.</summary>
         public static bool BarkEligible(int bark, in SerachLoreContext c) =>
-            bark >= 0 && bark < BarkCount && c.Met &&
+            bark >= 0 && bark < BarkCount && c.Met && c.Life == SerachLife.Alive &&
             (bark != SilentBellBark || c.Bell == BellState.Silent) &&
             (bark != LookAgainBark || c.PastTold);
 
@@ -198,7 +215,8 @@ namespace AreArpg.Core
         public static int BarkAt(ulong seed, ulong tick, in SerachLoreContext c, DialogueKind active)
         {
             ulong slot = BarkSlot(seed, tick);
-            if (slot == 0 || !c.InEarshot || !c.Met || !DialoguePriority.MayStart(DialogueKind.Ambient, active)) return -1;
+            if (slot == 0 || !c.InEarshot || !c.Met || c.Life != SerachLife.Alive ||
+                !DialoguePriority.MayStart(DialogueKind.Ambient, active)) return -1;
             int[] order = BarkOrder(seed);
             int pick = (int)(slot % (ulong)order.Length);
             // The ten lines split into two groups of five; at most two lines can be ineligible.
@@ -383,7 +401,9 @@ namespace AreArpg.Core
             Progression.HeroMemory,
             Progression.HeroKnowsAshQueenName,
             Progression.HeroHasSeenBellGuard,
-            Progression.Bell);
+            Progression.Bell,
+            Progression.SerachPerson.Role,
+            Progression.SerachPerson.Life);
 
         public bool CanAnswerSerachLore(SerachLoreLine line, SerachLoreAnswer answer) =>
             SerachLore.Offers(SerachLoreContext, line, answer);
