@@ -85,7 +85,7 @@ namespace AreArpg.UnityClient
             {
                 if (sceneRoot.name != "Bauwerke") continue;
                 var mansion = sceneRoot.transform.Find("HauntedMansion_Seitenpfad");
-                if (mansion != null) InstallMansionWatchLamp(mansion.Find("Mansion_ZweitesZimmerSeitenkammer"));
+                if (mansion != null) InstallMansionWatchLamp(mansion.Find("Mansion_Hivemind"));
             }
             _wildwoodViews = new WildwoodGuardView[_resourceLand.EncounterCount];
             _wildwoodStrike = _wildwoodDodge = false; _wildwoodNotice = null;
@@ -174,18 +174,20 @@ namespace AreArpg.UnityClient
             }
             RefreshWildwoodWarning();
         }
-        private void InstallMansionWatchLamp(Transform chamber)
+        private void InstallMansionWatchLamp(Transform house)
         {
-            if (chamber == null) return;
-            // Authored local coordinates: a bracket on the east wall puts the lantern above head height, clear of the doorway and dialogue.
+            if (house == null) return;
+            // The new house's frame (#280; ground floor at y -8.4): a bracket on the side chamber's north wall, east of its door,
+            // puts the lantern above head height, clear of the doorway and of the Hüter's post at local (49.0, 15.5).
             _wildwoodMansionLamp = new GameObject("Mansion · Wandleuchte der Wache");
             Transform hook = _wildwoodMansionLamp.transform;
-            hook.SetParent(chamber, false);
-            hook.localPosition = new Vector3(11.25f, 2.37f, 22.88f);
+            hook.SetParent(house, false);
+            hook.localPosition = new Vector3(50f, -6.03f, 21.25f);
+            hook.localRotation = Quaternion.Euler(0f, 90f, 0f);
             if (!PassiveArtVisuals.TryBind(hook, "OldMillLantern")) PassiveArtVisuals.TryBind(hook, "DungeonLantern");
 
             var bracket = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            bracket.name = "Eisenarm an der Ostwand"; bracket.transform.SetParent(hook, false);
+            bracket.name = "Eisenarm an der Nordwand"; bracket.transform.SetParent(hook, false);
             bracket.transform.localPosition = new Vector3(.45f, .05f, 0f);
             bracket.transform.localScale = new Vector3(.95f, .08f, .09f);
             bracket.GetComponent<Collider>().enabled = false;

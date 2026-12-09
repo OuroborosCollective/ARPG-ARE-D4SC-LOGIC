@@ -65,7 +65,7 @@ internal static class SaveSectionTests
         village.SetSection("other-owner", "untouched");
         string parked = village.SaveString();
         string prefix = MansionRoute + WildwoodLayout + "|0000000000002687|69|20000|0|";
-        string approach = prefix + "mansion|447723|549880";
+        string approach = prefix + "mansion|481814|560251";
         string atMansion = WithRoute(parked, approach);
         require(!CharacterProgression.TryLoad(WithRoute(parked, "unknown-route"), out _),
             "mansion-rejects-unknown-route-in-checksummed-container");
@@ -77,7 +77,7 @@ internal static class SaveSectionTests
             !legacy.TryGetSection(RouteSection, out _), "mansion-unentered-legacy-save-byte-identical");
         string[] bad = { approach.Replace(MansionRoute, "another-route|"), approach.Replace(WildwoodLayout, "wrong-revision"),
             prefix + "outside|447723|549880", prefix + "wildwood|+4723|299880", prefix + "wildwood|04723|299880",
-            prefix + "wildwood|0|299880", prefix + "wildwood|4723|599700", prefix + "wildwood|452968|559225",
+            prefix + "wildwood|0|299880", prefix + "wildwood|4723|599700", prefix + "wildwood|275087|321918",
             prefix + "mansion|4723|299880", approach.Replace("|69|", "|069|"), approach.Replace("|69|", "|18446744073709551616|"),
             approach.Replace("0000000000002687", "2687"), approach.Replace("|20000|0|", "|12000|0|"),
             approach + "|surplus", prefix + "wildwood|2147483648|299880" };

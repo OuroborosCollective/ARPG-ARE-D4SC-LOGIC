@@ -33,7 +33,7 @@ namespace AreArpg.Core
             new WildwoodEncounter("Wurzelwächter", "EntryEnemy2", 115083, 478440, 2, 440, 650, 8, 1, 210),
             new WildwoodEncounter("Köhlerwache", "EntryEnemy1", 235983, 521840, 1, 530, 675, 8, 2, 230),
             new WildwoodEncounter("Moorhenker", "EntryEnemy2", 328363, 552840, 2, 615, 700, 10, 2, 290),
-            new WildwoodEncounter("Hüter der Seitenkammer", "EntryEnemy1", 467829, 576717, 1, 630, 725, 12, 1, 330, true)
+            new WildwoodEncounter("Hüter der Seitenkammer", "EntryEnemy1", 504123, 564199, 1, 630, 725, 12, 1, 330, true)
         };
         // A streamed-out projection can be rebound without paying, healing, resetting its watch or taking the village exit.
         public bool SuspendForSceneReload(ArenaSimulation owner)
@@ -52,7 +52,7 @@ namespace AreArpg.Core
         public int EncounterHealth(int i) => Fight?.Health[i] ?? Watch[i].MaxHealth;
         public int EncounterX(int i) => ActiveEncounterIndex == i ? Fight.X : Watch[i].HomeX;
         public int EncounterZ(int i) => ActiveEncounterIndex == i ? Fight.Z : Watch[i].HomeZ;
-        public long EncounterHeight(int i) => HeightAt(EncounterX(i), EncounterZ(i));
+        public long EncounterHeight(int i) => GroundAt(EncounterX(i), EncounterZ(i));
 
         public int NearestEncounter()
         {
@@ -70,8 +70,8 @@ namespace AreArpg.Core
 
         private bool Sheltered(long x, long z) => Within(x, z, _spawnX, _spawnZ, 6000) ||
             Within(x, z, MansionApproachXmm, MansionApproachZmm, 6500) ||
-            Within(x, z, 446923, 550680, 3300) || Within(x, z, 456393, 562634, 3200) ||
-            Within(x, z, 459873, 574552, 3000) || Within(x, z, 460300, 575580, 3000);
+            Within(x, z, LanternKeeperXmm, LanternKeeperZmm, 3300) || Within(x, z, CandleXmm, CandleZmm, 3200) ||
+            Within(x, z, TravelerXmm, TravelerZmm, 3000) || Within(x, z, BowlXmm, BowlZmm, 3000);
 
         private bool GuardSight(long fromX, long fromZ, long toX, long toZ)
         {
@@ -92,7 +92,7 @@ namespace AreArpg.Core
             long tx = s.X + dx * step / length, tz = s.Z + dz * step / length;
             // The rounded step stays on the leash the checkpoint reader enforces, so every written fight reads back.
             if (!CanStand(tx, tz) || Sheltered(tx, tz) || !Within(tx, tz, w.HomeX, w.HomeZ, w.AlertMm + (w.Mansion ? 600 : 1800))) return;
-            if (Math.Abs(HeightAt((int)tx, (int)tz) - HeightAt(s.X, s.Z)) * 100 > step * 40 + 200) return;
+            if (Math.Abs(GroundAt(tx, tz) - GroundAt(s.X, s.Z)) * 100 > step * 40 + 200) return;
             s.X = (int)tx; s.Z = (int)tz;
         }
 
@@ -244,6 +244,17 @@ namespace AreArpg.Core
     {
         internal int Active = -1, HeroHealth, X, Z, Windup, Cooldown, AimX, AimZ, Action, ActionAge, RegenDelay, RollX, RollZ;
         internal int Stamina = CombatV2Rules.StaminaMax;
+        /// <summary>Read from a fight saved in the old house (before #280); <see cref="SettleAtPost"/> runs once the save passed
+        /// its byte-identity checks as written.</summary>
+        internal bool FromOldHouse { get; private set; }
+
+        /// <summary>The Hüter is back at his post in the new house: no fight is active, every guard keeps its health.</summary>
+        internal void SettleAtPost()
+        {
+            if (!FromOldHouse) return;
+            Active = -1; X = Z = Windup = Cooldown = AimX = AimZ = Action = ActionAge = RegenDelay = RollX = RollZ = 0;
+            Stamina = CombatV2Rules.StaminaMax; FromOldHouse = false;
+        }
         internal readonly int[] Health = new int[ResourceLandExpedition.Watch.Length];
         internal readonly DeterministicRng Rng;
         internal WildwoodFightState(int heroHealth, ulong seed)
@@ -268,6 +279,15 @@ namespace AreArpg.Core
             return string.Join(",", Array.ConvertAll(values, v => v.ToString(c))) + direction + "|" +
                 string.Join(",", Array.ConvertAll(Health, v => v.ToString(c))) + "|" + Rng.S0.ToString("X16", c) + "|" + Rng.S1.ToString("X16", c);
         }
+        // The Hüter's post in the old house (before #280), only to read fights saved there.
+        private const long LegacyMansionGuardXmm = 467829, LegacyMansionGuardZmm = 576717;
+
+        private static bool Near(long x, long z, long cx, long cz, long radius)
+        {
+            long dx = x - cx, dz = z - cz;
+            return dx * dx + dz * dz <= radius * radius;
+        }
+
         internal static bool TryRead(string token, ResourceLandRouteState route, CharacterProgression p, out WildwoodFightState state)
         {
             state = null;
@@ -301,22 +321,32 @@ namespace AreArpg.Core
             {
                 if (s.X != 0 || s.Z != 0 || s.Windup != 0 || s.Cooldown != 0 || s.Action != 0 || s.Stamina != CombatV2Rules.StaminaMax || s.RegenDelay != 0) return false;
             }
-            else
+            bool settle = false;
+            if (s.Active >= 0)
             {
                 var guard = ResourceLandExpedition.Watch[s.Active];
-                if (guard.Mansion != route.InMansion || s.Health[s.Active] == 0 || !ResourceLandExpedition.ValidPosition(s.X, s.Z, guard.Mansion)) return false;
-                long dx = s.X - guard.HomeX, dz = s.Z - guard.HomeZ, limit = guard.AlertMm + (guard.Mansion ? 600 : 1800);
-                if (dx * dx + dz * dz > limit * limit || s.Windup > CombatV2Rules.EnemyWindupTicks(MonsterRole.None, guard.Kind) ||
+                if (guard.Mansion != route.InMansion || s.Health[s.Active] == 0) return false;
+                long limit = guard.AlertMm + (guard.Mansion ? 600 : 1800);
+                if (s.Windup > CombatV2Rules.EnemyWindupTicks(MonsterRole.None, guard.Kind) ||
                     s.Cooldown > CombatV2Rules.EnemyRecoveryTicks(MonsterRole.None, guard.Kind)) return false;
+                bool current = ResourceLandExpedition.ValidPosition(s.X, s.Z, guard.Mansion) && Near(s.X, s.Z, guard.HomeX, guard.HomeZ, limit) &&
+                    (s.Windup == 0 || ResourceLandExpedition.ValidPosition(s.AimX, s.AimZ, route.InMansion));
+                // A fight saved in the old house (before #280) at the side chamber's old post: it reads as written, and the
+                // Hüter is back at his post in the new house after the load (SettleAtPost), so nothing of the old rooms survives.
+                settle = !current && guard.Mansion && ResourceLandExpedition.LegacyPosition(s.X, s.Z, true) &&
+                    Near(s.X, s.Z, LegacyMansionGuardXmm, LegacyMansionGuardZmm, limit) &&
+                    (s.Windup == 0 || ResourceLandExpedition.LegacyPosition(s.AimX, s.AimZ, true));
+                if (!current && !settle) return false;
             }
             if (s.Windup > 0)
             {
-                if (s.Cooldown != 0 || !ResourceLandExpedition.ValidPosition(s.AimX, s.AimZ, route.InMansion)) return false;
+                if (s.Cooldown != 0) return false;
                 long dx = (long)s.AimX - s.X, dz = (long)s.AimZ - s.Z;
                 if (dx * dx + dz * dz > CombatV2Rules.EnemyImpactReachMm * CombatV2Rules.EnemyImpactReachMm) return false;
             }
             else if (s.AimX != 0 || s.AimZ != 0) return false;
             if (s.Token() != token) return false;
+            s.FromOldHouse = settle;
             state = s; return true;
         }
     }

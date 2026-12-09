@@ -81,7 +81,7 @@ namespace AreArpg.UnityClient
                 !ResourceLandExpedition.CanDepart(_game))) return false;
             if (_resourceLand != null)
             {
-                if (_mansionEntrance != null && _resourceLand.AtMansionApproach)
+                if (_mansionEntrance != null && _resourceLand.CanSetMansion)
                 {
                     _mansionRequest = !_resourceLand.InMansion;
                     return true;
@@ -397,6 +397,7 @@ namespace AreArpg.UnityClient
                     var mansion = root.transform.Find("HauntedMansion_Seitenpfad");
                     if (mansion != null) _mansionBoards = Array.FindAll(mansion.GetComponentsInChildren<BoxCollider>(true),
                         box => box.name.StartsWith("SM_Wood_Internal_Floor", StringComparison.Ordinal));
+                    BindMansionDetail(mansion);
                 }
                 // The Wildwood shares the world's moon: its authored daylight key stays off.
                 foreach (var light in root.GetComponentsInChildren<Light>(true))
@@ -455,6 +456,7 @@ namespace AreArpg.UnityClient
                 position.y = 1.05f + VisibleMansionFloor(position.x, position.z, position.y - 1.05f);
                 _hero.position = position;
             }
+            ApplyMansionDetail();
         }
 
         private float VisibleMansionFloor(float x, float z, float terrain)
@@ -504,6 +506,61 @@ namespace AreArpg.UnityClient
             _mansionTraveler = _mansionBowl = _mansionGuestBook = null;
             _mansionCandleRequested = _mansionTravelerRequested = _mansionGuestBookRequested = false;
             _mansionBoards = Array.Empty<BoxCollider>();
+            _mansionHouse = null; _mansionInterior = _mansionExterior = Array.Empty<LODGroup>(); _mansionRooms = Array.Empty<Renderer>(); _mansionDetail = 0;
+        }
+
+        // The mansion's picture budget (#280 step 1, at most 350 000 triangles per frame on the tablet): with the camera more than
+        // 6 m outside the house's walls its interior (except the walked floor) shows its last LOD level; with the camera inside,
+        // the porch, the lamp posts and the roof do. Only the picture: the rules never see it.
+        private Transform _mansionHouse;
+        private LODGroup[] _mansionInterior = Array.Empty<LODGroup>(), _mansionExterior = Array.Empty<LODGroup>();
+        private Renderer[] _mansionRooms = Array.Empty<Renderer>();
+        private int _mansionDetail;
+        private const float MansionWallMinX = .22f, MansionWallMaxX = 53.95f, MansionWallMinZ = 8.27f, MansionWallMaxZ = 42.88f;
+
+        private void BindMansionDetail(Transform mansion)
+        {
+            _mansionHouse = mansion != null ? mansion.Find("Mansion_Hivemind") : null;
+            _mansionDetail = 0;
+            _mansionInterior = _mansionExterior = Array.Empty<LODGroup>();
+            _mansionRooms = Array.Empty<Renderer>();
+            if (_mansionHouse == null) return;
+            var inside = new System.Collections.Generic.List<LODGroup>();
+            var outside = new System.Collections.Generic.List<LODGroup>();
+            foreach (Transform group in _mansionHouse)
+                foreach (var lod in group.GetComponentsInChildren<LODGroup>(true))
+                {
+                    if (group.name == "Veranda" || group.name == "Umfeld" || group.name == "Dach") outside.Add(lod);
+                    else if (group.name == "EG_Innen" || group.name == "EG_Moebel" || group.name == "OG" || (group.name == "Boeden" &&
+                        _mansionHouse.InverseTransformPoint(lod.transform.TransformPoint(lod.localReferencePoint)).y > -6f)) inside.Add(lod);
+                }
+            _mansionInterior = inside.ToArray();
+            _mansionExterior = outside.ToArray();
+            var rooms = new System.Collections.Generic.HashSet<Renderer>();
+            foreach (var lod in _mansionInterior)
+                foreach (var level in lod.GetLODs())
+                    foreach (var renderer in level.renderers) if (renderer != null) rooms.Add(renderer);
+            // Also the rooms' renderers outside any LOD group, such as the upper floor's flat ceiling (OG_Decke).
+            foreach (Transform group in _mansionHouse)
+                if (group.name == "EG_Innen" || group.name == "EG_Moebel" || group.name == "OG")
+                    foreach (var renderer in group.GetComponentsInChildren<Renderer>(true)) rooms.Add(renderer);
+            _mansionRooms = new Renderer[rooms.Count];
+            rooms.CopyTo(_mansionRooms);
+        }
+
+        private void ApplyMansionDetail()
+        {
+            if (_mansionHouse == null || _camera == null) return;
+            Vector3 eye = _mansionHouse.InverseTransformPoint(_camera.transform.position);
+            float ox = Mathf.Max(MansionWallMinX - eye.x, 0f, eye.x - MansionWallMaxX), oz = Mathf.Max(MansionWallMinZ - eye.z, 0f, eye.z - MansionWallMaxZ);
+            int detail = ox == 0f && oz == 0f ? 2 : ox * ox + oz * oz > 36f ? 1 : 0;
+            if (detail == _mansionDetail) return;
+            // From more than 6 m outside the walls the rooms are not drawn at all: forcing their coarsest level would still draw
+            // groups that distance alone culls (about 190 000 triangles on the forecourt path). Inside, the porch, the
+            // surroundings and the roof draw their coarsest level.
+            foreach (var room in _mansionRooms) if (room != null) room.forceRenderingOff = detail == 1;
+            foreach (var lod in _mansionExterior) if (lod != null) lod.ForceLOD(detail == 2 ? lod.lodCount - 1 : -1);
+            _mansionDetail = detail;
         }
 
         private IEnumerator ReturnFromResourceLand()
@@ -588,7 +645,7 @@ namespace AreArpg.UnityClient
                 {
                     if (GUI.Button(layout.ContextActionRect, "Kerze absetzen")) QueueMansionCandle();
                 }
-                else if (_mansionEntrance != null && _resourceLand.AtMansionApproach &&
+                else if (_mansionEntrance != null && _resourceLand.CanSetMansion &&
                     GUI.Button(layout.ContextActionRect, _resourceLand.InMansion ? "Zurück nach Wildwood" : "Mansion-Vorplatz betreten"))
                     QueueResourceLand();
                 else if (_resourceLand.AtReturn && GUI.Button(layout.ContextActionRect, "Zurück nach Aschengrenze"))
