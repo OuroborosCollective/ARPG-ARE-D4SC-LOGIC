@@ -197,11 +197,21 @@ namespace AreArpg.Core
             localZ = (dx * MansionSin10000 + dz * MansionCos10000) / 10000;
         }
 
-        // The west wing's walkable rooms in that frame, from the west library (whose east end meets the kitchen's passage) to the
-        // sacristy.
+        // The west wing's walkable rooms in that frame, from the west library to the sacristy. Its east wall (local X -400..0,
+        // pieces Ost_A/B/C) is open at local Z 31530..35950 and 37550..39390; the annex beyond it leads to the kitchen.
         private static bool WestWingRoom(long localX, long localZ)
         {
-            if (localX >= -9000 && localX <= 400 && localZ >= 33000 && localZ <= 39000) return true;
+            if (localX >= -9000 && localX <= -450 && localZ >= 33000 && localZ <= 39000) return true;
+            if (localX >= -450 && localX <= 400 && ((localZ >= 33000 && localZ <= 35500) || (localZ >= 38000 && localZ <= 38940))) return true;
+            return WestWingFarRooms(localX, localZ);
+        }
+
+        // The west wing as the rules before #280 read it: its first room ran to local X 400, where the old dining hall began.
+        private static bool LegacyWestWingRoom(long localX, long localZ) =>
+            (localX >= -9000 && localX <= 400 && localZ >= 33000 && localZ <= 39000) || WestWingFarRooms(localX, localZ);
+
+        private static bool WestWingFarRooms(long localX, long localZ)
+        {
             if (localX >= -11000 && localX <= -9000 && localZ >= 34000 && localZ <= 35000) return true;
             if (localX >= -22000 && localX <= -11000 && localZ >= 33000 && localZ <= 39000) return true;
             if (localX >= -24000 && localX <= -22000 && localZ >= 34000 && localZ <= 35000) return true;
@@ -275,7 +285,7 @@ namespace AreArpg.Core
         {
             MansionLocal(x, z, out long localX, out long localZ);
             if ((localX >= 400 && localX <= 4600 && localZ >= -300 && localZ <= 25500) ||
-                (localX >= 400 && localX <= 11800 && localZ >= 18500 && localZ <= 37500) || WestWingRoom(localX, localZ)) return true;
+                (localX >= 400 && localX <= 11800 && localZ >= 18500 && localZ <= 37500) || LegacyWestWingRoom(localX, localZ)) return true;
             long segmentX = LegacyDoorXmm - LegacyApproachXmm, segmentZ = LegacyDoorZmm - LegacyApproachZmm;
             long pointX = x - LegacyApproachXmm, pointZ = z - LegacyApproachZmm;
             long lengthSquared = segmentX * segmentX + segmentZ * segmentZ;

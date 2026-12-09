@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using AreArpg.Core;
+using AreArpg.TestFixtures;
 
 internal static class ResourceLandVestibuleTests
 {
@@ -25,12 +26,12 @@ internal static class ResourceLandVestibuleTests
         ("side-chamber", new long[] { 489518, 581485, 489154, 579774, 502979, 571468, 502563, 569512, 504117, 564198 }),
         ("kitchen", new long[] { 502334, 570839, 502438, 571328, 501808, 571973, 466325, 585393, 466481, 586126, 465466, 587364, 465874, 588683 }),
         ("west-door", new long[] { 465629, 593582 }),
-        ("reading-room", new long[] { 459569, 594862 })
+        ("reading-room", new long[] { 460444, 593799, 459466, 594007, 459569, 594862 })
     };
-    private static readonly long[] HouseWayBack = { 466609, 592744, 466142, 590543, 471059, 583620, 483313, 575137, 483105, 574159, 481814, 560251 };
+    private static readonly long[] HouseWayBack = { 459711, 593955, 465631, 592952, 466142, 590543, 471059, 583620, 483313, 575137, 483105, 574159, 481814, 560251 };
     private static readonly long[] HallToBowl = { 483291, 577442, 484383, 582577, 481375, 585261, 481640, 586866 };
     private static readonly long[] BowlToHall = { 485548, 585652, 483105, 574159, 482953, 565630 };
-    private static readonly long[] BowlToBook = { 485111, 586000, 484019, 580865, 473942, 582752, 466273, 585148, 466481, 586126, 464503, 588847, 465387, 593004, 452297, 598258 };
+    private static readonly long[] BowlToBook = { 485111, 586000, 484019, 580865, 473942, 582752, 466273, 585148, 466481, 586126, 464503, 588847, 465387, 593004, 461260, 596437, 452297, 598258 };
 
     public static void Run(Action<bool, string> require)
     {
@@ -43,6 +44,7 @@ internal static class ResourceLandVestibuleTests
             AuthoredVestibule(require);
             AuthoredOldSaveInHouse(require);
             AuthoredSkyOrbit(require);
+            AuthoredPlayModeRoute(require);
         }
         else Console.WriteLine("RESOURCE_LAND_LAYOUT absent (owner-provisioned, gitignored); authored mansion route (candle, traveler, guest book) skipped");
         PassageWalk(require);
@@ -435,6 +437,110 @@ internal static class ResourceLandVestibuleTests
         return true;
     }
 
+    /// <summary>Needs the authored Wildwood heights: the PlayMode route's fixed legs (MansionRouteFixture) on the real rules, from
+    /// the Wildwood entry over the forecourt onto the porch, through the house into the west wing's sacristy and back to the old
+    /// approach. Every tick is the rules' first step (no sliding), so the reversed legs end exactly where the way began.</summary>
+    private static void AuthoredPlayModeRoute(Action<bool, string> require)
+    {
+        var progress = CharacterProgression.CreateEntryProfile();
+        require(progress.EnterVillage(), "mansion-route-village-entry");
+        progress.Social.EnableForge();
+        var village = new ArenaSimulation(9863, progress);
+        require(village.CompleteArrivalScene(), "mansion-route-village-arrival");
+        village.SetMoveInput(10000, 0);
+        for (int i = 0; i < 52 && village.PlayerXmm < 19500; i++) village.Step();
+        village.SetMoveInput(0, 10000);
+        for (int i = 0; i < 52 && village.PlayerZmm < -350; i++) village.Step();
+        village.SetMoveInput(0, 0);
+        var land = new ResourceLandExpedition(File.ReadAllBytes(WildwoodLayoutPath));
+        require(land.TryBind(village), "mansion-route-bind-at-the-wildwood-entry");
+        bool exact = true;
+        foreach (string run in MansionRouteFixture.WalkToOldApproach.Split(' '))
+        {
+            int dx = run[0] == 'E' ? 10000 : run[0] == 'W' ? -10000 : 0, dz = run[0] == 'N' ? 10000 : run[0] == 'S' ? -10000 : 0;
+            int ticks = int.Parse(run.Substring(1), System.Globalization.CultureInfo.InvariantCulture);
+            for (int i = 0; i < ticks; i++)
+            {
+                long x = land.Xmm, z = land.Zmm;
+                land.Step(dx, dz, 10000);
+                exact &= land.Xmm == x + dx * 620 / 10000 && land.Zmm == z + dz * 620 / 10000;
+            }
+        }
+        require(exact && land.Xmm == MansionRouteFixture.WalkEndXmm && land.Zmm == MansionRouteFixture.WalkEndZmm,
+            "mansion-route-wildwood-lattice-walk-still-open");
+        require(Legs(land, MansionRouteFixture.OntoOldApproach, MansionRouteFixture.OldApproachXmm, MansionRouteFixture.OldApproachZmm),
+            "mansion-route-onto-the-old-approach");
+        require(Legs(land, MansionRouteFixture.Forecourt, MansionRouteFixture.PorchXmm, MansionRouteFixture.PorchZmm) &&
+            land.AtMansionApproach && !land.InMansion && land.Ymm == MansionLayout.FloorMm && !land.UnderMansionRoof,
+            "mansion-route-over-the-forecourt-onto-the-porch");
+        require(Legs(land, MansionRouteFixture.Keeper, MansionRouteFixture.KeeperXmm, MansionRouteFixture.KeeperZmm) &&
+            land.AtMansionApproach && land.CanReceiveMansionCandle && land.TryReceiveMansionCandle(), "mansion-route-candle-from-the-keeper");
+        require(land.TrySetMansion(true), "mansion-route-enters-at-the-keeper");
+        require(Legs(land, MansionRouteFixture.Hall, MansionRouteFixture.HallXmm, MansionRouteFixture.HallZmm) &&
+            land.UnderMansionRoof && land.CanPlaceMansionCandle, "mansion-route-hall-at-the-candle-place");
+        require(Legs(land, MansionRouteFixture.SideDoor, MansionRouteFixture.SideDoorXmm, MansionRouteFixture.SideDoorZmm) &&
+            land.ActiveEncounterIndex == -1, "mansion-route-side-chamber-door-outside-the-guard-sight");
+        require(Legs(land, MansionRouteFixture.Reversed(MansionRouteFixture.SideDoor), MansionRouteFixture.HallXmm, MansionRouteFixture.HallZmm),
+            "mansion-route-back-from-the-side-chamber-door");
+        require(Legs(land, MansionRouteFixture.Salon, MansionRouteFixture.SalonXmm, MansionRouteFixture.SalonZmm) && land.AtMansionTraveler &&
+            Near(land, 481053, 587455, 1700), "mansion-route-salon-between-traveler-and-bowl");
+        require(Legs(land, MansionRouteFixture.Book, MansionRouteFixture.BookXmm, MansionRouteFixture.BookZmm) && land.AtMansionGuestBook &&
+            land.ActiveEncounterIndex == -1, "mansion-route-reading-table-at-the-guest-book");
+        require(Legs(land, MansionRouteFixture.Gallery, MansionRouteFixture.GalleryXmm, MansionRouteFixture.GalleryZmm) && land.UnderMansionRoof,
+            "mansion-route-ancestor-gallery");
+        require(Legs(land, MansionRouteFixture.Sacristy, MansionRouteFixture.SacristyXmm, MansionRouteFixture.SacristyZmm) && land.UnderMansionRoof,
+            "mansion-route-sacristy");
+        foreach (var (legs, x, z, name) in new[] {
+            (MansionRouteFixture.Sacristy, MansionRouteFixture.GalleryXmm, MansionRouteFixture.GalleryZmm, "gallery"),
+            (MansionRouteFixture.Gallery, MansionRouteFixture.BookXmm, MansionRouteFixture.BookZmm, "book"),
+            (MansionRouteFixture.Book, MansionRouteFixture.SalonXmm, MansionRouteFixture.SalonZmm, "salon"),
+            (MansionRouteFixture.Salon, MansionRouteFixture.HallXmm, MansionRouteFixture.HallZmm, "hall"),
+            (MansionRouteFixture.Hall, MansionRouteFixture.KeeperXmm, MansionRouteFixture.KeeperZmm, "keeper") })
+            require(Legs(land, MansionRouteFixture.Reversed(legs), x, z), "mansion-route-reversed-to-the-" + name);
+        require(land.TrySetMansion(false), "mansion-route-leaves-at-the-keeper");
+        require(Legs(land, MansionRouteFixture.Reversed(MansionRouteFixture.Keeper), MansionRouteFixture.PorchXmm, MansionRouteFixture.PorchZmm) &&
+            Legs(land, MansionRouteFixture.Reversed(MansionRouteFixture.Forecourt), MansionRouteFixture.OldApproachXmm, MansionRouteFixture.OldApproachZmm),
+            "mansion-route-reversed-to-the-old-approach");
+        // The Hüter in the side chamber sees a hero who walks up to his post.
+        var guardProgress = CharacterProgression.CreateEntryProfile();
+        require(guardProgress.EnterVillage(), "mansion-route-guard-village-entry");
+        guardProgress.Social.EnableForge();
+        var guardVillage = new ArenaSimulation(9863, guardProgress);
+        require(guardVillage.CompleteArrivalScene(), "mansion-route-guard-village-arrival");
+        guardProgress.ResourceLandRoute = new ResourceLandRouteState(true, (int)MansionRouteFixture.HallXmm, (int)MansionRouteFixture.HallZmm,
+            guardVillage.ResourceLandWorldSeed, guardVillage.CurrentTick, 20000, 0);
+        var guarded = new ResourceLandExpedition(File.ReadAllBytes(WildwoodLayoutPath));
+        require(guarded.TryBind(guardVillage), "mansion-route-guard-bind-in-the-hall");
+        bool spotted = false;
+        foreach (var leg in MansionRouteFixture.SideChamber)
+            for (int i = 0; i < leg[2] && !spotted; i++) { guarded.Step(leg[0], leg[1], 10000); spotted = guarded.ActiveEncounterIndex == 5; }
+        require(spotted, "mansion-route-side-chamber-hueter-spots-the-hero");
+    }
+
+    private static bool Near(ResourceLandExpedition land, long x, long z, long radius)
+    {
+        long dx = land.Xmm - x, dz = land.Zmm - z;
+        return dx * dx + dz * dz <= radius * radius;
+    }
+
+    /// <summary>Full-speed ticks of the legs; every tick must be the rules' first step (the exact delta of TryMove's direction),
+    /// and the walk must end on the pinned point.</summary>
+    private static bool Legs(ResourceLandExpedition land, int[][] legs, long endX, long endZ)
+    {
+        foreach (var leg in legs)
+        {
+            long magnitude = FixedMath.IntegerSqrt((long)leg[0] * leg[0] + (long)leg[1] * leg[1]);
+            long dx = leg[0] * ArenaSimulation.PlayerSpeedMmPerTick / magnitude, dz = leg[1] * ArenaSimulation.PlayerSpeedMmPerTick / magnitude;
+            for (int i = 0; i < leg[2]; i++)
+            {
+                long x = land.Xmm, z = land.Zmm;
+                land.Step(leg[0], leg[1], 10000);
+                if (land.Xmm != x + dx || land.Zmm != z + dz) return false;
+            }
+        }
+        return land.Xmm == endX && land.Zmm == endZ;
+    }
+
     /// <summary>Needs the authored Wildwood heights: an old save with a Wildwood point in the reading room loads, binds with the
     /// hero at the Mansion approach and saves the approach.</summary>
     private static void AuthoredOldSaveInHouse(Action<bool, string> require)
@@ -625,9 +731,9 @@ internal static class ResourceLandVestibuleTests
             ("house-from-west", -6000, 12000, true, 1, 14, 2672, 12009),
             ("house-west-bay-from-west", -6000, 25000, true, 1, 9, -425, 25003),
             ("porch-west-end-from-west", -6000, 6000, true, 1, 18, 5148, 6013),
-            ("house-embankment-from-east", 72000, 20000, true, -1, 16, 62083, 19985),
+            ("house-embankment-from-east", 72000, 20000, true, -1, 15, 62702, 19985),
             ("house-embankment-from-south-east", 52000, -10000, false, 1, 11, 52020, -3189),
-            ("west-door-annex-from-north", 2000, 41000, false, -1, 3, 1992, 39138)
+            ("west-door-annex-from-north", 2000, 41000, false, -1, 1, 1997, 40376)
         };
         foreach (var a in approaches)
         {
@@ -691,17 +797,19 @@ internal static class ResourceLandVestibuleTests
         Console.WriteLine("MANSION_LAYOUT outside " + counts[0] + " inside " + counts[1] + " porch " + counts[2] + "+" + counts[3] +
             " band " + counts[4] + " solid " + counts[5] + "; band " + minBand + ".." + maxBand + " mm, " + bandAtPorch + " cells before the porch");
         require(bandMismatch == 0, "mansion-layout-band-heights-only-on-band-cells");
-        require(counts[0] == 20144 && counts[1] == 15948 && counts[2] == 2528 && counts[3] == 6 && counts[4] == 8862 && counts[5] == 15872,
+        require(counts[0] == 23730 && counts[1] == 16085 && counts[2] == 2528 && counts[3] == 6 && counts[4] == 8862 && counts[5] == 15989,
             "mansion-layout-decodes-to-the-baked-cell-counts");
         require(minBand >= 56000 && maxBand <= 67500, "mansion-layout-band-within-the-wildwood-heights");
         require(bandAtPorch > 20 && bandOff == 0, "mansion-layout-forecourt-meets-the-porch-at-floor-height");
         ResourceLandExpedition.MansionLocal(ResourceLandExpedition.MansionApproachXmm, ResourceLandExpedition.MansionApproachZmm, out long ax, out long az);
         require(MansionLayout.At(ax, az) == MansionLayout.Cell.Porch && az > MansionLayout.PorchMinZmm && az < MansionLayout.PorchMaxZmm,
             "mansion-layout-approach-on-the-porch");
+        // The kitchen's west door opens into the annex; the annex meets the west wing through the openings of its east wall.
         long doorZ = (MansionLayout.WestDoorMinZmm + MansionLayout.WestDoorMaxZmm) / 2;
-        require(MansionLayout.At(0, doorZ) == MansionLayout.Cell.Inside && MansionLayout.At(4100, doorZ) == MansionLayout.Cell.Inside &&
-            MansionLayout.At(4100, MansionLayout.WestDoorMinZmm - 300) == MansionLayout.Cell.Solid,
-            "mansion-layout-west-door-joins-the-west-wing");
+        require(MansionLayout.At(4100, doorZ) == MansionLayout.Cell.Inside && MansionLayout.At(4100, MansionLayout.WestDoorMinZmm - 300) == MansionLayout.Cell.Solid &&
+            MansionLayout.At(2000, doorZ) == MansionLayout.Cell.Inside && MansionLayout.At(0, 34500) == MansionLayout.Cell.Inside &&
+            MansionLayout.At(0, 38500) == MansionLayout.Cell.Inside && MansionLayout.At(0, doorZ) != MansionLayout.Cell.Inside,
+            "mansion-layout-annex-joins-kitchen-and-west-wing");
     }
 
     /// <summary>Layout-free: a Hüter fight saved in the old house (before #280) at his old post loads as written and settles:

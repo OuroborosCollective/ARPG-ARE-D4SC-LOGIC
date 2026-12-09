@@ -18,7 +18,8 @@ def cell(lx, lz):
     if i < 0 or j < 0 or i >= NX or j >= NZ: return '-'
     return L['classes'][j][i]
 def west(lx, lz):
-    return ((-9000 <= lx <= 400 and 33000 <= lz <= 39000) or (-11000 <= lx <= -9000 and 34000 <= lz <= 35000) or
+    return ((-9000 <= lx <= -450 and 33000 <= lz <= 39000) or (-450 <= lx <= 400 and (33000 <= lz <= 35500 or 38000 <= lz <= 38940)) or
+            (-11000 <= lx <= -9000 and 34000 <= lz <= 35000) or
             (-22000 <= lx <= -11000 and 33000 <= lz <= 39000) or (-24000 <= lx <= -22000 and 34000 <= lz <= 35000) or
             (-35000 <= lx <= -24000 and 33000 <= lz <= 39000) or (-37000 <= lx <= -35000 and 33000 <= lz <= 35000) or
             (-46000 <= lx <= -37000 and 32000 <= lz <= 39000))

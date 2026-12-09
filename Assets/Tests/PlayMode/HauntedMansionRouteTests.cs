@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using AreArpg.Core;
+using AreArpg.TestFixtures;
 using AreArpg.UnityClient;
 using NUnit.Framework;
 using UnityEditor;
@@ -18,8 +19,8 @@ namespace AreArpg.PlayMode.Tests
         private const string Slot = "ARE_QA_HauntedMansion_v1";
         private const string Zone = "Assets/PrivateArt/Ressourcenland/Ressourcenland_Wildwood.unity";
         private const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic;
-        // A reversible sequence over the pinned 620-mm lattice, including the detours around steep terrain.
-        private const string WalkToMansion = "N161 E31 N16 E103 N38 E2 N2 E1 N63 E2 N2 E3 N1 E1 N9 E1 N1 E2 N2 E3 N5 E1 N1 E1 N7 E8 N2 E2 N68 E528 S1 E1 S7 E1 S3 E1 S1 E1 S4 E1 S1 E2 N2 E2 N5 E11 N5 E7 N5 E5 N1 E1 N2 E3 N2 E3 N1 E2 N7 E6 N1 W1 N1 W1 N1 W14 N1 W1 N1 W4 N7";
+        // A reversible sequence over the pinned 620-mm lattice to the old approach (open forecourt since #280).
+        private const string WalkToMansion = MansionRouteFixture.WalkToOldApproach;
         private static readonly string[] Keys = { Slot, Slot + "_backup" };
         private Scene _previous, _village;
         private GameObject[] _roots;
@@ -153,6 +154,29 @@ namespace AreArpg.PlayMode.Tests
                     if (i % 40 == 39) yield return null;
                 }
             }
+            yield return null;
+        }
+
+        /// <summary>The fixed legs of MansionRouteFixture through StepResourceLand: every tick moves by the rules' first step of its
+        /// direction (the Core test AuthoredPlayModeRoute replays the same legs), and the walk ends on the pinned point.</summary>
+        private IEnumerator WalkLegs(int[][] legs, long endX, long endZ, string label)
+        {
+            int ticks = 0;
+            foreach (var leg in legs)
+            {
+                long magnitude = FixedMath.IntegerSqrt((long)leg[0] * leg[0] + (long)leg[1] * leg[1]);
+                long dx = leg[0] * ArenaSimulation.PlayerSpeedMmPerTick / magnitude, dz = leg[1] * ArenaSimulation.PlayerSpeedMmPerTick / magnitude;
+                for (int i = 0; i < leg[2]; i++)
+                {
+                    long x = Land.Xmm, z = Land.Zmm;
+                    StepLand(leg[0], leg[1]);
+                    Assert.AreEqual(x + dx, Land.Xmm, label + " X");
+                    Assert.AreEqual(z + dz, Land.Zmm, label + " Z");
+                    if (++ticks % 40 == 0) yield return null;
+                }
+            }
+            Assert.AreEqual(endX, Land.Xmm, label + " end X");
+            Assert.AreEqual(endZ, Land.Zmm, label + " end Z");
             yield return null;
         }
 
@@ -387,58 +411,29 @@ namespace AreArpg.PlayMode.Tests
             finally { boards.forceRenderingOff = false; }
         }
 
-        private void CheckFirstRoomFloor(bool capture)
+        /// <summary>The hall of the new house (#280): the house's own boards lie under the candle's place at the floor's height
+        /// (65.5 m, the rules' height there), and the reshaped Wildwood ground stays below them.</summary>
+        private void CheckHallFloor(bool capture)
         {
-            var zone = SceneManager.GetSceneByPath(Zone);
-            var roots = zone.GetRootGameObjects();
-            var tile = roots.SelectMany(r => r.GetComponentsInChildren<MeshCollider>())
-                .Single(c => c.name == "Wildwood_9_11");
-            var filter = tile.GetComponent<MeshFilter>();
-            Assert.AreSame(filter.sharedMesh, tile.sharedMesh);
-            var mansion = roots.Single(r => r.name == "Bauwerke").transform.Find("HauntedMansion_Seitenpfad");
-            var floor = mansion.Find("Mansion_KorridorErstesZimmer/SM_Wood_Internal_Floor01_Zimmer01");
-            var offset = roots.Single(r => r.name == "Bauwerke").transform.position;
+            var roots = SceneManager.GetSceneByPath(Zone).GetRootGameObjects();
+            var buildings = roots.Single(r => r.name == "Bauwerke").transform;
+            var house = buildings.Find("HauntedMansion_Seitenpfad/Mansion_Hivemind");
+            Assert.IsNotNull(house, "The new house stands on the Mansion route.");
+            var offset = buildings.position;
+            var point = offset + new Vector3(MansionRouteFixture.HallXmm * .001f, 0f, MansionRouteFixture.HallZmm * .001f);
+            var boards = house.Find("Boeden").GetComponentsInChildren<MeshRenderer>(true).Where(r => r.enabled && r.gameObject.activeInHierarchy &&
+                r.bounds.min.x <= point.x && r.bounds.max.x >= point.x && r.bounds.min.z <= point.z && r.bounds.max.z >= point.z).ToArray();
+            Assert.IsNotEmpty(boards, "The hall's own boards lie under the candle's place.");
+            Assert.That(boards.Max(b => b.bounds.max.y) - offset.y, Is.EqualTo(65.5f).Within(.03f));
+            Assert.IsTrue(boards.All(b => b.sharedMaterials.All(m => m && m.shader && m.shader.isSupported && m.GetTexture("_BaseMap"))));
+            var tile = roots.SelectMany(r => r.GetComponentsInChildren<MeshCollider>()).Single(c => c.name == "Wildwood_9_11");
+            Assert.AreSame(tile.GetComponent<MeshFilter>().sharedMesh, tile.sharedMesh);
+            Assert.IsTrue(tile.sharedMesh.name.EndsWith("_Hivemind", System.StringComparison.Ordinal), "The ground under the house is reshaped.");
             Physics.SyncTransforms();
-            var point = new Vector3(offset.x + 459.873f, 85f, offset.z + 574.552f);
-            var ray = new Ray(point, Vector3.down);
-            Assert.IsFalse(tile.Raycast(ray, out _, 45f), "Wildwood terrain must not cover the room's acquired boards.");
-            Assert.IsTrue(floor.GetComponent<BoxCollider>().Raycast(ray, out var contact, 45f));
-            Assert.That(contact.point.y, Is.EqualTo(65.500f).Within(.005f));
-            var material = floor.GetComponent<MeshRenderer>().sharedMaterial;
-            Assert.IsTrue(material && material.shader && material.shader.isSupported && material.GetTexture("_BaseMap"));
-            if (!capture) return;
-
-            var camera = Field<Camera>("_camera");
-            Photograph(camera, "mansion-erstes-zimmer-spielkamera");
-            var position = camera.transform.position;
-            var rotation = camera.transform.rotation;
-            var installed = filter.sharedMesh;
-            var tileRenderer = filter.GetComponent<MeshRenderer>();
-            bool tileHidden = tileRenderer.forceRenderingOff;
-            var original = AssetDatabase.LoadAssetAtPath<Mesh>(
-                "Assets/PrivateArt/Ressourcenland/Gelaende/Wildwood_9_11.asset");
-            Assert.IsNotNull(original);
-            try
-            {
-                camera.transform.position = offset + new Vector3(458.9f, 68.1f, 573.4f);
-                camera.transform.LookAt(contact.point);
-                ProveRenderedMansionBoards(camera,floor.GetComponent<MeshRenderer>(),"mansion-erstes-zimmer");
-                // Compare both terrain revisions under identical renderer settings, then restore the normal room mask.
-                tileRenderer.forceRenderingOff = false;
-                var cleared = Photograph(camera, "mansion-erstes-zimmer-gelaendeschnitt");
-                filter.sharedMesh = original;
-                var occluded = Photograph(camera, "mansion-erstes-zimmer-vorher");
-                int changed = cleared.Zip(occluded, (a, b) =>
-                    Mathf.Abs(a.r - b.r) + Mathf.Abs(a.g - b.g) + Mathf.Abs(a.b - b.b) > 24).Count(x => x);
-                TestContext.WriteLine("First-room camera pixels changed by the terrain mesh: " + changed);
-                Assert.Greater(changed, 1024, "A loaded first-room view must show the terrain correction.");
-            }
-            finally
-            {
-                filter.sharedMesh = installed;
-                tileRenderer.forceRenderingOff = tileHidden;
-                camera.transform.SetPositionAndRotation(position, rotation);
-            }
+            var ray = new Ray(new Vector3(point.x, offset.y + 85f, point.z), Vector3.down);
+            Assert.IsTrue(tile.Raycast(ray, out var ground, 45f));
+            Assert.Less(ground.point.y - offset.y, 65.4f, "The Wildwood ground must not cover the hall's boards.");
+            if (capture) Photograph(Field<Camera>("_camera"), "mansion-halle-spielkamera");
         }
 
         private void CheckReadingPlace(bool capture)
@@ -545,7 +540,8 @@ namespace AreArpg.PlayMode.Tests
             for (int i = 0; i < chunks.Length; i++)
             {
                 Assert.AreSame(meshes[i], chunks[i].sharedMesh);
-                Assert.IsTrue(meshes[i].name.EndsWith("_MansionInterior", System.StringComparison.Ordinal));
+                // The west wing's chunk keeps its interior cut; the chunk under the new house (#280) is reshaped from it.
+                Assert.IsTrue(meshes[i].name.EndsWith(i == 0 ? "_MansionInterior" : "_Hivemind", System.StringComparison.Ordinal));
                 Assert.IsFalse(chunks[i].Raycast(ray, out var terrain, 45f) &&
                     terrain.point.y > contact.point.y + .02f, label + " original boards are exposed");
             }
@@ -585,6 +581,22 @@ namespace AreArpg.PlayMode.Tests
             }
         }
 
+        /// <summary>The new entrance (#280): the house's south door frame from the Hivemind pack is the Mansion_Eingang anchor.</summary>
+        private static void AssertHouseBrickNormals(MeshRenderer renderer)
+        {
+            var bricks = renderer.sharedMaterials.Where(m => m.name.StartsWith("M_Bricks_External_", System.StringComparison.Ordinal)).ToArray();
+            CollectionAssert.AreEquivalent(new[] { "M_Bricks_External_Wall", "M_Bricks_External_BaseWall" }, bricks.Select(m => m.name).ToArray());
+            var normal = bricks[0].GetTexture("_NormalMap");
+            Assert.IsNotNull(normal, "The pack's brick normal map must be bound.");
+            Assert.AreEqual("T_Bricks01_N", normal.name);
+            Assert.AreSame(normal, bricks[1].GetTexture("_NormalMap"));
+            Assert.IsTrue(bricks.All(m => m.GetFloat("_NormalStrength") > 0f));
+            var importer = AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(normal)) as TextureImporter;
+            Assert.IsNotNull(importer);
+            Assert.AreEqual(TextureImporterType.NormalMap, importer.textureType);
+            Assert.IsFalse(importer.sRGBTexture);
+        }
+
         private void CheckMansionView()
         {
             var zone = SceneManager.GetSceneByPath(Zone);
@@ -592,22 +604,23 @@ namespace AreArpg.PlayMode.Tests
             Assert.IsNotNull(entrance);
             var renderer = entrance.GetComponent<MeshRenderer>();
             var mesh = entrance.GetComponent<MeshFilter>().sharedMesh;
-            Assert.AreEqual("355fbb6fdae278a49ae6383f71a08b08", AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(mesh)));
-            Assert.AreEqual(1772, mesh.vertexCount);
+            Assert.AreEqual("SM_ExternalWall_Baseflor_DoorFrame01_LOD0", mesh.name);
+            Assert.AreEqual(1682, mesh.vertexCount);
             Assert.AreEqual(5, mesh.subMeshCount);
             Assert.IsTrue(mesh.HasVertexAttribute(UnityEngine.Rendering.VertexAttribute.Normal));
             Assert.IsTrue(mesh.HasVertexAttribute(UnityEngine.Rendering.VertexAttribute.Tangent));
             AssertUsableTangents(mesh);
             Assert.IsTrue(mesh.HasVertexAttribute(UnityEngine.Rendering.VertexAttribute.TexCoord0));
-            Assert.IsTrue(mesh.HasVertexAttribute(UnityEngine.Rendering.VertexAttribute.TexCoord1));
             Assert.IsTrue(renderer.enabled && renderer.bounds.size.sqrMagnitude > 1);
             Assert.AreEqual(5, renderer.sharedMaterials.Length);
             Assert.IsTrue(renderer.sharedMaterials.All(m => m && m.shader && m.shader.isSupported &&
-                m.shader.name == "Universal Render Pipeline/Lit" && m.GetTexture("_BaseMap")));
-            AssertBrickNormals(renderer);
-            var colliders = entrance.GetComponents<MeshCollider>();
-            Assert.AreEqual(9, colliders.Length);
-            Assert.IsTrue(colliders.All(c => c.enabled && c.sharedMesh && c.convex && !c.isTrigger));
+                m.shader.name.StartsWith("Shader Graphs/S_", System.StringComparison.Ordinal) && m.GetTexture("_BaseMap") && m.GetTexture("_NormalMap")));
+            AssertHouseBrickNormals(renderer);
+            Assert.IsEmpty(entrance.GetComponentsInChildren<Collider>(true), "The rules decide the walk; the entrance is a picture.");
+            var house = entrance.parent.Find("Mansion_Hivemind");
+            Assert.IsNotNull(house);
+            var frame = house.GetComponentsInChildren<Transform>(true).Single(t => t.name == "SM_ExternalWall_Baseflor_DoorFrame012");
+            Assert.IsFalse(frame.gameObject.activeSelf, "The house's own south door frame gives way to the anchor.");
             var camera = Field<Camera>("_camera");
             var hero = Field<Transform>("_hero");
             Photograph(camera, "spielkamera");
@@ -647,7 +660,7 @@ namespace AreArpg.PlayMode.Tests
                 Assert.IsTrue(slotPixels.Any(p => p > 40), "At least one material slot must affect the visible entrance.");
                 int visibleBrickPixels = 0;
                 for (int i = 0; i < original.Length; i++)
-                    if (original[i].name.StartsWith("MI_Bricks_External_", System.StringComparison.Ordinal))
+                    if (original[i].name.StartsWith("M_Bricks_External_", System.StringComparison.Ordinal))
                         visibleBrickPixels += slotPixels[i];
                 TestContext.WriteLine("Visible brick-slot pixels: " + visibleBrickPixels);
                 Assert.Greater(visibleBrickPixels, 40, "A brick material slot must be visible from the verified entrance view.");
@@ -666,9 +679,9 @@ namespace AreArpg.PlayMode.Tests
                 {
                     for (int i = 0; i < original.Length; i++)
                     {
-                        if (!original[i].name.StartsWith("MI_Bricks_External_", System.StringComparison.Ordinal)) continue;
+                        if (!original[i].name.StartsWith("M_Bricks_External_", System.StringComparison.Ordinal)) continue;
                         comparison[i] = new Material(original[i]);
-                        comparison[i].SetFloat("_BumpScale", 0f);
+                        comparison[i].SetFloat("_NormalStrength", 0f);
                     }
                     renderer.sharedMaterials = comparison;
                     var flatBrickNormals = Photograph(camera, "vorplatz-ziegelnormalen-staerke0");
@@ -701,7 +714,7 @@ namespace AreArpg.PlayMode.Tests
                     TestContext.WriteLine("Diagnostic sun brick-normal strength 1 versus 0 pixels: " +
                         originalUnderSun + " / " + after.Length);
                     for (int i = 0; i < comparison.Length; i++)
-                        if (comparison[i] != original[i]) comparison[i].SetFloat("_BumpScale", 8f);
+                        if (comparison[i] != original[i]) comparison[i].SetFloat("_NormalStrength", 8f);
                     renderer.sharedMaterials = comparison;
                     var diagnosticStrong = Photograph(camera, "vorplatz-diagnosesonne-normalen8");
                     int diagnosticShaded = 0;
@@ -795,14 +808,16 @@ namespace AreArpg.PlayMode.Tests
             }
 
             yield return WalkWildwood(false);
-            StepLand(-8553, -10000); StepLand(1701, 10000);
-            Assert.AreEqual(447723, Land.Xmm); Assert.AreEqual(549880, Land.Zmm);
+            yield return WalkLegs(MansionRouteFixture.OntoOldApproach, MansionRouteFixture.OldApproachXmm, MansionRouteFixture.OldApproachZmm, "old approach");
+            // The new house (#280): over the forecourt onto the porch, two steps west to the lantern keeper beside the south door.
+            yield return WalkLegs(MansionRouteFixture.Forecourt, MansionRouteFixture.PorchXmm, MansionRouteFixture.PorchZmm, "forecourt");
+            yield return WalkLegs(MansionRouteFixture.Keeper, MansionRouteFixture.KeeperXmm, MansionRouteFixture.KeeperZmm, "keeper");
             var keeper = Field<Transform>("_mansionLanternkeeper");
             Assert.IsTrue(keeper && keeper.gameObject.activeInHierarchy);
             var body = keeper.GetComponentInChildren<SkinnedMeshRenderer>();
             Assert.IsTrue(body && body.enabled && body.sharedMesh && body.sharedMaterial && body.sharedMaterial.shader.isSupported);
             Assert.IsEmpty(keeper.GetComponentsInChildren<Collider>(true));
-            Assert.IsTrue(Place(), "The context action lets the player receive a candle at the approach.");
+            Assert.IsTrue(Place(), "The context action lets the player receive a candle from the keeper on the porch.");
             Assert.IsFalse(Place(), "The handover can only be queued once.");
             Assert.IsFalse(game.Progression.MansionCandleReceived, "Handover waits for the fixed tick.");
             Assert.IsFalse(Gate(), "Entry cannot overtake the queued handover.");
@@ -817,12 +832,9 @@ namespace AreArpg.PlayMode.Tests
             Assert.IsTrue(Gate());
             StepLand(0, 0);
             Assert.IsTrue(Land.InMansion);
-            Assert.IsFalse(Place());
-            for (int i = 0; i < 18; i++) StepLand(10000, 10000);
-            for (int i = 0; i < 2; i++) StepLand(0, 10000);
-            for (int i = 0; i < 6; i++) StepLand(2126, 9771);
+            Assert.IsFalse(Place(), "The porch is no place for the candle.");
+            yield return WalkLegs(MansionRouteFixture.Hall, MansionRouteFixture.HallXmm, MansionRouteFixture.HallZmm, "hall");
             yield return Rest();
-            Assert.AreEqual(456393, Land.Xmm); Assert.AreEqual(562634, Land.Zmm);
             var candle = Field<Transform>("_mansionCandle");
             Assert.IsTrue(candle);
             Assert.IsFalse(candle.gameObject.activeSelf);
@@ -833,6 +845,8 @@ namespace AreArpg.PlayMode.Tests
             Assert.IsTrue(candle.gameObject.activeInHierarchy);
             Assert.IsTrue(candle.GetComponentInChildren<MeshRenderer>().sharedMaterial.GetTexture("_BaseMap"));
             Assert.IsTrue(candle.GetComponentInChildren<ParticleSystemRenderer>());
+            Assert.That(Vector2.Distance(new Vector2(candle.position.x, candle.position.z), new Vector2(Field<Transform>("_hero").position.x,
+                Field<Transform>("_hero").position.z)), Is.LessThan(1.2f), "The candle stands where the hero placed it in the hall.");
             Assert.IsFalse(Place());
             string placed = PlayerPrefs.GetString(Slot);
             Assert.IsTrue(CharacterProgression.TryLoad(placed, out var saved));
@@ -841,7 +855,7 @@ namespace AreArpg.PlayMode.Tests
             yield return ShutDown();
             Boot();
             yield return WaitForZone();
-            Assert.AreEqual(456393, Land.Xmm); Assert.AreEqual(562634, Land.Zmm);
+            Assert.AreEqual(MansionRouteFixture.HallXmm, Land.Xmm); Assert.AreEqual(MansionRouteFixture.HallZmm, Land.Zmm);
             Assert.IsTrue(Field<Transform>("_mansionCandle").gameObject.activeInHierarchy);
             Assert.AreEqual(placed, PlayerPrefs.GetString(Slot));
             Assert.IsTrue(_runtime.Simulation.Progression.MansionCandleReceived);
@@ -850,10 +864,9 @@ namespace AreArpg.PlayMode.Tests
             var travelerAction = typeof(ArenaRuntime).GetMethod("QueueMansionTraveler", Hidden);
             Assert.IsNotNull(travelerAction);
             bool SpeakOrTake() => (bool)travelerAction.Invoke(_runtime, null);
-            Assert.IsFalse(SpeakOrTake(), "The traveler cannot be reached from the vestibule.");
-            for (int i = 0; i < 20; i++) StepLand(2126, 9771);
+            Assert.IsFalse(SpeakOrTake(), "The traveler cannot be reached from the hall.");
+            yield return WalkLegs(MansionRouteFixture.Salon, MansionRouteFixture.SalonXmm, MansionRouteFixture.SalonZmm, "salon");
             yield return Rest();
-            Assert.AreEqual(459013, Land.Xmm); Assert.AreEqual(574734, Land.Zmm);
             var traveler = Field<Transform>("_mansionTraveler");
             var bowl = Field<Transform>("_mansionBowl");
             Assert.IsTrue(traveler && traveler.gameObject.activeInHierarchy && traveler.GetComponentInChildren<Animator>().avatar);
@@ -888,7 +901,7 @@ namespace AreArpg.PlayMode.Tests
             yield return ShutDown();
             Boot();
             yield return WaitForZone();
-            Assert.AreEqual(459013, Land.Xmm); Assert.AreEqual(574734, Land.Zmm);
+            Assert.AreEqual(MansionRouteFixture.SalonXmm, Land.Xmm); Assert.AreEqual(MansionRouteFixture.SalonZmm, Land.Zmm);
             Assert.AreEqual(taken, PlayerPrefs.GetString(Slot));
             Assert.IsTrue(Field<Transform>("_mansionTraveler").gameObject.activeInHierarchy);
             Assert.IsFalse(Field<Transform>("_mansionBowl").gameObject.activeSelf);
@@ -902,14 +915,9 @@ namespace AreArpg.PlayMode.Tests
             bool ShowsClue() => (bool)showClue.GetValue(_runtime);
             Assert.IsFalse(InspectBook());
 
-            for (int i = 0; i < 24; i++) StepLand(2126, 9771);
-            for (int i = 0; i < 8; i++) StepLand(9781, -2079);
-            for (int i = 0; i < 8; i++) StepLand(2126, 9771);
-            for (int i = 0; i < 26; i++) StepLand(-9781, 2079);
-            for (int i = 0; i < 3; i++) StepLand(0, 10000);
+            // Through the corridor, the kitchen, its west door and the annex into the west wing to the reading table.
+            yield return WalkLegs(MansionRouteFixture.Book, MansionRouteFixture.BookXmm, MansionRouteFixture.BookZmm, "reading table");
             yield return Rest();
-            Assert.AreEqual(452297, Land.Xmm);
-            Assert.AreEqual(598258, Land.Zmm);
             Assert.AreEqual(-1, Land.ActiveEncounterIndex, "No guard follows the reader into the west library.");
             var book = Field<Transform>("_mansionGuestBook");
             Assert.IsTrue(book && book.gameObject.activeInHierarchy);
@@ -934,8 +942,8 @@ namespace AreArpg.PlayMode.Tests
             yield return ShutDown();
             Boot();
             yield return WaitForZone();
-            Assert.AreEqual(452297, Land.Xmm);
-            Assert.AreEqual(598258, Land.Zmm);
+            Assert.AreEqual(MansionRouteFixture.BookXmm, Land.Xmm);
+            Assert.AreEqual(MansionRouteFixture.BookZmm, Land.Zmm);
             Assert.AreEqual(matched, PlayerPrefs.GetString(Slot));
             Assert.IsTrue(ShowsClue());
             Assert.IsFalse(InspectBook());
@@ -971,143 +979,88 @@ namespace AreArpg.PlayMode.Tests
             var duplicate = new ResourceLandExpedition(Resources.Load<TextAsset>("ARE/ResourceLand/Wildwood").bytes);
             Assert.IsFalse(duplicate.TryBind(game), "Only one expedition may own a running village.");
             yield return WalkWildwood(false);
-            Assert.AreEqual(448023, Land.Xmm); Assert.AreEqual(549740, Land.Zmm);
-            StepLand(-8553, -10000); StepLand(1701, 10000);
-            Assert.AreEqual(447723, Land.Xmm); Assert.AreEqual(549880, Land.Zmm); Assert.AreEqual(64211, Land.Ymm);
-            Assert.IsFalse(Land.CanStand(452968, 559225), "The Mansion building stays solid.");
+            Assert.AreEqual(MansionRouteFixture.WalkEndXmm, Land.Xmm); Assert.AreEqual(MansionRouteFixture.WalkEndZmm, Land.Zmm);
+            yield return WalkLegs(MansionRouteFixture.OntoOldApproach, MansionRouteFixture.OldApproachXmm, MansionRouteFixture.OldApproachZmm, "old approach");
+            Assert.AreEqual(64211, Land.Ymm, "The old approach is open forecourt on the Wildwood's own heights.");
+            Assert.IsFalse(Land.CanStand(482957, 565631), "The new house stays solid outside the Mansion route.");
+            Assert.IsTrue(Land.CanStand(452968, 559225), "The old house's ring is open ground since the new house (#280).");
+            // Over the blended forecourt onto the porch, then two steps west to the lantern keeper beside the south door.
+            yield return WalkLegs(MansionRouteFixture.Forecourt, MansionRouteFixture.PorchXmm, MansionRouteFixture.PorchZmm, "forecourt");
+            Assert.AreEqual(MansionLayout.FloorMm, Land.Ymm, "The porch carries the hero at the floor's height.");
+            Assert.IsTrue(Land.AtMansionApproach);
+            yield return WalkLegs(MansionRouteFixture.Keeper, MansionRouteFixture.KeeperXmm, MansionRouteFixture.KeeperZmm, "keeper");
             string walking = PlayerPrefs.GetString(Slot);
             Assert.IsTrue(CharacterProgression.TryLoad(walking, out _));
             Assert.AreNotEqual(_runtime.Simulation.Progression.SaveString(), walking, "Steps alone do not write storage.");
             yield return Rest();
-            Assert.IsTrue(Gate());
-            Assert.IsFalse(Gate());
-            for (int i = 0; i < 180 && !Token().Contains("|mansion|"); i++) yield return null;
-            Assert.That(Token(), Does.EndWith("|mansion|447723|549880"));
-            yield return null;
-            CheckMansionView();
-            for (int i = 0; i < 5; i++) StepLand(0, 10000);
+            // On the porch the facade stops the hero: two steps north toward it, the third is refused (no slide) and writes nothing.
+            StepLand(0, 10000); StepLand(0, 10000);
             yield return Rest();
-            Assert.That(Token(), Does.EndWith("|mansion|447723|552980"));
-            Assert.IsFalse(Gate(), "Inside the forecourt the gate can only be used at its physical opening.");
-            for (int i = 0; i < 3; i++) StepLand(0, 10000);
-            Assert.AreEqual(554840, Land.Zmm);
-            yield return Rest();
+            long wallX = Land.Xmm, wallZ = Land.Zmm;
             string wallPrimary = PlayerPrefs.GetString(Slot), wallBackup = PlayerPrefs.GetString(Keys[1]);
             StepLand(0, 10000);
-            Assert.AreEqual(554840, Land.Zmm, "The next full tick would cross the 6500-mm building blocker.");
+            Assert.AreEqual(wallX, Land.Xmm); Assert.AreEqual(wallZ, Land.Zmm, "The next full tick would enter the facade.");
             Assert.IsFalse(Field<bool>("_resourceUnsaved"), "A rejected movement cannot schedule a save.");
             yield return Rest();
             Assert.AreEqual(wallPrimary, PlayerPrefs.GetString(Slot));
             Assert.AreEqual(wallBackup, PlayerPrefs.GetString(Keys[1]), "A rejected movement cannot rotate the backup.");
-            for (int i = 0; i < 3; i++) StepLand(0, -10000);
-            yield return Rest();
-            for (int i = 0; i < 5; i++) StepLand(0, -10000);
-            Assert.AreEqual(447723, Land.Xmm); Assert.AreEqual(549880, Land.Zmm);
+            StepLand(0, -10000); StepLand(0, -10000);
+            Assert.AreEqual(MansionRouteFixture.KeeperXmm, Land.Xmm); Assert.AreEqual(MansionRouteFixture.KeeperZmm, Land.Zmm);
             yield return Rest();
             Assert.That(Land.UnderMansionRoof, Is.False);
-            Assert.AreSame(Field<Material>("_worldSkyMaterial"), RenderSettings.skybox, "The forecourt lies under the open sky");
+            Assert.AreSame(Field<Material>("_worldSkyMaterial"), RenderSettings.skybox, "The porch lies under the open sky");
             int exteriorHiddenOutside = SceneManager.GetActiveScene().GetRootGameObjects().Single(r => r.name == "Wildwood")
                 .GetComponentsInChildren<MeshRenderer>(true).Count(renderer => renderer.forceRenderingOff);
-            Assert.IsTrue(Land.CanStand(456393, 562634),
-                "The acquired vestibule needs one deterministic passage through the Mansion blocker.");
-            for (int i = 0; i < 18; i++) StepLand(10000, 10000);
-            for (int i = 0; i < 2; i++) StepLand(0, 10000);
-            for (int i = 0; i < 6; i++) StepLand(2126, 9771);
+            Assert.IsTrue(Gate());
+            Assert.IsFalse(Gate());
+            for (int i = 0; i < 180 && !Token().Contains("|mansion|"); i++) yield return null;
+            Assert.That(Token(), Does.EndWith("|mansion|" + MansionRouteFixture.KeeperXmm + "|" + MansionRouteFixture.KeeperZmm));
+            yield return null;
+            CheckMansionView();
+            yield return WalkLegs(MansionRouteFixture.Hall, MansionRouteFixture.HallXmm, MansionRouteFixture.HallZmm, "hall");
             yield return Rest();
-            Assert.AreEqual(456393, Land.Xmm); Assert.AreEqual(562634, Land.Zmm);
-            Assert.That(Token(), Does.EndWith("|mansion|456393|562634"));
+            Assert.That(Token(), Does.EndWith("|mansion|" + MansionRouteFixture.HallXmm + "|" + MansionRouteFixture.HallZmm));
             Assert.That(Land.UnderMansionRoof, Is.True);
-            Assert.IsNull(RenderSettings.skybox,"The actual Mansion entrance occludes the outdoor sky");
+            Assert.IsNull(RenderSettings.skybox, "The house occludes the outdoor sky");
             Assert.AreSame(Field<Light>("_sun"), RenderSettings.sun, "Rooms keep their authored light, not the moon (owner 2026-12-05)");
             Assert.IsFalse(RenderSettings.fog, "The mansion hall has no outdoor fog");
             Assert.AreEqual(CameraClearFlags.SolidColor, Camera.main.clearFlags);
-            var exterior = SceneManager.GetActiveScene().GetRootGameObjects().Single(r=>r.name=="Wildwood");
+            var exterior = SceneManager.GetActiveScene().GetRootGameObjects().Single(r => r.name == "Wildwood");
             Assert.That(exteriorHiddenOutside, Is.LessThan(exterior.GetComponentsInChildren<MeshRenderer>(true).Length));
-            Assert.IsTrue(exterior.GetComponentsInChildren<MeshRenderer>(true).All(renderer=>renderer.forceRenderingOff),
-                "Wildwood terrain and its distance geometry are suppressed behind the vestibule");
-            CheckClearedMansionFloor("Mansion_Vorhalle", "SM_Wood_Internal_Floor01", 458.637f, 563.597f, "vorhalle");
-            Assert.IsFalse(Gate(), "The vestibule is not a teleport boundary.");
-            Assert.IsTrue(Land.CanStand(459013, 574734),
-                "The acquired corridor must continue into the first walkable Mansion room.");
-            for (int i = 0; i < 20; i++) StepLand(2126, 9771);
+            Assert.IsTrue(exterior.GetComponentsInChildren<MeshRenderer>(true).All(renderer => renderer.forceRenderingOff),
+                "Wildwood terrain and its distance geometry are suppressed behind the hall");
+            CheckHallFloor(true);
+            Assert.IsFalse(Gate(), "The hall is not a teleport boundary.");
+            yield return WalkLegs(MansionRouteFixture.SideDoor, MansionRouteFixture.SideDoorXmm, MansionRouteFixture.SideDoorZmm, "side chamber door");
             yield return Rest();
-            Assert.AreEqual(459013, Land.Xmm); Assert.AreEqual(574734, Land.Zmm);
-            Assert.That(Token(), Does.EndWith("|mansion|459013|574734"));
-            CheckFirstRoomFloor(true);
-            Assert.IsFalse(Gate(), "The first room remains inside the Mansion route.");
-            Assert.IsTrue(Land.CanStand(460323, 580784),
-                "The acquired second room must continue the deterministic Mansion route.");
-            for (int i = 0; i < 10; i++) StepLand(2126, 9771);
-            Assert.AreEqual(460323, Land.Xmm); Assert.AreEqual(580784, Land.Zmm);
-            Assert.IsTrue(Land.CanStand(463959, 580016),
-                "The acquired side chamber must branch from the second room.");
-            for (int i = 0; i < 6; i++) StepLand(9781, -2079);
+            Assert.That(Token(), Does.EndWith("|mansion|" + MansionRouteFixture.SideDoorXmm + "|" + MansionRouteFixture.SideDoorZmm));
+            Assert.AreEqual(-1, Land.ActiveEncounterIndex, "The Hüter does not see the door of his chamber.");
+            Assert.IsFalse(Land.CanStand(504123 + 5200, 564199), "The side chamber's east wall stays solid.");
+            Assert.IsFalse(Gate(), "The corridor remains inside the Mansion route.");
+            yield return WalkLegs(MansionRouteFixture.Reversed(MansionRouteFixture.SideDoor), MansionRouteFixture.HallXmm, MansionRouteFixture.HallZmm, "back to the hall");
+            yield return WalkLegs(MansionRouteFixture.Salon, MansionRouteFixture.SalonXmm, MansionRouteFixture.SalonZmm, "salon");
             yield return Rest();
-            Assert.AreEqual(463959, Land.Xmm); Assert.AreEqual(580016, Land.Zmm);
-            Assert.That(Token(), Does.EndWith("|mansion|463959|580016"));
-            Assert.IsFalse(Land.CanStand(470257, 578040),
-                "The second-room side wall must remain solid outside the acquired chamber.");
-            Assert.IsFalse(Gate(), "The side chamber remains inside the Mansion route.");
-            for (int i = 0; i < 6; i++) StepLand(-9781, 2079);
-            Assert.AreEqual(460323, Land.Xmm); Assert.AreEqual(580784, Land.Zmm);
-            Assert.IsTrue(Land.CanStand(462157, 589254),
-                "The acquired dining hall must continue north from the second room.");
-            for (int i = 0; i < 14; i++) StepLand(2126, 9771);
-            Assert.AreEqual(462157, Land.Xmm); Assert.AreEqual(589254, Land.Zmm);
-            Assert.IsTrue(Land.CanStand(467005, 588230),
-                "The acquired north gallery must remain walkable inside the dining hall.");
-            for (int i = 0; i < 8; i++) StepLand(9781, -2079);
+            Assert.That(Token(), Does.EndWith("|mansion|" + MansionRouteFixture.SalonXmm + "|" + MansionRouteFixture.SalonZmm));
+            Assert.IsFalse(Gate(), "The salon remains inside the Mansion route.");
+            yield return WalkLegs(MansionRouteFixture.Book, MansionRouteFixture.BookXmm, MansionRouteFixture.BookZmm, "reading table");
             yield return Rest();
-            Assert.AreEqual(467005, Land.Xmm); Assert.AreEqual(588230, Land.Zmm);
-            Assert.That(Token(), Does.EndWith("|mansion|467005|588230"));
-            Assert.IsFalse(Land.CanStand(472459, 587078),
-                "The north-gallery outer wall must remain solid.");
-            Assert.IsFalse(Gate(), "The dining hall remains inside the Mansion route.");
-            Assert.IsTrue(Land.CanStand(468053, 593070),
-                "The purchased west-library doorway must continue north from the gallery.");
-            for (int i = 0; i < 8; i++) StepLand(2126, 9771);
-            Assert.AreEqual(468053, Land.Xmm); Assert.AreEqual(593070, Land.Zmm);
-            Assert.IsTrue(Land.CanStand(459569, 594862),
-                "The purchased reading room must branch west from the library doorway.");
-            for (int i = 0; i < 14; i++) StepLand(-9781, 2079);
-            yield return Rest();
-            Assert.AreEqual(459569, Land.Xmm); Assert.AreEqual(594862, Land.Zmm);
-            Assert.That(Token(), Does.EndWith("|mansion|459569|594862"));
-            Assert.IsFalse(Land.CanStand(450671, 596516),
-                "The reading-room outer wall must remain solid.");
+            Assert.That(Token(), Does.EndWith("|mansion|" + MansionRouteFixture.BookXmm + "|" + MansionRouteFixture.BookZmm));
+            Assert.IsFalse(Land.CanStand(450671, 596516), "The reading-room outer wall must remain solid.");
             CheckClearedMansionFloor("Mansion_WestbibliothekLesezimmer",
                 "SM_Wood_Internal_Floor01_Westbibliothek", 453.835f, 599.633f, "westbibliothek");
             CheckReadingPlace(true);
             Assert.IsFalse(Gate(), "The west library remains inside the Mansion route.");
-            Assert.IsTrue(Land.CanStand(442208, 596631),
-                "The acquired ancestor gallery and map room must continue west through the reading-room doorway.");
-            for (int i = 0; i < 3; i++) StepLand(-2126, -9771);
-            for (int i = 0; i < 28; i++) StepLand(-9781, 2079);
+            yield return WalkLegs(MansionRouteFixture.Gallery, MansionRouteFixture.GalleryXmm, MansionRouteFixture.GalleryZmm, "ancestor gallery");
             yield return Rest();
-            Assert.AreEqual(442208, Land.Xmm); Assert.AreEqual(596631, Land.Zmm);
-            Assert.That(Token(), Does.EndWith("|mansion|442208|596631"));
-            Assert.IsFalse(Land.CanStand(437040, 604525),
-                "The map-room north outer wall must remain solid.");
+            Assert.That(Token(), Does.EndWith("|mansion|" + MansionRouteFixture.GalleryXmm + "|" + MansionRouteFixture.GalleryZmm));
+            Assert.IsFalse(Land.CanStand(437040, 604525), "The map-room north outer wall must remain solid.");
             CheckClearedMansionFloor("Mansion_AhnengalerieKartenkammer",
                 "SM_Wood_Internal_Floor01_Ahnengalerie", 437.07f, 599.044f, "ahnengalerie");
             Assert.IsFalse(Gate(), "The ancestor gallery remains inside the Mansion route.");
-            Assert.IsTrue(Land.CanStand(430088, 599191),
-                "The purchased west chapel and reliquary must continue through the map-room doorway.");
-            for (int i = 0; i < 20; i++) StepLand(-9781, 2079);
+            yield return WalkLegs(MansionRouteFixture.Sacristy, MansionRouteFixture.SacristyXmm, MansionRouteFixture.SacristyZmm, "sacristy");
             yield return Rest();
-            Assert.AreEqual(430088, Land.Xmm); Assert.AreEqual(599191, Land.Zmm);
-            Assert.That(Token(), Does.EndWith("|mansion|430088|599191"));
-            Assert.IsFalse(Land.CanStand(423527, 600532),
-                "The west-chapel outer wall must remain solid.");
-            Assert.IsFalse(Gate(), "The west chapel remains inside the Mansion route.");
-            Assert.IsTrue(Land.CanStand(420168, 599191),
-                "The purchased sacristy and confessional must continue through the west-chapel doorway.");
-            for (int i = 0; i < 16; i++) StepLand(-10000, 0);
-            yield return Rest();
-            Assert.AreEqual(420168, Land.Xmm); Assert.AreEqual(599191, Land.Zmm);
-            Assert.That(Token(), Does.EndWith("|mansion|420168|599191"));
-            Assert.IsFalse(Land.CanStand(415208, 599191),
-                "The sacristy outer wall must remain solid.");
+            Assert.That(Token(), Does.EndWith("|mansion|" + MansionRouteFixture.SacristyXmm + "|" + MansionRouteFixture.SacristyZmm));
+            Assert.IsFalse(Land.CanStand(415208, 599191), "The sacristy outer wall must remain solid.");
             Assert.IsFalse(Gate(), "The sacristy remains inside the Mansion route.");
             long x = Land.Xmm, y = Land.Ymm, z = Land.Zmm;
             var hero = Field<Transform>("_hero").position;
@@ -1126,42 +1079,26 @@ namespace AreArpg.PlayMode.Tests
             Assert.That(Vector3.Distance(hero, Field<Transform>("_hero").position), Is.LessThan(.004f));
             Assert.AreEqual(1, Enumerable.Range(0, SceneManager.sceneCount).Count(i => SceneManager.GetSceneAt(i).path == Zone));
             Assert.IsFalse(Gate());
-            for (int i = 0; i < 16; i++) StepLand(10000, 0);
-            Assert.AreEqual(430088, Land.Xmm); Assert.AreEqual(599191, Land.Zmm);
-            for (int i = 0; i < 20; i++) StepLand(9781, -2079);
-            Assert.AreEqual(442208, Land.Xmm); Assert.AreEqual(596631, Land.Zmm);
-            for (int i = 0; i < 28; i++) StepLand(9781, -2079);
-            for (int i = 0; i < 3; i++) StepLand(2126, 9771);
-            Assert.AreEqual(459569, Land.Xmm); Assert.AreEqual(594862, Land.Zmm);
+            // Every leg reversed, back to the keeper on the porch.
+            yield return WalkLegs(MansionRouteFixture.Reversed(MansionRouteFixture.Sacristy), MansionRouteFixture.GalleryXmm, MansionRouteFixture.GalleryZmm, "back to the gallery");
+            yield return WalkLegs(MansionRouteFixture.Reversed(MansionRouteFixture.Gallery), MansionRouteFixture.BookXmm, MansionRouteFixture.BookZmm, "back to the reading table");
             CheckReadingPlace(false);
-            for (int i = 0; i < 14; i++) StepLand(9781, -2079);
-            Assert.AreEqual(468053, Land.Xmm); Assert.AreEqual(593070, Land.Zmm);
-            for (int i = 0; i < 8; i++) StepLand(-2126, -9771);
-            Assert.AreEqual(467005, Land.Xmm); Assert.AreEqual(588230, Land.Zmm);
-            for (int i = 0; i < 8; i++) StepLand(-9781, 2079);
-            Assert.AreEqual(462157, Land.Xmm); Assert.AreEqual(589254, Land.Zmm);
-            for (int i = 0; i < 14; i++) StepLand(-2126, -9771);
-            Assert.AreEqual(460323, Land.Xmm); Assert.AreEqual(580784, Land.Zmm);
-            for (int i = 0; i < 10; i++) StepLand(-2126, -9771);
-            Assert.AreEqual(459013, Land.Xmm); Assert.AreEqual(574734, Land.Zmm);
-            CheckFirstRoomFloor(false);
-            for (int i = 0; i < 20; i++) StepLand(-2126, -9771);
-            Assert.AreEqual(456393, Land.Xmm); Assert.AreEqual(562634, Land.Zmm);
-            for (int i = 0; i < 6; i++) StepLand(-2126, -9771);
-            for (int i = 0; i < 2; i++) StepLand(0, -10000);
-            for (int i = 0; i < 18; i++) StepLand(-10000, -10000);
-            Assert.AreEqual(447723, Land.Xmm); Assert.AreEqual(549880, Land.Zmm);
+            yield return WalkLegs(MansionRouteFixture.Reversed(MansionRouteFixture.Book), MansionRouteFixture.SalonXmm, MansionRouteFixture.SalonZmm, "back to the salon");
+            yield return WalkLegs(MansionRouteFixture.Reversed(MansionRouteFixture.Salon), MansionRouteFixture.HallXmm, MansionRouteFixture.HallZmm, "back to the hall");
+            CheckHallFloor(false);
+            yield return WalkLegs(MansionRouteFixture.Reversed(MansionRouteFixture.Hall), MansionRouteFixture.KeeperXmm, MansionRouteFixture.KeeperZmm, "back to the keeper");
             yield return Rest();
             Assert.That(Land.UnderMansionRoof, Is.False);
-            Assert.AreSame(Field<Material>("_worldSkyMaterial"), RenderSettings.skybox, "Leaving the vestibule brings the sky back");
+            Assert.AreSame(Field<Material>("_worldSkyMaterial"), RenderSettings.skybox, "Leaving the hall brings the sky back");
             Assert.AreEqual(exteriorHiddenOutside, SceneManager.GetActiveScene().GetRootGameObjects().Single(r => r.name == "Wildwood")
                 .GetComponentsInChildren<MeshRenderer>(true).Count(renderer => renderer.forceRenderingOff),
-                "The Wildwood exterior is visible again at the approach");
+                "The Wildwood exterior is visible again on the porch");
             Assert.IsTrue(Gate());
             for (int i = 0; i < 180 && !Token().Contains("|wildwood|"); i++) yield return null;
-            Assert.That(Token(), Does.EndWith("|wildwood|447723|549880"));
-            StepLand(-1701, -10000); StepLand(8553, 10000);
-            Assert.AreEqual(448023, Land.Xmm); Assert.AreEqual(549740, Land.Zmm);
+            Assert.That(Token(), Does.EndWith("|wildwood|" + MansionRouteFixture.KeeperXmm + "|" + MansionRouteFixture.KeeperZmm));
+            yield return WalkLegs(MansionRouteFixture.Reversed(MansionRouteFixture.Keeper), MansionRouteFixture.PorchXmm, MansionRouteFixture.PorchZmm, "back to the porch");
+            yield return WalkLegs(MansionRouteFixture.Reversed(MansionRouteFixture.Forecourt), MansionRouteFixture.OldApproachXmm, MansionRouteFixture.OldApproachZmm, "back over the forecourt");
+            yield return WalkLegs(MansionRouteFixture.Reversed(MansionRouteFixture.OntoOldApproach), MansionRouteFixture.WalkEndXmm, MansionRouteFixture.WalkEndZmm, "off the old approach");
             yield return WalkWildwood(true);
             Assert.IsTrue(Land.AtReturn); Assert.IsTrue(Gate()); Assert.IsFalse(Gate());
             for (int i = 0; i < 900 && Land != null; i++) yield return null;
@@ -1176,7 +1113,7 @@ namespace AreArpg.PlayMode.Tests
             Assert.IsNull(Land); Assert.AreEqual(2, _runtime.Simulation.Progression.EntryAct);
             Assert.IsFalse(_runtime.Simulation.Progression.TryGetSection("resource-land.v1", out _));
             Assert.IsFalse(SceneManager.GetSceneByPath(Zone).isLoaded);
-            TestContext.WriteLine("Mansion entrance and exit: 1196 fixed ticks to the surveyed approach, the forecourt blocker, 179 fixed ticks through every mansion room to the sacristy, fresh ArenaRuntime, all ticks reversed.");
+            TestContext.WriteLine("Mansion entrance and exit (#280): the fixed walk to the old approach, the forecourt onto the porch, every room of the new house and the west wing to the sacristy, a fresh ArenaRuntime, all legs reversed.");
         }
     }
 }

@@ -19,12 +19,16 @@ import numpy as np
 
 CELL, FLOOR_Y, LOW, HIGH, RADIUS = 0.25, -8.4, 0.40, 1.85, 0.45
 FLOOR_MM, FOUNDATION_MM = 65500, 63460       # world floor; the bottom of the brick plinth (demo ground -10.44)
-X0, X1, Z0, Z1 = -4.0, 62.0, -14.0, 46.0
+X0, X1, Z0, Z1 = -4.0, 66.0, -14.0, 46.0
 NX, NZ = int(round((X1 - X0) / CELL)), int(round((Z1 - Z0) / CELL))
 PORCH = (5.55, 50.30, 3.69, 8.65)            # the porch floor's main rectangle (x0, x1, z0, z1)
 BAND = 8.0
 HALL_SEED = (28.0, 12.0)                     # in the hall behind the south door
 WEST_DOOR_X = (3.83, 4.43)                   # the kitchen's west door frame (prefab builder)
+# The annex between the west wing's east wall (x 0) and the kitchen (x 3.83), north of the stair hall's bay (z 33.47) up to its
+# own north wall (z 39.39); the west wing's east wall is open at z 31.53-35.95 and 37.55-39.39 (its wall pieces Ost_A/B/C).
+ANNEX = (0.0, 3.83, 33.47, 39.39)
+WING_GAPS = ((31.53, 35.95), (37.55, 39.39))
 RX, RZ, COS, SIN = 452968, 559225, 9781, 2079
 
 def cell_center(ix, iz): return X0 + (ix + 0.5) * CELL, Z0 + (iz + 0.5) * CELL
@@ -147,7 +151,12 @@ def main():
     oz = zc[opening]; gap = (oz.min() - CELL / 2, oz.max() + CELL / 2)
     xc = np.array([cell_center(i, 0)[0] for i in range(NX)])
     connector = np.zeros((NZ, NX), bool)
-    connector[np.ix_((zc >= gap[0] + RADIUS) & (zc <= gap[1] - RADIUS), (xc >= -0.25) & (xc <= WEST_DOOR_X[1] + 0.5))] = True
+    ax0, ax1, az0, az1 = ANNEX
+    connector[np.ix_((zc >= az0 + RADIUS) & (zc <= az1 - RADIUS), (xc >= ax0 + RADIUS) & (xc <= ax1 - RADIUS))] = True   # the annex room
+    connector[np.ix_((zc >= gap[0] + RADIUS) & (zc <= gap[1] - RADIUS), (xc >= ax1 - RADIUS) & (xc <= WEST_DOOR_X[1] + 0.5))] = True  # kitchen door
+    for g0, g1 in WING_GAPS:                                                                                # into the west wing
+        lo, hi = max(g0, az0) + RADIUS, min(g1, az1) - RADIUS
+        if hi > lo: connector[np.ix_((zc >= lo) & (zc <= hi), (xc >= -0.25) & (xc <= ax0 + RADIUS))] = True
     reach = flood(free | connector, (int((HALL_SEED[1] - Z0) / CELL), int((HALL_SEED[0] - X0) / CELL)))
     # the porch: the union of the porch floor units (Veranda group) as built
     porch_box = np.zeros((NZ, NX), bool); vtri = np.zeros(len(tris), bool); at = 0
@@ -160,7 +169,7 @@ def main():
     # the house footprint at body height without the porch floor, holes filled; the annex box around the passage belongs to it
     ph, _ = samples(tris[keep & ~vtri]); ph, hix, hiz = cells(ph)
     geom_house = np.zeros((NZ, NX), bool); lowh = ph[:, 1] < FLOOR_Y + HIGH; geom_house[hiz[lowh], hix[lowh]] = True
-    annex = np.zeros((NZ, NX), bool); annex[np.ix_((zc >= gap[0] - 0.6) & (zc <= gap[1] + 0.6), (xc >= 0.2) & (xc <= 4.4))] = True
+    annex = np.zeros((NZ, NX), bool); annex[np.ix_((zc >= ANNEX[2] - 0.1) & (zc <= ANNEX[3] + 0.5), (xc >= ANNEX[0]) & (xc <= ANNEX[1] + 0.6))] = True
     foot = fill_holes(geom_house | annex) & ~porch_box
     solid_out = dilate(foot | lamps, rk)
     # DEM per cell (in-map), distances
@@ -184,7 +193,7 @@ def main():
         oi, oj = int((ox - X0) / CELL), int((oz - Z0) / CELL)
         outer = base[oj, oi] if 0 <= oi < NX and 0 <= oj < NZ and inmap[oj, oi] else demc[j, i]
         bandh[j, i] = int(round(FLOOR_MM + (outer - FLOOR_MM) * dd / BAND))
-    embank = inmap & ~(foot | porch_box) & ~band & (s_emb > demc + 250) & (dist_foot <= 20)
+    embank = inmap & ~(foot | porch_box) & ~band & (s_emb > demc + 50) & (dist_foot <= 20)   # raised more than 5 cm: solid
     # inside = reached cells of the house (its footprint, the door thresholds and the passage); porch = reached cells outside it
     porch = reach & ~foot & ~connector
     cls = np.full((NZ, NX), '-', '<U1')
@@ -193,7 +202,10 @@ def main():
     cls[reach & (foot | connector)] = '.'
     cls[porch & solid_out] = ':'
     cls[porch & ~solid_out] = ','
-    terrain = np.where(foot | porch_box | porch, np.minimum(demc, FOUNDATION_MM - 100), np.where(band, bandh, np.where(embank, s_emb.astype(np.int64), demc)))
+    # the picture's ground: under the house below the plinth, under the porch just below its boards (no dip before its edge), the
+    # band as the rules walk it, elsewhere the plinth's 1:1 slope where it stands above the Wildwood (at most 5 cm on open ground)
+    under = np.where(porch_box | porch, np.minimum(demc, FLOOR_MM - 50), np.minimum(demc, FOUNDATION_MM - 100))
+    terrain = np.where(foot | porch_box | porch, under, np.where(band, bandh, np.maximum(demc, np.where(dist_foot <= 20, s_emb, 0)).astype(np.int64)))
     # report
     rows = [''.join(cls[j]) for j in range(NZ)]
     print('cells', NX, NZ, 'indoor', int((cls == '.').sum()), 'porch', int(((cls == ',') | (cls == ':')).sum()), 'band', int(band.sum()), 'embankment', int(embank.sum()))

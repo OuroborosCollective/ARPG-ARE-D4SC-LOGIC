@@ -397,6 +397,7 @@ namespace AreArpg.UnityClient
                     var mansion = root.transform.Find("HauntedMansion_Seitenpfad");
                     if (mansion != null) _mansionBoards = Array.FindAll(mansion.GetComponentsInChildren<BoxCollider>(true),
                         box => box.name.StartsWith("SM_Wood_Internal_Floor", StringComparison.Ordinal));
+                    BindMansionDetail(mansion);
                 }
                 // The Wildwood shares the world's moon: its authored daylight key stays off.
                 foreach (var light in root.GetComponentsInChildren<Light>(true))
@@ -455,6 +456,7 @@ namespace AreArpg.UnityClient
                 position.y = 1.05f + VisibleMansionFloor(position.x, position.z, position.y - 1.05f);
                 _hero.position = position;
             }
+            ApplyMansionDetail();
         }
 
         private float VisibleMansionFloor(float x, float z, float terrain)
@@ -504,6 +506,46 @@ namespace AreArpg.UnityClient
             _mansionTraveler = _mansionBowl = _mansionGuestBook = null;
             _mansionCandleRequested = _mansionTravelerRequested = _mansionGuestBookRequested = false;
             _mansionBoards = Array.Empty<BoxCollider>();
+            _mansionHouse = null; _mansionInterior = _mansionExterior = Array.Empty<LODGroup>(); _mansionDetail = 0;
+        }
+
+        // The mansion's picture budget (#280 step 1, at most 350 000 triangles per frame on the tablet): with the camera more than
+        // 6 m outside the house's walls its interior (except the walked floor) shows its last LOD level; with the camera inside,
+        // the porch, the lamp posts and the roof do. Only the picture: the rules never see it.
+        private Transform _mansionHouse;
+        private LODGroup[] _mansionInterior = Array.Empty<LODGroup>(), _mansionExterior = Array.Empty<LODGroup>();
+        private int _mansionDetail;
+        private const float MansionWallMinX = .22f, MansionWallMaxX = 53.95f, MansionWallMinZ = 8.27f, MansionWallMaxZ = 42.88f;
+
+        private void BindMansionDetail(Transform mansion)
+        {
+            _mansionHouse = mansion != null ? mansion.Find("Mansion_Hivemind") : null;
+            _mansionDetail = 0;
+            _mansionInterior = _mansionExterior = Array.Empty<LODGroup>();
+            if (_mansionHouse == null) return;
+            var inside = new System.Collections.Generic.List<LODGroup>();
+            var outside = new System.Collections.Generic.List<LODGroup>();
+            foreach (Transform group in _mansionHouse)
+                foreach (var lod in group.GetComponentsInChildren<LODGroup>(true))
+                {
+                    if (group.name == "Veranda" || group.name == "Umfeld" || group.name == "Dach") outside.Add(lod);
+                    else if (group.name == "EG_Innen" || group.name == "EG_Moebel" || group.name == "OG" || (group.name == "Boeden" &&
+                        _mansionHouse.InverseTransformPoint(lod.transform.TransformPoint(lod.localReferencePoint)).y > -6f)) inside.Add(lod);
+                }
+            _mansionInterior = inside.ToArray();
+            _mansionExterior = outside.ToArray();
+        }
+
+        private void ApplyMansionDetail()
+        {
+            if (_mansionHouse == null || _camera == null) return;
+            Vector3 eye = _mansionHouse.InverseTransformPoint(_camera.transform.position);
+            float ox = Mathf.Max(MansionWallMinX - eye.x, 0f, eye.x - MansionWallMaxX), oz = Mathf.Max(MansionWallMinZ - eye.z, 0f, eye.z - MansionWallMaxZ);
+            int detail = ox == 0f && oz == 0f ? 2 : ox * ox + oz * oz > 36f ? 1 : 0;
+            if (detail == _mansionDetail) return;
+            foreach (var lod in _mansionInterior) if (lod != null) lod.ForceLOD(detail == 1 ? lod.lodCount - 1 : -1);
+            foreach (var lod in _mansionExterior) if (lod != null) lod.ForceLOD(detail == 2 ? lod.lodCount - 1 : -1);
+            _mansionDetail = detail;
         }
 
         private IEnumerator ReturnFromResourceLand()
