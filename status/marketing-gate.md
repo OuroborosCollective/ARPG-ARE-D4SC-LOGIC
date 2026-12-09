@@ -1,6 +1,6 @@
 # Marketing-Gate — arelogic.space
 
-**BLOCK** · geprüft am 2026-12-09T21:45:19+00:00 · Quelle der Aussagen: eingebaute Grundliste
+**BLOCK** · geprüft am 2026-12-09T21:49:11+00:00 · Quelle der Aussagen: eingebaute Grundliste
 
 Regel: eine positive Produktaussage darf nur live stehen, wenn ihr Feature `released` oder `player_confirmed` erreicht hat. Ehrliche Vorbehalte müssen stehen bleiben, solange die Stufe fehlt.
 
