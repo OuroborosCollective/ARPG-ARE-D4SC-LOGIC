@@ -45,6 +45,7 @@ internal static class ResourceLandVestibuleTests
             AuthoredOldSaveInHouse(require);
             AuthoredSkyOrbit(require);
             AuthoredPlayModeRoute(require);
+            LeaveOnlyFromThePorch(require);
         }
         else Console.WriteLine("RESOURCE_LAND_LAYOUT absent (owner-provisioned, gitignored); authored mansion route (candle, traveler, guest book) skipped");
         PassageWalk(require);
@@ -52,7 +53,6 @@ internal static class ResourceLandVestibuleTests
         WildwoodWingWalls(require);
         MansionLayoutContract(require);
         OldHouseFightSettles(require);
-        LeaveOnlyFromThePorch(require);
         AnnexDoorKeepsTheKitchenWall(require);
     }
 
@@ -548,7 +548,7 @@ internal static class ResourceLandVestibuleTests
 
     /// <summary>Full-speed ticks of the legs; every tick must be the rules' first step (the exact delta of TryMove's direction),
     /// and the walk must end on the pinned point.</summary>
-    /// <summary>Authored: the approach circle reaches through the south door into the hall. Switching routes is only allowed
+    /// <summary>Authored (needs the private Wildwood.bytes): the approach circle reaches through the south door into the hall. Switching routes is only allowed
     /// where the hero may stand on the route he switches to, so "Zurück nach Wildwood" never strands him inside the house.</summary>
     private static void LeaveOnlyFromThePorch(Action<bool, string> require)
     {
