@@ -12,7 +12,12 @@ namespace AreArpg.UnityClient
         private AtmosphereLibrary _library;
         private readonly List<AudioSource> _sources = new List<AudioSource>();
         private readonly float[] _effectGains = new float[EffectVoices];
-        private AudioSource _musicA, _musicB, _ambience, _water, _voice;
+        private AudioSource _musicA, _musicB, _ambience, _water, _voice, _character;
+        /// <summary>Recorded sentences of a figure's open page (Serach), spoken one after another on their own source.</summary>
+        private readonly Queue<AudioClip> _characterLines = new Queue<AudioClip>();
+        private float _characterPause;
+        /// <summary>Silence between two recorded sentences of one page, in seconds.</summary>
+        public const float SentencePause = .3f;
         private readonly AudioSource[] _effects = new AudioSource[EffectVoices];
         private readonly Dictionary<string, AudioClip> _clips = new Dictionary<string, AudioClip>();
         private readonly Queue<KeyValuePair<int, SpeechLine>> _speech = new Queue<KeyValuePair<int, SpeechLine>>();
@@ -39,6 +44,10 @@ namespace AreArpg.UnityClient
         public string LastEffectKey { get; private set; } = "";
         public int FootstepCount { get; private set; }
         public int SpeechCount { get; private set; }
+        /// <summary>Recorded sentences started on the figure voice, and the one now speaking (empty when silent).</summary>
+        public int CharacterLinesStarted { get; private set; }
+        public string CharacterClip { get { return _character != null && _character.clip != null ? _character.clip.name : ""; } }
+        public bool CharacterSpeaking { get { return _character != null && (_character.clip != null || _characterLines.Count > 0); } }
         public bool HasMedia { get { return _library != null; } }
 
         public void Initialize(Transform hero)
@@ -50,6 +59,7 @@ namespace AreArpg.UnityClient
             _ambience = Source("Region ambience", true, 0); _water = Source("Mill water", true, 1);
             _water.transform.position = new Vector3(7, 1, 7);
             _voice = Source("NPC speech", false, 0); _voice.priority = 32;
+            _character = Source("Figure speech", false, 0); _character.priority = 32;
             for (int i = 0; i < _effects.Length; i++) _effects[i] = Source("World effect " + i, false, .65f);
             MusicVolume = ReadVolume("music", .35f); VoiceVolume = ReadVolume("voice", .9f); EffectsVolume = ReadVolume("effects", .65f);
             Muted = PlayerPrefs.GetInt(PreferencePrefix + "mute", 0) != 0;
@@ -104,7 +114,7 @@ namespace AreArpg.UnityClient
 
         public void EnterRegion(int act)
         {
-            _act = act; _walked = 0; _lastStepTick = 0; CancelSpeech();
+            _act = act; _walked = 0; _lastStepTick = 0; CancelSpeech(); StopCharacter();
             foreach (var source in _effects) source.Stop();
             // Exactly two music sources crossfade; rapid travel reuses the same bounded pair.
             var old = _musicA; _musicA = _musicB; _musicB = old; _fade = 0;
@@ -143,9 +153,33 @@ namespace AreArpg.UnityClient
         public void CancelSpeech()
         { _speech.Clear(); _voice.Stop(); _subtitleLeft = 0; Subtitle = ""; _speaker = -1; _currentLine = SpeechLine.None; }
 
+        /// <summary>Speak these recorded sentences in order, replacing whatever the figure was saying; none means silence.</summary>
+        public void SpeakCharacter(IList<AudioClip> clips)
+        {
+            StopCharacter();
+            if (clips == null || _character == null) return;
+            foreach (var clip in clips) if (clip != null) _characterLines.Enqueue(clip);
+            NextCharacterLine();
+        }
+
+        public void StopCharacter()
+        {
+            _characterLines.Clear(); _characterPause = 0;
+            if (_character != null) { _character.Stop(); _character.clip = null; }
+        }
+
+        private void NextCharacterLine()
+        {
+            if (_suspended || _character == null) return;
+            if (_characterLines.Count == 0) { _character.clip = null; return; }
+            _character.clip = _characterLines.Dequeue();
+            _character.volume = VoiceVolume; _character.mute = Muted;
+            _character.Play(); CharacterLinesStarted++;
+        }
+
         public void ObserveTick(ArenaSimulation game, long oldX, long oldZ, int oldHealth)
         {
-            if (game.GameOver) { CancelSpeech(); return; }
+            if (game.GameOver) { CancelSpeech(); StopCharacter(); return; }
             if (_speaker >= 0 && _speaker < 3)
             {
                 var npc = game.Npcs.Find(n => n.Id == _speaker);
@@ -213,13 +247,21 @@ namespace AreArpg.UnityClient
         {
             if (_musicA == null || _suspended) return;
             _fade = Mathf.Min(1, _fade + Time.unscaledDeltaTime / 1.5f);
-            float duck = _subtitleLeft > 0 ? .3f : 1f;
+            float duck = _subtitleLeft > 0 || CharacterSpeaking ? .3f : 1f;
             _musicA.volume = MusicVolume * duck * _fade; _musicB.volume = MusicVolume * duck * (1 - _fade);
             if (_fade >= 1 && _musicB.isPlaying) _musicB.Stop();
             _voice.volume = VoiceVolume; _ambience.volume = EffectsVolume * .27f; _water.volume = EffectsVolume * .3f;
             for (int i = 0; i < _effects.Length; i++) _effects[i].volume = EffectsVolume * _effectGains[i];
             foreach (var source in _sources) source.mute = Muted;
             if (_subtitleLeft > 0) { _subtitleLeft -= Time.unscaledDeltaTime; if (_subtitleLeft <= 0) NextSpeech(); }
+            if (_character.clip != null && !_character.isPlaying)
+            {
+                // A sentence ended: a short breath, then the next one of the page.
+                _characterPause += Time.unscaledDeltaTime;
+                if (_characterLines.Count == 0) _character.clip = null;
+                else if (_characterPause >= SentencePause) { _characterPause = 0; NextCharacterLine(); }
+            }
+            _character.volume = VoiceVolume;
             if (_hero != null) { _ash.transform.position = _hero.position + Vector3.up * AshEmitterHeight; _dust.transform.position = _hero.position + Vector3.down * _mistDrop; }
         }
 

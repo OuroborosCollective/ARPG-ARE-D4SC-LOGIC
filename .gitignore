@@ -120,3 +120,6 @@ Tools/Director/KnowledgeGraph/obj/
 /Assets/_Recovery.meta
 /DataStore/
 /.utmp/
+# Recorded character voices (owner TTS deliveries) are private game content
+/Assets/Resources/ARE/Voice/
+/Assets/Resources/ARE/Voice.meta
