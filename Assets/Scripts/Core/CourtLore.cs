@@ -234,7 +234,8 @@ namespace AreArpg.Core
             forge.Archive.Perceive("resident.serach", meeting.Id, KnowledgeOrigin.Self, forge.ProcessedTicks, null);
             return true;
         }
-        public bool CanSpeakToSerach => InCourt && !GameOver && Near(CourtLore.SerachXmm, CourtLore.SerachZmm, NpcInteractionRadiusMm);
+        public bool CanSpeakToSerach => InCourt && !GameOver && Progression.SerachPerson.CanSpeak &&
+            Near(CourtLore.SerachXmm, CourtLore.SerachZmm, NpcInteractionRadiusMm);
 
         public bool CanOpenChildChapel => InCourt && !GameOver && Progression.SerachQuestStatus == "active" &&
             !Progression.ChildChapelOpen && Near(ChildChapel.DoorXmm, ChildChapel.DoorZmm, ChildChapel.InteractionRadiusMm);

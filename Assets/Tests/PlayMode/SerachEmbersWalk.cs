@@ -159,7 +159,7 @@ namespace AreArpg.PlayMode.Tests
                 Assert.AreEqual(3, Game.Progression.SerachEmbersReturned);
                 Assert.AreEqual(1, Game.Progression.Social.Forge.Archive.Events.Count(e => e.Context == "serach.quest.completed.neutral"));
 
-                // The completed quest survives a second reload; nothing glows and Serach greets as before.
+                // The completed quest survives a second reload; nothing glows and Serach opens with his return reply.
                 Assert.IsTrue(SceneManager.SetActiveScene(_previous));
                 yield return SceneManager.UnloadSceneAsync(_scene);
                 yield return SceneManager.LoadSceneAsync("AshenEntry", LoadSceneMode.Additive);
@@ -173,7 +173,7 @@ namespace AreArpg.PlayMode.Tests
                 AssertOnlyMarker(-1);
                 Assert.IsTrue(WalkCourt(1000, 55500, 500, 720));
                 TapSerachPlace("Serach", 0);
-                Assert.AreEqual(CourtLore.SerachGreeting, SerachDialogueLine());
+                StringAssert.StartsWith("Etwas, das bereits wach war.", SerachDialogueLine());
                 SelectSerachAnswer("Verlassen");
             }
             finally { Time.timeScale = 1f; }

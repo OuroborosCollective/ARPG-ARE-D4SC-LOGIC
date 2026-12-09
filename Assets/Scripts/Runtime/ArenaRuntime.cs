@@ -1640,6 +1640,7 @@ namespace AreArpg.UnityClient
             RefreshWorldTargets(CurrentHudLayout());
             UpdateWorldCamera();
             UpdateSerachBark();
+            UpdateSerachPresence();
             UpdateHud();
             UpdateMenu();
         }

@@ -164,13 +164,14 @@ namespace AreArpg.Core
         public int SerachEmbersReturned => TryGetSerachProgress(out var p) && p.Completed ? p.EmbersTaken : 0;
         /// <summary>The completion variant stored at the return; None before.</summary>
         public SerachQuestEnding SerachEnding => TryGetSerachProgress(out var p) ? p.Ending : SerachQuestEnding.None;
-        /// <summary>Serach's dialogue state (template chapter 16); post_revelation belongs to a later part.</summary>
+        /// <summary>Serach's dialogue state (template chapter 16); after the return he has nothing left to ask for.</summary>
         public string SerachDialogueState
         {
             get
             {
                 string status = SerachQuestStatus;
-                return status == "active" || status == "completed" ? AuthoredSerachBinding.LanternQuest : AuthoredSerachBinding.FirstMeeting;
+                return status == "completed" ? AuthoredSerachBinding.PostRevelation :
+                    status == "active" ? AuthoredSerachBinding.LanternQuest : AuthoredSerachBinding.FirstMeeting;
             }
         }
 

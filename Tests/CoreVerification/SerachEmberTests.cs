@@ -97,7 +97,7 @@ internal static class SerachEmberTests
     /// otherwise every report waits for the return. With <paramref name="reloadEveryStep"/> the world is rebuilt from the
     /// save after every step and the walk goes on from the crypt portal. Returns the final save.
     /// </summary>
-    private static string Playthrough(Action<bool, string> check, string accepted, string name, SerachEmberChoice[] choices,
+    internal static string Playthrough(Action<bool, string> check, string accepted, string name, SerachEmberChoice[] choices,
         bool reportOnTheWay, bool reloadEveryStep)
     {
         string label = "serach-ember-" + name + "-";
@@ -174,7 +174,7 @@ internal static class SerachEmberTests
         int spoken = states.Count(s => s == SerachEmberState.Spoken), carried = states.Count(s => s != SerachEmberState.Extinguished);
         check(w.Progression.SerachQuestStatus == "completed" && w.Progression.SerachEnding == ending &&
             w.Progression.SerachNamesPreserved == spoken && w.Progression.SerachEmbersReturned == carried &&
-            w.Progression.SerachQuestObjective == -1 && w.Progression.SerachDialogueState == "lantern_quest" &&
+            w.Progression.SerachQuestObjective == -1 && w.Progression.SerachDialogueState == AuthoredSerachBinding.PostRevelation &&
             w.Progression.ChildChapelOpen, label + "counters-kept-apart-and-variant-stored");
         Step("return", Token(states, heard, ending));
         string done = w.Progression.SaveString(), doneQuest = QuestState(w.Progression);
