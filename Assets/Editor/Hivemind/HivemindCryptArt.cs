@@ -32,7 +32,6 @@ namespace AreArpg.EditorTools
         /// <summary>Private folder for converted materials, baked colour maps and combined meshes. Never committed.</summary>
         public const string WorkFolder = "Assets/PrivateArt/HIVEMIND/CryptBuild";
         const string KitPrefabs = KitRoot + "/Art/Prefabs/";
-        const string VeilMaterial = DarkFantasyCryptArt.WorkFolder + "/Materials/PortalVeil.mat";
         /// <summary>Scale of the kit's architecture: its 8 m modules close one 4 m tile of the crypt.</summary>
         public const float Architecture = .5f;
         const float Tile = CryptDungeonDressing.TileMetres;
@@ -90,7 +89,18 @@ namespace AreArpg.EditorTools
         /// <summary>True when this game visual was built from the kit in this workspace; older builders then leave it alone.</summary>
         public static bool Owns(string key)
         {
-            return Installed && Keys().Contains(key) && File.Exists(MeshPath(key));
+            return Installed && Keys().Contains(key) && File.Exists(MeshPath(key)) &&
+                   Publishes(key, AssetDatabase.LoadAssetAtPath<GameObject>(DarkFantasyCryptArt.Visuals + key + ".prefab"));
+        }
+
+        /// <summary>
+        /// Whether a game visual shows the kit's own combined mesh for this key. A prefab save that failed after the mesh
+        /// was written leaves the old visual in place, and that visual stays the older builders' to restore.
+        /// </summary>
+        internal static bool Publishes(string key, GameObject prefab)
+        {
+            MeshFilter filter = prefab != null ? prefab.GetComponentInChildren<MeshFilter>(true) : null;
+            return filter != null && filter.sharedMesh != null && AssetDatabase.GetAssetPath(filter.sharedMesh) == MeshPath(key);
         }
 
         public static string[] Keys() { return Pieces().Select(p => p.Key).ToArray(); }
@@ -204,6 +214,13 @@ namespace AreArpg.EditorTools
             EnsureFolder(WorkFolder + "/Materials"); EnsureFolder(WorkFolder + "/Meshes"); EnsureFolder(WorkFolder + "/Textures");
             Converted.Clear();
             var report = new StringBuilder();
+            // The crypt counts props from 0 to the first missing key; the kit has no DungeonProp2 (the older set's stone
+            // with a book), so without it the kit's props 3 to 8 would never be placed.
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(DarkFantasyCryptArt.Visuals + "DungeonProp2.prefab") == null)
+            {
+                report.AppendLine("WARNING\tDungeonProp2 missing: build the dark fantasy crypt set, or the kit's props 3-8 stay unplaced");
+                Debug.LogWarning("ARE_HIVEMIND_CRYPT: DungeonProp2 (dark fantasy set) is missing; the crypt places props only up to the first gap");
+            }
             // Parts are taken apart in a scene of their own: the open scenes of the editor are never touched.
             Scene stage = EditorSceneManager.NewPreviewScene();
             try
@@ -237,14 +254,20 @@ namespace AreArpg.EditorTools
                 string note = "";
                 if (piece.Veil != Vector2.zero)
                 {
-                    var veil = AssetDatabase.LoadAssetAtPath<Material>(VeilMaterial);
+                    // The veil is the dark fantasy pack's teleport cloud. Prepared here, it no longer depends on that set's
+                    // portal being built first (which the set skips once this kit owns the portal).
+                    Material veil = null;
+                    if (DarkFantasyCryptArt.Installed)
+                    {
+                        EnsureFolder(DarkFantasyCryptArt.WorkFolder + "/Materials");
+                        veil = DarkFantasyCryptArt.PortalVeil();
+                    }
                     if (veil != null)
                         Add(byMaterial, order, veil, new CombineInstance { mesh = Quad(piece.Veil), transform = Matrix4x4.Translate(new Vector3(0f, piece.Veil.y * .5f, 0f)) });
                     else
                     {
-                        // The veil's material comes from the dark fantasy set: build that set once, then this visual again.
-                        note = "\tveil missing: " + VeilMaterial;
-                        Debug.LogWarning("ARE_HIVEMIND_CRYPT: " + piece.Key + " built without its veil; build the dark fantasy crypt set, then this visual again");
+                        note = "\tveil missing: the dark fantasy pack is not installed";
+                        Debug.LogWarning("ARE_HIVEMIND_CRYPT: " + piece.Key + " built without its veil: the dark fantasy pack (teleport cloud) is not installed");
                     }
                 }
                 markers.AddRange(piece.Markers);

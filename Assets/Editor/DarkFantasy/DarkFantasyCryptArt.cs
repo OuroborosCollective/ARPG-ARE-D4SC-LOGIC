@@ -352,8 +352,11 @@ namespace AreArpg.EditorTools
             EditorUtility.SetDirty(target);
         }
 
-        /// <summary>The glowing veil inside a passage frame: the pack's teleport cloud, added to the picture.</summary>
-        static Material PortalVeil()
+        /// <summary>
+        /// The glowing veil inside a passage frame: the pack's teleport cloud, added to the picture. Also used by the
+        /// Hivemind kit's passage frame.
+        /// </summary>
+        internal static Material PortalVeil()
         {
             Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
             if (shader == null) throw new InvalidOperationException("URP/Unlit fehlt.");

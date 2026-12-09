@@ -168,6 +168,40 @@ namespace AreArpg.EditMode.Tests
         }
 
         [Test]
+        public void TheKitOwnsAVisualOnlyOnceItsPrefabShowsTheKitMesh()
+        {
+            // A failed prefab save after the mesh was written must not hand the key to the kit: the older builders would
+            // then skip it and never restore it.
+            MethodInfo publishes = Kit().GetMethod("Publishes", Any);
+            Assert.IsNotNull(publishes, "Publishes(string, GameObject)");
+            Func<string, GameObject, bool> p = (key, prefab) => (bool)publishes.Invoke(null, new object[] { key, prefab });
+            Assert.IsFalse(p("DungeonWall", null), "No prefab, no claim");
+            var host = new GameObject("PublishedProbe");
+            var stray = new Mesh { name = "DungeonWall" };
+            try
+            {
+                Assert.IsFalse(p("DungeonWall", host), "A prefab without a mesh is not the kit's");
+                host.AddComponent<MeshFilter>().sharedMesh = stray;
+                Assert.IsFalse(p("DungeonWall", host), "A prefab showing another mesh is not the kit's, whatever its name");
+                var kitMesh = AssetDatabase.LoadAssetAtPath<Mesh>(Work + "Meshes/DungeonWall.asset");
+                if (kitMesh == null) Assert.Ignore(NotBuilt);
+                host.GetComponent<MeshFilter>().sharedMesh = kitMesh;
+                Assert.IsTrue(p("DungeonWall", host), "The prefab showing the kit's own mesh is the kit's");
+            }
+            finally { UnityEngine.Object.DestroyImmediate(host); UnityEngine.Object.DestroyImmediate(stray); }
+        }
+
+        [Test]
+        public void TheKitsPropsAreAllPlacedBecauseTheBookPropExists()
+        {
+            List<string> built = Built();
+            // The crypt counts props from 0 to the first missing key: without the older set's DungeonProp2 the kit's
+            // props 3 to 8 would never be placed.
+            if (built.Any(k => k.StartsWith("DungeonProp", StringComparison.Ordinal) && k != "DungeonProp0" && k != "DungeonProp1"))
+                Assert.IsTrue(PassiveArtVisuals.Has("DungeonProp2"), "DungeonProp2 (older set) must exist next to the kit's props");
+        }
+
+        [Test]
         public void TheDarkFantasySetLeavesTheKitsVisualsAlone()
         {
             Type older = Find("DarkFantasyCryptArt");
@@ -264,10 +298,14 @@ namespace AreArpg.EditMode.Tests
             }
             if (built.Contains("DungeonPortal"))
             {
+                bool olderSet = (bool)Find("DarkFantasyCryptArt").GetProperty("Installed", Any).GetValue(null);
                 var veil = AssetDatabase.LoadAssetAtPath<Material>("Assets/PrivateArt/DarkFantasy/Materials/PortalVeil.mat");
-                if (veil != null)
+                if (olderSet)
+                {
+                    Assert.IsNotNull(veil, "With the dark fantasy pack installed the kit prepares the veil itself");
                     CollectionAssert.Contains(Resources.Load<GameObject>("ARE/Visuals/DungeonPortal").GetComponentInChildren<MeshRenderer>().sharedMaterials, veil,
                         "The passage frame carries the glowing veil whenever it can be built");
+                }
                 Bounds portal = MeshOf("DungeonPortal").bounds;
                 Assert.LessOrEqual(portal.size.x, 3.6f, "The passage frame fits the middle lane");
                 Assert.LessOrEqual(portal.size.z, 1.3f, "and stands in front of the end wall");
@@ -315,6 +353,11 @@ namespace AreArpg.EditMode.Tests
             bool baked = renderer.sharedMaterials.Any(m => m != null && m.GetTexture("_BaseMap") != null &&
                 AssetDatabase.GetAssetPath(m.GetTexture("_BaseMap")).StartsWith(Work + "Textures/", StringComparison.Ordinal));
             Assert.IsTrue(baked, "The kit's crevice shading lives in its ORM map, which URP/Lit does not read: it is baked into a private colour copy");
+            // The crypt tints exactly these materials by name for its depths.
+            Assert.IsTrue(renderer.sharedMaterials.Any(m => m != null && m.name == CryptDungeonDressing.KitWallStone), "The wall stone carries the name the crypt tints");
+            if (Built().Contains("DungeonFloor"))
+                Assert.IsTrue(Resources.Load<GameObject>("ARE/Visuals/DungeonFloor").GetComponentInChildren<MeshRenderer>().sharedMaterials
+                    .Any(m => m != null && m.name == CryptDungeonDressing.KitFloorStone), "The floor stone carries the name the crypt tints");
             foreach (Material material in renderer.sharedMaterials)
             {
                 Assert.LessOrEqual(material.GetFloat("_Smoothness"), .3f, material.name + ": crypt stone stays matt");

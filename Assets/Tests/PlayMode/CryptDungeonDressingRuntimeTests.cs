@@ -29,11 +29,17 @@ namespace AreArpg.PlayMode.Tests
         /// </summary>
         private static void AssertDepthStone(Transform module, string stoneName, string key, int depth)
         {
+            // Which set dressed the floor is read from the visual itself: only the kit's visual carries its stone.
+            Material kit = Resources.Load<GameObject>("ARE/Visuals/" + key).GetComponentInChildren<MeshRenderer>().sharedMaterials
+                .FirstOrDefault(m => m != null && m.name == stoneName);
+            if (kit == null) return; // the older set keeps its masonry swap
             MeshRenderer renderer = module.GetComponentInChildren<MeshRenderer>();
-            Material stone = renderer == null ? null : renderer.sharedMaterials.FirstOrDefault(m => m != null && m.name.StartsWith(stoneName, System.StringComparison.Ordinal));
-            if (stone == null) return;
+            Assert.IsNotNull(renderer, module.name + " shows the kit's visual");
+            Material stone = renderer.sharedMaterials.FirstOrDefault(m => m != null && m.name.StartsWith(stoneName, System.StringComparison.Ordinal));
+            Assert.IsNotNull(stone, module.name + ": the kit's stone is where the crypt expects it");
+            if (CryptDungeonDressing.KitStoneTint(depth) != Color.white)
+                Assert.AreNotSame(kit, stone, module.name + ": crypt depth " + depth + " shows its own stone, not the kit's");
             Assert.IsFalse(renderer.HasPropertyBlock(), module.name + ": the depth's stone is a material of its own, no property block");
-            Material kit = Resources.Load<GameObject>("ARE/Visuals/" + key).GetComponentInChildren<MeshRenderer>().sharedMaterials.First(m => m != null && m.name == stoneName);
             Color expected = kit.color * CryptDungeonDressing.KitStoneTint(depth);
             Assert.Less(((Vector4)(stone.color - expected)).magnitude, .01f, module.name + ": stone tinted for crypt depth " + depth);
         }
