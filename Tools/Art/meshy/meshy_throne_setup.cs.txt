@@ -1,0 +1,163 @@
+// Builds the throne of the king of Immergrün from the owner's Meshy model (9 December 2026) and seats the king on it.
+// Run after meshy_throne_import.cs.txt and meshy_import.cs.txt:
+//   unity command --project-path <editor> script eval --timeout 600 --code "$(grep -v '^//' meshy_throne_setup.cs.txt)"
+// Writes Assets/Resources/ARE/Visuals/ImmergruenThrone.prefab (throne, seat marker "Seat", facing +Z, standing on y = 0) and
+// ImmergruenKingEnthroned.prefab ("Throne" + "King" with the looping seated idle). Private art, never committed.
+// The model's front, its seat and the king's seated hip height are measured, so a re-exported model needs no numbers here.
+var dir = "Assets/PrivateArt/Props/Meshy/Koenigsthron/"; var name = "Koenigsthron"; var visuals = "Assets/Resources/ARE/Visuals/";
+var kingDir = "Assets/PrivateArt/Characters/Meshy/Iron_Crown_Monarch/"; var kingName = "Iron_Crown_Monarch";
+var report = new System.Text.StringBuilder();
+
+// 1. The mesh carries its own coarser levels (Mesh LOD): 100,000 triangles only up close.
+var importer = (UnityEditor.ModelImporter)UnityEditor.AssetImporter.GetAtPath(dir + name + ".fbx");
+if (!importer.generateMeshLods) { importer.generateMeshLods = true; importer.SaveAndReimport(); }
+
+System.Func<string, string, UnityEngine.Material> lit = (folder, model) =>
+{
+    // The material asset keeps its identity across rebuilds, so prefabs that use it keep their reference.
+    string path = folder + model + "_URP.mat";
+    var material = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.Material>(path);
+    if (material == null)
+    {
+        UnityEditor.AssetDatabase.CreateAsset(new UnityEngine.Material(UnityEngine.Shader.Find("Universal Render Pipeline/Lit")) { name = model + "_URP" }, path);
+        material = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.Material>(path);
+    }
+    material.shader = UnityEngine.Shader.Find("Universal Render Pipeline/Lit");
+    material.SetTexture("_BaseMap", UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.Texture2D>(folder + model + "_Albedo.png"));
+    material.SetTexture("_BumpMap", UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.Texture2D>(folder + model + "_Normal.png")); material.EnableKeyword("_NORMALMAP");
+    material.SetTexture("_MetallicGlossMap", UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.Texture2D>(folder + model + "_MetallicSmoothness.png")); material.EnableKeyword("_METALLICSPECGLOSSMAP");
+    material.SetFloat("_Smoothness", 1f); material.SetFloat("_SmoothnessTextureChannel", 0f); material.SetFloat("_Metallic", 1f);
+    UnityEditor.EditorUtility.SetDirty(material);
+    // Written to disk before any prefab uses it: a prefab saved against an unwritten material imports with an empty slot.
+    UnityEditor.AssetDatabase.SaveAssetIfDirty(material);
+    return material;
+};
+
+var scene = UnityEditor.SceneManagement.EditorSceneManager.NewPreviewScene();
+var physics = UnityEngine.PhysicsSceneExtensions.GetPhysicsScene(scene);
+try
+{
+    // 2. Measure the model: its back (the side whose upper part is closest to the bounds) and its seat (the flat top in the middle).
+    var source = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>(dir + name + ".fbx");
+    var root = new UnityEngine.GameObject("ImmergruenThrone");
+    UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(root, scene);
+    var model = UnityEngine.Object.Instantiate(source, root.transform); model.name = "Model";
+    var filter = model.GetComponentInChildren<UnityEngine.MeshFilter>();
+    var renderer = filter.GetComponent<UnityEngine.MeshRenderer>();
+    renderer.sharedMaterial = lit(dir, name);
+    var collider = filter.gameObject.AddComponent<UnityEngine.MeshCollider>(); collider.sharedMesh = filter.sharedMesh;
+    UnityEngine.Physics.SyncTransforms();
+    var b = renderer.bounds;
+    float high = b.min.y + b.size.y * .75f; float nearest = float.MaxValue; var back = UnityEngine.Vector3.back;
+    foreach (var side in new[] { UnityEngine.Vector3.forward, UnityEngine.Vector3.back, UnityEngine.Vector3.left, UnityEngine.Vector3.right })
+    {
+        // Three rays across the side at three quarters of the height: only the backrest reaches up there.
+        var across = UnityEngine.Vector3.Cross(side, UnityEngine.Vector3.up);
+        float width = UnityEngine.Mathf.Abs(UnityEngine.Vector3.Dot(across, b.extents)), depth = UnityEngine.Mathf.Abs(UnityEngine.Vector3.Dot(side, b.extents));
+        float sum = 0;
+        foreach (float t in new[] { -.3f, 0f, .3f })
+        {
+            var from = new UnityEngine.Vector3(b.center.x, high, b.center.z) + side * (depth + 1f) + across * (width * t);
+            sum += physics.Raycast(from, -side, out var hit, depth * 2 + 2f) ? hit.distance - 1f : depth * 2;
+        }
+        if (sum < nearest) { nearest = sum; back = side; }
+    }
+    // Turn the model so that its back looks to -Z, then stand it on the floor with the pivot under its middle.
+    model.transform.rotation = UnityEngine.Quaternion.FromToRotation(back, UnityEngine.Vector3.back) * model.transform.rotation;
+    UnityEngine.Physics.SyncTransforms(); b = renderer.bounds;
+    model.transform.position += new UnityEngine.Vector3(-b.center.x, -b.min.y, -b.center.z);
+    UnityEngine.Physics.SyncTransforms(); b = renderer.bounds;
+    // Seat: downward rays over the middle third; the most frequent flat height between 0.3 m and 45 % of the throne's height.
+    var levels = new System.Collections.Generic.Dictionary<int, System.Collections.Generic.List<UnityEngine.Vector3>>();
+    for (float x = -b.extents.x / 3; x <= b.extents.x / 3; x += .03f)
+        for (float z = b.min.z; z <= b.max.z; z += .03f)
+        {
+            float from = b.max.y + 1f;
+            for (int guard = 0; guard < 12; guard++)
+            {
+                if (!physics.Raycast(new UnityEngine.Vector3(x, from, z), UnityEngine.Vector3.down, out var hit, from + 1f)) break;
+                if (hit.normal.y > .9f && hit.point.y > .3f && hit.point.y < b.size.y * .45f)
+                {
+                    int bin = UnityEngine.Mathf.RoundToInt(hit.point.y / .03f);
+                    if (!levels.TryGetValue(bin, out var list)) levels[bin] = list = new System.Collections.Generic.List<UnityEngine.Vector3>();
+                    list.Add(hit.point);
+                }
+                from = hit.point.y - .02f;
+            }
+        }
+    System.Collections.Generic.List<UnityEngine.Vector3> seatPoints = null;
+    foreach (var pair in levels) if (seatPoints == null || pair.Value.Count > seatPoints.Count) seatPoints = pair.Value;
+    if (seatPoints == null) return "No seat found on the throne model.";
+    var seatCentre = UnityEngine.Vector3.zero; foreach (var p in seatPoints) seatCentre += p; seatCentre /= seatPoints.Count;
+    float seatFront = float.MinValue, seatBack = float.MaxValue; foreach (var p in seatPoints) { seatFront = UnityEngine.Mathf.Max(seatFront, p.z); seatBack = UnityEngine.Mathf.Min(seatBack, p.z); }
+    UnityEngine.Object.DestroyImmediate(collider);
+
+    // 3. The king's seated pose, read through the Animator as the game plays it (sampling the clip would move his root).
+    var kingSource = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>(kingDir + kingName + ".fbx");
+    UnityEngine.AnimationClip sit = null;
+    foreach (var o in UnityEditor.AssetDatabase.LoadAllAssetsAtPath(kingDir + kingName + ".fbx")) if (o is UnityEngine.AnimationClip c && c.name == "Chair_Sit_Idle_M") sit = c;
+    if (kingSource == null || sit == null) return "The king or his seated idle is missing.";
+    var controllerPath = visuals + "ImmergruenKingEnthroned.controller";
+    var controller = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEditor.Animations.AnimatorController>(controllerPath);
+    if (controller == null)
+    {
+        controller = UnityEditor.Animations.AnimatorController.CreateAnimatorControllerAtPath(controllerPath);
+        var state = controller.layers[0].stateMachine.AddState("Seated"); controller.layers[0].stateMachine.defaultState = state;
+    }
+    controller.layers[0].stateMachine.defaultState.motion = sit;
+    UnityEditor.EditorUtility.SetDirty(controller);
+    var king = UnityEngine.Object.Instantiate(kingSource); king.name = "King";
+    UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(king, scene);
+    king.transform.SetPositionAndRotation(UnityEngine.Vector3.zero, UnityEngine.Quaternion.identity);
+    var kingMaterial = lit(kingDir, kingName);
+    foreach (var skinned in king.GetComponentsInChildren<UnityEngine.SkinnedMeshRenderer>(true)) { skinned.sharedMaterial = kingMaterial; skinned.updateWhenOffscreen = false; }
+    var animator = king.GetComponent<UnityEngine.Animator>(); animator.applyRootMotion = false;
+    animator.runtimeAnimatorController = controller; animator.cullingMode = UnityEngine.AnimatorCullingMode.AlwaysAnimate;
+    animator.Rebind(); animator.Play("Seated", 0, 0f); animator.Update(0f);
+    System.Func<UnityEngine.HumanBodyBones, UnityEngine.Vector3> bone = id => animator.GetBoneTransform(id).position;
+    // He faces where his thighs point: turn him so that this is +Z, then read the pose again.
+    var thighs = (bone(UnityEngine.HumanBodyBones.LeftLowerLeg) + bone(UnityEngine.HumanBodyBones.RightLowerLeg)) * .5f - bone(UnityEngine.HumanBodyBones.Hips); thighs.y = 0;
+    float turn = -UnityEngine.Vector3.SignedAngle(UnityEngine.Vector3.forward, thighs, UnityEngine.Vector3.up);
+    king.transform.rotation = UnityEngine.Quaternion.Euler(0, turn, 0);
+    animator.Update(0f);
+    var hips = bone(UnityEngine.HumanBodyBones.Hips);
+    var knee = bone(UnityEngine.HumanBodyBones.LeftLowerLeg);
+    var foot = (bone(UnityEngine.HumanBodyBones.LeftFoot) + bone(UnityEngine.HumanBodyBones.RightFoot)) * .5f;
+    float pelvis = .12f;                      // the hip joint sits this far above the surface he sits on
+    float chairHeight = hips.y - pelvis;      // the chair height his pose was made for
+
+    // 4. Size: the throne is scaled so that its seat has the height the king's pose needs (his feet reach the floor), within 2.4 .. 3.6 m overall.
+    float scale = UnityEngine.Mathf.Clamp(chairHeight / seatCentre.y, 2.4f / b.size.y, 3.6f / b.size.y);
+    model.transform.localScale *= scale; model.transform.position *= scale;
+    b = renderer.bounds;
+    model.transform.position += new UnityEngine.Vector3(-b.center.x, -b.min.y, -b.center.z); b = renderer.bounds;
+    seatCentre *= scale; seatFront *= scale; seatBack *= scale;
+    var seat = new UnityEngine.GameObject("Seat"); seat.transform.SetParent(root.transform, false);
+    // He sits a little behind the seat's middle, leaning towards the backrest.
+    seat.transform.localPosition = new UnityEngine.Vector3(0f, seatCentre.y, UnityEngine.Mathf.Lerp(seatBack, seatFront, .45f));
+    UnityEditor.PrefabUtility.SaveAsPrefabAsset(root, visuals + "ImmergruenThrone.prefab", out bool throneSaved);
+    UnityEngine.Object.DestroyImmediate(root);
+
+    // 5. The king on the throne: his hips rest on the seat marker.
+    var top = new UnityEngine.GameObject("ImmergruenKingEnthroned");
+    UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(top, scene);
+    var throne = (UnityEngine.GameObject)UnityEditor.PrefabUtility.InstantiatePrefab(UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>(visuals + "ImmergruenThrone.prefab"), top.transform);
+    throne.name = "Throne";
+    var seatWorld = throne.transform.Find("Seat").position;
+    king.transform.SetParent(top.transform, true);
+    king.transform.position = new UnityEngine.Vector3(seatWorld.x - hips.x, seatWorld.y + pelvis - hips.y, seatWorld.z - hips.z);
+    animator.cullingMode = UnityEngine.AnimatorCullingMode.CullUpdateTransforms;
+    UnityEditor.PrefabUtility.SaveAsPrefabAsset(top, visuals + "ImmergruenKingEnthroned.prefab", out bool kingSaved);
+    UnityEngine.Object.DestroyImmediate(top);
+    UnityEditor.AssetDatabase.SaveAssets();
+    foreach (string built in new[] { "ImmergruenThrone.prefab", "ImmergruenKingEnthroned.prefab" }) UnityEditor.AssetDatabase.ImportAsset(visuals + built, UnityEditor.ImportAssetOptions.ForceUpdate);
+    var mesh = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>(dir + name + ".fbx").GetComponentInChildren<UnityEngine.MeshFilter>().sharedMesh;
+    var inv = System.Globalization.CultureInfo.InvariantCulture;
+    report.Append("throne saved " + throneSaved + ", king saved " + kingSaved + "; back was " + back + "; scale " + scale.ToString("0.000", inv) +
+        "; size " + b.size.ToString("0.00") + "; seat height " + seatCentre.y.ToString("0.00", inv) + " depth " + seatBack.ToString("0.00", inv) + ".." + seatFront.ToString("0.00", inv) +
+        " samples " + seatPoints.Count + "; king turn " + turn.ToString("0", inv) + " hips " + hips.ToString("0.00") + " knee " + knee.ToString("0.00") + " foot " + foot.ToString("0.00") + " chair height " + chairHeight.ToString("0.00", inv) +
+        "; mesh lods " + mesh.lodCount + " tris " + string.Join("/", System.Linq.Enumerable.Range(0, mesh.lodCount).Select(i => (mesh.GetLod(0, i).indexCount / 3).ToString())) +
+        "; sit loops " + sit.isLooping);
+    return report.ToString();
+}
+finally { UnityEditor.SceneManagement.EditorSceneManager.ClosePreviewScene(scene); }
