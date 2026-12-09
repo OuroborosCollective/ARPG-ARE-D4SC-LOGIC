@@ -75,6 +75,7 @@ internal static class Program
             KilnYardTests.Run(Require);
             SerachLoreTests.Run(Require);
             SerachPersonTests.Run(Require);
+            SerachFlameTests.Run(Require);
             TestSelectedWorldPickup();
             AschbeterTests.Run(Require);
             OssuaryWalkTests.Run(Require);
