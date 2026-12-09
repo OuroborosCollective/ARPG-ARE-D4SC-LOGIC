@@ -1,23 +1,23 @@
 # Status-Ledger — ARPG-ARE-D4SC-LOGIC
 
-Erzeugt aus echten Artefakten am 2026-12-09T21:49:08+00:00. Jede Stufe braucht einen Beleg; abgeleitet wird nur, was sich belegen lässt.
+Erzeugt aus echten Artefakten am 2026-12-09T21:53:36+00:00. Jede Stufe braucht einen Beleg; abgeleitet wird nur, was sich belegen lässt.
 
 ## Kopf
 
-- Commit: `27df29f` (2026-12-09T19:09:34Z)
+- Commit: `5754271` (2026-12-09T21:49:21Z)
 - CI auf diesem Commit: **success**
 - Stufe dieses Commits: **tested**
 - Unity-Editor belegt: nein · echte Hardware belegt: nein
 
 ## Marketing-Gate
 
-**BLOCK** — geprüft gegen https://arelogic.space am 2026-12-09T21:49:11+00:00.
+**BLOCK** — geprüft gegen https://arelogic.space am 2026-12-09T21:53:38+00:00.
 
 Offene Verstöße:
 
 - `explore` — Aussage ohne Freigabe: Status tested < released
 
-## Features (96)
+## Features (94)
 
 | Feature | Stufe | Beleg |
 |---|---|---|
@@ -82,4 +82,4 @@ Offene Verstöße:
 | #230 Textur-Audit: jede sichtbare Fläche gegen ihre Stufe prüfen  | tested | commit:4484380, ci:success |
 | #229 Textur-Audit: jede sichtbare Fläche gegen ihre Stufe prüfen  | tested | commit:3d3fc58, ci:success |
 
-_Nachweise gescannt: die 20 jüngsten Nachweis-Ordner. Releases/Tags: 0. Spielerbestätigungen: 0._
+_Nachweise gescannt: die 6 jüngsten Nachweis-Ordner. Releases/Tags: 0. Spielerbestätigungen: 0._
