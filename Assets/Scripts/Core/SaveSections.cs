@@ -15,6 +15,8 @@ namespace AreArpg.Core
     public sealed partial class CharacterProgression
     {
         private const string SectionContainerVersion = "1";
+        /// <summary>Revision 2 binds every AC22 section, not only the systems that previously had a hand-written hash.</summary>
+        internal const ulong WorldHashSectionRevision = 2UL;
         /// <summary>One upper bound for the whole serialized container, used by both the writer and the loader.</summary>
         internal const int MaxSaveLength = 64 * 1024 * 1024;
         private static readonly UTF8Encoding StrictUtf8 = new UTF8Encoding(false, true);
@@ -38,6 +40,73 @@ namespace AreArpg.Core
         }
 
         public bool TryGetSection(string name, out string value) { return _sections.TryGetValue(name, out value); }
+
+        /// <summary>
+        /// Canonical hash of the complete section set. Sections are enumerated by their ordinal name order; each
+        /// name and value is length-prefixed and hashed as UTF-8. The revision is part of the hash, so a future
+        /// change of this contract cannot silently reuse an old section digest. A world without sections keeps the
+        /// historical golden hash because the simulation only mixes this value when <see cref="HasSections"/> is true.
+        /// </summary>
+        internal ulong WorldHashSections()
+        {
+            SyncAllSections();
+            if (_sections.Count == 0) return 0UL;
+            ulong hash = 14695981039346656037UL;
+            MixSectionNumber(ref hash, WorldHashSectionRevision);
+            MixSectionNumber(ref hash, (ulong)_sections.Count);
+            foreach (var pair in _sections)
+            {
+                MixSectionText(ref hash, pair.Key);
+                MixSectionText(ref hash, pair.Value);
+            }
+            return hash;
+        }
+
+        /// <summary>Materialize every canonical section exactly as the writer does, without serializing the save.</summary>
+        private void SyncAllSections()
+        {
+            SyncRegionSection();
+            SyncContentSection();
+            SyncCraftSection();
+            SyncCompanionRecoverySection();
+            SyncVillageSection();
+            SyncHousesSection();
+            SyncEconomySection();
+            SyncArmorSection();
+            SyncCombatSection();
+            SyncHealingSection();
+            SyncSuppliesSection();
+            SyncResourceLandSection();
+            SyncJewelrySection();
+            SyncCourtVisit();
+            SyncFjordSection();
+        }
+
+        private static void MixSectionText(ref ulong hash, string text)
+        {
+            byte[] bytes = Encoding.UTF8.GetBytes(text);
+            MixSectionNumber(ref hash, (ulong)bytes.Length);
+            unchecked
+            {
+                foreach (byte value in bytes)
+                {
+                    hash ^= value;
+                    hash *= 1099511628211UL;
+                }
+            }
+        }
+
+        private static void MixSectionNumber(ref ulong hash, ulong number)
+        {
+            unchecked
+            {
+                for (int i = 0; i < 8; i++)
+                {
+                    hash ^= (byte)(number >> (i * 8));
+                    hash *= 1099511628211UL;
+                }
+            }
+        }
 
         private static bool IsValidSectionName(string name)
         {

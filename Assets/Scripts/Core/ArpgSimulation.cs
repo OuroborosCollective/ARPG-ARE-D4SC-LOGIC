@@ -1277,6 +1277,14 @@ namespace AreArpg.Core
             Mix(ref h, (ulong)_directionXbp); Mix(ref h, (ulong)_directionZbp);
             Mix(ref h, (ulong)PlayerHealth); Mix(ref h, (ulong)Resource);
             Mix(ref h, Progression.StableHash); Mix(ref h, (ulong)Kills);
+            // Revision 2: every AC22 section joins in ordinal name order. Worlds without a section keep the
+            // historical golden hash, so legacy replay contracts stay intact.
+            ulong sectionHash = Progression.WorldHashSections();
+            if (Progression.HasSections)
+            {
+                Mix(ref h, 0x574F524C444832UL); // "WORLDH2"
+                Mix(ref h, sectionHash);
+            }
             if (Progression.CourtVisitHash is ulong courtVisit) Mix(ref h, courtVisit);
             if (Progression.SerachQuestHash is ulong serachQuest) Mix(ref h, serachQuest);
             // The person and flame sections join only when they exist, so old saves keep their exact hash (#183).
