@@ -27,6 +27,27 @@ namespace AreArpg.UnityClient
         /// <summary>Candle flames drawn per floor (a room's lantern always burns); fewer with reduced effects.</summary>
         public const int FlameBudget = 120, ReducedFlameBudget = 24;
         public const int West = 0, East = 1, South = 2, North = 3;
+        /// <summary>
+        /// Wall and floor stone of the Hivemind dungeon kit (names of its converted materials). These take the colour
+        /// of the crypt depth; trim, pillars and props keep the kit's own colours.
+        /// </summary>
+        public const string KitWallStone = "M_StoneWall_01", KitFloorStone = "M_TrimFloor";
+
+        /// <summary>
+        /// Crypt material by depth for the Hivemind kit: where the older set swaps in moss, limestone and slate maps,
+        /// the kit keeps its carved maps and its stone is tinted instead. Depth 0 (caves, fixed crypt) keeps the kit's
+        /// colour. A tint only darkens.
+        /// </summary>
+        public static Color KitStoneTint(int depth)
+        {
+            switch (depth)
+            {
+                case 1: return new Color(.80f, .88f, .76f, 1f); // mossy
+                case 2: return new Color(1f, .94f, .84f, 1f);   // warm limestone
+                case 3: return new Color(.70f, .77f, .90f, 1f); // cold slate
+                default: return Color.white;
+            }
+        }
 
         /// <summary>Unit step from a wall into the tile it encloses.</summary>
         public static Vector3 Inward(int side)

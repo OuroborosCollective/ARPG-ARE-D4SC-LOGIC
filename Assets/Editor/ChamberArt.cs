@@ -9,8 +9,9 @@ using Object = UnityEngine.Object;
 /// Private art for the two chambers of newly laid runs (owner decision 2026-12-07): the refuge in the side chamber of the
 /// journey cave and the burial vault of the mill crypt. Menu ARE ARPG/Art/Chambers/Build Chamber Visuals, or -executeMethod
 /// ChamberArt.Build. Purchased packs come first (owner, 2026-12-07); a private Aschenwacht original only where no purchased
-/// model fits (the chest tomb: no sarcophagus of a purchased pack is installed). The vault's niches, ossuary pillar and
-/// candles come from the dark fantasy pack through DarkFantasyCryptArt. Writes only the gitignored
+/// model fits (the chest tomb: no sarcophagus of a purchased pack is installed). The vault's niches and candles come from
+/// the Hivemind dungeon kit through HivemindCryptArt when it is installed, otherwise and for the ossuary pillar from the
+/// dark fantasy pack through DarkFantasyCryptArt. Writes only the gitignored
 /// Assets/Resources/ARE/Visuals prefabs; every result keeps only meshes and renderers (no collider, light, particle or script).
 /// Each visual stands with its bottom centre on its origin and its long side along local X, facing +Z.
 /// </summary>
@@ -77,7 +78,10 @@ public static class ChamberArt
             }
             finally { Object.DestroyImmediate(root); }
         }
-        // The vault's niche wall, ossuary pillar and candles belong to the dark fantasy set.
+        // The vault's niche wall and candles come from the Hivemind kit when it is installed; the ossuary pillar (and,
+        // without the kit, niche and candles) from the dark fantasy set, which keeps whatever the kit has built.
+        if (AreArpg.EditorTools.HivemindCryptArt.Installed)
+            AreArpg.EditorTools.HivemindCryptArt.Build(new[] { "VaultNiche", "VaultCandles" });
         if (AreArpg.EditorTools.DarkFantasyCryptArt.Installed)
             AreArpg.EditorTools.DarkFantasyCryptArt.Build(new[] { "VaultNiche", "VaultOssuary", "VaultCandles" });
         AssetDatabase.SaveAssets();

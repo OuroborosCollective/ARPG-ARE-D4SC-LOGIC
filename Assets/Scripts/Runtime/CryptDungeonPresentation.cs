@@ -127,7 +127,7 @@ namespace AreArpg.UnityClient
         /// break the wall line. The previous art has arbitrary pivots and is centred by its bounds as before.
         /// Returns the bound module, or null when the blockout stands in.
         /// </summary>
-        private Transform DungeonModule(string label,string key,Vector3 at,float yaw,bool floor,bool authored,Texture2D masonry=null)
+        private Transform DungeonModule(string label,string key,Vector3 at,float yaw,bool floor,bool authored,Texture2D masonry=null,int cryptDepth=0)
         {
             var holder=new GameObject(label).transform;
             if(PassiveArtVisuals.TryBind(holder,key))
@@ -140,7 +140,7 @@ namespace AreArpg.UnityClient
                     art.localPosition-=new Vector3(bounds.center.x,bounds.min.y,bounds.center.z);
                     holder.position=at+Vector3.down*(floor?bounds.size.y:0);
                 }
-                ApplyCryptMasonry(holder, masonry, floor);
+                ApplyCryptMasonry(holder, masonry, floor, cryptDepth);
                 holder.rotation=Quaternion.Euler(0,yaw,0);
                 _chapterScenery.Add(holder);
                 return holder;
@@ -150,7 +150,7 @@ namespace AreArpg.UnityClient
             if(authored && !floor && !key.StartsWith("DungeonWall",System.StringComparison.Ordinal)) return null;
             var shape=ChapterShape(PrimitiveType.Cube,label,at+Vector3.up*(floor?-.08f:1.5f),
                 floor?new Vector3(4,.16f,4):new Vector3(4,3,.3f),new Color(.27f,.29f,.31f),floor?"AshStoneFloor":"AshStoneWall");
-            ApplyCryptMasonry(shape, masonry, floor);
+            ApplyCryptMasonry(shape, masonry, floor, cryptDepth);
             shape.rotation=Quaternion.Euler(0,yaw,0);
             return null;
         }
@@ -179,7 +179,7 @@ namespace AreArpg.UnityClient
                 int kind=chamber==null?ChamberNone:chamber(x,z);
                 if(kind==ChamberOwn) continue;
                 var tile=new Vector3(centre(x),0,centre(z));
-                DungeonModule(prefix+"Floor_"+x+"_"+z,"DungeonFloor",tile,0,true,dressed,floorTexture);
+                DungeonModule(prefix+"Floor_"+x+"_"+z,"DungeonFloor",tile,0,true,dressed,floorTexture,cryptDepth);
                 for(int side=CryptDungeonDressing.West;side<=CryptDungeonDressing.North;side++)
                 {
                     Vector3 inward=CryptDungeonDressing.Inward(side);
@@ -189,12 +189,12 @@ namespace AreArpg.UnityClient
                     if(kind==ChamberVault)
                     {
                         var niche=DungeonModule(prefix+"Vault_Niche_"+"WESN"[side]+"_"+x+"_"+z,VaultWallKey(x,z,side,seed,dressed),
-                            tile-inward*half,dressed?CryptDungeonDressing.WallYaw(side):side<CryptDungeonDressing.South?90:0,false,dressed,wallTexture);
+                            tile-inward*half,dressed?CryptDungeonDressing.WallYaw(side):side<CryptDungeonDressing.South?90:0,false,dressed,wallTexture,cryptDepth);
                         if(dressed) DungeonFlames(niche);
                         continue;
                     }
                     var wall=DungeonModule(prefix+"Wall_"+"WESN"[side]+"_"+x+"_"+z,variant==0?"DungeonWall":"DungeonWall"+(char)('A'+variant),
-                        tile-inward*half,dressed?CryptDungeonDressing.WallYaw(side):side<CryptDungeonDressing.South?90:0,false,dressed,wallTexture);
+                        tile-inward*half,dressed?CryptDungeonDressing.WallYaw(side):side<CryptDungeonDressing.South?90:0,false,dressed,wallTexture,cryptDepth);
                     if(!dressed) continue;
                     if(variant!=0) { DungeonFlames(wall); continue; }
                     if(quiet || (reserved!=null && reserved.Contains(DungeonTileKey(x,z)))) continue;
@@ -212,10 +212,17 @@ namespace AreArpg.UnityClient
                     DungeonModule(prefix+"Corner_"+x+"_"+z,"DungeonCorner",new Vector3(centre(x)-half,0,centre(z)-half),0,false,true);
         }
 
-        private static void ApplyCryptMasonry(Transform module, Texture2D texture, bool floor)
+        /// <summary>
+        /// Crypt material by depth: the older set's metric stone takes the depth's masonry map, the Hivemind kit's wall
+        /// and floor stone the depth's tint (<see cref="CryptDungeonDressing.KitStoneTint"/>).
+        /// </summary>
+        private static void ApplyCryptMasonry(Transform module, Texture2D texture, bool floor, int cryptDepth)
         {
-            if (texture == null) return;
+            Color tint = CryptDungeonDressing.KitStoneTint(cryptDepth);
+            bool tinted = tint != Color.white;
+            if (texture == null && !tinted) return;
             string surface = floor ? "Floor_Metric" : "Wall_Basic_Metric";
+            string kitStone = floor ? CryptDungeonDressing.KitFloorStone : CryptDungeonDressing.KitWallStone;
             var block = new MaterialPropertyBlock();
             foreach (var renderer in module.GetComponentsInChildren<MeshRenderer>())
             {
@@ -223,9 +230,13 @@ namespace AreArpg.UnityClient
                 for (int i = 0; i < slots.Length; i++)
                 {
                     var material = slots[i];
-                    if (material == null || material.name != surface || !material.HasProperty("_BaseMap")) continue;
+                    if (material == null) continue;
+                    bool map = texture != null && material.name == surface && material.HasProperty("_BaseMap");
+                    bool stone = tinted && material.name == kitStone && material.HasProperty("_BaseColor");
+                    if (!map && !stone) continue;
                     renderer.GetPropertyBlock(block, i);
-                    block.SetTexture("_BaseMap", texture);
+                    if (map) block.SetTexture("_BaseMap", texture);
+                    if (stone) block.SetColor("_BaseColor", material.GetColor("_BaseColor") * tint);
                     renderer.SetPropertyBlock(block, i);
                 }
             }

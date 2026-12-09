@@ -54,11 +54,12 @@ namespace AreArpg.EditorTools
 
         /// <summary>
         /// True when this game visual was built from the pack in this workspace. Older art builders then leave the
-        /// key alone, so a rebuilt crypt is never replaced by the previous look.
+        /// key alone, so a rebuilt crypt is never replaced by the previous look. A visual built from the newer
+        /// Hivemind kit (<see cref="HivemindCryptArt"/>) belongs to that kit, even where this set still has its mesh.
         /// </summary>
         public static bool Owns(string key)
         {
-            return Installed && Keys().Contains(key) && File.Exists(MeshPath(key));
+            return Installed && Keys().Contains(key) && File.Exists(MeshPath(key)) && !HivemindCryptArt.Owns(key);
         }
 
         public static string[] Keys() { return Pieces().Select(p => p.Key).ToArray(); }
@@ -166,7 +167,12 @@ namespace AreArpg.EditorTools
             try
             {
                 foreach (Piece piece in Pieces())
-                    if (only == null || only.Contains(piece.Key)) report.AppendLine(BuildPiece(piece));
+                {
+                    if (only != null && !only.Contains(piece.Key)) continue;
+                    // Rebuilding this set never replaces a visual of the newer Hivemind kit.
+                    if (HivemindCryptArt.Owns(piece.Key)) { report.AppendLine(piece.Key + "\tkept: built from the Hivemind kit"); continue; }
+                    report.AppendLine(BuildPiece(piece));
+                }
             }
             finally
             {

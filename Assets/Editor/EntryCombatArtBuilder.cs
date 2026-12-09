@@ -51,9 +51,10 @@ namespace AreArpg.EditorTools
             material.SetFloat("_Smoothness", .15f);
             EditorUtility.SetDirty(material);
             string[] keys = { "Floor", "Wall", "Pillar", "Arch" };
-            // Visuals of the reworked crypt set are built by DarkFantasyCryptArt; this builder keeps them.
+            // Visuals of the reworked crypt sets are built by DarkFantasyCryptArt and HivemindCryptArt; this builder keeps them.
             for (int i = 0; i < keys.Length; i++)
-                if (!DarkFantasyCryptArt.Owns("Dungeon" + keys[i])) MeshPrefab(paths[i], "Dungeon" + keys[i], material);
+                if (!DarkFantasyCryptArt.Owns("Dungeon" + keys[i]) && !HivemindCryptArt.Owns("Dungeon" + keys[i]))
+                    MeshPrefab(paths[i], "Dungeon" + keys[i], material);
             BuildController(input);
             BuildWeapon(input);
             BuildHero(input);

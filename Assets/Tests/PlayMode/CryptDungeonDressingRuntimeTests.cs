@@ -10,6 +10,13 @@ namespace AreArpg.PlayMode.Tests
 {
     public sealed partial class EntryJourneyRuntimeTests
     {
+        /// <summary>
+        /// Triangles of one dressed crypt floor, all rooms together. The Hivemind kit dresses the first floor of this
+        /// fixture with 331,659 (2026-12-09: 103 walls, 56 corner pillars, 11 props, burial vault); the budget leaves
+        /// 1.5 times that for larger floors and catches a scanned prop taken at full detail.
+        /// </summary>
+        private const long CryptFloorTriangleBudget = 500000;
+
         private static Transform[] DungeonModules()
         {
             return Object.FindObjectsByType<Transform>(FindObjectsSortMode.None)
@@ -56,6 +63,10 @@ namespace AreArpg.PlayMode.Tests
                 if (wall)
                 {
                     walls++;
+                    // Crypt material by depth: the kit's wall stone takes the colour of the floor it stands on.
+                    MeshRenderer stone = module.GetComponentInChildren<MeshRenderer>();
+                    if (stone != null && stone.sharedMaterials.Any(m => m != null && m.name == "M_StoneWall_01"))
+                        Assert.IsTrue(stone.HasPropertyBlock(), name + ": the kit's stone is tinted for its crypt depth");
                     Assert.AreEqual(0f, Mathf.DeltaAngle(CryptDungeonDressing.WallYaw(side), module.eulerAngles.y), .01f, name + " must face its room");
                     Assert.Less((module.position - CryptDungeonDressing.WallCentre(x, z, side)).magnitude, .001f, name + " stands on the tile border");
                     MeshFilter mesh = module.GetComponentInChildren<MeshFilter>();
@@ -75,6 +86,12 @@ namespace AreArpg.PlayMode.Tests
                 }
             }
             Assert.Greater(walls, 40); Assert.Greater(corners, 4); Assert.Greater(props, 0); Assert.Greater(relief, 0);
+            // The whole floor is drawn at once (no rooms are hidden), so its dressing has one tablet budget.
+            long triangles = modules.SelectMany(m => m.GetComponentsInChildren<MeshFilter>(true))
+                .Where(f => f.sharedMesh != null && f.GetComponent<MeshRenderer>() != null && f.GetComponent<MeshRenderer>().enabled)
+                .Sum(f => { long n = 0; for (int s = 0; s < f.sharedMesh.subMeshCount; s++) n += f.sharedMesh.GetIndexCount(s) / 3; return n; });
+            Debug.Log("ARE_CRYPT_FLOOR_TRIANGLES " + triangles + " walls=" + walls + " corners=" + corners + " props=" + props);
+            Assert.LessOrEqual(triangles, CryptFloorTriangleBudget, "A dressed crypt floor stays within its tablet budget");
             Light[] lights = Object.FindObjectsByType<Light>(FindObjectsSortMode.None)
                 .Where(l => l.name.StartsWith("Dungeon_Room_Light_", System.StringComparison.Ordinal)).ToArray();
             Assert.AreEqual(map.RoomCount, lights.Length, "One budgeted light per room");
