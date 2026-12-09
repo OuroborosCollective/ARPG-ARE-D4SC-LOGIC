@@ -1,16 +1,16 @@
 {
-  "generated_at": "2026-12-09T21:49:08+00:00",
+  "generated_at": "2026-12-09T21:53:36+00:00",
   "branch": "main",
   "head": {
-    "sha": "27df29f",
-    "date": "2026-12-09T19:09:34Z",
+    "sha": "5754271",
+    "date": "2026-12-09T21:49:21Z",
     "ci": "success",
     "runs": [
       {
         "name": "Core deterministic verification",
         "status": "completed",
         "conclusion": "success",
-        "url": "https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/48382521469"
+        "url": "https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/48413432188"
       }
     ],
     "rung": "tested",
@@ -1713,28 +1713,6 @@
       "commits": 1
     },
     {
-      "feature": "#205",
-      "number": 205,
-      "title": "",
-      "issue_state": null,
-      "rung": "tested",
-      "stale": false,
-      "proof": [
-        {
-          "kind": "commit",
-          "sha": "0cda241",
-          "date": "2026-12-01T16:42:21Z",
-          "message": "feat(director): verified causal inspection for Ashen Crypt (#111) (#205)"
-        },
-        {
-          "kind": "ci",
-          "state": "success",
-          "runs": 2
-        }
-      ],
-      "commits": 1
-    },
-    {
       "feature": "#204",
       "number": 204,
       "title": "[System][Welt/Wirtschaft] Großes Ressourcenland, ausbaubare Siedlungen, Fischposten und lernende Fraktionsgemeinschaften",
@@ -1974,7 +1952,7 @@
           "runs": 3
         }
       ],
-      "commits": 7
+      "commits": 3
     },
     {
       "feature": "#173",
@@ -2019,28 +1997,6 @@
         }
       ],
       "commits": 3
-    },
-    {
-      "feature": "#111",
-      "number": 111,
-      "title": "",
-      "issue_state": null,
-      "rung": "tested",
-      "stale": false,
-      "proof": [
-        {
-          "kind": "commit",
-          "sha": "0cda241",
-          "date": "2026-12-01T16:42:21Z",
-          "message": "feat(director): verified causal inspection for Ashen Crypt (#111) (#205)"
-        },
-        {
-          "kind": "ci",
-          "state": "success",
-          "runs": 2
-        }
-      ],
-      "commits": 2
     },
     {
       "feature": "#33",
@@ -2129,7 +2085,7 @@
     }
   ],
   "receipts_scanned": [],
-  "receipt_scope": "die 20 jüngsten Nachweis-Ordner",
+  "receipt_scope": "die 6 jüngsten Nachweis-Ordner",
   "releases": [],
   "player_confirmations": 0
 }
