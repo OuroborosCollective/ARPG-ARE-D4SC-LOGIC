@@ -68,6 +68,10 @@ namespace AreArpg.Core
             TryGetSection(SerachFlameState.Section, out string token) && SerachFlameState.TryRead(token, out var state) ?
                 state : SerachFlameState.Default;
 
+        /// <summary>The flame section joins the world hash only when it exists, so old saves keep their hash.</summary>
+        internal ulong? SerachFlameHash =>
+            TryGetSection(SerachFlameState.Section, out string value) ? HashText(value) : (ulong?)null;
+
         internal bool RestoreSerachFlame()
         {
             if (!TryGetSection(SerachFlameState.Section, out string token)) return true;

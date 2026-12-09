@@ -1275,6 +1275,9 @@ namespace AreArpg.Core
             Mix(ref h, Progression.StableHash); Mix(ref h, (ulong)Kills);
             if (Progression.CourtVisitHash is ulong courtVisit) Mix(ref h, courtVisit);
             if (Progression.SerachQuestHash is ulong serachQuest) Mix(ref h, serachQuest);
+            // The person and flame sections join only when they exist, so old saves keep their exact hash (#183).
+            if (Progression.SerachPersonHash is ulong serachPerson) Mix(ref h, serachPerson);
+            if (Progression.SerachFlameHash is ulong serachFlame) Mix(ref h, serachFlame);
             if (Progression.ChildChapelHash is ulong childChapel) Mix(ref h, childChapel);
             if (Progression.SerachWarmthHash is ulong serachWarmth) Mix(ref h, serachWarmth);
             if (Progression.FlaskHash is ulong flask) Mix(ref h, flask); // the healing flask's level, only from level 1 (#277)
