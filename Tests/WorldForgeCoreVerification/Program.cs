@@ -70,6 +70,18 @@ internal static class Program
                 try { WFGridBake.Read(new StringReader(bad)); } catch (FormatException) { refused = true; }
                 Check(refused, "a wrong grid file is refused");
             }
+            // Only what the map reader can read again (review of PR #295): anchor texts up to 4096 UTF-8 bytes, up to 65536 anchors.
+            string Grid(string pois) => "WFGRID 1\nmap -500 -500 500 3 3\n" + pois + "heights " + h + "\nwalk " + w + "\n";
+            string longest = new string('ä', 2048), tooLong = longest + "a";
+            Check(WFGridBake.Read(new StringReader(Grid("poi " + longest + " Landmark 0 0 0 " + longest + "\n"))).FindPoi(longest) != null, "anchor texts of exactly 4096 bytes are read");
+            var many = new System.Text.StringBuilder(); for (int i = 0; i < 65536; i++) many.Append("poi p").Append(i).Append(" Waypoint 0 0 0 -\n");
+            Check(WFGridBake.Read(new StringReader(Grid(many.ToString()))).Pois.Count == 65536, "exactly 65536 anchors are read");
+            foreach (string bad in new[] { Grid("poi " + tooLong + " Landmark 0 0 0 -\n"), Grid("poi id Landmark 0 0 0 " + tooLong + "\n"), Grid(many + "poi one-more Waypoint 0 0 0 -\n") })
+            {
+                bool refused = false;
+                try { WFGridBake.Read(new StringReader(bad)); } catch (FormatException) { refused = true; }
+                Check(refused, "anchors the map reader cannot read are refused");
+            }
         });
         Run("regional-bake-rejects-isolated-but-standable-anchor", () => {
             var cells = Enumerable.Repeat(true, 25).ToArray();

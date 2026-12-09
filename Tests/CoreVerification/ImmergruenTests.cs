@@ -97,6 +97,15 @@ internal static class ImmergruenTests
         resumed.SetMoveInput(0, 0);
         require(resumed.PlayerZmm > 12800 && resumed.PlayerXmm > -10300 && resumed.PlayerXmm < 0 && resumed.CanStand(resumed.PlayerXmm, resumed.PlayerZmm),
             "immergruen-hero-slides-into-a-narrow-lane");
+        // The same under combat v2, whose movement has its own step (review of PR #295).
+        var v2 = new ArenaSimulation(71, Load(resumed.Progression.SaveString(), maps), 1, LootCatalog.Version1, maps);
+        v2.Progression.UseCombatV2();
+        Teleport(v2, -10600, 11300);
+        v2.SetMoveInput(10000, 10000);
+        for (int i = 0; i < 12; i++) v2.Step();
+        v2.SetMoveInput(0, 0);
+        require(v2.CombatV2 && v2.PlayerZmm > 12800 && v2.PlayerXmm > -10300 && v2.PlayerXmm < 0 && v2.CanStand(v2.PlayerXmm, v2.PlayerZmm),
+            "immergruen-hero-slides-into-a-narrow-lane-under-combat-v2");
         Teleport(resumed, 0, 9000);
         // A checkpoint written between two ticks captures the hero first, like the route and the caves in the base save.
         var between = Load(resumed.Progression.SaveString(), maps);

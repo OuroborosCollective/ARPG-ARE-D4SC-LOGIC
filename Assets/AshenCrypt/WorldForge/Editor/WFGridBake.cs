@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Text;
 using AshenCrypt.WorldForge.Core;
 
 namespace AshenCrypt.WorldForge.EditorTools
@@ -20,6 +21,8 @@ namespace AshenCrypt.WorldForge.EditorTools
     /// </summary>
     public static class WFGridBake
     {
+        private const int MaxTextBytes = 4096, MaxPois = 65536;
+
         public static ForgedWorldMap Read(TextReader reader)
         {
             if (reader == null) throw new ArgumentNullException(nameof(reader));
@@ -39,6 +42,9 @@ namespace AshenCrypt.WorldForge.EditorTools
                 if (f[0] == "poi" && f.Length == 7)
                 {
                     if (!Enum.TryParse(f[2], false, out ForgedPoiKind kind) || !Enum.IsDefined(typeof(ForgedPoiKind), kind)) throw new FormatException("Unbekannte Ankerart: " + f[2]);
+                    // Nur was der Kartenleser (ForgedWorldMap.FromBytes) wieder liest: Texte bis 4096 UTF-8-Bytes, höchstens 65536 Anker.
+                    if (Encoding.UTF8.GetByteCount(f[1]) > MaxTextBytes || Encoding.UTF8.GetByteCount(f[6]) > MaxTextBytes) throw new FormatException("Ankertext länger als 4096 Bytes.");
+                    if (pois.Count == MaxPois) throw new FormatException("Mehr als 65536 Anker.");
                     pois.Add(new ForgedPoiRecord(f[1], kind, long.Parse(f[3], NumberStyles.AllowLeadingSign, c), long.Parse(f[4], NumberStyles.AllowLeadingSign, c),
                         int.Parse(f[5], NumberStyles.None, c), f[6] == "-" ? "" : f[6]));
                 }

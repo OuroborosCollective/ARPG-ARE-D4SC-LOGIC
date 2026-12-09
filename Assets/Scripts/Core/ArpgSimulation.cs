@@ -873,8 +873,16 @@ namespace AreArpg.Core
             long speed = baseSpeed * Progression.MoveSpeedBp / 10000L;
             long dx = _directionXbp * speed / 10000L;
             long dz = _directionZbp * speed / 10000L;
-            // Immergrün's ground has half-metre cells, shorter than one stride: there the stride is taken in quarters, each
-            // with its own slide along a wall, so the hero enters lanes and stairs instead of stopping before them.
+            SlidePlayer(dx, dz);
+        }
+
+        /// <summary>
+        /// One collision-checked displacement with a slide along walls; legacy and combat v2 movement share it. Immergrün's
+        /// ground has half-metre cells, shorter than one stride: there the stride is taken in quarters, each with its own slide,
+        /// so the hero enters lanes and stairs instead of stopping before them. Everywhere else it is one part, as before.
+        /// </summary>
+        private void SlidePlayer(long dx, long dz)
+        {
             int parts = InImmergruen ? 4 : 1;
             for (int i = 0; i < parts; i++)
             {
