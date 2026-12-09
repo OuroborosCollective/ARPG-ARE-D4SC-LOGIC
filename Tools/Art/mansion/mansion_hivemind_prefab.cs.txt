@@ -96,7 +96,8 @@ foreach (var u in units) {
   }
   foreach (var light in copy.GetComponentsInChildren<UnityEngine.Light>(true)) if (light && light.gameObject != copy) UnityEngine.Object.DestroyImmediate(light.gameObject);
   for (int pass = 0; pass < 3; pass++) foreach (var comp in copy.GetComponentsInChildren<UnityEngine.Component>(true)) if (comp != null && !(comp is UnityEngine.Transform || comp is UnityEngine.MeshFilter || comp is UnityEngine.MeshRenderer || comp is UnityEngine.LODGroup)) UnityEngine.Object.DestroyImmediate(comp);
-  foreach (var t in copy.GetComponentsInChildren<UnityEngine.Transform>(true)) UnityEditor.GameObjectUtility.SetStaticEditorFlags(t.gameObject, UnityEditor.StaticEditorFlags.BatchingStatic | UnityEditor.StaticEditorFlags.OccluderStatic | UnityEditor.StaticEditorFlags.OccludeeStatic);
+  // No static flags: the Wildwood is moved by the runtime offset after it loads, and static batching would leave the meshes behind (#280).
+  foreach (var t in copy.GetComponentsInChildren<UnityEngine.Transform>(true)) UnityEditor.GameObjectUtility.SetStaticEditorFlags(t.gameObject, 0);
 }
 if (ceilingTiles.Count > 0) {
   var vs = new System.Collections.Generic.List<UnityEngine.Vector3>(); var uvs = new System.Collections.Generic.List<UnityEngine.Vector2>(); var ns = new System.Collections.Generic.List<UnityEngine.Vector3>(); var ts = new System.Collections.Generic.List<int>();
@@ -110,7 +111,7 @@ if (ceilingTiles.Count > 0) {
     var meshPath = "Assets/PrivateArt/HIVEMIND/HauntedMansion/Mansion_Hivemind_Decke.asset"; UnityEditor.AssetDatabase.DeleteAsset(meshPath); UnityEditor.AssetDatabase.CreateAsset(mesh, meshPath);
     if (!groups.TryGetValue("OG", out var og)) { og = new UnityEngine.GameObject("OG").transform; og.SetParent(root.transform, false); groups["OG"] = og; }
     var deck = new UnityEngine.GameObject("OG_Decke"); deck.transform.SetParent(og, false); deck.AddComponent<UnityEngine.MeshFilter>().sharedMesh = mesh; deck.AddComponent<UnityEngine.MeshRenderer>().sharedMaterial = ceilingMat;
-    UnityEditor.GameObjectUtility.SetStaticEditorFlags(deck, UnityEditor.StaticEditorFlags.BatchingStatic | UnityEditor.StaticEditorFlags.OccludeeStatic);
+    UnityEditor.GameObjectUtility.SetStaticEditorFlags(deck, 0);
   }
 }
 // The passage to the west wing (#280 step 2): the kitchen's west window frame (local x 3.9-4.4, z 34.05-39.08) becomes a door frame

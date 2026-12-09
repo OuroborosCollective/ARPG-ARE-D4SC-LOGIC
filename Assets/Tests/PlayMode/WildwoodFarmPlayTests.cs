@@ -119,10 +119,12 @@ namespace AreArpg.PlayMode.Tests
                 var foot = actor.transform.GetChild(0).position;
                 var boards = house.transform.Find("Boeden").GetComponentsInChildren<MeshRenderer>(true).Where(r => r.enabled && r.gameObject.activeInHierarchy &&
                     r.bounds.min.x <= foot.x && r.bounds.max.x >= foot.x && r.bounds.min.z <= foot.z && r.bounds.max.z >= foot.z).ToArray();
-                Assert.IsNotEmpty(boards, "The side chamber's own boards lie below the live guard.");
-                float top = boards.Max(b => b.bounds.max.y);
-                Assert.That(foot.y, Is.EqualTo(top).Within(.035f), "The actor must stand on the house's boards.");
-                Assert.That(Land.EncounterHeight(5) * .001f + offset.y, Is.EqualTo(top).Within(.035f), "The rules carry the guard at the floor's height.");
+                // The new house (#280) has an upper storey above the side chamber: only the boards of the guard's own storey count.
+                var storey = boards.Where(b => Mathf.Abs(b.bounds.max.y - foot.y) < .3f).ToArray();
+                Assert.IsNotEmpty(storey, "The side chamber's own boards lie right below the live guard at " + foot + ", not only the upper floor above him.");
+                float low = storey.Min(b => b.bounds.max.y), high = storey.Max(b => b.bounds.max.y);
+                Assert.That(foot.y, Is.InRange(low - .035f, high + .035f), "The actor stands on the house's boards, neither sunk into them nor floating.");
+                Assert.That(Land.EncounterHeight(5) * .001f + offset.y, Is.InRange(low - .035f, high + .035f), "The rules carry the guard at the floor's height.");
                 Assert.IsTrue(actor.GetComponentsInChildren<Renderer>(true).Any(r => r.enabled && r.sharedMaterials.Any(m => m && m.shader && m.shader.isSupported)),
                     "The guard's purchased material has an enabled supported shader in the actual scene.");
             }

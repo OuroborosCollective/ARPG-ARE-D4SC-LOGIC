@@ -42,6 +42,9 @@ namespace AreArpg.Core
         // the actual route, so the primary slot and its backup are never rotated by idle frames.
         public void RecordSkyAtCheckpoint() => Remember();
         public bool AtMansionApproach => Within(Xmm, Zmm, MansionApproachXmm, MansionApproachZmm);
+        /// <summary>The house button: at the approach, and only where the hero may stand on the route he switches to. The approach
+        /// circle reaches through the south door into the hall (#280); leaving from there would strand him inside the house.</summary>
+        public bool CanSetMansion => _village != null && AtMansionApproach && ValidPosition(Xmm, Zmm, !InMansion);
         public bool CanReceiveMansionCandle => _village != null && !InMansion && AtMansionApproach &&
             !_village.Progression.MansionCandleReceived && Within(Xmm, Zmm, LanternKeeperXmm, LanternKeeperZmm, 1700);
         public bool CanPlaceMansionCandle => _village != null && InMansion &&
@@ -202,7 +205,9 @@ namespace AreArpg.Core
         private static bool WestWingRoom(long localX, long localZ)
         {
             if (localX >= -9000 && localX <= -450 && localZ >= 33000 && localZ <= 39000) return true;
-            if (localX >= -450 && localX <= 400 && ((localZ >= 33000 && localZ <= 35500) || (localZ >= 38000 && localZ <= 38940))) return true;
+            // The opening toward the annex; east of local X 0 the kitchen's own wall stands up to Z 34000 (layout Solid cells).
+            if (localX >= -450 && localX <= 400 && ((localZ >= 33000 && localZ <= 35500 && (localX <= 0 || localZ >= 34000)) ||
+                (localZ >= 38000 && localZ <= 38940))) return true;
             return WestWingFarRooms(localX, localZ);
         }
 
@@ -327,7 +332,7 @@ namespace AreArpg.Core
 
         public bool TrySetMansion(bool enter)
         {
-            if (_village == null || !AtMansionApproach || InMansion == enter || ActiveEncounterIndex >= 0) return false;
+            if (!CanSetMansion || InMansion == enter || ActiveEncounterIndex >= 0) return false;
             InMansion = enter;
             Remember();
             return true;

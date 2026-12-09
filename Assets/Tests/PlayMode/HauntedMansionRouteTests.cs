@@ -413,6 +413,19 @@ namespace AreArpg.PlayMode.Tests
 
         /// <summary>The hall of the new house (#280): the house's own boards lie under the candle's place at the floor's height
         /// (65.5 m, the rules' height there), and the reshaped Wildwood ground stays below them.</summary>
+        // The tablet side rule (#280): from more than 6 m outside the walls the rooms are not drawn at all (their coarsest level alone
+        // would add about 190 000 triangles on the forecourt path); nearer or inside they are drawn as usual.
+        private void CheckMansionSideRule(bool farOutside, string label)
+        {
+            int detail = Field<int>("_mansionDetail");
+            Assert.AreEqual(farOutside, detail == 1, label + ": the camera's side of the walls (detail " + detail + ")");
+            var interior = Field<LODGroup[]>("_mansionInterior");
+            Assert.Greater(interior.Length, 300, label + ": the rooms' level-of-detail groups are bound");
+            var rooms = interior.SelectMany(group => group.GetLODs().SelectMany(level => level.renderers)).Where(r => r).Distinct().ToArray();
+            Assert.IsTrue(rooms.All(r => r.forceRenderingOff == farOutside),
+                label + (farOutside ? ": the rooms are not drawn from far outside" : ": the rooms are drawn"));
+        }
+
         private void CheckHallFloor(bool capture)
         {
             var roots = SceneManager.GetSceneByPath(Zone).GetRootGameObjects();
@@ -423,8 +436,12 @@ namespace AreArpg.PlayMode.Tests
             var point = offset + new Vector3(MansionRouteFixture.HallXmm * .001f, 0f, MansionRouteFixture.HallZmm * .001f);
             var boards = house.Find("Boeden").GetComponentsInChildren<MeshRenderer>(true).Where(r => r.enabled && r.gameObject.activeInHierarchy &&
                 r.bounds.min.x <= point.x && r.bounds.max.x >= point.x && r.bounds.min.z <= point.z && r.bounds.max.z >= point.z).ToArray();
-            Assert.IsNotEmpty(boards, "The hall's own boards lie under the candle's place.");
-            Assert.That(boards.Max(b => b.bounds.max.y) - offset.y, Is.EqualTo(65.5f).Within(.03f));
+            // The upper storey's boards lie above the hall too (#280): only the ground floor's own boards carry the hero.
+            var storey = boards.Where(b => Mathf.Abs(b.bounds.max.y - offset.y - 65.5f) < .3f).ToArray();
+            Assert.IsNotEmpty(storey, "The hall's own boards lie under the candle's place, not only the upper floor above it.");
+            // Floor tiles (top about 65.46) and loose planks lying on them (about 65.56) both count: the hero walks at 65.5 between them.
+            float low = storey.Min(b => b.bounds.max.y) - offset.y, high = storey.Max(b => b.bounds.max.y) - offset.y;
+            Assert.That(65.5f, Is.InRange(low - .035f, high + .035f), "The hall's boards carry the hero at the rules' 65.5 m.");
             Assert.IsTrue(boards.All(b => b.sharedMaterials.All(m => m && m.shader && m.shader.isSupported && m.GetTexture("_BaseMap"))));
             var tile = roots.SelectMany(r => r.GetComponentsInChildren<MeshCollider>()).Single(c => c.name == "Wildwood_9_11");
             Assert.AreSame(tile.GetComponent<MeshFilter>().sharedMesh, tile.sharedMesh);
@@ -464,8 +481,9 @@ namespace AreArpg.PlayMode.Tests
             Assert.IsTrue(meshes.All(m => m.enabled && !m.forceRenderingOff && m.sharedMaterials.All(
                 material => material && material.shader && material.shader.isSupported && material.GetTexture("_BaseMap"))));
             Assert.IsEmpty(furniture.GetComponentsInChildren<MonoBehaviour>(true));
+            // The new route (#280) stops at the guest book on the reading table, within its 1.5 m reach: beside the table, not in it.
             Assert.That(Vector2.Distance(new Vector2(furniture.position.x, furniture.position.z),
-                new Vector2(Field<Transform>("_hero").position.x, Field<Transform>("_hero").position.z)), Is.GreaterThan(3.5f));
+                new Vector2(Field<Transform>("_hero").position.x, Field<Transform>("_hero").position.z)), Is.GreaterThan(.8f));
             var floor = room.Find("SM_Wood_Internal_Floor01_Westbibliothek");
             var ray = new Ray(furniture.position + Vector3.up, Vector3.down);
             Physics.SyncTransforms();
@@ -809,6 +827,7 @@ namespace AreArpg.PlayMode.Tests
 
             yield return WalkWildwood(false);
             yield return WalkLegs(MansionRouteFixture.OntoOldApproach, MansionRouteFixture.OldApproachXmm, MansionRouteFixture.OldApproachZmm, "old approach");
+            CheckMansionSideRule(true, "old approach");
             // The new house (#280): over the forecourt onto the porch, two steps west to the lantern keeper beside the south door.
             yield return WalkLegs(MansionRouteFixture.Forecourt, MansionRouteFixture.PorchXmm, MansionRouteFixture.PorchZmm, "forecourt");
             yield return WalkLegs(MansionRouteFixture.Keeper, MansionRouteFixture.KeeperXmm, MansionRouteFixture.KeeperZmm, "keeper");
@@ -835,6 +854,7 @@ namespace AreArpg.PlayMode.Tests
             Assert.IsFalse(Place(), "The porch is no place for the candle.");
             yield return WalkLegs(MansionRouteFixture.Hall, MansionRouteFixture.HallXmm, MansionRouteFixture.HallZmm, "hall");
             yield return Rest();
+            CheckMansionSideRule(false, "hall");
             var candle = Field<Transform>("_mansionCandle");
             Assert.IsTrue(candle);
             Assert.IsFalse(candle.gameObject.activeSelf);
@@ -989,12 +1009,12 @@ namespace AreArpg.PlayMode.Tests
             Assert.AreEqual(MansionLayout.FloorMm, Land.Ymm, "The porch carries the hero at the floor's height.");
             Assert.IsTrue(Land.AtMansionApproach);
             yield return WalkLegs(MansionRouteFixture.Keeper, MansionRouteFixture.KeeperXmm, MansionRouteFixture.KeeperZmm, "keeper");
+            // On the porch the facade stops the hero: two steps north toward it (steps alone write nothing until the hero rests),
+            // the third is refused (no slide) and writes nothing either.
+            StepLand(0, 10000); StepLand(0, 10000);
             string walking = PlayerPrefs.GetString(Slot);
             Assert.IsTrue(CharacterProgression.TryLoad(walking, out _));
             Assert.AreNotEqual(_runtime.Simulation.Progression.SaveString(), walking, "Steps alone do not write storage.");
-            yield return Rest();
-            // On the porch the facade stops the hero: two steps north toward it, the third is refused (no slide) and writes nothing.
-            StepLand(0, 10000); StepLand(0, 10000);
             yield return Rest();
             long wallX = Land.Xmm, wallZ = Land.Zmm;
             string wallPrimary = PlayerPrefs.GetString(Slot), wallBackup = PlayerPrefs.GetString(Keys[1]);

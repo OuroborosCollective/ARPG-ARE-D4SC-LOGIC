@@ -32,7 +32,8 @@ namespace AreArpg.EditMode.Tests
                     "The rules decide the walk and the runtime adds light: the house holds only meshes.");
                 var renderers = root.GetComponentsInChildren<MeshRenderer>(true);
                 Assert.IsTrue(renderers.All(r => r.sharedMaterials.Length > 0 && r.sharedMaterials.All(m => m && m.shader && m.shader.isSupported)));
-                Assert.IsTrue(renderers.All(r => GameObjectUtility.GetStaticEditorFlags(r.gameObject).HasFlag(StaticEditorFlags.BatchingStatic)));
+                Assert.IsTrue(root.GetComponentsInChildren<Transform>(true).All(t => GameObjectUtility.GetStaticEditorFlags(t.gameObject) == 0),
+                    "The Wildwood is moved by the runtime offset after it loads: static batching would leave the house's meshes at the authored spot.");
                 Assert.Greater(root.GetComponentsInChildren<LODGroup>(true).Length, 1000, "Every kept module of the original house is there.");
                 var views = new (string Name, float X, float Y, float Z, float Yaw)[] {
                     ("Weg Sued", -0.2f, -10.44f, -268f, 0), ("Treppe Sued", -0.2f, -10.44f, -258f, 0), ("Tuer Sued", -0.2f, -8.4f, -247.5f, 0),
@@ -62,11 +63,14 @@ namespace AreArpg.EditMode.Tests
                         float height = size * .5f / (Mathf.Max(Vector3.Distance(eye, lod.transform.TransformPoint(lod.localReferencePoint)), .001f) * halfTan) * .7f;
                         int pick = -1;
                         for (int i = 0; i < levels.Length; i++) if (height >= levels[i].screenRelativeTransitionHeight) { pick = i; break; }
-                        if (pick < 0) continue;
                         string group = lod.transform.parent.name;
                         bool walked = group == "Boeden" && lod.transform.TransformPoint(lod.localReferencePoint).y < -6f;
-                        if ((far && !walked && (group == "Boeden" || group == "EG_Innen" || group == "EG_Moebel" || group == "OG")) ||
-                            (inside && (group == "Veranda" || group == "Umfeld" || group == "Dach"))) pick = levels.Length - 1;
+                        // The runtime side rule (ResourceLandPresentation.ApplyMansionDetail): far outside, the rooms are not drawn at all;
+                        // inside, LODGroup.ForceLOD draws the porch, surroundings and roof at their coarsest level even where distance alone
+                        // would cull them, so they count then too.
+                        if (far && !walked && (group == "Boeden" || group == "EG_Innen" || group == "EG_Moebel" || group == "OG")) continue;
+                        if (inside && (group == "Veranda" || group == "Umfeld" || group == "Dach")) pick = levels.Length - 1;
+                        else if (pick < 0) continue;
                         foreach (var r in levels[pick].renderers)
                             if (r && GeometryUtility.TestPlanesAABB(planes, r.bounds)) { tris += r.GetComponent<MeshFilter>().sharedMesh.triangles.Length / 3; drawn++; }
                     }
@@ -117,6 +121,9 @@ namespace AreArpg.EditMode.Tests
                 CollectionAssert.AreEquivalent(new[] { "Anbau_Boden_Westfluegel", "Anbau_Boden", "Anbau_Nordwand_A", "Anbau_Nordwand_B", "Anbau_Decke" },
                     annex.Cast<Transform>().Select(t => t.name).ToArray());
                 Assert.IsEmpty(annex.GetComponentsInChildren<Collider>(true));
+                foreach (var moved in new[] { house, anchor, annex })
+                    Assert.IsTrue(moved.GetComponentsInChildren<Transform>(true).All(t => GameObjectUtility.GetStaticEditorFlags(t.gameObject) == 0),
+                        moved.name + " moves with the Wildwood's runtime offset, so nothing in it may be static (the rest of the scene is not either).");
                 var ground = scene.GetRootGameObjects().Single(r => r.name == "Wildwood").transform;
                 foreach (var chunk in new[] { "Wildwood_9_10", "Wildwood_9_11", "Wildwood_10_10", "Wildwood_10_11" })
                 {

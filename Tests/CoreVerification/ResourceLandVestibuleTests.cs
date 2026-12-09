@@ -52,6 +52,29 @@ internal static class ResourceLandVestibuleTests
         WildwoodWingWalls(require);
         MansionLayoutContract(require);
         OldHouseFightSettles(require);
+        LeaveOnlyFromThePorch(require);
+        AnnexDoorKeepsTheKitchenWall(require);
+    }
+
+    /// <summary>Layout-free: the west wing's opening toward the annex stops where the house's own kitchen wall stands (local X 0..400,
+    /// Z 33000..34000 are Solid cells); the annex floor beyond Z 34000 and the wing's own wall gap stay walkable.</summary>
+    private static void AnnexDoorKeepsTheKitchenWall(Action<bool, string> require)
+    {
+        bool solidKept = true, openKept = true;
+        for (long lx = 50; lx <= 400; lx += 125)
+            for (long lz = 33050; lz < 34000; lz += 125)
+                if (MansionLayout.At(lx, lz) == MansionLayout.Cell.Solid)
+                {
+                    var (x, z) = World(lx, lz);
+                    solidKept &= !ResourceLandExpedition.ValidPosition(x, z, true);
+                }
+        foreach (var (lx, lz) in new (long, long)[] { (200, 34300), (200, 35300), (-200, 33200), (-200, 34500) })
+        {
+            var (x, z) = World(lx, lz);
+            openKept &= ResourceLandExpedition.ValidPosition(x, z, true);
+        }
+        require(MansionLayout.At(200, 33200) == MansionLayout.Cell.Solid && solidKept, "mansion-annex-door-keeps-the-kitchen-wall-solid");
+        require(openKept, "mansion-annex-door-and-wing-gap-stay-open");
     }
 
     /// <summary>Layout-free: the two optional mansion sections, their load validation and the untouched route token.</summary>
@@ -525,6 +548,50 @@ internal static class ResourceLandVestibuleTests
 
     /// <summary>Full-speed ticks of the legs; every tick must be the rules' first step (the exact delta of TryMove's direction),
     /// and the walk must end on the pinned point.</summary>
+    /// <summary>Authored: the approach circle reaches through the south door into the hall. Switching routes is only allowed
+    /// where the hero may stand on the route he switches to, so "Zurück nach Wildwood" never strands him inside the house.</summary>
+    private static void LeaveOnlyFromThePorch(Action<bool, string> require)
+    {
+        var progress = CharacterProgression.CreateEntryProfile();
+        require(progress.EnterVillage(), "mansion-leave-village-entry");
+        progress.Social.EnableForge();
+        var village = new ArenaSimulation(9863, progress);
+        require(village.CompleteArrivalScene(), "mansion-leave-village-arrival");
+        village.SetMoveInput(10000, 0);
+        for (int i = 0; i < 52 && village.PlayerXmm < 19500; i++) village.Step();
+        village.SetMoveInput(0, 10000);
+        for (int i = 0; i < 52 && village.PlayerZmm < -350; i++) village.Step();
+        village.SetMoveInput(0, 0);
+        var land = new ResourceLandExpedition(File.ReadAllBytes(WildwoodLayoutPath));
+        require(land.TryBind(village), "mansion-leave-bind");
+        foreach (string run in MansionRouteFixture.WalkToOldApproach.Split(' '))
+        {
+            int dx = run[0] == 'E' ? 10000 : run[0] == 'W' ? -10000 : 0, dz = run[0] == 'N' ? 10000 : run[0] == 'S' ? -10000 : 0;
+            for (int i = 0, n = int.Parse(run.Substring(1), System.Globalization.CultureInfo.InvariantCulture); i < n; i++) land.Step(dx, dz, 10000);
+        }
+        require(Legs(land, MansionRouteFixture.OntoOldApproach, MansionRouteFixture.OldApproachXmm, MansionRouteFixture.OldApproachZmm) &&
+            Legs(land, MansionRouteFixture.Forecourt, MansionRouteFixture.PorchXmm, MansionRouteFixture.PorchZmm) &&
+            Legs(land, MansionRouteFixture.Keeper, MansionRouteFixture.KeeperXmm, MansionRouteFixture.KeeperZmm) && land.TrySetMansion(true),
+            "mansion-leave-entered-at-the-porch");
+        // Into the hall along the fixture's hall leg, as far as the approach circle still reaches.
+        var hall = MansionRouteFixture.Hall;
+        for (int i = 0; i < hall[0][2]; i++) land.Step(hall[0][0], hall[0][1], 10000);
+        long insideX = 0, insideZ = 0;
+        for (int i = 0; i < hall[1][2]; i++)
+        {
+            land.Step(hall[1][0], hall[1][1], 10000);
+            if (land.AtMansionApproach && !ResourceLandExpedition.ValidPosition(land.Xmm, land.Zmm, false)) { insideX = land.Xmm; insideZ = land.Zmm; break; }
+        }
+        require(insideX != 0 && land.UnderMansionRoof, "mansion-leave-the-approach-circle-reaches-into-the-hall");
+        require(!land.CanSetMansion && !land.TrySetMansion(false) && land.InMansion && land.Xmm == insideX && land.Zmm == insideZ,
+            "mansion-leave-refused-inside-the-house");
+        require(progress.ResourceLandRoute.Value.InMansion, "mansion-leave-refusal-keeps-the-mansion-route");
+        // Back out on the porch the same button works.
+        for (int i = 0; i < 20 && land.UnderMansionRoof; i++) land.Step(-hall[1][0], -hall[1][1], 10000);
+        require(!land.UnderMansionRoof && land.AtMansionApproach && land.CanSetMansion && land.TrySetMansion(false) && !land.InMansion &&
+            ResourceLandExpedition.ValidPosition(land.Xmm, land.Zmm, false), "mansion-leave-allowed-on-the-porch");
+    }
+
     private static bool Legs(ResourceLandExpedition land, int[][] legs, long endX, long endZ)
     {
         foreach (var leg in legs)
