@@ -1,0 +1,116 @@
+// Builds the private enemy prefabs for the owner's Meshy characters (decisions 2026-12-09) under Assets/Resources/ARE/Visuals:
+// URP Lit material, an animator copied from EntryEnemy2.controller (Idle/Move/Attack/Death, params MoveMagnitude/Dead/AttackSpeed)
+// with the characters' own clips (missing ones retargeted from another humanoid), the attack state's speed set so that the
+// blow (the fastest moment of the weapon hand) lands one second after the state starts, and weapons from the game's own
+// visuals parented to the hand bones. Reports measurements; nothing outside Assets/PrivateArt and Assets/Resources/ARE/Visuals.
+var vis = "Assets/Resources/ARE/Visuals/";
+var root = "Assets/PrivateArt/Characters/Meshy/";
+var defs = new[] {
+  new { Name = "Rustbound_Sentinel", Key = "MeshyRustboundSentinel", Idle = "Axe_Breathe_and_Look_Around", Move = "Walking", Attack = "Double_Combo_Attack", Death = "dying_backwards", Weapon = "Weapons/axe_2hl_newbie.1", Shield = "", Ghost = false },
+  new { Name = "Ashen_Sentinel", Key = "MeshyAshenSentinel", Idle = "Look_Around_Dumbfounded", Move = "Running", Attack = "Charged_Slash", Death = "dying_backwards", Weapon = "Weapons/sword.darkiron", Shield = "", Ghost = false },
+  new { Name = "Abyssal_Warden", Key = "MeshyAbyssalWarden", Idle = "Rustbound_Sentinel:Axe_Breathe_and_Look_Around", Move = "Monster_Walk", Attack = "Charged_Slash", Death = "Rustbound_Sentinel:dying_backwards", Weapon = "Weapons/sword.dead", Shield = "Weapons/shield_newbie.1", Ghost = false },
+  new { Name = "Geist_Geplagte_Seele", Key = "MeshyGeist", Idle = "Sit_Cross_Legged_on_Floor", Move = "Walking", Attack = "mage_soell_cast", Death = "Knock_Down", Weapon = "", Shield = "", Ghost = true },
+};
+System.Func<string, string, UnityEngine.AnimationClip> Clip = (owner, spec) => {
+  string file = owner, name = spec; int k = spec.IndexOf(':'); if (k > 0) { file = spec.Substring(0, k); name = spec.Substring(k + 1); }
+  foreach (var o in UnityEditor.AssetDatabase.LoadAllAssetsAtPath(root + file + "/" + file + ".fbx")) if (o is UnityEngine.AnimationClip c && c.name == name) return c;
+  throw new System.Exception("clip not found: " + file + "/" + name);
+};
+var sb = new System.Text.StringBuilder();
+foreach (var d in defs) {
+  var dir = root + d.Name + "/"; var fbx = dir + d.Name + ".fbx";
+  // material
+  var mat = new UnityEngine.Material(UnityEngine.Shader.Find("Universal Render Pipeline/Lit")) { name = d.Name + "_URP" };
+  mat.SetTexture("_BaseMap", UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.Texture2D>(dir + d.Name + "_Albedo.png")); mat.SetColor("_BaseColor", UnityEngine.Color.white);
+  mat.SetTexture("_BumpMap", UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.Texture2D>(dir + d.Name + "_Normal.png")); mat.EnableKeyword("_NORMALMAP");
+  mat.SetTexture("_MetallicGlossMap", UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.Texture2D>(dir + d.Name + "_MetallicSmoothness.png")); mat.EnableKeyword("_METALLICSPECGLOSSMAP");
+  mat.SetFloat("_Smoothness", 1f); mat.SetFloat("_SmoothnessTextureChannel", 0f); mat.SetFloat("_Metallic", 1f);
+  if (d.Ghost) { mat.EnableKeyword("_EMISSION"); mat.SetColor("_EmissionColor", new UnityEngine.Color(0.10f, 0.14f, 0.18f)); mat.globalIlluminationFlags = UnityEngine.MaterialGlobalIlluminationFlags.None; }
+  var matPath = dir + d.Name + "_URP.mat"; UnityEditor.AssetDatabase.DeleteAsset(matPath); UnityEditor.AssetDatabase.CreateAsset(mat, matPath);
+  // controller: a copy of the reviewed enemy controller with this figure's clips
+  var ctrlPath = vis + d.Key + ".controller"; UnityEditor.AssetDatabase.DeleteAsset(ctrlPath);
+  if (!UnityEditor.AssetDatabase.CopyAsset(vis + "EntryEnemy2.controller", ctrlPath)) throw new System.Exception("controller copy failed");
+  var ctrl = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEditor.Animations.AnimatorController>(ctrlPath);
+  UnityEngine.Avatar avatar = null; UnityEngine.GameObject model = null;
+  foreach (var o in UnityEditor.AssetDatabase.LoadAllAssetsAtPath(fbx)) { if (o is UnityEngine.Avatar a) avatar = a; }
+  model = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>(fbx);
+  var attack = Clip(d.Name, d.Attack);
+  // prefab
+  var top = new UnityEngine.GameObject(d.Key);
+  var inst = (UnityEngine.GameObject)UnityEditor.PrefabUtility.InstantiatePrefab(model); inst.transform.SetParent(top.transform, false); inst.name = d.Name;
+  var anim = inst.GetComponent<UnityEngine.Animator>(); if (!anim) anim = inst.AddComponent<UnityEngine.Animator>();
+  anim.avatar = avatar; anim.runtimeAnimatorController = ctrl; anim.applyRootMotion = false; anim.cullingMode = UnityEngine.AnimatorCullingMode.CullUpdateTransforms;
+  long tris = 0;
+  foreach (var r in inst.GetComponentsInChildren<UnityEngine.SkinnedMeshRenderer>(true)) { r.sharedMaterial = mat; r.updateWhenOffscreen = false; if (r.sharedMesh) tris += r.sharedMesh.triangles.Length / 3; }
+  // the blow: the fastest moment of the weapon hand in the attack clip (sampled at 30 fps)
+  var handBone = anim.GetBoneTransform(UnityEngine.HumanBodyBones.RightHand);
+  float best = 0f, impact = attack.length * 0.5f; UnityEngine.Vector3 prev = UnityEngine.Vector3.zero;
+  for (int f = 0; f <= (int)(attack.length * 30f); f++) {
+    float t = f / 30f; attack.SampleAnimation(inst, t); var p = handBone.position;
+    if (f > 0) { float v = (p - prev).magnitude * 30f; if (v > best) { best = v; impact = t; } } prev = p;
+  }
+  // states
+  var sm = ctrl.layers[0].stateMachine;
+  foreach (var st in sm.states) {
+    var s = st.state;
+    if (s.name == "Idle") s.motion = Clip(d.Name, d.Idle);
+    else if (s.name == "Move") { s.motion = Clip(d.Name, d.Move); s.speed = 1f; }
+    else if (s.name == "Attack") { s.motion = attack; s.speed = UnityEngine.Mathf.Clamp(impact, 0.2f, 3f); }
+    else if (s.name == "Death") s.motion = Clip(d.Name, d.Death);
+  }
+  foreach (var st in sm.states) if (st.state.name == "Hit") { sm.RemoveState(st.state); break; }   // no hit reaction among the clips: the presentation skips Hit when absent
+  UnityEditor.EditorUtility.SetDirty(ctrl);
+  // bind pose again before the weapons are placed
+  Clip(d.Name, d.Idle).SampleAnimation(inst, 0f);
+  string weaponReport = "";
+  System.Action<string, bool> Mount = (key, left) => {
+    if (string.IsNullOrEmpty(key)) return;
+    var wp = UnityEngine.Resources.Load<UnityEngine.GameObject>("ARE/Visuals/" + key); if (!wp) throw new System.Exception("weapon missing: " + key);
+    var hand = anim.GetBoneTransform(left ? UnityEngine.HumanBodyBones.LeftHand : UnityEngine.HumanBodyBones.RightHand);
+    var lower = anim.GetBoneTransform(left ? UnityEngine.HumanBodyBones.LeftLowerArm : UnityEngine.HumanBodyBones.RightLowerArm);
+    var idx = anim.GetBoneTransform(left ? UnityEngine.HumanBodyBones.LeftIndexProximal : UnityEngine.HumanBodyBones.RightIndexProximal);
+    var lit = anim.GetBoneTransform(left ? UnityEngine.HumanBodyBones.LeftLittleProximal : UnityEngine.HumanBodyBones.RightLittleProximal);
+    var mid = anim.GetBoneTransform(left ? UnityEngine.HumanBodyBones.LeftMiddleProximal : UnityEngine.HumanBodyBones.RightMiddleProximal);
+    var forearm = (hand.position - lower.position).normalized;
+    UnityEngine.Vector3 fingers, across, grip;
+    if (idx && lit && mid) { fingers = (mid.position - hand.position).normalized; across = (idx.position - lit.position).normalized; grip = hand.position + (mid.position - hand.position) * 0.6f; }
+    else { fingers = forearm; across = top.transform.forward; grip = hand.position + forearm * 0.07f; }
+    var blade = UnityEngine.Vector3.ProjectOnPlane(across, fingers).normalized;
+    var palm = UnityEngine.Vector3.Cross(fingers, blade).normalized;
+    var w = (UnityEngine.GameObject)UnityEditor.PrefabUtility.InstantiatePrefab(wp); w.name = (left ? "Schild_" : "Waffe_") + wp.name;
+    w.transform.SetPositionAndRotation(UnityEngine.Vector3.zero, UnityEngine.Quaternion.identity);
+    var b = new UnityEngine.Bounds(); bool any = false;
+    foreach (var r in w.GetComponentsInChildren<UnityEngine.Renderer>(true)) { if (!any) { b = r.bounds; any = true; } else b.Encapsulate(r.bounds); }
+    var ext = b.size; int ax = ext.x >= ext.y && ext.x >= ext.z ? 0 : (ext.y >= ext.z ? 1 : 2);
+    int thin = ext.x <= ext.y && ext.x <= ext.z ? 0 : (ext.y <= ext.z ? 1 : 2); if (thin == ax) thin = (ax + 1) % 3;
+    UnityEngine.Vector3 axV = ax == 0 ? UnityEngine.Vector3.right : (ax == 1 ? UnityEngine.Vector3.up : UnityEngine.Vector3.forward);
+    UnityEngine.Vector3 thinV = thin == 0 ? UnityEngine.Vector3.right : (thin == 1 ? UnityEngine.Vector3.up : UnityEngine.Vector3.forward);
+    float lo = UnityEngine.Vector3.Dot(b.min, axV), hi = UnityEngine.Vector3.Dot(b.max, axV);
+    if (UnityEngine.Mathf.Abs(hi) < UnityEngine.Mathf.Abs(lo)) axV = -axV;        // the blade runs away from the pivot
+    float len = hi - lo; float pivotFromEnd = UnityEngine.Mathf.Min(UnityEngine.Mathf.Abs(lo), UnityEngine.Mathf.Abs(hi));
+    UnityEngine.Vector3 holdLocal = pivotFromEnd < 0.1f * len ? axV * (0.14f * len - pivotFromEnd) : UnityEngine.Vector3.zero;
+    UnityEngine.Quaternion rot;
+    if (left) rot = UnityEngine.Quaternion.LookRotation(palm, blade) * UnityEngine.Quaternion.Inverse(UnityEngine.Quaternion.LookRotation(thinV, axV));  // shield face along the palm
+    else rot = UnityEngine.Quaternion.LookRotation(palm, blade) * UnityEngine.Quaternion.Inverse(UnityEngine.Quaternion.LookRotation(thinV, axV));        // blade up from the fist, flat to the palm
+    w.transform.rotation = rot; w.transform.position = grip - rot * holdLocal;
+    w.transform.SetParent(hand, true);
+    weaponReport += (left ? " shield " : " weapon ") + wp.name + " len " + len.ToString("F2") + " axis " + "XYZ"[ax] + " fingers " + (idx && lit && mid);
+  };
+  Mount(d.Weapon, false); Mount(d.Shield, true);
+  // check the weapon at the blow: tip ahead of the hips, above the ground
+  string tipReport = "";
+  if (!string.IsNullOrEmpty(d.Weapon)) {
+    attack.SampleAnimation(inst, impact);
+    UnityEngine.Transform weapon = null; foreach (var t in inst.GetComponentsInChildren<UnityEngine.Transform>(true)) if (t.name.StartsWith("Waffe_")) weapon = t;
+    var wb = new UnityEngine.Bounds(); bool any2 = false; foreach (var r in weapon.GetComponentsInChildren<UnityEngine.Renderer>(true)) { if (!any2) { wb = r.bounds; any2 = true; } else wb.Encapsulate(r.bounds); }
+    var hips = anim.GetBoneTransform(UnityEngine.HumanBodyBones.Hips).position; var far = wb.center + (wb.center - weapon.position);
+    tipReport = " | at blow: weapon centre ahead " + UnityEngine.Vector3.Dot(wb.center - hips, top.transform.forward).ToString("F2") + " m, height " + wb.center.y.ToString("F2") + " m, extent " + wb.size.magnitude.ToString("F2");
+    Clip(d.Name, d.Idle).SampleAnimation(inst, 0f);
+  }
+  var prefabPath = vis + d.Key + ".prefab";
+  UnityEditor.PrefabUtility.SaveAsPrefabAsset(top, prefabPath, out bool ok); UnityEngine.Object.DestroyImmediate(top);
+  if (!ok) throw new System.Exception("prefab not saved: " + prefabPath);
+  sb.AppendLine(d.Key + ": tris " + tris + ", avatar " + avatar.isHuman + ", attack " + d.Attack + " blow at " + impact.ToString("F2") + " s (hand " + best.ToString("F1") + " m/s)" + weaponReport + tipReport);
+}
+UnityEditor.AssetDatabase.SaveAssets();
+return sb.ToString();
