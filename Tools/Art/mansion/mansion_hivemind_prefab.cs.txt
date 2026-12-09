@@ -6,7 +6,9 @@ bool dry = __DRY__; string sb0 = "";
 var scenePath = "Assets/PrivateArt/HIVEMIND/HauntedMansion/URP/Scenes/LV_Haunted_Mansion.unity";
 var prefabPath = "Assets/PrivateArt/HIVEMIND/HauntedMansion/Mansion_Hivemind.prefab";
 var offset = new UnityEngine.Vector3(28.205f, 0f, 254.0f);
+var reportDir = "/var/lib/unityarpg/.local/share/are-arpg/mansion-analysis"; System.IO.Directory.CreateDirectory(reportDir);
 var sc = UnityEditor.SceneManagement.EditorSceneManager.OpenScene(scenePath, UnityEditor.SceneManagement.OpenSceneMode.Additive);
+try { // the additive demo scene (and the unsaved root moved into it) is closed even when the build fails
 UnityEngine.GameObject meshes = null; foreach (var r in sc.GetRootGameObjects()) if (r.name == "Meshes") meshes = r;
 var strip = new System.Text.RegularExpressions.Regex(@"(_LOD\d+)?(\s*\(\d+\))?$");
 var digits = new System.Text.RegularExpressions.Regex(@"_?\d+[A-Za-z]?$");
@@ -99,21 +101,6 @@ foreach (var u in units) {
   // No static flags: the Wildwood is moved by the runtime offset after it loads, and static batching would leave the meshes behind (#280).
   foreach (var t in copy.GetComponentsInChildren<UnityEngine.Transform>(true)) UnityEditor.GameObjectUtility.SetStaticEditorFlags(t.gameObject, 0);
 }
-if (ceilingTiles.Count > 0) {
-  var vs = new System.Collections.Generic.List<UnityEngine.Vector3>(); var uvs = new System.Collections.Generic.List<UnityEngine.Vector2>(); var ns = new System.Collections.Generic.List<UnityEngine.Vector3>(); var ts = new System.Collections.Generic.List<int>();
-  foreach (var t in ceilingTiles) { int i0 = vs.Count; float yy = t.min.y; vs.Add(new UnityEngine.Vector3(t.min.x, yy, t.min.z) + offset); vs.Add(new UnityEngine.Vector3(t.max.x, yy, t.min.z) + offset); vs.Add(new UnityEngine.Vector3(t.max.x, yy, t.max.z) + offset); vs.Add(new UnityEngine.Vector3(t.min.x, yy, t.max.z) + offset);
-    uvs.Add(new UnityEngine.Vector2(0, 0)); uvs.Add(new UnityEngine.Vector2(1, 0)); uvs.Add(new UnityEngine.Vector2(1, 1)); uvs.Add(new UnityEngine.Vector2(0, 1)); for (int q = 0; q < 4; q++) ns.Add(UnityEngine.Vector3.down);
-    ts.AddRange(new[] { i0, i0 + 1, i0 + 2, i0, i0 + 2, i0 + 3 }); }
-  if (!stats.TryGetValue("OG", out var so)) stats["OG"] = so = new long[4]; so[0]++; so[1] += ts.Count / 3; so[2] += ts.Count / 3; so[3]++; kept++;
-  sb0 = "attic floor tiles " + ceilingTiles.Count + " -> ceiling quads " + (ts.Count / 3) + " tris, material " + (ceilingMat ? ceilingMat.name : "none") + "\n";
-  if (!dry) {
-    var mesh = new UnityEngine.Mesh { name = "Mansion_Hivemind_Decke" }; mesh.SetVertices(vs); mesh.SetUVs(0, uvs); mesh.SetNormals(ns); mesh.SetTriangles(ts, 0); mesh.RecalculateBounds(); mesh.RecalculateTangents();
-    var meshPath = "Assets/PrivateArt/HIVEMIND/HauntedMansion/Mansion_Hivemind_Decke.asset"; UnityEditor.AssetDatabase.DeleteAsset(meshPath); UnityEditor.AssetDatabase.CreateAsset(mesh, meshPath);
-    if (!groups.TryGetValue("OG", out var og)) { og = new UnityEngine.GameObject("OG").transform; og.SetParent(root.transform, false); groups["OG"] = og; }
-    var deck = new UnityEngine.GameObject("OG_Decke"); deck.transform.SetParent(og, false); deck.AddComponent<UnityEngine.MeshFilter>().sharedMesh = mesh; deck.AddComponent<UnityEngine.MeshRenderer>().sharedMaterial = ceilingMat;
-    UnityEditor.GameObjectUtility.SetStaticEditorFlags(deck, 0);
-  }
-}
 // The passage to the west wing (#280 step 2): the kitchen's west window frame (local x 3.9-4.4, z 34.05-39.08) becomes a door frame
 // of the same kit, stretched along the wall to the window's length, so the annex can join there.
 if (!dry) {
@@ -137,6 +124,28 @@ if (!dry) {
   db = B(cut.transform);
   sb0 += "west-wing door: window x " + wb.min.x.ToString("F2") + ".." + wb.max.x.ToString("F2") + " z " + wb.min.z.ToString("F2") + ".." + wb.max.z.ToString("F2") + " -> door x " + db.min.x.ToString("F2") + ".." + db.max.x.ToString("F2") + " z " + db.min.z.ToString("F2") + ".." + db.max.z.ToString("F2") + " stretch " + f.ToString("F3") + "\n";
   UnityEngine.Object.DestroyImmediate(win.gameObject);
+  // ... and the window's glass unit in the same opening, so nothing of the window stands in the new door.
+  foreach (UnityEngine.Transform t in root.GetComponentsInChildren<UnityEngine.Transform>(true)) {
+    if (t == null || t.parent == null || t.parent.parent != root.transform || !t.name.StartsWith("SM_Window01")) continue;
+    var gr = t.GetComponentInChildren<UnityEngine.Renderer>(); if (!gr) continue; var gc = gr.bounds.center;
+    if (UnityEngine.Mathf.Abs(gc.x - 4.13f) < 0.6f && gc.z > wb.min.z && gc.z < wb.max.z) { sb0 += "west-wing door: removed glass " + t.name + "\n"; UnityEngine.Object.DestroyImmediate(t.gameObject); }
+  }
+}
+// The flat ceiling comes after the door check above, so a failed lookup cannot leave the ceiling asset half replaced.
+if (ceilingTiles.Count > 0) {
+  var vs = new System.Collections.Generic.List<UnityEngine.Vector3>(); var uvs = new System.Collections.Generic.List<UnityEngine.Vector2>(); var ns = new System.Collections.Generic.List<UnityEngine.Vector3>(); var ts = new System.Collections.Generic.List<int>();
+  foreach (var t in ceilingTiles) { int i0 = vs.Count; float yy = t.min.y; vs.Add(new UnityEngine.Vector3(t.min.x, yy, t.min.z) + offset); vs.Add(new UnityEngine.Vector3(t.max.x, yy, t.min.z) + offset); vs.Add(new UnityEngine.Vector3(t.max.x, yy, t.max.z) + offset); vs.Add(new UnityEngine.Vector3(t.min.x, yy, t.max.z) + offset);
+    uvs.Add(new UnityEngine.Vector2(0, 0)); uvs.Add(new UnityEngine.Vector2(1, 0)); uvs.Add(new UnityEngine.Vector2(1, 1)); uvs.Add(new UnityEngine.Vector2(0, 1)); for (int q = 0; q < 4; q++) ns.Add(UnityEngine.Vector3.down);
+    ts.AddRange(new[] { i0, i0 + 1, i0 + 2, i0, i0 + 2, i0 + 3 }); }
+  if (!stats.TryGetValue("OG", out var so)) stats["OG"] = so = new long[4]; so[0]++; so[1] += ts.Count / 3; so[2] += ts.Count / 3; so[3]++; kept++;
+  sb0 += "attic floor tiles " + ceilingTiles.Count + " -> ceiling quads " + (ts.Count / 3) + " tris, material " + (ceilingMat ? ceilingMat.name : "none") + "\n";
+  if (!dry) {
+    var mesh = new UnityEngine.Mesh { name = "Mansion_Hivemind_Decke" }; mesh.SetVertices(vs); mesh.SetUVs(0, uvs); mesh.SetNormals(ns); mesh.SetTriangles(ts, 0); mesh.RecalculateBounds(); mesh.RecalculateTangents();
+    var meshPath = "Assets/PrivateArt/HIVEMIND/HauntedMansion/Mansion_Hivemind_Decke.asset"; UnityEditor.AssetDatabase.DeleteAsset(meshPath); UnityEditor.AssetDatabase.CreateAsset(mesh, meshPath);
+    if (!groups.TryGetValue("OG", out var og)) { og = new UnityEngine.GameObject("OG").transform; og.SetParent(root.transform, false); groups["OG"] = og; }
+    var deck = new UnityEngine.GameObject("OG_Decke"); deck.transform.SetParent(og, false); deck.AddComponent<UnityEngine.MeshFilter>().sharedMesh = mesh; deck.AddComponent<UnityEngine.MeshRenderer>().sharedMaterial = ceilingMat;
+    UnityEditor.GameObjectUtility.SetStaticEditorFlags(deck, 0);
+  }
 }
 var sb = new System.Text.StringBuilder(); sb.Append(sb0); long T0 = 0, TA = 0, RA = 0;
 foreach (var kv in stats) { sb.Append(kv.Key + ": units " + kv.Value[0] + " top-tris " + kv.Value[1] + " all-tris " + kv.Value[2] + " renderers " + kv.Value[3] + "\n"); T0 += kv.Value[1]; TA += kv.Value[2]; RA += kv.Value[3]; }
@@ -146,7 +155,11 @@ sb.Append("walls demo x " + minX.ToString("F2") + ".." + maxX.ToString("F2") + "
 sb.Append("dropped: "); foreach (var kv in dropped) sb.Append(kv.Key + "=" + kv.Value + " ");
 var badMat = 0; foreach (var m in mats) if (m.shader == null || !m.shader.name.StartsWith("Universal Render Pipeline") && !m.shader.name.StartsWith("Shader Graphs")) badMat++;
 sb.Append("\nmaterials not URP: " + badMat);
-if (!dry) { UnityEditor.PrefabUtility.SaveAsPrefabAsset(root, prefabPath, out bool ok); sb.Append("\nsaved " + ok + " " + prefabPath); UnityEngine.Object.DestroyImmediate(root); }
-UnityEditor.SceneManagement.EditorSceneManager.CloseScene(sc, true);
-System.IO.File.WriteAllText("/var/lib/unityarpg/.local/share/are-arpg/mansion-analysis/prefab-" + (dry ? "dry" : "build") + ".txt", sb.ToString());
+if (!dry) {
+  UnityEditor.PrefabUtility.SaveAsPrefabAsset(root, prefabPath, out bool ok);
+  if (!ok) throw new System.Exception("Unity did not save the prefab " + prefabPath);
+  sb.Append("\nsaved " + prefabPath); UnityEngine.Object.DestroyImmediate(root);
+}
+System.IO.File.WriteAllText(System.IO.Path.Combine(reportDir, "prefab-" + (dry ? "dry" : "build") + ".txt"), sb.ToString());
 return sb.ToString();
+} finally { UnityEditor.SceneManagement.EditorSceneManager.CloseScene(sc, true); }

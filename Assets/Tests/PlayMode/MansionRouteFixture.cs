@@ -29,20 +29,21 @@ namespace AreArpg.TestFixtures
         /// <summary>From the hall into the side chamber, next to the Hüter's post.</summary>
         internal static readonly int[][] SideChamber = { new[] { 4900, 8717, 16 }, new[] { 5002, 8659, 1 }, new[] { 9932, -1167, 12 }, new[] { 9726, -2325, 12 }, new[] { -620, -9981, 4 }, new[] { 3506, -9365, 8 } };
         internal const long SideChamberXmm = 504320, SideChamberZmm = 565187;
-        /// <summary>From the hall into the north salon, between the traveler and the bowl's table.</summary>
-        internal static readonly int[][] Salon = { new[] { 280, 9996, 19 }, new[] { 2104, 9776, 8 }, new[] { -7087, 7055, 7 }, new[] { -3294, 9442, 3 } };
-        internal const long SalonXmm = 480640, SalonZmm = 587138;
+        /// <summary>From the hall into the north salon, between the traveler and the bowl's table. Re-planned with the rules' step
+        /// check between a step's ends (no step through a one-cell wall).</summary>
+        internal static readonly int[][] Salon = { new[] { 280, 9996, 19 }, new[] { 2104, 9776, 8 }, new[] { 2235, 9747, 1 }, new[] { -7943, 6075, 8 }, new[] { 936, 9956, 2 } };
+        internal const long SalonXmm = 480643, SalonZmm = 587170;
         /// <summary>From the salon through the corridor, the kitchen, its west door and the annex to the reading table.</summary>
         internal static readonly int[][] Book = { new[] { 9691, -2467, 7 }, new[] { -1531, -9882, 8 }, new[] { -2153, -9766, 1 }, new[] { -9746, 2239, 29 },
             new[] { 271, 9996, 2 }, new[] { 319, 9995, 1 }, new[] { -7868, 6172, 4 }, new[] { 1652, 9863, 8 }, new[] { -7523, 6588, 8 },
             new[] { -7513, 6599, 1 }, new[] { -9716, 2364, 14 } };
-        internal const long BookXmm = 452737, BookZmm = 598565;
+        internal const long BookXmm = 452740, BookZmm = 598597;
         /// <summary>From the reading table to the ancestor gallery and map room.</summary>
         internal static readonly int[][] Gallery = { new[] { -3340, -9426, 5 }, new[] { -3332, -9428, 1 }, new[] { -9860, 1667, 15 } };
-        internal const long GalleryXmm = 442331, GalleryZmm = 596606;
+        internal const long GalleryXmm = 442334, GalleryZmm = 596638;
         /// <summary>Through the west chapel into the sacristy (the west wing's fixed ticks).</summary>
         internal static readonly int[][] Sacristy = { new[] { -9781, 2079, 20 }, new[] { -10000, 0, 16 } };
-        internal const long SacristyXmm = 420291, SacristyZmm = 599166;
+        internal const long SacristyXmm = 420294, SacristyZmm = 599198;
 
         /// <summary>The legs walked backwards: last leg first, every direction reversed.</summary>
         internal static int[][] Reversed(int[][] legs)

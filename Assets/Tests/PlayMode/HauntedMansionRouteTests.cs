@@ -415,13 +415,21 @@ namespace AreArpg.PlayMode.Tests
         /// (65.5 m, the rules' height there), and the reshaped Wildwood ground stays below them.</summary>
         // The tablet side rule (#280): from more than 6 m outside the walls the rooms are not drawn at all (their coarsest level alone
         // would add about 190 000 triangles on the forecourt path); nearer or inside they are drawn as usual.
-        private void CheckMansionSideRule(bool farOutside, string label)
+        // expected: 1 far outside (> 6 m), 2 inside the walls, -1 near or inside (where the chase camera may stand just outside the
+        // south wall behind the hero, as at the hall's candle place).
+        private void CheckMansionSideRule(int expected, string label)
         {
             int detail = Field<int>("_mansionDetail");
-            Assert.AreEqual(farOutside, detail == 1, label + ": the camera's side of the walls (detail " + detail + ")");
+            if (expected >= 0) Assert.AreEqual(expected, detail, label + ": the camera's side of the walls (1 far outside, 2 inside)");
+            else Assert.AreNotEqual(1, detail, label + ": the camera is near or inside, not far outside");
+            bool farOutside = detail == 1;
             var interior = Field<LODGroup[]>("_mansionInterior");
             Assert.Greater(interior.Length, 300, label + ": the rooms' level-of-detail groups are bound");
-            var rooms = interior.SelectMany(group => group.GetLODs().SelectMany(level => level.renderers)).Where(r => r).Distinct().ToArray();
+            // Every renderer of the rooms counts, also those outside any LOD group (the upper floor's flat ceiling, OG_Decke).
+            var house = Field<Transform>("_mansionHouse");
+            var rooms = interior.SelectMany(group => group.GetLODs().SelectMany(level => level.renderers)).Where(r => r)
+                .Concat(new[] { "EG_Innen", "EG_Moebel", "OG" }.SelectMany(group => house.Find(group).GetComponentsInChildren<Renderer>(true))).Distinct().ToArray();
+            Assert.IsTrue(rooms.Any(r => r.name == "OG_Decke"), label + ": the upper floor's ceiling belongs to the rooms");
             Assert.IsTrue(rooms.All(r => r.forceRenderingOff == farOutside),
                 label + (farOutside ? ": the rooms are not drawn from far outside" : ": the rooms are drawn"));
         }
@@ -827,7 +835,7 @@ namespace AreArpg.PlayMode.Tests
 
             yield return WalkWildwood(false);
             yield return WalkLegs(MansionRouteFixture.OntoOldApproach, MansionRouteFixture.OldApproachXmm, MansionRouteFixture.OldApproachZmm, "old approach");
-            CheckMansionSideRule(true, "old approach");
+            CheckMansionSideRule(1, "old approach");
             // The new house (#280): over the forecourt onto the porch, two steps west to the lantern keeper beside the south door.
             yield return WalkLegs(MansionRouteFixture.Forecourt, MansionRouteFixture.PorchXmm, MansionRouteFixture.PorchZmm, "forecourt");
             yield return WalkLegs(MansionRouteFixture.Keeper, MansionRouteFixture.KeeperXmm, MansionRouteFixture.KeeperZmm, "keeper");
@@ -854,7 +862,7 @@ namespace AreArpg.PlayMode.Tests
             Assert.IsFalse(Place(), "The porch is no place for the candle.");
             yield return WalkLegs(MansionRouteFixture.Hall, MansionRouteFixture.HallXmm, MansionRouteFixture.HallZmm, "hall");
             yield return Rest();
-            CheckMansionSideRule(false, "hall");
+            CheckMansionSideRule(-1, "hall");
             var candle = Field<Transform>("_mansionCandle");
             Assert.IsTrue(candle);
             Assert.IsFalse(candle.gameObject.activeSelf);
@@ -1061,6 +1069,7 @@ namespace AreArpg.PlayMode.Tests
             yield return WalkLegs(MansionRouteFixture.Salon, MansionRouteFixture.SalonXmm, MansionRouteFixture.SalonZmm, "salon");
             yield return Rest();
             Assert.That(Token(), Does.EndWith("|mansion|" + MansionRouteFixture.SalonXmm + "|" + MansionRouteFixture.SalonZmm));
+            CheckMansionSideRule(2, "salon");
             Assert.IsFalse(Gate(), "The salon remains inside the Mansion route.");
             yield return WalkLegs(MansionRouteFixture.Book, MansionRouteFixture.BookXmm, MansionRouteFixture.BookZmm, "reading table");
             yield return Rest();

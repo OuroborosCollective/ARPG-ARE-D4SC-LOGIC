@@ -118,6 +118,17 @@ class Dem:
 def world(lx_mm, lz_mm):  # inverse of ResourceLandExpedition.MansionLocal (exact enough for sampling)
     return RX + (lx_mm * COS + lz_mm * SIN) // 10000, RZ + (-lx_mm * SIN + lz_mm * COS) // 10000
 
+def single_opening(zc, opening, cell=CELL):
+    """The kitchen door's one clear run of rows as (z0, z1). Two runs with blocked rows between them are refused: taking their
+    min..max would turn the wall between them into part of the passage."""
+    rows = np.flatnonzero(opening)
+    if rows.size == 0:
+        raise ValueError("kitchen west door: no clear row")
+    if np.any(np.diff(rows) != 1):
+        raise ValueError("kitchen west door: %d separate clear runs; refusing an ambiguous opening" % (np.count_nonzero(np.diff(rows) != 1) + 1))
+    return zc[rows[0]] - cell / 2, zc[rows[-1]] + cell / 2
+
+
 def main():
     d = pathlib.Path(sys.argv[1]); dem = Dem(sys.argv[2])
     index = json.loads((d / 'index.json').read_text())
@@ -148,7 +159,7 @@ def main():
     door_cols = [i for i in range(NX) if WEST_DOOR_X[0] - CELL <= cell_center(i, 0)[0] <= WEST_DOOR_X[1] + CELL]
     zc = np.array([cell_center(0, j)[1] for j in range(NZ)])
     opening = np.array([not block[j, door_cols].any() for j in range(NZ)]) & (zc > 34.0) & (zc < 39.1)
-    oz = zc[opening]; gap = (oz.min() - CELL / 2, oz.max() + CELL / 2)
+    gap = single_opening(zc, opening)
     xc = np.array([cell_center(i, 0)[0] for i in range(NX)])
     connector = np.zeros((NZ, NX), bool)
     ax0, ax1, az0, az1 = ANNEX

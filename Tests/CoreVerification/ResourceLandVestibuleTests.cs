@@ -54,6 +54,37 @@ internal static class ResourceLandVestibuleTests
         MansionLayoutContract(require);
         OldHouseFightSettles(require);
         AnnexDoorKeepsTheKitchenWall(require);
+        NoStepThroughThinWalls(require);
+    }
+
+    /// <summary>Layout-free: a full 620 mm step must not jump a one-cell (250 mm) solid strip of the house's grid, even when
+    /// both ends are walkable. Reported by review: (496892, 573445) to (497330, 573007) crosses the solid cell at (497111, 573226).</summary>
+    private static void NoStepThroughThinWalls(Action<bool, string> require)
+    {
+        require(ResourceLandExpedition.ValidPosition(496892, 573445, true) && ResourceLandExpedition.ValidPosition(497330, 573007, true) &&
+            !ResourceLandExpedition.ValidPosition(497111, 573226, true), "mansion-thin-wall-ends-open-middle-solid");
+        require(!ResourceLandExpedition.ClearPath(496892, 573445, 438, -438, true), "mansion-thin-wall-step-refused");
+        require(ResourceLandExpedition.ClearPath(496892, 573445, 0, 620, true) == ResourceLandExpedition.ValidPosition(496892, 573445 + 310, true),
+            "mansion-thin-wall-open-step-follows-the-cells");
+        // Every pair of walkable cell centres 500 mm apart (or diagonally 500/500) across a single solid cell: the step between
+        // them is refused.
+        int jumps = 0, pairs = 0;
+        for (int row = 0; row < MansionLayout.RowCount; row++)
+            for (int column = 0; column < MansionLayout.Columns; column++)
+            {
+                long lx = MansionLayout.MinXmm + column * MansionLayout.CellMm + MansionLayout.CellMm / 2;
+                long lz = MansionLayout.MinZmm + row * MansionLayout.CellMm + MansionLayout.CellMm / 2;
+                if (MansionLayout.At(lx, lz) != MansionLayout.Cell.Inside) continue;
+                foreach (var (dx, dz) in new (long, long)[] { (500, 0), (0, 500), (500, 500), (500, -500) })
+                {
+                    if (MansionLayout.At(lx + dx, lz + dz) != MansionLayout.Cell.Inside || MansionLayout.At(lx + dx / 2, lz + dz / 2) != MansionLayout.Cell.Solid) continue;
+                    var (x, z) = World(lx, lz); var (tx, tz) = World(lx + dx, lz + dz);
+                    if (!ResourceLandExpedition.ValidPosition(x, z, true) || !ResourceLandExpedition.ValidPosition(tx, tz, true)) continue;
+                    pairs++;
+                    if (ResourceLandExpedition.ClearPath(x, z, tx - x, tz - z, true)) jumps++;
+                }
+            }
+        require(pairs > 50 && jumps == 0, "mansion-thin-wall-no-jumps (" + jumps + " of " + pairs + ")");
     }
 
     /// <summary>Layout-free: the west wing's opening toward the annex stops where the house's own kitchen wall stands (local X 0..400,
@@ -864,7 +895,7 @@ internal static class ResourceLandVestibuleTests
         Console.WriteLine("MANSION_LAYOUT outside " + counts[0] + " inside " + counts[1] + " porch " + counts[2] + "+" + counts[3] +
             " band " + counts[4] + " solid " + counts[5] + "; band " + minBand + ".." + maxBand + " mm, " + bandAtPorch + " cells before the porch");
         require(bandMismatch == 0, "mansion-layout-band-heights-only-on-band-cells");
-        require(counts[0] == 23730 && counts[1] == 16085 && counts[2] == 2528 && counts[3] == 6 && counts[4] == 8862 && counts[5] == 15989,
+        require(counts[0] == 23730 && counts[1] == 16099 && counts[2] == 2528 && counts[3] == 6 && counts[4] == 8862 && counts[5] == 15975,
             "mansion-layout-decodes-to-the-baked-cell-counts");
         require(minBand >= 56000 && maxBand <= 67500, "mansion-layout-band-within-the-wildwood-heights");
         require(bandAtPorch > 20 && bandOff == 0, "mansion-layout-forecourt-meets-the-porch-at-floor-height");

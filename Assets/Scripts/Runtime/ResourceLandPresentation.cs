@@ -540,6 +540,10 @@ namespace AreArpg.UnityClient
             foreach (var lod in _mansionInterior)
                 foreach (var level in lod.GetLODs())
                     foreach (var renderer in level.renderers) if (renderer != null) rooms.Add(renderer);
+            // Also the rooms' renderers outside any LOD group, such as the upper floor's flat ceiling (OG_Decke).
+            foreach (Transform group in _mansionHouse)
+                if (group.name == "EG_Innen" || group.name == "EG_Moebel" || group.name == "OG")
+                    foreach (var renderer in group.GetComponentsInChildren<Renderer>(true)) rooms.Add(renderer);
             _mansionRooms = new Renderer[rooms.Count];
             rooms.CopyTo(_mansionRooms);
         }

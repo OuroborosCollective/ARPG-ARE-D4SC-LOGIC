@@ -380,10 +380,28 @@ namespace AreArpg.Core
             return height * 1000 / (128 * area);
         }
 
+        /// <summary>The points between the two ends of a step, wherever the step touches the house's grid (#280): a full step is
+        /// 620 mm, the grid's thinnest wall one 250 mm cell, so four points 124 mm apart cannot all miss it. Elsewhere in the
+        /// Wildwood only the end counts, as before.</summary>
+        internal static bool ClearPath(long x, long z, long dx, long dz, bool mansion)
+        {
+            if (!OnMansionGrid(x, z) && !OnMansionGrid(x + dx, z + dz)) return true;
+            for (int i = 1; i < 5; i++)
+                if (!ValidPosition(x + dx * i / 5, z + dz * i / 5, mansion)) return false;
+            return true;
+        }
+
+        private static bool OnMansionGrid(long x, long z)
+        {
+            MansionLocal(x, z, out long localX, out long localZ);
+            return localX >= MansionLayout.MinXmm - 1000 && localX < MansionLayout.MinXmm + MansionLayout.Columns * MansionLayout.CellMm + 1000 &&
+                localZ >= MansionLayout.MinZmm - 1000 && localZ < MansionLayout.MinZmm + MansionLayout.RowCount * MansionLayout.CellMm + 1000;
+        }
+
         private bool TryStep(long dx, long dz)
         {
             long x = Xmm + dx, z = Zmm + dz;
-            if ((dx == 0 && dz == 0) || !CanStand(x, z)) return false;
+            if ((dx == 0 && dz == 0) || !CanStand(x, z) || !ClearPath(Xmm, Zmm, dx, dz, InMansion)) return false;
             long rise = Math.Abs(GroundAt(x, z) - Ymm);
             long run = FixedMath.IntegerSqrt(dx * dx + dz * dz);
             if (rise * 100 > run * 40 + 200) return false;

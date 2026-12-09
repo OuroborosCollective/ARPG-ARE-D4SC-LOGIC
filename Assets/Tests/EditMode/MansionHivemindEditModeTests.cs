@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using UnityEditor;
@@ -35,6 +36,12 @@ namespace AreArpg.EditMode.Tests
                 Assert.IsTrue(root.GetComponentsInChildren<Transform>(true).All(t => GameObjectUtility.GetStaticEditorFlags(t.gameObject) == 0),
                     "The Wildwood is moved by the runtime offset after it loads: static batching would leave the house's meshes at the authored spot.");
                 Assert.Greater(root.GetComponentsInChildren<LODGroup>(true).Length, 1000, "Every kept module of the original house is there.");
+                // The kitchen's west window became the door to the annex: neither its frame nor its glass may stand in the doorway
+                // (local x 3.55..4.7, z 35.0..38.25, body height above the -8.4 floor).
+                var doorway = new Bounds(new Vector3(4.12f, -7.3f, 36.62f), new Vector3(1.15f, 1.4f, 3.2f));
+                var inDoor = root.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.bounds.Intersects(doorway) &&
+                    (r.name.StartsWith("SM_Window") || r.name.StartsWith("SM_ExternalWall_Baseflor_WindowFrame"))).Select(r => r.name).ToArray();
+                Assert.IsEmpty(inDoor, "Nothing of the old kitchen window stands in the annex door: " + string.Join(", ", inDoor));
                 var views = new (string Name, float X, float Y, float Z, float Yaw)[] {
                     ("Weg Sued", -0.2f, -10.44f, -268f, 0), ("Treppe Sued", -0.2f, -10.44f, -258f, 0), ("Tuer Sued", -0.2f, -8.4f, -247.5f, 0),
                     ("Halle Sued", -0.2f, -8.4f, -238f, 0), ("Flur Mitte nach West", -1f, -8.4f, -228.5f, 270), ("Flur Mitte nach Ost", -1f, -8.4f, -228.5f, 90),
@@ -43,6 +50,9 @@ namespace AreArpg.EditMode.Tests
                 var camGo = new GameObject("Budget camera"); camGo.transform.SetParent(root.transform, false);
                 var cam = camGo.AddComponent<Camera>(); cam.fieldOfView = 48f; cam.aspect = 16f / 9f; cam.nearClipPlane = .12f; cam.farClipPlane = 300f; cam.enabled = false;
                 var lods = root.GetComponentsInChildren<LODGroup>(true);
+                var inLods = new HashSet<Renderer>(lods.SelectMany(l => l.GetLODs().SelectMany(level => level.renderers)).Where(r => r));
+                var loose = root.GetComponentsInChildren<MeshRenderer>(true).Where(r => !inLods.Contains(r)).ToArray();
+                Assert.IsTrue(loose.Any(r => r.name == "OG_Decke"), "The flat ceiling is a renderer outside any LOD group and counts on its own.");
                 float halfTan = Mathf.Tan(24f * Mathf.Deg2Rad);
                 var demo = new Vector3(28.205f, 0f, 254f);
                 foreach (var v in views)
@@ -73,6 +83,15 @@ namespace AreArpg.EditMode.Tests
                         else if (pick < 0) continue;
                         foreach (var r in levels[pick].renderers)
                             if (r && GeometryUtility.TestPlanesAABB(planes, r.bounds)) { tris += r.GetComponent<MeshFilter>().sharedMesh.triangles.Length / 3; drawn++; }
+                    }
+                    // Renderers outside any LOD group (the upper floor's flat ceiling) draw whenever they are in view, unless the side rule
+                    // hides the rooms from far outside.
+                    foreach (var r in loose)
+                    {
+                        string group = r.transform.parent.name;
+                        if (far && (group == "EG_Innen" || group == "EG_Moebel" || group == "OG" || group == "Boeden")) continue;
+                        if (r.enabled && r.gameObject.activeInHierarchy && GeometryUtility.TestPlanesAABB(planes, r.bounds))
+                        { tris += r.GetComponent<MeshFilter>().sharedMesh.triangles.Length / 3; drawn++; }
                     }
                     TestContext.WriteLine("MANSION_BUDGET " + v.Name + ": " + tris + " triangles, " + drawn + " renderers");
                     Assert.LessOrEqual(tris, 350000, v.Name + " stays within the tablet's triangle budget");

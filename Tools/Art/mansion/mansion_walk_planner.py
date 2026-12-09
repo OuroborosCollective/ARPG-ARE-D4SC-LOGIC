@@ -18,7 +18,8 @@ def cell(lx, lz):
     if i < 0 or j < 0 or i >= NX or j >= NZ: return '-'
     return L['classes'][j][i]
 def west(lx, lz):
-    return ((-9000 <= lx <= -450 and 33000 <= lz <= 39000) or (-450 <= lx <= 400 and (33000 <= lz <= 35500 or 38000 <= lz <= 38940)) or
+    # As Core's WestWingRoom: east of local X 0 the kitchen's own wall stands up to Z 34000.
+    return ((-9000 <= lx <= -450 and 33000 <= lz <= 39000) or (-450 <= lx <= 400 and ((33000 <= lz <= 35500 and (lx <= 0 or lz >= 34000)) or 38000 <= lz <= 38940)) or
             (-11000 <= lx <= -9000 and 34000 <= lz <= 35000) or
             (-22000 <= lx <= -11000 and 33000 <= lz <= 39000) or (-24000 <= lx <= -22000 and 34000 <= lz <= 35000) or
             (-35000 <= lx <= -24000 and 33000 <= lz <= 39000) or (-37000 <= lx <= -35000 and 33000 <= lz <= 35000) or
@@ -67,9 +68,10 @@ def plan(start, goal, mansion=True):
     pts = [start] + [World(MINX + i * CELL + 125, MINZ + j * CELL + 125) for i, j in path[1:-1]] + [goal]
     out = [start]; k = 0
     while k < len(pts) - 1:
-        best = k + 1
+        best = None
         for m in range(len(pts) - 1, k, -1):
             if clear_line(pts[k], pts[m], mansion): best = m; break
+        if best is None: return None  # no straight, valid leg onward: never hand back a waypoint the line test rejected
         out.append(pts[best]); k = best
     return out
 
