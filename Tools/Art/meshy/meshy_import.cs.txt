@@ -1,0 +1,31 @@
+// Import settings for the owner's Meshy characters (Assets/PrivateArt/Characters/Meshy/<Name>/): Humanoid rig with its own
+// avatar, all takes as clips with short names (loop for idle/move takes), no embedded materials; textures for Android at 1024.
+var root = "Assets/PrivateArt/Characters/Meshy/";
+var loops = new System.Collections.Generic.HashSet<string> { "Walking", "Running", "Axe_Breathe_and_Look_Around", "Look_Around_Dumbfounded", "Sit_Cross_Legged_on_Floor", "Shouting_Angrily", "Monster_Walk" };
+var sb = new System.Text.StringBuilder();
+foreach (var name in new[] { "Rustbound_Sentinel", "Ashen_Sentinel", "Geist_Geplagte_Seele", "Abyssal_Warden" }) {
+  var dir = root + name + "/";
+  foreach (var (suffix, normal, srgb) in new[] { ("_Albedo", false, true), ("_Normal", true, false), ("_MetallicSmoothness", false, false) }) {
+    var ti = (UnityEditor.TextureImporter)UnityEditor.AssetImporter.GetAtPath(dir + name + suffix + ".png");
+    ti.textureType = normal ? UnityEditor.TextureImporterType.NormalMap : UnityEditor.TextureImporterType.Default;
+    ti.sRGBTexture = srgb; ti.alphaSource = suffix == "_MetallicSmoothness" ? UnityEditor.TextureImporterAlphaSource.FromInput : UnityEditor.TextureImporterAlphaSource.None;
+    ti.mipmapEnabled = true; ti.maxTextureSize = 2048;
+    ti.SetPlatformTextureSettings(new UnityEditor.TextureImporterPlatformSettings { name = "Android", overridden = true, maxTextureSize = 1024, format = UnityEditor.TextureImporterFormat.Automatic });
+    ti.SaveAndReimport();
+  }
+  var mi = (UnityEditor.ModelImporter)UnityEditor.AssetImporter.GetAtPath(dir + name + ".fbx");
+  mi.animationType = UnityEditor.ModelImporterAnimationType.Human; mi.avatarSetup = UnityEditor.ModelImporterAvatarSetup.CreateFromThisModel;
+  mi.materialImportMode = UnityEditor.ModelImporterMaterialImportMode.None; mi.importAnimation = true; mi.importBlendShapes = false; mi.importCameras = false; mi.importLights = false;
+  mi.SaveAndReimport();
+  var clips = mi.defaultClipAnimations;
+  foreach (var c in clips) {
+    var parts = c.takeName.Split('|'); c.name = parts.Length >= 2 ? parts[1] : c.takeName;
+    c.loopTime = loops.Contains(c.name); c.lockRootRotation = true; c.lockRootHeightY = true; c.lockRootPositionXZ = true;
+    c.keepOriginalOrientation = true; c.keepOriginalPositionY = true; c.keepOriginalPositionXZ = true;
+  }
+  mi.clipAnimations = clips; mi.SaveAndReimport();
+  UnityEngine.Avatar avatar = null; var names = new System.Collections.Generic.List<string>();
+  foreach (var o in UnityEditor.AssetDatabase.LoadAllAssetsAtPath(dir + name + ".fbx")) { if (o is UnityEngine.Avatar a) avatar = a; if (o is UnityEngine.AnimationClip ac && !ac.name.StartsWith("__preview__")) names.Add(ac.name + (ac.isLooping ? "(loop)" : "") + " " + ac.length.ToString("F2") + "s"); }
+  sb.AppendLine(name + ": avatar " + (avatar ? avatar.name + " valid=" + avatar.isValid + " human=" + avatar.isHuman : "none") + "; clips " + string.Join(", ", names));
+}
+return sb.ToString();

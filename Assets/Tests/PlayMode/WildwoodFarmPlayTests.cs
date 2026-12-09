@@ -112,6 +112,13 @@ namespace AreArpg.PlayMode.Tests
             Boot(); yield return WaitForZone();
             var guard = Land.EncounterAt(5);
             var actor = GameObject.Find("Wildwood · " + guard.Name); Assert.IsNotNull(actor);
+            // Owner decision 2026-12-09: the Hüter is the owner's Rustbound Sentinel with an axe in his right hand.
+            var figure = actor.GetComponentsInChildren<Animator>(true).SingleOrDefault(a => a.avatar != null && a.avatar.isHuman);
+            Assert.IsNotNull(figure, "The Hüter is a humanoid figure.");
+            Assert.AreEqual("Rustbound_Sentinel", figure.name, "The Hüter wears the owner's Rustbound Sentinel.");
+            var axe = actor.GetComponentsInChildren<Transform>(true).SingleOrDefault(t => t.name == "Waffe_axe_2hl_newbie.1");
+            Assert.IsNotNull(axe, "The Hüter carries his axe.");
+            Assert.AreSame(figure.GetBoneTransform(HumanBodyBones.RightHand), axe.parent, "The axe is in his right hand.");
             var house = GameObject.Find("Mansion_Hivemind"); Assert.IsNotNull(house, "The new house (#280) stands in the Wildwood.");
             var offset = (Vector3)typeof(ArenaRuntime).GetField("ResourceLandOffset", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic).GetValue(null);
             void CheckFeet()

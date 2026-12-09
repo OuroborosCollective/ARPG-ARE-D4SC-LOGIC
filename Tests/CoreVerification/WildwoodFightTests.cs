@@ -149,9 +149,25 @@ internal static class WildwoodFightTests
             "wildwood-watch-section-cleared-fight-restores-route-bytes");
     }
 
+    /// <summary>Layout-free: owner decision 2026-12-09 (Meshy figures). Every Wildwood guard shows its own figure: the hooded Ashen
+    /// Sentinel is the Grabenplünderer, the Abyssal Warden the Moorhenker and the Rustbound Sentinel the Hüter der Seitenkammer.
+    /// Art keys are presentation only; names, posts and stats stay as they were.</summary>
+    private static void WatchArtRoster(Action<bool, string> require)
+    {
+        var watch = ResourceLandExpedition.Watch;
+        var art = new System.Collections.Generic.HashSet<string>();
+        foreach (var guard in watch) art.Add(guard.Art);
+        require(watch.Length == 6 && art.Count == 6, "wildwood-watch-six-distinct-figures");
+        require(watch[1].Name == "Grabenplünderer" && watch[1].Art == "MeshyAshenSentinel" &&
+            watch[4].Name == "Moorhenker" && watch[4].Art == "MeshyAbyssalWarden" &&
+            watch[5].Name == "Hüter der Seitenkammer" && watch[5].Art == "MeshyRustboundSentinel", "wildwood-watch-meshy-figures-where-the-owner-placed-them");
+        require(watch[0].Art == "EntryEnemy0" && watch[2].Art == "EntryEnemy2" && watch[3].Art == "EntryEnemy1", "wildwood-watch-other-figures-unchanged");
+    }
+
     public static void Run(Action<bool, string> require)
     {
         SectionContract(require);
+        WatchArtRoster(require);
         if (!File.Exists(WildwoodLayoutPath)) { Console.WriteLine("WILDWOOD_FIGHT layout absent (owner-provisioned, gitignored); authored guard fights skipped"); return; }
         Console.WriteLine("WILDWOOD_FIGHT authored Wildwood.bytes; forest and mansion guard fights run");
         byte[] heights = File.ReadAllBytes(WildwoodLayoutPath);
