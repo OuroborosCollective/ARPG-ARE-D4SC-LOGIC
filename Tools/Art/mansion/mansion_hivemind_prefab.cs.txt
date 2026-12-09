@@ -1,0 +1,151 @@
+// Builds Assets/PrivateArt/HIVEMIND/HauntedMansion/Mansion_Hivemind.prefab from the pack's demo scene (issue #280, step 1).
+// Run with: unity command --project-path <editor> script eval --code "$(sed 's/__DRY__/true/' this file)"   (false = build)
+// Keeps the house and its porches only; every copy is a passive picture (MeshFilter, MeshRenderer, LODGroup), LOD levels
+// are cut from the top per kind (see Top) for the tablet budget. Prefab space = Wildwood local frame: demo + (28.205, 0, 254.0).
+bool dry = __DRY__; string sb0 = "";
+var scenePath = "Assets/PrivateArt/HIVEMIND/HauntedMansion/URP/Scenes/LV_Haunted_Mansion.unity";
+var prefabPath = "Assets/PrivateArt/HIVEMIND/HauntedMansion/Mansion_Hivemind.prefab";
+var offset = new UnityEngine.Vector3(28.205f, 0f, 254.0f);
+var sc = UnityEditor.SceneManagement.EditorSceneManager.OpenScene(scenePath, UnityEditor.SceneManagement.OpenSceneMode.Additive);
+UnityEngine.GameObject meshes = null; foreach (var r in sc.GetRootGameObjects()) if (r.name == "Meshes") meshes = r;
+var strip = new System.Text.RegularExpressions.Regex(@"(_LOD\d+)?(\s*\(\d+\))?$");
+var digits = new System.Text.RegularExpressions.Regex(@"_?\d+[A-Za-z]?$");
+var stairs = new System.Collections.Generic.List<UnityEngine.Bounds>();
+var units = new System.Collections.Generic.List<(UnityEngine.GameObject go, UnityEngine.Renderer r0, string kind)>();
+foreach (var lg in meshes.GetComponentsInChildren<UnityEngine.LODGroup>(true)) { var ls = lg.GetLODs(); if (ls.Length == 0) continue; UnityEngine.Renderer r0 = null; foreach (var x in ls[0].renderers) if (x) { r0 = x; break; } if (r0 == null) continue; units.Add((lg.gameObject, r0, "")); }
+foreach (var mr in meshes.GetComponentsInChildren<UnityEngine.MeshRenderer>(true)) if (mr.GetComponentInParent<UnityEngine.LODGroup>() == null) units.Add((mr.gameObject, mr, ""));
+System.Func<UnityEngine.Renderer, string> Kind = r => { var mf = r.GetComponent<UnityEngine.MeshFilter>(); var n = mf && mf.sharedMesh ? mf.sharedMesh.name : r.name; return digits.Replace(strip.Replace(n, ""), ""); };
+foreach (var u in units) if (Kind(u.r0).StartsWith("SM_Internal_Stair")) { var b = u.r0.bounds; b.Expand(new UnityEngine.Vector3(2f, 20f, 2f)); stairs.Add(b); }
+string[] furniture = { "SM_Bed", "SM_Bookcase", "SM_Cabinet", "SM_Chair", "SM_CoffeeTable", "SM_DiningTable", "SM_KitchenCabinet", "SM_Stove", "SM_FloorLamp", "SM_Heater", "SM_RockingChair", "SM_WoodTable", "SM_WoodStool", "SM_Mat", "SM_Curtain" };
+// Top = the pack's LOD level that becomes level 0 here (-1 = left out). Walls the hero walks along keep full detail,
+// decoration and everything seen from afar starts lower; the LODGroup still steps down with distance.
+System.Func<string, UnityEngine.Bounds, (int top, string group)> Top = (k, b) => {
+  float y = b.center.y; int lvl = y < -2.9f ? 0 : (y < 2.3f ? 1 : 2);
+  if (k.StartsWith("SM_ExternalWall")) return (lvl == 0 ? 0 : 1, "Huelle");
+  if (k.StartsWith("SM_Window")) return (lvl == 0 ? 1 : 2, "Huelle");
+  if (k.StartsWith("SM_ConcreteTrim")) return (1, "Huelle");
+  if (k.StartsWith("SM_ConcreteStairRailing")) return (1, "Veranda");
+  if (k.StartsWith("SM_External_Stairs") || k.StartsWith("SM_Wood_External_Floor")) return (2, "Veranda");
+  if (k.StartsWith("SM_WoodColumn") || k.StartsWith("SM_Wooden_Handrail")) return (0, "Veranda");
+  if (k.StartsWith("SM_Trim")) return (0, "Huelle");
+  if (k.StartsWith("SM_Column")) return (1, "EG_Innen");
+  if (k.StartsWith("SM_Ivy_Wall_C")) return (3, "Huelle");
+  if (k.StartsWith("SM_Ivy")) return (2, "Huelle");
+  if (k.StartsWith("SM_WoodPlank")) return (b.size.y > 0.6f ? 2 : -1, "Huelle");
+  if (k.StartsWith("SM_RoofCresting")) return (2, "Dach");
+  if (k == "SM_Roof" || k.StartsWith("SM_Roof_corner") || k.StartsWith("SM_Chinmey")) return (1, "Dach");
+  if (k.StartsWith("SM_Wood_Internal_Floor") || k.StartsWith("SM_Ceramic_Internal_Floor") || k.StartsWith("SM_FloorPlank")) return y < -6f ? (0, "Boeden") : y < 0f ? (3, "Boeden") : (-2, "OG"); // the walked floor keeps LOD0: its LOD1/LOD2 splinter (chase camera check 2026-12-09) // -2: the attic floor is only seen from below: one flat ceiling quad per tile
+  if (k.StartsWith("SM_Internal_Wall")) return (lvl == 0 ? 1 : 3, lvl == 0 ? "EG_Innen" : "OG");
+  if (k.StartsWith("SM_Door02") || k.StartsWith("SM_DoorStep")) return (lvl == 0 ? 2 : 3, lvl == 0 ? "EG_Innen" : "OG");
+  if (k.StartsWith("SM_Internal_Stair") || k == "SM_Fireplace") return (2, "EG_Innen");
+  if (k.StartsWith("SM_Chandelier")) return (lvl == 0 ? 1 : -1, "EG_Moebel");
+  if (k.StartsWith("SM_Sconce") || k.StartsWith("SM_Picture") || k.StartsWith("SM_Cobweb")) return (lvl == 0 ? 3 : -1, "EG_Moebel");
+  foreach (var f in furniture) if (k.StartsWith(f)) return (lvl == 0 ? 2 : -1, "EG_Moebel");
+  if (k.StartsWith("SM_LampPost")) return (1, "Umfeld");
+  if (k.StartsWith("SM_Internal_Wood_Banister")) { foreach (var s in stairs) if (s.Contains(b.center)) return (3, "OG"); return (-1, "OG"); }
+  return (-1, "");
+};
+var stats = new System.Collections.Generic.SortedDictionary<string, long[]>(); var dropped = new System.Collections.Generic.SortedDictionary<string, int>();
+var meshesUsed = new System.Collections.Generic.HashSet<UnityEngine.Mesh>(); var mats = new System.Collections.Generic.HashSet<UnityEngine.Material>();
+UnityEngine.GameObject root = dry ? null : new UnityEngine.GameObject("Mansion_Hivemind");
+if (root) UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(root, sc);
+var groups = new System.Collections.Generic.Dictionary<string, UnityEngine.Transform>();
+float minX = 1e9f, maxX = -1e9f, minZ = 1e9f, maxZ = -1e9f; int kept = 0; var thinned = new System.Collections.Generic.Dictionary<string, int>();
+var ceilingTiles = new System.Collections.Generic.List<UnityEngine.Bounds>(); UnityEngine.Material ceilingMat = null;
+System.Func<UnityEngine.Renderer, long> Tris = r => { var mf = r ? r.GetComponent<UnityEngine.MeshFilter>() : null; return mf && mf.sharedMesh ? mf.sharedMesh.triangles.Length / 3 : 0; };
+foreach (var u in units) {
+  var b = u.r0.bounds; var c = b.center; var k = Kind(u.r0);
+  bool lamp = k.StartsWith("SM_LampPost");
+  if (lamp ? (c.x < -34 || c.x > 32 || c.z < -262 || c.z > -195) : (c.x < -31 || c.x > 29 || c.z < -263 || c.z > -197)) continue;
+  var (top, group) = Top(k, b);
+  // Site (Wildwood DEM, 2026-12-09): the floor must sit at 65.5 m like the west wing, so the south forecourt lies at porch level
+  // (stairs would be buried) and everything north of the north wall would stand past the map's north bound.
+  if (c.z + offset.z > 43.0f) top = -1; // north porch, its stairs, balcony, columns, lamp posts
+  if (k.StartsWith("SM_External_Stairs") || k.StartsWith("SM_ConcreteStairRailing")) top = -1;
+  if (top == -2) { ceilingTiles.Add(b); foreach (var m in u.r0.sharedMaterials) if (m && m.name.Contains("Ceiling")) ceilingMat = m; continue; }
+  // Every second picture, sconce and cobweb: even at their lowest level they cost 0.7k-2k triangles each (tablet budget).
+  if (top >= 0 && (k.StartsWith("SM_Picture") || k.StartsWith("SM_Sconce") || k.StartsWith("SM_Cobweb"))) { var kk = k.Substring(0, 9); thinned[kk] = thinned.TryGetValue(kk, out var tn) ? tn + 1 : 1; if (thinned[kk] % 2 == 0) top = -1; }
+  if (top < 0) { dropped[k] = dropped.TryGetValue(k, out var d) ? d + 1 : 1; continue; }
+  var lg = u.go.GetComponent<UnityEngine.LODGroup>();
+  var lods = lg ? lg.GetLODs() : new[] { new UnityEngine.LOD(0.01f, new UnityEngine.Renderer[] { u.r0 }) };
+  top = System.Math.Min(top, lods.Length - 1);
+  long t0 = 0, tAll = 0; int rAll = 0;
+  for (int i = top; i < lods.Length; i++) foreach (var r in lods[i].renderers) if (r) { long t = Tris(r); if (i == top) t0 += t; tAll += t; rAll++; var mf = r.GetComponent<UnityEngine.MeshFilter>(); if (mf && mf.sharedMesh) meshesUsed.Add(mf.sharedMesh); foreach (var m in r.sharedMaterials) if (m) mats.Add(m); }
+  if (!stats.TryGetValue(group, out var s)) stats[group] = s = new long[4];
+  s[0]++; s[1] += t0; s[2] += tAll; s[3] += rAll; kept++;
+  if (k.StartsWith("SM_ExternalWall")) { minX = System.Math.Min(minX, b.min.x); maxX = System.Math.Max(maxX, b.max.x); minZ = System.Math.Min(minZ, b.min.z); maxZ = System.Math.Max(maxZ, b.max.z); }
+  if (dry) continue;
+  if (!groups.TryGetValue(group, out var gt)) { gt = new UnityEngine.GameObject(group).transform; gt.SetParent(root.transform, false); groups[group] = gt; }
+  var copy = UnityEngine.Object.Instantiate(u.go, gt); copy.name = u.go.name;
+  copy.transform.SetPositionAndRotation(u.go.transform.position + offset, u.go.transform.rotation); copy.transform.localScale = u.go.transform.lossyScale;
+  var clg = copy.GetComponent<UnityEngine.LODGroup>();
+  if (clg && top > 0) {
+    var cl = clg.GetLODs(); var keep = new System.Collections.Generic.HashSet<UnityEngine.Renderer>();
+    for (int i = top; i < cl.Length; i++) foreach (var r in cl[i].renderers) if (r) keep.Add(r);
+    for (int i = 0; i < top; i++) foreach (var r in cl[i].renderers) if (r && !keep.Contains(r) && r.gameObject != copy) UnityEngine.Object.DestroyImmediate(r.gameObject);
+    var nl = new UnityEngine.LOD[cl.Length - top]; for (int i = top; i < cl.Length; i++) { var rs = new System.Collections.Generic.List<UnityEngine.Renderer>(); foreach (var r in cl[i].renderers) if (r) rs.Add(r); nl[i - top] = new UnityEngine.LOD(cl[i].screenRelativeTransitionHeight, rs.ToArray()); }
+    clg.SetLODs(nl); clg.RecalculateBounds();
+  }
+  if (clg && group == "Boeden" && c.y < -6f) {
+    // Walked floor: LOD0 only within 10 m of the chase camera, LOD1 to 20 m, LOD2 to 40 m (FOV 48, Android lodBias 0.7; Wolfram 2026-12-09: t0 = 0.53-0.79
+    // for 6.8-10 m tiles). The pack's own t0 kept LOD0 up to ~39 m.
+    var fl = clg.GetLODs(); var ls3 = copy.transform.lossyScale; float sz = clg.size * UnityEngine.Mathf.Max(UnityEngine.Mathf.Abs(ls3.x), UnityEngine.Mathf.Max(UnityEngine.Mathf.Abs(ls3.y), UnityEngine.Mathf.Abs(ls3.z)));
+    if (fl.Length > 1) { float want = sz * 0.5f * 0.7f / (10f * UnityEngine.Mathf.Tan(24f * UnityEngine.Mathf.Deg2Rad)); // LOD1 to 20 m, LOD2 to 40 m, then LOD3 (same formula, half and quarter height).
+      for (int i = System.Math.Min(fl.Length - 2, 2); i >= 0; i--) { float w = want / (1 << i); float floor = fl[i + 1].screenRelativeTransitionHeight + 0.01f; fl[i].screenRelativeTransitionHeight = UnityEngine.Mathf.Clamp(UnityEngine.Mathf.Max(fl[i].screenRelativeTransitionHeight, w), floor, 0.95f); }
+      clg.SetLODs(fl); }
+  }
+  foreach (var light in copy.GetComponentsInChildren<UnityEngine.Light>(true)) if (light && light.gameObject != copy) UnityEngine.Object.DestroyImmediate(light.gameObject);
+  for (int pass = 0; pass < 3; pass++) foreach (var comp in copy.GetComponentsInChildren<UnityEngine.Component>(true)) if (comp != null && !(comp is UnityEngine.Transform || comp is UnityEngine.MeshFilter || comp is UnityEngine.MeshRenderer || comp is UnityEngine.LODGroup)) UnityEngine.Object.DestroyImmediate(comp);
+  foreach (var t in copy.GetComponentsInChildren<UnityEngine.Transform>(true)) UnityEditor.GameObjectUtility.SetStaticEditorFlags(t.gameObject, UnityEditor.StaticEditorFlags.BatchingStatic | UnityEditor.StaticEditorFlags.OccluderStatic | UnityEditor.StaticEditorFlags.OccludeeStatic);
+}
+if (ceilingTiles.Count > 0) {
+  var vs = new System.Collections.Generic.List<UnityEngine.Vector3>(); var uvs = new System.Collections.Generic.List<UnityEngine.Vector2>(); var ns = new System.Collections.Generic.List<UnityEngine.Vector3>(); var ts = new System.Collections.Generic.List<int>();
+  foreach (var t in ceilingTiles) { int i0 = vs.Count; float yy = t.min.y; vs.Add(new UnityEngine.Vector3(t.min.x, yy, t.min.z) + offset); vs.Add(new UnityEngine.Vector3(t.max.x, yy, t.min.z) + offset); vs.Add(new UnityEngine.Vector3(t.max.x, yy, t.max.z) + offset); vs.Add(new UnityEngine.Vector3(t.min.x, yy, t.max.z) + offset);
+    uvs.Add(new UnityEngine.Vector2(0, 0)); uvs.Add(new UnityEngine.Vector2(1, 0)); uvs.Add(new UnityEngine.Vector2(1, 1)); uvs.Add(new UnityEngine.Vector2(0, 1)); for (int q = 0; q < 4; q++) ns.Add(UnityEngine.Vector3.down);
+    ts.AddRange(new[] { i0, i0 + 1, i0 + 2, i0, i0 + 2, i0 + 3 }); }
+  if (!stats.TryGetValue("OG", out var so)) stats["OG"] = so = new long[4]; so[0]++; so[1] += ts.Count / 3; so[2] += ts.Count / 3; so[3]++; kept++;
+  sb0 = "attic floor tiles " + ceilingTiles.Count + " -> ceiling quads " + (ts.Count / 3) + " tris, material " + (ceilingMat ? ceilingMat.name : "none") + "\n";
+  if (!dry) {
+    var mesh = new UnityEngine.Mesh { name = "Mansion_Hivemind_Decke" }; mesh.SetVertices(vs); mesh.SetUVs(0, uvs); mesh.SetNormals(ns); mesh.SetTriangles(ts, 0); mesh.RecalculateBounds(); mesh.RecalculateTangents();
+    var meshPath = "Assets/PrivateArt/HIVEMIND/HauntedMansion/Mansion_Hivemind_Decke.asset"; UnityEditor.AssetDatabase.DeleteAsset(meshPath); UnityEditor.AssetDatabase.CreateAsset(mesh, meshPath);
+    if (!groups.TryGetValue("OG", out var og)) { og = new UnityEngine.GameObject("OG").transform; og.SetParent(root.transform, false); groups["OG"] = og; }
+    var deck = new UnityEngine.GameObject("OG_Decke"); deck.transform.SetParent(og, false); deck.AddComponent<UnityEngine.MeshFilter>().sharedMesh = mesh; deck.AddComponent<UnityEngine.MeshRenderer>().sharedMaterial = ceilingMat;
+    UnityEditor.GameObjectUtility.SetStaticEditorFlags(deck, UnityEditor.StaticEditorFlags.BatchingStatic | UnityEditor.StaticEditorFlags.OccludeeStatic);
+  }
+}
+// The passage to the west wing (#280 step 2): the kitchen's west window frame (local x 3.9-4.4, z 34.05-39.08) becomes a door frame
+// of the same kit, stretched along the wall to the window's length, so the annex can join there.
+if (!dry) {
+  UnityEngine.Transform win = null, door = null;
+  foreach (UnityEngine.Transform t in root.GetComponentsInChildren<UnityEngine.Transform>(true)) {
+    if (t.parent == null || t.parent.parent != root.transform) continue;
+    var rr = t.GetComponentInChildren<UnityEngine.Renderer>(); if (!rr) continue; var bc = rr.bounds.center;
+    if (t.name.StartsWith("SM_ExternalWall_Baseflor_WindowFrame01") && UnityEngine.Mathf.Abs(bc.x - 4.13f) < 0.4f && UnityEngine.Mathf.Abs(bc.z - 36.57f) < 0.6f) win = t;
+    if (t.name.StartsWith("SM_ExternalWall_Baseflor_DoorFrame01") && UnityEngine.Mathf.Abs(bc.x - 28.0f) < 0.4f && UnityEngine.Mathf.Abs(bc.z - 8.57f) < 0.6f) door = t;
+  }
+  if (win == null || door == null) throw new System.Exception("west-wing door: kitchen window or south door frame not found");
+  System.Func<UnityEngine.Transform, UnityEngine.Bounds> B = tr => { var rs = tr.GetComponentsInChildren<UnityEngine.Renderer>(true); var bb = rs[0].bounds; foreach (var q in rs) bb.Encapsulate(q.bounds); return bb; };
+  var wb = B(win); var cut = UnityEngine.Object.Instantiate(door.gameObject, win.parent); cut.name = "SM_ExternalWall_Baseflor_DoorFrame_Westfluegel";
+  cut.transform.rotation = win.rotation; cut.transform.localScale = door.localScale;
+  var db = B(cut.transform);
+  // stretch along the wall (world z here) to the window's length: find the local axis that points along world z
+  var axes = new[] { cut.transform.right, cut.transform.up, cut.transform.forward }; int along = 0; float best = 0;
+  for (int i = 0; i < 3; i++) { float d = UnityEngine.Mathf.Abs(axes[i].z); if (d > best) { best = d; along = i; } }
+  var sc3 = cut.transform.localScale; float f = wb.size.z / db.size.z; if (along == 0) sc3.x *= f; else if (along == 1) sc3.y *= f; else sc3.z *= f; cut.transform.localScale = sc3;
+  db = B(cut.transform); cut.transform.position += new UnityEngine.Vector3(wb.center.x - db.center.x, wb.min.y - db.min.y, wb.center.z - db.center.z);
+  db = B(cut.transform);
+  sb0 += "west-wing door: window x " + wb.min.x.ToString("F2") + ".." + wb.max.x.ToString("F2") + " z " + wb.min.z.ToString("F2") + ".." + wb.max.z.ToString("F2") + " -> door x " + db.min.x.ToString("F2") + ".." + db.max.x.ToString("F2") + " z " + db.min.z.ToString("F2") + ".." + db.max.z.ToString("F2") + " stretch " + f.ToString("F3") + "\n";
+  UnityEngine.Object.DestroyImmediate(win.gameObject);
+}
+var sb = new System.Text.StringBuilder(); sb.Append(sb0); long T0 = 0, TA = 0, RA = 0;
+foreach (var kv in stats) { sb.Append(kv.Key + ": units " + kv.Value[0] + " top-tris " + kv.Value[1] + " all-tris " + kv.Value[2] + " renderers " + kv.Value[3] + "\n"); T0 += kv.Value[1]; TA += kv.Value[2]; RA += kv.Value[3]; }
+long uniq = 0; foreach (var m in meshesUsed) uniq += m.triangles.Length / 3;
+sb.Append("TOTAL units " + kept + " top-tris " + T0 + " all-tris " + TA + " renderers " + RA + " unique meshes " + meshesUsed.Count + " (" + uniq + " tris) materials " + mats.Count + "\n");
+sb.Append("walls demo x " + minX.ToString("F2") + ".." + maxX.ToString("F2") + " z " + minZ.ToString("F2") + ".." + maxZ.ToString("F2") + " -> local x " + (minX + offset.x).ToString("F2") + ".." + (maxX + offset.x).ToString("F2") + " z " + (minZ + offset.z).ToString("F2") + ".." + (maxZ + offset.z).ToString("F2") + "\n");
+sb.Append("dropped: "); foreach (var kv in dropped) sb.Append(kv.Key + "=" + kv.Value + " ");
+var badMat = 0; foreach (var m in mats) if (m.shader == null || !m.shader.name.StartsWith("Universal Render Pipeline") && !m.shader.name.StartsWith("Shader Graphs")) badMat++;
+sb.Append("\nmaterials not URP: " + badMat);
+if (!dry) { UnityEditor.PrefabUtility.SaveAsPrefabAsset(root, prefabPath, out bool ok); sb.Append("\nsaved " + ok + " " + prefabPath); UnityEngine.Object.DestroyImmediate(root); }
+UnityEditor.SceneManagement.EditorSceneManager.CloseScene(sc, true);
+System.IO.File.WriteAllText("/var/lib/unityarpg/.local/share/are-arpg/mansion-analysis/prefab-" + (dry ? "dry" : "build") + ".txt", sb.ToString());
+return sb.ToString();

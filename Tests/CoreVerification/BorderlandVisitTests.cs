@@ -86,7 +86,7 @@ internal static class BorderlandVisitTests
         check(village.EnterVillage(), "regional-mansion-village");
         village.BorderlandUsed = true;
         string parked = village.SaveString();
-        var route = new ResourceLandRouteState(true, 447723, 549880, 73, 69, 20000, 0);
+        var route = new ResourceLandRouteState(true, 481814, 560251, 73, 69, 20000, 0);
         village.ResourceLandRoute = route;
         string active = village.SaveString();
         check(active.StartsWith("AC23|", StringComparison.Ordinal) &&
@@ -94,13 +94,13 @@ internal static class BorderlandVisitTests
             resumed.ResourceLandRoute.HasValue && resumed.ResourceLandRoute.Value.Token() == route.Token() &&
             resumed.SaveString() == active, "regional-mansion-route-survives-the-ac23-envelope");
         // An old Wildwood point inside the now solid house resumes at the approach only after the envelope's own check.
-        village.ResourceLandRoute = new ResourceLandRouteState(false, 447723, 549880, 73, 69, 20000, 0);
+        village.ResourceLandRoute = new ResourceLandRouteState(false, 481814, 560251, 73, 69, 20000, 0);
         string approach = village.SaveString();
         village.ResourceLandRoute = new ResourceLandRouteState(false, 459013, 574734, 73, 69, 20000, 0);
         string oldInHouse = village.SaveString();
         check(oldInHouse.StartsWith("AC23|", StringComparison.Ordinal) &&
             CharacterProgression.TryLoad(oldInHouse, maps, out var moved) && moved.ResourceLandRoute.HasValue &&
-            moved.ResourceLandRoute.Value.Xmm == 447723 && moved.ResourceLandRoute.Value.Zmm == 549880 &&
+            moved.ResourceLandRoute.Value.Xmm == 481814 && moved.ResourceLandRoute.Value.Zmm == 560251 &&
             moved.SaveString() == approach, "regional-mansion-old-wildwood-route-in-house-resumes-at-approach");
         village.ResourceLandRoute = null;
         check(village.SaveString() == parked, "regional-mansion-return-preserves-the-ac23-checkpoint");

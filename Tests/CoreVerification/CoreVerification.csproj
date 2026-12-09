@@ -36,6 +36,7 @@
     <Compile Include="../../Assets/Scripts/Runtime/WorldHorizonSite.cs" Link="Presentation/WorldHorizonSite.cs" />
     <Compile Include="../../Assets/Scripts/Core/CharacterProgression.cs" Link="CharacterProgression.cs" />
     <Compile Include="../../Assets/Scripts/Core/ResourceLand*.cs" LinkBase="Core" />
+    <Compile Include="../../Assets/Scripts/Core/MansionLayout.cs" Link="MansionLayout.cs" />
     <Compile Include="../../Assets/Scripts/Core/SaveSections.cs" Link="SaveSections.cs" />
     <Compile Include="../../Assets/Scripts/Core/JewelryLoot.cs" Link="JewelryLoot.cs" />
     <Compile Include="../../Assets/Scripts/Core/RegionalRelics.cs" Link="RegionalRelics.cs" />

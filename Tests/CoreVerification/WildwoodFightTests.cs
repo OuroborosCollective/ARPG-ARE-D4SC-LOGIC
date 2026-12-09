@@ -288,13 +288,14 @@ internal static class WildwoodFightTests
 
     private static ResourceLandExpedition EnterSideRoom(Action<bool, string> require, byte[] heights, CharacterProgression progress, ArenaSimulation village)
     {
-        progress.ResourceLandRoute = new ResourceLandRouteState(true, 463959, 580016, village.ResourceLandWorldSeed,
+        // The corridor before the side chamber's door in the new house (#280); the chamber lies south of it.
+        progress.ResourceLandRoute = new ResourceLandRouteState(true, 502979, 571468, village.ResourceLandWorldSeed,
             village.CurrentTick, (int)village.PlayerXmm, (int)village.PlayerZmm);
         var mansion = new ResourceLandExpedition(heights);
         require(mansion.TryBind(village) && mansion.StepEncounters(false, false) == WildwoodCombatEvent.None,
             "wildwood-night-mansion-room-junction-safe");
-        for (int i = 0; i < 7; i++) mansion.Step(9781, -2079, 10000);
-        for (int i = 0; i < 3; i++) mansion.Step(-2126, -9771, 10000);
+        for (int i = 0; i < 6; i++) mansion.Step(-2126, -9771, 10000);
+        for (int i = 0; i < 3; i++) mansion.Step(9781, -2079, 10000);
         return mansion;
     }
 

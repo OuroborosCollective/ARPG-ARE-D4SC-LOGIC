@@ -1,0 +1,23 @@
+// Dumps the visible ground-floor geometry of Mansion_Hivemind for the walk bake (issue #280 step 2): for every renderer of the
+// level each LODGroup shows first (and loose renderers) whose bounds reach below 2 m above the ground floor, its triangles in
+// prefab space (= Wildwood local frame, metres). mansion-bake/tris.bin (float32, 9 per triangle) + index.json.
+var root = UnityEditor.PrefabUtility.LoadPrefabContents("Assets/PrivateArt/HIVEMIND/HauntedMansion/Mansion_Hivemind.prefab");
+var shown = new System.Collections.Generic.List<UnityEngine.Renderer>();
+foreach (var lg in root.GetComponentsInChildren<UnityEngine.LODGroup>(true)) { var l = lg.GetLODs(); if (l.Length > 0) foreach (var r in l[0].renderers) if (r) shown.Add(r); }
+foreach (var r in root.GetComponentsInChildren<UnityEngine.MeshRenderer>(true)) if (r.GetComponentInParent<UnityEngine.LODGroup>() == null) shown.Add(r);
+var bin = new System.IO.BinaryWriter(System.IO.File.Create("/var/lib/unityarpg/.local/share/are-arpg/mansion-bake/tris.bin"));
+var idx = new System.Text.StringBuilder("[\n"); long total = 0; bool first = true;
+foreach (var r in shown) {
+  if (r.bounds.min.y > -6.4f) continue;
+  var mf = r.GetComponent<UnityEngine.MeshFilter>(); if (!mf || !mf.sharedMesh) continue;
+  var m = mf.sharedMesh; var v = m.vertices; var t = m.triangles; var w = r.transform.localToWorldMatrix;
+  var lg = r.GetComponentInParent<UnityEngine.LODGroup>(); var unit = lg ? lg.gameObject : r.gameObject;
+  for (int i = 0; i < t.Length; i++) { var p = w.MultiplyPoint3x4(v[t[i]]); bin.Write(p.x); bin.Write(p.y); bin.Write(p.z); }
+  var b = r.bounds;
+  idx.Append((first ? "" : ",\n") + "{\"unit\":\"" + unit.name + "\",\"mesh\":\"" + m.name + "\",\"group\":\"" + (unit.transform.parent ? unit.transform.parent.name : "") + "\",\"tris\":" + (t.Length / 3) +
+    ",\"min\":[" + b.min.x.ToString("F3", System.Globalization.CultureInfo.InvariantCulture) + "," + b.min.y.ToString("F3", System.Globalization.CultureInfo.InvariantCulture) + "," + b.min.z.ToString("F3", System.Globalization.CultureInfo.InvariantCulture) + "],\"max\":[" + b.max.x.ToString("F3", System.Globalization.CultureInfo.InvariantCulture) + "," + b.max.y.ToString("F3", System.Globalization.CultureInfo.InvariantCulture) + "," + b.max.z.ToString("F3", System.Globalization.CultureInfo.InvariantCulture) + "]}");
+  first = false; total += t.Length / 3;
+}
+bin.Close(); idx.Append("\n]\n"); System.IO.File.WriteAllText("/var/lib/unityarpg/.local/share/are-arpg/mansion-bake/index.json", idx.ToString());
+UnityEditor.PrefabUtility.UnloadPrefabContents(root);
+return "triangles " + total;
