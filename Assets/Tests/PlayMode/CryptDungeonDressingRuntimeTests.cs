@@ -10,10 +10,38 @@ namespace AreArpg.PlayMode.Tests
 {
     public sealed partial class EntryJourneyRuntimeTests
     {
+        /// <summary>
+        /// Triangles of one dressed crypt floor, all rooms together. The Hivemind kit dresses the first floor of this
+        /// fixture with 331,659 (2026-12-09: 103 walls, 56 corner pillars, 11 props, burial vault); the budget leaves
+        /// 1.5 times that for larger floors and catches a scanned prop taken at full detail.
+        /// </summary>
+        private const long CryptFloorTriangleBudget = 500000;
+
         private static Transform[] DungeonModules()
         {
             return Object.FindObjectsByType<Transform>(FindObjectsSortMode.None)
                 .Where(t => t.parent == null && t.name.StartsWith("Dungeon_", System.StringComparison.Ordinal)).ToArray();
+        }
+
+        /// <summary>
+        /// Crypt material by depth for the Hivemind kit: the stone of a wall or floor is a tinted copy of the kit's
+        /// material, not a property block, so the SRP batcher keeps batching the floor's hundreds of modules.
+        /// </summary>
+        private static void AssertDepthStone(Transform module, string stoneName, string key, int depth)
+        {
+            // Which set dressed the floor is read from the visual itself: only the kit's visual carries its stone.
+            Material kit = Resources.Load<GameObject>("ARE/Visuals/" + key).GetComponentInChildren<MeshRenderer>().sharedMaterials
+                .FirstOrDefault(m => m != null && m.name == stoneName);
+            if (kit == null) return; // the older set keeps its masonry swap
+            MeshRenderer renderer = module.GetComponentInChildren<MeshRenderer>();
+            Assert.IsNotNull(renderer, module.name + " shows the kit's visual");
+            Material stone = renderer.sharedMaterials.FirstOrDefault(m => m != null && m.name.StartsWith(stoneName, System.StringComparison.Ordinal));
+            Assert.IsNotNull(stone, module.name + ": the kit's stone is where the crypt expects it");
+            if (CryptDungeonDressing.KitStoneTint(depth) != Color.white)
+                Assert.AreNotSame(kit, stone, module.name + ": crypt depth " + depth + " shows its own stone, not the kit's");
+            Assert.IsFalse(renderer.HasPropertyBlock(), module.name + ": the depth's stone is a material of its own, no property block");
+            Color expected = kit.color * CryptDungeonDressing.KitStoneTint(depth);
+            Assert.Less(((Vector4)(stone.color - expected)).magnitude, .01f, module.name + ": stone tinted for crypt depth " + depth);
         }
 
         private static string[] DungeonLayoutPrint(Transform[] modules)
@@ -34,6 +62,7 @@ namespace AreArpg.PlayMode.Tests
             Assert.IsTrue(Game.InDungeon);
             if (!PassiveArtVisuals.Has("DungeonCorner")) Assert.Ignore("Requires the private reworked crypt set (purchased pack, never in the repository)");
             var map = Game.Progression.Dungeon.Current.Layout;
+            int depth = Game.Progression.Dungeon.Depth;
             Transform[] modules = DungeonModules();
             int walls = 0, props = 0, corners = 0, relief = 0;
             foreach (Transform module in modules)
@@ -47,6 +76,7 @@ namespace AreArpg.PlayMode.Tests
                     Assert.IsEmpty(module.GetComponentsInChildren<Light>(true), name + ": only rooms and passages shine");
                 bool wall = name.StartsWith("Dungeon_Wall_", System.StringComparison.Ordinal), prop = name.StartsWith("Dungeon_Prop_", System.StringComparison.Ordinal);
                 if (name.StartsWith("Dungeon_Corner_", System.StringComparison.Ordinal)) corners++;
+                if (name.StartsWith("Dungeon_Floor_", System.StringComparison.Ordinal)) AssertDepthStone(module, CryptDungeonDressing.KitFloorStone, "DungeonFloor", depth);
                 if (!wall && !prop) continue;
                 string[] parts = name.Split('_');
                 int side = "WESN".IndexOf(parts[2][0]), x = int.Parse(parts[3]), z = int.Parse(parts[4]);
@@ -56,13 +86,15 @@ namespace AreArpg.PlayMode.Tests
                 if (wall)
                 {
                     walls++;
+                    AssertDepthStone(module, CryptDungeonDressing.KitWallStone, "DungeonWall", depth);
+                    if (x == 0) Assert.IsNotNull(module.Find("Art_DungeonWall"), name + ": the middle lane keeps plain walls");
                     Assert.AreEqual(0f, Mathf.DeltaAngle(CryptDungeonDressing.WallYaw(side), module.eulerAngles.y), .01f, name + " must face its room");
                     Assert.Less((module.position - CryptDungeonDressing.WallCentre(x, z, side)).magnitude, .001f, name + " stands on the tile border");
                     MeshFilter mesh = module.GetComponentInChildren<MeshFilter>();
                     if (mesh != null && mesh.sharedMesh.bounds.max.z > .5f)
                     {
                         relief++;
-                        Assert.AreNotEqual(0, x, name + ": the middle lane keeps plain walls");
+                        Assert.AreNotEqual(0, x, name + ": the middle lane carries no relief");
                     }
                 }
                 else
@@ -75,6 +107,12 @@ namespace AreArpg.PlayMode.Tests
                 }
             }
             Assert.Greater(walls, 40); Assert.Greater(corners, 4); Assert.Greater(props, 0); Assert.Greater(relief, 0);
+            // The whole floor is drawn at once (no rooms are hidden), so its dressing has one tablet budget.
+            long triangles = modules.SelectMany(m => m.GetComponentsInChildren<MeshFilter>(true))
+                .Where(f => f.sharedMesh != null && f.GetComponent<MeshRenderer>() != null && f.GetComponent<MeshRenderer>().enabled)
+                .Sum(f => { long n = 0; for (int s = 0; s < f.sharedMesh.subMeshCount; s++) n += f.sharedMesh.GetIndexCount(s) / 3; return n; });
+            Debug.Log("ARE_CRYPT_FLOOR_TRIANGLES " + triangles + " walls=" + walls + " corners=" + corners + " props=" + props);
+            Assert.LessOrEqual(triangles, CryptFloorTriangleBudget, "A dressed crypt floor stays within its tablet budget");
             Light[] lights = Object.FindObjectsByType<Light>(FindObjectsSortMode.None)
                 .Where(l => l.name.StartsWith("Dungeon_Room_Light_", System.StringComparison.Ordinal)).ToArray();
             Assert.AreEqual(map.RoomCount, lights.Length, "One budgeted light per room");

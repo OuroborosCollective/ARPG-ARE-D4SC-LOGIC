@@ -54,14 +54,18 @@ namespace AreArpg.EditorTools
 
         /// <summary>
         /// True when this game visual was built from the pack in this workspace. Older art builders then leave the
-        /// key alone, so a rebuilt crypt is never replaced by the previous look.
+        /// key alone, so a rebuilt crypt is never replaced by the previous look. A visual built from the newer
+        /// Hivemind kit (<see cref="HivemindCryptArt"/>) belongs to that kit, even where this set still has its mesh.
         /// </summary>
         public static bool Owns(string key)
         {
-            return Installed && Keys().Contains(key) && File.Exists(MeshPath(key));
+            return Installed && Keys().Contains(key) && File.Exists(MeshPath(key)) && !HivemindCryptArt.Owns(key);
         }
 
         public static string[] Keys() { return Pieces().Select(p => p.Key).ToArray(); }
+
+        /// <summary>Whether building this set may write the visual: never over one built from the newer Hivemind kit.</summary>
+        internal static bool Rebuilds(string key) { return !HivemindCryptArt.Owns(key); }
 
         static string MeshPath(string key) { return WorkFolder + "/Meshes/" + key + ".asset"; }
 
@@ -166,7 +170,11 @@ namespace AreArpg.EditorTools
             try
             {
                 foreach (Piece piece in Pieces())
-                    if (only == null || only.Contains(piece.Key)) report.AppendLine(BuildPiece(piece));
+                {
+                    if (only != null && !only.Contains(piece.Key)) continue;
+                    if (!Rebuilds(piece.Key)) { report.AppendLine(piece.Key + "\tkept: built from the Hivemind kit"); continue; }
+                    report.AppendLine(BuildPiece(piece));
+                }
             }
             finally
             {
@@ -344,8 +352,11 @@ namespace AreArpg.EditorTools
             EditorUtility.SetDirty(target);
         }
 
-        /// <summary>The glowing veil inside a passage frame: the pack's teleport cloud, added to the picture.</summary>
-        static Material PortalVeil()
+        /// <summary>
+        /// The glowing veil inside a passage frame: the pack's teleport cloud, added to the picture. Also used by the
+        /// Hivemind kit's passage frame.
+        /// </summary>
+        internal static Material PortalVeil()
         {
             Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
             if (shader == null) throw new InvalidOperationException("URP/Unlit fehlt.");
