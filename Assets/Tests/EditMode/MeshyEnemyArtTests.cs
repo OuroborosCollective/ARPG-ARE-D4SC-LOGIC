@@ -79,6 +79,10 @@ namespace AreArpg.EditMode.Tests
                     }
                 }
 
+                if (key == "MeshyGeist")
+                    Assert.IsTrue(body.SelectMany(r => r.sharedMaterials).All(m => m.IsKeywordEnabled("_EMISSION") &&
+                        (m.globalIlluminationFlags & MaterialGlobalIlluminationFlags.AnyEmissive) != 0),
+                        "The ghost keeps its cold glow: URP drops _EMISSION when the material's emissive flag is off.");
                 Transform right = animator.GetBoneTransform(HumanBodyBones.RightHand), left = animator.GetBoneTransform(HumanBodyBones.LeftHand);
                 var carried = instance.GetComponentsInChildren<Transform>(true).Where(t => t.name.StartsWith("Waffe_") || t.name.StartsWith("Schild_")).ToArray();
                 if (weapon == null) Assert.IsEmpty(carried, key + " carries nothing");
@@ -88,6 +92,61 @@ namespace AreArpg.EditMode.Tests
                     Assert.IsTrue(carried.Single(t => t.name == weapon).GetComponentsInChildren<Renderer>(true).Any(r => r.enabled), key + ": the weapon is visible");
                 }
                 if (shield != null) Assert.AreSame(left, carried.Single(t => t.name == shield).parent, key + " carries its shield on the left hand");
+            }
+            finally { Object.DestroyImmediate(instance); }
+        }
+
+        /// <summary>The red ancestor spirit (owner 2026-12-09; lore #182/#192): appears after the hero kills the human Serach, speaks
+        /// for the Reds and vanishes. It talks from the first frame, gestures on Gesture 1/2, glows red with its own colours and
+        /// carries nothing (its axe stance could not be fitted to the finger-less rig).</summary>
+        [Test]
+        public void RedAncestorSpiritTalksGlowsAndCarriesNothing()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Visuals + "RoterAhnengeist.prefab");
+            if (prefab == null) Assert.Ignore("The owner's private Meshy figures are not provisioned in this checkout.");
+            var instance = Object.Instantiate(prefab);
+            try
+            {
+                foreach (Component component in instance.GetComponentsInChildren<Component>(true))
+                    Assert.IsTrue(component is Transform || component is Renderer || component is Animator, "The spirit is passive art: " + component.GetType().Name);
+                var animator = instance.GetComponentsInChildren<Animator>(true).Single();
+                Assert.AreEqual("Roter_Ahnengeist", animator.name);
+                Assert.IsTrue(animator.avatar != null && animator.avatar.isValid && animator.avatar.isHuman);
+                Assert.IsFalse(animator.applyRootMotion);
+                var controller = (AnimatorController)animator.runtimeAnimatorController;
+                var machine = controller.layers[0].stateMachine;
+                Assert.AreEqual("Talk", machine.defaultState.name, "The spirit speaks from the moment it appears.");
+                var states = machine.states.ToDictionary(c => c.state.name, c => (AnimationClip)c.state.motion);
+                Assert.AreEqual("Stand_Talking_Angry", states["Talk"].name); Assert.IsTrue(states["Talk"].isLooping);
+                Assert.AreEqual("Talk_with_Left_Hand_Raised", states["TalkRaised"].name);
+                Assert.AreEqual("Shrug", states["Shrug"].name);
+                Assert.AreEqual(AnimatorControllerParameterType.Int, controller.parameters.Single(p => p.name == "Gesture").type);
+                var talk = machine.states.Single(c => c.state.name == "Talk").state;
+                foreach (var (gesture, threshold) in new[] { ("TalkRaised", 1f), ("Shrug", 2f) })
+                {
+                    var into = talk.transitions.Single(t => t.destinationState.name == gesture);
+                    Assert.IsTrue(into.conditions.Length == 1 && into.conditions[0].parameter == "Gesture" &&
+                        into.conditions[0].mode == AnimatorConditionMode.Equals && into.conditions[0].threshold == threshold, gesture + " on Gesture " + threshold);
+                    var back = machine.states.Single(c => c.state.name == gesture).state.transitions.Single(t => t.destinationState == talk);
+                    Assert.IsTrue(back.hasExitTime && Mathf.Approximately(back.exitTime, .92f), gesture + " returns to talking near its end");
+                }
+                var body = animator.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+                Assert.IsNotEmpty(body, "The spirit shows the owner's figure.");
+                Assert.LessOrEqual(body.Sum(r => r.sharedMesh.triangles.Length / 3), 30000);
+                foreach (var material in body.SelectMany(r => r.sharedMaterials))
+                {
+                    Assert.AreEqual("Universal Render Pipeline/Lit", material.shader.name);
+                    Assert.IsTrue(material.IsKeywordEnabled("_EMISSION") && (material.globalIlluminationFlags & MaterialGlobalIlluminationFlags.AnyEmissive) != 0,
+                        "The spirit glows red (URP keeps _EMISSION only with an emissive flag).");
+                    Assert.AreSame(material.GetTexture("_BaseMap"), material.GetTexture("_EmissionMap"), "It glows in its own colours.");
+                    foreach (string slot in new[] { "_BaseMap", "_BumpMap", "_MetallicGlossMap" })
+                    {
+                        var importer = (TextureImporter)AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(material.GetTexture(slot)));
+                        var android = importer.GetPlatformTextureSettings("Android");
+                        Assert.IsTrue(android.overridden && android.maxTextureSize <= 1024, slot + ": 4096 sources are capped at 1024 on Android.");
+                    }
+                }
+                Assert.IsEmpty(instance.GetComponentsInChildren<Transform>(true).Where(t => t.name.StartsWith("Waffe_")), "The spirit carries nothing.");
             }
             finally { Object.DestroyImmediate(instance); }
         }

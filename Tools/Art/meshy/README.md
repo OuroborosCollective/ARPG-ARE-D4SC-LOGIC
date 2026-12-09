@@ -9,6 +9,8 @@ The owner's own Meshy AI figures are rigged as Unity Humanoid, animated and text
 | Abyssal Warden | `MeshyAbyssalWarden` | Moorhenker (Wildwood elite) |
 | Rustbound Sentinel | `MeshyRustboundSentinel` | Hüter der Seitenkammer (mansion) |
 | Geist geplagter Seelen | `MeshyGeist` | ghost for the mansion; place and rules still to be decided by the owner |
+| Roter Ahnengeist | `RoterAhnengeist` | red ancestor spirit of the Reds (lore #182/#192): appears after the hero kills the human Serach, speaks and vanishes; not in the game yet |
+| Iron Crown Monarch | (imported only) | the king of Immergrün, final boss before NG+; prefab follows with the throne room |
 
 Rebuild, in this order:
 1. Copy each figure's animated FBX and its albedo and normal maps into `Assets/PrivateArt/Characters/Meshy/<Name>/` as
@@ -22,4 +24,11 @@ Rebuild, in this order:
    - an attack state paced so that the blow (the fastest moment of the weapon hand) lands one second after the state starts;
    - weapons from the game's own visuals on the hand bones.
 
-Tests: `MeshyEnemyArtTests` (EditMode), the Hüter check in `WildwoodFarmPlayTests`, and `WatchArtRoster` in `WildwoodFightTests` (Core).
+`meshy_spirit_setup.cs.txt` builds the red ancestor spirit the same way. It gets a talk controller (Stand_Talking_Angry from the start; the integer
+`Gesture` adds the raised hand or the shrug; it latches, so the caller resets it to 0 once the gesture has started) and a material that glows in its own colours. It carries no weapon: its axe stance
+could not be fitted to the finger-less rig, and the axe went 0.26 m into the ground.
+
+URP keeps a new material's `_EMISSION` only when its global-illumination flag is emissive. A material created with
+`MaterialGlobalIlluminationFlags.None` loses the glow on save, which is why both builders set `RealtimeEmissive`.
+
+Tests: `MeshyEnemyArtTests` (EditMode; including the ghost's glow and the spirit), the Hüter check in `WildwoodFarmPlayTests`, and `WatchArtRoster` in `WildwoodFightTests` (Core).

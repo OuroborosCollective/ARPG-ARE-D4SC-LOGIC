@@ -1,0 +1,43 @@
+// Builds the private prefab of the red ancestor spirit (owner 2026-12-09; lore #182/#192: appears after the hero kills the human
+// Serach, speaks for the Reds and vanishes). Glowing URP Lit material (its own albedo as emission) and a small talk controller:
+// Stand_Talking_Angry from the start, the integer Gesture choosing Talk_with_Left_Hand_Raised (1) or Shrug (2). Gesture latches:
+// the caller sets it back to 0 once the gesture has started, or the gesture repeats. No weapon.
+var vis = "Assets/Resources/ARE/Visuals/"; var dir = "Assets/PrivateArt/Characters/Meshy/Roter_Ahnengeist/"; var name = "Roter_Ahnengeist"; var key = "RoterAhnengeist";
+var fbx = dir + name + ".fbx";
+System.Func<string, UnityEngine.AnimationClip> Clip = n => { foreach (var o in UnityEditor.AssetDatabase.LoadAllAssetsAtPath(fbx)) if (o is UnityEngine.AnimationClip c && c.name == n) return c; throw new System.Exception("clip " + n); };
+var albedo = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.Texture2D>(dir + name + "_Albedo.png");
+var mat = new UnityEngine.Material(UnityEngine.Shader.Find("Universal Render Pipeline/Lit")) { name = name + "_Glut" };
+mat.SetTexture("_BaseMap", albedo); mat.SetColor("_BaseColor", UnityEngine.Color.white);
+mat.SetTexture("_BumpMap", UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.Texture2D>(dir + name + "_Normal.png")); mat.EnableKeyword("_NORMALMAP");
+mat.SetTexture("_MetallicGlossMap", UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.Texture2D>(dir + name + "_MetallicSmoothness.png")); mat.EnableKeyword("_METALLICSPECGLOSSMAP");
+mat.SetFloat("_Smoothness", 1f); mat.SetFloat("_Metallic", 1f);
+mat.EnableKeyword("_EMISSION"); mat.SetTexture("_EmissionMap", albedo); mat.SetColor("_EmissionColor", new UnityEngine.Color(1.6f, 0.75f, 0.6f)); mat.globalIlluminationFlags = UnityEngine.MaterialGlobalIlluminationFlags.RealtimeEmissive /* URP keeps _EMISSION only with an emissive flag */;
+UnityEditor.AssetDatabase.DeleteAsset(dir + name + "_Glut.mat"); UnityEditor.AssetDatabase.CreateAsset(mat, dir + name + "_Glut.mat");
+// talk controller
+var ctrlPath = vis + key + ".controller"; UnityEditor.AssetDatabase.DeleteAsset(ctrlPath);
+var ctrl = UnityEditor.Animations.AnimatorController.CreateAnimatorControllerAtPath(ctrlPath);
+ctrl.AddParameter("Gesture", UnityEngine.AnimatorControllerParameterType.Int);
+var sm = ctrl.layers[0].stateMachine;
+// No idle of its own: the axe stance holds an axe whose grip cannot be placed reliably on this finger-less rig (it went 0.26 m into
+// the ground), and the spirit only speaks. It stands talking from the start; Gesture adds the raised hand or the shrug.
+var talk = sm.AddState("Talk"); talk.motion = Clip("Stand_Talking_Angry"); sm.defaultState = talk;
+var raised = sm.AddState("TalkRaised"); raised.motion = Clip("Talk_with_Left_Hand_Raised");
+var shrug = sm.AddState("Shrug"); shrug.motion = Clip("Shrug");
+foreach (var (state, g) in new[] { (raised, 1), (shrug, 2) }) {
+  var a = talk.AddTransition(state); a.AddCondition(UnityEditor.Animations.AnimatorConditionMode.Equals, g, "Gesture"); a.hasExitTime = false; a.duration = 0.2f;
+  var b = state.AddTransition(talk); b.hasExitTime = true; b.exitTime = 0.92f; b.duration = 0.2f;
+}
+UnityEditor.EditorUtility.SetDirty(ctrl);
+// prefab
+UnityEngine.Avatar avatar = null; foreach (var o in UnityEditor.AssetDatabase.LoadAllAssetsAtPath(fbx)) if (o is UnityEngine.Avatar a) avatar = a;
+var top = new UnityEngine.GameObject(key);
+var inst = (UnityEngine.GameObject)UnityEditor.PrefabUtility.InstantiatePrefab(UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>(fbx)); inst.transform.SetParent(top.transform, false); inst.name = name;
+var anim = inst.GetComponent<UnityEngine.Animator>(); if (!anim) anim = inst.AddComponent<UnityEngine.Animator>();
+anim.avatar = avatar; anim.runtimeAnimatorController = ctrl; anim.applyRootMotion = false; anim.cullingMode = UnityEngine.AnimatorCullingMode.CullUpdateTransforms;
+long tris = 0; foreach (var r in inst.GetComponentsInChildren<UnityEngine.SkinnedMeshRenderer>(true)) { r.sharedMaterial = mat; r.updateWhenOffscreen = false; if (r.sharedMesh) tris += r.sharedMesh.triangles.Length / 3; }
+string stance = "no weapon";
+Clip("Stand_Talking_Angry").SampleAnimation(inst, 0f);
+UnityEditor.PrefabUtility.SaveAsPrefabAsset(top, vis + key + ".prefab", out bool ok); UnityEngine.Object.DestroyImmediate(top);
+if (!ok) throw new System.Exception("prefab not saved");
+UnityEditor.AssetDatabase.SaveAssets();
+return key + ": tris " + tris + ", avatar " + avatar.isHuman + " | " + stance;
