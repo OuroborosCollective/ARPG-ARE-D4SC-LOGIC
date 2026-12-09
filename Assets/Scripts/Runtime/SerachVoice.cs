@@ -80,6 +80,26 @@ namespace AreArpg.UnityClient
             return result.ToString();
         }
 
+        /// <summary>How long the recordings of a page take, with a breath between sentences.</summary>
+        public static float Duration(IList<AudioClip> clips)
+        {
+            if (clips == null || clips.Count == 0) return 0f;
+            float seconds = AshenAtmosphere.SentencePause * (clips.Count - 1);
+            foreach (var clip in clips) if (clip != null) seconds += clip.length;
+            return seconds;
+        }
+
+        /// <summary>How long a bark stays: its reading time, and never shorter than its spoken recording.</summary>
+        public static float BarkSeconds(string text, IList<AudioClip> clips)
+        {
+            float reading = Mathf.Max(4f, (text ?? "").Length / 12f);
+            float spoken = Duration(clips);
+            return spoken > 0f ? Mathf.Max(reading, spoken + BarkTail) : reading;
+        }
+
+        /// <summary>The bark stays this long after its last spoken word.</summary>
+        public const float BarkTail = .5f;
+
         /// <summary>The loaded recordings for a page; empty without private recordings or with any sentence missing.</summary>
         public static AudioClip[] Clips(string page)
         {

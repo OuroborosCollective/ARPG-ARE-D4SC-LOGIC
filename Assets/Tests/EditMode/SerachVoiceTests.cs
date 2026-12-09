@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using AreArpg.UnityClient;
 using NUnit.Framework;
+using UnityEngine;
 
 namespace AreArpg.EditMode.Tests
 {
@@ -70,6 +71,49 @@ namespace AreArpg.EditMode.Tests
             Assert.AreEqual(2, index.Count, "Empty or malformed lines are ignored");
             Assert.AreEqual("Halt.", index[0].Key); Assert.AreEqual("VO_A_v01", index[0].Value);
             Assert.AreEqual("Nicht wegen des Zauns.", index[1].Key);
+        }
+
+        static UnityEngine.AudioClip Clip(string name, float seconds)
+        { return UnityEngine.AudioClip.Create(name, Mathf.RoundToInt(seconds * 24000), 1, 24000, false); }
+
+        [Test]
+        public void APageLastsAsLongAsItsRecordingsAndTheBreathsBetweenThem()
+        {
+            var a = Clip("a", 1f); var b = Clip("b", 1.5f);
+            try
+            {
+                Assert.AreEqual(2.5f + AshenAtmosphere.SentencePause, SerachVoice.Duration(new[] { a, b }), 1e-3f);
+                Assert.AreEqual(1f, SerachVoice.Duration(new[] { a }), 1e-3f, "One sentence needs no breath");
+                Assert.AreEqual(0f, SerachVoice.Duration(new UnityEngine.AudioClip[0]));
+                Assert.AreEqual(0f, SerachVoice.Duration(null));
+            }
+            finally { UnityEngine.Object.DestroyImmediate(a); UnityEngine.Object.DestroyImmediate(b); }
+        }
+
+        [Test]
+        public void ABarkStaysUntilItsRecordingHasBeenSpoken()
+        {
+            // Review of PR #293: a short bark vanished after its reading time and cut its own longer recording off.
+            var slow = Clip("slow", 6f); var quick = Clip("quick", .5f);
+            try
+            {
+                Assert.GreaterOrEqual(SerachVoice.BarkSeconds("Halt.", new[] { slow, slow }), 12f + AshenAtmosphere.SentencePause);
+                Assert.AreEqual(4f, SerachVoice.BarkSeconds("Halt.", new[] { quick }), 1e-3f, "A quick recording keeps the reading time");
+                Assert.AreEqual(4f, SerachVoice.BarkSeconds("Halt.", new UnityEngine.AudioClip[0]), 1e-3f, "Unrecorded barks keep the reading time");
+                string longText = new string('a', 120);
+                Assert.AreEqual(10f, SerachVoice.BarkSeconds(longText, null), 1e-3f);
+            }
+            finally { UnityEngine.Object.DestroyImmediate(slow); UnityEngine.Object.DestroyImmediate(quick); }
+        }
+
+        [Test]
+        public void MusicYieldsToSerachOnlyWhileHisVoiceCanBeHeard()
+        {
+            // Review of PR #293: with the voice volume at zero the music stayed lowered for a voice nobody hears.
+            Assert.AreEqual(.3f, AshenAtmosphere.MusicDuck(false, true, 1f));
+            Assert.AreEqual(1f, AshenAtmosphere.MusicDuck(false, true, 0f));
+            Assert.AreEqual(.3f, AshenAtmosphere.MusicDuck(true, false, 1f), "Subtitled speech keeps its ducking");
+            Assert.AreEqual(1f, AshenAtmosphere.MusicDuck(false, false, 1f));
         }
     }
 }

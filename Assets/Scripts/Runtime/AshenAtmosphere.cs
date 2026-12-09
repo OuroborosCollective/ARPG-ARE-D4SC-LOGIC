@@ -247,14 +247,16 @@ namespace AreArpg.UnityClient
         {
             if (_musicA == null || _suspended) return;
             _fade = Mathf.Min(1, _fade + Time.unscaledDeltaTime / 1.5f);
-            float duck = _subtitleLeft > 0 || CharacterSpeaking ? .3f : 1f;
+            float duck = MusicDuck(_subtitleLeft > 0, CharacterSpeaking, VoiceVolume);
             _musicA.volume = MusicVolume * duck * _fade; _musicB.volume = MusicVolume * duck * (1 - _fade);
             if (_fade >= 1 && _musicB.isPlaying) _musicB.Stop();
             _voice.volume = VoiceVolume; _ambience.volume = EffectsVolume * .27f; _water.volume = EffectsVolume * .3f;
             for (int i = 0; i < _effects.Length; i++) _effects[i].volume = EffectsVolume * _effectGains[i];
             foreach (var source in _sources) source.mute = Muted;
             if (_subtitleLeft > 0) { _subtitleLeft -= Time.unscaledDeltaTime; if (_subtitleLeft <= 0) NextSpeech(); }
-            if (_character.clip != null && !_character.isPlaying)
+            // A page handed over while the app was suspended starts now instead of waiting for good.
+            if (_character.clip == null && _characterLines.Count > 0) NextCharacterLine();
+            else if (_character.clip != null && !_character.isPlaying)
             {
                 // A sentence ended: a short breath, then the next one of the page.
                 _characterPause += Time.unscaledDeltaTime;
@@ -264,6 +266,9 @@ namespace AreArpg.UnityClient
             _character.volume = VoiceVolume;
             if (_hero != null) { _ash.transform.position = _hero.position + Vector3.up * AshEmitterHeight; _dust.transform.position = _hero.position + Vector3.down * _mistDrop; }
         }
+
+        /// <summary>The music's share while someone speaks.</summary>
+        public static float MusicDuck(bool subtitle, bool characterSpeaking, float voiceVolume) { return subtitle || (characterSpeaking && voiceVolume > 0f) ? .3f : 1f; }
 
         public void Suspend(bool suspended)
         {

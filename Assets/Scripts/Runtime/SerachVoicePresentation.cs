@@ -9,13 +9,21 @@ namespace AreArpg.UnityClient
     {
         private string _voicedSerachPage;
 
+        /// <summary>What Serach himself says on the open page: on trade pages only his words, not the prices or the Wärme.</summary>
+        private string SerachSpokenPage(WorldTarget target)
+        {
+            if (target.Kind == WorldTargetKind.Serach && !target.SerachMemorial && target.TradePage != SerachTradePage.None)
+                return SerachTradeSpeech(target.TradePage);
+            return WorldDialogueLine(target);
+        }
+
         private void UpdateSerachVoice()
         {
             string page = null;
             if (_worldConversation != null)
             {
                 if (_worldConversation.Kind == WorldTargetKind.Serach || _worldConversation.Kind == WorldTargetKind.Memorial)
-                    page = WorldDialogueLine(_worldConversation);
+                    page = SerachSpokenPage(_worldConversation);
             }
             else if (_serachBark != null) page = _serachBark;
             if (page == _voicedSerachPage) return;

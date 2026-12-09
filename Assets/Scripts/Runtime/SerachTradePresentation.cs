@@ -40,6 +40,19 @@ namespace AreArpg.UnityClient
                 offer == SerachOffer.FlaskFull ? HealingFlask.FullLabel : SerachTrade.Price(ware) + " Wärme");
         }
 
+        /// <summary>Serach's own words on a trade page; the hero's oil question and the labels are not spoken.</summary>
+        private static string SerachTradeSpeech(SerachTradePage page)
+        {
+            switch (page)
+            {
+                case SerachTradePage.Wares: return string.Join("\n", SerachTrade.Opening);
+                case SerachTradePage.Decline: return string.Join("\n", SerachTrade.DeclineReply);
+                case SerachTradePage.Oil: return string.Join("\n", SerachTrade.OilAnswer);
+                case SerachTradePage.Pendant: return string.Join("\n", SerachTrade.PendantWords);
+                default: return null;
+            }
+        }
+
         private string SerachTradeText(WorldTarget target)
         {
             string warmth = SerachTrade.WarmthLabel(_game.Progression.SerachWarmthLeft);
