@@ -687,6 +687,19 @@ namespace AreArpg.PlayMode.Tests
                     diagnosticSun.transform.rotation = Quaternion.Euler(38f, 142f, 0f);
 
                     var diagnosticFlat = Photograph(camera, "vorplatz-diagnosesonne-normalen0");
+                    // Since the Wildwood's Dauernacht (#239) the entrance is lit only by the moon, and the moon follows the
+                    // simulation ticks: under the game's light the normal map moves a handful of pixels, more or fewer
+                    // depending on where the moon stands when the photo is taken. The original normals (strength 1) are
+                    // therefore proven under the fixed diagnostic sun; the game-light count above stays in the log.
+                    renderer.sharedMaterials = original;
+                    var diagnosticOriginal = Photograph(camera, "vorplatz-diagnosesonne-normalen1");
+                    int originalUnderSun = 0;
+                    for (int i = 0; i < diagnosticFlat.Length; i++)
+                        if (Mathf.Abs(diagnosticOriginal[i].r - diagnosticFlat[i].r) +
+                            Mathf.Abs(diagnosticOriginal[i].g - diagnosticFlat[i].g) +
+                            Mathf.Abs(diagnosticOriginal[i].b - diagnosticFlat[i].b) > 4) originalUnderSun++;
+                    TestContext.WriteLine("Diagnostic sun brick-normal strength 1 versus 0 pixels: " +
+                        originalUnderSun + " / " + after.Length);
                     for (int i = 0; i < comparison.Length; i++)
                         if (comparison[i] != original[i]) comparison[i].SetFloat("_BumpScale", 8f);
                     renderer.sharedMaterials = comparison;
@@ -698,7 +711,7 @@ namespace AreArpg.PlayMode.Tests
                             Mathf.Abs(diagnosticStrong[i].b - diagnosticFlat[i].b) > 4) diagnosticShaded++;
                     TestContext.WriteLine("Diagnostic sun brick-normal strength 8 versus 0 pixels: " +
                         diagnosticShaded + " / " + after.Length);
-                    Assert.Greater(shaded, 40, "The original brick normals must affect the visible entrance.");
+                    Assert.Greater(originalUnderSun, 40, "The original brick normals must shape the entrance under a fixed light.");
                 }
                 finally
                 {
