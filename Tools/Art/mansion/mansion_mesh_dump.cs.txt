@@ -1,8 +1,11 @@
 // Dumps the visible ground-floor geometry of Mansion_Hivemind for the walk bake (issue #280 step 2): for every renderer of the
 // level each LODGroup shows first (and loose renderers) whose bounds reach below 2 m above the ground floor, its triangles in
 // prefab space (= Wildwood local frame, metres). mansion-bake/tris.bin (float32, 9 per triangle) + index.json.
-// Output folder = the bake's input folder; created if missing. The prefab and the writer are released even if the export fails.
-var outDir = "/var/lib/unityarpg/.local/share/are-arpg/mansion-bake";
+// Output folder = the bake's input folder (its first argument); created if missing. Choose it at the call without editing this file:
+//   unity command --project-path <editor> script eval --code "$(sed 's|__OUT__|<folder>|' mansion_mesh_dump.cs.txt)"
+// Left as is, the placeholder falls back to the VPS bake folder. The prefab and the writer are released even if the export fails.
+var outDir = "__OUT__";
+if (outDir.StartsWith("__")) outDir = "/var/lib/unityarpg/.local/share/are-arpg/mansion-bake";
 System.IO.Directory.CreateDirectory(outDir);
 var root = UnityEditor.PrefabUtility.LoadPrefabContents("Assets/PrivateArt/HIVEMIND/HauntedMansion/Mansion_Hivemind.prefab");
 long total = 0;
