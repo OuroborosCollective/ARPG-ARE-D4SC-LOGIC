@@ -1,0 +1,2091 @@
+{
+  "generated_at": "2026-12-09T21:53:36+00:00",
+  "branch": "main",
+  "head": {
+    "sha": "5754271",
+    "date": "2026-12-09T21:49:21Z",
+    "ci": "success",
+    "runs": [
+      {
+        "name": "Core deterministic verification",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/48413432188"
+      }
+    ],
+    "rung": "tested",
+    "editor_verified": false,
+    "hardware_verified": false
+  },
+  "features": [
+    {
+      "feature": "#294",
+      "number": 294,
+      "title": "test: native PlayMode check of the bonus floor IV (#188)",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "8d5b4d2",
+          "date": "2026-12-09T19:01:39Z",
+          "message": "test: native PlayMode check of the bonus floor IV (#188) (#294)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 2
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#293",
+      "number": 293,
+      "title": "Aschenwacht: Serach spricht mit seiner aufgenommenen Stimme (Charon)",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "27df29f",
+          "date": "2026-12-09T19:09:34Z",
+          "message": "feat: Serach speaks with his recorded voice (Charon) (#293)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#291",
+      "number": 291,
+      "title": "docs: record world hash revision 2 memory",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "e28c872",
+          "date": "2026-12-09T15:23:44Z",
+          "message": "docs: record world hash revision 2 memory (#291)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 2
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#289",
+      "number": 289,
+      "title": "docs(277): Glockenlaterne als Checkpoint im Memory",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "8fba746",
+          "date": "2026-12-09T14:42:19Z",
+          "message": "docs(277): Glockenlaterne als Checkpoint im Memory (#289)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#288",
+      "number": 288,
+      "title": "feat(277): Glockenlaterne als Checkpoint, Rast und Gegner-Rückkehr",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "b21759c",
+          "date": "2026-12-09T14:34:21Z",
+          "message": "feat(277): add the bell lantern checkpoint and ordinary enemy return (#288)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#287",
+      "number": 287,
+      "title": "Serach: Personen- und Flammenstatus im Welt-Hash (#183)",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "e6ecfba",
+          "date": "2026-12-09T14:05:55Z",
+          "message": "Serach: Personen- und Flammenstatus im Welt-Hash (#183) (#287)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#286",
+      "number": 286,
+      "title": "Krypta: Hivemind-Dungeon-Baukasten für die prozedurale Krypta",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "925bd1a",
+          "date": "2026-12-09T14:38:58Z",
+          "message": "Krypta: Hivemind-Dungeon-Baukasten für die prozedurale Krypta (#286)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#284",
+      "number": 284,
+      "title": "Serach: ein kanonischer Personenstatus und Postquesten-Dialog (#180)",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "7c6648c",
+          "date": "2026-12-09T13:18:41Z",
+          "message": "Serach: ein kanonischer Personenstatus und Postquesten-Dialog (#180) (#284)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#283",
+      "number": 283,
+      "title": "Meshy: Leuchten bleibt beim Neuanlegen erhalten; roter Ahnengeist vorbereitet",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "75b56c2",
+          "date": "2026-12-09T12:18:44Z",
+          "message": "Meshy: Leuchten bleibt beim Neuanlegen erhalten; roter Ahnengeist vorbereitet (#283)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#282",
+      "number": 282,
+      "title": "Wildwood: Meshy-Figuren des Owners (Ashen Sentinel, Abyssal Warden, Rustbound Sentinel)",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "0513dd9",
+          "date": "2026-12-09T11:45:59Z",
+          "message": "Wildwood: Meshy-Figuren des Owners – Ashen Sentinel, Abyssal Warden, Rustbound Sentinel (#282)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#281",
+      "number": 281,
+      "title": "#280 Herrenhaus im Wildwood: begehbar (Laufraster, Veranda-Eingang, Anbau, Tablet-Budget)",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "b037057",
+          "date": "2026-12-09T10:13:05Z",
+          "message": "#280 Herrenhaus im Wildwood begehbar: Laufraster, Veranda-Eingang, Anbau, Tablet-Budget (#281)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#280",
+      "number": 280,
+      "title": "[Welt/Kunst] Herrenhaus im Wildwald mit dem Hivemind-Paket neu aufbauen („Mischung“)",
+      "issue_state": "open",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "b037057",
+          "date": "2026-12-09T10:13:05Z",
+          "message": "#280 Herrenhaus im Wildwood begehbar: Laufraster, Veranda-Eingang, Anbau, Tablet-Budget (#281)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#279",
+      "number": 279,
+      "title": "Test: Herrenhaus-Ziegelnormalen unter fester Diagnose-Sonne prüfen",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "46e0f37",
+          "date": "2026-12-09T01:54:54Z",
+          "message": "Test: Herrenhaus-Ziegelnormalen unter fester Diagnose-Sonne prüfen (#279)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#278",
+      "number": 278,
+      "title": "#277 Schritt 1: Heiltrank-Flasche mit 1/2/4/6 Ladungen",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "f4f468a",
+          "date": "2026-12-09T01:28:35Z",
+          "message": "#277 Schritt 1: Heiltrank-Flasche mit 1/2/4/6 Ladungen (#278)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#277",
+      "number": 277,
+      "title": "[System][Kampf/Crafting] Heiltrank-Flasche: 1 Ladung, Upgrades mit Bernstein, Raustein-Scherben und Hartfellleinen",
+      "issue_state": "open",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "f4f468a",
+          "date": "2026-12-09T01:28:35Z",
+          "message": "#277 Schritt 1: Heiltrank-Flasche mit 1/2/4/6 Ladungen (#278)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#276",
+      "number": 276,
+      "title": "#204 Paket A: Siedlungsregeln und Plan für Zuständigkeiten/Save-Migration",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "504dc9c",
+          "date": "2026-12-08T10:41:54Z",
+          "message": "#204 Paket A: Siedlungsregeln und Plan für Zuständigkeiten/Save-Migration (#276)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#275",
+      "number": 275,
+      "title": "Test: Glockenwacht-Stehplatz südlich der Figur",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "536535b",
+          "date": "2026-12-08T09:53:36Z",
+          "message": "Test: Glockenwacht-Stehplatz südlich der Figur (#275)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#274",
+      "number": 274,
+      "title": "Serach: Handel gegen Wärme (#181)",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "99ddda7",
+          "date": "2026-12-08T09:58:50Z",
+          "message": "Serach: Handel gegen Wärme (#181) (#274)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 2
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#273",
+      "number": 273,
+      "title": "Gedenkgrab-Kunst ohne glTF im Ergebnis, Store-Bilder für Rotwellen und Totenhain",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "5c984b8",
+          "date": "2026-12-08T09:49:42Z",
+          "message": "Gedenkgrab ohne glTF, Store-Screenshots Totenhain und Rotwellen (#273)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#272",
+      "number": 272,
+      "title": "Aschenwacht: Hof jederzeit erreichbar, auch nach begonnener Reise",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "034e48f",
+          "date": "2026-12-08T09:20:45Z",
+          "message": "Hof: jederzeit erreichbar, unabhängig von Serachs Auftrag (#272)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#271",
+      "number": 271,
+      "title": "Serach: Hof bleibt bei laufendem Laternenauftrag auch nach begonnener Reise erreichbar",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "baf7004",
+          "date": "2026-12-08T02:15:37Z",
+          "message": "Serach: Hof bleibt bei laufendem Laternenauftrag auch nach begonnener Reise erreichbar (#271)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#270",
+      "number": 270,
+      "title": "Totenhain: eigenständiges Gedenkgrab mit weißer Blume",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "2e9618e",
+          "date": "2026-12-08T02:08:22Z",
+          "message": "Totenhain: eigenständiges Gedenkgrab mit weißer Blume (#270)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#269",
+      "number": 269,
+      "title": "Wildwald: historische Spielstände laden wieder, gefälschte Fremdseed-Beute wird abgewiesen",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "e8ae51a",
+          "date": "2026-12-08T01:09:45Z",
+          "message": "Wildwald: historische Spielstände laden wieder, gefälschte Fremdseed-Beute wird abgewiesen (#269)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#266",
+      "number": 266,
+      "title": "[Aschenwacht][Totenhain] Eigenständiges Gedenkgrab mit weißer Blume",
+      "issue_state": "open",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "2e9618e",
+          "date": "2026-12-08T02:08:22Z",
+          "message": "Totenhain: eigenständiges Gedenkgrab mit weißer Blume (#270)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#264",
+      "number": 264,
+      "title": "Gefährte erscheint nach dem Neustart neben dem Spieler (Owner-Entscheid 7.12.)",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "e31f505",
+          "date": "2026-12-07T11:14:26Z",
+          "message": "Akt 10: Rotwellen-Fjord mit Klippenburg als gebackene WorldForge-Karte (#259)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 2
+    },
+    {
+      "feature": "#263",
+      "number": 263,
+      "title": "Serach-PlayMode-Tests: Zeitlimit 600 s wie die übrigen Szenentests",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "b9aa17a",
+          "date": "2026-12-07T11:02:33Z",
+          "message": "Serach-PlayMode-Tests: Zeitlimit 600 s wie die übrigen Szenentests (#263)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#262",
+      "number": 262,
+      "title": "Aschenwacht: Serachs Erinnerungsfunken, Berichte und drei Abschlüsse (Kapitel 6, 7)",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "88692b9",
+          "date": "2026-12-07T14:02:45Z",
+          "message": "Aschenwacht: Serachs Erinnerungsfunken, Berichte und drei Abschlüsse (Kapitel 6, 7) (#262)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#261",
+      "number": 261,
+      "title": "Wildwald: Kulisse am Kammweg und am Pilgerpfad",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "077de42",
+          "date": "2026-12-07T10:57:00Z",
+          "message": "Wildwald: Kulisse am Kammweg und am Pilgerpfad (#261)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#260",
+      "number": 260,
+      "title": "Kammer-Kulisse: Höhlen-Seitenkammer als Zuflucht, Gruftkammer als Grabkammer",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "51573c1",
+          "date": "2026-12-07T11:01:49Z",
+          "message": "Kammer-Kulisse: Höhlen-Seitenkammer als Zuflucht, Gruftkammer als Grabkammer (#260)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#259",
+      "number": 259,
+      "title": "Akt 10: Rotwellen-Fjord mit Klippenburg als gebackene WorldForge-Karte",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "e31f505",
+          "date": "2026-12-07T11:14:26Z",
+          "message": "Akt 10: Rotwellen-Fjord mit Klippenburg als gebackene WorldForge-Karte (#259)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#258",
+      "number": 258,
+      "title": "Aschenwacht: Serachs Lore, Gedächtnis und Barks (Kapitel 8, 9, 11)",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "d1ac077",
+          "date": "2026-12-07T10:48:10Z",
+          "message": "Aschenwacht: Serachs Lore, Gedächtnis und Barks (Kapitel 8, 9, 11) (#258)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#257",
+      "number": 257,
+      "title": "Aschenwacht: Serach bietet den Laternen-Auftrag an, Kinderkapelle versiegelt",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "cc9731e",
+          "date": "2026-12-07T08:37:57Z",
+          "message": "Aschenwacht: Serach bietet den Laternen-Auftrag an, Kinderkapelle versiegelt (#257)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#256",
+      "number": 256,
+      "title": "Erzeugte Wege: Wegschulter, Höhlen-Seitenkammer und Gruftkammer nur für neue Läufe",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "652db17",
+          "date": "2026-12-07T03:25:30Z",
+          "message": "Erzeugte Wege: Wegschulter, Höhlen-Seitenkammer und Gruftkammer mit kleinen Truhen nur für neue Läufe (#256)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#255",
+      "number": 255,
+      "title": "Wald: Kammweg im Osten nur für neue Läufe (WoodlandLayout Revision 2)",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "709d8d2",
+          "date": "2026-12-07T07:37:35Z",
+          "message": "Wildwald: 24 Gegner mit kompatiblen Altspielständen (#245)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 2
+    },
+    {
+      "feature": "#254",
+      "number": 254,
+      "title": "Wildwald: Pilgerpfad mit Schutz für private Kunst",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "49c05d8",
+          "date": "2026-12-07T03:15:48Z",
+          "message": "Wildwald: Pilgerpfad mit Schutz für private Kunst (#254)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#253",
+      "number": 253,
+      "title": "Aschestraße: Bau-Modus-Plan Revision 18 (Rev. 17 ohne Höhlenmund, Torbogen, Wasser)",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "979fac4",
+          "date": "2026-12-07T03:13:22Z",
+          "message": "Aschestraße: Bau-Modus-Plan Revision 18 (#253)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#252",
+      "number": 252,
+      "title": "Aschengrenze: dunklerer Pflanzenatlas und Glut in den Rissen der Dorferde",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "b20b41c",
+          "date": "2026-12-07T02:43:21Z",
+          "message": "Aschengrenze: dunklerer Pflanzenatlas und Glut in den Rissen der Dorferde (#252)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#251",
+      "number": 251,
+      "title": "Alte Mühle, Speicher und Krypta: Kunst aus dem Haupteditor",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "ec53eec",
+          "date": "2026-12-06T15:01:48Z",
+          "message": "Alte Mühle, Speicher und Krypta: Kunst aus dem Haupteditor (#251)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#250",
+      "number": 250,
+      "title": "Aschengrenze: Marktwaren in den bisherigen Standflächen",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "0868837",
+          "date": "2026-12-06T15:01:22Z",
+          "message": "Aschengrenze: Marktwaren in den bisherigen Standflächen (#250)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#249",
+      "number": 249,
+      "title": "Werkzeug: Dorftexturen dunkel umfärben (private Bilder, öffentliches Rezept)",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "3d3fc58",
+          "date": "2026-12-06T15:06:25Z",
+          "message": "Werkzeug: Dorftexturen dunkel umfärben (private Bilder, öffentliches Rezept) (#249)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#248",
+      "number": 248,
+      "title": "Test: HCAP-Clip übersteht Neustart, Ausweichrolle tastet dodge_forward ab",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "5143292",
+          "date": "2026-12-06T14:18:36Z",
+          "message": "Test: HCAP-Clip übersteht Neustart, Ausweichrolle tastet dodge_forward ab (#248)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#247",
+      "number": 247,
+      "title": "Test: Bilderbuch der Startgruft und gemeinsame Foto-Testbasis",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "3cf5c24",
+          "date": "2026-12-06T14:06:00Z",
+          "message": "Test: Bilderbuch der Startgruft und gemeinsame Foto-Testbasis (#247)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#246",
+      "number": 246,
+      "title": "Aschenwacht: Nachweise zum verschlankten Totenhain",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "30e3474",
+          "date": "2026-12-06T13:54:16Z",
+          "message": "Aschenwacht: Nachweise zum verschlankten Totenhain (#246)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#245",
+      "number": 245,
+      "title": "Wildwald: 24 Gegner mit kompatiblen Altspielständen",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "709d8d2",
+          "date": "2026-12-07T07:37:35Z",
+          "message": "Wildwald: 24 Gegner mit kompatiblen Altspielständen (#245)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#244",
+      "number": 244,
+      "title": "CodeRabbit 5847cec3: Hauptworkspace und vorhandene Integration belegen",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "0931043",
+          "date": "2026-12-06T12:54:39Z",
+          "message": "Merge PR #244: record CodeRabbit source and main editor provenance"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#243",
+      "number": 243,
+      "title": "Nocode PR32/PR33 übernehmen: Schmuck, Serach und sichere Hof-Rückkehr",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "9ef9b1d",
+          "date": "2026-12-06T10:25:42Z",
+          "message": "Merge PR #243: integrate Nocode PR32 and PR33 with deterministic boundary repairs"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#242",
+      "number": 242,
+      "title": "Mansion: Gästebuch in der Westbibliothek nennt Elin",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "1450204",
+          "date": "2026-12-05T23:59:25Z",
+          "message": "Mansion: Gästebuch in der Westbibliothek nennt Elin (#242)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#241",
+      "number": 241,
+      "title": "Aschenwacht: Ossarium unter der Startgruft und westlicher Totenhain",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "29f45fa",
+          "date": "2026-12-05T23:45:19Z",
+          "message": "Aschenwacht: Ossarium unter der Startgruft und westlicher Totenhain (#241)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#240",
+      "number": 240,
+      "title": "Wildwald: sechs Farm-Wachen mit Kampf v2 (wildwood-watch.v1)",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "53fbc6d",
+          "date": "2026-12-05T23:26:52Z",
+          "message": "Wildwald: sechs Farm-Wachen mit Kampf v2 und Balance C (#240)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#239",
+      "number": 239,
+      "title": "Dauernacht: Mond und Mondphase ziehen im Wildwald weiter",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "1450204",
+          "date": "2026-12-05T23:59:25Z",
+          "message": "Mansion: Gästebuch in der Westbibliothek nennt Elin (#242)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 2
+    },
+    {
+      "feature": "#238",
+      "number": 238,
+      "title": "Mansion: Kerze, Reisender (Elin) und begehbares Herrenhaus ohne Himmel unter dem Dach",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "3cd2ba5",
+          "date": "2026-12-05T20:39:10Z",
+          "message": "Mansion: Kerze, Reisender (Elin) und begehbares Herrenhaus ohne Himmel unter dem Dach (#238)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#237",
+      "number": 237,
+      "title": "Dauernacht: Bernsteinfenster an fertigen Wohnhäusern",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "fe263d9",
+          "date": "2026-12-05T19:28:36Z",
+          "message": "Dauernacht: Bernsteinfenster an fertigen Wohnhäusern (#237)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#236",
+      "number": 236,
+      "title": "Dauernacht: Vollmond, der nie untergeht, mit Mondphasen; Innenräume ohne Himmel",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "ee560a9",
+          "date": "2026-12-05T19:23:25Z",
+          "message": "Dauernacht: Vollmond, der nie untergeht, mit Mondphasen; Innenräume ohne Himmel (#236)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#235",
+      "number": 235,
+      "title": "SDLC: Laufakte ASHEN-103 (Haunted Mansion) veröffentlichen",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "8bf99c8",
+          "date": "2026-12-05T09:46:40Z",
+          "message": "SDLC: Laufakte ASHEN-103 (Haunted Mansion) veröffentlichen (#235)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#234",
+      "number": 234,
+      "title": "HCAP-Importer v3: neustartfeste Clips statt Legacy-Clips",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "1308902",
+          "date": "2026-12-05T09:42:09Z",
+          "message": "HCAP-Importer v3: neustartfeste Clips statt Legacy-Clips (#234)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#233",
+      "number": 233,
+      "title": "Haupteditor: Store-Pakete und lokale Überreste aus dem Repo halten",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "67203a2",
+          "date": "2026-12-05T09:37:27Z",
+          "message": "Haupteditor: Store-Pakete und lokale Überreste aus dem Repo halten (#233)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#232",
+      "number": 232,
+      "title": "fix: verify Neural Director image, discovery and cancellation boundaries",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "b932682",
+          "date": "2026-12-07T07:21:17Z",
+          "message": "fix: verify Neural Director image, discovery and cancellation boundaries (#232)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#231",
+      "number": 231,
+      "title": "Textur-Audit: kleine Vegetation ausgenommen (#229)",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "677a17e",
+          "date": "2026-12-05T08:56:07Z",
+          "message": "Textur-Audit: kleine Vegetation ausgenommen (#229) (#231)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#230",
+      "number": 230,
+      "title": "Textur-Audit: jede sichtbare Fläche gegen ihre Stufe prüfen (#229)",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "4484380",
+          "date": "2026-12-05T07:15:52Z",
+          "message": "Textur-Audit: jede sichtbare Fläche gegen ihre Stufe prüfen (#229) (#230)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 2
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#229",
+      "number": 229,
+      "title": "Textur-Audit: jede sichtbare Fläche gegen ihre Stufe prüfen (256/512/1024)",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "3d3fc58",
+          "date": "2026-12-06T15:06:25Z",
+          "message": "Werkzeug: Dorftexturen dunkel umfärben (private Bilder, öffentliches Rezept) (#249)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 3
+    },
+    {
+      "feature": "#228",
+      "number": 228,
+      "title": "Kampf v2: Gruppenregel, höchstens zwei Gegner schlagen zugleich (#127)",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "4b26273",
+          "date": "2026-12-05T03:06:11Z",
+          "message": "Kampf v2: Gruppenregel, höchstens zwei Gegner schlagen zugleich (#127) (#228)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#227",
+      "number": 227,
+      "title": "Bonus-Etage ohne Garantie (#188)",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "f531b0c",
+          "date": "2026-12-05T01:54:05Z",
+          "message": "Bonus-Etage ohne Garantie (#188) (#227)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#226",
+      "number": 226,
+      "title": "chore(neural-hub): cross-spawn 7.1.1 für GHSA-w3gc-668g-rf8f",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "617655d",
+          "date": "2026-12-05T01:26:20Z",
+          "message": "chore(neural-hub): cross-spawn 7.1.1 für GHSA-w3gc-668g-rf8f (#226)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#225",
+      "number": 225,
+      "title": "Krypta: Bonus-Etage mit Glutwächter und Sockel (#188, Teil 1)",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "3713e85",
+          "date": "2026-12-05T01:39:51Z",
+          "message": "Krypta: Bonus-Etage mit Glutwächter und Sockel (#188, Teil 1) (#225)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#224",
+      "number": 224,
+      "title": "Krypta unter der Mühle: Raumnetz v2 mit Schlüssel, Tor, Schrein, Falle und Gegnergruppen (#223)",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "b989539",
+          "date": "2026-12-04T16:04:41Z",
+          "message": "Krypta unter der Mühle: Raumnetz v2 mit Schlüssel, Tor, Schrein, Falle und Gegnergruppen (#224)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 2
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#223",
+      "number": 223,
+      "title": "[Dungeon] Krypta unter der Mühle: Raumnetz v2 mit Schlüssel, Tor, Schrein, Falle und Gegnergruppen nach Raumart",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "ec53eec",
+          "date": "2026-12-06T15:01:48Z",
+          "message": "Alte Mühle, Speicher und Krypta: Kunst aus dem Haupteditor (#251)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 2
+    },
+    {
+      "feature": "#222",
+      "number": 222,
+      "title": "Gegner-KI: Rollen-Taktik unter Kampf v2 (#221)",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "48dfba1",
+          "date": "2026-12-04T15:23:12Z",
+          "message": "Gegner-KI: Rollen-Taktik unter Kampf v2 (#222)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 2
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#221",
+      "number": 221,
+      "title": "[Combat][Gegner-KI] Rollen-Taktik unter Kampf v2: Abstand, Front, Umzingeln, Lücke, Wegfindung",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "48dfba1",
+          "date": "2026-12-04T15:23:12Z",
+          "message": "Gegner-KI: Rollen-Taktik unter Kampf v2 (#222)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 2
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#220",
+      "number": 220,
+      "title": "docs(evidence): keine Controller-Aktivierung für #175, Handbuch #176 abgeschlossen",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "56168ae",
+          "date": "2026-12-04T14:34:54Z",
+          "message": "docs(evidence): keine Controller-Aktivierung für #175, Handbuch #176 abgeschlossen (#220)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 3
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#219",
+      "number": 219,
+      "title": "docs(evidence): Abschlussbelege für #173 auf dem veröffentlichten Main",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "8c5d310",
+          "date": "2026-12-04T14:22:28Z",
+          "message": "docs(evidence): Abschlussbelege für #173 auf dem veröffentlichten Main (#219)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 2
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#215",
+      "number": 215,
+      "title": "Ashen Crypt · Arelogic-Katalog und Weltkonsolidierung",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "f99fe0b",
+          "date": "2026-12-04T05:28:40Z",
+          "message": "Ashen Crypt · Arelogic-Katalog und Weltkonsolidierung (#215)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 2
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#213",
+      "number": 213,
+      "title": "ASHEN-103 · Mansion-Spielstand und Unity-Projektprüfungen",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "3cd2ba5",
+          "date": "2026-12-05T20:39:10Z",
+          "message": "Mansion: Kerze, Reisender (Elin) und begehbares Herrenhaus ohne Himmel unter dem Dach (#238)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 2
+    },
+    {
+      "feature": "#212",
+      "number": 212,
+      "title": "Kampf v2: Gegnertempo und Erholungspause aus der Tabelle von #127",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "d650174",
+          "date": "2026-12-03T07:43:57Z",
+          "message": "Kampf v2: Gegnertempo und Erholungspause aus der Tabelle von #127 (#212)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#210",
+      "number": 210,
+      "title": "",
+      "issue_state": null,
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "195fdfa",
+          "date": "2026-12-01T19:49:55Z",
+          "message": "feat(memory-forge): activate 3-of-100 shadow rotation (#210)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#209",
+      "number": 209,
+      "title": "",
+      "issue_state": null,
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "e436018",
+          "date": "2026-12-01T19:35:05Z",
+          "message": "test(benchmark): 3-of-100 shadow rotation at 13% gate (#209)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#208",
+      "number": 208,
+      "title": "",
+      "issue_state": null,
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "3672521",
+          "date": "2026-12-01T18:51:54Z",
+          "message": "perf(memory-forge): reuse baseline utility scores in shadow evaluation (#208)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#207",
+      "number": 207,
+      "title": "",
+      "issue_state": null,
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "c10579e",
+          "date": "2026-12-01T17:16:11Z",
+          "message": "feat(memory-forge): opt-in shadow evaluation with NO-GO gate (#174) (#207)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 2
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#204",
+      "number": 204,
+      "title": "[System][Welt/Wirtschaft] Großes Ressourcenland, ausbaubare Siedlungen, Fischposten und lernende Fraktionsgemeinschaften",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "504dc9c",
+          "date": "2026-12-08T10:41:54Z",
+          "message": "#204 Paket A: Siedlungsregeln und Plan für Zuständigkeiten/Save-Migration (#276)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#192",
+      "number": 192,
+      "title": "[Designbeschluss][Serach/Roten] Ahnengeist nach Tötung des menschlichen Serach eröffnet Fraktionsquest",
+      "issue_state": "open",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "75b56c2",
+          "date": "2026-12-09T12:18:44Z",
+          "message": "Meshy: Leuchten bleibt beim Neuanlegen erhalten; roter Ahnengeist vorbereitet (#283)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#188",
+      "number": 188,
+      "title": "[Designbeschluss][Prozedurale Dungeons] Gelegentliche vierte Bonus-Etage mit Glutwächter und Sockel",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "8d5b4d2",
+          "date": "2026-12-09T19:01:39Z",
+          "message": "test: native PlayMode check of the bonus floor IV (#188) (#294)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 2
+        }
+      ],
+      "commits": 4
+    },
+    {
+      "feature": "#186",
+      "number": 186,
+      "title": "[Designbeschluss][Endgame] Achtkantiger Kronenstein und Glutwächter als Begleiter",
+      "issue_state": "open",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "3713e85",
+          "date": "2026-12-05T01:39:51Z",
+          "message": "Krypta: Bonus-Etage mit Glutwächter und Sockel (#188, Teil 1) (#225)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#183",
+      "number": 183,
+      "title": "[Aschenwacht][Serach] Integration, Regression und Abnahme",
+      "issue_state": "open",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "e6ecfba",
+          "date": "2026-12-09T14:05:55Z",
+          "message": "Serach: Personen- und Flammenstatus im Welt-Hash (#183) (#287)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#181",
+      "number": 181,
+      "title": "[Aschenwacht][Serach] Handel und Belohnungen",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "99ddda7",
+          "date": "2026-12-08T09:58:50Z",
+          "message": "Serach: Handel gegen Wärme (#181) (#274)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 2
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#180",
+      "number": 180,
+      "title": "[Aschenwacht][Serach] Lore, NPC-Gedächtnis und Dialog",
+      "issue_state": "open",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "7c6648c",
+          "date": "2026-12-09T13:18:41Z",
+          "message": "Serach: ein kanonischer Personenstatus und Postquesten-Dialog (#180) (#284)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#179",
+      "number": 179,
+      "title": "[Aschenwacht][Serach] Fadenwerk und drei Erinnerungsfunken",
+      "issue_state": "open",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "baf7004",
+          "date": "2026-12-08T02:15:37Z",
+          "message": "Serach: Hof bleibt bei laufendem Laternenauftrag auch nach begonnener Reise erreichbar (#271)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#176",
+      "number": 176,
+      "title": "[Integration Handbook][Memory Forge] Deterministic Neural Training Adapter – NPC-Lernen, Noedify, Abnahme und Regressionen",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "56168ae",
+          "date": "2026-12-04T14:34:54Z",
+          "message": "docs(evidence): keine Controller-Aktivierung für #175, Handbuch #176 abgeschlossen (#220)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 3
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#175",
+      "number": 175,
+      "title": "[Memory Forge Neural 4/4] Optionale Controller-Aktivierung, Persistenz-/Replay-Regression und Rollback",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "56168ae",
+          "date": "2026-12-04T14:34:54Z",
+          "message": "docs(evidence): keine Controller-Aktivierung für #175, Handbuch #176 abgeschlossen (#220)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 3
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#174",
+      "number": 174,
+      "title": "",
+      "issue_state": null,
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "56168ae",
+          "date": "2026-12-04T14:34:54Z",
+          "message": "docs(evidence): keine Controller-Aktivierung für #175, Handbuch #176 abgeschlossen (#220)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 3
+        }
+      ],
+      "commits": 3
+    },
+    {
+      "feature": "#173",
+      "number": 173,
+      "title": "[Memory Forge Neural 2/4] Offline-Training, Noedify-Eignung und deterministischer Controller-Export",
+      "issue_state": "closed",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "56168ae",
+          "date": "2026-12-04T14:34:54Z",
+          "message": "docs(evidence): keine Controller-Aktivierung für #175, Handbuch #176 abgeschlossen (#220)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 3
+        }
+      ],
+      "commits": 2
+    },
+    {
+      "feature": "#127",
+      "number": 127,
+      "title": "[P1][Combat] Soulslike-Kampfgefühl v2 ohne Seelenmechaniken – Wolfram-Balance, 52 Waffen/Schilde, sämtliche Gegner & Bosse",
+      "issue_state": "open",
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "4b26273",
+          "date": "2026-12-05T03:06:11Z",
+          "message": "Kampf v2: Gruppenregel, höchstens zwei Gegner schlagen zugleich (#127) (#228)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 3
+    },
+    {
+      "feature": "#33",
+      "number": 33,
+      "title": "",
+      "issue_state": null,
+      "rung": "tested",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "cc9731e",
+          "date": "2026-12-07T08:37:57Z",
+          "message": "Aschenwacht: Serach bietet den Laternen-Auftrag an, Kinderkapelle versiegelt (#257)"
+        },
+        {
+          "kind": "ci",
+          "state": "success",
+          "runs": 1
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#285",
+      "number": 285,
+      "title": "Serach: eine kanonische Flammenentscheidung (#182)",
+      "issue_state": "closed",
+      "rung": "implemented",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "b4f41ce",
+          "date": "2026-12-09T13:36:23Z",
+          "message": "Serach: eine kanonische Flammenentscheidung (#182) (#285)"
+        },
+        {
+          "kind": "ci",
+          "state": "failure"
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#211",
+      "number": 211,
+      "title": "docs(memory-forge): qualify shadow rotation cadence guarantee",
+      "issue_state": "closed",
+      "rung": "implemented",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "cb3ff3d",
+          "date": "2026-12-01T20:01:44Z",
+          "message": "docs(memory-forge): qualify shadow rotation cadence guarantee (#211)"
+        },
+        {
+          "kind": "ci",
+          "state": "failure"
+        }
+      ],
+      "commits": 1
+    },
+    {
+      "feature": "#182",
+      "number": 182,
+      "title": "[Aschenwacht][Serach] Flammenentscheidungen, Rollenwechsel und weiteres Schicksal",
+      "issue_state": "open",
+      "rung": "implemented",
+      "stale": false,
+      "proof": [
+        {
+          "kind": "commit",
+          "sha": "b4f41ce",
+          "date": "2026-12-09T13:36:23Z",
+          "message": "Serach: eine kanonische Flammenentscheidung (#182) (#285)"
+        },
+        {
+          "kind": "ci",
+          "state": "failure"
+        }
+      ],
+      "commits": 2
+    }
+  ],
+  "receipts_scanned": [],
+  "receipt_scope": "die 6 jüngsten Nachweis-Ordner",
+  "releases": [],
+  "player_confirmations": 0
+}
