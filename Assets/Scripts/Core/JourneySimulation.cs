@@ -8,10 +8,10 @@ namespace AreArpg.Core
         private readonly JourneyMapCatalog _journeyMaps;
         public bool InJourney=>Progression.Journey.Active&&Progression.Journey.Location!=0;
         public bool InJourneyCave=>InJourney&&Progression.Journey.Location==2;
-        public int CurrentAreaId=>InJourney?(InJourneyCave?12:11):Progression.InCourt ? 1 : Progression.EntryAct;
+        public int CurrentAreaId=>InJourney?(InImmergruen?14:InJourneyCave?12:11):Progression.InCourt ? 1 : Progression.EntryAct;
         public int PresentationLocation=>CurrentAreaId*10+(InJourneyCave?Progression.Journey.Depth:0);
         public JourneyGeometry JourneyGeometry=>InJourney?Progression.Journey.Current.Geometry:null;
-        private ulong JourneySeed=>InJourneyCave?Progression.Journey.CaveSeed:Progression.Journey.RouteSeed;
+        private ulong JourneySeed=>InImmergruen?Progression.Journey.CitySeed:InJourneyCave?Progression.Journey.CaveSeed:Progression.Journey.RouteSeed;
         public int JourneyPassage
         {
             get
@@ -19,8 +19,15 @@ namespace AreArpg.Core
                 if(GameOver)return 0;
                 if(!InJourney)return InAschenzoll&&Progression.Freight.Reported&&Near(0,18000)?1:0;
                 var g=JourneyGeometry;
+                // Immergrün: its arrival is the only passage and leads back to the road's end.
+                if(InImmergruen)return Near(g.ReturnX,g.ReturnZ)?-1:0;
                 if(Near(g.ReturnX,g.ReturnZ))return -1;
-                if(!InJourneyCave){var route=(JourneyRouteLayout)g;if(Near(route.CaveX,route.CaveZ))return 2;}
+                if(!InJourneyCave)
+                {
+                    var route=(JourneyRouteLayout)g;if(Near(route.CaveX,route.CaveZ))return 2;
+                    // 4: the long road to Immergrün begins at the route's onward anchor.
+                    if(LongRoadOpen&&Near(g.ForwardX,g.ForwardZ))return 4;
+                }
                 return InJourneyCave&&Progression.Journey.Depth<Progression.Journey.FloorCount&&Near(g.ForwardX,g.ForwardZ)?3:0;
             }
         }
@@ -66,6 +73,8 @@ namespace AreArpg.Core
                 if(!j.Active)j.Begin(_journeyMaps,new DeterministicRng(_runSeed^0x4A4F55524E4559UL).Next64());
                 j.EnterRoute();x=j.Route.Geometry.ReturnX;z=j.Route.Geometry.ReturnZ;
             }
+            else if(InImmergruen){j.LeaveCity();x=j.Route.Geometry.ForwardX;z=j.Route.Geometry.ForwardZ;}
+            else if(passage==4){j.EnterCity(_journeyMaps.City);x=j.City.Geometry.ReturnX;z=j.City.Geometry.ReturnZ;}
             else if(!wasCave&&passage==-1){j.Location=0;j.RouteNeedsNewRun=true;p.Woodland.RestartPlayer();}
             else if(!wasCave&&passage==2){j.EnterCave();x=j.Current.Geometry.ReturnX;z=j.Current.Geometry.ReturnZ;}
             else if(wasCave&&passage==-1&&oldDepth==1)
@@ -99,7 +108,7 @@ namespace AreArpg.Core
             PlayerHealth=MaxPlayerHealth;Resource=100;Array.Clear(Cooldowns,0,Cooldowns.Length);_directionXbp=_directionZbp=0;
             PlaceJourneyArrival(JourneyGeometry.ReturnX,JourneyGeometry.ReturnZ);SaveJourneyPlayer();
         }
-        public string JourneyObjective=>InJourneyCave?
+        public string JourneyObjective=>InImmergruen?"Immergrün. Am Ankunftsplatz beginnt der lange Rückweg zum Waldweg.":InJourneyCave?
             "Seitenhöhle – Ebene "+Progression.Journey.Depth+"/"+Progression.Journey.FloorCount+". "+
             (!Progression.Journey.Current.Cleared?"Erkunde die Kammern und besiege ihre Wächter. Truhen liegen in den Seitenkammern.":LootOnGround?"Sichere deine Beute.":JourneyForwardOpen?"Im Norden führt der Abstieg tiefer. Der Rückweg liegt im Süden.":"Die tiefste Ebene ist frei. Kehre über die Aufgänge zum Wald zurück."):
             "Folge dem Waldweg weiter nach Norden. Westlich der Rastlichtung liegt eine optionale Höhle mit vier Ebenen; im Osten wartet eine Schatzabzweigung. Erkunde die Rastlichtung und sichere deine Beute.";

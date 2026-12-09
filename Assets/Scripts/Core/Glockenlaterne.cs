@@ -15,7 +15,7 @@ namespace AreArpg.Core
     internal static class CheckpointLanternState
     {
         internal const string Section = "lantern";
-        internal const int HighestArea = 16;
+        internal const int HighestArea = 17; // 17: Immergrün
         internal const int AllAreasMask = (1 << (HighestArea + 1)) - 1;
 
         internal static int AreaBit(int area)
@@ -96,7 +96,7 @@ namespace AreArpg.Core
         {
             get
             {
-                if (InJourney) return InJourneyCave ? 12 : 11;
+                if (InJourney) return InImmergruen ? 17 : InJourneyCave ? 12 : 11;
                 if (InDungeon) return 13;
                 if (InCourt) return 14;
                 if (InKilnYard) return 15;

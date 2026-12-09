@@ -181,6 +181,8 @@ namespace AreArpg.Core
             var forge=Progression.Social.Forge;if(forge==null)return;
             if(Progression.EntryAct==3||Progression.Companion.HasJoined)forge.Ensure("hunter","companion");
             var c=Progression.Companion;
+            // Immergrün: the hunter does not enter the city yet. He keeps his place on the road and is bound again there.
+            if(InImmergruen)return;
             if(c.Status==CompanionStatus.Following&&(passageArrival||!CompanionPresent))
             {
                 c.Area=CurrentAreaId;c.AreaSeed=CompanionAreaSeed;c.AreaDepth=CompanionAreaDepth;c.Xmm=c.PreviousXmm=PlayerXmm;c.Zmm=c.PreviousZmm=PlayerZmm;

@@ -30,6 +30,14 @@ namespace AreArpg.Core
             }
         }
         public ForgedWorldMap Resolve(ulong hash)=>Array.Find(_maps,m=>m.ContentHash==hash);
+        /// <summary>The baked city at the end of the long road, or null: without it the road's end stays closed.</summary>
+        public ForgedWorldMap City { get; private set; }
+        /// <summary>This catalog with Immergrün's map. The loader hands over the published bake only (<see cref="ImmergruenLayout.IsPublished"/>).</summary>
+        public JourneyMapCatalog WithCity(ForgedWorldMap city)
+        {
+            ImmergruenLayout.For(city);
+            return new JourneyMapCatalog(Borderland, _maps) { City = city };
+        }
     }
 
     /// <summary>Integer floor cells shared by collision, navigation tests and passive presentation.</summary>

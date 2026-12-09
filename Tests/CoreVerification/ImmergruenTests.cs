@@ -1,0 +1,259 @@
+using System;
+using System.IO;
+using System.Linq;
+using AreArpg.Core;
+using AshenCrypt.WorldForge.Core;
+
+/// <summary>
+/// Immergrün (owner order of 9 December 2026): the city at the end of the long road, reached from the onward anchor of
+/// the journey route. The city is a journey floor of its own over a baked half-metre map; the checkpoint keeps the route
+/// as its base and holds the city in the section "immergruen.v1". The published map is private; these tests run on a
+/// small fixture map, and on the published one where it is installed.
+/// </summary>
+internal static class ImmergruenTests
+{
+    private const string PublishedPath = "Assets/Resources/ARE/JourneyMaps/Immergruen.bytes";
+    private const string Section = "immergruen.v1";
+
+    public static void Run(Action<bool, string> require)
+    {
+        var city = FixtureCity();
+        var layout = ImmergruenLayout.For(city);
+        bool cellsMatch = layout.Size == 64 && layout.CellMm == 500;
+        for (int z = 0; z < 64 && cellsMatch; z++) for (int x = 0; x < 64; x++) cellsMatch &= layout.IsFloor(x, z) == city.IsWalkableCell(x, z);
+        require(cellsMatch && layout.Centre(0) == -15750 && layout.CanStand(0, -12000) && !layout.CanStand(0, 0) &&
+                layout.HeightMm(4000, -12000) == city.HeightMm(4000, -12000) && layout.ReturnX == 0 && layout.ReturnZ == -12000 && layout.MonsterCount == 0,
+            "immergruen-layout-follows-the-baked-map");
+        require(ReferenceEquals(layout, ImmergruenLayout.For(city)), "immergruen-layout-is-built-once-per-map");
+        bool refused = false;
+        try { ImmergruenLayout.For(new ForgedWorldMap(-16000, -16000, 500, 65, 65, new int[65 * 65], Enumerable.Repeat(true, 64 * 64).ToArray(), null, null)); }
+        catch (ArgumentException) { refused = true; }
+        require(refused, "immergruen-map-without-an-arrival-is-refused");
+
+        // Without the city map the road's end stays what it was: no passage.
+        var plainMaps = JourneyPilotTests.Maps();
+        var plain = JourneyPilotTests.Enter(plainMaps);
+        ToTheRoadsEnd(plain);
+        require(plain.JourneyPassage == 0 && !plain.InImmergruen, "immergruen-needs-its-map-for-the-long-road");
+
+        var maps = plainMaps.WithCity(city);
+        var road = JourneyPilotTests.Enter(maps);
+        require(road.JourneyPassage == 0, "immergruen-road-starts-at-the-onward-anchor-only");
+        ToTheRoadsEnd(road);
+        long routeX = road.JourneyGeometry.ForwardX, routeZ = road.JourneyGeometry.ForwardZ;
+        require(road.JourneyPassage == 4 && road.AtJourneyPassage, "immergruen-long-road-opens-at-the-onward-anchor");
+        string before = road.Progression.SaveString();
+        var town = road.TryTraversePassage();
+        Console.WriteLine("IMMERGRUEN fixture arrival " + (town == null ? "refused" : town.PlayerXmm + "," + town.PlayerZmm + " area " + town.CurrentAreaId + " location " + town.PresentationLocation +
+            " passage " + town.JourneyPassage + " stand " + town.CanStand(town.PlayerXmm, town.PlayerZmm) + " monsters " + town.Monsters.Count + " chapter " + town.ChapterName));
+        require(town != null && town.InImmergruen && town.InJourney && !town.InJourneyCave && town.CurrentAreaId == 14 && town.PresentationLocation == 140 &&
+                town.ChapterName == "Immergrün" && town.JourneyGeometry is ImmergruenLayout && town.CanStand(town.PlayerXmm, town.PlayerZmm) &&
+                Math.Abs(town.PlayerXmm) + Math.Abs(town.PlayerZmm + 12000) <= 3000 && town.JourneyPassage == 0 && town.Monsters.Count == 0,
+            "immergruen-arrival-stands-beside-the-road-in-the-city");
+        if (town == null) return;
+        require(road.Progression.SaveString() == before, "immergruen-travel-leaves-the-old-world-untouched");
+        require(town.CheckpointLanternAreaId == 17 && town.TryGetCheckpointLanternAnchor(out long lx, out long lz) && lx == 0 && lz == -12000 &&
+                town.JourneyObjective.Contains("Immergrün"), "immergruen-has-its-own-lantern-and-objective");
+
+        // The checkpoint: the route stays the base, the city lives in its section, byte for byte.
+        string saved = town.Progression.SaveString();
+        bool loaded = CharacterProgression.TryLoad(saved, maps, out var again);
+        require(loaded && saved.StartsWith("AC22|", StringComparison.Ordinal) && again.SaveString() == saved &&
+                again.Journey.InCity && again.Journey.Location == 1 && again.Journey.City.Visited, "immergruen-checkpoint-round-trips");
+        if (!loaded) return;
+        var resumed = new ArenaSimulation(71, again, 1, LootCatalog.Version1, maps);
+        require(resumed.InImmergruen && resumed.PlayerXmm == town.PlayerXmm && resumed.PlayerZmm == town.PlayerZmm &&
+                resumed.ComputeWorldHash() == new ArenaSimulation(71, Load(saved, maps), 1, LootCatalog.Version1, maps).ComputeWorldHash(),
+            "immergruen-resumes-where-the-hero-stood");
+
+        // Real walking: around the wall to the market, never through it.
+        JourneyPilotTests.Walk(resumed, 0, 9000, false);
+        require(resumed.PlayerZmm > 8000 && resumed.CanStand(resumed.PlayerXmm, resumed.PlayerZmm), "immergruen-streets-carry-the-hero-around-the-wall");
+        resumed.SetMoveInput(0, -10000);
+        for (int i = 0; i < 60; i++) resumed.Step();
+        resumed.SetMoveInput(0, 0);
+        require(resumed.PlayerZmm > 1000, "immergruen-walls-stop-the-hero");
+        string walked = resumed.Progression.SaveString();
+        require(CharacterProgression.TryLoad(walked, maps, out var walkedBack) && walkedBack.SaveString() == walked, "immergruen-walked-checkpoint-round-trips");
+
+        // Defeat brings him back to the arrival, as on every journey floor.
+        resumed.RestartJourneyPlayer();
+        require(resumed.InImmergruen && Math.Abs(resumed.PlayerXmm) + Math.Abs(resumed.PlayerZmm + 12000) <= 3000, "immergruen-restart-returns-to-the-arrival");
+
+        // The way back: the arrival is the passage, and it leads to the road's end, not to Aschenzoll.
+        JourneyPilotTests.Walk(resumed, 0, -12000, false);
+        require(resumed.JourneyPassage == -1, "immergruen-arrival-is-the-way-back");
+        var back = resumed.TryTraversePassage();
+        require(back != null && back.InJourney && !back.InImmergruen && back.CurrentAreaId == 11 && back.JourneyGeometry is JourneyRouteLayout &&
+                Math.Abs(back.PlayerXmm - routeX) + Math.Abs(back.PlayerZmm - routeZ) <= 3000 && back.JourneyPassage == 0,
+            "immergruen-way-back-ends-at-the-road");
+        if (back == null) return;
+        string outside = back.Progression.SaveString();
+        require(CharacterProgression.TryLoad(outside, maps, out var outsideBack) && outsideBack.SaveString() == outside && !outsideBack.Journey.InCity &&
+                outsideBack.Journey.City != null && outsideBack.Journey.City.Visited, "immergruen-is-remembered-after-leaving");
+        JourneyPilotTests.Walk(back, routeX, routeZ);
+        var second = back.TryTraversePassage();
+        require(second != null && second.InImmergruen && second.Progression.Journey.CitySeed == town.Progression.Journey.CitySeed, "immergruen-second-visit-is-the-same-city");
+
+        // Forged or foreign sections.
+        require(!CharacterProgression.TryLoad(WithSection(saved, maps, t => t + "x"), maps, out _), "immergruen-garbage-section-refused");
+        require(!CharacterProgression.TryLoad(WithSection(saved, maps, t => Field(t, 0, "2")), maps, out _), "immergruen-unknown-section-version-refused");
+        require(!CharacterProgression.TryLoad(WithSection(saved, maps, t => Field(t, 1, "2")), maps, out _), "immergruen-place-flag-out-of-range-refused");
+        require(!CharacterProgression.TryLoad(WithSection(saved, maps, InsideTheWall), maps, out _), "immergruen-position-inside-a-wall-refused");
+        var station = AschenzollTests.Station().Progression;
+        require(!CharacterProgression.TryLoad(Graft(station.SaveString(), saved, maps), maps, out _), "immergruen-section-without-a-journey-refused");
+
+        // A rebuilt city (another bake) keeps the save: the hero wakes at the new arrival. Without the map he wakes on the road.
+        var rebuilt = FixtureCity(3);
+        var rebuiltMaps = plainMaps.WithCity(rebuilt);
+        require(CharacterProgression.TryLoad(saved, rebuiltMaps, out var moved) && moved.Journey.InCity && !moved.Journey.City.Visited &&
+                moved.Journey.CityMapHash == rebuilt.ContentHash, "immergruen-rebuilt-city-keeps-the-save");
+        if (moved != null)
+        {
+            var awake = new ArenaSimulation(71, moved, 1, LootCatalog.Version1, rebuiltMaps);
+            string awakeSave = awake.Progression.SaveString();
+            require(awake.InImmergruen && awake.CanStand(awake.PlayerXmm, awake.PlayerZmm) && CharacterProgression.TryLoad(awakeSave, rebuiltMaps, out var awakeBack) &&
+                    awakeBack.SaveString() == awakeSave, "immergruen-rebuilt-city-wakes-at-its-arrival");
+        }
+        require(CharacterProgression.TryLoad(saved, plainMaps, out var mapless) && !mapless.Journey.InCity && mapless.Journey.City == null &&
+                mapless.Journey.Location == 1 && !mapless.SaveString().Contains(Section), "immergruen-without-its-map-wakes-on-the-road");
+        if (mapless != null)
+        {
+            var onRoad = new ArenaSimulation(71, mapless, 1, LootCatalog.Version1, plainMaps);
+            require(onRoad.InJourney && !onRoad.InImmergruen && onRoad.JourneyGeometry is JourneyRouteLayout, "immergruen-without-its-map-plays-on-the-road");
+        }
+
+        // The hunter does not enter the city yet: he keeps his place on the road and is beside the hero again on the way back.
+        var withHunter = JourneyPilotTests.Enter(maps, CompanionStatus.Following);
+        ToTheRoadsEnd(withHunter);
+        var hunterTown = withHunter.TryTraversePassage();
+        require(hunterTown != null && hunterTown.InImmergruen && !hunterTown.CompanionPresent && hunterTown.Progression.Companion.Area == 11 &&
+                hunterTown.Progression.Companion.Status == CompanionStatus.Following, "immergruen-hunter-waits-on-the-road");
+        if (hunterTown != null)
+        {
+            string hunterSave = hunterTown.Progression.SaveString();
+            require(CharacterProgression.TryLoad(hunterSave, maps, out var hunterBack) && hunterBack.SaveString() == hunterSave, "immergruen-checkpoint-with-the-waiting-hunter-round-trips");
+            for (int i = 0; i < 30; i++) hunterTown.Step();
+            JourneyPilotTests.Walk(hunterTown, 0, -12000, false);
+            var together = hunterTown.TryTraversePassage();
+            require(together != null && together.CompanionPresent && CharacterProgression.TryLoad(together.Progression.SaveString(), maps, out _), "immergruen-hunter-rejoins-on-the-way-back");
+        }
+
+        Published(require, plainMaps);
+    }
+
+    /// <summary>The published private map, where installed: pinned hash, anchors, and the hall reachable on foot from the arrival.</summary>
+    private static void Published(Action<bool, string> require, JourneyMapCatalog plainMaps)
+    {
+        if (!File.Exists(PublishedPath)) { Console.WriteLine("IMMERGRUEN published map absent (private, gitignored); fixture city only"); return; }
+        var map = ForgedWorldMap.FromBytes(File.ReadAllBytes(PublishedPath));
+        Console.WriteLine("IMMERGRUEN published map " + map.ContentHash.ToString("X16") + "; anchors and walking run");
+        require(ImmergruenLayout.IsPublished(map), "immergruen-published-map-has-the-pinned-hash");
+        if (!ImmergruenLayout.IsPublished(map)) return;
+        var layout = ImmergruenLayout.For(map);
+        require(layout.Size == 1024 && layout.CellMm == 500, "immergruen-published-map-is-the-512-metre-square");
+        var maps = plainMaps.WithCity(map);
+        var road = JourneyPilotTests.Enter(maps);
+        ToTheRoadsEnd(road);
+        var town = road.TryTraversePassage();
+        require(town != null && town.InImmergruen, "immergruen-published-city-is-entered");
+        if (town == null) return;
+        foreach (string id in ImmergruenLayout.Anchors)
+        {
+            var poi = map.FindPoi(id);
+            require(poi != null && layout.CanStand(poi.Xmm, poi.Zmm), "immergruen-published-anchor-is-standable-" + id);
+            if (poi == null) continue;
+            bool reached = true;
+            try { JourneyPilotTests.Walk(town, poi.Xmm, poi.Zmm, false); } catch (Exception) { reached = false; }
+            require(reached, "immergruen-published-anchor-is-reached-on-foot-" + id);
+        }
+        string saved = town.Progression.SaveString();
+        require(CharacterProgression.TryLoad(saved, maps, out var back) && back.SaveString() == saved, "immergruen-published-checkpoint-round-trips");
+    }
+
+    /// <summary>
+    /// A 32 m square of half-metre cells: open ground, a wall across the middle (z -1 .. 1 m) with a gap at its east end,
+    /// the arrival in the south. The shift changes the heights only, so another bake has another hash.
+    /// </summary>
+    internal static ForgedWorldMap FixtureCity(int shift = 0)
+    {
+        const int nodes = 65, cells = 64;
+        var heights = new int[nodes * nodes];
+        for (int z = 0; z < nodes; z++) for (int x = 0; x < nodes; x++) heights[z * nodes + x] = shift + x * 7 + z * 5;
+        var walk = new bool[cells * cells];
+        for (int z = 0; z < cells; z++)
+            for (int x = 0; x < cells; x++)
+            {
+                bool edge = x < 2 || z < 2 || x >= cells - 2 || z >= cells - 2;
+                bool wall = z >= 30 && z < 34 && x < 52;
+                walk[z * cells + x] = !edge && !wall;
+            }
+        return new ForgedWorldMap(-16000, -16000, 500, nodes, nodes, heights, walk, null, new[]
+        {
+            new ForgedPoiRecord("arrival", ForgedPoiKind.Waypoint, 0, -12000, 3000, "exit"),
+            new ForgedPoiRecord("market", ForgedPoiKind.Landmark, 0, 9000, 3000, "market")
+        });
+    }
+
+    /// <summary>To the route's onward anchor with nothing left lying: a passage is refused while loot is on the ground.</summary>
+    private static void ToTheRoadsEnd(ArenaSimulation w)
+    {
+        JourneyPilotTests.ClearAndCollect(w);
+        JourneyPilotTests.Walk(w, w.JourneyGeometry.ForwardX, w.JourneyGeometry.ForwardZ);
+    }
+
+    private static CharacterProgression Load(string saved, JourneyMapCatalog maps)
+    {
+        if (!CharacterProgression.TryLoad(saved, maps, out var p)) throw new Exception("Immergrün fixture save rejected");
+        return p;
+    }
+
+    /// <summary>Rewrites the city section of a save and seals the container again, so only the section's own rules can refuse it.</summary>
+    private static string WithSection(string saved, JourneyMapCatalog maps, Func<string, string> change)
+    {
+        var p = Load(saved, maps);
+        if (!p.TryGetSection(Section, out string token)) throw new Exception("Immergrün fixture has no section");
+        return Reseal(saved, Section, change(token));
+    }
+
+    private static string Graft(string target, string source, JourneyMapCatalog maps)
+    {
+        var p = Load(source, maps);
+        if (!p.TryGetSection(Section, out string token)) throw new Exception("Immergrün fixture has no section");
+        return Reseal(target, Section, token);
+    }
+
+    /// <summary>Sets one section of a checkpoint (wrapping a plain one) and renews the container's checksum.</summary>
+    private static string Reseal(string saved, string name, string value)
+    {
+        string[] fields = saved.Split('|');
+        bool wrapped = fields[0] == "AC22";
+        string inner = wrapped ? fields[2] : Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(saved));
+        var sections = new System.Collections.Generic.List<string>();
+        if (wrapped)
+            for (int i = 4; i < fields.Length - 1; i++)
+                if (!fields[i].StartsWith(name + "=", StringComparison.Ordinal)) sections.Add(fields[i]);
+        sections.Add(name + "=" + Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(value)));
+        sections.Sort(StringComparer.Ordinal);
+        string body = "AC22|1|" + inner + "|" + sections.Count.ToString(System.Globalization.CultureInfo.InvariantCulture) + "|" + string.Join("|", sections);
+        ulong hash = 14695981039346656037UL;
+        unchecked { foreach (byte b in System.Text.Encoding.UTF8.GetBytes(body)) { hash ^= b; hash *= 1099511628211UL; } }
+        return body + "|" + hash.ToString("X16", System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    private static string Field(string token, int index, string value)
+    {
+        string[] parts = token.Split(';'); string[] head = parts[0].Split(',');
+        head[index] = value; parts[0] = string.Join(",", head);
+        return string.Join(";", parts);
+    }
+
+    /// <summary>The saved position moved into the wall (0, 0): numbers stay canonical, only the place is impossible.</summary>
+    private static string InsideTheWall(string token)
+    {
+        string[] parts = token.Split(';'); string[] floor = parts[1].Split('~'); string[] head = floor[0].Split(',');
+        head[2] = "0"; head[3] = "0"; head[4] = "0"; head[5] = "0";
+        floor[0] = string.Join(",", head); parts[1] = string.Join("~", floor);
+        return string.Join(";", parts);
+    }
+}

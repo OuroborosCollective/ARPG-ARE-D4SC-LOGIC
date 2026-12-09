@@ -42,7 +42,8 @@ namespace AreArpg.Core
             Visited=a[0]==1;OpenChests=(int)a[1];X=(long)a[2];Z=(long)a[3];PreviousX=(long)a[4];PreviousZ=(long)a[5];DirectionX=(long)a[6];DirectionZ=(long)a[7];Health=(int)a[8];Resource=(int)a[9];Kills=(int)a[10];Tick=(ulong)a[11];Rng0=(ulong)a[12];Rng1=(ulong)a[13];
             for(int i=0;i<4;i++)Cooldowns[i]=(int)a[14+i];
             if(Visited&&(!Geometry.CanStand(X,Z)||!Geometry.CanStand(PreviousX,PreviousZ)||(Rng0|Rng1)==0))return false;
-            var ms=f[1].Split('/');if(ms.Length!=Monsters.Length)return false;
+            // A floor without creatures (Immergrün's streets) writes an empty list, not one empty entry.
+            var ms=f[1].Length==0?Array.Empty<string>():f[1].Split('/');if(ms.Length!=Monsters.Length)return false;
             for(int i=0;i<ms.Length;i++)
             {
                 var n=JourneyNumbers.Read(ms[i],7);var m=Monsters[i];if(n==null)return false;
@@ -85,7 +86,7 @@ namespace AreArpg.Core
             return n;
         }
     }
-    public sealed class JourneyState
+    public sealed partial class JourneyState
     {
         /// <summary>Header version of a journey token. 1: twelve numbers, route and caves of revision 1 (saves before the
         /// walking shoulder). 2: fourteen numbers, the last two the route and cave layout revisions.</summary>
@@ -111,7 +112,7 @@ namespace AreArpg.Core
         public JourneyFloor Route { get; private set; }
         private JourneyFloor[] _caves;
         public JourneyFloor CaveFloor(int depth)=>_caves[depth-1];
-        public JourneyFloor Current=>Location==2?CaveFloor(Depth):Route;
+        public JourneyFloor Current=>InCity?City:Location==2?CaveFloor(Depth):Route;
         internal void Begin(JourneyMapCatalog maps,ulong seed)
         {
             if(Active)throw new InvalidOperationException("Journey already bound");
@@ -188,6 +189,7 @@ namespace AreArpg.Core
             // A save without sections never passes RestoreSerachWarmth: there, too, the pendant needs its purchase (#181).
             if (!progress.SerachPendantMatchesTrade) { progress = null; return false; }
             progress.ResumeResourceLandRoute();
+            progress.Journey.ResumeCity();
             return true;
         }
 
