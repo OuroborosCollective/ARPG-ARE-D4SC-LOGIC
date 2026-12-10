@@ -69,7 +69,7 @@ namespace AreArpg.UnityClient
             var asset = Resources.Load<TextAsset>("ARE/JourneyMaps/" + ImmergruenLayout.MapAsset);
             if (catalog == null || asset == null) return catalog;
             var map = ForgedWorldMap.FromBytes(asset.bytes);
-            return ImmergruenLayout.IsPublished(map) && ImmergruenArtMatches(map) ? catalog.WithCity(map) : catalog;
+            return ImmergruenLayout.IsPublished(map) && ImmergruenArtMatches(map) ? LoadImmergruenCastle(catalog.WithCity(map)) : catalog;
         }
 
         private void BuildImmergruenScenery()
@@ -87,7 +87,8 @@ namespace AreArpg.UnityClient
             PassiveArtVisuals.TryBind(water, "Immergruen/Water");
             var map = (ImmergruenLayout)_game.JourneyGeometry;
             var throne = map.Map.FindPoi("throne");
-            if (throne != null)
+            // With the castle as a scene of its own the king sits in there, not in the streets.
+            if (throne != null && _journeyMaps?.Castle == null)
             {
                 float x = throne.Xmm / 1000f, z = throne.Zmm / 1000f;
                 var seat = new GameObject("Immergruen_KingOnThrone").transform;
@@ -96,6 +97,8 @@ namespace AreArpg.UnityClient
                 ReportNeuroArt("König auf dem Thron", PassiveArtVisuals.TryBind(seat, "ImmergruenKingEnthroned"));
             }
             WoodlandPortal("Lange Straße zum Waldweg", map.ReturnX / 1000f, map.ReturnZ / 1000f);
+            // The castle gate is a way in once the castle has its own published scene (owner 2026-12-10).
+            if (_journeyMaps?.Castle != null && map.HasGate) WoodlandPortal("Burgtor", map.GateX / 1000f, map.GateZ / 1000f);
             StreamImmergruen(true);
         }
 
@@ -271,7 +274,7 @@ namespace AreArpg.UnityClient
         private void UpdateImmergruenPresentation()
         {
             UpdateImmergruenHorizon();
-            if (!_game.InImmergruen || _immergruenRoot == null)
+            if (!_game.InImmergruen || _game.InImmergruenCastle || _immergruenRoot == null)
             {
                 if (_immergruenHaze && _camera != null) { _camera.backgroundColor = _immergruenKeptBackground; _immergruenHaze = false; }
                 return;
@@ -386,6 +389,8 @@ namespace AreArpg.UnityClient
         /// <summary>Columns of tall city geometry near the hero, for the chase camera (Core-local metres, as the hero).</summary>
         private void AddImmergruenOccluders(List<Bounds> boxes)
         {
+            // Inside the castle the city's walls are not around the hero.
+            if (_game != null && _game.InImmergruenCastle) return;
             if (_immergruenOccluders == null)
             {
                 var asset = Resources.Load<TextAsset>(ImmergruenArtRoot + "occluders");

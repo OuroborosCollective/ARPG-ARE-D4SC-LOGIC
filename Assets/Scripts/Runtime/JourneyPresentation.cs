@@ -46,6 +46,7 @@ namespace AreArpg.UnityClient
         private void BuildJourneyScenery()
         {
             _worldPassage=_returnPassage=_journeyGate=null;for(int i=0;i<_journeyLids.Length;i++)_journeyLids[i]=null;
+            if(_game.InImmergruenCastle){BuildImmergruenCastleScenery();return;}
             if(_game.InImmergruen){BuildImmergruenScenery();return;}
             if(_game.InJourneyCave)BuildJourneyCave();else BuildJourneyWoodland();
             var g=_game.JourneyGeometry;
