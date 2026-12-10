@@ -132,6 +132,7 @@ internal static class Program
             JourneyPilotTests.Run(Require);
             ImmergruenTests.Run(Require);
             RouteEncounterTests.Run(Require);
+            WaysideGroupTests.Run(Require);
             WorldSkyClockTests.Run(Require);
             WorldHorizonSiteTests.Run(Require);
             VillageHeroLayoutTests.Run(Require);

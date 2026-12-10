@@ -366,6 +366,7 @@ namespace AreArpg.Core
                 InitializeRoadEncounter();
                 InitializeInvestigation();
                 InitializeBorderlandVisit();
+                AddWaysideGroups();
                 if (InDungeon)
                 {
                     CurrentTick = Progression.Dungeon.Tick;

@@ -220,7 +220,9 @@ internal static class CryptDungeonTests
                 // Completed AC12 profiles can opt into farming at the already-open seal without losing story facts.
                 var legacy=Reload(game).Progression; legacy.Dungeon.Active=false; legacy.TravelHunger(5,false);
                 var legacyWorld=new ArenaSimulation(123,legacy,1,LootCatalog.Version1); HunterEncounterTests.Move(legacyWorld,0,18000);
-                check(legacyWorld.Progression.SaveString().StartsWith("AC12|") && Reload(legacyWorld).Progression.SaveString()==legacyWorld.Progression.SaveString(),"proc-legacy-completed-ac12-unchanged-until-opt-in");
+                // The storehouse's wayside groups (10 December 2026) may have stirred on the way: their section alone may wrap the
+                // profile, whose own AC12 checkpoint stays exactly as it was.
+                check(LegacyInner(legacyWorld.Progression.SaveString()).StartsWith("AC12|") && Reload(legacyWorld).Progression.SaveString()==legacyWorld.Progression.SaveString(),"proc-legacy-completed-ac12-unchanged-until-opt-in");
                 legacyWorld=Reload(legacyWorld); // A real AC12 load has no hidden AC14 world from this test fixture.
                 check(legacyWorld.ActOnHunger(HungerAction.BeginDungeonRun).Accepted && !legacyWorld.ActOnHunger(HungerAction.BeginDungeonRun).Accepted,"proc-legacy-farming-opt-in-once");
                 check(Reload(legacyWorld).Progression.Rattler.Reported && legacyWorld.Progression.Rattler.BrandExamined && !legacyWorld.Progression.Rattler.Creature.IsDead,"proc-legacy-opt-in-keeps-story-and-loads-living-boss");
@@ -232,5 +234,14 @@ internal static class CryptDungeonTests
             check(Reload(game).Progression.SaveString()==game.Progression.SaveString(),"proc-repeated-boss-with-persistent-brand-loads-"+run);
         }
         check(game.Progression.Level>1 && game.Progression.Items.Count>20,"proc-farming-produces-levels-and-unique-items");
+    }
+
+    /// <summary>The profile's own checkpoint: the save itself, or inside a section container that holds only the wayside groups.</summary>
+    private static string LegacyInner(string saved)
+    {
+        if (!saved.StartsWith("AC22|", System.StringComparison.Ordinal)) return saved;
+        var f = saved.Split('|');
+        if (f.Length != 6 || f[3] != "1" || !f[4].StartsWith("wayside.v1=", System.StringComparison.Ordinal)) return "";
+        return System.Text.Encoding.UTF8.GetString(System.Convert.FromBase64String(f[2]));
     }
 }
