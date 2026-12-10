@@ -15,7 +15,7 @@ namespace AreArpg.Core
     public sealed class ImmergruenLayout : JourneyGeometry
     {
         /// <summary>Content hash of the published private bake; 0 while no bake is published.</summary>
-        public const ulong PublishedMapHash = 0x4E6B09839D5B85FDUL;
+        public const ulong PublishedMapHash = 0x9B91BE3A456C1BC5UL;   // v2 (2026-12-10): lower town rebuilt from Glimvale, houses on their own ground
         /// <summary>Resources name under ARE/JourneyMaps.</summary>
         public const string MapAsset = "Immergruen";
         /// <summary>Anchors the published bake carries: the arrival from the long road, the castle gate, the market, the great hall and the throne.</summary>

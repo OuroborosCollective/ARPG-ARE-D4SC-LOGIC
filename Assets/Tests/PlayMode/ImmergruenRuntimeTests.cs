@@ -40,6 +40,8 @@ namespace AreArpg.PlayMode.Tests
             TickOnce();
             Assert.AreEqual(RenderSettings.fogColor, Camera.main.backgroundColor, "Beyond the shown tiles lies the haze, not a black sky");
             Assert.AreEqual("Immergrün", ArenaRuntime.DisplayChapterName(Game));
+            // The only daylight in the world (owner 2026-12-10): at noon the sun is up, warm and bright, the sky is day blue.
+            AssertImmergruenDaylight(1f);
 
             var city = GameObject.Find("Immergruen_City");
             Assert.IsNotNull(city, "The city's art root");
@@ -73,6 +75,7 @@ namespace AreArpg.PlayMode.Tests
             // Nightfall: the bells, the watch, the way out.
             SetSkyTicks(VillageEconomyRules.NightStart); TickOnce();
             Assert.IsTrue(Game.ImmergruenCurfew); StringAssert.Contains("Torschluss", Game.JourneyObjective);
+            AssertImmergruenDaylight(0f);
             var offered = (HungerAction[])typeof(ArenaRuntime).GetMethod("HungerActions", Flags).Invoke(_runtime, null);
             CollectionAssert.Contains(offered, HungerAction.LeaveImmergruen); CollectionAssert.Contains(offered, HungerAction.DefyImmergruenCurfew);
             yield return StoryAction(HungerAction.DefyImmergruenCurfew);
@@ -93,9 +96,62 @@ namespace AreArpg.PlayMode.Tests
             Assert.IsFalse(Game.InImmergruen, "He walks out with the poor");
             Assert.AreEqual(keptBackground, Camera.main.backgroundColor, "The road has its own sky again");
             Assert.IsTrue(Game.InJourney);
+            SetSkyTicks(0); TickOnce();
+            Assert.AreEqual(0f, RenderSettings.skybox.GetFloat("_Daylight"), 1e-4f, "Outside Immergrün the Dauernacht holds even at noon");
+            // From the long road (owner 2026-12-10): the sun stands opposite the moon at the moon's height in a tear torn into the
+            // starry sky; its beam falls on Immergrün far ahead where the road leads, beyond the horizon.
+            yield return null;
+            var sky = RenderSettings.skybox;
+            Assert.Greater(sky.GetFloat("_SunTear"), .9f, "The tear around the sun");
+            var moon = ((Vector3)sky.GetVector("_MoonDirection")).normalized;
+            var tear = ((Vector3)sky.GetVector("_SunTearDirection")).normalized;
+            Assert.AreEqual(moon.y, tear.y, 1e-3f, "The sun stands as high as the moon");
+            Assert.Less(Vector2.Dot(new Vector2(moon.x, moon.z).normalized, new Vector2(tear.x, tear.z).normalized), -.999f, "on the opposite side of the sky");
+            // Owner 2026-12-10: the city itself is not seen from afar, it lies behind the mountains; only its light is seen.
+            Assert.IsNull(GameObject.Find("Immergruen_Horizon"), "No city on the horizon: only its light");
+            var ahead = new Vector3(route.ForwardX - route.ReturnX, 0f, route.ForwardZ - route.ReturnZ).normalized;
+            var hero = new Vector3(Game.PlayerXmm / 1000f, 0f, Game.PlayerZmm / 1000f);
+            var shaft = GameObject.Find("Immergruen_SunShaft");
+            Assert.IsNotNull(shaft, "The light that falls on Immergrün beyond the horizon");
+            Assert.IsTrue(shaft.GetComponent<Renderer>().enabled);
+            var toLight = shaft.transform.position - hero; toLight.y = 0f;
+            Assert.Greater(toLight.magnitude, 250f, "Far away");
+            Assert.Less(toLight.magnitude, Camera.main.farClipPlane, "Within the camera's sight");
+            Assert.Greater(Vector3.Dot(toLight.normalized, ahead), .9f, "Ahead, where the road leads");
+            Assert.Greater(Vector3.Dot(shaft.transform.up, tear), .999f, "The light runs towards the sun");
+            // The beam runs through the sky from the tear and comes down ahead at the horizon, behind the mountains.
+            Assert.Greater(sky.GetFloat("_SunBeam"), .9f, "The beam in the sky");
+            var cityDir = ((Vector3)sky.GetVector("_CityDirection")).normalized;
+            Assert.Greater(Vector3.Dot(new Vector3(cityDir.x, 0f, cityDir.z).normalized, ahead), .95f, "It comes down ahead");
+            Assert.Less(Mathf.Abs(Mathf.Asin(cityDir.y) * Mathf.Rad2Deg), 3f, "at the horizon");
+            SetSkyTicks(VillageEconomyRules.NightStart); TickOnce(); yield return null;
+            Assert.AreEqual(0f, RenderSettings.skybox.GetFloat("_SunTear"), 1e-4f, "Immergrün's night has no sun either");
+            Assert.AreEqual(0f, RenderSettings.skybox.GetFloat("_SunBeam"), 1e-4f, "and no beam in the sky");
+            Assert.IsFalse(shaft.GetComponent<Renderer>().enabled, "No light at night");
             yield return null;
             var sign = GameObject.Find("Journey_Onward_Sign");
             Assert.IsNotNull(sign); StringAssert.Contains("geschlossen", sign.GetComponent<TextMesh>().text, "The road's sign says the gate is shut");
+        }
+
+        /// <summary>Immergrün's day (1) or night (0): the sky shader's daylight, the sun's warmth and height, the haze's brightness.</summary>
+        private static void AssertImmergruenDaylight(float day)
+        {
+            Assert.IsNotNull(RenderSettings.skybox, "The city has the world sky");
+            Assert.AreEqual(day, RenderSettings.skybox.GetFloat("_Daylight"), 1e-3f, "Sky daylight");
+            var sun = RenderSettings.sun;
+            Assert.IsNotNull(sun);
+            if (day > .5f)
+            {
+                Assert.Greater(-sun.transform.forward.y, Mathf.Sin(50f * Mathf.Deg2Rad), "The noon sun stands high");
+                Assert.Greater(sun.color.r, sun.color.b, "Sunlight is warm, not moon blue");
+                Assert.Greater(sun.intensity, 1.15f);
+                Assert.Greater(RenderSettings.fogColor.grayscale, .55f, "Bright day haze, not grey decay");
+            }
+            else
+            {
+                Assert.Less(sun.color.r, sun.color.b, "At night the city lies in moonlight");
+                Assert.Less(RenderSettings.fogColor.grayscale, .2f);
+            }
         }
 
         private void SetSkyTicks(ulong phase)
