@@ -90,7 +90,8 @@ namespace AreArpg.UnityClient
                 _conditionMap = BorderlandLandscape.Build(_regionalDetails, _conditionRegion, _game.RegionalMap,
                     _game.FjordMap != null ? _journeyMaps?.Borderland?.FjordLayout : null);
             float x = 5.2f, z = -15f;
-            if (_game.InJourney)
+            if (_game.InImmergruen) { }   // the city brings its own baked art (ImmergruenPresentation)
+            else if (_game.InJourney)
             {
                 var map = _game.JourneyGeometry;
                 x = map.ReturnX * .001f + 3.2f;

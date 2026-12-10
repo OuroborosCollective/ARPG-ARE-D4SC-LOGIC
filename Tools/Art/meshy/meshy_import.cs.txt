@@ -3,7 +3,7 @@
 var root = "Assets/PrivateArt/Characters/Meshy/";
 var loops = new System.Collections.Generic.HashSet<string> { "Walking", "Running", "Axe_Breathe_and_Look_Around", "Look_Around_Dumbfounded", "Sit_Cross_Legged_on_Floor", "Shouting_Angrily", "Monster_Walk", "Chair_Sit_Idle_M", "Axe_Stance", "Stand_Talking_Angry" };
 var sb = new System.Text.StringBuilder();
-foreach (var name in new[] { "Rustbound_Sentinel", "Ashen_Sentinel", "Geist_Geplagte_Seele", "Abyssal_Warden", "Iron_Crown_Monarch", "Roter_Ahnengeist" }) {
+foreach (var name in new[] { "Rustbound_Sentinel", "Ashen_Sentinel", "Geist_Geplagte_Seele", "Abyssal_Warden", "Iron_Crown_Monarch", "Roter_Ahnengeist", "Medieval_Knight" }) {
   var dir = root + name + "/";
   foreach (var (suffix, normal, srgb) in new[] { ("_Albedo", false, true), ("_Normal", true, false), ("_MetallicSmoothness", false, false) }) {
     var ti = (UnityEditor.TextureImporter)UnityEditor.AssetImporter.GetAtPath(dir + name + suffix + ".png");

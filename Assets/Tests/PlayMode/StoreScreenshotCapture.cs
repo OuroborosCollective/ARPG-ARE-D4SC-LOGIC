@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.IO;
+using System.Reflection;
 using AreArpg.Core;
 using AreArpg.UnityClient;
 using NUnit.Framework;
@@ -147,6 +148,59 @@ namespace AreArpg.PlayMode.Tests
             Assert.IsTrue(Game.InCourt);
             Assert.IsTrue(WalkCourt(-60000, 2500, 500, 2600), "The Totenhain is reached on foot");
             yield return StoreGameView(output, "aschenwacht-totenhain");
+        }
+            /// <summary>Immergrün (owner request 2026-12-10, two new pictures for the Play release): the king on his throne, and
+        /// the city watch at Torschluss around the hero who stays. Both are staged views inside the throne hall.</summary>
+        [UnityTest, Category("PrivateArt"), Timeout(1200000)]
+        public IEnumerator StoreScreenshotsOfImmergruen()
+        {
+            string output = StoreOutput();
+            InstallJourneyStationFixture(); MoveStory(0, 18000); TravelStory(); yield return null;
+            Assert.IsNotNull(NativeJourneyMaps.City, "Immergrün's private map and art");
+            SetSkyTicks(WorldSkyClock.TicksPerDay / 6);   // day
+            var route = Game.JourneyGeometry;
+            PlaceHero(route.ForwardX, route.ForwardZ); TravelStory(); yield return null;
+            Assert.IsTrue(Game.InImmergruen);
+            var map = (ImmergruenLayout)Game.JourneyGeometry;
+            var at = map.Map.FindPoi("throne"); long x = at.Xmm, z = at.Zmm;
+            // Before the throne, down the hall: the king faces ImmergruenThroneYaw.
+            float yaw = (float)typeof(ArenaRuntime).GetField("ImmergruenThroneYaw", BindingFlags.Static | BindingFlags.NonPublic).GetValue(null) * Mathf.Deg2Rad;
+            for (long d = 7000; d >= 2000; d -= 500)
+            {
+                long cx = at.Xmm + (long)(Mathf.Sin(yaw) * d), cz = at.Zmm + (long)(Mathf.Cos(yaw) * d);
+                if (Game.CanStand(cx, cz)) { x = cx; z = cz; break; }
+            }
+            Assert.IsTrue(x != at.Xmm || z != at.Zmm, "A place to stand before the throne");
+            PlaceHero(x, z); TickOnce();
+            typeof(ArenaRuntime).GetMethod("StreamImmergruen", Flags).Invoke(_runtime, new object[] { true });
+            yield return null; yield return null;
+            var seat = GameObject.Find("Immergruen_KingOnThrone"); Assert.IsNotNull(seat);
+            Vector3 forward = seat.transform.forward, right = seat.transform.right, focus = seat.transform.position + Vector3.up * 1.15f;
+            yield return StoreStaged(output, "immergruen-thronsaal", focus + forward * 4.6f - right * 1.5f + Vector3.up * .45f, focus + right * .3f, 46f);
+
+            // Torschluss: the hero stays, the city watch comes.
+            SetSkyTicks(VillageEconomyRules.NightStart); TickOnce();
+            yield return StoryAction(HungerAction.DefyImmergruenCurfew);
+            TickOnce(); yield return null;
+            Assert.IsTrue(Game.CityGuardsCalled);
+            Vector3 hero = new Vector3(Game.PlayerXmm / 1000f, seat.transform.position.y, Game.PlayerZmm / 1000f);
+            yield return StoreStaged(output, "immergruen-stadtwache", hero + forward * 3.2f + right * 2.8f + Vector3.up * 2.3f, Vector3.Lerp(hero, seat.transform.position, .45f) + Vector3.up * 1f, 58f);
+        }
+
+        /// <summary>One staged picture: the camera set by hand for the frame, then put back.</summary>
+        private IEnumerator StoreStaged(string output, string name, Vector3 eye, Vector3 focus, float fov)
+        {
+            typeof(ArenaRuntime).GetMethod("UpdatePresentation", Flags).Invoke(_runtime, new object[] { 1f });
+            yield return null;
+            var camera = Camera.main; var keptPosition = camera.transform.position; var keptRotation = camera.transform.rotation; float keptFov = camera.fieldOfView;
+            var rig = camera.GetComponent<ArenaCameraRig>(); bool rigOn = rig.enabled;
+            try
+            {
+                rig.enabled = false;
+                camera.transform.position = eye; camera.transform.LookAt(focus); camera.fieldOfView = fov;
+                StoreRender(camera, System.IO.Path.Combine(output, name + "-spiel.png"));
+            }
+            finally { rig.enabled = rigOn; camera.fieldOfView = keptFov; camera.transform.SetPositionAndRotation(keptPosition, keptRotation); }
         }
     }
 }

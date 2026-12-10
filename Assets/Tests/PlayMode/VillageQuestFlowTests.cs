@@ -82,7 +82,7 @@ namespace AreArpg.PlayMode.Tests
         }
 
         /// <summary>One mistaken hostile tap must not lock the main quest that requires talking to Ilyan.</summary>
-        [UnityTest]
+        [UnityTest, Timeout(600000)]   // scene loads on this software-rendered VPS take minutes (as on main 2026-12-10: 211-307 s)
         public IEnumerator OneMistakenAttackDoesNotLockIlyansMainQuest()
         {
             _runtime.enabled = false;

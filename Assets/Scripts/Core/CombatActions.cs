@@ -364,9 +364,7 @@ namespace AreArpg.Core
             if (ActionKind == CombatActionKind.Dodge)
             {
                 long sx = _dodgeXbp * CombatV2Rules.DodgeSpeedMmPerTick / 10000, sz = _dodgeZbp * CombatV2Rules.DodgeSpeedMmPerTick / 10000;
-                if (CanStandForPlayer(PlayerXmm + sx, PlayerZmm + sz)) { PlayerXmm += sx; PlayerZmm += sz; }
-                else if (CanStandForPlayer(PlayerXmm + sx, PlayerZmm)) PlayerXmm += sx;
-                else if (CanStandForPlayer(PlayerXmm, PlayerZmm + sz)) PlayerZmm += sz;
+                SlidePlayer(sx, sz);
                 return true;
             }
             var phase = ActionPhase;
@@ -378,9 +376,7 @@ namespace AreArpg.Core
             if (ActionKind != CombatActionKind.None) speed = speed * CombatV2Rules.SlowSteeringBp / 10000L;
             long dx = _directionXbp * speed / 10000L, dz = _directionZbp * speed / 10000L;
             if (dx != 0 || dz != 0) { if (!IsAttack(ActionKind)) Face(_directionXbp, _directionZbp); }
-            if (CanStandForPlayer(PlayerXmm + dx, PlayerZmm + dz)) { PlayerXmm += dx; PlayerZmm += dz; }
-            else if (CanStandForPlayer(PlayerXmm + dx, PlayerZmm)) PlayerXmm += dx;
-            else if (CanStandForPlayer(PlayerXmm, PlayerZmm + dz)) PlayerZmm += dz;
+            SlidePlayer(dx, dz);
             return true;
         }
 

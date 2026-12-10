@@ -287,7 +287,7 @@ namespace AreArpg.Core
         private readonly LootCatalog _lootCatalog;
         public System.Numerics.BigInteger CryptDepth { get; private set; }
         public int ChapterId { get { return CryptDepth.IsOne ? 1 : 2; } }
-        public string ChapterName { get { return InJourney ? (InJourneyCave ? "Seitenhöhle – Ebene " + Progression.Journey.Depth : "Waldweg jenseits von Aschenzoll") : InWoodlandRegion ? (InForest ? "Der Wald nach Aschenzoll" : Progression.EntryAct == 9 ? "Die Bärenhöhle" : BorderlandMaps.FjordTitle(FjordPlace)) : InDungeon ? "Krypta unter der Muehle - Ebene " + Progression.Dungeon.Depth : Progression.EntryAct == 7 ? "Das Rattlernest" : Progression.EntryAct == 6 ? "Die verborgene Krypta" : Progression.EntryAct == 5 ? "Der alte Speicher" : Progression.EntryAct == 4 ? "Die alte Muehle" : Progression.EntryAct == 3 ? "Die Aschestrasse" : InKilnYard ? KilnYard.Title : InCourt ? (PlayerZmm >= CourtLayout.BellCourtZmm ? "Aschenwacht – Der Glockenhof" : "Aschenwacht – Der entweihte Vorhof") : Progression.EntryAct == 2 ? (InsidePlace != VillagePlace.None ? VillagePlaceLayout.Name(InsidePlace) + " von Aschengrenze" : "Die Aschengrenze") : (ChapterId == 1 ? "Ashen Crypt" : "Ember Rift"); } }
+        public string ChapterName { get { return InImmergruen ? "Immergrün" : InJourney ? (InJourneyCave ? "Seitenhöhle – Ebene " + Progression.Journey.Depth : "Waldweg jenseits von Aschenzoll") : InWoodlandRegion ? (InForest ? "Der Wald nach Aschenzoll" : Progression.EntryAct == 9 ? "Die Bärenhöhle" : BorderlandMaps.FjordTitle(FjordPlace)) : InDungeon ? "Krypta unter der Muehle - Ebene " + Progression.Dungeon.Depth : Progression.EntryAct == 7 ? "Das Rattlernest" : Progression.EntryAct == 6 ? "Die verborgene Krypta" : Progression.EntryAct == 5 ? "Der alte Speicher" : Progression.EntryAct == 4 ? "Die alte Muehle" : Progression.EntryAct == 3 ? "Die Aschestrasse" : InKilnYard ? KilnYard.Title : InCourt ? (PlayerZmm >= CourtLayout.BellCourtZmm ? "Aschenwacht – Der Glockenhof" : "Aschenwacht – Der entweihte Vorhof") : Progression.EntryAct == 2 ? (InsidePlace != VillagePlace.None ? VillagePlaceLayout.Name(InsidePlace) + " von Aschengrenze" : "Die Aschengrenze") : (ChapterId == 1 ? "Ashen Crypt" : "Ember Rift"); } }
         /// <summary>Legacy chapter one or the explicit entry's second act hosts the existing social scene.</summary>
         public bool IsVillage { get { return (Progression.EntryAct == 2 && !Progression.InCourt) || (Progression.EntryAct == 0 && ChapterId == 1); } }
         public bool CryptCleared { get { return !GameOver && Monsters.TrueForAll(m => m.IsDead); } }
@@ -366,6 +366,7 @@ namespace AreArpg.Core
                 InitializeRoadEncounter();
                 InitializeInvestigation();
                 InitializeBorderlandVisit();
+                AddWaysideGroups();
                 if (InDungeon)
                 {
                     CurrentTick = Progression.Dungeon.Tick;
@@ -873,9 +874,24 @@ namespace AreArpg.Core
             long speed = baseSpeed * Progression.MoveSpeedBp / 10000L;
             long dx = _directionXbp * speed / 10000L;
             long dz = _directionZbp * speed / 10000L;
-            if (CanStandForPlayer(PlayerXmm + dx, PlayerZmm + dz)) { PlayerXmm += dx; PlayerZmm += dz; }
-            else if (CanStandForPlayer(PlayerXmm + dx, PlayerZmm)) PlayerXmm += dx;
-            else if (CanStandForPlayer(PlayerXmm, PlayerZmm + dz)) PlayerZmm += dz;
+            SlidePlayer(dx, dz);
+        }
+
+        /// <summary>
+        /// One collision-checked displacement with a slide along walls; legacy and combat v2 movement share it. Immergrün's
+        /// ground has half-metre cells, shorter than one stride: there the stride is taken in quarters, each with its own slide,
+        /// so the hero enters lanes and stairs instead of stopping before them. Everywhere else it is one part, as before.
+        /// </summary>
+        private void SlidePlayer(long dx, long dz)
+        {
+            int parts = InImmergruen ? 4 : 1;
+            for (int i = 0; i < parts; i++)
+            {
+                long sx = dx * (i + 1) / parts - dx * i / parts, sz = dz * (i + 1) / parts - dz * i / parts;
+                if (CanStandForPlayer(PlayerXmm + sx, PlayerZmm + sz)) { PlayerXmm += sx; PlayerZmm += sz; }
+                else if (CanStandForPlayer(PlayerXmm + sx, PlayerZmm)) PlayerXmm += sx;
+                else if (CanStandForPlayer(PlayerXmm, PlayerZmm + sz)) PlayerZmm += sz;
+            }
         }
 
         private bool CanStandForPlayer(long x, long z) => CanStand(x, z) ||
@@ -927,6 +943,7 @@ namespace AreArpg.Core
             StepInvestigation();
             StepRoomNetwork();
             StepAschbeter();
+            StepImmergruenCurfew();
             if (GameOver) { SaveDungeonPlayer(); SaveWoodlandPlayer(); return; }
 
             AssignAttackPlaces();

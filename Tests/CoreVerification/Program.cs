@@ -130,6 +130,9 @@ internal static class Program
             CausalPolicyTests.Run(Require);
             ForgePopulationTests.Run(Require);
             JourneyPilotTests.Run(Require);
+            ImmergruenTests.Run(Require);
+            RouteEncounterTests.Run(Require);
+            WaysideGroupTests.Run(Require);
             WorldSkyClockTests.Run(Require);
             WorldHorizonSiteTests.Run(Require);
             VillageHeroLayoutTests.Run(Require);

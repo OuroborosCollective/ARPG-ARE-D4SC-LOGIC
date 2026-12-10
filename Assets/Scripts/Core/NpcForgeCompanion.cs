@@ -98,7 +98,7 @@ namespace AreArpg.Core
                 // A waiting hunter can remain on a previous route run. Check that run against the retained map. Route
                 // revisions only grow and a later one only adds floor, so the current revision covers every earlier run.
                 var layout = (ulong)n[6] == p.Journey.RouteSeed ? p.Journey.Route.Geometry :
-                    new JourneyRouteLayout(p.Journey.Maps.Resolve(p.Journey.MapHash), (ulong)n[6], p.Journey.RouteRevision);
+                    new JourneyRouteLayout(p.Journey.Maps.Resolve(p.Journey.MapHash), (ulong)n[6], p.Journey.RouteRevision, p.Journey.RouteEncounterTier);
                 if (!layout.CanStand((long)n[7], (long)n[8]) || !layout.CanStand((long)n[9], (long)n[10])) return false;
             }
             if(n[11]<0||n[11]>100||n[12]<0||n[12]>3||n[13]<-1||n[13]>int.MaxValue)return false;
@@ -181,6 +181,8 @@ namespace AreArpg.Core
             var forge=Progression.Social.Forge;if(forge==null)return;
             if(Progression.EntryAct==3||Progression.Companion.HasJoined)forge.Ensure("hunter","companion");
             var c=Progression.Companion;
+            // Immergrün: the hunter does not enter the city yet. He keeps his place on the road and is bound again there.
+            if(InImmergruen)return;
             if(c.Status==CompanionStatus.Following&&(passageArrival||!CompanionPresent))
             {
                 c.Area=CurrentAreaId;c.AreaSeed=CompanionAreaSeed;c.AreaDepth=CompanionAreaDepth;c.Xmm=c.PreviousXmm=PlayerXmm;c.Zmm=c.PreviousZmm=PlayerZmm;

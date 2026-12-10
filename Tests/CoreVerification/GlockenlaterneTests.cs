@@ -123,7 +123,7 @@ internal static class GlockenlaterneTests
 
     private static void ForgedSectionsAreRefused(Action<bool, string> check)
     {
-        foreach (string token in new[] { "1,0", "1,01", "1,131072", "2,1", "1,1,1", "" })
+        foreach (string token in new[] { "1,0", "1,01", "1,262144", "2,1", "1,1,1", "" })
         {
             var p = CharacterProgression.CreateEntryProfile();
             p.SetSection(Section, token);

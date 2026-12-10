@@ -191,6 +191,17 @@ internal static class JourneyPilotTests
         }
         throw new Exception("Journey movement stalled at "+w.PlayerXmm+","+w.PlayerZmm+" targeting "+x+","+z);
     }
+    /// <summary>Walks to a point and picks up what the fights on the way dropped (a passage refuses while loot lies there);
+    /// revision-3 routes (10 December 2026) have groups of enemies along most paths.</summary>
+    internal static void WalkClean(ArenaSimulation w,long x,long z)
+    {
+        for(int round=0;round<20;round++)
+        {
+            Walk(w,x,z);if(w.GroundLoot.Count==0)return;
+            while(w.GroundLoot.Count>0){var l=w.GroundLoot[0];Walk(w,l.Xmm,l.Zmm);w.TryCollectLoot();}
+        }
+        throw new Exception("Journey walk never came clean to "+x+","+z);
+    }
     internal static void ClearAndCollect(ArenaSimulation w)
     {
         for(int i=0;i<50&&w.Monsters.Any(m=>!m.IsDead);i++){var m=w.Monsters.First(e=>!e.IsDead);Walk(w,m.Xmm,m.Zmm);}
@@ -255,7 +266,8 @@ internal static class JourneyPilotTests
     {
         string outer=w.Progression.SaveString();string original=WeaponMasteryTests.Unwrapped(outer);var parts=original.Split('|');string token=Encoding.UTF8.GetString(Convert.FromBase64String(parts[2]));
         var f=token.Split(';');var head=f[0].Split(',');
-        foreach(var mutation in new[]{(0,"3"),(2,"7"),(4,"2"),(4,"7"),(5,"0"),(8,"0")})
+        // Header revision 4 is unknown (3 holds the route encounter tier since 10 December 2026).
+        foreach(var mutation in new[]{(0,"4"),(2,"7"),(4,"2"),(4,"7"),(5,"0"),(8,"0")})
         {
             var copy=(string[])head.Clone();copy[mutation.Item1]=mutation.Item2;var fields=(string[])f.Clone();fields[0]=string.Join(",",copy);var envelope=(string[])parts.Clone();envelope[2]=Convert.ToBase64String(Encoding.UTF8.GetBytes(string.Join(";",fields)));
             string body=string.Join("|",envelope.Take(4));check(!CharacterProgression.TryLoad(WeaponMasteryTests.Rewrap(outer,body+"|"+LootCatalog.HashText(body).ToString("X16")),maps,out _),"journey-rechecksummed-impossible-state-"+mutation.Item1+"-"+mutation.Item2);

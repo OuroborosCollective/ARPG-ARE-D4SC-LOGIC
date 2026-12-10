@@ -245,8 +245,10 @@ namespace AreArpg.UnityClient
                 if (rotate) RestoreCheckpointSlot(CharacterBackupKey, backup);
                 PlayerPrefs.Save();
                 Debug.LogError("ARPG character save readback failed; no further overwrites allowed.");
+                ReportNeuroSave(false);
                 return;
             }
+            ReportNeuroSave(true);
             _savedWeaponLevels = WeaponLevelSum(progress);
             _savedJewelryCount = progress.Jewelry.Count;
         }
@@ -497,6 +499,7 @@ namespace AreArpg.UnityClient
             _worldPassage = null;
             _returnPassage = null;
             _investigationGate = _innerGate = _cryptWarning = _cryptDebris = null;
+            ReportNeuroRegion();
             if (_game.ChapterId == 2) { BuildArenaScenery(); return; }
             // Inside a village house nothing of the village is shown: the room itself is put up with the village economy.
             if (_game.InsidePlace != VillagePlace.None) { BuildVillageRoomScenery(); return; }
@@ -1046,7 +1049,10 @@ namespace AreArpg.UnityClient
             Transform root = Shape(primitive, "Enemy_" + monster.Id,
                 new Vector3(monster.Xmm / 1000f, scale.y * 0.6f, monster.Zmm / 1000f), scale, color);
             _monsterVisuals.Add(monster.Id, root);
-            if (!_entryProfile || !PassiveArtVisuals.TryBindGrounded(root, "EntryEnemy" + monster.Kind, 0f))
+            if (_game.InImmergruen && monster.Id >= ArenaSimulation.CityGuardFirstId && monster.Id < ArenaSimulation.CityGuardFirstId + ArenaSimulation.CityGuardCount &&
+                (PassiveArtVisuals.TryBindGrounded(root, "ImmergruenGuard", 0f) ||   // the owner's knight (10 December 2026)
+                 PassiveArtVisuals.TryBindGrounded(root, monster.Id % 2 == 0 ? "Guard1" : "Guard0", 0f))) { }   // the city watch (Torschluss)
+            else if (!_entryProfile || !PassiveArtVisuals.TryBindGrounded(root, "EntryEnemy" + monster.Kind, 0f))
                 PassiveArtVisuals.TryBind(root, "Enemy" + monster.Kind);
             BindRoleArt(root, monster.Role);
             RegisterActorMotion(root);
@@ -1387,7 +1393,8 @@ namespace AreArpg.UnityClient
             }
             ArenaSimulation next = _game.TryTraversePassage();
             if (next == null) return;
-            CommitPassage(next, next.InKilnYard ? KilnYard.Arrival : next.InCourt && _game.InKilnYard ? "Zurück im Vorhof von Aschenwacht." :
+            // Leaving Immergrün at Torschluss (walking out or sent out with the poor): the expelled's hint stays on screen.
+            CommitPassage(next, _game.InImmergruen && _game.ImmergruenCurfew ? ArenaSimulation.ImmergruenLeaveText : next.InKilnYard ? KilnYard.Arrival : next.InCourt && _game.InKilnYard ? "Zurück im Vorhof von Aschenwacht." :
                 next.InCourt ? (_game.IsVillage ? "Du kehrst in den Glockenhof von Aschenwacht zurück." : CourtLore.Arrival) :
                 next.Progression.HungerStage > 0 ? next.HungerObjective : next.Progression.EntryAct == 2 ?
                 "AKT II: Folge dem Dorfweg zu Ilyan, Mara und Dorn. Zwei Rationen fehlen." :
@@ -1491,6 +1498,7 @@ namespace AreArpg.UnityClient
 
         private void Update()
         {
+            UpdateNeuroWaechter();
             if (_storageFault) { UpdateHud(); return; }
             if (PollResourceLand()) return;
             _regionFade = Mathf.Max(0f, _regionFade - Time.deltaTime / 0.75f);

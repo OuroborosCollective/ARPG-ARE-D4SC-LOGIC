@@ -48,7 +48,8 @@ internal static class HungerJourneyTests
                 !road.TryGetWorldStorySite(HungerAction.InspectTrail, out _, out _, out _), "hunger-trail-found");
             Move(road, 0, 24000);
             var mill = road.TryTraversePassage();
-            check(mill != null && mill.Progression.EntryAct == 4 && mill.Monsters.Count == 0 && mill.Npcs.Count == 0, "hunger-no-duplicate-crypt-or-npc-at-mill");
+            // Only the mill's own wayside groups (owner decision of 10 December 2026) wait there: no crypt roster, no NPC.
+            check(mill != null && mill.Progression.EntryAct == 4 && mill.Monsters.Count == 5 && mill.Monsters.TrueForAll(m => m.Id >= ArenaSimulation.WaysideFirstId) && mill.Npcs.Count == 0, "hunger-no-duplicate-crypt-or-npc-at-mill");
             check(mill.HungerShelterPatients == 3, "hunger-three-patients-on-first-visit");
             check(!mill.CanStand(10500, 5000) && mill.CanStand(0, 5000), "hunger-mill-footprint-core");
             Move(mill, -2500, 1000);

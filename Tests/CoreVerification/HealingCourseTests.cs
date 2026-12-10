@@ -42,7 +42,10 @@ public static class HealingCourseTests
 
     private static ArenaSimulation Calm(ArenaSimulation w)
     {
-        foreach (var m in w.Monsters) { m.Xmm = 26000; m.Zmm = 26000; m.AttackCooldownTicks = 100000; }
+        // The mill's wayside groups (10 December 2026) are set down as fallen: a checkpoint can hold that, not a parked cooldown.
+        foreach (var m in w.Monsters)
+            if (m.Id >= ArenaSimulation.WaysideFirstId) { m.Health = 0; m.LootGranted = true; }
+            else { m.Xmm = 26000; m.Zmm = 26000; m.AttackCooldownTicks = 100000; }
         return w;
     }
 

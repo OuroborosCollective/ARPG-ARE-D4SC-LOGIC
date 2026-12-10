@@ -9,6 +9,7 @@ var defs = new[] {
   new { Name = "Rustbound_Sentinel", Key = "MeshyRustboundSentinel", Idle = "Axe_Breathe_and_Look_Around", Move = "Walking", Attack = "Double_Combo_Attack", Death = "dying_backwards", Weapon = "Weapons/axe_2hl_newbie.1", Shield = "", Ghost = false },
   new { Name = "Ashen_Sentinel", Key = "MeshyAshenSentinel", Idle = "Look_Around_Dumbfounded", Move = "Running", Attack = "Charged_Slash", Death = "dying_backwards", Weapon = "Weapons/sword.darkiron", Shield = "", Ghost = false },
   new { Name = "Abyssal_Warden", Key = "MeshyAbyssalWarden", Idle = "Rustbound_Sentinel:Axe_Breathe_and_Look_Around", Move = "Monster_Walk", Attack = "Charged_Slash", Death = "Rustbound_Sentinel:dying_backwards", Weapon = "Weapons/sword.dead", Shield = "Weapons/shield_newbie.1", Ghost = false },
+  new { Name = "Medieval_Knight", Key = "ImmergruenGuard", Idle = "Ashen_Sentinel:Look_Around_Dumbfounded", Move = "Walking", Attack = "Charged_Slash", Death = "Dead", Weapon = "", Shield = "", Ghost = false },
   new { Name = "Geist_Geplagte_Seele", Key = "MeshyGeist", Idle = "Sit_Cross_Legged_on_Floor", Move = "Walking", Attack = "mage_soell_cast", Death = "Knock_Down", Weapon = "", Shield = "", Ghost = true },
 };
 System.Func<string, string, UnityEngine.AnimationClip> Clip = (owner, spec) => {

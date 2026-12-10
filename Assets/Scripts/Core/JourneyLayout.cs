@@ -30,6 +30,14 @@ namespace AreArpg.Core
             }
         }
         public ForgedWorldMap Resolve(ulong hash)=>Array.Find(_maps,m=>m.ContentHash==hash);
+        /// <summary>The baked city at the end of the long road, or null: without it the road's end stays closed.</summary>
+        public ForgedWorldMap City { get; private set; }
+        /// <summary>This catalog with Immergrün's map. The loader hands over the published bake only (<see cref="ImmergruenLayout.IsPublished"/>).</summary>
+        public JourneyMapCatalog WithCity(ForgedWorldMap city)
+        {
+            ImmergruenLayout.For(city);
+            return new JourneyMapCatalog(Borderland, _maps) { City = city };
+        }
     }
 
     /// <summary>Integer floor cells shared by collision, navigation tests and passive presentation.</summary>
@@ -56,10 +64,12 @@ namespace AreArpg.Core
         public long Centre(int cell)=>OriginMm+(long)cell*CellMm;
         /// <summary>Forge points in a chest: 12 per floor (the route counts as floor 1) unless a layout says otherwise.</summary>
         public virtual int ChestBonus(int index,int depth)=>12*Math.Max(1,depth);
+        /// <summary>Radius of the standing circle. A layout whose cells already include the walls' reach may check a smaller one.</summary>
+        protected virtual long StandRadiusMm=>ArenaSimulation.PlayerRadiusMm;
         public virtual bool CanStand(long x,long z)
         {
             if (!WithinLimit(x) || !WithinLimit(z)) return false;
-            const long r=ArenaSimulation.PlayerRadiusMm;
+            long r=StandRadiusMm;
             if(x-r<OriginMm-CellMm/2||z-r<OriginMm-CellMm/2||x+r>=OriginMm+(Size-1L)*CellMm+CellMm/2||z+r>=OriginMm+(Size-1L)*CellMm+CellMm/2)return false;
             int ax=(int)((x-r-OriginMm+CellMm/2)/CellMm),bx=(int)((x+r-OriginMm+CellMm/2)/CellMm);
             int az=(int)((z-r-OriginMm+CellMm/2)/CellMm),bz=(int)((z+r-OriginMm+CellMm/2)/CellMm);
@@ -95,22 +105,31 @@ namespace AreArpg.Core
     /// Revision 1: the route of every run laid before the walking shoulder (saves keep it byte for byte).
     /// Revision 2 (owner decision of 7 December 2026): newly laid route runs open a second walking shoulder east of the
     /// path where the ground is clear; anchors, chest and encounters are those of revision 1 for the same seed.
+    /// Revision 3 (owner decision of 10 December 2026): thirteen enemies instead of four, and for every five hero levels
+    /// (the level when the run is laid, its <see cref="EncounterTier"/>) one more normal and one more elite (Kind 1). The four
+    /// of revision 2 and its walkway stay; the others walk in small groups of two or three, an elite leading while elites remain.
     /// </summary>
     public sealed class JourneyRouteLayout:JourneyGeometry
     {
-        public const int FirstRevision = 1, ShoulderRevision = 2;
+        public const int FirstRevision = 1, ShoulderRevision = 2, EncounterRevision = 3;
+        /// <summary>The highest tier (hero level 50 and above): 33 enemies, which every tested route still holds.</summary>
+        public const int MaxEncounterTier = 10;
+        public static int EncounterTierForLevel(System.Numerics.BigInteger level) =>
+            level < 0 ? 0 : (int)System.Numerics.BigInteger.Min(level / 5, MaxEncounterTier);
+        public int EncounterTier { get; }
         /// <summary>The revision a newly laid route run carries.</summary>
-        public const int CurrentRevision = ShoulderRevision;
-        public static bool IsKnownRevision(int revision) => revision == FirstRevision || revision == ShoulderRevision;
+        public const int CurrentRevision = EncounterRevision;
+        public static bool IsKnownRevision(int revision) => revision == FirstRevision || revision == ShoulderRevision || revision == EncounterRevision;
         public ForgedWorldMap Map { get; }
         public long CaveX { get; }
         public long CaveZ { get; }
         public int Revision { get; }
         public bool HasShoulder => Revision >= ShoulderRevision;
-        public JourneyRouteLayout(ForgedWorldMap map,ulong seed,int revision=FirstRevision):base(65, 2 * (map ?? throw new ArgumentNullException(nameof(map))).SpacingMm, map.OriginXmm)
+        public JourneyRouteLayout(ForgedWorldMap map,ulong seed,int revision=FirstRevision,int encounterTier=0):base(65, 2 * (map ?? throw new ArgumentNullException(nameof(map))).SpacingMm, map.OriginXmm)
         {
             if(!IsKnownRevision(revision))throw new ArgumentOutOfRangeException(nameof(revision));
-            Map=map??throw new ArgumentNullException(nameof(map));Revision=revision;
+            if(encounterTier<0||encounterTier>MaxEncounterTier||(revision<EncounterRevision&&encounterTier!=0))throw new ArgumentOutOfRangeException(nameof(encounterTier));
+            Map=map??throw new ArgumentNullException(nameof(map));Revision=revision;EncounterTier=encounterTier;
             var entry=map.FindPoi("arrival");var exit=map.FindPoi("onward");var cave=map.FindPoi("cave");var treasure=map.FindPoi("treasure");var rest=map.FindPoi("rest");
             ReturnX=entry.Xmm;ReturnZ=entry.Zmm;ForwardX=exit.Xmm;ForwardZ=exit.Zmm;CaveX=cave.Xmm;CaveZ=cave.Zmm;
             var valid=new bool[Size,Size];
@@ -139,6 +158,7 @@ namespace AreArpg.Core
                 AddMonster(1103+i,i,c.x,c.z,450+i*200);
                 candidates.RemoveAll(p=>FixedMath.Square(p.x-c.x)+FixedMath.Square(p.z-c.z)<FixedMath.Square(3000));
             }
+            if(Revision>=EncounterRevision)AddGroups(encounter,6+encounterTier,3+encounterTier,rest.Xmm,rest.Zmm,treasure.Xmm,treasure.Zmm);
             // Revision 2: a second walking shoulder opens along sparsely wooded stretches of the existing authored route.
             // It only adds floor after every random draw and encounter, so revision 1 stays exactly as it was.
             if(HasShoulder)
@@ -154,6 +174,44 @@ namespace AreArpg.Core
                 }
             }
             if(Spawns.Any(m=>!CanStand(m.Xmm,m.Zmm)))throw new InvalidOperationException("Authored encounter anchor blocked");
+        }
+        private static readonly (long x,long z)[] GroupOffsets={(2200,0),(0,2200),(-2200,0),(0,-2200),(1600,1600),(-1600,1600),(1600,-1600),(-1600,-1600)};
+        /// <summary>Revision 3: groups of two or three around free centres anywhere on the route (at least 16 m from the arrival,
+        /// 15 m from the rest clearing, 10 m from the onward anchor, cave and chest; every member 12 m from arrival and rest),
+        /// 7 m apart; never a lone enemy.</summary>
+        private void AddGroups(DeterministicRng encounter,int normals,int elites,long restX,long restZ,long chestX,long chestZ)
+        {
+            bool Away(long x,long z,long px,long pz,long mm)=>FixedMath.Square(x-px)+FixedMath.Square(z-pz)>=FixedMath.Square(mm);
+            var candidates=new List<(long x,long z)>();
+            for(int cz=1;cz<Size-1;cz++)for(int cx=1;cx<Size-1;cx++)
+            {
+                long x=Centre(cx),z=Centre(cz);
+                if(Cells[cx,cz]&&CanStand(x,z)&&Away(x,z,ReturnX,ReturnZ,16000)&&Away(x,z,restX,restZ,15000)&&Away(x,z,ForwardX,ForwardZ,10000)&&
+                    Away(x,z,CaveX,CaveZ,10000)&&Away(x,z,chestX,chestZ,10000)&&Spawns.All(m=>Away(x,z,m.Xmm,m.Zmm,7000)))candidates.Add((x,z));
+            }
+            int id=1105;
+            while(normals+elites>0&&candidates.Count>0)
+            {
+                int remaining=normals+elites,at=(int)(encounter.Next64()%(ulong)candidates.Count);var c=candidates[at];
+                int size=remaining<=3?remaining:2+(int)(encounter.Next64()%2);if(remaining-size==1)size=2;
+                var group=new List<(long x,long z)>{c};
+                int first=(int)(encounter.Next64()%(ulong)GroupOffsets.Length);
+                for(int k=0;k<GroupOffsets.Length&&group.Count<size;k++)
+                {
+                    var o=GroupOffsets[(first+k)%GroupOffsets.Length];long x=c.x+o.x,z=c.z+o.z;
+                    if(CanStand(x,z)&&Away(x,z,restX,restZ,12000)&&Away(x,z,ReturnX,ReturnZ,12000)&&group.All(g=>FixedMath.Square(g.x-x)+FixedMath.Square(g.z-z)>=FixedMath.Square(1500))&&
+                        Spawns.All(m=>FixedMath.Square(m.Xmm-x)+FixedMath.Square(m.Zmm-z)>=FixedMath.Square(1500)))group.Add((x,z));
+                }
+                candidates.RemoveAt(at);
+                if(group.Count<size)continue;   // too narrow for the whole group: try another centre
+                for(int g=0;g<group.Count;g++)
+                {
+                    bool elite=elites>0&&(g==0||normals==0);
+                    if(elite){AddMonster(id++,1,group[g].x,group[g].z,650);elites--;}
+                    else{AddMonster(id++,0,group[g].x,group[g].z,450);normals--;}
+                }
+                candidates.RemoveAll(p=>FixedMath.Square(p.x-c.x)+FixedMath.Square(p.z-c.z)<FixedMath.Square(7000));
+            }
         }
         private void Join(long ax,long az,long bx,long bz,bool[,] valid,DeterministicRng rng)
         {

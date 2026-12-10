@@ -4,7 +4,7 @@ using System.Globalization;
 namespace AreArpg.Core
 {
     public enum HungerChoice { Undecided = 0, Reveal = 1, Protect = 2, Replace = 3 }
-    public enum HungerAction { HearIlyan = 0, InspectTrail = 1, InspectShelter = 2, Reveal = 3, Protect = 4, Replace = 5, InspectBeds = 6, StoreBandage = 7, StoreTracks = 8, InspectSeal = 9, OpenSeal = 10, BreakSeal = 11, InspectCryptTrace = 12, ReportCrypt = 13, OpenInnerDoor = 14, ToggleSneak = 15, InspectRoyalBrand = 16, ReportRoyalBrand = 17, OpenDungeonSeal = 18, BreakDungeonSeal = 19, OpenWestChest = 20, OpenEastChest = 21, BeginDungeonRun = 22, AcceptTransportLead = 23, ForestChest0 = 24, ForestChest1 = 25, ForestChest2 = 26, ForestChest3 = 27, InspectCubs = 28, SpareCubs = 29, SkinCubs = 30, ReportCubs = 31, OrganizeCubProtection = 32, CraftPeltArmor = 33, InspectFreightNotice = 34, InspectFreightCage = 35, ReadFreightManifest = 36, SecureFreight = 37, ReleaseFreight = 38, TakeFreightOriginal = 39, InspectFreightArrival = 40, ReportFreightEvidence = 41, ClaimRegionalRelic = 42, ReadCourtTrace = 43, OpenKilnGate = 44, BreakKilnVase = 45, InspectEmberPedestal = 46, OpenVaultChest = 47 }
+    public enum HungerAction { HearIlyan = 0, InspectTrail = 1, InspectShelter = 2, Reveal = 3, Protect = 4, Replace = 5, InspectBeds = 6, StoreBandage = 7, StoreTracks = 8, InspectSeal = 9, OpenSeal = 10, BreakSeal = 11, InspectCryptTrace = 12, ReportCrypt = 13, OpenInnerDoor = 14, ToggleSneak = 15, InspectRoyalBrand = 16, ReportRoyalBrand = 17, OpenDungeonSeal = 18, BreakDungeonSeal = 19, OpenWestChest = 20, OpenEastChest = 21, BeginDungeonRun = 22, AcceptTransportLead = 23, ForestChest0 = 24, ForestChest1 = 25, ForestChest2 = 26, ForestChest3 = 27, InspectCubs = 28, SpareCubs = 29, SkinCubs = 30, ReportCubs = 31, OrganizeCubProtection = 32, CraftPeltArmor = 33, InspectFreightNotice = 34, InspectFreightCage = 35, ReadFreightManifest = 36, SecureFreight = 37, ReleaseFreight = 38, TakeFreightOriginal = 39, InspectFreightArrival = 40, ReportFreightEvidence = 41, ClaimRegionalRelic = 42, ReadCourtTrace = 43, OpenKilnGate = 44, BreakKilnVase = 45, InspectEmberPedestal = 46, OpenVaultChest = 47, LeaveImmergruen = 48, DefyImmergruenCurfew = 49, BuyImmergruenLicence = 50 }
 
     public sealed partial class CharacterProgression
     {
@@ -20,7 +20,7 @@ namespace AreArpg.Core
         internal void ChooseHungerSupply(HungerChoice choice) { SupplyChoice = choice; }
 
         /// <summary>Change only the cloned entry checkpoint for a validated adjacent passage.</summary>
-        internal void TravelHunger(int act, bool fromNorth) { RegionalPose = "-"; EntryAct = act; EntryFromNorth = fromNorth; Road.ResumePlayer = false; Investigation.RestartPlayer(); Woodland.RestartPlayer(); if (act >= 5 && act <= 7) Investigation.Active = true; if (act == 2) ArriveInVillage(); }
+        internal void TravelHunger(int act, bool fromNorth) { RegionalPose = "-"; EntryAct = act; Wayside.Reset(); EntryFromNorth = fromNorth; Road.ResumePlayer = false; Investigation.RestartPlayer(); Woodland.RestartPlayer(); if (act >= 5 && act <= 7) Investigation.Active = true; if (act == 2) ArriveInVillage(); }
 
         // Story gates are also used when the region network is projected after a return to the village.
         internal bool CanAdvanceHungerFrom(int act)
@@ -148,6 +148,8 @@ namespace AreArpg.Core
             if (action == HungerAction.ReadCourtTrace) return ReadCourtTrace(); // reading changes no rule and is not a story deed
             if (action == HungerAction.OpenKilnGate) return OpenKilnGate(); // the Brennerhof keeps its own state, no story deed
             if (action == HungerAction.BreakKilnVase) return BreakKilnVase();
+            // Torschluss in Immergrün: gate choices, not story deeds.
+            if (action == HungerAction.LeaveImmergruen || action == HungerAction.DefyImmergruenCurfew || action == HungerAction.BuyImmergruenLicence) return ActOnImmergruenGate(action);
             var result=ActOnHungerCore(action);
             if(result.Accepted)RememberStoryAction(action);
             return result;

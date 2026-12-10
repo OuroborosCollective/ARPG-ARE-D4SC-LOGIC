@@ -1,0 +1,25 @@
+// Import settings for the owner's Meshy throne of the king of Immergrün (Assets/PrivateArt/Props/Meshy/Koenigsthron/):
+// a static model without rig, animation or embedded materials; textures for Android at 1024. Reports the mesh for the builder.
+var dir = "Assets/PrivateArt/Props/Meshy/Koenigsthron/"; var name = "Koenigsthron";
+UnityEditor.AssetDatabase.Refresh();
+foreach (var (suffix, normal, srgb) in new[] { ("_Albedo", false, true), ("_Normal", true, false), ("_MetallicSmoothness", false, false) }) {
+  var ti = (UnityEditor.TextureImporter)UnityEditor.AssetImporter.GetAtPath(dir + name + suffix + ".png");
+  ti.textureType = normal ? UnityEditor.TextureImporterType.NormalMap : UnityEditor.TextureImporterType.Default;
+  ti.sRGBTexture = srgb; ti.alphaSource = suffix == "_MetallicSmoothness" ? UnityEditor.TextureImporterAlphaSource.FromInput : UnityEditor.TextureImporterAlphaSource.None;
+  ti.mipmapEnabled = true; ti.maxTextureSize = 2048;
+  ti.SetPlatformTextureSettings(new UnityEditor.TextureImporterPlatformSettings { name = "Android", overridden = true, maxTextureSize = 1024, format = UnityEditor.TextureImporterFormat.Automatic });
+  ti.SaveAndReimport();
+}
+var mi = (UnityEditor.ModelImporter)UnityEditor.AssetImporter.GetAtPath(dir + name + ".fbx");
+mi.animationType = UnityEditor.ModelImporterAnimationType.None; mi.importAnimation = false;
+mi.materialImportMode = UnityEditor.ModelImporterMaterialImportMode.None; mi.importBlendShapes = false; mi.importCameras = false; mi.importLights = false;
+mi.isReadable = false; mi.meshCompression = UnityEditor.ModelImporterMeshCompression.Medium;
+mi.SaveAndReimport();
+var model = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>(dir + name + ".fbx");
+var sb = new System.Text.StringBuilder();
+foreach (var mf in model.GetComponentsInChildren<UnityEngine.MeshFilter>(true)) {
+  var m = mf.sharedMesh; var b = m.bounds;
+  sb.AppendLine(mf.name + ": tris " + (m.triangles.Length / 3) + " verts " + m.vertexCount + " submeshes " + m.subMeshCount + " bounds centre " + b.center.ToString("0.000") + " size " + b.size.ToString("0.000") +
+    " scale " + mf.transform.lossyScale.ToString("0.000") + " rot " + mf.transform.eulerAngles.ToString("0"));
+}
+return sb.ToString();

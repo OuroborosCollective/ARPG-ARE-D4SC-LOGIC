@@ -91,6 +91,7 @@ namespace AreArpg.UnityClient
                 }
             }
             _occluderScan.Clear();
+            if (_game != null && _game.InImmergruen) AddImmergruenOccluders(_occluderBoxes);
             _cameraRig.SetOccluders(_occluderBoxes.ToArray());
         }
 
