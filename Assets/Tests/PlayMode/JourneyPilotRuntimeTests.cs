@@ -205,9 +205,18 @@ namespace AreArpg.PlayMode.Tests
             var g=Game.JourneyGeometry;Func<long,long,(int,int)> cell=(a,b)=>((int)((a-g.OriginMm+g.CellMm/2)/g.CellMm),(int)((b-g.OriginMm+g.CellMm/2)/g.CellMm));
             var start=cell(Game.PlayerXmm,Game.PlayerZmm);var end=cell(x,z);var before=new Dictionary<(int,int),(int,int)>{{start,start}};var q=new Queue<(int,int)>();q.Enqueue(start);
             while(q.Count>0&&!before.ContainsKey(end))
-            {var a=q.Dequeue();foreach(var n in new[]{(a.Item1+1,a.Item2),(a.Item1-1,a.Item2),(a.Item1,a.Item2+1),(a.Item1,a.Item2-1)})if(!before.ContainsKey(n)&&g.IsFloor(n.Item1,n.Item2)&&g.HasSight(g.Centre(a.Item1),g.Centre(a.Item2),g.Centre(n.Item1),g.Centre(n.Item2))){before[n]=a;q.Enqueue(n);}}
+            {var a=q.Dequeue();foreach(var n in new[]{(a.Item1+1,a.Item2),(a.Item1-1,a.Item2),(a.Item1,a.Item2+1),(a.Item1,a.Item2-1)})if(!before.ContainsKey(n)&&g.IsFloor(n.Item1,n.Item2)&&JourneyNativeEdge(g,a,n)){before[n]=a;q.Enqueue(n);}}
             Assert.IsTrue(before.ContainsKey(end),"450mm actor has a route to the target");var path=new List<(int,int)>();for(var n=end;n!=start;n=before[n])path.Add(n);path.Reverse();
             JourneyNativeSegment(g.Centre(start.Item1),g.Centre(start.Item2),fight);foreach(var n in path)JourneyNativeSegment(g.Centre(n.Item1),g.Centre(n.Item2),fight);JourneyNativeSegment(x,z,fight);DungeonProject();
+        }
+        /// <summary>Whether the hero can walk between two neighbouring cells: asked once per geometry. A route run of revision 3
+        /// has thirteen and more enemies, and asking the map again on every walk made this test take over half an hour.</summary>
+        private static readonly Dictionary<JourneyGeometry,Dictionary<((int,int),(int,int)),bool>> JourneyNativeEdges=new Dictionary<JourneyGeometry,Dictionary<((int,int),(int,int)),bool>>();
+        private static bool JourneyNativeEdge(JourneyGeometry g,(int,int) a,(int,int) n)
+        {
+            if(!JourneyNativeEdges.TryGetValue(g,out var edges)){if(JourneyNativeEdges.Count>8)JourneyNativeEdges.Clear();JourneyNativeEdges[g]=edges=new Dictionary<((int,int),(int,int)),bool>();}
+            if(!edges.TryGetValue((a,n),out bool open))edges[(a,n)]=open=g.HasSight(g.Centre(a.Item1),g.Centre(a.Item2),g.Centre(n.Item1),g.Centre(n.Item2));
+            return open;
         }
         private void JourneyNativeSegment(long x,long z,bool fight)
         {
