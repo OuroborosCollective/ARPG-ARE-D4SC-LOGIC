@@ -33,6 +33,12 @@ namespace AreArpg.Core
             return PhaseTicks(SourceTicks(simulation) % TicksPerLunarCycle + WildwoodTicks(simulation));
         }
 
+        /// <summary>The sky day: whole days on the same persisted tick (night lies within one day: phase 0 is noon).</summary>
+        public static ulong CurrentDay(ArenaSimulation simulation)
+        {
+            return (SourceTicks(simulation) + WildwoodTicks(simulation)) / TicksPerDay;
+        }
+
         public static ulong CurrentLunarTicks(ArenaSimulation simulation)
         {
             return LunarTicks(SourceTicks(simulation) % TicksPerLunarCycle + WildwoodTicks(simulation));

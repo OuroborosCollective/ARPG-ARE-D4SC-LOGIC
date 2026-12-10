@@ -81,6 +81,7 @@ namespace AreArpg.Core
             SyncCourtVisit();
             SyncFjordSection();
             SyncImmergruenSection();
+            SyncImmergruenGateSection();
         }
 
         private static void MixSectionText(ref ulong hash, string text)
@@ -190,7 +191,7 @@ namespace AreArpg.Core
             p.RestoreCompanionRecoverySection();
             p.RestoreVillageSection();
             // Jewelry haste participates in Wildwood's action-duration validation, so restore those slots first.
-            if (!p.RestoreHousesSection() || !p.RestoreEconomySection() || !p.RestoreChronicleSection() || !p.RestoreArmorSection() || !p.RestoreCombatSection() || !p.RestoreHealingSection() || !p.RestoreCourtVisit() || !p.RestoreSerachQuest() || !p.RestoreSerachPerson() || !p.RestoreSerachFlame() || !p.RestoreChildChapel() || !p.RestoreSerachWarmth() || !p.RestoreCheckpointLanternSection() || !p.RestoreFlaskSection() || !p.ReadHealthCheckpoint() || !p.RestoreSuppliesSection() || !p.RestoreJewelrySection() || !p.RestoreResourceLandSection() || !p.RestoreImmergruenSection() || p.SaveString() != saved) return false;
+            if (!p.RestoreHousesSection() || !p.RestoreEconomySection() || !p.RestoreChronicleSection() || !p.RestoreArmorSection() || !p.RestoreCombatSection() || !p.RestoreHealingSection() || !p.RestoreCourtVisit() || !p.RestoreSerachQuest() || !p.RestoreSerachPerson() || !p.RestoreSerachFlame() || !p.RestoreChildChapel() || !p.RestoreSerachWarmth() || !p.RestoreCheckpointLanternSection() || !p.RestoreFlaskSection() || !p.ReadHealthCheckpoint() || !p.RestoreSuppliesSection() || !p.RestoreJewelrySection() || !p.RestoreResourceLandSection() || !p.RestoreImmergruenSection() || !p.RestoreImmergruenGateSection() || p.SaveString() != saved) return false;
             progress = p;
             return true;
         }

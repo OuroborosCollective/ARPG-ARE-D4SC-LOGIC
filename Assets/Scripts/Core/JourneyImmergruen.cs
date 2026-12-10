@@ -169,7 +169,9 @@ namespace AreArpg.Core
     {
         /// <summary>In the city at the end of the long road.</summary>
         public bool InImmergruen => InJourney && Progression.Journey.InCity;
-        /// <summary>The long road needs the published city map.</summary>
+        /// <summary>The long road needs the published city map (and, in the game, its art).</summary>
         private bool LongRoadOpen => _journeyMaps?.City != null;
+        /// <summary>The route's onward anchor leads to Immergrün: its sign says so.</summary>
+        public bool LongRoadToImmergruen => LongRoadOpen;
     }
 }

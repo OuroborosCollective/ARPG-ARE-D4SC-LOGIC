@@ -14,6 +14,9 @@ internal static class ImmergruenTests
 {
     private const string PublishedPath = "Assets/Resources/ARE/JourneyMaps/Immergruen.bytes";
     private const string Section = "immergruen.v1";
+    private const string GateSection = "immergruen-gate.v1";
+
+    private static string SectionValue(CharacterProgression p, string name) => p != null && p.TryGetSection(name, out string v) ? v : null;
 
     public static void Run(Action<bool, string> require)
     {
@@ -175,7 +178,114 @@ internal static class ImmergruenTests
             require(together != null && together.CompanionPresent && CharacterProgression.TryLoad(together.Progression.SaveString(), maps, out _), "immergruen-hunter-rejoins-on-the-way-back");
         }
 
+        Torschluss(require, maps);
         Published(require, plainMaps);
+    }
+
+    /// <summary>
+    /// Torschluss (owner decision of 9 December 2026): at nightfall a hero without the residence licence (350,000 gold) must
+    /// leave with the poor; he walks out and the gate falls shut behind him, or he stays and the guards attack. Defeating them
+    /// keeps him inside by force for that night. The expelled point to the master alchemist (canon, owner decisions of 15.11.).
+    /// </summary>
+    private static void Torschluss(Action<bool, string> require, JourneyMapCatalog maps)
+    {
+        var road = JourneyPilotTests.Enter(maps);
+        ToTheRoadsEnd(road);
+        var town = road.TryTraversePassage();
+        if (town == null) { require(false, "torschluss-fixture-enters-the-city"); return; }
+        var forge = town.Progression.Social.Forge;
+        ulong day = forge.ProcessedTicks / WorldSkyClock.TicksPerDay;
+        SetClock(town, day, 0);
+        require(!town.ImmergruenNight && town.CityGateOpen && !town.ImmergruenCurfew && town.CurfewActions().Length == 0, "torschluss-by-day-the-city-is-open");
+        SetClock(town, day, VillageEconomyRules.NightStart);
+        require(town.ImmergruenNight && !town.CityGateOpen && town.ImmergruenCurfew && town.JourneyObjective.Contains("Torschluss"), "torschluss-at-nightfall-the-curfew-begins");
+        var offered = town.CurfewActions();
+        require(Array.IndexOf(offered, HungerAction.LeaveImmergruen) >= 0 && Array.IndexOf(offered, HungerAction.DefyImmergruenCurfew) >= 0 &&
+                Array.IndexOf(offered, HungerAction.BuyImmergruenLicence) < 0, "torschluss-offers-leaving-or-staying-without-the-price");
+        var refused = town.ActOnHunger(HungerAction.BuyImmergruenLicence);
+        require(!refused.Accepted && refused.Text.Contains("350.000"), "torschluss-licence-needs-350000-gold");
+
+        // Leave: he is led to the arrival, walks out with the poor, the gate falls shut; on the road the gate stays shut until morning.
+        string before = town.Progression.SaveString();
+        var leave = town.ActOnHunger(HungerAction.LeaveImmergruen);
+        require(leave.Accepted && leave.Text.Contains("Meisteralchemist") && town.JourneyPassage == -1, "torschluss-leaving-leads-to-the-gate-with-the-alchemist-hint");
+        var outside = town.TryTraversePassage();
+        require(outside != null && !outside.InImmergruen && outside.InJourney, "torschluss-leaving-walks-out-of-the-city");
+        if (outside == null) return;
+        JourneyPilotTests.Walk(outside, outside.JourneyGeometry.ForwardX, outside.JourneyGeometry.ForwardZ, false);
+        require(outside.JourneyPassage == 0 && !outside.CityGateOpen && outside.TryTraversePassage() == null, "torschluss-the-gate-stays-shut-at-night");
+        SetClock(outside, day + 1, 0);
+        require(outside.JourneyPassage == 4 && outside.CityGateOpen, "torschluss-the-gate-opens-in-the-morning");
+
+        // Stay: the guards come; they hurt, they drop nothing, and beaten they leave him inside for the night.
+        var again = outside.TryTraversePassage();
+        if (again == null) { require(false, "torschluss-fixture-enters-again"); return; }
+        SetClock(again, day + 1, VillageEconomyRules.NightStart);
+        var stay = again.ActOnHunger(HungerAction.DefyImmergruenCurfew);
+        var guards = again.Monsters.Where(m => !m.IsDead && m.Id >= ArenaSimulation.CityGuardFirstId).ToList();
+        require(stay.Accepted && guards.Count == ArenaSimulation.CityGuardCount && guards.All(g => again.CanStand(g.Xmm, g.Zmm) && g.Kind == 1) &&
+                again.ImmergruenCurfew, "torschluss-staying-calls-the-guards");
+        int health = again.PlayerHealth;
+        for (int i = 0; i < 80 && again.PlayerHealth == health && !again.GameOver; i++) again.Step();
+        require(again.PlayerHealth < health, "torschluss-the-guards-attack");
+        string mid = again.Progression.SaveString();
+        require(CharacterProgression.TryLoad(mid, maps, out var midBack) && midBack.SaveString() == mid, "torschluss-a-save-during-the-fight-loads");
+        foreach (var g in guards) g.Health = 0;
+        again.Step();
+        require(!again.ImmergruenCurfew && again.GroundLoot.Count == 0 && again.Monsters.All(m => m.Id < ArenaSimulation.CityGuardFirstId) &&
+                again.Progression.Journey.CityForcedDay == (long)(day + 1), "torschluss-beaten-guards-leave-him-inside-for-the-night");
+        string forced = again.Progression.SaveString();
+        require(CharacterProgression.TryLoad(forced, maps, out var forcedBack) && forcedBack.SaveString() == forced && forcedBack.Journey.CityForcedDay == (long)(day + 1),
+            "torschluss-the-forced-night-is-saved");
+        SetClock(again, day + 2, VillageEconomyRules.NightStart);
+        require(again.ImmergruenCurfew, "torschluss-the-next-night-asks-again");
+
+        // Ignoring the bells: after the grace time the guards come by themselves.
+        for (int i = 0; i <= ArenaSimulation.CurfewGraceTicks && again.Monsters.All(m => m.Id < ArenaSimulation.CityGuardFirstId); i++) again.Step();
+        require(again.Monsters.Count(m => !m.IsDead && m.Id >= ArenaSimulation.CityGuardFirstId) == ArenaSimulation.CityGuardCount, "torschluss-ignoring-the-bells-calls-the-guards");
+        // Defeat: back at the arrival, the guards withdraw, the choice comes again.
+        again.RestartJourneyPlayer();
+        require(again.Monsters.All(m => m.Id < ArenaSimulation.CityGuardFirstId) && again.ImmergruenCurfew &&
+                Math.Abs(again.PlayerXmm) + Math.Abs(again.PlayerZmm + 12000) <= 3000, "torschluss-defeat-returns-to-the-arrival-and-the-guards-withdraw");
+        // Dawn: guards withdraw by themselves.
+        again.ActOnHunger(HungerAction.DefyImmergruenCurfew);
+        SetClock(again, day + 3, 0);
+        again.Step();
+        require(!again.ImmergruenCurfew && again.Monsters.All(m => m.Id < ArenaSimulation.CityGuardFirstId), "torschluss-at-dawn-the-guards-withdraw");
+
+        // The licence: exactly 350,000 gold (3,500,000,000 copper), forever; one copper less is refused.
+        SetClock(again, day + 3, VillageEconomyRules.NightStart);
+        var price = ArenaSimulation.ResidenceLicenceCopper;
+        SetCoins(again, price - 1);
+        require(Array.IndexOf(again.CurfewActions(), HungerAction.BuyImmergruenLicence) < 0 && !again.ActOnHunger(HungerAction.BuyImmergruenLicence).Accepted &&
+                again.Progression.Social.Coins == price - 1, "torschluss-one-copper-short-buys-nothing");
+        SetCoins(again, price + 5);
+        require(Array.IndexOf(again.CurfewActions(), HungerAction.BuyImmergruenLicence) >= 0, "torschluss-offers-the-licence-to-who-can-pay");
+        var bought = again.ActOnHunger(HungerAction.BuyImmergruenLicence);
+        require(bought.Accepted && again.Progression.Social.Coins == 5 && again.Progression.Journey.CityLicence && !again.ImmergruenCurfew && again.CityGateOpen &&
+                again.Monsters.All(m => m.Id < ArenaSimulation.CityGuardFirstId), "torschluss-the-licence-lets-him-stay");
+        string licensed = again.Progression.SaveString();
+        require(CharacterProgression.TryLoad(licensed, maps, out var licensedBack) && licensedBack.SaveString() == licensed && licensedBack.Journey.CityLicence,
+            "torschluss-the-licence-is-saved");
+        // The gate state lives in its own section, so a rebuilt city keeps it; forged values are refused.
+        require(licensed.Contains(GateSection + "=") || SectionValue(licensedBack, GateSection) != null, "torschluss-the-gate-state-has-its-own-section");
+        require(SectionValue(licensedBack, GateSection) == "1," + (day + 2).ToString(System.Globalization.CultureInfo.InvariantCulture), "torschluss-gate-section-holds-licence-and-forced-night");
+        require(!CharacterProgression.TryLoad(Reseal(licensed, GateSection, "2," + (day + 2)), maps, out _), "torschluss-forged-licence-flag-refused");
+        require(!CharacterProgression.TryLoad(Reseal(licensed, GateSection, "0,0"), maps, out _), "torschluss-gate-section-without-state-refused");
+        require(!CharacterProgression.TryLoad(Reseal(licensed, GateSection, "1," + (day + 9)), maps, out _), "torschluss-a-forced-night-in-the-future-refused");
+        require(!CharacterProgression.TryLoad(Reseal(licensed, GateSection, "1,01"), maps, out _), "torschluss-noncanonical-gate-number-refused");
+        require(CharacterProgression.TryLoad(licensed, JourneyPilotTests.Maps().WithCity(FixtureCity(3)), out var rebuiltGate) && rebuiltGate.Journey.CityLicence,
+            "torschluss-the-licence-survives-a-rebuilt-city");
+    }
+
+    private static void SetCoins(ArenaSimulation w, System.Numerics.BigInteger copper)
+    {
+        typeof(SocialLedger).GetProperty("Coins").SetValue(w.Progression.Social, copper);
+    }
+
+    private static void SetClock(ArenaSimulation w, ulong day, ulong phase)
+    {
+        typeof(NpcForgeState).GetProperty("ProcessedTicks").SetValue(w.Progression.Social.Forge, day * WorldSkyClock.TicksPerDay + phase);
     }
 
     /// <summary>The published private map, where installed: pinned hash, anchors, and the hall reachable on foot from the arrival.</summary>

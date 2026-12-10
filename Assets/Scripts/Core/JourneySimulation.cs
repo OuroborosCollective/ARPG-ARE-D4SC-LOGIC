@@ -26,7 +26,7 @@ namespace AreArpg.Core
                 {
                     var route=(JourneyRouteLayout)g;if(Near(route.CaveX,route.CaveZ))return 2;
                     // 4: the long road to Immergrün begins at the route's onward anchor.
-                    if(LongRoadOpen&&Near(g.ForwardX,g.ForwardZ))return 4;
+                    if(LongRoadOpen&&Near(g.ForwardX,g.ForwardZ))return CityGateOpen?4:0;
                 }
                 return InJourneyCave&&Progression.Journey.Depth<Progression.Journey.FloorCount&&Near(g.ForwardX,g.ForwardZ)?3:0;
             }
@@ -106,9 +106,9 @@ namespace AreArpg.Core
         {
             if(!InJourney)return;
             PlayerHealth=MaxPlayerHealth;Resource=100;Array.Clear(Cooldowns,0,Cooldowns.Length);_directionXbp=_directionZbp=0;
-            PlaceJourneyArrival(JourneyGeometry.ReturnX,JourneyGeometry.ReturnZ);SaveJourneyPlayer();
+            PlaceJourneyArrival(JourneyGeometry.ReturnX,JourneyGeometry.ReturnZ);ResetImmergruenCurfewAfterRestart();SaveJourneyPlayer();
         }
-        public string JourneyObjective=>InImmergruen?"Immergrün. Am Ankunftsplatz beginnt der lange Rückweg zum Waldweg.":InJourneyCave?
+        public string JourneyObjective=>InImmergruen?(ImmergruenCurfew?"Torschluss! Ohne Bleiberecht musst du Immergrün verlassen: zum Tor gehen oder dich den Wachen stellen.":"Immergrün. Am Ankunftsplatz beginnt der lange Rückweg zum Waldweg."):InJourneyCave?
             "Seitenhöhle – Ebene "+Progression.Journey.Depth+"/"+Progression.Journey.FloorCount+". "+
             (!Progression.Journey.Current.Cleared?"Erkunde die Kammern und besiege ihre Wächter. Truhen liegen in den Seitenkammern.":LootOnGround?"Sichere deine Beute.":JourneyForwardOpen?"Im Norden führt der Abstieg tiefer. Der Rückweg liegt im Süden.":"Die tiefste Ebene ist frei. Kehre über die Aufgänge zum Wald zurück."):
             "Folge dem Waldweg weiter nach Norden. Westlich der Rastlichtung liegt eine optionale Höhle mit vier Ebenen; im Osten wartet eine Schatzabzweigung. Erkunde die Rastlichtung und sichere deine Beute.";

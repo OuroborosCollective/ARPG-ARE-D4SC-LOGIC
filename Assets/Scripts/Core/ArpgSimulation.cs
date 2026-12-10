@@ -942,6 +942,7 @@ namespace AreArpg.Core
             StepInvestigation();
             StepRoomNetwork();
             StepAschbeter();
+            StepImmergruenCurfew();
             if (GameOver) { SaveDungeonPlayer(); SaveWoodlandPlayer(); return; }
 
             AssignAttackPlaces();

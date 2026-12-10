@@ -28,10 +28,11 @@ namespace AreArpg.UnityClient
             var borderland = road != null && mill != null ?
                 new BorderlandMaps(ForgedWorldMap.FromBytes(road.bytes), ForgedWorldMap.FromBytes(mill.bytes),
                     fjord != null ? ForgedWorldMap.FromBytes(fjord.bytes) : null) : null;
-            return new JourneyMapCatalog(borderland, maps.ToArray());
+            return WithImmergruen(new JourneyMapCatalog(borderland, maps.ToArray()));
         }
         private HungerAction[] JourneyActions()
         {
+            if(_game.InImmergruen)return _game.CurfewActions();
             var actions=new List<HungerAction>();var f=_game.Progression.Journey.Current;
             for(int i=0;i<f.Geometry.ChestCount;i++)
             {
@@ -45,6 +46,7 @@ namespace AreArpg.UnityClient
         private void BuildJourneyScenery()
         {
             _worldPassage=_returnPassage=_journeyGate=null;for(int i=0;i<_journeyLids.Length;i++)_journeyLids[i]=null;
+            if(_game.InImmergruen){BuildImmergruenScenery();return;}
             if(_game.InJourneyCave)BuildJourneyCave();else BuildJourneyWoodland();
             var g=_game.JourneyGeometry;
             for(int i=0;i<g.ChestCount;i++)
@@ -121,7 +123,7 @@ namespace AreArpg.UnityClient
             }
             WoodlandPortal("Zurück nach Aschenzoll",geometry.ReturnX/1000f,geometry.ReturnZ/1000f);
             WoodlandPortal("Seitenhöhle · vier Ebenen",geometry.CaveX/1000f,geometry.CaveZ/1000f);
-            FreightSign("Journey_Onward_Sign","Weg zum nächsten Handelsposten",new Vector3(geometry.ForwardX/1000f,GroundHeight(geometry.ForwardX/1000f,geometry.ForwardZ/1000f)+1.5f,geometry.ForwardZ/1000f));
+            FreightSign("Journey_Onward_Sign",OnwardSignText(),new Vector3(geometry.ForwardX/1000f,GroundHeight(geometry.ForwardX/1000f,geometry.ForwardZ/1000f)+1.5f,geometry.ForwardZ/1000f));
         }
         private void JourneyBoundary(Transform parent,float x,float z,DeterministicRng rng)
         {
@@ -167,6 +169,8 @@ namespace AreArpg.UnityClient
         private void UpdateJourneyPresentation()
         {
             if(!_game.InJourney)return;
+            UpdateImmergruenPresentation();
+            UpdateOnwardSign();
             if(_journeyGate!=null)_journeyGate.gameObject.SetActive(!_game.JourneyForwardOpen);
             for(int i=0;i<_journeyLids.Length;i++)if(_journeyLids[i]!=null)_journeyLids[i].gameObject.SetActive((_game.Progression.Journey.Current.OpenChests&(1<<i))==0);
         }
