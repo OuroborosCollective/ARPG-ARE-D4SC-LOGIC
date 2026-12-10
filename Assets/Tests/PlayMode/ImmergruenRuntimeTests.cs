@@ -31,11 +31,14 @@ namespace AreArpg.PlayMode.Tests
             }
             Assert.IsTrue(Game.LongRoadToImmergruen);
             SetSkyTicks(0);
+            Color keptBackground = Camera.main.backgroundColor;
             var route = Game.JourneyGeometry;
             PlaceHero(route.ForwardX, route.ForwardZ);
             TravelStory(); yield return null;
             Assert.IsTrue(Game.InImmergruen, "The long road leads into Immergrün");
             Assert.AreEqual(14, Game.CurrentAreaId);
+            TickOnce();
+            Assert.AreEqual(RenderSettings.fogColor, Camera.main.backgroundColor, "Beyond the shown tiles lies the haze, not a black sky");
             Assert.AreEqual("Immergrün", ArenaRuntime.DisplayChapterName(Game));
 
             var city = GameObject.Find("Immergruen_City");
@@ -88,6 +91,7 @@ namespace AreArpg.PlayMode.Tests
             foreach (var g in guards) Assert.IsNull(GameObject.Find("Enemy_" + g.Id), "The dismissed watch leaves no figure behind");
             for (int i = 0; i < 6 && Game.InImmergruen; i++) { TickOnce(); yield return null; }
             Assert.IsFalse(Game.InImmergruen, "He walks out with the poor");
+            Assert.AreEqual(keptBackground, Camera.main.backgroundColor, "The road has its own sky again");
             Assert.IsTrue(Game.InJourney);
             yield return null;
             var sign = GameObject.Find("Journey_Onward_Sign");
@@ -103,7 +107,7 @@ namespace AreArpg.PlayMode.Tests
 
         /// <summary>
         /// Every shown tile renders the Mesh LOD of its distance band (Wolfram budget of 2026-12-10): LOD0 with shadows within
-        /// 16 m of the hero, LOD1 to 48 m, LOD3 beyond, without shadows; clamped to the levels a mesh has. Tiles within a metre
+        /// 16 m of the hero, LOD1 beyond, without shadows (coarser levels tear a whole tile); clamped to the levels a mesh has. Tiles within a metre
         /// of a band edge are skipped (the band is taken from the distance at the last stream).
         /// </summary>
         private void AssertTileLodBands(long xmm, long zmm)
@@ -118,9 +122,9 @@ namespace AreArpg.PlayMode.Tests
                 if (!tile.name.StartsWith("Immergruen_Tile_") || !tile.gameObject.activeSelf) continue;
                 var parts = tile.name.Substring("Immergruen_Tile_".Length).Split('_');
                 float d = (float)distanceOf.Invoke(null, new object[] { hx, hz, int.Parse(parts[0]), int.Parse(parts[1]) });
-                if (Mathf.Abs(d - 16f) < 1f || Mathf.Abs(d - 48f) < 1f) continue;
-                int band = d <= 16f ? 0 : d <= 48f ? 1 : 3;
-                if (band == 0) near++; else if (band == 3) far++;
+                if (Mathf.Abs(d - 16f) < 1f) continue;
+                int band = d <= 16f ? 0 : 1;
+                if (band == 0) near++; else far++;
                 foreach (var r in tile.GetComponentsInChildren<MeshRenderer>(true))
                 {
                     if (r.gameObject.name == "Ground") continue;

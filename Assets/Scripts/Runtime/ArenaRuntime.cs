@@ -1050,7 +1050,8 @@ namespace AreArpg.UnityClient
                 new Vector3(monster.Xmm / 1000f, scale.y * 0.6f, monster.Zmm / 1000f), scale, color);
             _monsterVisuals.Add(monster.Id, root);
             if (_game.InImmergruen && monster.Id >= ArenaSimulation.CityGuardFirstId && monster.Id < ArenaSimulation.CityGuardFirstId + ArenaSimulation.CityGuardCount &&
-                PassiveArtVisuals.TryBindGrounded(root, monster.Id % 2 == 0 ? "Guard1" : "Guard0", 0f)) { }   // the city watch (Torschluss)
+                (PassiveArtVisuals.TryBindGrounded(root, "ImmergruenGuard", 0f) ||   // the owner's knight (10 December 2026)
+                 PassiveArtVisuals.TryBindGrounded(root, monster.Id % 2 == 0 ? "Guard1" : "Guard0", 0f))) { }   // the city watch (Torschluss)
             else if (!_entryProfile || !PassiveArtVisuals.TryBindGrounded(root, "EntryEnemy" + monster.Kind, 0f))
                 PassiveArtVisuals.TryBind(root, "Enemy" + monster.Kind);
             BindRoleArt(root, monster.Role);

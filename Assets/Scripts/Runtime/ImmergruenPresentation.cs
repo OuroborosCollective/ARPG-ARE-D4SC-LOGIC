@@ -19,21 +19,25 @@ namespace AreArpg.UnityClient
         internal const int ImmergruenTileCount = 8;
         internal const float ImmergruenTileSize = 64f, ImmergruenTileOriginX = -248f, ImmergruenTileOriginZ = -120f;
         /// <summary>Tiles closer than this (to their edge) are shown; farther than <see cref="ImmergruenHideMetres"/> they are hidden, beyond <see cref="ImmergruenDropMetres"/> released.</summary>
-        internal const float ImmergruenShowMetres = 80f, ImmergruenHideMetres = 104f, ImmergruenDropMetres = 168f;
+        internal const float ImmergruenShowMetres = 64f, ImmergruenHideMetres = 88f, ImmergruenDropMetres = 152f;
         /// <summary>Occluder columns within this distance of the hero reach the camera.</summary>
         internal const float ImmergruenOccluderMetres = 28f;
         /// <summary>
         /// Mesh LOD and shadows by a tile's distance (Wolfram, 2026-12-10): with every shown tile at LOD0 the worst place in the
-        /// city keeps 4,881,729 triangles within the hide distance; full detail and shadows only within 16 m, LOD1 to 48 m and
-        /// LOD3 beyond (fog lets through 95 %, 62 % and 26 % at 16, 48 and 80 m) bring it to 1,830,862 (37.5 %).
+        /// city keeps 4,881,729 triangles within the old hide distance of 104 m. Full detail and shadows only within 16 m, LOD1
+        /// beyond, and tiles hidden beyond 88 m bring it to 2,358,186 (48 %). The coarser levels are not used: a whole tile
+        /// simplified that far tears visibly (shards against the sky). The fog (density .02) lets through 90 %, 19 % and 5 %
+        /// at 16, 64 and 88 m, so the edge of the shown city lies in the haze.
         /// </summary>
-        internal const float ImmergruenNearMetres = 16f, ImmergruenMiddleMetres = 48f;
-        internal static int ImmergruenTileLod(float distance) => distance <= ImmergruenNearMetres ? 0 : distance <= ImmergruenMiddleMetres ? 1 : 3;
+        internal const float ImmergruenNearMetres = 16f;
+        internal static int ImmergruenTileLod(float distance) => distance <= ImmergruenNearMetres ? 0 : 1;
 
         private Transform _immergruenRoot;
         private readonly Dictionary<int, Transform> _immergruenTiles = new Dictionary<int, Transform>();
         private readonly Dictionary<int, int> _immergruenTileLod = new Dictionary<int, int>();
         private float _immergruenNextStream, _immergruenNextUnload;
+        private bool _immergruenHaze;
+        private Color _immergruenKeptBackground;
         private Vector2 _immergruenOccluderCentre = new Vector2(float.MaxValue, float.MaxValue);
         private static Bounds[] _immergruenOccluders;
 
@@ -72,7 +76,7 @@ namespace AreArpg.UnityClient
         {
             RenderSettings.ambientLight = new Color(.47f, .49f, .52f);
             RenderSettings.fog = true; RenderSettings.fogMode = FogMode.ExponentialSquared;
-            RenderSettings.fogColor = new Color(.58f, .63f, .69f); RenderSettings.fogDensity = .0145f;
+            RenderSettings.fogColor = new Color(.58f, .63f, .69f); RenderSettings.fogDensity = .02f;
             _immergruenRoot = new GameObject("Immergruen_City").transform;
             _immergruenRoot.position = ImmergruenArtOffset;
             _chapterScenery.Add(_immergruenRoot);
@@ -112,8 +116,18 @@ namespace AreArpg.UnityClient
 
         private void UpdateImmergruenPresentation()
         {
-            if (!_game.InImmergruen || _immergruenRoot == null) return;
+            if (!_game.InImmergruen || _immergruenRoot == null)
+            {
+                if (_immergruenHaze && _camera != null) { _camera.backgroundColor = _immergruenKeptBackground; _immergruenHaze = false; }
+                return;
+            }
             SyncCityGuardVisuals();
+            // The city has no sky dome: beyond the shown tiles lies the haze, in the fog's colour of the hour.
+            if (_camera != null)
+            {
+                if (!_immergruenHaze) { _immergruenKeptBackground = _camera.backgroundColor; _immergruenHaze = true; }
+                if (_camera.backgroundColor != RenderSettings.fogColor) _camera.backgroundColor = RenderSettings.fogColor;
+            }
             if (Time.unscaledTime >= _immergruenNextStream) StreamImmergruen(false);
         }
 
