@@ -74,7 +74,7 @@ namespace AreArpg.PlayMode.Tests
             foreach (var niche in niches) Assert.IsTrue(niche.GetComponentsInChildren<Transform>(true).Any(t => t.name.StartsWith("Art_", System.StringComparison.Ordinal)), niche.name + " is real masonry");
         }
 
-        [UnityTest]
+        [UnityTest, Timeout(600000)]   // scene loads on this software-rendered VPS take minutes (as on main 2026-12-10: 211-307 s)
         public IEnumerator AnOldCryptSaveKeepsItsUndressedFloorAndItsSave()
         {
             string path = System.IO.Path.Combine(Application.dataPath, "../Tests/CoreVerification/Fixtures/walkways-main-b20b41c-crypt.txt");

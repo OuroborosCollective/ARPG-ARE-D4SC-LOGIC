@@ -278,7 +278,7 @@ namespace AreArpg.PlayMode.Tests
             Assert.AreEqual(necklace.BonusBp, saved.EquippedNecklace?.BonusBp);
         }
 
-        [UnityTest]
+        [UnityTest, Timeout(600000)]   // scene loads on this software-rendered VPS take minutes (as on main 2026-12-10: 211-307 s)
         public IEnumerator CompanionJewelryIsSavedOnItsWinningTick()
         {
             _runtime.enabled = false;
@@ -320,7 +320,7 @@ namespace AreArpg.PlayMode.Tests
             Assert.AreEqual(p.Jewelry.First().ModelKey, saved.Jewelry.Single().ModelKey);
         }
 
-        [UnityTest]
+        [UnityTest, Timeout(600000)]   // scene loads on this software-rendered VPS take minutes (as on main 2026-12-10: 211-307 s)
         public IEnumerator RescuedCompanionHasRealModelControlsCombatAndSavedIndividualProgress()
         {
             _runtime.enabled=false;

@@ -977,6 +977,66 @@ namespace AreArpg.PlayMode.Tests
             Assert.IsFalse(InspectBook());
         }
 
+        /// <summary>Google Play pictures of 1.0.3 (owner 2026-12-10, two new pictures): the walkable manor at the end of the
+        /// Wildwood path from the game camera, and the Moorhenker (the owner's Meshy Abyssal Warden) at his post.</summary>
+        [UnityTest, Timeout(1200000), Category("PrivateArt")]
+        public IEnumerator StoreScreenshotsOfTheManorAndTheMoorhenker()
+        {
+            string output = System.Environment.GetEnvironmentVariable("ASHEN_STORE_OUTPUT");
+            if (string.IsNullOrEmpty(output)) Assert.Ignore("Set ASHEN_STORE_OUTPUT to capture the Google Play screenshots.");
+            System.IO.Directory.CreateDirectory(output);
+            var fixture = CharacterProgression.CreateEntryProfile();
+            Assert.IsTrue((bool)typeof(CharacterProgression).GetMethod("EnterVillage", Hidden).Invoke(fixture, null));
+            fixture.Social.EnableForge();
+            Assert.IsTrue(new ArenaSimulation(9863, fixture).CompleteArrivalScene());
+            PlayerPrefs.SetString(Slot, fixture.SaveString());
+            PlayerPrefs.DeleteKey(Keys[1]);
+            PlayerPrefs.Save();
+            Boot();
+            var game = _runtime.Simulation;
+            game.SetMoveInput(10000, 0);
+            for (int i = 0; i < 52 && game.PlayerXmm < 19500; i++) game.Step();
+            game.SetMoveInput(0, 10000);
+            for (int i = 0; i < 52 && game.PlayerZmm < -350; i++) game.Step();
+            game.SetMoveInput(0, 0);
+            Assert.IsTrue(Gate());
+            yield return WaitForZone();
+            yield return WalkWildwood(false);
+            yield return Rest();
+            var camera = Camera.main; Assert.IsNotNull(camera);
+            camera.GetComponent<ArenaCameraRig>().SnapToTarget();
+            yield return null;
+            StoreShot(camera, System.IO.Path.Combine(output, "wildwood-herrenhaus-spiel.png"));
+            var warden = GameObject.Find("Wildwood · Moorhenker");
+            Assert.IsNotNull(warden, "The Moorhenker stands at his post");
+            var rig = camera.GetComponent<ArenaCameraRig>(); bool rigOn = rig.enabled;
+            var keptPosition = camera.transform.position; var keptRotation = camera.transform.rotation; float keptFov = camera.fieldOfView;
+            try
+            {
+                rig.enabled = false;
+                Vector3 focus = warden.transform.position + Vector3.up * 1.0f;
+                camera.transform.position = focus + warden.transform.forward * 4.2f + warden.transform.right * 1.6f + Vector3.up * .8f;
+                camera.transform.LookAt(focus); camera.fieldOfView = 48f;
+                StoreShot(camera, System.IO.Path.Combine(output, "wildwood-moorhenker-spiel.png"));
+            }
+            finally { rig.enabled = rigOn; camera.fieldOfView = keptFov; camera.transform.SetPositionAndRotation(keptPosition, keptRotation); }
+        }
+
+        private static void StoreShot(Camera camera, string path)
+        {
+            const int width = 1920, height = 1080;
+            var target = RenderTexture.GetTemporary(width, height, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB, 4);
+            var old = RenderTexture.active; var previous = camera.targetTexture; Texture2D tex = null;
+            try
+            {
+                camera.targetTexture = target; camera.aspect = (float)width / height; camera.Render(); RenderTexture.active = target;
+                tex = new Texture2D(width, height, TextureFormat.RGB24, false);
+                tex.ReadPixels(new Rect(0, 0, width, height), 0, 0); tex.Apply();
+                System.IO.File.WriteAllBytes(path, tex.EncodeToPNG());
+            }
+            finally { camera.targetTexture = previous; camera.ResetAspect(); RenderTexture.active = old; RenderTexture.ReleaseTemporary(target); if (tex) Object.Destroy(tex); }
+        }
+
         [UnityTest, Timeout(1200000)]
         public IEnumerator WalkToTheMansionRestartAtTheEntranceAndReturnToTheVillage()
         {

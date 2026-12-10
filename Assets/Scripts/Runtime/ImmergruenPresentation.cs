@@ -100,13 +100,16 @@ namespace AreArpg.UnityClient
         }
 
         private TextMesh _onwardSign;
-        private string OnwardSignText() => !_game.LongRoadToImmergruen ? "Weg zum nächsten Handelsposten" :
-            _game.CityGateOpen ? "Lange Straße nach Immergrün" : "Lange Straße nach Immergrün\nDie Tore sind bis zum Morgen geschlossen";
+        private string OnwardSignText() => OnwardSignText(_game.LongRoadToImmergruen, _game.CityGateOpen);
+        /// <summary>The road's end names Immergrün; while the city is not in the game yet (Play 1.0.3, owner 2026-12-10: it is
+        /// rebuilt green first) the sign says it opens soon.</summary>
+        internal static string OnwardSignText(bool longRoadOpen, bool gateOpen) => !longRoadOpen ? "Lange Straße nach Immergrün\nBald geöffnet" :
+            gateOpen ? "Lange Straße nach Immergrün" : "Lange Straße nach Immergrün\nDie Tore sind bis zum Morgen geschlossen";
 
         /// <summary>The sign at the road's end tells when Immergrün's gate is shut for the night.</summary>
         private void UpdateOnwardSign()
         {
-            if (_game.InImmergruen || _game.InJourneyCave || !_game.LongRoadToImmergruen) return;
+            if (_game.InImmergruen || _game.InJourneyCave) return;
             if (_onwardSign == null) { var t = GameObject.Find("Journey_Onward_Sign"); if (t != null) _onwardSign = t.GetComponent<TextMesh>(); }
             if (_onwardSign != null) { string text = OnwardSignText(); if (_onwardSign.text != text) _onwardSign.text = text; }
         }
