@@ -128,7 +128,7 @@ internal static class GeneratedWalkwayRevisionTests
 
         // Journey cave: the side chamber chest of a new journey.
         var j = JourneyPilotTests.Enter(maps);
-        var route = (JourneyRouteLayout)j.JourneyGeometry; JourneyPilotTests.Walk(j, route.CaveX, route.CaveZ); j = j.TryTraversePassage();
+        var route = (JourneyRouteLayout)j.JourneyGeometry; JourneyPilotTests.WalkClean(j, route.CaveX, route.CaveZ); j = j.TryTraversePassage();
         var sideCave = (JourneyCaveLayout)j.JourneyGeometry; sideCave.Chest(2, out var sx, out var sz);
         require(j.InJourneyCave && sideCave.HasSideChamber && sideCave.ChestCount == 3, "side-chamber-chest-in-a-new-journey-cave");
         JourneyPilotTests.Walk(j, sx, sz);
@@ -202,7 +202,8 @@ internal static class GeneratedWalkwayRevisionTests
         require(sameCave, "walkway-side-chamber-keeps-cave-encounters-and-chests-and-adds-one-chest");
         require(caveSuperset, "walkway-side-chamber-adds-exactly-its-corridor-and-three-by-three-cells");
         require(chamber, "walkway-side-chamber-is-standable-and-reached-from-the-cave-entrance");
-        require(Throws(() => new JourneyRouteLayout(maps.Primary, 1, 0)) && Throws(() => new JourneyRouteLayout(maps.Primary, 1, 3)) &&
+        require(Throws(() => new JourneyRouteLayout(maps.Primary, 1, 0)) && Throws(() => new JourneyRouteLayout(maps.Primary, 1, 4)) &&
+                Throws(() => new JourneyRouteLayout(maps.Primary, 1, 2, 1)) &&   // route revision 3 (10 December 2026) is known; a tier needs it
                 Throws(() => new JourneyCaveLayout(1, 1, 4, 0)) && Throws(() => new JourneyCaveLayout(1, 1, 4, 3)), "walkway-unknown-route-and-cave-revisions-throw");
     }
 
@@ -300,12 +301,14 @@ internal static class GeneratedWalkwayRevisionTests
         require(CharacterProgression.TryLoad(mixed, maps, out var mixedLoaded) && mixedLoaded.SaveString() == mixed && mixedLoaded.Journey.CaveRevision == 2 && mixedLoaded.Journey.RouteRevision == 1,
             "walkway-mixed-revision-journey-save-roundtrip");
 
-        // A new journey lays route and caves of revision 2 and saves them in header 2.
+        // A new journey lays the current route (revision 3 since 10 December 2026, with the shoulder of revision 2 and the
+        // hero's encounter tier) and caves of revision 2, and saves them in header 3.
         var fresh = JourneyPilotTests.Enter(maps);
         var fj = fresh.Progression.Journey; string token = fj.Token(), save = fresh.Progression.SaveString();
-        require(fj.RouteRevision == 2 && fj.CaveRevision == 2 && ((JourneyRouteLayout)fresh.JourneyGeometry).HasShoulder && token.Split(';')[0].StartsWith("2,", StringComparison.Ordinal) &&
-                token.Split(';')[0].EndsWith(",2,2", StringComparison.Ordinal), "walkway-new-journey-carries-revision-two");
-        require(CharacterProgression.TryLoad(save, maps, out var freshLoaded) && freshLoaded.SaveString() == save && freshLoaded.Journey.RouteRevision == 2 &&
+        require(fj.RouteRevision == JourneyRouteLayout.EncounterRevision && fj.CaveRevision == 2 && ((JourneyRouteLayout)fresh.JourneyGeometry).HasShoulder &&
+                token.Split(';')[0].StartsWith("3,", StringComparison.Ordinal) && token.Split(';')[0].EndsWith(",3,2," + fj.RouteEncounterTier, StringComparison.Ordinal),
+            "walkway-new-journey-carries-the-current-revisions");
+        require(CharacterProgression.TryLoad(save, maps, out var freshLoaded) && freshLoaded.SaveString() == save && freshLoaded.Journey.RouteRevision == JourneyRouteLayout.EncounterRevision &&
                 ((JourneyRouteLayout)freshLoaded.Journey.Route.Geometry).LayoutHash == ((JourneyRouteLayout)fj.Route.Geometry).LayoutHash, "walkway-new-journey-save-roundtrip");
 
         // Header and revisions are part of the save contract.
@@ -313,10 +316,10 @@ internal static class GeneratedWalkwayRevisionTests
         bool Rejected(string[] h) => !JourneyState.TryRead(string.Join(",", h) + rest, maps, fresh.Progression, out _);
         string[] With(int i, string v) { var c = (string[])head.Clone(); c[i] = v; return c; }
         require(JourneyState.TryRead(token, maps, fresh.Progression, out var own) && own.Token() == token, "walkway-own-journey-token-accepted");
-        require(Rejected(With(0, "3")) && Rejected(With(0, "0")) && Rejected(With(0, "1")), "walkway-unknown-or-mismatched-journey-header-rejected");
-        require(Rejected(With(12, "3")) && Rejected(With(13, "0")) && Rejected(With(12, "-1")) && Rejected(With(13, "02")), "walkway-unknown-route-or-cave-revision-rejected");
-        require(Rejected(With(12, "1").Take(13).Concat(new[] { "1" }).ToArray()), "walkway-header-two-with-only-revision-one-rejected");
-        require(Rejected(head.Take(12).ToArray()) && Rejected(head.Concat(new[] { "2" }).ToArray()), "walkway-header-two-needs-exactly-fourteen-numbers");
+        require(Rejected(With(0, "4")) && Rejected(With(0, "0")) && Rejected(With(0, "1")) && Rejected(With(0, "2")), "walkway-unknown-or-mismatched-journey-header-rejected");
+        require(Rejected(With(12, "4")) && Rejected(With(13, "0")) && Rejected(With(12, "-1")) && Rejected(With(13, "02")), "walkway-unknown-route-or-cave-revision-rejected");
+        require(Rejected(With(12, "2")) && Rejected(With(12, "1")), "walkway-header-three-only-for-revision-three-routes");
+        require(Rejected(head.Take(14).ToArray()) && Rejected(head.Concat(new[] { "2" }).ToArray()), "walkway-header-three-needs-exactly-fifteen-numbers");
     }
 
     private static void CryptSaves(Action<bool, string> require)

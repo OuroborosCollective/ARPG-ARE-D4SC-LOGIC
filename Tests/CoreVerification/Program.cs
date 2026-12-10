@@ -131,6 +131,7 @@ internal static class Program
             ForgePopulationTests.Run(Require);
             JourneyPilotTests.Run(Require);
             ImmergruenTests.Run(Require);
+            RouteEncounterTests.Run(Require);
             WorldSkyClockTests.Run(Require);
             WorldHorizonSiteTests.Run(Require);
             VillageHeroLayoutTests.Run(Require);

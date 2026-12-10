@@ -98,7 +98,7 @@ namespace AreArpg.Core
                 // A waiting hunter can remain on a previous route run. Check that run against the retained map. Route
                 // revisions only grow and a later one only adds floor, so the current revision covers every earlier run.
                 var layout = (ulong)n[6] == p.Journey.RouteSeed ? p.Journey.Route.Geometry :
-                    new JourneyRouteLayout(p.Journey.Maps.Resolve(p.Journey.MapHash), (ulong)n[6], p.Journey.RouteRevision);
+                    new JourneyRouteLayout(p.Journey.Maps.Resolve(p.Journey.MapHash), (ulong)n[6], p.Journey.RouteRevision, p.Journey.RouteEncounterTier);
                 if (!layout.CanStand((long)n[7], (long)n[8]) || !layout.CanStand((long)n[9], (long)n[10])) return false;
             }
             if(n[11]<0||n[11]>100||n[12]<0||n[12]>3||n[13]<-1||n[13]>int.MaxValue)return false;

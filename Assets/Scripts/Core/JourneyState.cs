@@ -91,6 +91,8 @@ namespace AreArpg.Core
         /// <summary>Header version of a journey token. 1: twelve numbers, route and caves of revision 1 (saves before the
         /// walking shoulder). 2: fourteen numbers, the last two the route and cave layout revisions.</summary>
         public const int GeneratorRevision=2, LegacyGeneratorRevision=1;
+        /// <summary>3: fifteen numbers, the last three the route revision (3), the cave revision and the route's encounter tier.</summary>
+        public const int EncounterGeneratorRevision=3;
         internal const int MaxFloorCount = 6;
         public bool Active { get; private set; }
         public int Location { get; internal set; } // 0: retained world; 1: connection; 2: optional cave
@@ -108,26 +110,29 @@ namespace AreArpg.Core
         /// (<see cref="JourneyCaveLayout"/>). Saved runs keep theirs; only a newly laid run takes the current one.</summary>
         public int RouteRevision { get; private set; }=JourneyRouteLayout.FirstRevision;
         public int CaveRevision { get; private set; }=JourneyCaveLayout.FirstRevision;
+        /// <summary>The encounter tier of the current route run (revision 3: the hero's level when the run was laid, see
+        /// <see cref="JourneyRouteLayout.EncounterTierForLevel"/>); 0 for older runs.</summary>
+        public int RouteEncounterTier { get; private set; }
         public JourneyMapCatalog Maps { get; private set; }
         public JourneyFloor Route { get; private set; }
         private JourneyFloor[] _caves;
         public JourneyFloor CaveFloor(int depth)=>_caves[depth-1];
         public JourneyFloor Current=>InCity?City:Location==2?CaveFloor(Depth):Route;
-        internal void Begin(JourneyMapCatalog maps,ulong seed)
+        internal void Begin(JourneyMapCatalog maps,ulong seed,int encounterTier=0)
         {
             if(Active)throw new InvalidOperationException("Journey already bound");
             Maps=maps??throw new ArgumentNullException(nameof(maps));MapHash=maps.Primary.ContentHash;RouteSeed=seed;CaveSeed=new DeterministicRng(seed^0x43415645UL).Next64();
-            RouteRevision=JourneyRouteLayout.CurrentRevision;CaveRevision=JourneyCaveLayout.CurrentRevision;Active=true;Build();
+            RouteRevision=JourneyRouteLayout.CurrentRevision;RouteEncounterTier=encounterTier;CaveRevision=JourneyCaveLayout.CurrentRevision;Active=true;Build();
         }
         private void Build()
         {
             var map=Maps?.Resolve(MapHash);if(map==null)throw new InvalidOperationException("Exact authored journey map is unavailable");
-            Route=new JourneyFloor(new JourneyRouteLayout(map,RouteSeed,RouteRevision));BuildCaves();
+            Route=new JourneyFloor(new JourneyRouteLayout(map,RouteSeed,RouteRevision,RouteEncounterTier));BuildCaves();
         }
         private void BuildCaves()=>_caves=Enumerable.Range(1,FloorCount).Select(d=>new JourneyFloor(new JourneyCaveLayout(CaveSeed,d,FloorCount,CaveRevision))).ToArray();
-        internal void EnterRoute()
+        internal void EnterRoute(int encounterTier=0)
         {
-            if(RouteNeedsNewRun){RouteSeed=new DeterministicRng(RouteSeed).Next64();RouteRun++;RouteRevision=JourneyRouteLayout.CurrentRevision;Route=new JourneyFloor(new JourneyRouteLayout(Maps.Resolve(MapHash),RouteSeed,RouteRevision));RouteNeedsNewRun=false;}
+            if(RouteNeedsNewRun){RouteSeed=new DeterministicRng(RouteSeed).Next64();RouteRun++;RouteRevision=JourneyRouteLayout.CurrentRevision;RouteEncounterTier=encounterTier;Route=new JourneyFloor(new JourneyRouteLayout(Maps.Resolve(MapHash),RouteSeed,RouteRevision,RouteEncounterTier));RouteNeedsNewRun=false;}
             Location=1;
         }
         internal void EnterCave()
@@ -136,28 +141,33 @@ namespace AreArpg.Core
             Depth=1;Location=2;
         }
         private bool Legacy=>RouteRevision==JourneyRouteLayout.FirstRevision&&CaveRevision==JourneyCaveLayout.FirstRevision;
-        internal string Token()=>JourneyNumbers.Join(Legacy?LegacyGeneratorRevision:GeneratorRevision,Location,Depth,UnlockedDepth,FloorCount,MapHash,RouteSeed,CaveSeed,RouteRun,CaveRun,RouteNeedsNewRun?1:0,CaveNeedsNewRun?1:0)+
-            (Legacy?"":","+JourneyNumbers.Join(RouteRevision,CaveRevision))+";"+Route.Token()+";"+string.Join(";",_caves.Select(f=>f.Token()));
+        private bool Encounters=>RouteRevision>=JourneyRouteLayout.EncounterRevision;
+        internal string Token()=>JourneyNumbers.Join(Legacy?LegacyGeneratorRevision:Encounters?EncounterGeneratorRevision:GeneratorRevision,Location,Depth,UnlockedDepth,FloorCount,MapHash,RouteSeed,CaveSeed,RouteRun,CaveRun,RouteNeedsNewRun?1:0,CaveNeedsNewRun?1:0)+
+            (Legacy?"":","+JourneyNumbers.Join(RouteRevision,CaveRevision))+(Encounters?","+JourneyNumbers.Join(RouteEncounterTier):"")+";"+Route.Token()+";"+string.Join(";",_caves.Select(f=>f.Token()));
         internal static bool TryRead(string token,JourneyMapCatalog maps,CharacterProgression p,out JourneyState state)
         {
             state=null;var f=token.Split(';');if(f.Length<2)return false;
             // Header 1 holds twelve numbers (revision-1 route and caves); header 2 adds the route and cave revisions, and
             // only when at least one of them is newer, so every journey has exactly one spelling.
             bool legacy=f[0].StartsWith(LegacyGeneratorRevision.ToString(CultureInfo.InvariantCulture)+",",StringComparison.Ordinal);
-            var n=JourneyNumbers.Read(f[0],legacy?12:14);
-            if(n==null||n[0]!=(legacy?LegacyGeneratorRevision:GeneratorRevision))return false;
-            int routeRevision=JourneyRouteLayout.FirstRevision,caveRevision=JourneyCaveLayout.FirstRevision;
+            bool encounters=f[0].StartsWith(EncounterGeneratorRevision.ToString(CultureInfo.InvariantCulture)+",",StringComparison.Ordinal);
+            var n=JourneyNumbers.Read(f[0],legacy?12:encounters?15:14);
+            if(n==null||n[0]!=(legacy?LegacyGeneratorRevision:encounters?EncounterGeneratorRevision:GeneratorRevision))return false;
+            int routeRevision=JourneyRouteLayout.FirstRevision,caveRevision=JourneyCaveLayout.FirstRevision,encounterTier=0;
             if(!legacy)
             {
                 if(n[12]<JourneyRouteLayout.FirstRevision||n[12]>JourneyRouteLayout.CurrentRevision||!JourneyRouteLayout.IsKnownRevision((int)n[12])||
                     n[13]<JourneyCaveLayout.FirstRevision||n[13]>JourneyCaveLayout.CurrentRevision||!JourneyCaveLayout.IsKnownRevision((int)n[13]))return false;
                 routeRevision=(int)n[12];caveRevision=(int)n[13];
                 if(routeRevision==JourneyRouteLayout.FirstRevision&&caveRevision==JourneyCaveLayout.FirstRevision)return false;
+                // One spelling per journey: header 3 exactly for revision-3 routes, with a tier within the cap.
+                if(encounters!=(routeRevision>=JourneyRouteLayout.EncounterRevision))return false;
+                if(encounters){if(n[14]<0||n[14]>JourneyRouteLayout.MaxEncounterTier)return false;encounterTier=(int)n[14];}
             }
             if(n[1]<0||n[1]>2||n[2]<1||n[2]>n[3]||n[3]>n[4]||n[4]<3||n[4]>MaxFloorCount||f.Length!=2+(int)n[4]||n[8]<1||n[9]<1||n[10]<0||n[10]>1||n[11]<0||n[11]>1)return false;
             for(int i=5;i<=7;i++)if(n[i]<0||n[i]>ulong.MaxValue)return false;
             if(maps?.Resolve((ulong)n[5])==null||!p.Woodland.Active||!p.Freight.Reported||(n[1]>0&&p.EntryAct!=10)||(n[1]>0&&n[10]!=0)||(n[1]==2&&n[11]!=0)||(n[1]!=2&&n[2]!=1))return false;
-            var j=new JourneyState{Active=true,Maps=maps,Location=(int)n[1],Depth=(int)n[2],UnlockedDepth=(int)n[3],FloorCount=(int)n[4],MapHash=(ulong)n[5],RouteSeed=(ulong)n[6],CaveSeed=(ulong)n[7],RouteRun=n[8],CaveRun=n[9],RouteNeedsNewRun=n[10]==1,CaveNeedsNewRun=n[11]==1,RouteRevision=routeRevision,CaveRevision=caveRevision};j.Build();
+            var j=new JourneyState{Active=true,Maps=maps,Location=(int)n[1],Depth=(int)n[2],UnlockedDepth=(int)n[3],FloorCount=(int)n[4],MapHash=(ulong)n[5],RouteSeed=(ulong)n[6],CaveSeed=(ulong)n[7],RouteRun=n[8],CaveRun=n[9],RouteNeedsNewRun=n[10]==1,CaveNeedsNewRun=n[11]==1,RouteRevision=routeRevision,CaveRevision=caveRevision,RouteEncounterTier=encounterTier};j.Build();
             var ordinals=new HashSet<BigInteger>(p.Items.Select(i=>i.KillOrdinal));
             foreach(var loot in p.Woodland.Loot.Concat(Enumerable.Range(1,p.Dungeon.FloorCount).SelectMany(d=>p.Dungeon.Floor(d).Loot)))if(loot.Item!=null)ordinals.Add(loot.Item.KillOrdinal);
             if(!j.Route.Read(f[1],CombatRules.HealthCeiling(p),j.RouteSeed,0,p,ordinals))return false;

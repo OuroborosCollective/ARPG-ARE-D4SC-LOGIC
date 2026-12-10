@@ -70,8 +70,10 @@ namespace AreArpg.Core
             var j=p.Journey;bool wasCave=InJourneyCave;int oldDepth=j.Depth;long x=0,z=15000;
             if(!InJourney)
             {
-                if(!j.Active)j.Begin(_journeyMaps,new DeterministicRng(_runSeed^0x4A4F55524E4559UL).Next64());
-                j.EnterRoute();x=j.Route.Geometry.ReturnX;z=j.Route.Geometry.ReturnZ;
+                // Route revision 3 (owner decision of 10 December 2026): a newly laid run takes the hero's encounter tier.
+                int tier=JourneyRouteLayout.EncounterTierForLevel(p.Level);
+                if(!j.Active)j.Begin(_journeyMaps,new DeterministicRng(_runSeed^0x4A4F55524E4559UL).Next64(),tier);
+                j.EnterRoute(tier);x=j.Route.Geometry.ReturnX;z=j.Route.Geometry.ReturnZ;
             }
             else if(InImmergruen){j.LeaveCity();x=j.Route.Geometry.ForwardX;z=j.Route.Geometry.ForwardZ;}
             else if(passage==4){j.EnterCity(_journeyMaps.City);x=j.City.Geometry.ReturnX;z=j.City.Geometry.ReturnZ;}
