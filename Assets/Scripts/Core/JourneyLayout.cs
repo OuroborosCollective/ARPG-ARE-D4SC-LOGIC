@@ -38,6 +38,15 @@ namespace AreArpg.Core
             ImmergruenLayout.For(city);
             return new JourneyMapCatalog(Borderland, _maps) { City = city };
         }
+        /// <summary>The baked castle interior of Immergrün, or null: without it the castle gate in the city stays scenery.</summary>
+        public ForgedWorldMap Castle { get; private set; }
+        /// <summary>This catalog with the castle's map. The castle stands in the city, so the city map comes first.</summary>
+        public JourneyMapCatalog WithCastle(ForgedWorldMap castle)
+        {
+            if (City == null) throw new ArgumentException("The castle map needs the city map");
+            ImmergruenLayout.For(castle);
+            return new JourneyMapCatalog(Borderland, _maps) { City = City, Castle = castle };
+        }
     }
 
     /// <summary>Integer floor cells shared by collision, navigation tests and passive presentation.</summary>

@@ -117,7 +117,7 @@ namespace AreArpg.Core
         public JourneyFloor Route { get; private set; }
         private JourneyFloor[] _caves;
         public JourneyFloor CaveFloor(int depth)=>_caves[depth-1];
-        public JourneyFloor Current=>InCity?City:Location==2?CaveFloor(Depth):Route;
+        public JourneyFloor Current=>InCastle?Castle:InCity?City:Location==2?CaveFloor(Depth):Route;
         internal void Begin(JourneyMapCatalog maps,ulong seed,int encounterTier=0)
         {
             if(Active)throw new InvalidOperationException("Journey already bound");
@@ -199,7 +199,7 @@ namespace AreArpg.Core
             // A save without sections never passes RestoreSerachWarmth: there, too, the pendant needs its purchase (#181).
             if (!progress.SerachPendantMatchesTrade) { progress = null; return false; }
             progress.ResumeResourceLandRoute();
-            progress.Journey.ResumeCity();
+            progress.Journey.ResumeCity();progress.Journey.ResumeCastle();
             return true;
         }
 

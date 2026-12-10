@@ -74,8 +74,11 @@ namespace AreArpg.Core
         public ulong SkyDay => WorldSkyClock.CurrentDay(this);
         /// <summary>The city gate: open by day, at night only to the licence holder.</summary>
         public bool CityGateOpen => !ImmergruenNight || Progression.Journey.CityLicence;
-        /// <summary>The hero is in the city at night without the licence and has not stayed by force tonight.</summary>
-        public bool ImmergruenCurfew => InImmergruen && ImmergruenNight && !Progression.Journey.CityLicence &&
+        /// <summary>
+        /// The hero is in the city's streets at night without the licence and has not stayed by force tonight. Inside the
+        /// castle nobody is sent away; the bells ask again once he steps out.
+        /// </summary>
+        public bool ImmergruenCurfew => InImmergruen && !InImmergruenCastle && ImmergruenNight && !Progression.Journey.CityLicence &&
             Progression.Journey.CityForcedDay != (long)SkyDay;
         private static bool IsCityGuard(MonsterState m) => m.Id >= CityGuardFirstId && m.Id < CityGuardFirstId + CityGuardCount;
         public bool CityGuardsCalled => Monsters.Exists(m => IsCityGuard(m) && !m.IsDead);

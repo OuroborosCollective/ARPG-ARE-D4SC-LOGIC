@@ -8,7 +8,7 @@ namespace AreArpg.Core
         private readonly JourneyMapCatalog _journeyMaps;
         public bool InJourney=>Progression.Journey.Active&&Progression.Journey.Location!=0;
         public bool InJourneyCave=>InJourney&&Progression.Journey.Location==2;
-        public int CurrentAreaId=>InJourney?(InImmergruen?14:InJourneyCave?12:11):Progression.InCourt ? 1 : Progression.EntryAct;
+        public int CurrentAreaId=>InJourney?(InImmergruenCastle?15:InImmergruen?14:InJourneyCave?12:11):Progression.InCourt ? 1 : Progression.EntryAct;
         public int PresentationLocation=>CurrentAreaId*10+(InJourneyCave?Progression.Journey.Depth:0);
         public JourneyGeometry JourneyGeometry=>InJourney?Progression.Journey.Current.Geometry:null;
         private ulong JourneySeed=>InImmergruen?Progression.Journey.CitySeed:InJourneyCave?Progression.Journey.CaveSeed:Progression.Journey.RouteSeed;
@@ -20,7 +20,14 @@ namespace AreArpg.Core
                 if(!InJourney)return InAschenzoll&&Progression.Freight.Reported&&Near(0,18000)?1:0;
                 var g=JourneyGeometry;
                 // Immergrün: its arrival is the only passage and leads back to the road's end.
-                if(InImmergruen)return Near(g.ReturnX,g.ReturnZ)?-1:0;
+                if(InImmergruenCastle)return Near(g.ReturnX,g.ReturnZ)?-1:0;
+                if(InImmergruen)
+                {
+                    if(Near(g.ReturnX,g.ReturnZ))return -1;
+                    // 5: the castle gate leads into the castle (owner decision of 10 December 2026). It follows the city gate: shut at
+                    // night without the licence, and nobody walks in with the guards at his heels.
+                    return _journeyMaps?.Castle!=null&&g is ImmergruenLayout streets&&streets.HasGate&&Near(streets.GateX,streets.GateZ)&&CityGateOpen&&!CityGuardsCalled?5:0;
+                }
                 if(Near(g.ReturnX,g.ReturnZ))return -1;
                 if(!InJourneyCave)
                 {
@@ -75,6 +82,12 @@ namespace AreArpg.Core
                 if(!j.Active)j.Begin(_journeyMaps,new DeterministicRng(_runSeed^0x4A4F55524E4559UL).Next64(),tier);
                 j.EnterRoute(tier);x=j.Route.Geometry.ReturnX;z=j.Route.Geometry.ReturnZ;
             }
+            else if(InImmergruenCastle)
+            {
+                // Out of the castle: back to the city gate (or the city's arrival, should a rebuilt city have no gate).
+                j.LeaveCastle();var streets=(ImmergruenLayout)j.City.Geometry;x=streets.HasGate?streets.GateX:streets.ReturnX;z=streets.HasGate?streets.GateZ:streets.ReturnZ;
+            }
+            else if(InImmergruen&&passage==5){j.EnterCastle(_journeyMaps.Castle);x=j.Castle.Geometry.ReturnX;z=j.Castle.Geometry.ReturnZ;}
             else if(InImmergruen){j.LeaveCity();x=j.Route.Geometry.ForwardX;z=j.Route.Geometry.ForwardZ;}
             else if(passage==4){j.EnterCity(_journeyMaps.City);x=j.City.Geometry.ReturnX;z=j.City.Geometry.ReturnZ;}
             else if(!wasCave&&passage==-1){j.Location=0;j.RouteNeedsNewRun=true;p.Woodland.RestartPlayer();}
