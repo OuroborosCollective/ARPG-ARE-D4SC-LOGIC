@@ -22,9 +22,17 @@ namespace AreArpg.UnityClient
         internal const float ImmergruenShowMetres = 80f, ImmergruenHideMetres = 104f, ImmergruenDropMetres = 168f;
         /// <summary>Occluder columns within this distance of the hero reach the camera.</summary>
         internal const float ImmergruenOccluderMetres = 28f;
+        /// <summary>
+        /// Mesh LOD and shadows by a tile's distance (Wolfram, 2026-12-10): with every shown tile at LOD0 the worst place in the
+        /// city keeps 4,881,729 triangles within the hide distance; full detail and shadows only within 16 m, LOD1 to 48 m and
+        /// LOD3 beyond (fog lets through 95 %, 62 % and 26 % at 16, 48 and 80 m) bring it to 1,830,862 (37.5 %).
+        /// </summary>
+        internal const float ImmergruenNearMetres = 16f, ImmergruenMiddleMetres = 48f;
+        internal static int ImmergruenTileLod(float distance) => distance <= ImmergruenNearMetres ? 0 : distance <= ImmergruenMiddleMetres ? 1 : 3;
 
         private Transform _immergruenRoot;
         private readonly Dictionary<int, Transform> _immergruenTiles = new Dictionary<int, Transform>();
+        private readonly Dictionary<int, int> _immergruenTileLod = new Dictionary<int, int>();
         private float _immergruenNextStream, _immergruenNextUnload;
         private Vector2 _immergruenOccluderCentre = new Vector2(float.MaxValue, float.MaxValue);
         private static Bounds[] _immergruenOccluders;
@@ -68,7 +76,7 @@ namespace AreArpg.UnityClient
             _immergruenRoot = new GameObject("Immergruen_City").transform;
             _immergruenRoot.position = ImmergruenArtOffset;
             _chapterScenery.Add(_immergruenRoot);
-            _immergruenTiles.Clear();
+            _immergruenTiles.Clear(); _immergruenTileLod.Clear();
             _immergruenNextStream = 0f;
             _immergruenOccluderCentre = new Vector2(float.MaxValue, float.MaxValue);
             var water = new GameObject("Immergruen_Water").transform; water.SetParent(_immergruenRoot, false);
@@ -105,14 +113,42 @@ namespace AreArpg.UnityClient
         private void UpdateImmergruenPresentation()
         {
             if (!_game.InImmergruen || _immergruenRoot == null) return;
+            SyncCityGuardVisuals();
             if (Time.unscaledTime >= _immergruenNextStream) StreamImmergruen(false);
+        }
+
+        /// <summary>
+        /// The city watch is called and dismissed during play (Torschluss), not with the scenery: its figures follow the
+        /// Core's guards. A dismissed guard's figure and every cosmetic state kept for its id are dropped, so a watch called
+        /// again (the next night, after a defeat) starts fresh.
+        /// </summary>
+        private void SyncCityGuardVisuals()
+        {
+            for (int id = ArenaSimulation.CityGuardFirstId; id < ArenaSimulation.CityGuardFirstId + ArenaSimulation.CityGuardCount; id++)
+            {
+                MonsterState guard = null;
+                foreach (var m in _game.Monsters) if (m.Id == id) { guard = m; break; }
+                _monsterVisuals.TryGetValue(id, out var visual);
+                if (guard != null && visual == null) { ForgetMonsterVisual(id, null); SpawnMonster(guard); }
+                else if (guard == null && _monsterVisuals.ContainsKey(id)) ForgetMonsterVisual(id, visual);
+            }
+        }
+
+        private void ForgetMonsterVisual(int id, Transform visual)
+        {
+            if (visual != null) { _actorAnimations.Remove(visual); _visualAnimators.Remove(visual); Destroy(visual.gameObject); }
+            _monsterVisuals.Remove(id);
+            _hitDirection.Remove(id); _hitTime.Remove(id); _hitBaseRotation.Remove(id); _hitAppliedRotation.Remove(id);
+            _deathTime.Remove(id); _deathSeconds.Remove(id); _deathPosition.Remove(id); _deathRotation.Remove(id);
+            _seenAlive.Remove(id); _enemyClips.Remove(id);
         }
 
         /// <summary>Shows the tiles near the hero, hides the far ones and releases the farthest; refreshes the camera's occluders.</summary>
         private void StreamImmergruen(bool force)
         {
             _immergruenNextStream = Time.unscaledTime + .5f;
-            Vector3 hero = _hero != null ? _hero.position : new Vector3(_game.PlayerXmm / 1000f, 0f, _game.PlayerZmm / 1000f);
+            // The Core's position: right after arriving the hero's figure may still stand where the road ended.
+            Vector3 hero = new Vector3(_game.PlayerXmm / 1000f, 0f, _game.PlayerZmm / 1000f);
             Vector3 local = hero - ImmergruenArtOffset;
             bool released = false;
             for (int tz = 0; tz < ImmergruenTileCount; tz++)
@@ -132,10 +168,11 @@ namespace AreArpg.UnityClient
                             _immergruenTiles[key] = tile;
                         }
                         else if (!tile.gameObject.activeSelf) tile.gameObject.SetActive(true);
+                        ApplyImmergruenTileLod(key, tile, distance);
                     }
                     else if (tile != null && distance > ImmergruenDropMetres)
                     {
-                        Destroy(tile.gameObject); _immergruenTiles.Remove(key); released = true;
+                        Destroy(tile.gameObject); _immergruenTiles.Remove(key); _immergruenTileLod.Remove(key); released = true;
                     }
                     else if (tile != null && distance > ImmergruenHideMetres && tile.gameObject.activeSelf) tile.gameObject.SetActive(false);
                 }
@@ -149,6 +186,22 @@ namespace AreArpg.UnityClient
             {
                 _immergruenOccluderCentre = centre;
                 RefreshCameraOccluders();
+            }
+        }
+
+        /// <summary>Sets a shown tile's Mesh LOD band (clamped to the levels each mesh has) and casts shadows only near the hero.</summary>
+        private void ApplyImmergruenTileLod(int key, Transform tile, float distance)
+        {
+            int lod = ImmergruenTileLod(distance);
+            if (_immergruenTileLod.TryGetValue(key, out int shown) && shown == lod) return;
+            _immergruenTileLod[key] = lod;
+            foreach (var r in tile.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                if (r.gameObject.name == "Ground") continue;
+                var filter = r.GetComponent<MeshFilter>();
+                int levels = filter != null && filter.sharedMesh != null ? filter.sharedMesh.lodCount : 1;
+                r.forceMeshLod = (short)Mathf.Min(lod, Mathf.Max(0, levels - 1));
+                r.shadowCastingMode = lod == 0 ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
             }
         }
 

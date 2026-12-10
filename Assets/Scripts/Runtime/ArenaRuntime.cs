@@ -1392,7 +1392,8 @@ namespace AreArpg.UnityClient
             }
             ArenaSimulation next = _game.TryTraversePassage();
             if (next == null) return;
-            CommitPassage(next, next.InKilnYard ? KilnYard.Arrival : next.InCourt && _game.InKilnYard ? "Zurück im Vorhof von Aschenwacht." :
+            // Leaving Immergrün at Torschluss (walking out or sent out with the poor): the expelled's hint stays on screen.
+            CommitPassage(next, _game.InImmergruen && _game.ImmergruenCurfew ? ArenaSimulation.ImmergruenLeaveText : next.InKilnYard ? KilnYard.Arrival : next.InCourt && _game.InKilnYard ? "Zurück im Vorhof von Aschenwacht." :
                 next.InCourt ? (_game.IsVillage ? "Du kehrst in den Glockenhof von Aschenwacht zurück." : CourtLore.Arrival) :
                 next.Progression.HungerStage > 0 ? next.HungerObjective : next.Progression.EntryAct == 2 ?
                 "AKT II: Folge dem Dorfweg zu Ilyan, Mara und Dorn. Zwei Rationen fehlen." :

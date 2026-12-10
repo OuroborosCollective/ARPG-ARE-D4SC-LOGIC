@@ -63,6 +63,8 @@ namespace AreArpg.Core
     {
         public const int CityGuardFirstId = 1401, CityGuardCount = 4, CurfewGraceTicks = 600;
         public const int CityGuardHealth = 680;
+        /// <summary>What the hero hears when he leaves with the poor at Torschluss; the gate passage shows it again on the road.</summary>
+        public const string ImmergruenLeaveText = "Mit den Ausgesperrten gehst du zum Tor. Einer von ihnen raunt von einem Meisteralchemisten, der mehr über die Transporte wissen könnte. Hinter euch fällt das Tor ins Schloss.";
         public const long ResidenceLicenceGold = 350000;
         public static readonly BigInteger ResidenceLicenceCopper = new BigInteger(ResidenceLicenceGold) * 10000;
         private ulong _curfewSinceTick;
@@ -104,7 +106,7 @@ namespace AreArpg.Core
                     RemoveCityGuards();
                     var g = JourneyGeometry;
                     PlayerXmm = PrevPlayerXmm = g.ReturnX; PlayerZmm = PrevPlayerZmm = g.ReturnZ;
-                    result.Text = "Mit den Ausgesperrten gehst du zum Tor. Einer von ihnen raunt von einem Meisteralchemisten, der mehr über die Transporte wissen könnte. Hinter euch fällt das Tor ins Schloss.";
+                    result.Text = ImmergruenLeaveText;
                     result.Accepted = true; return result;
                 case HungerAction.DefyImmergruenCurfew:
                     if (!ImmergruenCurfew || CityGuardsCalled) { result.Text = "Niemand verlangt, dass du gehst."; return result; }
