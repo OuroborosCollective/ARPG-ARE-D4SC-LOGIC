@@ -16,6 +16,18 @@ namespace AreArpg.UnityClient
             return For(game) != null || game.InNordwechselRift || legacyArena;
         }
 
+        /// <summary>
+        /// Generic rings start at radius 57 m; this edge crosses the walked north-arch path in Aschenwacht.
+        /// Aschenwacht owns horizon plates; its north arch is at radius 59.23 m, where the act-I near ridge
+        /// would rise into the 0.2–3 m corridor. Keep the ring hidden in both courts and the kiln yard,
+        /// including while a plate is missing or streaming; ordinary outdoor fallbacks remain unchanged.
+        /// </summary>
+        public static bool CanShowGenericRidges(ArenaSimulation game)
+        {
+            if (game == null || game.InCourt || game.InKilnYard) return false;
+            return IsOutdoors(game);
+        }
+
         public static string For(ArenaSimulation game)
         {
             if (game == null || game.ActiveResourceLand != null || game.InsidePlace != VillagePlace.None || game.InDungeon || game.InJourneyCave) return null;
