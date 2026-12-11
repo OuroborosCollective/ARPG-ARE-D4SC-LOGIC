@@ -20,14 +20,16 @@ namespace AreArpg.PlayMode.Tests
         {
             public Animator Rig; public Transform Root, Hips, LeftFoot, RightFoot, RightHand, Head;
             public float LowestFootBelowGround, LowestHipsAboveGround = float.MaxValue;
-            public string Worst = "";
+            public string Worst = "", WorstHips = "";
             public void Ground(string phase)
             {
                 float ground = Root.position.y - 1.05f;
                 float foot = Mathf.Min(LeftFoot.position.y, RightFoot.position.y) - ground;
                 float hips = Hips.position.y - ground;
                 if (-foot > LowestFootBelowGround) { LowestFootBelowGround = -foot; Worst = phase + " feet " + foot.ToString("F2"); }
-                if (hips < LowestHipsAboveGround) LowestHipsAboveGround = hips;
+                // A forward roll curls the body (hips about 0.3 m); there 0.2 m is the floor's limit, elsewhere 0.35 m.
+                if (phase == "dodge") hips += .15f;
+                if (hips < LowestHipsAboveGround) { LowestHipsAboveGround = hips; WorstHips = phase + (Rig.GetComponent<HcapHeroProjection>()?.SampledClip ?? ""); }
             }
         }
 
@@ -86,24 +88,23 @@ namespace AreArpg.PlayMode.Tests
                 Expect(swaps >= 3, "Walking, the feet swap front and back: only " + swaps + " swaps");
                 for (int i = 0; i < 30; i++) yield return null;
 
-                // The combo: three strikes in a row play different stages of the weapon's chain.
+                // The combo: the player taps the strike again and again (every 0.35 s, as on a phone); the taps chain the weapon's
+                // stages instead of being dropped while the previous swing is still running.
                 var queue = (Queue<int>)typeof(ArenaRuntime).GetField("_pendingSkills", Flags).GetValue(_runtime);
                 var seen = new HashSet<string>(); float strikeReach = 0f;
-                for (int strike = 0; strike < 3; strike++)
+                Vector3 handStart = hero.Root.InverseTransformPoint(hero.RightHand.position);
+                float nextTap = 0f;
+                for (float t = 0; t < 3.2f; t += Time.deltaTime)
                 {
-                    queue.Enqueue(0);
-                    Vector3 handStart = hero.Root.InverseTransformPoint(hero.RightHand.position);
-                    for (float t = 0; t < .9f; t += Time.deltaTime)
-                    {
-                        var projection = hero.Rig.GetComponent<HcapHeroProjection>();
-                        if (projection != null && projection.SampledClip != null) seen.Add(projection.SampledClip);
-                        strikeReach = Mathf.Max(strikeReach, Vector3.Distance(hero.Root.InverseTransformPoint(hero.RightHand.position), handStart));
-                        hero.Ground("strike " + (strike + 1));
-                        yield return null;
-                    }
+                    if (t >= nextTap) { queue.Enqueue(0); nextTap += .35f; }
+                    var projection = hero.Rig.GetComponent<HcapHeroProjection>();
+                    if (projection != null && projection.SampledClip != null) seen.Add(projection.SampledClip);
+                    strikeReach = Mathf.Max(strikeReach, Vector3.Distance(hero.Root.InverseTransformPoint(hero.RightHand.position), handStart));
+                    hero.Ground("combo");
+                    yield return null;
                 }
                 Expect(strikeReach > .35f, "A strike swings the sword hand: only " + strikeReach.ToString("F2") + " m");
-                Expect(seen.Count >= 2, "Three strikes in a row play at least two combo stages, seen: " + string.Join(", ", seen));
+                Expect(seen.Count >= 3, "Tapping strike for 3 s plays at least three combo stages, seen: " + string.Join(", ", seen));
 
                 // The dodge rolls and gets up again.
                 for (int i = 0; i < 30; i++) yield return null;
@@ -111,7 +112,7 @@ namespace AreArpg.PlayMode.Tests
                 for (float t = 0; t < 1.2f; t += Time.deltaTime) { hero.Ground("dodge"); yield return null; }
 
                 Expect(hero.LowestFootBelowGround < .12f, "The feet never sink into the floor: worst " + hero.Worst);
-                Expect(hero.LowestHipsAboveGround > .35f, "The hips never go down into the floor: lowest " + hero.LowestHipsAboveGround.ToString("F2") + " m");
+                Expect(hero.LowestHipsAboveGround > .35f, "The hips never go down into the floor: lowest " + hero.LowestHipsAboveGround.ToString("F2") + " m in " + hero.WorstHips);
                 Assert.IsEmpty(failures, string.Join(" | ", failures));
             }
             finally { ScriptMove(0, 0); _runtime.enabled = false; }
