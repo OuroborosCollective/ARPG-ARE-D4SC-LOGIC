@@ -16,6 +16,7 @@ internal static class ImmergruenCastleTests
 
     public static void Run(Action<bool, string> require)
     {
+        Published(require);
         var city = FixtureCityWithGate();
         var castle = FixtureCastle();
         var cityLayout = ImmergruenLayout.For(city);
@@ -117,6 +118,28 @@ internal static class ImmergruenCastleTests
     private static bool Close(ArenaSimulation w, long x, long z) => Math.Abs(w.PlayerXmm - x) <= 3000 && Math.Abs(w.PlayerZmm - z) <= 3000;
 
     /// <summary>A 32 m square of open half-metre cells with the arrival in the south and the castle gate 9 m north-east of it.</summary>
+/// <summary>The published private hall, where installed: pinned hash, its anchors, and the way from the door to the throne.</summary>
+    private static void Published(Action<bool, string> require)
+    {
+        const string path = "Assets/Resources/ARE/JourneyMaps/ImmergruenBurg.bytes";
+        if (!System.IO.File.Exists(path)) { Console.WriteLine("IMMERGRUEN castle map absent (private, gitignored); fixture castle only"); return; }
+        var map = ForgedWorldMap.FromBytes(System.IO.File.ReadAllBytes(path));
+        Console.WriteLine("IMMERGRUEN castle map " + map.ContentHash.ToString("X16") + "; anchors and walking run");
+        require(ImmergruenCastle.IsPublished(map), "immergruen-castle-published-map-has-the-pinned-hash");
+        if (!ImmergruenCastle.IsPublished(map)) return;
+        var hall = ImmergruenLayout.For(map);
+        var throne = map.FindPoi("throne");
+        require(hall.Size == 64 && hall.CellMm == 500 && throne != null && hall.CanStand(hall.ReturnX, hall.ReturnZ), "immergruen-castle-published-map-is-the-32-metre-hall");
+        if (throne == null) return;
+        // The hero walks up the nave to the steps of the throne; the seat itself is the king's.
+        bool nave = true;
+        for (long z = hall.ReturnZ; z <= throne.Zmm - 2500; z += 250) nave &= hall.CanStand(0, z);
+        require(nave, "immergruen-castle-nave-leads-from-the-door-to-the-throne");
+        require(hall.CanStand(throne.Xmm, throne.Zmm) && !hall.CanStand(throne.Xmm, throne.Zmm - 1000) && !hall.CanStand(throne.Xmm + 1000, throne.Zmm) && !hall.CanStand(throne.Xmm - 1000, throne.Zmm),
+            "immergruen-castle-throne-is-the-kings-seat");
+        require(JourneyPilotTests.Maps().WithCity(FixtureCityWithGate()).WithCastle(map).Castle == map, "immergruen-castle-published-map-joins-the-catalog");
+    }
+
     internal static ForgedWorldMap FixtureCityWithGate()
     {
         const int nodes = 65, cells = 64;

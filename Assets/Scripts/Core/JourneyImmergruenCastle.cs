@@ -14,8 +14,8 @@ namespace AreArpg.Core
     /// </summary>
     public static class ImmergruenCastle
     {
-        /// <summary>Content hash of the published private bake; 0 while no bake is published.</summary>
-        public const ulong PublishedMapHash = 0UL;
+        /// <summary>Content hash of the published private bake (the throne hall built from the Duskbane kit, 11 December 2026); 0 would mean no bake is published.</summary>
+        public const ulong PublishedMapHash = 0x5A32A8535B569366UL;
         /// <summary>Resources name under ARE/JourneyMaps.</summary>
         public const string MapAsset = "ImmergruenBurg";
         public static bool IsPublished(ForgedWorldMap map) => map != null && PublishedMapHash != 0 && map.ContentHash == PublishedMapHash;

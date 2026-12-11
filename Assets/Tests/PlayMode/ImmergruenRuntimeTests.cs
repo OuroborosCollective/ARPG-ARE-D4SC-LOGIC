@@ -52,7 +52,8 @@ namespace AreArpg.PlayMode.Tests
             Assert.IsTrue(tiles.All(t => t.GetComponentsInChildren<MeshRenderer>().Length > 0), "Every shown tile carries its baked art");
             Assert.IsTrue(city.GetComponentsInChildren<Collider>().Length == 0, "The Core owns collision");
             var king = GameObject.Find("Immergruen_KingOnThrone");
-            Assert.IsNotNull(king); Assert.Greater(king.GetComponentsInChildren<Renderer>().Length, 0, "The king sits on his throne");
+            if (NativeJourneyMaps.Castle == null) { Assert.IsNotNull(king); Assert.Greater(king.GetComponentsInChildren<Renderer>().Length, 0, "The king sits on his throne"); }
+            else Assert.IsNull(king, "With the castle as a scene of its own the king sits in there, not in the streets");
             var occluders = (List<Bounds>)typeof(ArenaRuntime).GetField("_occluderBoxes", Flags).GetValue(_runtime);
             Assert.Greater(occluders.Count, 0, "The camera knows the city's tall walls near the hero");
             var neuro = (NeuroWaechter)typeof(ArenaRuntime).GetProperty("Neuro", Flags).GetValue(_runtime);
@@ -203,6 +204,13 @@ namespace AreArpg.PlayMode.Tests
             Assert.IsNotNull(burg, "The castle's own scene root");
             Assert.AreEqual(0, burg.GetComponentsInChildren<Collider>().Length, "The Core owns collision");
             Assert.IsNotNull(GameObject.Find("Woodland_Passage_Zur Stadt"), "The way back to the city is marked");
+            bool publishedHall = ImmergruenCastle.IsPublished(NativeJourneyMaps.Castle);
+            if (publishedHall)
+            {
+                // The throne hall built from the Duskbane kit (step 3): its art stands, with the kit's authored levels of detail.
+                Assert.Greater(burg.GetComponentsInChildren<MeshRenderer>().Length, 50, "The hall's walls, pillars and floor are bound");
+                Assert.Greater(burg.GetComponentsInChildren<LODGroup>().Length, 30, "The kit's authored levels of detail are kept");
+            }
             var hall = (ImmergruenLayout)Game.JourneyGeometry;
             var throne = hall.Map.FindPoi("throne");
             var king = GameObject.Find("Immergruen_KingOnThrone");
@@ -213,6 +221,19 @@ namespace AreArpg.PlayMode.Tests
             Assert.AreEqual(0, cityWalls.Count, "The camera does not get the city's walls inside the castle");
             var neuro = (NeuroWaechter)typeof(ArenaRuntime).GetProperty("Neuro", Flags).GetValue(_runtime);
             StringAssert.Contains("Gebiet 15", neuro.Node(NeuroWaechter.Region).Nachricht);
+            if (publishedHall)
+            {
+                Assert.AreEqual(NeuroZustand.Ok, neuro.Node(NeuroWaechter.Kunst).Zustand, neuro.Snapshot());
+                Assert.Greater(king.GetComponentsInChildren<Renderer>().Length, 0, "The king sits on his throne in the hall");
+                // Internal check pictures from the game camera (only with ASHEN_REVIEW_OUTPUT set).
+                string review = System.Environment.GetEnvironmentVariable("ASHEN_REVIEW_OUTPUT");
+                if (!string.IsNullOrEmpty(review))
+                {
+                    yield return StoreGameView(review, "burg-ankunft");
+                    PlaceHero(throne.Xmm, throne.Zmm - 5000); TickOnce(); yield return null;
+                    yield return StoreGameView(review, "burg-thron");
+                }
+            }
 
             // The checkpoint keeps the castle.
             TickOnce();
