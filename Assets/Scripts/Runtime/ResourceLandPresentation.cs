@@ -64,6 +64,11 @@ namespace AreArpg.UnityClient
             else FailResourceLand("Der gespeicherte Wildwood-Weg ist nicht verfügbar.");
         }
 
+#if UNITY_EDITOR
+        /// <summary>PlayMode fault probe (#303): thrown between the loaded Wildwood and the hero's first frame there.</summary>
+        private static Action _resourceEntryFaultForTests;
+#endif
+
         private void FailResourceLand(string message)
         {
             _resourceBusy = false;
@@ -376,6 +381,43 @@ namespace AreArpg.UnityClient
                 FailResourceLand("Das Ressourcenland konnte nicht geladen werden.");
                 yield break;
             }
+            // What the village looked like before the entry, so a broken entry can hand it back (#303).
+            if (_hero != null) _resourceDeparturePosition = _hero.position;
+            if (_sun != null) _resourceSunWasEnabled = _sun.enabled;
+            if (_hudCanvas != null) _resourceHudWasEnabled = _hudCanvas.enabled;
+            _resourceFarPlane = _camera.farClipPlane;
+            GameObject[] importedRoots = null;
+            bool bound = false;
+            Exception fault = null;
+            try
+            {
+                importedRoots = BindWildwoodRoots();
+                bound = !(_game.Progression.ResourceLandRoute?.InMansion == true && _mansionEntrance == null) && layout.TryBind(_game);
+            }
+            catch (Exception e) { fault = e; }
+            if (fault == null && !bound)
+            {
+                yield return SceneManager.UnloadSceneAsync(_resourceScene);
+                FailResourceLand("Der gespeicherte Weg passt nicht zum Wildwood-Eingang.");
+                yield break;
+            }
+            if (fault == null)
+            {
+                try { CommitWildwoodEntry(layout, importedRoots, resuming); }
+                catch (Exception e) { fault = e; }
+            }
+            if (fault != null)
+            {
+                // Play 1.0.3 on the owner's stream (#303): such an exception ended this coroutine with _resourceBusy set, and the
+                // hero stood in the village without HUD behind "Rückkehr nach Aschengrenze …" until the app was closed.
+                Debug.LogException(fault);
+                yield return AbandonWildwoodEntry(layout);
+            }
+        }
+
+        /// <summary>Binds the loaded Wildwood's roots (paving, mansion props, lights, offset) and returns them.</summary>
+        private GameObject[] BindWildwoodRoots()
+        {
             ClearMansionBindings();
             var importedRoots = _resourceScene.GetRootGameObjects();
             foreach (var root in importedRoots)
@@ -406,13 +448,12 @@ namespace AreArpg.UnityClient
                 foreach (var listener in root.GetComponentsInChildren<AudioListener>(true)) listener.enabled = false;
                 root.transform.position += ResourceLandOffset;
             }
-            if ((_game.Progression.ResourceLandRoute?.InMansion == true && _mansionEntrance == null) ||
-                !layout.TryBind(_game))
-            {
-                yield return SceneManager.UnloadSceneAsync(_resourceScene);
-                FailResourceLand("Der gespeicherte Weg passt nicht zum Wildwood-Eingang.");
-                yield break;
-            }
+            return importedRoots;
+        }
+
+        /// <summary>Hands the frame to the bound Wildwood: active scene, camera, views, first save and the hero's first pose.</summary>
+        private void CommitWildwoodEntry(ResourceLandExpedition layout, GameObject[] importedRoots, bool resuming)
+        {
             RegisterResourceExterior(importedRoots);
             // The boards were moved with their roots by the offset above; raycasts must see the new poses.
             if (_mansionBoards.Length > 0) Physics.SyncTransforms();
@@ -420,9 +461,8 @@ namespace AreArpg.UnityClient
             _resourceDeparturePosition = new Vector3(gateX, 1.05f + GroundHeight(gateX, gateZ) + WalkSurfaceHeight(gateX, gateZ), gateZ);
             SceneManager.SetActiveScene(_resourceScene);
             // Ambient, fog and the moon key come from the world sky (Dauernacht), not from a fixed day look.
-            if (_sun != null) _resourceSunWasEnabled = _sun.enabled;
-            if (_hudCanvas != null) { _resourceHudWasEnabled = _hudCanvas.enabled; _hudCanvas.enabled = false; }
-            _resourceFarPlane = _camera.farClipPlane;
+            // Sun, HUD and far plane of the village were remembered before the binding (EnterResourceLand).
+            if (_hudCanvas != null) _hudCanvas.enabled = false;
             _camera.farClipPlane = 760f;
             _pendingSkills.Clear();
             _pendingPickup = false;
@@ -432,6 +472,9 @@ namespace AreArpg.UnityClient
             _resourceAccumulator = 0f;
             _resourceLand = layout;
             CreateWildwoodViews();
+#if UNITY_EDITOR
+            _resourceEntryFaultForTests?.Invoke();
+#endif
             _resourcePreviousXmm = layout.Xmm; _resourcePreviousZmm = layout.Zmm; _resourcePreviousYmm = layout.Ymm;
             if (!resuming) SaveCharacter();
             ShowResourceLandHero();
@@ -439,6 +482,38 @@ namespace AreArpg.UnityClient
             if (_cameraRig != null) { _cameraRig.SetOccluders(null); _cameraRig.SnapToTarget(); }
             RefreshWorldSky();
             _resourceBusy = false;
+        }
+
+        /// <summary>
+        /// #303: an entry that broke after Wildwood loaded hands the village back instead of freezing behind the banner. A fresh
+        /// entry still stands at the gate, so the Core forgets it and saving stays allowed; a resumed one keeps its save untouched.
+        /// </summary>
+        private IEnumerator AbandonWildwoodEntry(ResourceLandExpedition layout)
+        {
+            if (!layout.TryReturn()) layout.SuspendForSceneReload(_game);
+            ReleaseWildwoodViews();
+            _resourceLand = null;
+            _resourceExteriorRenderers.Clear();
+            _resourceExteriorTerrains.Clear();
+            ClearMansionBindings();
+            _resourceTouch.Reset();
+            if (_resourceDepartureScene.IsValid() && _resourceDepartureScene.isLoaded) SceneManager.SetActiveScene(_resourceDepartureScene);
+            if (_hero != null) _hero.SetPositionAndRotation(_resourceDeparturePosition, _resourceDepartureRotation);
+            if (_camera != null) _camera.farClipPlane = _resourceFarPlane;
+            if (_sun != null) _sun.enabled = _resourceSunWasEnabled;
+            if (_hudCanvas != null) _hudCanvas.enabled = _resourceHudWasEnabled;
+            if (_resourceScene.IsValid() && _resourceScene.isLoaded)
+            {
+                AsyncOperation unload = SceneManager.UnloadSceneAsync(_resourceScene);
+                if (unload != null) yield return unload;
+            }
+            FailResourceLand("Das Ressourcenland konnte nicht betreten werden. Du bist zurück in Aschengrenze.");
+            try
+            {
+                if (_cameraRig != null) { RefreshCameraOccluders(); _cameraRig.SnapToTarget(); }
+                RefreshWorldSky();
+            }
+            catch (Exception e) { Debug.LogException(e); }
         }
 
         private void ShowResourceLandHero()

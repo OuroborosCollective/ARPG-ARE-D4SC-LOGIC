@@ -172,6 +172,111 @@ namespace AreArpg.PlayMode.Tests
         }
 
         // This verifies the gameplay round trip. Cold load time is measured independently below.
+        /// <summary>
+        /// Owner's TikTok stream of Play 1.0.3 (#303, second video 4:27–5:09): after "Der Weg nach Wildwood öffnet sich …" the
+        /// hero stayed in the village without HUD behind the banner "Rückkehr nach Aschengrenze …" until the app was closed. The
+        /// expedition was already set, the hero never moved: an exception between the loaded Wildwood and the hero's first frame
+        /// there ended the entry coroutine with _resourceBusy still set. Any such fault must give the village back: banner gone,
+        /// HUD and camera as before, Wildwood unloaded, the fresh route forgotten, saving allowed, and the way still open.
+        /// </summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator AFaultWhileEnteringWildwoodGivesTheVillageBack()
+        {
+            var previous = SceneManager.GetActiveScene();
+            var roots = previous.GetRootGameObjects().Where(root =>
+                root.GetComponent<ArenaRuntime>() != null || root.GetComponentsInChildren<Camera>(true).Length != 0 ||
+                root.GetComponentsInChildren<Light>(true).Length != 0 || root.GetComponentsInChildren<Renderer>(true).Length != 0).ToArray();
+            var active = roots.Select(root => root.activeSelf).ToArray();
+            var had = SlotKeys.Select(PlayerPrefs.HasKey).ToArray();
+            var saved = SlotKeys.Select(key => PlayerPrefs.GetString(key, "")).ToArray();
+            var fault = typeof(ArenaRuntime).GetField("_resourceEntryFaultForTests", BindingFlags.Static | BindingFlags.NonPublic);
+            Assert.IsNotNull(fault, "The runtime offers its entry fault probe.");
+            try
+            {
+                foreach (var root in roots) root.SetActive(false);
+                var fixture = CharacterProgression.CreateEntryProfile();
+                Assert.IsTrue((bool)typeof(CharacterProgression).GetMethod("EnterVillage", Hidden).Invoke(fixture, null));
+                fixture.Social.EnableForge();
+                Assert.IsTrue(new ArenaSimulation(9863, fixture).CompleteArrivalScene());
+                PlayerPrefs.SetString(SlotKeys[0], fixture.SaveString());
+                PlayerPrefs.DeleteKey(SlotKeys[1]);
+                var village = SceneManager.CreateScene("AshenEntry");
+                _villageUnderTest = village;
+                SceneManager.SetActiveScene(village);
+                var host = new GameObject("ARE Ressourcenland Fault QA");
+                host.SetActive(false);
+                var runtime = host.AddComponent<ArenaRuntime>();
+                _runtimeUnderTest = runtime;
+                typeof(ArenaRuntime).GetField("EditorTestSaveKey", Hidden).SetValue(runtime, TestSlot);
+                host.SetActive(true);
+                yield return null;
+                var game = (ArenaSimulation)Read(runtime, "_game");
+                typeof(ArenaSimulation).GetProperty("PlayerXmm").SetValue(game, ResourceLandExpedition.EntranceXmm);
+                typeof(ArenaSimulation).GetProperty("PlayerZmm").SetValue(game, ResourceLandExpedition.EntranceZmm);
+                for (int i = 0; i < 10; i++) yield return null;
+                var camera = (Camera)Read(runtime, "_camera");
+                var hud = (Canvas)Read(runtime, "_hudCanvas");
+                var hero = (Transform)Read(runtime, "_hero");
+                bool hudOn = hud != null && hud.enabled;
+                float far = camera.farClipPlane;
+                int mask = camera.cullingMask;
+
+                fault.SetValue(null, (System.Action)(() => throw new System.InvalidOperationException("QA fault after the Wildwood load")));
+                LogAssert.Expect(LogType.Exception, new System.Text.RegularExpressions.Regex("QA fault after the Wildwood load"));
+                Assert.IsTrue(Queue(runtime), "The player's own action at the sign starts the entry.");
+                // The request is picked up on a later frame: wait until the entry has begun, then until it has ended.
+                bool started = false;
+                for (int i = 0; i < 1500; i++)
+                {
+                    bool busy = (bool)Read(runtime, "_resourceBusy");
+                    started |= busy;
+                    if (started && !busy && !SceneManager.GetSceneByPath(Zone).isLoaded) break;
+                    yield return null;
+                }
+                Assert.IsTrue(started, "The entry began.");
+                yield return null;
+
+                Assert.IsFalse((bool)Read(runtime, "_resourceBusy"), "The banner 'Rückkehr nach Aschengrenze …' must not stay (owner's freeze).");
+                Assert.IsNull(Read(runtime, "_resourceLand"), "The failed expedition is dropped.");
+                Assert.IsFalse(SceneManager.GetSceneByPath(Zone).isLoaded, "Wildwood is unloaded again.");
+                Assert.AreEqual(village, SceneManager.GetActiveScene(), "The village owns the frame again.");
+                Assert.AreEqual(hudOn, hud != null && hud.enabled, "The HUD comes back.");
+                Assert.AreEqual(far, camera.farClipPlane);
+                Assert.AreEqual(mask, camera.cullingMask);
+                Assert.IsNull(game.ActiveResourceLand);
+                Assert.IsFalse(game.Progression.ResourceLandRoute.HasValue, "A fresh entry that failed is forgotten.");
+                Assert.IsFalse((bool)Read(runtime, "_storageFault"), "Saving stays allowed in the village.");
+                Assert.IsTrue(CharacterProgression.TryLoad(PlayerPrefs.GetString(TestSlot, ""), out var stored));
+                Assert.IsFalse(stored.TryGetSection("resource-land.v1", out _), "No half-entered route on disk.");
+                Assert.AreEqual(game.PlayerXmm * .001f, hero.position.x, .5f, "The hero stands at the sign again.");
+                Assert.AreEqual(game.PlayerZmm * .001f, hero.position.z, .5f);
+                StringAssert.Contains("Ressourcenland", (string)Read(runtime, "_message"), "The player is told what happened.");
+
+                // The way stays open: without the fault the same action enters Wildwood.
+                fault.SetValue(null, null);
+                Assert.IsTrue(Queue(runtime));
+                for (int i = 0; i < 900 && (Read(runtime, "_resourceLand") == null || (bool)Read(runtime, "_resourceBusy")); i++)
+                    yield return null;
+                Assert.IsInstanceOf<ResourceLandExpedition>(Read(runtime, "_resourceLand"));
+                Assert.IsFalse((bool)Read(runtime, "_resourceBusy"));
+            }
+            finally
+            {
+                fault.SetValue(null, null);
+                // On the old code the runtime stays frozen; release it so the teardown does not wait forever.
+                if (_runtimeUnderTest != null && (bool)Read(_runtimeUnderTest, "_resourceBusy") && Read(_runtimeUnderTest, "_resourceLand") != null)
+                    typeof(ArenaRuntime).GetField("_resourceBusy", Hidden).SetValue(_runtimeUnderTest, false);
+                _restoreVillageFixture = () =>
+                {
+                    if (previous.IsValid() && previous.isLoaded) SceneManager.SetActiveScene(previous);
+                    for (int i = 0; i < roots.Length; i++) if (roots[i] != null) roots[i].SetActive(active[i]);
+                    for (int i = 0; i < SlotKeys.Length; i++)
+                        if (had[i]) PlayerPrefs.SetString(SlotKeys[i], saved[i]); else PlayerPrefs.DeleteKey(SlotKeys[i]);
+                    PlayerPrefs.Save();
+                };
+            }
+        }
+
         [UnityTest, Timeout(420000)]
         public IEnumerator ExistingVillageLoadsWildwoodMovesHeroAndReturns()
         {
