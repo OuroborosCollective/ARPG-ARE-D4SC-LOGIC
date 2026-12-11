@@ -815,6 +815,9 @@ namespace AreArpg.UnityClient
             string key = _game.IsVillage ? "EntryVillageWorld" : _game.InKilnYard ? "EntryKilnWorld" : _game.InCourt ? "EntryCourtWorld" : "EntryCryptWorld";
             if (!PassiveArtVisuals.TryBind(root.transform, key)) { Destroy(root); return false; }
             _chapterScenery.Add(root.transform);
+            // The court art's own far backdrop (Horizonterweiterung/Fernkulisse, added 2026-12-06) slopes into the graves beside
+            // the way to the village (issue #301, the "mountain" of the Play 1.0.3 stream). The Weltferne plate gives the horizon.
+            if (_game.InCourt) { var far = root.transform.Find("Art_EntryCourtWorld/Horizonterweiterung/Fernkulisse"); if (far != null) far.gameObject.SetActive(false); }
             if (_game.InCourt) { PlaceSerach(root.transform); BuildChildChapel(root.transform); BuildSerachEmbers(root.transform); BuildMemorialGrave(root.transform); AddCourtFireLights(root.transform); AddCourtAshPlain(root.transform); AddKilnSideGate(root.transform); }
             // Court art authored before the Totenhain: its walkable ground west of the gate still needs something to stand on.
             if (_game.InCourt && root.transform.Find("Art_EntryCourtWorld/Westlicher Totenhain") == null) BuildTotenhainFallback();
