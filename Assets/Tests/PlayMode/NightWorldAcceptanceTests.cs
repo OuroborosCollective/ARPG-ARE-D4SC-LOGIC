@@ -115,8 +115,10 @@ namespace AreArpg.PlayMode.Tests
         {
             var hero = Find("Wanderer");
             Assert.IsNotNull(hero, "the real player presentation is present at " + station);
-            // The issue's path band is x/z ±2 m and y 0.2–3 m relative to the walked Core position.
-            Bounds corridor = new Bounds(hero.transform.position + Vector3.up * 1.6f, new Vector3(4f, 2.8f, 4f));
+            // The issue's path band is x/z ±2 m and y 0.2–3 m above the walking surface. The Wanderer's origin
+            // stands 1.05 m above that surface (the runtime places him at 1.05 + ground), so measure from the surface.
+            Vector3 surface = hero.transform.position - Vector3.up * 1.05f;
+            Bounds corridor = new Bounds(surface + Vector3.up * 1.6f, new Vector3(4f, 2.8f, 4f));
             var blockers = new System.Collections.Generic.List<string>();
             foreach (var renderer in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
             {
@@ -224,6 +226,8 @@ namespace AreArpg.PlayMode.Tests
         private static bool IsAschenwachtPathExempt(Renderer renderer, Transform hero)
         {
             if (renderer.transform == hero || renderer.transform.IsChildOf(hero)) return true;
+            // Particles (falling ash) are no geometry; without a MeshFilter they would hit the conservative fallback.
+            if (renderer is ParticleSystemRenderer) return true;
             string[] tokens = RendererHierarchyPath(renderer.transform).ToLowerInvariant()
                 .Split(new[] { '/', '_', '-', ' ', '.' }, System.StringSplitOptions.RemoveEmptyEntries);
             foreach (string token in tokens)
