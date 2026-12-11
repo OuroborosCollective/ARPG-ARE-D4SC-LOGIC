@@ -411,7 +411,7 @@ namespace AreArpg.UnityClient
                 // Play 1.0.3 on the owner's stream (#303): such an exception ended this coroutine with _resourceBusy set, and the
                 // hero stood in the village without HUD behind "Rückkehr nach Aschengrenze …" until the app was closed.
                 Debug.LogException(fault);
-                yield return AbandonWildwoodEntry(layout);
+                yield return AbandonWildwoodEntry(layout, resuming);
             }
         }
 
@@ -486,11 +486,12 @@ namespace AreArpg.UnityClient
 
         /// <summary>
         /// #303: an entry that broke after Wildwood loaded hands the village back instead of freezing behind the banner. A fresh
-        /// entry still stands at the gate, so the Core forgets it and saving stays allowed; a resumed one keeps its save untouched.
+        /// entry still stands at the gate, so the Core forgets it and saving stays allowed; a resumed one keeps its save untouched,
+        /// even when its hero rests at the return gate (TryReturn would clear its route, fight and sky ticks).
         /// </summary>
-        private IEnumerator AbandonWildwoodEntry(ResourceLandExpedition layout)
+        private IEnumerator AbandonWildwoodEntry(ResourceLandExpedition layout, bool resuming)
         {
-            if (!layout.TryReturn()) layout.SuspendForSceneReload(_game);
+            if (resuming || !layout.TryReturn()) layout.SuspendForSceneReload(_game);
             ReleaseWildwoodViews();
             _resourceLand = null;
             _resourceExteriorRenderers.Clear();
