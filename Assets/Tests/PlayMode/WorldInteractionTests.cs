@@ -24,14 +24,16 @@ namespace AreArpg.PlayMode.Tests
             var serach = Find(CourtLore.SerachName);
             Assert.IsNotNull(serach);
             Assert.IsNotNull(Find("Serach_Grabstein"));
-            const string model = "ARE/Visuals/Serach_Pilgerkutte";
+            // Serach's own figure: the owner's revised Dochtpilger (2026-12-12) when installed, else the first Pilgerkutte.
+            string key = Resources.Load<GameObject>("ARE/Visuals/Serach_Dochtpilger") != null ? "Serach_Dochtpilger" : "Serach_Pilgerkutte";
+            string model = "ARE/Visuals/" + key;
 #if UNITY_EDITOR
             if (System.IO.File.Exists("Assets/Resources/" + model + ".prefab"))
                 Assert.IsNotNull(Resources.Load<GameObject>(model), "The installed private prefab must import and load");
 #endif
             if (Resources.Load<GameObject>(model) != null)
             {
-                Assert.IsNotNull(serach.transform.Find("Art_Serach_Pilgerkutte"), "Use the existing unique figure when installed");
+                Assert.IsNotNull(serach.transform.Find("Art_" + key), "Use the existing unique figure when installed");
                 bool redFlame = false;
                 var properties = new MaterialPropertyBlock();
                 foreach (var renderer in serach.GetComponentsInChildren<Renderer>())

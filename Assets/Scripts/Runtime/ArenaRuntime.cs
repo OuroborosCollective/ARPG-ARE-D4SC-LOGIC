@@ -486,6 +486,12 @@ namespace AreArpg.UnityClient
         /// <summary>Only changes projection. Core collision rules remain canonical and unchanged.</summary>
         private void BuildChapterScenery()
         {
+            BuildChapterSceneryParts();
+            PlaceCheckpointLantern(); // issue #320: the Glockenlaterne stands in every area
+        }
+
+        private void BuildChapterSceneryParts()
+        {
             _worldSkyArea = int.MinValue; // Rebind replacement scenery even at the same saved tick.
             ClearRegionalWorld();
             foreach (Transform part in _chapterScenery)
@@ -1624,6 +1630,7 @@ namespace AreArpg.UnityClient
                     _pendingLantern = false;
                     CheckpointLanternResult lantern = _game.UseCheckpointLantern();
                     _message = lantern.Text;
+                    RefreshCheckpointLantern();
                     if (lantern.Accepted) SaveCharacter();
                     if (_storageFault) break;
                 }
