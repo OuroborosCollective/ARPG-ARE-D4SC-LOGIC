@@ -55,6 +55,200 @@ namespace AreArpg.PlayMode.Tests
             yield return null;
         }
 
+        [UnityTest, Timeout(900000)]
+        public IEnumerator AschenwachtPathIsFreeOfBackdropGeometry()
+        {
+            _runtime.enabled = false;
+            Assert.AreEqual(3, ArrangeCryptKill().Kills);
+            CollectCryptLoot();
+            MoveStory(0, 24000);
+            typeof(ArenaRuntime).GetMethod("AdvanceCrypt", Flags).Invoke(_runtime, null);
+            Assert.IsTrue(Game.InCourt, "the crypt exit opens onto Aschenwacht");
+            Assert.IsFalse(WorldHorizonSite.CanShowGenericRidges(Game), "the forecourt never exposes a generic ring while its horizon plate is loading");
+
+            _runtime.enabled = true;
+            yield return WaitForWorldHorizon();
+            Assert.AreEqual("forecourt", WorldHorizonSite.For(Game));
+            AssertAschenwachtCorridorClear("Krypta-Ausgang / Vorhof");
+
+            long[] route = CourtRoute(CourtLayout.ExitXmm, CourtLayout.ExitZmm);
+            Assert.IsNotEmpty(route, "the Core must supply the real Aschenwacht walking route");
+            int routePoints = route.Length / 2;
+            for (int point = 8; point < routePoints; point += 8)
+            {
+                long x = route[point * 2], z = route[point * 2 + 1];
+                Assert.IsTrue(WalkCourt(x, z, 650, 600), "walk to Core route point " + point);
+                typeof(ArenaRuntime).GetMethod("UpdatePresentation", Flags).Invoke(_runtime, new object[] { 1f });
+                yield return WaitForWorldHorizon();
+                AssertAschenwachtCorridorClear("Hof-Wegpunkt " + point);
+            }
+
+            Assert.IsTrue(WalkCourt(CourtLayout.ExitXmm, CourtLayout.ExitZmm, 1500, 2400), "walk to the north arch without teleporting");
+            Assert.IsTrue(Game.AtWorldPassage, "the north-arch passage is reached on foot");
+            typeof(ArenaRuntime).GetMethod("UpdatePresentation", Flags).Invoke(_runtime, new object[] { 1f });
+            yield return WaitForWorldHorizon();
+            Assert.AreEqual("bellcourt", WorldHorizonSite.For(Game));
+            Assert.IsFalse(WorldHorizonSite.CanShowGenericRidges(Game), "the north arch never exposes a generic ring");
+            AssertAschenwachtCorridorClear("Nordbogen");
+
+            typeof(ArenaRuntime).GetMethod("AdvanceCrypt", Flags).Invoke(_runtime, null);
+            Assert.IsTrue(Game.IsVillage, "the north arch must lead into the village");
+            yield return WaitForWorldHorizon();
+            Assert.AreEqual("village", WorldHorizonSite.For(Game));
+            Assert.IsTrue(WorldHorizonSite.CanShowGenericRidges(Game), "the ordinary village fallback remains available");
+            AssertAschenwachtCorridorClear("Dorfeingang");
+        }
+
+        private IEnumerator WaitForWorldHorizon()
+        {
+            yield return null;
+            var horizon = _runtime.GetComponentInChildren<WorldHorizon>(true);
+            if (horizon == null) yield break; // The shader-unavailable fallback is also checked by renderer bounds.
+            var request = typeof(WorldHorizon).GetField("_request", Flags);
+            Assert.IsNotNull(request, "the real streaming request is inspected, not inferred from a static sky");
+            float deadline = Time.realtimeSinceStartup + 10f;
+            while (request.GetValue(horizon) != null && Time.realtimeSinceStartup < deadline) yield return null;
+            Assert.IsNull(request.GetValue(horizon), "the horizon plate or fallback must settle before checking its bounds");
+        }
+
+        private void AssertAschenwachtCorridorClear(string station)
+        {
+            var hero = Find("Wanderer");
+            Assert.IsNotNull(hero, "the real player presentation is present at " + station);
+            // The issue's path band is x/z ±2 m and y 0.2–3 m above the walking surface. The Wanderer's origin
+            // stands 1.05 m above that surface (the runtime places him at 1.05 + ground), so measure from the surface.
+            Vector3 surface = hero.transform.position - Vector3.up * 1.05f;
+            Bounds corridor = new Bounds(surface + Vector3.up * 1.6f, new Vector3(4f, 2.8f, 4f));
+            var blockers = new System.Collections.Generic.List<string>();
+            foreach (var renderer in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+            {
+                if (renderer.gameObject.scene != _scene || !renderer.enabled || !renderer.gameObject.activeInHierarchy || renderer.forceRenderingOff)
+                    continue;
+                if (IsAschenwachtPathExempt(renderer, hero.transform)) continue;
+                if (RendererSurfaceIntersectsCorridor(renderer, corridor, station))
+                    blockers.Add(RendererHierarchyPath(renderer.transform) + " bounds=" + renderer.bounds);
+            }
+            Assert.IsEmpty(blockers, station + ": active renderer geometry intersects the 4 m-wide, 0.2–3 m-high path corridor. " +
+                "Blocking renderer hierarchy (including parent): " + string.Join("; ", blockers));
+        }
+
+        private bool RendererSurfaceIntersectsCorridor(Renderer renderer, Bounds corridor, string station)
+        {
+            if (!renderer.bounds.Intersects(corridor)) return false;
+            var horizon = renderer.GetComponent<WorldHorizon>();
+            if (horizon != null)
+            {
+                // World-horizon meshes are intentionally a single annulus with an enormous AABB. Test its
+                // actual WFH1 triangles; counting renderer.bounds here would flag a distant sky ridge.
+                var filter = horizon.GetComponent<MeshFilter>();
+                if (filter == null || filter.sharedMesh == null) return false;
+                string site = WorldHorizonSite.For(Game);
+                var asset = Resources.Load<TextAsset>("Weltferne/" + site);
+                Assert.IsNotNull(asset, station + ": visible horizon mesh has no source WFH1 asset for " + site);
+                return HorizonAssetIntersectsCorridor(asset, horizon.transform, corridor, station);
+            }
+            var meshFilter = renderer.GetComponent<MeshFilter>();
+            if (meshFilter != null && meshFilter.sharedMesh != null && meshFilter.sharedMesh.isReadable)
+                return MeshIntersectsCorridor(meshFilter.sharedMesh, renderer.transform, corridor);
+            // For unreadable imported renderers, retain the conservative broad-phase bound.
+            return true;
+        }
+
+        private static bool HorizonAssetIntersectsCorridor(TextAsset asset, Transform transform, Bounds corridor, string station)
+        {
+            byte[] data = asset.bytes;
+            Assert.IsTrue(System.BitConverter.IsLittleEndian && data.Length >= 8 && data[0] == (byte)'W' &&
+                data[1] == (byte)'F' && data[2] == (byte)'H' && data[3] == (byte)'1', station + ": invalid WFH1 source header");
+            int triangles = System.BitConverter.ToInt32(data, 4);
+            Assert.Greater(triangles, 0, station + ": horizon source has no triangles");
+            Assert.AreEqual(8L + (long)triangles * 48L, data.LongLength, station + ": horizon WFH1 triangle count is invalid");
+            for (int triangle = 0; triangle < triangles; triangle++)
+            {
+                int start = 8 + triangle * 48;
+                Vector3 a = transform.TransformPoint(ReadHorizonPoint(data, start));
+                Vector3 b = transform.TransformPoint(ReadHorizonPoint(data, start + 16));
+                Vector3 c = transform.TransformPoint(ReadHorizonPoint(data, start + 32));
+                if (TriangleIntersectsBounds(a, b, c, corridor)) return true;
+            }
+            return false;
+        }
+
+        private static Vector3 ReadHorizonPoint(byte[] data, int offset)
+        {
+            return new Vector3(System.BitConverter.ToSingle(data, offset), System.BitConverter.ToSingle(data, offset + 4),
+                System.BitConverter.ToSingle(data, offset + 8));
+        }
+
+        private static bool MeshIntersectsCorridor(Mesh mesh, Transform transform, Bounds corridor)
+        {
+            Vector3[] vertices = mesh.vertices;
+            int[] indices = mesh.triangles;
+            for (int index = 0; index + 2 < indices.Length; index += 3)
+            {
+                Vector3 a = transform.TransformPoint(vertices[indices[index]]);
+                Vector3 b = transform.TransformPoint(vertices[indices[index + 1]]);
+                Vector3 c = transform.TransformPoint(vertices[indices[index + 2]]);
+                if (TriangleIntersectsBounds(a, b, c, corridor)) return true;
+            }
+            return false;
+        }
+
+        // Separating-axis test for an actual triangle against the corridor AABB, not a whole-ring AABB.
+        private static bool TriangleIntersectsBounds(Vector3 a, Vector3 b, Vector3 c, Bounds bounds)
+        {
+            Vector3 center = bounds.center;
+            a -= center; b -= center; c -= center;
+            Vector3 extents = bounds.extents;
+            if (TriangleSeparated(Vector3.right, a, b, c, extents) ||
+                TriangleSeparated(Vector3.up, a, b, c, extents) ||
+                TriangleSeparated(Vector3.forward, a, b, c, extents)) return false;
+            Vector3 edge0 = b - a, edge1 = c - b, edge2 = a - c;
+            if (TriangleSeparated(Vector3.Cross(edge0, Vector3.right), a, b, c, extents) ||
+                TriangleSeparated(Vector3.Cross(edge0, Vector3.up), a, b, c, extents) ||
+                TriangleSeparated(Vector3.Cross(edge0, Vector3.forward), a, b, c, extents) ||
+                TriangleSeparated(Vector3.Cross(edge1, Vector3.right), a, b, c, extents) ||
+                TriangleSeparated(Vector3.Cross(edge1, Vector3.up), a, b, c, extents) ||
+                TriangleSeparated(Vector3.Cross(edge1, Vector3.forward), a, b, c, extents) ||
+                TriangleSeparated(Vector3.Cross(edge2, Vector3.right), a, b, c, extents) ||
+                TriangleSeparated(Vector3.Cross(edge2, Vector3.up), a, b, c, extents) ||
+                TriangleSeparated(Vector3.Cross(edge2, Vector3.forward), a, b, c, extents)) return false;
+            return !TriangleSeparated(Vector3.Cross(edge0, edge1), a, b, c, extents);
+        }
+
+        private static bool TriangleSeparated(Vector3 axis, Vector3 a, Vector3 b, Vector3 c, Vector3 extents)
+        {
+            if (axis.sqrMagnitude < 1e-12f) return false;
+            float pa = Vector3.Dot(a, axis), pb = Vector3.Dot(b, axis), pc = Vector3.Dot(c, axis);
+            float radius = extents.x * Mathf.Abs(axis.x) + extents.y * Mathf.Abs(axis.y) + extents.z * Mathf.Abs(axis.z);
+            return Mathf.Min(pa, Mathf.Min(pb, pc)) > radius || Mathf.Max(pa, Mathf.Max(pb, pc)) < -radius;
+        }
+
+        private static bool IsAschenwachtPathExempt(Renderer renderer, Transform hero)
+        {
+            if (renderer.transform == hero || renderer.transform.IsChildOf(hero)) return true;
+            // Particles (falling ash) are no geometry; without a MeshFilter they would hit the conservative fallback.
+            if (renderer is ParticleSystemRenderer) return true;
+            string[] tokens = RendererHierarchyPath(renderer.transform).ToLowerInvariant()
+                .Split(new[] { '/', '_', '-', ' ', '.' }, System.StringSplitOptions.RemoveEmptyEntries);
+            foreach (string token in tokens)
+                if (token == "ground" || token == "floor" || token == "terrain" || token == "marker" || token == "waypoint" ||
+                    token == "pathmarker" || token == "routepoint" || token == "npc" || token == "enemy" || token == "monster" ||
+                    token == "companion" || token == "villager" || token == "resident" || token == "aschbeter" ||
+                    token.StartsWith("serach", System.StringComparison.Ordinal)) return true;
+            return false;
+        }
+
+        private static string RendererHierarchyPath(Transform transform)
+        {
+            string path = transform.name;
+            while (transform.parent != null)
+            {
+                transform = transform.parent;
+                path = transform.name + "/" + path;
+            }
+            return path;
+        }
+
         private IEnumerator NightProjection(string site)
         {
             Assert.IsTrue(_runtime.isActiveAndEnabled, "An inactive runtime may clear even a broken indoor horizon.");

@@ -70,11 +70,11 @@ namespace AreArpg.UnityClient
             }
             else if (!ReferenceEquals(_shownIn, game) && _filter.sharedMesh != null) SetGenericRidges(false);
             _shownIn = game;
-            // Without a plate the generic ridges follow the open sky: shown outdoors, hidden behind walls.
+            // If a plate is absent, use the generic ridge only where its geometry cannot enter the walked route.
             if (_filter.sharedMesh == null && _request == null)
             {
-                bool outdoors = WorldHorizonSite.IsOutdoors(game);
-                if (outdoors != _ridgesOutdoors) { _ridgesOutdoors = outdoors; SetGenericRidges(outdoors); }
+                bool visible = WorldHorizonSite.CanShowGenericRidges(game);
+                if (visible != _ridgesOutdoors) { _ridgesOutdoors = visible; SetGenericRidges(visible); }
             }
             else _ridgesOutdoors = null;
             if (_wanted == null || _hero == null) return;
@@ -174,7 +174,7 @@ namespace AreArpg.UnityClient
             var mesh = _filter.sharedMesh;
             _filter.sharedMesh = null;
             Destroy(mesh);
-            SetGenericRidges(WorldHorizonSite.IsOutdoors(_arena != null ? _arena.Simulation : null));
+            SetGenericRidges(WorldHorizonSite.CanShowGenericRidges(_arena != null ? _arena.Simulation : null));
         }
 
         private bool? _ridgesOutdoors;
