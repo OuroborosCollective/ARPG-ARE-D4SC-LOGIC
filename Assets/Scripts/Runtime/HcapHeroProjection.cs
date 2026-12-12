@@ -16,6 +16,7 @@ namespace AreArpg.UnityClient
         private static bool checkedIndex;
         private readonly Dictionary<string,AnimationClip> loaded = new Dictionary<string,AnimationClip>();
         private Transform[] bones;
+        private Transform hips, leftFoot, rightFoot;
         private Quaternion[] before;
         private Vector3[] positions;
         private AnimationClip motion;
@@ -44,6 +45,12 @@ namespace AreArpg.UnityClient
             added.bones = rig.GetComponentsInChildren<Transform>(true);
             added.before = new Quaternion[added.bones.Length];
             added.positions = new Vector3[added.bones.Length];
+            if (rig.isHuman)
+            {
+                added.hips = rig.GetBoneTransform(HumanBodyBones.Hips);
+                added.leftFoot = rig.GetBoneTransform(HumanBodyBones.LeftFoot);
+                added.rightFoot = rig.GetBoneTransform(HumanBodyBones.RightFoot);
+            }
             return added;
         }
 
@@ -116,13 +123,22 @@ namespace AreArpg.UnityClient
                 before[i]=bone.localRotation; positions[i]=bone.localPosition;
             }
             motion.SampleAnimation(gameObject,sampleTime);
-            if (weight < 1f)
-                for (int i=0;i<bones.Length;i++)
-                {
-                    var bone=bones[i]; if (bone == null) continue;
-                    bone.localRotation=Quaternion.Slerp(before[i],bone.localRotation,weight);
-                    bone.localPosition=Vector3.Lerp(positions[i],bone.localPosition,weight);
-                }
+            // The captures come from another rig: only their bone rotations are this hero's. Their pelvis height is the
+            // capture actor's and put the hero into the floor (Play 1.0.3 stream, issue #298), so every bone keeps the
+            // position the animator gave it.
+            for (int i=0;i<bones.Length;i++)
+            {
+                var bone=bones[i]; if (bone == null) continue;
+                if (weight < 1f) bone.localRotation=Quaternion.Slerp(before[i],bone.localRotation,weight);
+                bone.localPosition=positions[i];
+            }
+            // The capture's rotations on this hero's leg lengths can put a foot through the floor (the roll curls the legs
+            // deeper than the animator's hips allow): lift the body until the lower foot stands on the figure's sole plane.
+            if (hips != null && leftFoot != null && rightFoot != null)
+            {
+                float below = transform.position.y - Mathf.Min(leftFoot.position.y, rightFoot.position.y);
+                if (below > 0f) hips.position += Vector3.up * below;
+            }
             SampledClip=motion.name; SampleCount++;
         }
     }
