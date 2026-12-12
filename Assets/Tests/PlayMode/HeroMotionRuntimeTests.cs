@@ -305,7 +305,7 @@ namespace AreArpg.PlayMode.Tests
                 for (int tick = 0; tick < 3; tick++) yield return Issue299Tick(hero, "walk off");
                 ScriptMove(0, 0);
                 long walked = System.Math.Abs(Game.PlayerXmm - x) + System.Math.Abs(Game.PlayerZmm - z);
-                Assert.Greater(walked, 700, "The hero really walked off");
+                Assert.Greater(walked, 1100, "The hero really walked off (more than the chain's 1 m)");
                 Assert.LessOrEqual(Game.CurrentTick, expires, "Still inside the hold window, so only the walk can end the chain");
                 Assert.AreEqual(-1, Issue299ChainValue("_stage"), "Walking off between strokes ends the combo");
                 queue.Enqueue(0);

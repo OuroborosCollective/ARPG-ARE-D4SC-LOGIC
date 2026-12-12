@@ -14,7 +14,7 @@ namespace AreArpg.UnityClient
         private ulong _sequence, _expires;
         private int _slot = -1, _stage = -1, _buffer = -1;
         // Owner 2026-12-12 (#324): the stick only steers the strokes. Walking this far between two strokes ends the chain.
-        internal const long WalkOffMm = 600;
+        internal const long WalkOffMm = 1000;
         private bool _resting;
         private long _restXmm, _restZmm;
 
