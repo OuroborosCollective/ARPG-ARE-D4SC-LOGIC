@@ -69,7 +69,7 @@ namespace AreArpg.UnityClient
             var asset = Resources.Load<TextAsset>("ARE/JourneyMaps/" + ImmergruenLayout.MapAsset);
             if (catalog == null || asset == null) return catalog;
             var map = ForgedWorldMap.FromBytes(asset.bytes);
-            return ImmergruenLayout.IsPublished(map) && ImmergruenArtMatches(map) ? catalog.WithCity(map) : catalog;
+            return ImmergruenLayout.IsPublished(map) && ImmergruenArtMatches(map) ? LoadImmergruenCastle(catalog.WithCity(map)) : catalog;
         }
 
         private void BuildImmergruenScenery()
@@ -87,7 +87,8 @@ namespace AreArpg.UnityClient
             PassiveArtVisuals.TryBind(water, "Immergruen/Water");
             var map = (ImmergruenLayout)_game.JourneyGeometry;
             var throne = map.Map.FindPoi("throne");
-            if (throne != null)
+            // With the castle as a scene of its own the king sits in there, not in the streets.
+            if (throne != null && _journeyMaps?.Castle == null)
             {
                 float x = throne.Xmm / 1000f, z = throne.Zmm / 1000f;
                 var seat = new GameObject("Immergruen_KingOnThrone").transform;
@@ -96,6 +97,8 @@ namespace AreArpg.UnityClient
                 ReportNeuroArt("König auf dem Thron", PassiveArtVisuals.TryBind(seat, "ImmergruenKingEnthroned"));
             }
             WoodlandPortal("Lange Straße zum Waldweg", map.ReturnX / 1000f, map.ReturnZ / 1000f);
+            // The castle gate is a way in once the castle has its own published scene (owner 2026-12-10).
+            if (_journeyMaps?.Castle != null && map.HasGate) WoodlandPortal("Burgtor", map.GateX / 1000f, map.GateZ / 1000f);
             StreamImmergruen(true);
         }
 
@@ -114,12 +117,164 @@ namespace AreArpg.UnityClient
             if (_onwardSign != null) { string text = OnwardSignText(); if (_onwardSign.text != text) _onwardSign.text = text; }
         }
 
+        /// <summary>
+        /// Immergrün is the only place in the world with a day and a change of day and night (owner 2026-12-10); everywhere
+        /// else lies the Dauernacht. The sun is highest at noon (phase 0) and touches the horizon exactly when the night starts
+        /// (the Torschluss bells) and when it ends. Wolfram 2026-12-10: 60 (cos 2πt + ½) / 1.5 degrees, noon 60°, midnight -20°.
+        /// </summary>
+        internal static float ImmergruenSunElevationDegrees(ulong phase)
+        {
+            float t = (phase % WorldSkyClock.TicksPerDay) / (float)WorldSkyClock.TicksPerDay;
+            return 60f * (Mathf.Cos(2f * Mathf.PI * t) + .5f) / 1.5f;
+        }
+
+        /// <summary>1 by day, 0 by night; dusk and dawn over the sun's last 12 degrees (about 74 s of real time).</summary>
+        internal static float ImmergruenDaylight(ulong phase) => Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(ImmergruenSunElevationDegrees(phase) / 12f));
+
+        /// <summary>
+        /// Immergrün's sky over the Dauernacht set by <see cref="RefreshWorldSky"/>: in the city the whole sky, the sun and the
+        /// haze follow the city's day; on the journey road with the long road open, only a patch of sky ahead (where the road
+        /// leads) shows the sun breaking through above the kingdom, and only while it is day there (owner 2026-12-10).
+        /// </summary>
+        private void ApplyImmergruenSky(ulong phase, bool reduced, Vector3 moon)
+        {
+            float day = ImmergruenDaylight(phase);
+            bool city = _game.InImmergruen;
+            bool road = ImmergruenOnTheLongRoad;
+            // Seen from outside (owner 2026-12-10): the sun as high as the moon, opposite it, in a tear in the starry sky.
+            _immergruenOutsideSun = ImmergruenSunFromMoon(moon);
+            _immergruenOutsideDay = road ? day : 0f;
+            if (_worldSkyMaterial != null)
+            {
+                _worldSkyMaterial.SetFloat("_Daylight", city ? day : 0f);
+                _worldSkyMaterial.SetFloat("_SunTear", road ? day : 0f);
+                _worldSkyMaterial.SetFloat("_SunBeam", road ? day : 0f);
+            }
+            if (!city && !road) return;
+            float t = (phase % WorldSkyClock.TicksPerDay) / (float)WorldSkyClock.TicksPerDay;
+            float elevation = Mathf.Max(ImmergruenSunElevationDegrees(phase), 2f) * Mathf.Deg2Rad;
+            float azimuth = .62f + 2f * Mathf.PI * t;
+            var sunDirection = road ? _immergruenOutsideSun
+                : new Vector3(Mathf.Cos(elevation) * Mathf.Sin(azimuth), Mathf.Sin(elevation), Mathf.Cos(elevation) * Mathf.Cos(azimuth));
+            if (_worldSkyMaterial != null)
+            {
+                _worldSkyMaterial.SetVector("_SunDirection", new Vector4(sunDirection.x, sunDirection.y, sunDirection.z, 0f));
+                if (road) _worldSkyMaterial.SetVector("_SunTearDirection", new Vector4(sunDirection.x, sunDirection.y, sunDirection.z, ImmergruenTearRadius));
+            }
+            if (!city || day <= 0f) return;
+            _worldSkyMaterial?.SetFloat("_CloudAmount", reduced ? 0f : Mathf.Lerp(.94f, .55f, day));
+            if (_sun != null)
+            {
+                var sunRotation = Quaternion.LookRotation(-sunDirection, Vector3.up);
+                _sun.transform.rotation = Quaternion.Slerp(_sun.transform.rotation, sunRotation, day);
+                _sun.color = Color.Lerp(_sun.color, new Color(1f, .95f, .84f), day);
+                _sun.intensity = Mathf.Lerp(_sun.intensity, 1.3f, day);
+            }
+            RenderSettings.ambientLight = Color.Lerp(RenderSettings.ambientLight, new Color(.58f, .62f, .66f), day);
+            RenderSettings.reflectionIntensity = Mathf.Lerp(RenderSettings.reflectionIntensity, .6f, day);
+            Shader.SetGlobalColor(WorldTintId, Color.Lerp(new Color(.28f, .33f, .46f, 1f), Color.clear, day));
+            foreach (var backdrop in _worldSkyBackdrops) if (backdrop != null) backdrop.SetDaylight(day);
+            RefreshVillageLights(day, reduced);
+            RefreshHeroLight(1f - day);
+            // The city's haze: bright day air that hides where the shown tiles end, dark blue at night.
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.ExponentialSquared;
+            RenderSettings.fogColor = Color.Lerp(new Color(.10f, .12f, .17f), new Color(.68f, .79f, .90f), day);
+            RenderSettings.fogDensity = .016f;
+        }
+
+
+        /// <summary>Tear radius around the sun in tangent units (about 9.6 degrees).</summary>
+        internal const float ImmergruenTearRadius = .17f;
+        /// <summary>Distance beyond the road's onward end where the light comes down (m); kept within the camera's sight.</summary>
+        internal const float ImmergruenHorizonDistance = 650f;
+
+        private Vector3 _immergruenOutsideSun = Vector3.up;
+        private float _immergruenOutsideDay;
+        private Transform _immergruenHorizonRoot, _immergruenShaft;
+        private Material _immergruenShaftMaterial;
+        private Renderer _immergruenShaftRenderer;
+
+        /// <summary>Owner 2026-12-10: the sun stands as high as the moon, on the opposite side of the sky, never beside it.</summary>
+        internal static Vector3 ImmergruenSunFromMoon(Vector3 moon) => new Vector3(-moon.x, moon.y, -moon.z).normalized;
+
+        private bool ImmergruenOnTheLongRoad => _game != null && !_game.InImmergruen && _game.InJourney && !_game.InJourneyCave && _game.LongRoadToImmergruen;
+
+        /// <summary>
+        /// Immergrün's light on the horizon (owner 2026-12-10): the city itself is not seen from afar, it lies behind the
+        /// mountains. Far ahead where the long road leads, the sunbeam from the tear around the sun comes down and glows
+        /// behind the horizon; at Immergrün's night there is no light. Everything else stays in the Dauernacht.
+        /// </summary>
+        private void UpdateImmergruenHorizon()
+        {
+            if (!ImmergruenOnTheLongRoad || _camera == null)
+            {
+                if (_immergruenHorizonRoot != null && _immergruenHorizonRoot.gameObject.activeSelf) _immergruenHorizonRoot.gameObject.SetActive(false);
+                return;
+            }
+            if (_immergruenHorizonRoot == null && !BuildImmergruenHorizon()) return;
+            if (!_immergruenHorizonRoot.gameObject.activeSelf) _immergruenHorizonRoot.gameObject.SetActive(true);
+            var route = _game.JourneyGeometry;
+            var ahead = new Vector3(route.ForwardX - route.ReturnX, 0f, route.ForwardZ - route.ReturnZ);
+            ahead = ahead.sqrMagnitude > 1f ? ahead.normalized : Vector3.forward;
+            float distance = Mathf.Min(ImmergruenHorizonDistance, _camera.farClipPlane * .8f);
+            float fx = route.ForwardX / 1000f, fz = route.ForwardZ / 1000f;
+            // Where the light comes down: far ahead at the horizon; the city itself stays hidden behind the mountains.
+            var foot = new Vector3(fx, GroundHeight(fx, fz), fz) + ahead * distance;
+            float day = _immergruenOutsideDay;
+            var sun = _immergruenOutsideSun;
+            bool beam = day > .01f && sun.y > 0f;
+            // The sky draws the beam from the tear down to that place.
+            var cityDirection = (foot - _camera.transform.position).normalized;
+            _worldSkyMaterial?.SetVector("_CityDirection", new Vector4(cityDirection.x, cityDirection.y, cityDirection.z, 0f));
+            if (_immergruenShaftRenderer.enabled != beam) _immergruenShaftRenderer.enabled = beam;
+            if (!beam) return;
+            // The glow where the light lands rises behind the horizon and runs towards the sun; it turns about its own axis
+            // to face the camera.
+            var facing = Vector3.ProjectOnPlane(foot - _camera.transform.position, sun);
+            if (facing.sqrMagnitude < 1e-4f) facing = Vector3.ProjectOnPlane(ahead, sun);
+            _immergruenShaft.SetPositionAndRotation(foot, Quaternion.LookRotation(facing.normalized, sun));
+            _immergruenShaft.localScale = new Vector3(distance * .32f, distance * .28f, 1f);
+            _immergruenShaftMaterial.SetFloat("_Intensity", .85f * day);
+        }
+
+        private bool BuildImmergruenHorizon()
+        {
+            var shaftShader = Resources.Load<Shader>("ImmergruenSunShaft");
+            if (shaftShader == null) return false;
+            _immergruenHorizonRoot = new GameObject("Immergruen_HorizonRoot").transform;
+            _chapterScenery.Add(_immergruenHorizonRoot);
+            _immergruenShaftMaterial = new Material(shaftShader);
+            _immergruenShaft = ImmergruenQuad("Immergruen_SunShaft", _immergruenShaftMaterial, -.5f, .5f).transform;
+            _immergruenShaftRenderer = _immergruenShaft.GetComponent<Renderer>();
+            return true;
+        }
+
+        /// <summary>A unit quad (x from left to right, y from 0 to 1, uv over it) under the horizon root, without shadows.</summary>
+        private GameObject ImmergruenQuad(string name, Material material, float left, float right)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(_immergruenHorizonRoot, false);
+            var mesh = new Mesh { name = name };
+            mesh.SetVertices(new[] { new Vector3(left, 0f, 0f), new Vector3(right, 0f, 0f), new Vector3(right, 1f, 0f), new Vector3(left, 1f, 0f) });
+            mesh.SetUVs(0, new[] { new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(0f, 1f) });
+            mesh.SetTriangles(new[] { 0, 2, 1, 0, 3, 2 }, 0);
+            mesh.RecalculateBounds();
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var r = go.AddComponent<MeshRenderer>();
+            r.sharedMaterial = material;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false;
+            r.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off; r.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+            return go;
+        }
+
         /// <summary>The king faces down the hall, his back to its end wall (the hall is turned with the keep).</summary>
         internal const float ImmergruenThroneYaw = 225f;
 
         private void UpdateImmergruenPresentation()
         {
-            if (!_game.InImmergruen || _immergruenRoot == null)
+            UpdateImmergruenHorizon();
+            if (!_game.InImmergruen || _game.InImmergruenCastle || _immergruenRoot == null)
             {
                 if (_immergruenHaze && _camera != null) { _camera.backgroundColor = _immergruenKeptBackground; _immergruenHaze = false; }
                 return;
@@ -234,6 +389,8 @@ namespace AreArpg.UnityClient
         /// <summary>Columns of tall city geometry near the hero, for the chase camera (Core-local metres, as the hero).</summary>
         private void AddImmergruenOccluders(List<Bounds> boxes)
         {
+            // Inside the castle the city's walls are not around the hero.
+            if (_game != null && _game.InImmergruenCastle) return;
             if (_immergruenOccluders == null)
             {
                 var asset = Resources.Load<TextAsset>(ImmergruenArtRoot + "occluders");

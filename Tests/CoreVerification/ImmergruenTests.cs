@@ -16,7 +16,7 @@ internal static class ImmergruenTests
     private const string Section = "immergruen.v1";
     private const string GateSection = "immergruen-gate.v1";
 
-    private static string SectionValue(CharacterProgression p, string name) => p != null && p.TryGetSection(name, out string v) ? v : null;
+    internal static string SectionValue(CharacterProgression p, string name) => p != null && p.TryGetSection(name, out string v) ? v : null;
 
     public static void Run(Action<bool, string> require)
     {
@@ -283,7 +283,7 @@ internal static class ImmergruenTests
         typeof(SocialLedger).GetProperty("Coins").SetValue(w.Progression.Social, copper);
     }
 
-    private static void SetClock(ArenaSimulation w, ulong day, ulong phase)
+    internal static void SetClock(ArenaSimulation w, ulong day, ulong phase)
     {
         typeof(NpcForgeState).GetProperty("ProcessedTicks").SetValue(w.Progression.Social.Forge, day * WorldSkyClock.TicksPerDay + phase);
     }
@@ -346,19 +346,19 @@ internal static class ImmergruenTests
     }
 
     /// <summary>To the route's onward anchor with nothing left lying: a passage is refused while loot is on the ground.</summary>
-    private static void ToTheRoadsEnd(ArenaSimulation w)
+    internal static void ToTheRoadsEnd(ArenaSimulation w)
     {
         JourneyPilotTests.ClearAndCollect(w);
         JourneyPilotTests.Walk(w, w.JourneyGeometry.ForwardX, w.JourneyGeometry.ForwardZ);
     }
 
-    private static void Teleport(ArenaSimulation w, long x, long z)
+    internal static void Teleport(ArenaSimulation w, long x, long z)
     {
         foreach (var name in new[] { "PlayerXmm", "PrevPlayerXmm" }) typeof(ArenaSimulation).GetProperty(name).SetValue(w, x);
         foreach (var name in new[] { "PlayerZmm", "PrevPlayerZmm" }) typeof(ArenaSimulation).GetProperty(name).SetValue(w, z);
     }
 
-    private static CharacterProgression Load(string saved, JourneyMapCatalog maps)
+    internal static CharacterProgression Load(string saved, JourneyMapCatalog maps)
     {
         if (!CharacterProgression.TryLoad(saved, maps, out var p)) throw new Exception("Immergrün fixture save rejected");
         return p;
@@ -380,7 +380,7 @@ internal static class ImmergruenTests
     }
 
     /// <summary>Sets one section of a checkpoint (wrapping a plain one) and renews the container's checksum.</summary>
-    private static string Reseal(string saved, string name, string value)
+    internal static string Reseal(string saved, string name, string value)
     {
         string[] fields = saved.Split('|');
         bool wrapped = fields[0] == "AC22";
@@ -397,7 +397,7 @@ internal static class ImmergruenTests
         return body + "|" + hash.ToString("X16", System.Globalization.CultureInfo.InvariantCulture);
     }
 
-    private static string Field(string token, int index, string value)
+    internal static string Field(string token, int index, string value)
     {
         string[] parts = token.Split(';'); string[] head = parts[0].Split(',');
         head[index] = value; parts[0] = string.Join(",", head);

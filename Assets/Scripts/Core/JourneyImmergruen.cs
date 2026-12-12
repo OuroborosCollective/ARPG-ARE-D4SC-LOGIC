@@ -15,7 +15,7 @@ namespace AreArpg.Core
     public sealed class ImmergruenLayout : JourneyGeometry
     {
         /// <summary>Content hash of the published private bake; 0 while no bake is published.</summary>
-        public const ulong PublishedMapHash = 0x4E6B09839D5B85FDUL;
+        public const ulong PublishedMapHash = 0x9B91BE3A456C1BC5UL;   // v2 (2026-12-10): lower town rebuilt from Glimvale, houses on their own ground
         /// <summary>Resources name under ARE/JourneyMaps.</summary>
         public const string MapAsset = "Immergruen";
         /// <summary>Anchors the published bake carries: the arrival from the long road, the castle gate, the market, the great hall and the throne.</summary>
@@ -24,6 +24,10 @@ namespace AreArpg.Core
         private static readonly List<ImmergruenLayout> Cache = new List<ImmergruenLayout>();
 
         public ForgedWorldMap Map { get; }
+        /// <summary>The castle gate (anchor "gate"), where the map has one: in the city it leads into the castle.</summary>
+        public bool HasGate { get; }
+        public long GateX { get; }
+        public long GateZ { get; }
 
         public static bool IsPublished(ForgedWorldMap map) => map != null && PublishedMapHash != 0 && map.ContentHash == PublishedMapHash;
 
@@ -52,6 +56,7 @@ namespace AreArpg.Core
             {
                 var poi = map.FindPoi(id);
                 if (poi != null && !CanStand(poi.Xmm, poi.Zmm)) throw new ArgumentException("Blocked Immergrün anchor: " + id);
+                if (poi != null && id == "gate") { HasGate = true; GateX = poi.Xmm; GateZ = poi.Zmm; }
             }
         }
 
@@ -99,7 +104,7 @@ namespace AreArpg.Core
             _staleCity = null; InCity = true;
         }
 
-        internal void LeaveCity() { InCity = false; }
+        internal void LeaveCity() { InCity = false; InCastle = false; }
 
         /// <summary>"1,in,mapHash,seed;floor": the section value, or null before the first visit.</summary>
         internal string CityToken() => _staleCity ?? (City == null ? null :
