@@ -372,6 +372,9 @@ namespace AreArpg.Core
         public static bool ForgetRoute(ArenaSimulation game)
         {
             if (game == null || game.ActiveResourceLand != null || !game.Progression.ResourceLandRoute.HasValue) return false;
+            // As TryReturn and AbandonToVillage: the hero keeps the health he had in the saved fight.
+            var fight = game.Progression.WildwoodFight;
+            if (fight != null) game.ReturnFromWildwood(fight.HeroHealth);
             game.Progression.WildwoodFight = null;
             game.Progression.ResourceLandRoute = null;
             return true;

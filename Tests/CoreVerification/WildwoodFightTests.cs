@@ -272,8 +272,21 @@ internal static class WildwoodFightTests
         require(CharacterProgression.TryLoad(progress.SaveString(), out var strandedCopy) && strandedCopy.ResourceLandRoute.HasValue,
             "wildwood-forget-copy-loads");
         var strandedVillage = new ArenaSimulation(9863, strandedCopy);
+        var strandedFight = strandedCopy.WildwoodFight;
+        require(strandedFight != null, "wildwood-forget-copy-has-saved-fight");
+        // The parked village health differs from the hero's health in the saved fight.
+        strandedVillage.ReturnFromWildwood(strandedFight.HeroHealth == strandedVillage.MaxPlayerHealth ? 1 : strandedVillage.MaxPlayerHealth);
+        require(strandedFight.HeroHealth != strandedVillage.PlayerHealth, "wildwood-forget-fight-health-differs");
+        int strandedHealth = System.Math.Max(1, System.Math.Min(strandedVillage.MaxPlayerHealth, strandedFight.HeroHealth));
         require(ResourceLandExpedition.ForgetRoute(strandedVillage) && !ResourceLandExpedition.ForgetRoute(strandedVillage) &&
             strandedCopy.ResourceLandRoute == null && strandedCopy.WildwoodFight == null, "wildwood-forget-unbindable-route");
+        require(strandedVillage.PlayerHealth == strandedHealth, "wildwood-forget-keeps-fight-health");
+        // Without a saved fight, forgetting the route leaves the village health as it is.
+        require(CharacterProgression.TryLoad(progress.SaveString(), out var calmCopy), "wildwood-forget-calm-copy-loads");
+        calmCopy.WildwoodFight = null;
+        var calmVillage = new ArenaSimulation(9863, calmCopy);
+        int calmHealth = calmVillage.PlayerHealth;
+        require(ResourceLandExpedition.ForgetRoute(calmVillage) && calmVillage.PlayerHealth == calmHealth, "wildwood-forget-no-fight-health-unchanged");
         for (int i = 0; i < 18; i++) repeat.Step(10000, 0, 10000);
         for (int i = 0; i < 500 && !repeat.AtReturn; i++) repeat.StepEncounters(false, false);
         require(repeat.AtReturn && repeat.ActiveEncounterIndex == -1 && repeat.ExpeditionHealth == village.MaxPlayerHealth / 2 &&
