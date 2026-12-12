@@ -8,6 +8,7 @@ internal static class SchwarzLootTests
     public static void Run(Action<bool,string> check)
     {
         var ids = new HashSet<string>();
+        bool glutBowNameIsWeaponSpecific = false, glutSwordNameIsWeaponSpecific = false;
         int bossCount=0, regularCount=0, regularDrops=0;
         for (ulong seed = 1; seed <= 2500; seed++)
         {
@@ -21,6 +22,12 @@ internal static class SchwarzLootTests
                 if (!isBoss) regularDrops++;
                 if (!LootItem.TryRead(receipt.Token(),out var copy)) throw new Exception("Broken final crypt receipt");
                 var item=new WeaponItem(receipt);
+                if (item.Definition.Id == "glut.21")
+                    glutBowNameIsWeaponSpecific = item.Definition.Family == WeaponFamily.Bow && item.Definition.Name == "Dämmerbogen" &&
+                        item.DisplayName.StartsWith("Dämmerbogen", StringComparison.Ordinal);
+                if (item.Definition.Id == "glut.04")
+                    glutSwordNameIsWeaponSpecific = item.Definition.Family == WeaponFamily.Sword && item.Definition.Name == "Aschenklinge" &&
+                        item.DisplayName.StartsWith("Aschenklinge", StringComparison.Ordinal);
                 if (!item.Definition.IsSchwarzArmory) continue;
                 if (new WeaponItem(copy).Definition.Id != item.Definition.Id || new WeaponItem(copy).AffixDescription != item.AffixDescription || item.Value<=0)
                     throw new Exception("Royal replay mismatch");
@@ -31,6 +38,8 @@ internal static class SchwarzLootTests
             var previous=LootCatalog.Version3.Generate(seed,3,50,member.Id,member.Kind,seed);
             if (outside?.Token()!=previous?.Token()) throw new Exception("Equivalent depth outside final crypt changed");
         }
+        check(glutBowNameIsWeaponSpecific, "schwarz-final-crypt-bow-name-uses-bow-lore");
+        check(glutSwordNameIsWeaponSpecific, "schwarz-final-crypt-sword-name-uses-sword-lore");
         check(ids.Count==21 && bossCount>720 && bossCount<950 && regularCount>regularDrops*.08 && regularCount<regularDrops*.18,"schwarz-tables-and-all-21-models");
         Console.WriteLine("SCHWARZ_SAMPLE regular="+regularCount+"/"+regularDrops+" boss="+bossCount+"/2500 models="+ids.Count);
         check(!LootCatalog.ValidFinalCryptKill(1,2,42,2,6) && !LootCatalog.ValidFinalCryptKill(1,3,1,0,4) &&
