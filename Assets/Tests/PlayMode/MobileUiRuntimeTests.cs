@@ -301,6 +301,54 @@ namespace AreArpg.PlayMode.Tests
             }
         }
 
+        [UnityTest, Category("Issue310")]
+        public IEnumerator QuestDescriptionStaysInsideHudAtRequiredResolutions()
+        {
+            const string longDescription = "Kehre ins Dorf zurueck: Mara informieren, Ilyan schuetzen oder Maras Fehlbestand aus eigenem Proviant ersetzen.";
+            FieldInfo messageField = typeof(ArenaRuntime).GetField("_message", Flags);
+            string previousMessage = (string)messageField.GetValue(_runtime);
+            Vector2? previousViewport = ArenaRuntime.HudScreenOverride;
+            messageField.SetValue(_runtime, longDescription);
+            try
+            {
+                foreach (Vector2 size in new[] { new Vector2(1216f, 720f), new Vector2(1920f, 1080f), new Vector2(2400f, 1080f) })
+                {
+                    ArenaRuntime.HudScreenOverride = size;
+                    Refresh();
+                    yield return null;
+                    Canvas.ForceUpdateCanvases();
+
+                    Text message = Child(Hud.transform, "Message").GetComponent<Text>();
+                    Assert.AreEqual(longDescription, message.text, size + ": the real HUD must project the issue text");
+                    TextGenerator generator = message.cachedTextGenerator;
+                    var characters = generator.characters;
+                    int visible = Mathf.Min(generator.characterCountVisible, characters.Count);
+                    Assert.Greater(visible, 0, size + ": the runtime must render visible quest characters");
+                    Assert.AreEqual(longDescription.Length, visible,
+                        size + ": wrapping must preserve the entire quest description rather than truncate it");
+                    float rightmost = 0f;
+                    for (int i = 0; i < visible; i++)
+                        rightmost = Mathf.Max(rightmost, characters[i].cursorPos.x + characters[i].charWidth);
+                    Assert.That(rightmost, Is.LessThanOrEqualTo(message.rectTransform.rect.width + 0.5f),
+                        size + ": no visible quest character may extend outside its real HUD text field");
+                    Assert.AreEqual(HorizontalWrapMode.Wrap, message.horizontalOverflow,
+                        size + ": the HUD message must wrap instead of drawing across the screen");
+
+                    RectTransform tracker = (RectTransform)Child(Hud.transform, "QuestTracker");
+                    Vector2 origin = message.rectTransform.anchoredPosition;
+                    Assert.That(origin.x, Is.GreaterThanOrEqualTo(0f));
+                    Assert.That(origin.x + message.rectTransform.rect.width, Is.LessThanOrEqualTo(tracker.rect.width + 0.5f));
+                    Assert.That(-origin.y + message.rectTransform.rect.height, Is.LessThanOrEqualTo(tracker.rect.height + 0.5f));
+                }
+            }
+            finally
+            {
+                messageField.SetValue(_runtime, previousMessage);
+                ArenaRuntime.HudScreenOverride = previousViewport;
+                Refresh();
+            }
+        }
+
         /// <summary>Render HUD and menu (switched to camera space) at an exact device size into the evidence folder.</summary>
         private IEnumerator CaptureUi(string name, int width, int height)
         {

@@ -1,0 +1,110 @@
+name: Issue 310 UI text layout (licensed Unity)
+
+on:
+  push:
+    branches:
+      - fix/play103-stream-bugs
+    paths:
+      - '.github/workflows/issue-310-ui-text.yml'
+      - 'Assets/Scripts/Runtime/HudPresentation.cs'
+      - 'Assets/Scripts/Runtime/HungerJourneyPresentation.cs'
+      - 'Assets/Scripts/Runtime/WorldInteractionPresentation.cs'
+      - 'Assets/Tests/EditMode/Issue310UiTextLayoutTests.cs'
+      - 'Assets/Tests/PlayMode/MobileUiRuntimeTests.cs'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: issue-310-unity-ui-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  unity-ui-tests:
+    name: Issue 310 EditMode and PlayMode
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Check out source without a persisted token
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+
+      - name: Require the issue branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "$GITHUB_REF" != "refs/heads/fix/play103-stream-bugs" ]; then
+            echo "This workflow is restricted to fix/play103-stream-bugs." >&2
+            exit 1
+          fi
+
+      - name: Fail closed if the Unity license secret is missing
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "$UNITY_LICENSE" ]; then
+            echo 'Unity UI tests unavailable: configure the UNITY_LICENSE secret.' >&2
+            exit 1
+          fi
+
+      - name: Run Issue 310 EditMode tests
+        id: editmode
+        uses: game-ci/unity-test-runner@bc6f9fd0366fedf9f18b938c5e7a8e9d9714269a
+        continue-on-error: true
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        with:
+          unityVersion: '6000.6.8f1'
+          testMode: editmode
+          customParameters: '-testCategory Issue310'
+          artifactsPath: artifacts/issue310-editmode
+
+      - name: Run Issue 310 PlayMode tests
+        id: playmode
+        uses: game-ci/unity-test-runner@bc6f9fd0366fedf9f18b938c5e7a8e9d9714269a
+        continue-on-error: true
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        with:
+          unityVersion: '6000.6.8f1'
+          testMode: playmode
+          customParameters: '-testCategory Issue310'
+          artifactsPath: artifacts/issue310-playmode
+
+      - name: Record source and runner identity
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/issue310-metadata
+          printf '%s\n' "$GITHUB_SHA" > artifacts/issue310-metadata/source-sha.txt
+          printf '%s\n' '6000.6.8f1' > artifacts/issue310-metadata/unity-version.txt
+          printf '%s\n' "$GITHUB_RUN_ID" > artifacts/issue310-metadata/run-id.txt
+          printf '%s\n' "editmode=${{ steps.editmode.outcome }}" > artifacts/issue310-metadata/test-outcomes.txt
+          printf '%s\n' "playmode=${{ steps.playmode.outcome }}" >> artifacts/issue310-metadata/test-outcomes.txt
+
+      - name: Upload Unity test evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: issue310-unity-${{ github.run_id }}
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Require both test modes to pass
+        if: always()
+        env:
+          EDITMODE_OUTCOME: ${{ steps.editmode.outcome }}
+          PLAYMODE_OUTCOME: ${{ steps.playmode.outcome }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "$EDITMODE_OUTCOME" != "success" ] || [ "$PLAYMODE_OUTCOME" != "success" ]; then
+            echo "Issue 310 Unity tests did not pass: EditMode=$EDITMODE_OUTCOME PlayMode=$PLAYMODE_OUTCOME" >&2
+            exit 1
+          fi
