@@ -15,8 +15,9 @@ namespace AreArpg.PlayMode.Tests
     /// </summary>
     public sealed partial class EntryJourneyRuntimeTests
     {
-        private int CountNamed(string name) =>
-            _scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<Transform>(true)).Count(t => t.name == name);
+        // Only shown objects count: a hidden pillar or niche is a regression of what the player sees.
+        private int CountShown(Transform under, string name) =>
+            under.GetComponentsInChildren<Transform>(false).Count(t => t.name == name && t.gameObject.activeInHierarchy);
 
         [UnityTest, Timeout(600000), Category("PrivateArt")]
         public IEnumerator TheCryptAndCourtShowTheirGalleriesTheGreatTotenhainAndTheChildrensChapel()
@@ -36,12 +37,15 @@ namespace AreArpg.PlayMode.Tests
             var totenhain = Find("Westlicher Totenhain");
             Assert.IsNotNull(totenhain, "The court holds the western Totenhain");
             Assert.IsTrue(totenhain.activeInHierarchy, "The Totenhain is shown");
-            Assert.GreaterOrEqual(CountNamed("Wachtpfeiler"), 6, "The great cemetery keeps its watch pillars");
-            Assert.GreaterOrEqual(CountNamed("Votivnische"), 6, "The great cemetery keeps its votive niches");
-            Assert.IsNotNull(Find("Kinderkapelle_Tuerblatt_West") ?? Find("Kinderkapelle_Tuerblatt_Ost") ??
-                _scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<Transform>(true))
-                    .FirstOrDefault(t => t.name.StartsWith("Kinderkapelle"))?.gameObject,
-                "The children's chapel of Serach's errand stands in the court");
+            var court = totenhain.transform.root;
+            Assert.GreaterOrEqual(CountShown(court, "Wachtpfeiler"), 6, "The great cemetery shows its watch pillars");
+            Assert.GreaterOrEqual(CountShown(court, "Votivnische"), 6, "The great cemetery shows its votive niches");
+            // BuildChildChapel: drawn walls and both door leaves (Kinderkapelle_Tuerblatt_Links/Rechts), not just a hinge holder.
+            var chapel = _scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<Renderer>(false))
+                .Where(r => r.enabled && r.gameObject.activeInHierarchy && r.name.StartsWith("Kinderkapelle")).Select(r => r.name).ToArray();
+            Assert.Contains("Kinderkapelle_Tuerblatt_Links", chapel, "The chapel's left door leaf is drawn");
+            Assert.Contains("Kinderkapelle_Tuerblatt_Rechts", chapel, "The chapel's right door leaf is drawn");
+            Assert.GreaterOrEqual(chapel.Length, 5, "The children's chapel of Serach's errand stands with its walls: " + string.Join(", ", chapel));
         }
     }
 }

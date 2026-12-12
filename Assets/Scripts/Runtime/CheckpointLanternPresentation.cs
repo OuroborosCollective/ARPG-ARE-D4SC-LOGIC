@@ -21,7 +21,8 @@ namespace AreArpg.UnityClient
         private void PlaceCheckpointLantern()
         {
             _checkpointLantern = null; _checkpointLanternLight = null;
-            if (_game == null || _game.ChapterId == 2 || _game.InsidePlace != VillagePlace.None) return;
+            // The plain arena (chapter 2) has no rest point; the Nordwechsel rift shares chapter 2 but is checkpoint area 16.
+            if (_game == null || (_game.ChapterId == 2 && !_game.InNordwechselRift) || _game.InsidePlace != VillagePlace.None) return;
             if (!_game.TryGetCheckpointLanternAnchor(out long ax, out long az)) return;
             long x = ax, z = az;
             foreach (var (dx, dz) in new[] { (CheckpointLanternOffsetMm, 0L), (-CheckpointLanternOffsetMm, 0L), (0L, CheckpointLanternOffsetMm), (0L, -CheckpointLanternOffsetMm) })

@@ -20,7 +20,8 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest, Timeout(600000), Category("PrivateArt")]
         public IEnumerator SerachStandsVisiblyInTheBellCourtInHisOwnModel()
         {
-            if (Resources.Load<GameObject>("ARE/Visuals/Serach_Pilgerkutte") == null) Assert.Ignore("Requires Serach's own model (Resources/ARE/Visuals/Serach_Pilgerkutte)");
+            if (Resources.Load<GameObject>("ARE/Visuals/Serach_Dochtpilger") == null && Resources.Load<GameObject>("ARE/Visuals/Serach_Pilgerkutte") == null)
+                Assert.Ignore("Requires Serach's own model (Resources/ARE/Visuals/Serach_Dochtpilger or Serach_Pilgerkutte)");
             yield return SceneManager.LoadSceneAsync("AshenEntry", LoadSceneMode.Additive);
             var scene = SceneManager.GetSceneByPath("Assets/Scenes/AshenEntry.unity");
             Assert.IsTrue(scene.IsValid() && scene.isLoaded && SceneManager.SetActiveScene(scene));
