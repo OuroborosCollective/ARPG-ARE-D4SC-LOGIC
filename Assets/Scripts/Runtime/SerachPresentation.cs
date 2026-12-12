@@ -67,7 +67,10 @@ namespace AreArpg.UnityClient
             _serachFigure.position = new Vector3(x, old != null ? old.position.y : GroundHeight(x, z), z);
             _serachFigure.rotation = old != null ? old.rotation : Quaternion.Euler(0f, 180f, 0f);
 
-            if (PassiveArtVisuals.TryBind(_serachFigure, "Serach_Pilgerkutte")) TintSerachLantern();
+            // The owner's revised model (Serach, der Dochtpilger, 2026-12-12) first; the first Pilgerkutte and the primitive
+            // figure only where it is not provisioned.
+            if (PassiveArtVisuals.TryBind(_serachFigure, "Serach_Dochtpilger") || PassiveArtVisuals.TryBind(_serachFigure, "Serach_Pilgerkutte"))
+                TintSerachLantern();
             else BuildSerachFallback();
             if (old != null) old.gameObject.SetActive(false);
             _serachFigure.gameObject.SetActive(_game.Progression.SerachPerson.CanSpeak);

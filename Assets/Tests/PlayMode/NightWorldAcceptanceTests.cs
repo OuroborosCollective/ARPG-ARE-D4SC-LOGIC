@@ -231,7 +231,8 @@ namespace AreArpg.PlayMode.Tests
             string[] tokens = RendererHierarchyPath(renderer.transform).ToLowerInvariant()
                 .Split(new[] { '/', '_', '-', ' ', '.' }, System.StringSplitOptions.RemoveEmptyEntries);
             foreach (string token in tokens)
-                if (token == "ground" || token == "floor" || token == "terrain" || token == "marker" || token == "waypoint" ||
+                // The private court art names its walking surface in German (Art_EntryCourtWorld/Boden/Hofboden_84x92).
+                if (token == "ground" || token == "floor" || token == "boden" || token == "terrain" || token == "marker" || token == "waypoint" ||
                     token == "pathmarker" || token == "routepoint" || token == "npc" || token == "enemy" || token == "monster" ||
                     token == "companion" || token == "villager" || token == "resident" || token == "aschbeter" ||
                     token.StartsWith("serach", System.StringComparison.Ordinal)) return true;

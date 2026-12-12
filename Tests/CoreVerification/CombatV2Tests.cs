@@ -192,7 +192,8 @@ public static class CombatV2Tests
         check(world.ActivateSkill(0).Activated && chain.Accept(world, 0, false) == 0 && world.CurrentActionTiming.Recovery == 2,
             "haste-maximum-primary-keeps-two-recovery-ticks");
         for (int tick = 0; tick < 3; tick++) world.Step();
-        check(world.ActionPhase == CombatPhase.Active && !chain.Buffer(world, 0), "haste-buffer-still-rejects-impact-tick");
+        check(world.ActionPhase == CombatPhase.Active && chain.Buffer(world, 0) && chain.TakeReady(world) == -1,
+            "haste-impact-tap-buffers-without-starting-early");
         world.Step();
         check(world.ActionPhase == CombatPhase.Recovery && chain.Buffer(world, 0) && chain.Buffer(world, 0) && chain.TakeReady(world) == -1,
             "haste-short-recovery-remains-observable-and-buffers-once");
@@ -365,7 +366,7 @@ public static class CombatV2Tests
             check(chain.Accept(w, 0, false) == swing % 4, "standing-chain-stage-" + swing);
             int duration = w.CurrentActionTiming.Total;
             while (w.ActionTick < duration - 3) w.Step();
-            check(!chain.Buffer(w, 0), "standing-chain-too-early-" + swing);
+            check(chain.Buffer(w, 0) && chain.TakeReady(w) == -1, "standing-chain-impact-tap-not-early-hit-" + swing);
             w.Step();
             check(chain.Buffer(w, 0) && chain.Buffer(w, 0), "standing-chain-window-" + swing);
             w.Step(); check(chain.TakeReady(w) < 0, "standing-chain-no-early-hit-" + swing);
@@ -457,10 +458,10 @@ public static class CombatV2Tests
                     "imported-chain-four-stroke-index-" + name + "-" + stroke);
                 check(world.ComputeWorldHash() == hash,
                     "imported-chain-index-is-not-authority-" + name + "-" + stroke);
-                int windowTick = Math.Max(timing.Startup + timing.Active + 1,
-                    timing.Total - AreArpg.UnityClient.StandingMeleeChain.FollowUpWindow);
+                int windowTick = timing.Startup + timing.Active + 1;
                 while (world.ActionTick < windowTick - 1) world.Step();
-                check(!chain.Buffer(world, 0), "imported-chain-no-early-buffer-" + name + "-" + stroke);
+                check(chain.Buffer(world, 0) && chain.TakeReady(world) == -1,
+                    "imported-chain-impact-tap-without-early-action-" + name + "-" + stroke);
                 world.Step();
                 hash = world.ComputeWorldHash();
                 check(chain.Buffer(world, 0) && chain.Buffer(world, 0),

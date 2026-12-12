@@ -93,6 +93,7 @@ internal static class Program
             LearningEvidenceTests.Run(Require);
             ShadowEvaluationTests.Run(Require);
             OfflineNeuralTests.Run(Require);
+            ChainInputTests.Run(Require);
             CombatV2Tests.Run(Require);
             HealingCourseTests.Run(Require);
             LivingChronicleTests.Run(Require);
