@@ -1588,8 +1588,8 @@ namespace AreArpg.UnityClient
                     _message = spent ? "Meisterschaft verteilt: " + MasteryName(path) : "Keine Meisterschaftspunkte frei.";
                     if (spent) SaveCharacter();
                 }
-                bool moving = _moveWorldX != 0 || _moveWorldZ != 0;
-                _meleeChain.Observe(_game, moving || _pendingDodge || _pendingHeal || _pendingFlask);
+                // Steering keeps the combo (owner 2026-12-12, #324); a dodge, heal or flask ends it.
+                _meleeChain.Observe(_game, _pendingDodge || _pendingHeal || _pendingFlask);
                 int followUp = _meleeChain.TakeReady(_game);
                 while (followUp >= 0 || _pendingSkills.Count > 0)
                 {

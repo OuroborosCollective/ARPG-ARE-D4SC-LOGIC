@@ -65,7 +65,7 @@ namespace AreArpg.UnityClient
                 }
             }
             // One visible action per executed ability, even when two abilities resolve in the same tick.
-            int stage = _meleeChain.Accept(_game, slot, _moveWorldX != 0 || _moveWorldZ != 0);
+            int stage = _meleeChain.Accept(_game, slot);
             if (stage >= 0 && _chainGrip != null) _chainGrip.BeginChain(_game, stage);
             if (stage >= 0)
                 foreach (var rig in _heroMeleeAnimations)
