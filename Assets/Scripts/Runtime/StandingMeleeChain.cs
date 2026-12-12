@@ -7,7 +7,8 @@ namespace AreArpg.UnityClient
     // Transient player input, like the touch queue. Only ActivateSkill can spend resources or start a strike.
     internal sealed class StandingMeleeChain
     {
-        internal const int FollowUpWindow = 2, HoldTicks = 3;
+        // Five 100-ms ticks keep a deliberate follow-up connected after the strike ends.
+        internal const int HoldTicks = 5;
         private ArenaSimulation _world;
         private WeaponItem _weapon, _shield;
         private ulong _sequence, _expires;
@@ -61,8 +62,9 @@ namespace AreArpg.UnityClient
 
         internal bool Buffer(ArenaSimulation w, int slot)
         {
-            if (slot != _slot || _stage < 0 || w.ActionPhase != CombatPhase.Recovery ||
-                w.ActionTick < w.CurrentActionTiming.Total - FollowUpWindow) return false;
+            // Coalesce taps throughout impact and recovery; Core still admits the next strike.
+            if (slot != _slot || _stage < 0 ||
+                (w.ActionPhase != CombatPhase.Active && w.ActionPhase != CombatPhase.Recovery)) return false;
             _buffer = slot;
             return true;
         }

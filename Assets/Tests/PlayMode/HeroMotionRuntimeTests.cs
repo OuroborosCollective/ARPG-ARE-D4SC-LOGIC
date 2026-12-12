@@ -117,5 +117,143 @@ namespace AreArpg.PlayMode.Tests
             }
             finally { ScriptMove(0, 0); _runtime.enabled = false; }
         }
+
+        private HeroBones RequireIssue299Hero(out HcapHeroProjection projection, out string bank)
+        {
+            if (Resources.Load<GameObject>("ARE/Visuals/EntryHero") == null || Resources.Load<TextAsset>("ARE/Hcap/index") == null)
+            {
+                if (string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("HCAP_REQUIRE_BANK")))
+                    Assert.Ignore("Requires private EntryHero and the original HCAP bank");
+                Assert.Fail("The required private EntryHero/HCAP fixture is missing");
+            }
+            var hero = HeroSkeleton(); projection = hero.Rig.GetComponent<HcapHeroProjection>();
+            Assert.NotNull(projection, "The runtime binds HCAP to the real EntryHero");
+            var weapon = Game.Progression.Equipment.Weapon?.Definition;
+            Assert.IsTrue(weapon == null || (weapon.Family == WeaponFamily.Sword && !weapon.TwoHanded) || weapon.Family == WeaponFamily.Dagger,
+                "Use the starter sword, or the fixture's actual dagger bank");
+            Assert.IsNull(Game.Progression.Equipment.Shield); Assert.IsTrue(Game.CombatV2);
+            bank = weapon?.Family == WeaponFamily.Dagger ? "dagger" : "straight_sword";
+            for (int stage = 1; stage <= 3; stage++)
+                Assert.NotNull(Resources.Load<AnimationClip>("ARE/Hcap/" + bank + "__attack_0" + stage), "Original attack clip " + stage);
+            return hero;
+        }
+
+        private int Issue299ChainValue(string field)
+        {
+            var chain = typeof(ArenaRuntime).GetField("_meleeChain", Flags).GetValue(_runtime);
+            return (int)chain.GetType().GetField(field, Flags).GetValue(chain);
+        }
+
+        private IEnumerator Issue299Tick(HeroBones hero, string phase)
+        {
+            ulong before = Game.CurrentTick;
+            TickOnce(); // Real Update consumes _pendingSkills, calls Core.Step and projects the accepted action.
+            yield return null; // Let the native animator/HCAP LateUpdate sample before reading the skeleton.
+            Assert.AreEqual(before + 1, Game.CurrentTick, "Exactly one Core tick; no skipped rhythm or paused runtime");
+            hero.Ground(phase);
+        }
+
+        private IEnumerator Issue299Rest(HeroBones hero)
+        {
+            for (int tick = 0; tick < 16; tick++) yield return Issue299Tick(hero, "idle");
+            Assert.AreEqual(CombatActionKind.None, Game.ActionKind);
+            Assert.AreEqual(0, Game.Cooldowns[0]);
+            Assert.AreEqual(-1, Issue299ChainValue("_stage"), "Standing chain expires through real Core ticks");
+        }
+
+        [UnityTest, Timeout(600000), Category("PrivateArt")]
+        public IEnumerator ThreeStandingTapsAtSixAndNineCoreTicksPlayThreeAcceptedHcapStages()
+        {
+            var hero = RequireIssue299Hero(out var projection, out string bank);
+            float clock = Time.captureDeltaTime; _runtime.enabled = false;
+            Time.captureDeltaTime = 1f / 30; // TickOnce's accumulator plus this frame clock cannot catch up twice.
+            var queue = (Queue<int>)typeof(ArenaRuntime).GetField("_pendingSkills", Flags).GetValue(_runtime);
+            try
+            {
+                ArrangeCryptKill(); ScriptMove(0, 0);
+                foreach (int interval in new[] { 6, 9 })
+                {
+                    yield return Issue299Rest(hero);
+                    ulong start = Game.CurrentTick, sequence = Game.ActionSequence, last = sequence;
+                    var stages = new List<int>(); var hcapStages = new List<int>(); var clips = new HashSet<string>();
+                    int taps = 0;
+                    while (Game.CurrentTick - start < (ulong)(2 * interval + 16))
+                    {
+                        if (taps < 3 && Game.CurrentTick - start == (ulong)(taps * interval)) { queue.Enqueue(0); taps++; }
+                        yield return Issue299Tick(hero, "combo");
+                        if (Game.ActionKind != CombatActionKind.Strike) continue; // Idle is never a combo stage.
+                        int hcapStage = (int)typeof(HcapHeroProjection).GetField("stage", Flags).GetValue(projection);
+                        if (Game.ActionSequence != last)
+                        {
+                            last = Game.ActionSequence; stages.Add(Issue299ChainValue("_stage")); hcapStages.Add(hcapStage);
+                            Assert.AreEqual(sequence + (ulong)stages.Count, last, "Each tap accepts one consecutive Core action");
+                            Debug.Log("ISSUE299 interval=" + interval + " tick=" + Game.CurrentTick + " accepted=" + last +
+                                " chainStage=" + stages[stages.Count - 1] + " hcapStage=" + hcapStage + " clip=" + projection.SampledClip);
+                        }
+                        if (projection.SampledClip != null)
+                        {
+                            Assert.AreEqual(bank + "__attack_0" + stages.Count, projection.SampledClip, "Clip belongs to this accepted strike");
+                            clips.Add(projection.SampledClip);
+                        }
+                    }
+                    Assert.AreEqual(3, taps); Assert.IsEmpty(queue, "All three requests passed through the runtime queue");
+                    CollectionAssert.AreEqual(new[] { 0, 1, 2 }, stages, "Three accepted standing stages, interval=" + interval);
+                    CollectionAssert.AreEqual(new[] { 0, 1, 2 }, hcapStages, "HCAP receives the same accepted stages");
+                    CollectionAssert.AreEquivalent(new[] { bank + "__attack_01", bank + "__attack_02", bank + "__attack_03" }, clips);
+                    Assert.AreEqual(sequence + 3, Game.ActionSequence, "No fourth action without a fourth tap");
+                }
+                Assert.Less(hero.LowestFootBelowGround, .12f, hero.Worst);
+                Assert.Greater(hero.LowestHipsAboveGround, .35f, hero.WorstHips);
+            }
+            finally { ScriptMove(0, 0); _runtime.enabled = false; Time.captureDeltaTime = clock; }
+        }
+
+        [UnityTest, Timeout(600000), Category("PrivateArt")]
+        public IEnumerator ForwardSteeringKeepsTheAcceptedStrikeButClearsItsStandingFollowUp()
+        {
+            var hero = RequireIssue299Hero(out var projection, out string bank);
+            float clock = Time.captureDeltaTime; _runtime.enabled = false; Time.captureDeltaTime = 1f / 30;
+            var queue = (Queue<int>)typeof(ArenaRuntime).GetField("_pendingSkills", Flags).GetValue(_runtime);
+            try
+            {
+                ArrangeCryptKill(); yield return Issue299Rest(hero);
+                ulong accepted = Game.ActionSequence + 1; long windup = 0, recovery = 0; bool sampled = false;
+                ScriptMove(0, 10000); queue.Enqueue(0);
+                for (int tick = 0; tick < 12; tick++)
+                {
+                    long z = Game.PlayerZmm;
+                    yield return Issue299Tick(hero, "forward strike");
+                    Assert.AreEqual(accepted, Game.ActionSequence, "Steering must not cancel or replace the accepted strike");
+                    if (Game.ActionKind == CombatActionKind.None) break;
+                    Assert.AreEqual(CombatActionKind.Strike, Game.ActionKind);
+                    if (Game.ActionPhase == CombatPhase.Windup) windup += Game.PlayerZmm - z;
+                    if (Game.ActionPhase == CombatPhase.Recovery) recovery += Game.PlayerZmm - z;
+                    sampled |= projection.SampledClip == bank + "__attack_01";
+                }
+                Assert.Greater(windup, 0, "Core position advances during the strike's Windup");
+                Assert.Greater(recovery, 0, "Core position advances during the strike's Recovery");
+                Assert.IsTrue(sampled, "The moving strike is actually sampled from attack_01");
+                Assert.AreEqual(CombatActionKind.None, Game.ActionKind, "The strike finishes within the tick bound");
+                Debug.Log("ISSUE299 forward accepted=" + accepted + " windupMm=" + windup + " recoveryMm=" + recovery);
+                ScriptMove(0, 0); yield return Issue299Rest(hero);
+                accepted = Game.ActionSequence + 1; queue.Enqueue(0);
+                for (int tick = 0; tick < 12 && Game.ActionPhase != CombatPhase.Active; tick++)
+                    yield return Issue299Tick(hero, "combo");
+                Assert.AreEqual(accepted, Game.ActionSequence); Assert.AreEqual(CombatPhase.Active, Game.ActionPhase);
+                queue.Enqueue(0); yield return Issue299Tick(hero, "combo");
+                Assert.AreEqual(0, Issue299ChainValue("_buffer"), "A real same-slot tap is buffered from Active into Recovery");
+                Assert.AreEqual(CombatPhase.Recovery, Game.ActionPhase); Assert.AreEqual(CombatActionKind.Strike, Game.ActionKind);
+                long beforeMove = Game.PlayerZmm; ScriptMove(0, 10000);
+                yield return Issue299Tick(hero, "forward strike");
+                Assert.Greater(Game.PlayerZmm, beforeMove, "Core steers the already accepted strike in Recovery");
+                Assert.AreEqual(accepted, Game.ActionSequence, "Movement preserves the current strike's acceptance");
+                Assert.AreEqual(-1, Issue299ChainValue("_buffer"), "Movement clears the standing follow-up");
+                ScriptMove(0, 0); yield return Issue299Rest(hero);
+                Assert.AreEqual(accepted, Game.ActionSequence, "The cleared buffer cannot create a ghost strike");
+                Assert.IsEmpty(queue); Assert.Less(hero.LowestFootBelowGround, .12f, hero.Worst);
+                Assert.Greater(hero.LowestHipsAboveGround, .35f, hero.WorstHips);
+            }
+            finally { ScriptMove(0, 0); _runtime.enabled = false; Time.captureDeltaTime = clock; }
+        }
     }
 }
