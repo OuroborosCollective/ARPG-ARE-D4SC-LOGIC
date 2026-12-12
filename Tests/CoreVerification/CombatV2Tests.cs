@@ -189,7 +189,7 @@ public static class CombatV2Tests
         var world = MaximumHasteWorld(out _);
         var chain = new AreArpg.UnityClient.StandingMeleeChain();
         chain.Observe(world, false);
-        check(world.ActivateSkill(0).Activated && chain.Accept(world, 0, false) == 0 && world.CurrentActionTiming.Recovery == 2,
+        check(world.ActivateSkill(0).Activated && chain.Accept(world, 0) == 0 && world.CurrentActionTiming.Recovery == 2,
             "haste-maximum-primary-keeps-two-recovery-ticks");
         for (int tick = 0; tick < 3; tick++) world.Step();
         check(world.ActionPhase == CombatPhase.Active && chain.Buffer(world, 0) && chain.TakeReady(world) == -1,
@@ -198,7 +198,7 @@ public static class CombatV2Tests
         check(world.ActionPhase == CombatPhase.Recovery && chain.Buffer(world, 0) && chain.Buffer(world, 0) && chain.TakeReady(world) == -1,
             "haste-short-recovery-remains-observable-and-buffers-once");
         world.Step();
-        check(chain.TakeReady(world) == 0 && chain.TakeReady(world) == -1 && world.ActivateSkill(0).Activated && chain.Accept(world, 0, false) == 1,
+        check(chain.TakeReady(world) == 0 && chain.TakeReady(world) == -1 && world.ActivateSkill(0).Activated && chain.Accept(world, 0) == 1,
             "haste-buffered-primary-starts-only-after-real-action-end");
 
         var dodge = MaximumHasteWorld(out _);
@@ -363,7 +363,7 @@ public static class CombatV2Tests
         {
             chain.Observe(w, false);
             check(w.ActivateSkill(0).Activated, "standing-chain-real-attack-" + swing);
-            check(chain.Accept(w, 0, false) == swing % 4, "standing-chain-stage-" + swing);
+            check(chain.Accept(w, 0) == swing % 4, "standing-chain-stage-" + swing);
             int duration = w.CurrentActionTiming.Total;
             while (w.ActionTick < duration - 3) w.Step();
             check(chain.Buffer(w, 0) && chain.TakeReady(w) == -1, "standing-chain-impact-tap-not-early-hit-" + swing);
@@ -373,12 +373,12 @@ public static class CombatV2Tests
             w.Step(); check(chain.TakeReady(w) == 0 && chain.TakeReady(w) < 0, "standing-chain-only-one-" + swing);
         }
         chain.Observe(w, true);
-        check(w.ActivateSkill(0).Activated && chain.Accept(w, 0, false) == 0, "standing-chain-move-resets");
+        check(w.ActivateSkill(0).Activated && chain.Accept(w, 0) == 0, "standing-chain-interrupt-resets");
         while (w.ActionTick < w.CurrentActionTiming.Total - 1) w.Step();
         check(chain.Buffer(w, 0), "standing-chain-last-tick");
         chain.Observe(w, true);
         w.Step();
-        check(chain.TakeReady(w) < 0, "standing-chain-move-clears-buffer");
+        check(chain.TakeReady(w) < 0, "standing-chain-interrupt-clears-buffer");
 
         var equipped = V2World(891, out var equippedProgression);
         var gear = equippedProgression.Equipment;
@@ -392,7 +392,7 @@ public static class CombatV2Tests
         check(AreArpg.UnityClient.StandingMeleeChain.Form(gear) == AreArpg.UnityClient.MeleeForm.Sword,
             "standing-chain-single-hand-lotklinge");
         chain.Observe(equipped, false);
-        check(equipped.ActivateSkill(0).Activated && chain.Accept(equipped, 0, false) == 0,
+        check(equipped.ActivateSkill(0).Activated && chain.Accept(equipped, 0) == 0,
             "standing-chain-new-world-start");
         while (equipped.ActionTick < equipped.CurrentActionTiming.Total - 1) equipped.Step();
         check(!chain.Buffer(equipped, 1) && chain.Buffer(equipped, 0), "standing-chain-matching-button");
@@ -418,7 +418,7 @@ public static class CombatV2Tests
         {
             chain.Observe(world, false);
             check(world.ActivateSkill(0).Activated, "greatsword-chain-authorized-" + stroke);
-            check(chain.Accept(world, 0, false) == stroke % 4, "greatsword-chain-stage-" + stroke);
+            check(chain.Accept(world, 0) == stroke % 4, "greatsword-chain-stage-" + stroke);
             int duration = world.CurrentActionTiming.Total;
             for (int tick = 0; tick < duration - 1; tick++) world.Step();
             check(chain.Buffer(world, 0), "greatsword-chain-buffer-" + stroke);
@@ -454,7 +454,7 @@ public static class CombatV2Tests
                 check(world.Stamina == staminaBefore - timing.Stamina,
                     "imported-chain-core-charges-once-" + name + "-" + stroke);
                 ulong hash = world.ComputeWorldHash();
-                check(chain.Accept(world, 0, false) == stroke % 4,
+                check(chain.Accept(world, 0) == stroke % 4,
                     "imported-chain-four-stroke-index-" + name + "-" + stroke);
                 check(world.ComputeWorldHash() == hash,
                     "imported-chain-index-is-not-authority-" + name + "-" + stroke);
@@ -475,13 +475,13 @@ public static class CombatV2Tests
             // These families already use their fourth imported clip for the heavy attack.
             // Adding primary chains must leave that independent fallback intact.
             while (world.Stamina < CombatV2Rules.Heavy(progression.Equipment.Weapon.Definition).Stamina) world.Step();
-            check(world.ActivateSkill(1).Activated && chain.Accept(world, 1, false) == -1,
+            check(world.ActivateSkill(1).Activated && chain.Accept(world, 1) == -1,
                 "imported-chain-preserves-heavy-fallback-" + name);
             while (world.ActionKind != CombatActionKind.None) world.Step();
             while (world.Stamina < world.MaxStamina) world.Step();
 
             chain.Observe(world, false);
-            check(world.ActivateSkill(0).Activated && chain.Accept(world, 0, false) == 0,
+            check(world.ActivateSkill(0).Activated && chain.Accept(world, 0) == 0,
                 "imported-chain-new-primary-after-heavy-" + name);
             while (world.ActionTick < world.CurrentActionTiming.Total - 1) world.Step();
             check(chain.Buffer(world, 0), "imported-chain-interrupt-fixture-" + name);
@@ -494,7 +494,7 @@ public static class CombatV2Tests
                 var shield = Give(progression, WeaponFamily.Shield);
                 check(world.TryEquipWeapon(shield.KillOrdinal), "imported-chain-shield-equipped-" + name);
                 chain.Observe(world, false);
-                check(world.ActivateSkill(0).Activated && chain.Accept(world, 0, false) == -1,
+                check(world.ActivateSkill(0).Activated && chain.Accept(world, 0) == -1,
                     "imported-chain-does-not-invent-shield-pose-" + name);
             }
         }

@@ -155,6 +155,10 @@ namespace AreArpg.PlayMode.Tests
 
         private IEnumerator Issue299Rest(HeroBones hero)
         {
+            // Time.captureDeltaTime applies from the next frame. Without this frame the first TickOnce adds the long frame
+            // of the software-rendered editor (capped at 0.25 s) and steps the Core three times. The runtime is disabled,
+            // so this frame steps nothing.
+            yield return null;
             for (int tick = 0; tick < 16; tick++) yield return Issue299Tick(hero, "idle");
             Assert.AreEqual(CombatActionKind.None, Game.ActionKind);
             Assert.AreEqual(0, Game.Cooldowns[0]);
@@ -209,7 +213,7 @@ namespace AreArpg.PlayMode.Tests
         }
 
         [UnityTest, Timeout(600000), Category("PrivateArt")]
-        public IEnumerator ForwardSteeringKeepsTheAcceptedStrikeButClearsItsStandingFollowUp()
+        public IEnumerator ForwardSteeringKeepsTheAcceptedStrikeAndItsBufferedFollowUp()
         {
             var hero = RequireIssue299Hero(out var projection, out string bank);
             float clock = Time.captureDeltaTime; _runtime.enabled = false; Time.captureDeltaTime = 1f / 30;
@@ -247,11 +251,67 @@ namespace AreArpg.PlayMode.Tests
                 yield return Issue299Tick(hero, "forward strike");
                 Assert.Greater(Game.PlayerZmm, beforeMove, "Core steers the already accepted strike in Recovery");
                 Assert.AreEqual(accepted, Game.ActionSequence, "Movement preserves the current strike's acceptance");
-                Assert.AreEqual(-1, Issue299ChainValue("_buffer"), "Movement clears the standing follow-up");
+                // Owner 2026-12-12 (#324): the stick only steers. On a phone the thumb stays on it while the other taps, so
+                // steering keeps the tapped follow-up, which then plays as the chain's second stroke.
+                Assert.AreEqual(0, Issue299ChainValue("_buffer"), "Steering keeps the tapped follow-up");
+                for (int tick = 0; tick < 12 && Game.ActionSequence == accepted; tick++) yield return Issue299Tick(hero, "forward strike");
+                Assert.AreEqual(accepted + 1, Game.ActionSequence, "The kept follow-up becomes the next strike");
+                Assert.AreEqual(1, Issue299ChainValue("_stage"), "It is the chain's second stroke");
                 ScriptMove(0, 0); yield return Issue299Rest(hero);
-                Assert.AreEqual(accepted, Game.ActionSequence, "The cleared buffer cannot create a ghost strike");
+                Assert.AreEqual(accepted + 1, Game.ActionSequence, "One tap, one follow-up: no ghost strike");
                 Assert.IsEmpty(queue); Assert.Less(hero.LowestFootBelowGround, .12f, hero.Worst);
                 Assert.Greater(hero.LowestHipsAboveGround, .35f, hero.WorstHips);
+            }
+            finally { ScriptMove(0, 0); _runtime.enabled = false; Time.captureDeltaTime = clock; }
+        }
+
+        [UnityTest, Timeout(600000), Category("PrivateArt")]
+        public IEnumerator TapsWithTheStickHeldChainTheWeaponsStrokesAndWalkingOffStartsOver()
+        {
+            // Owner 2026-12-12 (#324): on a phone one thumb holds the stick while the other taps strike. The stick only steers:
+            // the taps still run through the weapon's own strokes. Only walking off between two strokes starts the combo over.
+            var hero = RequireIssue299Hero(out var projection, out string bank);
+            float clock = Time.captureDeltaTime; _runtime.enabled = false; Time.captureDeltaTime = 1f / 30;
+            var queue = (Queue<int>)typeof(ArenaRuntime).GetField("_pendingSkills", Flags).GetValue(_runtime);
+            var chain = typeof(ArenaRuntime).GetField("_meleeChain", Flags).GetValue(_runtime);
+            try
+            {
+                ArrangeCryptKill(); yield return Issue299Rest(hero);
+                ulong start = Game.CurrentTick, last = Game.ActionSequence;
+                var stages = new List<int>(); var clips = new HashSet<string>(); int taps = 0;
+                ScriptMove(0, 10000);
+                while (Game.CurrentTick - start < 2 * 6 + 16)
+                {
+                    if (taps < 3 && Game.CurrentTick - start == (ulong)(taps * 6)) { queue.Enqueue(0); taps++; }
+                    yield return Issue299Tick(hero, "steered combo");
+                    if (Game.ActionKind != CombatActionKind.Strike) continue;
+                    if (Game.ActionSequence != last) { last = Game.ActionSequence; stages.Add(Issue299ChainValue("_stage")); }
+                    if (projection.SampledClip != null) clips.Add(projection.SampledClip);
+                }
+                ScriptMove(0, 0);
+                CollectionAssert.AreEqual(new[] { 0, 1, 2 }, stages, "Three taps with the stick held play three strokes");
+                CollectionAssert.AreEquivalent(new[] { bank + "__attack_01", bank + "__attack_02", bank + "__attack_03" }, clips,
+                    "The weapon's own first three strokes are shown: " + string.Join(", ", clips));
+
+                // One standing stroke, then the hero walks off inside the chain's hold window: the next tap starts over.
+                yield return Issue299Rest(hero);
+                ulong single = Game.ActionSequence + 1; queue.Enqueue(0);
+                for (int tick = 0; tick < 20 && (Game.ActionSequence != single || Game.ActionKind != CombatActionKind.None); tick++)
+                    yield return Issue299Tick(hero, "single strike");
+                Assert.AreEqual(single, Game.ActionSequence); Assert.AreEqual(CombatActionKind.None, Game.ActionKind);
+                Assert.AreEqual(0, Issue299ChainValue("_stage"), "The stroke still holds its chain");
+                ulong expires = (ulong)chain.GetType().GetField("_expires", Flags).GetValue(chain);
+                long x = Game.PlayerXmm, z = Game.PlayerZmm; ScriptMove(10000, 0);
+                for (int tick = 0; tick < 3; tick++) yield return Issue299Tick(hero, "walk off");
+                ScriptMove(0, 0);
+                long walked = System.Math.Abs(Game.PlayerXmm - x) + System.Math.Abs(Game.PlayerZmm - z);
+                Assert.Greater(walked, 1100, "The hero really walked off (more than the chain's 1 m)");
+                Assert.LessOrEqual(Game.CurrentTick, expires, "Still inside the hold window, so only the walk can end the chain");
+                Assert.AreEqual(-1, Issue299ChainValue("_stage"), "Walking off between strokes ends the combo");
+                queue.Enqueue(0);
+                for (int tick = 0; tick < 6 && Game.ActionSequence == single; tick++) yield return Issue299Tick(hero, "new combo");
+                Assert.AreEqual(single + 1, Game.ActionSequence); Assert.AreEqual(0, Issue299ChainValue("_stage"), "The next tap starts over");
+                Assert.Less(hero.LowestFootBelowGround, .12f, hero.Worst);
             }
             finally { ScriptMove(0, 0); _runtime.enabled = false; Time.captureDeltaTime = clock; }
         }
