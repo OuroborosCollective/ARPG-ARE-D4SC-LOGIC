@@ -86,9 +86,11 @@ namespace AreArpg.UnityClient
             if (_cameraRig != null) _cameraRig.Shake(.04f, .12f);
         }
 
-        private void PresentDodge()
+        /// <summary>A dodge without a direction is the Core's step back and shows the armor's backstep (#326).</summary>
+        private void PresentDodge(bool backstep)
         {
             if (!_entryProfile || _hero == null) return;
+            foreach (var rig in _heroMeleeAnimations) HcapHeroProjection.Bind(rig)?.AcceptDodge(_game.ActionSequence, backstep);
             EnsureCombatEffects();
             if (_shockwave != null)
             {

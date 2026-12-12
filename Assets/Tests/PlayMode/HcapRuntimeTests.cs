@@ -339,15 +339,120 @@ namespace AreArpg.PlayMode.Tests
             Assert.IsFalse(rig.applyRootMotion,"The Core owns the dodge displacement; the clip must not move the rig.");
             ulong action=Game.ActionSequence;
             int dodgeSamples=0;
+            // Without a direction the Core steps back; with the armor banks (#326) that is the light armor's backstep.
+            string expected=Resources.Load<AnimationClip>("ARE/Hcap/armor_light__backstep")!=null?"armor_light__backstep":"dodge_forward";
             typeof(ArenaRuntime).GetField("_pendingDodge",Flags).SetValue(_runtime,true);
             for(int i=0;i<15;i++)
             {
                 yield return null;
-                if(projection.SampledClip=="dodge_forward") dodgeSamples++;
+                if(projection.SampledClip==expected) dodgeSamples++;
             }
             Assert.Greater(Game.ActionSequence,action,"The dodge was accepted through the real input path.");
-            Assert.Greater(dodgeSamples,2,"dodge_forward was actually sampled");
+            Assert.Greater(dodgeSamples,2,expected+" was actually sampled");
             Debug.Log("HCAP_GAMEPLAY dodgeSamples="+dodgeSamples);
+        }
+
+
+        // Owner 2026-12-12 (#326): every weapon has its own flow, blocking and dodging included.
+        private HcapHeroProjection RequireArmouryClips(string clip, out Animator rig)
+        {
+            rig = null;
+            if (Resources.Load<AnimationClip>("ARE/Hcap/" + clip) == null &&
+                string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("HCAP_REQUIRE_BANK")))
+                Assert.Ignore("Requires the private block and dodge clips of the HCAP library.");
+            foreach (var m in Game.Monsters) { m.Xmm = 25000; m.Zmm = 25000; m.AttackCooldownTicks = 99999; }
+            rig = Find("Wanderer").GetComponentInChildren<Animator>();
+            Assert.NotNull(rig);
+            return rig.GetComponent<HcapHeroProjection>();
+        }
+
+        private IEnumerator CollectGuardClips(HcapHeroProjection projection, List<string> seen)
+        {
+            _runtime.ScriptGuard(true);
+            try
+            {
+                for (int i = 0; i < 60; i++)
+                {
+                    yield return null;
+                    string clip = projection.SampledClip;
+                    if (Game.GuardHeld && clip != null && (seen.Count == 0 || seen[seen.Count - 1] != clip)) seen.Add(clip);
+                }
+            }
+            finally { _runtime.ScriptGuard(false); }
+            for (int i = 0; i < 10; i++) yield return null;
+        }
+
+        [UnityTest, Timeout(180000)]
+        public IEnumerator HcapGuardShowsTheBlockOfTheEquippedGrip()
+        {
+            var projection = RequireArmouryClips("one_handed__block_start", out var rig);
+            Time.captureDeltaTime = 1f / 30;
+            for (int i = 0; i < 4; i++) yield return null;
+            projection = projection ?? rig.GetComponent<HcapHeroProjection>();
+            Assert.NotNull(projection, "Importer and private bank are active on the game's humanoid.");
+
+            var seen = new List<string>();
+            yield return CollectGuardClips(projection, seen);
+            CollectionAssert.AreEqual(new[] { "one_handed__block_start", "one_handed__block_hold" }, seen,
+                "The starter sword raises its one-handed guard and holds it: " + string.Join(", ", seen));
+
+            var claim = typeof(WeaponEquipment).GetMethod("ClaimRegionalRelic", Flags);
+            claim.Invoke(Game.Progression.Equipment, new object[] { Game.Progression, RegionalRelic.M_Wehrsaebel });
+            Assert.IsTrue(Game.TrySetRegionalRelicEquipped(RegionalRelic.M_Wehrsaebel, true));
+            Assert.IsTrue(Game.Progression.Equipment.Weapon.Definition.TwoHanded, "The Wehrsaebel is two-handed");
+            for (int i = 0; i < 4; i++) yield return null;
+            seen.Clear();
+            yield return CollectGuardClips(projection, seen);
+            CollectionAssert.AreEqual(new[] { "two_handed__block_start", "two_handed__block_hold" }, seen,
+                "A two-handed weapon guards with its own block: " + string.Join(", ", seen));
+        }
+
+        private IEnumerator DodgeAndCollect(HcapHeroProjection projection, long x, long z, HashSet<string> seen)
+        {
+            ScriptMove(x, z);
+            try
+            {
+                yield return null;
+                ulong action = Game.ActionSequence;
+                typeof(ArenaRuntime).GetField("_pendingDodge", Flags).SetValue(_runtime, true);
+                for (int i = 0; i < 15; i++)
+                {
+                    yield return null;
+                    if (Game.ActionKind == CombatActionKind.Dodge && projection.SampledClip != null) seen.Add(projection.SampledClip);
+                }
+                Assert.Greater(Game.ActionSequence, action, "The dodge was accepted through the real input path.");
+            }
+            finally { ScriptMove(0, 0); }
+            for (int i = 0; i < 10; i++) yield return null;
+        }
+
+        [UnityTest, Timeout(180000)]
+        public IEnumerator HcapDodgeFollowsTheArmorLoadAndItsDirection()
+        {
+            var projection = RequireArmouryClips("armor_light__backstep", out var rig);
+            Time.captureDeltaTime = 1f / 10;
+            for (int i = 0; i < 5; i++) yield return null;
+            projection = projection ?? rig.GetComponent<HcapHeroProjection>();
+            Assert.NotNull(projection);
+            Assert.Less(Game.Progression.Armor.ProtectionBp, 1200, "The new hero wears light armor at most");
+
+            var seen = new HashSet<string>();
+            yield return DodgeAndCollect(projection, 0, 0, seen);
+            CollectionAssert.AreEquivalent(new[] { "armor_light__backstep" }, seen, "No direction: the light backstep");
+            seen.Clear();
+            yield return DodgeAndCollect(projection, 0, 10000, seen);
+            CollectionAssert.AreEquivalent(new[] { "armor_light__dodge_forward" }, seen, "With a direction: the light roll");
+
+            for (int i = 0; i < ArmorCatalog.Count; i++)
+            {
+                var piece = ArmorCatalog.Get(i);
+                if (piece.Material != ArmorMaterial.Plate) continue;
+                Game.Progression.Armor.Grant(piece); Assert.IsTrue(Game.Progression.Armor.Wear(piece));
+            }
+            Assert.GreaterOrEqual(Game.Progression.Armor.ProtectionBp, 3600, "Full plate is the overloaded load");
+            seen.Clear();
+            yield return DodgeAndCollect(projection, 0, 10000, seen);
+            CollectionAssert.AreEquivalent(new[] { "armor_overloaded__dodge_forward" }, seen, "Full plate rolls its own way");
         }
     }
 }

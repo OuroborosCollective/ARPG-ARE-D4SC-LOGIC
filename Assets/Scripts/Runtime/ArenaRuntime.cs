@@ -1300,7 +1300,7 @@ namespace AreArpg.UnityClient
             _moveWorldX = x; _moveWorldZ = z;
             if (_game.CombatV2)
             {
-                _game.SetGuard(_guardFinger >= 0 || _guardMouse || Input.GetKey(KeyCode.Alpha3));
+                _game.SetGuard(_guardFinger >= 0 || _guardMouse || _scriptedGuard || Input.GetKey(KeyCode.Alpha3));
                 if (Input.GetKeyDown(KeyCode.Space)) _pendingDodge = true;
                 if (Input.GetKeyDown(KeyCode.Q)) _pendingFlask = true;
                 if (Input.GetKeyDown(KeyCode.X) && _game.Progression.Healing.Learned) _pendingHeal = true;
@@ -1609,7 +1609,7 @@ namespace AreArpg.UnityClient
                 if (_pendingDodge)
                 {
                     _pendingDodge = false;
-                    if (_game.StartDodge(_moveWorldX, _moveWorldZ)) PresentDodge();
+                    if (_game.StartDodge(_moveWorldX, _moveWorldZ)) PresentDodge(_moveWorldX == 0 && _moveWorldZ == 0);
                     else _message = _game.Stamina < _game.DodgeStaminaCost ? "Zu erschöpft zum Ausweichen." : "Erst die laufende Bewegung beenden.";
                 }
                 if (_pendingFlask)
