@@ -24,12 +24,18 @@ internal static class WorldHorizonSiteTests
         At(oldCrypt, null);
         var court = KilnYardTests.Court(93);
         At(court, "forecourt");
+        require(!WorldHorizonSite.CanShowGenericRidges(court), "aschenwacht-forecourt-hides-generic-ridges-when-no-horizon-plate-is-loaded");
         var sideGate = KilnYardTests.SideGateStand;
         require(CourtTests.WalkTo(court, sideGate[0], sideGate[1], 900), "horizon-reaches-east-side-gate");
-        At(court.TryTraversePassage(), "kiln");
+        var kilnYard = court.TryTraversePassage();
+        At(kilnYard, "kiln");
+        require(!WorldHorizonSite.CanShowGenericRidges(kilnYard), "aschenwacht-kiln-yard-hides-generic-ridges");
         require(CourtTests.WalkTo(court, CourtLayout.ExitXmm, CourtLayout.ExitZmm, 900, 1500), "horizon-reaches-bell-tower");
         At(court, "bellcourt");
-        At(court.TryTraversePassage(), "village");
+        require(!WorldHorizonSite.CanShowGenericRidges(court), "aschenwacht-bellcourt-hides-generic-ridges");
+        var villageAtPassage = court.TryTraversePassage();
+        At(villageAtPassage, "village");
+        require(WorldHorizonSite.CanShowGenericRidges(villageAtPassage), "ordinary-village-outdoor-ridges-remain-available");
 
         foreach (var room in new[] { VillagePlace.SickRoom, VillagePlace.Smithy, VillagePlace.Barn })
         {
