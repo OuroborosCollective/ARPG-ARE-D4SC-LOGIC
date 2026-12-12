@@ -350,6 +350,33 @@ namespace AreArpg.Core
             return true;
         }
 
+        /// <summary>
+        /// Brings a bound expedition home when its Wildwood cannot be shown (owner 2026-12-12, Play 1.0.4: a resumed expedition
+        /// that failed to enter locked the whole game). Unlike TryReturn it needs neither the gate nor a quiet fight: the hero
+        /// keeps his health (at least 1) and stands at the village anchor he left from; route, fight and sky ticks are dropped,
+        /// everything already earned stays in the progression.
+        /// </summary>
+        public bool AbandonToVillage()
+        {
+            if (_village == null) return false;
+            if (Fight != null) _village.ReturnFromWildwood(Fight.HeroHealth);
+            _village.Progression.WildwoodFight = null;
+            _village.Progression.ResourceLandRoute = null;
+            _village.ActiveResourceLand = null;
+            SkyTicks = 0;
+            _village = null;
+            return true;
+        }
+
+        /// <summary>A saved route that no expedition can bind any more is forgotten, so the village stays playable.</summary>
+        public static bool ForgetRoute(ArenaSimulation game)
+        {
+            if (game == null || game.ActiveResourceLand != null || !game.Progression.ResourceLandRoute.HasValue) return false;
+            game.Progression.WildwoodFight = null;
+            game.Progression.ResourceLandRoute = null;
+            return true;
+        }
+
         private static bool Within(long x, long z, long cx, long cz, long radius = PassageRadiusMm)
         {
             long dx = x - cx, dz = z - cz;

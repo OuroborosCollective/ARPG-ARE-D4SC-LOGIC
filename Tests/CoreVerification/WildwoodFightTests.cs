@@ -255,6 +255,25 @@ internal static class WildwoodFightTests
         for (int i = 0; i < 18; i++) repeat.Step(-10000, 0, 10000);
         require(repeat.ActiveEncounterIndex == -1 && repeat.EncounterHealth(0) == wounded && !repeat.TryReturn(),
             "wildwood-night-break-leash-retains-wound-and-no-free-return");
+        // Owner 2026-12-12 (Play 1.0.4): a resumed expedition whose Wildwood cannot be shown locked the whole game behind the
+        // storage fault. Away from the gate, AbandonToVillage still brings the hero home with his health; route and fight go,
+        // everything earned stays, and the way out is open again. A saved route that cannot be bound at all is forgotten.
+        require(CharacterProgression.TryLoad(progress.SaveString(), out var lockedCopy), "wildwood-abandon-copy-loads");
+        var lockedVillage = new ArenaSimulation(9863, lockedCopy);
+        var locked = new ResourceLandExpedition(heights);
+        require(locked.TryBind(lockedVillage) && !locked.AtReturn && lockedCopy.ResourceLandRoute.HasValue,
+            "wildwood-abandon-resumed-away-from-gate");
+        int lockedHealth = locked.ExpeditionHealth; var lockedCoins = lockedCopy.Social.Coins; var lockedXp = lockedCopy.TotalExperience;
+        require(locked.AbandonToVillage() && !locked.AbandonToVillage() && !locked.TryReturn() &&
+            lockedCopy.ResourceLandRoute == null && lockedCopy.WildwoodFight == null && lockedVillage.ActiveResourceLand == null &&
+            lockedVillage.PlayerHealth == System.Math.Max(1, lockedHealth) && lockedCopy.Social.Coins == lockedCoins &&
+            lockedCopy.TotalExperience == lockedXp, "wildwood-abandon-brings-hero-home-keeps-earnings");
+        require(new ResourceLandExpedition(heights).TryBind(lockedVillage), "wildwood-abandon-way-out-open-again");
+        require(CharacterProgression.TryLoad(progress.SaveString(), out var strandedCopy) && strandedCopy.ResourceLandRoute.HasValue,
+            "wildwood-forget-copy-loads");
+        var strandedVillage = new ArenaSimulation(9863, strandedCopy);
+        require(ResourceLandExpedition.ForgetRoute(strandedVillage) && !ResourceLandExpedition.ForgetRoute(strandedVillage) &&
+            strandedCopy.ResourceLandRoute == null && strandedCopy.WildwoodFight == null, "wildwood-forget-unbindable-route");
         for (int i = 0; i < 18; i++) repeat.Step(10000, 0, 10000);
         for (int i = 0; i < 500 && !repeat.AtReturn; i++) repeat.StepEncounters(false, false);
         require(repeat.AtReturn && repeat.ActiveEncounterIndex == -1 && repeat.ExpeditionHealth == village.MaxPlayerHealth / 2 &&

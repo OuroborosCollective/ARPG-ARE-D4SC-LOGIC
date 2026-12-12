@@ -398,7 +398,10 @@ namespace AreArpg.UnityClient
             if (fault == null && !bound)
             {
                 yield return SceneManager.UnloadSceneAsync(_resourceScene);
-                FailResourceLand("Der gespeicherte Weg passt nicht zum Wildwood-Eingang.");
+                // A saved route that no expedition can bind would lock the game at every start (owner 2026-12-12): forget it.
+                try { if (ResourceLandExpedition.ForgetRoute(_game)) SaveCharacter(); }
+                catch (Exception e) { Debug.LogException(e); }
+                FailResourceLand("Der gespeicherte Weg passt nicht zum Wildwood-Eingang. Du bist zurück in Aschengrenze.");
                 yield break;
             }
             if (fault == null)
@@ -411,7 +414,7 @@ namespace AreArpg.UnityClient
                 // Play 1.0.3 on the owner's stream (#303): such an exception ended this coroutine with _resourceBusy set, and the
                 // hero stood in the village without HUD behind "Rückkehr nach Aschengrenze …" until the app was closed.
                 Debug.LogException(fault);
-                yield return AbandonWildwoodEntry(layout, resuming);
+                yield return AbandonWildwoodEntry(layout, fault);
             }
         }
 
@@ -485,13 +488,14 @@ namespace AreArpg.UnityClient
         }
 
         /// <summary>
-        /// #303: an entry that broke after Wildwood loaded hands the village back instead of freezing behind the banner. A fresh
-        /// entry still stands at the gate, so the Core forgets it and saving stays allowed; a resumed one keeps its save untouched,
-        /// even when its hero rests at the return gate (TryReturn would clear its route, fight and sky ticks).
+        /// #303: an entry that broke after Wildwood loaded hands the village back instead of freezing behind the banner. Fresh
+        /// or resumed, the hero comes home and the village stays playable: Play 1.0.4 kept a resumed route and raised the storage
+        /// fault, and a fault that repeats on every start then locked the whole game (owner 2026-12-12). The route is dropped and
+        /// the village written; what the expedition earned stays. The message names the exception for the next device report.
         /// </summary>
-        private IEnumerator AbandonWildwoodEntry(ResourceLandExpedition layout, bool resuming)
+        private IEnumerator AbandonWildwoodEntry(ResourceLandExpedition layout, Exception fault)
         {
-            if (resuming || !layout.TryReturn()) layout.SuspendForSceneReload(_game);
+            if (!layout.AbandonToVillage()) ResourceLandExpedition.ForgetRoute(_game);
             ReleaseWildwoodViews();
             _resourceLand = null;
             _resourceExteriorRenderers.Clear();
@@ -508,9 +512,10 @@ namespace AreArpg.UnityClient
                 AsyncOperation unload = SceneManager.UnloadSceneAsync(_resourceScene);
                 if (unload != null) yield return unload;
             }
-            FailResourceLand("Das Ressourcenland konnte nicht betreten werden. Du bist zurück in Aschengrenze.");
+            FailResourceLand("Das Ressourcenland konnte nicht betreten werden (" + fault.GetType().Name + "). Du bist zurück in Aschengrenze.");
             try
             {
+                SaveCharacter();
                 if (_cameraRig != null) { RefreshCameraOccluders(); _cameraRig.SnapToTarget(); }
                 RefreshWorldSky();
             }

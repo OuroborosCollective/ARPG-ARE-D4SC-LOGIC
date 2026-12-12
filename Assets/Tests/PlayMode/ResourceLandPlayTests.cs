@@ -103,6 +103,126 @@ namespace AreArpg.PlayMode.Tests
             Assert.Throws<System.IO.InvalidDataException>(() => new ResourceLandExpedition(changed));
         }
 
+        /// <summary>
+        /// Owner's update to Play 1.0.4 (2026-12-12): the 1.0.3 save had stopped inside the resource land; after the update the
+        /// game started behind "SPIELSTAND-PRÜFUNG FEHLGESCHLAGEN", which cannot be closed, at the Wildwood sign. A saved
+        /// expedition must resume after the app is closed and opened again: the new runtime streams Wildwood in, binds the same
+        /// checkpoint and does not raise the storage fault.
+        /// </summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator ASavedExpeditionResumesAfterTheAppIsOpenedAgain() => ReopenWithSavedExpedition(false);
+
+        /// <summary>
+        /// The owner's case after the update (2026-12-12): the device fault of #303 repeats while the saved expedition resumes.
+        /// Play 1.0.4 kept the route and raised the storage fault, so every start ended behind the banner that cannot be closed.
+        /// The village must stay playable instead: no storage fault, the hero home, the route forgotten on disk too, and the
+        /// message names the exception.
+        /// </summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator AResumedExpeditionThatCannotEnterLeavesTheVillagePlayable() => ReopenWithSavedExpedition(true);
+
+        private IEnumerator ReopenWithSavedExpedition(bool faultOnResume)
+        {
+            var previous = SceneManager.GetActiveScene();
+            var roots = previous.GetRootGameObjects().Where(root =>
+                root.GetComponent<ArenaRuntime>() != null || root.GetComponentsInChildren<Camera>(true).Length != 0 ||
+                root.GetComponentsInChildren<Light>(true).Length != 0 || root.GetComponentsInChildren<Renderer>(true).Length != 0).ToArray();
+            var active = roots.Select(root => root.activeSelf).ToArray();
+            var had = SlotKeys.Select(PlayerPrefs.HasKey).ToArray();
+            var saved = SlotKeys.Select(key => PlayerPrefs.GetString(key, "")).ToArray();
+            try
+            {
+                foreach (var root in roots) root.SetActive(false);
+                var fixture = CharacterProgression.CreateEntryProfile();
+                Assert.IsTrue((bool)typeof(CharacterProgression).GetMethod("EnterVillage", Hidden).Invoke(fixture, null));
+                fixture.Social.EnableForge();
+                Assert.IsTrue(new ArenaSimulation(9863, fixture).CompleteArrivalScene());
+                PlayerPrefs.SetString(SlotKeys[0], fixture.SaveString());
+                PlayerPrefs.DeleteKey(SlotKeys[1]);
+                var village = SceneManager.CreateScene("AshenEntry");
+                _villageUnderTest = village;
+                SceneManager.SetActiveScene(village);
+
+                ArenaRuntime Open(string name)
+                {
+                    var host = new GameObject(name);
+                    host.SetActive(false);
+                    var runtime = host.AddComponent<ArenaRuntime>();
+                    _runtimeUnderTest = runtime;
+                    typeof(ArenaRuntime).GetField("EditorTestSaveKey", Hidden).SetValue(runtime, TestSlot);
+                    host.SetActive(true);
+                    return runtime;
+                }
+
+                var first = Open("ARE Ressourcenland Resume QA (first run)");
+                yield return null;
+                var game = (ArenaSimulation)Read(first, "_game");
+                typeof(ArenaSimulation).GetProperty("PlayerXmm").SetValue(game, ResourceLandExpedition.EntranceXmm);
+                typeof(ArenaSimulation).GetProperty("PlayerZmm").SetValue(game, ResourceLandExpedition.EntranceZmm);
+                for (int i = 0; i < 10; i++) yield return null;
+                Assert.IsTrue(Queue(first));
+                for (int i = 0; i < 1500 && (Read(first, "_resourceLand") == null || (bool)Read(first, "_resourceBusy")); i++) yield return null;
+                Assert.IsInstanceOf<ResourceLandExpedition>(Read(first, "_resourceLand"), "The first run enters Wildwood.");
+                for (int i = 0; i < 10; i++) yield return null;
+                Assert.IsTrue(CharacterProgression.TryLoad(PlayerPrefs.GetString(TestSlot, ""), out var stored));
+                Assert.IsTrue(stored.ResourceLandRoute.HasValue, "The save holds the expedition.");
+
+                // The app closes: the runtime goes away with its Wildwood scene.
+                Object.DestroyImmediate(first.gameObject);
+                for (int i = 0; i < 600 && SceneManager.GetSceneByPath(Zone).isLoaded; i++) yield return null;
+                Assert.IsFalse(SceneManager.GetSceneByPath(Zone).isLoaded);
+                SceneManager.SetActiveScene(village);
+
+                // The app opens again on the same save.
+                var probe = typeof(ArenaRuntime).GetField("_resourceEntryFaultForTests", BindingFlags.Static | BindingFlags.NonPublic);
+                if (faultOnResume)
+                {
+                    probe.SetValue(null, (System.Action)(() => throw new System.InvalidOperationException("QA fault while resuming Wildwood")));
+                    LogAssert.Expect(LogType.Exception, new System.Text.RegularExpressions.Regex("QA fault while resuming Wildwood"));
+                }
+                var second = Open("ARE Ressourcenland Resume QA (second run)");
+                bool fault = false, started = false;
+                for (int i = 0; i < 1500; i++)
+                {
+                    fault = (bool)Read(second, "_storageFault");
+                    bool busy = (bool)Read(second, "_resourceBusy");
+                    started |= busy;
+                    if (fault || (!faultOnResume && Read(second, "_resourceLand") != null && !busy) ||
+                        (faultOnResume && started && !busy && !SceneManager.GetSceneByPath(Zone).isLoaded)) break;
+                    yield return null;
+                }
+                Assert.IsFalse(fault, "No storage fault on resume; the game said: " + Read(second, "_message"));
+                if (!faultOnResume)
+                {
+                    Assert.IsInstanceOf<ResourceLandExpedition>(Read(second, "_resourceLand"), "The saved expedition resumes in Wildwood; the game said: " + Read(second, "_message"));
+                    Assert.IsTrue(SceneManager.GetSceneByPath(Zone).isLoaded);
+                    yield break;
+                }
+                var home = (ArenaSimulation)Read(second, "_game");
+                Assert.IsTrue(started, "The saved expedition tried to resume.");
+                Assert.IsFalse((bool)Read(second, "_resourceBusy"));
+                Assert.IsNull(Read(second, "_resourceLand"), "The hero is back in the village.");
+                Assert.IsFalse(SceneManager.GetSceneByPath(Zone).isLoaded);
+                Assert.IsNull(home.ActiveResourceLand);
+                Assert.IsFalse(home.Progression.ResourceLandRoute.HasValue, "The broken expedition is forgotten.");
+                Assert.IsTrue(CharacterProgression.TryLoad(PlayerPrefs.GetString(TestSlot, ""), out var after));
+                Assert.IsFalse(after.ResourceLandRoute.HasValue, "The next start does not try the broken expedition again.");
+                StringAssert.Contains("InvalidOperationException", (string)Read(second, "_message"), "The message names the fault.");
+            }
+            finally
+            {
+                typeof(ArenaRuntime).GetField("_resourceEntryFaultForTests", BindingFlags.Static | BindingFlags.NonPublic).SetValue(null, null);
+                _restoreVillageFixture = () =>
+                {
+                    if (previous.IsValid() && previous.isLoaded) SceneManager.SetActiveScene(previous);
+                    for (int i = 0; i < roots.Length; i++) if (roots[i] != null) roots[i].SetActive(active[i]);
+                    for (int i = 0; i < SlotKeys.Length; i++)
+                        if (had[i]) PlayerPrefs.SetString(SlotKeys[i], saved[i]); else PlayerPrefs.DeleteKey(SlotKeys[i]);
+                    PlayerPrefs.Save();
+                };
+            }
+        }
+
         [UnityTest, Timeout(420000)]
         public IEnumerator DestroyingTheRuntimeDuringEntryUnloadsOnlyItsWildwoodScene()
         {
