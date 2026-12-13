@@ -27,7 +27,7 @@ namespace AreArpg.PlayMode.Tests
             yield return null;
             var atmosphere = (AshenAtmosphere)typeof(ArenaRuntime).GetField("_atmosphere", Flags).GetValue(_runtime);
             Assert.IsNotNull(atmosphere);
-            Assert.IsTrue(WalkCourt(1000, 55500, 500, 720));
+            Assert.IsTrue(WalkCourt(CourtLore.SerachSpeakXmm, CourtLore.SerachSpeakZmm, 500, 720));
             CallWorldInteraction("UpdatePresentation", 1f);
             Camera.main.GetComponent<ArenaCameraRig>().SnapToTarget();
 

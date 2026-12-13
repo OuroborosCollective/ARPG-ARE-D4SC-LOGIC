@@ -22,7 +22,8 @@ namespace AreArpg.PlayMode.Tests
             Assert.IsTrue(Game.TryGetCheckpointLanternAnchor(out long ax, out long az), where + ": the Core has a rest anchor");
             var p = lantern.transform.position;
             float off = Vector2.Distance(new Vector2(p.x, p.z), new Vector2(ax * .001f, az * .001f));
-            Assert.Less(off, 2.5f, where + ": it stands beside the rest anchor (" + off.ToString("F2") + " m)");
+            Assert.Less(off, 3.2f, where + ": it stands beside the rest anchor (" + off.ToString("F2") + " m)");
+            Assert.Greater(off, 2.3f, where + ": it stands clear of the 4 m path corridor (" + off.ToString("F2") + " m)");
             Assert.Less(off * 1000f, ArenaSimulation.CheckpointLanternRadiusMm, where + ": the hero at the lantern can use it");
             var drawn = lantern.GetComponentsInChildren<Renderer>().Where(r => r.enabled && !(r is ParticleSystemRenderer)).ToArray();
             Assert.IsNotEmpty(drawn, where + ": the lantern is drawn");

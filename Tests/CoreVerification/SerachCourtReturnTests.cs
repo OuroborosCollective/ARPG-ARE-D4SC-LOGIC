@@ -12,7 +12,7 @@ using AshenCrypt.MemoryForge;
 internal static class SerachCourtReturnTests
 {
     private const SerachEmberChoice Speak = SerachEmberChoice.SpeakAndTake;
-    private static readonly long[] SerachSpot = { 1000, 55500 }, ChapelDoorSpot = { 0, 62800 }, ChapelInsideSpot = { 125, 64875 };
+    private static readonly long[] SerachSpot = { CourtLore.SerachSpeakXmm, CourtLore.SerachSpeakZmm }, ChapelDoorSpot = { 0, 62800 }, ChapelInsideSpot = { 125, 64875 };
 
     public static void Run(Action<bool, string> check)
     {
@@ -43,6 +43,20 @@ internal static class SerachCourtReturnTests
         if (court == null) return;
         for (int i = 0; i < 30; i++) court.Step();
         check(Roundtrip(court, maps) && !court.GameOver, "court-return-court-ticks-and-saves");
+
+        // Owner 2026-12-12 (#323, "Mitte des Glockenhofs"): Serach waits left of the pilgrim path in front of the chapel, away
+        // from the exit, and the hero can reach him on foot; the Glockenlaterne's rest anchor lies right of the path in the
+        // bell court's middle, away from the exit.
+        long Dist(long ax, long az, long bx, long bz) => (long)Math.Sqrt((double)(ax - bx) * (ax - bx) + (double)(az - bz) * (az - bz));
+        check(court.TryGetCheckpointLanternAnchor(out long restX, out long restZ) && court.CanStand(restX, restZ) && restX > 0 &&
+            restZ < 54000 && Dist(restX, restZ, CourtLayout.ExitXmm, CourtLayout.ExitZmm) >= 8000,
+            "bell-court-rest-anchor-right-of-the-path-in-the-middle");
+        check(CourtLore.SerachXmm < 0 && CourtLore.SerachZmm < ChildChapel.DoorZmm - 5000 &&
+            Dist(CourtLore.SerachXmm, CourtLore.SerachZmm, CourtLayout.ExitXmm, CourtLayout.ExitZmm) >= 5000,
+            "bell-court-serach-left-of-the-path-before-the-chapel");
+        check(court.CanStand(SerachSpot[0], SerachSpot[1]) &&
+            Dist(SerachSpot[0], SerachSpot[1], CourtLore.SerachXmm, CourtLore.SerachZmm) <= ArenaSimulation.NpcInteractionRadiusMm,
+            "bell-court-serach-speak-spot-walkable-and-in-reach");
 
         // A stay in the court loads in every quest state now; a broken quest token is still refused.
         foreach (string other in new[] { "1,d", "1,w", "1,i" })

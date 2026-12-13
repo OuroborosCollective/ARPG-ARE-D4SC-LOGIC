@@ -85,6 +85,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest]
         public IEnumerator RattlerPrivateAssetBindsBoneAnimationAndBrand()
         {
+            RequirePrivateArt("CryptRattler");
             _runtime.enabled = false;
             var creature = new GameObject("Rattler_Private_Art_Check");
             Assert.IsTrue(PassiveArtVisuals.TryBindGrounded(creature.transform, "CryptRattler", 0),

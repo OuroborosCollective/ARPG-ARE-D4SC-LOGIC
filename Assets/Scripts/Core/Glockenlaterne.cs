@@ -120,7 +120,7 @@ namespace AreArpg.Core
             if (InDungeon) { x = 0; z = -23000; return true; }
             if (InCourt)
             {
-                if (Progression.EntryAct == 2) { x = 1000; z = 55500; }
+                if (Progression.EntryAct == 2) { x = CourtLore.BellCourtRestXmm; z = CourtLore.BellCourtRestZmm; }
                 else if (Progression.KilnVisited) { x = KilnYard.CourtReturnXmm; z = KilnYard.CourtReturnZmm; }
                 else { x = CourtLayout.SpawnXmm; z = CourtLayout.SpawnZmm; }
                 return true;

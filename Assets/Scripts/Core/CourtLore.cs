@@ -29,7 +29,11 @@ namespace AreArpg.Core
         public const string Contract = "AshenCrypt.Lore.Aschenwacht.v1";
         public const long TraceRadiusMm = 2400L;
         // The Dochtpilger's authored spot in the bell court, east of the route to the village.
-        public const long SerachXmm = 1490, SerachZmm = 57020;
+        public const long SerachXmm = -2500, SerachZmm = 54500;
+        /// <summary>Owner 2026-12-12 (#323): Serach waits in the bell court's middle, left of the pilgrim path in front of the
+        /// chapel; the hero talks to him from this spot on the path. The Glockenlaterne rests right of the path.</summary>
+        public const long SerachSpeakXmm = -1500, SerachSpeakZmm = 53500;
+        public const long BellCourtRestXmm = 1000, BellCourtRestZmm = 52000;
         public const string SerachName = "Serach Vey";
         public const string SerachGreeting = "Halt. Nicht wegen des Zauns. Nicht wegen der Gräber. Wegen der Flamme.";
 

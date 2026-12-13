@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using AreArpg.Core;
 using AreArpg.UnityClient;
 using NUnit.Framework;
@@ -47,6 +48,15 @@ namespace AreArpg.PlayMode.Tests
         }
 
         private void ScriptMove(long x, long z) => _runtime.ScriptMove(x == 0 && z == 0 ? ((long x, long z)?)null : (x, z));
+
+
+        /// <summary>A test of private art ignores itself only where none of the named private prefabs is provisioned (GitHub's
+        /// Unity run has no private art); a provisioned prefab that does not bind still fails.</summary>
+        private static void RequirePrivateArt(params string[] anyOf)
+        {
+            if (!anyOf.Any(PassiveArtVisuals.Has) && string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("ARE_REQUIRE_PRIVATE_ART")))
+                Assert.Ignore("Requires the private art " + string.Join(" or ", anyOf));
+        }
 
         [UnityTest, Timeout(600000), Category("PrivateArt")]
         public IEnumerator HeroBreathesWalksStrikesHisComboAndStaysOnTheGround()

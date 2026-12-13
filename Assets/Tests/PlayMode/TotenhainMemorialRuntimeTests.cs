@@ -104,7 +104,7 @@ namespace AreArpg.PlayMode.Tests
                 ReadMemorial("before the first meeting");
 
                 // Serach speaks of her only to someone he has met.
-                Assert.IsTrue(WalkCourt(1000, 55500, 500, 2600));
+                Assert.IsTrue(WalkCourt(CourtLore.SerachSpeakXmm, CourtLore.SerachSpeakZmm, 500, 2600));
                 TapSerachPlace("Serach", 0);
                 Assert.IsFalse(WorldAnswerOffered(TotenhainMemorial.Name), "A stranger is not told");
                 SelectSerachAnswer("Schweigen"); TickOnce();
@@ -144,7 +144,7 @@ namespace AreArpg.PlayMode.Tests
                 Assert.IsTrue(Game.InCourt);
                 AssertMemorialStands();
                 Assert.IsFalse(Game.MemorialReadThisStay, "The reading is not in the save");
-                Assert.IsTrue(WalkCourt(1000, 55500, 500, 2600));
+                Assert.IsTrue(WalkCourt(CourtLore.SerachSpeakXmm, CourtLore.SerachSpeakZmm, 500, 2600));
                 TapSerachPlace("Serach", 0);
                 Assert.IsFalse(WorldAnswerOffered(TotenhainMemorial.Name), "After a reload he is asked only once the name is read again");
                 SelectSerachAnswer("Verlassen");

@@ -323,6 +323,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest, Timeout(600000)]   // scene loads on this software-rendered VPS take minutes (as on main 2026-12-10: 211-307 s)
         public IEnumerator RescuedCompanionHasRealModelControlsCombatAndSavedIndividualProgress()
         {
+            RequirePrivateArt("RoadHunter");
             _runtime.enabled=false;
             var p=CharacterProgression.CreateEntryProfile();
             typeof(CharacterProgression).GetMethod("EnterVillage",Flags).Invoke(p,null);

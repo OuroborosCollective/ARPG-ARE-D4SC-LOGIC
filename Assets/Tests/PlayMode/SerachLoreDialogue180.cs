@@ -56,7 +56,7 @@ namespace AreArpg.PlayMode.Tests
                 CollectCryptLoot();
                 MoveStory(0, 24000);
                 CallWorldInteraction("AdvanceCrypt");
-                Assert.IsTrue(WalkCourt(1000, 55500, 500, 720));
+                Assert.IsTrue(WalkCourt(CourtLore.SerachSpeakXmm, CourtLore.SerachSpeakZmm, 500, 720));
                 TapWorldLabel("Serach", 0);
                 CollectionAssert.DoesNotContain(SerachLoreAnswerLabels(), "Ich habe Fragen.", "Chapter 8 waits for the first meeting");
                 SelectSerachAnswer("Schweigen"); TickOnce();
@@ -98,7 +98,7 @@ namespace AreArpg.PlayMode.Tests
                 _runtime.enabled = false;
                 Assert.IsTrue(Game.Progression.SerachRemembers(SerachLore.WarningContext), "Serach remembers the warning after a reload");
 
-                Assert.IsTrue(WalkCourt(1000, 55500, 500, 720));
+                Assert.IsTrue(WalkCourt(CourtLore.SerachSpeakXmm, CourtLore.SerachSpeakZmm, 500, 720));
                 TapWorldLabel("Serach", 0);
                 SelectSerachAnswer("Ich habe Fragen."); TickOnce();
                 SelectSerachAnswer("Ich bin hier, um die Ascheländer zu retten."); TickOnce();

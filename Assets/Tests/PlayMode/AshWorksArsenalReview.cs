@@ -73,6 +73,11 @@ namespace AreArpg.PlayMode.Tests
         {
             var pieces = LootSetPieces();
             Assert.AreEqual(48, pieces.Length);
+            // Without any fitted loot prefab (GitHub's run) the geometry check has nothing to load; once one is provisioned,
+            // every piece must be.
+            if (pieces.All(id => AuthoredRelicSource(id) == null) &&
+                string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("ARE_REQUIRE_PRIVATE_ART")))
+                Assert.Ignore("Requires the private fitted loot prefabs");
             foreach (var id in pieces)
             {
                 var prefab = AuthoredRelicSource(id);
