@@ -793,7 +793,7 @@ namespace AreArpg.Core
                 if (room != VillagePlace.None) return VillagePlaceLayout.CanStandInRoom(room, x, z);
             }
             if (InKilnYard) return CanStandInKilnYard(x, z);
-            if (InCourt) return CourtLayout.CanStand(x, z) && !ChildChapel.IsBlocked(x, z, Progression.ChildChapelOpen);
+            if (InCourt) return CourtLayout.CanStand(x, z) && !ChildChapel.IsBlocked(x, z, Progression.ChildChapelOpen) && !ChildMonument.Blocks(x, z);
             if (RegionalMap != null) return _journeyMaps.Borderland.CanStand(Progression.EntryAct, x, z);
             if (ChapterId == 1 && Progression.EntryAct == 1 && !InDungeon)
             {
