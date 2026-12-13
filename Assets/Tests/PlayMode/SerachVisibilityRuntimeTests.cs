@@ -35,7 +35,7 @@ namespace AreArpg.PlayMode.Tests
             Assert.IsTrue(Game.InCourt, "The crypt opens into the bell court");
             Assert.IsTrue(Game.Progression.SerachPerson.CanSpeak, "A new game meets Serach alive");
             // The hero comes up the court from the south, 7 m before Serach.
-            Assert.IsTrue(WalkCourt(CourtLore.SerachXmm, CourtLore.SerachZmm - 7000, 500, 1500), "Walk up the court on foot");
+            Assert.IsTrue(WalkCourt(0, CourtLore.SerachZmm - 7000, 500, 1500), "Walk up the pilgrim path on foot");
             _runtime.enabled = true;
             try { for (int i = 0; i < 40; i++) yield return null; }
             finally { _runtime.enabled = false; }

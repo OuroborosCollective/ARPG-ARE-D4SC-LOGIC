@@ -69,7 +69,7 @@ internal static class CourtTests
             all.CourtTraces == CourtLore.AllTraces, "court-all-traces-survive-the-save");
         check(court.ChapterName.EndsWith("Der Glockenhof"), "court-bell-court-named-in-the-north");
 
-        check(WalkTo(court, 1000, 55500, 400) && court.CanSpeakToSerach, "serach-reachable-on-foot-beside-pilgrim-path");
+        check(WalkTo(court, CourtLore.SerachSpeakXmm, CourtLore.SerachSpeakZmm, 400) && court.CanSpeakToSerach, "serach-reachable-on-foot-beside-pilgrim-path");
         string beforeSerach = court.Progression.SaveString();
         ulong beforeSerachHash = court.ComputeWorldHash();
         check(court.TryAnswerSerach(SerachLine.Greeting, SerachAnswer.Ask, out var flame) && flame == SerachLine.Flame &&
@@ -94,7 +94,7 @@ internal static class CourtTests
             court.Progression.SaveString() == beforeSerach && court.ComputeWorldHash() == beforeSerachHash,
             "serach-no-skipped-pages-or-checkpoint-changes");
         var meetingWorld = new ArenaSimulation(91, LoadOrThrow(beforeSerach), BigInteger.One, LootCatalog.Version1);
-        check(WalkTo(meetingWorld, 1000, 55500, 1500) && meetingWorld.CanSpeakToSerach,
+        check(WalkTo(meetingWorld, CourtLore.SerachSpeakXmm, CourtLore.SerachSpeakZmm, 1500) && meetingWorld.CanSpeakToSerach,
             "serach-meeting-world-reached");
         check(!meetingWorld.Progression.SerachFirstMeeting, "serach-only-selection-records-the-meeting");
         check(meetingWorld.RecordSerachMeeting() && meetingWorld.Progression.SerachFirstMeeting,
@@ -112,7 +112,7 @@ internal static class CourtTests
             remembered.SaveString() == meetingSave, "serach-memory-canonical-save-roundtrip");
 
         var questWorld = new ArenaSimulation(91, LoadOrThrow(meetingSave), BigInteger.One, LootCatalog.Version1);
-        check(WalkTo(questWorld, 1000, 55500, 1500), "serach-quest-speaker-reachable");
+        check(WalkTo(questWorld, CourtLore.SerachSpeakXmm, CourtLore.SerachSpeakZmm, 1500), "serach-quest-speaker-reachable");
         string beforeQuest = questWorld.Progression.SaveString();
         ulong beforeQuestHash = questWorld.ComputeWorldHash();
         check(!questWorld.TryAnswerSerachQuest(SerachQuestLine.Request, SerachQuestAnswer.Accept, out _) &&

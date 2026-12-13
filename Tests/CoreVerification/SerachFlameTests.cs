@@ -119,7 +119,7 @@ internal static class SerachFlameTests
     private static string MeetingOnly()
     {
         var court = SerachLoreTests.CourtAtPortal(91);
-        if (!CourtTests.WalkTo(court, 1000, 55500, 1500) || !court.TryAnswerSerach(SerachLine.Greeting, SerachAnswer.Silence, out _) ||
+        if (!CourtTests.WalkTo(court, CourtLore.SerachSpeakXmm, CourtLore.SerachSpeakZmm, 1500) || !court.TryAnswerSerach(SerachLine.Greeting, SerachAnswer.Silence, out _) ||
             !court.RecordSerachMeeting()) throw new Exception("serach flame meeting fixture failed");
         return court.Progression.SaveString();
     }

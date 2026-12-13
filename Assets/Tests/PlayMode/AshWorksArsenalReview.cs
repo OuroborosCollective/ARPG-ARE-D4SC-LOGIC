@@ -72,6 +72,9 @@ namespace AreArpg.PlayMode.Tests
         public void EveryRegionalLootSetPieceLoadsItsEquippedGeometry()
         {
             var pieces = LootSetPieces();
+            if (pieces.Length > 0 && AuthoredRelicSource(pieces[0]) == null &&
+                string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("ARE_REQUIRE_PRIVATE_ART")))
+                Assert.Ignore("Requires the private fitted loot prefabs");
             Assert.AreEqual(48, pieces.Length);
             foreach (var id in pieces)
             {

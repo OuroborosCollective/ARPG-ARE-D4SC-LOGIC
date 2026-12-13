@@ -37,7 +37,7 @@ namespace AreArpg.PlayMode.Tests
                 CollectCryptLoot();
                 MoveStory(0, 24000);
                 CallWorldInteraction("AdvanceCrypt");
-                Assert.IsTrue(WalkCourt(1000, 55500, 500, 720));
+                Assert.IsTrue(WalkCourt(CourtLore.SerachSpeakXmm, CourtLore.SerachSpeakZmm, 500, 720));
                 TapWorldLabel("Serach", 0);
                 SelectSerachAnswer("Schweigen"); TickOnce();
                 SelectSerachAnswer("Verlassen");
@@ -64,7 +64,7 @@ namespace AreArpg.PlayMode.Tests
                 Assert.AreEqual("declined", SerachQuestStatus());
                 Assert.AreEqual(1, _scene.GetRootGameObjects().Count(root => root.GetComponent<ArenaRuntime>() != null));
 
-                Assert.IsTrue(WalkCourt(1000, 55500, 500, 720));
+                Assert.IsTrue(WalkCourt(CourtLore.SerachSpeakXmm, CourtLore.SerachSpeakZmm, 500, 720));
                 TapWorldLabel("Serach", 0);
                 SelectSerachAnswer("Ich hole dir die Funken."); TickOnce();
                 StringAssert.Contains("sprich jeden Namen laut aus", SerachDialogueLine());

@@ -215,7 +215,7 @@ internal static class SerachLoreTests
         var court = World(portal);
         check(!court.CanAnswerSerachLore(SerachLoreLine.None, SerachLoreAnswer.OpenTopics) && court.SerachBark(DialogueKind.None) == -1,
             "serach-lore-not-at-the-crypt-portal");
-        check(CourtTests.WalkTo(court, 1000, 55500, 1500) && court.CanSpeakToSerach, "serach-lore-speaker-reached");
+        check(CourtTests.WalkTo(court, CourtLore.SerachSpeakXmm, CourtLore.SerachSpeakZmm, 1500) && court.CanSpeakToSerach, "serach-lore-speaker-reached");
         string unmet = court.Progression.SaveString();
         ulong unmetHash = court.ComputeWorldHash();
         check(!court.CanAnswerSerachLore(SerachLoreLine.None, SerachLoreAnswer.OpenTopics) &&
@@ -299,7 +299,7 @@ internal static class SerachLoreTests
             guardWorld.ActOnHunger(HungerAction.ReadCourtTrace).Text.StartsWith("Die letzte Wache") &&
             guardWorld.Progression.HeroHasSeenBellGuard && guardWorld.Progression.HeroMemory == HeroMemoryState.Empty,
             "serach-lore-reading-the-last-watch-shows-the-guard");
-        check(CourtTests.WalkTo(guardWorld, 1000, 55500, 400) &&
+        check(CourtTests.WalkTo(guardWorld, CourtLore.SerachSpeakXmm, CourtLore.SerachSpeakZmm, 400) &&
             guardWorld.TryAnswerSerachLore(SerachLoreLine.Topics, SerachLoreAnswer.AskGuard, out var why) && why == SerachLoreLine.GuardWhy &&
             !guardWorld.TryAnswerSerachLore(why, SerachLoreAnswer.AskProclaimed, out _) &&
             guardWorld.TryAnswerSerachLore(why, SerachLoreAnswer.AskRelease, out var release) && release == SerachLoreLine.GuardRelease &&
@@ -344,7 +344,7 @@ internal static class SerachLoreTests
             court.Progression.HeroMemory == HeroMemoryState.Fragmented &&
             (court.Progression.Social.Forge?.Archive.Events.Count ?? 0) == beforeEvents && court.Progression.SerachTrust == 0,
             "serach-memory-banner-recognition-fragments-without-telling-serach");
-        check(CourtTests.WalkTo(court, 1000, 55500, 1500) && court.TryAnswerSerach(SerachLine.Greeting, SerachAnswer.Ask, out _) &&
+        check(CourtTests.WalkTo(court, CourtLore.SerachSpeakXmm, CourtLore.SerachSpeakZmm, 1500) && court.TryAnswerSerach(SerachLine.Greeting, SerachAnswer.Ask, out _) &&
             court.RecordSerachMeeting(), "serach-memory-meeting-after-recognition");
         check(!court.CanAnswerSerachLore(SerachLoreLine.Topics, SerachLoreAnswer.AskPast), "serach-lore-past-waits-for-the-warning");
         check(court.TryAnswerSerachLore(SerachLoreLine.Topics, SerachLoreAnswer.AskKnow, out _) &&
@@ -370,7 +370,7 @@ internal static class SerachLoreTests
     {
         // A first meeting Serach only heard of from Ilyan is no meeting of his own.
         var hearsay = World(CourtAtPortal(91).Progression.SaveString());
-        check(CourtTests.WalkTo(hearsay, 1000, 55500, 1500), "serach-wrong-source-speaker-reached");
+        check(CourtTests.WalkTo(hearsay, CourtLore.SerachSpeakXmm, CourtLore.SerachSpeakZmm, 1500), "serach-wrong-source-speaker-reached");
         hearsay.Progression.Social.EnableForge();
         var forge = hearsay.Progression.Social.Forge;
         forge.BindResident("serach", "traveler");
@@ -401,7 +401,9 @@ internal static class SerachLoreTests
         // the Ash Queen stays closed and the figure's memory only follows its own recognition.
         var everything = AtSerach(warned);
         check(everything.CanSpeakToSerach, "serach-wrong-source-full-world-reached");
-        foreach (CourtTrace trace in CourtLore.Traces)
+        // From Serach's place in the bell court the wanderer reads the traces on his way south; he meets the Aschbeter before
+        // that guardian shuffles after him and stands in the way (#323 moved Serach, and with him the start of this walk).
+        foreach (CourtTrace trace in CourtLore.Traces.Reverse())
         {
             long[] cell = CourtTests.NearestFreeCell(trace);
             if (cell.Length == 2 && CourtTests.WalkTo(everything, cell[0], cell[1], 1500)) everything.ActOnHunger(HungerAction.ReadCourtTrace);
@@ -411,7 +413,7 @@ internal static class SerachLoreTests
             "serach.test.trust", new RelationshipChange(trust: 10000));
         everythingForge.Archive.Perceive(SerachLore.Speaker, gift.Id, KnowledgeOrigin.Self, everythingForge.ProcessedTicks, null);
         check(everything.Progression.CourtTraces == CourtLore.AllTraces && everything.Progression.SerachTrust == 100 &&
-            CourtTests.WalkTo(everything, 1000, 55500, 1500), "serach-wrong-source-all-traces-and-full-trust");
+            CourtTests.WalkTo(everything, CourtLore.SerachSpeakXmm, CourtLore.SerachSpeakZmm, 1500), "serach-wrong-source-all-traces-and-full-trust");
         foreach (var answer in new[] { SerachLoreAnswer.AskPast, SerachLoreAnswer.ClaimHero, SerachLoreAnswer.AskGuard })
             everything.TryAnswerSerachLore(SerachLoreLine.Topics, answer, out _);
         check(everything.Progression.HeroMemory == HeroMemoryState.Fragmented && !everything.Progression.HeroKnowsAshQueenName &&
@@ -543,7 +545,7 @@ internal static class SerachLoreTests
     {
         if (_meetingOnly != null) return _meetingOnly;
         var court = World(CourtAtPortal(91).Progression.SaveString());
-        if (!CourtTests.WalkTo(court, 1000, 55500, 1500) || !court.TryAnswerSerach(SerachLine.Greeting, SerachAnswer.Ask, out _) ||
+        if (!CourtTests.WalkTo(court, CourtLore.SerachSpeakXmm, CourtLore.SerachSpeakZmm, 1500) || !court.TryAnswerSerach(SerachLine.Greeting, SerachAnswer.Ask, out _) ||
             !court.RecordSerachMeeting()) throw new Exception("serach meeting fixture failed");
         return _meetingOnly = court.Progression.SaveString();
     }
@@ -561,7 +563,7 @@ internal static class SerachLoreTests
     private static ArenaSimulation AtSerach(string save)
     {
         var world = World(save);
-        if (!CourtTests.WalkTo(world, 1000, 55500, 1500) || !world.CanSpeakToSerach) throw new Exception("serach not reached");
+        if (!CourtTests.WalkTo(world, CourtLore.SerachSpeakXmm, CourtLore.SerachSpeakZmm, 1500) || !world.CanSpeakToSerach) throw new Exception("serach not reached");
         return world;
     }
 

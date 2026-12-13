@@ -32,7 +32,7 @@ namespace AreArpg.PlayMode.Tests
                 MoveStory(0, 24000);
                 CallWorldInteraction("AdvanceCrypt");
                 Assert.IsTrue(Game.InCourt);
-                Assert.IsTrue(WalkCourt(1000, 55500, 500, 720));
+                Assert.IsTrue(WalkCourt(CourtLore.SerachSpeakXmm, CourtLore.SerachSpeakZmm, 500, 720));
                 TapWorldLabel("Serach", 0);
                 SelectSerachAnswer("Schweigen");
                 TickOnce();

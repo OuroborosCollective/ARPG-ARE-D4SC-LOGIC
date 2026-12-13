@@ -13,8 +13,9 @@ namespace AreArpg.UnityClient
     {
         public const string CheckpointLanternKey = "Glockenlaterne";
         public const float CheckpointLanternUnlitIntensity = 1.1f, CheckpointLanternLitIntensity = 3.2f;
-        // The hero rests and respawns on the anchor itself: the lantern stands this far beside it.
-        internal const long CheckpointLanternOffsetMm = 1600;
+        // The hero rests and respawns on the anchor itself: the lantern stands this far beside it, outside the 4 m path
+        // corridor the anchor usually lies on (the crypt exit, #320 on GitHub's Unity run).
+        internal const long CheckpointLanternOffsetMm = 2800;
         private Transform _checkpointLantern;
         private Light _checkpointLanternLight;
 

@@ -64,8 +64,10 @@ namespace AreArpg.UnityClient
             _serachFigure = new GameObject(CourtLore.SerachName).transform;
             _serachFigure.SetParent(scenery, false);
             float x = CourtLore.SerachXmm * .001f, z = CourtLore.SerachZmm * .001f;
-            _serachFigure.position = new Vector3(x, old != null ? old.position.y : GroundHeight(x, z), z);
-            _serachFigure.rotation = old != null ? old.rotation : Quaternion.Euler(0f, 180f, 0f);
+            _serachFigure.position = new Vector3(x, GroundHeight(x, z), z);
+            // He turns to the hero who comes up the pilgrim path into the bell court (#323), not to the exit.
+            var towardArrival = new Vector3(-x, 0f, CourtLayout.BellCourtZmm * .001f - z);
+            _serachFigure.rotation = towardArrival.sqrMagnitude > .01f ? Quaternion.LookRotation(towardArrival) : Quaternion.Euler(0f, 180f, 0f);
 
             // The owner's revised model (Serach, der Dochtpilger, 2026-12-12) first; the first Pilgerkutte and the primitive
             // figure only where it is not provisioned.

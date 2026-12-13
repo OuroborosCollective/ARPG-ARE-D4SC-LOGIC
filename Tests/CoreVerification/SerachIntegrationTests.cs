@@ -219,7 +219,7 @@ internal static class SerachIntegrationTests
     private static string MeetingOnly()
     {
         var court = SerachLoreTests.CourtAtPortal(91);
-        if (!CourtTests.WalkTo(court, 1000, 55500, 1500) || !court.TryAnswerSerach(SerachLine.Greeting, SerachAnswer.Silence, out _) ||
+        if (!CourtTests.WalkTo(court, CourtLore.SerachSpeakXmm, CourtLore.SerachSpeakZmm, 1500) || !court.TryAnswerSerach(SerachLine.Greeting, SerachAnswer.Silence, out _) ||
             !court.RecordSerachMeeting()) throw new Exception("serach integration meeting fixture failed");
         return court.Progression.SaveString();
     }
@@ -227,7 +227,7 @@ internal static class SerachIntegrationTests
     private static string Accepted()
     {
         var court = SerachLoreTests.CourtAtPortal(91);
-        if (!CourtTests.WalkTo(court, 1000, 55500, 1500) || !court.TryAnswerSerach(SerachLine.Greeting, SerachAnswer.Silence, out _) ||
+        if (!CourtTests.WalkTo(court, CourtLore.SerachSpeakXmm, CourtLore.SerachSpeakZmm, 1500) || !court.TryAnswerSerach(SerachLine.Greeting, SerachAnswer.Silence, out _) ||
             !court.RecordSerachMeeting() ||
             !court.TryAnswerSerachQuest(SerachQuestLine.None, SerachQuestAnswer.AskLantern, out _) ||
             !court.TryAnswerSerachQuest(SerachQuestLine.Intro, SerachQuestAnswer.AskMissing, out _) ||

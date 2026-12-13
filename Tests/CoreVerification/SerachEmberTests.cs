@@ -16,7 +16,7 @@ using AshenCrypt.MemoryForge;
 internal static class SerachEmberTests
 {
     private const SerachEmberChoice Speak = SerachEmberChoice.SpeakAndTake, Silent = SerachEmberChoice.Take, Erase = SerachEmberChoice.Extinguish;
-    internal static readonly long[] SerachSpot = { 1000, 55500 }, ChapelDoorSpot = { 0, 62800 }, ChapelInsideSpot = { 125, 64875 };
+    internal static readonly long[] SerachSpot = { CourtLore.SerachSpeakXmm, CourtLore.SerachSpeakZmm }, ChapelDoorSpot = { 0, 62800 }, ChapelInsideSpot = { 125, 64875 };
 
     public static void Run(Action<bool, string> check)
     {

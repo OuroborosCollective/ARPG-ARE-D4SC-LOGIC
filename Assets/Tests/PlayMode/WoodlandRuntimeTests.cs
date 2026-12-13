@@ -152,6 +152,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest]
         public IEnumerator WoodlandUsesApprovedArtHillsRealTravelAndPersistentCubs()
         {
+            RequirePrivateArt("WoodlandTreeA");
             InstallWoodlandFixture();yield return null;DungeonProject();
             Assert.IsTrue(Game.InForest);Assert.AreEqual(24,Game.Monsters.Count);
             foreach(string key in new[]{"WoodlandTreeA","WoodlandTreeB","WoodlandShrub","WoodlandFern","WoodlandMushroomRed","WoodlandMushroomMoon","WoodlandRock"})Assert.IsNotNull(Resources.Load<GameObject>("ARE/Visuals/"+key),key);
@@ -202,6 +203,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest]
         public IEnumerator EveryOwnedWeaponBindsAndInventoryChangesTheActualHandModel()
         {
+            RequirePrivateArt(WeaponCatalog.Get(0).VisualKey);
             _runtime.enabled=false;var p=Game.Progression;p.Equipment.Enable(p);
             for(int i=0;i<WeaponCatalog.Count;i++)
             {

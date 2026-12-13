@@ -39,7 +39,7 @@ namespace AreArpg.PlayMode.Tests
                 bool escaped = WalkCourt(0, 62800, 500, 1000);
                 Assert.IsTrue(escaped, "A player already inside must be able to leave the sealed room: " + Game.PlayerXmm + "," + Game.PlayerZmm);
 
-                Assert.IsTrue(WalkCourt(1000, 55500, 500, 720));
+                Assert.IsTrue(WalkCourt(CourtLore.SerachSpeakXmm, CourtLore.SerachSpeakZmm, 500, 720));
                 TapWorldLabel("Serach", 0);
                 SelectSerachAnswer("Schweigen"); TickOnce();
                 SelectSerachAnswer("Verlassen");

@@ -12,7 +12,7 @@ using AreArpg.Core;
 /// </summary>
 internal static class TotenhainMemorialTests
 {
-    private static readonly long[] SerachSpot = { 1000, 55500 };
+    private static readonly long[] SerachSpot = { CourtLore.SerachSpeakXmm, CourtLore.SerachSpeakZmm };
 
     public static void Run(Action<bool, string> check)
     {

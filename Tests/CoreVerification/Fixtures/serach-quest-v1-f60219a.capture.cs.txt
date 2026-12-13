@@ -18,7 +18,7 @@ internal static class SerachFixtureGen
         while (crypt.LootOnGround) if (!crypt.TryCollectLoot()) throw new Exception("loot");
         HunterEncounterTests.Move(crypt, 0, 24000);
         var court = crypt.TryTraversePassage();
-        if (court == null || !CourtTests.WalkTo(court, 1000, 55500, 1500) || !court.RecordSerachMeeting()) throw new Exception("meeting");
+        if (court == null || !CourtTests.WalkTo(court, CourtLore.SerachSpeakXmm, CourtLore.SerachSpeakZmm, 1500) || !court.RecordSerachMeeting()) throw new Exception("meeting");
         var saves = new List<string>();
         void Keep() => saves.Add(court.Progression.SaveString());
         Keep();
