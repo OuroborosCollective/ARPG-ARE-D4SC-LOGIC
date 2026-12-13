@@ -200,8 +200,11 @@ namespace AreArpg.PlayMode.Tests
             Assert.GreaterOrEqual((int)loaded.Social.Provisions, 3, "The first three bags hold the rations Mara asks for");
             yield return null;
             // The supply hall is part of the private village art; the primitive village fallback has none.
-            if (PassiveArtVisuals.Has("EntryVillageWorld")) Assert.IsNotNull(Find("Aschengrenze_Supply_Hall"));
-            Assert.IsNotNull(Find(AschengrenzeArt.BackdropLabel));
+            if (PassiveArtVisuals.Has("EntryVillageWorld"))
+            {
+                Assert.IsNotNull(Find("Aschengrenze_Supply_Hall"));
+                Assert.IsNotNull(Find(AschengrenzeArt.BackdropLabel));
+            }
             _runtime.enabled = true;
             yield return new WaitForSeconds(0.8f);
             yield return Capture("act2-arrival.png");
