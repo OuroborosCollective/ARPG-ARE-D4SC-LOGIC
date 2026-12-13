@@ -206,6 +206,17 @@ internal static class CourtTests
         VillagePlaceTests.Walk(kiln, 10900, 14900);
         RejectVillageDoor(kiln, "kiln", check);
 
+        // Owner 2026-12-13: the cherub monument stands beside the children's chapel; the wanderer cannot walk through it, and
+        // the chapel door, the pilgrim path and Serach stay reachable.
+        var monumentCourt = RevisitedCourt();
+        check(!monumentCourt.CanStand(ChildMonument.Xmm, ChildMonument.Zmm) &&
+            !monumentCourt.CanStand(ChildMonument.Xmm, ChildMonument.Zmm + ChildMonument.HalfZmm - 100),
+            "court-child-monument-blocks-its-footprint");
+        long toDoorX = ChildMonument.Xmm - ChildChapel.DoorXmm, toDoorZ = ChildMonument.Zmm - ChildChapel.DoorZmm;
+        check(toDoorX * toDoorX + toDoorZ * toDoorZ <= 8000L * 8000L && monumentCourt.CanStand(0, 62800) && monumentCourt.CanStand(0, 55000) &&
+            WalkTo(monumentCourt, CourtLore.SerachSpeakXmm, CourtLore.SerachSpeakZmm, 1500),
+            "court-child-monument-beside-the-chapel-leaves-door-path-and-serach-free");
+
         var wildwoodOverlap = RevisitedCourt();
         // A real free court cell also lies in the village's Wildwood doormat. Its coordinates alone cannot own a passage.
         long targetX = 0, targetZ = 0;

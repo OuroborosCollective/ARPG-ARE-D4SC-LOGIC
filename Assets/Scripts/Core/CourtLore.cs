@@ -87,6 +87,15 @@ namespace AreArpg.Core
     }
 
     /// <summary>The separated room at the north end of the existing choir chapel, in court millimetres.</summary>
+    /// <summary>Owner 2026-12-13: the cherub monument ("Kinderengelempore", the owner's own model) stands right of the children's
+    /// chapel front, turned to the pilgrim path; the wanderer walks round its footprint (1.9 m along z, 0.84 m along x, plus his
+    /// 0.45 m radius).</summary>
+    public static class ChildMonument
+    {
+        public const long Xmm = 6200, Zmm = 60000, HalfXmm = 870, HalfZmm = 1400;
+        public static bool Blocks(long x, long z) => Math.Abs(x - Xmm) <= HalfXmm && Math.Abs(z - Zmm) <= HalfZmm;
+    }
+
     public static class ChildChapel
     {
         public const long DoorXmm = 0, DoorZmm = 64000, InteractionRadiusMm = 2200;

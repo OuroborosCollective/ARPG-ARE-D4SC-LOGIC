@@ -38,6 +38,21 @@ namespace AreArpg.UnityClient
             _childChapelHinges[0] = ChildChapelLeaf("Links", -1.2f, floor);
             _childChapelHinges[1] = ChildChapelLeaf("Rechts", 1.2f, floor);
             UpdateChildChapelDoor();
+            PlaceChildMonument(scenery);
+        }
+
+        /// <summary>The owner's cherub monument (2026-12-13) right of the children's chapel front, turned to the pilgrim path. The
+        /// Core blocks its footprint (<see cref="ChildMonument"/>); without the private model a plinth marks it.</summary>
+        private void PlaceChildMonument(Transform scenery)
+        {
+            float x = ChildMonument.Xmm * .001f, z = ChildMonument.Zmm * .001f;
+            var root = new GameObject("ARE_Engelempore").transform;
+            root.SetParent(scenery, false);
+            root.position = new Vector3(x, GroundHeight(x, z), z);
+            root.rotation = Quaternion.LookRotation(Vector3.left); // its 1.9 m width runs along the path, its face looks west to it
+            if (PassiveArtVisuals.TryBind(root, "Engelempore")) return;
+            var plinth = Shape(PrimitiveType.Cube, "Engelempore_Sockel", Vector3.zero, new Vector3(1.6f, 1.2f, .7f), new Color(.33f, .31f, .29f));
+            plinth.SetParent(root, false); plinth.localPosition = new Vector3(0f, .6f, 0f); plinth.localRotation = Quaternion.identity;
         }
 
         private Transform ChildChapelLeaf(string side, float hingeX, float floor)
