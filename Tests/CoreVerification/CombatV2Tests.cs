@@ -42,6 +42,7 @@ public static class CombatV2Tests
         EnemiesFollowTheIssueTable(check);
         HostileVillagersAnnounceTheirBlow(check);
         BearAndRattlerFollowTheIssueTable(check);
+        BearRecoveryAllowsDodgeThenHealingFlask(check);
         EmberWardenSwingIsNotAPulse(check);
         EnemiesAnnounceTheirBlowAtTheCompanion(check);
         RecoveryPauseSurvivesSaveAndLoad(check);
@@ -181,7 +182,7 @@ public static class CombatV2Tests
             check(world.ActivateSkill(slot).Activated && world.CurrentTick == ended && world.ActionSequence == 2,
                 "haste-next-real-action-at-effective-end-" + sample.Item1 + "-" + slot);
         }
-        check(CombatV2Rules.Revision == 5, "haste-action-rule-revision-is-explicit"); // 3 since the enemy table of issue #127, 4 since the role tactics, 5 since the group rule
+        check(CombatV2Rules.Revision == 6, "haste-action-rule-revision-is-explicit"); // 6 includes the bear's longer committed recovery
     }
 
     private static void HasteKeepsTwoTickRecoveryInputs(Action<bool, string> check)
@@ -1139,11 +1140,56 @@ public static class CombatV2Tests
         check(rester.Xmm != stayX || rester.Zmm != stayZ, "combat-v2-villager-moves-again-after-his-pause");
     }
 
-    /// <summary>Issue #127 section 4: the bear tracks at 3.9 m/s (8/1/16), the Rattler at 3.6 m/s (10/1/14), under combat v2.</summary>
+    /// <summary>The bear's recovery must fit a complete dodge followed by a real healing-flask action.</summary>
+    private static void BearRecoveryAllowsDodgeThenHealingFlask(Action<bool, string> check)
+    {
+        var world = HunterEncounterTests.Road();
+        world.Progression.UseCombatV2();
+        var road = world.Progression.Road;
+        var bear = road.Bear;
+        road.Started = true;
+        road.Age = 31;
+        road.AggroTicks = 80;
+        bear.Xmm = world.PlayerXmm + 1000;
+        bear.Zmm = world.PlayerZmm;
+        road.StrikePlayer = true;
+        road.StrikeX = world.PlayerXmm;
+        road.StrikeZ = world.PlayerZmm;
+        bear.BossWindupTicks = 1;
+
+        int beforeImpact = world.PlayerHealth;
+        world.Step();
+        check(world.PlayerHealth < beforeImpact && bear.AttackCooldownTicks == 20,
+            "bear-impact-enters-twenty-tick-recovery");
+
+        if (world.Progression.Crafting.PotionCount(PotionType.Heal) == 0)
+            world.Progression.Crafting.AddPotion(PotionType.Heal, PotionTier.Small);
+        int chargesBefore = world.Progression.Crafting.PotionCount(PotionType.Heal);
+        check(world.StartDodge(10000, 0), "bear-recovery-accepts-a-dodge");
+        for (int i = 0; i < CombatV2Rules.Dodge.Total; i++) world.Step();
+        check(world.ActionKind == CombatActionKind.None, "bear-recovery-dodge-finishes-before-drinking");
+
+        int afterDodge = world.PlayerHealth;
+        check(world.DrinkPotion(PotionType.Heal), "bear-recovery-accepts-healing-flask-after-dodge");
+        for (int i = 0; i < CombatV2Rules.Drink.Startup + 1; i++) world.Step();
+        check(world.PlayerHealth > afterDodge &&
+            world.Progression.Crafting.PotionCount(PotionType.Heal) == chargesBefore - 1,
+            "bear-recovery-flask-reaches-its-real-effect-tick");
+        for (int i = 0; i < CombatV2Rules.Drink.Recovery; i++) world.Step();
+        check(world.ActionKind == CombatActionKind.None && bear.BossWindupTicks == 0 &&
+            bear.AttackCooldownTicks > 0, "bear-recovery-covers-dodge-and-complete-flask-action");
+
+        string saved = world.Progression.SaveString();
+        check(CharacterProgression.TryLoad(saved, out var loaded) && loaded.SaveString() == saved &&
+            loaded.Road.Bear.AttackCooldownTicks == bear.AttackCooldownTicks,
+            "bear-twenty-tick-recovery-survives-canonical-save-load");
+    }
+
+    /// <summary>Issue #127 section 4: the bear tracks at 3.9 m/s (8/1/20), the Rattler at 3.6 m/s (10/1/14), under combat v2.</summary>
     private static void BearAndRattlerFollowTheIssueTable(Action<bool, string> check)
     {
         check(BearTopSpeed(true, out bool stood) is >= 388 and <= 390, "combat-v2-table-bear-tracks-at-390-mm-per-tick");
-        check(stood, "combat-v2-table-bear-stands-sixteen-ticks-after-its-swipe");
+        check(stood, "combat-v2-table-bear-stands-twenty-ticks-after-its-swipe");
         check(BearTopSpeed(false, out _) is >= 428 and <= 430, "combat-v2-table-legacy-bear-keeps-430-mm-per-tick");
 
         foreach (bool v2 in new[] { true, false })
@@ -1178,7 +1224,7 @@ public static class CombatV2Tests
         }
     }
 
-    /// <summary>Fastest bear step while it closes on its target, and whether it stood sixteen ticks after the swipe.</summary>
+    /// <summary>Fastest bear step while it closes on its target, and whether it stood twenty ticks after the swipe.</summary>
     private static long BearTopSpeed(bool v2, out bool stoodAfterSwipe)
     {
         var road = HunterEncounterTests.Road();
@@ -1198,7 +1244,7 @@ public static class CombatV2Tests
         for (int i = 0; i < 20 && bear.BossWindupTicks > 0; i++) road.Step();
         if (bear.BossWindupTicks > 0) throw new Exception("The bear's swipe did not resolve");
         long restX = bear.Xmm, restZ = bear.Zmm;
-        for (int i = 0; i < 16; i++) { road.Step(); stoodAfterSwipe &= bear.Xmm == restX && bear.Zmm == restZ; }
+        for (int i = 0; i < 20; i++) { road.Step(); stoodAfterSwipe &= bear.Xmm == restX && bear.Zmm == restZ; }
         return fastest;
     }
 

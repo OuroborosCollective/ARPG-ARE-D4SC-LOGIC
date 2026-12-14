@@ -69,6 +69,7 @@ namespace AreArpg.PlayMode.Tests
             _runtime.enabled = true;
             yield return WaitForWorldHorizon();
             Assert.AreEqual("forecourt", WorldHorizonSite.For(Game));
+            Assert.IsNull(Find("ARE_BuildLayer_krypta"), "the crypt's build plan does not leak into the Aschenwacht court");
             AssertAschenwachtCorridorClear("Krypta-Ausgang / Vorhof");
 
             long[] route = CourtRoute(CourtLayout.ExitXmm, CourtLayout.ExitZmm);
@@ -77,6 +78,9 @@ namespace AreArpg.PlayMode.Tests
             for (int point = 8; point < routePoints; point += 8)
             {
                 long x = route[point * 2], z = route[point * 2 + 1];
+                long gateX = CourtLayout.ExitXmm - x, gateZ = CourtLayout.ExitZmm - z;
+                if (gateX * gateX + gateZ * gateZ <= ArenaSimulation.PassageRadiusMm * ArenaSimulation.PassageRadiusMm)
+                    continue;
                 // The living Aschbeter guards the procession path and shuffles after the wanderer; a way point he now stands
                 // on is skipped (the walk goes round him), the corridor is still checked at the next one.
                 var guard = Game.Aschbeter;
@@ -88,12 +92,26 @@ namespace AreArpg.PlayMode.Tests
             }
 
             Assert.IsTrue(WalkCourt(CourtLayout.ExitXmm, CourtLayout.ExitZmm, 1500, 2400), "walk to the north arch without teleporting");
-            Assert.IsTrue(Game.AtWorldPassage, "the north-arch passage is reached on foot");
-            typeof(ArenaRuntime).GetMethod("UpdatePresentation", Flags).Invoke(_runtime, new object[] { 1f });
-            yield return WaitForWorldHorizon();
-            Assert.AreEqual("bellcourt", WorldHorizonSite.For(Game));
-            Assert.IsFalse(WorldHorizonSite.CanShowGenericRidges(Game), "the north arch never exposes a generic ring");
-            AssertAschenwachtCorridorClear("Nordbogen");
+            // Pause Core ticks without disabling the runtime: WorldHorizon needs it active in LateUpdate.
+            var accumulator = typeof(ArenaRuntime).GetField("_accumulator", Flags);
+            var previousAccumulator = accumulator.GetValue(_runtime);
+            _runtime.OpenMenu(ArenaRuntime.MenuSettings);
+            try
+            {
+                // Keep subsequent presentation updates at the final walked position (alpha = 1).
+                accumulator.SetValue(_runtime, ArenaSimulation.TickMs / 1000f);
+                typeof(ArenaRuntime).GetMethod("UpdatePresentation", Flags).Invoke(_runtime, new object[] { 1f });
+                yield return WaitForWorldHorizon();
+                Assert.IsTrue(Game.AtWorldPassage, "the north-arch passage is reached on foot");
+                Assert.AreEqual("bellcourt", WorldHorizonSite.For(Game));
+                Assert.IsFalse(WorldHorizonSite.CanShowGenericRidges(Game), "the north arch never exposes a generic ring");
+                AssertAschenwachtCorridorClear("Nordbogen");
+            }
+            finally
+            {
+                accumulator.SetValue(_runtime, previousAccumulator);
+                _runtime.CloseMenu();
+            }
 
             typeof(ArenaRuntime).GetMethod("AdvanceCrypt", Flags).Invoke(_runtime, null);
             Assert.IsTrue(Game.IsVillage, "the north arch must lead into the village");

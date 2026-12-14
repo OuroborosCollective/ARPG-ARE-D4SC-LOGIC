@@ -73,7 +73,7 @@ namespace AreArpg.Core
             for (int i = 0; i < n.Length; i++) if (!position.Contains(i) && (n[i] < 0 || n[i] > int.MaxValue)) return false;
             if (n[1] > 1000000 || n[2] > 700 || n[3] > 80 || n[4] > 12 || n[5] > 3 ||
                 n[6] > BearMaximumHealth || n[7] > 30 || (n[11] != 0 && n[11] != 12) ||
-                (n[13] != 2 && n[13] != 3) || n[18] > BearMaximumHealth || n[19] > 16 || n[20] > 8 ||
+                (n[13] != 2 && n[13] != 3) || n[18] > BearMaximumHealth || n[19] > 20 || n[20] > 8 ||
                 n[26] > 100 || n[27] > 300 || n[28] > 300 || n[29] > 300 || n[30] > 300 ||
                 (n[22] == 1 && (r0 | r1) == 0) || (n[18] == 0) != (n[21] == 1) ||
                 (n[12] == 1 && (n[2] == 0 || n[18] != 0 || n[6] == 0 || n[11] != 0)) ||
@@ -246,7 +246,7 @@ namespace AreArpg.Core
                                         Progression.Social.RecordRoadFact(RoadFact.RefusedHelp, true);
                                 }
                             }
-                            bear.AttackCooldownTicks = 16;
+                            bear.AttackCooldownTicks = 20;
                         }
                     }
                     else if (bear.AttackCooldownTicks > 0) bear.AttackCooldownTicks--;

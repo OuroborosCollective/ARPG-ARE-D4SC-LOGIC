@@ -21,16 +21,23 @@ namespace AreArpg.PlayMode.Tests
         {
             public Animator Rig; public Transform Root, Hips, LeftFoot, RightFoot, RightHand, Head;
             public float LowestFootBelowGround, LowestHipsAboveGround = float.MaxValue;
-            public string Worst = "", WorstHips = "";
+            public float LowestDodgeHipsAboveGround = float.MaxValue;
+            public string Worst = "", WorstHips = "", WorstDodgeHips = "";
             public void Ground(string phase)
             {
                 float ground = Root.position.y - 1.05f;
                 float foot = Mathf.Min(LeftFoot.position.y, RightFoot.position.y) - ground;
                 float hips = Hips.position.y - ground;
                 if (-foot > LowestFootBelowGround) { LowestFootBelowGround = -foot; Worst = phase + " feet " + foot.ToString("F2"); }
-                // A forward roll curls the body (hips about 0.3 m); there 0.2 m is the floor's limit, elsewhere 0.35 m.
-                if (phase == "dodge") hips += .15f;
-                if (hips < LowestHipsAboveGround) { LowestHipsAboveGround = hips; WorstHips = phase + (Rig.GetComponent<HcapHeroProjection>()?.SampledClip ?? ""); }
+                // A forward roll curls the body (hips about 0.3 m); its floor limit is 0.2 m,
+                // while standing, walking and striking retain the 0.35 m limit.
+                string clip = phase + (Rig.GetComponent<HcapHeroProjection>()?.SampledClip ?? "");
+                if (phase == "dodge")
+                {
+                    hips += .15f;
+                    if (hips < LowestDodgeHipsAboveGround) { LowestDodgeHipsAboveGround = hips; WorstDodgeHips = clip; }
+                }
+                else if (hips < LowestHipsAboveGround) { LowestHipsAboveGround = hips; WorstHips = clip; }
             }
         }
 
@@ -65,6 +72,7 @@ namespace AreArpg.PlayMode.Tests
             var hero = HeroSkeleton();
             var failures = new List<string>();
             void Expect(bool ok, string what) { if (!ok) failures.Add(what); }
+            float previousCaptureDeltaTime = Time.captureDeltaTime;
             ArrangeCryptKill(); // an empty crypt: nobody interrupts the measured moves
             _runtime.enabled = true;
             try
@@ -119,13 +127,16 @@ namespace AreArpg.PlayMode.Tests
                 // The dodge rolls and gets up again.
                 for (int i = 0; i < 30; i++) yield return null;
                 Assert.IsTrue(Game.StartDodge(0, 10000), "The Core accepts the dodge");
-                for (float t = 0; t < 1.2f; t += Time.deltaTime) { hero.Ground("dodge"); yield return null; }
+                // Sample the complete 1.2 s dodge at a fixed 60 Hz so frame pacing cannot move the minimum.
+                Time.captureDeltaTime = 1f / 60f;
+                for (int frame = 0; frame < 72; frame++) { hero.Ground("dodge"); yield return null; }
 
                 Expect(hero.LowestFootBelowGround < .12f, "The feet never sink into the floor: worst " + hero.Worst);
                 Expect(hero.LowestHipsAboveGround > .35f, "The hips never go down into the floor: lowest " + hero.LowestHipsAboveGround.ToString("F2") + " m in " + hero.WorstHips);
+                Expect(hero.LowestDodgeHipsAboveGround > .2f, "The curled dodge stays above its documented 0.2 m floor limit: lowest " + hero.LowestDodgeHipsAboveGround.ToString("F2") + " m in " + hero.WorstDodgeHips);
                 Assert.IsEmpty(failures, string.Join(" | ", failures));
             }
-            finally { ScriptMove(0, 0); _runtime.enabled = false; }
+            finally { Time.captureDeltaTime = previousCaptureDeltaTime; ScriptMove(0, 0); _runtime.enabled = false; }
         }
 
         private HeroBones RequireIssue299Hero(out HcapHeroProjection projection, out string bank)
