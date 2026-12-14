@@ -45,14 +45,16 @@ internal static class ChapterSweepTests
         /// <summary>What the player really did: accepted commands by kind.</summary>
         public readonly SortedDictionary<string, int> Did = new SortedDictionary<string, int>(StringComparer.Ordinal);
         public int Checks, Kills, Pickups, Deaths, Reopened, Accepted;
-        public void Note(string what, bool accepted) { if (!accepted) return; Accepted++; Did[what] = (Did.TryGetValue(what, out int n) ? n : 0) + 1; }
+        /// <summary>What the player did last; it is written into a finding.</summary>
+        public string Context = "";
+        public void Note(string what, bool accepted) { if (!accepted) return; Accepted++; Context = what; Did[what] = (Did.TryGetValue(what, out int n) ? n : 0) + 1; }
         public void Fail(string rule, string start, ulong seed, int tick, ArenaSimulation w, string detail)
         {
             // One finding per rule and start is enough to act on; the rest would repeat it.
             string key = rule + "|" + start;
             if (Findings.Any(f => f.StartsWith(key + "|", StringComparison.Ordinal))) return;
             Findings.Add(key + "|seed " + seed + " tick " + tick + " area '" + w.ChapterName + "' act " + w.Progression.EntryAct +
-                         " hero " + w.PlayerXmm + "/" + w.PlayerZmm + " hp " + w.PlayerHealth + " | " + detail);
+                         " hero " + w.PlayerXmm + "/" + w.PlayerZmm + " hp " + w.PlayerHealth + (Context.Length == 0 ? "" : " after " + Context) + " | " + detail);
         }
     }
 
@@ -157,7 +159,8 @@ internal static class ChapterSweepTests
                 if (w.GroundLoot.Count != 0) return (w.GroundLoot[0].Xmm, w.GroundLoot[0].Zmm);
                 if (w.Progression.Supplies.Ground.Count != 0) return (w.Progression.Supplies.Ground[0].Xmm, w.Progression.Supplies.Ground[0].Zmm);
                 return null;
-            case 3: { var action = rng.Any<HungerAction>(); if (!w.TryGetWorldStorySite(action, out x, out z, out _)) return null; wish = action; return (x, z); }
+            // The Core names a site's place even while the hero is too far away to use it.
+            case 3: { var action = rng.Any<HungerAction>(); w.TryGetWorldStorySite(action, out x, out z, out _); if (x == 0 && z == 0) return null; wish = action; return (x, z); }
             case 4: return w.TryGetRegionalRelicSource(out RegionalRelic _, out x, out z) ? (x, z) : ((long, long)?)null;
             case 5: return w.TryGetOrselTeachingSpot(out x, out z) ? (x, z) : ((long, long)?)null;
             default: return w.Progression.EntryAct == 3 ? (HunterEncounter.HunterX, HunterEncounter.HunterZ) : ((long, long)?)null;

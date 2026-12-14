@@ -39,7 +39,13 @@ namespace AreArpg.Core
             return FormattableString.Invariant($"1;{Seed:X16};{Area(p)};{Player};{Kills};{NextLoot};{PenitentLife};{enemies};{drops}");
         }
 
-        internal static bool TryRead(string value, CharacterProgression p, out CombatHealthCheckpoint checkpoint)
+        /// <summary>A drop lies where its creature fell: inside the arena square, or on the borderland a wayside creature of the
+        /// road or the mill may stand on (it can fall just outside the square while the hero stays inside).</summary>
+        private static bool DropCanLie(CharacterProgression p, BorderlandMaps borderland, long x, long z) =>
+            Math.Abs(x) <= ArenaSimulation.ArenaLimitMm && Math.Abs(z) <= ArenaSimulation.ArenaLimitMm ||
+            (p.EntryAct == 3 || p.EntryAct == 4) && ArenaSimulation.WaysideCanStand(p.EntryAct, p.Investigation.Approach, borderland, x, z);
+
+        internal static bool TryRead(string value, CharacterProgression p, BorderlandMaps borderland, out CombatHealthCheckpoint checkpoint)
         {
             checkpoint = null;
             if (value == null || p.CombatVersion < 2 || UsesExistingOwner(p)) return false;
@@ -82,8 +88,7 @@ namespace AreArpg.Core
                 if (fields.Length != 6 || !Integer(fields[0], out var id) || id <= 0 || id >= next ||
                     parsed.Drops.Count != 0 && id <= parsed.Drops[parsed.Drops.Count - 1].Id ||
                     !Integer(fields[1], out var x) ||
-                    !Integer(fields[2], out var z) || (p.InCourt ? !CourtLayout.CanStand(x, z) :
-                    Math.Abs((long)x) > ArenaSimulation.ArenaLimitMm || Math.Abs((long)z) > ArenaSimulation.ArenaLimitMm) ||
+                    !Integer(fields[2], out var z) || (p.InCourt ? !CourtLayout.CanStand(x, z) : !DropCanLie(p, borderland, x, z)) ||
                     !Integer(fields[3], out var bonus) || (fields[4] != "0" && fields[4] != "1")) return false;
                 LootItem item = null;
                 if (fields[5] != "-" && !LootItem.TryRead(fields[5], out item)) return false;
@@ -110,11 +115,11 @@ namespace AreArpg.Core
     public sealed partial class CharacterProgression
     {
         internal CombatHealthCheckpoint LoadedHealth { get; private set; }
-        internal bool ReadHealthCheckpoint() => !_sections.TryGetValue(CombatHealthCheckpoint.Name, out var token) ||
-            ReadHealthToken(token);
-        private bool ReadHealthToken(string token)
+        internal bool ReadHealthCheckpoint(BorderlandMaps borderland) => !_sections.TryGetValue(CombatHealthCheckpoint.Name, out var token) ||
+            ReadHealthToken(token, borderland);
+        private bool ReadHealthToken(string token, BorderlandMaps borderland)
         {
-            if (!CombatHealthCheckpoint.TryRead(token, this, out var hp)) return false;
+            if (!CombatHealthCheckpoint.TryRead(token, this, borderland, out var hp)) return false;
             LoadedHealth = hp;
             return true;
         }

@@ -16,12 +16,12 @@ internal static class PassageCrawlTests
     private const long Extent = 125000, Step = 1250;   // a passage is felt within 1.8 m
     private const int Depth = 6, AreasPerStart = 20, PlayTicks = 400;
 
-    private static string Key(ArenaSimulation w) => w.ChapterName + " #" + w.CurrentAreaId;
+    internal static string Key(ArenaSimulation w) => w.ChapterName + " #" + w.CurrentAreaId;
 
     private static bool AtWayOut(ArenaSimulation w) => w.AtAnyPassage || w.AtKilnSideGate || w.NearKilnGate || w.CanTakeMillShortcut;
 
     /// <summary>One spot per way out: the walkable grid points where the game says the hero stands at one.</summary>
-    private static List<(long x, long z)> WaysOut(ArenaSimulation w)
+    internal static List<(long x, long z)> WaysOut(ArenaSimulation w)
     {
         long hx = w.PlayerXmm, hz = w.PlayerZmm;
         var found = new List<(long x, long z)>();
@@ -37,7 +37,7 @@ internal static class PassageCrawlTests
     }
 
     /// <summary>The two doors the runtime uses: the passage the hero stands at, and the mill's shortcut.</summary>
-    private static ArenaSimulation Take(ArenaSimulation w) => w.TryTraversePassage() ?? w.TryTraverseMillShortcut();
+    internal static ArenaSimulation Take(ArenaSimulation w) => w.TryTraversePassage() ?? w.TryTraverseMillShortcut();
 
     internal static void Run(Action<bool, string> check)
     {

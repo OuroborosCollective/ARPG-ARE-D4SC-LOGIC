@@ -174,7 +174,9 @@ namespace AreArpg.Core
             for(int d=1;d<=j.FloorCount;d++)
             {
                 var floor=j.CaveFloor(d);
-                if(!floor.Read(f[d+1],CombatRules.HealthCeiling(p),j.CaveSeed,d,p,ordinals)||(d>j.UnlockedDepth&&floor.Visited)||(d<j.UnlockedDepth&&!floor.Cleared))return false;
+                if(!floor.Read(f[d+1],CombatRules.HealthCeiling(p),j.CaveSeed,d,p,ordinals)||(d>j.UnlockedDepth&&floor.Visited)||
+                    // A passed floor was cleared once; a rest at the bell lantern returns its ordinary creatures (kind 0 and 1).
+                    (d<j.UnlockedDepth&&floor.Monsters.Any(m=>m.Kind>=2&&!m.IsDead)))return false;
             }
             if(j.Location>0&&!j.Current.Visited)return false;
             state=j;return true;

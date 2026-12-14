@@ -114,6 +114,7 @@ internal static class Program
             KillCheckpointTests.Run(Require);
             ChapterSweepTests.Run(Require);
             PassageCrawlTests.Run(Require);
+            WalkthroughTests.Run(Require);
             RoadReportTests.Run(Require);
             InvestigationJourneyTests.Run(Require);
             RattlerEncounterTests.Run(Require);

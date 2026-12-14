@@ -19,7 +19,7 @@ internal static class KillCheckpointTests
     }
 
     /// <summary>The creature is brought next to the hero and worn down to the last blow; the blow is the game's own strike.</summary>
-    private static bool Slay(ArenaSimulation w, MonsterState m)
+    internal static bool Slay(ArenaSimulation w, MonsterState m)
     {
         var (ox, oz) = new (long, long)[] { (1200, 0), (-1200, 0), (0, 1200), (0, -1200) }.FirstOrDefault(o => w.CanStand(w.PlayerXmm + o.Item1, w.PlayerZmm + o.Item2));
         m.Xmm = m.PreviousXmm = w.PlayerXmm + (ox == 0 && oz == 0 ? 1200 : ox); m.Zmm = m.PreviousZmm = w.PlayerZmm + oz; m.Health = 1;
@@ -170,6 +170,84 @@ internal static class KillCheckpointTests
             }
         }
         check(bossCase, "lantern-boss-loot-case-was-played");
+
+        // A wayside creature falls just outside the story floor's square while the hero stays inside (found by the
+        // walkthrough at the mill: the group's leader had stepped back to x = 28.2 m). Its drop lies out there; the hero's
+        // checkpoint is still the plain one and must read back.
+        foreach (int act in new[] { 3, 4 })
+        {
+            var w = Way(act, game);
+            string where = act == 3 ? "road" : "mill";
+            (long x, long z) inside = (0, 0);
+            for (long z = -20000; z <= 20000 && inside == (0, 0); z += 1000)
+                foreach (long side in new long[] { 1, -1 })
+                    if (w.CanStand(side * 26400, z) && w.CanStand(side * 27600, z)) { inside = (side * 26400, z); break; }
+            long outX = Math.Sign(inside.x) * 27600;
+            Place(w, inside.x, inside.z);
+            bool dropped = false, fell = true;
+            foreach (var m in w.Monsters.Where(m => m.Id >= ArenaSimulation.WaysideFirstId).ToArray())
+            {
+                if (dropped) break;
+                int lying = w.GroundLoot.Count;
+                m.Xmm = m.PreviousXmm = outX; m.Zmm = m.PreviousZmm = inside.z; m.Health = 1;
+                for (int i = 0; i < 80 && !m.LootGranted; i++) { w.ActivateSkill(0); w.Step(); }
+                fell &= m.LootGranted;
+                dropped = w.GroundLoot.Count > lying && !BorderlandMaps.InCore(w.GroundLoot[w.GroundLoot.Count - 1].Xmm, w.GroundLoot[w.GroundLoot.Count - 1].Zmm);
+            }
+            check(inside != (0, 0) && fell && dropped && !w.GameOver && !w.Progression.BorderlandUsed && BorderlandMaps.InCore(w.PlayerXmm, w.PlayerZmm),
+                "drop-outside-the-square-fixture-" + where);
+            check(SameFight(w, Reopen(w, game)), "drop-outside-the-square-checkpoint-reads-back-" + where);
+        }
+
+        // A floor the hero has passed: he comes back up from the next one, rests at the lantern, and the floor's ordinary
+        // creatures stand again. The readers of the crypt under the mill and of the side cave still demanded that every
+        // floor above the deepest one reached be cleared (found by the walkthrough on the way back from the Rattler).
+        ArenaSimulation Through(ArenaSimulation from, Func<ArenaSimulation, bool> wanted)
+        {
+            if (from == null) return null;
+            string save = from.SaveHealthCheckpoint();
+            foreach (var (x, z) in PassageCrawlTests.WaysOut(from))
+            {
+                var probe = ChapterSweepTests.Open(save, 123, game);
+                if (probe == null) return null;
+                Place(probe, x, z);
+                var next = PassageCrawlTests.Take(probe);
+                if (next != null && wanted(next)) return next;
+            }
+            return null;
+        }
+        void ClearAll(ArenaSimulation world)
+        {
+            foreach (var m in world.Monsters.Where(m => !m.IsDead).ToArray()) Slay(world, m);
+            for (int guard = 0; world.LootOnGround && guard < 200; guard++)
+            {
+                if (world.GroundLoot.Count != 0) Place(world, world.GroundLoot[0].Xmm, world.GroundLoot[0].Zmm);
+                else Place(world, world.Progression.Supplies.Ground[0].Xmm, world.Progression.Supplies.Ground[0].Zmm);
+                if (!world.TryCollectLoot()) break;
+            }
+        }
+        foreach (var (name, first, depth) in new (string, Func<ArenaSimulation>, Func<ArenaSimulation, int>)[]
+                 {
+                     ("crypt-under-the-mill", () => { var p = CryptDungeonTests.Enter().Progression; p.UseCombatV2(); return ChapterSweepTests.Open(p.SaveString(), 123, game); },
+                         world => world.InDungeon ? world.Progression.Dungeon.Depth : 0),
+                     ("side-cave", () => { var p = JourneyPilotTests.Enter(game).Progression; p.UseCombatV2(); return Through(ChapterSweepTests.Open(p.SaveString(), 123, game), n => n.InJourneyCave); },
+                         world => world.InJourneyCave ? world.Progression.Journey.Depth : 0),
+                 })
+        {
+            var one = first();
+            if (one != null) ClearAll(one);
+            var two = Through(one, n => depth(n) == 2);
+            var back = Through(two, n => depth(n) == 1);
+            bool passed = back != null && back.Monsters.Count(m => m.Kind < 2) > 0 && back.Monsters.All(m => m.IsDead) && !back.LootOnGround;
+            bool rested = false;
+            if (passed)
+            {
+                back.TryGetCheckpointLanternAnchor(out long lx, out long lz); Place(back, lx, lz);
+                rested = (back.CheckpointLanternLit || back.UseCheckpointLantern().Accepted) && back.UseCheckpointLantern().Accepted && back.Monsters.Any(m => !m.IsDead);
+            }
+            check(passed && rested, "lantern-rest-on-a-passed-floor-fixture-" + name);
+            check(Reopen(back, game) != null, "lantern-rest-on-a-passed-floor-checkpoint-reads-back-" + name);
+        }
 
         // The hero has been out in the borderland of the road or the mill (the regional checkpoint), comes back and rests.
         // The rest shares the restart's reset, which parks the borderland pose for a world that is built anew; this world
