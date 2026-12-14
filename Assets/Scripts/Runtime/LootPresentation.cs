@@ -52,6 +52,18 @@ namespace AreArpg.UnityClient
             GlintLoot();
         }
 
+        /// <summary>
+        /// The figures of the weapon drops are kept by the drop's number. A rest at the Glockenlaterne takes the returning
+        /// enemies' drops away and numbers the remaining ones anew (owner 2026-12-14), so the figures are built anew from
+        /// the Core's list; otherwise the figure of a vanished drop would stand in for the drop that took its number.
+        /// </summary>
+        private void ResetLootVisuals()
+        {
+            foreach (Transform visual in _lootVisuals.Values) if (visual != null) Destroy(visual.gameObject);
+            _lootVisuals.Clear();
+            _stationaryLootVisuals.Clear();
+        }
+
         private void ClearSupplyVisuals()
         {
             foreach (Transform visual in _supplyVisuals.Values) if (visual != null) Destroy(visual.gameObject);

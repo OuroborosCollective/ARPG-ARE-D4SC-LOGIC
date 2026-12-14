@@ -1632,7 +1632,7 @@ namespace AreArpg.UnityClient
                     CheckpointLanternResult lantern = _game.UseCheckpointLantern();
                     _message = lantern.Text;
                     RefreshCheckpointLantern();
-                    if (lantern.Accepted) SaveCharacter();
+                    if (lantern.Accepted) { ResetLootVisuals(); SaveCharacter(); }
                     if (_storageFault) break;
                 }
                 if (_pendingPickup)
