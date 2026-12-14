@@ -1140,7 +1140,6 @@ public static class CombatV2Tests
         check(rester.Xmm != stayX || rester.Zmm != stayZ, "combat-v2-villager-moves-again-after-his-pause");
     }
 
-    /// <summary>Issue #127 section 4: the bear tracks at 3.9 m/s (8/1/16), the Rattler at 3.6 m/s (10/1/14), under combat v2.</summary>
     /// <summary>The bear's recovery must fit a complete dodge followed by a real healing-flask action.</summary>
     private static void BearRecoveryAllowsDodgeThenHealingFlask(Action<bool, string> check)
     {
@@ -1186,6 +1185,7 @@ public static class CombatV2Tests
             "bear-twenty-tick-recovery-survives-canonical-save-load");
     }
 
+    /// <summary>Issue #127 section 4: the bear tracks at 3.9 m/s (8/1/20), the Rattler at 3.6 m/s (10/1/14), under combat v2.</summary>
     private static void BearAndRattlerFollowTheIssueTable(Action<bool, string> check)
     {
         check(BearTopSpeed(true, out bool stood) is >= 388 and <= 390, "combat-v2-table-bear-tracks-at-390-mm-per-tick");
