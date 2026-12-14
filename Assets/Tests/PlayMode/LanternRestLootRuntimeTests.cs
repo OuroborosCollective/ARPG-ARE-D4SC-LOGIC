@@ -37,6 +37,9 @@ namespace AreArpg.PlayMode.Tests
             TickOnce(); yield return null;
             Assert.IsNotNull(Find("Loot_1"), "The ordinary creature's drop is shown");
             Assert.IsNotNull(Find("Loot_2"), "The boss's drop is shown");
+            // A figure's own material goes with the figure; a shared asset material is not the figure's to destroy.
+            var owned = (System.Collections.Generic.Dictionary<int, Material>)typeof(ArenaRuntime).GetField("_lootMaterials", Flags).GetValue(_runtime);
+            var before = owned.Values.ToArray();
 
             typeof(ArenaRuntime).GetField("_pendingLantern", Flags).SetValue(_runtime, true);
             TickOnce(); yield return null; yield return null;
@@ -49,6 +52,8 @@ namespace AreArpg.PlayMode.Tests
             Assert.AreEqual("Loot_" + bossDrop.Id, shown[0].name, "It carries the drop's current number");
             Assert.AreEqual(bossDrop.Xmm * .001f, shown[0].position.x, .05f, "It stands where the boss's drop lies, not where the vanished drop lay (x)");
             Assert.AreEqual(bossDrop.Zmm * .001f, shown[0].position.z, .05f, "It stands where the boss's drop lies, not where the vanished drop lay (z)");
+            Assert.IsTrue(before.All(m => m == null), "The materials made for the old figures are released with them");
+            Assert.IsTrue(owned.Keys.All(id => Game.GroundLoot.Any(l => l.Id == id)), "Only figures of drops on the ground keep a material");
         }
     }
 }

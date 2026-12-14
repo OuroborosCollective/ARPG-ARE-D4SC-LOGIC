@@ -62,6 +62,23 @@ namespace AreArpg.UnityClient
             foreach (Transform visual in _lootVisuals.Values) if (visual != null) Destroy(visual.gameObject);
             _lootVisuals.Clear();
             _stationaryLootVisuals.Clear();
+            ReleaseLootMaterials();
+        }
+
+        /// <summary>The materials created for loot figures, by the drop's number. A shared asset material is never listed here.</summary>
+        private readonly Dictionary<int, Material> _lootMaterials = new Dictionary<int, Material>();
+
+        private void ReleaseLootMaterial(int id)
+        {
+            if (!_lootMaterials.TryGetValue(id, out Material own)) return;
+            if (own != null) Destroy(own);
+            _lootMaterials.Remove(id);
+        }
+
+        private void ReleaseLootMaterials()
+        {
+            foreach (Material own in _lootMaterials.Values) if (own != null) Destroy(own);
+            _lootMaterials.Clear();
         }
 
         private void ClearSupplyVisuals()
