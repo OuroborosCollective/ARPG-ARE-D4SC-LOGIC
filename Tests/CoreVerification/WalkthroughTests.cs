@@ -80,7 +80,7 @@ internal static class WalkthroughTests
         {
             if (!accepted) return false;
             Did.Add(what); Report.Note(what, true);
-            if (what.StartsWith("story-", StringComparison.Ordinal) || what.StartsWith("kill-", StringComparison.Ordinal) || what == "arrival-scene") GroundChanged();
+            if (what.StartsWith("story-", StringComparison.Ordinal) || what.StartsWith("kill-", StringComparison.Ordinal) || what == "arrival-scene" || what == "child-chapel") GroundChanged();
             ChapterSweepTests.Verify("walkthrough", 123, Step, World, Maps, Report);
             return true;
         }

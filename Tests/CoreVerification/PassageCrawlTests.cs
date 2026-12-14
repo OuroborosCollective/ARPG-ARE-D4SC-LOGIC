@@ -60,7 +60,16 @@ internal static class PassageCrawlTests
                 string from = Key(here);
                 if (!seen.Add(from)) continue;
                 if (!areas.ContainsKey(from)) areas[from] = save;
-                foreach (var (x, z) in WaysOut(here))
+                // Ways out are looked for in the area as it is and once more with its creatures fallen: a cleared floor opens
+                // its gate, and the way behind it is felt only then.
+                var ways = WaysOut(here);
+                var clearedHere = ChapterSweepTests.Open(save, 123, maps);
+                foreach (var m in clearedHere.Monsters) { m.Health = 0; m.LootGranted = true; }
+                clearedHere.CompleteArrivalScene();
+                try { clearedHere.Step(); } catch (Exception e) { report.Fail("no-exception", start.Name, 123, 0, clearedHere, "cleared area: " + e.GetType().Name + ": " + e.Message); }
+                foreach (var way in WaysOut(clearedHere))
+                    if (!ways.Exists(g => Math.Abs(g.x - way.x) + Math.Abs(g.z - way.z) < 9000)) ways.Add(way);
+                foreach (var (x, z) in ways)
                 {
                     ArenaSimulation next = null; string how = "open";
                     foreach (bool cleared in new[] { false, true })

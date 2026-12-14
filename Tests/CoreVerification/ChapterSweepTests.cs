@@ -364,7 +364,11 @@ internal static class ChapterSweepTests
         foreach (long r in new[] { radius / 2, radius - 100 })
             for (int dx = -1; dx <= 1; dx++)
                 for (int dz = -1; dz <= 1; dz++)
-                    if ((dx != 0 || dz != 0) && w.CanStand(x + dx * r, z + dz * r)) return true;
+                {
+                    // A diagonal step is shortened so that it stays inside the radius.
+                    long step = dx != 0 && dz != 0 ? r * 707 / 1000 : r;
+                    if ((dx != 0 || dz != 0) && w.CanStand(x + dx * step, z + dz * step)) return true;
+                }
         return false;
     }
 
