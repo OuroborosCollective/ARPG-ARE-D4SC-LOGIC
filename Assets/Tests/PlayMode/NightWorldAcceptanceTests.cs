@@ -92,12 +92,26 @@ namespace AreArpg.PlayMode.Tests
             }
 
             Assert.IsTrue(WalkCourt(CourtLayout.ExitXmm, CourtLayout.ExitZmm, 1500, 2400), "walk to the north arch without teleporting");
-            Assert.IsTrue(Game.AtWorldPassage, "the north-arch passage is reached on foot");
-            typeof(ArenaRuntime).GetMethod("UpdatePresentation", Flags).Invoke(_runtime, new object[] { 1f });
-            // Do not yield at the passage: the enabled runtime traverses it on its next frame.
-            Assert.AreEqual("bellcourt", WorldHorizonSite.For(Game));
-            Assert.IsFalse(WorldHorizonSite.CanShowGenericRidges(Game), "the north arch never exposes a generic ring");
-            AssertAschenwachtCorridorClear("Nordbogen");
+            // Pause Core ticks without disabling the runtime: WorldHorizon needs it active in LateUpdate.
+            var accumulator = typeof(ArenaRuntime).GetField("_accumulator", Flags);
+            var previousAccumulator = accumulator.GetValue(_runtime);
+            _runtime.OpenMenu(ArenaRuntime.MenuSettings);
+            try
+            {
+                // Keep subsequent presentation updates at the final walked position (alpha = 1).
+                accumulator.SetValue(_runtime, ArenaSimulation.TickMs / 1000f);
+                typeof(ArenaRuntime).GetMethod("UpdatePresentation", Flags).Invoke(_runtime, new object[] { 1f });
+                yield return WaitForWorldHorizon();
+                Assert.IsTrue(Game.AtWorldPassage, "the north-arch passage is reached on foot");
+                Assert.AreEqual("bellcourt", WorldHorizonSite.For(Game));
+                Assert.IsFalse(WorldHorizonSite.CanShowGenericRidges(Game), "the north arch never exposes a generic ring");
+                AssertAschenwachtCorridorClear("Nordbogen");
+            }
+            finally
+            {
+                accumulator.SetValue(_runtime, previousAccumulator);
+                _runtime.CloseMenu();
+            }
 
             typeof(ArenaRuntime).GetMethod("AdvanceCrypt", Flags).Invoke(_runtime, null);
             Assert.IsTrue(Game.IsVillage, "the north arch must lead into the village");

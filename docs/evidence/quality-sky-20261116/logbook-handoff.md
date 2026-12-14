@@ -1111,3 +1111,14 @@ Zweiter Nachtrag (Owner-Entscheide zu Titeln und Horizont): Rotwellen bleibt von
 ### Issue #334 delivery update — 14 December 2026
 
 This update supersedes the earlier local/uncommitted status for the Issue #334 round. The code and regression test are in commit `ff0360e8b437520fa210a9a800ca996f906cb91f`, pushed to `origin/fix/334-act2-bell-court-respawn`. Draft PR [#340](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/pull/340) is open. At the first PR-head readback, guard was successful, Core and Chromium preview were still running, and licensed Unity PlayMode was skipped. A documentation-only follow-up is being prepared to record this delivery state; it does not change the tested Core or test sources. No merge or Issue closure has occurred. The final Unity candidate run remains a blocker; the owner DOCX was not modified.
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+## North arch corridor check — 14 December 2026
+
+- Baseline `7b3d5528916d2d9398bb77f7fbd6c63cfe1c3b30`; candidate test blob `4ddad1af9fa0fd45c1dcb9fc46f84b9c6d03ee97`. The PlayMode fixture pauses simulation at the north arch while retaining the final hero interpolation and letting the horizon settle before the existing corridor assertions. Runtime and saves are unchanged. The local Director routed to Tests & Debugging as a proposal; no external advisor execution was verified.
+- Core passed 32,952 assertions (log SHA-256 `c5d4ea929977bd9279e9144226dbe31b7f4d326167d807fdfd9826d76c85dbad`); static preflight passed (91 passed, 1 existing private asset skip), and the local guard preserved all 582 Unity tests and the existing skip count.
+- The pinned Editor and activation credentials were unavailable. Next: run `EntryJourneyRuntimeTests.AschenwachtPathIsFreeOfBackdropGeometry` in Unity 6000.6.8f1 on the candidate. The owner DOCX was unavailable; writeback remains pending.
+
+<!-- /coderabbit-ai-generated:v1 -->
