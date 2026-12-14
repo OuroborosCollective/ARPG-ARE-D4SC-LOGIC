@@ -111,6 +111,10 @@ internal static class Program
             AuthoredHungerTests.Run(Require);
             HunterEncounterTests.Run(Require);
             WaysideBorderlandSaveTests.Run(Require);
+            KillCheckpointTests.Run(Require);
+            ChapterSweepTests.Run(Require);
+            PassageCrawlTests.Run(Require);
+            WalkthroughTests.Run(Require);
             RoadReportTests.Run(Require);
             InvestigationJourneyTests.Run(Require);
             RattlerEncounterTests.Run(Require);

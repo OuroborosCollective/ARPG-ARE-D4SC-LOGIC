@@ -306,6 +306,9 @@ namespace AreArpg.UnityClient
             return material;
         }
 
+        /// <summary>The material the last <see cref="Shape"/> call created for its figure, or null when the figure got a shared one.</summary>
+        private static Material _lastShapeMaterial;
+
         /// <summary>Create a projection host and remove its physics component; Core collision remains authoritative.</summary>
         private static Transform Shape(PrimitiveType primitive, string label, Vector3 position,
             Vector3 size, Color color, float metallic = 0f)
@@ -317,8 +320,9 @@ namespace AreArpg.UnityClient
             Collider collider = go.GetComponent<Collider>();
             if (collider != null) collider.enabled = false; // Collision is handled by ArenaSimulation.
             Renderer renderer = go.GetComponent<Renderer>();
+            _lastShapeMaterial = null;
             if (renderer != null && !WorldSurfacePresentation.TryApply(renderer, label))
-                renderer.sharedMaterial = Material(color, metallic);
+                renderer.sharedMaterial = _lastShapeMaterial = Material(color, metallic);
             return go.transform;
         }
 
@@ -1461,6 +1465,7 @@ namespace AreArpg.UnityClient
             ClearBossWarning();
             foreach (Transform t in _monsterVisuals.Values) if (t != null) Destroy(t.gameObject);
             foreach (Transform t in _lootVisuals.Values) if (t != null) Destroy(t.gameObject);
+            ReleaseLootMaterials();
             _monsterVisuals.Clear();
             _lootVisuals.Clear();
             ClearSupplyVisuals();
@@ -1632,7 +1637,7 @@ namespace AreArpg.UnityClient
                     CheckpointLanternResult lantern = _game.UseCheckpointLantern();
                     _message = lantern.Text;
                     RefreshCheckpointLantern();
-                    if (lantern.Accepted) SaveCharacter();
+                    if (lantern.Accepted) { ResetLootVisuals(); SaveCharacter(); }
                     if (_storageFault) break;
                 }
                 if (_pendingPickup)
@@ -1791,6 +1796,7 @@ namespace AreArpg.UnityClient
                 var drop=Shape(PrimitiveType.Sphere, "Loot_" + item.Id,
                     new Vector3(item.Xmm / 1000f, 0.55f + GroundHeight(item.Xmm/1000f,item.Zmm/1000f), item.Zmm / 1000f),
                     Vector3.one * 0.55f, item.Item != null ? AshenUiTheme.RarityColor(item.Item.Rarity) : new Color(0.97f, 0.76f, 0.18f), 0.8f);
+                if (_lastShapeMaterial != null) _lootMaterials[item.Id] = _lastShapeMaterial; // the figure's own material goes with it
                 var equipment=_game.Progression.Equipment.ForItem(item.Item);
                 float floor = GroundHeight(item.Xmm * .001f, item.Zmm * .001f);
                 if (item.HasFieldPauldron && TryGroundFieldPauldron(drop, floor))
@@ -1826,6 +1832,7 @@ namespace AreArpg.UnityClient
             {
                 _lootVisuals.Remove(id);
                 _stationaryLootVisuals.Remove(id);
+                ReleaseLootMaterial(id);
             }
         }
 

@@ -21,6 +21,8 @@ namespace AreArpg.UnityClient
 
         private readonly Dictionary<SupplyBag, Transform> _supplyVisuals = new Dictionary<SupplyBag, Transform>();
         private readonly List<SupplyBag> _supplyGone = new List<SupplyBag>();
+        /// <summary>The materials created for bag figures. A shared asset material is never listed here.</summary>
+        private readonly Dictionary<SupplyBag, Material> _supplyMaterials = new Dictionary<SupplyBag, Material>();
         private ParticleSystem _lootGlint;
         private float _nextLootGlint;
 
@@ -33,6 +35,7 @@ namespace AreArpg.UnityClient
                 float x = drop.Xmm / 1000f + SupplyOffset.x, z = drop.Zmm / 1000f + SupplyOffset.z, floor = GroundHeight(x, z);
                 Transform visual = Shape(PrimitiveType.Sphere, SupplyVisualPrefix + drop.Id, new Vector3(x, floor + .2f, z),
                     Vector3.one * .38f, new Color(.62f, .47f, .26f));
+                if (_lastShapeMaterial != null) _supplyMaterials[drop.Bag] = _lastShapeMaterial; // the figure's own material goes with it
                 if (PassiveArtVisuals.TryBindGroundedPrefab(visual, BorderlandArt.LoadVisual("SupplySack"), floor))
                     visual.GetChild(visual.childCount - 1).name = "GroundedBag";
                 _supplyVisuals[drop.Bag] = visual;
@@ -48,14 +51,46 @@ namespace AreArpg.UnityClient
             {
                 if (_supplyVisuals[bag] != null) Destroy(_supplyVisuals[bag].gameObject);
                 _supplyVisuals.Remove(bag);
+                if (_supplyMaterials.TryGetValue(bag, out Material own)) { if (own != null) Destroy(own); _supplyMaterials.Remove(bag); }
             }
             GlintLoot();
+        }
+
+        /// <summary>
+        /// The figures of the weapon drops are kept by the drop's number. A rest at the Glockenlaterne takes the returning
+        /// enemies' drops away and numbers the remaining ones anew (owner 2026-12-14), so the figures are built anew from
+        /// the Core's list; otherwise the figure of a vanished drop would stand in for the drop that took its number.
+        /// </summary>
+        private void ResetLootVisuals()
+        {
+            foreach (Transform visual in _lootVisuals.Values) if (visual != null) Destroy(visual.gameObject);
+            _lootVisuals.Clear();
+            _stationaryLootVisuals.Clear();
+            ReleaseLootMaterials();
+        }
+
+        /// <summary>The materials created for loot figures, by the drop's number. A shared asset material is never listed here.</summary>
+        private readonly Dictionary<int, Material> _lootMaterials = new Dictionary<int, Material>();
+
+        private void ReleaseLootMaterial(int id)
+        {
+            if (!_lootMaterials.TryGetValue(id, out Material own)) return;
+            if (own != null) Destroy(own);
+            _lootMaterials.Remove(id);
+        }
+
+        private void ReleaseLootMaterials()
+        {
+            foreach (Material own in _lootMaterials.Values) if (own != null) Destroy(own);
+            _lootMaterials.Clear();
         }
 
         private void ClearSupplyVisuals()
         {
             foreach (Transform visual in _supplyVisuals.Values) if (visual != null) Destroy(visual.gameObject);
             _supplyVisuals.Clear();
+            foreach (Material own in _supplyMaterials.Values) if (own != null) Destroy(own);
+            _supplyMaterials.Clear();
         }
 
         /// <summary>A few sparks every 0.3 s: gold over bags, the tier's colour over weapons, more for a legendary one.</summary>
