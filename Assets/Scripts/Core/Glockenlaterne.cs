@@ -204,6 +204,9 @@ namespace AreArpg.Core
             if (GameOver || !CheckpointLanternLit || !NearCheckpointLantern) return -1;
             int refilled = RestAtCheckpoint();
             RespawnOrdinaryEnemies();
+            // The returned enemies drop anew. Once none of this visit's drops lies on the ground their numbering starts over,
+            // so the health checkpoint's loot count matches the fallen again (chapter sweep, 2026-12-14).
+            if (GroundLoot.Count == 0) _nextLootId = 1;
             SaveAreaAfterLanternRest();
             return refilled;
         }

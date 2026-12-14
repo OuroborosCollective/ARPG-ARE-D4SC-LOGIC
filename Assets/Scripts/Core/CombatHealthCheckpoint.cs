@@ -68,6 +68,9 @@ namespace AreArpg.Core
                 combatants.Add(new MonsterState { Id = ArenaSimulation.AschbeterLootId, Kind = p.EntryAct == 2 ? 0 : 2, Health = 0 });
                 dead++;
             }
+            // The wayside groups of road and mill fall like roster creatures: their loot numbers and drops count too.
+            foreach (var member in p.Wayside.Members)
+                if (member.IsDead) { combatants.Add(member); dead++; }
             if (kills < 0 || kills > p.LifetimeKills || next < 1 || next > dead + 1) return false;
             var parsed = new CombatHealthCheckpoint { Seed = seed, Player = hp, PenitentLife = penitent,
                 Kills = kills, NextLoot = next, EnemyHealth = roster.Select(m => m.Health).ToArray() };
