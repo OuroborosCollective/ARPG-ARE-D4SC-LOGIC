@@ -113,6 +113,7 @@ internal static class Program
             WaysideBorderlandSaveTests.Run(Require);
             KillCheckpointTests.Run(Require);
             ChapterSweepTests.Run(Require);
+            PassageCrawlTests.Run(Require);
             RoadReportTests.Run(Require);
             InvestigationJourneyTests.Run(Require);
             RattlerEncounterTests.Run(Require);

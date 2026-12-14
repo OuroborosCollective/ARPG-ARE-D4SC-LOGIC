@@ -203,12 +203,28 @@ namespace AreArpg.Core
         {
             if (GameOver || !CheckpointLanternLit || !NearCheckpointLantern) return -1;
             int refilled = RestAtCheckpoint();
+            ClearLootOfReturningEnemies();
             RespawnOrdinaryEnemies();
-            // The returned enemies drop anew. Once none of this visit's drops lies on the ground their numbering starts over,
-            // so the health checkpoint's loot count matches the fallen again (chapter sweep, 2026-12-14).
-            if (GroundLoot.Count == 0) _nextLootId = 1;
             SaveAreaAfterLanternRest();
             return refilled;
+        }
+
+        /// <summary>
+        /// Owner decision 2026-12-14: a rest is always possible; the loot on the ground disappears, the enemies stand again
+        /// and can drop a second time. What does not return keeps its loot: the drop of a boss and the content of an opened
+        /// chest stay where they lie. So every drop on the ground still names a fallen creature or an open chest, which is
+        /// what each checkpoint reader checks (a rest after kills used to write a checkpoint the game itself refused).
+        /// </summary>
+        private void ClearLootOfReturningEnemies()
+        {
+            // The generated places number a drop by its creature; elsewhere it carries this visit's running number.
+            bool place = InJourney || InDungeon || InForest;
+            bool Returns(int enemy) => _restSpawns.Exists(s => s.Monster != null && s.Monster.Id == enemy && s.Monster.Kind < 2);
+            GroundLoot.RemoveAll(l => l.Item != null ? Returns(l.Item.SourceEnemyId) : place ? Returns(l.Id) : l.WeaponBonus < 34);
+            Progression.Supplies.RemoveWhere(d => Returns(d.Bag.EnemyId));
+            if (place) return;
+            for (int i = 0; i < GroundLoot.Count; i++) GroundLoot[i].Id = i + 1;
+            _nextLootId = GroundLoot.Count + 1;
         }
 
         /// <summary>
@@ -222,7 +238,29 @@ namespace AreArpg.Core
         {
             _restSpawns.Clear();
             foreach (MonsterState monster in Monsters)
-                _restSpawns.Add((monster, monster.Xmm, monster.Zmm, monster.MaxHealth));
+            {
+                MonsterState place = AuthoredSpawn(monster);
+                _restSpawns.Add((monster, place.Xmm, place.Zmm, place.MaxHealth));
+            }
+        }
+
+        /// <summary>
+        /// The place a creature was laid at. A world opened from a checkpoint holds its creatures where the checkpoint left
+        /// them, standing or fallen; a rest must still return them to their own places (chapter sweep, 2026-12-14).
+        /// </summary>
+        private MonsterState AuthoredSpawn(MonsterState monster)
+        {
+            int i;
+            if (InJourney) { var f = Progression.Journey.Current; return (i = Array.IndexOf(f.Monsters, monster)) >= 0 ? f.Geometry.Monster(i) : monster; }
+            if (InDungeon) { var f = Progression.Dungeon.Current; if ((i = Array.IndexOf(f.Monsters, monster)) >= 0) return f.Layout.Monster(i); }
+            if (InForest) { var f = Progression.Woodland; if ((i = Array.IndexOf(f.Monsters, monster)) >= 0) return f.Layout.Monster(i); }
+            var wayside = Progression.Wayside;
+            if ((i = wayside.Members.IndexOf(monster)) >= 0)
+            {
+                var places = WaysideSpawns(wayside.Act, Progression.Investigation.Approach);
+                if (places != null && i < places.Count) return places[i];
+            }
+            return monster;
         }
 
         /// <summary>Kind 0 and 1 are ordinary creatures; bosses, the bear and the Rattler keep their death.</summary>
@@ -247,6 +285,9 @@ namespace AreArpg.Core
 
         private void SaveAreaAfterLanternRest()
         {
+            // The rest shares the restart's reset, which parks the borderland pose for a world that is built anew. This world
+            // plays on: its pose is captured again, as after the world was opened (chapter sweep, 2026-12-14).
+            if (RegionalMap != null) { Progression.RegionalPose = "-"; Progression.CaptureBorderland = SaveRegionalPose; }
             SaveJourneyPlayer();
             SaveRoadPlayer();
             SaveInvestigationPlayer();

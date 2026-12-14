@@ -30,6 +30,9 @@ namespace AreArpg.Core
 
         public ulong StableHash { get { return LootCatalog.HashText("supply;" + Token()); } }
 
+        /// <summary>The creature whose kill dropped this bag.</summary>
+        internal int EnemyId { get { return int.Parse(_context.Split(',')[4], CultureInfo.InvariantCulture); } }
+
         // Pending woodland bags belong to this run's actual dead creature. Collected inventory uses
         // its original receipt and is deliberately not checked against the current run's seed.
         internal bool MatchesWoodland(WoodlandState woodland)
@@ -103,6 +106,9 @@ namespace AreArpg.Core
             int id = _ground.Count == 0 ? 1 : _ground[_ground.Count - 1].Id + 1;
             _ground.Add(new SupplyDrop { Bag = bag, Id = id, Xmm = x, Zmm = z });
         }
+
+        /// <summary>Bags that disappear from the ground without being taken (a rest at the bell lantern).</summary>
+        internal void RemoveWhere(Predicate<SupplyDrop> gone) { _ground.RemoveAll(gone); }
 
         internal SupplyBag TakeAt(int index)
         {
