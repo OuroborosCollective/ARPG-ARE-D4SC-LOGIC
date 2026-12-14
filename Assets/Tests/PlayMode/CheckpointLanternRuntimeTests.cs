@@ -68,20 +68,15 @@ namespace AreArpg.PlayMode.Tests
         public IEnumerator ActTwoReturnLoadsAndRestartsAtTheLitBellCourtAnchor()
         {
             _runtime.enabled = false;
-            var progress = CharacterProgression.CreateEntryProfile();
-            Assert.IsTrue(progress.EnterVillage());
-            progress.UseCombatV2();
-            progress.Houses.Complete(VillagePlace.Smithy);
-            Assert.IsTrue(CharacterProgression.TryLoad(progress.SaveString(), out var villageProgress));
-            var village = new ArenaSimulation(33, villageProgress, System.Numerics.BigInteger.One, LootCatalog.Version2);
-            village.SetMoveInput(0, -10000);
-            for (int tick = 0; tick < 80 && !village.AtAnyPassage; tick++) village.Step();
-            village.SetMoveInput(0, 0);
-            Assert.IsTrue(village.AtAnyPassage, "The returning hero reaches the actual village passage");
-            var court = village.TryTraversePassage();
-            Assert.IsNotNull(court);
-            Assert.IsTrue(court.InCourt && court.Progression.EntryAct == 2);
-            typeof(ArenaRuntime).GetMethod("InstallNewRun", Flags).Invoke(_runtime, new object[] { court, "Act II court return" });
+            ArrangeCryptKill();
+            CollectCryptLoot();
+            MoveStory(0, 24000);
+            TravelStory(); // Real crypt -> Act I court -> village travel and checkpoint writes.
+            Assert.IsTrue(Game.IsVillage && Game.Progression.EntryAct == 2);
+            MoveStory(0, ArenaSimulation.ReturnPassageZmm);
+            CallWorldInteraction("AdvanceCrypt");
+            Assert.IsTrue(Game.InCourt && Game.Progression.EntryAct == 2,
+                "The real village return passage opens the revisited Act II court");
 
             Assert.IsTrue(WalkToBellCourtAnchor(Game, CourtLore.BellCourtRestXmm, CourtLore.BellCourtRestZmm),
                 "The hero walks to the authored Act II lantern anchor");
