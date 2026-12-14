@@ -860,6 +860,8 @@ namespace AreArpg.PlayMode.Tests
                 }
                 animator.Play("Idle", 0, 0f); animator.Update(0f);
             }
+            int healChargesBefore = Game.Progression.Crafting.PotionCount(PotionType.Heal);
+            bool healingFlaskStarted = false;
             bool arrow = false, warning = false;
             for (int tick = 0; tick < 1500 && !Game.GameOver && !Game.Progression.Road.Bear.IsDead; tick++)
             {
@@ -884,7 +886,13 @@ namespace AreArpg.PlayMode.Tests
                     if (bear.AttackCooldownTicks > CombatV2Rules.Ruin.Startup) Game.ActivateSkill(3);
                     Game.ActivateSkill(1); Game.ActivateSkill(0);
                 }
-                if (Game.PlayerHealth < 1000) Game.ActivateSkill(2);
+                // Combat V2 no longer grants free healing from skill slot 2. Start the flask only
+                // when the bear has no announced swipe and enough recovery remains for its six-tick effect.
+                if (!healingFlaskStarted && Game.PlayerHealth * 4 < Game.MaxPlayerHealth * 3 &&
+                    Game.ActionKind == CombatActionKind.None && bear.BossWindupTicks == 0 &&
+                    bear.AttackCooldownTicks > CombatV2Rules.Drink.Startup + 1 &&
+                    Game.Progression.Crafting.PotionCount(PotionType.Heal) > 0)
+                    healingFlaskStarted = Game.DrinkPotion(PotionType.Heal);
                 Game.Step(); typeof(ArenaRuntime).GetMethod("UpdateRoadPresentation", Flags).Invoke(_runtime, null);
                 typeof(ArenaRuntime).GetMethod("UpdatePresentation", Flags).Invoke(_runtime, new object[] { 1f });
                 if (!warning && h.Bear.BossWindupTicks > 0)
@@ -897,6 +905,9 @@ namespace AreArpg.PlayMode.Tests
             var road = Game.Progression.Road;
             string fight = "bear " + road.Bear.Health + "/" + road.Bear.MaxHealth + ", hunter " + road.HunterHealth + ", player " + Game.PlayerHealth +
                 ", player damage " + road.PlayerDamage + ", dodged " + Game.DodgedAttacks + ", tick " + Game.CurrentTick;
+            Assert.IsTrue(healingFlaskStarted, "The rescue must use the Combat V2 healing flask.");
+            Assert.Less(Game.Progression.Crafting.PotionCount(PotionType.Heal), healChargesBefore,
+                "The flask's five-tick windup must reach its effect tick before the rescue is accepted.");
             Assert.IsFalse(Game.GameOver, fight); Assert.IsTrue(road.Rescued, fight); Assert.IsTrue(arrow && warning, fight);
             typeof(ArenaRuntime).GetMethod("UpdateRoadPresentation", Flags).Invoke(_runtime, null);
             var purse = Find("ARE_HunterPurse");
