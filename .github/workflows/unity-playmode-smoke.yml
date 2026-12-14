@@ -12,6 +12,7 @@ on:
 concurrency:
   group: unity-personal-license
   cancel-in-progress: false
+  queue: max
 
 permissions:
   contents: read
@@ -111,7 +112,20 @@ jobs:
         if: ${{ success() }}
         env:
           SOURCE_SHA: ${{ github.sha }}
-        run: python3 scripts/events/scene.py
+          VALIDATE_1: ${{ steps.validate1.outcome }}
+          VALIDATE_2: ${{ steps.validate2.outcome }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "$VALIDATE_1" = success ]; then
+            artifact_dir=artifacts-attempt-1
+          elif [ "$VALIDATE_2" = success ]; then
+            artifact_dir=artifacts-attempt-2
+          else
+            echo 'No validated PlayMode attempt is available for scene readback.' >&2
+            exit 1
+          fi
+          python3 scripts/events/scene.py "$artifact_dir"
 
       - uses: actions/upload-artifact@v4
         if: always()
