@@ -1,0 +1,87 @@
+#!/usr/bin/env python3
+"""Validate a GameCI PlayMode result before tolerating an action cleanup failure.
+
+The GameCI action can return non-zero after Unity has completed a valid test run
+because the entitlement-based Personal license has no classic ULF serial to
+return. This validator never turns failed Unity tests green: it requires a
+fresh NUnit XML with zero failed/inconclusive cases and, when the action failed,
+a completed PlayMode log with Unity's successful test-run exit marker.
+"""
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+import xml.etree.ElementTree as ET
+
+SUCCESS_LOG_MARKERS = (
+    "Test run completed. Exiting with code 0",
+    "Test run completed. Exiting with code 0 (Passed)",
+)
+
+
+def _result_file(root: Path) -> Path:
+    candidates = sorted(root.rglob("playmode-results.xml"))
+    if len(candidates) != 1:
+        raise ValueError(f"expected exactly one playmode-results.xml under {root}, found {len(candidates)}")
+    return candidates[0]
+
+
+def _log_file(root: Path) -> Path:
+    candidates = sorted(root.rglob("playmode.log"))
+    if len(candidates) != 1:
+        raise ValueError(f"expected exactly one playmode.log under {root}, found {len(candidates)}")
+    return candidates[0]
+
+
+def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
+    result_path = _result_file(root)
+    log_path = _log_file(root)
+    test_run = ET.parse(result_path).getroot()
+    if test_run.tag != "test-run":
+        raise ValueError(f"{result_path} is not a NUnit test-run document")
+
+    attrs = test_run.attrib
+    total = int(attrs.get("total", "0"))
+    passed = int(attrs.get("passed", "0"))
+    failed = int(attrs.get("failed", "0"))
+    inconclusive = int(attrs.get("inconclusive", "0"))
+    skipped = int(attrs.get("skipped", "0"))
+    if total <= 0:
+        raise ValueError("NUnit result contains no tests")
+    if failed or inconclusive:
+        raise ValueError(f"Unity tests failed: total={total} passed={passed} failed={failed} "
+                         f"inconclusive={inconclusive} skipped={skipped}")
+    if passed + skipped != total:
+        raise ValueError(f"NUnit counts do not reconcile: total={total} passed={passed} skipped={skipped}")
+    bad_cases = [case.attrib.get("fullname", case.attrib.get("name", "<unnamed>"))
+                 for case in test_run.iter("test-case")
+                 if case.attrib.get("result") in {"Failed", "Error", "Inconclusive"}]
+    if bad_cases:
+        raise ValueError("failed test cases: " + ", ".join(bad_cases[:5]))
+
+    log_text = log_path.read_text(encoding="utf-8", errors="replace")
+    if action_outcome == "failure" and not any(marker in log_text for marker in SUCCESS_LOG_MARKERS):
+        raise ValueError("GameCI action failed without Unity's successful test-run completion marker; "
+                         "not treating the failure as ULF cleanup-only")
+    if action_outcome not in {"success", "failure"}:
+        raise ValueError(f"unexpected GameCI action outcome: {action_outcome!r}")
+    return {"total": total, "passed": passed, "failed": failed, "inconclusive": inconclusive, "skipped": skipped}
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("artifact_dir", type=Path)
+    parser.add_argument("--action-outcome", required=True, choices=("success", "failure"))
+    args = parser.parse_args(argv)
+    try:
+        summary = validate(args.artifact_dir, args.action_outcome)
+    except (OSError, ET.ParseError, ValueError) as error:
+        print(f"::error::{error}")
+        return 1
+    print("PlayMode artifact valid: " + ", ".join(f"{key}={value}" for key, value in summary.items()))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
