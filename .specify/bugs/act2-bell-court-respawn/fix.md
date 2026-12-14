@@ -3,11 +3,11 @@
 - **Slug**: `act2-bell-court-respawn`
 - **Fixed**: 2026-12-14
 - **Assessment**: [assessment.md](./assessment.md)
-- **Status**: lokal angewandt; kein Commit oder Push
+- **Status**: Commit erstellt und gepusht; Draft-PR #340 offen, nicht gemergt
 
 ## Summary
 
-Der Core-Kaltstart eines gespeicherten Akt-II-Hofbesuchs ignorierte eine gespeicherte angezündete Hoflaterne: Der Konstruktor überschrieb den vorhandenen Rastanker mit dem festen Wiedereinstieg `CourtRevisit`. Der positionsgenaue RED-Test reproduzierte `(1000,55500)` statt `(1000,52000)`. Der minimale C#-Fix verwendet beim Akt-II-Hofbesuch den bereits vorhandenen `TryGetCheckpointLanternAnchor()` nur dann, wenn die Laterne dieses Gebiets gespeichert angezündet ist. Andernfalls bleibt der bisherige Wiedereinstieg unverändert.
+Der Core-Kaltstart eines gespeicherten Akt-II-Hofbesuchs ignorierte eine gespeicherte angezündete Hoflaterne: Der Konstruktor überschrieb den vorhandenen Rastanker mit dem festen Wiedereinstieg `CourtRevisit`. Der positionsgenaue RED-Test reproduzierte `(1000,55500)` statt `(1000,52000)`. Der minimale C#-Fix verwendet beim Akt-II-Hofbesuch den bereits vorhandenen `TryGetCheckpointLanternAnchor()` nur dann, wenn die Laterne dieses Gebiets bereits angezündet ist. Andernfalls bleibt der bisherige Wiedereinstieg unverändert.
 
 ## Changes
 
@@ -20,8 +20,8 @@ Kein Save-Format, keine Laterneninteraktion, kein Wegtest und keine Akt-I-/Brenn
 
 ## Test-first evidence
 
-Der neue Test wurde vor der Produktionsänderung ausgeführt und ging rot. Die unabhängige Prüfung der geladenen Laternen-/Hofzustände und der Position unmittelbar nach der Rast bestand; nur der Kaltstart-Positionsvergleich fiel durch. Danach bestand derselbe vollständige CoreVerification-Befehl. Details und vollständige komprimierte Konsolenausgaben stehen im [Verifikationsreport](./test.md) und unter [`evidence/`](./evidence/).
+Der neue Test ging vor der Produktionsänderung rot. Vor dem Fix betrug die geladene Position `(1000,55500)` statt `(1000,52000)`; nach dem Fix bestand der vollständige Core-Lauf. Vollständige Logs und Hashes: [Verifikationsreport](./test.md) und [Evidence-Ordner](./evidence/).
 
-## Limits
+## Delivery
 
-Der Fix und die Core-Regression sind lokal verifiziert, aber noch nicht an einen Commit gebunden. Unity-PlayMode, Unity Editor, Android-Build, physisches Gerät, GitHub-CI, PR und Remote-Issue-Schließung wurden auf diesem Kandidaten nicht ausgeführt. Das vorhandene Runtime-Neustartverfahren ruft `RestAtCheckpoint()` auf, persistiert den Zustand und erzeugt anschließend eine neue `ArenaSimulation`; ein nativer Test dieses vollständigen Neustarts auf dem finalen Kandidaten bleibt ausstehend.
+Der geprüfte Code-/Teststand ist Commit `ff0360e8b437520fa210a9a800ca996f906cb91f` auf `fix/334-act2-bell-court-respawn`, gepusht nach `origin`. [Draft-PR #340](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/pull/340) ist offen. Core-/Guard- und statische Checks sind lokal belegt; der PR-Core-Check lief beim letzten Readback noch. Unity-PlayMode auf dem finalen Kandidaten und Merge sind offen.
