@@ -882,21 +882,20 @@ namespace AreArpg.PlayMode.Tests
                     Game.SetMoveInput(dx * dx + dz * dz > 2700L * 2700 ? System.Math.Sign(dx) * 10000 : 0,
                         dx * dx + dz * dz > 2700L * 2700 ? System.Math.Sign(dz) * 10000 : 0);
                 }
-                // Combat v2 commits to each swing: keep the bear busy with short swings, never start one into its red
-                // swipe, and cast Ruin only when its long windup ends before the bear can strike again.
-                if (!Game.CombatV2) { Game.ActivateSkill(0); Game.ActivateSkill(1); Game.ActivateSkill(3); }
-                else if (!(bear.BossWindupTicks > 0 && h.StrikePlayer))
-                {
-                    if (bear.AttackCooldownTicks > CombatV2Rules.Ruin.Startup) Game.ActivateSkill(3);
-                    Game.ActivateSkill(1); Game.ActivateSkill(0);
-                }
-                // Combat V2 no longer grants free healing from skill slot 2. Start the flask only
-                // when the bear has no announced swipe and enough recovery remains for its six-tick effect.
+                // Combat v2 commits to each swing: keep the bear busy with short swings and cast Ruin only when
+                // its long windup ends before the bear can strike again. A ready flask takes priority over attacks.
+                bool startedDrink = false;
                 if (!healingFlaskStarted && Game.PlayerHealth * 4 < Game.MaxPlayerHealth * 3 &&
                     Game.ActionKind == CombatActionKind.None && bear.BossWindupTicks == 0 &&
                     bear.AttackCooldownTicks > CombatV2Rules.Drink.Startup + 1 &&
                     crafting.PotionCount(PotionType.Heal) > 0)
-                    healingFlaskStarted = Game.DrinkPotion(PotionType.Heal);
+                    healingFlaskStarted = startedDrink = Game.DrinkPotion(PotionType.Heal);
+                if (!Game.CombatV2) { Game.ActivateSkill(0); Game.ActivateSkill(1); Game.ActivateSkill(3); }
+                else if (!(bear.BossWindupTicks > 0 && h.StrikePlayer) && !startedDrink)
+                {
+                    if (bear.AttackCooldownTicks > CombatV2Rules.Ruin.Startup) Game.ActivateSkill(3);
+                    Game.ActivateSkill(1); Game.ActivateSkill(0);
+                }
                 Game.Step(); typeof(ArenaRuntime).GetMethod("UpdateRoadPresentation", Flags).Invoke(_runtime, null);
                 typeof(ArenaRuntime).GetMethod("UpdatePresentation", Flags).Invoke(_runtime, new object[] { 1f });
                 lowestPlayerHealth = System.Math.Min(lowestPlayerHealth, Game.PlayerHealth);
