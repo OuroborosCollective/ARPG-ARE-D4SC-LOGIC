@@ -4,6 +4,7 @@ using AreArpg.Core;
 using AreArpg.UnityClient;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 
 namespace AreArpg.PlayMode.Tests
@@ -62,6 +63,109 @@ namespace AreArpg.PlayMode.Tests
             Assert.IsTrue(Game.InCourt);
             yield return null;
             RequireCheckpointLantern("Glockenhof");
+        }
+
+        [UnityTest, Timeout(600000)]
+        public IEnumerator ActTwoReturnLoadsAndRestartsAtTheLitBellCourtAnchor()
+        {
+            _runtime.enabled = false;
+            ArrangeCryptKill();
+            CollectCryptLoot();
+            MoveStory(0, 24000);
+            TravelStory(); // Real crypt -> Act I court -> village travel and checkpoint writes.
+            Assert.IsTrue(Game.IsVillage && Game.Progression.EntryAct == 2);
+            MoveStory(0, ArenaSimulation.ReturnPassageZmm);
+            CallWorldInteraction("AdvanceCrypt");
+            Assert.IsTrue(Game.InCourt && Game.Progression.EntryAct == 2,
+                "The real village return passage opens the revisited Act II court");
+
+            Assert.IsTrue(WalkToBellCourtAnchor(Game, CourtLore.BellCourtRestXmm, CourtLore.BellCourtRestZmm),
+                "The hero walks to the authored Act II lantern anchor; position=" + Game.PlayerXmm + "," + Game.PlayerZmm);
+            Assert.IsTrue(Game.NearCheckpointLantern);
+            typeof(ArenaRuntime).GetField("_pendingLantern", Flags).SetValue(_runtime, true);
+            TickOnce();
+            Assert.IsTrue(Game.CheckpointLanternLit, "The real runtime action lights the court lantern");
+            typeof(ArenaRuntime).GetField("_pendingLantern", Flags).SetValue(_runtime, true);
+            TickOnce();
+            Assert.AreEqual(CourtLore.BellCourtRestXmm, Game.PlayerXmm, "Resting snaps to the authored checkpoint X");
+            Assert.AreEqual(CourtLore.BellCourtRestZmm, Game.PlayerZmm, "Resting snaps to the authored checkpoint Z");
+            Assert.IsTrue(CharacterProgression.TryLoad(PlayerPrefs.GetString(_keys[0]), out var persisted));
+            Assert.IsTrue(persisted.InCourt && persisted.EntryAct == 2 && persisted.IsCheckpointLanternLit(Game.CheckpointLanternAreaId),
+                "The runtime save adapter persisted the lit Act II court checkpoint");
+
+            Assert.IsTrue(SceneManager.SetActiveScene(_previous));
+            yield return SceneManager.UnloadSceneAsync(_scene);
+            _scene = SceneManager.CreateScene("AshenEntry");
+            Assert.IsTrue(SceneManager.SetActiveScene(_scene));
+            _runtime = new GameObject("ActTwo_Court_Reload").AddComponent<ArenaRuntime>();
+            _runtime.enabled = false;
+            AssertAtBellCourtAnchor(Game, "PlayerPrefs load through ArenaRuntime.Awake");
+
+            typeof(ArenaSimulation).GetMethod("ReceiveBlowFrom", Flags).Invoke(Game,
+                new object[] { 9999, Game.PlayerXmm, Game.PlayerZmm - 1000 });
+            Assert.IsTrue(Game.GameOver, "The resumed hero actually reaches the death/restart path");
+            CallWorldInteraction("Restart");
+            AssertAtBellCourtAnchor(Game, "ArenaRuntime.Restart after death");
+            Assert.AreEqual(Game.MaxPlayerHealth, Game.PlayerHealth);
+            Assert.IsTrue(CharacterProgression.TryLoad(PlayerPrefs.GetString(_keys[0]), out var restarted));
+            Assert.IsTrue(restarted.InCourt && restarted.EntryAct == 2 && restarted.IsCheckpointLanternLit(Game.CheckpointLanternAreaId),
+                "The death restart writes the same lit court checkpoint");
+            yield return null;
+        }
+
+        private static bool WalkToBellCourtAnchor(ArenaSimulation game, long x, long z)
+        {
+            long[] route = BellCourtRoute(game, x, z);
+            if (route.Length == 0) return false;
+            int points = route.Length / 2, index = 0, stuck = 0;
+            long lastX = game.PlayerXmm, lastZ = game.PlayerZmm;
+            for (int tick = 0; tick < 400; tick++)
+            {
+                if (DistanceSquared(game.PlayerXmm, game.PlayerZmm, x, z) <= 500L * 500L)
+                {
+                    game.SetMoveInput(0, 0);
+                    return true;
+                }
+                if (tick > 0 && tick % 8 == 0)
+                {
+                    long[] updated = BellCourtRoute(game, x, z);
+                    if (updated.Length > 0) { route = updated; points = route.Length / 2; index = 0; }
+                }
+                while (index < points - 1 && DistanceSquared(game.PlayerXmm, game.PlayerZmm,
+                    route[2 * index], route[2 * index + 1]) < 700L * 700L) index++;
+                int aim = System.Math.Min(points - 1, index + (stuck > 2 ? 0 : 2));
+                long dx = route[2 * aim] - game.PlayerXmm, dz = route[2 * aim + 1] - game.PlayerZmm;
+                long scale = System.Math.Max(1, System.Math.Max(System.Math.Abs(dx), System.Math.Abs(dz)));
+                game.SetMoveInput(dx * 10000 / scale, dz * 10000 / scale);
+                game.Step();
+                stuck = game.PlayerXmm == lastX && game.PlayerZmm == lastZ ? stuck + 1 : 0;
+                lastX = game.PlayerXmm; lastZ = game.PlayerZmm;
+            }
+            game.SetMoveInput(0, 0);
+            return DistanceSquared(game.PlayerXmm, game.PlayerZmm, x, z) <= 500L * 500L;
+        }
+
+        private static long[] BellCourtRoute(ArenaSimulation game, long x, long z)
+        {
+            var penitent = game.Aschbeter;
+            return penitent == null || penitent.Down
+                ? CourtLayout.Route(game.PlayerXmm, game.PlayerZmm, x, z)
+                : CourtLayout.Route(game.PlayerXmm, game.PlayerZmm, x, z, penitent.Xmm, penitent.Zmm, 2400);
+        }
+
+        private static long DistanceSquared(long ax, long az, long bx, long bz)
+        {
+            long dx = ax - bx, dz = az - bz;
+            return dx * dx + dz * dz;
+        }
+
+        private static void AssertAtBellCourtAnchor(ArenaSimulation game, string phase)
+        {
+            Assert.IsTrue(game.InCourt && game.Progression.EntryAct == 2 && game.CheckpointLanternLit, phase + ": Act II lit court state");
+            Assert.AreEqual(CourtLore.BellCourtRestXmm, game.PlayerXmm, phase + ": player X");
+            Assert.AreEqual(CourtLore.BellCourtRestZmm, game.PlayerZmm, phase + ": player Z");
+            Assert.AreEqual(CourtLore.BellCourtRestXmm, game.PrevPlayerXmm, phase + ": previous player X");
+            Assert.AreEqual(CourtLore.BellCourtRestZmm, game.PrevPlayerZmm, phase + ": previous player Z");
         }
     }
 }
