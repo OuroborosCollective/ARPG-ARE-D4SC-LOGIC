@@ -213,6 +213,16 @@ namespace AreArpg.EditorTools
         /// upload key and the version code are set for this build only; afterwards the project settings are as before
         /// and hold no password.
         /// </summary>
+        /// <summary>#337: where the build writes "&lt;sha8&gt; / &lt;versionCode&gt;"; the game reads it for its error report.</summary>
+        internal const string BuildStampPath = "Assets/Resources/ARE/BuildStamp.txt";
+
+        internal static string BuildStampText(string sourceSha, int versionCode)
+        {
+            bool hex = !string.IsNullOrEmpty(sourceSha) && sourceSha.Length >= 8 &&
+                       System.Text.RegularExpressions.Regex.IsMatch(sourceSha, "^[0-9a-f]+$");
+            return (hex ? sourceSha.Substring(0, 8) : "unbekannt") + " / " + versionCode.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        }
+
         [MenuItem("ARE ARPG/3. Build Signed App Bundle for Google Play")]
         public static void BuildAndroidAppBundle()
         {
@@ -232,6 +242,9 @@ namespace AreArpg.EditorTools
                 PlayerSettings.Android.keyaliasName = signing.alias;
                 PlayerSettings.Android.keyaliasPass = signing.keyPassword;
                 PlayerSettings.Android.bundleVersionCode = PlayVersionCode(DateTime.UtcNow);
+                File.WriteAllText(BuildStampPath, BuildStampText(Environment.GetEnvironmentVariable("ARE_BUILD_SOURCE"),
+                    PlayerSettings.Android.bundleVersionCode));
+                AssetDatabase.ImportAsset(BuildStampPath, ImportAssetOptions.ForceSynchronousImport);
                 EditorUserBuildSettings.buildAppBundle = true;
                 PlayerSettings.Android.splitApplicationBinary = true;
                 if (!Directory.Exists("Builds")) Directory.CreateDirectory("Builds");
@@ -246,6 +259,7 @@ namespace AreArpg.EditorTools
                 PlayerSettings.Android.keyaliasName = alias;
                 PlayerSettings.Android.useCustomKeystore = customKey;
                 PlayerSettings.Android.bundleVersionCode = versionCode;
+                AssetDatabase.DeleteAsset(BuildStampPath); // the checkout stays as committed
                 EditorUserBuildSettings.buildAppBundle = bundle;
                 PlayerSettings.Android.splitApplicationBinary = split;
                 RemoveKeyPasswords(GradleProject, signing.storePassword, signing.keyPassword);

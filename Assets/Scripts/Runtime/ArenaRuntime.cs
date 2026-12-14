@@ -108,6 +108,7 @@ namespace AreArpg.UnityClient
         /// <summary>Load only an independently verified character save and install its real chapter projection.</summary>
         private void Awake()
         {
+            InstallFehlerbericht(); // first, so errors while loading are kept too (#337)
             _entryProfile = gameObject.scene.name == "AshenEntry";
             Application.targetFrameRate = 60;
             ApplyAndroidHints();

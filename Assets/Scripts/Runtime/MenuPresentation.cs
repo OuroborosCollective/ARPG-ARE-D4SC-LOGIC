@@ -586,10 +586,27 @@ namespace AreArpg.UnityClient
             AshenUiTheme.MenuButton("CameraAuto", view.transform, new Rect(16f, 40f, colW - 32f, 40f), "KAMERA HINTER DEN HELDEN",
                 () => { ApplyCameraControl(2); _message = "Die Kamera steht wieder hinter dem Helden."; });
             var help = AshenUiTheme.Label("Help", view.transform, 13, AshenUiTheme.Muted, TextAnchor.UpperLeft);
-            AshenUiTheme.Place(help.rectTransform, new Rect(16f, 92f, colW - 32f, size.y - 108f));
+            AshenUiTheme.Place(help.rectTransform, new Rect(16f, 92f, colW - 32f, size.y - 196f));
+            BuildFehlerberichtRow(view.transform, colW, size.y);
             help.text = Application.isMobilePlatform
                 ? "<b><color=#F3E5C8>Touch</color></b>\nLinks unten ziehen: bewegen\nRechts unten: Klinge und Fertigkeiten\nFreie Fläche ziehen: Kamera drehen\nZwei Finger: Kamera zoomen\nOben rechts: Held, Tasche, Quests, Optionen"
                 : "<b><color=#F3E5C8>Tastatur und Maus</color></b>\nWASD: bewegen    1–4: Fertigkeiten    E: aufheben\nF / V / B / H: grüßen, versorgen, angreifen, ausrauben\nK: Held    I: Tasche    L: Quests    O: Begleiter\nF8: Optionen    J: Spuren\nRechte Maustaste ziehen: Kamera drehen    Mausrad: Zoom\nEsc: Menü schließen";
+        }
+
+        /// <summary>Issue #337: share, copy or clear the kept errors. Buttons as tall as the other menu buttons.</summary>
+        private void BuildFehlerberichtRow(Transform view, float colW, float height)
+        {
+            var status = AshenUiTheme.Label("FehlerberichtStatus", view, 13, AshenUiTheme.Parchment, TextAnchor.MiddleLeft, FontStyle.Bold);
+            AshenUiTheme.Place(status.rectTransform, new Rect(16f, height - 96f, colW - 32f, 28f));
+            int count = Fehler.Count;
+            status.text = "FEHLERBERICHT  ·  " + (count == 0 ? "keine Fehler gespeichert" : count == 1 ? "1 Fehler gespeichert" : count + " Fehler gespeichert");
+            float w = Mathf.Floor((colW - 32f - 16f) / 3f);
+            AshenUiTheme.MenuButton("FehlerberichtTeilen", view, new Rect(16f, height - 60f, w, 44f), "TEILEN", ShareFehlerbericht,
+                new Color(0.55f, 0.32f, 0.12f, 1f), 13);
+            AshenUiTheme.MenuButton("FehlerberichtKopieren", view, new Rect(24f + w, height - 60f, w, 44f), "KOPIEREN", CopyFehlerbericht, fontSize: 13);
+            var clear = AshenUiTheme.MenuButton("FehlerberichtLoeschen", view, new Rect(32f + 2f * w, height - 60f, w, 44f), "LÖSCHEN", ClearFehlerbericht,
+                new Color(0.45f, 0.17f, 0.13f, 1f), 13);
+            clear.interactable = count > 0;
         }
 
         /// <summary>Keep the portrait camera aimed while the character screen is visible.</summary>
