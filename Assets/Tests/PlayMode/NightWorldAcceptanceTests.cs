@@ -69,6 +69,7 @@ namespace AreArpg.PlayMode.Tests
             _runtime.enabled = true;
             yield return WaitForWorldHorizon();
             Assert.AreEqual("forecourt", WorldHorizonSite.For(Game));
+            Assert.IsNull(Find("ARE_BuildLayer_krypta"), "the crypt's build plan does not leak into the Aschenwacht court");
             AssertAschenwachtCorridorClear("Krypta-Ausgang / Vorhof");
 
             long[] route = CourtRoute(CourtLayout.ExitXmm, CourtLayout.ExitZmm);

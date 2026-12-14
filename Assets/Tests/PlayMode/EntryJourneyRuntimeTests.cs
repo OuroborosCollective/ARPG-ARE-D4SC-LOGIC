@@ -884,7 +884,7 @@ namespace AreArpg.PlayMode.Tests
                     if (bear.AttackCooldownTicks > CombatV2Rules.Ruin.Startup) Game.ActivateSkill(3);
                     Game.ActivateSkill(1); Game.ActivateSkill(0);
                 }
-                if (Game.PlayerHealth < 1000 && !Game.CombatV2) Game.ActivateSkill(2);
+                if (Game.PlayerHealth < 1000) Game.ActivateSkill(2);
                 Game.Step(); typeof(ArenaRuntime).GetMethod("UpdateRoadPresentation", Flags).Invoke(_runtime, null);
                 typeof(ArenaRuntime).GetMethod("UpdatePresentation", Flags).Invoke(_runtime, new object[] { 1f });
                 if (!warning && h.Bear.BossWindupTicks > 0)
