@@ -4,6 +4,7 @@ using AreArpg.Core;
 using AreArpg.UnityClient;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 
 namespace AreArpg.PlayMode.Tests
@@ -89,7 +90,7 @@ namespace AreArpg.PlayMode.Tests
             Assert.AreEqual(CourtLore.BellCourtRestXmm, Game.PlayerXmm, "Resting snaps to the authored checkpoint X");
             Assert.AreEqual(CourtLore.BellCourtRestZmm, Game.PlayerZmm, "Resting snaps to the authored checkpoint Z");
             Assert.IsTrue(CharacterProgression.TryLoad(PlayerPrefs.GetString(_keys[0]), out var persisted));
-            Assert.IsTrue(persisted.InCourt && persisted.EntryAct == 2 && persisted.CheckpointLanternLit,
+            Assert.IsTrue(persisted.InCourt && persisted.EntryAct == 2 && persisted.IsCheckpointLanternLit(Game.CheckpointLanternAreaId),
                 "The runtime save adapter persisted the lit Act II court checkpoint");
 
             Assert.IsTrue(SceneManager.SetActiveScene(_previous));
@@ -107,7 +108,7 @@ namespace AreArpg.PlayMode.Tests
             AssertAtBellCourtAnchor(Game, "ArenaRuntime.Restart after death");
             Assert.AreEqual(Game.MaxPlayerHealth, Game.PlayerHealth);
             Assert.IsTrue(CharacterProgression.TryLoad(PlayerPrefs.GetString(_keys[0]), out var restarted));
-            Assert.IsTrue(restarted.InCourt && restarted.EntryAct == 2 && restarted.CheckpointLanternLit,
+            Assert.IsTrue(restarted.InCourt && restarted.EntryAct == 2 && restarted.IsCheckpointLanternLit(Game.CheckpointLanternAreaId),
                 "The death restart writes the same lit court checkpoint");
             yield return null;
         }
