@@ -860,7 +860,11 @@ namespace AreArpg.PlayMode.Tests
                 }
                 animator.Play("Idle", 0, 0f); animator.Update(0f);
             }
-            int healChargesBefore = Game.Progression.Crafting.PotionCount(PotionType.Heal);
+            var crafting = Game.Progression.Crafting;
+            if (crafting.PotionCount(PotionType.Heal) == 0)
+                Assert.IsTrue(crafting.AddPotion(PotionType.Heal, PotionTier.Small), "The rescue fixture must provide a flask charge.");
+            int healChargesBefore = crafting.PotionCount(PotionType.Heal);
+            int lowestPlayerHealth = Game.PlayerHealth;
             bool healingFlaskStarted = false;
             bool arrow = false, warning = false;
             for (int tick = 0; tick < 1500 && !Game.GameOver && !Game.Progression.Road.Bear.IsDead; tick++)
@@ -891,10 +895,11 @@ namespace AreArpg.PlayMode.Tests
                 if (!healingFlaskStarted && Game.PlayerHealth * 4 < Game.MaxPlayerHealth * 3 &&
                     Game.ActionKind == CombatActionKind.None && bear.BossWindupTicks == 0 &&
                     bear.AttackCooldownTicks > CombatV2Rules.Drink.Startup + 1 &&
-                    Game.Progression.Crafting.PotionCount(PotionType.Heal) > 0)
+                    crafting.PotionCount(PotionType.Heal) > 0)
                     healingFlaskStarted = Game.DrinkPotion(PotionType.Heal);
                 Game.Step(); typeof(ArenaRuntime).GetMethod("UpdateRoadPresentation", Flags).Invoke(_runtime, null);
                 typeof(ArenaRuntime).GetMethod("UpdatePresentation", Flags).Invoke(_runtime, new object[] { 1f });
+                lowestPlayerHealth = System.Math.Min(lowestPlayerHealth, Game.PlayerHealth);
                 if (!warning && h.Bear.BossWindupTicks > 0)
                 {
                     warning = true; Assert.IsTrue(Find("ARE_Bear_Swipe_Warning").activeSelf);
@@ -903,9 +908,13 @@ namespace AreArpg.PlayMode.Tests
                 arrow |= h.ArrowFlash > 0;
             }
             var road = Game.Progression.Road;
+            string outcome = Game.GameOver ? "game over" : road.Rescued ? "rescued" : road.Bear.IsDead ? "bear dead, hunter not rescued" : "bear alive";
             string fight = "bear " + road.Bear.Health + "/" + road.Bear.MaxHealth + ", hunter " + road.HunterHealth + ", player " + Game.PlayerHealth +
-                ", player damage " + road.PlayerDamage + ", dodged " + Game.DodgedAttacks + ", tick " + Game.CurrentTick;
-            Assert.IsTrue(healingFlaskStarted, "The rescue must use the Combat V2 healing flask.");
+                ", player damage " + road.PlayerDamage + ", dodged " + Game.DodgedAttacks + ", tick " + Game.CurrentTick +
+                ", flask charges at start " + healChargesBefore + ", lowest player health " + lowestPlayerHealth + "/" + Game.MaxPlayerHealth +
+                ", outcome " + outcome;
+            Assert.IsTrue(healingFlaskStarted, "The rescue must use the Combat V2 healing flask. " + fight);
+            Assert.Less(lowestPlayerHealth * 4, Game.MaxPlayerHealth * 3, "The rescue should exercise the flask's low-health condition. " + fight);
             Assert.Less(Game.Progression.Crafting.PotionCount(PotionType.Heal), healChargesBefore,
                 "The flask's five-tick windup must reach its effect tick before the rescue is accepted.");
             Assert.IsFalse(Game.GameOver, fight); Assert.IsTrue(road.Rescued, fight); Assert.IsTrue(arrow && warning, fight);

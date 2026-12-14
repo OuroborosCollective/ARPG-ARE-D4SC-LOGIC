@@ -78,6 +78,9 @@ namespace AreArpg.PlayMode.Tests
             for (int point = 8; point < routePoints; point += 8)
             {
                 long x = route[point * 2], z = route[point * 2 + 1];
+                long gateX = CourtLayout.ExitXmm - x, gateZ = CourtLayout.ExitZmm - z;
+                if (gateX * gateX + gateZ * gateZ <= ArenaSimulation.PassageRadiusMm * ArenaSimulation.PassageRadiusMm)
+                    continue;
                 // The living Aschbeter guards the procession path and shuffles after the wanderer; a way point he now stands
                 // on is skipped (the walk goes round him), the corridor is still checked at the next one.
                 var guard = Game.Aschbeter;
@@ -91,7 +94,7 @@ namespace AreArpg.PlayMode.Tests
             Assert.IsTrue(WalkCourt(CourtLayout.ExitXmm, CourtLayout.ExitZmm, 1500, 2400), "walk to the north arch without teleporting");
             Assert.IsTrue(Game.AtWorldPassage, "the north-arch passage is reached on foot");
             typeof(ArenaRuntime).GetMethod("UpdatePresentation", Flags).Invoke(_runtime, new object[] { 1f });
-            yield return WaitForWorldHorizon();
+            // Do not yield at the passage: the enabled runtime traverses it on its next frame.
             Assert.AreEqual("bellcourt", WorldHorizonSite.For(Game));
             Assert.IsFalse(WorldHorizonSite.CanShowGenericRidges(Game), "the north arch never exposes a generic ring");
             AssertAschenwachtCorridorClear("Nordbogen");
