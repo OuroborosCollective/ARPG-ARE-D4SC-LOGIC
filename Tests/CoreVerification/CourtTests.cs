@@ -15,6 +15,7 @@ internal static class CourtTests
     public static void Run(Action<bool, string> check)
     {
         LayoutIsSoundAndConnected(check);
+        ActTwoCourtResumeUsesTheLitLanternAnchor(check);
         ReturningCourtKeepsVillageBoundaries(check);
         ReturningKilnKeepsUnclaimedFinds(check);
         ReturningAschbeterUsesOrdinaryLoot(check);
@@ -187,6 +188,32 @@ internal static class CourtTests
             settled.SaveString() == village.Progression.SaveString(), "court-village-save-roundtrips");
         // The legacy advance used by older checks still goes straight on; the real passage never skips the court.
         check(ClearedCrypt(92).TryAdvanceCrypt()?.IsVillage == true, "court-legacy-advance-unchanged");
+    }
+
+    private static void ActTwoCourtResumeUsesTheLitLanternAnchor(Action<bool, string> check)
+    {
+        var legacy = RevisitedCourt();
+        var legacyResume = new ArenaSimulation(33, LoadOrThrow(legacy.Progression.SaveString()), BigInteger.One, LootCatalog.Version2);
+        check(legacyResume.InCourt && !legacyResume.CheckpointLanternLit && legacyResume.PlayerXmm == 1000 && legacyResume.PlayerZmm == 55500,
+            "court-act-two-unlit-legacy-resume-keeps-the-gate-revisit-position");
+
+        var court = RevisitedCourt();
+        check(WalkTo(court, CourtLore.BellCourtRestXmm, CourtLore.BellCourtRestZmm, 400, 500),
+            "court-act-two-walks-to-the-bell-lantern-rest-anchor");
+        var lit = court.UseCheckpointLantern();
+        check(lit.Accepted && lit.Lit && court.CheckpointLanternLit, "court-act-two-lantern-lights-at-its-rest-anchor");
+        var rested = court.UseCheckpointLantern();
+        check(rested.Accepted && rested.Lit && court.PlayerXmm == CourtLore.BellCourtRestXmm &&
+            court.PlayerZmm == CourtLore.BellCourtRestZmm, "court-act-two-lantern-rest-sets-the-exact-anchor");
+
+        var resumed = new ArenaSimulation(33, LoadOrThrow(court.Progression.SaveString()), BigInteger.One, LootCatalog.Version2);
+        check(resumed.InCourt && resumed.CheckpointLanternLit, "court-act-two-lit-lantern-state-survives-load");
+        check(resumed.PlayerXmm == CourtLore.BellCourtRestXmm && resumed.PlayerZmm == CourtLore.BellCourtRestZmm &&
+            resumed.PrevPlayerXmm == CourtLore.BellCourtRestXmm &&
+            resumed.PrevPlayerZmm == CourtLore.BellCourtRestZmm,
+            "court-act-two-lit-lantern-load-resumes-at-the-exact-anchor expected=(" + CourtLore.BellCourtRestXmm + "," +
+            CourtLore.BellCourtRestZmm + ") actual=(" + resumed.PlayerXmm + "," + resumed.PlayerZmm + ") previous=(" +
+            resumed.PrevPlayerXmm + "," + resumed.PrevPlayerZmm + ")");
     }
 
     internal static void ReturningCourtKeepsVillageBoundaries(Action<bool, string> check)

@@ -393,7 +393,13 @@ namespace AreArpg.Core
                 // Brennerhof, the side gate he last came out of is where he resumes.
                 PlayerXmm = PrevPlayerXmm = Progression.KilnVisited ? KilnYard.CourtReturnXmm : CourtLayout.SpawnXmm;
                 PlayerZmm = PrevPlayerZmm = Progression.KilnVisited ? KilnYard.CourtReturnZmm : CourtLayout.SpawnZmm;
-                if (Progression.EntryAct == 2)
+                if (Progression.EntryAct == 2 && Progression.IsCheckpointLanternLit(CheckpointLanternAreaId) &&
+                    TryGetCheckpointLanternAnchor(out long checkpointX, out long checkpointZ))
+                {
+                    PlayerXmm = PrevPlayerXmm = checkpointX;
+                    PlayerZmm = PrevPlayerZmm = checkpointZ;
+                }
+                else if (Progression.EntryAct == 2)
                 {
                     PlayerXmm = PrevPlayerXmm = CourtRevisitXmm;
                     PlayerZmm = PrevPlayerZmm = CourtRevisitZmm;
