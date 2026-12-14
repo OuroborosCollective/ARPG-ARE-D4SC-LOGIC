@@ -192,7 +192,9 @@ namespace AreArpg.Core
             p.RestoreCompanionRecoverySection();
             p.RestoreVillageSection();
             // Jewelry haste participates in Wildwood's action-duration validation, so restore those slots first.
-            if (!p.RestoreHousesSection() || !p.RestoreEconomySection() || !p.RestoreChronicleSection() || !p.RestoreArmorSection() || !p.RestoreCombatSection() || !p.RestoreHealingSection() || !p.RestoreCourtVisit() || !p.RestoreSerachQuest() || !p.RestoreSerachPerson() || !p.RestoreSerachFlame() || !p.RestoreChildChapel() || !p.RestoreSerachWarmth() || !p.RestoreCheckpointLanternSection() || !p.RestoreFlaskSection() || !p.ReadHealthCheckpoint() || !p.RestoreSuppliesSection() || !p.RestoreJewelrySection() || !p.RestoreResourceLandSection() || !p.RestoreImmergruenSection() || !p.RestoreImmergruenGateSection() || !p.RestoreWaysideSection(borderland) || p.SaveString() != saved) return false;
+            // A wayside creature may chase the hero into the borderland while the hero stays on the road (plain checkpoint):
+            // its position is then checked against the same borderland the game walked it on (#329, 2026-12-14).
+            if (!p.RestoreHousesSection() || !p.RestoreEconomySection() || !p.RestoreChronicleSection() || !p.RestoreArmorSection() || !p.RestoreCombatSection() || !p.RestoreHealingSection() || !p.RestoreCourtVisit() || !p.RestoreSerachQuest() || !p.RestoreSerachPerson() || !p.RestoreSerachFlame() || !p.RestoreChildChapel() || !p.RestoreSerachWarmth() || !p.RestoreCheckpointLanternSection() || !p.RestoreFlaskSection() || !p.ReadHealthCheckpoint() || !p.RestoreSuppliesSection() || !p.RestoreJewelrySection() || !p.RestoreResourceLandSection() || !p.RestoreImmergruenSection() || !p.RestoreImmergruenGateSection() || !p.RestoreWaysideSection(borderland ?? maps?.Borderland) || p.SaveString() != saved) return false;
             progress = p;
             return true;
         }

@@ -110,6 +110,7 @@ internal static class Program
             BorderlandVisitTests.Run(Require);
             AuthoredHungerTests.Run(Require);
             HunterEncounterTests.Run(Require);
+            WaysideBorderlandSaveTests.Run(Require);
             RoadReportTests.Run(Require);
             InvestigationJourneyTests.Run(Require);
             RattlerEncounterTests.Run(Require);
