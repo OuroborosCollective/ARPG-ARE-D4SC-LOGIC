@@ -1,4 +1,5 @@
 """Extract the actual village and crypt verdicts from Unity PlayMode artifacts."""
+import argparse
 import hashlib
 import json
 import os
@@ -8,8 +9,12 @@ import xml.etree.ElementTree as ET
 areas = {"DressedCryptFacesItsWallsInwardKeepsTheLaneFreeAndStaysPassive": "Crypt",
          "VillageArtAndVillagersStandOnTheVisibleGround": "Village",
          "PrivateVillageNpcFallbackFeetTouchTheGround": "Village"}
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("artifact_dir", type=Path, help="the single attempt directory accepted by validation")
+args = parser.parse_args()
+
 cases = []
-for path in sorted(Path("artifacts").rglob("*.xml")):
+for path in sorted(args.artifact_dir.rglob("*.xml")):
     data = path.read_bytes()
     root = ET.fromstring(data)
     for test in root.iter("test-case"):
