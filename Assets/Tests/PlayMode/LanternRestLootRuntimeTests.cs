@@ -40,6 +40,8 @@ namespace AreArpg.PlayMode.Tests
             // A figure's own material goes with the figure; a shared asset material is not the figure's to destroy.
             var owned = (System.Collections.Generic.Dictionary<int, Material>)typeof(ArenaRuntime).GetField("_lootMaterials", Flags).GetValue(_runtime);
             var before = owned.Values.ToArray();
+            Assert.AreEqual(2, before.Length, "Both loot figures carry a material of their own");
+            Assert.IsTrue(before.All(m => m != null) && owned.ContainsKey(1) && owned.ContainsKey(2), "They are kept by the drops' numbers");
 
             typeof(ArenaRuntime).GetField("_pendingLantern", Flags).SetValue(_runtime, true);
             TickOnce(); yield return null; yield return null;
