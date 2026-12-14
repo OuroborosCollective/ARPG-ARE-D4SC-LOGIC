@@ -59,10 +59,9 @@ def inspect_project(root):
         if 'Fail closed if Unity credentials are missing' not in wf:
             errors.append('Missing credential guard in ' + wfname)
         if wfname == '.github/workflows/unity-playmode-smoke.yml':
-            # PlayMode uses the paid Unity account path. Passing UNITY_LICENSE
-            # would select the Personal/ULF path and can trigger an invalid ULF
-            # return; credentials and serial must be explicit instead.
-            if any(token not in wf for token in ('UNITY_EMAIL', 'UNITY_PASSWORD', 'UNITY_SERIAL')):
+            # PlayMode uses the repository's Personal-license credentials path.
+            # Do not require or pass UNITY_LICENSE/UNITY_SERIAL here.
+            if any(token not in wf for token in ('UNITY_EMAIL', 'UNITY_PASSWORD')):
                 errors.append('Missing explicit credentials env in ' + wfname)
         elif 'UNITY_LICENSE' not in wf or 'UNITY_EMAIL' not in wf or 'UNITY_PASSWORD' not in wf:
             errors.append('Missing explicit license env in ' + wfname)
