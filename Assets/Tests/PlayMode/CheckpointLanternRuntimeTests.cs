@@ -80,7 +80,7 @@ namespace AreArpg.PlayMode.Tests
                 "The real village return passage opens the revisited Act II court");
 
             Assert.IsTrue(WalkToBellCourtAnchor(Game, CourtLore.BellCourtRestXmm, CourtLore.BellCourtRestZmm),
-                "The hero walks to the authored Act II lantern anchor");
+                "The hero walks to the authored Act II lantern anchor; position=" + Game.PlayerXmm + "," + Game.PlayerZmm);
             Assert.IsTrue(Game.NearCheckpointLantern);
             typeof(ArenaRuntime).GetField("_pendingLantern", Flags).SetValue(_runtime, true);
             TickOnce();
@@ -115,20 +115,48 @@ namespace AreArpg.PlayMode.Tests
 
         private static bool WalkToBellCourtAnchor(ArenaSimulation game, long x, long z)
         {
-            for (int tick = 0; tick < 200; tick++)
+            long[] route = BellCourtRoute(game, x, z);
+            if (route.Length == 0) return false;
+            int points = route.Length / 2, index = 0, stuck = 0;
+            long lastX = game.PlayerXmm, lastZ = game.PlayerZmm;
+            for (int tick = 0; tick < 400; tick++)
             {
-                long dx = x - game.PlayerXmm, dz = z - game.PlayerZmm;
-                if (System.Math.Abs(dx) < 600 && System.Math.Abs(dz) < 600)
+                if (DistanceSquared(game.PlayerXmm, game.PlayerZmm, x, z) <= 500L * 500L)
                 {
                     game.SetMoveInput(0, 0);
                     return true;
                 }
-                game.SetMoveInput(System.Math.Abs(dx) < 500 ? 0 : System.Math.Sign(dx) * 10000,
-                    System.Math.Abs(dz) < 500 ? 0 : System.Math.Sign(dz) * 10000);
+                if (tick > 0 && tick % 8 == 0)
+                {
+                    long[] updated = BellCourtRoute(game, x, z);
+                    if (updated.Length > 0) { route = updated; points = route.Length / 2; index = 0; }
+                }
+                while (index < points - 1 && DistanceSquared(game.PlayerXmm, game.PlayerZmm,
+                    route[2 * index], route[2 * index + 1]) < 700L * 700L) index++;
+                int aim = System.Math.Min(points - 1, index + (stuck > 2 ? 0 : 2));
+                long dx = route[2 * aim] - game.PlayerXmm, dz = route[2 * aim + 1] - game.PlayerZmm;
+                long scale = System.Math.Max(1, System.Math.Max(System.Math.Abs(dx), System.Math.Abs(dz)));
+                game.SetMoveInput(dx * 10000 / scale, dz * 10000 / scale);
                 game.Step();
+                stuck = game.PlayerXmm == lastX && game.PlayerZmm == lastZ ? stuck + 1 : 0;
+                lastX = game.PlayerXmm; lastZ = game.PlayerZmm;
             }
             game.SetMoveInput(0, 0);
-            return false;
+            return DistanceSquared(game.PlayerXmm, game.PlayerZmm, x, z) <= 500L * 500L;
+        }
+
+        private static long[] BellCourtRoute(ArenaSimulation game, long x, long z)
+        {
+            var penitent = game.Aschbeter;
+            return penitent == null || penitent.Down
+                ? CourtLayout.Route(game.PlayerXmm, game.PlayerZmm, x, z)
+                : CourtLayout.Route(game.PlayerXmm, game.PlayerZmm, x, z, penitent.Xmm, penitent.Zmm, 2400);
+        }
+
+        private static long DistanceSquared(long ax, long az, long bx, long bz)
+        {
+            long dx = ax - bx, dz = az - bz;
+            return dx * dx + dz * dz;
         }
 
         private static void AssertAtBellCourtAnchor(ArenaSimulation game, string phase)
