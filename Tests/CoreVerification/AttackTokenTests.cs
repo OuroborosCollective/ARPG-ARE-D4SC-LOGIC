@@ -100,7 +100,7 @@ internal static class AttackTokenTests
 
     public static void Run(Action<bool, string> require)
     {
-        require(CombatV2Rules.Revision == 5 && MonsterTactics.MaximumAttackers == 2, "tokens-rule-revision-is-5-and-two-attack-at-once");
+        require(CombatV2Rules.Revision == 6 && MonsterTactics.MaximumAttackers == 2, "tokens-rule-revision-is-6-and-two-attack-at-once");
 
         // Four ghouls round a standing player: never more than two announce at once and everyone gets a turn.
         var four = World(4711);
