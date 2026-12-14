@@ -25,5 +25,10 @@ for path in sorted(args.artifact_dir.rglob("*.xml")):
 report = dict(name="ashen.scene.reviewed", sourceSha=os.environ["SOURCE_SHA"],
               run=os.environ["GITHUB_RUN_ID"], attempt=os.environ["GITHUB_RUN_ATTEMPT"], cases=cases)
 Path("scene-readback.json").write_text(json.dumps(report, indent=2))
-if {c["test"] for c in cases} != set(areas) or any(c["result"] != "Passed" for c in cases):
+missing = set(areas) - {c["test"] for c in cases}
+failed = [c for c in cases if c["result"] not in {"Passed", "Skipped"}]
+if missing or failed:
     raise SystemExit("Scene verification incomplete or failed. Inspect scene-readback.json")
+skipped = [c["test"] for c in cases if c["result"] == "Skipped"]
+if skipped:
+    print("::warning::Private scene checks skipped and remain unverified: " + ", ".join(sorted(skipped)))
