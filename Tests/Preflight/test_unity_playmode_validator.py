@@ -101,6 +101,27 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
                         with self.assertRaisesRegex(ValueError, f"ok.*Passed.*{runstate}"):
                             validate(root, outcome)
 
+    def test_rejects_passing_cases_with_nunit_skip_labels(self):
+        for label in ("Ignored", "Explicit"):
+            xml = GREEN_XML.replace('result="Passed"/>', f'result="Passed" label="{label}"/>')
+            folder, root = self._fixture(xml)
+            with folder:
+                for outcome in ("success", "failure"):
+                    with self.subTest(label=label, outcome=outcome):
+                        with self.assertRaisesRegex(ValueError, f"ok.*Passed.*skip label {label!r}"):
+                            validate(root, outcome)
+
+    def test_accepts_a_passing_case_with_an_assert_pass_reason(self):
+        xml = GREEN_XML.replace(
+            'result="Passed"/>',
+            'result="Passed"><reason><message>Probe complete.</message></reason></test-case>',
+        )
+        folder, root = self._fixture(xml)
+        with folder:
+            for outcome in ("success", "failure"):
+                with self.subTest(outcome=outcome):
+                    self.assertEqual(1, validate(root, outcome)["passed"])
+
     def test_accepts_a_passing_explicit_case(self):
         xml = GREEN_XML.replace('fullname="ok"', 'fullname="ok" runstate="Explicit"')
         folder, root = self._fixture(xml)

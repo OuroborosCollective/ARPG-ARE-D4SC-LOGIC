@@ -1475,3 +1475,17 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 - Basis `53ba5c6d72a59763d6e6e6bedcb317d36467c3ee`, Validator-Blob `b0621288934f8aaecdd038d64af4e6bdb187a8db`, Test-Blob `99e38ca2b76a6622e8e40a4e8a2f24d724540efa`. Ein Nullbyte konnte eine Batchmode-Abbruchzeile verdecken. Sechs Regressionsteilfälle lieferten vor dem Fix die falsche Antwort; fünf davon wurden fälschlich akzeptiert. Nach dem Fix: 125 Preflights bestanden, ein bestehender Skip; statischer Unity-/Android-Vertrag bestanden.
 - [Lizenzierter Referenzlauf 49536499331](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49536499331), Quelle `c8d916a10598d83f79b9bd7fb55cfdb122530443`, Log-SHA-256 `523d270b20881b65e349bb8279dbeb1f75bac90ed938c0427aed0f4276107dd2`: Beide GameCI-Pfade akzeptieren den historischen Nachweis mit 282 bestandenen, 124 übersprungenen und null fehlgeschlagenen Tests.
 - Der lokale Director empfahl TDD und unabhängige Artefaktprüfung. Externe Beratung ist unbestätigt. Nächster Nachweis ist der native CI-Lauf auf dem Kandidaten. Das Owner-DOCX war in diesem Workspace nicht zugänglich; die Rückschreibung steht aus.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6431a5115f6fd45b3bc46423a32fd935003a82996055f8c28f5a7f3f213c071f -->
+
+### 2026-12-15 – Reject conflicting PlayMode skip labels
+
+- Base `229158f06ef441369a3cce94284ce4cf9bc8c736`; validator blob `6a8e91ceeeacb91e9ce9e31cd94b1ebe58048bec`; test blob `1e59671a13190dd8bbdfe5ca4aec4d1a77fb2006`. Four combinations incorrectly passed on the base: Passed with Ignored or Explicit labels on both GameCI paths. PR review identified that NUnit also emits a reason for Assert.Pass; that behavior is preserved and covered on both paths. Preflight: 132 passed, one existing skip. Static Unity/Android and 33,313 engine-free Core assertions passed.
+- [Licensed reference run 49536499331](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49536499331), XML SHA-256 `62d2f7d46b99ba48f41168dba52cfb477a7585976df972f09f6b61f07a338f9c`: both replay paths accepted all 282 passes and 124 skips. Candidate Unity CI is tracked separately.
+- The local Director routed to Tests & Debugging, Tools & MCP and evidence readback. External advice and writeback to the original owner DOCX remain unverified.
+
+<!-- /coderabbit-ai-generated:v1 -->
