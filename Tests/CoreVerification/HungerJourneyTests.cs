@@ -7,6 +7,7 @@ internal static class HungerJourneyTests
     /// <summary>Exercise actual travel, resource transactions and reloads; NPC positioning is a labelled contact fixture.</summary>
     public static void Run(Action<bool, string> check)
     {
+        TrailMarkerStandsBesideTheAshRoad(check);
         foreach (long x in new long[] { -10500, -2500 })
             foreach (long z in new long[] { 2900, 7200 })
             {
@@ -43,7 +44,7 @@ internal static class HungerJourneyTests
                 !road.ActOnHunger(HungerAction.InspectTrail).Accepted, "hunger-clue-range-is-centred-on-the-visible-bandage");
             Move(road, 0, -2000);
             check(road.TryGetWorldStorySite(HungerAction.InspectTrail, out var tx, out var tz, out var speaker) &&
-                tx == 1650 && tz == -2000 && speaker == -1, "world-tap-waymark-anchor");
+                tx == ArenaSimulation.AshRoadBandageXmm && tz == ArenaSimulation.AshRoadBandageZmm && speaker == -1, "world-tap-waymark-anchor");
             check(road.ActOnHunger(HungerAction.InspectTrail).Accepted &&
                 !road.TryGetWorldStorySite(HungerAction.InspectTrail, out _, out _, out _), "hunger-trail-found");
             Move(road, 0, 24000);
@@ -172,5 +173,35 @@ internal static class HungerJourneyTests
         string payload = string.Join("|", fields, 0, fields.Length - 1); ulong hash = 14695981039346656037UL;
         unchecked { foreach (byte value in System.Text.Encoding.UTF8.GetBytes(payload)) { hash ^= value; hash *= 1099511628211UL; } }
         return payload + "|" + hash.ToString("X16", System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>
+    /// Issue #305 (owner's stream of Play 1.0.3): the bandage to find hung in the middle of a wooden way marker that stood
+    /// in the middle of the road. The marker stands beside the paving, the bandage's loose end hangs on its road side, and
+    /// the hero still reads it from the road.
+    /// </summary>
+    private static void TrailMarkerStandsBesideTheAshRoad(Action<bool, string> check)
+    {
+        long post = ArenaSimulation.AshRoadTrailMarkerXmm, half = ArenaSimulation.AshRoadTrailMarkerHalfWidthMm;
+        long site = ArenaSimulation.AshRoadBandageXmm;
+        check(post - half >= ArenaSimulation.AshRoadPavingHalfWidthMm, "ash-road-trail-marker-stands-beside-the-paving");
+        check(site < post - half && post - site <= 400, "ash-road-bandage-hangs-on-the-marker's-road-side-not-inside-it");
+        long reach = ArenaSimulation.AshRoadTrailReachMm;
+        check(site * site + 1500L * 1500L <= reach * reach, "ash-road-bandage-is-in-reach-along-three-metres-of-the-road's-centre-line");
+
+        var w = Village();
+        Contact(w, 0);
+        w.ActOnHunger(HungerAction.HearIlyan);
+        Move(w, 0, 24000);
+        var road = w.TryTraversePassage();
+        // Move() stops up to 0.6 m short on each axis: the places below leave that much room on every side.
+        Move(road, 300, ArenaSimulation.AshRoadBandageZmm);
+        check(road.TryGetWorldStorySite(HungerAction.InspectTrail, out long x, out long z, out _) &&
+            x == site && z == ArenaSimulation.AshRoadBandageZmm, "ash-road-bandage-site-follows-the-marker");
+        Move(road, -ArenaSimulation.AshRoadPavingHalfWidthMm, ArenaSimulation.AshRoadBandageZmm);
+        check(!road.TryGetWorldStorySite(HungerAction.InspectTrail, out _, out _, out _), "ash-road-bandage-is-out-of-reach-from-the-far-edge-of-the-road");
+        Move(road, 300, ArenaSimulation.AshRoadBandageZmm);
+        check(road.PlayerXmm < ArenaSimulation.AshRoadPavingHalfWidthMm && road.ActOnHunger(HungerAction.InspectTrail).Accepted,
+            "ash-road-bandage-is-examined-from-the-road");
     }
 }

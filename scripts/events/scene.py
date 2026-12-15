@@ -1,5 +1,6 @@
 """Extract the actual village and crypt verdicts from Unity PlayMode artifacts."""
 import argparse
+from collections import Counter
 import hashlib
 import json
 import os
@@ -9,26 +10,76 @@ import xml.etree.ElementTree as ET
 areas = {"DressedCryptFacesItsWallsInwardKeepsTheLaneFreeAndStaysPassive": "Crypt",
          "VillageArtAndVillagersStandOnTheVisibleGround": "Village",
          "PrivateVillageNpcFallbackFeetTouchTheGround": "Village"}
+fixture = "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests"
+methods_by_fullname = {f"{fixture}.{method}": method for method in areas}
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("artifact_dir", type=Path, help="the single attempt directory accepted by validation")
 args = parser.parse_args()
 
 cases = []
-for path in sorted(args.artifact_dir.rglob("*.xml")):
-    data = path.read_bytes()
-    root = ET.fromstring(data)
-    for test in root.iter("test-case"):
-        if test.get("methodname") in areas and (test.get("classname") or "").endswith(".EntryJourneyRuntimeTests"):
-            cases.append(dict(scene=areas[test.get("methodname")], test=test.get("methodname"), result=test.get("result"),
-                              message=test.findtext("failure/message"), xml=str(path),
-                              sha256=hashlib.sha256(data).hexdigest()))
 report = dict(name="ashen.scene.reviewed", sourceSha=os.environ["SOURCE_SHA"],
               run=os.environ["GITHUB_RUN_ID"], attempt=os.environ["GITHUB_RUN_ATTEMPT"], cases=cases)
-Path("scene-readback.json").write_text(json.dumps(report, indent=2))
-missing = set(areas) - {c["test"] for c in cases}
-failed = [c for c in cases if c["result"] not in {"Passed", "Skipped"}]
-if missing or failed:
-    raise SystemExit("Scene verification incomplete or failed. Inspect scene-readback.json")
+report_path = Path("scene-readback.json")
+
+
+def reject(problems):
+    report.update(status="failed", problems=problems)
+    report_path.write_text(json.dumps(report, indent=2))
+    raise SystemExit("Scene verification incomplete or failed (" + "; ".join(problems) +
+                     "). Inspect scene-readback.json")
+
+
+# Match the result file selected by the PlayMode validator for this attempt.
+paths = sorted(args.artifact_dir.rglob("playmode-results.xml"))
+if len(paths) != 1:
+    report["artifactDir"] = str(args.artifact_dir)
+    reject([f"Expected exactly one playmode-results.xml, found {len(paths)}."])
+path = paths[0]
+try:
+    data = path.read_bytes()
+except OSError as error:
+    report["xml"] = str(path)
+    reject([f"Cannot read NUnit PlayMode XML: {error}"])
+source = dict(xml=str(path), sha256=hashlib.sha256(data).hexdigest())
+report.update(source)
+
+
+try:
+    root = ET.fromstring(data)
+except (ET.ParseError, LookupError, ValueError):
+    reject(["malformed NUnit XML"])
+if root.tag != "test-run":
+    reject(["expected NUnit test-run root"])
+
+conflicting = set()
+for test in root.iter("test-case"):
+    method = test.get("methodname")
+    fullname = test.get("fullname")
+    fullname_method = methods_by_fullname.get(fullname)
+    if method not in areas or test.get("classname") != fixture:
+        if fullname_method is not None:
+            conflicting.add(fullname_method)
+        continue
+    if fullname is not None and fullname_method != method:
+        conflicting.add(method)
+        if fullname_method is not None:
+            conflicting.add(fullname_method)
+        continue
+    result = test.get("result")
+    message_path = "reason/message" if result == "Skipped" else "failure/message"
+    cases.append(dict(scene=areas[method], test=method, result=result,
+                      message=test.findtext(message_path), **source))
+counts = Counter(c["test"] for c in cases)
+missing = sorted(set(areas) - counts.keys())
+duplicates = sorted(name for name, count in counts.items() if count > 1)
+failed = sorted({c["test"] for c in cases if c["result"] not in {"Passed", "Skipped"}})
+problems = [f"{label}: {', '.join(names)}" for label, names in
+            (("conflicting identity", sorted(conflicting)), ("missing", missing),
+             ("duplicate", duplicates), ("failed", failed)) if names]
 skipped = [c["test"] for c in cases if c["result"] == "Skipped"]
+if problems:
+    reject(problems)
+report["status"] = "unverified" if skipped else "verified"
+report_path.write_text(json.dumps(report, indent=2))
 if skipped:
     print("::warning::Private scene checks skipped and remain unverified: " + ", ".join(sorted(skipped)))

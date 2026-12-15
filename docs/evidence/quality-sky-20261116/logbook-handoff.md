@@ -1,4 +1,176 @@
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b6d183101161af0a0254738e1941a53ce41b3405f15f8804288a97c2256eaa58 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b574e006617f3aed5fdd18b5f1561f112b24e445c4c0ea19eb5d639b519b29eb -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:aa79fbdaff2c1909f10f8e70886924d217a487ed44d6c0c756be5410d2e6eccc -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0d4803748813f2368f7f2a6795d1682a5926fb6fdcacaa54de2462f11187481c -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4fdbb3377a5da0ae5af4dd3ef0f3dda29d84542494af58392739e4167de48295 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:fc89a2e1c43c16295892a6ba84f0fbfc5638e3cfb5243df2caaf98e96da1d818 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:87f14bfbd13488346b0d88bf38913a4257d7b567bb22fdbe6611ad7266ecd87d -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:37dd23d6829f31c98c833d5df370c76c6c3fd48dbfa31377966c52b5762492c6 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:05442a5843bfd38cb14e36f81a92b193bbf80184a1ba8243dd747d98d2c52e7c -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:51ec4e9585cab560a7205b4db9bc56a44706c3afc124a2357fa731521c815b28 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ee47d41482a544bd41439b9d6b69b25891b7447308b987dadacceb37255f7c80 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8b350f15a58f374232c443f6e0a9984ae23779d04e162e007ca6bea854908756 -->
+
 # Ashen Crypt evidence logbook handoff
+
+### 2026-12-15 – Brennerhof ground audit follows the closed gate
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:aa6adbcde352cb8621eb5a851f722f49a92af5453e03a0b2633792a31ce87b02 -->
+
+- Base `850126878fe9fc4b63bc091609ad78a5b2187c1f`; test blob `698b640874f1532b47ac2b8015595251d482fb99`; Unity metadata blob `df20947b2fcdd09128840710a67c7364f0ecdadd`. Integrates the metadata repair from #383 and addresses both review findings. Diagnostic and regression coverage includes material-less renderers and closed-gate cells.
+- Follow-up blob `d89a2ebc1ebcfd1d50cb1f3ae4bb51698bb87634`: wide floor triangles are considered without filling every grid bin; known face-culling modes restrict visible faces. Materials whose shaders do not expose culling retain the original geometric approximation. Two additional public regressions cover wide floors and culling; new native CI is required.
+
+<!-- /coderabbit-ai-generated:v1 -->
+- Independent check of the baked grid: 60 gate cells reached with the open-gate grid and none with the closed-gate rule; 1073 versus 1067 sampled positions. Static preflight: 133 passed, one existing skip; Unity/Android configuration contract passed. The sandbox has no pinned Unity Editor; the native material regression needs PR CI and the full ground audit still needs private art. No device check.
+- Local Director routing selected test-first and evidence readback. External advice and the owner DOCX were unavailable; writeback to the original document remains pending.
+
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-15 – Reject passing NUnit run and suite results with skip labels
+
+- Base `cc7731612d1b69ae4e7162d46e887d3e88bb0fbe`; validator blob `4a289e35e5e6d1bc21ca8b7fc3bb2fcc4e1e8837`; test blob `8e1f87ddd5fa74137ef5fbdd539f0830bc46a796`. Sixteen contradictory run and suite cases were accepted before the fix. Both GameCI outcomes now reject them. Static preflight: 133 passed, one existing skip; Unity/Android configuration passed.
+- [Licensed reference run 49561471592](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49561471592), source `a943908065195373381d517206cbc40b7dff68a7`, XML SHA-256 `49c7806e727c54bd0a2d599957151ad83870632834045fe51b780842da1d65ef`: 282 passed, 124 skipped, no failures on both validator paths. Mixed suites with a Skipped summary remain valid.
+- Local Director routing selected test first and evidence readback. External advice and access to the owner DOCX were unavailable. Fresh engine execution is tracked in the PR; writeback to the original DOCX remains pending.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+### 2026-12-15 – Check NUnit identities across suites and test cases
+
+- Base `9b86cc7a50d69cbb66c6ebfe6af401cc5d812b2f`; validator blob `167236640228f756057f47b08a80458396d33b74`; test blob `3a30ae9dfd7ea46c81dacf4dee09fbb5fb563b9a`. Four previously accepted contradictions now fail: duplicate suite IDs and reuse of a suite ID by a case, on both GameCI paths. Preflight: 130 passed, one existing skip. Static Unity/Android configuration passed.
+- [Licensed reference run 49536499331](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49536499331), XML SHA-256 `62d2f7d46b99ba48f41168dba52cfb477a7585976df972f09f6b61f07a338f9c`: both paths accept the historical artifact (282 passed, 124 skipped, zero failed). The reference contains runnable suites with mixed outcomes and a skipped summary; those remain valid. A fresh Unity run is tracked in CI.
+- Local Director routing recommended test first and evidence readback. External advice and access to the original owner DOCX were unavailable. Writeback to that document remains pending.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-15 – Reject passed results under non-executable NUnit suites
+
+- Base `3f8bec62592e454ecf485e9184f78b78ab1fb286`; validator blob `fb4b6c7ac678f6e8226fe6627a8d788280dba9c7`; test blob `0104befb08eda89767436ab34c7e62c6adeb8707`. Six cases passed incorrectly before the repair. Both GameCI paths now reject passing descendants of suites marked Ignored, NotRunnable or Skipped. An ignored suite with only skipped tests is still valid. Preflight: 129 passed, one existing skip.
+- [Licensed reference run 49536499331](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49536499331), source `c8d916a10598d83f79b9bd7fb55cfdb122530443`, XML SHA-256 `62d2f7d46b99ba48f41168dba52cfb477a7585976df972f09f6b61f07a338f9c`: 282 passed and 124 skipped on both replay paths. The candidate's native run is tracked in PR CI.
+- Local Director routing selected Tests & Debugging and evidence readback. External advice and access to the original owner DOCX were unavailable; updating that document remains pending.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-15 – Preserve failure reports when the NUnit source is unavailable
+
+- Base `e70dc4546a3be82c5a07155ad674e5968af8877c`; scene reader blob `e64d3af984f3f7a92ab54acf5f9ab1961bb62bae`, test blob `a6e81615346f55c478f2186b73c49d25b4a82b27`. Missing, ambiguous and unreadable sources all reproduced the missing report. Each now exits with an error and writes run identity and a diagnostic; only read XML is hashed.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d5ce13ae21088f3b2a0edccb8d447bc5b88209876e75e3d1444a884e362c675a -->
+
+- PR review found that the workflow does not call scene readback after both validators reject their inputs. The CLI now saves a diagnostic in the attempt directory already uploaded by CI; the gate and workflow remain unchanged. Validator blob `d78a934e55918ee6fd8ab22ceb3780847f1e6bf2`; test blob `4e311f8cf6a5cd15b00bc768371064634042f47d`. Both GameCI outcomes reproduced the missing file before the fix.
+- Preflight: 124 passed, one existing skip. Static Unity/Android contract passed. The [licensed reference run](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49502619773) still passes on both GameCI paths (282 passed, 124 skipped). Its scene report remains byte identical; three private scene checks remain unverified.
+
+<!-- /coderabbit-ai-generated:v1 -->
+- The local Director routed to diagnosis, test first and evidence readback; external advice was not verified. The owner DOCX was unavailable in the sandbox. Next evidence: CI for the candidate and writeback to the original DOCX.
+
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-15 – Diagnose unreadable NUnit PlayMode evidence
+
+- Base `3555f8491e11479bccea8c27defa9b478a53be75`; validator blob `8a5e08100068119b42b6c8e846d66360e17a5bde`, test blob `6a8478999d058316da2b74b78a0ea7c58d6f0787`. Unknown encodings previously escaped as `LookupError`; unsupported encodings and malformed XML lacked a specific diagnostic. Six red subcases now produce a CI error and exit 1.
+- Preflight: 122 passed, one existing skip; static Unity/Android contract passed. The [licensed reference artifact](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49502619773) (XML SHA-256 `6e5c36ca3619813fd96d5800549dfb6dcb725319ca00ac6833cfda9d137feb5b`) still passes on both GameCI paths: 282 passed, 124 skipped, zero failed. Fresh native evidence is tracked in PR CI.
+- Local Director routing suggested diagnosis, test first, and evidence readback. External advice was not verified. The original owner DOCX was unavailable; writeback remains pending.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-15 – Reject invalid NUnit scene evidence and retain its source
+
+- Base `ed31737d478f1a8294e76622df40b6acb8cf7018`; scene reader blob `8b438206bae1b7e7949cd6995c113211d58af492`, test blob `7eccde39f86e8440239e5f7aa7ea5a712ca1d781`. Four red cases on the base (truncated XML, unknown or unsupported encoding, wrong root); 121 Preflight tests passed after the fix with one existing skip. Static Unity/Android contract passed.
+- Replayed [licensed run 49502619773](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49502619773) with XML SHA-256 `6e5c36ca3619813fd96d5800549dfb6dcb725319ca00ac6833cfda9d137feb5b`: the valid report was byte identical and the three private scene checks remain unverified. The workflow still reads only a validated attempt.
+- Local Director routing selected Tests & Debugging; no external advisor run was verified. The original owner DOCX was unavailable, so writeback to the same document remains pending.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-15 – State whether the PlayMode scene checks were verified
+
+- Base `dfdecc682f6cd4e339c2ded13d8b0c4126a4b246`; scene reader blob `06f5c56df7d2e56dec429dc21e10b4591be58829`, test blob `856df2251c102d4faccdd7cebdbef85e81cea913`. The four regression cases lacked an overall status on the base. Preflight: 120 passed, one existing skip; static Unity/Android contract passed.
+- Replay of [licensed run 49502619773](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49502619773) used XML SHA-256 `6e5c36ca3619813fd96d5800549dfb6dcb725319ca00ac6833cfda9d137feb5b`. The report now says `unverified` for the three skipped scene checks; all prior fields and the exit code are unchanged.
+- Local Director routing recommended regression testing and evidence readback. External advice was not verified. The original owner DOCX was unavailable; writeback to the same document remains pending.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-15 – Preserve scene rejection reasons in the CI artifact
+
+- Base `7795ba2f4ac37e8b59bfcaa1350da650d7781921`; scene reader blob `53550d133dcbd4a39150ff6ce2633a80ddd3146f`. The regression failed because the JSON lacked rejection reasons. Preflight: 119 passed, one existing skip; the static Unity/Android contract passed.
+- Replay of [licensed run 49502619773](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49502619773) used XML SHA-256 `6e5c36ca3619813fd96d5800549dfb6dcb725319ca00ac6833cfda9d137feb5b` and produced identical reports on the base and fix. Three private scene checks remained unverified.
+- The local Director routed the work to Tests & Debugging and evidence readback. External advisor execution was not verified. The original owner DOCX was unavailable; writeback remains pending.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-15 – Check NUnit scene identities in both directions
+
+- Base `242e855f2f9e75e173bd7ad78af5dd28c830a0b9`; scene reader blob `4cdca6e96b8b6b3e81dc7b32a99e4cf6fe31116a`. Two regressions accepted a contradictory result at baseline and reject it with the fix. Preflight: 118 passed, one existing skip.
+- The report for [licensed run 49502619773](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49502619773) stayed byte identical; all three private scene checks remained unverified. Replay XML SHA-256: `6e5c36ca3619813fd96d5800549dfb6dcb725319ca00ac6833cfda9d137feb5b`.
+- The local Director routed to regression testing and evidence readback. The external catalog and the original owner DOCX were unavailable; writeback to the same document remains pending.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-15 – Keep XML provenance when no scene verdicts are present
+
+- Base `406c6ad1f45de2f96df1c905e31cdc2edeac257f`; scene reader blob `041425359be481195609456ec4c41e175442263d`. The targeted regression reproduced the missing XML identity while the command correctly failed. The report now keeps the XML path and complete SHA-256 even when its cases array is empty. Static preflight: 116 passed, one existing skip; Unity/Android configuration contract passed.
+- Replay of [licensed run 49502619773](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49502619773): 282 PlayMode tests passed, 124 skipped; the three private scene verdicts and their reasons were preserved. XML SHA-256 `6e5c36ca3619813fd96d5800549dfb6dcb725319ca00ac6833cfda9d137feb5b`. Fresh native evidence is tracked in PR CI.
+- Local Director routing selected Tests & Debugging and evidence readback; external advice was not verified. The owner DOCX was unavailable; updating that document remains pending.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-15 – Reject corrupt UTF-8 in Unity PlayMode logs
+
+- Base `15a4d72a19fb2c9957a6d465a1dd6a193a5adead`; validator SHA-256 `ffcbd2358b3f9b0f6a3863e62cf07d2d453e91de33758dd4575375deb7b56caf`. Four regression subcases failed on the base validator. Preflight: 115 passed, one existing skip; static Unity/Android contract passed.
+- Replayed [licensed run 49491008453](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49491008453) on both GameCI paths: 282 passed, 124 skipped, zero failed. Log SHA-256 `ca78eaf497a85d95dfa08ce02902863fe6686dacf712f2d7b03419a3ec337baa`; NUnit XML SHA-256 `928712c5889ea0d498b24ef511d310f156533a80e60195e795a6e44533e858c6`. Replay checks the validator; fresh native evidence is tracked separately in CI.
+- Local Director routing selected regression testing and evidence readback. External advice and the owner DOCX were unavailable; writeback to the same document remains pending.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-15 – Preserve NUnit reasons for skipped scene checks
+
+- Base `0021df599f87792ab95c4d17eb3fa4d4b7868c9b`; scene script SHA-256 `cb6a2514f2f115245cfce953a914acb018f121ce7cf56c5c87c841c4a302f1d4`. The regression reproduced a null message before the fix. Preflight: 114 passed, one existing skip; static Unity/Android contract passed.
+- Replayed [licensed run 49491008453](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49491008453), XML SHA-256 `928712c5889ea0d498b24ef511d310f156533a80e60195a6e44533e858c6`: only the three skipped scene messages changed, each naming missing private assets. The counts and verdicts are unchanged. This replay does not verify the private scenes.
+- The local Director selected Tests & Debugging. No external advisor execution was verified. The original owner DOCX was unavailable; writeback remains pending.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Owner instruction of 2026-11-16: maintain one persistent document named `Ashen_Crypt_Evidenz_Logbuch.docx` using Design Report. Append the last concrete steps after each completed work round so the next agent can continue. Preserve old entries; corrections are new dated entries. This repository is the independent Unity ARPG, not Echoes of Aurion.
 
@@ -28,7 +200,31 @@ The document contains five rounds: selected material intake; tick-projected sky 
 
 <!-- coderabbit-ai-generated-section:v1:3bd6d27a4dcaa02b4214761b0bb3178696caccb17da1a2c21e0f0c29e54d19a8 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:65afb5758cb303da56acda862b4ee0001cd13325ea79b6b294f6e39299ea042e -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:418138c2af201b2fc44243181d0a104dffed7d0d65febba5f692090a81be5c5d -->
+
+### 2026-12-15 – Bind village and crypt readback to the validated PlayMode result
+
+- Base `41613a93778e4c5b0c88404eb8face27aafd378c`; readback SHA-256 `89dd65d0c5b453edf9c9bf0446e013dda223ae2b502c7143bb488d6ec428aa6d`. The script now reads the unique `playmode-results.xml` in the selected attempt. The original script accepted a missing verdict from an unrelated XML and rejected a valid run because of a conflicting verdict in unrelated XML. Both regressions reproduced on the base and pass with the repair.
+- Focused suite: 5 passed. Python preflight: 111 passed, one existing skip; static Unity/Android contract passed. Fresh Unity evidence is tracked in the PR.
+- The local Director routed the work to regression testing and evidence readback. The external advisor and the original owner DOCX were unavailable; writeback to the same document remains pending.
+
+### 2026-12-15 – Integrate the Unity batchmode abort check
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- Base `204ea0562dc72d794864e863facea830cee2bd87`; validator blob `cd5941ba9bc1b3755dbf39bdaac3874bde6c4845`; regression test blob `3ee77351e4871ffc10ea3afa4910a1f283c680fe`. All 12 subcases failed before the fix and passed after it. The validator rejects the abort marker on its own or followed by a colon, with the reason on the same or next line, for both GameCI outcomes. Existing XML and exit checks are preserved.
+- Preflight: 109 passed, one existing skip; the static Unity/Android contract passed. Replay of [licensed run 49477923699](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49477923699) at PR head `947787381c4a808926ddc79fdb4afdac35099d32` passed on both paths: 280 passed, 123 skipped, zero failed. XML SHA-256: `e510e44ef24c1535c0feaebebfc3d12d2514787d4a5a7ec42bb878350dbab6ae`. The PR tracks fresh hosted evidence.
+- Local Director routing selected regression testing and evidence readback. External advice and the original owner DOCX were unavailable; writeback to the same document remains pending.
+
 ### 2026-12-15 – Require content in PlayMode logs
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 
@@ -1275,7 +1471,66 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 
 - Basis `5e0e95781c5825a4e2eb433fd450f13c1aac0d6d`, Validator-Blob `49ccf2c6c49f97c4c1d158d441c251c285f42c0b`, Test-Blob `1fa0467aa3e58fef1c819c96ea22efc2109f97ab`. Ein im Unity-Log gemeldeter Testlauf-Exitcode ungleich null hat Vorrang vor einer Erfolgsmeldung. Der lokale Director empfahl Fehlerdiagnose und TDD; externe Beratung wurde nicht verifiziert.
 - Vier Regressionsteilfälle waren vor dem Fix rot. Preflight: 107 Tests, einer übersprungen. Das lizenzierte Artefakt aus Run 49454448899 (Quelle `930be91ca5a543af5551488b25eeb70238cf62b5`) bleibt auf beiden GameCI-Pfaden gültig: 280 bestanden, 123 übersprungen.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b4d92f5fa46f29ecb0fa42b977602ab179efc02079218a291d09b4060a8c4e59 -->
+
 - Hier wurde kein Unity-Editor gestartet. Nächster Nachweis: CI auf dem PR-Kopf. Das Owner-DOCX war nicht zugänglich; die Rückschreibung bleibt offen.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3ad3d94e42c3056b8e9835ca3108e7af386ce817d1071668a127f473107e59c9 -->
+
+## Unity PlayMode: widersprüchliche NUnit-Testidentität — 15. Dezember 2026
+
+- Basis `411fdfb44cf7f199fcb8cd8f6d0a2c0c9cdea8af`, Berichtscode `5cd792aef41fa410a3219e94ecfdb5596a38c8fd`, Regressionstest `756838517c1e601bb6909c1573513c76bb951aac`. Der lokale Director empfahl Fehlerdiagnose, TDD und Artefaktprüfung; externe Beratung ist unbestätigt.
+- Zuvor konnte ein widersprüchlicher NUnit-Vollname einen fehlenden Szenentest als bestanden ausweisen. Preflight nach dem Fix: 117 bestanden, ein bestehender Skip. Statischer Unity-/Android-Vertrag bestanden.
+- Der [lizenzierte Referenzlauf](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49502619773) (XML-SHA-256 `6e5c36ca3619813fd96d5800549dfb6dcb725319ca00ac6833cfda9d137feb5b`) ergibt mit Basis und Fix bytegleiche Berichte. Drei Prüfungen mit privater Kunst bleiben übersprungen. Nativer Kandidatenlauf über GitHub-CI ausstehend; Owner-DOCX war in der Sandbox nicht verfügbar.
+
+## Unity PlayMode: eindeutige Szenentests — 15. Dezember 2026
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- Basis `5087a57f8b9d49965cd84655d637c40247a1ded7`, Auswertung `91da7f33aa724bbe606855f975326cc2dd46883e`, Tests `4d753e7c1e5a9d07e6659975afec119f4dc97372`. Der lokale Director empfahl Regressionstests und erneuten Abgleich der Artefakte; externe Beratung wurde nicht verifiziert.
+- Beide Regressionstests reproduzierten auf der Basis einen falschen Erfolg: Ein gleichnamiger Test aus einer fremden Klasse ersetzte einen fehlenden Test, und widersprüchliche Befunde für denselben Szenentest wurden akzeptiert. Mit dem Fix bestanden 113 Preflight-Tests; ein bestehender Skip. Der statische Unity-/Android-Vertrag blieb grün.
+- [Run 49491008453](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49491008453), XML SHA-256 `928712c5889ea0d498b24ef511d310f156533a80e60195e795a6e44533e858c6`: Der neu erzeugte Szenenbericht ist bytegleich zum veröffentlichten Bericht. Dessen drei Prüfungen mit privater Kunst bleiben übersprungen. Der historische Lauf ist kein nativer Test des neuen Commits. Nächster Nachweis: CI auf dem PR-Kopf. Das Owner-DOCX war in dieser Sandbox nicht verfügbar; die Rückschreibung bleibt offen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9687fb8bcdc822aebab16745fdef50f44be4a502779b431709acef8a19a0f7ff -->
+
+## Unity PlayMode: widersprüchlicher NUnit-Ausführungsstatus — 15. Dezember 2026
+
+- Basis `9e948e2956b3027c812d0cd94f3daf8d42a22b0d`, Validator-Blob `2a550d34e01c23e72cdc5a0d88cdfad6e0491724`, Test-Blob `af935a3eeaa91d3b0314cdbd336cfc4cd0e44014`. Sechs Regressionsteilfälle: `Passed` mit `Ignored`, `NotRunnable` oder `Skipped` wurde vorher auf beiden GameCI-Pfaden akzeptiert. Explizit ausgeführte Tests bleiben zulässig. 127 Preflight-Tests bestanden, ein bestehender Skip; statischer Unity-/Android-Vertrag bestanden.
+- [Lizenzierter Referenzlauf 49502619773](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49502619773), XML SHA-256 `6e5c36ca3619813fd96d5800549dfb6dcb725319ca00ac6833cfda9d137feb5b`: Beide GameCI-Pfade akzeptieren weiterhin dieselben 282 bestandenen und 124 übersprungenen Tests, ohne Fehler. Ein neuer Unity-Lauf ist separat in der PR-CI nachzuweisen.
+- Der lokale Director empfahl TDD und unabhängige Artefaktprüfung. Externe Beratung ist nicht verifiziert. Das Original-DOCX war im Workspace nicht verfügbar; der Nachtrag steht aus.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+## Unity PlayMode: Nullbytes in Logs — 15. Dezember 2026
+
+- Basis `53ba5c6d72a59763d6e6e6bedcb317d36467c3ee`, Validator-Blob `b0621288934f8aaecdd038d64af4e6bdb187a8db`, Test-Blob `99e38ca2b76a6622e8e40a4e8a2f24d724540efa`. Ein Nullbyte konnte eine Batchmode-Abbruchzeile verdecken. Sechs Regressionsteilfälle lieferten vor dem Fix die falsche Antwort; fünf davon wurden fälschlich akzeptiert. Nach dem Fix: 125 Preflights bestanden, ein bestehender Skip; statischer Unity-/Android-Vertrag bestanden.
+- [Lizenzierter Referenzlauf 49536499331](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49536499331), Quelle `c8d916a10598d83f79b9bd7fb55cfdb122530443`, Log-SHA-256 `523d270b20881b65e349bb8279dbeb1f75bac90ed938c0427aed0f4276107dd2`: Beide GameCI-Pfade akzeptieren den historischen Nachweis mit 282 bestandenen, 124 übersprungenen und null fehlgeschlagenen Tests.
+- Der lokale Director empfahl TDD und unabhängige Artefaktprüfung. Externe Beratung ist unbestätigt. Nächster Nachweis ist der native CI-Lauf auf dem Kandidaten. Das Owner-DOCX war in diesem Workspace nicht zugänglich; die Rückschreibung steht aus.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6431a5115f6fd45b3bc46423a32fd935003a82996055f8c28f5a7f3f213c071f -->
+
+### 2026-12-15 – Reject conflicting PlayMode skip labels
+
+- Base `229158f06ef441369a3cce94284ce4cf9bc8c736`; validator blob `6a8e91ceeeacb91e9ce9e31cd94b1ebe58048bec`; test blob `1e59671a13190dd8bbdfe5ca4aec4d1a77fb2006`. Four combinations incorrectly passed on the base: Passed with Ignored or Explicit labels on both GameCI paths. PR review identified that NUnit also emits a reason for Assert.Pass; that behavior is preserved and covered on both paths. Preflight: 132 passed, one existing skip. Static Unity/Android and 33,313 engine-free Core assertions passed.
+- [Licensed reference run 49536499331](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49536499331), XML SHA-256 `62d2f7d46b99ba48f41168dba52cfb477a7585976df972f09f6b61f07a338f9c`: both replay paths accepted all 282 passes and 124 skips. Candidate Unity CI is tracked separately.
+- The local Director routed to Tests & Debugging, Tools & MCP and evidence readback. External advice and writeback to the original owner DOCX remain unverified.
 
 <!-- /coderabbit-ai-generated:v1 -->

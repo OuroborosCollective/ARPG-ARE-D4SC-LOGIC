@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 import subprocess
@@ -16,18 +17,37 @@ CASES = (
 
 
 class SceneReadbackTests(unittest.TestCase):
-    def run_readback(self, results):
+    def run_readback(self, results, extra_results=None, additional_xml="", *, source_xml=None, source_state=None):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         root = Path(temporary.name)
         artifact = root / "artifacts"
         artifact.mkdir()
-        tests = "".join(
-            '<test-case methodname="{0}" classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" result="{1}" />'
-            .format(name, result)
-            for name, result in results.items()
-        )
-        (artifact / "playmode-results.xml").write_text("<test-run>{}</test-run>".format(tests), encoding="utf-8")
+        def write_results(filename, cases):
+            tests = "".join(
+                '<test-case methodname="{0}" classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" result="{1}" />'
+                .format(name, result)
+                for name, result in cases.items()
+            )
+            if filename == "playmode-results.xml":
+                tests += additional_xml
+            (artifact / filename).write_text("<test-run>{}</test-run>".format(tests), encoding="utf-8")
+
+        write_results("playmode-results.xml", results)
+        if source_xml is not None:
+            (artifact / "playmode-results.xml").write_bytes(source_xml)
+        if extra_results is not None:
+            write_results("other-results.xml", extra_results)
+        candidate = artifact / "playmode-results.xml"
+        if source_state == "missing":
+            candidate.unlink()
+        elif source_state == "duplicate":
+            other = artifact / "other"
+            other.mkdir()
+            (other / candidate.name).write_bytes(candidate.read_bytes())
+        elif source_state == "directory":
+            candidate.unlink()
+            candidate.mkdir()
         env = os.environ.copy()
         env.update(SOURCE_SHA="a" * 40, GITHUB_RUN_ID="123", GITHUB_RUN_ATTEMPT="1")
         completed = subprocess.run(
@@ -41,11 +61,44 @@ class SceneReadbackTests(unittest.TestCase):
         report = json.loads(report_path.read_text(encoding="utf-8")) if report_path.exists() else None
         return completed, report
 
+    def test_retains_failed_report_when_nunit_source_cannot_be_read(self):
+        for state, expected in (
+            ("missing", "found 0"),
+            ("duplicate", "found 2"),
+            ("directory", "Cannot read NUnit PlayMode XML"),
+        ):
+            with self.subTest(state=state):
+                result, report = self.run_readback({}, source_state=state)
+                self.assertEqual(1, result.returncode)
+                self.assertIn(expected, result.stderr)
+                self.assertIsNotNone(report)
+                self.assertEqual("failed", report["status"])
+                self.assertIn(expected, report["problems"][0])
+                self.assertEqual(("a" * 40, "123", "1"),
+                                 (report["sourceSha"], report["run"], report["attempt"]))
+                self.assertEqual([], report["cases"])
+                self.assertNotIn("sha256", report)
+
     def test_records_private_scene_skips_as_unverified_without_failing_smoke(self):
         result, report = self.run_readback({name: "Skipped" for name in CASES})
         self.assertEqual(0, result.returncode, result.stderr)
         self.assertIn("remain unverified", result.stdout)
         self.assertEqual(["Skipped"] * len(CASES), [case["result"] for case in report["cases"]])
+
+    def test_report_distinguishes_verified_unverified_and_failed_scenes(self):
+        for result, expected in (
+            ("Passed", "verified"),
+            ("Skipped", "unverified"),
+            ("Failed", "failed"),
+            (None, "failed"),
+        ):
+            with self.subTest(result=result):
+                results = {name: "Passed" for name in CASES[1:]}
+                if result is not None:
+                    results[CASES[0]] = result
+                completed, report = self.run_readback(results)
+                self.assertEqual(expected != "failed", completed.returncode == 0)
+                self.assertEqual(expected, report.get("status"))
 
     def test_rejects_a_failed_private_scene_check(self):
         results = {name: "Passed" for name in CASES}
@@ -54,9 +107,130 @@ class SceneReadbackTests(unittest.TestCase):
         self.assertNotEqual(0, result.returncode)
         self.assertEqual("Failed", report["cases"][0]["result"])
 
+    def test_records_nunit_skip_reason_in_scene_report(self):
+        reason = "Private scene art is not installed."
+        result, report = self.run_readback(
+            {name: "Passed" for name in CASES[1:]},
+            additional_xml=f'<test-case methodname="{CASES[0]}" '
+                           'classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" result="Skipped">'
+                           f"<reason><message>{reason}</message></reason></test-case>",
+        )
+        self.assertEqual(0, result.returncode, result.stderr)
+        skipped = next(case for case in report["cases"] if case["test"] == CASES[0])
+        self.assertEqual(("Skipped", reason), (skipped["result"], skipped["message"]))
+
     def test_rejects_missing_scene_check(self):
         result, _ = self.run_readback({name: "Passed" for name in CASES[:-1]})
         self.assertNotEqual(0, result.returncode)
+
+    def test_report_identifies_source_xml_even_when_all_scene_checks_are_missing(self):
+        result, report = self.run_readback({}, additional_xml='<test-case fullname="Other.Check" result="Passed" />')
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("missing:", result.stderr)
+        self.assertEqual([], report["cases"])
+        expected_xml = b'<test-run><test-case fullname="Other.Check" result="Passed" /></test-run>'
+        self.assertEqual("artifacts/playmode-results.xml", Path(*Path(report["xml"]).parts[-2:]).as_posix())
+        self.assertEqual(hashlib.sha256(expected_xml).hexdigest(), report["sha256"])
+
+    def test_rejects_invalid_nunit_document_and_preserves_source_evidence(self):
+        scene_cases = "".join(
+            f'<test-case methodname="{name}" '
+            'classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" result="Passed" />'
+            for name in CASES
+        )
+        for xml, problem in (
+            (b"<test-run>", "malformed NUnit XML"),
+            (b'<?xml version="1.0" encoding="unknown"?><test-run/>', "malformed NUnit XML"),
+            (b'<?xml version="1.0" encoding="Shift_JIS"?><test-run/>', "malformed NUnit XML"),
+            (f"<other>{scene_cases}</other>".encode(), "expected NUnit test-run root"),
+        ):
+            with self.subTest(xml=xml):
+                result, report = self.run_readback({}, source_xml=xml)
+                self.assertNotEqual(0, result.returncode)
+                self.assertIn(problem, result.stderr)
+                self.assertEqual("failed", report["status"])
+                self.assertEqual([problem], report["problems"])
+                self.assertEqual([], report["cases"])
+                self.assertEqual("playmode-results.xml", Path(report["xml"]).name)
+                self.assertEqual(hashlib.sha256(xml).hexdigest(), report["sha256"])
+
+    def test_foreign_fixture_cannot_replace_a_missing_scene_check(self):
+        result, report = self.run_readback(
+            {name: "Passed" for name in CASES[:-1]},
+            additional_xml=f'<test-case methodname="{CASES[-1]}" '
+                           'classname="Other.EntryJourneyRuntimeTests" result="Passed" />',
+        )
+        self.assertNotEqual(0, result.returncode)
+        self.assertNotIn(CASES[-1], {case["test"] for case in report["cases"]})
+
+    def test_rejects_multiple_verdicts_for_the_same_scene_check(self):
+        result, report = self.run_readback(
+            {name: "Passed" for name in CASES},
+            additional_xml=f'<test-case methodname="{CASES[0]}" '
+                           'classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" result="Skipped" />',
+        )
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn(f"duplicate: {CASES[0]}", result.stderr)
+        self.assertEqual(["Passed", "Skipped"],
+                         [case["result"] for case in report["cases"] if case["test"] == CASES[0]])
+
+    def test_rejects_a_scene_check_with_conflicting_nunit_identity(self):
+        result, report = self.run_readback(
+            {name: "Passed" for name in CASES[:-1]},
+            additional_xml=f'<test-case methodname="{CASES[-1]}" '
+                           'classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" '
+                           f'fullname="Other.EntryJourneyRuntimeTests.{CASES[-1]}" result="Passed" />',
+        )
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn(f"conflicting identity: {CASES[-1]}", result.stderr)
+        self.assertNotIn(CASES[-1], {case["test"] for case in report["cases"]})
+
+    def test_rejects_conflicting_class_or_method_for_an_expected_fullname(self):
+        name = CASES[0]
+        fixture = "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests"
+        for classname, method in (("Other.EntryJourneyRuntimeTests", name), (fixture, "OtherMethod")):
+            with self.subTest(classname=classname, method=method):
+                result, _ = self.run_readback(
+                    {case: "Passed" for case in CASES},
+                    additional_xml=f'<test-case methodname="{method}" classname="{classname}" '
+                                   f'fullname="{fixture}.{name}" result="Failed" />',
+                )
+                self.assertNotEqual(0, result.returncode)
+                self.assertIn(f"conflicting identity: {name}", result.stderr)
+
+    def test_report_records_why_scene_evidence_was_rejected(self):
+        name = CASES[0]
+        fixture = "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests"
+        result, report = self.run_readback(
+            {name: "Passed", CASES[1]: "Failed"},
+            additional_xml=f'<test-case methodname="OtherMethod" classname="{fixture}" '
+                           f'fullname="{fixture}.{name}" result="Passed" />'
+                           f'<test-case methodname="{name}" classname="{fixture}" result="Skipped" />',
+        )
+        self.assertNotEqual(0, result.returncode)
+        self.assertEqual([
+            f"conflicting identity: {name}",
+            f"missing: {CASES[2]}",
+            f"duplicate: {name}",
+            f"failed: {CASES[1]}",
+        ], report["problems"])
+
+    def test_does_not_fill_a_missing_scene_from_another_xml(self):
+        result, report = self.run_readback(
+            {name: "Passed" for name in CASES[:-1]},
+            {CASES[-1]: "Passed"},
+        )
+        self.assertNotEqual(0, result.returncode)
+        self.assertEqual(set(CASES[:-1]), {case["test"] for case in report["cases"]})
+
+    def test_ignores_conflicting_verdict_in_another_xml(self):
+        result, report = self.run_readback(
+            {name: "Passed" for name in CASES},
+            {CASES[0]: "Failed"},
+        )
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertEqual(len(CASES), len(report["cases"]))
+        self.assertEqual({"playmode-results.xml"}, {Path(case["xml"]).name for case in report["cases"]})
 
 
 if __name__ == "__main__":
