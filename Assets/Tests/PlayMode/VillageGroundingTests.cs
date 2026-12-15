@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -178,7 +179,10 @@ namespace AreArpg.PlayMode.Tests
                 Debug.Log("VILLAGE_ROAD " + Path(piece) + " surface=" + surface.ToString("0.000") + " ground=" + ground.ToString("0.000"));
                 Assert.That(surface - ground, Is.InRange(0f, .08f), "The laid road must stay visible just above the ground, not buried or raised as a slab");
             }
-            Assert.Greater(roads, 0, "The old village road must be present");
+            // The rebuilt Aschengrenze keeps the old road in its art but switches it off; its own paving lies there instead.
+            bool rebuilt = art.GetComponentsInChildren<Transform>().Any(piece => piece.name == "Pflaster und Ascheboden" &&
+                piece.GetComponentsInChildren<Renderer>().Any(renderer => renderer.enabled));
+            Assert.IsTrue(roads > 0 || rebuilt, "The village shows a laid way: the old village road or the paving of the rebuilt village");
         }
 
         /// <summary>Composed pieces below the village art root: wrapper levels are skipped, ground-like surfaces excluded.</summary>

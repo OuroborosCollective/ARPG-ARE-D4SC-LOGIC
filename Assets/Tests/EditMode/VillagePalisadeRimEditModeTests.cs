@@ -138,7 +138,9 @@ namespace AreArpg.EditMode.Tests
                     "The ash horizon must use its exact original channel mask, not an albedo alias");
                 Assert.IsFalse(originalMaterial.IsKeywordEnabled("ARE_VILLAGE_EARTH"));
                 Assert.IsFalse(originalMaterial.IsKeywordEnabled("ARE_CLEFT_STONE"));
-                Assert.AreSame(authoredMesh, originalMesh, "Keep the original authored horizon geometry");
+                // The rebuilt Aschengrenze replaced the rolling ridge of visual pass 1 with its east slope; both are authored horizons.
+                Assert.IsTrue(originalMesh == authoredMesh || originalMesh.name == "Osthang-Aschengrenze",
+                    "Keep an authored horizon: the original rolling ridge or the east slope of the rebuilt Aschengrenze, not " + originalMesh.name);
 
                 var editorBuilder = Type.GetType("AreArpg.EditorTools.AreVillagePalisadeBuilder, Assembly-CSharp-Editor");
                 Assert.IsNotNull(editorBuilder);
@@ -171,7 +173,7 @@ namespace AreArpg.EditMode.Tests
                 Assert.AreSame(authoredMaterial, ridgeRenderer.sharedMaterial);
                 Assert.AreSame(authoredMask, originalMaterial.GetTexture("_Mask"),
                     "The actual material must retain its original channel mask after the counterprobe");
-                Assert.AreSame(authoredMesh, ridgeFilters[0].sharedMesh);
+                Assert.AreSame(originalMesh, ridgeFilters[0].sharedMesh, "The counterprobe leaves the horizon geometry as it found it");
                 Assert.DoesNotThrow(() => validate.Invoke(null, perimeter),
                     "The restored actual perimeter must still satisfy the production reuse contract");
             }
