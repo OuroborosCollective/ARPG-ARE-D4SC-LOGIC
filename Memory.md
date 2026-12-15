@@ -28,6 +28,8 @@
 
 # ARPG-ARE-D4SC-LOGIC — Memory
 
+- 2026-12-15 [#336 · Ausweich-Messung] Die Hüfthöhe im Ausweichen wird wie jede andere Phase gemessen: wahre Höhe gegen 0,35 m. Der Aufschlag von 0,15 m und die eigene 0,2-m-Grenze aus #342 sind weg; damit hätte eine Hüfte 6 cm über dem Boden noch bestanden. Gemessen im Haupteditor bei festen 60 Hz in drei Runden: Rolle und Rückschritt aller vier Rüstungslasten halten die Hüfte bei 0,68 m (stehend 0,99 m), die Füße bleiben auf dem Boden, 42 Bilder je Ausweichen, in allen Runden gleich. Neu: `TheGroundMeasureTakesTheHipsOfADodgeAsTheyAre` (ohne private Kunst; nativ RED „Expected: 0.1 But was: 3.4028235E+38“, dann grün) und `EveryDodgeOfEveryArmourLoadKeepsTheHeroOverTheFloor` (private Kunst, nativ grün in 190 s). `HeroBreathesWalksStrikesHisComboAndStaysOnTheGround` nativ dreimal in Folge grün. Erkenntnis: Die Schwankung von 0,30 bis 0,36 m aus #336 trat mit den Ausweich-Clips je Rüstungslast (#328) und fester Abtastung nicht mehr auf. Alle acht Ausweichbewegungen haben denselben Hüftverlauf (0,99 → 1,19 → 0,68 m), weil die Knochenpositionen vom Animator kommen und die HCAP-Clips nur drehen; ob das als Rolle gut aussieht, ist offen und gehört zu #326.
+
 - 2026-12-15 [Unity-CI] Der PlayMode-Prüfer lehnt falsch platzierte NUnit-Ergebnisknoten ab. Sechs Fälle waren vor dem Fix rot und sind jetzt grün; Unity-Artefakt 49454448899 bleibt auf beiden GameCI-Pfaden gültig.
 
 <!-- /coderabbit-ai-generated:v1 -->
