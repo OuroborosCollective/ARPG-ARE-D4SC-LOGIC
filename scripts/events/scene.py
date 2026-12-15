@@ -13,6 +13,7 @@ areas = {"DressedCryptFacesItsWallsInwardKeepsTheLaneFreeAndStaysPassive": "Cryp
          "ArmedRunKeepsTheReviewedGrip": "Hero animation",
          "StrikeReleasesGripAndResumesRunning": "Hero animation",
          "RoadBearReactsToHitsOptically": "Road bear encounter",
+         "HuntedHunterStandsVisiblyOnTheAschestrasse": "Road bear encounter",
          "TheBrennerhofShowsGroundUnderEveryPlaceTheHeroCanReach": "Brennerhof"}
 fixture = "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests"
 methods_by_fullname = {f"{fixture}.{method}": method for method in areas}

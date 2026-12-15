@@ -122,7 +122,15 @@
 
 <!-- coderabbit-ai-generated-section:v1:0dd52f9843ab78cefe4601710318e0738c70729e962eee81953a71fd497011ff -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b57f60d1a363f5d64b1b7a930157f6f070f209878123861c80bbf174f6568c06 -->
+
 # ARPG-ARE-D4SC-LOGIC — Memory
+
+- 2026-12-15 [#304, #312 · Unity-CI] Der Szenenbericht weist die Sichtbarkeit des Jägers auf der Aschestraße aus. Vier Gegenproben waren vor dem Fix rot; danach bestanden 146 Preflight-Tests bei einem bestehenden Skip. Der lizenzierte Referenzlauf 49623041031 meldet den Jägertest wegen fehlender privater Kunst als ungeprüft.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 

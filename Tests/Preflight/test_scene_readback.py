@@ -11,6 +11,7 @@ from pathlib import Path
 SCRIPT = Path(__file__).resolve().parents[2] / "scripts/events/scene.py"
 BRENNERHOF_TEST = "TheBrennerhofShowsGroundUnderEveryPlaceTheHeroCanReach"
 ROAD_BEAR_TEST = "RoadBearReactsToHitsOptically"
+HUNTER_TEST = "HuntedHunterStandsVisiblyOnTheAschestrasse"
 ANIMATION_TESTS = (
     "ArmedRunKeepsTheReviewedGrip",
     "StrikeReleasesGripAndResumesRunning",
@@ -20,6 +21,7 @@ CASES = (
     "VillageArtAndVillagersStandOnTheVisibleGround",
     "PrivateVillageNpcFallbackFeetTouchTheGround",
     ROAD_BEAR_TEST,
+    HUNTER_TEST,
     *ANIMATION_TESTS,
     BRENNERHOF_TEST,
 )
@@ -123,6 +125,27 @@ class SceneReadbackTests(unittest.TestCase):
                     self.assertIn(f"missing: {ROAD_BEAR_TEST}", report["problems"])
                 else:
                     case, = (case for case in report["cases"] if case["test"] == ROAD_BEAR_TEST)
+                    self.assertEqual(("Road bear encounter", verdict), (case["scene"], case["result"]))
+                    if verdict == "Skipped":
+                        self.assertEqual(reason, case["message"])
+
+    def test_hunter_visibility_verdict_controls_scene_readback(self):
+        fixture = "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests"
+        reason = "Requires the private hunter (Resources/ARE/Visuals/RoadHunter)"
+        for verdict, status in (("Passed", "verified"), ("Skipped", "unverified"),
+                                ("Failed", "failed"), (None, "failed")):
+            with self.subTest(verdict=verdict):
+                results = {name: "Passed" for name in CASES if name != HUNTER_TEST}
+                identity = f'methodname="{HUNTER_TEST}" classname="{fixture}" fullname="{fixture}.{HUNTER_TEST}"'
+                message = f"<reason><message>{reason}</message></reason>" if verdict == "Skipped" else ""
+                xml = f'<test-case {identity} result="{verdict}">{message}</test-case>' if verdict else ""
+                completed, report = self.run_readback(results, additional_xml=xml)
+                self.assertEqual(1 if status == "failed" else 0, completed.returncode)
+                self.assertEqual(status, report["status"])
+                if verdict is None:
+                    self.assertIn(f"missing: {HUNTER_TEST}", report["problems"])
+                else:
+                    case, = (case for case in report["cases"] if case["test"] == HUNTER_TEST)
                     self.assertEqual(("Road bear encounter", verdict), (case["scene"], case["result"]))
                     if verdict == "Skipped":
                         self.assertEqual(reason, case["message"])
