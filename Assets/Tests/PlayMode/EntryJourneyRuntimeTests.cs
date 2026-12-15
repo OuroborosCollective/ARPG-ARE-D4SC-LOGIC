@@ -1162,7 +1162,9 @@ namespace AreArpg.PlayMode.Tests
                 foreach (var material in skin.sharedMaterials)
                     Assert.IsTrue(material != null && material.mainTexture != null, actorName + " has an untextured character material");
             }
-            foreach (var animator in actor.GetComponentsInChildren<Animator>())
+            var animators = actor.GetComponentsInChildren<Animator>();
+            Assert.IsNotEmpty(animators, actorName + " has no animator");
+            foreach (var animator in animators)
                 Assert.IsNotNull(animator.runtimeAnimatorController, actorName + " is missing its idle/movement controller");
         }
 

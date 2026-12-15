@@ -131,7 +131,8 @@ namespace AreArpg.EditMode.Tests
                 Assert.IsNotNull(authoredMaterial, "Original authored ash-horizon material must exist");
                 Assert.IsNotNull(authoredShader, "Original ash-horizon shader must exist");
                 Assert.IsNotNull(authoredMask, "Original ash-horizon channel mask must exist");
-                Assert.IsNotNull(authoredMesh, "Original authored rolling ridge must exist");
+                var eastSlope = AssetDatabase.LoadAssetAtPath<Mesh>("Assets/PrivateArt/RegionaleBaukunst/Osthang-Aschengrenze.asset");
+                Assert.IsTrue(authoredMesh != null || eastSlope != null, "An authored horizon must exist: the rolling ridge or the east slope of the rebuilt Aschengrenze");
                 Assert.AreSame(authoredMaterial, originalMaterial, "Keep the canonical authored horizon material");
                 Assert.AreSame(authoredShader, originalMaterial.shader);
                 Assert.IsTrue(authoredShader.isSupported);
@@ -140,8 +141,7 @@ namespace AreArpg.EditMode.Tests
                 Assert.IsFalse(originalMaterial.IsKeywordEnabled("ARE_VILLAGE_EARTH"));
                 Assert.IsFalse(originalMaterial.IsKeywordEnabled("ARE_CLEFT_STONE"));
                 // The rebuilt Aschengrenze replaced the rolling ridge of visual pass 1 with its east slope; both are authored horizons.
-                var eastSlope = AssetDatabase.LoadAssetAtPath<Mesh>("Assets/PrivateArt/RegionaleBaukunst/Osthang-Aschengrenze.asset");
-                Assert.IsTrue(originalMesh == authoredMesh || (eastSlope != null && originalMesh == eastSlope),
+                Assert.IsTrue((authoredMesh != null && originalMesh == authoredMesh) || (eastSlope != null && originalMesh == eastSlope),
                     "Keep an authored horizon: the original rolling ridge or the east slope asset of the rebuilt Aschengrenze, not " + originalMesh.name);
 
                 var editorBuilder = Type.GetType("AreArpg.EditorTools.AreVillagePalisadeBuilder, Assembly-CSharp-Editor");
