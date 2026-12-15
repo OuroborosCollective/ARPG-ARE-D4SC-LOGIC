@@ -52,12 +52,15 @@ failed = sorted({c["test"] for c in cases if c["result"] not in {"Passed", "Skip
 problems = [f"{label}: {', '.join(names)}" for label, names in
             (("conflicting identity", sorted(conflicting)), ("missing", missing),
              ("duplicate", duplicates), ("failed", failed)) if names]
+skipped = [c["test"] for c in cases if c["result"] == "Skipped"]
 if problems:
+    report["status"] = "failed"
     report["problems"] = problems
+else:
+    report["status"] = "unverified" if skipped else "verified"
 Path("scene-readback.json").write_text(json.dumps(report, indent=2))
 if problems:
     raise SystemExit("Scene verification incomplete or failed (" + "; ".join(problems) +
                      "). Inspect scene-readback.json")
-skipped = [c["test"] for c in cases if c["result"] == "Skipped"]
 if skipped:
     print("::warning::Private scene checks skipped and remain unverified: " + ", ".join(sorted(skipped)))

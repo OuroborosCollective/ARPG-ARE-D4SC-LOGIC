@@ -14,7 +14,19 @@
 
 <!-- coderabbit-ai-generated-section:v1:0d4803748813f2368f7f2a6795d1682a5926fb6fdcacaa54de2462f11187481c -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4fdbb3377a5da0ae5af4dd3ef0f3dda29d84542494af58392739e4167de48295 -->
+
 # Ashen Crypt evidence logbook handoff
+
+### 2026-12-15 – State whether the PlayMode scene checks were verified
+
+- Base `dfdecc682f6cd4e339c2ded13d8b0c4126a4b246`; scene reader blob `06f5c56df7d2e56dec429dc21e10b4591be58829`, test blob `856df2251c102d4faccdd7cebdbef85e81cea913`. The four regression cases lacked an overall status on the base. Preflight: 120 passed, one existing skip; static Unity/Android contract passed.
+- Replay of [licensed run 49502619773](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49502619773) used XML SHA-256 `6e5c36ca3619813fd96d5800549dfb6dcb725319ca00ac6833cfda9d137feb5b`. The report now says `unverified` for the three skipped scene checks; all prior fields and the exit code are unchanged.
+- Local Director routing recommended regression testing and evidence readback. External advice was not verified. The original owner DOCX was unavailable; writeback to the same document remains pending.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-15 – Preserve scene rejection reasons in the CI artifact
 
