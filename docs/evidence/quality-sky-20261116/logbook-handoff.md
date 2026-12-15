@@ -1325,7 +1325,19 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 
 - Hier wurde kein Unity-Editor gestartet. Nächster Nachweis: CI auf dem PR-Kopf. Das Owner-DOCX war nicht zugänglich; die Rückschreibung bleibt offen.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3ad3d94e42c3056b8e9835ca3108e7af386ce817d1071668a127f473107e59c9 -->
+
+## Unity PlayMode: widersprüchliche NUnit-Testidentität — 15. Dezember 2026
+
+- Basis `411fdfb44cf7f199fcb8cd8f6d0a2c0c9cdea8af`, Berichtscode `5cd792aef41fa410a3219e94ecfdb5596a38c8fd`, Regressionstest `756838517c1e601bb6909c1573513c76bb951aac`. Der lokale Director empfahl Fehlerdiagnose, TDD und Artefaktprüfung; externe Beratung ist unbestätigt.
+- Zuvor konnte ein widersprüchlicher NUnit-Vollname einen fehlenden Szenentest als bestanden ausweisen. Preflight nach dem Fix: 117 bestanden, ein bestehender Skip. Statischer Unity-/Android-Vertrag bestanden.
+- Der [lizenzierte Referenzlauf](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49502619773) (XML-SHA-256 `6e5c36ca3619813fd96d5800549dfb6dcb725319ca00ac6833cfda9d137feb5b`) ergibt mit Basis und Fix bytegleiche Berichte. Drei Prüfungen mit privater Kunst bleiben übersprungen. Nativer Kandidatenlauf über GitHub-CI ausstehend; Owner-DOCX war in der Sandbox nicht verfügbar.
+
 ## Unity PlayMode: eindeutige Szenentests — 15. Dezember 2026
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - Basis `5087a57f8b9d49965cd84655d637c40247a1ded7`, Auswertung `91da7f33aa724bbe606855f975326cc2dd46883e`, Tests `4d753e7c1e5a9d07e6659975afec119f4dc97372`. Der lokale Director empfahl Regressionstests und erneuten Abgleich der Artefakte; externe Beratung wurde nicht verifiziert.
 - Beide Regressionstests reproduzierten auf der Basis einen falschen Erfolg: Ein gleichnamiger Test aus einer fremden Klasse ersetzte einen fehlenden Test, und widersprüchliche Befunde für denselben Szenentest wurden akzeptiert. Mit dem Fix bestanden 113 Preflight-Tests; ein bestehender Skip. Der statische Unity-/Android-Vertrag blieb grün.

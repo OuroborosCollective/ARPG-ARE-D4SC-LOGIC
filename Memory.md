@@ -66,7 +66,15 @@
 
 <!-- coderabbit-ai-generated-section:v1:1c2fa609543256fd1195911a694ed11c9033521a6065b328fff6b6c8a0eccbd2 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ab56946255fbd9884087cb6827f1dabe962c6f253ce61d1852b8c5ca4003ee58 -->
+
 # ARPG-ARE-D4SC-LOGIC — Memory
+
+- 2026-12-15 [Unity-CI · #312] Der Szenenbericht lehnt widersprüchliche NUnit-Testidentitäten ab. Der Regressionstest war vorher rot; danach 117 Preflight-Tests bestanden und ein bestehender Skip. Das lizenzierte Referenzartefakt 49502619773 erzeugt auf Basis und Fix denselben Bericht.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - 2026-12-15 [Unity-CI · #312] Der Szenenbericht nennt XML-Pfad und vollständige SHA-256 auch bei fehlenden Szenentests. Regression vor dem Fix rot; Preflight: 116 bestanden, ein bestehender Skip. Der Referenzlauf 49502619773 behält seine drei als ungeprüft ausgewiesenen Szenen.
 
