@@ -26,9 +26,21 @@
 
 <!-- coderabbit-ai-generated-section:v1:87f14bfbd13488346b0d88bf38913a4257d7b567bb22fdbe6611ad7266ecd87d -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:37dd23d6829f31c98c833d5df370c76c6c3fd48dbfa31377966c52b5762492c6 -->
+
 # Ashen Crypt evidence logbook handoff
 
-### 2026-12-15 – Diagnose unreadable NUnit PlayMode evidence
+### 2026-12-15 – Preserve failure reports when the NUnit source is unavailable
+
+- Base `e70dc4546a3be82c5a07155ad674e5968af8877c`; scene reader blob `e64d3af984f3f7a92ab54acf5f9ab1961bb62bae`, test blob `a6e81615346f55c478f2186b73c49d25b4a82b27`. Missing, ambiguous and unreadable sources all reproduced the missing report. Each now exits with an error and writes run identity and a diagnostic; only read XML is hashed.
+- Preflight: 123 passed, one existing skip. Static Unity/Android contract passed. The [licensed reference run](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49502619773) produced byte-identical baseline and candidate reports on XML SHA-256 `6e5c36ca3619813fd96d5800549dfb6dcb725319ca00ac6833cfda9d137feb5b`; its three private scene checks remain unverified.
+- The local Director routed to diagnosis, test first and evidence readback; external advice was not verified. The owner DOCX was unavailable in the sandbox. Next evidence: CI for the candidate and writeback to the original DOCX.
+
+
+
+<!-- /coderabbit-ai-generated:v1 -->### 2026-12-15 – Diagnose unreadable NUnit PlayMode evidence
 
 - Base `3555f8491e11479bccea8c27defa9b478a53be75`; validator blob `8a5e08100068119b42b6c8e846d66360e17a5bde`, test blob `6a8478999d058316da2b74b78a0ea7c58d6f0787`. Unknown encodings previously escaped as `LookupError`; unsupported encodings and malformed XML lacked a specific diagnostic. Six red subcases now produce a CI error and exit 1.
 - Preflight: 122 passed, one existing skip; static Unity/Android contract passed. The [licensed reference artifact](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49502619773) (XML SHA-256 `6e5c36ca3619813fd96d5800549dfb6dcb725319ca00ac6833cfda9d137feb5b`) still passes on both GameCI paths: 282 passed, 124 skipped, zero failed. Fresh native evidence is tracked in PR CI.

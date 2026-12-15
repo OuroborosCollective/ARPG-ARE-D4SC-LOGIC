@@ -90,9 +90,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:ce2205cdbae1cb85b8f79ca03ecc1bcf37db14a33b912852c63136a7f7b2f677 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1e52a1d0636b637d5f15c3a58fc187a4ebbbb26ece7c7cd770e1e2b1cc419991 -->
+
 # ARPG-ARE-D4SC-LOGIC — Memory
 
-- 2026-12-15 [Unity PlayMode · NUnit-XML] Der Validator meldet nicht lesbares NUnit-XML als konkreten CI-Fehler. Sechs rote Regressionsteilfälle wurden grün; statischer Preflight 122 bestanden, ein bestehender Skip. Referenzlauf 49502619773: auf beiden GameCI-Pfaden 282 bestanden und 124 übersprungen.
+- 2026-12-15 [Unity-CI · #312] Der Szenenleser speichert auch bei fehlender, mehrdeutiger oder unlesbarer NUnit-Quelle einen fehlgeschlagenen Bericht mit Run-ID. Drei Regressionsteilfälle vor dem Fix rot; 123 Preflight-Tests bestanden, ein bestehender Skip. Der Bericht des Referenzlaufs 49502619773 ist bytegleich.
+
+
+
+<!-- /coderabbit-ai-generated:v1 -->- 2026-12-15 [Unity PlayMode · NUnit-XML] Der Validator meldet nicht lesbares NUnit-XML als konkreten CI-Fehler. Sechs rote Regressionsteilfälle wurden grün; statischer Preflight 122 bestanden, ein bestehender Skip. Referenzlauf 49502619773: auf beiden GameCI-Pfaden 282 bestanden und 124 übersprungen.
 
 
 <!-- /coderabbit-ai-generated:v1 -->

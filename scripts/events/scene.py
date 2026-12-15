@@ -16,16 +16,9 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("artifact_dir", type=Path, help="the single attempt directory accepted by validation")
 args = parser.parse_args()
 
-# Match the result file selected by the PlayMode validator for this attempt.
-paths = sorted(args.artifact_dir.rglob("playmode-results.xml"))
-if len(paths) != 1:
-    parser.exit(1, f"Expected exactly one playmode-results.xml, found {len(paths)}.\n")
-path = paths[0]
-data = path.read_bytes()
-source = dict(xml=str(path), sha256=hashlib.sha256(data).hexdigest())
 cases = []
 report = dict(name="ashen.scene.reviewed", sourceSha=os.environ["SOURCE_SHA"],
-              run=os.environ["GITHUB_RUN_ID"], attempt=os.environ["GITHUB_RUN_ATTEMPT"], cases=cases, **source)
+              run=os.environ["GITHUB_RUN_ID"], attempt=os.environ["GITHUB_RUN_ATTEMPT"], cases=cases)
 report_path = Path("scene-readback.json")
 
 
@@ -34,6 +27,21 @@ def reject(problems):
     report_path.write_text(json.dumps(report, indent=2))
     raise SystemExit("Scene verification incomplete or failed (" + "; ".join(problems) +
                      "). Inspect scene-readback.json")
+
+
+# Match the result file selected by the PlayMode validator for this attempt.
+paths = sorted(args.artifact_dir.rglob("playmode-results.xml"))
+if len(paths) != 1:
+    report["artifactDir"] = str(args.artifact_dir)
+    reject([f"Expected exactly one playmode-results.xml, found {len(paths)}."])
+path = paths[0]
+try:
+    data = path.read_bytes()
+except OSError as error:
+    report["xml"] = str(path)
+    reject([f"Cannot read NUnit PlayMode XML: {error}"])
+source = dict(xml=str(path), sha256=hashlib.sha256(data).hexdigest())
+report.update(source)
 
 
 try:

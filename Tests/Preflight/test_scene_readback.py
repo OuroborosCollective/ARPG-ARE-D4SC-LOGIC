@@ -17,7 +17,7 @@ CASES = (
 
 
 class SceneReadbackTests(unittest.TestCase):
-    def run_readback(self, results, extra_results=None, additional_xml="", *, source_xml=None):
+    def run_readback(self, results, extra_results=None, additional_xml="", *, source_xml=None, source_state=None):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         root = Path(temporary.name)
@@ -38,6 +38,16 @@ class SceneReadbackTests(unittest.TestCase):
             (artifact / "playmode-results.xml").write_bytes(source_xml)
         if extra_results is not None:
             write_results("other-results.xml", extra_results)
+        candidate = artifact / "playmode-results.xml"
+        if source_state == "missing":
+            candidate.unlink()
+        elif source_state == "duplicate":
+            other = artifact / "other"
+            other.mkdir()
+            (other / candidate.name).write_bytes(candidate.read_bytes())
+        elif source_state == "directory":
+            candidate.unlink()
+            candidate.mkdir()
         env = os.environ.copy()
         env.update(SOURCE_SHA="a" * 40, GITHUB_RUN_ID="123", GITHUB_RUN_ATTEMPT="1")
         completed = subprocess.run(
@@ -50,6 +60,24 @@ class SceneReadbackTests(unittest.TestCase):
         report_path = root / "scene-readback.json"
         report = json.loads(report_path.read_text(encoding="utf-8")) if report_path.exists() else None
         return completed, report
+
+    def test_retains_failed_report_when_nunit_source_cannot_be_read(self):
+        for state, expected in (
+            ("missing", "found 0"),
+            ("duplicate", "found 2"),
+            ("directory", "Cannot read NUnit PlayMode XML"),
+        ):
+            with self.subTest(state=state):
+                result, report = self.run_readback({}, source_state=state)
+                self.assertEqual(1, result.returncode)
+                self.assertIn(expected, result.stderr)
+                self.assertIsNotNone(report)
+                self.assertEqual("failed", report["status"])
+                self.assertIn(expected, report["problems"][0])
+                self.assertEqual(("a" * 40, "123", "1"),
+                                 (report["sourceSha"], report["run"], report["attempt"]))
+                self.assertEqual([], report["cases"])
+                self.assertNotIn("sha256", report)
 
     def test_records_private_scene_skips_as_unverified_without_failing_smoke(self):
         result, report = self.run_readback({name: "Skipped" for name in CASES})
