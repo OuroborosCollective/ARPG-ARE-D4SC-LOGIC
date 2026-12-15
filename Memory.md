@@ -74,7 +74,15 @@
 
 <!-- coderabbit-ai-generated-section:v1:707d751e5d1b4e0328268174d31533bc4686338f72f1bdfeb907e937a1473000 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6a6b45a756d6958a5c017bbc60dc9c7af8565b42a18e3b5fce7db696291c87f5 -->
+
 # ARPG-ARE-D4SC-LOGIC — Memory
+
+- 2026-12-15 [Unity-CI · #312] Der Szenenbericht speichert die Ablehnungsgründe jetzt auch im JSON. Der Regressionstest reproduzierte den fehlenden Eintrag; danach 119 Preflight-Tests bestanden, ein bestehender Skip. Das JSON des Referenzlaufs 49502619773 blieb unverändert.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - 2026-12-15 [Unity-CI · #312] Der Szenenbericht meldet widersprüchliche Angaben zu Klasse oder Methode auch dann, wenn der vollständige NUnit-Name auf einen erwarteten Test zeigt. Zwei zuvor falsch grüne Fälle werden abgelehnt; 118 Preflight-Tests bestanden, ein bestehender Skip. Der Bericht für Run 49502619773 bleibt bytegleich.
 

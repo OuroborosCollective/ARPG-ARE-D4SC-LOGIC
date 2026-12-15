@@ -45,7 +45,6 @@ for test in root.iter("test-case"):
                       message=test.findtext(message_path), **source))
 report = dict(name="ashen.scene.reviewed", sourceSha=os.environ["SOURCE_SHA"],
               run=os.environ["GITHUB_RUN_ID"], attempt=os.environ["GITHUB_RUN_ATTEMPT"], cases=cases, **source)
-Path("scene-readback.json").write_text(json.dumps(report, indent=2))
 counts = Counter(c["test"] for c in cases)
 missing = sorted(set(areas) - counts.keys())
 duplicates = sorted(name for name, count in counts.items() if count > 1)
@@ -53,6 +52,9 @@ failed = sorted({c["test"] for c in cases if c["result"] not in {"Passed", "Skip
 problems = [f"{label}: {', '.join(names)}" for label, names in
             (("conflicting identity", sorted(conflicting)), ("missing", missing),
              ("duplicate", duplicates), ("failed", failed)) if names]
+if problems:
+    report["problems"] = problems
+Path("scene-readback.json").write_text(json.dumps(report, indent=2))
 if problems:
     raise SystemExit("Scene verification incomplete or failed (" + "; ".join(problems) +
                      "). Inspect scene-readback.json")
