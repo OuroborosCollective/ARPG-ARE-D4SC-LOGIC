@@ -18,7 +18,15 @@
 
 <!-- coderabbit-ai-generated-section:v1:c85cd701a7458e3cc9c45873f244c5d6bf0c54bd6ac9370c74bdacd6cd6048cd -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a9bc44752121fcfcfa6ef506657a8469faeef8dfdd38892dac8581cfb3b8aef9 -->
+
 # ARPG-ARE-D4SC-LOGIC — Memory
+
+- 2026-12-15 [Unity-CI] Der PlayMode-Prüfer lehnt explizite NUnit-Fehlereinträge auf Lauf-, Suite- und Testfallebene auch bei grünen Statuswerten und Summen ab. Sechs Regressionsteilfälle waren vorher rot und sind jetzt grün; PlayMode-Artefakt 49451076158 bleibt gültig.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - 2026-12-15 [Unity-CI] Der PlayMode-Prüfer lehnt Suites mit fehlgeschlagenen oder unentschiedenen Tests laut Suite-Zähler ab, selbst wenn der Suite-Status grün ist. Vier Regressionsteilfälle waren vorher rot, danach grün; CI-Artefakt 49437236639 bleibt gültig (280 bestanden, 123 übersprungen).
 

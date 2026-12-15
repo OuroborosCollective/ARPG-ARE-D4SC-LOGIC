@@ -106,6 +106,21 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
                             with self.assertRaisesRegex(ValueError, f"NUnit {node}.*result"):
                                 validate(root, outcome)
 
+    def test_rejects_explicit_failure_records_despite_green_status_and_counts(self):
+        failure = "<failure><message>Unity reported an error</message></failure>"
+        for node in ("test-run", "test-suite", "test-case"):
+            xml = (
+                '<test-run result="Passed" total="1" passed="1" failed="0" inconclusive="0" skipped="0">'
+                '<test-suite fullname="Fixture" result="Passed" failed="0" inconclusive="0">'
+                '<test-case fullname="Fixture.ok" result="Passed"></test-case></test-suite></test-run>'
+            ).replace(f"</{node}>", failure + f"</{node}>")
+            folder, root = self._fixture(xml)
+            with folder:
+                for outcome in ("success", "failure"):
+                    with self.subTest(node=node, outcome=outcome):
+                        with self.assertRaisesRegex(ValueError, "explicit failure record"):
+                            validate(root, outcome)
+
     def test_rejects_successful_exit_marker_embedded_in_other_log_text(self):
         folder, root = self._fixture(GREEN_XML, "Unexpected output: " + GREEN_LOG)
         self.addCleanup(folder.cleanup)
