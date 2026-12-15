@@ -38,8 +38,20 @@
 
 <!-- coderabbit-ai-generated-section:v1:51ec4e9585cab560a7205b4db9bc56a44706c3afc124a2357fa731521c815b28 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ee47d41482a544bd41439b9d6b69b25891b7447308b987dadacceb37255f7c80 -->
+
 # Ashen Crypt evidence logbook handoff
 
+### 2026-12-15 – Reject passing NUnit run and suite results with skip labels
+
+- Base `cc7731612d1b69ae4e7162d46e887d3e88bb0fbe`; validator blob `4a289e35e5e6d1bc21ca8b7fc3bb2fcc4e1e8837`; test blob `8e1f87ddd5fa74137ef5fbdd539f0830bc46a796`. Sixteen contradictory run and suite cases were accepted before the fix. Both GameCI outcomes now reject them. Static preflight: 133 passed, one existing skip; Unity/Android configuration passed.
+- [Licensed reference run 49561471592](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49561471592), source `a943908065195373381d517206cbc40b7dff68a7`, XML SHA-256 `49c7806e727c54bd0a2d599957151ad83870632834045fe51b780842da1d65ef`: 282 passed, 124 skipped, no failures on both validator paths. Mixed suites with a Skipped summary remain valid.
+- Local Director routing selected test first and evidence readback. External advice and access to the owner DOCX were unavailable. Fresh engine execution is tracked in the PR; writeback to the original DOCX remains pending.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
 ### 2026-12-15 – Check NUnit identities across suites and test cases
 
 - Base `9b86cc7a50d69cbb66c6ebfe6af401cc5d812b2f`; validator blob `167236640228f756057f47b08a80458396d33b74`; test blob `3a30ae9dfd7ea46c81dacf4dee09fbb5fb563b9a`. Four previously accepted contradictions now fail: duplicate suite IDs and reuse of a suite ID by a case, on both GameCI paths. Preflight: 130 passed, one existing skip. Static Unity/Android configuration passed.
