@@ -91,6 +91,22 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
                 with folder, self.assertRaisesRegex(ValueError, "test-case counts"):
                     validate(root, "success")
 
+    def test_rejects_passing_cases_marked_as_unable_to_run(self):
+        for runstate in ("Ignored", "NotRunnable", "Skipped"):
+            xml = GREEN_XML.replace('fullname="ok"', f'fullname="ok" runstate="{runstate}"')
+            folder, root = self._fixture(xml)
+            with folder:
+                for outcome in ("success", "failure"):
+                    with self.subTest(runstate=runstate, outcome=outcome):
+                        with self.assertRaisesRegex(ValueError, f"ok.*Passed.*{runstate}"):
+                            validate(root, outcome)
+
+    def test_accepts_a_passing_explicit_case(self):
+        xml = GREEN_XML.replace('fullname="ok"', 'fullname="ok" runstate="Explicit"')
+        folder, root = self._fixture(xml)
+        with folder:
+            self.assertEqual(1, validate(root, "success")["passed"])
+
     def test_rejects_duplicate_case_ids_even_when_summary_matches(self):
         xml = ('<test-run result="Passed" total="2" passed="2">'
                '<test-suite result="Passed"><test-case id="1-42" fullname="Fixture.ok" result="Passed"/>'
