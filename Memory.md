@@ -124,7 +124,15 @@
 
 # ARPG-ARE-D4SC-LOGIC — Memory
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:dfb3d4d44130931d273189935de99f913dae9e6483987b0d3063276428bca800 -->
+
+- 2026-12-15 [#312 · Unity-CI] Der Szenenbericht erfasst beide Animationstests für die bewaffnete Heldenfigur samt NUnit-Befund. Acht Gegenproben: rot → grün; 145 Preflights bestanden, ein bestehender Skip. Referenzlauf 49623041031 weist fehlende private Heldenkunst als Grund aus.
+
 - 2026-12-15 [#312 · Unity-CI] Der Szenenbericht führt den Bären-Treffertest samt NUnit-Befund. Vier Gegenproben zeigten die Lücke; 144 Preflights bestanden, ein bestehender Skip. Im Referenzlauf 49623041031 bleibt der Bär mangels privatem Asset ausdrücklich ungeprüft.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

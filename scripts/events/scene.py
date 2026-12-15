@@ -1,4 +1,4 @@
-"""Extract the actual village, crypt, road bear and Brennerhof verdicts from Unity PlayMode artifacts."""
+"""Extract scene and hero animation verdicts from Unity PlayMode artifacts."""
 import argparse
 from collections import Counter
 import hashlib
@@ -10,6 +10,8 @@ import xml.etree.ElementTree as ET
 areas = {"DressedCryptFacesItsWallsInwardKeepsTheLaneFreeAndStaysPassive": "Crypt",
          "VillageArtAndVillagersStandOnTheVisibleGround": "Village",
          "PrivateVillageNpcFallbackFeetTouchTheGround": "Village",
+         "ArmedRunKeepsTheReviewedGrip": "Hero animation",
+         "StrikeReleasesGripAndResumesRunning": "Hero animation",
          "RoadBearReactsToHitsOptically": "Road bear encounter",
          "TheBrennerhofShowsGroundUnderEveryPlaceTheHeroCanReach": "Brennerhof"}
 fixture = "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests"

@@ -62,7 +62,19 @@
 
 <!-- coderabbit-ai-generated-section:v1:8e8bf5830ee402ef392484a33d16aa03117ecfabafa539f595c634fbd18338e1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:61999f9363672c42ca573f9958f113334e4e2ac5728560bb282e0a3a83bf3c8c -->
+
 # Ashen Crypt evidence logbook handoff
+
+### 2026-12-15 – Animationstests im PlayMode-Szenenbericht
+
+- Basis `6cc0ea37293646cbb506df8c8aea0776a097a1c8` (#312). Der Szenenbericht führt `ArmedRunKeepsTheReviewedGrip` und `StrikeReleasesGripAndResumesRunning` unter Hero animation. Acht Gegenproben für beide Methoden waren vor der Änderung rot; danach bestanden 145 Preflight-Tests bei einem bestehenden Skip. Der statische Unity-/Android-Vertrag ist grün.
+- Wiederholung mit [lizenziertem Lauf 49623041031](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49623041031), Quelle `15d5d31850b5cbc3599021405847f6bff7864a90`, XML-SHA-256 `85543849691e1970c23ae9d5e4b38e7a584d2da6956f050a9c75f65b3e9a1a2b`: Beide Tests bleiben ausdrücklich ungeprüft, da `EntryHero` oder `Hero` fehlt. Der Artefakt-Replay bestätigt den Bericht; ein Lauf mit privater Kunst und ein Gerätebefund stehen aus.
+- Der lokale Director empfahl Tests & Debugging, Animation & Rigging und Artefaktprüfung. Externe Beratung und das Original-DOCX waren nicht verfügbar. Nächster Schritt: beide Animationstests mit privater Heldenkunst ausführen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-15 – Bären-Treffertest im Szenenbericht
 
