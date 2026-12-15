@@ -131,6 +131,23 @@ class SceneReadbackTests(unittest.TestCase):
                 self.assertNotEqual(0, result.returncode)
                 self.assertIn(f"conflicting identity: {name}", result.stderr)
 
+    def test_report_records_why_scene_evidence_was_rejected(self):
+        name = CASES[0]
+        fixture = "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests"
+        result, report = self.run_readback(
+            {name: "Passed", CASES[1]: "Failed"},
+            additional_xml=f'<test-case methodname="OtherMethod" classname="{fixture}" '
+                           f'fullname="{fixture}.{name}" result="Passed" />'
+                           f'<test-case methodname="{name}" classname="{fixture}" result="Skipped" />',
+        )
+        self.assertNotEqual(0, result.returncode)
+        self.assertEqual([
+            f"conflicting identity: {name}",
+            f"missing: {CASES[2]}",
+            f"duplicate: {name}",
+            f"failed: {CASES[1]}",
+        ], report["problems"])
+
     def test_does_not_fill_a_missing_scene_from_another_xml(self):
         result, report = self.run_readback(
             {name: "Passed" for name in CASES[:-1]},

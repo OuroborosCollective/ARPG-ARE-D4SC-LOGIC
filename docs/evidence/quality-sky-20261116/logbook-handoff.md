@@ -10,7 +10,19 @@
 
 <!-- coderabbit-ai-generated-section:v1:aa79fbdaff2c1909f10f8e70886924d217a487ed44d6c0c756be5410d2e6eccc -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0d4803748813f2368f7f2a6795d1682a5926fb6fdcacaa54de2462f11187481c -->
+
 # Ashen Crypt evidence logbook handoff
+
+### 2026-12-15 – Preserve scene rejection reasons in the CI artifact
+
+- Base `7795ba2f4ac37e8b59bfcaa1350da650d7781921`; scene reader blob `53550d133dcbd4a39150ff6ce2633a80ddd3146f`. The regression failed because the JSON lacked rejection reasons. Preflight: 119 passed, one existing skip; the static Unity/Android contract passed.
+- Replay of [licensed run 49502619773](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49502619773) used XML SHA-256 `6e5c36ca3619813fd96d5800549dfb6dcb725319ca00ac6833cfda9d137feb5b` and produced identical reports on the base and fix. Three private scene checks remained unverified.
+- The local Director routed the work to Tests & Debugging and evidence readback. External advisor execution was not verified. The original owner DOCX was unavailable; writeback remains pending.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-15 – Check NUnit scene identities in both directions
 
