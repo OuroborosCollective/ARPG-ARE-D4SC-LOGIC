@@ -24,7 +24,19 @@ The document contains five rounds: selected material intake; tick-projected sky 
 
 <!-- coderabbit-ai-generated-section:v1:d9b23c998f5e3666b739de3f7b32f93cd870c778bb136cbe77f150f6cecdda13 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3bd6d27a4dcaa02b4214761b0bb3178696caccb17da1a2c21e0f0c29e54d19a8 -->
+
+### 2026-12-15 – Require content in PlayMode logs
+
+- Base `344e50d010c4c3b1a4e4da6b532aae645caec7b5`; validator blob `d2bb43ba1ae2ee0b20974cdf87ec4a4114a3adb9`; test blob `c12394225bd03e43f6b682bdc0fb85573bc5ad5e`. GameCI success accepted both empty and whitespace-only logs before the fix. Both outcomes now reject these logs. Static preflight ran 109 tests with one existing skip.
+- [Licensed reference run 49465960109](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49465960109) remained valid on both GameCI paths: 280 passed, 123 skipped, zero failures. XML SHA-256: `54067d139bd494739c5117bc9827cb19a346584fbc1af43fc7dc7cd63f172e50`. See the PR for fresh Unity evidence.
+- Local Director routed to Tools & MCP, Tests & Debugging, and evidence readback. External advisor access was not verified. The owner DOCX was unavailable; same-document writeback remains pending.
+
 ### 2026-12-15 – PlayMode result and log pairing
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - Base `bcd85b35f708d956c3bfdd4227ec544f0bb7d4bb`; validator blob `500617510eab4f68f7f7f283d4c5e8d4b3b94a28`, test blob `6938ff898c4a76ae37a44726a39cd49310807651`. The validator rejects an XML result and a log from different directories. Both GameCI outcomes accepted this fixture before the fix. Preflight ran 108 tests with one existing skip.
 - Replayed [licensed run 49463098699](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49463098699) at `89221ce6f3a3e05b4dcd5c5a862f299aec9117d4` on both GameCI paths: 280 passed, 123 skipped, zero failed. XML SHA-256: `06687d5afd5eb75e9c655247f545f661ac5c4f4f355c07315ffe4497e4e98c27`. See the PR for fresh Unity and merge evidence.

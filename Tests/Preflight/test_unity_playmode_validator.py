@@ -35,6 +35,15 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, "same directory"):
                         validate(root, outcome)
 
+    def test_rejects_empty_or_blank_unity_log_even_when_results_pass(self):
+        for log in ("", " \n\t\n"):
+            folder, root = self._fixture(GREEN_XML, log)
+            with folder:
+                for outcome in ("success", "failure"):
+                    with self.subTest(log=log, outcome=outcome):
+                        with self.assertRaisesRegex(ValueError, "PlayMode log is empty"):
+                            validate(root, outcome)
+
     def test_rejects_run_with_only_skipped_tests(self):
         xml = '<test-run total="1" passed="0" failed="0" inconclusive="0" skipped="1"><test-case fullname="skip" result="Skipped"/></test-run>'
         folder, root = self._fixture(xml)

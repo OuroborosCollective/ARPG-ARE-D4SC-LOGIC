@@ -6,7 +6,8 @@ because the entitlement-based Personal license has no classic ULF serial to
 return. This validator never turns failed Unity tests green: it requires a
 fresh NUnit XML whose test cases match the summary, with at least one passing
 test, no failed/inconclusive results and no explicit failure records. The log
-and XML must be in the same artifact directory. When the
+and XML must be in the same artifact directory, and the log must contain
+non-whitespace text. When the
 action failed, it also requires Unity's successful test-run exit marker.
 """
 from __future__ import annotations
@@ -133,14 +134,20 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
 
     _validate_suite_counts(test_run)
 
+    has_log_content = False
     has_success_marker = False
     with log_path.open(encoding="utf-8", errors="replace") as log:
         for raw_line in log:
             line = raw_line.strip()
+            if not line:
+                continue
+            has_log_content = True
             exit_marker = UNITY_EXIT_LINE.match(line)
             if exit_marker and int(exit_marker[1]) != 0:
                 raise ValueError(f"Unity reported a nonzero test-run exit: {exit_marker[1]}")
             has_success_marker |= line in SUCCESS_LOG_LINES
+    if not has_log_content:
+        raise ValueError("PlayMode log is empty or contains only whitespace")
     if action_outcome == "failure" and not has_success_marker:
         raise ValueError("GameCI action failed without Unity's successful test-run completion marker; "
                          "not treating the failure as ULF cleanup-only")
