@@ -13,8 +13,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest]
         public IEnumerator VillageApproachShowsNativeRoadFeatherWithoutChangingWorldOrSave()
         {
-            if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ARE_ENTRY_EVIDENCE_DIR")))
-                Assert.Ignore("Requires private native village art and real GameView capture");
+            RequirePrivateArt("EntryVillageWorld");
             _runtime.enabled = false;
             ArrangeCryptKill();
             CollectCryptLoot();

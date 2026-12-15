@@ -18,8 +18,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest]
         public IEnumerator SwordsSoundLikeSwordsAndEveryStepTakeIsThere()
         {
-            if (string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("ARE_ENTRY_EVIDENCE_DIR")))
-                Assert.Ignore("Requires the reviewed private audio overlay; native acceptance must run with evidence enabled.");
+            RequirePrivateAudio();
             _runtime.enabled = false;
             var audio = _runtime.GetComponentInChildren<AshenAtmosphere>();
             var library = Resources.Load<AtmosphereLibrary>("AshenAtmosphere");

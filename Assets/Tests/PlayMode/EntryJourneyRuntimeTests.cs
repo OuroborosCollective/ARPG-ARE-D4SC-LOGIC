@@ -255,8 +255,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest]
         public IEnumerator MeleeAnimationRequiresAnAcceptedCoreStrike()
         {
-            if (string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("ARE_ENTRY_EVIDENCE_DIR")))
-                Assert.Ignore("Requires the reviewed private character and animation overlay");
+            RequirePrivateArt("EntryHero", "Hero"); AssertActorArt("Wanderer");
             _runtime.enabled = false;
             var hero = Find("Wanderer");
             var animator = hero.GetComponentInChildren<Animator>();
@@ -306,8 +305,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest]
         public IEnumerator ArmedRunKeepsTheReviewedGrip()
         {
-            if (string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("ARE_ENTRY_EVIDENCE_DIR")))
-                Assert.Ignore("Requires the reviewed private character and animation overlay");
+            RequirePrivateArt("EntryHero", "Hero"); AssertActorArt("Wanderer");
             _runtime.enabled = false;
             var hero = Find("Wanderer");
             var animator = hero.GetComponentInChildren<Animator>();
@@ -339,8 +337,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest]
         public IEnumerator StrikeReleasesGripAndResumesRunning()
         {
-            if (string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("ARE_ENTRY_EVIDENCE_DIR")))
-                Assert.Ignore("Requires the reviewed private character and animation overlay");
+            RequirePrivateArt("EntryHero", "Hero"); AssertActorArt("Wanderer");
             _runtime.enabled = false;
             var animator = Find("Wanderer").GetComponentInChildren<Animator>();
             animator.SetFloat("MoveMagnitude", 1f);
@@ -828,7 +825,7 @@ namespace AreArpg.PlayMode.Tests
             MoveStory(0, 24000); TravelStory(); MoveStory(0, 3000);
             typeof(ArenaRuntime).GetMethod("UpdateRoadPresentation", Flags).Invoke(_runtime, null);
             var bearArt = Find("ARE_Road_Bear"); Assert.IsNotNull(bearArt);
-            if (!string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("ARE_ENTRY_EVIDENCE_DIR")))
+            if (PassiveArtVisuals.Has("RoadBear") || !string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("ARE_REQUIRE_PRIVATE_ART")))
             {
                 Assert.IsNotEmpty(bearArt.GetComponentsInChildren<SkinnedMeshRenderer>(), "Owned bear model is required for art acceptance");
                 var animator = bearArt.GetComponentInChildren<Animator>(); Assert.IsNotNull(animator);
@@ -1151,23 +1148,33 @@ namespace AreArpg.PlayMode.Tests
             return null;
         }
 
+        /// <summary>A figure of private art is the real thing: a skinned body, every material textured, every animator with
+        /// its controller. Tests of provisioned art call this themselves; it does not wait for an evidence folder (#312).</summary>
+        private void AssertActorArt(string actorName)
+        {
+            var actor = Find(actorName);
+            Assert.IsNotNull(actor, "Private visual acceptance requires the actual actor");
+            var skins = actor.GetComponentsInChildren<SkinnedMeshRenderer>();
+            Assert.IsNotEmpty(skins, "A primitive cannot satisfy actor art acceptance");
+            foreach (var skin in skins)
+            {
+                Assert.IsNotEmpty(skin.sharedMaterials, actorName + " has a skinned mesh without any material");
+                foreach (var material in skin.sharedMaterials)
+                    Assert.IsTrue(material != null && material.mainTexture != null, actorName + " has an untextured character material");
+            }
+            var animators = actor.GetComponentsInChildren<Animator>();
+            Assert.IsNotEmpty(animators, actorName + " has no animator");
+            foreach (var animator in animators)
+                Assert.IsNotNull(animator.runtimeAnimatorController, actorName + " is missing its idle/movement controller");
+        }
+
         /// <summary>Optional real camera render for private visual inspection; never a gameplay input.</summary>
         private IEnumerator Capture(string name, bool heroDetail = false, bool patientDetail = false, bool refugeDetail = false, Transform actorDetail = null, Vector3? overridePosition = null, Vector3? overrideFocus = null)
         {
             string directory = System.Environment.GetEnvironmentVariable("ARE_ENTRY_EVIDENCE_DIR");
             if (string.IsNullOrEmpty(directory)) yield break;
             foreach (string actorName in Game.IsVillage ? new[] { "Wanderer", "ARE_NPC_0", "ARE_NPC_1", "ARE_NPC_2" } : new[] { "Wanderer" })
-            {
-                var actor = Find(actorName);
-                Assert.IsNotNull(actor, "Private visual acceptance requires the actual actor");
-                var skins = actor.GetComponentsInChildren<SkinnedMeshRenderer>();
-                Assert.IsNotEmpty(skins, "A primitive cannot satisfy actor art acceptance");
-                foreach (var skin in skins)
-                    foreach (var material in skin.sharedMaterials)
-                        Assert.IsTrue(material != null && material.mainTexture != null, actorName + " has an untextured character material");
-                foreach (var animator in actor.GetComponentsInChildren<Animator>())
-                    Assert.IsNotNull(animator.runtimeAnimatorController, actorName + " is missing its idle/movement controller");
-            }
+                AssertActorArt(actorName);
             yield return null;
             var camera = (Camera)typeof(ArenaRuntime).GetField("_camera", Flags).GetValue(_runtime);
             var previous = camera.targetTexture;
