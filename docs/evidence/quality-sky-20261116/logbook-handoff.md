@@ -46,7 +46,19 @@
 
 <!-- coderabbit-ai-generated-section:v1:8b350f15a58f374232c443f6e0a9984ae23779d04e162e007ca6bea854908756 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2fd46c95039da75e7f3c5919df53ea8ccccba0af7ab1c3e8b1c053df952e52c0 -->
+
 # Ashen Crypt evidence logbook handoff
+
+### 2026-12-15 – Require a test identity in NUnit PlayMode artifacts
+
+- Base `5e1556c2fee64cae15e5dff5930bf2f4a40f7327`; validator blob `b2bee14bbb4a17b0df842db9056de900f014cdb6`; regression blob `4421baf7ad762e982e04450b937c10087cc01a8e`. Eight fixtures with missing or whitespace-only identities were falsely accepted before the fix. Both GameCI outcomes now reject them, while older fixtures with only a name or ID still pass.
+- 137 preflight tests passed, one existing skip; static Unity/Android contract passed. [Licensed reference run 49589074152](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49589074152), source `12f95ad9d0cc08fd4e178f028c2811e5501b2e90`, XML SHA-256 `1eb834c31400c61eaf973aeab5ffee48194ad2739f543ff7ce896ff5d80b46ec`: both validator paths still accept 286 passes and 125 skips, with no failures. This replay verifies the validator; the candidate's native run is tracked in PR CI.
+- Local Director routing recommended test first and independent artifact readback. The local Tests & Debugging and Tools & MCP advisors abstained on the open issue list. The owner DOCX was unavailable for writeback.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 
