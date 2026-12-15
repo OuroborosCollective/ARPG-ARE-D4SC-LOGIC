@@ -11,6 +11,7 @@ areas = {"DressedCryptFacesItsWallsInwardKeepsTheLaneFreeAndStaysPassive": "Cryp
          "VillageArtAndVillagersStandOnTheVisibleGround": "Village",
          "PrivateVillageNpcFallbackFeetTouchTheGround": "Village"}
 fixture = "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests"
+methods_by_fullname = {f"{fixture}.{method}": method for method in areas}
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("artifact_dir", type=Path, help="the single attempt directory accepted by validation")
 args = parser.parse_args()
@@ -27,11 +28,16 @@ cases = []
 conflicting = set()
 for test in root.iter("test-case"):
     method = test.get("methodname")
-    if method not in areas or test.get("classname") != fixture:
-        continue
     fullname = test.get("fullname")
-    if fullname is not None and fullname != f"{fixture}.{method}":
+    fullname_method = methods_by_fullname.get(fullname)
+    if method not in areas or test.get("classname") != fixture:
+        if fullname_method is not None:
+            conflicting.add(fullname_method)
+        continue
+    if fullname is not None and fullname_method != method:
         conflicting.add(method)
+        if fullname_method is not None:
+            conflicting.add(fullname_method)
         continue
     result = test.get("result")
     message_path = "reason/message" if result == "Skipped" else "failure/message"
