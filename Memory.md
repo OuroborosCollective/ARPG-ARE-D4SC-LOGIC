@@ -50,7 +50,15 @@
 
 <!-- coderabbit-ai-generated-section:v1:b791d8ae0b95748226ef2dbf3dad37cb3f12e14af7ea8044be472d82bc1a63d8 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:279b560dca6afbd177d6d6ed22a463f752eb66b0c28492b7d098f1139d2836a5 -->
+
 # ARPG-ARE-D4SC-LOGIC — Memory
+
+- 2026-12-15 [Unity-CI] Der Szenenbericht verlangt pro erwartetem Test genau einen Befund aus der vollständigen Testklasse. Zwei Regressionen waren vor dem Fix rot; Preflight: 113 bestanden, ein bestehender Skip. Der Szenenbericht aus Run 49491008453 blieb bytegleich.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - 2026-12-15 [Unity-CI] Der Szenenbericht für Dorf und Krypta liest nur die von der PlayMode-Prüfung ausgewählte Ergebnisdatei. Zwei Regressionstests belegen, dass fremde XML-Dateien weder fehlende Prüfungen ersetzen noch gültige Ergebnisse kippen können; Python-Preflight: 111 bestanden, ein bestehender Skip.
 

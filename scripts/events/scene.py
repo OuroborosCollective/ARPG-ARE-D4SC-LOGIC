@@ -1,5 +1,6 @@
 """Extract the actual village and crypt verdicts from Unity PlayMode artifacts."""
 import argparse
+from collections import Counter
 import hashlib
 import json
 import os
@@ -9,6 +10,7 @@ import xml.etree.ElementTree as ET
 areas = {"DressedCryptFacesItsWallsInwardKeepsTheLaneFreeAndStaysPassive": "Crypt",
          "VillageArtAndVillagersStandOnTheVisibleGround": "Village",
          "PrivateVillageNpcFallbackFeetTouchTheGround": "Village"}
+fixture = "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests"
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("artifact_dir", type=Path, help="the single attempt directory accepted by validation")
 args = parser.parse_args()
@@ -23,16 +25,21 @@ root = ET.fromstring(data)
 digest = hashlib.sha256(data).hexdigest()
 cases = []
 for test in root.iter("test-case"):
-    if test.get("methodname") in areas and (test.get("classname") or "").endswith(".EntryJourneyRuntimeTests"):
+    if test.get("methodname") in areas and test.get("classname") == fixture:
         cases.append(dict(scene=areas[test.get("methodname")], test=test.get("methodname"), result=test.get("result"),
                           message=test.findtext("failure/message"), xml=str(path), sha256=digest))
 report = dict(name="ashen.scene.reviewed", sourceSha=os.environ["SOURCE_SHA"],
               run=os.environ["GITHUB_RUN_ID"], attempt=os.environ["GITHUB_RUN_ATTEMPT"], cases=cases)
 Path("scene-readback.json").write_text(json.dumps(report, indent=2))
-missing = set(areas) - {c["test"] for c in cases}
-failed = [c for c in cases if c["result"] not in {"Passed", "Skipped"}]
-if missing or failed:
-    raise SystemExit("Scene verification incomplete or failed. Inspect scene-readback.json")
+counts = Counter(c["test"] for c in cases)
+missing = sorted(set(areas) - counts.keys())
+duplicates = sorted(name for name, count in counts.items() if count > 1)
+failed = sorted({c["test"] for c in cases if c["result"] not in {"Passed", "Skipped"}})
+problems = [f"{label}: {', '.join(names)}" for label, names in
+            (("missing", missing), ("duplicate", duplicates), ("failed", failed)) if names]
+if problems:
+    raise SystemExit("Scene verification incomplete or failed (" + "; ".join(problems) +
+                     "). Inspect scene-readback.json")
 skipped = [c["test"] for c in cases if c["result"] == "Skipped"]
 if skipped:
     print("::warning::Private scene checks skipped and remain unverified: " + ", ".join(sorted(skipped)))
