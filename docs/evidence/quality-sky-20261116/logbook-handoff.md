@@ -42,7 +42,28 @@
 
 <!-- coderabbit-ai-generated-section:v1:ee47d41482a544bd41439b9d6b69b25891b7447308b987dadacceb37255f7c80 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8b350f15a58f374232c443f6e0a9984ae23779d04e162e007ca6bea854908756 -->
+
 # Ashen Crypt evidence logbook handoff
+
+### 2026-12-15 – Brennerhof ground audit follows the closed gate
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:aa6adbcde352cb8621eb5a851f722f49a92af5453e03a0b2633792a31ce87b02 -->
+
+- Base `850126878fe9fc4b63bc091609ad78a5b2187c1f`; test blob `698b640874f1532b47ac2b8015595251d482fb99`; Unity metadata blob `df20947b2fcdd09128840710a67c7364f0ecdadd`. Integrates the metadata repair from #383 and addresses both review findings. Diagnostic and regression coverage includes material-less renderers and closed-gate cells.
+- Follow-up blob `d89a2ebc1ebcfd1d50cb1f3ae4bb51698bb87634`: wide floor triangles are considered without filling every grid bin; known face-culling modes restrict visible faces. Materials whose shaders do not expose culling retain the original geometric approximation. Two additional public regressions cover wide floors and culling; new native CI is required.
+
+<!-- /coderabbit-ai-generated:v1 -->
+- Independent check of the baked grid: 60 gate cells reached with the open-gate grid and none with the closed-gate rule; 1073 versus 1067 sampled positions. Static preflight: 133 passed, one existing skip; Unity/Android configuration contract passed. The sandbox has no pinned Unity Editor; the native material regression needs PR CI and the full ground audit still needs private art. No device check.
+- Local Director routing selected test-first and evidence readback. External advice and the owner DOCX were unavailable; writeback to the original document remains pending.
+
+
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-15 – Reject passing NUnit run and suite results with skip labels
 
