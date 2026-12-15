@@ -35,6 +35,15 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, "same directory"):
                         validate(root, outcome)
 
+    def test_rejects_empty_or_blank_unity_log_even_when_results_pass(self):
+        for log in ("", " \n\t\n", "\ufeff", "\ufeff \n\t\n"):
+            folder, root = self._fixture(GREEN_XML, log)
+            with folder:
+                for outcome in ("success", "failure"):
+                    with self.subTest(log=log, outcome=outcome):
+                        with self.assertRaisesRegex(ValueError, "PlayMode log is empty"):
+                            validate(root, outcome)
+
     def test_rejects_run_with_only_skipped_tests(self):
         xml = '<test-run total="1" passed="0" failed="0" inconclusive="0" skipped="1"><test-case fullname="skip" result="Skipped"/></test-run>'
         folder, root = self._fixture(xml)
@@ -196,9 +205,11 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
                             validate(root, outcome)
 
     def test_accepts_completion_marker_emitted_by_gameci(self):
-        folder, root = self._fixture(GREEN_XML, "Test run completed. Exiting with code 0 (Ok). Run completed.\n")
-        self.addCleanup(folder.cleanup)
-        self.assertEqual(1, validate(root, "failure")["passed"])
+        for prefix in ("", "\ufeff"):
+            log = prefix + "Test run completed. Exiting with code 0 (Ok). Run completed.\n"
+            folder, root = self._fixture(GREEN_XML, log)
+            with folder, self.subTest(prefix=prefix):
+                self.assertEqual(1, validate(root, "failure")["passed"])
 
     def test_rejects_failed_test_even_when_action_succeeded(self):
         folder, root = self._fixture(RED_XML)
