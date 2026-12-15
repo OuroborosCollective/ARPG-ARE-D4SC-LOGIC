@@ -22,9 +22,27 @@ if len(paths) != 1:
     parser.exit(1, f"Expected exactly one playmode-results.xml, found {len(paths)}.\n")
 path = paths[0]
 data = path.read_bytes()
-root = ET.fromstring(data)
 source = dict(xml=str(path), sha256=hashlib.sha256(data).hexdigest())
 cases = []
+report = dict(name="ashen.scene.reviewed", sourceSha=os.environ["SOURCE_SHA"],
+              run=os.environ["GITHUB_RUN_ID"], attempt=os.environ["GITHUB_RUN_ATTEMPT"], cases=cases, **source)
+report_path = Path("scene-readback.json")
+
+
+def reject(problems):
+    report.update(status="failed", problems=problems)
+    report_path.write_text(json.dumps(report, indent=2))
+    raise SystemExit("Scene verification incomplete or failed (" + "; ".join(problems) +
+                     "). Inspect scene-readback.json")
+
+
+try:
+    root = ET.fromstring(data)
+except (ET.ParseError, LookupError, ValueError):
+    reject(["malformed NUnit XML"])
+if root.tag != "test-run":
+    reject(["expected NUnit test-run root"])
+
 conflicting = set()
 for test in root.iter("test-case"):
     method = test.get("methodname")
@@ -43,8 +61,6 @@ for test in root.iter("test-case"):
     message_path = "reason/message" if result == "Skipped" else "failure/message"
     cases.append(dict(scene=areas[method], test=method, result=result,
                       message=test.findtext(message_path), **source))
-report = dict(name="ashen.scene.reviewed", sourceSha=os.environ["SOURCE_SHA"],
-              run=os.environ["GITHUB_RUN_ID"], attempt=os.environ["GITHUB_RUN_ATTEMPT"], cases=cases, **source)
 counts = Counter(c["test"] for c in cases)
 missing = sorted(set(areas) - counts.keys())
 duplicates = sorted(name for name, count in counts.items() if count > 1)
@@ -54,13 +70,8 @@ problems = [f"{label}: {', '.join(names)}" for label, names in
              ("duplicate", duplicates), ("failed", failed)) if names]
 skipped = [c["test"] for c in cases if c["result"] == "Skipped"]
 if problems:
-    report["status"] = "failed"
-    report["problems"] = problems
-else:
-    report["status"] = "unverified" if skipped else "verified"
-Path("scene-readback.json").write_text(json.dumps(report, indent=2))
-if problems:
-    raise SystemExit("Scene verification incomplete or failed (" + "; ".join(problems) +
-                     "). Inspect scene-readback.json")
+    reject(problems)
+report["status"] = "unverified" if skipped else "verified"
+report_path.write_text(json.dumps(report, indent=2))
 if skipped:
     print("::warning::Private scene checks skipped and remain unverified: " + ", ".join(sorted(skipped)))
