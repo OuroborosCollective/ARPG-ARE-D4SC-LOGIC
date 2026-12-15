@@ -84,7 +84,19 @@
 
 # Ashen Crypt evidence logbook handoff
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:16094028dff4356b320d8eabcb77cbab80f6dbf9b53227557c5604c367d0b45b -->
+
+### 2026-12-15 – Nicht ausführbare NUnit-Suites im Szenenbericht
+
+- Basis `b267cc3341d0d02bd1d2cba07fbd92eb1a291fcf`; Bericht-SHA-256 `4fbf75e96b3e66a91ea3cc67e4ac5f6c64b83e17e40e8e6cc2b7ec4468f67820`; Test-SHA-256 `1fa4d3266944936442c3c431adda26b49b258360c5b22ad32c869631d899757b`. Die Basis akzeptierte alle drei widersprüchlichen Zustände bei verschachtelten Suites. Der Fix weist diese Befunde ab und lässt regulär übersprungene Tests ungeprüft. Preflight: 153 bestanden, ein bestehender Skip; statischer Unity-/Android-Vertrag bestanden.
+- [Lizenzierter Referenzlauf 49623041031](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49623041031), Quelle `15d5d31850b5cbc3599021405847f6bff7864a90`, XML-SHA-256 `85543849691e1970c23ae9d5e4b38e7a584d2da6956f050a9c75f65b3e9a1a2b`. Basis und Fix lieferten bytegleiche Berichte: zwei Szenen bestanden und acht ungeprüft.
+- Der lokale Director verwies auf Tests & Debugging und unabhängige Auswertung der Artefakte. Externe Beratung ist nicht verifiziert. Nächster Nachweis: CI auf dem PR-Kopf. Geräteprüfung und Rückschreibung in das nicht verfügbare Original-DOCX bleiben offen.
+
 ### 2026-12-15 – Fehlgeschlagene NUnit-Läufe im Szenenbericht
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - Basis `2cdf892cb548aa22003a3aaaee3e498b91d33232`; Bericht-Blob `14f5a24592c9e396a50039619320f57ed6af7bb5`; Test-Blob `227cf0c36ffa94c8558cc29e99f5d7ccf4e26f27`. Sechs Gegenproben meldeten auf der Basis einen grünen Szenenbericht trotz Fehlerstatus auf Lauf- oder Suite-Ebene. Der neue Bericht weist diese Ergebnisse ab. Statischer Preflight: 151 bestanden, ein bestehender Skip; Unity-/Android-Konfigurationsvertrag bestanden.
 - [Lizenzierter Referenzlauf 49623041031](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49623041031), Quelle `15d5d31850b5cbc3599021405847f6bff7864a90`, XML-SHA-256 `85543849691e1970c23ae9d5e4b38e7a584d2da6956f050a9c75f65b3e9a1a2b`: unveränderter Bericht, zwei Szenenprüfungen bestanden und acht ungeprüft.
