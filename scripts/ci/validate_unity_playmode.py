@@ -59,7 +59,15 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
                          f"inconclusive={inconclusive} skipped={skipped}")
     if passed + skipped != total:
         raise ValueError(f"NUnit counts do not reconcile: total={total} passed={passed} skipped={skipped}")
-    case_counts = Counter(case.get("result") for case in test_run.iter("test-case"))
+    case_counts = Counter()
+    case_ids: set[str] = set()
+    for case in test_run.iter("test-case"):
+        case_id = case.get("id")
+        if case_id:
+            if case_id in case_ids:
+                raise ValueError(f"duplicate NUnit test-case ID {case_id!r}")
+            case_ids.add(case_id)
+        case_counts[case.get("result")] += 1
     if case_counts != Counter({"Passed": passed, "Skipped": skipped}):
         raise ValueError(f"NUnit test-case counts do not match the summary: expected "
                          f"Passed={passed} Skipped={skipped}, found {dict(case_counts)!r}")

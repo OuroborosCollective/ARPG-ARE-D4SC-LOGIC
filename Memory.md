@@ -10,7 +10,15 @@
 
 <!-- coderabbit-ai-generated-section:v1:776613a5637d1714acd60b8827e58c616b65ae693b1a4e73f4ed29a12e28b75f -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b4421a5f1f01b7693d46bc9cd26144081a14ba001f9db0fc61e027573aca2dcd -->
+
 # ARPG-ARE-D4SC-LOGIC — Memory
+
+- 2026-12-15 [Unity-CI] Der PlayMode-Prüfer lehnt doppelte NUnit-Testfall-IDs auch bei stimmigen Summen ab. Beide Pfade reproduzierten die falsche Freigabe und sind jetzt grün; CI-Artefakt 49437236639 bleibt gültig (280 bestanden, 123 übersprungen).
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - 2026-12-15 [Unity-CI] Fehlende und unbekannte NUnit-Statuswerte auf Lauf- und Suite-Ebene werden abgelehnt. Alle zwölf Regressionsteilfälle reproduzierten die falsche Freigabe und sind jetzt grün; der echte Lauf 49437236639 bleibt gültig (280 bestanden, 123 übersprungen).
 

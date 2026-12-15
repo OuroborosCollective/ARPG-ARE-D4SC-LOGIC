@@ -48,6 +48,16 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
                 with folder, self.assertRaisesRegex(ValueError, "test-case counts"):
                     validate(root, "success")
 
+    def test_rejects_duplicate_case_ids_even_when_summary_matches(self):
+        xml = ('<test-run result="Passed" total="2" passed="2">'
+               '<test-suite result="Passed"><test-case id="1-42" fullname="Fixture.ok" result="Passed"/>'
+               '<test-case id="1-42" fullname="Fixture.ok" result="Passed"/></test-suite></test-run>')
+        folder, root = self._fixture(xml)
+        with folder:
+            for outcome in ("success", "failure"):
+                with self.subTest(outcome=outcome), self.assertRaisesRegex(ValueError, "duplicate NUnit test-case ID"):
+                    validate(root, outcome)
+
     def test_rejects_failed_run_even_when_all_cases_passed(self):
         xml = ('<test-run result="Failed:Error" total="1" passed="1" failed="0">'
                '<test-case fullname="ok" result="Passed"/></test-run>')

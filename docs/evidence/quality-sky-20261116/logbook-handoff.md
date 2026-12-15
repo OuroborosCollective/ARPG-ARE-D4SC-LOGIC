@@ -44,7 +44,18 @@ The document contains five rounds: selected material intake; tick-projected sky 
 - Read back GitHub Actions run 49437236639, head `8226d0757f494c710520f9c16fe9c331d67bef96`, XML SHA-256 `4532595d1736b86f99bab43ecabc70d0a762aad209c27880c6b5ee4fa1233470`. Both action outcome paths accepted the historical result: 280 passed, 123 skipped, zero failed. The Unity `Skipped:Ignored` run report remains supported.
 - Director routing identified test and evidence readback as the relevant work; external advisors were not verified. Obtain new hosted Unity evidence from the PR. The persistent owner DOCX was unavailable in this sandbox and could not be updated.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:309d940f2225ea2c6618f297b03832e8a7cc3358fd6ff92ae8a859996d796f31 -->
+
+### 2026-12-15 – Duplicate NUnit test case IDs
+
+- Base `386ca0b9ef688c9d4f568d3938c071eb3b1ea3e8`. The unchanged validator accepted repeated case IDs on both GameCI outcome paths when the counts still matched. Both regressions pass with validator blob `84a580e176a8950a2c04736794dc41592a888a8b`. Legacy fixtures without IDs remain supported. Preflight: 100 passed and one existing skip.
+- Historical GitHub Actions run 49437236639 (`8226d0757f494c710520f9c16fe9c331d67bef96`): 280 passed, 123 skipped on both replay paths. XML SHA-256 `4532595d1736b86f99bab43ecabc70d0a762aad209c27880c6b5ee4fa1233470`. Local Director routing selected test and evidence review; external advice was not verified. Fresh licensed Unity checks run on the PR. Writeback to the same owner DOCX remains pending because it was unavailable here.
+
 ## Verified publication checkpoint
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
