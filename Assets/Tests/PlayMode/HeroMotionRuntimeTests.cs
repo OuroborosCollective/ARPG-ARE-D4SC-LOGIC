@@ -65,6 +65,34 @@ namespace AreArpg.PlayMode.Tests
                 Assert.Ignore("Requires the private art " + string.Join(" or ", anyOf));
         }
 
+        /// <summary>
+        /// Issue #336: a dodge is measured like every other phase, with the true height of the hips against the same
+        /// 0.35 m. Runs on plain transforms, so it needs no private art.
+        /// </summary>
+        [Test]
+        public void TheGroundMeasureTakesTheHipsOfADodgeAsTheyAre()
+        {
+            var root = new GameObject("GroundMeasure_Root");
+            try
+            {
+                root.transform.position = new Vector3(0f, 1.05f, 0f); // the measure takes the floor 1.05 m below the hero's root
+                Transform At(string name, float height)
+                {
+                    var bone = new GameObject(name).transform;
+                    bone.SetParent(root.transform, false); bone.position = new Vector3(0f, height, 0f);
+                    return bone;
+                }
+                var bones = new HeroBones { Rig = root.AddComponent<Animator>(), Root = root.transform, Hips = At("Hips", .1f),
+                    LeftFoot = At("LeftFoot", .02f), RightFoot = At("RightFoot", .02f) };
+                bones.Ground("dodge");
+                Assert.AreEqual(.1f, bones.LowestHipsAboveGround, .001f, "Hips 0.10 m above the floor in a dodge are measured as 0.10 m");
+                Assert.IsFalse(bones.LowestHipsAboveGround > .35f, "… and such a dodge fails the hero's 0.35 m");
+                bones.Ground("walk");
+                Assert.AreEqual(0f, bones.LowestFootBelowGround, .001f, "Feet above the floor are not counted as sunk");
+            }
+            finally { Object.DestroyImmediate(root); }
+        }
+
         [UnityTest, Timeout(600000), Category("PrivateArt")]
         public IEnumerator HeroBreathesWalksStrikesHisComboAndStaysOnTheGround()
         {
