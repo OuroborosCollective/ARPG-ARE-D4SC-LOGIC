@@ -7,7 +7,8 @@ import os
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
-areas = {"DressedCryptFacesItsWallsInwardKeepsTheLaneFreeAndStaysPassive": "Crypt",
+areas = {"CryptLeadsToVillageAndResumesItsCheckpoint": "Entry journey checkpoint",
+         "DressedCryptFacesItsWallsInwardKeepsTheLaneFreeAndStaysPassive": "Crypt",
          "VillageArtAndVillagersStandOnTheVisibleGround": "Village",
          "PrivateVillageNpcFallbackFeetTouchTheGround": "Village",
          "ArmedRunKeepsTheReviewedGrip": "Hero animation",

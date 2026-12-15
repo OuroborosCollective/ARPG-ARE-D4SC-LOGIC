@@ -128,6 +128,14 @@
 
 # ARPG-ARE-D4SC-LOGIC — Memory
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:75fe9cb1bd76119c890496cd76da42e9b6df864e02189fbae1b824129dc6ab41 -->
+
+- 2026-12-15 [#312 · Unity-CI] Der Szenenbericht führt den Test vom Krypta-Ausgang bis zum Dorf und zum Fortsetzen des Spielstands. Vier Gegenproben waren zuvor rot; 147 Preflight-Tests bestanden, ein bestehender Skip. Das XML aus Referenzlauf 49623041031 weist den Test als bestanden aus.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 - 2026-12-15 [#304, #312 · Unity-CI] Der Szenenbericht weist die Sichtbarkeit des Jägers auf der Aschestraße aus. Vier Gegenproben waren vor dem Fix rot; danach bestanden 146 Preflight-Tests bei einem bestehenden Skip. Der lizenzierte Referenzlauf 49623041031 meldet den Jägertest wegen fehlender privater Kunst als ungeprüft.
 
 <!-- /coderabbit-ai-generated:v1 -->

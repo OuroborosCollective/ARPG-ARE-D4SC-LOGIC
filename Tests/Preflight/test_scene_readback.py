@@ -9,6 +9,7 @@ from pathlib import Path
 
 
 SCRIPT = Path(__file__).resolve().parents[2] / "scripts/events/scene.py"
+ENTRY_CHECKPOINT_TEST = "CryptLeadsToVillageAndResumesItsCheckpoint"
 BRENNERHOF_TEST = "TheBrennerhofShowsGroundUnderEveryPlaceTheHeroCanReach"
 ROAD_BEAR_TEST = "RoadBearReactsToHitsOptically"
 HUNTER_TEST = "HuntedHunterStandsVisiblyOnTheAschestrasse"
@@ -24,6 +25,7 @@ CASES = (
     HUNTER_TEST,
     *ANIMATION_TESTS,
     BRENNERHOF_TEST,
+    ENTRY_CHECKPOINT_TEST,
 )
 
 
@@ -89,6 +91,22 @@ class SceneReadbackTests(unittest.TestCase):
                                  (report["sourceSha"], report["run"], report["attempt"]))
                 self.assertEqual([], report["cases"])
                 self.assertNotIn("sha256", report)
+
+    def test_entry_journey_checkpoint_is_reported_as_required_evidence(self):
+        for verdict, status in (("Passed", "verified"), ("Skipped", "unverified"),
+                                ("Failed", "failed"), (None, "failed")):
+            with self.subTest(verdict=verdict):
+                results = {name: "Passed" for name in CASES if name != ENTRY_CHECKPOINT_TEST}
+                if verdict is not None:
+                    results[ENTRY_CHECKPOINT_TEST] = verdict
+                completed, report = self.run_readback(results)
+                self.assertEqual(1 if status == "failed" else 0, completed.returncode)
+                self.assertEqual(status, report["status"])
+                if verdict is None:
+                    self.assertIn(f"missing: {ENTRY_CHECKPOINT_TEST}", report["problems"])
+                else:
+                    case, = (case for case in report["cases"] if case["test"] == ENTRY_CHECKPOINT_TEST)
+                    self.assertEqual(("Entry journey checkpoint", verdict), (case["scene"], case["result"]))
 
     def test_brennerhof_verdict_controls_scene_readback(self):
         for verdict, expected in (
