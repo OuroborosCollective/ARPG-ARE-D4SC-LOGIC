@@ -74,7 +74,19 @@
 
 <!-- coderabbit-ai-generated-section:v1:a9c80eec40e2334d2a6cdb4b64f72a5c4c2e44d2d74b747971703df054040be1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b16573a0fb049cc57460371f3a4dd528684f6ad35e0e514dbc05a6f9d1a6c70d -->
+
 # Ashen Crypt evidence logbook handoff
+
+### 2026-12-15 – Widersprüchliche NUnit-Metadaten einzelner Szenentests
+
+- Basis `870fae4c2a5d9b1b9fec73f64836e8172e7b7324`; Bericht-Blob `9b9073e46d872c2c5fe48baad46c5c1ad57c89c3`; Test-Blob `72c936b251d3f148fbfa6644a2e56ae852667a4e`. Der Szenenbericht übernahm fünf widersprüchliche Befunde als bestanden; er lehnt jetzt dieselben nicht ausführbaren Zustände und Skip-Labels ab wie der PlayMode-Validator.
+- Der unabhängige Vergleich mit [Referenzlauf 49623041031](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49623041031), Quellrevision `15d5d31850b5cbc3599021405847f6bff7864a90`, XML-SHA-256 `85543849691e1970c23ae9d5e4b38e7a584d2da6956f050a9c75f65b3e9a1a2b`, ergab einen bytegleichen Bericht: zwei bestanden, acht ungeprüft.
+- Das lokale Quality Lab verlangt getrennte Nachweise für statische Prüfung, PlayMode und Gerät. Der lokale Hub-Probeaufruf war ohne das nur im Container installierte Paket `mcp-use` blockiert. Private Kunst, Geräteprüfung und das Original-DOCX stehen für diesen Nachtrag nicht zur Verfügung.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-15 – Widersprüchliche Ausführungszustände im Szenenbericht
 

@@ -17,6 +17,8 @@ areas = {"CryptLeadsToVillageAndResumesItsCheckpoint": "Entry journey checkpoint
          "HuntedHunterStandsVisiblyOnTheAschestrasse": "Road bear encounter",
          "HunterBearRescuePersistsAndProjectsReviewedAnimations": "Road bear encounter",
          "TheBrennerhofShowsGroundUnderEveryPlaceTheHeroCanReach": "Brennerhof"}
+NON_EXECUTABLE_RUNSTATES = {"Ignored", "NotRunnable", "Skipped"}
+NUNIT_SKIP_LABELS = {"Ignored", "Explicit"}
 fixture = "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests"
 methods_by_fullname = {f"{fixture}.{method}": method for method in areas}
 parser = argparse.ArgumentParser(description=__doc__)
@@ -60,7 +62,7 @@ if root.tag != "test-run":
 
 # Keep independent artifact readbacks consistent with the PlayMode validator.
 runstate = root.get("runstate")
-if runstate in {"Ignored", "NotRunnable", "Skipped"} and any(
+if runstate in NON_EXECUTABLE_RUNSTATES and any(
     test.get("result") == "Passed" for test in root.iter("test-case")
 ):
     reject([f"NUnit test-run has passed tests with runstate {runstate!r}"])
@@ -80,6 +82,13 @@ for test in root.iter("test-case"):
             conflicting.add(fullname_method)
         continue
     result = test.get("result")
+    if result == "Passed":
+        runstate = test.get("runstate")
+        if runstate in NON_EXECUTABLE_RUNSTATES:
+            reject([f"NUnit test-case {method!r} reported Passed with runstate {runstate!r}"])
+        label = test.get("label")
+        if label in NUNIT_SKIP_LABELS:
+            reject([f"NUnit test-case {method!r} reported Passed with skip label {label!r}"])
     message_path = "reason/message" if result == "Skipped" else "failure/message"
     cases.append(dict(scene=areas[method], test=method, result=result,
                       message=test.findtext(message_path), **source))

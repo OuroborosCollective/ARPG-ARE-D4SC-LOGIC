@@ -140,7 +140,15 @@
 
 <!-- coderabbit-ai-generated-section:v1:1f4d5a5f93cad7f5f586a4a91470139251e7f46ef75a084ecdd30fff812c4083 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:26e917c001f847a2218a8bc4e33d164d295e9590af1ab1ed72ba21d9c81d322f -->
+
 - 2026-12-15 [#312 · Unity-CI] Die separate Szenenauswertung weist nicht ausführbare NUnit-Läufe mit bestandenen Tests zurück. Drei Gegenproben waren vorher rot; 149 Preflights bestanden, ein bestehender Skip. Der Bericht zum Referenzlauf 49623041031 bleibt bytegleich.
+
+- 2026-12-15 [#312 · Unity-CI] Der Szenenbericht weist bestandene Einzeltests mit widersprüchlichem NUnit-Ausführungsstatus oder Skip-Label zurück. Fünf Gegenproben waren vorher rot; der Szenenbericht zum Referenzlauf 49623041031 bleibt bytegleich.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - 2026-12-15 [#304, #312 · Unity-CI] Der Szenenbericht weist die Bärenrettung und den gespeicherten Questfortschritt aus. Vier Gegenproben waren vorher rot; 148 Preflights bestanden, ein bestehender Skip. Das XML aus Referenzlauf 49623041031 meldet den Rettungstest als bestanden.
 
