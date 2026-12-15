@@ -1,4 +1,16 @@
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:987c15eb4e9222da9526d697aade45700b4707e6cbf9650c4f7840550d3d069a -->
+
 # Ashen Crypt evidence logbook handoff
+
+### 2026-12-15 – Preserve NUnit reasons for skipped scene checks
+
+- Base `0021df599f87792ab95c4d17eb3fa4d4b7868c9b`; scene script SHA-256 `cb6a2514f2f115245cfce953a914acb018f121ce7cf56c5c87c841c4a302f1d4`. The regression reproduced a null message before the fix. Preflight: 114 passed, one existing skip; static Unity/Android contract passed.
+- Replayed [licensed run 49491008453](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49491008453), XML SHA-256 `928712c5889ea0d498b24ef511d310f156533a80e60195a6e44533e858c6`: only the three skipped scene messages changed, each naming missing private assets. The counts and verdicts are unchanged. This replay does not verify the private scenes.
+- The local Director selected Tests & Debugging. No external advisor execution was verified. The original owner DOCX was unavailable; writeback remains pending.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Owner instruction of 2026-11-16: maintain one persistent document named `Ashen_Crypt_Evidenz_Logbuch.docx` using Design Report. Append the last concrete steps after each completed work round so the next agent can continue. Preserve old entries; corrections are new dated entries. This repository is the independent Unity ARPG, not Echoes of Aurion.
 

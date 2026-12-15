@@ -61,6 +61,18 @@ class SceneReadbackTests(unittest.TestCase):
         self.assertNotEqual(0, result.returncode)
         self.assertEqual("Failed", report["cases"][0]["result"])
 
+    def test_records_nunit_skip_reason_in_scene_report(self):
+        reason = "Private scene art is not installed."
+        result, report = self.run_readback(
+            {name: "Passed" for name in CASES[1:]},
+            additional_xml=f'<test-case methodname="{CASES[0]}" '
+                           'classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" result="Skipped">'
+                           f"<reason><message>{reason}</message></reason></test-case>",
+        )
+        self.assertEqual(0, result.returncode, result.stderr)
+        skipped = next(case for case in report["cases"] if case["test"] == CASES[0])
+        self.assertEqual(("Skipped", reason), (skipped["result"], skipped["message"]))
+
     def test_rejects_missing_scene_check(self):
         result, _ = self.run_readback({name: "Passed" for name in CASES[:-1]})
         self.assertNotEqual(0, result.returncode)
