@@ -6,7 +6,20 @@
 
 <!-- coderabbit-ai-generated-section:v1:b574e006617f3aed5fdd18b5f1561f112b24e445c4c0ea19eb5d639b519b29eb -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:aa79fbdaff2c1909f10f8e70886924d217a487ed44d6c0c756be5410d2e6eccc -->
+
 # Ashen Crypt evidence logbook handoff
+
+### 2026-12-15 – Check NUnit scene identities in both directions
+
+- Base `242e855f2f9e75e173bd7ad78af5dd28c830a0b9`; scene reader blob `4cdca6e96b8b6b3e81dc7b32a99e4cf6fe31116a`. Two regressions accepted a contradictory result at baseline and reject it with the fix. Preflight: 118 passed, one existing skip.
+- The report for [licensed run 49502619773](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49502619773) stayed byte identical; all three private scene checks remained unverified. Replay XML SHA-256: `6e5c36ca3619813fd96d5800549dfb6dcb725319ca00ac6833cfda9d137feb5b`.
+- The local Director routed to regression testing and evidence readback. The external catalog and the original owner DOCX were unavailable; writeback to the same document remains pending.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-15 – Keep XML provenance when no scene verdicts are present
 

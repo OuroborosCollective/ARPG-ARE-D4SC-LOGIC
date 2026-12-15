@@ -118,6 +118,19 @@ class SceneReadbackTests(unittest.TestCase):
         self.assertIn(f"conflicting identity: {CASES[-1]}", result.stderr)
         self.assertNotIn(CASES[-1], {case["test"] for case in report["cases"]})
 
+    def test_rejects_conflicting_class_or_method_for_an_expected_fullname(self):
+        name = CASES[0]
+        fixture = "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests"
+        for classname, method in (("Other.EntryJourneyRuntimeTests", name), (fixture, "OtherMethod")):
+            with self.subTest(classname=classname, method=method):
+                result, _ = self.run_readback(
+                    {case: "Passed" for case in CASES},
+                    additional_xml=f'<test-case methodname="{method}" classname="{classname}" '
+                                   f'fullname="{fixture}.{name}" result="Failed" />',
+                )
+                self.assertNotEqual(0, result.returncode)
+                self.assertIn(f"conflicting identity: {name}", result.stderr)
+
     def test_does_not_fill_a_missing_scene_from_another_xml(self):
         result, report = self.run_readback(
             {name: "Passed" for name in CASES[:-1]},

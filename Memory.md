@@ -70,7 +70,15 @@
 
 <!-- coderabbit-ai-generated-section:v1:ab56946255fbd9884087cb6827f1dabe962c6f253ce61d1852b8c5ca4003ee58 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:707d751e5d1b4e0328268174d31533bc4686338f72f1bdfeb907e937a1473000 -->
+
 # ARPG-ARE-D4SC-LOGIC — Memory
+
+- 2026-12-15 [Unity-CI · #312] Der Szenenbericht meldet widersprüchliche Angaben zu Klasse oder Methode auch dann, wenn der vollständige NUnit-Name auf einen erwarteten Test zeigt. Zwei zuvor falsch grüne Fälle werden abgelehnt; 118 Preflight-Tests bestanden, ein bestehender Skip. Der Bericht für Run 49502619773 bleibt bytegleich.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - 2026-12-15 [Unity-CI · #312] Der Szenenbericht lehnt widersprüchliche NUnit-Testidentitäten ab. Der Regressionstest war vorher rot; danach 117 Preflight-Tests bestanden und ein bestehender Skip. Das lizenzierte Referenzartefakt 49502619773 erzeugt auf Basis und Fix denselben Bericht.
 
