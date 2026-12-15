@@ -58,7 +58,19 @@
 
 <!-- coderabbit-ai-generated-section:v1:6d1cf953aa1761e3039411c4d0321de49f35dd3125800eda70e7ea9e6cb1287a -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8e8bf5830ee402ef392484a33d16aa03117ecfabafa539f595c634fbd18338e1 -->
+
 # Ashen Crypt evidence logbook handoff
+
+### 2026-12-15 – Bären-Treffertest im Szenenbericht
+
+- Basis `c1f4d5888b1312f27979951ef5495c3d5f56efd4`; Szenenleser `c67043f9c2e388987d3bea203e1b29cfb176b757`; Regression `74a7f9840bf9bb55283759d5b1126a72aa76bc9d`. Der Szenenbericht führt den vorhandenen Test `RoadBearReactsToHitsOptically`. Vier Gegenproben sind von rot auf grün gewechselt: bestanden, übersprungen mit Grund, fehlgeschlagen und fehlend. 144 Preflight-Tests bestanden bei einem bestehenden Skip; der statische Unity-/Android-Vertrag ist grün.
+- Wiederholung mit [lizenziertem Lauf 49623041031](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49623041031), Quelle `15d5d31850b5cbc3599021405847f6bff7864a90`, XML-SHA-256 `85543849691e1970c23ae9d5e4b38e7a584d2da6956f050a9c75f65b3e9a1a2b`: Der Bericht weist den Bären als übersprungen aus und nennt das fehlende private Asset RoadBear. Frischer CI-Lauf und Gerätetest sind getrennte Nachweise.
+- Der lokale Director empfahl Tools & MCP, Tests & Debugging und Artefaktprüfung. Externe Beratung und das Original-DOCX waren nicht verfügbar. Nächster Schritt für #312: Bärennachweis mit privater Kunst und Geräterundgang.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-15 – Reject repeated NUnit full names when IDs are absent
 

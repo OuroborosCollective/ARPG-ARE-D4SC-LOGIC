@@ -10,10 +10,12 @@ from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parents[2] / "scripts/events/scene.py"
 BRENNERHOF_TEST = "TheBrennerhofShowsGroundUnderEveryPlaceTheHeroCanReach"
+ROAD_BEAR_TEST = "RoadBearReactsToHitsOptically"
 CASES = (
     "DressedCryptFacesItsWallsInwardKeepsTheLaneFreeAndStaysPassive",
     "VillageArtAndVillagersStandOnTheVisibleGround",
     "PrivateVillageNpcFallbackFeetTouchTheGround",
+    ROAD_BEAR_TEST,
     BRENNERHOF_TEST,
 )
 
@@ -98,6 +100,27 @@ class SceneReadbackTests(unittest.TestCase):
                 else:
                     case, = (case for case in report["cases"] if case["test"] == BRENNERHOF_TEST)
                     self.assertEqual(("Brennerhof", verdict), (case["scene"], case["result"]))
+
+    def test_road_bear_hit_reaction_controls_scene_readback(self):
+        fixture = "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests"
+        reason = "Private RoadBear asset is not installed."
+        for verdict, status in (("Passed", "verified"), ("Skipped", "unverified"),
+                                ("Failed", "failed"), (None, "failed")):
+            with self.subTest(verdict=verdict):
+                results = {name: "Passed" for name in CASES if name != ROAD_BEAR_TEST}
+                identity = f'methodname="{ROAD_BEAR_TEST}" classname="{fixture}" fullname="{fixture}.{ROAD_BEAR_TEST}"'
+                message = f"<reason><message>{reason}</message></reason>" if verdict == "Skipped" else ""
+                xml = f'<test-case {identity} result="{verdict}">{message}</test-case>' if verdict else ""
+                completed, report = self.run_readback(results, additional_xml=xml)
+                self.assertEqual(1 if status == "failed" else 0, completed.returncode)
+                self.assertEqual(status, report["status"])
+                if verdict is None:
+                    self.assertIn(f"missing: {ROAD_BEAR_TEST}", report["problems"])
+                else:
+                    case, = (case for case in report["cases"] if case["test"] == ROAD_BEAR_TEST)
+                    self.assertEqual(("Road bear encounter", verdict), (case["scene"], case["result"]))
+                    if verdict == "Skipped":
+                        self.assertEqual(reason, case["message"])
 
     def test_records_private_scene_skips_as_unverified_without_failing_smoke(self):
         result, report = self.run_readback({name: "Skipped" for name in CASES})
@@ -222,7 +245,7 @@ class SceneReadbackTests(unittest.TestCase):
         name = CASES[0]
         fixture = "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests"
         result, report = self.run_readback(
-            {name: "Passed", CASES[1]: "Failed", BRENNERHOF_TEST: "Passed"},
+            {name: "Passed", CASES[1]: "Failed", ROAD_BEAR_TEST: "Passed", BRENNERHOF_TEST: "Passed"},
             additional_xml=f'<test-case methodname="OtherMethod" classname="{fixture}" '
                            f'fullname="{fixture}.{name}" result="Passed" />'
                            f'<test-case methodname="{name}" classname="{fixture}" result="Skipped" />',

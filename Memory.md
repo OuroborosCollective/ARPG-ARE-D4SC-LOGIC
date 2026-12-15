@@ -118,7 +118,15 @@
 
 <!-- coderabbit-ai-generated-section:v1:0a5c215360aab455668c3eb9d2937f8510b0828519cb0774873a9cf7ea2571e6 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0dd52f9843ab78cefe4601710318e0738c70729e962eee81953a71fd497011ff -->
+
 # ARPG-ARE-D4SC-LOGIC — Memory
+
+- 2026-12-15 [#312 · Unity-CI] Der Szenenbericht führt den Bären-Treffertest samt NUnit-Befund. Vier Gegenproben zeigten die Lücke; 144 Preflights bestanden, ein bestehender Skip. Im Referenzlauf 49623041031 bleibt der Bär mangels privatem Asset ausdrücklich ungeprüft.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - 2026-12-15 [Unity-CI · #312] Der PlayMode-Validator zählt identische vollqualifizierte NUnit-Testnamen ohne IDs nicht doppelt. Vier Gegenproben waren vorher rot, 143 Preflights bestanden, einer blieb übersprungen; der lizenzierte Referenzlauf 49611234666 bleibt gültig.
 
