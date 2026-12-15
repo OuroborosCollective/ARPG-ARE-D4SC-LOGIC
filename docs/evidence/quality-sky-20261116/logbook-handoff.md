@@ -1287,7 +1287,19 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 
 - Basis `5e0e95781c5825a4e2eb433fd450f13c1aac0d6d`, Validator-Blob `49ccf2c6c49f97c4c1d158d441c251c285f42c0b`, Test-Blob `1fa0467aa3e58fef1c819c96ea22efc2109f97ab`. Ein im Unity-Log gemeldeter Testlauf-Exitcode ungleich null hat Vorrang vor einer Erfolgsmeldung. Der lokale Director empfahl Fehlerdiagnose und TDD; externe Beratung wurde nicht verifiziert.
 - Vier Regressionsteilfälle waren vor dem Fix rot. Preflight: 107 Tests, einer übersprungen. Das lizenzierte Artefakt aus Run 49454448899 (Quelle `930be91ca5a543af5551488b25eeb70238cf62b5`) bleibt auf beiden GameCI-Pfaden gültig: 280 bestanden, 123 übersprungen.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b4d92f5fa46f29ecb0fa42b977602ab179efc02079218a291d09b4060a8c4e59 -->
+
 - Hier wurde kein Unity-Editor gestartet. Nächster Nachweis: CI auf dem PR-Kopf. Das Owner-DOCX war nicht zugänglich; die Rückschreibung bleibt offen.
+
+## Unity PlayMode: eindeutige Szenentests — 15. Dezember 2026
+
+- Basis `5087a57f8b9d49965cd84655d637c40247a1ded7`, Auswertung `91da7f33aa724bbe606855f975326cc2dd46883e`, Tests `4d753e7c1e5a9d07e6659975afec119f4dc97372`. Der lokale Director empfahl Regressionstests und erneuten Abgleich der Artefakte; externe Beratung wurde nicht verifiziert.
+- Beide Regressionstests reproduzierten auf der Basis einen falschen Erfolg: Ein gleichnamiger Test aus einer fremden Klasse ersetzte einen fehlenden Test, und widersprüchliche Befunde für denselben Szenentest wurden akzeptiert. Mit dem Fix bestanden 113 Preflight-Tests; ein bestehender Skip. Der statische Unity-/Android-Vertrag blieb grün.
+- [Run 49491008453](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49491008453), XML SHA-256 `928712c5889ea0d498b24ef511d310f156533a80e60195e795a6e44533e858c6`: Der neu erzeugte Szenenbericht ist bytegleich zum veröffentlichten Bericht. Dessen drei Prüfungen mit privater Kunst bleiben übersprungen. Der historische Lauf ist kein nativer Test des neuen Commits. Nächster Nachweis: CI auf dem PR-Kopf. Das Owner-DOCX war in dieser Sandbox nicht verfügbar; die Rückschreibung bleibt offen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 
 <!-- /coderabbit-ai-generated:v1 -->

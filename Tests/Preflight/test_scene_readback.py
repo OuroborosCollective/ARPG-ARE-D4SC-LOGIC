@@ -16,7 +16,7 @@ CASES = (
 
 
 class SceneReadbackTests(unittest.TestCase):
-    def run_readback(self, results, extra_results=None):
+    def run_readback(self, results, extra_results=None, additional_xml=""):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         root = Path(temporary.name)
@@ -28,6 +28,8 @@ class SceneReadbackTests(unittest.TestCase):
                 .format(name, result)
                 for name, result in cases.items()
             )
+            if filename == "playmode-results.xml":
+                tests += additional_xml
             (artifact / filename).write_text("<test-run>{}</test-run>".format(tests), encoding="utf-8")
 
         write_results("playmode-results.xml", results)
@@ -62,6 +64,26 @@ class SceneReadbackTests(unittest.TestCase):
     def test_rejects_missing_scene_check(self):
         result, _ = self.run_readback({name: "Passed" for name in CASES[:-1]})
         self.assertNotEqual(0, result.returncode)
+
+    def test_foreign_fixture_cannot_replace_a_missing_scene_check(self):
+        result, report = self.run_readback(
+            {name: "Passed" for name in CASES[:-1]},
+            additional_xml=f'<test-case methodname="{CASES[-1]}" '
+                           'classname="Other.EntryJourneyRuntimeTests" result="Passed" />',
+        )
+        self.assertNotEqual(0, result.returncode)
+        self.assertNotIn(CASES[-1], {case["test"] for case in report["cases"]})
+
+    def test_rejects_multiple_verdicts_for_the_same_scene_check(self):
+        result, report = self.run_readback(
+            {name: "Passed" for name in CASES},
+            additional_xml=f'<test-case methodname="{CASES[0]}" '
+                           'classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" result="Skipped" />',
+        )
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn(f"duplicate: {CASES[0]}", result.stderr)
+        self.assertEqual(["Passed", "Skipped"],
+                         [case["result"] for case in report["cases"] if case["test"] == CASES[0]])
 
     def test_does_not_fill_a_missing_scene_from_another_xml(self):
         result, report = self.run_readback(
