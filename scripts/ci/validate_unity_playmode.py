@@ -123,9 +123,12 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
         case_id = case.get("id")
         result = case.get("result")
         runstate = case.get("runstate")
-        if result == "Passed" and runstate in NON_EXECUTABLE_RUNSTATES:
+        if result == "Passed":
             name = case.get("fullname") or case.get("name") or case_id or ""
-            raise ValueError(f"NUnit test-case {name!r} reported Passed with runstate {runstate!r}")
+            if runstate in NON_EXECUTABLE_RUNSTATES:
+                raise ValueError(f"NUnit test-case {name!r} reported Passed with runstate {runstate!r}")
+            if case.find("reason") is not None:
+                raise ValueError(f"NUnit test-case {name!r} reported Passed with a skip reason")
         case_counts[result] += 1
     if case_counts != Counter({"Passed": passed, "Skipped": skipped}):
         raise ValueError(f"NUnit test-case counts do not match the summary: expected "

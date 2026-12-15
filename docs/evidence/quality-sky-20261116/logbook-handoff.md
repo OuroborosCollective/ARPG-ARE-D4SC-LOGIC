@@ -1475,3 +1475,11 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 - Basis `53ba5c6d72a59763d6e6e6bedcb317d36467c3ee`, Validator-Blob `b0621288934f8aaecdd038d64af4e6bdb187a8db`, Test-Blob `99e38ca2b76a6622e8e40a4e8a2f24d724540efa`. Ein Nullbyte konnte eine Batchmode-Abbruchzeile verdecken. Sechs Regressionsteilfälle lieferten vor dem Fix die falsche Antwort; fünf davon wurden fälschlich akzeptiert. Nach dem Fix: 125 Preflights bestanden, ein bestehender Skip; statischer Unity-/Android-Vertrag bestanden.
 - [Lizenzierter Referenzlauf 49536499331](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49536499331), Quelle `c8d916a10598d83f79b9bd7fb55cfdb122530443`, Log-SHA-256 `523d270b20881b65e349bb8279dbeb1f75bac90ed938c0427aed0f4276107dd2`: Beide GameCI-Pfade akzeptieren den historischen Nachweis mit 282 bestandenen, 124 übersprungenen und null fehlgeschlagenen Tests.
 - Der lokale Director empfahl TDD und unabhängige Artefaktprüfung. Externe Beratung ist unbestätigt. Nächster Nachweis ist der native CI-Lauf auf dem Kandidaten. Das Owner-DOCX war in diesem Workspace nicht zugänglich; die Rückschreibung steht aus.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-15 – Reject conflicting PlayMode skip evidence
+
+- Base `229158f06ef441369a3cce94284ce4cf9bc8c736`; validator blob `a6c9e57128dfbcdbefabfd823674d3d28e46b1d0`; test blob `08546cbdc4b0dd569e71a12309ba3b98505c5b58`. Both GameCI outcomes incorrectly accepted a passing case with a skip reason before the fix. Preflight: 131 passed, one existing skip; static Unity/Android contract passed.
+- [Licensed reference run 49536499331](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49536499331), XML SHA-256 `62d2f7d46b99ba48f41168dba52cfb477a7585976df972f09f6b61f07a338f9c`: both replay paths accepted all 282 passes and 124 skips. Candidate Unity CI is tracked separately.
+- Local Director routing selected test first and evidence readback. External advice and writeback to the original owner DOCX remain unverified.

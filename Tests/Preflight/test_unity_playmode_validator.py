@@ -101,6 +101,16 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
                         with self.assertRaisesRegex(ValueError, f"ok.*Passed.*{runstate}"):
                             validate(root, outcome)
 
+    def test_rejects_a_passing_case_with_an_nunit_skip_reason(self):
+        reason = "<reason><message>Private art is unavailable.</message></reason>"
+        xml = GREEN_XML.replace('result="Passed"/>', f'result="Passed">{reason}</test-case>')
+        folder, root = self._fixture(xml)
+        with folder:
+            for outcome in ("success", "failure"):
+                with self.subTest(outcome=outcome):
+                    with self.assertRaisesRegex(ValueError, "ok.*Passed.*skip reason"):
+                        validate(root, outcome)
+
     def test_accepts_a_passing_explicit_case(self):
         xml = GREEN_XML.replace('fullname="ok"', 'fullname="ok" runstate="Explicit"')
         folder, root = self._fixture(xml)
