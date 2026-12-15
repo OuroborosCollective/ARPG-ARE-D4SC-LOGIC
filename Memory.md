@@ -98,7 +98,15 @@
 
 <!-- coderabbit-ai-generated-section:v1:849be68773a318c9fab7a83823673bc4b8fbee090568341f1b5c88aa361931e0 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b242158e5cd8d474b40d008eef0066a462915cf4839a11cdbf51f280d3992a34 -->
+
 # ARPG-ARE-D4SC-LOGIC — Memory
+
+- 2026-12-15 [Unity-CI · #312] Der Validator lehnt doppelte Suite-IDs und Kollisionen zwischen Suite- und Fall-IDs ab. Vier Gegenproben waren vorher rot; 130 Preflights bestanden, einer übersprungen. Referenzlauf 49536499331 bleibt auf beiden GameCI-Pfaden gültig.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - 2026-12-15 [Unity-CI · #312] Der Validator weist bestandene NUnit-Tests unter nicht ausführbaren Suiten zurück. Sechs Gegenproben waren zuvor rot; danach 129 Preflights bestanden, ein bestehender Skip. Der lizenzierte Referenzlauf 49536499331 bleibt auf beiden GameCI-Pfaden gültig.
 
