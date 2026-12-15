@@ -211,6 +211,16 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
             with folder, self.subTest(prefix=prefix):
                 self.assertEqual(1, validate(root, "failure")["passed"])
 
+    def test_rejects_unity_batchmode_abort_after_passing_results(self):
+        abort = "Aborting batchmode due to failure:\nThe Editor stopped unexpectedly.\n"
+        for log in (abort, GREEN_LOG + "\n" + abort):
+            folder, root = self._fixture(GREEN_XML, log)
+            with folder:
+                for outcome in ("success", "failure"):
+                    with self.subTest(log=log, outcome=outcome):
+                        with self.assertRaisesRegex(ValueError, "Unity reported a batchmode failure"):
+                            validate(root, outcome)
+
     def test_rejects_failed_test_even_when_action_succeeded(self):
         folder, root = self._fixture(RED_XML)
         self.addCleanup(folder.cleanup)
