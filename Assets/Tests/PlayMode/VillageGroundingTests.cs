@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -53,8 +54,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest]
         public IEnumerator PrivateVillageNpcRigsHavePlayableLocomotionControllers()
         {
-            if (string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("ARE_ENTRY_EVIDENCE_DIR")))
-                Assert.Ignore("Requires private actor and village overlay");
+            RequireVillageFigures(false);
             _runtime.enabled = false;
             ArrangeCryptKill();
             CollectCryptLoot();
@@ -86,8 +86,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest]
         public IEnumerator PrivateVillageActorsAllContainSkinnedBodies()
         {
-            if (string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("ARE_ENTRY_EVIDENCE_DIR")))
-                Assert.Ignore("Requires real private village and character overlay");
+            RequireVillageFigures(true);
             _runtime.enabled = false;
             ArrangeCryptKill();
             CollectCryptLoot();
@@ -110,8 +109,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest]
         public IEnumerator PrivateVillageNpcFallbackFeetTouchTheGround()
         {
-            if (string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("ARE_ENTRY_EVIDENCE_DIR")))
-                Assert.Ignore("Needs the real private village and NPC prefabs");
+            RequireVillageFigures(false); RequirePrivateArt("Npc2");
             _runtime.enabled = false;
             ArrangeCryptKill();
             CollectCryptLoot();
@@ -136,8 +134,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest]
         public IEnumerator VillageArtAndVillagersStandOnTheVisibleGround()
         {
-            if (string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("ARE_ENTRY_EVIDENCE_DIR")))
-                Assert.Ignore("Requires the reviewed private village and character overlay");
+            RequireVillageFigures(true);
             _runtime.enabled = false;
             ArrangeCryptKill();
             CollectCryptLoot();
@@ -182,7 +179,16 @@ namespace AreArpg.PlayMode.Tests
                 Debug.Log("VILLAGE_ROAD " + Path(piece) + " surface=" + surface.ToString("0.000") + " ground=" + ground.ToString("0.000"));
                 Assert.That(surface - ground, Is.InRange(0f, .08f), "The laid road must stay visible just above the ground, not buried or raised as a slab");
             }
-            Assert.Greater(roads, 0, "The old village road must be present");
+            // The rebuilt Aschengrenze keeps the old road in its art but switches it off; its own paving lies there instead.
+            Transform rebuilt = art.GetComponentsInChildren<Transform>().FirstOrDefault(piece => piece.name == "Pflaster und Ascheboden" &&
+                piece.GetComponentsInChildren<Renderer>().Any(renderer => renderer.enabled));
+            if (rebuilt != null)
+            {
+                float surface = ShownSurfaceHeight(rebuilt);
+                Debug.Log("VILLAGE_PAVING " + Path(rebuilt) + " surface=" + surface.ToString("0.000") + " ground=" + ground.ToString("0.000"));
+                Assert.That(surface - ground, Is.InRange(0f, .08f), "The rebuilt village's paving must stay visible just above the ground, not buried or raised as a slab");
+            }
+            Assert.IsTrue(roads > 0 || rebuilt != null, "The village shows a laid way: the old village road or the paving of the rebuilt village");
         }
 
         /// <summary>Composed pieces below the village art root: wrapper levels are skipped, ground-like surfaces excluded.</summary>
@@ -261,6 +267,39 @@ namespace AreArpg.PlayMode.Tests
         }
 
         /// <summary>Median height of the upward-facing faces of the visible highest-detail paving meshes.</summary>
+        /// <summary>The village and its figures are prefabs of their own: a figure test ignores itself where one of the
+        /// figures it measures is not provisioned, and fails where a provisioned one is wrong (issue #312).</summary>
+        private static void RequireVillageFigures(bool hero)
+        {
+            RequirePrivateArt("EntryVillageWorld");
+            for (int id = 0; id < 3; id++) RequirePrivateArt("EntryNpc" + id, "Npc" + id);
+            if (hero) RequirePrivateArt("EntryHero", "Hero");
+        }
+
+        /// <summary>The middle height of what a laid piece shows upward, read from its drawn triangles (imported meshes are
+        /// not CPU-readable in Play Mode, so this goes through the texture audit's reader).</summary>
+        private static float ShownSurfaceHeight(Transform laid)
+        {
+            var heights = new List<float>(); var vertices = new List<Vector3>(); var uvs = new List<Vector2>(); var triangles = new List<List<int>>();
+            foreach (var filter in laid.GetComponentsInChildren<MeshFilter>())
+            {
+                var renderer = filter.GetComponent<Renderer>();
+                if (renderer == null || !renderer.enabled || filter.sharedMesh == null || filter.name.EndsWith("_LOD01")) continue;
+                if (!TextureAudit.ReadMesh(filter.sharedMesh, vertices, uvs, triangles)) continue;
+                var toWorld = filter.transform.localToWorldMatrix;
+                foreach (List<int> indices in triangles)
+                    for (int i = 0; i + 2 < indices.Count; i += 3)
+                    {
+                        Vector3 a = toWorld.MultiplyPoint3x4(vertices[indices[i]]), b = toWorld.MultiplyPoint3x4(vertices[indices[i + 1]]), c = toWorld.MultiplyPoint3x4(vertices[indices[i + 2]]);
+                        Vector3 normal = Vector3.Cross(b - a, c - a);
+                        if (normal.sqrMagnitude > 1e-10f && normal.normalized.y > .7f) heights.Add((a.y + b.y + c.y) / 3f);
+                    }
+            }
+            Assert.IsNotEmpty(heights, laid.name + " shows no upward surface");
+            heights.Sort();
+            return heights[heights.Count / 2];
+        }
+
         private static float PavingSurfaceHeight(Transform strip)
         {
             var heights = new List<float>();

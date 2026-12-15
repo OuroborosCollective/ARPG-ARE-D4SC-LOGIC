@@ -12,8 +12,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest]
         public IEnumerator VillageHeroArrivalKeepsCoreAndShowsEightPassiveVikingGroups()
         {
-            if (string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("ARE_ENTRY_EVIDENCE_DIR")))
-                Assert.Ignore("Requires the reviewed private village overlay and real Unity camera");
+            RequirePrivateArt("EntryVillageWorld");
             _runtime.enabled = false;
             ArrangeCryptKill();
             CollectCryptLoot();
@@ -75,34 +74,38 @@ namespace AreArpg.PlayMode.Tests
             }
             // A camera position assertion alone is not image evidence. Detect a
             // rig reset between coroutine frames by comparing rendered pixels.
+            // The two pictures are written only where a folder for pictures is named; the rest of this test needs none.
             string dir = System.Environment.GetEnvironmentVariable("ARE_ENTRY_EVIDENCE_DIR");
-            var dayPixels = new Texture2D(2, 2, TextureFormat.RGB24, false);
-            var gatePixels = new Texture2D(2, 2, TextureFormat.RGB24, false);
-            try
+            if (!string.IsNullOrEmpty(dir))
             {
-                Assert.IsTrue(dayPixels.LoadImage(System.IO.File.ReadAllBytes(
-                    System.IO.Path.Combine(dir, "village-hero-pass1-day.png"))));
-                Assert.IsTrue(gatePixels.LoadImage(System.IO.File.ReadAllBytes(
-                    System.IO.Path.Combine(dir, "village-hero-pass1-gate.png"))));
-                Assert.AreEqual(dayPixels.width, gatePixels.width);
-                Assert.AreEqual(dayPixels.height, gatePixels.height);
-                var one = dayPixels.GetPixels32();
-                var two = gatePixels.GetPixels32();
-                int visiblyDifferent = 0;
-                for (int i = 0; i < one.Length; i += 128)
+                var dayPixels = new Texture2D(2, 2, TextureFormat.RGB24, false);
+                var gatePixels = new Texture2D(2, 2, TextureFormat.RGB24, false);
+                try
                 {
-                    int distance = System.Math.Abs((int)one[i].r - two[i].r) +
-                        System.Math.Abs((int)one[i].g - two[i].g) +
-                        System.Math.Abs((int)one[i].b - two[i].b);
-                    if (distance > 80) visiblyDifferent++;
+                    Assert.IsTrue(dayPixels.LoadImage(System.IO.File.ReadAllBytes(
+                        System.IO.Path.Combine(dir, "village-hero-pass1-day.png"))));
+                    Assert.IsTrue(gatePixels.LoadImage(System.IO.File.ReadAllBytes(
+                        System.IO.Path.Combine(dir, "village-hero-pass1-gate.png"))));
+                    Assert.AreEqual(dayPixels.width, gatePixels.width);
+                    Assert.AreEqual(dayPixels.height, gatePixels.height);
+                    var one = dayPixels.GetPixels32();
+                    var two = gatePixels.GetPixels32();
+                    int visiblyDifferent = 0;
+                    for (int i = 0; i < one.Length; i += 128)
+                    {
+                        int distance = System.Math.Abs((int)one[i].r - two[i].r) +
+                            System.Math.Abs((int)one[i].g - two[i].g) +
+                            System.Math.Abs((int)one[i].b - two[i].b);
+                        if (distance > 80) visiblyDifferent++;
+                    }
+                    Assert.Greater(visiblyDifferent, 100,
+                        "Dedicated gate capture must meaningfully differ from default camera image");
                 }
-                Assert.Greater(visiblyDifferent, 100,
-                    "Dedicated gate capture must meaningfully differ from default camera image");
-            }
-            finally
-            {
-                UnityEngine.Object.DestroyImmediate(dayPixels);
-                UnityEngine.Object.DestroyImmediate(gatePixels);
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(dayPixels);
+                    UnityEngine.Object.DestroyImmediate(gatePixels);
+                }
             }
             Assert.AreEqual(worldHashBefore, Game.ComputeWorldHash(),
                 "Camera and passive art cannot alter the deterministic simulation");
