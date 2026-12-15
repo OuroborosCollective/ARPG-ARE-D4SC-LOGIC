@@ -6,9 +6,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:22a4ce33daf4981ba0c64a4494586a06de1fe9276c90e57eaae82b5534743be2 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:798672565770dd569b4e0592b3ad1f430e07c0e7de01d5616903ed61400c7590 -->
+
 # ARPG-ARE-D4SC-LOGIC — Memory
 
-- 2026-12-15 [Unity-CI] Der Prüfer gleicht die NUnit-Zusammenfassung mit den einzelnen Testfällen ab. Regressionstests decken fehlende und widersprüchliche Fälle ab; der historische GitHub-Lauf 49419301272 bleibt gültig (280 bestanden, 123 übersprungen).
+- 2026-12-15 [Unity-CI] Der PlayMode-Prüfer weist Fehler auf Lauf- und Suite-Ebene auch bei grünen Einzeltests ab. Beide Regressionen waren vorher rot und sind jetzt grün; der echte CI-Lauf 49437236639 bleibt gültig (280 bestanden, 123 übersprungen).
+
+
+
+<!-- /coderabbit-ai-generated:v1 -->- 2026-12-15 [Unity-CI] Der Prüfer gleicht die NUnit-Zusammenfassung mit den einzelnen Testfällen ab. Regressionstests decken fehlende und widersprüchliche Fälle ab; der historische GitHub-Lauf 49419301272 bleibt gültig (280 bestanden, 123 übersprungen).
 
 <!-- /coderabbit-ai-generated:v1 -->
 

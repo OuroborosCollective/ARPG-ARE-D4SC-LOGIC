@@ -22,9 +22,21 @@ The document contains five rounds: selected material intake; tick-projected sky 
 - Base `e310865d2bae914934e335d03d0b9c7ed6fed194`: the validator now reconciles the individual NUnit results with the passed and skipped summary counts. Five regression scenarios reproduced false acceptance on the base implementation and passed with the fix. No workflow, test skip, private asset, or save changes.
 - Read back GitHub Actions run 49419301272 (source head `78b661abc26c501135a8f8b652b1aa4c7e4fb2f1`): 280 passed, 123 skipped, zero failed; both GameCI outcome paths accept the recorded evidence. Preflight: 96 passed, one skipped. The local Director advised treating historical replay, Core and native PlayMode as separate evidence. Fresh Unity evidence is expected from the PR; the owner DOCX is unavailable here and its writeback remains pending.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:460b4007ca6a085579643653dc9d095c30f2fda0930086d7f63e5da539981829 -->
+
+### 2026-12-15 – NUnit run and suite results in the Unity gate
+
+- Base `78f596019c1451d1fd72e9ab842cc97babd61b07`. The previous validator accepted explicit NUnit run and suite failures with passing cases on both GameCI outcome paths. Both regressions now pass and the existing case counts and log marker requirements remain in place.
+- Replayed GitHub Actions run 49437236639 (PR head `8226d0757f494c710520f9c16fe9c331d67bef96`): 280 passed, 123 skipped, zero failed. The XML hash is `4532595d1736b86f99bab43ecabc70d0a762aad209c27880c6b5ee4fa1233470`. Actual Unity emits `Skipped:Ignored` for this mixed result, which remains valid. Preflight: 98 passed and one existing skip. The local Director routed to Tests & Debugging; external advice execution was not verified.
+- Fresh PlayMode evidence is pending on the pull request. The owner DOCX is unavailable from this sandbox; writeback to the same document remains pending.
+
 ## Verified publication checkpoint
 
-<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- /coderabbit-ai-generated:v1 --><!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

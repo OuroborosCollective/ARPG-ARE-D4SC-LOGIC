@@ -5,7 +5,7 @@ from pathlib import Path
 from scripts.ci.validate_unity_playmode import validate
 
 
-GREEN_XML = '''<?xml version="1.0"?><test-run total="2" passed="1" failed="0" inconclusive="0" skipped="1"><test-case fullname="ok" result="Passed"/><test-case fullname="skip" result="Skipped"/></test-run>'''
+GREEN_XML = '''<?xml version="1.0"?><test-run result="Skipped:Ignored" total="2" passed="1" failed="0" inconclusive="0" skipped="1"><test-case fullname="ok" result="Passed"/><test-case fullname="skip" result="Skipped"/></test-run>'''
 RED_XML = '''<?xml version="1.0"?><test-run total="2" passed="1" failed="1" inconclusive="0" skipped="0"><test-case fullname="bad" result="Failed"/><test-case fullname="ok" result="Passed"/></test-run>'''
 GREEN_LOG = "Test run completed. Exiting with code 0 (Passed).\n"
 
@@ -47,6 +47,27 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
                 folder, root = self._fixture(xml)
                 with folder, self.assertRaisesRegex(ValueError, "test-case counts"):
                     validate(root, "success")
+
+    def test_rejects_failed_run_even_when_all_cases_passed(self):
+        xml = ('<test-run result="Failed:Error" total="1" passed="1" failed="0">'
+               '<test-case fullname="ok" result="Passed"/></test-run>')
+        folder, root = self._fixture(xml)
+        self.addCleanup(folder.cleanup)
+        for outcome in ("success", "failure"):
+            with self.subTest(outcome=outcome), self.assertRaisesRegex(ValueError, "test-run.*Failed"):
+                validate(root, outcome)
+
+    def test_rejects_failed_fixture_teardown_with_passing_cases(self):
+        xml = ('<test-run result="Skipped:Ignored" total="2" passed="1" skipped="1">'
+               '<test-suite fullname="Fixture" result="Failed" site="TearDown">'
+               '<failure><message>OneTimeTearDown failed</message></failure>'
+               '<test-case fullname="Fixture.ok" result="Passed"/></test-suite>'
+               '<test-case fullname="skip" result="Skipped"/></test-run>')
+        folder, root = self._fixture(xml)
+        self.addCleanup(folder.cleanup)
+        for outcome in ("success", "failure"):
+            with self.subTest(outcome=outcome), self.assertRaisesRegex(ValueError, "test-suite.*Failed"):
+                validate(root, outcome)
 
     def test_rejects_successful_exit_marker_embedded_in_other_log_text(self):
         folder, root = self._fixture(GREEN_XML, "Unexpected output: " + GREEN_LOG)
