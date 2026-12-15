@@ -1621,8 +1621,20 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 
 ### 2026-12-15 – NUnit-Ausführungsstatus aus PR #387 integrieren
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a7eda651b9f2fd3539584fd8b7b375a1ebe1922a92de62255b08b9e97956055e -->
+
 - Basis `ed094926de2172b3a52d323ffdf75b5406f331fa`; Validator-Blob `ffa4fc80a9adac612af6bf28972e37dcbc44eed0`, Test-Blob `f035cba3c7cf688fc09892570f276f9a6525c079`. Sechs Kombinationen aus `Ignored`, `NotRunnable` und `Skipped` auf beiden GameCI-Pfaden vor dem Fix reproduziert. Danach 140 Preflight-Tests bestanden, ein bestehender Skip; statischer Unity/Android-Vertrag grün.
 - [Lizenzierter Referenzlauf 49604530850](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49604530850), Head `0e21a7753d2428dad05a7b41ef6d8d2c70ea5741`, XML SHA-256 `bd8fd80985e0da189b6f68644f8cc193a2dfc48b2197a7246d5cf2aee14c3eba`: beide Validatorpfade akzeptieren 286 bestandene und 125 übersprungene Tests. Der native Lauf für den Integrationsstand ist separat in der PR-CI zu prüfen.
 - Der lokale Director wählte Tests & Debugging und empfahl testgestützte Reparatur mit unabhängiger Artefaktprüfung. Externe Beratung und Rückschreibung in das Original-DOCX waren in dieser Umgebung nicht verfügbar.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-15 – Bärenrettung und Questfortschritt im PlayMode-Bericht
+
+- Basis `aa81bd70a8cfd9257a5ec18df931befa43843a32`, Szenenbericht-Blob `2a0b7a5ba6e58392accf297ed2eda89990db8273`, Preflight-Test-Blob `c8f0824dcca310975f994c517ddacb6bb2defe8c`. Vier Regressionsteilfälle zeigten vorab, dass der Szenenbericht den Rettungstest überging. Danach: 148 Preflights bestanden, ein bestehender Skip.
+- [Lizenzierter Referenzlauf 49623041031](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49623041031), Head `15d5d31850b5cbc3599021405847f6bff7864a90`, XML-SHA-256 `85543849691e1970c23ae9d5e4b38e7a584d2da6956f050a9c75f65b3e9a1a2b`: Der Bericht führt die Bärenrettung als bestanden. Private Kunstprüfungen bleiben im Referenzlauf ungeprüft; der Rettungstest prüft private Bärenanimationen nur bei verfügbaren Assets oder explizitem Art-Gate. Der native Kandidatenlauf folgt in der PR-CI.
+- Der lokale Director empfahl testgestützte Reparatur und Prüfung des ursprünglichen Artefakts. Externe Beratung wurde nicht verifiziert. Das Original-DOCX war nicht verfügbar; die Rückschreibung steht aus.
 
 <!-- /coderabbit-ai-generated:v1 -->
