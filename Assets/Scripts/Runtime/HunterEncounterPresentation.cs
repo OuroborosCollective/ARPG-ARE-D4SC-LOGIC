@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using AreArpg.Core;
 using UnityEngine;
 using Input = AreArpg.UnityClient.PlayerDevice;
@@ -7,7 +8,10 @@ namespace AreArpg.UnityClient
     public sealed partial class ArenaRuntime
     {
         private Transform _roadBear, _roadHunter, _roadTraveler, _roadWarning, _roadArrow, _hunterPurse;
-        private Animator _roadBearAnimator;
+        private Animator _roadBearAnimator, _roadHunterAnimator;
+        private AnimatorOverrideController _roadHunterBowController;
+        /// <summary>The arrow cooldown the rules showed last frame: it jumps up with every arrow the hunter looses.</summary>
+        private int _roadHunterArrowCooldown;
         private int _pendingHunterAction = -1;
         private int _roadVisualAct = -1;
         private string _roadAnimation = "";
@@ -73,7 +77,48 @@ namespace AreArpg.UnityClient
             foreach (var t in new[] { _roadBear, _roadHunter, _roadTraveler, _roadWarning, _roadArrow, _hunterPurse })
                 if (t != null) Destroy(t.gameObject);
             _roadBear = _roadHunter = _roadTraveler = _roadWarning = _roadArrow = _hunterPurse = null;
-            _roadBearAnimator = null; _roadAnimation = "";
+            _roadBearAnimator = _roadHunterAnimator = null; _roadAnimation = "";
+            if (_roadHunterBowController != null) Destroy(_roadHunterBowController);
+            _roadHunterBowController = null;
+        }
+
+        /// <summary>
+        /// The fighting stance of a bowman: the melee controller with its strike replaced by the bow shot. The hunter uses it
+        /// on the road while the bear is at him and later as a companion. Each figure owns its own instance, because each
+        /// destroys it when its visuals are cleared; a shared one left the road hunter without any controller.
+        /// </summary>
+        private static AnimatorOverrideController NewBowFightController()
+        {
+            var melee = Resources.Load<RuntimeAnimatorController>("ARE/Visuals/EntryMelee");
+            if (melee == null) return null;
+            var bowFight = new AnimatorOverrideController(melee);
+            var clips = new List<KeyValuePair<AnimationClip, AnimationClip>>(); bowFight.GetOverrides(clips);
+            var shot = Resources.Load<AnimationClip>("ARE/Visuals/WeaponBowShot");
+            if (shot != null)
+            {
+                for (int i = 0; i < clips.Count; i++)
+                    if (clips[i].Key.name.Contains("Strike")) clips[i] = new KeyValuePair<AnimationClip, AnimationClip>(clips[i].Key, shot);
+                bowFight.ApplyOverrides(clips);
+            }
+            return bowFight;
+        }
+
+        /// <summary>
+        /// The hunted hunter is a bowman in a fight, not a bystander (issue #304): he gets the bow fight controller and the bow
+        /// the rules give him. Without the private figure (a capsule) or its humanoid rig nothing is bound.
+        /// </summary>
+        private void ArmRoadHunter()
+        {
+            _roadHunterAnimator = _roadHunter.GetComponentInChildren<Animator>();
+            if (_roadHunterAnimator == null || !_roadHunterAnimator.isHuman) { _roadHunterAnimator = null; return; }
+            _roadHunterAnimator.applyRootMotion = false;
+            _roadHunterAnimator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            if (_roadHunterBowController == null) _roadHunterBowController = NewBowFightController();
+            if (_roadHunterBowController != null) _roadHunterAnimator.runtimeAnimatorController = _roadHunterBowController;
+            WeaponDefinition bow = _game.CompanionWeaponDefinition;
+            Transform hand = _roadHunterAnimator.GetBoneTransform(HumanBodyBones.LeftHand);
+            if (bow.Family == WeaponFamily.Bow && hand != null)
+                HumanoidBowGrip.Bind(_roadHunterAnimator, EquipmentVisual(bow.VisualKey, hand, "RoadHunterBow"));
         }
 
         private void UpdateRoadPresentation()
@@ -93,6 +138,8 @@ namespace AreArpg.UnityClient
                     _roadHunter = Shape(PrimitiveType.Capsule, "ARE_Road_Hunter", new Vector3(2, 1, 9), new Vector3(.8f, 1, .8f), new Color(.27f, .45f, .25f));
                     PassiveArtVisuals.TryBindGrounded(_roadHunter, "RoadHunter", 0);
                     RegisterFace(_roadHunter);
+                    ArmRoadHunter();
+                    _roadHunterArrowCooldown = h.ArrowCooldown;
                     _roadWarning = Shape(PrimitiveType.Cylinder, "ARE_Bear_Swipe_Warning", Vector3.zero, new Vector3(4.8f, .012f, 4.8f), new Color(.9f, .12f, .06f));
                     _roadArrow = Shape(PrimitiveType.Cube, "ARE_Hunter_Arrow", Vector3.zero, new Vector3(.04f, .04f, 1), new Color(.8f, .68f, .4f));
                 }
@@ -120,7 +167,19 @@ namespace AreArpg.UnityClient
                     _hunterPurse.gameObject.SetActive(hasPurse);
                 _roadHunter.position = new Vector3(2, h.HunterHealth > 0 ? 1 : .3f, 9);
                 _roadHunter.gameObject.SetActive(!_game.Progression.Companion.HasJoined);
-                _roadHunter.rotation = h.HunterHealth > 0 ? Quaternion.identity : Quaternion.Euler(90, 0, 0);
+                // Alive he turns to what threatens him: the bear while it lives, the road he watches otherwise.
+                Vector3 threat = _roadBear.position - _roadHunter.position; threat.y = 0f;
+                _roadHunter.rotation = h.HunterHealth <= 0 ? Quaternion.Euler(90, 0, 0) :
+                    h.Started && !bear.IsDead && threat.sqrMagnitude > .01f ? Quaternion.LookRotation(threat) : Quaternion.identity;
+                if (_roadHunterAnimator != null)
+                {
+                    _roadHunterAnimator.enabled = h.HunterHealth > 0;
+                    // Every arrow of the rules is a shot the player sees. The cooldown jumps up when one is loosed, so no
+                    // shot is missed when a frame spans several ticks (the flash lasts three).
+                    if (h.HunterHealth > 0 && h.ArrowCooldown > _roadHunterArrowCooldown)
+                    { _roadHunterAnimator.SetFloat("MoveMagnitude", 0f); _roadHunterAnimator.SetTrigger("Melee"); }
+                }
+                _roadHunterArrowCooldown = h.ArrowCooldown;
                 _roadWarning.gameObject.SetActive(bear.BossWindupTicks > 0);
                 _roadWarning.position = new Vector3(h.StrikeX / 1000f, .04f, h.StrikeZ / 1000f);
                 _roadArrow.gameObject.SetActive(h.ArrowFlash > 0);
