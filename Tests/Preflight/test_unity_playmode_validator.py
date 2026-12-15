@@ -174,6 +174,16 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "completion marker"):
             validate(root, "failure")
 
+    def test_rejects_nonzero_unity_exit_even_with_green_results(self):
+        failed_exit = "Test run completed. Exiting with code 2 (Failed). Run completed.\n"
+        for log in (GREEN_LOG + failed_exit, failed_exit + GREEN_LOG):
+            folder, root = self._fixture(GREEN_XML, log)
+            with folder:
+                for outcome in ("success", "failure"):
+                    with self.subTest(log=log, outcome=outcome):
+                        with self.assertRaisesRegex(ValueError, "Unity reported a nonzero test-run exit"):
+                            validate(root, outcome)
+
     def test_accepts_completion_marker_emitted_by_gameci(self):
         folder, root = self._fixture(GREEN_XML, "Test run completed. Exiting with code 0 (Ok). Run completed.\n")
         self.addCleanup(folder.cleanup)
