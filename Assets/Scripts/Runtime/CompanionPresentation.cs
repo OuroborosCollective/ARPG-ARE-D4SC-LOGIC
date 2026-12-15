@@ -98,14 +98,8 @@ namespace AreArpg.UnityClient
                     var controller=Resources.Load<RuntimeAnimatorController>("ARE/Visuals/EntryMelee");
                     if(weapon.Family==WeaponFamily.Bow&&controller!=null)
                     {
-                        if(_companionBowController==null)
-                        {
-                            _companionBowController=new AnimatorOverrideController(controller);
-                            var clips=new List<KeyValuePair<AnimationClip,AnimationClip>>();_companionBowController.GetOverrides(clips);
-                            var shot=Resources.Load<AnimationClip>("ARE/Visuals/WeaponBowShot");
-                            if(shot!=null){for(int i=0;i<clips.Count;i++)if(clips[i].Key.name.Contains("Strike"))clips[i]=new KeyValuePair<AnimationClip,AnimationClip>(clips[i].Key,shot);_companionBowController.ApplyOverrides(clips);}
-                        }
-                        controller=_companionBowController;
+                        if(_companionBowController==null)_companionBowController=NewBowFightController();
+                        if(_companionBowController!=null)controller=_companionBowController;
                     }
                     _companionAnimator.runtimeAnimatorController=controller;
                     HumanoidBowGrip.Bind(_companionAnimator,weapon.Family==WeaponFamily.Bow?_companionWeaponVisual:null);
