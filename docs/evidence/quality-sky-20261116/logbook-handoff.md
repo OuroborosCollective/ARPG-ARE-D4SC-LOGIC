@@ -54,7 +54,20 @@
 
 <!-- coderabbit-ai-generated-section:v1:a3f52cbfec56bc228275295f18025501ff4afbd4e760d7ac10fe1a8e6a8e6cf3 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6d1cf953aa1761e3039411c4d0321de49f35dd3125800eda70e7ea9e6cb1287a -->
+
 # Ashen Crypt evidence logbook handoff
+
+### 2026-12-15 – Reject repeated NUnit full names when IDs are absent
+
+- Base `adeda4ff7e69cb88434cb155249096ad9615a8b7`; validator blob `612f1cb86a1dbfc6abde0e1898ee186331b2228c`; test blob `a4befd96bde9d17e1b3fde69f4eade03e826c301`. Both GameCI outcomes incorrectly accepted repeated full names without usable IDs in four counterexamples. The validator now rejects these; distinct IDs still distinguish test cases with the same full name.
+- Static preflight: 143 passed, one existing skip; static Unity/Android contract passed. [Licensed reference run 49611234666](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49611234666), NUnit XML SHA-256 `a2672cb7281f83daea9fc2c0db82f0511b5e4d2f9232a116920cb22be3449501`: 286 passed and 125 skipped on both GameCI paths. Fresh engine evidence is tracked in the PR.
+- The local Director selected Tests & Debugging and evidence readback. External advice was unavailable; the original owner DOCX was unavailable for writeback.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-15 – Brennerhof verdict in PlayMode scene readback
 
