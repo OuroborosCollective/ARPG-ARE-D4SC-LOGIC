@@ -24,12 +24,19 @@ data = path.read_bytes()
 root = ET.fromstring(data)
 source = dict(xml=str(path), sha256=hashlib.sha256(data).hexdigest())
 cases = []
+conflicting = set()
 for test in root.iter("test-case"):
-    if test.get("methodname") in areas and test.get("classname") == fixture:
-        result = test.get("result")
-        message_path = "reason/message" if result == "Skipped" else "failure/message"
-        cases.append(dict(scene=areas[test.get("methodname")], test=test.get("methodname"), result=result,
-                          message=test.findtext(message_path), **source))
+    method = test.get("methodname")
+    if method not in areas or test.get("classname") != fixture:
+        continue
+    fullname = test.get("fullname")
+    if fullname is not None and fullname != f"{fixture}.{method}":
+        conflicting.add(method)
+        continue
+    result = test.get("result")
+    message_path = "reason/message" if result == "Skipped" else "failure/message"
+    cases.append(dict(scene=areas[method], test=method, result=result,
+                      message=test.findtext(message_path), **source))
 report = dict(name="ashen.scene.reviewed", sourceSha=os.environ["SOURCE_SHA"],
               run=os.environ["GITHUB_RUN_ID"], attempt=os.environ["GITHUB_RUN_ATTEMPT"], cases=cases, **source)
 Path("scene-readback.json").write_text(json.dumps(report, indent=2))
@@ -38,7 +45,8 @@ missing = sorted(set(areas) - counts.keys())
 duplicates = sorted(name for name, count in counts.items() if count > 1)
 failed = sorted({c["test"] for c in cases if c["result"] not in {"Passed", "Skipped"}})
 problems = [f"{label}: {', '.join(names)}" for label, names in
-            (("missing", missing), ("duplicate", duplicates), ("failed", failed)) if names]
+            (("conflicting identity", sorted(conflicting)), ("missing", missing),
+             ("duplicate", duplicates), ("failed", failed)) if names]
 if problems:
     raise SystemExit("Scene verification incomplete or failed (" + "; ".join(problems) +
                      "). Inspect scene-readback.json")
