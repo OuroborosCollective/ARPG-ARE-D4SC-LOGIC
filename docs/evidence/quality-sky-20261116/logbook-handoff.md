@@ -16,7 +16,19 @@ The document contains five rounds: selected material intake; tick-projected sky 
 
 <!-- coderabbit-ai-generated-section:v1:399dbbe66981c3d4b8b99da64cf7e4d0919f43b91cff075d0c4767c2683aae7b -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:37f3ca9db1d3f5d92f743ac2792b974d011d20905ae0ba9732ba812c89479af0 -->
+
+### 2026-12-15 – NUnit suite summary reconciliation
+
+- Base `cac413ceb9ac26ff61e63c4d9ff5a687099393b7`. Validator blob `bcbb738806b17eebb9ce8cbcfd971cd3757a6b7a`, test blob `79fa12530c488784d9329aef25163fa0f74b21f9`. Suite totals, passes and skips now match direct and nested case results when the XML supplies those counters. Omitted counters remain supported. Six new regression scenarios reproduced false acceptance on the base and now pass. Static preflight: 105 passed, one existing skip.
+- Both GameCI outcome paths accepted the historical licensed artifact from [run 49454448899](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49454448899): 280 passed, 123 skipped, zero failures. XML SHA-256: `b920948fafcce5646471b870f3b643345bb7e6e8669cb4ce189f65f0b4598fa3`. Check the PR for fresh native evidence.
+- The local Director routed to TDD and evidence readback. The external advisor call could not run because its MCP package was unavailable. The owner DOCX was not accessible from this sandbox; writeback to the same document remains pending.
+
 ### 2026-12-15 – NUnit result tree validation
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - Base `fd04f3b5b7c8c5eff20aeaf36b90aa43fbd150e1`; validator blob `216262622876912627f232e78106588b0f0fc8ba`. Six regression subcases reproduced acceptance of misplaced results before the fix and passed afterward. Preflight ran 104 tests with one existing skip; the static Unity/Android contract passed.
 - Both GameCI paths accepted the historical licensed artifact from run 49454448899, head `930be91ca5a543af5551488b25eeb70238cf62b5`: 280 passed, 123 skipped, zero failed. XML SHA-256: `b920948fafcce5646471b870f3b643345bb7e6e8669cb4ce189f65f0b4598fa3`. This was an artifact replay. Check the PR for fresh hosted results.
