@@ -142,6 +142,21 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
                 with self.subTest(outcome=outcome), self.assertRaisesRegex(ValueError, "duplicate NUnit test-case ID"):
                     validate(root, outcome)
 
+    def test_rejects_a_suite_id_reused_by_another_result(self):
+        for duplicate in (
+            '<test-suite id="1-42" result="Passed"><test-case id="1-43" result="Passed"/></test-suite>',
+            '<test-case id="1-42" result="Passed"/>',
+        ):
+            xml = ('<test-run result="Passed" total="2" passed="2">'
+                   '<test-suite id="1-42" result="Passed"><test-case id="1-44" result="Passed"/></test-suite>'
+                   f'{duplicate}</test-run>')
+            folder, root = self._fixture(xml)
+            with folder:
+                for outcome in ("success", "failure"):
+                    with self.subTest(duplicate=duplicate, outcome=outcome):
+                        with self.assertRaisesRegex(ValueError, "duplicate NUnit.*ID.*1-42"):
+                            validate(root, outcome)
+
     def test_cli_preserves_rejected_attempt_diagnostic_for_artifact_upload(self):
         for outcome in ("success", "failure"):
             with self.subTest(outcome=outcome), tempfile.TemporaryDirectory() as folder:
