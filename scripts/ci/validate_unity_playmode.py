@@ -27,6 +27,8 @@ SUCCESS_LOG_LINES = {
     "Test run completed. Exiting with code 0 (Passed).",
     "Test run completed. Exiting with code 0 (Ok). Run completed.",
 }
+NON_EXECUTABLE_RUNSTATES = {"Ignored", "NotRunnable", "Skipped"}
+NUNIT_SKIP_LABELS = {"Ignored", "Explicit"}
 UNITY_BATCHMODE_ABORT = "Aborting batchmode due to failure"
 UNITY_EXIT_LINE = re.compile(r"^Test run completed\. Exiting with code (-?[0-9]+)\b")
 
@@ -60,6 +62,11 @@ def _validate_suite_counts(test_run: ET.Element) -> None:
                 skipped += child.get("result") == "Skipped"
         counts_by_suite[suite] = passed, skipped
 
+        runstate = suite.get("runstate")
+        if passed and runstate in NON_EXECUTABLE_RUNSTATES:
+            name = suite.get("fullname") or suite.get("name") or ""
+            raise ValueError(f"NUnit test-suite {name!r} has passed tests with runstate {runstate!r}")
+
         # Legacy results may omit suite counters. Verify each counter that exists.
         for counter, expected in (("total", passed + skipped), ("passed", passed), ("skipped", skipped)):
             value = suite.get(counter)
@@ -82,7 +89,16 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
         raise ValueError(f"{result_path} is not a NUnit test-run document")
 
     # Result nodes belong directly under the run or a suite, never in metadata.
+    result_ids: dict[str, str] = {}
     for parent in test_run.iter():
+        if parent.tag in {"test-suite", "test-case"}:
+            result_id = parent.get("id")
+            if result_id:
+                previous_tag = result_ids.get(result_id)
+                if previous_tag is not None:
+                    result_kind = parent.tag if parent.tag == previous_tag else "suite/case"
+                    raise ValueError(f"duplicate NUnit {result_kind} ID {result_id!r}")
+                result_ids[result_id] = parent.tag
         for child in parent:
             if child.tag == "test-run" or (
                 child.tag in {"test-suite", "test-case"}
@@ -104,14 +120,19 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
     if passed + skipped != total:
         raise ValueError(f"NUnit counts do not reconcile: total={total} passed={passed} skipped={skipped}")
     case_counts = Counter()
-    case_ids: set[str] = set()
     for case in test_run.iter("test-case"):
         case_id = case.get("id")
-        if case_id:
-            if case_id in case_ids:
-                raise ValueError(f"duplicate NUnit test-case ID {case_id!r}")
-            case_ids.add(case_id)
-        case_counts[case.get("result")] += 1
+        result = case.get("result")
+        runstate = case.get("runstate")
+        if result == "Passed":
+            name = case.get("fullname") or case.get("name") or case_id or ""
+            if runstate in NON_EXECUTABLE_RUNSTATES:
+                raise ValueError(f"NUnit test-case {name!r} reported Passed with runstate {runstate!r}")
+            label = case.get("label")
+            # A reason can also come from Assert.Pass; only known skip labels contradict Passed.
+            if label in NUNIT_SKIP_LABELS:
+                raise ValueError(f"NUnit test-case {name!r} reported Passed with skip label {label!r}")
+        case_counts[result] += 1
     if case_counts != Counter({"Passed": passed, "Skipped": skipped}):
         raise ValueError(f"NUnit test-case counts do not match the summary: expected "
                          f"Passed={passed} Skipped={skipped}, found {dict(case_counts)!r}")
@@ -125,8 +146,13 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
             continue
         name = element.get("fullname") or element.get("name") or ""
         result = element.get("result", "")
-        if result.split(":", 1)[0] not in {"Passed", "Skipped"}:
+        status, _, result_label = result.partition(":")
+        if status not in {"Passed", "Skipped"}:
             raise ValueError(f"NUnit {element.tag} {name!r} reported invalid result {result!r}")
+        if status == "Passed":
+            for label in (result_label, element.get("label")):
+                if label in NUNIT_SKIP_LABELS:
+                    raise ValueError(f"NUnit {element.tag} {name!r} reported Passed with skip label {label!r}")
         if element.tag == "test-suite":
             for counter in ("failed", "inconclusive"):
                 count = int(element.get(counter, "0"))
