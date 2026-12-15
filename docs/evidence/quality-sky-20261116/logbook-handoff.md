@@ -30,7 +30,19 @@
 
 <!-- coderabbit-ai-generated-section:v1:37dd23d6829f31c98c833d5df370c76c6c3fd48dbfa31377966c52b5762492c6 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:05442a5843bfd38cb14e36f81a92b193bbf80184a1ba8243dd747d98d2c52e7c -->
+
 # Ashen Crypt evidence logbook handoff
+
+### 2026-12-15 – Reject passed results under non-executable NUnit suites
+
+- Base `3f8bec62592e454ecf485e9184f78b78ab1fb286`; validator blob `fb4b6c7ac678f6e8226fe6627a8d788280dba9c7`; test blob `0104befb08eda89767436ab34c7e62c6adeb8707`. Six cases passed incorrectly before the repair. Both GameCI paths now reject passing descendants of suites marked Ignored, NotRunnable or Skipped. An ignored suite with only skipped tests is still valid. Preflight: 129 passed, one existing skip.
+- [Licensed reference run 49536499331](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49536499331), source `c8d916a10598d83f79b9bd7fb55cfdb122530443`, XML SHA-256 `62d2f7d46b99ba48f41168dba52cfb477a7585976df972f09f6b61f07a338f9c`: 282 passed and 124 skipped on both replay paths. The candidate's native run is tracked in PR CI.
+- Local Director routing selected Tests & Debugging and evidence readback. External advice and access to the original owner DOCX were unavailable; updating that document remains pending.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-15 – Preserve failure reports when the NUnit source is unavailable
 

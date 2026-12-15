@@ -27,6 +27,7 @@ SUCCESS_LOG_LINES = {
     "Test run completed. Exiting with code 0 (Passed).",
     "Test run completed. Exiting with code 0 (Ok). Run completed.",
 }
+NON_EXECUTABLE_RUNSTATES = {"Ignored", "NotRunnable", "Skipped"}
 UNITY_BATCHMODE_ABORT = "Aborting batchmode due to failure"
 UNITY_EXIT_LINE = re.compile(r"^Test run completed\. Exiting with code (-?[0-9]+)\b")
 
@@ -59,6 +60,11 @@ def _validate_suite_counts(test_run: ET.Element) -> None:
                 passed += child.get("result") == "Passed"
                 skipped += child.get("result") == "Skipped"
         counts_by_suite[suite] = passed, skipped
+
+        runstate = suite.get("runstate")
+        if passed and runstate in NON_EXECUTABLE_RUNSTATES:
+            name = suite.get("fullname") or suite.get("name") or ""
+            raise ValueError(f"NUnit test-suite {name!r} has passed tests with runstate {runstate!r}")
 
         # Legacy results may omit suite counters. Verify each counter that exists.
         for counter, expected in (("total", passed + skipped), ("passed", passed), ("skipped", skipped)):
@@ -113,7 +119,7 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
             case_ids.add(case_id)
         result = case.get("result")
         runstate = case.get("runstate")
-        if result == "Passed" and runstate in {"Ignored", "NotRunnable", "Skipped"}:
+        if result == "Passed" and runstate in NON_EXECUTABLE_RUNSTATES:
             name = case.get("fullname") or case.get("name") or case_id or ""
             raise ValueError(f"NUnit test-case {name!r} reported Passed with runstate {runstate!r}")
         case_counts[result] += 1
