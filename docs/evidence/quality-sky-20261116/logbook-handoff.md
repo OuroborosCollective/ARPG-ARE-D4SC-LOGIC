@@ -66,7 +66,19 @@
 
 <!-- coderabbit-ai-generated-section:v1:61999f9363672c42ca573f9958f113334e4e2ac5728560bb282e0a3a83bf3c8c -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:547bb35bd03277f49e84d717ef74d99d59b6c836020517ea7b9a150db0883c7b -->
+
 # Ashen Crypt evidence logbook handoff
+
+### 2026-12-15 – Jägersichtbarkeit im PlayMode-Szenenbericht
+
+- Basis `02cedf44429e33ed24597ae89f59f4baf3bb1bcb`; Bericht-Blob `7c0f663a31d52357b88fbc99da70557c8f5e85d2`, Test-Blob `4a2b2257fa6d80e70e90af46246c135dab0f7a01`. Der Bericht wertet den bestehenden Test `HuntedHunterStandsVisiblyOnTheAschestrasse` aus (#304, #312). Vier Gegenproben waren vor der Änderung rot; danach bestanden 146 Preflight-Tests bei einem bestehenden Skip. Der statische Unity-/Android-Vertrag ist grün.
+- [Lizenzierter Referenzlauf 49623041031](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49623041031), Quelle `15d5d31850b5cbc3599021405847f6bff7864a90`, XML-SHA-256 `85543849691e1970c23ae9d5e4b38e7a584d2da6956f050a9c75f65b3e9a1a2b`: 286 bestanden, 125 übersprungen; der Jägertest bleibt wegen fehlendem `RoadHunter` ungeprüft.
+- Der lokale Director verwies auf Tests & Debugging, Animation & Rigging und die Prüfung des Artefakts. Externe Beratung und das Original-DOCX waren nicht verfügbar. Der Test mit privater Kunst und die Geräteprüfung stehen aus.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-15 – Animationstests im PlayMode-Szenenbericht
 
