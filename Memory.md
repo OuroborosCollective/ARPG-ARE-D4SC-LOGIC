@@ -48,7 +48,15 @@
 
 <!-- coderabbit-ai-generated-section:v1:7fe68a4bead7142dc3721d76ba0bb98589ad97e906e2b05243d3486403c608ff -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:18a49d617a1303c3aa3677f86c02ac6552c52029e5ac32d91b10b58e0f43b7b0 -->
+
+- 2026-12-15 [Unity-CI] Unity-Batchmode-Abbrüche sperren beide GameCI-Pfade, auch wenn der Grund direkt auf der Abbruchzeile steht. Acht Gegenproben waren zuvor rot; der lizenzierte Referenzlauf 49470914324 bleibt gültig (280 bestanden, 123 übersprungen).
+
 - 2026-12-15 [Unity-CI] Der PlayMode-Prüfer weist leere oder rein aus Leerraum bestehende Unity-Logs auch bei GameCI-Erfolg ab; eine UTF-8-Signatur zählt dabei nicht als Inhalt. Die zuvor fälschlich freigegebenen Fälle sind abgedeckt; der lizenzierte Referenzlauf 49465960109 bleibt gültig (280 bestanden, 123 übersprungen).
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

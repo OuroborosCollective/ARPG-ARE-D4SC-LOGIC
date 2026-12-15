@@ -28,7 +28,19 @@ The document contains five rounds: selected material intake; tick-projected sky 
 
 <!-- coderabbit-ai-generated-section:v1:3bd6d27a4dcaa02b4214761b0bb3178696caccb17da1a2c21e0f0c29e54d19a8 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d47b7179d1e38528cf67baeabda1977592d964ddc9d7ec6e60f7f714e617fdf5 -->
+
+### 2026-12-15 – Recognize batchmode abort reasons on the same line
+
+- Base `d99ea5ab89be73f8d08b977ce034113ce03f3b9e`; validator blob `e93d94a14f574360c687dd185a0ecedaff556776`; test blob `330769211d51e54e0c2301f6344dc10b66450787`. The check covers the [PR #360](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/pull/360) review finding. All eight cases failed on the base and passed after the fix: reasons on the same or next line, with or without a successful exit line, for both GameCI outcomes. Preflight: 109 passed, one existing skip.
+- Replayed [licensed run 49470914324](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49470914324) on both GameCI paths: 280 passed, 123 skipped, zero failed. XML SHA-256: `5ac9becd2a8789633488cbadfcf3dc8d5952a8c034efc0f76930ecb9094854cb`. This was an artifact replay.
+- The local Director routed to Tests & Debugging and evidence readback. External advice was not verified. Updating the existing owner DOCX remains pending because the sandbox cannot access it.
+
 ### 2026-12-15 – Require content in PlayMode logs
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 
