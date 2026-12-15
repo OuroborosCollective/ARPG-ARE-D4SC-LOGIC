@@ -130,7 +130,15 @@
 
 <!-- coderabbit-ai-generated-section:v1:793b2fdf4a178f256264b62b99ad8d378ad643fafcbe22d080942b11c22b05fb -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:54e4df3a555a42033e1033992aca8b0aaa0bf4c5f9b02536c134c9260c7264b3 -->
+
 # ARPG-ARE-D4SC-LOGIC — Memory
+
+- 2026-12-15 [#312 · Unity-CI] Der Szenenbericht lehnt ausdrückliche NUnit-Fehler auch bei grünen Einzeltests ab. Beide Gegenproben waren vorher grün; nach dem Fix bestanden 154 Preflights, einer blieb übersprungen. Der lizenzierte Referenzbericht ist bytegleich.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 

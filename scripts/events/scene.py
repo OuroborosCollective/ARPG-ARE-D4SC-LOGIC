@@ -110,6 +110,9 @@ problems = [f"{label}: {', '.join(names)}" for label, names in
 skipped = [c["test"] for c in cases if c["result"] == "Skipped"]
 if problems:
     reject(problems)
+# Preserve case diagnostics above, but never verify an artifact with an explicit failure.
+if next(root.iter("failure"), None) is not None:
+    reject(["NUnit result contains an explicit failure record"])
 report["status"] = "unverified" if skipped else "verified"
 report_path.write_text(json.dumps(report, indent=2))
 if skipped:

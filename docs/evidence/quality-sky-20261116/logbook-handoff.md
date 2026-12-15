@@ -82,7 +82,20 @@
 
 <!-- coderabbit-ai-generated-section:v1:5f98e560c702661b9c720bea0174c74462804855ca90590cad9ae59b14f60998 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3fa22ff1a5cde67d6b3a2e7240c8386de87d7c1f60053d6901221f62fb8741db -->
+
 # Ashen Crypt evidence logbook handoff
+
+### 2026-12-15 – Ausdrückliche NUnit-Fehler im Szenenbericht
+
+- Basis `2f277f90fb6ff24c0364714f8aaad4b171ff62fb`; Bericht-SHA-256 `ed0ae987ab6d0b0f8a47a50e6a652009344f367239c1c9b583490380241a34e5`; Test-SHA-256 `23984c1a24d088678d8e42dbac4c9c7ca9fae5f35943f46c84a85f0614b697bd`. Zwei Gegenproben (Fehler am Lauf und in einer Suite mit grünem Status) lieferten vor der Korrektur Exit 0 und danach Exit 1. Preflight: 154 bestanden, ein bestehender Skip; statischer Unity-/Android-Vertrag bestanden.
+- [Lizenzierter Referenzlauf 49623041031](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49623041031), Quelle `15d5d31850b5cbc3599021405847f6bff7864a90`, XML-SHA-256 `85543849691e1970c23ae9d5e4b38e7a584d2da6956f050a9c75f65b3e9a1a2b`: Der Bericht blieb bytegleich (zwei bestanden, acht ungeprüft).
+- Der lokale Director verwies auf Tests & Debugging sowie Tools & MCP. Externe Beratung ist nicht verifiziert. CI am PR-Kopf liefert den nächsten Nachweis. Geräteprüfung und Rückschreibung im nicht zugänglichen Original-DOCX bleiben offen.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 
