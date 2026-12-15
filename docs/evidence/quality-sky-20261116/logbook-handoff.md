@@ -20,7 +20,19 @@ The document contains five rounds: selected material intake; tick-projected sky 
 
 <!-- coderabbit-ai-generated-section:v1:37f3ca9db1d3f5d92f743ac2792b974d011d20905ae0ba9732ba812c89479af0 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d9b23c998f5e3666b739de3f7b32f93cd870c778bb136cbe77f150f6cecdda13 -->
+
+### 2026-12-15 – PlayMode result and log pairing
+
+- Base `bcd85b35f708d956c3bfdd4227ec544f0bb7d4bb`; validator blob `500617510eab4f68f7f7f283d4c5e8d4b3b94a28`, test blob `6938ff898c4a76ae37a44726a39cd49310807651`. The validator rejects an XML result and a log from different directories. Both GameCI outcomes accepted this fixture before the fix. Preflight ran 108 tests with one existing skip.
+- Replayed [licensed run 49463098699](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49463098699) at `89221ce6f3a3e05b4dcd5c5a862f299aec9117d4` on both GameCI paths: 280 passed, 123 skipped, zero failed. XML SHA-256: `06687d5afd5eb75e9c655247f545f661ac5c4f4f355c07315ffe4497e4e98c27`. See the PR for fresh Unity and merge evidence.
+- The local Director routed to regression testing and independent readback; external advisor access was unverified. The persistent owner DOCX was unavailable here; same-document writeback remains pending.
+
 ### 2026-12-15 – NUnit suite summary reconciliation
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - Base `cac413ceb9ac26ff61e63c4d9ff5a687099393b7`. Validator blob `bcbb738806b17eebb9ce8cbcfd971cd3757a6b7a`, test blob `79fa12530c488784d9329aef25163fa0f74b21f9`. Suite totals, passes and skips now match direct and nested case results when the XML supplies those counters. Omitted counters remain supported. Six new regression scenarios reproduced false acceptance on the base and now pass. Static preflight: 105 passed, one existing skip.
 - Both GameCI outcome paths accepted the historical licensed artifact from [run 49454448899](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49454448899): 280 passed, 123 skipped, zero failures. XML SHA-256: `b920948fafcce5646471b870f3b643345bb7e6e8669cb4ce189f65f0b4598fa3`. Check the PR for fresh native evidence.

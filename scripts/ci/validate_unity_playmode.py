@@ -5,7 +5,8 @@ The GameCI action can return non-zero after Unity has completed a valid test run
 because the entitlement-based Personal license has no classic ULF serial to
 return. This validator never turns failed Unity tests green: it requires a
 fresh NUnit XML whose test cases match the summary, with at least one passing
-test, no failed/inconclusive results and no explicit failure records. When the
+test, no failed/inconclusive results and no explicit failure records. The log
+and XML must be in the same artifact directory. When the
 action failed, it also requires Unity's successful test-run exit marker.
 """
 from __future__ import annotations
@@ -68,6 +69,8 @@ def _validate_suite_counts(test_run: ET.Element) -> None:
 def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
     result_path = _result_file(root)
     log_path = _log_file(root)
+    if result_path.parent != log_path.parent:
+        raise ValueError("PlayMode result and log must be in the same directory")
     test_run = ET.parse(result_path).getroot()
     if test_run.tag != "test-run":
         raise ValueError(f"{result_path} is not a NUnit test-run document")
