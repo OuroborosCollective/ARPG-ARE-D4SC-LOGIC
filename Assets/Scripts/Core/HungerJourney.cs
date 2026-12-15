@@ -67,6 +67,12 @@ namespace AreArpg.Core
     public sealed partial class ArenaSimulation
     {
         public const long ReturnPassageZmm = -24000L;
+        /// <summary>The ash road's paving reaches this far to each side of its centre line.</summary>
+        public const long AshRoadPavingHalfWidthMm = 2500L;
+        /// <summary>The way marker that carries the bandage: the centre of its post and half the post's width.</summary>
+        public const long AshRoadTrailMarkerXmm = 1700L;
+        public const long AshRoadTrailMarkerHalfWidthMm = 90L;
+        /// <summary>Where the hero examines the bandage: its loose end on the marker's road side.</summary>
         public const long AshRoadBandageXmm = 1650L;
         public const long AshRoadBandageZmm = -2000L;
         public const long MillShortcutXmm = -14500L;
