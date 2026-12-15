@@ -6,9 +6,9 @@ because the entitlement-based Personal license has no classic ULF serial to
 return. This validator never turns failed Unity tests green: it requires a
 fresh NUnit XML whose test cases match the summary, with at least one passing
 test, no failed/inconclusive results and no explicit failure records. The log
-and XML must be in the same artifact directory, and the log must contain
-non-whitespace text. When the
-action failed, it also requires Unity's successful test-run exit marker.
+and XML must be in the same artifact directory. The log must contain
+non-whitespace text and no Unity batchmode failure. When the action failed,
+it also requires Unity's successful test-run exit marker.
 """
 from __future__ import annotations
 
@@ -26,6 +26,7 @@ SUCCESS_LOG_LINES = {
     "Test run completed. Exiting with code 0 (Passed).",
     "Test run completed. Exiting with code 0 (Ok). Run completed.",
 }
+UNITY_BATCHMODE_ABORT = "Aborting batchmode due to failure"
 UNITY_EXIT_LINE = re.compile(r"^Test run completed\. Exiting with code (-?[0-9]+)\b")
 
 
@@ -142,6 +143,8 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
             if not line:
                 continue
             has_log_content = True
+            if line == UNITY_BATCHMODE_ABORT or line.startswith(UNITY_BATCHMODE_ABORT + ":"):
+                raise ValueError("Unity reported a batchmode failure")
             exit_marker = UNITY_EXIT_LINE.match(line)
             if exit_marker and int(exit_marker[1]) != 0:
                 raise ValueError(f"Unity reported a nonzero test-run exit: {exit_marker[1]}")

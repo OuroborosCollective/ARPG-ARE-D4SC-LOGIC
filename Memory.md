@@ -42,7 +42,15 @@
 
 <!-- coderabbit-ai-generated-section:v1:41c56c5a9c5840fc1236cc5346e96cbf4408bcd179b00a7799a083ee112348fe -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:32258e8f61f11284954da2040ddb871148e718422ce19b6ed6535d9ffcd064f0 -->
+
 # ARPG-ARE-D4SC-LOGIC — Memory
+
+- 2026-12-15 [Unity-CI] Integriert #361 einschließlich des Review-Funds zum Abbruch ohne Doppelpunkt: 12 Fälle waren vor dem Fix rot und sind jetzt grün. Preflight: 109 bestanden, ein bestehender Skip. Das lizenzierte Referenzartefakt 49477923699 bleibt auf beiden GameCI-Pfaden gültig.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 
