@@ -121,6 +121,38 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
                             with self.assertRaisesRegex(ValueError, f"NUnit {node}.*result"):
                                 validate(root, outcome)
 
+    def test_rejects_suite_summary_that_disagrees_with_its_nested_cases(self):
+        for summary in ('total="1" passed="1" skipped="0"',
+                        'total="2" passed="2" skipped="0"',
+                        'total="2" passed="1" skipped="-1"'):
+            xml = (
+                '<test-run result="Skipped:Ignored" total="2" passed="1" skipped="1">'
+                f'<test-suite fullname="Assembly" result="Skipped:Ignored" {summary}>'
+                '<test-suite fullname="Fixture" result="Skipped:Ignored" total="2" passed="1" skipped="1">'
+                '<test-case fullname="Fixture.ok" result="Passed"/>'
+                '<test-case fullname="Fixture.skip" result="Skipped"/>'
+                '</test-suite></test-suite></test-run>'
+            )
+            folder, root = self._fixture(xml)
+            with folder:
+                for outcome in ("success", "failure"):
+                    with self.subTest(summary=summary, outcome=outcome):
+                        with self.assertRaisesRegex(ValueError, "test-suite.*Assembly.*counts"):
+                            validate(root, outcome)
+
+    def test_accepts_matching_summary_for_nested_suites_and_direct_cases(self):
+        xml = (
+            '<test-run result="Skipped:Ignored" total="3" passed="2" skipped="1">'
+            '<test-suite result="Skipped:Ignored" total="3" passed="2" skipped="1">'
+            '<test-suite result="Skipped:Ignored" total="2" passed="1" skipped="1">'
+            '<test-case fullname="Nested.ok" result="Passed"/>'
+            '<test-case fullname="Nested.skip" result="Skipped"/>'
+            '</test-suite><test-case fullname="Direct.ok" result="Passed"/></test-suite></test-run>'
+        )
+        folder, root = self._fixture(xml)
+        with folder:
+            self.assertEqual(2, validate(root, "success")["passed"])
+
     def test_rejects_explicit_failure_records_despite_green_status_and_counts(self):
         failure = "<failure><message>Unity reported an error</message></failure>"
         for node in ("test-run", "test-suite", "test-case"):

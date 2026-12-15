@@ -26,7 +26,15 @@
 
 <!-- coderabbit-ai-generated-section:v1:f1c4f9be3c63e2d3c05ee760b45a0e5248382f63ed2e04a9c4555d84dc851fbb -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a0c80075c6b1add9cc7a013ea89ce9e64c8e70673ef3a2a44df7051d11637963 -->
+
 # ARPG-ARE-D4SC-LOGIC — Memory
+
+- 2026-12-15 [Unity-CI] Der PlayMode-Prüfer gleicht vorhandene NUnit-Suite-Zähler mit den tatsächlichen Testfällen ab. Sechs zuvor falsch akzeptierte Fälle werden abgelehnt; das lizenzierte Referenzartefakt bleibt auf beiden GameCI-Pfaden gültig.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - 2026-12-15 [Unity-CI] Der PlayMode-Prüfer lehnt falsch platzierte NUnit-Ergebnisknoten ab. Sechs Fälle waren vor dem Fix rot und sind jetzt grün; Unity-Artefakt 49454448899 bleibt auf beiden GameCI-Pfaden gültig.
 

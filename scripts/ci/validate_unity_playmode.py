@@ -39,6 +39,30 @@ def _log_file(root: Path) -> Path:
     return candidates[0]
 
 
+def _validate_suite_counts(test_run: ET.Element) -> None:
+    # Aggregate each suite once, starting with the innermost suites.
+    counts_by_suite: dict[ET.Element, tuple[int, int]] = {}
+    for suite in reversed(list(test_run.iter("test-suite"))):
+        passed = skipped = 0
+        for child in suite:
+            if child.tag == "test-suite":
+                child_passed, child_skipped = counts_by_suite[child]
+                passed += child_passed
+                skipped += child_skipped
+            elif child.tag == "test-case":
+                passed += child.get("result") == "Passed"
+                skipped += child.get("result") == "Skipped"
+        counts_by_suite[suite] = passed, skipped
+
+        # Legacy results may omit suite counters. Verify each counter that exists.
+        for counter, expected in (("total", passed + skipped), ("passed", passed), ("skipped", skipped)):
+            value = suite.get(counter)
+            if value is not None and int(value) != expected:
+                name = suite.get("fullname") or suite.get("name") or ""
+                raise ValueError(f"NUnit test-suite {name!r} counts do not match its test cases: "
+                                 f"{counter}={value}, expected {expected}")
+
+
 def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
     result_path = _result_file(root)
     log_path = _log_file(root)
@@ -101,6 +125,8 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
     # A failure record is evidence of failure even if the NUnit metadata disagrees.
     if next(test_run.iter("failure"), None) is not None:
         raise ValueError("NUnit result contains an explicit failure record")
+
+    _validate_suite_counts(test_run)
 
     log_text = log_path.read_text(encoding="utf-8", errors="replace")
     if action_outcome == "failure" and not any(line.strip() in SUCCESS_LOG_LINES for line in log_text.splitlines()):
