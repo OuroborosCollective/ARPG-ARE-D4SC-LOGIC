@@ -106,7 +106,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:add19b1749042a797b14277f0cf644c505a0bea552d7cdff5ab7c50441f69916 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ef9d5b1cf7cb62fcbc09348b1d0713b7bddf36fa0106ec02c1d50ad3bf031c34 -->
+
 # ARPG-ARE-D4SC-LOGIC — Memory
+
+- 2026-12-15 [Brennerhof · #308] Der Bodentest aus #383 zählt keine Renderer ohne Material und verwendet die aktive Core-Kollision. Der Rastervergleich bestätigt 60 zu Unrecht erreichbare Torzellen im alten Audit, null nach der Korrektur und 1067 verbleibende Messpunkte. Statischer Preflight: 133 bestanden, ein bestehender Skip.
+
+
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - 2026-12-15 [Unity-CI · #312] Der PlayMode-Prüfer lehnt den Status `Passed` mit den Skip-Labels `Ignored` oder `Explicit` auch auf Lauf- und Suite-Ebene ab. Alle 16 Gegenproben zeigten den Fehler; danach 133 Preflights bestanden, einer übersprungen. Der lizenzierte Referenzlauf 49561471592 bleibt gültig.
 
