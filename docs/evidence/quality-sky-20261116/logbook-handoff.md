@@ -1430,3 +1430,12 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+## Unity PlayMode: Nullbytes in Logs — 15. Dezember 2026
+
+- Basis `53ba5c6d72a59763d6e6e6bedcb317d36467c3ee`, Validator-Blob `b0621288934f8aaecdd038d64af4e6bdb187a8db`, Test-Blob `99e38ca2b76a6622e8e40a4e8a2f24d724540efa`. Ein Nullbyte konnte eine Batchmode-Abbruchzeile verdecken. Sechs Regressionsteilfälle lieferten vor dem Fix die falsche Antwort; fünf davon wurden fälschlich akzeptiert. Nach dem Fix: 125 Preflights bestanden, ein bestehender Skip; statischer Unity-/Android-Vertrag bestanden.
+- [Lizenzierter Referenzlauf 49536499331](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49536499331), Quelle `c8d916a10598d83f79b9bd7fb55cfdb122530443`, Log-SHA-256 `523d270b20881b65e349bb8279dbeb1f75bac90ed938c0427aed0f4276107dd2`: Beide GameCI-Pfade akzeptieren den historischen Nachweis mit 282 bestandenen, 124 übersprungenen und null fehlgeschlagenen Tests.
+- Der lokale Director empfahl TDD und unabhängige Artefaktprüfung. Externe Beratung ist unbestätigt. Nächster Nachweis ist der native CI-Lauf auf dem Kandidaten. Das Owner-DOCX war in diesem Workspace nicht zugänglich; die Rückschreibung steht aus.
