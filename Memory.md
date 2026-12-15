@@ -652,4 +652,10 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 
 <!-- coderabbit-ai-generated:v1 -->
 
-- 2026-12-15 [Unity-CI] Ein NUnit-Test mit Überspringgrund kann nicht als bestanden zählen. Beide GameCI-Pfade waren in der Gegenprobe rot und sind jetzt grün; der lizenzierte Referenzlauf 49536499331 bleibt gültig (282 bestanden, 124 übersprungen).
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3423b8ecb0d5b1ef437e8372a1687c3bac709d31e9f3f7a12424f410f3c95ca6 -->
+
+- 2026-12-15 [Unity-CI] Als bestanden gemeldete NUnit-Tests mit den Skip-Labels Ignored oder Explicit werden abgewiesen. Assert.Pass bleibt mit Begründung gültig. Vier Gegenproben waren vorher rot; der lizenzierte Referenzlauf 49536499331 bleibt gültig.
+
+<!-- /coderabbit-ai-generated:v1 -->

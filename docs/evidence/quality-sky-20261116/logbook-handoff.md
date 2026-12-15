@@ -1478,8 +1478,14 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 
 <!-- coderabbit-ai-generated:v1 -->
 
-### 2026-12-15 – Reject conflicting PlayMode skip evidence
+<!-- coderabbit-ai-generated:v1 -->
 
-- Base `229158f06ef441369a3cce94284ce4cf9bc8c736`; validator blob `a6c9e57128dfbcdbefabfd823674d3d28e46b1d0`; test blob `08546cbdc4b0dd569e71a12309ba3b98505c5b58`. Both GameCI outcomes incorrectly accepted a passing case with a skip reason before the fix. Preflight: 131 passed, one existing skip; static Unity/Android contract passed.
+<!-- coderabbit-ai-generated-section:v1:6431a5115f6fd45b3bc46423a32fd935003a82996055f8c28f5a7f3f213c071f -->
+
+### 2026-12-15 – Reject conflicting PlayMode skip labels
+
+- Base `229158f06ef441369a3cce94284ce4cf9bc8c736`; validator blob `6a8e91ceeeacb91e9ce9e31cd94b1ebe58048bec`; test blob `1e59671a13190dd8bbdfe5ca4aec4d1a77fb2006`. Four combinations incorrectly passed on the base: Passed with Ignored or Explicit labels on both GameCI paths. PR review identified that NUnit also emits a reason for Assert.Pass; that behavior is preserved and covered on both paths. Preflight: 132 passed, one existing skip. Static Unity/Android and 33,313 engine-free Core assertions passed.
 - [Licensed reference run 49536499331](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49536499331), XML SHA-256 `62d2f7d46b99ba48f41168dba52cfb477a7585976df972f09f6b61f07a338f9c`: both replay paths accepted all 282 passes and 124 skips. Candidate Unity CI is tracked separately.
-- Local Director routing selected test first and evidence readback. External advice and writeback to the original owner DOCX remain unverified.
+- The local Director routed to Tests & Debugging, Tools & MCP and evidence readback. External advice and writeback to the original owner DOCX remain unverified.
+
+<!-- /coderabbit-ai-generated:v1 -->
