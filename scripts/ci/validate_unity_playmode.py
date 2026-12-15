@@ -4,13 +4,14 @@
 The GameCI action can return non-zero after Unity has completed a valid test run
 because the entitlement-based Personal license has no classic ULF serial to
 return. This validator never turns failed Unity tests green: it requires a
-fresh NUnit XML with at least one passing test and zero failed/inconclusive
-cases and, when the action failed, a completed PlayMode log with Unity's
-successful test-run exit marker.
+fresh NUnit XML whose test cases match the summary, with at least one passing
+test and zero failed/inconclusive cases. When the action failed, it also
+requires Unity's successful test-run exit marker in the PlayMode log.
 """
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 import sys
 from pathlib import Path
 import xml.etree.ElementTree as ET
@@ -58,11 +59,10 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
                          f"inconclusive={inconclusive} skipped={skipped}")
     if passed + skipped != total:
         raise ValueError(f"NUnit counts do not reconcile: total={total} passed={passed} skipped={skipped}")
-    bad_cases = [case.attrib.get("fullname", case.attrib.get("name", "<unnamed>"))
-                 for case in test_run.iter("test-case")
-                 if case.attrib.get("result") in {"Failed", "Error", "Inconclusive"}]
-    if bad_cases:
-        raise ValueError("failed test cases: " + ", ".join(bad_cases[:5]))
+    case_counts = Counter(case.get("result") for case in test_run.iter("test-case"))
+    if case_counts != Counter({"Passed": passed, "Skipped": skipped}):
+        raise ValueError(f"NUnit test-case counts do not match the summary: expected "
+                         f"Passed={passed} Skipped={skipped}, found {dict(case_counts)!r}")
     if passed <= 0:
         raise ValueError(f"NUnit result contains no passed tests: total={total} skipped={skipped}")
 

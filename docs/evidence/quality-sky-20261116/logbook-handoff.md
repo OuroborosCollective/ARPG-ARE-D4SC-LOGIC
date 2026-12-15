@@ -13,7 +13,18 @@ The document contains five rounds: selected material intake; tick-projected sky 
 - Base `cf8fc7d202f04cfc9f9ae75c35737c4d3882b69f`: the artifact validator accepted wholly skipped runs and accepted a success marker embedded inside other log text when GameCI failed. Regression tests failed on the baseline and passed with the validator fix. Static preflight passed (95 tests, one skipped).
 - Rechecked the historical XML and log from GitHub Actions run 49419301272 (source branch head `78b661abc26c501135a8f8b652b1aa4c7e4fb2f1`), including the action failure fallback: 280 passed, 123 skipped, zero failures. This readback does not execute Unity. Next: collect the Unity evidence required by #338 before changing branch protection. The owner DOCX was not available in this sandbox; updating the same document remains pending.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8d7b8652189dce0bd665e88106ab5caf65ba62c417ec123fc628d68285fb4baa -->
+
+### 2026-12-15 – NUnit case counts in the Unity gate
+
+- Base `e310865d2bae914934e335d03d0b9c7ed6fed194`: the validator now reconciles the individual NUnit results with the passed and skipped summary counts. Five regression scenarios reproduced false acceptance on the base implementation and passed with the fix. No workflow, test skip, private asset, or save changes.
+- Read back GitHub Actions run 49419301272 (source head `78b661abc26c501135a8f8b652b1aa4c7e4fb2f1`): 280 passed, 123 skipped, zero failed; both GameCI outcome paths accept the recorded evidence. Preflight: 96 passed, one skipped. The local Director advised treating historical replay, Core and native PlayMode as separate evidence. Fresh Unity evidence is expected from the PR; the owner DOCX is unavailable here and its writeback remains pending.
+
 ## Verified publication checkpoint
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

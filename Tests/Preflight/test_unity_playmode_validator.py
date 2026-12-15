@@ -32,6 +32,22 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
             with self.subTest(outcome=outcome), self.assertRaisesRegex(ValueError, "no passed tests"):
                 validate(root, outcome)
 
+    def test_rejects_summary_without_test_cases(self):
+        summary_only = GREEN_XML[:GREEN_XML.index("<test-case")] + "</test-run>"
+        folder, root = self._fixture(summary_only)
+        self.addCleanup(folder.cleanup)
+        for outcome in ("success", "failure"):
+            with self.subTest(outcome=outcome), self.assertRaisesRegex(ValueError, "test-case counts"):
+                validate(root, outcome)
+
+    def test_rejects_case_results_that_disagree_with_summary(self):
+        for changed_case in ('result="Skipped"', 'result="Unknown"', 'label="MissingResult"'):
+            with self.subTest(changed_case=changed_case):
+                xml = GREEN_XML.replace('result="Passed"', changed_case)
+                folder, root = self._fixture(xml)
+                with folder, self.assertRaisesRegex(ValueError, "test-case counts"):
+                    validate(root, "success")
+
     def test_rejects_successful_exit_marker_embedded_in_other_log_text(self):
         folder, root = self._fixture(GREEN_XML, "Unexpected output: " + GREEN_LOG)
         self.addCleanup(folder.cleanup)

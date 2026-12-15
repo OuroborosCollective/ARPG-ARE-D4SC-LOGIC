@@ -2,7 +2,15 @@
 
 <!-- coderabbit-ai-generated-section:v1:fa86175ffeea30d23b178ef76327e59f8877c5a02335296a017e41bd1ea4d2cd -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:22a4ce33daf4981ba0c64a4494586a06de1fe9276c90e57eaae82b5534743be2 -->
+
 # ARPG-ARE-D4SC-LOGIC — Memory
+
+- 2026-12-15 [Unity-CI] Der Prüfer gleicht die NUnit-Zusammenfassung mit den einzelnen Testfällen ab. Regressionstests decken fehlende und widersprüchliche Fälle ab; der historische GitHub-Lauf 49419301272 bleibt gültig (280 bestanden, 123 übersprungen).
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - 2026-12-15 [#338 · Unity-CI] Der PlayMode-Prüfer lehnt Läufe ohne bestandenen Test und eingebettete Erfolgsmeldungen ab. Regressionstests zeigen beide vorherigen falschen Freigaben; Preflight und der erneute Readback von GitHub-Run 49419301272 (280 bestanden, 123 übersprungen) sind grün.
 
