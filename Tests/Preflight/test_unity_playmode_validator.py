@@ -1,4 +1,5 @@
 import io
+import json
 import tempfile
 import unittest
 from contextlib import redirect_stdout
@@ -89,6 +90,18 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
             for outcome in ("success", "failure"):
                 with self.subTest(outcome=outcome), self.assertRaisesRegex(ValueError, "duplicate NUnit test-case ID"):
                     validate(root, outcome)
+
+    def test_cli_preserves_rejected_attempt_diagnostic_for_artifact_upload(self):
+        for outcome in ("success", "failure"):
+            with self.subTest(outcome=outcome), tempfile.TemporaryDirectory() as folder:
+                attempt = Path(folder) / "artifacts-attempt"
+                with redirect_stdout(io.StringIO()):
+                    self.assertEqual(1, main([str(attempt), "--action-outcome", outcome]))
+                report_path = attempt / "playmode-validation-failure.json"
+                report = json.loads(report_path.read_text(encoding="utf-8"))
+                self.assertEqual("failed", report["status"])
+                self.assertEqual(outcome, report["actionOutcome"])
+                self.assertIn("expected exactly one playmode-results.xml", report["problem"])
 
     def test_cli_reports_unreadable_nunit_xml_as_a_validation_error(self):
         for encoding in ("unknown-nunit-encoding", "shift_jis", "UTF-8"):

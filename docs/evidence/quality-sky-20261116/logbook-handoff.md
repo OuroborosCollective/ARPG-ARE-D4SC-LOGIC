@@ -35,7 +35,14 @@
 ### 2026-12-15 – Preserve failure reports when the NUnit source is unavailable
 
 - Base `e70dc4546a3be82c5a07155ad674e5968af8877c`; scene reader blob `e64d3af984f3f7a92ab54acf5f9ab1961bb62bae`, test blob `a6e81615346f55c478f2186b73c49d25b4a82b27`. Missing, ambiguous and unreadable sources all reproduced the missing report. Each now exits with an error and writes run identity and a diagnostic; only read XML is hashed.
-- Preflight: 123 passed, one existing skip. Static Unity/Android contract passed. The [licensed reference run](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49502619773) produced byte-identical baseline and candidate reports on XML SHA-256 `6e5c36ca3619813fd96d5800549dfb6dcb725319ca00ac6833cfda9d137feb5b`; its three private scene checks remain unverified.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d5ce13ae21088f3b2a0edccb8d447bc5b88209876e75e3d1444a884e362c675a -->
+
+- PR review found that the workflow does not call scene readback after both validators reject their inputs. The CLI now saves a diagnostic in the attempt directory already uploaded by CI; the gate and workflow remain unchanged. Validator blob `d78a934e55918ee6fd8ab22ceb3780847f1e6bf2`; test blob `4e311f8cf6a5cd15b00bc768371064634042f47d`. Both GameCI outcomes reproduced the missing file before the fix.
+- Preflight: 124 passed, one existing skip. Static Unity/Android contract passed. The [licensed reference run](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49502619773) still passes on both GameCI paths (282 passed, 124 skipped). Its scene report remains byte identical; three private scene checks remain unverified.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - The local Director routed to diagnosis, test first and evidence readback; external advice was not verified. The owner DOCX was unavailable in the sandbox. Next evidence: CI for the candidate and writeback to the original DOCX.
 
 

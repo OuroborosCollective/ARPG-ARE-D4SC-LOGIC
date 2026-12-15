@@ -96,7 +96,13 @@
 
 # ARPG-ARE-D4SC-LOGIC — Memory
 
-- 2026-12-15 [Unity-CI · #312] Der Szenenleser speichert auch bei fehlender, mehrdeutiger oder unlesbarer NUnit-Quelle einen fehlgeschlagenen Bericht mit Run-ID. Drei Regressionsteilfälle vor dem Fix rot; 123 Preflight-Tests bestanden, ein bestehender Skip. Der Bericht des Referenzlaufs 49502619773 ist bytegleich.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0f6f4c947b976384033a484ba50a94f11fe1abfa7f9891d8646ad636b58ea776 -->
+
+- 2026-12-15 [Unity-CI · #312] Der PlayMode-Validator legt die Fehlerdiagnose im jeweiligen CI-Artefakt ab. Der Szenenleser erzeugt auch bei nicht verfügbarer NUnit-Quelle einen Fehlerbericht. Fünf Regressionsteilfälle vor dem Fix rot; 124 Preflight-Tests bestanden, ein bestehender Skip. Referenzlauf 49502619773 bleibt gültig, Szenenbericht bytegleich.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 
 

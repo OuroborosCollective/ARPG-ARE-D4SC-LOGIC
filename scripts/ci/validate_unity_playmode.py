@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
+import json
 import re
 import sys
 from pathlib import Path
@@ -174,6 +175,15 @@ def main(argv: list[str] | None = None) -> int:
         summary = validate(args.artifact_dir, args.action_outcome)
     except (OSError, ValueError) as error:
         print(f"::error::{error}")
+        # The workflow uploads each attempt directory even if no result passes validation.
+        try:
+            args.artifact_dir.mkdir(parents=True, exist_ok=True)
+            report = {"status": "failed", "actionOutcome": args.action_outcome, "problem": str(error)}
+            (args.artifact_dir / "playmode-validation-failure.json").write_text(
+                json.dumps(report, indent=2) + "\n", encoding="utf-8"
+            )
+        except OSError as report_error:
+            print(f"::warning::Cannot save PlayMode validation failure report: {report_error}")
         return 1
     print("PlayMode artifact valid: " + ", ".join(f"{key}={value}" for key, value in summary.items()))
     return 0
