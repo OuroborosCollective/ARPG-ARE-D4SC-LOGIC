@@ -136,7 +136,7 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
 
     has_log_content = False
     has_success_marker = False
-    with log_path.open(encoding="utf-8", errors="replace") as log:
+    with log_path.open(encoding="utf-8-sig", errors="replace") as log:
         for raw_line in log:
             line = raw_line.strip()
             if not line:

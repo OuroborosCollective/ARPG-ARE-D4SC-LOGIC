@@ -30,7 +30,13 @@ The document contains five rounds: selected material intake; tick-projected sky 
 
 ### 2026-12-15 – Require content in PlayMode logs
 
-- Base `344e50d010c4c3b1a4e4da6b532aae645caec7b5`; validator blob `d2bb43ba1ae2ee0b20974cdf87ec4a4114a3adb9`; test blob `c12394225bd03e43f6b682bdc0fb85573bc5ad5e`. GameCI success accepted both empty and whitespace-only logs before the fix. Both outcomes now reject these logs. Static preflight ran 109 tests with one existing skip.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e8b186be97d7e11e32053fe9d226fbca3a9854d8c3318d8724fa6e4b75da165b -->
+
+- Base `344e50d010c4c3b1a4e4da6b532aae645caec7b5`; validator blob `8763d8bbc7f36c6005154dd96d54191bf68dd722`; test blob `a6a3e1d9e8fedfc599715e573a9ceb440d4b7e77`. GameCI success accepted both empty and whitespace-only logs before the fix. Both outcomes now reject these logs, including files with a UTF-8 signature only or followed by whitespace. A valid completion line with a leading UTF-8 signature continues to work. Static preflight ran 109 tests with one existing skip.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - [Licensed reference run 49465960109](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49465960109) remained valid on both GameCI paths: 280 passed, 123 skipped, zero failures. XML SHA-256: `54067d139bd494739c5117bc9827cb19a346584fbc1af43fc7dc7cd63f172e50`. See the PR for fresh Unity evidence.
 - Local Director routed to Tools & MCP, Tests & Debugging, and evidence readback. External advisor access was not verified. The owner DOCX was unavailable; same-document writeback remains pending.
 
