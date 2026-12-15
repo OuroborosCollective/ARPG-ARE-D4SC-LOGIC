@@ -82,7 +82,15 @@
 
 <!-- coderabbit-ai-generated-section:v1:1fde904d71525a123ea868253d9b2235cdb5b7377450f22ffe12f7ce6b382953 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f645ef81089730b7ad273755d4f63ae8359b250804469b6d86fbe99bb4f83c94 -->
+
 # ARPG-ARE-D4SC-LOGIC — Memory
+
+- 2026-12-15 [Unity-CI · #312] Der Szenenbericht lehnt ungültige NUnit-Dokumente ab und speichert Fehlerstatus, Grund und XML-Prüfsumme. Vier Gegenproben vor dem Fix rot; 121 Preflight-Tests bestanden, ein bestehender Skip. Der Bericht des Referenzlaufs 49502619773 bleibt bytegleich.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - 2026-12-15 [Unity-CI · #312] Szenenberichte unterscheiden jetzt bestandene, übersprungene und fehlgeschlagene Prüfnachweise. Vier Fälle waren zuvor ohne Status; 120 Preflight-Tests bestanden, ein bestehender Skip. Referenzlauf 49502619773 bleibt für die drei übersprungenen Szenen ungeprüft.
 

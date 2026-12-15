@@ -17,7 +17,7 @@ CASES = (
 
 
 class SceneReadbackTests(unittest.TestCase):
-    def run_readback(self, results, extra_results=None, additional_xml=""):
+    def run_readback(self, results, extra_results=None, additional_xml="", *, source_xml=None):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         root = Path(temporary.name)
@@ -34,6 +34,8 @@ class SceneReadbackTests(unittest.TestCase):
             (artifact / filename).write_text("<test-run>{}</test-run>".format(tests), encoding="utf-8")
 
         write_results("playmode-results.xml", results)
+        if source_xml is not None:
+            (artifact / "playmode-results.xml").write_bytes(source_xml)
         if extra_results is not None:
             write_results("other-results.xml", extra_results)
         env = os.environ.copy()
@@ -101,6 +103,28 @@ class SceneReadbackTests(unittest.TestCase):
         expected_xml = b'<test-run><test-case fullname="Other.Check" result="Passed" /></test-run>'
         self.assertEqual("artifacts/playmode-results.xml", Path(*Path(report["xml"]).parts[-2:]).as_posix())
         self.assertEqual(hashlib.sha256(expected_xml).hexdigest(), report["sha256"])
+
+    def test_rejects_invalid_nunit_document_and_preserves_source_evidence(self):
+        scene_cases = "".join(
+            f'<test-case methodname="{name}" '
+            'classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" result="Passed" />'
+            for name in CASES
+        )
+        for xml, problem in (
+            (b"<test-run>", "malformed NUnit XML"),
+            (b'<?xml version="1.0" encoding="unknown"?><test-run/>', "malformed NUnit XML"),
+            (b'<?xml version="1.0" encoding="Shift_JIS"?><test-run/>', "malformed NUnit XML"),
+            (f"<other>{scene_cases}</other>".encode(), "expected NUnit test-run root"),
+        ):
+            with self.subTest(xml=xml):
+                result, report = self.run_readback({}, source_xml=xml)
+                self.assertNotEqual(0, result.returncode)
+                self.assertIn(problem, result.stderr)
+                self.assertEqual("failed", report["status"])
+                self.assertEqual([problem], report["problems"])
+                self.assertEqual([], report["cases"])
+                self.assertEqual("playmode-results.xml", Path(report["xml"]).name)
+                self.assertEqual(hashlib.sha256(xml).hexdigest(), report["sha256"])
 
     def test_foreign_fixture_cannot_replace_a_missing_scene_check(self):
         result, report = self.run_readback(
