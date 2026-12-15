@@ -5,13 +5,15 @@ The GameCI action can return non-zero after Unity has completed a valid test run
 because the entitlement-based Personal license has no classic ULF serial to
 return. This validator never turns failed Unity tests green: it requires a
 fresh NUnit XML whose test cases match the summary, with at least one passing
-test, no failed/inconclusive results and no explicit failure records. When the
+test, no failed/inconclusive results and no explicit failure records. The log
+and XML must be in the same artifact directory. When the
 action failed, it also requires Unity's successful test-run exit marker.
 """
 from __future__ import annotations
 
 import argparse
 from collections import Counter
+import re
 import sys
 from pathlib import Path
 import xml.etree.ElementTree as ET
@@ -23,6 +25,7 @@ SUCCESS_LOG_LINES = {
     "Test run completed. Exiting with code 0 (Passed).",
     "Test run completed. Exiting with code 0 (Ok). Run completed.",
 }
+UNITY_EXIT_LINE = re.compile(r"^Test run completed\. Exiting with code (-?[0-9]+)\b")
 
 
 def _result_file(root: Path) -> Path:
@@ -39,9 +42,35 @@ def _log_file(root: Path) -> Path:
     return candidates[0]
 
 
+def _validate_suite_counts(test_run: ET.Element) -> None:
+    # Aggregate each suite once, starting with the innermost suites.
+    counts_by_suite: dict[ET.Element, tuple[int, int]] = {}
+    for suite in reversed(list(test_run.iter("test-suite"))):
+        passed = skipped = 0
+        for child in suite:
+            if child.tag == "test-suite":
+                child_passed, child_skipped = counts_by_suite[child]
+                passed += child_passed
+                skipped += child_skipped
+            elif child.tag == "test-case":
+                passed += child.get("result") == "Passed"
+                skipped += child.get("result") == "Skipped"
+        counts_by_suite[suite] = passed, skipped
+
+        # Legacy results may omit suite counters. Verify each counter that exists.
+        for counter, expected in (("total", passed + skipped), ("passed", passed), ("skipped", skipped)):
+            value = suite.get(counter)
+            if value is not None and int(value) != expected:
+                name = suite.get("fullname") or suite.get("name") or ""
+                raise ValueError(f"NUnit test-suite {name!r} counts do not match its test cases: "
+                                 f"{counter}={value}, expected {expected}")
+
+
 def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
     result_path = _result_file(root)
     log_path = _log_file(root)
+    if result_path.parent != log_path.parent:
+        raise ValueError("PlayMode result and log must be in the same directory")
     test_run = ET.parse(result_path).getroot()
     if test_run.tag != "test-run":
         raise ValueError(f"{result_path} is not a NUnit test-run document")
@@ -102,8 +131,17 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
     if next(test_run.iter("failure"), None) is not None:
         raise ValueError("NUnit result contains an explicit failure record")
 
-    log_text = log_path.read_text(encoding="utf-8", errors="replace")
-    if action_outcome == "failure" and not any(line.strip() in SUCCESS_LOG_LINES for line in log_text.splitlines()):
+    _validate_suite_counts(test_run)
+
+    has_success_marker = False
+    with log_path.open(encoding="utf-8", errors="replace") as log:
+        for raw_line in log:
+            line = raw_line.strip()
+            exit_marker = UNITY_EXIT_LINE.match(line)
+            if exit_marker and int(exit_marker[1]) != 0:
+                raise ValueError(f"Unity reported a nonzero test-run exit: {exit_marker[1]}")
+            has_success_marker |= line in SUCCESS_LOG_LINES
+    if action_outcome == "failure" and not has_success_marker:
         raise ValueError("GameCI action failed without Unity's successful test-run completion marker; "
                          "not treating the failure as ULF cleanup-only")
     if action_outcome not in {"success", "failure"}:

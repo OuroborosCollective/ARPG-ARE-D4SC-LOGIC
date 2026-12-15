@@ -26,9 +26,33 @@
 
 <!-- coderabbit-ai-generated-section:v1:f1c4f9be3c63e2d3c05ee760b45a0e5248382f63ed2e04a9c4555d84dc851fbb -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a0c80075c6b1add9cc7a013ea89ce9e64c8e70673ef3a2a44df7051d11637963 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e10030827dd5bb9fbf1b3109c54a6e051dacc6025b3af5cd1e3d54771292dac3 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a1337442a3296566774163a76a2dd0ad460c60c90152b87529748e2c971e40f8 -->
+
 # ARPG-ARE-D4SC-LOGIC — Memory
 
 - 2026-12-15 [#336 · Ausweich-Messung] Die Hüfthöhe im Ausweichen wird wie jede andere Phase gemessen: wahre Höhe gegen 0,35 m. Der Aufschlag von 0,15 m und die eigene 0,2-m-Grenze aus #342 sind weg; damit hätte eine Hüfte 6 cm über dem Boden noch bestanden. Gemessen im Haupteditor bei festen 60 Hz in drei Runden: Rolle und Rückschritt aller vier Rüstungslasten halten die Hüfte bei 0,68 m (stehend 0,99 m), die Füße bleiben auf dem Boden, 42 Bilder je Ausweichen, in allen Runden gleich. Neu: `TheGroundMeasureTakesTheHipsOfADodgeAsTheyAre` (ohne private Kunst; nativ RED „Expected: 0.1 But was: 3.4028235E+38“, dann grün) und `EveryDodgeOfEveryArmourLoadKeepsTheHeroOverTheFloor` (private Kunst, nativ grün in 190 s). `HeroBreathesWalksStrikesHisComboAndStaysOnTheGround` nativ dreimal in Folge grün. Erkenntnis: Die Schwankung von 0,30 bis 0,36 m aus #336 trat mit den Ausweich-Clips je Rüstungslast (#328) und fester Abtastung nicht mehr auf. Alle acht Ausweichbewegungen haben denselben Hüftverlauf (0,99 → 1,19 → 0,68 m), weil die Knochenpositionen vom Animator kommen und die HCAP-Clips nur drehen; ob das als Rolle gut aussieht, ist offen und gehört zu #326.
+
+- 2026-12-15 [Unity-CI] NUnit-Ergebnis und Unity-Log müssen im selben Artefaktordner liegen. Beide GameCI-Pfade nahmen getrennte Dateien zuvor an; der erneut geprüfte Lauf 49463098699 bleibt gültig (280 bestanden, 123 übersprungen).
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-15 [Unity-CI] Der PlayMode-Prüfer lehnt einen im Unity-Log gemeldeten Exitcode ungleich null auch bei grünen NUnit-Daten ab. Vier Regressionsteilfälle waren vorher rot; das echte CI-Artefakt aus Run 49454448899 bleibt gültig.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-15 [Unity-CI] Der PlayMode-Prüfer gleicht vorhandene NUnit-Suite-Zähler mit den tatsächlichen Testfällen ab. Sechs zuvor falsch akzeptierte Fälle werden abgelehnt; das lizenzierte Referenzartefakt bleibt auf beiden GameCI-Pfaden gültig.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - 2026-12-15 [Unity-CI] Der PlayMode-Prüfer lehnt falsch platzierte NUnit-Ergebnisknoten ab. Sechs Fälle waren vor dem Fix rot und sind jetzt grün; Unity-Artefakt 49454448899 bleibt auf beiden GameCI-Pfaden gültig.
 
