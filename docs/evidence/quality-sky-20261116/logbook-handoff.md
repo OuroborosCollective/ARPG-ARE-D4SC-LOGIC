@@ -4,7 +4,18 @@ Owner instruction of 2026-11-16: maintain one persistent document named `Ashen_C
 
 The document contains five rounds: selected material intake; tick-projected sky and import limits; moonlight and same-tick rebuild fixes; readable twilight and final native tests; publication and documentation. All eight pages were rendered and inspected. Private file identity and version are held on the authorized VPS at `/var/lib/unityarpg/.local/share/are-arpg/sky-native-20261116/logbook-reference.json`; keep that record private and replace the same document identity on each update. Do not create a new unrelated logbook each round.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5e1bdff3793297cd15bab61d982c31ac4470612063e7c82e5c9a942d58411d8d -->
+
+### 2026-12-15 – Unity PlayMode evidence gate (#338)
+
+- Base `cf8fc7d202f04cfc9f9ae75c35737c4d3882b69f`: the artifact validator accepted wholly skipped runs and accepted a success marker embedded inside other log text when GameCI failed. Regression tests failed on the baseline and passed with the validator fix. Static preflight passed (95 tests, one skipped).
+- Rechecked the historical XML and log from GitHub Actions run 49419301272 (source branch head `78b661abc26c501135a8f8b652b1aa4c7e4fb2f1`), including the action failure fallback: 280 passed, 123 skipped, zero failures. This readback does not execute Unity. Next: collect the Unity evidence required by #338 before changing branch protection. The owner DOCX was not available in this sandbox; updating the same document remains pending.
+
 ## Verified publication checkpoint
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - Base main: `193c1466e9256185b6980f9ee6a62c3853676813`.
 - Native-tested code: `24c4fdd13f896afd18c54bc342aa3ab8ae483937`.

@@ -4,8 +4,9 @@
 The GameCI action can return non-zero after Unity has completed a valid test run
 because the entitlement-based Personal license has no classic ULF serial to
 return. This validator never turns failed Unity tests green: it requires a
-fresh NUnit XML with zero failed/inconclusive cases and, when the action failed,
-a completed PlayMode log with Unity's successful test-run exit marker.
+fresh NUnit XML with at least one passing test and zero failed/inconclusive
+cases and, when the action failed, a completed PlayMode log with Unity's
+successful test-run exit marker.
 """
 from __future__ import annotations
 
@@ -14,10 +15,13 @@ import sys
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
-SUCCESS_LOG_MARKERS = (
+SUCCESS_LOG_LINES = {
     "Test run completed. Exiting with code 0",
+    "Test run completed. Exiting with code 0.",
     "Test run completed. Exiting with code 0 (Passed)",
-)
+    "Test run completed. Exiting with code 0 (Passed).",
+    "Test run completed. Exiting with code 0 (Ok). Run completed.",
+}
 
 
 def _result_file(root: Path) -> Path:
@@ -59,9 +63,11 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
                  if case.attrib.get("result") in {"Failed", "Error", "Inconclusive"}]
     if bad_cases:
         raise ValueError("failed test cases: " + ", ".join(bad_cases[:5]))
+    if passed <= 0:
+        raise ValueError(f"NUnit result contains no passed tests: total={total} skipped={skipped}")
 
     log_text = log_path.read_text(encoding="utf-8", errors="replace")
-    if action_outcome == "failure" and not any(marker in log_text for marker in SUCCESS_LOG_MARKERS):
+    if action_outcome == "failure" and not any(line.strip() in SUCCESS_LOG_LINES for line in log_text.splitlines()):
         raise ValueError("GameCI action failed without Unity's successful test-run completion marker; "
                          "not treating the failure as ULF cleanup-only")
     if action_outcome not in {"success", "failure"}:
