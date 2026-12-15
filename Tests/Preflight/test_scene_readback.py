@@ -94,6 +94,20 @@ class SceneReadbackTests(unittest.TestCase):
                 self.assertEqual([], report["cases"])
                 self.assertNotIn("sha256", report)
 
+    def test_does_not_verify_passing_scenes_from_a_non_executable_run(self):
+        cases = "".join(
+            f'<test-case methodname="{name}" classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" result="Passed"/>'
+            for name in CASES
+        )
+        for runstate in ("Ignored", "NotRunnable", "Skipped"):
+            with self.subTest(runstate=runstate):
+                xml = f'<test-run runstate="{runstate}">{cases}</test-run>'.encode()
+                completed, report = self.run_readback({}, source_xml=xml)
+                self.assertEqual(1, completed.returncode)
+                self.assertEqual("failed", report["status"])
+                self.assertIn(runstate, report["problems"][0])
+                self.assertEqual(hashlib.sha256(xml).hexdigest(), report["sha256"])
+
     def test_entry_journey_checkpoint_is_reported_as_required_evidence(self):
         for verdict, status in (("Passed", "verified"), ("Skipped", "unverified"),
                                 ("Failed", "failed"), (None, "failed")):

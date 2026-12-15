@@ -70,7 +70,19 @@
 
 <!-- coderabbit-ai-generated-section:v1:547bb35bd03277f49e84d717ef74d99d59b6c836020517ea7b9a150db0883c7b -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a9c80eec40e2334d2a6cdb4b64f72a5c4c2e44d2d74b747971703df054040be1 -->
+
 # Ashen Crypt evidence logbook handoff
+
+### 2026-12-15 – Widersprüchliche Ausführungszustände im Szenenbericht
+
+- Basis `a17cc7089c0df8122a66e2ac2feaf885a5580aa7`; Bericht-Blob `acb738d82a95e3f9eac44727841515eb99fac535`; Test-Blob `87af47087c15b5bcb285dd9e9623beceaebcc1fc`. Der PlayMode-Validator lehnte nicht ausführbare Läufe mit bestandenen Tests bereits ab. Die separate Artefaktauswertung meldete dieselben drei Fälle als verifiziert und lehnt sie jetzt ebenfalls ab. Preflight: 149 bestanden, ein bestehender Skip; statischer Unity-/Android-Vertrag bestanden.
+- [Unity-Referenzlauf 49623041031](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49623041031), Quellrevision `15d5d31850b5cbc3599021405847f6bff7864a90`, XML-SHA-256 `85543849691e1970c23ae9d5e4b38e7a584d2da6956f050a9c75f65b3e9a1a2b`: Der Basisbericht und der neue Bericht sind bytegleich; zwei Szenenprüfungen bestanden, acht bleiben ungeprüft.
+- Der lokale Director verwies auf testgestützte Reparatur und unabhängige Artefaktprüfung. Externe Beratung blieb unbestätigt. Vollständiger Rundgang und Gerätebefund für #312 stehen aus. Das Original-DOCX war nicht im Workspace verfügbar; der Nachtrag in derselben Datei steht aus.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 
