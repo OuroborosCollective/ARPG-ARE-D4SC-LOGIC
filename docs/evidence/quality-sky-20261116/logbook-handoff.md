@@ -1528,3 +1528,11 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 - The local Director routed to Tests & Debugging, Tools & MCP and evidence readback. External advice and writeback to the original owner DOCX remain unverified.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+## Unity PlayMode: Ausführungsstatus des NUnit-Laufs — 15. Dezember 2026
+
+- Basis `5e1556c2fee64cae15e5dff5930bf2f4a40f7327`; Validator-Blob `7941c580f5502268046b589e9c57779364391d0c`, Test-Blob `78f31c34da7cb7a0fc9ed044508eac827b905514`. Sechs falsche Erfolge auf der Basis: bestandene Tests in Läufen mit `Ignored`, `NotRunnable` oder `Skipped`, je auf beiden GameCI-Pfaden. Nach der Korrektur: 136 Preflight-Tests bestanden, ein bestehender Skip.
+- [Lizenzierter Referenzlauf 49592557294](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49592557294), PR-Head `ca0694faa9ed5e1f836cd758760d259dbf07663f`, XML-SHA-256 `781f7453d2c4b34e7393cb1a511434c7620f00fe53560a6c262e581c3e6fff0b`: Beide Pfade akzeptieren 286 bestandene und 125 übersprungene Tests. Aktuelle native Ausführung über die PR-CI nachweisen.
+- Der lokale Director empfahl TDD und unabhängige Nachweisprüfung; externe Beratung wurde nicht verifiziert. Das Original-DOCX war in der Sandbox nicht verfügbar; die Rückschreibung steht aus.

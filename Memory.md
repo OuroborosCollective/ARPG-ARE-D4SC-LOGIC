@@ -685,3 +685,7 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 - 2026-12-15 [Unity-CI] Als bestanden gemeldete NUnit-Tests mit den Skip-Labels Ignored oder Explicit werden abgewiesen. Assert.Pass bleibt mit Begründung gültig. Vier Gegenproben waren vorher rot; der lizenzierte Referenzlauf 49536499331 bleibt gültig.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+- 2026-12-15 [Unity-CI] Der PlayMode-Validator lehnt Läufe mit bestandenen Tests und explizit nicht ausführbarem NUnit-Status ab. Sechs falsche Erfolge reproduziert; 136 Preflights bestanden, ein bestehender Skip. Referenzlauf 49592557294 bleibt auf beiden GameCI-Pfaden gültig.
