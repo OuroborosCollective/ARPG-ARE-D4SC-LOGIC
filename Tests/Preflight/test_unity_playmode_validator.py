@@ -44,6 +44,16 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
                         with self.assertRaisesRegex(ValueError, "PlayMode log is empty"):
                             validate(root, outcome)
 
+    def test_rejects_invalid_utf8_playmode_logs(self):
+        for log in (b"\xff\xfe", GREEN_LOG.encode("utf-8") + b"\xe2\x82"):
+            folder, root = self._fixture(GREEN_XML)
+            with folder:
+                (root / "playmode.log").write_bytes(log)
+                for outcome in ("success", "failure"):
+                    with self.subTest(log=log, outcome=outcome):
+                        with self.assertRaisesRegex(ValueError, "invalid UTF-8"):
+                            validate(root, outcome)
+
     def test_rejects_run_with_only_skipped_tests(self):
         xml = '<test-run total="1" passed="0" failed="0" inconclusive="0" skipped="1"><test-case fullname="skip" result="Skipped"/></test-run>'
         folder, root = self._fixture(xml)
