@@ -12,7 +12,19 @@ The document contains five rounds: selected material intake; tick-projected sky 
 
 <!-- coderabbit-ai-generated-section:v1:596ba9cefc3dce92e9b66168eac29bb2f5b236d0cdaf42bbef118417cbdb6f48 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:399dbbe66981c3d4b8b99da64cf7e4d0919f43b91cff075d0c4767c2683aae7b -->
+
+### 2026-12-15 – NUnit result tree validation
+
+- Base `fd04f3b5b7c8c5eff20aeaf36b90aa43fbd150e1`; validator blob `216262622876912627f232e78106588b0f0fc8ba`. Six regression subcases reproduced acceptance of misplaced results before the fix and passed afterward. Preflight ran 104 tests with one existing skip; the static Unity/Android contract passed.
+- Both GameCI paths accepted the historical licensed artifact from run 49454448899, head `930be91ca5a543af5551488b25eeb70238cf62b5`: 280 passed, 123 skipped, zero failed. XML SHA-256: `b920948fafcce5646471b870f3b643345bb7e6e8669cb4ce189f65f0b4598fa3`. This was an artifact replay. Check the PR for fresh hosted results.
+- The local Director routed to TDD and evidence readback; external advice was not verified. The existing owner DOCX was not accessible from this sandbox and still needs the same-document writeback.
+
 ### 2026-12-15 – Explicit NUnit failure records in the Unity gate
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - Base `68a1ddbb30b210f7a5367354a580cf4f576a2b59`: the validator accepted explicit `failure` elements with contradictory passing metadata. The six regression scenarios reproduced false acceptance at run, suite and case level on both GameCI paths; all now reject the result. Preflight: 102 passed, one existing skip.
 - GitHub Actions run [49451076158](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49451076158), XML SHA-256 `8c1daa18ba306ed49eb668635f302a2d1e9e80243fd2e9ba47626fec69c873ba`: the recorded 280 passes and 123 skips validate on both paths. This is an artifact readback. The local Director recommended TDD and independent evidence readback; external advice was not verified. Next: verify the new PR with the licensed Unity job. The owner DOCX is unavailable here; updating that document remains pending.
