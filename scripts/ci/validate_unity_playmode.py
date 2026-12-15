@@ -73,7 +73,10 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
     log_path = _log_file(root)
     if result_path.parent != log_path.parent:
         raise ValueError("PlayMode result and log must be in the same directory")
-    test_run = ET.parse(result_path).getroot()
+    try:
+        test_run = ET.parse(result_path).getroot()
+    except (ET.ParseError, LookupError, ValueError) as error:
+        raise ValueError(f"Cannot parse NUnit PlayMode XML: {error}") from error
     if test_run.tag != "test-run":
         raise ValueError(f"{result_path} is not a NUnit test-run document")
 
@@ -169,7 +172,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         summary = validate(args.artifact_dir, args.action_outcome)
-    except (OSError, ET.ParseError, ValueError) as error:
+    except (OSError, ValueError) as error:
         print(f"::error::{error}")
         return 1
     print("PlayMode artifact valid: " + ", ".join(f"{key}={value}" for key, value in summary.items()))
