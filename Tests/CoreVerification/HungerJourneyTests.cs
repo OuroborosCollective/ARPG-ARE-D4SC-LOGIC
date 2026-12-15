@@ -44,7 +44,7 @@ internal static class HungerJourneyTests
                 !road.ActOnHunger(HungerAction.InspectTrail).Accepted, "hunger-clue-range-is-centred-on-the-visible-bandage");
             Move(road, 0, -2000);
             check(road.TryGetWorldStorySite(HungerAction.InspectTrail, out var tx, out var tz, out var speaker) &&
-                tx == 1650 && tz == -2000 && speaker == -1, "world-tap-waymark-anchor");
+                tx == ArenaSimulation.AshRoadBandageXmm && tz == ArenaSimulation.AshRoadBandageZmm && speaker == -1, "world-tap-waymark-anchor");
             check(road.ActOnHunger(HungerAction.InspectTrail).Accepted &&
                 !road.TryGetWorldStorySite(HungerAction.InspectTrail, out _, out _, out _), "hunger-trail-found");
             Move(road, 0, 24000);
@@ -186,7 +186,8 @@ internal static class HungerJourneyTests
         long site = ArenaSimulation.AshRoadBandageXmm;
         check(post - half >= ArenaSimulation.AshRoadPavingHalfWidthMm, "ash-road-trail-marker-stands-beside-the-paving");
         check(site < post - half && post - site <= 400, "ash-road-bandage-hangs-on-the-marker's-road-side-not-inside-it");
-        check(site <= ArenaSimulation.NpcInteractionRadiusMm, "ash-road-bandage-is-in-reach-from-the-road's-centre-line");
+        long reach = ArenaSimulation.AshRoadTrailReachMm;
+        check(site * site + 1500L * 1500L <= reach * reach, "ash-road-bandage-is-in-reach-along-three-metres-of-the-road's-centre-line");
 
         var w = Village();
         Contact(w, 0);
@@ -196,6 +197,9 @@ internal static class HungerJourneyTests
         Move(road, 0, ArenaSimulation.AshRoadBandageZmm);
         check(road.TryGetWorldStorySite(HungerAction.InspectTrail, out long x, out long z, out _) &&
             x == site && z == ArenaSimulation.AshRoadBandageZmm, "ash-road-bandage-site-follows-the-marker");
+        Move(road, -ArenaSimulation.AshRoadPavingHalfWidthMm, ArenaSimulation.AshRoadBandageZmm);
+        check(!road.TryGetWorldStorySite(HungerAction.InspectTrail, out _, out _, out _), "ash-road-bandage-is-out-of-reach-from-the-far-edge-of-the-road");
+        Move(road, 0, ArenaSimulation.AshRoadBandageZmm + 1500);
         check(road.ActOnHunger(HungerAction.InspectTrail).Accepted, "ash-road-bandage-is-examined-from-the-road");
     }
 }

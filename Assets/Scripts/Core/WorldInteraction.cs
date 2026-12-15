@@ -73,6 +73,7 @@ namespace AreArpg.Core
             var r = p.Rattler;
             bool available;
             bool requireSight = false;
+            long reach = NpcInteractionRadiusMm;
             switch (action)
             {
                 case HungerAction.HearIlyan: speaker = 0; available = act == 2 && stage == 0; break;
@@ -90,7 +91,7 @@ namespace AreArpg.Core
                 case HungerAction.ReportCubs: speaker = SocialLedger.MaraNpcId; available = act == 2 && w.Active && w.Choice == CubChoice.Spared && !w.CubsReported; break;
                 case HungerAction.OrganizeCubProtection: speaker = SocialLedger.MaraNpcId; available = act == 2 && w.Active && w.CubsReported && !w.ProtectionOrganized; break;
                 case HungerAction.CraftPeltArmor: speaker = SocialLedger.MaraNpcId; available = act == 2 && w.Active && w.Pelts == 3; break;
-                case HungerAction.InspectTrail: x = AshRoadBandageXmm; z = AshRoadBandageZmm; available = act == 3 && stage == 1; break;
+                case HungerAction.InspectTrail: x = AshRoadBandageXmm; z = AshRoadBandageZmm; reach = AshRoadTrailReachMm; available = act == 3 && stage == 1; break;
                 case HungerAction.InspectShelter: x = -4000; z = -2000; available = act == 4 && stage == 2; break;
                 case HungerAction.InspectBeds: x = -4000; z = 5000; available = act == 4 && stage == 3 && p.SupplyChoice != HungerChoice.Undecided; break;
                 case HungerAction.StoreBandage: x = -6500; available = act == 5 && c.Active && stage == 4 && (c.Clues & 1) == 0; break;
@@ -150,7 +151,7 @@ namespace AreArpg.Core
                 x = npc.Xmm; z = npc.Zmm;
                 return true;
             }
-            return Near(x, z, NpcInteractionRadiusMm) && (!requireSight || CombatSight(PlayerXmm, PlayerZmm, x, z));
+            return Near(x, z, reach) && (!requireSight || CombatSight(PlayerXmm, PlayerZmm, x, z));
         }
     }
 }
