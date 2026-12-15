@@ -7,8 +7,8 @@ return. This validator never turns failed Unity tests green: it requires a
 fresh NUnit XML whose test cases match the summary, with at least one passing
 test, no failed/inconclusive results and no explicit failure records. The log
 and XML must be in the same artifact directory. The log must contain
-non-whitespace UTF-8 text and no Unity batchmode failure. When the action
-failed, it also requires Unity's successful test-run exit marker.
+non-whitespace UTF-8 text, with no NUL bytes or Unity batchmode failure.
+When the action failed, it also requires Unity's successful test-run exit marker.
 """
 from __future__ import annotations
 
@@ -144,6 +144,8 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
     try:
         with log_path.open(encoding="utf-8-sig") as log:
             for raw_line in log:
+                if "\0" in raw_line:
+                    raise ValueError("PlayMode log contains a NUL byte")
                 line = raw_line.strip()
                 if not line:
                     continue

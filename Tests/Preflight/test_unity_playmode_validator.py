@@ -57,6 +57,16 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
                         with self.assertRaisesRegex(ValueError, "invalid UTF-8"):
                             validate(root, outcome)
 
+    def test_rejects_nul_bytes_in_playmode_logs(self):
+        abort = "Aborting batchmode due to failure: Editor crashed"
+        for log in ("\0", "\0" + abort + "\n" + GREEN_LOG, GREEN_LOG + "\0"):
+            folder, root = self._fixture(GREEN_XML, log)
+            with folder:
+                for outcome in ("success", "failure"):
+                    with self.subTest(log=log, outcome=outcome):
+                        with self.assertRaisesRegex(ValueError, "PlayMode log contains a NUL byte"):
+                            validate(root, outcome)
+
     def test_rejects_run_with_only_skipped_tests(self):
         xml = '<test-run total="1" passed="0" failed="0" inconclusive="0" skipped="1"><test-case fullname="skip" result="Skipped"/></test-run>'
         folder, root = self._fixture(xml)
