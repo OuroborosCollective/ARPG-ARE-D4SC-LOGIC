@@ -55,6 +55,21 @@ class SceneReadbackTests(unittest.TestCase):
         self.assertIn("remain unverified", result.stdout)
         self.assertEqual(["Skipped"] * len(CASES), [case["result"] for case in report["cases"]])
 
+    def test_report_distinguishes_verified_unverified_and_failed_scenes(self):
+        for result, expected in (
+            ("Passed", "verified"),
+            ("Skipped", "unverified"),
+            ("Failed", "failed"),
+            (None, "failed"),
+        ):
+            with self.subTest(result=result):
+                results = {name: "Passed" for name in CASES[1:]}
+                if result is not None:
+                    results[CASES[0]] = result
+                completed, report = self.run_readback(results)
+                self.assertEqual(expected != "failed", completed.returncode == 0)
+                self.assertEqual(expected, report.get("status"))
+
     def test_rejects_a_failed_private_scene_check(self):
         results = {name: "Passed" for name in CASES}
         results[CASES[0]] = "Failed"

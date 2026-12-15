@@ -78,7 +78,15 @@
 
 <!-- coderabbit-ai-generated-section:v1:6a6b45a756d6958a5c017bbc60dc9c7af8565b42a18e3b5fce7db696291c87f5 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1fde904d71525a123ea868253d9b2235cdb5b7377450f22ffe12f7ce6b382953 -->
+
 # ARPG-ARE-D4SC-LOGIC — Memory
+
+- 2026-12-15 [Unity-CI · #312] Szenenberichte unterscheiden jetzt bestandene, übersprungene und fehlgeschlagene Prüfnachweise. Vier Fälle waren zuvor ohne Status; 120 Preflight-Tests bestanden, ein bestehender Skip. Referenzlauf 49502619773 bleibt für die drei übersprungenen Szenen ungeprüft.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - 2026-12-15 [Unity-CI · #312] Der Szenenbericht speichert die Ablehnungsgründe jetzt auch im JSON. Der Regressionstest reproduzierte den fehlenden Eintrag; danach 119 Preflight-Tests bestanden, ein bestehender Skip. Das JSON des Referenzlaufs 49502619773 blieb unverändert.
 
