@@ -1434,6 +1434,18 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9687fb8bcdc822aebab16745fdef50f44be4a502779b431709acef8a19a0f7ff -->
+
+## Unity PlayMode: widersprüchlicher NUnit-Ausführungsstatus — 15. Dezember 2026
+
+- Basis `9e948e2956b3027c812d0cd94f3daf8d42a22b0d`, Validator-Blob `2a550d34e01c23e72cdc5a0d88cdfad6e0491724`, Test-Blob `af935a3eeaa91d3b0314cdbd336cfc4cd0e44014`. Sechs Regressionsteilfälle: `Passed` mit `Ignored`, `NotRunnable` oder `Skipped` wurde vorher auf beiden GameCI-Pfaden akzeptiert. Explizit ausgeführte Tests bleiben zulässig. 127 Preflight-Tests bestanden, ein bestehender Skip; statischer Unity-/Android-Vertrag bestanden.
+- [Lizenzierter Referenzlauf 49502619773](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49502619773), XML SHA-256 `6e5c36ca3619813fd96d5800549dfb6dcb725319ca00ac6833cfda9d137feb5b`: Beide GameCI-Pfade akzeptieren weiterhin dieselben 282 bestandenen und 124 übersprungenen Tests, ohne Fehler. Ein neuer Unity-Lauf ist separat in der PR-CI nachzuweisen.
+- Der lokale Director empfahl TDD und unabhängige Artefaktprüfung. Externe Beratung ist nicht verifiziert. Das Original-DOCX war im Workspace nicht verfügbar; der Nachtrag steht aus.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 ## Unity PlayMode: Nullbytes in Logs — 15. Dezember 2026
 
 - Basis `53ba5c6d72a59763d6e6e6bedcb317d36467c3ee`, Validator-Blob `b0621288934f8aaecdd038d64af4e6bdb187a8db`, Test-Blob `99e38ca2b76a6622e8e40a4e8a2f24d724540efa`. Ein Nullbyte konnte eine Batchmode-Abbruchzeile verdecken. Sechs Regressionsteilfälle lieferten vor dem Fix die falsche Antwort; fünf davon wurden fälschlich akzeptiert. Nach dem Fix: 125 Preflights bestanden, ein bestehender Skip; statischer Unity-/Android-Vertrag bestanden.

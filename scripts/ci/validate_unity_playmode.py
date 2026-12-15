@@ -111,7 +111,12 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
             if case_id in case_ids:
                 raise ValueError(f"duplicate NUnit test-case ID {case_id!r}")
             case_ids.add(case_id)
-        case_counts[case.get("result")] += 1
+        result = case.get("result")
+        runstate = case.get("runstate")
+        if result == "Passed" and runstate in {"Ignored", "NotRunnable", "Skipped"}:
+            name = case.get("fullname") or case.get("name") or case_id or ""
+            raise ValueError(f"NUnit test-case {name!r} reported Passed with runstate {runstate!r}")
+        case_counts[result] += 1
     if case_counts != Counter({"Passed": passed, "Skipped": skipped}):
         raise ValueError(f"NUnit test-case counts do not match the summary: expected "
                          f"Passed={passed} Skipped={skipped}, found {dict(case_counts)!r}")

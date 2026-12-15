@@ -98,6 +98,14 @@
 
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated-section:v1:4670b1ce069ae352ae7ce761e41f6109ece8de66fc76273d5b60ce0f3f772ce3 -->
+
+- 2026-12-15 [Unity-CI · #312] NUnit-Fälle mit `Passed` und nicht ausführbarem `runstate` sperren jetzt beide GameCI-Pfade. Sechs Regressionsteilfälle waren vorher rot; 127 Preflight-Tests bestanden. Referenzlauf 49502619773 bleibt gültig (282 bestanden, 124 übersprungen).
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
 - 2026-12-15 [Unity-CI · #312] Der PlayMode-Validator lehnt Logs mit Nullbytes ab: Ein Nullbyte konnte einen Unity-Abbruch verdecken. Sechs Gegenproben waren vorher rot; 125 Preflights bestanden, einer übersprungen. Referenzlauf 49536499331: Beide GameCI-Pfade akzeptieren weiterhin 282 bestandene und 124 übersprungene Tests.
 
 <!-- coderabbit-ai-generated:v1 -->
