@@ -5,8 +5,8 @@ The GameCI action can return non-zero after Unity has completed a valid test run
 because the entitlement-based Personal license has no classic ULF serial to
 return. This validator never turns failed Unity tests green: it requires a
 fresh NUnit XML whose test cases match the summary, with at least one passing
-test and zero failed/inconclusive cases. When the action failed, it also
-requires Unity's successful test-run exit marker in the PlayMode log.
+test and no failed/inconclusive cases, suites or run. When the action failed,
+it also requires Unity's successful test-run exit marker in the PlayMode log.
 """
 from __future__ import annotations
 
@@ -65,6 +65,16 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
                          f"Passed={passed} Skipped={skipped}, found {dict(case_counts)!r}")
     if passed <= 0:
         raise ValueError(f"NUnit result contains no passed tests: total={total} skipped={skipped}")
+
+    # OneTimeTearDown may fail at suite level after its cases have passed.
+    # Unity also appends labels to run results (for example Skipped:Ignored).
+    for element in test_run.iter():
+        if element.tag not in {"test-run", "test-suite"}:
+            continue
+        result = element.get("result", "")
+        if result.split(":", 1)[0] in {"Failed", "Inconclusive"}:
+            name = element.get("fullname") or element.get("name") or ""
+            raise ValueError(f"NUnit {element.tag} {name!r} reported {result!r}")
 
     log_text = log_path.read_text(encoding="utf-8", errors="replace")
     if action_outcome == "failure" and not any(line.strip() in SUCCESS_LOG_LINES for line in log_text.splitlines()):
