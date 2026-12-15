@@ -79,6 +79,18 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
             with self.subTest(outcome=outcome), self.assertRaisesRegex(ValueError, "test-suite.*Failed"):
                 validate(root, outcome)
 
+    def test_rejects_suite_failure_counts_despite_passing_status(self):
+        for counter in ("failed", "inconclusive"):
+            xml = ('<test-run result="Passed" total="1" passed="1">'
+                   f'<test-suite fullname="Fixture" result="Passed" {counter}="1">'
+                   '<test-case fullname="Fixture.ok" result="Passed"/></test-suite></test-run>')
+            folder, root = self._fixture(xml)
+            with folder:
+                for outcome in ("success", "failure"):
+                    with self.subTest(counter=counter, outcome=outcome):
+                        with self.assertRaisesRegex(ValueError, f"test-suite.*Fixture.*{counter}=1"):
+                            validate(root, outcome)
+
     def test_rejects_unverified_run_or_suite_result_with_passing_case(self):
         for node in ("test-run", "test-suite"):
             for result in ("", ' result=""', ' result="Unknown"'):

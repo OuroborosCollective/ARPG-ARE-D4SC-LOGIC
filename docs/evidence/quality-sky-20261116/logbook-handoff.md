@@ -53,7 +53,19 @@ The document contains five rounds: selected material intake; tick-projected sky 
 - Base `386ca0b9ef688c9d4f568d3938c071eb3b1ea3e8`. The unchanged validator accepted repeated case IDs on both GameCI outcome paths when the counts still matched. Both regressions pass with validator blob `84a580e176a8950a2c04736794dc41592a888a8b`. Legacy fixtures without IDs remain supported. Preflight: 100 passed and one existing skip.
 - Historical GitHub Actions run 49437236639 (`8226d0757f494c710520f9c16fe9c331d67bef96`): 280 passed, 123 skipped on both replay paths. XML SHA-256 `4532595d1736b86f99bab43ecabc70d0a762aad209c27880c6b5ee4fa1233470`. Local Director routing selected test and evidence review; external advice was not verified. Fresh licensed Unity checks run on the PR. Writeback to the same owner DOCX remains pending because it was unavailable here.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1812c07eb9499c27aa42032f8f17502fe557b31aba028958beadffd670fbc906 -->
+
+### 2026-12-15 – NUnit suite failure counters
+
+- Base: 11dc9466ee814f7d9cd43e418e408980d6b483c9. A passing suite could still claim failed or inconclusive tests in its NUnit counters. Both counters reproduced false acceptance on both GameCI outcome paths. The four regression scenarios now pass; candidate validator Git blob 5492033d6559f713a735c9f21ead03b3e513abd9. Static preflight: 101 passed, one existing skip.
+- Replayed Actions run 49437236639 (head 8226d0757f494c710520f9c16fe9c331d67bef96); both outcome paths accepted 280 passed and 123 skipped, with zero failures. XML SHA-256: 4532595d1736b86f99bab43ecabc70d0a762aad209c27880c6b5ee4fa1233470. The local Director routed to Tests & Debugging; no external advisor execution was verified.
+- The historical replay did not start Unity. Obtain fresh hosted results from the PR. The persistent owner DOCX was unavailable here; writeback to the same document remains pending.
+
 ## Verified publication checkpoint
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
