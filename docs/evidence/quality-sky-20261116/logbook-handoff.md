@@ -35,7 +35,9 @@
 - Local Director routing suggested diagnosis, test first, and evidence readback. External advice was not verified. The original owner DOCX was unavailable; writeback remains pending.
 
 
-<!-- /coderabbit-ai-generated:v1 -->### 2026-12-15 – Reject invalid NUnit scene evidence and retain its source
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-15 – Reject invalid NUnit scene evidence and retain its source
 
 - Base `ed31737d478f1a8294e76622df40b6acb8cf7018`; scene reader blob `8b438206bae1b7e7949cd6995c113211d58af492`, test blob `7eccde39f86e8440239e5f7aa7ea5a712ca1d781`. Four red cases on the base (truncated XML, unknown or unsupported encoding, wrong root); 121 Preflight tests passed after the fix with one existing skip. Static Unity/Android contract passed.
 - Replayed [licensed run 49502619773](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49502619773) with XML SHA-256 `6e5c36ca3619813fd96d5800549dfb6dcb725319ca00ac6833cfda9d137feb5b`: the valid report was byte identical and the three private scene checks remain unverified. The workflow still reads only a validated attempt.

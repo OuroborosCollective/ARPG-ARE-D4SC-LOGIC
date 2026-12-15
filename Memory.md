@@ -95,7 +95,9 @@
 - 2026-12-15 [Unity PlayMode · NUnit-XML] Der Validator meldet nicht lesbares NUnit-XML als konkreten CI-Fehler. Sechs rote Regressionsteilfälle wurden grün; statischer Preflight 122 bestanden, ein bestehender Skip. Referenzlauf 49502619773: auf beiden GameCI-Pfaden 282 bestanden und 124 übersprungen.
 
 
-<!-- /coderabbit-ai-generated:v1 -->- 2026-12-15 [Unity-CI · #312] Der Szenenbericht lehnt ungültige NUnit-Dokumente ab und speichert Fehlerstatus, Grund und XML-Prüfsumme. Vier Gegenproben vor dem Fix rot; 121 Preflight-Tests bestanden, ein bestehender Skip. Der Bericht des Referenzlaufs 49502619773 bleibt bytegleich.
+<!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-15 [Unity-CI · #312] Der Szenenbericht lehnt ungültige NUnit-Dokumente ab und speichert Fehlerstatus, Grund und XML-Prüfsumme. Vier Gegenproben vor dem Fix rot; 121 Preflight-Tests bestanden, ein bestehender Skip. Der Bericht des Referenzlaufs 49502619773 bleibt bytegleich.
 
 <!-- /coderabbit-ai-generated:v1 -->
 
