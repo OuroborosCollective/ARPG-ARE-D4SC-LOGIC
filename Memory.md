@@ -94,7 +94,15 @@
 
 <!-- coderabbit-ai-generated-section:v1:1e52a1d0636b637d5f15c3a58fc187a4ebbbb26ece7c7cd770e1e2b1cc419991 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:849be68773a318c9fab7a83823673bc4b8fbee090568341f1b5c88aa361931e0 -->
+
 # ARPG-ARE-D4SC-LOGIC — Memory
+
+- 2026-12-15 [Unity-CI · #312] Der Validator weist bestandene NUnit-Tests unter nicht ausführbaren Suiten zurück. Sechs Gegenproben waren zuvor rot; danach 129 Preflights bestanden, ein bestehender Skip. Der lizenzierte Referenzlauf 49536499331 bleibt auf beiden GameCI-Pfaden gültig.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 

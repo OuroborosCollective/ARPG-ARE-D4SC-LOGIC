@@ -107,6 +107,31 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
         with folder:
             self.assertEqual(1, validate(root, "success")["passed"])
 
+    def test_rejects_passed_descendants_of_suites_marked_as_unable_to_run(self):
+        for runstate in ("Ignored", "NotRunnable", "Skipped"):
+            cases = GREEN_XML.replace(
+                '<test-case fullname="ok" result="Passed"/>',
+                f'<test-suite fullname="Fixture" result="Skipped" runstate="{runstate}">'
+                '<test-suite result="Passed"><test-case fullname="ok" result="Passed"/>'
+                '</test-suite></test-suite>',
+            )
+            folder, root = self._fixture(cases)
+            with folder:
+                for outcome in ("success", "failure"):
+                    with self.subTest(runstate=runstate, outcome=outcome):
+                        with self.assertRaisesRegex(ValueError, f"Fixture.*passed.*{runstate}"):
+                            validate(root, outcome)
+
+    def test_accepts_ignored_suite_containing_only_skipped_cases(self):
+        xml = GREEN_XML.replace(
+            '<test-case fullname="skip" result="Skipped"/>',
+            '<test-suite result="Skipped" runstate="Ignored">'
+            '<test-case fullname="skip" result="Skipped"/></test-suite>',
+        )
+        folder, root = self._fixture(xml)
+        with folder:
+            self.assertEqual(1, validate(root, "failure")["skipped"])
+
     def test_rejects_duplicate_case_ids_even_when_summary_matches(self):
         xml = ('<test-run result="Passed" total="2" passed="2">'
                '<test-suite result="Passed"><test-case id="1-42" fullname="Fixture.ok" result="Passed"/>'
