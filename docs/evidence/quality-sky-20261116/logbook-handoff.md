@@ -1219,10 +1219,21 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated-section:v1:a07bdd7296122ef5959f57318a5d296a5dcbfeef32e4bd974d4aa81b01e65c23 -->
+
 ## North arch corridor check — 14 December 2026
 
 - Baseline `7b3d5528916d2d9398bb77f7fbd6c63cfe1c3b30`; candidate test blob `4ddad1af9fa0fd45c1dcb9fc46f84b9c6d03ee97`. The PlayMode fixture pauses simulation at the north arch while retaining the final hero interpolation and letting the horizon settle before the existing corridor assertions. Runtime and saves are unchanged. The local Director routed to Tests & Debugging as a proposal; no external advisor execution was verified.
 - Core passed 32,952 assertions (log SHA-256 `c5d4ea929977bd9279e9144226dbe31b7f4d326167d807fdfd9826d76c85dbad`); static preflight passed (91 passed, 1 existing private asset skip), and the local guard preserved all 582 Unity tests and the existing skip count.
 - The pinned Editor and activation credentials were unavailable. Next: run `EntryJourneyRuntimeTests.AschenwachtPathIsFreeOfBackdropGeometry` in Unity 6000.6.8f1 on the candidate. The owner DOCX was unavailable; writeback remains pending.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+## Unity PlayMode: widersprüchlicher Exitcode — 15. Dezember 2026
+
+- Basis `5e0e95781c5825a4e2eb433fd450f13c1aac0d6d`, Validator-Blob `49ccf2c6c49f97c4c1d158d441c251c285f42c0b`, Test-Blob `1fa0467aa3e58fef1c819c96ea22efc2109f97ab`. Ein im Unity-Log gemeldeter Testlauf-Exitcode ungleich null hat Vorrang vor einer Erfolgsmeldung. Der lokale Director empfahl Fehlerdiagnose und TDD; externe Beratung wurde nicht verifiziert.
+- Vier Regressionsteilfälle waren vor dem Fix rot. Preflight: 107 Tests, einer übersprungen. Das lizenzierte Artefakt aus Run 49454448899 (Quelle `930be91ca5a543af5551488b25eeb70238cf62b5`) bleibt auf beiden GameCI-Pfaden gültig: 280 bestanden, 123 übersprungen.
+- Hier wurde kein Unity-Editor gestartet. Nächster Nachweis: CI auf dem PR-Kopf. Das Owner-DOCX war nicht zugänglich; die Rückschreibung bleibt offen.
+
 
 <!-- /coderabbit-ai-generated:v1 -->
