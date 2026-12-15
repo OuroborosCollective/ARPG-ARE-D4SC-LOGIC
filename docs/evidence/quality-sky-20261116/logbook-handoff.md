@@ -48,6 +48,14 @@
 
 # Ashen Crypt evidence logbook handoff
 
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-15 – Reject skipped NUnit summaries containing only passing tests
+
+- Base `5c9a85832549621858fe4af1d160080372e86206`; validator blob `aca0f6f5fae154627d74bc7ce173363117013571`; regression blob `1c678cdad0eeadcd94d36aff43ff18d60bd61d75`. All eight contradictory fixtures passed validation before the fix. Both GameCI outcomes now reject them and retain the previous non-executable-suite diagnostic. A second regression preserves aggregates whose skip status comes from an empty skipped child suite.
+- 135 static preflights passed with one existing skip; static Unity/Android contract passed. [Licensed reference run 49561471592](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49561471592), NUnit XML SHA-256 `49c7806e727c54bd0a2d599957151ad83870632834045fe51b780842da1d65ef`: both outcomes still accept 282 passed and 124 skipped tests. Fresh engine checks are tracked in the PR; local Unity and device execution were unavailable.
+- Local Director routing selected diagnosis, test first, and evidence readback. External advice and the original owner DOCX were unavailable, so writeback to the original remains pending.
+
 ### 2026-12-15 – Brennerhof ground audit follows the closed gate
 
 <!-- coderabbit-ai-generated:v1 -->
@@ -56,8 +64,6 @@
 
 - Base `850126878fe9fc4b63bc091609ad78a5b2187c1f`; test blob `698b640874f1532b47ac2b8015595251d482fb99`; Unity metadata blob `df20947b2fcdd09128840710a67c7364f0ecdadd`. Integrates the metadata repair from #383 and addresses both review findings. Diagnostic and regression coverage includes material-less renderers and closed-gate cells.
 - Follow-up blob `d89a2ebc1ebcfd1d50cb1f3ae4bb51698bb87634`: wide floor triangles are considered without filling every grid bin; known face-culling modes restrict visible faces. Materials whose shaders do not expose culling retain the original geometric approximation. Two additional public regressions cover wide floors and culling; new native CI is required.
-
-<!-- /coderabbit-ai-generated:v1 -->
 - Independent check of the baked grid: 60 gate cells reached with the open-gate grid and none with the closed-gate rule; 1073 versus 1067 sampled positions. Static preflight: 133 passed, one existing skip; Unity/Android configuration contract passed. The sandbox has no pinned Unity Editor; the native material regression needs PR CI and the full ground audit still needs private art. No device check.
 - Local Director routing selected test-first and evidence readback. External advice and the owner DOCX were unavailable; writeback to the original document remains pending.
 

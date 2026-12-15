@@ -266,6 +266,43 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
                             with self.assertRaisesRegex(ValueError, f"NUnit {node}.*result"):
                                 validate(root, outcome)
 
+    def test_rejects_skipped_summary_with_only_passed_cases(self):
+        for tag in ("test-run", "test-suite"):
+            for result in ("Skipped", "Skipped:Ignored"):
+                run_result = result if tag == "test-run" else "Skipped:Ignored"
+                suite_result = result if tag == "test-suite" else "Passed"
+                extra_case = ('<test-case fullname="Other.skip" result="Skipped"/>'
+                              if tag == "test-suite" else "")
+                xml = (
+                    f'<test-run result="{run_result}" total="{1 + bool(extra_case)}" '
+                    f'passed="1" skipped="{int(bool(extra_case))}">'
+                    f'<test-suite fullname="Assembly" result="{suite_result}">'
+                    '<test-suite fullname="Fixture" result="Passed" passed="1" skipped="0">'
+                    '<test-case fullname="Fixture.ok" result="Passed"/>'
+                    f'</test-suite></test-suite>{extra_case}</test-run>'
+                )
+                folder, root = self._fixture(xml)
+                with folder:
+                    for outcome in ("success", "failure"):
+                        with self.subTest(tag=tag, result=result, outcome=outcome):
+                            with self.assertRaisesRegex(ValueError, f"{tag}.*Skipped.*no skipped tests"):
+                                validate(root, outcome)
+
+    def test_accepts_skipped_aggregate_with_an_empty_skipped_child_suite(self):
+        # NUnit can propagate a skipped child suite even if it has no test cases.
+        xml = (
+            '<test-run result="Skipped:Ignored" total="1" passed="1" skipped="0">'
+            '<test-suite result="Skipped" label="Ignored" total="1" passed="1" skipped="0">'
+            '<test-suite result="Skipped" label="Ignored" total="0" passed="0" skipped="0"/>'
+            '<test-case fullname="Fixture.ok" result="Passed"/>'
+            '</test-suite></test-run>'
+        )
+        folder, root = self._fixture(xml)
+        with folder:
+            for outcome in ("success", "failure"):
+                with self.subTest(outcome=outcome):
+                    self.assertEqual(1, validate(root, outcome)["passed"])
+
     def test_rejects_passed_run_or_suite_with_skip_label(self):
         for tag in ("test-run", "test-suite"):
             for label in ("Ignored", "Explicit"):
