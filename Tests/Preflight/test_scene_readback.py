@@ -9,10 +9,12 @@ from pathlib import Path
 
 
 SCRIPT = Path(__file__).resolve().parents[2] / "scripts/events/scene.py"
+BRENNERHOF_TEST = "TheBrennerhofShowsGroundUnderEveryPlaceTheHeroCanReach"
 CASES = (
     "DressedCryptFacesItsWallsInwardKeepsTheLaneFreeAndStaysPassive",
     "VillageArtAndVillagersStandOnTheVisibleGround",
     "PrivateVillageNpcFallbackFeetTouchTheGround",
+    BRENNERHOF_TEST,
 )
 
 
@@ -78,6 +80,24 @@ class SceneReadbackTests(unittest.TestCase):
                                  (report["sourceSha"], report["run"], report["attempt"]))
                 self.assertEqual([], report["cases"])
                 self.assertNotIn("sha256", report)
+
+    def test_brennerhof_verdict_controls_scene_readback(self):
+        for verdict, expected in (
+            ("Passed", "verified"), ("Skipped", "unverified"),
+            ("Failed", "failed"), (None, "failed"),
+        ):
+            with self.subTest(verdict=verdict):
+                results = {name: "Passed" for name in CASES if name != BRENNERHOF_TEST}
+                if verdict is not None:
+                    results[BRENNERHOF_TEST] = verdict
+                completed, report = self.run_readback(results)
+                self.assertEqual(0 if expected != "failed" else 1, completed.returncode)
+                self.assertEqual(expected, report["status"])
+                if verdict is None:
+                    self.assertIn(f"missing: {BRENNERHOF_TEST}", report["problems"])
+                else:
+                    case, = (case for case in report["cases"] if case["test"] == BRENNERHOF_TEST)
+                    self.assertEqual(("Brennerhof", verdict), (case["scene"], case["result"]))
 
     def test_records_private_scene_skips_as_unverified_without_failing_smoke(self):
         result, report = self.run_readback({name: "Skipped" for name in CASES})
@@ -202,7 +222,7 @@ class SceneReadbackTests(unittest.TestCase):
         name = CASES[0]
         fixture = "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests"
         result, report = self.run_readback(
-            {name: "Passed", CASES[1]: "Failed"},
+            {name: "Passed", CASES[1]: "Failed", BRENNERHOF_TEST: "Passed"},
             additional_xml=f'<test-case methodname="OtherMethod" classname="{fixture}" '
                            f'fullname="{fixture}.{name}" result="Passed" />'
                            f'<test-case methodname="{name}" classname="{fixture}" result="Skipped" />',

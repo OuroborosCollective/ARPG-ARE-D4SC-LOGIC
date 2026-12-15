@@ -50,7 +50,20 @@
 
 <!-- coderabbit-ai-generated-section:v1:2fd46c95039da75e7f3c5919df53ea8ccccba0af7ab1c3e8b1c053df952e52c0 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a3f52cbfec56bc228275295f18025501ff4afbd4e760d7ac10fe1a8e6a8e6cf3 -->
+
 # Ashen Crypt evidence logbook handoff
+
+### 2026-12-15 – Brennerhof verdict in PlayMode scene readback
+
+- Base `c2ada7c1f9809f504bf21be71b50cac61fc1c702`; reader blob `4c61a0c6963390284fe0a7c007b34002f2bcdb33`; regression blob `5ce5cc8f97fdac0f9b95eebdc8dddbeeb461fcbd`. The existing ground audit now contributes its verdict. Before the fix all four cases failed the regression: passed, skipped, failed, and missing. After the fix 141 preflights passed, with one existing skip; the static Unity/Android contract passed.
+- Replayed [licensed run 49611234666](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49611234666) from source `71e4dbed6a972334ba2d56bc0f65d79899da6af2`, NUnit XML SHA-256 `a2672cb7281f83daea9fc2c0db82f0511b5e4d2f9232a116920cb22be3449501`. Four verdicts were read, including Brennerhof skipped because the private asset EntryKilnWorld was absent. The report remained unverified. The candidate run and its artifact are tracked in PR CI.
+- Director routing selected test first and evidence readback. The private asset, device verification and original owner DOCX were unavailable in the task sandbox.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-15 – Require a test identity in NUnit PlayMode artifacts
 
