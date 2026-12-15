@@ -288,6 +288,21 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
                             with self.assertRaisesRegex(ValueError, f"{tag}.*Skipped.*no skipped tests"):
                                 validate(root, outcome)
 
+    def test_accepts_skipped_aggregate_with_an_empty_skipped_child_suite(self):
+        # NUnit can propagate a skipped child suite even if it has no test cases.
+        xml = (
+            '<test-run result="Skipped:Ignored" total="1" passed="1" skipped="0">'
+            '<test-suite result="Skipped" label="Ignored" total="1" passed="1" skipped="0">'
+            '<test-suite result="Skipped" label="Ignored" total="0" passed="0" skipped="0"/>'
+            '<test-case fullname="Fixture.ok" result="Passed"/>'
+            '</test-suite></test-run>'
+        )
+        folder, root = self._fixture(xml)
+        with folder:
+            for outcome in ("success", "failure"):
+                with self.subTest(outcome=outcome):
+                    self.assertEqual(1, validate(root, outcome)["passed"])
+
     def test_rejects_passed_run_or_suite_with_skip_label(self):
         for tag in ("test-run", "test-suite"):
             for label in ("Ignored", "Explicit"):

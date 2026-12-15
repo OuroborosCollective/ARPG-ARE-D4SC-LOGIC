@@ -48,11 +48,15 @@ def _log_file(root: Path) -> Path:
 
 
 def _validate_skipped_summary(element: ET.Element, passed: int, skipped: int) -> None:
-    # Unity can report Skipped for mixed results or for an empty suite.
     result = element.get("result", "")
-    if result.partition(":")[0] == "Skipped" and passed > 0 and skipped == 0:
-        name = element.get("fullname") or element.get("name") or ""
-        raise ValueError(f"NUnit {element.tag} {name!r} reported {result!r} but contains no skipped tests")
+    if result.partition(":")[0] != "Skipped" or not passed or skipped:
+        return
+    # NUnit can propagate a child's skip status without adding to its case count.
+    if any(child.tag == "test-suite" and child.get("result", "").partition(":")[0] == "Skipped"
+           for child in element):
+        return
+    name = element.get("fullname") or element.get("name") or ""
+    raise ValueError(f"NUnit {element.tag} {name!r} reported {result!r} but contains no skipped tests or suites")
 
 
 def _validate_suite_counts(test_run: ET.Element) -> None:

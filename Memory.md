@@ -114,15 +114,13 @@
 
 <!-- coderabbit-ai-generated:v1 -->
 
-- 2026-12-15 [Unity-CI · #312] NUnit-Läufe und -Suiten mit Status `Skipped` und ausschließlich bestandenen Tests werden abgelehnt. Acht Gegenproben waren vorher rot. 134 Preflights bestanden, ein bestehender Skip. Der lizenzierte Referenzlauf 49561471592 bleibt auf beiden GameCI-Pfaden gültig.
+- 2026-12-15 [Unity-CI · #312] NUnit-Läufe und -Suiten mit Status `Skipped` und ausschließlich bestandenen Tests ohne übersprungene Untersuite werden abgelehnt. Acht Gegenproben waren vorher rot. 135 Preflights bestanden, ein bestehender Skip. Der lizenzierte Referenzlauf 49561471592 bleibt auf beiden GameCI-Pfaden gültig.
 
 <!-- coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated-section:v1:8807431d50017949df6d0ed95957c6dce9eecaa5c77a022e697b710ac115d6cd -->
 
 - 2026-12-15 [Brennerhof · #308] Der Bodentest aus #383 zählt keine Renderer ohne Material und verwendet die aktive Core-Kollision. Der Rastervergleich bestätigt 60 zu Unrecht erreichbare Torzellen im alten Audit, null nach der Korrektur und 1067 verbleibende Messpunkte. Statischer Preflight: 133 bestanden, ein bestehender Skip. Die Folgeprüfung berücksichtigt zusätzlich breite Bodenplatten und die sichtbare Seite bei Materialien mit bekannter Culling-Einstellung.
-
-<!-- /coderabbit-ai-generated:v1 -->
 
 
 
