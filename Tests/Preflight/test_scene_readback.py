@@ -16,18 +16,23 @@ CASES = (
 
 
 class SceneReadbackTests(unittest.TestCase):
-    def run_readback(self, results):
+    def run_readback(self, results, extra_results=None):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         root = Path(temporary.name)
         artifact = root / "artifacts"
         artifact.mkdir()
-        tests = "".join(
-            '<test-case methodname="{0}" classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" result="{1}" />'
-            .format(name, result)
-            for name, result in results.items()
-        )
-        (artifact / "playmode-results.xml").write_text("<test-run>{}</test-run>".format(tests), encoding="utf-8")
+        def write_results(filename, cases):
+            tests = "".join(
+                '<test-case methodname="{0}" classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" result="{1}" />'
+                .format(name, result)
+                for name, result in cases.items()
+            )
+            (artifact / filename).write_text("<test-run>{}</test-run>".format(tests), encoding="utf-8")
+
+        write_results("playmode-results.xml", results)
+        if extra_results is not None:
+            write_results("other-results.xml", extra_results)
         env = os.environ.copy()
         env.update(SOURCE_SHA="a" * 40, GITHUB_RUN_ID="123", GITHUB_RUN_ATTEMPT="1")
         completed = subprocess.run(
@@ -57,6 +62,23 @@ class SceneReadbackTests(unittest.TestCase):
     def test_rejects_missing_scene_check(self):
         result, _ = self.run_readback({name: "Passed" for name in CASES[:-1]})
         self.assertNotEqual(0, result.returncode)
+
+    def test_does_not_fill_a_missing_scene_from_another_xml(self):
+        result, report = self.run_readback(
+            {name: "Passed" for name in CASES[:-1]},
+            {CASES[-1]: "Passed"},
+        )
+        self.assertNotEqual(0, result.returncode)
+        self.assertEqual(set(CASES[:-1]), {case["test"] for case in report["cases"]})
+
+    def test_ignores_conflicting_verdict_in_another_xml(self):
+        result, report = self.run_readback(
+            {name: "Passed" for name in CASES},
+            {CASES[0]: "Failed"},
+        )
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertEqual(len(CASES), len(report["cases"]))
+        self.assertEqual({"playmode-results.xml"}, {Path(case["xml"]).name for case in report["cases"]})
 
 
 if __name__ == "__main__":
