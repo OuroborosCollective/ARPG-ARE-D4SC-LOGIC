@@ -78,7 +78,19 @@
 
 <!-- coderabbit-ai-generated-section:v1:b16573a0fb049cc57460371f3a4dd528684f6ad35e0e514dbc05a6f9d1a6c70d -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5f98e560c702661b9c720bea0174c74462804855ca90590cad9ae59b14f60998 -->
+
 # Ashen Crypt evidence logbook handoff
+
+### 2026-12-15 – Fehlgeschlagene NUnit-Läufe im Szenenbericht
+
+- Basis `2cdf892cb548aa22003a3aaaee3e498b91d33232`; Bericht-Blob `14f5a24592c9e396a50039619320f57ed6af7bb5`; Test-Blob `227cf0c36ffa94c8558cc29e99f5d7ccf4e26f27`. Sechs Gegenproben meldeten auf der Basis einen grünen Szenenbericht trotz Fehlerstatus auf Lauf- oder Suite-Ebene. Der neue Bericht weist diese Ergebnisse ab. Statischer Preflight: 151 bestanden, ein bestehender Skip; Unity-/Android-Konfigurationsvertrag bestanden.
+- [Lizenzierter Referenzlauf 49623041031](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49623041031), Quelle `15d5d31850b5cbc3599021405847f6bff7864a90`, XML-SHA-256 `85543849691e1970c23ae9d5e4b38e7a584d2da6956f050a9c75f65b3e9a1a2b`: unveränderter Bericht, zwei Szenenprüfungen bestanden und acht ungeprüft.
+- Das lokale Director-Routing empfahl Fehlerdiagnose, TDD und unabhängige Artefaktauswertung. Externe Beratung ist nicht verifiziert. Vollständiger Rundgang und Gerätebefund für #312 stehen aus; das Original-DOCX war nicht zugänglich und bleibt nachzutragen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-15 – Widersprüchliche NUnit-Metadaten einzelner Szenentests
 

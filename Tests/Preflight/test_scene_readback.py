@@ -108,6 +108,23 @@ class SceneReadbackTests(unittest.TestCase):
                 self.assertIn(runstate, report["problems"][0])
                 self.assertEqual(hashlib.sha256(xml).hexdigest(), report["sha256"])
 
+    def test_rejects_failed_aggregate_even_when_scene_cases_pass(self):
+        cases = "".join(
+            f'<test-case methodname="{name}" classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" result="Passed"/>'
+            for name in CASES
+        )
+        for status in ("Failed", "Failed:Error", "Inconclusive"):
+            for tag in ("test-run", "test-suite"):
+                with self.subTest(status=status, tag=tag):
+                    xml = (f'<test-run result="{status}">{cases}</test-run>' if tag == "test-run" else
+                           f'<test-run result="Passed"><test-suite name="Scene tests" result="{status}">'
+                           f'{cases}</test-suite></test-run>')
+                    completed, report = self.run_readback({}, source_xml=xml.encode())
+                    self.assertEqual(1, completed.returncode)
+                    self.assertEqual("failed", report["status"])
+                    self.assertIn(tag, report["problems"][0])
+                    self.assertIn(status, report["problems"][0])
+
     def test_rejects_passing_scene_cases_with_skip_metadata(self):
         for attribute, value in (
             ("runstate", "Ignored"), ("runstate", "NotRunnable"), ("runstate", "Skipped"),

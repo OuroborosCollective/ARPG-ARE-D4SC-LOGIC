@@ -126,7 +126,15 @@
 
 <!-- coderabbit-ai-generated-section:v1:b57f60d1a363f5d64b1b7a930157f6f070f209878123861c80bbf174f6568c06 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:793b2fdf4a178f256264b62b99ad8d378ad643fafcbe22d080942b11c22b05fb -->
+
 # ARPG-ARE-D4SC-LOGIC — Memory
+
+- 2026-12-15 [#312 · Unity-CI] Der Szenenbericht lehnt explizit fehlgeschlagene NUnit-Läufe und Suites auch bei grünen Einzeltests ab. Sechs Gegenproben wurden korrigiert; 151 Preflights bestanden, einer blieb übersprungen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 

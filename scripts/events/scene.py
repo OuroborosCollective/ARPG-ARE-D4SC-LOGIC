@@ -67,6 +67,14 @@ if runstate in NON_EXECUTABLE_RUNSTATES and any(
 ):
     reject([f"NUnit test-run has passed tests with runstate {runstate!r}"])
 
+# A suite can fail during teardown after all of its individual cases pass.
+for aggregate in (root, *root.iter("test-suite")):
+    result = aggregate.get("result")
+    if result is not None and result.partition(":")[0] not in {"Passed", "Skipped"}:
+        name = aggregate.get("fullname") or aggregate.get("name") or ""
+        reject([f"NUnit {aggregate.tag} {name!r} reported invalid result {result!r}"])
+
+
 conflicting = set()
 for test in root.iter("test-case"):
     method = test.get("methodname")
