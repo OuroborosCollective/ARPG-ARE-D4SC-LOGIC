@@ -40,7 +40,9 @@
 
 
 
-<!-- /coderabbit-ai-generated:v1 -->### 2026-12-15 – Diagnose unreadable NUnit PlayMode evidence
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-15 – Diagnose unreadable NUnit PlayMode evidence
 
 - Base `3555f8491e11479bccea8c27defa9b478a53be75`; validator blob `8a5e08100068119b42b6c8e846d66360e17a5bde`, test blob `6a8478999d058316da2b74b78a0ea7c58d6f0787`. Unknown encodings previously escaped as `LookupError`; unsupported encodings and malformed XML lacked a specific diagnostic. Six red subcases now produce a CI error and exit 1.
 - Preflight: 122 passed, one existing skip; static Unity/Android contract passed. The [licensed reference artifact](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49502619773) (XML SHA-256 `6e5c36ca3619813fd96d5800549dfb6dcb725319ca00ac6833cfda9d137feb5b`) still passes on both GameCI paths: 282 passed, 124 skipped, zero failed. Fresh native evidence is tracked in PR CI.
