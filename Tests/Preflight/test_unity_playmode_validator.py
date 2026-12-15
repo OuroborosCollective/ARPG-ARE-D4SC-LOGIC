@@ -255,6 +255,28 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
             with self.subTest(outcome=outcome), self.assertRaisesRegex(ValueError, "test-run.*Failed"):
                 validate(root, outcome)
 
+    def test_rejects_duplicate_case_fullnames_without_ids(self):
+        for identity in ('', ' id=" "'):
+            xml = ('<test-run result="Passed" total="2" passed="2">'
+                   f'<test-suite result="Passed"><test-case fullname="Fixture.ok"{identity} result="Passed"/></test-suite>'
+                   '<test-suite result="Passed"><test-case fullname="Fixture.ok" result="Passed"/></test-suite>'
+                   '</test-run>')
+            folder, root = self._fixture(xml)
+            with folder:
+                for outcome in ("success", "failure"):
+                    with self.subTest(identity=identity, outcome=outcome):
+                        with self.assertRaisesRegex(ValueError, "duplicate NUnit test-case full name.*Fixture.ok"):
+                            validate(root, outcome)
+
+    def test_accepts_same_case_fullname_with_distinct_ids(self):
+        xml = ('<test-run result="Passed" total="2" passed="2">'
+               '<test-case id="1-41" fullname="Fixture.ok" result="Passed"/>'
+               '<test-case id="1-42" fullname="Fixture.ok" result="Passed"/>'
+               '</test-run>')
+        folder, root = self._fixture(xml)
+        with folder:
+            self.assertEqual(2, validate(root, "failure")["passed"])
+
     def test_rejects_failed_fixture_teardown_with_passing_cases(self):
         xml = ('<test-run result="Skipped:Ignored" total="2" passed="1" skipped="1">'
                '<test-suite fullname="Fixture" result="Failed" site="TearDown">'

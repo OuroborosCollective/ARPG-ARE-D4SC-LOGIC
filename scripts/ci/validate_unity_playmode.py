@@ -6,7 +6,8 @@ because the entitlement-based Personal license has no classic ULF serial to
 return. This validator never turns failed Unity tests green: it requires a
 fresh NUnit XML whose test cases match the summary, with at least one passing
 test, no failed/inconclusive results and no explicit failure records. Each case must
-identify a test by ID, name or full name. The log
+identify a test by ID, name or full name. Cases without IDs must not repeat
+the same full name. The log
 and XML must be in the same artifact directory. The log must contain
 non-whitespace UTF-8 text, with no NUL bytes or Unity batchmode failure.
 When the action failed, it also requires Unity's successful test-run exit marker.
@@ -135,10 +136,16 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
     if passed + skipped != total:
         raise ValueError(f"NUnit counts do not reconcile: total={total} passed={passed} skipped={skipped}")
     case_counts = Counter()
+    fullnames_without_ids: set[str] = set()
     for case in test_run.iter("test-case"):
         case_id = case.get("id")
         if not any(case.get(attribute, "").strip() for attribute in ("id", "name", "fullname")):
             raise ValueError("NUnit test-case has no test identity (id, name or fullname)")
+        fullname = case.get("fullname", "")
+        if not (case_id or "").strip() and fullname.strip():
+            if fullname in fullnames_without_ids:
+                raise ValueError(f"duplicate NUnit test-case full name {fullname!r} without IDs")
+            fullnames_without_ids.add(fullname)
         result = case.get("result")
         runstate = case.get("runstate")
         if result == "Passed":

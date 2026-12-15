@@ -114,7 +114,16 @@
 
 <!-- coderabbit-ai-generated-section:v1:80c301778aadc2864fff64dc604b65b5dc379d938e65b3d3750770f94382cd73 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0a5c215360aab455668c3eb9d2937f8510b0828519cb0774873a9cf7ea2571e6 -->
+
 # ARPG-ARE-D4SC-LOGIC — Memory
+
+- 2026-12-15 [Unity-CI · #312] Der PlayMode-Validator zählt identische vollqualifizierte NUnit-Testnamen ohne IDs nicht doppelt. Vier Gegenproben waren vorher rot, 143 Preflights bestanden, einer blieb übersprungen; der lizenzierte Referenzlauf 49611234666 bleibt gültig.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - 2026-12-15 [Brennerhof · #308] Der Szenenbericht erfasst den integrierten Bodentest. Vier Gegenproben waren zuvor rot; danach 141 Preflight-Tests bestanden, einer übersprungen. Im lizenzierten Referenzlauf 49611234666 ist Brennerhof mangels `EntryKilnWorld` ausdrücklich ungeprüft.
 
