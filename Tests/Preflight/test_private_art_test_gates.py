@@ -3,7 +3,8 @@
 Play 1.0.3 went out with green suites while `ArmedRunKeepsTheReviewedGrip`, `StrikeReleasesGripAndResumesRunning` and
 about thirty more tests had never run: they were ignored whenever `ARE_ENTRY_EVIDENCE_DIR` was unset, and the main
 editor, where the private art lives, does not set it. An evidence folder is a place for pictures, not a reason to
-run or skip a test. The only tests that may depend on it are the ones whose whole purpose is taking pictures.
+run or skip a test. The only tests that may depend on it are the ones whose whole purpose is taking pictures and
+the authoring fixtures listed below, which write project assets.
 """
 import pathlib
 import re
@@ -66,6 +67,10 @@ class PrivateArtTestGates(unittest.TestCase):
                 offenders.append("%s: %s" % (path.relative_to(ROOT).as_posix(), name))
         for listed in sorted(AUTHORING_TESTS_ON_REQUEST):
             self.assertTrue((ROOT / listed).is_file(), listed + " is listed as an authoring test but does not exist")
+            # The exemption is for the request itself: a listed fixture that lost its gate would write project assets in
+            # every run of the main editor.
+            self.assertTrue(env_gated_tests((ROOT / listed).read_text(encoding="utf-8", errors="replace")),
+                            listed + " writes project assets and must stay behind its request (ARE_ENTRY_EVIDENCE_DIR)")
         self.assertEqual(offenders, [], "%d tests are skipped whenever ARE_ENTRY_EVIDENCE_DIR is unset, private art or not" % len(offenders))
 
 

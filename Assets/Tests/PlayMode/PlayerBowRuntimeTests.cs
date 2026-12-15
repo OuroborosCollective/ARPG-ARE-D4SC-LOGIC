@@ -18,7 +18,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest]
         public IEnumerator PlayerBowShotMovesAfterAcceptedHitAndInventoryRestoresMelee()
         {
-            RequirePrivateArt("EntryHero", "Hero");
+            RequirePrivateArt("EntryHero", "Hero"); AssertActorArt("Wanderer");
             _runtime.enabled=false;
             var p=Game.Progression;p.Equipment.Enable(p);
             var hero=Find("Wanderer");Assert.IsNotNull(hero);

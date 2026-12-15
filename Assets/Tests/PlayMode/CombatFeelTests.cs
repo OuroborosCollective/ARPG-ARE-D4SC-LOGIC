@@ -24,7 +24,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest]
         public IEnumerator EveryExecutedAbilityShowsAVisibleHeroAction()
         {
-            RequirePrivateArt("EntryHero", "Hero");
+            RequirePrivateArt("EntryHero", "Hero"); AssertActorArt("Wanderer");
             UseDeviceFrameClock();
             var hero = Find("Wanderer");
             Assert.IsNotNull(hero);
@@ -70,7 +70,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest]
         public IEnumerator HitsReactOpticallyKillsToppleAndLevelUpsShine()
         {
-            RequirePrivateArt("EntryHero", "Hero");
+            RequirePrivateArt("EntryHero", "Hero"); AssertActorArt("Wanderer");
             UseDeviceFrameClock();
             var target = Game.Monsters.Find(m => !m.IsDead);
             foreach (var other in Game.Monsters) if (other != target) { other.Xmm = 20000; other.Zmm = 20000; }
@@ -213,7 +213,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest]
         public IEnumerator SameTickAbilitiesEachShowAnAction()
         {
-            RequirePrivateArt("EntryHero", "Hero");
+            RequirePrivateArt("EntryHero", "Hero"); AssertActorArt("Wanderer");
             var target = Game.Monsters.Find(m => !m.IsDead);
             foreach (var other in Game.Monsters) if (other != target) { other.Xmm = 20000; other.Zmm = 20000; }
             target.Xmm = target.PreviousXmm = Game.PlayerXmm + 900; target.Zmm = target.PreviousZmm = Game.PlayerZmm; target.Health = 100000;
@@ -244,7 +244,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest]
         public IEnumerator DefeatedEnemiesStayFrozenAfterHitStop()
         {
-            RequirePrivateArt("EntryHero", "Hero");
+            RequirePrivateArt("EntryHero", "Hero"); AssertActorArt("Wanderer");
             var target = Game.Monsters.Find(m => !m.IsDead);
             foreach (var other in Game.Monsters) if (other != target) { other.Xmm = 20000; other.Zmm = 20000; }
             target.Xmm = target.PreviousXmm = Game.PlayerXmm + 900; target.Zmm = target.PreviousZmm = Game.PlayerZmm; target.Health = 1;

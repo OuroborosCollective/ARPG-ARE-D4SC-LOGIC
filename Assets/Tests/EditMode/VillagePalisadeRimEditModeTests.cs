@@ -139,8 +139,9 @@ namespace AreArpg.EditMode.Tests
                 Assert.IsFalse(originalMaterial.IsKeywordEnabled("ARE_VILLAGE_EARTH"));
                 Assert.IsFalse(originalMaterial.IsKeywordEnabled("ARE_CLEFT_STONE"));
                 // The rebuilt Aschengrenze replaced the rolling ridge of visual pass 1 with its east slope; both are authored horizons.
-                Assert.IsTrue(originalMesh == authoredMesh || originalMesh.name == "Osthang-Aschengrenze",
-                    "Keep an authored horizon: the original rolling ridge or the east slope of the rebuilt Aschengrenze, not " + originalMesh.name);
+                var eastSlope = AssetDatabase.LoadAssetAtPath<Mesh>("Assets/PrivateArt/RegionaleBaukunst/Osthang-Aschengrenze.asset");
+                Assert.IsTrue(originalMesh == authoredMesh || (eastSlope != null && originalMesh == eastSlope),
+                    "Keep an authored horizon: the original rolling ridge or the east slope asset of the rebuilt Aschengrenze, not " + originalMesh.name);
 
                 var editorBuilder = Type.GetType("AreArpg.EditorTools.AreVillagePalisadeBuilder, Assembly-CSharp-Editor");
                 Assert.IsNotNull(editorBuilder);
