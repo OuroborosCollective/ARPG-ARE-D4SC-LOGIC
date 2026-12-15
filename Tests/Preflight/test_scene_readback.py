@@ -13,6 +13,7 @@ ENTRY_CHECKPOINT_TEST = "CryptLeadsToVillageAndResumesItsCheckpoint"
 BRENNERHOF_TEST = "TheBrennerhofShowsGroundUnderEveryPlaceTheHeroCanReach"
 ROAD_BEAR_TEST = "RoadBearReactsToHitsOptically"
 HUNTER_TEST = "HuntedHunterStandsVisiblyOnTheAschestrasse"
+HUNTER_RESCUE_TEST = "HunterBearRescuePersistsAndProjectsReviewedAnimations"
 ANIMATION_TESTS = (
     "ArmedRunKeepsTheReviewedGrip",
     "StrikeReleasesGripAndResumesRunning",
@@ -23,6 +24,7 @@ CASES = (
     "PrivateVillageNpcFallbackFeetTouchTheGround",
     ROAD_BEAR_TEST,
     HUNTER_TEST,
+    HUNTER_RESCUE_TEST,
     *ANIMATION_TESTS,
     BRENNERHOF_TEST,
     ENTRY_CHECKPOINT_TEST,
@@ -107,6 +109,22 @@ class SceneReadbackTests(unittest.TestCase):
                 else:
                     case, = (case for case in report["cases"] if case["test"] == ENTRY_CHECKPOINT_TEST)
                     self.assertEqual(("Entry journey checkpoint", verdict), (case["scene"], case["result"]))
+
+    def test_hunter_rescue_is_reported_as_required_evidence(self):
+        for verdict, status in (("Passed", "verified"), ("Skipped", "unverified"),
+                                ("Failed", "failed"), (None, "failed")):
+            with self.subTest(verdict=verdict):
+                results = {name: "Passed" for name in CASES if name != HUNTER_RESCUE_TEST}
+                if verdict is not None:
+                    results[HUNTER_RESCUE_TEST] = verdict
+                completed, report = self.run_readback(results)
+                self.assertEqual(1 if status == "failed" else 0, completed.returncode)
+                self.assertEqual(status, report["status"])
+                if verdict is None:
+                    self.assertIn(f"missing: {HUNTER_RESCUE_TEST}", report["problems"])
+                else:
+                    case, = (case for case in report["cases"] if case["test"] == HUNTER_RESCUE_TEST)
+                    self.assertEqual(("Road bear encounter", verdict), (case["scene"], case["result"]))
 
     def test_brennerhof_verdict_controls_scene_readback(self):
         for verdict, expected in (
