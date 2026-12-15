@@ -266,6 +266,23 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
                             with self.assertRaisesRegex(ValueError, f"NUnit {node}.*result"):
                                 validate(root, outcome)
 
+    def test_rejects_passed_run_or_suite_with_skip_label(self):
+        for tag in ("test-run", "test-suite"):
+            for label in ("Ignored", "Explicit"):
+                for result_fields in (f'result="Passed:{label}"', f'result="Passed" label="{label}"'):
+                    xml = GREEN_XML
+                    if tag == "test-run":
+                        xml = xml.replace('result="Skipped:Ignored"', result_fields)
+                    else:
+                        xml = xml.replace("<test-case", f"<test-suite {result_fields}><test-case", 1)
+                        xml = xml.replace("</test-run>", "</test-suite></test-run>")
+                    folder, root = self._fixture(xml)
+                    with folder:
+                        for outcome in ("success", "failure"):
+                            with self.subTest(tag=tag, fields=result_fields, outcome=outcome):
+                                with self.assertRaisesRegex(ValueError, f"{tag}.*Passed.*skip label.*{label}"):
+                                    validate(root, outcome)
+
     def test_rejects_suite_summary_that_disagrees_with_its_nested_cases(self):
         for summary in ('total="1" passed="1" skipped="0"',
                         'total="2" passed="2" skipped="0"',

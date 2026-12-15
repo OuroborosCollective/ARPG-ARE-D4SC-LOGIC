@@ -146,8 +146,13 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
             continue
         name = element.get("fullname") or element.get("name") or ""
         result = element.get("result", "")
-        if result.split(":", 1)[0] not in {"Passed", "Skipped"}:
+        status, _, result_label = result.partition(":")
+        if status not in {"Passed", "Skipped"}:
             raise ValueError(f"NUnit {element.tag} {name!r} reported invalid result {result!r}")
+        if status == "Passed":
+            for label in (result_label, element.get("label")):
+                if label in NUNIT_SKIP_LABELS:
+                    raise ValueError(f"NUnit {element.tag} {name!r} reported Passed with skip label {label!r}")
         if element.tag == "test-suite":
             for counter in ("failed", "inconclusive"):
                 count = int(element.get(counter, "0"))
