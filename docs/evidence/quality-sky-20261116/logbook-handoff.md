@@ -34,7 +34,19 @@ The document contains five rounds: selected material intake; tick-projected sky 
 
 <!-- /coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:fe6066c199dd8c53af767ebf501431bc1646948d7ccd885e73d7c63f74f1b819 -->
+
+### 2026-12-15 – Missing and unknown NUnit statuses
+
+- Base: `7ee450ec4cb5a05aff95e6da834533b679836125`. The validator now requires a recognized result on each run and suite. All 12 regression subcases failed against the base and passed after the fix. Preflight: 99 passed, one skipped.
+- Read back GitHub Actions run 49437236639, head `8226d0757f494c710520f9c16fe9c331d67bef96`, XML SHA-256 `4532595d1736b86f99bab43ecabc70d0a762aad209c27880c6b5ee4fa1233470`. Both action outcome paths accepted the historical result: 280 passed, 123 skipped, zero failed. The Unity `Skipped:Ignored` run report remains supported.
+- Director routing identified test and evidence readback as the relevant work; external advisors were not verified. Obtain new hosted Unity evidence from the PR. The persistent owner DOCX was unavailable in this sandbox and could not be updated.
+
 ## Verified publication checkpoint
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
