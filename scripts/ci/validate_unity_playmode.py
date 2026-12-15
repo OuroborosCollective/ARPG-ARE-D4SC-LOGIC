@@ -46,6 +46,15 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
     if test_run.tag != "test-run":
         raise ValueError(f"{result_path} is not a NUnit test-run document")
 
+    # Result nodes belong directly under the run or a suite, never in metadata.
+    for parent in test_run.iter():
+        for child in parent:
+            if child.tag == "test-run" or (
+                child.tag in {"test-suite", "test-case"}
+                and parent.tag not in {"test-run", "test-suite"}
+            ):
+                raise ValueError(f"unexpected NUnit result node {child.tag!r} under {parent.tag!r}")
+
     attrs = test_run.attrib
     total = int(attrs.get("total", "0"))
     passed = int(attrs.get("passed", "0"))

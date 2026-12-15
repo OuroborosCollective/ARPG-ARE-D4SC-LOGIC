@@ -58,6 +58,21 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
                 with self.subTest(outcome=outcome), self.assertRaisesRegex(ValueError, "duplicate NUnit test-case ID"):
                     validate(root, outcome)
 
+    def test_rejects_result_nodes_outside_the_nunit_result_tree(self):
+        case = '<test-case fullname="Fixture.ok" result="Passed"/>'
+        for misplaced in (
+            f"<output>{case}</output>",
+            f'<output><test-suite result="Passed">{case}</test-suite></output>',
+            f'<test-run result="Passed">{case}</test-run>',
+        ):
+            xml = f'<test-run result="Passed" total="1" passed="1">{misplaced}</test-run>'
+            folder, root = self._fixture(xml)
+            with folder:
+                for outcome in ("success", "failure"):
+                    with self.subTest(misplaced=misplaced, outcome=outcome):
+                        with self.assertRaisesRegex(ValueError, "unexpected NUnit result node"):
+                            validate(root, outcome)
+
     def test_rejects_failed_run_even_when_all_cases_passed(self):
         xml = ('<test-run result="Failed:Error" total="1" passed="1" failed="0">'
                '<test-case fullname="ok" result="Passed"/></test-run>')
