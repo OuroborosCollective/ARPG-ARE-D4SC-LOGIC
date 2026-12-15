@@ -2,7 +2,19 @@
 
 <!-- coderabbit-ai-generated-section:v1:987c15eb4e9222da9526d697aade45700b4707e6cbf9650c4f7840550d3d069a -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:595ef3efecce567e35257638a5390eed3519091c54af89fddab57beebb7e2299 -->
+
 # Ashen Crypt evidence logbook handoff
+
+### 2026-12-15 – Reject corrupt UTF-8 in Unity PlayMode logs
+
+- Base `15a4d72a19fb2c9957a6d465a1dd6a193a5adead`; validator SHA-256 `ffcbd2358b3f9b0f6a3863e62cf07d2d453e91de33758dd4575375deb7b56caf`. Four regression subcases failed on the base validator. Preflight: 115 passed, one existing skip; static Unity/Android contract passed.
+- Replayed [licensed run 49491008453](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49491008453) on both GameCI paths: 282 passed, 124 skipped, zero failed. Log SHA-256 `ca78eaf497a85d95dfa08ce02902863fe6686dacf712f2d7b03419a3ec337baa`; NUnit XML SHA-256 `928712c5889ea0d498b24ef511d310f156533a80e60195a6e44533e858c6`. Replay checks the validator; fresh native evidence is tracked separately in CI.
+- Local Director routing selected regression testing and evidence readback. External advice and the owner DOCX were unavailable; writeback to the same document remains pending.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-15 – Preserve NUnit reasons for skipped scene checks
 

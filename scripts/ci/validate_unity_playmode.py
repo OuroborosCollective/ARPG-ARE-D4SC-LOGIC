@@ -7,8 +7,8 @@ return. This validator never turns failed Unity tests green: it requires a
 fresh NUnit XML whose test cases match the summary, with at least one passing
 test, no failed/inconclusive results and no explicit failure records. The log
 and XML must be in the same artifact directory. The log must contain
-non-whitespace text and no Unity batchmode failure. When the action failed,
-it also requires Unity's successful test-run exit marker.
+non-whitespace UTF-8 text and no Unity batchmode failure. When the action
+failed, it also requires Unity's successful test-run exit marker.
 """
 from __future__ import annotations
 
@@ -137,18 +137,21 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
 
     has_log_content = False
     has_success_marker = False
-    with log_path.open(encoding="utf-8-sig", errors="replace") as log:
-        for raw_line in log:
-            line = raw_line.strip()
-            if not line:
-                continue
-            has_log_content = True
-            if line == UNITY_BATCHMODE_ABORT or line.startswith(UNITY_BATCHMODE_ABORT + ":"):
-                raise ValueError("Unity reported a batchmode failure")
-            exit_marker = UNITY_EXIT_LINE.match(line)
-            if exit_marker and int(exit_marker[1]) != 0:
-                raise ValueError(f"Unity reported a nonzero test-run exit: {exit_marker[1]}")
-            has_success_marker |= line in SUCCESS_LOG_LINES
+    try:
+        with log_path.open(encoding="utf-8-sig") as log:
+            for raw_line in log:
+                line = raw_line.strip()
+                if not line:
+                    continue
+                has_log_content = True
+                if line == UNITY_BATCHMODE_ABORT or line.startswith(UNITY_BATCHMODE_ABORT + ":"):
+                    raise ValueError("Unity reported a batchmode failure")
+                exit_marker = UNITY_EXIT_LINE.match(line)
+                if exit_marker and int(exit_marker[1]) != 0:
+                    raise ValueError(f"Unity reported a nonzero test-run exit: {exit_marker[1]}")
+                has_success_marker |= line in SUCCESS_LOG_LINES
+    except UnicodeDecodeError as error:
+        raise ValueError("PlayMode log contains invalid UTF-8") from error
     if not has_log_content:
         raise ValueError("PlayMode log is empty or contains only whitespace")
     if action_outcome == "failure" and not has_success_marker:
