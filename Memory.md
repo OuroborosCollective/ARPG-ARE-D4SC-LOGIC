@@ -110,7 +110,16 @@
 
 <!-- coderabbit-ai-generated-section:v1:ef9d5b1cf7cb62fcbc09348b1d0713b7bddf36fa0106ec02c1d50ad3bf031c34 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:80c301778aadc2864fff64dc604b65b5dc379d938e65b3d3750770f94382cd73 -->
+
 # ARPG-ARE-D4SC-LOGIC — Memory
+
+- 2026-12-15 [Brennerhof · #308] Der Szenenbericht erfasst den integrierten Bodentest. Vier Gegenproben waren zuvor rot; danach 141 Preflight-Tests bestanden, einer übersprungen. Im lizenzierten Referenzlauf 49611234666 ist Brennerhof mangels `EntryKilnWorld` ausdrücklich ungeprüft.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 

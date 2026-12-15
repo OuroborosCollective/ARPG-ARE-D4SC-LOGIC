@@ -1,4 +1,4 @@
-"""Extract the actual village and crypt verdicts from Unity PlayMode artifacts."""
+"""Extract the actual village, crypt and Brennerhof verdicts from Unity PlayMode artifacts."""
 import argparse
 from collections import Counter
 import hashlib
@@ -9,7 +9,8 @@ import xml.etree.ElementTree as ET
 
 areas = {"DressedCryptFacesItsWallsInwardKeepsTheLaneFreeAndStaysPassive": "Crypt",
          "VillageArtAndVillagersStandOnTheVisibleGround": "Village",
-         "PrivateVillageNpcFallbackFeetTouchTheGround": "Village"}
+         "PrivateVillageNpcFallbackFeetTouchTheGround": "Village",
+         "TheBrennerhofShowsGroundUnderEveryPlaceTheHeroCanReach": "Brennerhof"}
 fixture = "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests"
 methods_by_fullname = {f"{fixture}.{method}": method for method in areas}
 parser = argparse.ArgumentParser(description=__doc__)
