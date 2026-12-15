@@ -108,6 +108,23 @@ class SceneReadbackTests(unittest.TestCase):
                 self.assertIn(runstate, report["problems"][0])
                 self.assertEqual(hashlib.sha256(xml).hexdigest(), report["sha256"])
 
+    def test_rejects_passing_scene_cases_with_skip_metadata(self):
+        for attribute, value in (
+            ("runstate", "Ignored"), ("runstate", "NotRunnable"), ("runstate", "Skipped"),
+            ("label", "Ignored"), ("label", "Explicit"),
+        ):
+            with self.subTest(attribute=attribute, value=value):
+                results = {name: "Passed" for name in CASES if name != ROAD_BEAR_TEST}
+                case = (f'<test-case methodname="{ROAD_BEAR_TEST}" '
+                        f'classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" '
+                        f'result="Passed" {attribute}="{value}"/>')
+                completed, report = self.run_readback(results, additional_xml=case)
+                self.assertEqual(1, completed.returncode)
+                self.assertEqual("failed", report["status"])
+                self.assertIn(ROAD_BEAR_TEST, report["problems"][0])
+                self.assertIn(value, report["problems"][0])
+                self.assertFalse(any(c["test"] == ROAD_BEAR_TEST for c in report["cases"]))
+
     def test_entry_journey_checkpoint_is_reported_as_required_evidence(self):
         for verdict, status in (("Passed", "verified"), ("Skipped", "unverified"),
                                 ("Failed", "failed"), (None, "failed")):
