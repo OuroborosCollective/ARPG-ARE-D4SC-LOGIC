@@ -54,7 +54,15 @@
 
 <!-- coderabbit-ai-generated-section:v1:279b560dca6afbd177d6d6ed22a463f752eb66b0c28492b7d098f1139d2836a5 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:240a0bff18db9591d6470761af3bedd6eba74a5d928f3432e89e1ddddf9806bf -->
+
 # ARPG-ARE-D4SC-LOGIC — Memory
+
+- 2026-12-15 [Unity-CI · #312] Der Szenenbericht übernimmt NUnit-Gründe für übersprungene Prüfungen. Der Regressionstest war zuvor rot; im Referenzlauf 49491008453 bleiben alle drei privaten Prüfungen übersprungen und nennen jetzt die jeweils fehlenden Assets. Preflight: 114 bestanden, ein bestehender Skip.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - 2026-12-15 [Unity-CI] Der Szenenbericht verlangt pro erwartetem Test genau einen Befund aus der vollständigen Testklasse. Zwei Regressionen waren vor dem Fix rot; Preflight: 113 bestanden, ein bestehender Skip. Der Szenenbericht aus Run 49491008453 blieb bytegleich.
 

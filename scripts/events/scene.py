@@ -26,8 +26,10 @@ digest = hashlib.sha256(data).hexdigest()
 cases = []
 for test in root.iter("test-case"):
     if test.get("methodname") in areas and test.get("classname") == fixture:
-        cases.append(dict(scene=areas[test.get("methodname")], test=test.get("methodname"), result=test.get("result"),
-                          message=test.findtext("failure/message"), xml=str(path), sha256=digest))
+        result = test.get("result")
+        message_path = "reason/message" if result == "Skipped" else "failure/message"
+        cases.append(dict(scene=areas[test.get("methodname")], test=test.get("methodname"), result=result,
+                          message=test.findtext(message_path), xml=str(path), sha256=digest))
 report = dict(name="ashen.scene.reviewed", sourceSha=os.environ["SOURCE_SHA"],
               run=os.environ["GITHUB_RUN_ID"], attempt=os.environ["GITHUB_RUN_ATTEMPT"], cases=cases)
 Path("scene-readback.json").write_text(json.dumps(report, indent=2))
