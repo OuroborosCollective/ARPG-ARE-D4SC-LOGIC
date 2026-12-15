@@ -83,6 +83,24 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
             with self.subTest(outcome=outcome), self.assertRaisesRegex(ValueError, "test-case counts"):
                 validate(root, outcome)
 
+    def test_rejects_result_entries_without_a_test_identity(self):
+        for name, result in (("ok", "Passed"), ("skip", "Skipped")):
+            for identity in ("", 'id=" " name=" " fullname=" " '):
+                xml = GREEN_XML.replace(f'fullname="{name}" ', identity)
+                folder, root = self._fixture(xml)
+                with folder:
+                    for outcome in ("success", "failure"):
+                        with self.subTest(result=result, identity=identity, outcome=outcome):
+                            with self.assertRaisesRegex(ValueError, "test-case.*no test identity"):
+                                validate(root, outcome)
+
+    def test_accepts_legacy_results_with_only_name_or_id(self):
+        for attribute in ("name", "id"):
+            folder, root = self._fixture(GREEN_XML.replace("fullname=", f"{attribute}="))
+            with folder:
+                with self.subTest(attribute=attribute):
+                    self.assertEqual(1, validate(root, "success")["passed"])
+
     def test_rejects_case_results_that_disagree_with_summary(self):
         for changed_case in ('result="Skipped"', 'result="Unknown"', 'label="MissingResult"'):
             with self.subTest(changed_case=changed_case):
