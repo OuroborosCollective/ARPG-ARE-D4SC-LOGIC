@@ -686,6 +686,10 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5f1c50fa0d2982ec5d845c7bed6bb51c1aa332905bf217929c381131964bdfb4 -->
+
 <!-- coderabbit-ai-generated-section:v1:910c8bb01d6972fcdb3c626283e937877b4dc08aec0d8c4c9231c07197ae29fc -->
 
 - 2026-12-15 [Unity-CI] Als bestanden gemeldete NUnit-Tests mit den Skip-Labels Ignored oder Explicit werden abgewiesen. Assert.Pass bleibt mit Begründung gültig. Vier Gegenproben waren vorher rot; der lizenzierte Referenzlauf 49536499331 bleibt gültig.
@@ -693,5 +697,9 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 - 2026-12-15 [Unity-CI] NUnit-Einträge ohne Testkennung zählen nicht mehr zum PlayMode-Ergebnis. Acht Gegenproben scheiterten vor dem Fix; 137 Preflights und der Replay von Run 49589074152 bestätigen die Korrektur.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-15 [Unity-CI] Integriert #387: NUnit-Läufe mit bestandenen Tests und explizit nicht ausführbarem Status werden abgewiesen. Sechs Gegenproben rot → grün, 140 Preflights bestanden, ein bestehender Skip; lizenzierter Artefakt-Replay 49604530850 auf beiden GameCI-Pfaden gültig.
 
 <!-- /coderabbit-ai-generated:v1 -->

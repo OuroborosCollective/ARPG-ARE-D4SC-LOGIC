@@ -1531,6 +1531,10 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c7b212ebb65f939d3346403f2e4b6571585c36efa41b174970376a29eb9ee26b -->
+
 <!-- coderabbit-ai-generated-section:v1:6431a5115f6fd45b3bc46423a32fd935003a82996055f8c28f5a7f3f213c071f -->
 
 ### 2026-12-15 – Reject conflicting PlayMode skip labels
@@ -1538,5 +1542,13 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 - Base `229158f06ef441369a3cce94284ce4cf9bc8c736`; validator blob `6a8e91ceeeacb91e9ce9e31cd94b1ebe58048bec`; test blob `1e59671a13190dd8bbdfe5ca4aec4d1a77fb2006`. Four combinations incorrectly passed on the base: Passed with Ignored or Explicit labels on both GameCI paths. PR review identified that NUnit also emits a reason for Assert.Pass; that behavior is preserved and covered on both paths. Preflight: 132 passed, one existing skip. Static Unity/Android and 33,313 engine-free Core assertions passed.
 - [Licensed reference run 49536499331](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49536499331), XML SHA-256 `62d2f7d46b99ba48f41168dba52cfb477a7585976df972f09f6b61f07a338f9c`: both replay paths accepted all 282 passes and 124 skips. Candidate Unity CI is tracked separately.
 - The local Director routed to Tests & Debugging, Tools & MCP and evidence readback. External advice and writeback to the original owner DOCX remain unverified.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-15 – NUnit-Ausführungsstatus aus PR #387 integrieren
+
+- Basis `ed094926de2172b3a52d323ffdf75b5406f331fa`; Validator-Blob `ffa4fc80a9adac612af6bf28972e37dcbc44eed0`, Test-Blob `f035cba3c7cf688fc09892570f276f9a6525c079`. Sechs Kombinationen aus `Ignored`, `NotRunnable` und `Skipped` auf beiden GameCI-Pfaden vor dem Fix reproduziert. Danach 140 Preflight-Tests bestanden, ein bestehender Skip; statischer Unity/Android-Vertrag grün.
+- [Lizenzierter Referenzlauf 49604530850](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49604530850), Head `0e21a7753d2428dad05a7b41ef6d8d2c70ea5741`, XML SHA-256 `bd8fd80985e0da189b6f68644f8cc193a2dfc48b2197a7246d5cf2aee14c3eba`: beide Validatorpfade akzeptieren 286 bestandene und 125 übersprungene Tests. Der native Lauf für den Integrationsstand ist separat in der PR-CI zu prüfen.
+- Der lokale Director wählte Tests & Debugging und empfahl testgestützte Reparatur mit unabhängiger Artefaktprüfung. Externe Beratung und Rückschreibung in das Original-DOCX waren in dieser Umgebung nicht verfügbar.
 
 <!-- /coderabbit-ai-generated:v1 -->
