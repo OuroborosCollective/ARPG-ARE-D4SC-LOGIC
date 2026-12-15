@@ -1,8 +1,10 @@
+import io
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 
-from scripts.ci.validate_unity_playmode import validate
+from scripts.ci.validate_unity_playmode import main, validate
 
 
 GREEN_XML = '''<?xml version="1.0"?><test-run result="Skipped:Ignored" total="2" passed="1" failed="0" inconclusive="0" skipped="1"><test-case fullname="ok" result="Passed"/><test-case fullname="skip" result="Skipped"/></test-run>'''
@@ -87,6 +89,19 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
             for outcome in ("success", "failure"):
                 with self.subTest(outcome=outcome), self.assertRaisesRegex(ValueError, "duplicate NUnit test-case ID"):
                     validate(root, outcome)
+
+    def test_cli_reports_unreadable_nunit_xml_as_a_validation_error(self):
+        for encoding in ("unknown-nunit-encoding", "shift_jis", "UTF-8"):
+            xml = GREEN_XML.replace('version="1.0"', f'version="1.0" encoding="{encoding}"')
+            if encoding == "UTF-8":
+                xml = xml.removesuffix("</test-run>")
+            folder, root = self._fixture(xml)
+            with folder:
+                for outcome in ("success", "failure"):
+                    output = io.StringIO()
+                    with self.subTest(encoding=encoding, outcome=outcome), redirect_stdout(output):
+                        self.assertEqual(1, main([str(root), "--action-outcome", outcome]))
+                        self.assertIn("::error::Cannot parse NUnit PlayMode XML", output.getvalue())
 
     def test_rejects_result_nodes_outside_the_nunit_result_tree(self):
         case = '<test-case fullname="Fixture.ok" result="Passed"/>'
