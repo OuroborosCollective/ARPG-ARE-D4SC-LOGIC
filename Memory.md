@@ -6,7 +6,15 @@
 
 <!-- coderabbit-ai-generated-section:v1:22a4ce33daf4981ba0c64a4494586a06de1fe9276c90e57eaae82b5534743be2 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:776613a5637d1714acd60b8827e58c616b65ae693b1a4e73f4ed29a12e28b75f -->
+
 # ARPG-ARE-D4SC-LOGIC — Memory
+
+- 2026-12-15 [Unity-CI] Fehlende und unbekannte NUnit-Statuswerte auf Lauf- und Suite-Ebene werden abgelehnt. Alle zwölf Regressionsteilfälle reproduzierten die falsche Freigabe und sind jetzt grün; der echte Lauf 49437236639 bleibt gültig (280 bestanden, 123 übersprungen).
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 

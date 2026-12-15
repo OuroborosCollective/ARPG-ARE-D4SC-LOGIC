@@ -72,9 +72,9 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
         if element.tag not in {"test-run", "test-suite"}:
             continue
         result = element.get("result", "")
-        if result.split(":", 1)[0] in {"Failed", "Inconclusive"}:
+        if result.split(":", 1)[0] not in {"Passed", "Skipped"}:
             name = element.get("fullname") or element.get("name") or ""
-            raise ValueError(f"NUnit {element.tag} {name!r} reported {result!r}")
+            raise ValueError(f"NUnit {element.tag} {name!r} reported invalid result {result!r}")
 
     log_text = log_path.read_text(encoding="utf-8", errors="replace")
     if action_outcome == "failure" and not any(line.strip() in SUCCESS_LOG_LINES for line in log_text.splitlines()):

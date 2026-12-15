@@ -69,6 +69,21 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
             with self.subTest(outcome=outcome), self.assertRaisesRegex(ValueError, "test-suite.*Failed"):
                 validate(root, outcome)
 
+    def test_rejects_unverified_run_or_suite_result_with_passing_case(self):
+        for node in ("test-run", "test-suite"):
+            for result in ("", ' result=""', ' result="Unknown"'):
+                run_result = result if node == "test-run" else ' result="Passed"'
+                suite_result = result if node == "test-suite" else ' result="Passed"'
+                xml = (f'<test-run{run_result} total="1" passed="1">'
+                       f'<test-suite{suite_result}><test-case fullname="Fixture.ok" result="Passed"/>'
+                       '</test-suite></test-run>')
+                folder, root = self._fixture(xml)
+                with folder:
+                    for outcome in ("success", "failure"):
+                        with self.subTest(node=node, result=result, outcome=outcome):
+                            with self.assertRaisesRegex(ValueError, f"NUnit {node}.*result"):
+                                validate(root, outcome)
+
     def test_rejects_successful_exit_marker_embedded_in_other_log_text(self):
         folder, root = self._fixture(GREEN_XML, "Unexpected output: " + GREEN_LOG)
         self.addCleanup(folder.cleanup)
