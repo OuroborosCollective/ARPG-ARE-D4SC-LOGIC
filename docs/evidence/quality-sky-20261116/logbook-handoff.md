@@ -72,6 +72,18 @@
 
 # Ashen Crypt evidence logbook handoff
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d9924a0dbd3030d06b05be0d4b85adaf78cb676c4c8f6cb4da5fec80845eb4c8 -->
+
+### 2026-12-15 – Krypta, Dorf und Spielstand im Szenenbericht
+
+- Basis `4da1bf246948bf17f84e15d3336c838cd4e7d87b`; Bericht-Blob `e3ba566496d46fdb81568a3a11e8ab3ec3ad2185`; Test-Blob `a3d46d3b1129fcb90f3570e84e1769153a975ccf`. Vier Gegenproben sichern das Urteil des vorhandenen PlayMode-Tests für den Übergang über Aschenwacht ins Dorf und den Neustart vom Kontrollpunkt. Statischer Preflight: 147 bestanden, ein bestehender Skip; Unity-/Android-Konfigurationsvertrag grün.
+- [Lizenzierter Referenzlauf 49623041031](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49623041031), Quellrevision `15d5d31850b5cbc3599021405847f6bff7864a90`, XML-SHA-256 `85543849691e1970c23ae9d5e4b38e7a584d2da6956f050a9c75f65b3e9a1a2b`: `CryptLeadsToVillageAndResumesItsCheckpoint` ist im Artefakt bestanden. Der Gesamtbericht bleibt wegen der übersprungenen Szenentests ungeprüft.
+- Die lokale Director-Empfehlung verweist auf Regressionstests, Unity Test Runner und Artefaktprüfung; externe Beratung war nicht verifiziert. Für #312 stehen der vollständige Rundgang und der Gerätebefund aus. Das Original-DOCX war nicht verfügbar; der Nachtrag in derselben Datei steht aus.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 ### 2026-12-15 – Jägersichtbarkeit im PlayMode-Szenenbericht
 
 - Basis `02cedf44429e33ed24597ae89f59f4baf3bb1bcb`; Bericht-Blob `7c0f663a31d52357b88fbc99da70557c8f5e85d2`, Test-Blob `4a2b2257fa6d80e70e90af46246c135dab0f7a01`. Der Bericht wertet den bestehenden Test `HuntedHunterStandsVisiblyOnTheAschestrasse` aus (#304, #312). Vier Gegenproben waren vor der Änderung rot; danach bestanden 146 Preflight-Tests bei einem bestehenden Skip. Der statische Unity-/Android-Vertrag ist grün.
