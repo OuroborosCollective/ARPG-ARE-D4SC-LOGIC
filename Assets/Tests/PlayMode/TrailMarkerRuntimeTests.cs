@@ -1,4 +1,6 @@
 using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
 using AreArpg.Core;
 using NUnit.Framework;
 using UnityEngine;
@@ -40,6 +42,22 @@ namespace AreArpg.PlayMode.Tests
                 bandage.max.x.ToString("F2") + " m, the post begins at " + marker.min.x.ToString("F2") + " m");
             Assert.GreaterOrEqual(bandage.max.x, marker.min.x - .04f, "The bandage touches the post it is tied to");
             Assert.IsTrue(bandage.min.y < marker.max.y && bandage.max.y > marker.min.y, "The bandage hangs at the post's height");
+
+            // Nothing else that stands up is within 1.5 m of the place where the hero examines the bandage: no second sign,
+            // no piece of roadside dressing on the find (issue #305). Ground, paving and low growth lie there, of course.
+            var site = new Vector2(ArenaSimulation.AshRoadBandageXmm * .001f, ArenaSimulation.AshRoadBandageZmm * .001f);
+            var own = new[] { "AshRoad_Trail_Marker", "AshRoad_Bandage", "AshRoad_Bandage_Knot" }.Select(Find).Where(o => o != null).Select(o => o.transform).ToArray();
+            var crowding = new List<string>();
+            foreach (var root in _scene.GetRootGameObjects())
+                foreach (var r in root.GetComponentsInChildren<Renderer>())
+                {
+                    if (!r.enabled || r is ParticleSystemRenderer || own.Any(o => r.transform == o || r.transform.IsChildOf(o))) continue;
+                    Bounds b = r.bounds;
+                    if (b.max.y < .8f || b.size.x > 8f || b.size.z > 8f) continue; // low growth and paving; an area's sheet is no object
+                    float dx = Mathf.Max(b.min.x - site.x, 0f, site.x - b.max.x), dz = Mathf.Max(b.min.z - site.y, 0f, site.y - b.max.z);
+                    if (dx * dx + dz * dz < 1.5f * 1.5f) crowding.Add(Path(r.transform) + " at " + b.center.ToString("F1"));
+                }
+            Assert.IsEmpty(crowding, "Nothing else stands within 1.5 m of the bandage: " + string.Join("; ", crowding));
 
             MoveStory(0, ArenaSimulation.AshRoadBandageZmm);
             Assert.IsTrue(Game.TryGetWorldStorySite(HungerAction.InspectTrail, out long x, out long z, out _),

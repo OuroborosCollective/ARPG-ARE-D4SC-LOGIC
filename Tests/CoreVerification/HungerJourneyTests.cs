@@ -194,12 +194,14 @@ internal static class HungerJourneyTests
         w.ActOnHunger(HungerAction.HearIlyan);
         Move(w, 0, 24000);
         var road = w.TryTraversePassage();
-        Move(road, 0, ArenaSimulation.AshRoadBandageZmm);
+        // Move() stops up to 0.6 m short on each axis: the places below leave that much room on every side.
+        Move(road, 300, ArenaSimulation.AshRoadBandageZmm);
         check(road.TryGetWorldStorySite(HungerAction.InspectTrail, out long x, out long z, out _) &&
             x == site && z == ArenaSimulation.AshRoadBandageZmm, "ash-road-bandage-site-follows-the-marker");
         Move(road, -ArenaSimulation.AshRoadPavingHalfWidthMm, ArenaSimulation.AshRoadBandageZmm);
         check(!road.TryGetWorldStorySite(HungerAction.InspectTrail, out _, out _, out _), "ash-road-bandage-is-out-of-reach-from-the-far-edge-of-the-road");
-        Move(road, 0, ArenaSimulation.AshRoadBandageZmm + 1500);
-        check(road.ActOnHunger(HungerAction.InspectTrail).Accepted, "ash-road-bandage-is-examined-from-the-road");
+        Move(road, 300, ArenaSimulation.AshRoadBandageZmm);
+        check(road.PlayerXmm < ArenaSimulation.AshRoadPavingHalfWidthMm && road.ActOnHunger(HungerAction.InspectTrail).Accepted,
+            "ash-road-bandage-is-examined-from-the-road");
     }
 }
