@@ -24,6 +24,25 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
         result = validate(root, "failure")
         self.assertEqual({"total": 2, "passed": 1, "failed": 0, "inconclusive": 0, "skipped": 1}, result)
 
+    def test_rejects_run_with_only_skipped_tests(self):
+        xml = '<test-run total="1" passed="0" failed="0" inconclusive="0" skipped="1"><test-case fullname="skip" result="Skipped"/></test-run>'
+        folder, root = self._fixture(xml)
+        self.addCleanup(folder.cleanup)
+        for outcome in ("success", "failure"):
+            with self.subTest(outcome=outcome), self.assertRaisesRegex(ValueError, "no passed tests"):
+                validate(root, outcome)
+
+    def test_rejects_successful_exit_marker_embedded_in_other_log_text(self):
+        folder, root = self._fixture(GREEN_XML, "Unexpected output: " + GREEN_LOG)
+        self.addCleanup(folder.cleanup)
+        with self.assertRaisesRegex(ValueError, "completion marker"):
+            validate(root, "failure")
+
+    def test_accepts_completion_marker_emitted_by_gameci(self):
+        folder, root = self._fixture(GREEN_XML, "Test run completed. Exiting with code 0 (Ok). Run completed.\n")
+        self.addCleanup(folder.cleanup)
+        self.assertEqual(1, validate(root, "failure")["passed"])
+
     def test_rejects_failed_test_even_when_action_succeeded(self):
         folder, root = self._fixture(RED_XML)
         self.addCleanup(folder.cleanup)

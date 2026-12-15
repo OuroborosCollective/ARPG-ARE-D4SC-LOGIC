@@ -1,4 +1,12 @@
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:fa86175ffeea30d23b178ef76327e59f8877c5a02335296a017e41bd1ea4d2cd -->
+
 # ARPG-ARE-D4SC-LOGIC — Memory
+
+- 2026-12-15 [#338 · Unity-CI] Der PlayMode-Prüfer lehnt Läufe ohne bestandenen Test und eingebettete Erfolgsmeldungen ab. Regressionstests zeigen beide vorherigen falschen Freigaben; Preflight und der erneute Readback von GitHub-Run 49419301272 (280 bestanden, 123 übersprungen) sind grün.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - 2026-12-14 [#340 · Akt-II-Glockenhof-Laterne] Bei gespeicherter angezündeter Laterne setzt `CourtRevisit` den Wiedereinstieg auf den kanonischen Hofanker; das Save-Format bleibt unverändert. Der neue PlayMode-End-to-End-Test folgt dem echten Hofweg, entzündet/rastet, speichert und lädt über `ArenaRuntime.Awake` und prüft Tod/`Restart` ohne Teleport. Unity 6000.6.8f1, PR-Kopf `f66d25d8`: Zieltest `ActTwoReturnLoadsAndRestartsAtTheLitBellCourtAnchor` bestanden; Suite 276/401 bestanden, 2 fehlgeschlagen, 123 übersprungen. Auf exakter Basis `e24f646f` zeigt Run 49231494494 dieselben zwei Suite-Fehler (`AschenwachtPathIsFreeOfBackdropGeometry`, `HunterBearRescuePersistsAndProjectsReviewedAnimations`; 275/400 bestanden, 2 fehlgeschlagen, 123 übersprungen), also keine neu eingeführten Unity-Fehler. PR-Checks `core` und `guard` grün.
 
