@@ -42,7 +42,19 @@
 
 <!-- coderabbit-ai-generated-section:v1:ee47d41482a544bd41439b9d6b69b25891b7447308b987dadacceb37255f7c80 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8288e1bfdfd79797339f391eead315af4fbd5cbe5b7f3a98ac449608d1a4ea43 -->
+
 # Ashen Crypt evidence logbook handoff
+
+### 2026-12-15 – Integrate the Brennerhof ground regression test (#308)
+
+- Original PR #382 head `a41dbf4875e1c5bb18d26cc1030bd8f6d4683f11` failed the asset metadata preflight locally and in [GitHub Actions](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49572365968/job/152641064069). The integration adds the standard MonoImporter block and keeps the GUID and test C# unchanged. Corrected metadata blob: `df20947b2fcdd09128840710a67c7364f0ecdadd`.
+- After the repair: 133 static preflight tests passed, one existing skip; the Unity/Android configuration contract passed. The original PR reports private art coverage of 1,073 points; that run is not independent evidence for the integration head.
+- Local Director routing selected diagnosis and evidence readback; external advice and access to the owner DOCX were unavailable. The replacement PR tracks fresh hosted checks. Device confirmation and the owner DOCX update remain open.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-15 – Reject passing NUnit run and suite results with skip labels
 
