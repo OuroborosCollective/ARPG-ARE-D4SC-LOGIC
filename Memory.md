@@ -118,7 +118,15 @@
 
 <!-- coderabbit-ai-generated-section:v1:0a5c215360aab455668c3eb9d2937f8510b0828519cb0774873a9cf7ea2571e6 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:cf2eb86a8daa2a0bb3fa28761fcb9fad91b45b512eae9476207429377d7dabad -->
+
 # ARPG-ARE-D4SC-LOGIC — Memory
+
+- 2026-12-15 [#312 · Bären-Treffertest] Die Kamera startet nach dem Versetzen des Helden am Ziel, bevor der Test den Rückstoß misst. Die Prüfgrenzen bleiben erhalten. #391 meldet statt der früheren Zeitüberschreitung drei native Läufe mit privater Kunst in 44–48 s; Gerätebefunde fehlen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - 2026-12-15 [Unity-CI · #312] Der PlayMode-Validator zählt identische vollqualifizierte NUnit-Testnamen ohne IDs nicht doppelt. Vier Gegenproben waren vorher rot, 143 Preflights bestanden, einer blieb übersprungen; der lizenzierte Referenzlauf 49611234666 bleibt gültig.
 

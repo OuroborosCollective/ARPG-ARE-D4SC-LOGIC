@@ -58,7 +58,19 @@
 
 <!-- coderabbit-ai-generated-section:v1:6d1cf953aa1761e3039411c4d0321de49f35dd3125800eda70e7ea9e6cb1287a -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8ffb8a55398a43a3c440a1e261e0a1419bb96a897e1eb131a2602ae639f56b55 -->
+
 # Ashen Crypt evidence logbook handoff
+
+### 2026-12-15 – Bären-Treffertest auf aktuellem main
+
+- Basis `4ec9743fe13a49c35c446c1003543292e8982c7d`; Test-Blob `0dbab769cfbcdd4b65fb0ee6c060ccdc6150e48f` stimmt mit dem Kopf `15d5d31850b5cbc3599021405847f6bff7864a90` von [PR #391](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/pull/391) überein. Nach der Testaufstellung richtet `SnapToTarget()` die Kamera wie bei einem Gebietswechsel aus. Die bestehenden Rückstoßprüfungen bleiben unverändert.
+- Der Quell-PR berichtet einen früheren Timeout (268 s), anschließend drei erfolgreiche native Läufe mit privater Kunst (47, 48 und 44 s). In dieser Sandbox wurden diese Läufe nicht wiederholt. Ursache der langen llvmpipe-Zeichenzeit und Verhalten auf Geräten bleiben offen.
+- Lokales Director-Routing empfahl Fehlerdiagnose, TDD und Review mit Evidenzprüfung; externe Beratung war nicht verifiziert. Das Original `Ashen_Crypt_Evidenz_Logbuch.docx` war nicht verfügbar; der Nachtrag in dieselbe Datei steht aus. Kandidaten-CI und privaten Wiederholungslauf getrennt bewerten.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-15 – Reject repeated NUnit full names when IDs are absent
 

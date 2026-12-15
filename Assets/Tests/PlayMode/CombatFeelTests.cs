@@ -289,6 +289,10 @@ namespace AreArpg.PlayMode.Tests
             bear.Xmm = bear.PreviousXmm = Game.PlayerXmm + 900; bear.Zmm = bear.PreviousZmm = Game.PlayerZmm; bear.Health = bear.MaxHealth; bear.BossWindupTicks = 0;
             _runtime.enabled = true;
             yield return null;
+            // The arrangement above sets the hero down 24 m up the road without a frame in between, so the camera would
+            // glide after him through the whole measurement. A player's camera is with him when the fight begins.
+            Camera.main.GetComponent<ArenaCameraRig>().SnapToTarget();
+            yield return null;
             var bearVisual = Find("ARE_Road_Bear").transform;
             for (int i = 0; i < Game.Cooldowns.Length; i++) Game.Cooldowns[i] = 0;
             typeof(ArenaRuntime).GetMethod("RouteHudControl", Flags).Invoke(_runtime, new object[] { ArenaHudControl.Skill0 });
