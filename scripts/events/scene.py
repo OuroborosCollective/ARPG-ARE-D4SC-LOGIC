@@ -13,15 +13,19 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("artifact_dir", type=Path, help="the single attempt directory accepted by validation")
 args = parser.parse_args()
 
+# Match the result file selected by the PlayMode validator for this attempt.
+paths = sorted(args.artifact_dir.rglob("playmode-results.xml"))
+if len(paths) != 1:
+    parser.exit(1, f"Expected exactly one playmode-results.xml, found {len(paths)}.\n")
+path = paths[0]
+data = path.read_bytes()
+root = ET.fromstring(data)
+digest = hashlib.sha256(data).hexdigest()
 cases = []
-for path in sorted(args.artifact_dir.rglob("*.xml")):
-    data = path.read_bytes()
-    root = ET.fromstring(data)
-    for test in root.iter("test-case"):
-        if test.get("methodname") in areas and (test.get("classname") or "").endswith(".EntryJourneyRuntimeTests"):
-            cases.append(dict(scene=areas[test.get("methodname")], test=test.get("methodname"), result=test.get("result"),
-                              message=test.findtext("failure/message"), xml=str(path),
-                              sha256=hashlib.sha256(data).hexdigest()))
+for test in root.iter("test-case"):
+    if test.get("methodname") in areas and (test.get("classname") or "").endswith(".EntryJourneyRuntimeTests"):
+        cases.append(dict(scene=areas[test.get("methodname")], test=test.get("methodname"), result=test.get("result"),
+                          message=test.findtext("failure/message"), xml=str(path), sha256=digest))
 report = dict(name="ashen.scene.reviewed", sourceSha=os.environ["SOURCE_SHA"],
               run=os.environ["GITHUB_RUN_ID"], attempt=os.environ["GITHUB_RUN_ATTEMPT"], cases=cases)
 Path("scene-readback.json").write_text(json.dumps(report, indent=2))

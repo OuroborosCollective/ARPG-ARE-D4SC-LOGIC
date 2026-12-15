@@ -32,7 +32,19 @@ The document contains five rounds: selected material intake; tick-projected sky 
 
 <!-- coderabbit-ai-generated-section:v1:65afb5758cb303da56acda862b4ee0001cd13325ea79b6b294f6e39299ea042e -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:418138c2af201b2fc44243181d0a104dffed7d0d65febba5f692090a81be5c5d -->
+
+### 2026-12-15 – Bind village and crypt readback to the validated PlayMode result
+
+- Base `41613a93778e4c5b0c88404eb8face27aafd378c`; readback SHA-256 `89dd65d0c5b453edf9c9bf0446e013dda223ae2b502c7143bb488d6ec428aa6d`. The script now reads the unique `playmode-results.xml` in the selected attempt. The original script accepted a missing verdict from an unrelated XML and rejected a valid run because of a conflicting verdict in unrelated XML. Both regressions reproduced on the base and pass with the repair.
+- Focused suite: 5 passed. Python preflight: 111 passed, one existing skip; static Unity/Android contract passed. Fresh Unity evidence is tracked in the PR.
+- The local Director routed the work to regression testing and evidence readback. The external advisor and the original owner DOCX were unavailable; writeback to the same document remains pending.
+
 ### 2026-12-15 – Integrate the Unity batchmode abort check
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - Base `204ea0562dc72d794864e863facea830cee2bd87`; validator blob `cd5941ba9bc1b3755dbf39bdaac3874bde6c4845`; regression test blob `3ee77351e4871ffc10ea3afa4910a1f283c680fe`. All 12 subcases failed before the fix and passed after it. The validator rejects the abort marker on its own or followed by a colon, with the reason on the same or next line, for both GameCI outcomes. Existing XML and exit checks are preserved.
 - Preflight: 109 passed, one existing skip; the static Unity/Android contract passed. Replay of [licensed run 49477923699](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49477923699) at PR head `947787381c4a808926ddc79fdb4afdac35099d32` passed on both paths: 280 passed, 123 skipped, zero failed. XML SHA-256: `e510e44ef24c1535c0feaebebfc3d12d2514787d4a5a7ec42bb878350dbab6ae`. The PR tracks fresh hosted evidence.

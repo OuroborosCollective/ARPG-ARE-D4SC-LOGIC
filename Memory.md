@@ -46,7 +46,15 @@
 
 <!-- coderabbit-ai-generated-section:v1:32258e8f61f11284954da2040ddb871148e718422ce19b6ed6535d9ffcd064f0 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b791d8ae0b95748226ef2dbf3dad37cb3f12e14af7ea8044be472d82bc1a63d8 -->
+
 # ARPG-ARE-D4SC-LOGIC — Memory
+
+- 2026-12-15 [Unity-CI] Der Szenenbericht für Dorf und Krypta liest nur die von der PlayMode-Prüfung ausgewählte Ergebnisdatei. Zwei Regressionstests belegen, dass fremde XML-Dateien weder fehlende Prüfungen ersetzen noch gültige Ergebnisse kippen können; Python-Preflight: 111 bestanden, ein bestehender Skip.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - 2026-12-15 [Unity-CI] Integriert #361 einschließlich des Review-Funds zum Abbruch ohne Doppelpunkt: 12 Fälle waren vor dem Fix rot und sind jetzt grün. Preflight: 109 bestanden, ein bestehender Skip. Das lizenzierte Referenzartefakt 49477923699 bleibt auf beiden GameCI-Pfaden gültig.
 
