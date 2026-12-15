@@ -24,8 +24,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest]
         public IEnumerator EveryExecutedAbilityShowsAVisibleHeroAction()
         {
-            if (string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("ARE_ENTRY_EVIDENCE_DIR")))
-                Assert.Ignore("Requires the reviewed private character and animation overlay");
+            RequirePrivateArt("EntryHero", "Hero");
             UseDeviceFrameClock();
             var hero = Find("Wanderer");
             Assert.IsNotNull(hero);
@@ -71,8 +70,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest]
         public IEnumerator HitsReactOpticallyKillsToppleAndLevelUpsShine()
         {
-            if (string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("ARE_ENTRY_EVIDENCE_DIR")))
-                Assert.Ignore("Requires the reviewed private character and animation overlay");
+            RequirePrivateArt("EntryHero", "Hero");
             UseDeviceFrameClock();
             var target = Game.Monsters.Find(m => !m.IsDead);
             foreach (var other in Game.Monsters) if (other != target) { other.Xmm = 20000; other.Zmm = 20000; }
@@ -215,8 +213,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest]
         public IEnumerator SameTickAbilitiesEachShowAnAction()
         {
-            if (string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("ARE_ENTRY_EVIDENCE_DIR")))
-                Assert.Ignore("Requires the reviewed private character and animation overlay");
+            RequirePrivateArt("EntryHero", "Hero");
             var target = Game.Monsters.Find(m => !m.IsDead);
             foreach (var other in Game.Monsters) if (other != target) { other.Xmm = 20000; other.Zmm = 20000; }
             target.Xmm = target.PreviousXmm = Game.PlayerXmm + 900; target.Zmm = target.PreviousZmm = Game.PlayerZmm; target.Health = 100000;
@@ -247,8 +244,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest]
         public IEnumerator DefeatedEnemiesStayFrozenAfterHitStop()
         {
-            if (string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("ARE_ENTRY_EVIDENCE_DIR")))
-                Assert.Ignore("Requires the reviewed private character and animation overlay");
+            RequirePrivateArt("EntryHero", "Hero");
             var target = Game.Monsters.Find(m => !m.IsDead);
             foreach (var other in Game.Monsters) if (other != target) { other.Xmm = 20000; other.Zmm = 20000; }
             target.Xmm = target.PreviousXmm = Game.PlayerXmm + 900; target.Zmm = target.PreviousZmm = Game.PlayerZmm; target.Health = 1;
@@ -280,8 +276,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest]
         public IEnumerator RoadBearReactsToHitsOptically()
         {
-            if (string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("ARE_ENTRY_EVIDENCE_DIR")))
-                Assert.Ignore("Requires the reviewed private character and animation overlay");
+            RequirePrivateArt("RoadBear");
             UseDeviceFrameClock();
             _runtime.enabled = false;
             ArrangeCryptKill(); CollectCryptLoot();

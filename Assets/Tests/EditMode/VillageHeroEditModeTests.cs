@@ -20,8 +20,9 @@ namespace AreArpg.EditMode.Tests
         [Test]
         public void PrivateVillageHeroPrefabHasEightGroundedPassiveRenderGroups()
         {
-            if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ARE_ENTRY_EVIDENCE_DIR")))
-                Assert.Ignore("Requires installed licensed private village art in the native editor");
+            if (AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Resources/ARE/Visuals/EntryVillageWorld.prefab") == null &&
+                string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("ARE_REQUIRE_PRIVATE_ART")))
+                Assert.Ignore("Requires the private village art EntryVillageWorld");
             var plan = JsonUtility.FromJson<Plan>(File.ReadAllText("docs/visual-pass-1/village-hero-layout.json"));
             Assert.IsNotNull(plan);
             Assert.AreEqual("ashen-crypt.visual-pass-1-village-hero.v1", plan.schema);

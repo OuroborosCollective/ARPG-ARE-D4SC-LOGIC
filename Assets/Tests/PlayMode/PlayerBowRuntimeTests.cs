@@ -18,8 +18,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest]
         public IEnumerator PlayerBowShotMovesAfterAcceptedHitAndInventoryRestoresMelee()
         {
-            if(string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("ARE_ENTRY_EVIDENCE_DIR")))
-                Assert.Ignore("Requires the reviewed private player, equipment and animation overlay");
+            RequirePrivateArt("EntryHero", "Hero");
             _runtime.enabled=false;
             var p=Game.Progression;p.Equipment.Enable(p);
             var hero=Find("Wanderer");Assert.IsNotNull(hero);

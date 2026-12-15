@@ -42,8 +42,9 @@ namespace AreArpg.EditMode.Tests
         [Test]
         public void OwnedWoodenVillageWallForestAndRollingHorizonUseRealPassiveArt()
         {
-            if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ARE_ENTRY_EVIDENCE_DIR")))
-                Assert.Ignore("Requires native licensed Viking-art project");
+            if (AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Resources/ARE/Visuals/EntryVillageWorld.prefab") == null &&
+                string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("ARE_REQUIRE_PRIVATE_ART")))
+                Assert.Ignore("Requires the private village art EntryVillageWorld");
             const string prefabPath = "Assets/Resources/ARE/Visuals/EntryVillageWorld.prefab";
             var source = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
             Assert.IsNotNull(source, "Never replace the original private authored village");

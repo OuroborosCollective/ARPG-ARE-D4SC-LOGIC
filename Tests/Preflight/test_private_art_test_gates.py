@@ -21,6 +21,14 @@ ENV_ONLY_IGNORE = re.compile(
 VARIABLE_IGNORE = re.compile(
     r'(\w+)\s*=\s*(?:System\.)?Environment\.GetEnvironmentVariable\(\s*"ARE_ENTRY_EVIDENCE_DIR"\s*\)\s*;'
     r'\s*if\s*\(\s*string\.IsNullOrEmpty\(\s*\1\s*\)\s*\)\s*\{?\s*Assert\.Ignore\(')
+# Authoring tests: they run an editor builder against the project and write its assets (a rebuilt bow clip, a combat
+# controller, a dungeon preview prefab) before they restore them. In the main editor that is the owner's art, so they
+# stay a deliberate request made in a throwaway project. This list may only shrink.
+AUTHORING_TESTS_ON_REQUEST = {
+    "Assets/Tests/EditMode/BowAnimationEditModeTests.cs",
+    "Assets/Tests/EditMode/CombatArtBuilderEditModeTests.cs",
+    "Assets/Tests/EditMode/DungeonPreviewEditModeTests.cs",
+}
 METHOD = re.compile(r'(?:public|private|internal|protected)\s+(?:static\s+)?[\w<>\[\], ]+?\s+(\w+)\s*\([^;{]*\)\s*\{')
 
 
@@ -49,11 +57,15 @@ class PrivateArtTestGates(unittest.TestCase):
     def test_no_test_is_ignored_only_because_the_evidence_folder_is_unset(self):
         offenders = []
         for path in sorted(TESTS.rglob("*.cs")):
+            if path.relative_to(ROOT).as_posix() in AUTHORING_TESTS_ON_REQUEST:
+                continue
             for name in env_gated_tests(path.read_text(encoding="utf-8", errors="replace")):
                 # A test that exists only to take pictures has nothing to do without a folder for them.
                 if name.endswith("PicturesOnRequest"):
                     continue
                 offenders.append("%s: %s" % (path.relative_to(ROOT).as_posix(), name))
+        for listed in sorted(AUTHORING_TESTS_ON_REQUEST):
+            self.assertTrue((ROOT / listed).is_file(), listed + " is listed as an authoring test but does not exist")
         self.assertEqual(offenders, [], "%d tests are skipped whenever ARE_ENTRY_EVIDENCE_DIR is unset, private art or not" % len(offenders))
 
 

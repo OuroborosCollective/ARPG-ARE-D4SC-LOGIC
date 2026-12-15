@@ -255,8 +255,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest]
         public IEnumerator MeleeAnimationRequiresAnAcceptedCoreStrike()
         {
-            if (string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("ARE_ENTRY_EVIDENCE_DIR")))
-                Assert.Ignore("Requires the reviewed private character and animation overlay");
+            RequirePrivateArt("EntryHero", "Hero");
             _runtime.enabled = false;
             var hero = Find("Wanderer");
             var animator = hero.GetComponentInChildren<Animator>();
@@ -306,8 +305,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest]
         public IEnumerator ArmedRunKeepsTheReviewedGrip()
         {
-            if (string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("ARE_ENTRY_EVIDENCE_DIR")))
-                Assert.Ignore("Requires the reviewed private character and animation overlay");
+            RequirePrivateArt("EntryHero", "Hero");
             _runtime.enabled = false;
             var hero = Find("Wanderer");
             var animator = hero.GetComponentInChildren<Animator>();
@@ -339,8 +337,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest]
         public IEnumerator StrikeReleasesGripAndResumesRunning()
         {
-            if (string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("ARE_ENTRY_EVIDENCE_DIR")))
-                Assert.Ignore("Requires the reviewed private character and animation overlay");
+            RequirePrivateArt("EntryHero", "Hero");
             _runtime.enabled = false;
             var animator = Find("Wanderer").GetComponentInChildren<Animator>();
             animator.SetFloat("MoveMagnitude", 1f);
@@ -828,7 +825,7 @@ namespace AreArpg.PlayMode.Tests
             MoveStory(0, 24000); TravelStory(); MoveStory(0, 3000);
             typeof(ArenaRuntime).GetMethod("UpdateRoadPresentation", Flags).Invoke(_runtime, null);
             var bearArt = Find("ARE_Road_Bear"); Assert.IsNotNull(bearArt);
-            if (!string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("ARE_ENTRY_EVIDENCE_DIR")))
+            if (PassiveArtVisuals.Has("RoadBear") || !string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("ARE_REQUIRE_PRIVATE_ART")))
             {
                 Assert.IsNotEmpty(bearArt.GetComponentsInChildren<SkinnedMeshRenderer>(), "Owned bear model is required for art acceptance");
                 var animator = bearArt.GetComponentInChildren<Animator>(); Assert.IsNotNull(animator);

@@ -53,8 +53,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest]
         public IEnumerator PrivateVillageNpcRigsHavePlayableLocomotionControllers()
         {
-            if (string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("ARE_ENTRY_EVIDENCE_DIR")))
-                Assert.Ignore("Requires private actor and village overlay");
+            RequirePrivateArt("EntryVillageWorld");
             _runtime.enabled = false;
             ArrangeCryptKill();
             CollectCryptLoot();
@@ -86,8 +85,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest]
         public IEnumerator PrivateVillageActorsAllContainSkinnedBodies()
         {
-            if (string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("ARE_ENTRY_EVIDENCE_DIR")))
-                Assert.Ignore("Requires real private village and character overlay");
+            RequirePrivateArt("EntryVillageWorld");
             _runtime.enabled = false;
             ArrangeCryptKill();
             CollectCryptLoot();
@@ -110,8 +108,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest]
         public IEnumerator PrivateVillageNpcFallbackFeetTouchTheGround()
         {
-            if (string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("ARE_ENTRY_EVIDENCE_DIR")))
-                Assert.Ignore("Needs the real private village and NPC prefabs");
+            RequirePrivateArt("EntryVillageWorld");
             _runtime.enabled = false;
             ArrangeCryptKill();
             CollectCryptLoot();
@@ -136,8 +133,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest]
         public IEnumerator VillageArtAndVillagersStandOnTheVisibleGround()
         {
-            if (string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("ARE_ENTRY_EVIDENCE_DIR")))
-                Assert.Ignore("Requires the reviewed private village and character overlay");
+            RequirePrivateArt("EntryVillageWorld");
             _runtime.enabled = false;
             ArrangeCryptKill();
             CollectCryptLoot();
