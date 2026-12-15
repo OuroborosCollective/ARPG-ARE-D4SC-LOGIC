@@ -79,10 +79,15 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
     for element in test_run.iter():
         if element.tag not in {"test-run", "test-suite"}:
             continue
+        name = element.get("fullname") or element.get("name") or ""
         result = element.get("result", "")
         if result.split(":", 1)[0] not in {"Passed", "Skipped"}:
-            name = element.get("fullname") or element.get("name") or ""
             raise ValueError(f"NUnit {element.tag} {name!r} reported invalid result {result!r}")
+        if element.tag == "test-suite":
+            for counter in ("failed", "inconclusive"):
+                count = int(element.get(counter, "0"))
+                if count != 0:
+                    raise ValueError(f"NUnit test-suite {name!r} reported {counter}={count}")
 
     log_text = log_path.read_text(encoding="utf-8", errors="replace")
     if action_outcome == "failure" and not any(line.strip() in SUCCESS_LOG_LINES for line in log_text.splitlines()):
