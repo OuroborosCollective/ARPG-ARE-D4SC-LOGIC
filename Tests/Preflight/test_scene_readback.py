@@ -151,6 +151,24 @@ class SceneReadbackTests(unittest.TestCase):
                     self.assertIn(tag, report["problems"][0])
                     self.assertIn(status, report["problems"][0])
 
+    def test_rejects_passed_aggregate_with_skip_label(self):
+        cases = "".join(
+            f'<test-case methodname="{name}" classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" result="Passed"/>'
+            for name in CASES
+        )
+        for tag in ("test-run", "test-suite"):
+            for label in ("Ignored", "Explicit"):
+                for attrs in (f'result="Passed:{label}"', f'result="Passed" label="{label}"'):
+                    with self.subTest(tag=tag, attrs=attrs):
+                        xml = (f'<{tag} {attrs}>{cases}</{tag}>' if tag == "test-run" else
+                               f'<test-run><{tag} {attrs}>{cases}</{tag}></test-run>').encode()
+                        completed, report = self.run_readback({}, source_xml=xml)
+                        self.assertEqual(1, completed.returncode)
+                        self.assertEqual("failed", report["status"])
+                        self.assertIn(f"NUnit {tag}", report["problems"][0])
+                        self.assertIn(f"skip label {label!r}", report["problems"][0])
+                        self.assertEqual(hashlib.sha256(xml).hexdigest(), report["sha256"])
+
     def test_rejects_explicit_failure_records_even_when_scene_cases_pass(self):
         tests = "".join(
             f'<test-case methodname="{name}" classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" result="Passed"/>'
