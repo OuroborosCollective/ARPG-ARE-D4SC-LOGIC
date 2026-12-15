@@ -28,7 +28,19 @@ The document contains five rounds: selected material intake; tick-projected sky 
 
 <!-- coderabbit-ai-generated-section:v1:3bd6d27a4dcaa02b4214761b0bb3178696caccb17da1a2c21e0f0c29e54d19a8 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:65afb5758cb303da56acda862b4ee0001cd13325ea79b6b294f6e39299ea042e -->
+
+### 2026-12-15 – Integrate the Unity batchmode abort check
+
+- Base `204ea0562dc72d794864e863facea830cee2bd87`; validator blob `cd5941ba9bc1b3755dbf39bdaac3874bde6c4845`; regression test blob `3ee77351e4871ffc10ea3afa4910a1f283c680fe`. All 12 subcases failed before the fix and passed after it. The validator rejects the abort marker on its own or followed by a colon, with the reason on the same or next line, for both GameCI outcomes. Existing XML and exit checks are preserved.
+- Preflight: 109 passed, one existing skip; the static Unity/Android contract passed. Replay of [licensed run 49477923699](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49477923699) at PR head `947787381c4a808926ddc79fdb4afdac35099d32` passed on both paths: 280 passed, 123 skipped, zero failed. XML SHA-256: `e510e44ef24c1535c0feaebebfc3d12d2514787d4a5a7ec42bb878350dbab6ae`. The PR tracks fresh hosted evidence.
+- Local Director routing selected regression testing and evidence readback. External advice and the original owner DOCX were unavailable; writeback to the same document remains pending.
+
 ### 2026-12-15 – Require content in PlayMode logs
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 
