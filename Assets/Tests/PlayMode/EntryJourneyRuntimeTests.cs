@@ -1157,8 +1157,11 @@ namespace AreArpg.PlayMode.Tests
             var skins = actor.GetComponentsInChildren<SkinnedMeshRenderer>();
             Assert.IsNotEmpty(skins, "A primitive cannot satisfy actor art acceptance");
             foreach (var skin in skins)
+            {
+                Assert.IsNotEmpty(skin.sharedMaterials, actorName + " has a skinned mesh without any material");
                 foreach (var material in skin.sharedMaterials)
                     Assert.IsTrue(material != null && material.mainTexture != null, actorName + " has an untextured character material");
+            }
             foreach (var animator in actor.GetComponentsInChildren<Animator>())
                 Assert.IsNotNull(animator.runtimeAnimatorController, actorName + " is missing its idle/movement controller");
         }

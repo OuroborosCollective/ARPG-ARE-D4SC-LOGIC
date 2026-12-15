@@ -63,6 +63,13 @@ namespace AreArpg.PlayMode.Tests
                 Assert.Ignore("Requires the private art " + string.Join(" or ", anyOf));
         }
 
+        /// <summary>A private animation clip that is loaded on its own (the bow shot): absent, the test has nothing to show.</summary>
+        private static void RequirePrivateClip(string resourcePath)
+        {
+            if (Resources.Load<AnimationClip>(resourcePath) == null && string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("ARE_REQUIRE_PRIVATE_ART")))
+                Assert.Ignore("Requires the private animation clip " + resourcePath);
+        }
+
         /// <summary>The recorded sound library is private too. A sound test ignores itself only where the library is not
         /// provisioned, never because no evidence folder is named (issue #312).</summary>
         private static void RequirePrivateAudio()
