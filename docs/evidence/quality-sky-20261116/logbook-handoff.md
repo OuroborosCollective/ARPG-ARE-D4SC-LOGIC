@@ -48,6 +48,14 @@
 
 # Ashen Crypt evidence logbook handoff
 
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-15 – Reject skipped NUnit summaries containing only passing tests
+
+- Base `5c9a85832549621858fe4af1d160080372e86206`; validator blob `53cf521f45d4932f2c3fd7fe9606f827a37be4a8`; regression blob `c4fc1e33603489013aed1d948cf4e90861cb50c6`. All eight contradictory fixtures passed validation before the fix. Both GameCI outcomes now reject them and retain the previous non-executable-suite diagnostic.
+- 134 static preflights passed with one existing skip; static Unity/Android contract passed. [Licensed reference run 49561471592](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49561471592), NUnit XML SHA-256 `49c7806e727c54bd0a2d599957151ad83870632834045fe51b780842da1d65ef`: both outcomes still accept 282 passed and 124 skipped tests. Fresh engine checks are tracked in the PR; local Unity and device execution were unavailable.
+- Local Director routing selected diagnosis, test first, and evidence readback. External advice and the original owner DOCX were unavailable, so writeback to the original remains pending.
+
 ### 2026-12-15 – Brennerhof ground audit follows the closed gate
 
 <!-- coderabbit-ai-generated:v1 -->

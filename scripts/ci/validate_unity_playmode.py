@@ -47,6 +47,14 @@ def _log_file(root: Path) -> Path:
     return candidates[0]
 
 
+def _validate_skipped_summary(element: ET.Element, passed: int, skipped: int) -> None:
+    # Unity can report Skipped for mixed results or for an empty suite.
+    result = element.get("result", "")
+    if result.partition(":")[0] == "Skipped" and passed > 0 and skipped == 0:
+        name = element.get("fullname") or element.get("name") or ""
+        raise ValueError(f"NUnit {element.tag} {name!r} reported {result!r} but contains no skipped tests")
+
+
 def _validate_suite_counts(test_run: ET.Element) -> None:
     # Aggregate each suite once, starting with the innermost suites.
     counts_by_suite: dict[ET.Element, tuple[int, int]] = {}
@@ -66,6 +74,8 @@ def _validate_suite_counts(test_run: ET.Element) -> None:
         if passed and runstate in NON_EXECUTABLE_RUNSTATES:
             name = suite.get("fullname") or suite.get("name") or ""
             raise ValueError(f"NUnit test-suite {name!r} has passed tests with runstate {runstate!r}")
+
+        _validate_skipped_summary(suite, passed, skipped)
 
         # Legacy results may omit suite counters. Verify each counter that exists.
         for counter, expected in (("total", passed + skipped), ("passed", passed), ("skipped", skipped)):
@@ -163,6 +173,7 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
     if next(test_run.iter("failure"), None) is not None:
         raise ValueError("NUnit result contains an explicit failure record")
 
+    _validate_skipped_summary(test_run, passed, skipped)
     _validate_suite_counts(test_run)
 
     has_log_content = False
