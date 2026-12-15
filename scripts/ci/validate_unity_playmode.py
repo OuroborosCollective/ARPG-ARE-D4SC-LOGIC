@@ -156,6 +156,11 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
     if passed <= 0:
         raise ValueError(f"NUnit result contains no passed tests: total={total} skipped={skipped}")
 
+    # A run-level execution state, when supplied, must agree with its results.
+    runstate = test_run.get("runstate")
+    if runstate in NON_EXECUTABLE_RUNSTATES:
+        raise ValueError(f"NUnit test-run has passed tests with runstate {runstate!r}")
+
     # OneTimeTearDown may fail at suite level after its cases have passed.
     # Unity also appends labels to run results (for example Skipped:Ignored).
     for element in test_run.iter():
