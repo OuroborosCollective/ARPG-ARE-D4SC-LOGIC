@@ -8,7 +8,18 @@ The document contains five rounds: selected material intake; tick-projected sky 
 
 <!-- coderabbit-ai-generated-section:v1:5e1bdff3793297cd15bab61d982c31ac4470612063e7c82e5c9a942d58411d8d -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:596ba9cefc3dce92e9b66168eac29bb2f5b236d0cdaf42bbef118417cbdb6f48 -->
+
+### 2026-12-15 – Explicit NUnit failure records in the Unity gate
+
+- Base `68a1ddbb30b210f7a5367354a580cf4f576a2b59`: the validator accepted explicit `failure` elements with contradictory passing metadata. The six regression scenarios reproduced false acceptance at run, suite and case level on both GameCI paths; all now reject the result. Preflight: 102 passed, one existing skip.
+- GitHub Actions run [49451076158](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49451076158), XML SHA-256 `8c1daa18ba306ed49eb668635f302a2d1e9e80243fd2e9ba47626fec69c873ba`: the recorded 280 passes and 123 skips validate on both paths. This is an artifact readback. The local Director recommended TDD and independent evidence readback; external advice was not verified. Next: verify the new PR with the licensed Unity job. The owner DOCX is unavailable here; updating that document remains pending.
+
 ### 2026-12-15 – Unity PlayMode evidence gate (#338)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - Base `cf8fc7d202f04cfc9f9ae75c35737c4d3882b69f`: the artifact validator accepted wholly skipped runs and accepted a success marker embedded inside other log text when GameCI failed. Regression tests failed on the baseline and passed with the validator fix. Static preflight passed (95 tests, one skipped).
 - Rechecked the historical XML and log from GitHub Actions run 49419301272 (source branch head `78b661abc26c501135a8f8b652b1aa4c7e4fb2f1`), including the action failure fallback: 280 passed, 123 skipped, zero failures. This readback does not execute Unity. Next: collect the Unity evidence required by #338 before changing branch protection. The owner DOCX was not available in this sandbox; updating the same document remains pending.
