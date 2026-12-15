@@ -112,7 +112,13 @@
 
 # ARPG-ARE-D4SC-LOGIC — Memory
 
-- 2026-12-15 [Brennerhof · #308] Der Bodentest aus #383 zählt keine Renderer ohne Material und verwendet die aktive Core-Kollision. Der Rastervergleich bestätigt 60 zu Unrecht erreichbare Torzellen im alten Audit, null nach der Korrektur und 1067 verbleibende Messpunkte. Statischer Preflight: 133 bestanden, ein bestehender Skip.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8807431d50017949df6d0ed95957c6dce9eecaa5c77a022e697b710ac115d6cd -->
+
+- 2026-12-15 [Brennerhof · #308] Der Bodentest aus #383 zählt keine Renderer ohne Material und verwendet die aktive Core-Kollision. Der Rastervergleich bestätigt 60 zu Unrecht erreichbare Torzellen im alten Audit, null nach der Korrektur und 1067 verbleibende Messpunkte. Statischer Preflight: 133 bestanden, ein bestehender Skip. Die Folgeprüfung berücksichtigt zusätzlich breite Bodenplatten und die sichtbare Seite bei Materialien mit bekannter Culling-Einstellung.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 
 

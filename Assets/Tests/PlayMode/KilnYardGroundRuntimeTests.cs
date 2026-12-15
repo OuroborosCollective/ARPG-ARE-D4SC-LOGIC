@@ -6,6 +6,7 @@ using AreArpg.UnityClient;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
+using UnityEngine.Rendering;
 
 namespace AreArpg.PlayMode.Tests
 {
@@ -16,11 +17,12 @@ namespace AreArpg.PlayMode.Tests
     /// </summary>
     public sealed partial class EntryJourneyRuntimeTests
     {
-        /// <summary>The drawn, upward facing triangles of a scene, sorted into squares so a place finds its own few.</summary>
+        /// <summary>The triangles of a scene that can face the ground probe from above, sorted into squares so a place finds its own few.</summary>
         private sealed class DrawnGround
         {
             private const float Square = 2f;
             private readonly Dictionary<long, List<int>> _squares = new Dictionary<long, List<int>>();
+            private readonly List<int> _wideTriangles = new List<int>();
             private readonly List<Vector3> _corners = new List<Vector3>();
             public int Triangles => _corners.Count / 3;
             public int Pieces { get; private set; }
@@ -51,21 +53,35 @@ namespace AreArpg.PlayMode.Tests
                 // Imported meshes are not CPU-readable in Play Mode; the texture audit's reader takes them from the GPU buffers.
                 if (!TextureAudit.ReadMesh(mesh, _vertices, _uvs, _indices)) { Unread.Add(mesh.name); return; }
                 Matrix4x4 world = renderer.localToWorldMatrix;
-                foreach (List<int> indices in _indices)
+                for (int submesh = 0; submesh < _indices.Count && submesh < materials.Length; submesh++)
+                {
+                    var material = materials[submesh];
+                    // URP exposes the render face as _Cull. Keep the geometric audit for custom shaders
+                    // that do not expose their pass state; Standard has a fixed back-face cull.
+                    var cull = material.HasProperty("_Cull") ? (CullMode)material.GetFloat("_Cull") :
+                        material.shader.name == "Standard" ? CullMode.Back : CullMode.Off;
+                    List<int> indices = _indices[submesh];
                     for (int i = 0; i + 2 < indices.Count; i += 3)
                     {
                         Vector3 a = world.MultiplyPoint3x4(_vertices[indices[i]]), b = world.MultiplyPoint3x4(_vertices[indices[i + 1]]),
                             c = world.MultiplyPoint3x4(_vertices[indices[i + 2]]);
                         Vector3 normal = Vector3.Cross(b - a, c - a);
-                        // Ground is what one can stand on: steeper than about 60 degrees is a wall. Faces looking down count too,
-                        // since a floor drawn from both sides may be wound either way; the nearest surface to the feet decides.
-                        if (normal.sqrMagnitude < 1e-10f || Mathf.Abs(normal.normalized.y) < .5f) continue;
-                        int index = _corners.Count;
-                        _corners.Add(a); _corners.Add(b); _corners.Add(c);
+                        if (normal.sqrMagnitude < 1e-10f) continue;
+                        float slope = normal.normalized.y;
+                        if (Mathf.Abs(slope) < .5f || (slope < 0f && cull == CullMode.Back) ||
+                            (slope > 0f && cull == CullMode.Front)) continue;
                         int x0 = Mathf.FloorToInt(Mathf.Min(a.x, b.x, c.x) / Square), x1 = Mathf.FloorToInt(Mathf.Max(a.x, b.x, c.x) / Square);
                         int z0 = Mathf.FloorToInt(Mathf.Min(a.z, b.z, c.z) / Square), z1 = Mathf.FloorToInt(Mathf.Max(a.z, b.z, c.z) / Square);
-                        // A triangle of the far horizon spans kilometres; it is no ground of the yard and would fill every square.
-                        if ((x1 - x0 + 1L) * (z1 - z0 + 1L) > 4096) continue;
+                        // Exclude kilometre-scale backdrop geometry. A floor spanning the 137 m yard can
+                        // still cover thousands of bins, so check wide floor faces without duplicating them.
+                        if ((x1 - x0) * Square >= 1000f || (z1 - z0) * Square >= 1000f) continue;
+                        int index = _corners.Count;
+                        _corners.Add(a); _corners.Add(b); _corners.Add(c);
+                        if ((x1 - x0 + 1L) * (z1 - z0 + 1L) > 4096)
+                        {
+                            _wideTriangles.Add(index);
+                            continue;
+                        }
                         for (int x = x0; x <= x1; x++)
                             for (int z = z0; z <= z1; z++)
                             {
@@ -73,15 +89,23 @@ namespace AreArpg.PlayMode.Tests
                                 list.Add(index);
                             }
                     }
+                }
             }
 
             /// <summary>The drawn surface straight above or below a place that lies nearest to the given height.</summary>
             public bool TryNearest(float x, float z, float height, out float surface)
             {
                 surface = float.NaN;
-                if (!_squares.TryGetValue(Key(Mathf.FloorToInt(x / Square), Mathf.FloorToInt(z / Square)), out var list)) return false;
                 float best = float.MaxValue;
-                foreach (int index in list)
+                if (_squares.TryGetValue(Key(Mathf.FloorToInt(x / Square), Mathf.FloorToInt(z / Square)), out var list))
+                    FindNearest(list, x, z, height, ref best, ref surface);
+                FindNearest(_wideTriangles, x, z, height, ref best, ref surface);
+                return best < float.MaxValue;
+            }
+
+            private void FindNearest(List<int> candidates, float x, float z, float height, ref float best, ref float surface)
+            {
+                foreach (int index in candidates)
                 {
                     Vector3 a = _corners[index], b = _corners[index + 1], c = _corners[index + 2];
                     float d = (b.z - c.z) * (a.x - c.x) + (c.x - b.x) * (a.z - c.z);
@@ -91,7 +115,6 @@ namespace AreArpg.PlayMode.Tests
                     float y = u * a.y + v * b.y + w * c.y;
                     if (Mathf.Abs(y - height) < best) { best = Mathf.Abs(y - height); surface = y; }
                 }
-                return best < float.MaxValue;
             }
         }
 
@@ -128,6 +151,48 @@ namespace AreArpg.PlayMode.Tests
                 Assert.IsFalse(ground.TryNearest(0f, 0f, .5f, out _), "a mesh without a material cannot prove visible ground");
             }
             finally { Object.DestroyImmediate(plate); }
+        }
+
+        [Test]
+        public void DrawnGroundFindsWideFloorTriangles()
+        {
+            var floor = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            try
+            {
+                floor.transform.localScale = new Vector3(137f, .1f, 136f);
+                var ground = new DrawnGround();
+                ground.Add(floor.GetComponent<MeshRenderer>());
+                Assert.IsTrue(ground.TryNearest(40f, -20f, .1f, out float surface), "a floor can span the entire yard");
+                Assert.AreEqual(.05f, surface, .001f);
+            }
+            finally { Object.DestroyImmediate(floor); }
+        }
+
+        [Test]
+        public void DrawnGroundOnlyCountsBackFacesWhenTheMaterialRendersThem()
+        {
+            var floor = new GameObject("Downward-facing floor");
+            var mesh = new Mesh
+            {
+                vertices = new[] { new Vector3(-1f, 0f, -1f), new Vector3(1f, 0f, -1f), new Vector3(0f, 0f, 1f) },
+                triangles = new[] { 0, 1, 2 }
+            };
+            var material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            try
+            {
+                floor.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var renderer = floor.AddComponent<MeshRenderer>();
+                renderer.sharedMaterial = material;
+                material.SetFloat("_Cull", (float)CullMode.Back);
+                var oneSided = new DrawnGround();
+                oneSided.Add(renderer);
+                Assert.IsFalse(oneSided.TryNearest(0f, 0f, .1f, out _), "a downward-facing quad is culled from above");
+                material.SetFloat("_Cull", (float)CullMode.Off);
+                var twoSided = new DrawnGround();
+                twoSided.Add(renderer);
+                Assert.IsTrue(twoSided.TryNearest(0f, 0f, .1f, out _), "the two-sided quad can be seen from above");
+            }
+            finally { Object.DestroyImmediate(floor); Object.DestroyImmediate(mesh); Object.DestroyImmediate(material); }
         }
 
         [UnityTest, Timeout(900000), Category("PrivateArt")]
