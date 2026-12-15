@@ -108,6 +108,32 @@ class SceneReadbackTests(unittest.TestCase):
                 self.assertIn(runstate, report["problems"][0])
                 self.assertEqual(hashlib.sha256(xml).hexdigest(), report["sha256"])
 
+    def test_rejects_passing_cases_in_a_non_executable_suite(self):
+        cases = "".join(
+            f'<test-case methodname="{name}" classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" result="Passed"/>'
+            for name in CASES
+        )
+        for runstate in ("Ignored", "NotRunnable", "Skipped"):
+            with self.subTest(runstate=runstate):
+                xml = (f'<test-run><test-suite name="Outer" runstate="{runstate}">'
+                       f'<test-suite name="Inner">{cases}</test-suite></test-suite></test-run>').encode()
+                completed, report = self.run_readback({}, source_xml=xml)
+                self.assertEqual(1, completed.returncode)
+                self.assertEqual("failed", report["status"])
+                self.assertIn("Outer", report["problems"][0])
+                self.assertIn(runstate, report["problems"][0])
+                self.assertEqual(hashlib.sha256(xml).hexdigest(), report["sha256"])
+
+    def test_allows_non_executable_suite_with_only_skipped_cases(self):
+        cases = {name: "Passed" for name in CASES if name != ROAD_BEAR_TEST}
+        skipped_suite = ('<test-suite name="Private art" runstate="Ignored" result="Skipped:Ignored">'
+                         f'<test-case methodname="{ROAD_BEAR_TEST}" '
+                         'classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" result="Skipped"/>'
+                         '</test-suite>')
+        completed, report = self.run_readback(cases, additional_xml=skipped_suite)
+        self.assertEqual(0, completed.returncode)
+        self.assertEqual("unverified", report["status"])
+
     def test_rejects_failed_aggregate_even_when_scene_cases_pass(self):
         cases = "".join(
             f'<test-case methodname="{name}" classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" result="Passed"/>'

@@ -132,7 +132,15 @@
 
 # ARPG-ARE-D4SC-LOGIC — Memory
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d1d85bf44811f9cbb93ef076056d17bb6ce5b06d3c6f1f90ba3f8150f1b6b116 -->
+
+- 2026-12-15 [#312 · Unity-CI] Der Szenenbericht weist bestandene Tests unter nicht ausführbaren NUnit-Suites ab. Drei rote Gegenproben sind grün; 153 Preflights bestanden, einer blieb übersprungen. Der lizenzierte Referenzbericht ist bytegleich.
+
 - 2026-12-15 [#312 · Unity-CI] Der Szenenbericht lehnt explizit fehlgeschlagene NUnit-Läufe und Suites auch bei grünen Einzeltests ab. Sechs Gegenproben wurden korrigiert; 151 Preflights bestanden, einer blieb übersprungen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
