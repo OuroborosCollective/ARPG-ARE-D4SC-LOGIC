@@ -58,6 +58,13 @@ except (ET.ParseError, LookupError, ValueError):
 if root.tag != "test-run":
     reject(["expected NUnit test-run root"])
 
+# Keep independent artifact readbacks consistent with the PlayMode validator.
+runstate = root.get("runstate")
+if runstate in {"Ignored", "NotRunnable", "Skipped"} and any(
+    test.get("result") == "Passed" for test in root.iter("test-case")
+):
+    reject([f"NUnit test-run has passed tests with runstate {runstate!r}"])
+
 conflicting = set()
 for test in root.iter("test-case"):
     method = test.get("methodname")

@@ -136,7 +136,15 @@
 
 <!-- coderabbit-ai-generated-section:v1:f99026419c9d438544638787b6bc457f3c8bd2774968f976a48f031edf859f0f -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1f4d5a5f93cad7f5f586a4a91470139251e7f46ef75a084ecdd30fff812c4083 -->
+
+- 2026-12-15 [#312 · Unity-CI] Die separate Szenenauswertung weist nicht ausführbare NUnit-Läufe mit bestandenen Tests zurück. Drei Gegenproben waren vorher rot; 149 Preflights bestanden, ein bestehender Skip. Der Bericht zum Referenzlauf 49623041031 bleibt bytegleich.
+
 - 2026-12-15 [#304, #312 · Unity-CI] Der Szenenbericht weist die Bärenrettung und den gespeicherten Questfortschritt aus. Vier Gegenproben waren vorher rot; 148 Preflights bestanden, ein bestehender Skip. Das XML aus Referenzlauf 49623041031 meldet den Rettungstest als bestanden.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - 2026-12-15 [#312 · Unity-CI] Der Szenenbericht führt den Test vom Krypta-Ausgang bis zum Dorf und zum Fortsetzen des Spielstands. Vier Gegenproben waren zuvor rot; 147 Preflight-Tests bestanden, ein bestehender Skip. Das XML aus Referenzlauf 49623041031 weist den Test als bestanden aus.
 
