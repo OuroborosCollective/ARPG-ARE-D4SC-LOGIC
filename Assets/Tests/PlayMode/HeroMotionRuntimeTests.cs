@@ -21,23 +21,21 @@ namespace AreArpg.PlayMode.Tests
         {
             public Animator Rig; public Transform Root, Hips, LeftFoot, RightFoot, RightHand, Head;
             public float LowestFootBelowGround, LowestHipsAboveGround = float.MaxValue;
-            public float LowestDodgeHipsAboveGround = float.MaxValue;
-            public string Worst = "", WorstHips = "", WorstDodgeHips = "";
+            public string Worst = "", WorstHips = "";
             public void Ground(string phase)
             {
                 float ground = Root.position.y - 1.05f;
                 float foot = Mathf.Min(LeftFoot.position.y, RightFoot.position.y) - ground;
                 float hips = Hips.position.y - ground;
                 if (-foot > LowestFootBelowGround) { LowestFootBelowGround = -foot; Worst = phase + " feet " + foot.ToString("F2"); }
-                // A forward roll curls the body (hips about 0.3 m); its floor limit is 0.2 m,
-                // while standing, walking and striking retain the 0.35 m limit.
-                string clip = phase + (Rig.GetComponent<HcapHeroProjection>()?.SampledClip ?? "");
-                if (phase == "dodge")
+                // One measure for every phase, the dodge included (issue #336). Measured at a fixed 60 Hz, every dodge of
+                // every armour load keeps the hips at 0.68 m (standing: 0.99 m): far above the 0.35 m that tells a body in
+                // the floor, so the dodge needs no limit of its own.
+                if (hips < LowestHipsAboveGround)
                 {
-                    hips += .15f;
-                    if (hips < LowestDodgeHipsAboveGround) { LowestDodgeHipsAboveGround = hips; WorstDodgeHips = clip; }
+                    LowestHipsAboveGround = hips;
+                    WorstHips = phase + (Rig.GetComponent<HcapHeroProjection>()?.SampledClip ?? "");
                 }
-                else if (hips < LowestHipsAboveGround) { LowestHipsAboveGround = hips; WorstHips = clip; }
             }
         }
 
@@ -63,6 +61,34 @@ namespace AreArpg.PlayMode.Tests
         {
             if (!anyOf.Any(PassiveArtVisuals.Has) && string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("ARE_REQUIRE_PRIVATE_ART")))
                 Assert.Ignore("Requires the private art " + string.Join(" or ", anyOf));
+        }
+
+        /// <summary>
+        /// Issue #336: a dodge is measured like every other phase, with the true height of the hips against the same
+        /// 0.35 m. Runs on plain transforms, so it needs no private art.
+        /// </summary>
+        [Test]
+        public void TheGroundMeasureTakesTheHipsOfADodgeAsTheyAre()
+        {
+            var root = new GameObject("GroundMeasure_Root");
+            try
+            {
+                root.transform.position = new Vector3(0f, 1.05f, 0f); // the measure takes the floor 1.05 m below the hero's root
+                Transform At(string name, float height)
+                {
+                    var bone = new GameObject(name).transform;
+                    bone.SetParent(root.transform, false); bone.position = new Vector3(0f, height, 0f);
+                    return bone;
+                }
+                var bones = new HeroBones { Rig = root.AddComponent<Animator>(), Root = root.transform, Hips = At("Hips", .1f),
+                    LeftFoot = At("LeftFoot", .02f), RightFoot = At("RightFoot", .02f) };
+                bones.Ground("dodge");
+                Assert.AreEqual(.1f, bones.LowestHipsAboveGround, .001f, "Hips 0.10 m above the floor in a dodge are measured as 0.10 m");
+                Assert.IsFalse(bones.LowestHipsAboveGround > .35f, "… and such a dodge fails the hero's 0.35 m");
+                bones.Ground("walk");
+                Assert.AreEqual(0f, bones.LowestFootBelowGround, .001f, "Feet above the floor are not counted as sunk");
+            }
+            finally { Object.DestroyImmediate(root); }
         }
 
         [UnityTest, Timeout(600000), Category("PrivateArt")]
@@ -132,11 +158,88 @@ namespace AreArpg.PlayMode.Tests
                 for (int frame = 0; frame < 72; frame++) { hero.Ground("dodge"); yield return null; }
 
                 Expect(hero.LowestFootBelowGround < .12f, "The feet never sink into the floor: worst " + hero.Worst);
-                Expect(hero.LowestHipsAboveGround > .35f, "The hips never go down into the floor: lowest " + hero.LowestHipsAboveGround.ToString("F2") + " m in " + hero.WorstHips);
-                Expect(hero.LowestDodgeHipsAboveGround > .2f, "The curled dodge stays above its documented 0.2 m floor limit: lowest " + hero.LowestDodgeHipsAboveGround.ToString("F2") + " m in " + hero.WorstDodgeHips);
+                Expect(hero.LowestHipsAboveGround > .35f, "The hips never go down into the floor, in the dodge neither: lowest " + hero.LowestHipsAboveGround.ToString("F2") + " m in " + hero.WorstHips);
                 Assert.IsEmpty(failures, string.Join(" | ", failures));
             }
             finally { Time.captureDeltaTime = previousCaptureDeltaTime; ScriptMove(0, 0); _runtime.enabled = false; }
+        }
+
+        /// <summary>
+        /// Issue #336: every dodge the game can show, the roll and the backstep of the four armour loads, measured on the
+        /// hero's skeleton at a fixed 60 Hz. Each plays its own clip, the hips stay above the hero's 0.35 m and the feet on
+        /// the floor. Measured in the main editor on 2026-12-15, twice each: lowest hips 0.68 m in all eight (standing
+        /// 0.99 m), the feet never below the floor, the same to the millimetre in both rounds.
+        /// </summary>
+        [UnityTest, Timeout(900000), Category("PrivateArt")]
+        public IEnumerator EveryDodgeOfEveryArmourLoadKeepsTheHeroOverTheFloor()
+        {
+            var projection = RequireArmouryClips("armor_light__backstep", out var rig);
+            var standingHero = HeroSkeleton();
+            float clock = Time.captureDeltaTime;
+            // A full frame takes a third of a second on a server without a graphics card: the game camera draws small here.
+            var view = new RenderTexture(192, 108, 16) { name = "DodgeMeasure_View" };
+            var camera = Camera.main; var shown = camera != null ? camera.targetTexture : null;
+            if (camera != null) camera.targetTexture = view;
+            _runtime.enabled = true;
+            var failures = new List<string>(); var measured = new List<string>();
+            try
+            {
+                Time.captureDeltaTime = 1f / 60f; // fixed sampling: frame pacing cannot move the lowest point
+                for (int i = 0; i < 30; i++) yield return null;
+                projection = projection ?? rig.GetComponent<HcapHeroProjection>();
+                Assert.NotNull(projection, "The hero shows the HCAP library");
+                float standing = standingHero.Hips.position.y - (standingHero.Root.position.y - 1.05f);
+                var loads = new (string load, int material)[] { ("armor_light", -1), ("armor_medium", (int)ArmorMaterial.Leather),
+                    ("armor_heavy", (int)ArmorMaterial.Chain), ("armor_overloaded", (int)ArmorMaterial.Plate) };
+                foreach (var (load, material) in loads)
+                {
+                    for (int i = 0; material >= 0 && i < ArmorCatalog.Count; i++)
+                    {
+                        var piece = ArmorCatalog.Get(i);
+                        if ((int)piece.Material != material) continue;
+                        Game.Progression.Armor.Grant(piece); Assert.IsTrue(Game.Progression.Armor.Wear(piece));
+                    }
+                    foreach (bool roll in new[] { true, false })
+                    {
+                        string expected = load + (roll ? "__dodge_forward" : "__backstep");
+                        for (int i = 0; i < 400 && (i < 60 || Game.ActionKind != CombatActionKind.None); i++) yield return null;
+                        var bones = HeroSkeleton();
+                        ScriptMove(0, roll ? 10000 : 0);
+                        yield return null;
+                        ulong before = Game.ActionSequence;
+                        typeof(ArenaRuntime).GetField("_pendingDodge", Flags).SetValue(_runtime, true);
+                        var clips = new HashSet<string>(); int frames = 0;
+                        for (int frame = 0; frame < 140; frame++)
+                        {
+                            yield return null;
+                            bool dodging = Game.ActionKind == CombatActionKind.Dodge;
+                            if (!dodging && frames > 0) break;
+                            if (!dodging) continue;
+                            bones.Ground("dodge"); frames++;
+                            if (projection.SampledClip != null) clips.Add(projection.SampledClip);
+                        }
+                        ScriptMove(0, 0);
+                        string what = expected + " (lowest hips " + bones.LowestHipsAboveGround.ToString("F2") + " m, feet sunk " +
+                            bones.LowestFootBelowGround.ToString("F2") + " m, " + frames + " frames)";
+                        measured.Add(what);
+                        if (Game.ActionSequence <= before || frames < 30) { failures.Add("Not played through: " + what); continue; }
+                        if (clips.Count != 1 || !clips.Contains(expected)) failures.Add(expected + " shows " + string.Join(", ", clips));
+                        if (!(bones.LowestHipsAboveGround > .35f)) failures.Add("The hips go into the floor: " + what);
+                        if (!(bones.LowestFootBelowGround < .12f)) failures.Add("The feet sink into the floor: " + what);
+                        if (!(bones.LowestHipsAboveGround < standing - .1f))
+                            failures.Add("The body does not move (standing hips " + standing.ToString("F2") + " m): " + what);
+                    }
+                }
+            }
+            finally
+            {
+                Time.captureDeltaTime = clock; ScriptMove(0, 0); _runtime.enabled = false;
+                if (camera != null) camera.targetTexture = shown;
+                view.Release(); Object.Destroy(view);
+            }
+            Debug.Log("Dodges measured: " + string.Join(" | ", measured));
+            Assert.AreEqual(8, measured.Count, "All eight dodges were tried");
+            Assert.IsEmpty(failures, string.Join(" | ", failures) + " || measured: " + string.Join(" | ", measured));
         }
 
         private HeroBones RequireIssue299Hero(out HcapHeroProjection projection, out string bank)
