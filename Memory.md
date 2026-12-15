@@ -94,7 +94,39 @@
 
 <!-- coderabbit-ai-generated-section:v1:1e52a1d0636b637d5f15c3a58fc187a4ebbbb26ece7c7cd770e1e2b1cc419991 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:849be68773a318c9fab7a83823673bc4b8fbee090568341f1b5c88aa361931e0 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b242158e5cd8d474b40d008eef0066a462915cf4839a11cdbf51f280d3992a34 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:add19b1749042a797b14277f0cf644c505a0bea552d7cdff5ab7c50441f69916 -->
+
 # ARPG-ARE-D4SC-LOGIC — Memory
+
+- 2026-12-15 [Unity-CI · #312] Der PlayMode-Prüfer lehnt den Status `Passed` mit den Skip-Labels `Ignored` oder `Explicit` auch auf Lauf- und Suite-Ebene ab. Alle 16 Gegenproben zeigten den Fehler; danach 133 Preflights bestanden, einer übersprungen. Der lizenzierte Referenzlauf 49561471592 bleibt gültig.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+- 2026-12-15 [Unity-CI · #312] Der Validator lehnt doppelte Suite-IDs und Kollisionen zwischen Suite- und Fall-IDs ab. Vier Gegenproben waren vorher rot; 130 Preflights bestanden, einer übersprungen. Referenzlauf 49536499331 bleibt auf beiden GameCI-Pfaden gültig.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-15 [Unity-CI · #312] Der Validator weist bestandene NUnit-Tests unter nicht ausführbaren Suiten zurück. Sechs Gegenproben waren zuvor rot; danach 129 Preflights bestanden, ein bestehender Skip. Der lizenzierte Referenzlauf 49536499331 bleibt auf beiden GameCI-Pfaden gültig.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4670b1ce069ae352ae7ce761e41f6109ece8de66fc76273d5b60ce0f3f772ce3 -->
+
+- 2026-12-15 [Unity-CI · #312] NUnit-Fälle mit `Passed` und nicht ausführbarem `runstate` sperren jetzt beide GameCI-Pfade. Sechs Regressionsteilfälle waren vorher rot; 127 Preflight-Tests bestanden. Referenzlauf 49502619773 bleibt gültig (282 bestanden, 124 übersprungen).
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 
@@ -625,3 +657,13 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 
 - 2026-12-14 [#329 · Wegrand-Gegner im Grenzland] Ein Wegrand-Gegner der Aschestraße darf dem Helden ins Grenzland folgen (Karten geladen). Stand der Held dabei auf der Straße, schrieb das Spiel den einfachen AC22-Kontrollpunkt; dessen Sektion `wayside.v1` wurde beim Rücklesen ohne Grenzland geprüft und abgelehnt, die Runtime setzte `_storageFault` („readback failed; no further overwrites allowed“). Fix: `TryLoadSectionContainer` prüft die Wegrand-Positionen gegen `borderland ?? maps?.Borderland`. RED: `wayside-creature-in-the-borderland-reads-back-with-the-maps` (Position aus dem im Haupteditor aufgezeichneten Kontrollpunkt). GREEN: Core ALL PASS 32955. Gefunden im Haupteditor beim Bären-Test von PR #342.
 - 2026-12-14 [Kapitel-Durchlauf · Kontrollpunkte nach Kampf und Rast] Owner-Auftrag: jedes Kapitel vom Start bis zum erreichbaren Endlevel prüfen. Vier neue Core-Tests spielen das Spiel mit den Befehlen der Runtime und prüfen nach jedem Schritt deren Regeln (Kontrollpunkt liest sich zurück, sonst „SPIELSTAND-PRÜFUNG FEHLGESCHLAGEN“; Held, Gegner, Personen auf begehbarem Boden; Beute erreichbar; Neustart nach Niederlage spielbar; gleicher Seed, gleiches Spiel): `ChapterSweepTests` (zufälliger Spieler, 12 Kapitelstarts, 17 Regeln), `PassageCrawlTests` (jeder Ausgang jedes erreichbaren Gebiets: 17 Gebiete, 32 Übergänge), `WalkthroughTests` (neues Spiel bis Rattler, Bärenhöhle und Aschenzoll, nur auf zu Fuß erreichbarem Boden), `KillCheckpointTests` (gezielte Fälle). Gefunden und behoben, jeweils RED zuerst: (1) Wegrand-Gegner auf Straße/Mühle erschlagen, bevor Jäger getroffen oder Kernfläche verlassen: `combat.health` kannte keine gefallenen Wegrand-Gegner (`wayside-kill-checkpoint-reads-back-and-resumes-road-with-the-game-maps`); Wegrand-Sektion wird jetzt vor dem Gesundheits-Kontrollpunkt gelesen. (2) Rast an der Glockenlaterne nach Kämpfen (`lantern-rest-after-kills-checkpoint-reads-back-crypt`). Owner-Entscheidung 14.12.: Rasten geht immer, Beute der zurückkehrenden Gegner verschwindet, sie können erneut droppen; Boss- und Truhenbeute bleibt liegen (`ClearLootOfReturningEnemies`). (3) Rast nach App-Neustart stellte Gegner am Kontrollpunkt-Ort statt am Platz wieder auf (`lantern-rest-after-reopen-returns-the-creatures-home-mill`, auch Krypta-Ebenen, Wald, Waldweg). (4) Rast nach Grenzland-Gang parkte die Regional-Pose (`checkpoint-follows-the-hero-after-a-rest-in-the-borderland-road`). (5) Wegrand-Gegner fällt knapp außerhalb der Kernfläche: Beute-Ort wurde nur gegen ±27 m geprüft (`drop-outside-the-square-checkpoint-reads-back-road`). (6) Rast auf einer passierten Ebene (Krypta unter der Mühle, Seitenhöhle): Leser verlangten jede passierte Ebene geräumt (`lantern-rest-on-a-passed-floor-checkpoint-reads-back-crypt-under-the-mill`); verlangt wird jetzt nur, dass nicht Zurückkehrendes (Art ≥ 2) gefallen bleibt. Runtime: Beute-Figuren werden nach der Rast neu aufgebaut, weil der Core die verbleibende Beute neu nummeriert (PlayMode `LanternRestTakesReturningEnemiesLootAwayAndShowsTheBossLootWhereItLies`). Core: ALL PASS 33303 (vorher 32955). Nicht geprüft: Gerät; Ressourcenland, Immergrün, Fjord und Dorfwirtschaft liegen außerhalb dieser Durchläufe.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3423b8ecb0d5b1ef437e8372a1687c3bac709d31e9f3f7a12424f410f3c95ca6 -->
+
+- 2026-12-15 [Unity-CI] Als bestanden gemeldete NUnit-Tests mit den Skip-Labels Ignored oder Explicit werden abgewiesen. Assert.Pass bleibt mit Begründung gültig. Vier Gegenproben waren vorher rot; der lizenzierte Referenzlauf 49536499331 bleibt gültig.
+
+<!-- /coderabbit-ai-generated:v1 -->
