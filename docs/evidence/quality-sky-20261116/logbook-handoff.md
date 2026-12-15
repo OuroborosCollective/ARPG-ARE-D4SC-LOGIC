@@ -32,11 +32,11 @@ The document contains five rounds: selected material intake; tick-projected sky 
 - Replayed GitHub Actions run 49437236639 (PR head `8226d0757f494c710520f9c16fe9c331d67bef96`): 280 passed, 123 skipped, zero failed. The XML hash is `4532595d1736b86f99bab43ecabc70d0a762aad209c27880c6b5ee4fa1233470`. Actual Unity emits `Skipped:Ignored` for this mixed result, which remains valid. Preflight: 98 passed and one existing skip. The local Director routed to Tests & Debugging; external advice execution was not verified.
 - Fresh PlayMode evidence is pending on the pull request. The owner DOCX is unavailable from this sandbox; writeback to the same document remains pending.
 
+<!-- /coderabbit-ai-generated:v1 -->
+
 ## Verified publication checkpoint
 
-
-
-<!-- /coderabbit-ai-generated:v1 --><!-- /coderabbit-ai-generated:v1 -->
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
