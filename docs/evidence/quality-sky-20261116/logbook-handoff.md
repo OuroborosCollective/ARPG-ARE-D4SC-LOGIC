@@ -2,7 +2,19 @@
 
 <!-- coderabbit-ai-generated-section:v1:b6d183101161af0a0254738e1941a53ce41b3405f15f8804288a97c2256eaa58 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b574e006617f3aed5fdd18b5f1561f112b24e445c4c0ea19eb5d639b519b29eb -->
+
 # Ashen Crypt evidence logbook handoff
+
+### 2026-12-15 – Keep XML provenance when no scene verdicts are present
+
+- Base `406c6ad1f45de2f96df1c905e31cdc2edeac257f`; scene reader blob `041425359be481195609456ec4c41e175442263d`. The targeted regression reproduced the missing XML identity while the command correctly failed. The report now keeps the XML path and complete SHA-256 even when its cases array is empty. Static preflight: 116 passed, one existing skip; Unity/Android configuration contract passed.
+- Replay of [licensed run 49502619773](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49502619773): 282 PlayMode tests passed, 124 skipped; the three private scene verdicts and their reasons were preserved. XML SHA-256 `6e5c36ca3619813fd96d5800549dfb6dcb725319ca00ac6833cfda9d137feb5b`. Fresh native evidence is tracked in PR CI.
+- Local Director routing selected Tests & Debugging and evidence readback; external advice was not verified. The owner DOCX was unavailable; updating that document remains pending.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-15 – Reject corrupt UTF-8 in Unity PlayMode logs
 

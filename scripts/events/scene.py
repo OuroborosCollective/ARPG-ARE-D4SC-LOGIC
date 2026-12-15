@@ -22,16 +22,16 @@ if len(paths) != 1:
 path = paths[0]
 data = path.read_bytes()
 root = ET.fromstring(data)
-digest = hashlib.sha256(data).hexdigest()
+source = dict(xml=str(path), sha256=hashlib.sha256(data).hexdigest())
 cases = []
 for test in root.iter("test-case"):
     if test.get("methodname") in areas and test.get("classname") == fixture:
         result = test.get("result")
         message_path = "reason/message" if result == "Skipped" else "failure/message"
         cases.append(dict(scene=areas[test.get("methodname")], test=test.get("methodname"), result=result,
-                          message=test.findtext(message_path), xml=str(path), sha256=digest))
+                          message=test.findtext(message_path), **source))
 report = dict(name="ashen.scene.reviewed", sourceSha=os.environ["SOURCE_SHA"],
-              run=os.environ["GITHUB_RUN_ID"], attempt=os.environ["GITHUB_RUN_ATTEMPT"], cases=cases)
+              run=os.environ["GITHUB_RUN_ID"], attempt=os.environ["GITHUB_RUN_ATTEMPT"], cases=cases, **source)
 Path("scene-readback.json").write_text(json.dumps(report, indent=2))
 counts = Counter(c["test"] for c in cases)
 missing = sorted(set(areas) - counts.keys())

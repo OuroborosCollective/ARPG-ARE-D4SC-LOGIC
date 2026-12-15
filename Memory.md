@@ -62,7 +62,15 @@
 
 <!-- coderabbit-ai-generated-section:v1:8709203bb980c78419ad0978f8380cd46cb458aa951c85e8e485bee1f24c4fc4 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1c2fa609543256fd1195911a694ed11c9033521a6065b328fff6b6c8a0eccbd2 -->
+
 # ARPG-ARE-D4SC-LOGIC — Memory
+
+- 2026-12-15 [Unity-CI · #312] Der Szenenbericht nennt XML-Pfad und vollständige SHA-256 auch bei fehlenden Szenentests. Regression vor dem Fix rot; Preflight: 116 bestanden, ein bestehender Skip. Der Referenzlauf 49502619773 behält seine drei als ungeprüft ausgewiesenen Szenen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - 2026-12-15 [Unity-CI] PlayMode akzeptiert keine beschädigten UTF-8-Logs mehr. Vier Regressionsteilfälle zuvor rot; Preflight: 115 bestanden, ein bestehender Skip. Der lizenzierte Referenzlauf 49491008453 bleibt auf beiden GameCI-Pfaden gültig.
 

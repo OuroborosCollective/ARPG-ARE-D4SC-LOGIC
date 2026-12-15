@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 import subprocess
@@ -76,6 +77,15 @@ class SceneReadbackTests(unittest.TestCase):
     def test_rejects_missing_scene_check(self):
         result, _ = self.run_readback({name: "Passed" for name in CASES[:-1]})
         self.assertNotEqual(0, result.returncode)
+
+    def test_report_identifies_source_xml_even_when_all_scene_checks_are_missing(self):
+        result, report = self.run_readback({}, additional_xml='<test-case fullname="Other.Check" result="Passed" />')
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("missing:", result.stderr)
+        self.assertEqual([], report["cases"])
+        expected_xml = b'<test-run><test-case fullname="Other.Check" result="Passed" /></test-run>'
+        self.assertEqual("artifacts/playmode-results.xml", Path(*Path(report["xml"]).parts[-2:]).as_posix())
+        self.assertEqual(hashlib.sha256(expected_xml).hexdigest(), report["sha256"])
 
     def test_foreign_fixture_cannot_replace_a_missing_scene_check(self):
         result, report = self.run_readback(
