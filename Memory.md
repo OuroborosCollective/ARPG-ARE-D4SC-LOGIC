@@ -134,7 +134,15 @@
 
 <!-- coderabbit-ai-generated-section:v1:54e4df3a555a42033e1033992aca8b0aaa0bf4c5f9b02536c134c9260c7264b3 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:23841378c14f7439ef660c58dcb078c427429d4ecc78adc6b152d4679d178594 -->
+
 # ARPG-ARE-D4SC-LOGIC — Memory
+
+- 2026-12-16 [Unity-CI · #312] Der Szenenbericht vergleicht vorhandene NUnit-Gesamt-, Bestanden- und Skip-Zähler mit allen Testfällen des jeweiligen Laufs oder der Suite. Acht Gegenproben rot → grün, 158 Preflights bestanden, ein bestehender Skip; lizenzierter Referenzbericht bytegleich.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - 2026-12-15 [#312 · Unity-CI] Der Szenenbericht lehnt ausdrückliche NUnit-Fehler auch bei grünen Einzeltests ab. Beide Gegenproben waren vorher grün; nach dem Fix bestanden 154 Preflights, einer blieb übersprungen. Der lizenzierte Referenzbericht ist bytegleich.
 
