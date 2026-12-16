@@ -110,7 +110,19 @@
 
 <!-- coderabbit-ai-generated-section:v1:6306004310c9bafaf606031474a8ed58bf502075772f840f086f1e69f88473e5 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:16320b9a74ce7fc2b45d418a680c886979fa30f8a2ead8c0af4fdbb3141451ca -->
+
 # Ashen Crypt evidence logbook handoff
+
+### 2026-12-16 – NUnit-Fehlerlabels mit umgebendem Leerraum
+
+- Basis `c430d2be30f3f759f45bacd6876856cc9daa4570`. Git-Blobs in der Reihenfolge PlayMode-Validator, Szenenbericht, Validator-Test, Szenentest: `0973ececfb98415daf7df426c88f45b7cf937c63`, `92676e1b45c1097f4f61c8ed280943e557682645`, `13b8387be2248b061b3bf6b26e480ac2ff7dd578`, `d25cabe36b2c6fdd52d6ef0438b6957d3e99cbd5`. 36 neue Gegenproben waren auf der Basis rot; beide Leser prüfen bekannte Fehlerlabels nach Entfernen von äußerem Leerraum.
+- [Lizenzierter Referenzlauf 49714635859](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49714635859), Quelle `d42db2c22b2b67fa85b36b2758040736021cff1e`, XML SHA-256 `6d3c99dfec3a1dda3bfaaca0f8be3097be084dfff1474e4c2df0f2ef0ea494eb`: beide GameCI-Pfade akzeptieren 286 bestandene und 126 übersprungene Tests. Bytegleicher Szenenbericht mit zwei bestandenen und acht ungeprüften Fällen. Der statische Unity-/Android-Vertrag ist grün; der neue CI-Lauf ist separat zu prüfen.
+- Lokales Director-Routing empfahl Regressionstests und unabhängige Nachweisprüfung; externe Beratung ist nicht verifiziert. Private Szenen und Geräteabdeckung aus #312 bleiben offen. Das Original-DOCX war nicht zugänglich; der Nachtrag in dieselbe Datei steht aus.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-16 – Identität fremder NUnit-Testfälle im Szenenbericht
 
