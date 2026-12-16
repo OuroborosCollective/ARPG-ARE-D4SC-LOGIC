@@ -949,3 +949,7 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 - 2026-12-16 [Unity-CI · #312] Der Szenenbericht lehnt erwartete NUnit-Kurznamen in der richtigen Testklasse mit falscher oder fehlender Methode ab. Drei zuvor fälschlich grüne Gegenproben sind abgedeckt; 174 Preflights bestanden, ein bestehender Skip. Der Referenzbericht aus Lauf 49743849445 bleibt bytegleich.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+- 2026-12-16 [Unity-CI · #312] Der Szenenbericht erkennt widersprüchliche NUnit-Klassen und Methoden auch bei umgebendem Leerraum. Drei Regressionen rot → grün, gleichnamige Tests anderer Klassen bleiben gültig; der lizenzierte Referenzbericht aus Lauf 49743849445 blieb bytegleich.

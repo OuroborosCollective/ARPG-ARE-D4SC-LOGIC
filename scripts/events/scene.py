@@ -163,16 +163,18 @@ for test in root.iter("test-case"):
     method = test.get("methodname")
     fullname = test.get("fullname")
     name = test.get("name")
-    in_fixture = test.get("classname") == fixture
+    classname = test.get("classname", "")
     # Match the fallback identity comparison below when looking for conflicts.
     fullname_method = methods_by_fullname.get((fullname or "").strip())
-    if method not in areas or not in_fixture:
+    if method not in areas or classname != fixture:
         if fullname_method is not None:
             conflicting.add(fullname_method)
-        # A short name identifies an expected scene only within the exact fixture.
-        short_name = (name or "").strip()
-        if in_fixture and short_name in areas:
-            conflicting.add(short_name)
+        # Normalize only to detect conflicts. Only exact class and method names
+        # can supply a scene verdict.
+        if classname.strip() == fixture:
+            for candidate in ((method or "").strip(), (name or "").strip()):
+                if candidate in areas:
+                    conflicting.add(candidate)
         unselected.append(test)
         continue
     # These scene checks are non-parameterized and have no custom NUnit names.
