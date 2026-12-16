@@ -165,8 +165,16 @@ def enclosing_fixture_identities(test):
     parent = result_parents.get(test)
     while parent is not None and parent.tag == "test-suite":
         if parent.get("type") == "TestFixture":
-            return {identity for attr in ("classname", "fullname")
-                    if (identity := parent.get(attr, "").strip())}
+            identities = {identity for attr in ("classname", "fullname")
+                          if (identity := parent.get(attr, "").strip())}
+            if identities:
+                return identities
+            # A display name can differ when a qualified identity is present.
+            # Without one, a supplied fixture name must still agree with the scene.
+            name = parent.get("name", "").strip()
+            if name == fixture.rpartition(".")[2]:
+                name = fixture
+            return {name} if name else set()
         parent = result_parents.get(parent)
     return set()
 

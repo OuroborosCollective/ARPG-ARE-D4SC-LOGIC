@@ -649,6 +649,9 @@ class SceneReadbackTests(unittest.TestCase):
         for attributes, conflict in (
             (f'classname="{fixture}" fullname="{fixture}"', False),
             ('name="EntryJourneyRuntimeTests"', False),
+            ('name=" OtherFixture "', True),
+            ('name="OtherFixture" classname=" " fullname=" "', True),
+            (f'name="Display alias" fullname="{fixture}"', False),
             ('classname="Other.Fixture"', True),
             ('fullname="Other.Fixture"', True),
             (f'classname="{fixture}" fullname="Other.Fixture"', True),
