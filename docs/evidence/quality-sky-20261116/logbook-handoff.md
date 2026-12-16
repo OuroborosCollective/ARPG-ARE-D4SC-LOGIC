@@ -126,7 +126,20 @@
 
 <!-- coderabbit-ai-generated-section:v1:1b28f002e3658b548d02b1d539e4dd18c28cccb15f503d138460a56892687816 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b75a2a0403d8d8834e712b55abd6b1e9a2eeab62989b3447c611dc9d3b5d4a09 -->
+
 # Ashen Crypt evidence logbook handoff
+
+### 2026-12-16 – XML-Namensräume in NUnit-Nachweisattributen
+
+- Auf Basis `08ba6b6c5703aa8464e3a132b53bb4c799e2414e` akzeptierte der Validator drei widersprüchliche XML-Dokumente auf beiden GameCI-Pfaden. Der Fix wurde gegen die sechs zuvor roten Fälle geprüft.
+- Das echte Artefakt von [Unity-Referenzlauf 49818374474](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49818374474) (Quellstand `503ae92636b41b3de1983dd8c733c9401245d197`) bleibt auf beiden Pfaden gültig: 294 bestanden, 128 übersprungen, keine Fehler. Ein neuer Unity-Lauf ist separat in der PR-CI zu prüfen.
+- Der lokale Director empfahl Fehlerdiagnose, TDD und unabhängige Nachweisprüfung. Externe Beratung und das Original `Ashen_Crypt_Evidenz_Logbuch.docx` waren hier nicht verfügbar; der Nachtrag im Original bleibt offen.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 

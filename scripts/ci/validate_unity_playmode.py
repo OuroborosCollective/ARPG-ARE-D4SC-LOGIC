@@ -32,6 +32,10 @@ SUCCESS_LOG_LINES = {
 NON_EXECUTABLE_RUNSTATES = {"Ignored", "NotRunnable", "Skipped"}
 NUNIT_SKIP_LABELS = {"Ignored", "Explicit"}
 NUNIT_FAILURE_LABELS = {"Error", "Cancelled", "Invalid"}
+NUNIT_EVIDENCE_ATTRIBUTES = {
+    "result", "runstate", "label", "total", "passed", "failed", "inconclusive", "skipped",
+    "id", "name", "fullname",
+}
 UNITY_BATCHMODE_ABORT = "Aborting batchmode due to failure"
 UNITY_EXIT_LINE = re.compile(r"^Test run completed\. Exiting with code (-?[0-9]+)\b")
 
@@ -117,12 +121,15 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
 
     # Result nodes belong directly under the run or a suite, never in metadata.
     result_ids: dict[str, str] = {}
+    result_tags = {"test-run", "test-suite", "test-case"}
     for parent in test_run.iter():
         # ElementTree would otherwise leave these nodes out of NUnit validation.
-        if parent.tag.startswith("{") and parent.tag.rsplit("}", 1)[1] in {
-            "test-run", "test-suite", "test-case", "failure",
-        }:
+        if parent.tag.startswith("{") and parent.tag.rsplit("}", 1)[1] in result_tags | {"failure"}:
             raise ValueError(f"unexpected namespaced NUnit element {parent.tag!r}")
+        if parent.tag in result_tags:
+            for attribute in parent.attrib:
+                if attribute.startswith("{") and attribute.rsplit("}", 1)[1] in NUNIT_EVIDENCE_ATTRIBUTES:
+                    raise ValueError(f"unexpected namespaced NUnit attribute {attribute!r} on {parent.tag}")
         if parent.tag in {"test-suite", "test-case"}:
             result_id = parent.get("id", "").strip()
             if result_id:
