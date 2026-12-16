@@ -2060,3 +2060,27 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 - Basis `cb0e8b61c76afb35a963f361bbfcbdf144a47a11`; Validator-Blob `d2d2852d6831037e5558cec5c508f56d8de90208`. Die Strukturprüfung sammelt die NUnit-Ergebnisknoten und merkt sich explizite Fehlerdatensätze. Die nachfolgenden Prüfungen nutzen diese Daten in derselben Reihenfolge und mit denselben Regeln.
 - [Lizenzierter Referenzlauf 49818374474](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49818374474), Quelle `503ae92636b41b3de1983dd8c733c9401245d197`, XML-SHA-256 `21c60cce7139ec094e09cd77235dc4c9ee017915b9e53540a96fef91a3d0f6d4`: bytegleiche Validatorausgabe bei beiden GameCI-Ausgängen, 294 bestanden, 128 übersprungen. Der statische Unity-/Android-Konfigurationsvertrag bestand.
 - Der lokale Director verwies auf Tests & Debugging und unabhängige Artefaktprüfung. Das Original `Ashen_Crypt_Evidenz_Logbuch.docx` ist in diesem Workspace nicht verfügbar. Der Nachtrag in das Original und die Prüfungen mit privaten Assets und auf dem Gerät bleiben offen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-16 – Open-Beta-Härtung, Kampftempo Revision 8 und Play-Releases 1.0.10/1.0.11
+
+- Merges dieser Runde: #430 Speicherstand-Chaos `b946f9c0`, #432 Circuit Breaker pro Frame-Schritt, Android-Renderbudget (Ziel für die 3D-Welt: 1.072.000 Pixel Gesamtfläche; der Mindestfaktor 0,4 kann das Budget überschreiten, etwa bei 7680 × 4320) und Speicherwarnung `13ed6293`, #434 Dorf-Questtest `6515d873`, #439 Breaker-Logbegrenzung `1a60648f`, #442 Hcap-Zeitgrenze `9ae3621f`, #433 Tempo Revision 8 `cfd9a7ce`, #447 Ausdauerreserve der Testbots aus #446 `371f256d`.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:25bfc4744ebcc6c9f8ab45a50a81b0304a7edf7b179f2868532980192421dd5c -->
+
+- Belege: Laut [Testprotokoll #430](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/pull/430) wurden 36 Spielstände aus Läufen ab zwölf Kapitelstarts (einschließlich Zwischenständen) mit 423 tiefen und 216 rohen Mutationen geprüft; 21 Varianten wurden angenommen und blieben spielbar. Weitere in #450 berichtete Läufe: ChapterSweep-Soak mit 63 Seeds (191 739 Prüfungen) und 43 Seeds mit Tempo (130 798), jeweils 0 Funde. Nativer Volllauf auf `b946f9c0`: 395 Tests, 381 bestanden; Kandidatenlauf mit Tempo: 400 Tests, 379 bestanden. Danach wurden alle Tempo-Fehler einzeln nativ grün geprüft: Hcap 8/8, Kampf 13/13, Rattler 4/4, Tiefscharrer, Bärenrettung, HeroBreathes, Wildwood-Nachtfarm, Waffenprofil. Offen bleiben #345 (alte Krypta) und #331 (Pflaster).
+
+<!-- /coderabbit-ai-generated:v1 -->
+- Tempo: Zweihandschläge kosten 24 Ausdauer (Option A, mit Wolfram nachgerechnet: 4 × 24 = 96 von 100). Die nativen Fehler lagen an Testbots, die beim ersten Warn-Tick rollten. Die Rolle (2,34 m in 9 Ticks) ist kürzer als die Hiebe von Tiefscharrer (2,6 m) und Bär (2,4 m). Core-Nachweis `RattlerTempoTests`. Wildwood-Kämpfe speichert Revision 8 als `wildwood-watch.v2`. Core ALL PASS 33823.
+- Play (laut Übergabe in #450): 1.0.10 = `1a60648f`, versionCode 30209497, AAB-SHA-256 `f7902c10477cf194b8ee4fa76d12db709e822ffe5cd91cfe054004f6bab5a990`. 1.0.11 = `cfd9a7ce`, versionCode 30218109, AAB-SHA-256 `133c5d506417913aa288c035ce23096946b92e63906bc14af7121b63a6fee932`. Beide liefen über internal und alpha, das Rücklesen bestätigte das. Production ist unberührt. Der Open-Testing-Track `beta` lehnte 1.0.10 ab (FAILED_PRECONDITION), weil er die Länder von Production übernimmt und Production noch nicht freigegeben ist. Das braucht Googles Freigabe oder eine Länderwahl in der Console.
+- Grenzen: Ein Geräte-Rundgang und ein kompletter nativer Lauf auf `cfd9a7ce` stehen aus. Das Original `Ashen_Crypt_Evidenz_Logbuch.docx` war hier nicht zugänglich. Die ursprüngliche Übergabe nennt den privaten Evidenzeintrag `20261216T0800Z-kamera-309-pakete-kampf-a-tempo`; der Eintrag und die Rückschreibung ins Original-DOCX sind hier nicht verifiziert.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:33666cfe8ed8b59c43ea93370449fd672b3b3e8cf8e9f18a1efdd9b1bb6aa954 -->
+
+- Integration von #450: Git-Historie und PR-Daten bestätigen den Merge über #447; Renderbudget und Mindestfaktor wurden gegen `WorldRenderScaleFor` und die zugehörigen Tests abgeglichen. Das lokale Director-Routing empfahl Review und unabhängige Nachweisprüfung. Externe Beratung und Zugriff auf das Original-DOCX stehen aus. Der Neural-Hub-Audit meldete auf `520968842fa58f935ac845f2a96ca2ef9ea47366` [GHSA-p4f5-76q4-ffq7](https://github.com/advisories/GHSA-p4f5-76q4-ffq7) für die aus main übernommene Vite-Version 8.1.6. Der Patch-Pin 8.1.7 ergibt im gleichen Audit 0 Funde; mcp-use und Zod bleiben auf ihren bisherigen Versionen. Protokoll- und Image-Nachweise laufen erneut in der PR-CI.
+
+<!-- /coderabbit-ai-generated:v1 -->
