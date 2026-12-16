@@ -49,6 +49,8 @@ public static class CombatV2Tests
         AnnouncedVillagerBlowIsSavedAndNeedsSight(check);
         WarningsNameTheirAttackAndTarget(check);
         SameInputsGiveTheSameWorld(check);
+        // Combat path A (owner 2026-12-16): stance, stagger and knockdown run with the combat v2 suite.
+        CombatPoiseTests.Run(check);
     }
 
     private static readonly Dictionary<string, LootItem> HasteReceipts = new Dictionary<string, LootItem>();
