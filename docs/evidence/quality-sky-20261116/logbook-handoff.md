@@ -2152,10 +2152,22 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 
 <!-- coderabbit-ai-generated-section:v1:61240255db24916044961fb1934c8318fb314cc48187b97d7e74f01a7ea7a421 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:57ef26b40f28e836f79915626c18b073b8e496b3990d902f1ca4c83859dcdb0a -->
+
 ### 2026-12-16 – NUnit-Zähler für den Szenenbericht (#312)
 
 - Basis `8bf87bb6f6fbc1f883bdf7d65feef7a8964592dd`; SHA-256 der geprüften `scripts/events/scene.py`: `2a07e6a6afc89dd799588acdf9010eb34dcc46d7878e42b054ca7603fd57bde9`. Pro Suite werden Gesamtzahl, bestandene und übersprungene Fälle direkt gezählt und weitergegeben. Die Prüfregeln und ihre Reihenfolge bleiben gleich.
 - [Lizenzierter Referenzlauf 49917023647](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49917023647), Quelle `f6354be5eaf5fc2fcf00ec8607652969c13352d8`, XML-SHA-256 `7d6eb3686d4cdd97c1d679eb9c27a019858687b5c44d61c938ea73d6b5b954d6`: JSON und Konsolenausgaben bytegleich (2 Szenentests bestanden, 8 übersprungen). Mit 20.000 zusätzlichen Suiten und 20.000 zusätzlichen Fällen ebenfalls bytegleich; mediane CPU-Zeit 0,6956 → 0,6177 Sekunden (acht Läufe je Variante). Die lokalen Preflights meldeten 187 bestanden und einen bestehenden Skip.
 - Die lokale Director-Route empfahl Prüfungen und einen unabhängigen Abgleich der Nachweise. Externe Beratung, private Assets und Geräteprüfung sind hier nicht verifiziert. Das Original `Ashen_Crypt_Evidenz_Logbuch.docx` ist im Workspace nicht verfügbar; bei Zugriff diesen Nachtrag in dasselbe Dokument übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-16 – Exitcode mit direkt folgendem Logtext (#312)
+
+- Basis `cee3b38d786f51fdf0fae3802bd7d54f32406cac`, Validator-SHA-256 `21e2b1d628f1eabe84efab01ff70facd7b512c168a5cac825cd9404a9bded355`. Beide GameCI-Pfade akzeptierten auf der Basis einen Exitcode 12 mit direkt folgendem Buchstaben und einer separaten Erfolgsmeldung. Der Regressionstest weist beide Varianten jetzt zurück.
+- 51 Validator-Tests bestanden. Preflights: 188 bestanden, ein bestehender Skip. [Lizenzierter Referenzlauf 49917023647](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49917023647) auf `f6354be5eaf5fc2fcf00ec8607652969c13352d8`, XML-SHA-256 `7d6eb3686d4cdd97c1d679eb9c27a019858687b5c44d61c938ea73d6b5b954d6`: Berichte auf beiden GameCI-Pfaden bytegleich (295 bestanden, 128 übersprungen).
+- Der lokale Director verwies auf Tests & Debugging, Fehlerdiagnose und Nachweisprüfung. Das Original `Ashen_Crypt_Evidenz_Logbuch.docx` war nicht verfügbar. Die Referenzauswertung ersetzt keinen neuen Unity-Lauf und keinen Geräte-Rundgang.
 
 <!-- /coderabbit-ai-generated:v1 -->
