@@ -162,7 +162,8 @@ unselected = []
 for test in root.iter("test-case"):
     method = test.get("methodname")
     fullname = test.get("fullname")
-    fullname_method = methods_by_fullname.get(fullname)
+    # Match the fallback identity comparison below when looking for conflicts.
+    fullname_method = methods_by_fullname.get((fullname or "").strip())
     if method not in areas or test.get("classname") != fixture:
         if fullname_method is not None:
             conflicting.add(fullname_method)
@@ -171,7 +172,7 @@ for test in root.iter("test-case"):
     # These scene checks are non-parameterized and have no custom NUnit names.
     # Legacy XML may omit either name, but supplied names must agree.
     name = test.get("name")
-    if (fullname is not None and fullname_method != method) or (name is not None and name != method):
+    if (fullname is not None and fullname != f"{fixture}.{method}") or (name is not None and name != method):
         conflicting.add(method)
         if fullname_method is not None:
             conflicting.add(fullname_method)
