@@ -179,9 +179,11 @@ namespace AreArpg.Core
             switch (weapon.Family)
             {
                 case WeaponFamily.Dagger: return new ActionTiming(2, 1, 3, 12);
-                case WeaponFamily.Sword: return weapon.TwoHanded ? new ActionTiming(5, 1, 5, 30) : new ActionTiming(3, 1, 4, 17);
-                case WeaponFamily.Axe: return weapon.TwoHanded ? new ActionTiming(6, 1, 6, 32) : new ActionTiming(4, 1, 5, 22);
-                case WeaponFamily.Mace: return weapon.TwoHanded ? new ActionTiming(7, 1, 6, 32) : new ActionTiming(4, 1, 5, 22);
+                // Two-handed strikes cost 24 (owner representative 2026-12-16, option A): with no stamina back while a
+                // strike runs, 30 or 32 ended the chain after three strokes; 24 carries all four (attack_04).
+                case WeaponFamily.Sword: return weapon.TwoHanded ? new ActionTiming(5, 1, 5, 24) : new ActionTiming(3, 1, 4, 17);
+                case WeaponFamily.Axe: return weapon.TwoHanded ? new ActionTiming(6, 1, 6, 24) : new ActionTiming(4, 1, 5, 22);
+                case WeaponFamily.Mace: return weapon.TwoHanded ? new ActionTiming(7, 1, 6, 24) : new ActionTiming(4, 1, 5, 22);
                 case WeaponFamily.Spear: return new ActionTiming(4, 1, 5, 24);
                 case WeaponFamily.Bow: return new ActionTiming(5, 1, 5, 20);
                 case WeaponFamily.Staff: return new ActionTiming(4, 1, 5, 24);

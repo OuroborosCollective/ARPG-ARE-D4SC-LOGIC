@@ -610,9 +610,11 @@ public static class CombatV2Tests
             ("spear", WeaponFamily.Spear, true, "4/1/5/24", "7/1/7/36"),
             ("staff", WeaponFamily.Staff, true, "4/1/5/24", "7/1/7/36"),
             ("bow", WeaponFamily.Bow, true, "5/1/5/20", "8/1/7/30"),
-            ("sword-2h", WeaponFamily.Sword, true, "5/1/5/30", "8/1/7/45"),
-            ("axe-2h", WeaponFamily.Axe, true, "6/1/6/32", "10/1/8/48"),
-            ("mace-2h", WeaponFamily.Mace, true, "7/1/6/32", "11/1/8/48"),
+            // Owner representative 2026-12-16 (option A): two-handed strikes cost 24, so a full bar carries the whole
+            // four-stroke chain (attack_04) like a one-handed mace or a spear, each stroke still the heaviest.
+            ("sword-2h", WeaponFamily.Sword, true, "5/1/5/24", "8/1/7/36"),
+            ("axe-2h", WeaponFamily.Axe, true, "6/1/6/24", "10/1/8/36"),
+            ("mace-2h", WeaponFamily.Mace, true, "7/1/6/24", "11/1/8/36"),
         };
         var hands = EveryHand();
         foreach (var c in classes)
@@ -699,8 +701,8 @@ public static class CombatV2Tests
         {
             ("starter", null, false, 8), ("dagger", WeaponFamily.Dagger, false, 8), ("sword-1h", WeaponFamily.Sword, false, 5),
             ("axe-1h", WeaponFamily.Axe, false, 4), ("mace-1h", WeaponFamily.Mace, false, 4), ("spear", WeaponFamily.Spear, true, 4),
-            ("staff", WeaponFamily.Staff, true, 4), ("bow", WeaponFamily.Bow, true, 5), ("sword-2h", WeaponFamily.Sword, true, 3),
-            ("axe-2h", WeaponFamily.Axe, true, 3), ("mace-2h", WeaponFamily.Mace, true, 3),
+            ("staff", WeaponFamily.Staff, true, 4), ("bow", WeaponFamily.Bow, true, 5), ("sword-2h", WeaponFamily.Sword, true, 4),
+            ("axe-2h", WeaponFamily.Axe, true, 4), ("mace-2h", WeaponFamily.Mace, true, 4),
         };
         foreach (var row in rows)
         {
@@ -925,8 +927,8 @@ public static class CombatV2Tests
         };
         // Revision 8 (owner 2026-12-16: slower, heavier, "Kraft und Wucht"): the weight goes into the windup.
         check(timing("dagger_1h_newbie.1") == "2/1/3/12" && timing("sword_1h_newbie.1") == "3/1/4/17" &&
-              timing("sword_2h_newbie.1") == "5/1/5/30" && timing("axe_1h_newbie.1") == "4/1/5/22" &&
-              timing("axe_2hl_newbie.1") == "6/1/6/32" && timing("bow_newbie.1") == "5/1/5/20" && timing("staff.fire") == "4/1/5/24",
+              timing("sword_2h_newbie.1") == "5/1/5/24" && timing("axe_1h_newbie.1") == "4/1/5/22" &&
+              timing("axe_2hl_newbie.1") == "6/1/6/24" && timing("bow_newbie.1") == "5/1/5/20" && timing("staff.fire") == "4/1/5/24",
             "combat-v2-issue-127-archetype-table");
         var unarmed = CombatV2Rules.Primary(null);
         var heavy = CombatV2Rules.Heavy(null);
