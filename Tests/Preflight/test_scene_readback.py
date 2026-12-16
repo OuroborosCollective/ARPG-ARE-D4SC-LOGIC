@@ -245,6 +245,17 @@ class SceneReadbackTests(unittest.TestCase):
         self.assertEqual(0, completed.returncode)
         self.assertEqual("unverified", report["status"])
 
+    def test_rejects_not_runnable_suite_even_when_reported_as_skipped(self):
+        cases = {name: "Passed" for name in CASES if name != ROAD_BEAR_TEST}
+        skipped_suite = ('<test-suite name="InvalidFixture" runstate="NotRunnable" result="Skipped">'
+                         f'<test-case methodname="{ROAD_BEAR_TEST}" '
+                         'classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" result="Skipped"/>'
+                         '</test-suite>')
+        completed, report = self.run_readback(cases, additional_xml=skipped_suite)
+        self.assertEqual(1, completed.returncode)
+        self.assertEqual("failed", report["status"])
+        self.assertRegex(report["problems"][0], "InvalidFixture.*runstate.*NotRunnable")
+
     def test_rejects_failed_aggregate_even_when_scene_cases_pass(self):
         cases = "".join(
             f'<test-case methodname="{name}" classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" result="Passed"/>'

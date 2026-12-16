@@ -1025,6 +1025,14 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 
 <!-- coderabbit-ai-generated-section:v1:858f65756b230ef1070f20b7e0a89baa7fc44d2032705adc22c9e83b4fa25d23 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3f53f278534a5076cc10f2babe8b5029f8c12be74eed53e763da07c25cd45244 -->
+
 - 2026-12-16 [Unity-CI · #312] Der PlayMode-Prüfer erkennt Unity-Fehlercodes auch nach Tabs oder mehreren Leerzeichen. Vier Gegenproben rot → grün; lizenzierter Referenzlauf 49743849445 weiterhin gültig (287 bestanden, 127 übersprungen).
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-16 [Unity-CI · #312] Als übersprungen gemeldete NUnit-Suiten mit `NotRunnable` gelten jetzt in beiden PlayMode-Auswertungen als ungültig. Neue Gegenproben rot → grün; der lizenzierte Referenzbericht blieb bytegleich.
 
 <!-- /coderabbit-ai-generated:v1 -->
