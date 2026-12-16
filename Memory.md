@@ -1052,3 +1052,7 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 <!-- coderabbit-ai-generated:v1 -->
 
 - 2026-12-16 [Unity-CI · #312] Der PlayMode-Validator sammelt NUnit-Ergebnisknoten bei der Strukturprüfung und nutzt sie für die folgenden Prüfungen. Referenzlauf 49818374474: auf beiden GameCI-Pfaden weiterhin 294 bestanden und 128 übersprungen, Ausgabe bytegleich.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+- 2026-12-16 [Release-Übergabe · #450] Den Logbuchnachtrag konfliktfrei auf main übernommen. Git-Historie, Rendercode und Testprotokoll #430 bestätigen die Korrekturen zu Merge, Pixelbudget und 639 Mutationen; die Rückschreibung ins Original-DOCX bleibt offen.
