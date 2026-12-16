@@ -174,6 +174,12 @@ if problems:
 # Preserve case diagnostics above, but never verify an artifact with an explicit failure.
 if next(root.iter("failure"), None) is not None:
     reject(["NUnit result contains an explicit failure record"])
+# The artifact must also be sound outside the cases selected for the report.
+for test in root.iter("test-case"):
+    result = test.get("result")
+    if result not in {"Passed", "Skipped"}:
+        name = test.get("fullname") or test.get("name") or test.get("id") or ""
+        reject([f"NUnit test-case {name!r} reported invalid result {result!r}"])
 report["status"] = "unverified" if skipped else "verified"
 report_path.write_text(json.dumps(report, indent=2))
 if skipped:

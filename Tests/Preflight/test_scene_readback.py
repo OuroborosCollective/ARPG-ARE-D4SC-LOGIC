@@ -207,6 +207,19 @@ class SceneReadbackTests(unittest.TestCase):
                         self.assertIn(counter, report["problems"][0])
                         self.assertEqual(hashlib.sha256(xml).hexdigest(), report["sha256"])
 
+    def test_rejects_invalid_verdicts_outside_the_selected_scene_cases(self):
+        for verdict in ("Failed", "Inconclusive", "Bogus", None):
+            with self.subTest(verdict=verdict):
+                result = f' result="{verdict}"' if verdict is not None else ""
+                extra = f'<test-case name="Unrelated"{result}/>'
+                completed, report = self.run_readback(dict.fromkeys(CASES, "Passed"), additional_xml=extra)
+                self.assertEqual(1, completed.returncode)
+                self.assertEqual("failed", report["status"])
+                self.assertIn(f"NUnit test-case 'Unrelated' reported invalid result {verdict!r}",
+                              report["problems"])
+                self.assertEqual(len(CASES), len(report["cases"]))
+                self.assertIn("sha256", report)
+
     def test_reconciles_optional_aggregate_counts_with_nested_cases(self):
         cases = "".join(
             f'<test-case methodname="{name}" classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" '
