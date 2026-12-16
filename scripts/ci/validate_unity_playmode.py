@@ -195,6 +195,9 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
             # A reason can also come from Assert.Pass; only known skip labels contradict Passed.
             if label.strip() in NUNIT_SKIP_LABELS:
                 raise ValueError(f"NUnit test-case {name!r} reported Passed with skip label {label!r}")
+        elif result == "Skipped" and runstate.strip() == "NotRunnable":
+            name = case.get("fullname") or case.get("name") or case_id or ""
+            raise ValueError(f"NUnit test-case {name!r} reported invalid runstate {runstate!r}")
         case_counts[result] += 1
     if case_counts != Counter({"Passed": passed, "Skipped": skipped}):
         raise ValueError(f"NUnit test-case counts do not match the summary: expected "
