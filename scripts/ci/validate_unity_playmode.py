@@ -37,7 +37,8 @@ NUNIT_EVIDENCE_ATTRIBUTES = {
     "id", "name", "fullname",
 }
 UNITY_BATCHMODE_ABORT = "Aborting batchmode due to failure"
-UNITY_EXIT_LINE = re.compile(r"^Test run completed\. Exiting with code[ \t]+([+-]?[0-9]+)\b")
+# A later log message may begin immediately after the exit code.
+UNITY_EXIT_LINE = re.compile(r"^Test run completed\. Exiting with code[ \t]+([+-]?[0-9]+)")
 
 
 def _result_file(root: Path) -> Path:
