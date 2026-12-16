@@ -21,6 +21,14 @@ areas = {"CryptLeadsToVillageAndResumesItsCheckpoint": "Entry journey checkpoint
 NON_EXECUTABLE_RUNSTATES = {"Ignored", "NotRunnable", "Skipped"}
 NUNIT_SKIP_LABELS = {"Ignored", "Explicit"}
 NUNIT_FAILURE_LABELS = {"Error", "Cancelled", "Invalid"}
+NUNIT_EVIDENCE_ATTRIBUTES = {
+    "result", "runstate", "label", "total", "passed", "failed", "inconclusive", "skipped",
+    "id", "name", "fullname",
+}
+SCENE_IDENTITY_ATTRIBUTES = {
+    "test-suite": {"type", "classname"},
+    "test-case": {"classname", "methodname"},
+}
 fixture = "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests"
 methods_by_fullname = {f"{fixture}.{method}": method for method in areas}
 parser = argparse.ArgumentParser(description=__doc__)
@@ -85,12 +93,16 @@ if root.tag != "test-run":
 # Keep independent artifact readbacks consistent with the PlayMode validator.
 result_ids = {}
 result_parents = {}
+result_tags = {"test-run", "test-suite", "test-case"}
 for parent in root.iter():
     # ElementTree would otherwise leave these nodes out of NUnit validation.
-    if parent.tag.startswith("{") and parent.tag.rsplit("}", 1)[1] in {
-        "test-run", "test-suite", "test-case", "failure",
-    }:
+    if parent.tag.startswith("{") and parent.tag.rsplit("}", 1)[1] in result_tags | {"failure"}:
         reject([f"unexpected namespaced NUnit element {parent.tag!r}"])
+    if parent.tag in result_tags:
+        evidence_attributes = NUNIT_EVIDENCE_ATTRIBUTES | SCENE_IDENTITY_ATTRIBUTES.get(parent.tag, set())
+        for attribute in parent.attrib:
+            if attribute.startswith("{") and attribute.rsplit("}", 1)[1] in evidence_attributes:
+                reject([f"unexpected namespaced NUnit attribute {attribute!r} on {parent.tag}"])
     if parent.tag in {"test-suite", "test-case"}:
         result_id = parent.get("id", "").strip()
         if result_id:

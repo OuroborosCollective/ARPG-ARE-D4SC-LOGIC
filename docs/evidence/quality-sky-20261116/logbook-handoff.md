@@ -1995,3 +1995,15 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 <!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a1c10f28b7bff1c950269d05ebb157a7e9cdd78c0de766f94922a476b0f52698 -->
+
+### 2026-12-16 – Namensräume in NUnit-Attributen des Szenenberichts (#312)
+
+- Basis `9ae3621ff2474987595539706fe9a11bdf6b49eb`; Prüfcode `c8d088dce4a16d41e397f992df0a1e3ab0c3c25a`, Regression `a01420002861187278777cc39343f99d02a03a9d`. Der eigenständige Szenenbericht übersah widersprüchliche Attribute an Lauf, Suite und Testfall. Drei Gegenproben rot → grün; unbeteiligte Metadaten bleiben zulässig. 182 Preflights bestanden, ein bestehender Skip; statischer Unity-/Android-Vertrag bestanden.
+- [Lizenzierter Referenzlauf 49743849445](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49743849445), Berichtsrevision `843c6ecbf2454498fa09daaca6a51bfe380ce436`, XML-SHA-256 `2eae5c52d0dca0712884740c3c7b4e250ba4285fbb1c4247a269e3f38cc76c6c`: Beide GameCI-Ausgänge akzeptieren 287 bestandene und 127 übersprungene Tests; der Szenenbericht ist bytegleich (zwei bestanden, acht ungeprüft). Die Kandidaten-CI ist ein separater Nachweis.
+- Das lokale Director-Routing empfahl Fehlerdiagnose, TDD und Nachweisprüfung. Externe Beratung und das Original-DOCX waren nicht erreichbar. Rückschreibung in dasselbe Dokument sowie Abnahme mit privater Kunst und auf dem Gerät bleiben offen.
+
+<!-- /coderabbit-ai-generated:v1 -->

@@ -417,6 +417,40 @@ class SceneReadbackTests(unittest.TestCase):
                 self.assertEqual("failed", report["status"])
                 self.assertIn("unexpected namespaced NUnit element", report["problems"][0])
 
+    def test_rejects_namespaced_nunit_evidence_attributes(self):
+        cases = "".join(
+            f'<test-case methodname="{name}" classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" '
+            'result="Passed"/>'
+            for name in CASES
+        )
+        for tag, attribute, value, xml in (
+            ("test-run", "failed", "1", '<test-run n:failed="1">{cases}</test-run>'),
+            ("test-suite", "runstate", "Ignored",
+             '<test-run><test-suite n:runstate="Ignored">{cases}</test-suite></test-run>'),
+            ("test-case", "classname", "OtherFixture",
+             '<test-run>{cases}</test-run>'),
+        ):
+            with self.subTest(tag=tag, attribute=attribute, value=value):
+                evidence = cases.replace('result="Passed"', f'result="Passed" n:{attribute}="{value}"', 1) \
+                    if tag == "test-case" else cases
+                xml = xml.format(cases=evidence).replace("<test-run", '<test-run xmlns:n="urn:example:nunit"', 1)
+                completed, report = self.run_readback({}, source_xml=xml.encode())
+                self.assertEqual(1, completed.returncode)
+                self.assertEqual("failed", report["status"])
+                self.assertIn(f"'{{urn:example:nunit}}{attribute}' on {tag}", report["problems"][0])
+
+    def test_accepts_namespaced_metadata_that_does_not_supply_nunit_evidence(self):
+        cases = "".join(
+            f'<test-case methodname="{name}" classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" '
+            'result="Passed" n:annotation="note"/>'
+            for name in CASES
+        )
+        xml = ('<test-run xmlns:n="urn:example:nunit">'
+               f'<properties n:result="metadata"/>{cases}</test-run>').encode()
+        completed, report = self.run_readback({}, source_xml=xml)
+        self.assertEqual(0, completed.returncode, completed.stderr)
+        self.assertEqual("verified", report["status"])
+
     def test_rejects_passing_scene_cases_with_skip_metadata(self):
         for attribute, value in (
             ("runstate", "Ignored"), ("runstate", "NotRunnable"), ("runstate", "Skipped"),
