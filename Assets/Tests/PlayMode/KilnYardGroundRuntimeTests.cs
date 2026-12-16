@@ -6,23 +6,27 @@ using AreArpg.UnityClient;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
+using UnityEngine.Rendering;
 
 namespace AreArpg.PlayMode.Tests
 {
     /// <summary>
     /// Issue #308 (owner's stream of Play 1.0.3): "Brennerhof: der Held läuft in grauer Leere, die Umgebung fehlt." The rules
-    /// let the hero walk wherever <see cref="KilnLayout"/> says he can stand; the picture has to show ground there. This
+    /// let the hero walk where <see cref="ArenaSimulation.CanStand"/> allows him to stand; the picture has to show ground there. This
     /// measures the drawn triangles themselves, not bounds: a yard that is one big box of bounds can still be full of holes.
     /// </summary>
     public sealed partial class EntryJourneyRuntimeTests
     {
-        /// <summary>The drawn, upward facing triangles of a scene, sorted into squares so a place finds its own few.</summary>
+        /// <summary>The triangles of a scene that can face the ground probe from above, sorted into squares so a place finds its own few.</summary>
         private sealed class DrawnGround
         {
             private const float Square = 2f;
             private readonly Dictionary<long, List<int>> _squares = new Dictionary<long, List<int>>();
+            private readonly List<int> _wideTriangles = new List<int>();
             private readonly List<Vector3> _corners = new List<Vector3>();
             public int Triangles => _corners.Count / 3;
+            public int Pieces { get; private set; }
+            public readonly List<string> BrokenMaterials = new List<string>();
 
             private static long Key(int x, int z) => ((long)x << 32) ^ (uint)z;
 
@@ -34,27 +38,50 @@ namespace AreArpg.PlayMode.Tests
 
             public void Add(MeshRenderer renderer)
             {
+                var materials = renderer.sharedMaterials;
+                if (materials.Length == 0 || materials.Any(m => m == null || m.shader == null || m.shader.name == "Hidden/InternalErrorShader"))
+                {
+                    BrokenMaterials.Add(Path(renderer.transform));
+                    return;
+                }
+                Bounds bounds = renderer.bounds;
+                if (bounds.size.x < .6f && bounds.size.z < .6f) return;
+                Pieces++;
                 var filter = renderer.GetComponent<MeshFilter>();
                 Mesh mesh = filter ? filter.sharedMesh : null;
                 if (mesh == null) return;
                 // Imported meshes are not CPU-readable in Play Mode; the texture audit's reader takes them from the GPU buffers.
                 if (!TextureAudit.ReadMesh(mesh, _vertices, _uvs, _indices)) { Unread.Add(mesh.name); return; }
                 Matrix4x4 world = renderer.localToWorldMatrix;
-                foreach (List<int> indices in _indices)
+                for (int submesh = 0; submesh < _indices.Count && submesh < materials.Length; submesh++)
+                {
+                    var material = materials[submesh];
+                    // URP exposes the render face as _Cull. Keep the geometric audit for custom shaders
+                    // that do not expose their pass state; Standard has a fixed back-face cull.
+                    var cull = material.HasProperty("_Cull") ? (CullMode)material.GetFloat("_Cull") :
+                        material.shader.name == "Standard" ? CullMode.Back : CullMode.Off;
+                    List<int> indices = _indices[submesh];
                     for (int i = 0; i + 2 < indices.Count; i += 3)
                     {
                         Vector3 a = world.MultiplyPoint3x4(_vertices[indices[i]]), b = world.MultiplyPoint3x4(_vertices[indices[i + 1]]),
                             c = world.MultiplyPoint3x4(_vertices[indices[i + 2]]);
                         Vector3 normal = Vector3.Cross(b - a, c - a);
-                        // Ground is what one can stand on: steeper than about 60 degrees is a wall. Faces looking down count too,
-                        // since a floor drawn from both sides may be wound either way; the nearest surface to the feet decides.
-                        if (normal.sqrMagnitude < 1e-10f || Mathf.Abs(normal.normalized.y) < .5f) continue;
-                        int index = _corners.Count;
-                        _corners.Add(a); _corners.Add(b); _corners.Add(c);
+                        if (normal.sqrMagnitude < 1e-10f) continue;
+                        float slope = normal.normalized.y;
+                        if (Mathf.Abs(slope) < .5f || (slope < 0f && cull == CullMode.Back) ||
+                            (slope > 0f && cull == CullMode.Front)) continue;
                         int x0 = Mathf.FloorToInt(Mathf.Min(a.x, b.x, c.x) / Square), x1 = Mathf.FloorToInt(Mathf.Max(a.x, b.x, c.x) / Square);
                         int z0 = Mathf.FloorToInt(Mathf.Min(a.z, b.z, c.z) / Square), z1 = Mathf.FloorToInt(Mathf.Max(a.z, b.z, c.z) / Square);
-                        // A triangle of the far horizon spans kilometres; it is no ground of the yard and would fill every square.
-                        if ((x1 - x0 + 1L) * (z1 - z0 + 1L) > 4096) continue;
+                        // Exclude kilometre-scale backdrop geometry. A floor spanning the 137 m yard can
+                        // still cover thousands of bins, so check wide floor faces without duplicating them.
+                        if ((x1 - x0) * Square >= 1000f || (z1 - z0) * Square >= 1000f) continue;
+                        int index = _corners.Count;
+                        _corners.Add(a); _corners.Add(b); _corners.Add(c);
+                        if ((x1 - x0 + 1L) * (z1 - z0 + 1L) > 4096)
+                        {
+                            _wideTriangles.Add(index);
+                            continue;
+                        }
                         for (int x = x0; x <= x1; x++)
                             for (int z = z0; z <= z1; z++)
                             {
@@ -62,15 +89,23 @@ namespace AreArpg.PlayMode.Tests
                                 list.Add(index);
                             }
                     }
+                }
             }
 
             /// <summary>The drawn surface straight above or below a place that lies nearest to the given height.</summary>
             public bool TryNearest(float x, float z, float height, out float surface)
             {
                 surface = float.NaN;
-                if (!_squares.TryGetValue(Key(Mathf.FloorToInt(x / Square), Mathf.FloorToInt(z / Square)), out var list)) return false;
                 float best = float.MaxValue;
-                foreach (int index in list)
+                if (_squares.TryGetValue(Key(Mathf.FloorToInt(x / Square), Mathf.FloorToInt(z / Square)), out var list))
+                    FindNearest(list, x, z, height, ref best, ref surface);
+                FindNearest(_wideTriangles, x, z, height, ref best, ref surface);
+                return best < float.MaxValue;
+            }
+
+            private void FindNearest(List<int> candidates, float x, float z, float height, ref float best, ref float surface)
+            {
+                foreach (int index in candidates)
                 {
                     Vector3 a = _corners[index], b = _corners[index + 1], c = _corners[index + 2];
                     float d = (b.z - c.z) * (a.x - c.x) + (c.x - b.x) * (a.z - c.z);
@@ -80,7 +115,6 @@ namespace AreArpg.PlayMode.Tests
                     float y = u * a.y + v * b.y + w * c.y;
                     if (Mathf.Abs(y - height) < best) { best = Mathf.Abs(y - height); surface = y; }
                 }
-                return best < float.MaxValue;
             }
         }
 
@@ -103,6 +137,64 @@ namespace AreArpg.PlayMode.Tests
             finally { Object.DestroyImmediate(plate); Object.DestroyImmediate(wall); }
         }
 
+        [Test]
+        public void DrawnGroundRejectsMeshesWithoutMaterialSlots()
+        {
+            var plate = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            try
+            {
+                var renderer = plate.GetComponent<MeshRenderer>();
+                renderer.sharedMaterials = System.Array.Empty<Material>();
+                var ground = new DrawnGround();
+                ground.Add(renderer);
+                Assert.AreEqual(1, ground.BrokenMaterials.Count, "the renderer must be reported as broken");
+                Assert.IsFalse(ground.TryNearest(0f, 0f, .5f, out _), "a mesh without a material cannot prove visible ground");
+            }
+            finally { Object.DestroyImmediate(plate); }
+        }
+
+        [Test]
+        public void DrawnGroundFindsWideFloorTriangles()
+        {
+            var floor = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            try
+            {
+                floor.transform.localScale = new Vector3(137f, .1f, 136f);
+                var ground = new DrawnGround();
+                ground.Add(floor.GetComponent<MeshRenderer>());
+                Assert.IsTrue(ground.TryNearest(40f, -20f, .1f, out float surface), "a floor can span the entire yard");
+                Assert.AreEqual(.05f, surface, .001f);
+            }
+            finally { Object.DestroyImmediate(floor); }
+        }
+
+        [Test]
+        public void DrawnGroundOnlyCountsBackFacesWhenTheMaterialRendersThem()
+        {
+            var floor = new GameObject("Downward-facing floor");
+            var mesh = new Mesh
+            {
+                vertices = new[] { new Vector3(-1f, 0f, -1f), new Vector3(1f, 0f, -1f), new Vector3(0f, 0f, 1f) },
+                triangles = new[] { 0, 1, 2 }
+            };
+            var material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            try
+            {
+                floor.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var renderer = floor.AddComponent<MeshRenderer>();
+                renderer.sharedMaterial = material;
+                material.SetFloat("_Cull", (float)CullMode.Back);
+                var oneSided = new DrawnGround();
+                oneSided.Add(renderer);
+                Assert.IsFalse(oneSided.TryNearest(0f, 0f, .1f, out _), "a downward-facing quad is culled from above");
+                material.SetFloat("_Cull", (float)CullMode.Off);
+                var twoSided = new DrawnGround();
+                twoSided.Add(renderer);
+                Assert.IsTrue(twoSided.TryNearest(0f, 0f, .1f, out _), "the two-sided quad can be seen from above");
+            }
+            finally { Object.DestroyImmediate(floor); Object.DestroyImmediate(mesh); Object.DestroyImmediate(material); }
+        }
+
         [UnityTest, Timeout(900000), Category("PrivateArt")]
         public IEnumerator TheBrennerhofShowsGroundUnderEveryPlaceTheHeroCanReach()
         {
@@ -120,27 +212,24 @@ namespace AreArpg.PlayMode.Tests
             // What is drawn: every enabled mesh of the scene but the hero's own and loose small things (vases, shards, finds).
             Transform hero = Find("Wanderer").transform;
             var ground = new DrawnGround();
-            int pieces = 0; var broken = new List<string>();
             foreach (var root in _scene.GetRootGameObjects())
                 foreach (var renderer in root.GetComponentsInChildren<MeshRenderer>())
                 {
                     if (!renderer.enabled || renderer.transform.IsChildOf(hero)) continue;
-                    if (renderer.sharedMaterials.Any(m => m == null || m.shader == null || m.shader.name == "Hidden/InternalErrorShader"))
-                        broken.Add(Path(renderer.transform));
-                    Bounds b = renderer.bounds;
-                    if (b.size.x < .6f && b.size.z < .6f) continue;
-                    ground.Add(renderer); pieces++;
+                    ground.Add(renderer);
                 }
-            Assert.IsEmpty(broken, broken.Count + " drawn pieces of the Brennerhof have no working material: " + string.Join("; ", broken.Take(8)));
+            Assert.IsEmpty(ground.BrokenMaterials, ground.BrokenMaterials.Count + " drawn pieces of the Brennerhof have no working material: " +
+                string.Join("; ", ground.BrokenMaterials.Take(8)));
 
             // Where the hero can get to: every free cell of the yard that a walk from the south gate reaches.
+            Assert.IsFalse(Game.Progression.KilnGateOpen, "this audit measures the yard as entered, before opening the gate");
             int columns = KilnLayout.Columns, rows = KilnLayout.RowCount;
             var reached = new bool[columns * rows];
             var queue = new Queue<int>();
             int startColumn = (int)((KilnLayout.SpawnXmm - KilnLayout.MinXmm) / KilnLayout.CellMm), startRow = (int)((KilnLayout.SpawnZmm - KilnLayout.MinZmm) / KilnLayout.CellMm);
             long CentreX(int column) => KilnLayout.MinXmm + column * KilnLayout.CellMm + KilnLayout.CellMm / 2;
             long CentreZ(int row) => KilnLayout.MinZmm + row * KilnLayout.CellMm + KilnLayout.CellMm / 2;
-            Assert.IsTrue(KilnLayout.CanStand(CentreX(startColumn), CentreZ(startRow)), "the hero can stand where he steps in");
+            Assert.IsTrue(Game.CanStand(CentreX(startColumn), CentreZ(startRow)), "the hero can stand where he steps in");
             reached[startRow * columns + startColumn] = true; queue.Enqueue(startRow * columns + startColumn);
             while (queue.Count > 0)
             {
@@ -152,6 +241,17 @@ namespace AreArpg.PlayMode.Tests
                     reached[r * columns + c] = true; queue.Enqueue(r * columns + c);
                 }
             }
+
+            int gateCells = 0;
+            for (int row = 0; row < rows; row++)
+                for (int column = 0; column < columns; column++)
+                {
+                    long x = CentreX(column), z = CentreZ(row);
+                    if (!KilnYard.InGate(x, z) || !KilnLayout.CanStand(x, z)) continue;
+                    gateCells++;
+                    Assert.IsFalse(reached[row * columns + column], "the closed gate must not count as reachable ground");
+                }
+            Assert.Greater(gateCells, 0, "the baked layout includes cells inside the gate");
 
             // One place per metre. Ground counts when a drawn surface lies within reach of the height the rules put the hero's
             // feet at: at most 0.45 m above it (he would wade) or 0.9 m below it (he would float).
@@ -169,7 +269,7 @@ namespace AreArpg.PlayMode.Tests
                     worstAbove = Mathf.Max(worstAbove, gap); worstBelow = Mathf.Min(worstBelow, gap);
                     if (gap > .45f || gap < -.9f) off.Add("(" + x.ToString("F1") + ", " + z.ToString("F1") + ") " + gap.ToString("F2") + " m");
                 }
-            Debug.Log("KILN GROUND places " + places + " pieces " + pieces + " triangles " + ground.Triangles + " holes " + holes.Count + " off " + off.Count + " unread " + ground.Unread.Count +
+            Debug.Log("KILN GROUND places " + places + " pieces " + ground.Pieces + " triangles " + ground.Triangles + " holes " + holes.Count + " off " + off.Count + " unread " + ground.Unread.Count +
                 " nearest surface from " + worstBelow.ToString("F2") + " m below to " + worstAbove.ToString("F2") + " m above the feet");
             Assert.Greater(places, 500, "the yard is a place of some size");
             string unread = ground.Unread.Count == 0 ? "" : " (" + ground.Unread.Count + " meshes could not be read: " + string.Join(", ", ground.Unread.Distinct().Take(6)) + ")";

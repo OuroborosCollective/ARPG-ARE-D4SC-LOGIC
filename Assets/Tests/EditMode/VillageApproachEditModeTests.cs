@@ -11,8 +11,10 @@ namespace AreArpg.EditMode.Tests
         [Test]
         public void ArrivalRoadHasFadedPassiveEarthShouldersAndRetainsHeroArt()
         {
-            if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ARE_ENTRY_EVIDENCE_DIR")))
-                Assert.Ignore("Requires the licensed native village overlay");
+            // Skipped only where the file is not there at all; a file that does not import fails in the test itself.
+                if (!System.IO.File.Exists("Assets/Resources/ARE/Visuals/EntryVillageWorld.prefab") &&
+                string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("ARE_REQUIRE_PRIVATE_ART")))
+                Assert.Ignore("Requires the private village art EntryVillageWorld");
             const string path = "Assets/Resources/ARE/Visuals/EntryVillageWorld.prefab";
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
             Assert.IsNotNull(prefab, "Original village prefab must already exist");

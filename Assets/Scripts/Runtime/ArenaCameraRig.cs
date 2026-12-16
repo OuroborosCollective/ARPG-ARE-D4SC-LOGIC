@@ -21,7 +21,7 @@ namespace AreArpg.UnityClient
         private Transform _target;
         private Camera _lens;
         private float _defaultDistance, _framingDistance, _pitch, _idleSeconds, _dangerHold;
-        private float _yaw, _pitchOffset, _followHold, _pullIn;
+        private float _yaw, _pitchOffset, _followHold, _pullIn, _releaseHold;
         private bool _entryProfile, _manual, _moving, _danger, _speaking;
         private bool _lateralInput;
         private Vector3 _focus, _speakerPosition;
@@ -215,21 +215,35 @@ namespace AreArpg.UnityClient
             SetInteractionFocus(null, false);
             _framingDistance = Distance; _pitch = ClampPitch(RestPitch + _pitchOffset); _focus = TargetFocus;
             Framing = _manual ? HeroFraming.Manual : HeroFraming.Travel;
-            _pullIn = _framingDistance - ClearDistance();
+            _pullIn = _framingDistance - ClearDistance(out _);
+            _releaseHold = 0;
             PlaceCamera();
         }
 
-        /// <summary>How far the camera may sit behind the focus before tall scenery would hide the hero.</summary>
-        private float ClearDistance()
+        /// <summary>A prop no wider than this (pillar, gravestone, trunk) hides the hero only for a moment.</summary>
+        private const float SlimPropFootprint = 1.5f;
+        /// <summary>How fast a slim prop pushes the camera in: fast, but never a jump in one frame (#309).</summary>
+        private const float SlimPullInSpeed = 30f;
+        /// <summary>In a fight the camera stays in this long after an obstruction clears, so weaving between pillars does not pump it.</summary>
+        private const float FightReleaseHold = .75f;
+
+        /// <summary>How far the camera may sit behind the focus before tall scenery would hide the hero; <paramref name="wide"/>
+        /// tells whether the nearest obstruction is wider than a slim prop, such as a wall.</summary>
+        private float ClearDistance(out bool wide)
         {
             float clear = _framingDistance;
+            wide = false;
             if (_occluders.Length == 0) return clear;
             var ray = new Ray(_focus, Quaternion.Euler(_pitch, _yaw, 0) * Vector3.back);
             foreach (Bounds box in _occluders)
             {
                 if (box.Contains(_focus)) continue; // The hero stands inside it, e.g. a doorway or canopy.
                 float hit;
-                if (box.IntersectRay(ray, out hit) && hit < clear) clear = hit;
+                if (box.IntersectRay(ray, out hit) && hit < clear)
+                {
+                    clear = hit;
+                    wide = Mathf.Max(box.size.x, box.size.z) > SlimPropFootprint;
+                }
             }
             return clear < _framingDistance ? Mathf.Max(clear - .25f, clear * .5f) : clear;
         }
@@ -357,9 +371,19 @@ namespace AreArpg.UnityClient
             _framingDistance = Mathf.Lerp(_framingDistance, distance, blend);
             _pitch = Mathf.Lerp(_pitch, ClampPitch(pitch + _pitchOffset), blend);
             _focus = Vector3.Lerp(_focus, focus, 1f - Mathf.Exp(-10f * dt));
-            // Scenery pushes the camera in at once and releases it gently.
-            float blocked = _framingDistance - ClearDistance();
-            _pullIn = blocked > _pullIn ? blocked : Mathf.Lerp(_pullIn, blocked, 1f - Mathf.Exp(-5f * dt));
+            // Scenery pushes the camera in (a wall at once, a slim prop fast) and releases it gently; in a fight only after a
+            // short hold, so pillars passing through the view do not pump it in and out.
+            float blocked = _framingDistance - ClearDistance(out bool wide);
+            if (blocked >= _pullIn - .01f)
+            {
+                if (blocked > _pullIn) _pullIn = wide ? blocked : Mathf.Min(blocked, _pullIn + SlimPullInSpeed * dt);
+                _releaseHold = Framing == HeroFraming.Combat ? FightReleaseHold : 0f;
+            }
+            else
+            {
+                _releaseHold = Mathf.Max(0f, _releaseHold - dt);
+                if (_releaseHold <= 0f) _pullIn = Mathf.Lerp(_pullIn, blocked, 1f - Mathf.Exp(-5f * dt));
+            }
             if (_pullIn < .001f) _pullIn = 0;
             PlaceCamera();
         }

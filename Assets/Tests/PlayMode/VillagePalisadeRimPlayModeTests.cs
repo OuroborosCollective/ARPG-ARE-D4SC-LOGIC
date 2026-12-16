@@ -13,8 +13,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest]
         public IEnumerator PalisadeHidesFlatWorldEdgeAndCoreStillOwnsTravelCollision()
         {
-            if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ARE_ENTRY_EVIDENCE_DIR")))
-                Assert.Ignore("Native private art and actual GameView capture required");
+            RequirePrivateArt("EntryVillageWorld");
             _runtime.enabled = false;
             ArrangeCryptKill();
             CollectCryptLoot();

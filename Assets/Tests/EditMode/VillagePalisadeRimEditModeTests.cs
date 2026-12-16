@@ -42,8 +42,10 @@ namespace AreArpg.EditMode.Tests
         [Test]
         public void OwnedWoodenVillageWallForestAndRollingHorizonUseRealPassiveArt()
         {
-            if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ARE_ENTRY_EVIDENCE_DIR")))
-                Assert.Ignore("Requires native licensed Viking-art project");
+            // Skipped only where the file is not there at all; a file that does not import fails in the test itself.
+                if (!System.IO.File.Exists("Assets/Resources/ARE/Visuals/EntryVillageWorld.prefab") &&
+                string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("ARE_REQUIRE_PRIVATE_ART")))
+                Assert.Ignore("Requires the private village art EntryVillageWorld");
             const string prefabPath = "Assets/Resources/ARE/Visuals/EntryVillageWorld.prefab";
             var source = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
             Assert.IsNotNull(source, "Never replace the original private authored village");
@@ -129,7 +131,8 @@ namespace AreArpg.EditMode.Tests
                 Assert.IsNotNull(authoredMaterial, "Original authored ash-horizon material must exist");
                 Assert.IsNotNull(authoredShader, "Original ash-horizon shader must exist");
                 Assert.IsNotNull(authoredMask, "Original ash-horizon channel mask must exist");
-                Assert.IsNotNull(authoredMesh, "Original authored rolling ridge must exist");
+                var eastSlope = AssetDatabase.LoadAssetAtPath<Mesh>("Assets/PrivateArt/RegionaleBaukunst/Osthang-Aschengrenze.asset");
+                Assert.IsTrue(authoredMesh != null || eastSlope != null, "An authored horizon must exist: the rolling ridge or the east slope of the rebuilt Aschengrenze");
                 Assert.AreSame(authoredMaterial, originalMaterial, "Keep the canonical authored horizon material");
                 Assert.AreSame(authoredShader, originalMaterial.shader);
                 Assert.IsTrue(authoredShader.isSupported);
@@ -137,7 +140,9 @@ namespace AreArpg.EditMode.Tests
                     "The ash horizon must use its exact original channel mask, not an albedo alias");
                 Assert.IsFalse(originalMaterial.IsKeywordEnabled("ARE_VILLAGE_EARTH"));
                 Assert.IsFalse(originalMaterial.IsKeywordEnabled("ARE_CLEFT_STONE"));
-                Assert.AreSame(authoredMesh, originalMesh, "Keep the original authored horizon geometry");
+                // The rebuilt Aschengrenze replaced the rolling ridge of visual pass 1 with its east slope; both are authored horizons.
+                Assert.IsTrue((authoredMesh != null && originalMesh == authoredMesh) || (eastSlope != null && originalMesh == eastSlope),
+                    "Keep an authored horizon: the original rolling ridge or the east slope asset of the rebuilt Aschengrenze, not " + originalMesh.name);
 
                 var editorBuilder = Type.GetType("AreArpg.EditorTools.AreVillagePalisadeBuilder, Assembly-CSharp-Editor");
                 Assert.IsNotNull(editorBuilder);
@@ -170,7 +175,7 @@ namespace AreArpg.EditMode.Tests
                 Assert.AreSame(authoredMaterial, ridgeRenderer.sharedMaterial);
                 Assert.AreSame(authoredMask, originalMaterial.GetTexture("_Mask"),
                     "The actual material must retain its original channel mask after the counterprobe");
-                Assert.AreSame(authoredMesh, ridgeFilters[0].sharedMesh);
+                Assert.AreSame(originalMesh, ridgeFilters[0].sharedMesh, "The counterprobe leaves the horizon geometry as it found it");
                 Assert.DoesNotThrow(() => validate.Invoke(null, perimeter),
                     "The restored actual perimeter must still satisfy the production reuse contract");
             }

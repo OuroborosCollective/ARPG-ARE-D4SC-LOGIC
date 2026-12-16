@@ -9,10 +9,25 @@ from pathlib import Path
 
 
 SCRIPT = Path(__file__).resolve().parents[2] / "scripts/events/scene.py"
+ENTRY_CHECKPOINT_TEST = "CryptLeadsToVillageAndResumesItsCheckpoint"
+BRENNERHOF_TEST = "TheBrennerhofShowsGroundUnderEveryPlaceTheHeroCanReach"
+ROAD_BEAR_TEST = "RoadBearReactsToHitsOptically"
+HUNTER_TEST = "HuntedHunterStandsVisiblyOnTheAschestrasse"
+HUNTER_RESCUE_TEST = "HunterBearRescuePersistsAndProjectsReviewedAnimations"
+ANIMATION_TESTS = (
+    "ArmedRunKeepsTheReviewedGrip",
+    "StrikeReleasesGripAndResumesRunning",
+)
 CASES = (
     "DressedCryptFacesItsWallsInwardKeepsTheLaneFreeAndStaysPassive",
     "VillageArtAndVillagersStandOnTheVisibleGround",
     "PrivateVillageNpcFallbackFeetTouchTheGround",
+    ROAD_BEAR_TEST,
+    HUNTER_TEST,
+    HUNTER_RESCUE_TEST,
+    *ANIMATION_TESTS,
+    BRENNERHOF_TEST,
+    ENTRY_CHECKPOINT_TEST,
 )
 
 
@@ -78,6 +93,442 @@ class SceneReadbackTests(unittest.TestCase):
                                  (report["sourceSha"], report["run"], report["attempt"]))
                 self.assertEqual([], report["cases"])
                 self.assertNotIn("sha256", report)
+
+    def test_rejects_nunit_result_nodes_outside_the_result_tree(self):
+        cases = "".join(
+            f'<test-case methodname="{name}" classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" result="Passed"/>'
+            for name in CASES
+        )
+        for contents, node, parent in (
+            (f"<properties>{cases}</properties>", "test-case", "properties"),
+            (f"<properties><test-suite>{cases}</test-suite></properties>", "test-suite", "properties"),
+            (f"<test-run>{cases}</test-run>", "test-run", "test-run"),
+        ):
+            with self.subTest(node=node, parent=parent):
+                xml = f"<test-run>{contents}</test-run>".encode()
+                completed, report = self.run_readback({}, source_xml=xml)
+                self.assertEqual(1, completed.returncode)
+                self.assertEqual("failed", report["status"])
+                self.assertIn(f"{node!r} under {parent!r}", report["problems"][0])
+                self.assertEqual(hashlib.sha256(xml).hexdigest(), report["sha256"])
+                self.assertEqual([], report["cases"])
+
+    def test_rejects_unexplained_skipped_nunit_summaries(self):
+        cases = "".join(
+            f'<test-case methodname="{name}" classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" result="Passed"/>'
+            for name in CASES
+        )
+        for tag in ("test-run", "test-suite"):
+            for verdict in ("Skipped", "Skipped:Ignored"):
+                with self.subTest(tag=tag, verdict=verdict):
+                    xml = (f'<test-run result="{verdict}">{cases}</test-run>' if tag == "test-run" else
+                           f'<test-run result="Skipped"><test-suite result="{verdict}">{cases}</test-suite>'
+                           '<test-case fullname="Other.Skip" result="Skipped"/></test-run>')
+                    completed, report = self.run_readback({}, source_xml=xml.encode())
+                    self.assertEqual(1, completed.returncode)
+                    self.assertEqual("failed", report["status"])
+                    self.assertIn(f"NUnit {tag}", report["problems"][0])
+                    self.assertIn("no skipped tests or suites", report["problems"][0])
+
+    def test_accepts_skipped_nunit_summary_with_skip_evidence(self):
+        cases = "".join(
+            f'<test-case methodname="{name}" classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" result="Passed"/>'
+            for name in CASES
+        )
+        for skipped in ('<test-case fullname="Other.Skip" result="Skipped"/>',
+                        '<test-suite result="Skipped" label="Ignored" total="0"/>'):
+            with self.subTest(skipped=skipped):
+                xml = ('<test-run result="Skipped:Ignored"><test-suite result="Skipped">'
+                       f'{cases}{skipped}</test-suite></test-run>')
+                completed, report = self.run_readback({}, source_xml=xml.encode())
+                self.assertEqual(0, completed.returncode, completed.stderr)
+                self.assertEqual(len(CASES), len(report["cases"]))
+
+    def test_rejects_duplicate_nunit_result_ids(self):
+        cases = "".join(
+            f'<test-case id="case-{index}" methodname="{name}" '
+            'classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" result="Passed"/>'
+            for index, name in enumerate(CASES)
+        )
+        for suite_id, extra, expected in (
+            ("suite-1", '<test-case id="case-0" name="Unrelated" result="Passed"/>', "test-case"),
+            ("suite-1", '<test-suite id="suite-1"/>', "test-suite"),
+            ("case-0", "", "suite/case"),
+            (" case-0&#9;", "", "suite/case"),
+        ):
+            with self.subTest(kind=expected):
+                xml = f'<test-run><test-suite id="{suite_id}">{cases}{extra}</test-suite></test-run>'.encode()
+                completed, report = self.run_readback({}, source_xml=xml)
+                self.assertEqual(1, completed.returncode)
+                self.assertEqual("failed", report["status"])
+                self.assertIn(f"duplicate NUnit {expected} ID", report["problems"][0])
+                self.assertEqual(hashlib.sha256(xml).hexdigest(), report["sha256"])
+
+    def test_checks_duplicate_idless_full_names_outside_scene_selection(self):
+        for first, second, duplicate in (
+            ('fullname="Other.Test"', 'fullname="Other.Test"', True),
+            ('fullname="Other.Test"', 'id=" " fullname="Other.Test"', True),
+            ('fullname="Other.Test"', 'fullname=" Other.Test "', True),
+            ('id="case-1" fullname="Other.Test"', 'id="case-2" fullname="Other.Test"', False),
+            ('fullname="Other.Test"', 'id="case-2" fullname="Other.Test"', False),
+            ('name="Test" fullname="First.Test"', 'name="Test" fullname="Second.Test"', False),
+        ):
+            with self.subTest(first=first, second=second):
+                extra = (f'<test-case {first} result="Passed"/>'
+                         f'<test-suite><test-case {second} result="Skipped"/></test-suite>')
+                completed, report = self.run_readback(dict.fromkeys(CASES, "Passed"), additional_xml=extra)
+                self.assertEqual(int(duplicate), completed.returncode)
+                self.assertEqual("failed" if duplicate else "verified", report["status"])
+                self.assertEqual(len(CASES), len(report["cases"]))
+                self.assertIn("sha256", report)
+                if duplicate:
+                    self.assertIn("duplicate NUnit test-case full name 'Other.Test' without IDs",
+                                  report["problems"])
+
+    def test_checks_identity_of_cases_outside_scene_selection(self):
+        for attributes, valid in (
+            ("", False),
+            ('id=" " name="" fullname="&#9;"', False),
+            ('id="case-1"', True),
+            ('name="Test"', True),
+            ('fullname="Other.Test"', True),
+        ):
+            for verdict in ("Passed", "Skipped"):
+                with self.subTest(attributes=attributes, verdict=verdict):
+                    extra = f'<test-suite><test-case {attributes} result="{verdict}"/></test-suite>'
+                    completed, report = self.run_readback(dict.fromkeys(CASES, "Passed"), additional_xml=extra)
+                    self.assertEqual(0 if valid else 1, completed.returncode, completed.stderr)
+                    self.assertEqual("verified" if valid else "failed", report["status"])
+                    self.assertEqual(len(CASES), len(report["cases"]))
+                    self.assertIn("sha256", report)
+                    if not valid:
+                        self.assertIn("NUnit test-case has no test identity (id, name or fullname)",
+                                      report["problems"])
+
+    def test_does_not_verify_passing_scenes_from_a_non_executable_run(self):
+        cases = "".join(
+            f'<test-case methodname="{name}" classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" result="Passed"/>'
+            for name in CASES
+        )
+        for runstate in ("Ignored", "NotRunnable", "Skipped"):
+            with self.subTest(runstate=runstate):
+                xml = f'<test-run runstate="{runstate}">{cases}</test-run>'.encode()
+                completed, report = self.run_readback({}, source_xml=xml)
+                self.assertEqual(1, completed.returncode)
+                self.assertEqual("failed", report["status"])
+                self.assertIn(runstate, report["problems"][0])
+                self.assertEqual(hashlib.sha256(xml).hexdigest(), report["sha256"])
+
+    def test_rejects_passing_cases_in_a_non_executable_suite(self):
+        cases = "".join(
+            f'<test-case methodname="{name}" classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" result="Passed"/>'
+            for name in CASES
+        )
+        for runstate in ("Ignored", "NotRunnable", "Skipped"):
+            with self.subTest(runstate=runstate):
+                xml = (f'<test-run><test-suite name="Outer" runstate="{runstate}">'
+                       f'<test-suite name="Inner">{cases}</test-suite></test-suite></test-run>').encode()
+                completed, report = self.run_readback({}, source_xml=xml)
+                self.assertEqual(1, completed.returncode)
+                self.assertEqual("failed", report["status"])
+                self.assertIn("Outer", report["problems"][0])
+                self.assertIn(runstate, report["problems"][0])
+                self.assertEqual(hashlib.sha256(xml).hexdigest(), report["sha256"])
+
+    def test_allows_non_executable_suite_with_only_skipped_cases(self):
+        cases = {name: "Passed" for name in CASES if name != ROAD_BEAR_TEST}
+        skipped_suite = ('<test-suite name="Private art" runstate="Ignored" result="Skipped:Ignored">'
+                         f'<test-case methodname="{ROAD_BEAR_TEST}" '
+                         'classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" result="Skipped"/>'
+                         '</test-suite>')
+        completed, report = self.run_readback(cases, additional_xml=skipped_suite)
+        self.assertEqual(0, completed.returncode)
+        self.assertEqual("unverified", report["status"])
+
+    def test_rejects_failed_aggregate_even_when_scene_cases_pass(self):
+        cases = "".join(
+            f'<test-case methodname="{name}" classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" result="Passed"/>'
+            for name in CASES
+        )
+        for status in ("Failed", "Failed:Error", "Inconclusive"):
+            for tag in ("test-run", "test-suite"):
+                with self.subTest(status=status, tag=tag):
+                    xml = (f'<test-run result="{status}">{cases}</test-run>' if tag == "test-run" else
+                           f'<test-run result="Passed"><test-suite name="Scene tests" result="{status}">'
+                           f'{cases}</test-suite></test-run>')
+                    completed, report = self.run_readback({}, source_xml=xml.encode())
+                    self.assertEqual(1, completed.returncode)
+                    self.assertEqual("failed", report["status"])
+                    self.assertIn(tag, report["problems"][0])
+                    self.assertIn(status, report["problems"][0])
+
+    def test_rejects_failure_counters_even_when_scene_cases_pass(self):
+        cases = "".join(
+            f'<test-case methodname="{name}" classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" result="Passed"/>'
+            for name in CASES
+        )
+        for tag in ("test-run", "test-suite"):
+            for counter in ("failed", "inconclusive"):
+                for count in ("1", "not-a-count"):
+                    with self.subTest(tag=tag, counter=counter, count=count):
+                        aggregate = f'<{tag} result="Passed" {counter}="{count}">{cases}</{tag}>'
+                        xml = (aggregate if tag == "test-run" else f"<test-run>{aggregate}</test-run>").encode()
+                        completed, report = self.run_readback({}, source_xml=xml)
+                        self.assertEqual(1, completed.returncode)
+                        self.assertEqual("failed", report["status"])
+                        self.assertIn(f"NUnit {tag}", report["problems"][0])
+                        self.assertIn(counter, report["problems"][0])
+                        self.assertEqual(hashlib.sha256(xml).hexdigest(), report["sha256"])
+
+    def test_rejects_invalid_verdicts_outside_the_selected_scene_cases(self):
+        for verdict in ("Failed", "Inconclusive", "Bogus", None):
+            with self.subTest(verdict=verdict):
+                result = f' result="{verdict}"' if verdict is not None else ""
+                extra = f'<test-case name="Unrelated"{result}/>'
+                completed, report = self.run_readback(dict.fromkeys(CASES, "Passed"), additional_xml=extra)
+                self.assertEqual(1, completed.returncode)
+                self.assertEqual("failed", report["status"])
+                self.assertIn(f"NUnit test-case 'Unrelated' reported invalid result {verdict!r}",
+                              report["problems"])
+                self.assertEqual(len(CASES), len(report["cases"]))
+                self.assertIn("sha256", report)
+
+    def test_checks_skip_metadata_outside_the_selected_scene_cases(self):
+        for attribute, value in (
+            ("runstate", "Ignored"), ("runstate", "NotRunnable"), ("runstate", "Skipped"),
+            ("label", "Ignored"), ("label", "Explicit"),
+        ):
+            for verdict in ("Passed", "Skipped"):
+                with self.subTest(attribute=attribute, value=value, verdict=verdict):
+                    extra = f'<test-case name="Unrelated" result="{verdict}" {attribute}="{value}"/>'
+                    completed, report = self.run_readback(dict.fromkeys(CASES, "Passed"), additional_xml=extra)
+                    self.assertEqual(len(CASES), len(report["cases"]))
+                    self.assertIn("sha256", report)
+                    if verdict == "Passed":
+                        self.assertEqual(1, completed.returncode)
+                        self.assertEqual("failed", report["status"])
+                        self.assertIn("'Unrelated' reported Passed", report["problems"][0])
+                        self.assertIn(repr(value), report["problems"][0])
+                    else:
+                        self.assertEqual(0, completed.returncode)
+                        self.assertEqual("verified", report["status"])
+
+    def test_reconciles_optional_aggregate_counts_with_nested_cases(self):
+        cases = "".join(
+            f'<test-case methodname="{name}" classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" '
+            'result="Passed"/>'
+            for name in CASES
+        )
+        # Counts describe every case, including ones that do not appear in the scene report.
+        cases += '<test-case name="Unrelated" result="Skipped"/>'
+        for tag in ("test-run", "test-suite"):
+            for attributes, wrong_counter in (
+                (f'total="{len(CASES) + 1}" passed="{len(CASES)}" skipped="1"', None),
+                (f'total="{len(CASES)}"', "total"),
+                (f'passed="{len(CASES) - 1}"', "passed"),
+                ('skipped="0"', "skipped"),
+                ('passed="invalid"', "passed"),
+            ):
+                with self.subTest(tag=tag, attributes=attributes):
+                    aggregate = f'<{tag} {attributes}><test-suite>{cases}</test-suite></{tag}>'
+                    xml = (aggregate if tag == "test-run" else f"<test-run>{aggregate}</test-run>").encode()
+                    completed, report = self.run_readback({}, source_xml=xml)
+                    self.assertEqual(hashlib.sha256(xml).hexdigest(), report["sha256"])
+                    if wrong_counter is None:
+                        self.assertEqual(0, completed.returncode)
+                        self.assertEqual("verified", report["status"])
+                    else:
+                        self.assertEqual(1, completed.returncode)
+                        self.assertEqual("failed", report["status"])
+                        self.assertIn(f"NUnit {tag}", report["problems"][0])
+                        self.assertIn(wrong_counter, report["problems"][0])
+
+    def test_rejects_passed_aggregate_with_skip_label(self):
+        cases = "".join(
+            f'<test-case methodname="{name}" classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" result="Passed"/>'
+            for name in CASES
+        )
+        for tag in ("test-run", "test-suite"):
+            for label in ("Ignored", "Explicit"):
+                for attrs in (f'result="Passed:{label}"', f'result="Passed" label="{label}"'):
+                    with self.subTest(tag=tag, attrs=attrs):
+                        xml = (f'<{tag} {attrs}>{cases}</{tag}>' if tag == "test-run" else
+                               f'<test-run><{tag} {attrs}>{cases}</{tag}></test-run>').encode()
+                        completed, report = self.run_readback({}, source_xml=xml)
+                        self.assertEqual(1, completed.returncode)
+                        self.assertEqual("failed", report["status"])
+                        self.assertIn(f"NUnit {tag}", report["problems"][0])
+                        self.assertIn(f"skip label {label!r}", report["problems"][0])
+                        self.assertEqual(hashlib.sha256(xml).hexdigest(), report["sha256"])
+
+    def test_rejects_nunit_failure_labels_despite_passing_scene_cases(self):
+        cases = "".join(
+            f'<test-case methodname="{name}" classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" '
+            'result="Passed"/>'
+            for name in CASES
+        )
+        for label in ("Error", "Cancelled", "Invalid"):
+            labeled_cases = cases.replace('result="Passed"', f'result="Passed" label="{label}"', 1)
+            for xml in (
+                f'<test-run result="Passed:{label}">{cases}</test-run>',
+                f'<test-run><test-suite result="Passed" label="{label}">{cases}</test-suite></test-run>',
+                f'<test-run>{labeled_cases}</test-run>',
+                f'<test-run>{cases}<test-case name="Other" result="Skipped" label="{label}"/></test-run>',
+            ):
+                with self.subTest(xml=xml):
+                    completed, report = self.run_readback({}, source_xml=xml.encode())
+                    self.assertEqual(1, completed.returncode)
+                    self.assertEqual("failed", report["status"])
+                    self.assertIn(f"failure label {label!r}", report["problems"][0])
+                    self.assertEqual(hashlib.sha256(xml.encode()).hexdigest(), report["sha256"])
+
+    def test_rejects_explicit_failure_records_even_when_scene_cases_pass(self):
+        tests = "".join(
+            f'<test-case methodname="{name}" classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" result="Passed"/>'
+            for name in CASES
+        )
+        failure = "<failure><message>Teardown failed</message></failure>"
+        for context in (failure, f'<test-suite result="Passed">{failure}</test-suite>'):
+            with self.subTest(context=context):
+                xml = f'<test-run result="Passed">{tests}{context}</test-run>'.encode()
+                completed, report = self.run_readback({}, source_xml=xml)
+                self.assertEqual(1, completed.returncode)
+                self.assertEqual("failed", report["status"])
+                self.assertIn("explicit failure record", report["problems"][0])
+                self.assertEqual(hashlib.sha256(xml).hexdigest(), report["sha256"])
+
+    def test_rejects_passing_scene_cases_with_skip_metadata(self):
+        for attribute, value in (
+            ("runstate", "Ignored"), ("runstate", "NotRunnable"), ("runstate", "Skipped"),
+            ("label", "Ignored"), ("label", "Explicit"),
+        ):
+            with self.subTest(attribute=attribute, value=value):
+                results = {name: "Passed" for name in CASES if name != ROAD_BEAR_TEST}
+                case = (f'<test-case methodname="{ROAD_BEAR_TEST}" '
+                        f'classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" '
+                        f'result="Passed" {attribute}="{value}"/>')
+                completed, report = self.run_readback(results, additional_xml=case)
+                self.assertEqual(1, completed.returncode)
+                self.assertEqual("failed", report["status"])
+                self.assertIn(ROAD_BEAR_TEST, report["problems"][0])
+                self.assertIn(value, report["problems"][0])
+                self.assertFalse(any(c["test"] == ROAD_BEAR_TEST for c in report["cases"]))
+
+    def test_entry_journey_checkpoint_is_reported_as_required_evidence(self):
+        for verdict, status in (("Passed", "verified"), ("Skipped", "unverified"),
+                                ("Failed", "failed"), (None, "failed")):
+            with self.subTest(verdict=verdict):
+                results = {name: "Passed" for name in CASES if name != ENTRY_CHECKPOINT_TEST}
+                if verdict is not None:
+                    results[ENTRY_CHECKPOINT_TEST] = verdict
+                completed, report = self.run_readback(results)
+                self.assertEqual(1 if status == "failed" else 0, completed.returncode)
+                self.assertEqual(status, report["status"])
+                if verdict is None:
+                    self.assertIn(f"missing: {ENTRY_CHECKPOINT_TEST}", report["problems"])
+                else:
+                    case, = (case for case in report["cases"] if case["test"] == ENTRY_CHECKPOINT_TEST)
+                    self.assertEqual(("Entry journey checkpoint", verdict), (case["scene"], case["result"]))
+
+    def test_hunter_rescue_is_reported_as_required_evidence(self):
+        for verdict, status in (("Passed", "verified"), ("Skipped", "unverified"),
+                                ("Failed", "failed"), (None, "failed")):
+            with self.subTest(verdict=verdict):
+                results = {name: "Passed" for name in CASES if name != HUNTER_RESCUE_TEST}
+                if verdict is not None:
+                    results[HUNTER_RESCUE_TEST] = verdict
+                completed, report = self.run_readback(results)
+                self.assertEqual(1 if status == "failed" else 0, completed.returncode)
+                self.assertEqual(status, report["status"])
+                if verdict is None:
+                    self.assertIn(f"missing: {HUNTER_RESCUE_TEST}", report["problems"])
+                else:
+                    case, = (case for case in report["cases"] if case["test"] == HUNTER_RESCUE_TEST)
+                    self.assertEqual(("Road bear encounter", verdict), (case["scene"], case["result"]))
+
+    def test_brennerhof_verdict_controls_scene_readback(self):
+        for verdict, expected in (
+            ("Passed", "verified"), ("Skipped", "unverified"),
+            ("Failed", "failed"), (None, "failed"),
+        ):
+            with self.subTest(verdict=verdict):
+                results = {name: "Passed" for name in CASES if name != BRENNERHOF_TEST}
+                if verdict is not None:
+                    results[BRENNERHOF_TEST] = verdict
+                completed, report = self.run_readback(results)
+                self.assertEqual(0 if expected != "failed" else 1, completed.returncode)
+                self.assertEqual(expected, report["status"])
+                if verdict is None:
+                    self.assertIn(f"missing: {BRENNERHOF_TEST}", report["problems"])
+                else:
+                    case, = (case for case in report["cases"] if case["test"] == BRENNERHOF_TEST)
+                    self.assertEqual(("Brennerhof", verdict), (case["scene"], case["result"]))
+
+    def test_road_bear_hit_reaction_controls_scene_readback(self):
+        fixture = "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests"
+        reason = "Private RoadBear asset is not installed."
+        for verdict, status in (("Passed", "verified"), ("Skipped", "unverified"),
+                                ("Failed", "failed"), (None, "failed")):
+            with self.subTest(verdict=verdict):
+                results = {name: "Passed" for name in CASES if name != ROAD_BEAR_TEST}
+                identity = f'methodname="{ROAD_BEAR_TEST}" classname="{fixture}" fullname="{fixture}.{ROAD_BEAR_TEST}"'
+                message = f"<reason><message>{reason}</message></reason>" if verdict == "Skipped" else ""
+                xml = f'<test-case {identity} result="{verdict}">{message}</test-case>' if verdict else ""
+                completed, report = self.run_readback(results, additional_xml=xml)
+                self.assertEqual(1 if status == "failed" else 0, completed.returncode)
+                self.assertEqual(status, report["status"])
+                if verdict is None:
+                    self.assertIn(f"missing: {ROAD_BEAR_TEST}", report["problems"])
+                else:
+                    case, = (case for case in report["cases"] if case["test"] == ROAD_BEAR_TEST)
+                    self.assertEqual(("Road bear encounter", verdict), (case["scene"], case["result"]))
+                    if verdict == "Skipped":
+                        self.assertEqual(reason, case["message"])
+
+    def test_hunter_visibility_verdict_controls_scene_readback(self):
+        fixture = "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests"
+        reason = "Requires the private hunter (Resources/ARE/Visuals/RoadHunter)"
+        for verdict, status in (("Passed", "verified"), ("Skipped", "unverified"),
+                                ("Failed", "failed"), (None, "failed")):
+            with self.subTest(verdict=verdict):
+                results = {name: "Passed" for name in CASES if name != HUNTER_TEST}
+                identity = f'methodname="{HUNTER_TEST}" classname="{fixture}" fullname="{fixture}.{HUNTER_TEST}"'
+                message = f"<reason><message>{reason}</message></reason>" if verdict == "Skipped" else ""
+                xml = f'<test-case {identity} result="{verdict}">{message}</test-case>' if verdict else ""
+                completed, report = self.run_readback(results, additional_xml=xml)
+                self.assertEqual(1 if status == "failed" else 0, completed.returncode)
+                self.assertEqual(status, report["status"])
+                if verdict is None:
+                    self.assertIn(f"missing: {HUNTER_TEST}", report["problems"])
+                else:
+                    case, = (case for case in report["cases"] if case["test"] == HUNTER_TEST)
+                    self.assertEqual(("Road bear encounter", verdict), (case["scene"], case["result"]))
+                    if verdict == "Skipped":
+                        self.assertEqual(reason, case["message"])
+
+    def test_armed_animation_verdicts_control_scene_readback(self):
+        fixture = "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests"
+        reason = "The private hero weapon grip set is not installed."
+        for name in ANIMATION_TESTS:
+            for verdict, status in (("Passed", "verified"), ("Skipped", "unverified"),
+                                    ("Failed", "failed"), (None, "failed")):
+                with self.subTest(name=name, verdict=verdict):
+                    results = {case: "Passed" for case in CASES if case != name}
+                    identity = f'methodname="{name}" classname="{fixture}" fullname="{fixture}.{name}"'
+                    message = f"<reason><message>{reason}</message></reason>" if verdict == "Skipped" else ""
+                    xml = f'<test-case {identity} result="{verdict}">{message}</test-case>' if verdict else ""
+                    completed, report = self.run_readback(results, additional_xml=xml)
+                    self.assertEqual(1 if status == "failed" else 0, completed.returncode)
+                    self.assertEqual(status, report["status"])
+                    if verdict is None:
+                        self.assertIn(f"missing: {name}", report["problems"])
+                    else:
+                        matches = [case for case in report["cases"] if case["test"] == name]
+                        self.assertEqual(1, len(matches))
+                        case = matches[0]
+                        self.assertEqual(("Hero animation", verdict), (case["scene"], case["result"]))
+                        if verdict == "Skipped":
+                            self.assertEqual(reason, case["message"])
 
     def test_records_private_scene_skips_as_unverified_without_failing_smoke(self):
         result, report = self.run_readback({name: "Skipped" for name in CASES})
@@ -174,6 +625,21 @@ class SceneReadbackTests(unittest.TestCase):
         self.assertEqual(["Passed", "Skipped"],
                          [case["result"] for case in report["cases"] if case["test"] == CASES[0]])
 
+    def test_rejects_a_scene_check_with_conflicting_nunit_short_name(self):
+        fixture = "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests"
+        method = CASES[-1]
+        for fullname in ("", f' fullname="{fixture}.{method}"'):
+            with self.subTest(fullname=fullname):
+                completed, report = self.run_readback(
+                    {name: "Passed" for name in CASES[:-1]},
+                    additional_xml=f'<test-case methodname="{method}" classname="{fixture}"'
+                                   f'{fullname} name="OtherTest" result="Passed"/>',
+                )
+                self.assertEqual(1, completed.returncode)
+                self.assertEqual("failed", report["status"])
+                self.assertIn(f"conflicting identity: {method}", report["problems"])
+                self.assertNotIn(method, [case["test"] for case in report["cases"]])
+
     def test_rejects_a_scene_check_with_conflicting_nunit_identity(self):
         result, report = self.run_readback(
             {name: "Passed" for name in CASES[:-1]},
@@ -202,7 +668,7 @@ class SceneReadbackTests(unittest.TestCase):
         name = CASES[0]
         fixture = "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests"
         result, report = self.run_readback(
-            {name: "Passed", CASES[1]: "Failed"},
+            {case: "Failed" if case == CASES[1] else "Passed" for case in CASES if case != CASES[2]},
             additional_xml=f'<test-case methodname="OtherMethod" classname="{fixture}" '
                            f'fullname="{fixture}.{name}" result="Passed" />'
                            f'<test-case methodname="{name}" classname="{fixture}" result="Skipped" />',

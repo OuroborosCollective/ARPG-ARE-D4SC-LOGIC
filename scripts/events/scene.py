@@ -1,4 +1,4 @@
-"""Extract the actual village and crypt verdicts from Unity PlayMode artifacts."""
+"""Extract scene and hero animation verdicts from Unity PlayMode artifacts."""
 import argparse
 from collections import Counter
 import hashlib
@@ -7,9 +7,19 @@ import os
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
-areas = {"DressedCryptFacesItsWallsInwardKeepsTheLaneFreeAndStaysPassive": "Crypt",
+areas = {"CryptLeadsToVillageAndResumesItsCheckpoint": "Entry journey checkpoint",
+         "DressedCryptFacesItsWallsInwardKeepsTheLaneFreeAndStaysPassive": "Crypt",
          "VillageArtAndVillagersStandOnTheVisibleGround": "Village",
-         "PrivateVillageNpcFallbackFeetTouchTheGround": "Village"}
+         "PrivateVillageNpcFallbackFeetTouchTheGround": "Village",
+         "ArmedRunKeepsTheReviewedGrip": "Hero animation",
+         "StrikeReleasesGripAndResumesRunning": "Hero animation",
+         "RoadBearReactsToHitsOptically": "Road bear encounter",
+         "HuntedHunterStandsVisiblyOnTheAschestrasse": "Road bear encounter",
+         "HunterBearRescuePersistsAndProjectsReviewedAnimations": "Road bear encounter",
+         "TheBrennerhofShowsGroundUnderEveryPlaceTheHeroCanReach": "Brennerhof"}
+NON_EXECUTABLE_RUNSTATES = {"Ignored", "NotRunnable", "Skipped"}
+NUNIT_SKIP_LABELS = {"Ignored", "Explicit"}
+NUNIT_FAILURE_LABELS = {"Error", "Cancelled", "Invalid"}
 fixture = "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests"
 methods_by_fullname = {f"{fixture}.{method}": method for method in areas}
 parser = argparse.ArgumentParser(description=__doc__)
@@ -27,6 +37,17 @@ def reject(problems):
     report_path.write_text(json.dumps(report, indent=2))
     raise SystemExit("Scene verification incomplete or failed (" + "; ".join(problems) +
                      "). Inspect scene-readback.json")
+
+
+def check_passing_case(test, name):
+    if test.get("result") != "Passed":
+        return
+    runstate = test.get("runstate")
+    if runstate in NON_EXECUTABLE_RUNSTATES:
+        reject([f"NUnit test-case {name!r} reported Passed with runstate {runstate!r}"])
+    label = test.get("label")
+    if label in NUNIT_SKIP_LABELS:
+        reject([f"NUnit test-case {name!r} reported Passed with skip label {label!r}"])
 
 
 # Match the result file selected by the PlayMode validator for this attempt.
@@ -51,7 +72,89 @@ except (ET.ParseError, LookupError, ValueError):
 if root.tag != "test-run":
     reject(["expected NUnit test-run root"])
 
+# Keep independent artifact readbacks consistent with the PlayMode validator.
+result_ids = {}
+for parent in root.iter():
+    if parent.tag in {"test-suite", "test-case"}:
+        result_id = parent.get("id", "").strip()
+        if result_id:
+            previous_tag = result_ids.get(result_id)
+            if previous_tag is not None:
+                kind = parent.tag if parent.tag == previous_tag else "suite/case"
+                reject([f"duplicate NUnit {kind} ID {result_id!r}"])
+            result_ids[result_id] = parent.tag
+    for child in parent:
+        if child.tag == "test-run" or (
+            child.tag in {"test-suite", "test-case"}
+            and parent.tag not in {"test-run", "test-suite"}
+        ):
+            reject([f"unexpected NUnit result node {child.tag!r} under {parent.tag!r}"])
+
+aggregates = (root, *root.iter("test-suite"))
+# Count the complete NUnit tree once, including cases outside the scene selection.
+case_counts = {}
+for aggregate in reversed(aggregates):
+    counts = Counter()
+    for child in aggregate:
+        if child.tag == "test-case":
+            counts["total"] += 1
+            result = child.get("result")
+            if result in {"Passed", "Skipped"}:
+                counts[result] += 1
+        elif child.tag == "test-suite":
+            counts.update(case_counts[child])
+    case_counts[aggregate] = counts
+
+for aggregate in aggregates:
+    name = aggregate.get("fullname") or aggregate.get("name") or ""
+    runstate = aggregate.get("runstate")
+    counts = case_counts[aggregate]
+    if runstate in NON_EXECUTABLE_RUNSTATES and counts["Passed"]:
+        reject([f"NUnit {aggregate.tag} {name!r} has passed tests with runstate {runstate!r}"])
+
+    # An aggregate can record a failure independently of its scene cases.
+    for counter in ("failed", "inconclusive"):
+        count = aggregate.get(counter, "0")
+        try:
+            value = int(count)
+        except ValueError:
+            reject([f"NUnit {aggregate.tag} {name!r} has invalid {counter} count {count!r}"])
+        if value != 0:
+            reject([f"NUnit {aggregate.tag} {name!r} reported {counter}={count}"])
+
+    # Some NUnit results omit summary counters; verify each one that is present.
+    for counter, expected in (("total", counts["total"]),
+                              ("passed", counts["Passed"]), ("skipped", counts["Skipped"])):
+        count = aggregate.get(counter)
+        if count is None:
+            continue
+        try:
+            value = int(count)
+        except ValueError:
+            reject([f"NUnit {aggregate.tag} {name!r} has invalid {counter} count {count!r}"])
+        if value != expected:
+            reject([f"NUnit {aggregate.tag} {name!r} counts do not match its test cases: "
+                    f"{counter}={value}, expected {expected}"])
+
+    # A suite can fail during teardown after all of its individual cases pass.
+    result = aggregate.get("result")
+    if result is not None:
+        status, _, result_label = result.partition(":")
+        if status not in {"Passed", "Skipped"}:
+            reject([f"NUnit {aggregate.tag} {name!r} reported invalid result {result!r}"])
+        if status == "Passed":
+            for label in (result_label, aggregate.get("label")):
+                if label in NUNIT_SKIP_LABELS:
+                    reject([f"NUnit {aggregate.tag} {name!r} reported Passed with skip label {label!r}"])
+        elif counts["Passed"] and not counts["Skipped"]:
+            # An empty skipped child suite can propagate its status without adding a test case.
+            if not any(child.tag == "test-suite" and child.get("result", "").partition(":")[0] == "Skipped"
+                       for child in aggregate):
+                reject([f"NUnit {aggregate.tag} {name!r} reported {result!r} but contains no skipped tests or suites"])
+
+
 conflicting = set()
+unselected = []
 for test in root.iter("test-case"):
     method = test.get("methodname")
     fullname = test.get("fullname")
@@ -59,13 +162,18 @@ for test in root.iter("test-case"):
     if method not in areas or test.get("classname") != fixture:
         if fullname_method is not None:
             conflicting.add(fullname_method)
+        unselected.append(test)
         continue
-    if fullname is not None and fullname_method != method:
+    # These scene checks are non-parameterized and have no custom NUnit names.
+    # Legacy XML may omit either name, but supplied names must agree.
+    name = test.get("name")
+    if (fullname is not None and fullname_method != method) or (name is not None and name != method):
         conflicting.add(method)
         if fullname_method is not None:
             conflicting.add(fullname_method)
         continue
     result = test.get("result")
+    check_passing_case(test, method)
     message_path = "reason/message" if result == "Skipped" else "failure/message"
     cases.append(dict(scene=areas[method], test=method, result=result,
                       message=test.findtext(message_path), **source))
@@ -79,6 +187,34 @@ problems = [f"{label}: {', '.join(names)}" for label, names in
 skipped = [c["test"] for c in cases if c["result"] == "Skipped"]
 if problems:
     reject(problems)
+# Preserve case diagnostics above, but never verify an artifact with an explicit failure.
+if next(root.iter("failure"), None) is not None:
+    reject(["NUnit result contains an explicit failure record"])
+# Match the PlayMode validator's fallback identity across the entire artifact.
+fullnames_without_ids = set()
+for test in root.iter("test-case"):
+    fullname = test.get("fullname", "").strip()
+    if not test.get("id", "").strip() and fullname:
+        if fullname in fullnames_without_ids:
+            reject([f"duplicate NUnit test-case full name {fullname!r} without IDs"])
+        fullnames_without_ids.add(fullname)
+# Selected cases already have a recognized fixture and method identity.
+for test in unselected:
+    if not any(test.get(attribute, "").strip() for attribute in ("id", "name", "fullname")):
+        reject(["NUnit test-case has no test identity (id, name or fullname)"])
+    result = test.get("result")
+    name = test.get("fullname") or test.get("name") or test.get("id") or ""
+    if result not in {"Passed", "Skipped"}:
+        reject([f"NUnit test-case {name!r} reported invalid result {result!r}"])
+    check_passing_case(test, name)
+# Keep scene diagnostics, but never verify a known failure label on a result node.
+for element in root.iter():
+    if element.tag not in {"test-run", "test-suite", "test-case"}:
+        continue
+    for label in (element.get("label"), element.get("result", "").partition(":")[2]):
+        if label in NUNIT_FAILURE_LABELS:
+            name = element.get("fullname") or element.get("name") or element.get("id") or ""
+            reject([f"NUnit {element.tag} {name!r} reported failure label {label!r}"])
 report["status"] = "unverified" if skipped else "verified"
 report_path.write_text(json.dumps(report, indent=2))
 if skipped:

@@ -5,7 +5,9 @@ The GameCI action can return non-zero after Unity has completed a valid test run
 because the entitlement-based Personal license has no classic ULF serial to
 return. This validator never turns failed Unity tests green: it requires a
 fresh NUnit XML whose test cases match the summary, with at least one passing
-test, no failed/inconclusive results and no explicit failure records. The log
+test, no failed/inconclusive results, known failure labels or explicit failure records. Each case must
+identify a test by ID, name or full name. Cases without IDs must not repeat
+the same full name. The log
 and XML must be in the same artifact directory. The log must contain
 non-whitespace UTF-8 text, with no NUL bytes or Unity batchmode failure.
 When the action failed, it also requires Unity's successful test-run exit marker.
@@ -29,6 +31,7 @@ SUCCESS_LOG_LINES = {
 }
 NON_EXECUTABLE_RUNSTATES = {"Ignored", "NotRunnable", "Skipped"}
 NUNIT_SKIP_LABELS = {"Ignored", "Explicit"}
+NUNIT_FAILURE_LABELS = {"Error", "Cancelled", "Invalid"}
 UNITY_BATCHMODE_ABORT = "Aborting batchmode due to failure"
 UNITY_EXIT_LINE = re.compile(r"^Test run completed\. Exiting with code (-?[0-9]+)\b")
 
@@ -45,6 +48,18 @@ def _log_file(root: Path) -> Path:
     if len(candidates) != 1:
         raise ValueError(f"expected exactly one playmode.log under {root}, found {len(candidates)}")
     return candidates[0]
+
+
+def _validate_skipped_summary(element: ET.Element, passed: int, skipped: int) -> None:
+    result = element.get("result", "")
+    if result.partition(":")[0] != "Skipped" or not passed or skipped:
+        return
+    # NUnit can propagate a child's skip status without adding to its case count.
+    if any(child.tag == "test-suite" and child.get("result", "").partition(":")[0] == "Skipped"
+           for child in element):
+        return
+    name = element.get("fullname") or element.get("name") or ""
+    raise ValueError(f"NUnit {element.tag} {name!r} reported {result!r} but contains no skipped tests or suites")
 
 
 def _validate_suite_counts(test_run: ET.Element) -> None:
@@ -66,6 +81,8 @@ def _validate_suite_counts(test_run: ET.Element) -> None:
         if passed and runstate in NON_EXECUTABLE_RUNSTATES:
             name = suite.get("fullname") or suite.get("name") or ""
             raise ValueError(f"NUnit test-suite {name!r} has passed tests with runstate {runstate!r}")
+
+        _validate_skipped_summary(suite, passed, skipped)
 
         # Legacy results may omit suite counters. Verify each counter that exists.
         for counter, expected in (("total", passed + skipped), ("passed", passed), ("skipped", skipped)):
@@ -92,7 +109,7 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
     result_ids: dict[str, str] = {}
     for parent in test_run.iter():
         if parent.tag in {"test-suite", "test-case"}:
-            result_id = parent.get("id")
+            result_id = parent.get("id", "").strip()
             if result_id:
                 previous_tag = result_ids.get(result_id)
                 if previous_tag is not None:
@@ -120,8 +137,16 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
     if passed + skipped != total:
         raise ValueError(f"NUnit counts do not reconcile: total={total} passed={passed} skipped={skipped}")
     case_counts = Counter()
+    fullnames_without_ids: set[str] = set()
     for case in test_run.iter("test-case"):
         case_id = case.get("id")
+        if not any(case.get(attribute, "").strip() for attribute in ("id", "name", "fullname")):
+            raise ValueError("NUnit test-case has no test identity (id, name or fullname)")
+        fullname = case.get("fullname", "").strip()
+        if not (case_id or "").strip() and fullname:
+            if fullname in fullnames_without_ids:
+                raise ValueError(f"duplicate NUnit test-case full name {fullname!r} without IDs")
+            fullnames_without_ids.add(fullname)
         result = case.get("result")
         runstate = case.get("runstate")
         if result == "Passed":
@@ -138,6 +163,11 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
                          f"Passed={passed} Skipped={skipped}, found {dict(case_counts)!r}")
     if passed <= 0:
         raise ValueError(f"NUnit result contains no passed tests: total={total} skipped={skipped}")
+
+    # A run-level execution state, when supplied, must agree with its results.
+    runstate = test_run.get("runstate")
+    if runstate in NON_EXECUTABLE_RUNSTATES:
+        raise ValueError(f"NUnit test-run has passed tests with runstate {runstate!r}")
 
     # OneTimeTearDown may fail at suite level after its cases have passed.
     # Unity also appends labels to run results (for example Skipped:Ignored).
@@ -163,6 +193,16 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
     if next(test_run.iter("failure"), None) is not None:
         raise ValueError("NUnit result contains an explicit failure record")
 
+    # Known NUnit failure labels are contradictory even on a Passed or Skipped node.
+    for element in test_run.iter():
+        if element.tag not in {"test-run", "test-suite", "test-case"}:
+            continue
+        for label in (element.get("label"), element.get("result", "").partition(":")[2]):
+            if label in NUNIT_FAILURE_LABELS:
+                name = element.get("fullname") or element.get("name") or element.get("id") or ""
+                raise ValueError(f"NUnit {element.tag} {name!r} reported failure label {label!r}")
+
+    _validate_skipped_summary(test_run, passed, skipped)
     _validate_suite_counts(test_run)
 
     has_log_content = False
