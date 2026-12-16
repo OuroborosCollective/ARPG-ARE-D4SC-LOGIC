@@ -194,8 +194,10 @@ for test in root.iter("test-case"):
         if fullname in fullnames_without_ids:
             reject([f"duplicate NUnit test-case full name {fullname!r} without IDs"])
         fullnames_without_ids.add(fullname)
-# The artifact must also be sound outside the cases selected for the report.
+# Selected cases already have a recognized fixture and method identity.
 for test in unselected:
+    if not any(test.get(attribute, "").strip() for attribute in ("id", "name", "fullname")):
+        reject(["NUnit test-case has no test identity (id, name or fullname)"])
     result = test.get("result")
     name = test.get("fullname") or test.get("name") or test.get("id") or ""
     if result not in {"Passed", "Skipped"}:

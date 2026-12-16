@@ -154,7 +154,15 @@
 
 <!-- coderabbit-ai-generated-section:v1:2f8dc49b347722d127759d2afb1155df8a86e7e4bcb8e230a0df109cddb94234 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f3749d6435a3072b42183527e3eea526b7b0b856b07e6e1db6fba04bb0a04742 -->
+
 # ARPG-ARE-D4SC-LOGIC — Memory
+
+- 2026-12-16 [Unity-CI · #312] Der Szenenbericht lehnt fremde NUnit-Testfälle ohne ID oder Namen ab. Vier falsche Erfolge reproduziert; der Bericht aus dem lizenzierten Referenzlauf 49705022366 bleibt bytegleich.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - 2026-12-16 [Unity-CI · #312] Der Szenenbericht lehnt wie der PlayMode-Validator doppelte vollqualifizierte Testnamen ohne IDs ab. Zwei falsche Erfolge reproduziert, drei Kompatibilitätsfälle grün; 162 Preflights bestanden, ein bestehender Skip. Lizenzierter Referenzbericht bis auf Pfade unverändert.
 

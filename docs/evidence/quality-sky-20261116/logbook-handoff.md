@@ -106,7 +106,19 @@
 
 <!-- coderabbit-ai-generated-section:v1:6853a67628f9d07b486b18f7725c9b223f2a4e1d402c653a89b36cd73cab721b -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6306004310c9bafaf606031474a8ed58bf502075772f840f086f1e69f88473e5 -->
+
 # Ashen Crypt evidence logbook handoff
+
+### 2026-12-16 – Identität fremder NUnit-Testfälle im Szenenbericht
+
+- Basis `cd49ec4811dd49c6af1649f30b6e7241b3c7ae99`; Skript-Blob `3b8e0560f2e448fda3d785f3ed554594a6bb7322`, Test-Blob `31b04627cd3ee8c883c14d1e030499f335765bf8`. Fehlende oder leere Identitätsfelder wurden sowohl bei bestandenen als auch übersprungenen fremden Fällen fälschlich akzeptiert. ID, einfacher Name oder vollqualifizierter Name bleiben zulässig; der Fehlerbericht behält Szenenbefunde und XML-Hash.
+- Der Bericht aus dem [lizenzierten Referenzlauf 49705022366](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49705022366) wurde bytegleich reproduziert: zwei bestanden, acht ungeprüft. Bericht-Quelle `dfeb3afeefd1e90cf3d012bd62f68022813dc289`, XML-SHA-256 `e08d43a0f5f939b09efc9bdac685c0b92ae8dfa744987749a3a4374a87da17d8`. Kandidaten-CI separat prüfen.
+- Der lokale Director wählte Tests & Debugging und empfahl TDD und Artefaktprüfung. Externe Beratung und die Rückschreibung in das nicht zugängliche Original-DOCX stehen aus.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-16 – Doppelte NUnit-Testnamen ohne IDs
 
