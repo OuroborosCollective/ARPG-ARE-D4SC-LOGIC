@@ -164,7 +164,10 @@ for test in root.iter("test-case"):
             conflicting.add(fullname_method)
         unselected.append(test)
         continue
-    if fullname is not None and fullname_method != method:
+    # These scene checks are non-parameterized and have no custom NUnit names.
+    # Legacy XML may omit either name, but supplied names must agree.
+    name = test.get("name")
+    if (fullname is not None and fullname_method != method) or (name is not None and name != method):
         conflicting.add(method)
         if fullname_method is not None:
             conflicting.add(fullname_method)
