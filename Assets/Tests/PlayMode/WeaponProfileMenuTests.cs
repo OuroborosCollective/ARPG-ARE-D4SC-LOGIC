@@ -100,14 +100,16 @@ namespace AreArpg.PlayMode.Tests
 
             _runtime.OpenMenu(ValuesTab());
             yield return null;
-            // Mace 2H: unchanged 4/1 plus ceil(6 * (10000 - Haste) / 10000) = 5 recovery ticks.
-            Assert.AreEqual("1/s", MenuText("StatValue_Tempo").text,
-                "Combat v2 must show the ten-tick accepted-primary interval, not its four-tick cooldown.");
-            Assert.AreEqual(ExpectedHasteFixtureDps(p, 10).ToString(), MenuText("StatValue_Dps").text);
-            StringAssert.Contains("1 Schläge/s", TapValue("Dps"));
+            // Mace 2H, combat revision 8 (slow, heavy tempo): 7/1 plus ceil(6 * (10000 - Haste) / 10000) = 5 recovery ticks = 13.
+            Assert.AreEqual(13, CombatV2Rules.Primary(p.Equipment.Weapon.Definition, p.GearBonus(WeaponAffix.Haste)).Total,
+                "Revision 8 pins the Haste mace's accepted primary at thirteen ticks.");
+            Assert.AreEqual("0,76/s", MenuText("StatValue_Tempo").text,
+                "Combat v2 must show the thirteen-tick accepted-primary interval, not its four-tick cooldown.");
+            Assert.AreEqual(ExpectedHasteFixtureDps(p, 13).ToString(), MenuText("StatValue_Dps").text);
+            StringAssert.Contains("0,76 Schläge/s", TapValue("Dps"));
             string tempo = TapValue("Tempo");
-            StringAssert.Contains("10 Ticks", tempo);
-            StringAssert.Contains("1 Schläge pro Sekunde", tempo);
+            StringAssert.Contains("13 Ticks (1,3 s)", tempo);
+            StringAssert.Contains("0,76 Schläge pro Sekunde", tempo);
             Assert.AreEqual(save, p.SaveString(), "Inspecting the new timing neither equips gear nor changes the save.");
             Assert.AreEqual(hash, Game.ComputeWorldHash());
             yield return CaptureMenu("ui-menu-werte-haste.png", 1920, 1080);

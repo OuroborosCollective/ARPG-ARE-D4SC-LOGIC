@@ -45,6 +45,9 @@ namespace AreArpg.PlayMode.Tests
                 for (int i = 0; i < Game.Cooldowns.Length; i++) Game.Cooldowns[i] = 0;
                 typeof(ArenaSimulation).GetProperty("Resource").SetValue(Game, 100);
                 if (slot == 2) typeof(ArenaSimulation).GetProperty("PlayerHealth").SetValue(Game, Game.MaxPlayerHealth / 2);
+                // The slow, heavy tempo (revision 8) lets the unarmed heavy run 1.3 s: the next ability is tapped only once the
+                // Core is idle again, as a player can only start it then.
+                for (int frame = 0; frame < 120 && Game.ActionKind != CombatActionKind.None; frame++) yield return null;
                 yield return null;
                 int before = Animator.StringToHash("Idle");
                 var seen = new List<string>();

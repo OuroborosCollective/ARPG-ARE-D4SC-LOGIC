@@ -64,13 +64,13 @@ namespace AreArpg.PlayMode.Tests
             yield return AwaitFacingAction(CombatActionKind.HeavyStrike, sequence);
             ulong started = Game.CurrentTick - (ulong)Game.ActionTick;
             var timing = Game.CurrentActionTiming;
-            Assert.AreEqual(6, timing.Startup);
+            Assert.AreEqual(11, timing.Startup, "Revision 8: the mace's heavy winds up 7 + 2 + 7/3 = 11 ticks.");
             Assert.AreEqual(1, timing.Active);
             Assert.AreEqual(7, timing.Recovery, "The admitted Haste mace shortens heavy recovery to seven ticks.");
             Vector3 acceptedFacing = CoreAttackFacing();
             float lateWindup = 1f, active = 1f, recovery = 1f;
             int lateWindupSamples = 0, activeSamples = 0, recoverySamples = 0;
-            for (int frame = 0; frame < 40 && Game.ActionKind == CombatActionKind.HeavyStrike; frame++)
+            for (int frame = 0; frame < 60 && Game.ActionKind == CombatActionKind.HeavyStrike; frame++)
             {
                 Assert.AreEqual(sequence, Game.ActionSequence);
                 Assert.Greater(Vector3.Dot(acceptedFacing, CoreAttackFacing()), .999f, "The Core keeps its accepted direction.");
@@ -84,7 +84,7 @@ namespace AreArpg.PlayMode.Tests
                 yield return null;
             }
             Assert.AreEqual(CombatActionKind.None, Game.ActionKind);
-            Assert.AreEqual((ulong)timing.Total, Game.CurrentTick - started, "Release follows the accepted 14-tick action.");
+            Assert.AreEqual((ulong)timing.Total, Game.CurrentTick - started, "Release follows the accepted 19-tick action.");
             Assert.Greater(Game.PlayerXmm, startX, "Actual Core steering moved the player during the action.");
             Assert.Greater(lateWindupSamples, 0); Assert.Greater(activeSamples, 0); Assert.Greater(recoverySamples, 0);
             Debug.Log("COMBAT_FACING_HEAVY sequence=" + sequence + " startTick=" + started + " endTick=" + Game.CurrentTick +
@@ -177,15 +177,22 @@ namespace AreArpg.PlayMode.Tests
             RouteFacingControl(ArenaHudControl.Skill0);
             yield return AwaitFacingAction(CombatActionKind.Strike, strikeSequence);
             float acceptedAt = Time.time;
-            for (int frame = 0; frame < 12 && Game.ActionPhase != CombatPhase.Recovery; frame++) yield return null;
+            for (int frame = 0; frame < 24 && Game.ActionPhase != CombatPhase.Recovery; frame++) yield return null;
             Assert.AreEqual(CombatActionKind.Strike, Game.ActionKind);
             Assert.AreEqual(CombatPhase.Recovery, Game.ActionPhase);
-            Assert.AreEqual(4, Game.ActionTick, "Unarmed recovery opens immediately after the single impact tick.");
+            Assert.AreEqual(3, Game.CurrentActionTiming.Startup, "Revision 8: the unarmed strike winds up three ticks.");
+            Assert.AreEqual(Game.CurrentActionTiming.Startup + Game.CurrentActionTiming.Active + 1, Game.ActionTick,
+                "Unarmed recovery opens immediately after the single impact tick.");
+            // Combat v2 holds the committed direction for the whole action, recovery included (HoldTargetFacing); the old
+            // 0.45-second hold is legacy only. So the dodge must be the thing that releases it: right before the tap the hero
+            // still faces the strike's target ahead, which is not the dodge's east.
+            Vector3 strikeFacing = CoreAttackFacing();
+            Assert.Greater(Vector3.Dot(hero.forward, strikeFacing), .99f, "In recovery the hero still holds the strike's direction.");
+            Assert.Less(Vector3.Dot(strikeFacing, Vector3.right), .5f, "The strike faces the target ahead, away from the dodge's east.");
             long beforeX = Game.PlayerXmm;
             int staminaBefore = Game.Stamina;
             RouteFacingControl(ArenaHudControl.Dodge);
             yield return AwaitFacingAction(CombatActionKind.Dodge, strikeSequence + 1);
-            Assert.Less(Time.time - acceptedAt, .45f, "Exercise the old hold's remaining time, not its natural expiry.");
             Assert.Greater(Game.PlayerXmm, beforeX, "The accepted dodge actually moves east through the Core.");
             Assert.AreEqual(staminaBefore - Game.DodgeStaminaCost, Game.Stamina);
             Debug.Log("COMBAT_FACING_DODGE elapsed=" + (Time.time - acceptedAt) + " eastAlignment=" +
