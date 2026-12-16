@@ -1066,3 +1066,11 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 <!-- coderabbit-ai-generated:v1 -->
 
 - 2026-12-16 [Unity-CI · #312] Der PlayMode-Validator erkennt Unity-Exitcodes mit Pluszeichen auch neben einer Erfolgsmeldung. Vier Gegenproben rot → grün; der lizenzierte Referenzlauf 49818374474 bleibt mit 294 bestandenen und 128 übersprungenen Tests unverändert.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:735cfb4de8d89976469cb2e31b11abe2396f780134188357c2bff9a1ce177312 -->
+
+- 2026-12-16 [Unity-CI · #312] Der PlayMode-Validator lehnt als übersprungen gemeldete „NotRunnable“-Testfälle ab. Beide GameCI-Pfade wurden rot → grün geprüft; der lizenzierte Referenzlauf 49818374474 bleibt mit 294 bestandenen und 128 übersprungenen Tests unverändert.
+
+<!-- /coderabbit-ai-generated:v1 -->

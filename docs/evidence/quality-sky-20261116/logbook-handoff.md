@@ -2092,3 +2092,15 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 - Basis `b11636a0a4fa8315998da5829088f0fc5754a5c9`; neuer Validator-Blob `f86b5ff92b60f43841903e939bb713ced31248aa`, Test-Blob `cb55d62398a204440ff6cd9923e7b028f23c174f`. Vier Gegenproben mit `+2` vor oder nach der Erfolgsmeldung wurden auf beiden GameCI-Pfaden vorher akzeptiert und werden jetzt abgelehnt. Die exakten Erfolgsmeldungen bleiben unverändert.
 - [Lizenzierter Referenzlauf 49818374474](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49818374474), Quelle `503ae92636b41b3de1983dd8c733c9401245d197`, XML-SHA-256 `21c60cce7139ec094e09cd77235dc4c9ee017915b9e53540a96fef91a3d0f6d4`. Validator-Ausgaben auf Basis und Kandidat sind für beide GameCI-Pfade bytegleich: 294 bestanden, 128 übersprungen.
 - 187 lokale Preflights: 186 bestanden, ein bestehender Skip. Die lokale Director-Route empfiehlt Fehlerdiagnose, TDD und Nachweisprüfung; externe Beratung wurde nicht verifiziert. Geräteprüfung und Rückschreibung ins nicht verfügbare Original-DOCX bleiben offen. Der Referenzlauf prüft keinen neuen Unity-Kandidaten.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ac1307c02ae84b7164dbd9e51c3034e43482c11254ce40348bfd56d7fe7c7bb7 -->
+
+### 2026-12-16 – Nicht ausführbarer NUnit-Testfall im PlayMode-Nachweis (#312)
+
+- Basis `7e11b3e74b0b308138e5f274fe8ffc2e9ea7343d`; Validator-SHA-256 `357d035ccff1407ae97cb7e0608819b53f0a77821cfdaa3c65a24b119100e7bc`. Ein Testfall mit `result="Skipped"` und `runstate="NotRunnable"` wurde auf beiden GameCI-Pfaden fälschlich gezählt und wird jetzt abgelehnt. 188 lokale Preflights: 187 bestanden, ein bestehender Skip. Der statische Unity-/Android-Konfigurationsvertrag bestand.
+- [Lizenzierter Referenzlauf 49818374474](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49818374474), Quelle `503ae92636b41b3de1983dd8c733c9401245d197`, XML-SHA-256 `21c60cce7139ec094e09cd77235dc4c9ee017915b9e53540a96fef91a3d0f6d4`: Ausgabe auf beiden GameCI-Pfaden gegenüber der Basis bytegleich (294 bestanden, 128 übersprungen). Der Referenzlauf ersetzt keinen Test des neuen Stands mit privater Kunst oder auf einem Gerät.
+- Die lokale Director-Route empfahl Fehlerdiagnose, TDD und unabhängige Nachweisprüfung. Externe Beratung und Rückschreibung in das Original `Ashen_Crypt_Evidenz_Logbuch.docx` sind mangels Zugriff offen. Nächster Schritt für #312 bleibt der Rundgang mit privater Kunst und auf einem Gerät.
+
+<!-- /coderabbit-ai-generated:v1 -->
