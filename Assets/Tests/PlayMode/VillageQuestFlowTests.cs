@@ -15,7 +15,7 @@ namespace AreArpg.PlayMode.Tests
         /// Plays the first village like a player through the shared HUD routing table and the story journal. Owner rule
         /// 2026-11-15: refilling Mara's camp is one of the single ration decisions; afterwards the panel is gone for good.
         /// </summary>
-        [UnityTest]
+        [UnityTest, Timeout(600000)]   // scene loads on this software-rendered VPS take minutes, as for the suite's other scenes
         public IEnumerator VillageGreetingAskingAndRationsBehaveLikeTheShownObjective()
         {
             _runtime.enabled = false;
@@ -150,7 +150,15 @@ namespace AreArpg.PlayMode.Tests
         private IEnumerator RunFrames(int frames)
         {
             _runtime.enabled = true;
-            for (int i = 0; i < frames * 4; i++) yield return null;
+            float began = Time.realtimeSinceStartup;
+            yield return null;
+            // The story moves the hero by Core steps without frames, while a player's camera walks with him. Once the first
+            // frame has projected the hero, the camera starts at its resting place instead of gliding through the village:
+            // that glide is what made single frames take minutes on the software-rendered VPS (#309 rule, 2026-12-16).
+            var rig = Camera.main != null ? Camera.main.GetComponent<ArenaCameraRig>() : null;
+            if (rig != null) rig.SnapToTarget();
+            for (int i = 1; i < frames * 4; i++) yield return null;
+            Debug.Log("QUEST_FRAMES " + frames * 4 + " frames in " + (Time.realtimeSinceStartup - began).ToString("0.0") + " s");
             _runtime.enabled = false;
         }
 
