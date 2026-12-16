@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import xml.etree.ElementTree as ET
 
 areas = {"CryptLeadsToVillageAndResumesItsCheckpoint": "Entry journey checkpoint",
@@ -37,6 +38,15 @@ def reject(problems):
     report_path.write_text(json.dumps(report, indent=2))
     raise SystemExit("Scene verification incomplete or failed (" + "; ".join(problems) +
                      "). Inspect scene-readback.json")
+
+
+def read_count(aggregate, name, counter, raw):
+    try:
+        if re.fullmatch(r"[+-]?[0-9]+", raw.strip()):
+            return int(raw)
+    except ValueError:
+        pass  # Python can reject excessively long decimal strings.
+    reject([f"NUnit {aggregate.tag} {name!r} has invalid {counter} count {raw!r}"])
 
 
 def check_passing_case(test, name):
@@ -115,10 +125,7 @@ for aggregate in aggregates:
     # An aggregate can record a failure independently of its scene cases.
     for counter in ("failed", "inconclusive"):
         count = aggregate.get(counter, "0")
-        try:
-            value = int(count)
-        except ValueError:
-            reject([f"NUnit {aggregate.tag} {name!r} has invalid {counter} count {count!r}"])
+        value = read_count(aggregate, name, counter, count)
         if value != 0:
             reject([f"NUnit {aggregate.tag} {name!r} reported {counter}={count}"])
 
@@ -128,10 +135,7 @@ for aggregate in aggregates:
         count = aggregate.get(counter)
         if count is None:
             continue
-        try:
-            value = int(count)
-        except ValueError:
-            reject([f"NUnit {aggregate.tag} {name!r} has invalid {counter} count {count!r}"])
+        value = read_count(aggregate, name, counter, count)
         if value != expected:
             reject([f"NUnit {aggregate.tag} {name!r} counts do not match its test cases: "
                     f"{counter}={value}, expected {expected}"])

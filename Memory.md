@@ -170,7 +170,16 @@
 
 <!-- coderabbit-ai-generated-section:v1:c7af212123b1ba07b1ac9a100149861aa33740c5b355aa919d5ab8d894ab581a -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b3001186babb15495f81678a12f0d7bdf3a106afaa461148575eb3b5e30f0b16 -->
+
 # ARPG-ARE-D4SC-LOGIC — Memory
+
+- 2026-12-16 [#312 · Unity-CI] Beide NUnit-Auswertungen lehnen Zähler mit Unterstrich oder nicht-ASCII-Ziffern ab. 18 Gegenproben reproduzierten fälschlich grüne Artefakte; der lizenzierte Referenzlauf 49714635859 bleibt gültig und sein Szenenbericht bytegleich.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - 2026-12-16 [#312 · Unity-CI] Beide NUnit-Auswertungen erkennen bekannte Fehlerlabels auch mit umgebendem Leerraum. 36 Gegenproben reproduzierten die Lücke; der lizenzierte Referenzlauf 49714635859 bleibt gültig und sein Szenenbericht bytegleich.
 
