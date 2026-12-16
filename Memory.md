@@ -1048,3 +1048,7 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 - 2026-12-16 [Unity-CI · #312] Der Szenenbericht bestimmt die nächste NUnit-Fixture einmal pro Teilbaum. Historischer und synthetischer Bericht blieben bytegleich; der synthetische Stresstest lief im Median in 0,239 statt 0,851 Sekunden.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+- 2026-12-16 [Unity-CI · #312] Der PlayMode-Validator sammelt NUnit-Ergebnisknoten bei der Strukturprüfung und nutzt sie für die folgenden Prüfungen. Referenzlauf 49818374474: auf beiden GameCI-Pfaden weiterhin 294 bestanden und 128 übersprungen, Ausgabe bytegleich.
