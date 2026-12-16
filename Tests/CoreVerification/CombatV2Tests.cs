@@ -182,7 +182,7 @@ public static class CombatV2Tests
             check(world.ActivateSkill(slot).Activated && world.CurrentTick == ended && world.ActionSequence == 2,
                 "haste-next-real-action-at-effective-end-" + sample.Item1 + "-" + slot);
         }
-        check(CombatV2Rules.Revision == 6, "haste-action-rule-revision-is-explicit"); // 6 includes the bear's longer committed recovery
+        check(CombatV2Rules.Revision == 7, "haste-action-rule-revision-is-explicit"); // 6 the bear's longer committed recovery, 7 stance, stagger and knockdown
     }
 
     private static void HasteKeepsTwoTickRecoveryInputs(Action<bool, string> check)

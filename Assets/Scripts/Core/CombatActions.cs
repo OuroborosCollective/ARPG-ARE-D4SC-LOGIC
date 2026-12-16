@@ -22,7 +22,7 @@ namespace AreArpg.Core
     /// </summary>
     public static class CombatV2Rules
     {
-        public const int Revision = 6;
+        public const int Revision = 7;
         public const int StaminaMax = 100, StaminaRegenPerTick = 6, StaminaRegenDelayTicks = 5;
         public static readonly ActionTiming Dodge = new ActionTiming(1, 3, 4, 25);
         public const long DodgeSpeedMmPerTick = 350;
@@ -85,6 +85,32 @@ namespace AreArpg.Core
         /// running warning. Under combat v2 he stands while the rest of it runs: fourteen ticks, acting on the fifteenth.
         /// </summary>
         public const int VillagerRecoveryTicks = 15;
+
+        /// <summary>
+        /// Stance (owner 2026-12-16, path A: "spielt sich wie ein echter Kampf"): what a creature withstands before it
+        /// staggers. Ghouls, grunts, the swarm and archers 2, knights and shield bearers 3, elites 5, the crypt bosses 8.
+        /// </summary>
+        public static int Stance(MonsterRole role, int kind)
+        {
+            switch (role)
+            {
+                case MonsterRole.None: return kind == 1 ? 3 : kind >= 2 ? 8 : 2;
+                case MonsterRole.Shield: return 3;
+                case MonsterRole.Elite: return 5;
+                default: return 2;
+            }
+        }
+        /// <summary>
+        /// How much a landed hit wears a stance: a primary strike 1, a heavy strike 3, any other hit (Ruin) 1; a
+        /// two-handed weapon doubles it, so big weapons break small creatures although their blows come late.
+        /// </summary>
+        public static int StanceDamage(int slot, WeaponDefinition weapon)
+        {
+            int basis = slot == 1 ? 3 : 1;
+            return weapon != null && weapon.TwoHanded ? basis * 2 : basis;
+        }
+        /// <summary>Three seconds without a hit and a creature has its stance back.</summary>
+        public const int StanceRecoveryTicks = 30;
         /// <summary>Tracking speeds of the two authored beasts under combat v2 (issue #127 section 4): 3.9 and 3.6 m/s.</summary>
         public const long BearTrackSpeedMmPerTick = 390, RattlerTrackSpeedMmPerTick = 360;
 

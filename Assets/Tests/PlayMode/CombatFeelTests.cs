@@ -142,6 +142,61 @@ namespace AreArpg.PlayMode.Tests
             yield return Capture("combat-level-up.png", true);
         }
 
+        /// <summary>
+        /// Path A (owner 2026-12-16): a heavy strike breaks a ghoul's stance and it reels back; a follow-up while it
+        /// reels knocks it down, it lies on the ground, and it gets up when the Core ends its pause. Real HUD route.
+        /// </summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator BrokenStanceReelsAndAKnockedDownCreatureLiesAndRises()
+        {
+            RequirePrivateArt("EntryHero", "Hero"); AssertActorArt("Wanderer");
+            UseDeviceFrameClock();
+            var target = Game.Monsters.Find(m => !m.IsDead);
+            foreach (var other in Game.Monsters) if (other != target) { other.Xmm = 20000; other.Zmm = 20000; }
+            target.Kind = 0; target.Role = MonsterRole.None; target.BossWindupTicks = 0; target.AttackCooldownTicks = 100000;
+            target.Xmm = target.PreviousXmm = Game.PlayerXmm + 900; target.Zmm = target.PreviousZmm = Game.PlayerZmm;
+            target.MaxHealth = 100000; target.Health = 100000;
+            var visuals = (Dictionary<int, Transform>)typeof(ArenaRuntime).GetField("_monsterVisuals", Flags).GetValue(_runtime);
+            var visual = visuals[target.Id];
+            yield return null;
+            Camera.main.GetComponent<ArenaCameraRig>().SnapToTarget();
+            yield return null;
+            Assert.IsTrue(Game.CombatV2, "The entry game fights by combat v2");
+            for (int i = 0; i < Game.Cooldowns.Length; i++) Game.Cooldowns[i] = 0;
+            typeof(ArenaRuntime).GetMethod("RouteHudControl", Flags).Invoke(_runtime, new object[] { ArenaHudControl.Skill1 });
+            float until = Time.time + 2f, reel = 0f;
+            while (Time.time < until && !target.Staggered) yield return null;
+            Assert.IsTrue(target.Staggered, "The heavy strike breaks the ghoul's stance");
+            until = Time.time + .4f;
+            while (Time.time < until && target.Staggered) { yield return null; reel = Mathf.Max(reel, Vector3.Angle(visual.up, Vector3.up)); }
+            Debug.Log("COMBAT_STAGGER reel=" + reel.ToString("0.0"));
+            Assert.That(reel, Is.InRange(10f, 50f), "A staggering ghoul visibly reels back, but stays on its feet");
+
+            until = Time.time + 2f;
+            while (Time.time < until && Game.ActionKind != CombatActionKind.None) yield return null;
+            Assert.IsTrue(target.Staggered, "The ghoul still reels when the hero can strike again");
+            for (int i = 0; i < Game.Cooldowns.Length; i++) Game.Cooldowns[i] = 0;
+            typeof(ArenaRuntime).GetMethod("RouteHudControl", Flags).Invoke(_runtime, new object[] { ArenaHudControl.Skill0 });
+            until = Time.time + 2f;
+            while (Time.time < until && !target.KnockedDown) yield return null;
+            Assert.IsTrue(target.KnockedDown, "A follow-up on the reeling ghoul knocks it down");
+            float lying = 0f; bool captured = false;
+            until = Time.time + 3f;
+            while (Time.time < until && target.KnockedDown)
+            {
+                yield return null;
+                lying = Mathf.Max(lying, Vector3.Angle(visual.up, Vector3.up));
+                if (!captured && lying > 60f) { captured = true; yield return Capture("combat-knockdown.png"); }
+            }
+            Assert.IsFalse(target.KnockedDown, "The ghoul gets up when its pause is over");
+            until = Time.time + 1f;
+            while (Time.time < until) yield return null;
+            float upright = Vector3.Angle(visual.up, Vector3.up);
+            Debug.Log("COMBAT_KNOCKDOWN lying=" + lying.ToString("0.0") + " upright=" + upright.ToString("0.0"));
+            Assert.Greater(lying, 60f, "A knocked-down ghoul lies on the ground");
+            Assert.Less(upright, 12f, "Back on its feet it stands upright again");
+        }
+
         [UnityTest]
         public IEnumerator EnemyDeathFinishesAfterAnimatorHitStop()
         {
