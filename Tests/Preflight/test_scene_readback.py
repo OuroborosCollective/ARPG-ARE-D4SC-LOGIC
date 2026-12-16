@@ -132,6 +132,26 @@ class SceneReadbackTests(unittest.TestCase):
                 self.assertIn(f"duplicate NUnit {expected} ID", report["problems"][0])
                 self.assertEqual(hashlib.sha256(xml).hexdigest(), report["sha256"])
 
+    def test_checks_duplicate_idless_full_names_outside_scene_selection(self):
+        for first, second, duplicate in (
+            ('fullname="Other.Test"', 'fullname="Other.Test"', True),
+            ('fullname="Other.Test"', 'id=" " fullname="Other.Test"', True),
+            ('id="case-1" fullname="Other.Test"', 'id="case-2" fullname="Other.Test"', False),
+            ('fullname="Other.Test"', 'id="case-2" fullname="Other.Test"', False),
+            ('name="Test" fullname="First.Test"', 'name="Test" fullname="Second.Test"', False),
+        ):
+            with self.subTest(first=first, second=second):
+                extra = (f'<test-case {first} result="Passed"/>'
+                         f'<test-suite><test-case {second} result="Skipped"/></test-suite>')
+                completed, report = self.run_readback(dict.fromkeys(CASES, "Passed"), additional_xml=extra)
+                self.assertEqual(int(duplicate), completed.returncode)
+                self.assertEqual("failed" if duplicate else "verified", report["status"])
+                self.assertEqual(len(CASES), len(report["cases"]))
+                self.assertIn("sha256", report)
+                if duplicate:
+                    self.assertIn("duplicate NUnit test-case full name 'Other.Test' without IDs",
+                                  report["problems"])
+
     def test_does_not_verify_passing_scenes_from_a_non_executable_run(self):
         cases = "".join(
             f'<test-case methodname="{name}" classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" result="Passed"/>'
