@@ -109,6 +109,7 @@ namespace AreArpg.UnityClient
         private void Awake()
         {
             InstallFehlerbericht(); // first, so errors while loading are kept too (#337)
+            Application.lowMemory += OnLowMemory; // open beta 2026-12-16: keep the progress before Android ends the app
             _entryProfile = gameObject.scene.name == "AshenEntry";
             Application.targetFrameRate = 60;
             ApplyAndroidHints();
@@ -1513,14 +1514,27 @@ namespace AreArpg.UnityClient
 
         private void Update()
         {
-            UpdateNeuroWaechter();
+            // Each step of the frame is contained by its own circuit breaker (FrameStepBreaker.cs, open beta 2026-12-16).
+            if (StepClosed(FrameStep.Watcher)) try { UpdateNeuroWaechter(); RescaleWorldIfResized(); StepOk(FrameStep.Watcher); } catch (Exception e) { StepFailed(FrameStep.Watcher, e); }
             if (_storageFault) { UpdateHud(); return; }
-            if (PollResourceLand()) return;
+            // The Wildwood runs its whole frame here; a failing or resting Wildwood holds still instead of throwing each frame,
+            // and the arena path never runs in its place (review of #432).
+            if (StepClosed(FrameStep.ResourceLand))
+            {
+                try { bool handled = PollResourceLand(); StepOk(FrameStep.ResourceLand); if (handled) return; }
+                catch (Exception e) { StepFailed(FrameStep.ResourceLand, e); return; }
+            }
+            else if (_resourceLand != null || _resourceBusy) return;
             _regionFade = Mathf.Max(0f, _regionFade - Time.deltaTime / 0.75f);
-            PollInputs();
+            if (StepClosed(FrameStep.Input)) try { PollInputs(); StepOk(FrameStep.Input); } catch (Exception e) { StepFailed(FrameStep.Input, e); HaltMoveInput(); }
+            else HaltMoveInput();
             // The modal menu pauses the deterministic simulation; no ticks accumulate while it is open.
             if (SimulationPaused) _meleeChain.Clear();
             if (!SimulationPaused) _accumulator += Mathf.Min(Time.deltaTime, 0.25f);
+            // A resting simulation holds the world still: it must not run on while the player cannot act on it.
+            if (!StepClosed(FrameStep.Simulation)) _accumulator = 0f;
+            else try
+            {
             int steps = 0;
             while (!SimulationPaused && _accumulator >= TickSeconds && steps < CatchUpLimit)
             {
@@ -1670,19 +1684,23 @@ namespace AreArpg.UnityClient
                 }
                 if (StepVillageDoors()) break;
             }
-            UpdateRoadPresentation();
-            UpdateCompanionPresentation(Mathf.Clamp01(_accumulator / TickSeconds));
-            UpdateInvestigationPresentation();
-            UpdateRattlerPresentation();
-            UpdateVillageEconomy(SimulationPaused ? 0f : Time.deltaTime);
-            UpdatePresentation(Mathf.Clamp01(_accumulator / TickSeconds));
-            RefreshWorldTargets(CurrentHudLayout());
-            UpdateWorldCamera();
-            UpdateSerachBark();
-            UpdateSerachPresence();
-            UpdateSerachVoice();
-            UpdateHud();
-            UpdateMenu();
+            StepOk(FrameStep.Simulation);
+            }
+            catch (Exception e) { StepFailed(FrameStep.Simulation, e); }
+            float alpha = Mathf.Clamp01(_accumulator / TickSeconds);
+            if (StepClosed(FrameStep.Road)) try { UpdateRoadPresentation(); StepOk(FrameStep.Road); } catch (Exception e) { StepFailed(FrameStep.Road, e); }
+            if (StepClosed(FrameStep.Companion)) try { UpdateCompanionPresentation(alpha); StepOk(FrameStep.Companion); } catch (Exception e) { StepFailed(FrameStep.Companion, e); }
+            if (StepClosed(FrameStep.Investigation)) try { UpdateInvestigationPresentation(); StepOk(FrameStep.Investigation); } catch (Exception e) { StepFailed(FrameStep.Investigation, e); }
+            if (StepClosed(FrameStep.Rattler)) try { UpdateRattlerPresentation(); StepOk(FrameStep.Rattler); } catch (Exception e) { StepFailed(FrameStep.Rattler, e); }
+            if (StepClosed(FrameStep.VillageEconomy)) try { UpdateVillageEconomy(SimulationPaused ? 0f : Time.deltaTime); StepOk(FrameStep.VillageEconomy); } catch (Exception e) { StepFailed(FrameStep.VillageEconomy, e); }
+            if (StepClosed(FrameStep.Presentation)) try { UpdatePresentation(alpha); StepOk(FrameStep.Presentation); } catch (Exception e) { StepFailed(FrameStep.Presentation, e); }
+            if (StepClosed(FrameStep.WorldTargets)) try { RefreshWorldTargets(CurrentHudLayout()); StepOk(FrameStep.WorldTargets); } catch (Exception e) { StepFailed(FrameStep.WorldTargets, e); }
+            if (StepClosed(FrameStep.Camera)) try { UpdateWorldCamera(); StepOk(FrameStep.Camera); } catch (Exception e) { StepFailed(FrameStep.Camera, e); }
+            if (StepClosed(FrameStep.SerachBark)) try { UpdateSerachBark(); StepOk(FrameStep.SerachBark); } catch (Exception e) { StepFailed(FrameStep.SerachBark, e); }
+            if (StepClosed(FrameStep.SerachPresence)) try { UpdateSerachPresence(); StepOk(FrameStep.SerachPresence); } catch (Exception e) { StepFailed(FrameStep.SerachPresence, e); }
+            if (StepClosed(FrameStep.SerachVoice)) try { UpdateSerachVoice(); StepOk(FrameStep.SerachVoice); } catch (Exception e) { StepFailed(FrameStep.SerachVoice, e); }
+            if (StepClosed(FrameStep.Hud)) try { UpdateHud(); StepOk(FrameStep.Hud); } catch (Exception e) { StepFailed(FrameStep.Hud, e); }
+            if (StepClosed(FrameStep.Menu)) try { UpdateMenu(); StepOk(FrameStep.Menu); } catch (Exception e) { StepFailed(FrameStep.Menu, e); }
         }
 
         /// <summary>Project actual game state as visuals; never create a second stock owner.</summary>

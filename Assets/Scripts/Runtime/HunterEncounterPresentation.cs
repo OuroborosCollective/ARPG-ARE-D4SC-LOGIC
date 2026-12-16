@@ -70,7 +70,7 @@ namespace AreArpg.UnityClient
             return host;
         }
 
-        private void OnDestroy() { DisposeResourceLand(); if (_worldRing != null) Destroy(_worldRing); UnhookBuildLive(); DisposeWorldSky(); ClearRoadVisuals(); ClearCompanionVisuals(); ClearRattlerVisuals(); ClearPortraitVisuals(); ClearBossWarning(); }
+        private void OnDestroy() { Application.lowMemory -= OnLowMemory; DisposeResourceLand(); if (_worldRing != null) Destroy(_worldRing); UnhookBuildLive(); DisposeWorldSky(); ClearRoadVisuals(); ClearCompanionVisuals(); ClearRattlerVisuals(); ClearPortraitVisuals(); ClearBossWarning(); }
 
         private void ClearRoadVisuals()
         {
