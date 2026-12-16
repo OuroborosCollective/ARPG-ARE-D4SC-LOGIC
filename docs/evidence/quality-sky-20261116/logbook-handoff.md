@@ -2032,3 +2032,11 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 - Das lokale Director-Routing empfahl Fehlerdiagnose, TDD und Nachweisprüfung. Externe Beratung und Schreibzugriff auf das Original-DOCX sind hier nicht verfügbar. Der Lauf des Kandidaten mit privaten Assets und der Geräte-Rundgang stehen aus.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-16 – Ausdauerreserve der Kampfprüfungen (#446)
+
+- Geprüfter Teststand `f5bb150b5b989bc57a8e76eaae3d95184398e1c3` auf Basis `cfd9a7ce3aa973efcde5f3ec54e5b73f03217884`. Die fünf Kampfbots für Tiefscharrer und Bär beginnen Angriffe nur, wenn neben dem Zeitfenster genug Ausdauer für die nächste Rolle bleibt. Spielcode und Speicherformat sind unverändert.
+- [Core](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49855981349) und [Test Guard](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49855980643) sind für diesen Teststand grün. Im unabhängigen Core-Lauf ließen alle acht geprüften Varianten nach jedem gestarteten Angriff noch genug Ausdauer für die Rolle. Der [lizenzierte PlayMode-Lauf](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49855980642) war beim Nachtrag noch offen; private Kunst und Geräte wurden nicht geprüft.
+- Der lokale Director verwies auf Tests & Debugging sowie Combat & Skills. Beide lokalen Fachberater enthielten sich; externe Beratung wurde nicht verifiziert. Das Original `Ashen_Crypt_Evidenz_Logbuch.docx` war hier nicht zugänglich; den Nachtrag bei verfügbarem Zugriff in dasselbe Dokument übernehmen.
