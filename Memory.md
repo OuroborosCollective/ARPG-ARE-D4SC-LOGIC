@@ -1093,3 +1093,11 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 - 2026-12-16 [Unity-CI · #312] Der Szenenbericht sammelt NUnit-Knoten bei der Strukturprüfung und verwendet sie für die Auswertung erneut. 49 Szenentests bestanden; der lizenzierte Referenzbericht ist bytegleich.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4b2869ba86ab734b832758d118d175e46ab55f0ab72d0fad952b7a88bf092852 -->
+
+- 2026-12-16 [Unity-CI · #312] Der NUnit-Szenenbericht zählt Gesamtfälle, bestandene und übersprungene Fälle direkt. Referenzbericht und synthetischer Bericht sind bytegleich; im Test mit 20.000 zusätzlichen Suiten sank die mediane CPU-Zeit von 0,696 auf 0,618 s.
+
+<!-- /coderabbit-ai-generated:v1 -->
