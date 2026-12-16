@@ -281,6 +281,23 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
                         with self.assertRaisesRegex(ValueError, "unexpected namespaced NUnit element"):
                             validate(root, outcome)
 
+    def test_rejects_namespaced_nunit_evidence_attributes(self):
+        for node, attribute in (
+            ("test-run", 'n:failed="1"'),
+            ("test-suite", 'n:runstate="Ignored"'),
+            ("test-case", 'n:label="Error"'),
+        ):
+            xml = ('<test-run xmlns:n="urn:example:nunit" result="Passed" total="1" passed="1">'
+                   '<test-suite result="Passed"><test-case name="ok" result="Passed"/>'
+                   '</test-suite></test-run>')
+            xml = xml.replace(f"<{node} ", f"<{node} {attribute} ", 1)
+            folder, root = self._fixture(xml)
+            with folder:
+                for outcome in ("success", "failure"):
+                    with self.subTest(node=node, attribute=attribute, outcome=outcome):
+                        with self.assertRaisesRegex(ValueError, "namespaced NUnit attribute"):
+                            validate(root, outcome)
+
     def test_rejects_failed_run_even_when_all_cases_passed(self):
         xml = ('<test-run result="Failed:Error" total="1" passed="1" failed="0">'
                '<test-case fullname="ok" result="Passed"/></test-run>')

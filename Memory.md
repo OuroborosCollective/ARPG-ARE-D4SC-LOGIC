@@ -178,7 +178,15 @@
 
 <!-- coderabbit-ai-generated-section:v1:42cd181b0af11582551624b45002bbf3f447e2ff1e97539f1c04ed8e7c576e8f -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8e9571a4a74493056d6e2532ff043a27b5ff0d8f73c3dde5004778a728c19ad2 -->
+
 # ARPG-ARE-D4SC-LOGIC — Memory
+
+- 2026-12-16 [Unity-CI · #312] Der PlayMode-Validator lehnt mehrdeutige NUnit-Status-, Zähl- und Identitätsattribute mit XML-Namensraum ab. Sechs Gegenproben waren vorher rot; der Unity-Referenzlauf 49818374474 bleibt auf beiden GameCI-Pfaden gültig.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - 2026-12-16 [Unity-CI · #312] Integriert #437 auf `main` (`13ed629`): PlayMode-Validator und Szenenbericht lehnen NUnit-Ergebnis- und Fehlerknoten mit XML-Namensraum ab. Zwölf Gegenproben rot → grün; 179 Preflights bestanden, ein bestehender Skip.
 
