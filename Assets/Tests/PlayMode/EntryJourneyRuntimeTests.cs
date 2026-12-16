@@ -863,15 +863,22 @@ namespace AreArpg.PlayMode.Tests
             int healChargesBefore = crafting.PotionCount(PotionType.Heal);
             int lowestPlayerHealth = Game.PlayerHealth;
             bool healingFlaskStarted = false;
-            bool arrow = false, warning = false;
+            bool arrow = false, warning = false, sawSwipe = false;
+            int swipesAtHero = 0;
             for (int tick = 0; tick < 1500 && !Game.GameOver && !Game.Progression.Road.Bear.IsDead; tick++)
             {
                 var h = Game.Progression.Road; var bear = h.Bear;
-                if (bear.BossWindupTicks > 0 && h.StrikePlayer)
+                bool atHero = bear.BossWindupTicks > 0 && h.StrikePlayer;
+                if (atHero && !sawSwipe) swipesAtHero++;
+                sawSwipe = atHero;
+                if (atHero)
                 {
                     long away = Game.PlayerXmm >= h.StrikeX ? 10000 : -10000;
                     Game.SetMoveInput(away, 0);
-                    if (Game.CombatV2) Game.StartDodge(away, 0); // combat v2: roll out of the red swipe
+                    // Combat v2, revision 8 (#433): the roll (2.34 m over 9 ticks) is still rolling when the 2.4 m swipe
+                    // lands, so roll late, through the swipe. The first swipe is taken on purpose, so the flask's
+                    // low-health condition below is exercised (Core lock: RattlerTempoTests, bear-tempo-*).
+                    if (Game.CombatV2 && swipesAtHero > 1 && bear.BossWindupTicks <= 3) Game.StartDodge(away, 0);
                 }
                 else
                 {
@@ -888,10 +895,16 @@ namespace AreArpg.PlayMode.Tests
                     crafting.PotionCount(PotionType.Heal) > 0)
                     healingFlaskStarted = startedDrink = Game.DrinkPotion(PotionType.Heal);
                 if (!Game.CombatV2) { Game.ActivateSkill(0); Game.ActivateSkill(1); Game.ActivateSkill(3); }
-                else if (!(bear.BossWindupTicks > 0 && h.StrikePlayer) && !startedDrink)
+                else if (!atHero && !startedDrink)
                 {
-                    if (bear.AttackCooldownTicks > CombatV2Rules.Ruin.Startup) Game.ActivateSkill(3);
-                    Game.ActivateSkill(1); Game.ActivateSkill(0);
+                    // Strike only with what ends, with a tick to roll, before the next swipe at the hero can land: after
+                    // the swipe at the hunter and its 20-tick rest, or after the current rest, plus the 8-tick windup.
+                    int window = bear.BossWindupTicks > 0 ? bear.BossWindupTicks + 20 + 8 : bear.AttackCooldownTicks + 8;
+                    var weapon = Game.Progression.Equipment.Weapon?.Definition;
+                    int haste = Game.Progression.GearBonus(WeaponAffix.Haste);
+                    if (CombatV2Rules.Ruin.Total + 2 <= window) Game.ActivateSkill(3);
+                    if (CombatV2Rules.Heavy(weapon, haste).Total + 2 <= window) Game.ActivateSkill(1);
+                    if (CombatV2Rules.Primary(weapon, haste).Total + 2 <= window) Game.ActivateSkill(0);
                 }
                 Game.Step(); typeof(ArenaRuntime).GetMethod("UpdateRoadPresentation", Flags).Invoke(_runtime, null);
                 typeof(ArenaRuntime).GetMethod("UpdatePresentation", Flags).Invoke(_runtime, new object[] { 1f });
@@ -914,6 +927,16 @@ namespace AreArpg.PlayMode.Tests
             Assert.Less(Game.Progression.Crafting.PotionCount(PotionType.Heal), healChargesBefore,
                 "The flask's five-tick windup must reach its effect tick before the rescue is accepted.");
             Assert.IsFalse(Game.GameOver, fight); Assert.IsTrue(road.Rescued, fight); Assert.IsTrue(arrow && warning, fight);
+            // The slower revision-8 fight (#433) ends on other ticks and can leave a supply on the road; the passage refuses
+            // travel while anything lies on the ground ("Deine Beute liegt noch hier"), so take it as a player would.
+            for (int pickup = 0; pickup < 8 && Game.LootOnGround; pickup++)
+            {
+                bool item = Game.GroundLoot.Count > 0;
+                MoveStory(item ? Game.GroundLoot[0].Xmm : Game.GroundSupplies[0].Xmm, item ? Game.GroundLoot[0].Zmm : Game.GroundSupplies[0].Zmm);
+                Assert.IsTrue(Game.TryCollectLoot(), "What the fight left on the road is within reach (loot " + Game.GroundLoot.Count +
+                    ", supplies " + Game.GroundSupplies.Count + "). " + fight);
+            }
+            Assert.IsFalse(Game.LootOnGround, "Nothing stays on the road after the rescue. " + fight);
             typeof(ArenaRuntime).GetMethod("UpdateRoadPresentation", Flags).Invoke(_runtime, null);
             var purse = Find("ARE_HunterPurse");
             Assert.IsNotNull(purse);
@@ -971,7 +994,10 @@ namespace AreArpg.PlayMode.Tests
 
             MoveStory(0, ArenaSimulation.PassageZmm);
             TickOnce();
-            Assert.AreEqual(4, Game.Progression.EntryAct);
+            Assert.AreEqual(4, Game.Progression.EntryAct, "The mill passage commits with the following hunter: at passage " + Game.AtWorldPassage +
+                ", forward open " + Game.HungerForwardOpen + ", ground loot " + Game.GroundLoot.Count + ", ground supplies " + Game.Progression.Supplies.Ground.Count +
+                ", game over " + Game.GameOver + ", save reads back " + CharacterProgression.TryLoad(Game.Progression.SaveString(), NativeJourneyMaps, out _) +
+                ", message '" + typeof(ArenaRuntime).GetField("_message", Flags).GetValue(_runtime) + "'");
             Assert.IsTrue(Game.CompanionPresent);
             Assert.AreEqual(CompanionStatus.Following, Game.Progression.Companion.Status);
             Assert.AreEqual(experience, Game.Progression.Companion.TotalExperience, "Travel cannot award companion experience");

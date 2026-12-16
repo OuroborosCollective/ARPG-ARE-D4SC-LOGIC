@@ -166,8 +166,13 @@ internal static class WoodlandTokenCollisionTests
         foreach (string run in new[] { "0", "-1", "01" }) Reject(check, original, p, Field(token, 2, run), "noncanonical-run-" + run);
         int alive = Array.FindIndex(rows, row => row.Split(',')[2] != "0");
         check(alive >= 0, "woodland-collision-original-has-live-negative-control-" + original.Id);
+        // One tick above the creature's longest saved cooldown (revision 8: its whole swing), bare and with the companion
+        // mark, where that number cannot be a warning either.
+        var control = p.Woodland.Monsters[alive];
+        int overLongest = MonsterState.LongestSavedCooldownFor(control.Role, control.Kind) + 1;
         foreach (var mutation in new (int column, string value)[] { (0, "41001"), (0, "00"), (1, "53001"),
-            (2, "-1"), (2, "2147483647"), (3, "18"), (3, "31"), (3, "32"), (3, "50"), (4, "1") })
+            (2, "-1"), (2, "2147483647"), (3, overLongest.ToString(Inv)), (3, "31"), (3, "32"),
+            (3, (MonsterState.SavedCompanionTarget + overLongest).ToString(Inv)), (4, "1") })
         {
             var changedRows = (string[])rows.Clone(); var row = changedRows[alive].Split(',');
             row[mutation.column] = mutation.value; changedRows[alive] = string.Join(",", row);
