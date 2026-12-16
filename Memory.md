@@ -813,3 +813,7 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 <!-- coderabbit-ai-generated:v1 -->
 
 - 2026-12-16 [Unity-CI · #312] Der Szenenbericht akzeptiert NUnit-Ergebnisse nur unter dem Lauf oder einer Suite. Drei Gegenproben rot → grün, 156 Preflights bestanden, ein bestehender Skip; lizenzierter Referenzbericht bytegleich.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+- 2026-12-16 [Unity-CI · #312] Der Szenenbericht weist von null abweichende und ungültige NUnit-Zähler für fehlgeschlagene oder ergebnislose Tests zurück. Acht Gegenproben rot → grün, 157 Preflights bestanden, ein bestehender Skip; der lizenzierte Referenzbericht bleibt bytegleich.

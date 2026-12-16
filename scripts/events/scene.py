@@ -77,6 +77,16 @@ for aggregate in (root, *root.iter("test-suite")):
     ):
         reject([f"NUnit {aggregate.tag} {name!r} has passed tests with runstate {runstate!r}"])
 
+    # An aggregate can record a failure independently of its scene cases.
+    for counter in ("failed", "inconclusive"):
+        count = aggregate.get(counter, "0")
+        try:
+            value = int(count)
+        except ValueError:
+            reject([f"NUnit {aggregate.tag} {name!r} has invalid {counter} count {count!r}"])
+        if value != 0:
+            reject([f"NUnit {aggregate.tag} {name!r} reported {counter}={count}"])
+
     # A suite can fail during teardown after all of its individual cases pass.
     result = aggregate.get("result")
     if result is not None:
