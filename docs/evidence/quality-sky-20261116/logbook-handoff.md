@@ -122,7 +122,19 @@
 
 <!-- coderabbit-ai-generated-section:v1:e9e6aed752564585e7e677ce04cb7f5366b5d7641f64edb69e6dfbbac46e04fb -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1b28f002e3658b548d02b1d539e4dd18c28cccb15f503d138460a56892687816 -->
+
 # Ashen Crypt evidence logbook handoff
+
+### 2026-12-16 – NUnit-Namensraumprüfung auf aktuellem main (#437, #312)
+
+- Basis `13ed6293767380c09d675016345d9201157330eb`; vier Code- und Testdateien entsprechen #437 (`bc4f93eb5fd3329b57ae36ffef9fb2774add95c7`). Validator-Blob `8ad618fa5f3068bfcdb26ea8c8f1feb39d73fc0e`, Szenenbericht-Blob `915b7f04d2f40576dba5d4eb72f33855ab09c9c3`. Zwölf Gegenproben rot → grün. 179 Python-Preflights bestanden, ein bestehender Skip; der statische Unity-/Android-Vertrag bestand.
+- Der [lizenzierte PlayMode-Lauf von #437](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49793532373) war grün. Die GitHub-Checks des Integrations-PRs prüfen den neuen Stand separat.
+- Der lokale Director empfahl testgestützte Reparatur und unabhängige Nachweisprüfung. Externe Beratung, private Szenen und Gerät wurden nicht verifiziert. Das Original-DOCX war nicht zugänglich; der Nachtrag in dieselbe Datei bleibt offen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-16 – NUnit-Fixture ohne qualifizierten Namen (#312)
 
