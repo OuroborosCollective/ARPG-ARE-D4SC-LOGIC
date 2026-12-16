@@ -55,6 +55,11 @@ namespace AreArpg.UnityClient
             return Math.Max(MinimumWorldRenderScale, (float)Math.Sqrt((double)WorldPixelBudget / pixels));
         }
 
+
+        /// <summary>True when a window of this size needs another scale than the one applied (Android split screen).</summary>
+        public static bool WorldScaleIsStale(float applied, int width, int height) =>
+            Math.Abs(WorldRenderScaleFor(width, height) - applied) > .001f;
+
         /// <summary>Android only: the pipeline asset is changed in the player, never in the editor's project.</summary>
         private void ApplyWorldRenderScale()
         {
@@ -62,6 +67,16 @@ namespace AreArpg.UnityClient
             float scale = WorldRenderScaleFor(Screen.width, Screen.height);
             if (Mathf.Abs(urp.renderScale - scale) > .001f) urp.renderScale = scale;
             Debug.Log("Ashen Crypt: world render scale " + scale.ToString("0.000") + " for " + Screen.width + "x" + Screen.height);
+        }
+
+
+        /// <summary>Android only: a resized window (split screen) gets its own world scale (review of #432).</summary>
+        private void RescaleWorldIfResized()
+        {
+            if (Application.platform != RuntimePlatform.Android) return;
+            if (GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset urp &&
+                WorldScaleIsStale(urp.renderScale, Screen.width, Screen.height))
+                ApplyWorldRenderScale();
         }
 
 

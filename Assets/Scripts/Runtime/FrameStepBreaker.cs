@@ -15,7 +15,7 @@ namespace AreArpg.UnityClient
     {
         internal enum FrameStep
         {
-            Watcher, Input, Simulation, Road, Companion, Investigation, Rattler, VillageEconomy, Presentation, WorldTargets,
+            Watcher, ResourceLand, Input, Simulation, Road, Companion, Investigation, Rattler, VillageEconomy, Presentation, WorldTargets,
             Camera, SerachBark, SerachPresence, SerachVoice, Hud, Menu, Count,
         }
 
@@ -31,6 +31,13 @@ namespace AreArpg.UnityClient
         private bool StepClosed(FrameStep step) => Time.unscaledTime >= _stepOpenUntil[(int)step];
 
         private void StepOk(FrameStep step) => _stepFailures[(int)step] = 0;
+
+        /// <summary>A failing or resting input step must not leave the last direction steering the hero (review of #432).</summary>
+        private void HaltMoveInput()
+        {
+            if (_game != null) _game.SetMoveInput(0, 0);
+            _moveWorldX = _moveWorldZ = 0;
+        }
 
         private void StepFailed(FrameStep step, Exception error)
         {

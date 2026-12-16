@@ -1515,11 +1515,19 @@ namespace AreArpg.UnityClient
         private void Update()
         {
             // Each step of the frame is contained by its own circuit breaker (FrameStepBreaker.cs, open beta 2026-12-16).
-            if (StepClosed(FrameStep.Watcher)) try { UpdateNeuroWaechter(); StepOk(FrameStep.Watcher); } catch (Exception e) { StepFailed(FrameStep.Watcher, e); }
+            if (StepClosed(FrameStep.Watcher)) try { UpdateNeuroWaechter(); RescaleWorldIfResized(); StepOk(FrameStep.Watcher); } catch (Exception e) { StepFailed(FrameStep.Watcher, e); }
             if (_storageFault) { UpdateHud(); return; }
-            if (PollResourceLand()) return;
+            // The Wildwood runs its whole frame here; a failing or resting Wildwood holds still instead of throwing each frame,
+            // and the arena path never runs in its place (review of #432).
+            if (StepClosed(FrameStep.ResourceLand))
+            {
+                try { bool handled = PollResourceLand(); StepOk(FrameStep.ResourceLand); if (handled) return; }
+                catch (Exception e) { StepFailed(FrameStep.ResourceLand, e); return; }
+            }
+            else if (_resourceLand != null || _resourceBusy) return;
             _regionFade = Mathf.Max(0f, _regionFade - Time.deltaTime / 0.75f);
-            if (StepClosed(FrameStep.Input)) try { PollInputs(); StepOk(FrameStep.Input); } catch (Exception e) { StepFailed(FrameStep.Input, e); }
+            if (StepClosed(FrameStep.Input)) try { PollInputs(); StepOk(FrameStep.Input); } catch (Exception e) { StepFailed(FrameStep.Input, e); HaltMoveInput(); }
+            else HaltMoveInput();
             // The modal menu pauses the deterministic simulation; no ticks accumulate while it is open.
             if (SimulationPaused) _meleeChain.Clear();
             if (!SimulationPaused) _accumulator += Mathf.Min(Time.deltaTime, 0.25f);
