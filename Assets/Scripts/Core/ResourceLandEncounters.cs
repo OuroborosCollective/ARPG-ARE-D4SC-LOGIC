@@ -126,11 +126,17 @@ namespace AreArpg.Core
             s.RollX = (int)(x * 10000 / length); s.RollZ = (int)(z * 10000 / length);
         }
 
+        /// <summary>
+        /// The Wildwood roll moves only in its three evasive ticks, 1.05 m in all. Revision 8 slowed the village dodge
+        /// (260 mm a tick over nine ticks) but was not meant to shorten this one, so it keeps its own speed (review of #433).
+        /// </summary>
+        internal const long WildwoodRollSpeedMmPerTick = 350;
+
         private void MoveRoll(WildwoodFightState s)
         {
             if (s.RollX == 0 && s.RollZ == 0) AimRoll(s, 0, 0); // a checkpoint written by the earlier stationary-roll revision
-            long dx = s.RollX * CombatV2Rules.DodgeSpeedMmPerTick / 10000L;
-            long dz = s.RollZ * CombatV2Rules.DodgeSpeedMmPerTick / 10000L;
+            long dx = s.RollX * WildwoodRollSpeedMmPerTick / 10000L;
+            long dz = s.RollZ * WildwoodRollSpeedMmPerTick / 10000L;
             if (!TryStep(dx, dz) && dz != 0 && !TryStep(dx, 0) && dx != 0) TryStep(0, dz);
         }
 
@@ -173,8 +179,10 @@ namespace AreArpg.Core
                 }
                 else if (strike && s.Stamina >= timing.Stamina) { s.Begin(1, timing.Stamina); events |= WildwoodCombatEvent.Swing; }
             }
+            // Revision 8, as in the village: the delay counts from the spend, but no stamina comes back on a tick on which a
+            // strike runs (its last tick included), so a slow strike does not pay for itself (review of #433).
             if (s.RegenDelay > 0) s.RegenDelay--;
-            else s.Stamina = Math.Min(CombatV2Rules.StaminaMax, s.Stamina + CombatV2Rules.StaminaRegenPerTick);
+            else if (s.Action != 1) s.Stamina = Math.Min(CombatV2Rules.StaminaMax, s.Stamina + CombatV2Rules.StaminaRegenPerTick);
             bool evading = false;
             if (s.Action != 0)
             {
