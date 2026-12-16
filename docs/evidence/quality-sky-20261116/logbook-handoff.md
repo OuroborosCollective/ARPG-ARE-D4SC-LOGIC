@@ -128,7 +128,19 @@
 
 # Ashen Crypt evidence logbook handoff
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:afe88d69f74304becc7b4a20e2c969b3a3fbdc8957cb5260f694ff188dfcc798 -->
+
+### 2026-12-16 – Leerraum im NUnit-Fixture-Typ (#312)
+
+- Basis `1a60648f97c822c6a3385e2def8374fdaa505eb8`; Git-Blobs: `637ca39994627c6c769f77bc738ef6b95bd86f71` (Szenenbericht), `882d4e1b935bd6f6de692674d06c1b43fb61c630` (Regression). Ein Test mit richtiger Fallidentität, aber widersprüchlicher umschließender Fixture wurde bei Leerraum im Typ zuvor als bestanden gewertet. Der Bericht meldet nun den Identitätskonflikt. Eine passende Fixture bleibt gültig.
+- Der [lizenzierte Referenzlauf 49743849445](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49743849445), Berichtsquelle `843c6ecbf2454498fa09daaca6a51bfe380ce436`, XML-SHA-256 `2eae5c52d0dca0712884740c3c7b4e250ba4285fbb1c4247a269e3f38cc76c6c`, ergab beim Replay einen bytegleichen Bericht (zwei bestanden, acht ungeprüft). Der statische Unity-/Android-Konfigurationsvertrag bestand.
+- Das lokale Director-Routing empfahl Fehlerdiagnose, Regressionstest und Nachweisprüfung. Externe Beratung ist nicht verifiziert. Das private Logbuch meldete beim Zugriff HTTP 403; der Nachtrag im Original-DOCX bleibt offen. Kandidaten-CI, private Szenen und Gerät sind separate Nachweise.
+
 ### 2026-12-16 – NUnit-Namensraumprüfung auf aktuellem main (#437, #312)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - Basis `13ed6293767380c09d675016345d9201157330eb`; vier Code- und Testdateien entsprechen #437 (`bc4f93eb5fd3329b57ae36ffef9fb2774add95c7`). Validator-Blob `8ad618fa5f3068bfcdb26ea8c8f1feb39d73fc0e`, Szenenbericht-Blob `915b7f04d2f40576dba5d4eb72f33855ab09c9c3`. Zwölf Gegenproben rot → grün. 179 Python-Preflights bestanden, ein bestehender Skip; der statische Unity-/Android-Vertrag bestand.
 - Der [lizenzierte PlayMode-Lauf von #437](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49793532373) war grün. Die GitHub-Checks des Integrations-PRs prüfen den neuen Stand separat.

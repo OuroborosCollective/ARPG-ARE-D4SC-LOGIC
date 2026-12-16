@@ -660,18 +660,21 @@ class SceneReadbackTests(unittest.TestCase):
     def test_scene_case_must_agree_with_its_enclosing_fixture(self):
         fixture = "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests"
         method = CASES[-1]
-        for attributes, conflict in (
-            (f'classname="{fixture}" fullname="{fixture}"', False),
-            ('name="EntryJourneyRuntimeTests"', False),
-            ('name=" OtherFixture "', True),
-            ('name="OtherFixture" classname=" " fullname=" "', True),
-            (f'name="Display alias" fullname="{fixture}"', False),
-            ('classname="Other.Fixture"', True),
-            ('fullname="Other.Fixture"', True),
-            (f'classname="{fixture}" fullname="Other.Fixture"', True),
+        for suite_type, attributes, conflict in (
+            ("TestFixture", f'classname="{fixture}" fullname="{fixture}"', False),
+            ("TestFixture", 'name="EntryJourneyRuntimeTests"', False),
+            ("TestFixture", 'name=" OtherFixture "', True),
+            ("TestFixture", 'name="OtherFixture" classname=" " fullname=" "', True),
+            ("TestFixture", f'name="Display alias" fullname="{fixture}"', False),
+            ("TestFixture", 'classname="Other.Fixture"', True),
+            ("TestFixture", 'fullname="Other.Fixture"', True),
+            ("TestFixture", f'classname="{fixture}" fullname="Other.Fixture"', True),
+            (" &#x9;TestFixture ", 'fullname="Other.Fixture"', True),
+            (" &#x9;TestFixture ", f'fullname="{fixture}"', False),
+            ("ParameterizedFixture", 'fullname="Other.Fixture"', False),
         ):
-            with self.subTest(attributes=attributes):
-                contents = (f'<test-suite type="TestFixture" {attributes}>'
+            with self.subTest(suite_type=suite_type, attributes=attributes):
+                contents = (f'<test-suite type="{suite_type}" {attributes}>'
                             '<test-suite type="ParameterizedMethod" fullname="Wrapper">'
                             f'<test-case methodname="{method}" classname="{fixture}" result="Passed"/>'
                             '</test-suite></test-suite>')
