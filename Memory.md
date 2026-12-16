@@ -1055,4 +1055,10 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 
 <!-- coderabbit-ai-generated:v1 -->
 
-- 2026-12-16 [Release-Übergabe · #450] Den Logbuchnachtrag konfliktfrei auf main übernommen. Git-Historie, Rendercode und Testprotokoll #430 bestätigen die Korrekturen zu Merge, Pixelbudget und 639 Mutationen; die Rückschreibung ins Original-DOCX bleibt offen.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1da4cd6b899b1078a0f391be8f565f15d0ae89c058a665a21470a74367b46311 -->
+
+- 2026-12-16 [Release-Übergabe · #450] Den Logbuchnachtrag konfliktfrei auf main übernommen. Git-Historie, Rendercode und Testprotokoll #430 bestätigen die Korrekturen zu Merge, Pixelbudget und 639 Mutationen; die Rückschreibung ins Original-DOCX bleibt offen. Den im CI-Audit reproduzierten Vite-Befund behebt der Pin auf 8.1.7; der erneute Audit meldet null Funde.
+
+<!-- /coderabbit-ai-generated:v1 -->

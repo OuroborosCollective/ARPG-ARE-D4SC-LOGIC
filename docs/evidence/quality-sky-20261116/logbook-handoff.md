@@ -2071,4 +2071,10 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 - Play (laut Übergabe in #450): 1.0.10 = `1a60648f`, versionCode 30209497, AAB-SHA-256 `f7902c10477cf194b8ee4fa76d12db709e822ffe5cd91cfe054004f6bab5a990`. 1.0.11 = `cfd9a7ce`, versionCode 30218109, AAB-SHA-256 `133c5d506417913aa288c035ce23096946b92e63906bc14af7121b63a6fee932`. Beide liefen über internal und alpha, das Rücklesen bestätigte das. Production ist unberührt. Der Open-Testing-Track `beta` lehnte 1.0.10 ab (FAILED_PRECONDITION), weil er die Länder von Production übernimmt und Production noch nicht freigegeben ist. Das braucht Googles Freigabe oder eine Länderwahl in der Console.
 - Grenzen: Ein Geräte-Rundgang und ein kompletter nativer Lauf auf `cfd9a7ce` stehen aus. Das Original `Ashen_Crypt_Evidenz_Logbuch.docx` war hier nicht zugänglich. Die ursprüngliche Übergabe nennt den privaten Evidenzeintrag `20261216T0800Z-kamera-309-pakete-kampf-a-tempo`; der Eintrag und die Rückschreibung ins Original-DOCX sind hier nicht verifiziert.
 
-- Integration von #450: Git-Historie und PR-Daten bestätigen den Merge über #447; Renderbudget und Mindestfaktor wurden gegen `WorldRenderScaleFor` und die zugehörigen Tests abgeglichen. Das lokale Director-Routing empfahl Review und unabhängige Nachweisprüfung. Externe Beratung und Zugriff auf das Original-DOCX stehen aus.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:33666cfe8ed8b59c43ea93370449fd672b3b3e8cf8e9f18a1efdd9b1bb6aa954 -->
+
+- Integration von #450: Git-Historie und PR-Daten bestätigen den Merge über #447; Renderbudget und Mindestfaktor wurden gegen `WorldRenderScaleFor` und die zugehörigen Tests abgeglichen. Das lokale Director-Routing empfahl Review und unabhängige Nachweisprüfung. Externe Beratung und Zugriff auf das Original-DOCX stehen aus. Der Neural-Hub-Audit meldete auf `520968842fa58f935ac845f2a96ca2ef9ea47366` [GHSA-p4f5-76q4-ffq7](https://github.com/advisories/GHSA-p4f5-76q4-ffq7) für die aus main übernommene Vite-Version 8.1.6. Der Patch-Pin 8.1.7 ergibt im gleichen Audit 0 Funde; mcp-use und Zod bleiben auf ihren bisherigen Versionen. Protokoll- und Image-Nachweise laufen erneut in der PR-CI.
+
+<!-- /coderabbit-ai-generated:v1 -->
