@@ -273,10 +273,22 @@ internal static class WildwoodFightTests
         }
         long rolledX = land.Xmm - rollStartX, rolledZ = land.Zmm - rollStartZ;
         require(rolledX * rolledX + rolledZ * rolledZ >= 700L * 700, "wildwood-night-roll-traverses-authored-ground");
+        // Review of #433 (Codex): the Wildwood roll moves only in its three evasive ticks; revision 8 slowed the village
+        // dodge but was not meant to shorten this one below its 1.05 m.
+        require(rolledX * rolledX + rolledZ * rolledZ >= 1000L * 1000, "wildwood-night-roll-keeps-its-length-of-1-05-m");
         require(land.ExpeditionHealth == healthy, "wildwood-night-real-dodge-evades-windup");
         for (int i = 0; i < 40 && land.ExpeditionHealth == healthy; i++) land.StepEncounters(false, false);
         require(land.ExpeditionHealth < healthy && village.PlayerHealth == village.MaxPlayerHealth && village.CurrentTick == tick,
             "wildwood-night-actual-counterattack-village-parked");
+        // Review of #433 (Codex): no stamina comes back while a strike runs (revision 8, as in the village).
+        var state = progress.WildwoodFight;
+        for (int i = 0; i < 20 && state.Action != 0; i++) land.StepEncounters(false, false);
+        require(state.Action == 0 && land.ActiveEncounterIndex == 0, "wildwood-night-idle-before-the-stamina-check");
+        land.StepEncounters(true, false);
+        int paid = state.Stamina, strikeTicks = 1;
+        require(state.Action == 1, "wildwood-night-the-stamina-check-strike-starts");
+        while (state.Action == 1 && strikeTicks < 40) { land.StepEncounters(false, false); strikeTicks++; }
+        require(state.Action == 0 && state.Stamina == paid, "wildwood-night-no-stamina-comes-back-while-a-strike-runs");
         var startXP = progress.TotalExperience; var coins = progress.Social.Coins; var food = progress.Social.Provisions;
         var kills = progress.LifetimeKills;
         int hp = land.EncounterHealth(0);
