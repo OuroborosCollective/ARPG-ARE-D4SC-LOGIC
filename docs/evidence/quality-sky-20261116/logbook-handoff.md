@@ -98,7 +98,19 @@
 
 <!-- coderabbit-ai-generated-section:v1:57ade994f8b18fb0d061b70146e5223d1b8bc7d3d86d6820c9e9c3a2ba405001 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e70c835f539e478863167dfb81f6e261dc20e6d41903cace7d83d6beeff6bd01 -->
+
 # Ashen Crypt evidence logbook handoff
+
+### 2026-12-16 – Widersprüchliche Metadaten außerhalb der Szenenauswahl
+
+- Basis `1832b55a4dd0b24a9e3631357ea5acc398ed3678`; Skript-Blob `07cb3eb924748fb3f7c885d8f3dfc9a3988d95fb`, Test-Blob `3d2e0ec80c123b6a634437d6205bcd355ff9122a`. Fünf falsch grüne Gegenproben werden abgelehnt; fünf regulär übersprungene fremde Fälle bleiben zulässig. Die ausgewählten Szenenbefunde und der XML-Hash bleiben im Fehlerbericht erhalten.
+- 161 Python-Preflights bestanden, ein bestehender Skip; statischer Unity-/Android-Vertrag bestanden. [Lizenzierter Referenzlauf 49694341176](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49694341176), Bericht-Quelle `3c86ba439a75a5eb66959dbea83bcf0604b11c04`, XML-SHA-256 `96654d63acc499d25fef30f02084567f6041d8bbe77d15a48c3f3a2b2150bb81`: bytegleicher Bericht mit zwei bestandenen und acht ungeprüften Szenen.
+- Der lokale Director verwies auf Tests & Debugging sowie Tools & MCP. Externe Beratung wurde nicht verifiziert. Der Kandidatenlauf ist separat in der PR-CI sichtbar; eine Geräteprüfung fand nicht statt. Das Original-DOCX war nicht verfügbar, die Rückschreibung bleibt offen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-16 – Ungültige NUnit-Einzelresultate außerhalb der Szenenauswahl
 

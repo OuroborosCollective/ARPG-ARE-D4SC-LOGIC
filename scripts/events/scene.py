@@ -38,6 +38,17 @@ def reject(problems):
                      "). Inspect scene-readback.json")
 
 
+def check_passing_case(test, name):
+    if test.get("result") != "Passed":
+        return
+    runstate = test.get("runstate")
+    if runstate in NON_EXECUTABLE_RUNSTATES:
+        reject([f"NUnit test-case {name!r} reported Passed with runstate {runstate!r}"])
+    label = test.get("label")
+    if label in NUNIT_SKIP_LABELS:
+        reject([f"NUnit test-case {name!r} reported Passed with skip label {label!r}"])
+
+
 # Match the result file selected by the PlayMode validator for this attempt.
 paths = sorted(args.artifact_dir.rglob("playmode-results.xml"))
 if len(paths) != 1:
@@ -137,6 +148,7 @@ for aggregate in aggregates:
 
 
 conflicting = set()
+unselected = []
 for test in root.iter("test-case"):
     method = test.get("methodname")
     fullname = test.get("fullname")
@@ -144,6 +156,7 @@ for test in root.iter("test-case"):
     if method not in areas or test.get("classname") != fixture:
         if fullname_method is not None:
             conflicting.add(fullname_method)
+        unselected.append(test)
         continue
     if fullname is not None and fullname_method != method:
         conflicting.add(method)
@@ -151,13 +164,7 @@ for test in root.iter("test-case"):
             conflicting.add(fullname_method)
         continue
     result = test.get("result")
-    if result == "Passed":
-        runstate = test.get("runstate")
-        if runstate in NON_EXECUTABLE_RUNSTATES:
-            reject([f"NUnit test-case {method!r} reported Passed with runstate {runstate!r}"])
-        label = test.get("label")
-        if label in NUNIT_SKIP_LABELS:
-            reject([f"NUnit test-case {method!r} reported Passed with skip label {label!r}"])
+    check_passing_case(test, method)
     message_path = "reason/message" if result == "Skipped" else "failure/message"
     cases.append(dict(scene=areas[method], test=method, result=result,
                       message=test.findtext(message_path), **source))
@@ -175,11 +182,12 @@ if problems:
 if next(root.iter("failure"), None) is not None:
     reject(["NUnit result contains an explicit failure record"])
 # The artifact must also be sound outside the cases selected for the report.
-for test in root.iter("test-case"):
+for test in unselected:
     result = test.get("result")
+    name = test.get("fullname") or test.get("name") or test.get("id") or ""
     if result not in {"Passed", "Skipped"}:
-        name = test.get("fullname") or test.get("name") or test.get("id") or ""
         reject([f"NUnit test-case {name!r} reported invalid result {result!r}"])
+    check_passing_case(test, name)
 report["status"] = "unverified" if skipped else "verified"
 report_path.write_text(json.dumps(report, indent=2))
 if skipped:
