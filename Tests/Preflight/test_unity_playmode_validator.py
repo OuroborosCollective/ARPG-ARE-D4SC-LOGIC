@@ -502,6 +502,16 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
                         with self.assertRaisesRegex(ValueError, "Unity reported a nonzero test-run exit"):
                             validate(root, outcome)
 
+    def test_rejects_nonzero_unity_exit_with_horizontal_spacing_before_code(self):
+        for separator, code in (("  ", "2"), ("\t", "-2")):
+            log = GREEN_LOG + f"Test run completed. Exiting with code{separator}{code} (Failed).\n"
+            folder, root = self._fixture(GREEN_XML, log)
+            with folder:
+                for outcome in ("success", "failure"):
+                    with self.subTest(separator=separator, code=code, outcome=outcome):
+                        with self.assertRaisesRegex(ValueError, f"Unity reported a nonzero test-run exit: {code}"):
+                            validate(root, outcome)
+
     def test_accepts_completion_marker_emitted_by_gameci(self):
         for prefix in ("", "\ufeff"):
             log = prefix + "Test run completed. Exiting with code 0 (Ok). Run completed.\n"
