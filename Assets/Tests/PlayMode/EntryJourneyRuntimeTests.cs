@@ -914,6 +914,14 @@ namespace AreArpg.PlayMode.Tests
             Assert.Less(Game.Progression.Crafting.PotionCount(PotionType.Heal), healChargesBefore,
                 "The flask's five-tick windup must reach its effect tick before the rescue is accepted.");
             Assert.IsFalse(Game.GameOver, fight); Assert.IsTrue(road.Rescued, fight); Assert.IsTrue(arrow && warning, fight);
+            // The slower revision-8 fight (#433) ends on other ticks and can leave a supply on the road; the passage refuses
+            // travel while anything lies on the ground ("Deine Beute liegt noch hier"), so take it as a player would.
+            foreach (var drop in Game.GroundSupplies.ToList())
+            {
+                MoveStory(drop.Xmm, drop.Zmm);
+                Assert.IsTrue(Game.TryCollectLoot(), "The supply left on the road is within reach. " + fight);
+            }
+            Assert.IsFalse(Game.LootOnGround, "Nothing stays on the road after the rescue. " + fight);
             typeof(ArenaRuntime).GetMethod("UpdateRoadPresentation", Flags).Invoke(_runtime, null);
             var purse = Find("ARE_HunterPurse");
             Assert.IsNotNull(purse);
@@ -971,7 +979,10 @@ namespace AreArpg.PlayMode.Tests
 
             MoveStory(0, ArenaSimulation.PassageZmm);
             TickOnce();
-            Assert.AreEqual(4, Game.Progression.EntryAct);
+            Assert.AreEqual(4, Game.Progression.EntryAct, "The mill passage commits with the following hunter: at passage " + Game.AtWorldPassage +
+                ", forward open " + Game.HungerForwardOpen + ", ground loot " + Game.GroundLoot.Count + ", ground supplies " + Game.Progression.Supplies.Ground.Count +
+                ", game over " + Game.GameOver + ", save reads back " + CharacterProgression.TryLoad(Game.Progression.SaveString(), NativeJourneyMaps, out _) +
+                ", message '" + typeof(ArenaRuntime).GetField("_message", Flags).GetValue(_runtime) + "'");
             Assert.IsTrue(Game.CompanionPresent);
             Assert.AreEqual(CompanionStatus.Following, Game.Progression.Companion.Status);
             Assert.AreEqual(experience, Game.Progression.Companion.TotalExperience, "Travel cannot award companion experience");
