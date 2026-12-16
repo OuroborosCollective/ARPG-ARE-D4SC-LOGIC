@@ -1913,3 +1913,11 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 - Der lokale Director ordnete die Aufgabe Tests & Debugging zu. Externe Beratung und das Original-DOCX waren nicht zugänglich; Nachtrag in dieselbe Datei bei erneutem Zugriff. Kandidaten-CI und Abnahme mit privaten Assets separat nachweisen.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-16 – Leerraum in NUnit-Klasse oder Methode
+
+- Basis `06ae0b5a9d8f3b2dfaec98f3e3786be6cf5655f8`; geprüfte Git-Blobs `a9dfde3394d7748d0c467fa527a96a4cac1c731b` (Szenenbericht) und `48a71af5857a788bf0266e3c0ea555426a7fc9ff` (Regression). Drei zuvor falsch grüne Gegenproben werden jetzt abgelehnt; ein Fremdklassentest bleibt zulässig. 175 Preflight-Tests bestanden, ein bestehender Skip; statischer Unity-/Android-Vertrag bestanden.
+- Lizenzierter [Referenzlauf 49743849445](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49743849445), Quellrevision im Bericht `843c6ecbf2454498fa09daaca6a51bfe380ce436`, XML-SHA-256 `2eae5c52d0dca0712884740c3c7b4e250ba4285fbb1c4247a269e3f38cc76c6c`: beide GameCI-Ausgänge akzeptierten 287 bestandene und 127 übersprungene Tests. Der Szenenbericht blieb bytegleich (zwei bestanden, acht ungeprüft).
+- Der lokale Director wählte Tests & Debugging. Die externe Beratung und das Original-DOCX waren nicht zugänglich. Rückschreibung ins Original bleibt offen. Die CI des Kandidaten und ein Lauf mit privaten Assets bleiben separate Nachweise.
