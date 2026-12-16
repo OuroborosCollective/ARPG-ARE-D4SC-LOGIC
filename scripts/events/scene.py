@@ -71,8 +71,14 @@ for aggregate in (root, *root.iter("test-suite")):
 
     # A suite can fail during teardown after all of its individual cases pass.
     result = aggregate.get("result")
-    if result is not None and result.partition(":")[0] not in {"Passed", "Skipped"}:
-        reject([f"NUnit {aggregate.tag} {name!r} reported invalid result {result!r}"])
+    if result is not None:
+        status, _, result_label = result.partition(":")
+        if status not in {"Passed", "Skipped"}:
+            reject([f"NUnit {aggregate.tag} {name!r} reported invalid result {result!r}"])
+        if status == "Passed":
+            for label in (result_label, aggregate.get("label")):
+                if label in NUNIT_SKIP_LABELS:
+                    reject([f"NUnit {aggregate.tag} {name!r} reported Passed with skip label {label!r}"])
 
 
 conflicting = set()

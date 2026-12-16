@@ -805,3 +805,7 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 - 2026-12-15 [Unity-CI] Integriert #387: NUnit-Läufe mit bestandenen Tests und explizit nicht ausführbarem Status werden abgewiesen. Sechs Gegenproben rot → grün, 140 Preflights bestanden, ein bestehender Skip; lizenzierter Artefakt-Replay 49604530850 auf beiden GameCI-Pfaden gültig.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+- 2026-12-15 [Unity-CI · #312] Der Szenenbericht weist bestandene NUnit-Läufe und Suites mit Skip-Labels ab. Acht Gegenproben rot → grün, 155 Preflights bestanden, ein bestehender Skip; Referenzbericht bytegleich.
