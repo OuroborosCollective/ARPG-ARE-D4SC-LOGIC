@@ -115,7 +115,7 @@ internal static class ChapterSweepTests
             var first = Open(save, Seeds[0], maps);
             check(first != null, "sweep-" + start.Name + "-start-opens-with-the-game-maps");
             if (first == null) continue;
-            foreach (ulong seed in Seeds)
+            foreach (ulong seed in Seeds.Concat(SoakSeeds()))
             {
                 ulong end = Sweep(start.Name, save, seed, maps, report);
                 // The first seed is played twice: the same commands must lead to the same world.
@@ -136,6 +136,15 @@ internal static class ChapterSweepTests
         check(report.Did.ContainsKey("lantern-light") && report.Did.ContainsKey("lantern-rest") && report.Did.ContainsKey("flask") &&
               report.Did.Keys.Any(k => k.StartsWith("npc-", StringComparison.Ordinal)) && report.Did.Keys.Any(k => k.StartsWith("story-", StringComparison.Ordinal)),
             "sweep-really-rested-drank-met-people-and-followed-the-story");
+        // Open beta 2026-12-16: the checkpoints the sweep reaches, damaged on purpose (chaos engineering for saves).
+        SaveChaosTests.Run(check, maps);
+    }
+
+    /// <summary>A long soak before a release: ASHEN_SWEEP_SOAK=n plays n more seeds (default none, so CI stays quick).</summary>
+    private static IEnumerable<ulong> SoakSeeds()
+    {
+        int n = int.TryParse(Environment.GetEnvironmentVariable("ASHEN_SWEEP_SOAK"), out int v) && v > 0 ? Math.Min(v, 500) : 0;
+        for (int i = 0; i < n; i++) yield return 1000UL + (ulong)i * 7919UL;
     }
 
     private static long Dist(long dx, long dz) => Math.Abs(dx) + Math.Abs(dz);
@@ -253,7 +262,8 @@ internal static class ChapterSweepTests
     }
 
     /// <summary>Plays one start with one seed; returns the hash of the world it ended in.</summary>
-    internal static ulong Sweep(string start, string save, ulong seed, JourneyMapCatalog maps, Report report, int ticks = TicksPerRun)
+    internal static ulong Sweep(string start, string save, ulong seed, JourneyMapCatalog maps, Report report, int ticks = TicksPerRun,
+        Action<int, ArenaSimulation> visit = null)
     {
         var rng = new Rng(seed * 1000003UL + (ulong)start.Length * 97UL + (ulong)start[0]);
         var w = Open(save, seed, maps);
@@ -347,6 +357,8 @@ internal static class ChapterSweepTests
                 continue;
             }
             report.AreaTicks[w.ChapterName] = (report.AreaTicks.TryGetValue(w.ChapterName, out int t) ? t : 0) + 1;
+            // Other tests may take the world the sweep reached (e.g. its checkpoints for the save chaos test).
+            visit?.Invoke(tick, w);
             if (tick % CheckEvery == 0)
             {
                 var reloaded = Verify(start, seed, tick, w, maps, report);
