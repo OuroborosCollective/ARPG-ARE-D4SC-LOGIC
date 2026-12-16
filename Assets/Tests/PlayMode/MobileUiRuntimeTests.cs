@@ -14,9 +14,11 @@ namespace AreArpg.PlayMode.Tests
     [Category("Presentation")]
     public sealed class MobileUiRuntimeTests
     {
-        private readonly string[] _keys = { "ARE_ARPG_entry_v1", "ARE_ARPG_entry_v1_backup" };
-        private readonly string[] _saved = new string[2];
-        private readonly bool[] _had = new bool[2];
+        // The regional slot too: when a regional save exists, ArenaRuntime boots from it instead of the entry slot, and the
+        // fixture would start from someone else's progress (2026-12-16: a kept regional save broke the inventory test).
+        private readonly string[] _keys = { "ARE_ARPG_entry_v1", "ARE_ARPG_entry_v1_backup", "ARE_ARPG_entry_v1_regional_v1", "ARE_ARPG_entry_v1_regional_v1_backup" };
+        private readonly string[] _saved = new string[4];
+        private readonly bool[] _had = new bool[4];
         private Scene _previous, _scene;
         private GameObject[] _previousRoots;
         private bool[] _previousActive;

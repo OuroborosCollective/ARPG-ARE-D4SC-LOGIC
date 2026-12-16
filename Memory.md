@@ -1065,4 +1065,13 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:927a861ad4b30ed2b17777adf05bc0fa8f6e49170122cc0dd9907fa83fa00031 -->
+
 - 2026-12-16 [Unity-CI · #312] Der PlayMode-Validator erkennt Unity-Exitcodes mit Pluszeichen auch neben einer Erfolgsmeldung. Vier Gegenproben rot → grün; der lizenzierte Referenzlauf 49818374474 bleibt mit 294 bestandenen und 128 übersprungenen Tests unverändert.
+
+- 2026-12-16 [MobileUi-Testisolation · #454] Ein vorhandener Regional-Spielstand beeinflusste den Inventartest. Die Fixture sichert, leert und restauriert jetzt Entry- und Regional-Slots samt Backups. Der übernommene Testcode ist bytegleich mit #454; der lizenzierte Referenzlauf 49902496037 meldete 294 bestanden, 128 übersprungen und 0 Fehler.
+
+
+<!-- /coderabbit-ai-generated:v1 -->

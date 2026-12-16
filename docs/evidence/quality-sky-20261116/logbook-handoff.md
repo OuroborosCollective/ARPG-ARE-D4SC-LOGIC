@@ -2098,4 +2098,17 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 - Belege: 1008 absichtlich beschädigte Spielstände aller 12 Kapitel ohne Absturz; ChapterSweep-Soak mit 63 Seeds (191 739 Prüfungen) und 43 Seeds mit Tempo (130 798), jeweils 0 Funde. Nativer Volllauf auf `b946f9c0`: 395 Tests, 381 bestanden; Kandidatenlauf mit Tempo: 400 Tests, 379 bestanden. Danach wurden alle Tempo-Fehler einzeln nativ grün geprüft: Hcap 8/8, Kampf 13/13, Rattler 4/4, Tiefscharrer, Bärenrettung, HeroBreathes, Wildwood-Nachtfarm, Waffenprofil. Offen bleiben #345 (alte Krypta) und #331 (Pflaster).
 - Tempo: Zweihandschläge kosten 24 Ausdauer (Option A, mit Wolfram nachgerechnet: 4 × 24 = 96 von 100). Die nativen Fehler lagen an Testbots, die beim ersten Warn-Tick rollten. Die Rolle (2,34 m in 9 Ticks) ist kürzer als die Hiebe von Tiefscharrer (2,6 m) und Bär (2,4 m). Core-Nachweis `RattlerTempoTests`. Wildwood-Kämpfe speichert Revision 8 als `wildwood-watch.v2`. Core ALL PASS 33823.
 - Play: 1.0.10 = `1a60648f`, versionCode 30209497, AAB-SHA-256 `f7902c10477cf194b8ee4fa76d12db709e822ffe5cd91cfe054004f6bab5a990`. 1.0.11 = `cfd9a7ce`, versionCode 30218109, AAB-SHA-256 `133c5d506417913aa288c035ce23096946b92e63906bc14af7121b63a6fee932`. Beide liefen über internal und alpha, das Rücklesen bestätigte das. Production ist unberührt. Der Open-Testing-Track `beta` lehnte 1.0.10 ab (FAILED_PRECONDITION), weil er die Länder von Production übernimmt und Production noch nicht freigegeben ist. Das braucht Googles Freigabe oder eine Länderwahl in der Console.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:65b6c7a08e682967897b2ca010ac123d7f1a108ce2d0f29ce11f47929231f62f -->
+
 - Grenzen: Ein Geräte-Rundgang und ein kompletter nativer Lauf auf `cfd9a7ce` stehen aus. Das Original `Ashen_Crypt_Evidenz_Logbuch.docx` war hier nicht zugänglich. Die Runde steht im privaten Evidenz-Logbuch (Eintrag `20261216T0800Z-kamera-309-pakete-kampf-a-tempo`).
+
+### 2026-12-16 – Integration der MobileUi-Testisolation (#454)
+
+- Basis `dd6dcaa70184ec5d29573c2aa42a782ec1dc490c`; Test-Blob `f0d2728fd78bdfc4d9192778754ee2a2e9ae06e9` aus `2f0efab7613e3502e3985cb659edaa6d64bef341`. Die Fixture behandelt alle vier PlayerPrefs-Schlüssel. Der Startpfad von ArenaRuntime nutzt bei einem vorhandenen regionalen Haupt- oder Backup-Slot den regionalen Spielstand. Laufzeitcode und Spielstandformat bleiben unverändert.
+- [PR #454](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/pull/454) berichtet den roten nativen Inventartest mit vorhandenem Regional-Spielstand, danach 1/1 für den Inventartest und 10/10 für die Fixture bei unveränderten vorhandenen Spielständen. Unabhängig zurückgelesen: [lizenzierter GitHub-Lauf](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49902496037) mit 294 bestandenen, 128 übersprungenen und 0 fehlgeschlagenen Tests. Der Integrationsstand unterscheidet sich vom Referenzstand nur in Memory und Übergabe.
+- Die lokale Director-Route nannte Tests & Debugging sowie Save & Persistence; Auswahl und Wiederherstellung wurden am Code abgeglichen. Externe Fachberatung, private Kunst und Geräteprüfung sind nicht verifiziert. #345 und #331 bleiben offen. Das Original `Ashen_Crypt_Evidenz_Logbuch.docx` ist nicht zugänglich; die Rückschreibung in dieselbe Datei bleibt offen.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
