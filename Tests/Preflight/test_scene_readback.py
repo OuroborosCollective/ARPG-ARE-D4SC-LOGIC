@@ -620,6 +620,28 @@ class SceneReadbackTests(unittest.TestCase):
         self.assertNotEqual(0, result.returncode)
         self.assertNotIn(CASES[-1], {case["test"] for case in report["cases"]})
 
+    def test_scene_case_must_agree_with_its_enclosing_fixture(self):
+        fixture = "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests"
+        method = CASES[-1]
+        for attributes, conflict in (
+            (f'classname="{fixture}" fullname="{fixture}"', False),
+            ('name="EntryJourneyRuntimeTests"', False),
+            ('classname="Other.Fixture"', True),
+            ('fullname="Other.Fixture"', True),
+            (f'classname="{fixture}" fullname="Other.Fixture"', True),
+        ):
+            with self.subTest(attributes=attributes):
+                contents = (f'<test-suite type="TestFixture" {attributes}>'
+                            '<test-suite type="ParameterizedMethod" fullname="Wrapper">'
+                            f'<test-case methodname="{method}" classname="{fixture}" result="Passed"/>'
+                            '</test-suite></test-suite>')
+                result, report = self.run_readback(dict.fromkeys(CASES[:-1], "Passed"), additional_xml=contents)
+                self.assertEqual(int(conflict), result.returncode)
+                self.assertEqual("failed" if conflict else "verified", report["status"])
+                self.assertEqual(not conflict, method in {case["test"] for case in report["cases"]})
+                if conflict:
+                    self.assertIn(f"conflicting identity: {method}", report["problems"])
+
     def test_rejects_multiple_verdicts_for_the_same_scene_check(self):
         result, report = self.run_readback(
             {name: "Passed" for name in CASES},

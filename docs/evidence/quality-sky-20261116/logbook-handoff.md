@@ -1920,4 +1920,16 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 
 - Basis `06ae0b5a9d8f3b2dfaec98f3e3786be6cf5655f8`; geprüfte Git-Blobs `a9dfde3394d7748d0c467fa527a96a4cac1c731b` (Szenenbericht) und `48a71af5857a788bf0266e3c0ea555426a7fc9ff` (Regression). Drei zuvor falsch grüne Gegenproben werden jetzt abgelehnt; ein Fremdklassentest bleibt zulässig. 175 Preflight-Tests bestanden, ein bestehender Skip; statischer Unity-/Android-Vertrag bestanden.
 - Lizenzierter [Referenzlauf 49743849445](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49743849445), Quellrevision im Bericht `843c6ecbf2454498fa09daaca6a51bfe380ce436`, XML-SHA-256 `2eae5c52d0dca0712884740c3c7b4e250ba4285fbb1c4247a269e3f38cc76c6c`: beide GameCI-Ausgänge akzeptierten 287 bestandene und 127 übersprungene Tests. Der Szenenbericht blieb bytegleich (zwei bestanden, acht ungeprüft).
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:997ac5c344f71628c526d57c1f6694f2a695759bc4ad73e8f01f98d0f4ede0b9 -->
+
 - Der lokale Director wählte Tests & Debugging. Die externe Beratung und das Original-DOCX waren nicht zugänglich. Rückschreibung ins Original bleibt offen. Die CI des Kandidaten und ein Lauf mit privaten Assets bleiben separate Nachweise.
+
+### 2026-12-16 – Szenennachweis und umschließende NUnit-TestFixture
+
+- Basis `c6324079a7943dc16b216da05267667161252438`; Git-Blobs `099662c1ad82884e5e260aabfe68828b297210ea` (Bericht) und `1fbb6c336693435641704d1623e9b05c616b8ab0` (Regression). Drei Fälle mit widersprüchlicher Klasse oder widersprüchlichem Vollnamen waren vor dem Fix fälschlich grün. Übereinstimmende und ältere Berichte ohne diese Metadaten bleiben gültig.
+- Lizenzierter [Referenzlauf 49743849445](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49743849445), Quelle laut Bericht `843c6ecbf2454498fa09daaca6a51bfe380ce436`, XML-SHA-256 `2eae5c52d0dca0712884740c3c7b4e250ba4285fbb1c4247a269e3f38cc76c6c`: beide GameCI-Ausgänge akzeptieren 287 bestandene und 127 übersprungene Tests. Der Szenenbericht blieb bytegleich (zwei bestanden, acht ungeprüft).
+- Der lokale Director verwies auf Tests & Debugging. Externe Beratung und das Original-DOCX waren nicht verfügbar; der Nachtrag in dieselbe Datei steht aus. Ein nativer Lauf auf dem Kandidaten und Gerätebefunde sind vom Referenz-Replay getrennt.
+
+<!-- /coderabbit-ai-generated:v1 -->
