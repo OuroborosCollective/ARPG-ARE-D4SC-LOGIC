@@ -58,6 +58,7 @@ namespace AreArpg.PlayMode.Tests
                 Assert.Less(Mathf.Abs(hero.position.x - coreX), .6f,
                     "The hero follows the Core although the road step throws (was " + hero.position.x + ", Core " + coreX + ")");
                 Assert.Greater(camera.position.x - cameraStart.x, 1f, "The camera follows the hero although the road step throws");
+                Assert.GreaterOrEqual(logged, 1, "The first failure of a streak is logged, so it reaches the in-game error report");
                 Assert.LessOrEqual(logged, 2, "A step failing every frame is logged once per streak, not every frame (" + logged + ")");
                 var trips = typeof(ArenaRuntime).GetMethod("FrameStepTrips", Flags);
                 Assert.IsNotNull(trips, "The frame has a circuit breaker per step");
@@ -80,6 +81,39 @@ namespace AreArpg.PlayMode.Tests
         {
             var field = typeof(ArenaRuntime).GetField("StepRestSeconds", Flags | System.Reflection.BindingFlags.Static);
             return field != null ? (float)field.GetValue(null) : 2f;
+        }
+
+
+        /// <summary>
+        /// Review of #432 (Codex): a failing or resting input step must not leave the last direction steering the hero.
+        /// Here the movement-touch capture is lost, so the input step throws each frame before it can set a new direction.
+        /// </summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator ABrokenInputStepStopsTheHero()
+        {
+            UseDeviceFrameClock();
+            _runtime.enabled = true;
+            yield return null;
+            var touchField = typeof(ArenaRuntime).GetField("_movementTouch", Flags);
+            var direction = typeof(ArenaSimulation).GetField("_directionXbp", Flags);
+            object touch = touchField.GetValue(_runtime);
+            LogAssert.ignoreFailingMessages = true;
+            try
+            {
+                _runtime.ScriptMove((10000L, 0L));
+                yield return null; yield return null;
+                Assert.AreNotEqual(0L, (long)direction.GetValue(Game), "The scripted stick steers the hero east");
+                touchField.SetValue(_runtime, null);
+                for (int frame = 0; frame < 6; frame++) yield return null;
+                Assert.AreEqual(0L, (long)direction.GetValue(Game), "A failing input step leaves no direction steering the hero");
+            }
+            finally
+            {
+                touchField.SetValue(_runtime, touch);
+                _runtime.ScriptMove(null);
+            }
+            yield return null; yield return null;
+            LogAssert.ignoreFailingMessages = false;
         }
     }
 }

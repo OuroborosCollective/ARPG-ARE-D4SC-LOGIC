@@ -36,6 +36,17 @@ namespace AreArpg.PlayMode.Tests
         }
 
         [Test]
+        public void AResizedWindowGetsItsOwnScale()
+        {
+            // Review of #432: Android allows split screen (androidResizeableActivity); the scale follows the new window.
+            float full = ArenaRuntime.WorldRenderScaleFor(2944, 1840);
+            Assert.IsFalse(ArenaRuntime.WorldScaleIsStale(full, 2944, 1840), "the same window keeps its scale");
+            Assert.IsTrue(ArenaRuntime.WorldScaleIsStale(full, 1472, 1840), "half the tablet in split screen needs a new scale");
+            Assert.IsFalse(ArenaRuntime.WorldScaleIsStale(1f, 1340, 800), "the target tablet stays at full scale");
+            Assert.IsTrue(ArenaRuntime.WorldScaleIsStale(1f, 2400, 1080), "a full-scale world on a bigger window is stale");
+        }
+
+        [Test]
         public void HugeScreensKeepAFloorAndNonsenseSizesStayAtFullScale()
         {
             Assert.AreEqual(ArenaRuntime.MinimumWorldRenderScale, ArenaRuntime.WorldRenderScaleFor(7680, 4320), "an 8K screen keeps the floor");
