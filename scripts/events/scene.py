@@ -155,22 +155,25 @@ for parent in root.iter():
 # Count the complete NUnit tree once, including cases outside the scene selection.
 case_counts = {}
 for aggregate in reversed(aggregates):
-    counts = Counter()
+    total = passed = skipped = 0
     for child in aggregate:
         if child.tag == "test-case":
-            counts["total"] += 1
+            total += 1
             result = child.get("result")
-            if result in {"Passed", "Skipped"}:
-                counts[result] += 1
+            passed += result == "Passed"
+            skipped += result == "Skipped"
         elif child.tag == "test-suite":
-            counts.update(case_counts[child])
-    case_counts[aggregate] = counts
+            child_total, child_passed, child_skipped = case_counts[child]
+            total += child_total
+            passed += child_passed
+            skipped += child_skipped
+    case_counts[aggregate] = total, passed, skipped
 
 for aggregate in aggregates:
     name = aggregate.get("fullname") or aggregate.get("name") or ""
     runstate = aggregate.get("runstate", "")
-    counts = case_counts[aggregate]
-    if runstate.strip() in NON_EXECUTABLE_RUNSTATES and counts["Passed"]:
+    total, passed, skipped = case_counts[aggregate]
+    if runstate.strip() in NON_EXECUTABLE_RUNSTATES and passed:
         reject([f"NUnit {aggregate.tag} {name!r} has passed tests with runstate {runstate!r}"])
 
     # An aggregate can record a failure independently of its scene cases.
@@ -181,8 +184,7 @@ for aggregate in aggregates:
             reject([f"NUnit {aggregate.tag} {name!r} reported {counter}={count}"])
 
     # Some NUnit results omit summary counters; verify each one that is present.
-    for counter, expected in (("total", counts["total"]),
-                              ("passed", counts["Passed"]), ("skipped", counts["Skipped"])):
+    for counter, expected in (("total", total), ("passed", passed), ("skipped", skipped)):
         count = aggregate.get(counter)
         if count is None:
             continue
@@ -201,7 +203,7 @@ for aggregate in aggregates:
             for label in (result_label, aggregate.get("label", "")):
                 if label.strip() in NUNIT_SKIP_LABELS:
                     reject([f"NUnit {aggregate.tag} {name!r} reported Passed with skip label {label!r}"])
-        elif counts["Passed"] and not counts["Skipped"]:
+        elif passed and not skipped:
             # An empty skipped child suite can propagate its status without adding a test case.
             if not any(child.tag == "test-suite" and child.get("result", "").partition(":")[0] == "Skipped"
                        for child in aggregate):

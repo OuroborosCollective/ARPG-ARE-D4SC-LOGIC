@@ -2147,3 +2147,15 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 - Ein bestehender Test legt fest, dass der eigenständige Bericht bei übersprungenen, nicht ausgewählten `NotRunnable`-Einzelfällen weiterhin einen Bericht erstellt. Die vorgeschaltete PlayMode-Validierung weist diese Fälle bereits ab. Die Optimierung lässt beides unverändert. Der Referenzlauf ersetzt keine Unity-Ausführung des Kandidaten. Geräteprüfung, private Assets und die Rückschreibung ins nicht verfügbare Original `Ashen_Crypt_Evidenz_Logbuch.docx` bleiben offen.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:61240255db24916044961fb1934c8318fb314cc48187b97d7e74f01a7ea7a421 -->
+
+### 2026-12-16 – NUnit-Zähler für den Szenenbericht (#312)
+
+- Basis `8bf87bb6f6fbc1f883bdf7d65feef7a8964592dd`; SHA-256 der geprüften `scripts/events/scene.py`: `2a07e6a6afc89dd799588acdf9010eb34dcc46d7878e42b054ca7603fd57bde9`. Pro Suite werden Gesamtzahl, bestandene und übersprungene Fälle direkt gezählt und weitergegeben. Die Prüfregeln und ihre Reihenfolge bleiben gleich.
+- [Lizenzierter Referenzlauf 49917023647](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49917023647), Quelle `f6354be5eaf5fc2fcf00ec8607652969c13352d8`, XML-SHA-256 `7d6eb3686d4cdd97c1d679eb9c27a019858687b5c44d61c938ea73d6b5b954d6`: JSON und Konsolenausgaben bytegleich (2 Szenentests bestanden, 8 übersprungen). Mit 20.000 zusätzlichen Suiten und 20.000 zusätzlichen Fällen ebenfalls bytegleich; mediane CPU-Zeit 0,6956 → 0,6177 Sekunden (acht Läufe je Variante). Die lokalen Preflights meldeten 187 bestanden und einen bestehenden Skip.
+- Die lokale Director-Route empfahl Prüfungen und einen unabhängigen Abgleich der Nachweise. Externe Beratung, private Assets und Geräteprüfung sind hier nicht verifiziert. Das Original `Ashen_Crypt_Evidenz_Logbuch.docx` ist im Workspace nicht verfügbar; bei Zugriff diesen Nachtrag in dasselbe Dokument übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
