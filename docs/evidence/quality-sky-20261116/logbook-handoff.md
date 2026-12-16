@@ -1953,8 +1953,21 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 
 - Basis `130119eddd048ecb51936736a05adb6a44c02386`. Geprüfte Git-Blobs: `d92a2209471dad94b003648ef3ec5875fb83d907` (Szenenbericht) und `095b68533d3f8487d0c132622029809730a3f406` (Regression). Zwei zuvor falsch grüne Gegenproben werden zurückgewiesen; der gleichnamige Test in einer anderen Fixture bleibt zulässig.
 - Lizenzierter [Referenzlauf 49743849445](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49743849445), XML-SHA-256 `2eae5c52d0dca0712884740c3c7b4e250ba4285fbb1c4247a269e3f38cc76c6c`: Der Szenenbericht blieb bytegleich (zwei bestanden, acht ungeprüft). Beide GameCI-Pfade akzeptierten 287 bestandene und 127 übersprungene Tests.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9d598df21896e0127a1f7bfc9ab608d9689894a2e4bb332281006fb190170081 -->
+
 - Der lokale Director empfahl Fehlerdiagnose, TDD und Nachweisprüfung. Externe Beratung und das Original-DOCX waren nicht verfügbar; der Nachtrag in dieselbe Datei bleibt offen. Der historische Vergleich ersetzt keinen nativen Lauf des Kandidaten.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-16 – Integration der NUnit-Namensraumprüfung (#435, #312)
+
+- Basis `6515d8738135956b6d0def28f3d6f932668d7815`; ursprünglicher Patch `8cd602dd1b6d0b46059f4a7d7478577f724d614a`. Alle bisherigen Memory-Einträge bleiben erhalten. Geprüfte Skript-Blobs: `8ad618fa5f3068bfcdb26ea8c8f1feb39d73fc0e` und `915b7f04d2f40576dba5d4eb72f33855ab09c9c3`. Zwölf Regressionsteilfälle rot → grün.
+- [Lizenzierter Referenzlauf 49743849445](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49743849445), XML SHA-256 `2eae5c52d0dca0712884740c3c7b4e250ba4285fbb1c4247a269e3f38cc76c6c`: Beide GameCI-Ausgänge akzeptieren 287 bestandene und 127 übersprungene Tests. Der Szenenbericht ist bytegleich (zwei bestanden, acht ungeprüft).
+- Der lokale Director empfahl Fehlerdiagnose, TDD und Nachweisprüfung. Der Nachtrag im Original-DOCX bleibt mangels Zugriff offen. Die PR-Checks dokumentieren den Kandidaten separat; private Assets und Gerät bleiben ungeprüft.
+
 
 <!-- /coderabbit-ai-generated:v1 -->
