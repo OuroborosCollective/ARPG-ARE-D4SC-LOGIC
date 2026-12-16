@@ -1010,3 +1010,12 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 
 <!-- /coderabbit-ai-generated:v1 -->
 - 2026-12-16 [Test · Hcap-Zeitgrenze] `HcapAdditionalWeaponFamiliesFollowFourAcceptedPrimaryStrikes` (vier Waffenfamilien mit je vier Schlägen) brauchte nativ 358,9 s und 363 s gegen eine eigene Grenze von 360 s; die Dauer kommt vom software-gerenderten VPS, nicht vom Spiel. Grenze 600 s wie die übrigen Szenen-Tests.
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ba20edefb85f4cecc45a6bcc30e9e808a1eca5147c64d94b0bcbbc1493411819 -->
+
+- 2026-12-16 [Unity-CI · #312] Der NUnit-Szenenbericht lehnt XML-Namensräume bei Ergebnis- und Identitätsattributen ab. Drei Gegenproben rot → grün, 182 Preflights bestanden, ein bestehender Skip; lizenzierter Referenzbericht bytegleich.
+
+<!-- /coderabbit-ai-generated:v1 -->
