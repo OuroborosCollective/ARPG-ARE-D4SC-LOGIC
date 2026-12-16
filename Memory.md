@@ -1081,3 +1081,7 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+- 2026-12-16 [Unity-CI · #312] Fix aus #453 auf aktuellem main integriert: Als übersprungen gemeldete NUnit-Fälle mit `NotRunnable` werden abgelehnt. Beide Validatorpfade rot → grün; 187 Preflights bestanden, ein bestehender Skip. Der lizenzierte Referenzlauf 49917023647 bleibt unverändert bewertet.

@@ -203,6 +203,15 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, "InvalidFixture.*runstate.*NotRunnable"):
                         validate(root, outcome)
 
+    def test_rejects_not_runnable_case_even_when_reported_as_skipped(self):
+        xml = GREEN_XML.replace('fullname="skip"', 'fullname="BrokenCase" runstate=" NotRunnable "')
+        folder, root = self._fixture(xml)
+        with folder:
+            for outcome in ("success", "failure"):
+                with self.subTest(outcome=outcome):
+                    with self.assertRaisesRegex(ValueError, "BrokenCase.*runstate.*NotRunnable"):
+                        validate(root, outcome)
+
     def test_accepts_ignored_suite_containing_only_skipped_cases(self):
         xml = GREEN_XML.replace(
             '<test-case fullname="skip" result="Skipped"/>',

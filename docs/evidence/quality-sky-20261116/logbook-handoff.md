@@ -2120,3 +2120,11 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-16 – Ungültige übersprungene NUnit-Testfälle (#312, #453)
+
+- Basis `c8617b61839d06097d10c352a587b99a3162a788`; Validator-Blob `21eb48affc3d6e677c900856f545ff1ba6d6c057`, Test-Blob `fefd9227076190565de90c8c397dede78cff1ef8`. Beide GameCI-Ausgänge nahmen auf der Basis einen als übersprungen ausgewiesenen `NotRunnable`-Fall an. Beide Gegenproben bestehen mit dem Fix; reguläre Skips bleiben gültig. 187 Preflights bestanden, ein bestehender Skip.
+- Unabhängig erneut ausgewertet: [lizenzierter Lauf 49917023647](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49917023647), Quelle `f6354be5eaf5fc2fcf00ec8607652969c13352d8`, XML-SHA-256 `7d6eb3686d4cdd97c1d679eb9c27a019858687b5c44d61c938ea73d6b5b954d6`. Beide GameCI-Ausgänge liefern vor und nach dem Fix bytegleiche Berichte mit 295 bestandenen, 128 übersprungenen und 0 fehlgeschlagenen Tests. Der Referenzlauf ist keine Unity-Ausführung des neuen Kandidaten.
+- Die lokale Director-Route nannte Tests & Debugging. Die Fachabteilung enthielt sich bei #312; der Validatorvertrag wurde direkt geprüft. Private Assets, Gerätestand und Zugriff auf das Original `Ashen_Crypt_Evidenz_Logbuch.docx` sind offen. Den Nachtrag bei verfügbarem Zugriff ins Original übernehmen.
