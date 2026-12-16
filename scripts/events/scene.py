@@ -162,16 +162,21 @@ unselected = []
 for test in root.iter("test-case"):
     method = test.get("methodname")
     fullname = test.get("fullname")
+    name = test.get("name")
+    in_fixture = test.get("classname") == fixture
     # Match the fallback identity comparison below when looking for conflicts.
     fullname_method = methods_by_fullname.get((fullname or "").strip())
-    if method not in areas or test.get("classname") != fixture:
+    if method not in areas or not in_fixture:
         if fullname_method is not None:
             conflicting.add(fullname_method)
+        # A short name identifies an expected scene only within the exact fixture.
+        short_name = (name or "").strip()
+        if in_fixture and short_name in areas:
+            conflicting.add(short_name)
         unselected.append(test)
         continue
     # These scene checks are non-parameterized and have no custom NUnit names.
     # Legacy XML may omit either name, but supplied names must agree.
-    name = test.get("name")
     if (fullname is not None and fullname != f"{fixture}.{method}") or (name is not None and name != method):
         conflicting.add(method)
         if fullname_method is not None:

@@ -1902,3 +1902,14 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 
 - Basis `ec0f8ff9d7d07da3a64bf21d5d14f9956f58d85c`, geänderte Git-Blobs `48636ee04d299a0c0c66a3c89a58278f470f9037` (Leser) und `eac7f51ea3006e00dbef4dc3b925e58d2395d5d1` (Regression). Zwei Gegenproben rot → grün. Der Bericht behält gültige Szenenbefunde und weist die widersprüchliche Identität aus.
 - Referenzlauf [49743849445](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49743849445), Quelle laut Bericht `843c6ecbf2454498fa09daaca6a51bfe380ce436`, XML-SHA-256 `2eae5c52d0dca0712884740c3c7b4e250ba4285fbb1c4247a269e3f38cc76c6c`: beide GameCI-Ausgänge akzeptiert (287 bestanden, 127 übersprungen); Szenenbericht per Bytevergleich identisch. Kandidaten-CI separat prüfen. Das Original-DOCX war nicht verfügbar; Übertragung in dasselbe Dokument folgt bei Zugriff.
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-16 – Kurzname bei widersprüchlicher NUnit-Methode
+
+- Basis `246da0264f3c21d1d4cce094decd9b0373d0d2dc`, Git-Blobs `98b697160e9c50a743a91aebc527c7fed0d7d7dd` (Bericht) und `661099edcd636d54176ddbfe84b81404945785ab` (Regression). Drei Gegenproben waren vor der Änderung rot; gleichnamige Einträge anderer Testklassen und eindeutige Einträge derselben Klasse bleiben zulässig. 174 Preflights bestanden, ein bestehender Skip; statischer Unity-/Android-Konfigurationsvertrag bestanden.
+- Lizenzierter [Referenzlauf 49743849445](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49743849445), Quelle laut Artefakt `843c6ecbf2454498fa09daaca6a51bfe380ce436`, XML-SHA-256 `2eae5c52d0dca0712884740c3c7b4e250ba4285fbb1c4247a269e3f38cc76c6c`: beide GameCI-Pfade akzeptieren 287 bestandene und 127 übersprungene Tests. Der Szenenbericht blieb bytegleich (zwei bestanden, acht ungeprüft).
+- Der lokale Director ordnete die Aufgabe Tests & Debugging zu. Externe Beratung und das Original-DOCX waren nicht zugänglich; Nachtrag in dieselbe Datei bei erneutem Zugriff. Kandidaten-CI und Abnahme mit privaten Assets separat nachweisen.
+
+<!-- /coderabbit-ai-generated:v1 -->
