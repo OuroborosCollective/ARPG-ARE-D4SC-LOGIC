@@ -145,7 +145,7 @@ namespace AreArpg.PlayMode.Tests
                     var weapon=game.Progression.Equipment.Weapon?.Definition;int haste=game.Progression.GearBonus(WeaponAffix.Haste);
                     if(RattlerOpeningFits(game,CombatV2Rules.Ruin,m)) game.ActivateSkill(3);
                     if(RattlerOpeningFits(game,CombatV2Rules.Heavy(weapon,haste),m)) game.ActivateSkill(1);
-                    game.ActivateSkill(0);
+                    if(RattlerOpeningFits(game,CombatV2Rules.Primary(weapon,haste),m)) game.ActivateSkill(0);
                 }
                 game.Step();
             }
@@ -155,8 +155,11 @@ namespace AreArpg.PlayMode.Tests
         }
 
 
-        /// <summary>The Rattler's next blow lands at the earliest after its pause and its 10-tick windup.</summary>
+        /// <summary>
+        /// The Rattler's next blow lands at the earliest after its pause and its 10-tick windup; the action must end before
+        /// it, with a tick left to roll, and leave the roll's real stamina cost (no stamina comes back while it runs).
+        /// </summary>
         private static bool RattlerOpeningFits(ArenaSimulation game,ActionTiming action,MonsterState m)
-            => action.Total+2<=m.AttackCooldownTicks+10;
+            => action.Total+2<=m.AttackCooldownTicks+10&&game.Stamina-action.Stamina>=game.DodgeStaminaCost;
     }
 }

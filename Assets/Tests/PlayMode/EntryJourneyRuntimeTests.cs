@@ -902,9 +902,11 @@ namespace AreArpg.PlayMode.Tests
                     int window = bear.BossWindupTicks > 0 ? bear.BossWindupTicks + 20 + 8 : bear.AttackCooldownTicks + 8;
                     var weapon = Game.Progression.Equipment.Weapon?.Definition;
                     int haste = Game.Progression.GearBonus(WeaponAffix.Haste);
-                    if (CombatV2Rules.Ruin.Total + 2 <= window) Game.ActivateSkill(3);
-                    if (CombatV2Rules.Heavy(weapon, haste).Total + 2 <= window) Game.ActivateSkill(1);
-                    if (CombatV2Rules.Primary(weapon, haste).Total + 2 <= window) Game.ActivateSkill(0);
+                    // Each strike must also leave the roll's real stamina cost: none comes back while it runs.
+                    bool Affords(ActionTiming action) => action.Total + 2 <= window && Game.Stamina - action.Stamina >= Game.DodgeStaminaCost;
+                    if (Affords(CombatV2Rules.Ruin)) Game.ActivateSkill(3);
+                    if (Affords(CombatV2Rules.Heavy(weapon, haste))) Game.ActivateSkill(1);
+                    if (Affords(CombatV2Rules.Primary(weapon, haste))) Game.ActivateSkill(0);
                 }
                 Game.Step(); typeof(ArenaRuntime).GetMethod("UpdateRoadPresentation", Flags).Invoke(_runtime, null);
                 typeof(ArenaRuntime).GetMethod("UpdatePresentation", Flags).Invoke(_runtime, new object[] { 1f });

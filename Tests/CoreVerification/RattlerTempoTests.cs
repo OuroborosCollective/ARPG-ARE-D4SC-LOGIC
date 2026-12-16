@@ -22,6 +22,7 @@ internal static class RattlerTempoTests
             var late = Fight(Arena(family, twoHanded), timed: true);
             Console.WriteLine("RATTLER_TEMPO " + hand + " early-roll " + early.report + " | late-roll " + late.report);
             check(late.won, "rattler-tempo-a-late-roll-wins-the-den-fight-with-the-" + hand + "-blade, " + late.report);
+            check(late.unrollable == 0, "rattler-tempo-the-late-bot-never-strikes-itself-out-of-a-roll-" + hand + ", " + late.report);
         }
         // The road bear: 8 ticks of windup, a 2.4 m swipe around where the target stood, 20 ticks of rest. The roll
         // (2.34 m over 9 ticks) is still rolling when the swipe lands, so only a late roll avoids it.
@@ -31,6 +32,7 @@ internal static class RattlerTempoTests
             var late = BearFight(Road(family, twoHanded), timed: true);
             Console.WriteLine("BEAR_TEMPO " + hand + " early-roll " + early.report + " | late-roll " + late.report);
             check(late.won && late.drank && late.rescued, "bear-tempo-a-late-roll-rescues-the-hunter-with-the-" + hand + "-blade-and-a-drink, " + late.report);
+            check(late.unrollable == 0, "bear-tempo-the-late-bot-never-strikes-itself-out-of-a-roll-" + hand + ", " + late.report);
         }
     }
 
@@ -49,9 +51,12 @@ internal static class RattlerTempoTests
     /// The PlayMode rescue bot (HunterBearRescuePersistsAndProjectsReviewedAnimations). The late variant takes the first
     /// swipe at the hero on purpose, so the flask's low-health condition is still exercised, then rolls late.
     /// </summary>
-    private static (bool won, bool drank, bool rescued, string report) BearFight(ArenaSimulation game, bool timed)
+    private static (bool won, bool drank, bool rescued, int unrollable, string report) BearFight(ArenaSimulation game, bool timed)
     {
         var crafting = game.Progression.Crafting;
+        int unrollable = 0;
+        // A strike the bot starts must leave the stamina of a roll (its real cost, gear included).
+        void Strike(int slot) { if (game.ActivateSkill(slot).Activated && game.Stamina < game.DodgeStaminaCost) unrollable++; }
         bool drank = false;
         int lowest = game.PlayerHealth, swipesAtHero = 0, rolls = 0;
         bool sawSwipe = false;
@@ -91,9 +96,9 @@ internal static class RattlerTempoTests
                     int window = bear.BossWindupTicks > 0 ? bear.BossWindupTicks + 20 + 8 : bear.AttackCooldownTicks + 8;
                     var weapon = game.Progression.Equipment.Weapon?.Definition;
                     int haste = game.Progression.GearBonus(WeaponAffix.Haste);
-                    if (CombatV2Rules.Ruin.Total + 2 <= window) game.ActivateSkill(3);
-                    if (CombatV2Rules.Heavy(weapon, haste).Total + 2 <= window) game.ActivateSkill(1);
-                    if (CombatV2Rules.Primary(weapon, haste).Total + 2 <= window) game.ActivateSkill(0);
+                    if (Affords(game, CombatV2Rules.Ruin, window)) Strike(3);
+                    if (Affords(game, CombatV2Rules.Heavy(weapon, haste), window)) Strike(1);
+                    if (Affords(game, CombatV2Rules.Primary(weapon, haste), window)) Strike(0);
                 }
             }
             game.Step();
@@ -102,9 +107,9 @@ internal static class RattlerTempoTests
         game.SetMoveInput(0, 0);
         var road = game.Progression.Road;
         bool won = road.Bear.IsDead && !game.GameOver;
-        return (won, drank, road.Rescued, "bear " + road.Bear.Health + "/" + road.Bear.MaxHealth + ", hunter " + road.HunterHealth +
+        return (won, drank, road.Rescued, unrollable, "bear " + road.Bear.Health + "/" + road.Bear.MaxHealth + ", hunter " + road.HunterHealth +
             ", hero " + game.PlayerHealth + "/" + game.MaxPlayerHealth + ", lowest " + lowest + ", drank " + drank + ", rescued " + road.Rescued +
-            ", rolls " + rolls + ", dodged " + game.DodgedAttacks + ", tick " + game.CurrentTick);
+            ", rolls " + rolls + ", dodged " + game.DodgedAttacks + ", unrollable strikes " + unrollable + ", tick " + game.CurrentTick);
     }
 
     private static ArenaSimulation Arena(WeaponFamily? family, bool twoHanded)
@@ -122,11 +127,13 @@ internal static class RattlerTempoTests
 
     private const long Move = 10000;
 
-    private static (bool won, string report) Fight(ArenaSimulation game, bool timed)
+    private static (bool won, int unrollable, string report) Fight(ArenaSimulation game, bool timed)
     {
         var m = game.Progression.Rattler.Creature;
         var r = game.Progression.Rattler;
-        int rolls = 0;
+        int rolls = 0, unrollable = 0;
+        // A strike the bot starts must leave the stamina of a roll (its real cost, gear included).
+        void Strike(int slot) { if (game.ActivateSkill(slot).Activated && game.Stamina < game.DodgeStaminaCost) unrollable++; }
         for (int i = 0; i < 3000 && !game.GameOver && !m.IsDead; i++)
         {
             long tx = m.Xmm - game.PlayerXmm, tz = m.Zmm - game.PlayerZmm, distance = (long)Math.Sqrt((double)(tx * tx + tz * tz));
@@ -160,17 +167,17 @@ internal static class RattlerTempoTests
                     int window = m.AttackCooldownTicks + 10;
                     var weapon = game.Progression.Equipment.Weapon?.Definition;
                     int haste = game.Progression.GearBonus(WeaponAffix.Haste);
-                    if (CombatV2Rules.Ruin.Total + 2 <= window) game.ActivateSkill(3);
-                    if (CombatV2Rules.Heavy(weapon, haste).Total + 2 <= window) game.ActivateSkill(1);
-                    if (CombatV2Rules.Primary(weapon, haste).Total + 2 <= window) game.ActivateSkill(0);
+                    if (Affords(game, CombatV2Rules.Ruin, window)) Strike(3);
+                    if (Affords(game, CombatV2Rules.Heavy(weapon, haste), window)) Strike(1);
+                    if (Affords(game, CombatV2Rules.Primary(weapon, haste), window)) Strike(0);
                 }
             }
             game.Step();
         }
         game.SetMoveInput(0, 0);
         bool won = m.IsDead && !game.GameOver;
-        return (won, "rattler " + m.Health + "/" + m.MaxHealth + ", hero " + game.PlayerHealth + "/" + game.MaxPlayerHealth +
-            ", rolls " + rolls + ", dodged " + game.DodgedAttacks + ", tick " + game.CurrentTick);
+        return (won, unrollable, "rattler " + m.Health + "/" + m.MaxHealth + ", hero " + game.PlayerHealth + "/" + game.MaxPlayerHealth +
+            ", rolls " + rolls + ", dodged " + game.DodgedAttacks + ", unrollable strikes " + unrollable + ", tick " + game.CurrentTick);
     }
 
     private static bool Fits(ArenaSimulation game, int cooldown)
@@ -178,4 +185,12 @@ internal static class RattlerTempoTests
         var weapon = game.Progression.Equipment.Weapon?.Definition;
         return CombatV2Rules.Primary(weapon, game.Progression.GearBonus(WeaponAffix.Haste)).Total + 2 <= cooldown + 10;
     }
+
+
+    /// <summary>
+    /// The action ends, with a tick left to start the roll, before the next blow (<paramref name="window"/> ticks away),
+    /// and leaves the roll's real stamina cost (gear included): no stamina comes back while a strike runs.
+    /// </summary>
+    private static bool Affords(ArenaSimulation game, ActionTiming action, int window)
+        => action.Total + 2 <= window && game.Stamina - action.Stamina >= game.DodgeStaminaCost;
 }
