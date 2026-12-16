@@ -938,7 +938,15 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 <!-- coderabbit-ai-generated:v1 -->
 
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:53a8e3c22cef793d4eafa8025d6735ebc9f93cc3cf3abed41e9a773b68872442 -->
+
 ## 2026-12-16 – Vollnamenkonflikte im Szenennachweis (#312)
+
+- 2026-12-16 [#312 · Unity-CI] Der Szenenbericht erkennt einen fremden NUnit-Fixture-Namen auch dann, wenn qualifizierte Fixture-Namen fehlen. Zwei Gegenproben waren auf der Basis rot. 177 Python-Preflights bestanden, ein bestehender Skip; Referenzlauf 49694341176 unverändert (zwei Szenenprüfungen bestanden, acht ungeprüft).
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - Auf Basis `ec0f8ff9d7d07da3a64bf21d5d14f9956f58d85c` haben zwei NUnit-Gegenproben mit falscher Klasse oder Methode und umgebendem Leerraum im vollständigen Namen den Szenenbericht fälschlich bestanden. Die Konfliktsuche erkennt nun beide Varianten. Die Zuordnung gültiger Szenentests bleibt exakt. 172 Preflights bestanden, ein bestehender Skip; statischer Unity-/Android-Vertrag bestanden.
 - Der lizenzierte Referenzlauf [49743849445](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49743849445) ergibt denselben Szenenbericht (zwei bestanden, acht ungeprüft). Der lokale Director verwies auf Tests & Debugging. Externe Beratung, Gerätetest und Rückschreibung ins nicht verfügbare Original-DOCX stehen aus.

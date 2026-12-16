@@ -118,7 +118,20 @@
 
 <!-- coderabbit-ai-generated-section:v1:fde025004947db51fce0a6a7e1502a2e2718306c25a61bae6d1cdb1ffce1c6fe -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e9e6aed752564585e7e677ce04cb7f5366b5d7641f64edb69e6dfbbac46e04fb -->
+
 # Ashen Crypt evidence logbook handoff
+
+### 2026-12-16 – NUnit-Fixture ohne qualifizierten Namen (#312)
+
+- Basis `ac413b6d3d7a7cd055ece3ba11025353273acaea`. SHA-256 von `scripts/events/scene.py`: `6b2cbb055c56c1c5e306b45326ba9d8e6c4457f9df5341756233a1ed9feab4ec`; Regressionstest: `e9b87b61da16734d42e4e2ee053e88b4b5f8bfcad63f02a47231c7e652af367d`.
+- Zwei Gegenproben mit fremden Fixture-Namen lieferten vorher einen grünen Szenenbericht. Der Kurzname zählt jetzt nur als Ersatz für fehlende oder leere qualifizierte Identitäten; Anzeigenamen bei vorhandener qualifizierter Identität bleiben zulässig.
+- 177 Python-Preflights bestanden, ein bestehender Skip; statischer Unity-/Android-Vertrag bestanden. Der [lizenzierte Referenzlauf 49694341176](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49694341176) auf `3c86ba439a75a5eb66959dbea83bcf0604b11c04` ergab bis auf lokale Pfade denselben Bericht (zwei bestanden, acht ungeprüft; XML-SHA-256 `96654d63acc499d25fef30f02084567f6041d8bbe77d15a48c3f3a2b2150bb81`).
+- Der lokale Director empfahl Fehlerdiagnose, Regressionstest und unabhängige Belegprüfung; externe Beratung ist nicht verifiziert. Kandidaten-CI und Geräteprüfung sind vom Replay getrennt. Das Original-DOCX war nicht verfügbar; die Rückschreibung bleibt offen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-16 – Dezimalsyntax für NUnit-Zähler
 
