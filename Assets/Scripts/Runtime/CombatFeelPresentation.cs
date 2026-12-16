@@ -349,6 +349,7 @@ namespace AreArpg.UnityClient
             _hitDirection.Clear(); _hitTime.Clear(); _hitBaseRotation.Clear(); _hitAppliedRotation.Clear();
             _deathTime.Clear(); _deathSeconds.Clear(); _deathPosition.Clear(); _deathRotation.Clear(); _seenAlive.Clear(); _hitStopped.Clear();
             _enemyClips.Clear();
+            _stanceWeight.Clear(); _stanceLying.Clear(); _stanceBase.Clear(); _stanceApplied.Clear();
             _hitStopUntil = -1f; _heroActions.Clear(); _faceTargetUntil = -1f; _visualAnimators.Clear();
         }
     }

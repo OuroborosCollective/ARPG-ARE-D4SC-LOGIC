@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using AreArpg.Core;
 using AreArpg.UnityClient;
 using NUnit.Framework;
@@ -195,6 +196,89 @@ namespace AreArpg.PlayMode.Tests
             Debug.Log("COMBAT_KNOCKDOWN lying=" + lying.ToString("0.0") + " upright=" + upright.ToString("0.0"));
             Assert.Greater(lying, 60f, "A knocked-down ghoul lies on the ground");
             Assert.Less(upright, 12f, "Back on its feet it stands upright again");
+        }
+
+        /// <summary>
+        /// Review of #419: a figure with attack and death clips must not swing while its stance is broken (its blow was lost),
+        /// a figure killed while it lies on the ground dies from an upright base instead of keeping the fall tilt, and a new
+        /// run starts every figure upright.
+        /// </summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator AStaggeringFigureShowsNoBlowAndAFallenOneDiesFromItsOwnPose()
+        {
+            RequirePrivateArt("EntryHero", "Hero"); AssertActorArt("Wanderer");
+            UseDeviceFrameClock();
+            var target = Game.Monsters.FirstOrDefault(m => !m.IsDead && m.Kind <= 2 && ClipEnemy(Find("Enemy_" + m.Id)) != null);
+            Assert.IsNotNull(target, "The crypt has a figure with attack and death clips");
+            foreach (var other in Game.Monsters) if (other != target) { other.Xmm = 20000; other.Zmm = 20000; }
+            target.Role = MonsterRole.None; target.BossWindupTicks = 0; target.AttackCooldownTicks = 100000;
+            target.Xmm = target.PreviousXmm = Game.PlayerXmm + 15000; target.Zmm = target.PreviousZmm = Game.PlayerZmm;
+            target.MaxHealth = 100000; target.Health = 100000;
+            var visuals = (Dictionary<int, Transform>)typeof(ArenaRuntime).GetField("_monsterVisuals", Flags).GetValue(_runtime);
+            var visual = visuals[target.Id];
+            Animator rig = ClipEnemy(visual.gameObject);
+            var staggered = typeof(MonsterState).GetProperty("Staggered");
+            var problems = new List<string>();
+            yield return null;
+            Camera.main.GetComponent<ArenaCameraRig>().SnapToTarget();
+            // The fixture's own cooldown jump reads as an old-combat blow. A cross-fade shows on the animator only after its
+            // next update, so let it take hold before waiting for that swing to end: the window below must start clean.
+            for (int frame = 0; frame < 4; frame++) yield return null;
+            float until = Time.time + 6f;
+            while (Time.time < until && EnemyShows(rig, "Attack")) yield return null;
+            Assert.IsFalse(EnemyShows(rig, "Attack"), "The fixture's own swing is over before the stance breaks");
+
+            // A creature on its way to the hero (no windup, no pause) whose stance breaks: the Core starts a pause without a blow.
+            target.AttackCooldownTicks = 0;
+            for (int frame = 0; frame < 4; frame++) yield return null;
+            Assert.IsFalse(EnemyShows(rig, "Attack"), "A creature on its way starts no swing of its own");
+            staggered.SetValue(target, true);
+            target.AttackCooldownTicks = CombatV2Rules.EnemyRecoveryTicks(target.Role, target.Kind) + 1;
+            bool swung = false;
+            until = Time.time + .4f;
+            while (Time.time < until) { yield return null; swung |= EnemyShows(rig, "Attack"); }
+            if (swung) problems.Add("a staggering figure played its attack although it lost its blow");
+            staggered.SetValue(target, false); target.AttackCooldownTicks = 100000;
+            for (int frame = 0; frame < 4; frame++) yield return null;
+            until = Time.time + 6f;
+            while (Time.time < until && EnemyShows(rig, "Attack")) yield return null;
+
+            // Knocked down, then killed while it lies.
+            target.Xmm = target.PreviousXmm = Game.PlayerXmm + 900; target.Zmm = target.PreviousZmm = Game.PlayerZmm;
+            yield return null;
+            var route = typeof(ArenaRuntime).GetMethod("RouteHudControl", Flags);
+            for (int i = 0; i < Game.Cooldowns.Length; i++) Game.Cooldowns[i] = 0;
+            route.Invoke(_runtime, new object[] { ArenaHudControl.Skill1 });
+            until = Time.time + 2f;
+            while (Time.time < until && !target.Staggered) yield return null;
+            Assert.IsTrue(target.Staggered, "The heavy strike breaks the figure's stance");
+            until = Time.time + 2f;
+            while (Time.time < until && Game.ActionKind != CombatActionKind.None) yield return null;
+            for (int i = 0; i < Game.Cooldowns.Length; i++) Game.Cooldowns[i] = 0;
+            route.Invoke(_runtime, new object[] { ArenaHudControl.Skill0 });
+            until = Time.time + 2f;
+            while (Time.time < until && !target.KnockedDown) yield return null;
+            Assert.IsTrue(target.KnockedDown, "A follow-up knocks the figure down");
+            until = Time.time + .5f;
+            while (Time.time < until) yield return null;
+            until = Time.time + 2f;
+            while (Time.time < until && Game.ActionKind != CombatActionKind.None) yield return null;
+            target.Health = 1;
+            for (int i = 0; i < Game.Cooldowns.Length; i++) Game.Cooldowns[i] = 0;
+            route.Invoke(_runtime, new object[] { ArenaHudControl.Skill0 });
+            until = Time.time + 2f;
+            while (Time.time < until && !target.IsDead) yield return null;
+            Assert.IsTrue(target.IsDead, "The strike kills the fallen figure");
+            float deathTilt = 0f;
+            until = Time.time + .5f;
+            while (Time.time < until) { yield return null; if (visual.gameObject.activeSelf) deathTilt = Mathf.Max(deathTilt, Vector3.Angle(visual.up, Vector3.up)); }
+            if (deathTilt >= 20f) problems.Add("its death froze the knockdown tilt (" + deathTilt.ToString("0.0") + " degrees) instead of falling from its own pose");
+
+            var weight = (Dictionary<int, float>)typeof(ArenaRuntime).GetField("_stanceWeight", Flags).GetValue(_runtime);
+            typeof(ArenaRuntime).GetMethod("ResetCombatFeel", Flags).Invoke(_runtime, null);
+            if (weight.Count != 0) problems.Add("a new run kept " + weight.Count + " stance poses");
+            Debug.Log("COMBAT_DOWN_DEATH swung=" + swung + " deathTilt=" + deathTilt.ToString("0.0") + " kept=" + weight.Count);
+            Assert.IsEmpty(problems, string.Join("; ", problems));
         }
 
         [UnityTest]
