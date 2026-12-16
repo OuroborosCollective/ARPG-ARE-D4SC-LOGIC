@@ -60,7 +60,9 @@ namespace AreArpg.PlayMode.Tests
                 }
                 int slot = heavy ? 1 : 0;
                 var kind = heavy ? CombatActionKind.HeavyStrike : CombatActionKind.Strike;
-                int startup = heavy ? 6 : 4, recovery = heavy ? 7 : 5, staminaCost = heavy ? 47 : 31;
+                // Revision 8 with the two-handed cost of 24 (2026-12-16) and Haste 2038: primary 7/1/6 -> 7/1/5 for 24, heavy
+                // 11/1/8 -> 11/1/7 for 36 (Wolfram).
+                int startup = heavy ? 11 : 7, recovery = heavy ? 7 : 5, staminaCost = heavy ? 36 : 24;
                 int staminaBefore = Game.Stamina, focusBefore = Game.Resource;
                 ulong accepted = Game.ActionSequence + 1, started = 0;
                 Quaternion poseBefore = hand.rotation;
@@ -88,7 +90,7 @@ namespace AreArpg.PlayMode.Tests
                         Assert.AreEqual(focusBefore - SkillCatalog.Get(slot).FocusCost, Game.Resource);
                         if (action == 0) primaryStarted = started;
                         if (action == 1)
-                            Assert.AreEqual(10UL, started - primaryStarted,
+                            Assert.AreEqual(13UL, started - primaryStarted,
                                 "The real recovery buffer accepts the next R1 after the shortened full action, not after its cooldown alone.");
                     }
                     if (!observed) continue;
@@ -107,7 +109,7 @@ namespace AreArpg.PlayMode.Tests
                     }
                     if (heavy && Game.ActionKind == CombatActionKind.None)
                     {
-                        Assert.AreEqual(14UL, Game.CurrentTick - started, "Heavy completes its shortened action without a test reset.");
+                        Assert.AreEqual(19UL, Game.CurrentTick - started, "Heavy completes its shortened action without a test reset.");
                         completed = true;
                         break;
                     }
