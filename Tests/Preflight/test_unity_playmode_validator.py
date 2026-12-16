@@ -110,7 +110,7 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
                     validate(root, "success")
 
     def test_rejects_passing_cases_marked_as_unable_to_run(self):
-        for runstate in ("Ignored", "NotRunnable", "Skipped"):
+        for runstate in ("Ignored", "NotRunnable", "Skipped", " Ignored ", " NotRunnable ", " Skipped "):
             xml = GREEN_XML.replace('fullname="ok"', f'fullname="ok" runstate="{runstate}"')
             folder, root = self._fixture(xml)
             with folder:
@@ -120,7 +120,7 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
                             validate(root, outcome)
 
     def test_rejects_passing_cases_with_nunit_skip_labels(self):
-        for label in ("Ignored", "Explicit"):
+        for label in ("Ignored", "Explicit", " Ignored ", " Explicit "):
             xml = GREEN_XML.replace('result="Passed"/>', f'result="Passed" label="{label}"/>')
             folder, root = self._fixture(xml)
             with folder:
@@ -166,7 +166,7 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
             self.assertEqual(1, validate(root, "success")["passed"])
 
     def test_rejects_passed_descendants_of_suites_marked_as_unable_to_run(self):
-        for runstate in ("Ignored", "NotRunnable", "Skipped"):
+        for runstate in ("Ignored", "NotRunnable", "Skipped", " Ignored ", " NotRunnable ", " Skipped "):
             cases = GREEN_XML.replace(
                 '<test-case fullname="ok" result="Passed"/>',
                 f'<test-suite fullname="Fixture" result="Skipped" runstate="{runstate}">'
@@ -181,7 +181,7 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
                             validate(root, outcome)
 
     def test_rejects_passed_cases_when_the_run_is_marked_as_unable_to_run(self):
-        for runstate in ("Ignored", "NotRunnable", "Skipped"):
+        for runstate in ("Ignored", "NotRunnable", "Skipped", " Ignored ", " NotRunnable ", " Skipped "):
             xml = GREEN_XML.replace("<test-run ", f'<test-run runstate="{runstate}" ')
             folder, root = self._fixture(xml)
             with folder:
@@ -376,7 +376,7 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
 
     def test_rejects_passed_run_or_suite_with_skip_label(self):
         for tag in ("test-run", "test-suite"):
-            for label in ("Ignored", "Explicit"):
+            for label in ("Ignored", "Explicit", " Ignored ", " Explicit "):
                 for result_fields in (f'result="Passed:{label}"', f'result="Passed" label="{label}"'):
                     xml = GREEN_XML
                     if tag == "test-run":
