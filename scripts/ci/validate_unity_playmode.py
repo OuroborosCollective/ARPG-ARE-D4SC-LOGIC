@@ -50,6 +50,16 @@ def _log_file(root: Path) -> Path:
     return candidates[0]
 
 
+def _read_count(element: ET.Element, counter: str, raw: str) -> int:
+    try:
+        if re.fullmatch(r"[+-]?[0-9]+", raw.strip()):
+            return int(raw)
+    except ValueError:
+        pass  # Python can reject excessively long decimal strings.
+    name = element.get("fullname") or element.get("name") or ""
+    raise ValueError(f"NUnit {element.tag} {name!r} has invalid {counter} count {raw!r}")
+
+
 def _validate_skipped_summary(element: ET.Element, passed: int, skipped: int) -> None:
     result = element.get("result", "")
     if result.partition(":")[0] != "Skipped" or not passed or skipped:
@@ -87,7 +97,7 @@ def _validate_suite_counts(test_run: ET.Element) -> None:
         # Legacy results may omit suite counters. Verify each counter that exists.
         for counter, expected in (("total", passed + skipped), ("passed", passed), ("skipped", skipped)):
             value = suite.get(counter)
-            if value is not None and int(value) != expected:
+            if value is not None and _read_count(suite, counter, value) != expected:
                 name = suite.get("fullname") or suite.get("name") or ""
                 raise ValueError(f"NUnit test-suite {name!r} counts do not match its test cases: "
                                  f"{counter}={value}, expected {expected}")
@@ -124,11 +134,11 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
                 raise ValueError(f"unexpected NUnit result node {child.tag!r} under {parent.tag!r}")
 
     attrs = test_run.attrib
-    total = int(attrs.get("total", "0"))
-    passed = int(attrs.get("passed", "0"))
-    failed = int(attrs.get("failed", "0"))
-    inconclusive = int(attrs.get("inconclusive", "0"))
-    skipped = int(attrs.get("skipped", "0"))
+    total = _read_count(test_run, "total", attrs.get("total", "0"))
+    passed = _read_count(test_run, "passed", attrs.get("passed", "0"))
+    failed = _read_count(test_run, "failed", attrs.get("failed", "0"))
+    inconclusive = _read_count(test_run, "inconclusive", attrs.get("inconclusive", "0"))
+    skipped = _read_count(test_run, "skipped", attrs.get("skipped", "0"))
     if total <= 0:
         raise ValueError("NUnit result contains no tests")
     if failed or inconclusive:
@@ -185,7 +195,7 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
                     raise ValueError(f"NUnit {element.tag} {name!r} reported Passed with skip label {label!r}")
         if element.tag == "test-suite":
             for counter in ("failed", "inconclusive"):
-                count = int(element.get(counter, "0"))
+                count = _read_count(element, counter, element.get(counter, "0"))
                 if count != 0:
                     raise ValueError(f"NUnit test-suite {name!r} reported {counter}={count}")
 

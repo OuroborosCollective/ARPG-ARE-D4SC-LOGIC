@@ -114,7 +114,20 @@
 
 <!-- coderabbit-ai-generated-section:v1:16320b9a74ce7fc2b45d418a680c886979fa30f8a2ead8c0af4fdbb3141451ca -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:fde025004947db51fce0a6a7e1502a2e2718306c25a61bae6d1cdb1ffce1c6fe -->
+
 # Ashen Crypt evidence logbook handoff
+
+### 2026-12-16 – Dezimalsyntax für NUnit-Zähler
+
+- Basis `96bdc96702899826e15c4c5396e8f2f880e7c094`. Git-Blobs für PlayMode-Validator, Szenenbericht und deren Regressionstests: `79f3f08011a9b3642968982dffc87318d0b336dd`, `f77ffcfaa2df61dd23639d256a6f4c2935a2bc7e`, `d4b5bf5464d8fd7a0c98035302e7fe6954982c75`, `371dc8b99e70ee67d6a31c10a69e35f6f75a6321`. 18 Gegenproben waren vor dem Fix rot. Die Leser prüfen die Dezimalsyntax vor der numerischen Auswertung; optionale Zähler und reguläre Werte bleiben zulässig.
+- Der [lizenzierte Referenzlauf 49714635859](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49714635859) auf `d42db2c22b2b67fa85b36b2758040736021cff1e` bleibt für beide GameCI-Ausgänge gültig: 286 bestanden, 126 übersprungen. Sein Szenenbericht bleibt bytegleich. XML SHA-256: `6d3c99dfec3a1dda3bfaaca0f8be3097be084dfff1474e4c2df0f2ef0ea494eb`. Statischer Unity-/Android-Vertrag bestanden.
+- Das lokale Director-Routing verwies auf Tests & Debugging. Externe Beratung, private Szenen und Geräteabdeckung bleiben offen. Das Original-DOCX war im Workspace nicht verfügbar.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-16 – NUnit-Fehlerlabels mit umgebendem Leerraum
 

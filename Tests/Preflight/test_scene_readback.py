@@ -330,6 +330,9 @@ class SceneReadbackTests(unittest.TestCase):
                 (f'passed="{len(CASES) - 1}"', "passed"),
                 ('skipped="0"', "skipped"),
                 ('passed="invalid"', "passed"),
+                ('skipped="0_1"', "skipped"),
+                ('skipped="١"', "skipped"),
+                ('failed="0_0"', "failed"),
             ):
                 with self.subTest(tag=tag, attributes=attributes):
                     aggregate = f'<{tag} {attributes}><test-suite>{cases}</test-suite></{tag}>'

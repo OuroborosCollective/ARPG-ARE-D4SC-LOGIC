@@ -391,6 +391,22 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
                                 with self.assertRaisesRegex(ValueError, f"{tag}.*Passed.*skip label.*{label}"):
                                     validate(root, outcome)
 
+    def test_rejects_non_decimal_nunit_counters_that_python_accepts(self):
+        for counter, valid, malformed in (("passed", "1", "0_1"), ("total", "2", "٢"), ("failed", "0", "0_0")):
+            for tag in ("test-run", "test-suite"):
+                xml = GREEN_XML
+                if tag == "test-run":
+                    xml = xml.replace(f'{counter}="{valid}"', f'{counter}="{malformed}"', 1)
+                else:
+                    xml = xml.replace("<test-case", f'<test-suite result="Skipped" {counter}="{malformed}"><test-case', 1)
+                    xml = xml.replace("</test-run>", "</test-suite></test-run>")
+                folder, root = self._fixture(xml)
+                with folder:
+                    for outcome in ("success", "failure"):
+                        with self.subTest(tag=tag, counter=counter, outcome=outcome):
+                            with self.assertRaisesRegex(ValueError, f"{tag}.*invalid {counter} count"):
+                                validate(root, outcome)
+
     def test_rejects_suite_summary_that_disagrees_with_its_nested_cases(self):
         for summary in ('total="1" passed="1" skipped="0"',
                         'total="2" passed="2" skipped="0"',
