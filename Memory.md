@@ -925,3 +925,11 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 <!-- coderabbit-ai-generated:v1 -->
 
 - 2026-12-16 [Unity-CI · #312] PlayMode-Validator und Szenenbericht erkennen widersprüchliche NUnit-Skip-Labels und Ausführungszustände auch mit umgebenden Leerzeichen. 57 Gegenproben rot → grün; 168 Preflights bestanden, ein bestehender Skip; lizenzierter Referenzbericht aus Lauf 49714635859 bytegleich.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1d81221de4b048627a143464cd7873cee6e5feb37707cc6486ce1604e8b04228 -->
+
+- 2026-12-16 [Unity-CI · #312] Der PlayMode-Prüfer erkennt Batchmode-Abbrüche mit Leerzeichen oder Tab vor dem Doppelpunkt. Vier zuvor falsch akzeptierte Fälle sind abgedeckt. Preflight: 171 bestanden, ein bestehender Skip. Der lizenzierte Lauf 49737344593 bleibt auf beiden GameCI-Pfaden gültig.
+
+<!-- /coderabbit-ai-generated:v1 -->
