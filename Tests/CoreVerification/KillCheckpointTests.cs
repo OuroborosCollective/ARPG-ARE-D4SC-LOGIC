@@ -36,6 +36,13 @@ internal static class KillCheckpointTests
         return again.ResumeHealthCheckpoint() ? again : null;
     }
 
+    /// <summary>
+    /// Not every kill drops a weapon, and a drop is seeded by the tick of the kill. Revision 8 (the slow tempo) moved every
+    /// kill to another tick; the fixtures that need a drop let the hero draw one breath (a tick) before the fight, and the
+    /// fights drop again.
+    /// </summary>
+    private static void Breathe(ArenaSimulation w) => w.Step();
+
     private static bool SameFight(ArenaSimulation a, ArenaSimulation b) =>
         b != null && a.PlayerHealth == b.PlayerHealth && a.Kills == b.Kills && a.GroundLoot.Count == b.GroundLoot.Count &&
         a.Monsters.Count == b.Monsters.Count && a.Monsters.Zip(b.Monsters, (x, y) => x.Id == y.Id && x.Health == y.Health && x.LootGranted == y.LootGranted).All(x => x);
@@ -59,6 +66,7 @@ internal static class KillCheckpointTests
             {
                 string where = (act == 3 ? "road" : "mill") + "-" + with;
                 var w = Way(act, maps);
+                Breathe(w);
                 var wayside = w.Monsters.Where(m => m.Id >= ArenaSimulation.WaysideFirstId).ToArray();
                 bool fixture = wayside.Length == 5 && !w.Progression.Road.Started && !w.Progression.BorderlandUsed && Reopen(w, maps) != null;
                 bool afterKill = true, afterPickup = true, dropped = false, taken = false;
@@ -117,6 +125,7 @@ internal static class KillCheckpointTests
             var w = make();
             w.TryGetCheckpointLanternAnchor(out long lx, out long lz); Place(w, lx, lz);
             bool lit = w.UseCheckpointLantern().Accepted;
+            Breathe(w);
             var foes = w.Monsters.Where(m => m.Kind < 2).ToArray();
             var homes = foes.Select(m => (m.Xmm, m.Zmm)).ToArray();
             bool first = foes.All(m => Slay(w, m)) && !w.GameOver;
@@ -184,6 +193,7 @@ internal static class KillCheckpointTests
                     if (w.CanStand(side * 26400, z) && w.CanStand(side * 27600, z)) { inside = (side * 26400, z); break; }
             long outX = Math.Sign(inside.x) * 27600;
             Place(w, inside.x, inside.z);
+            Breathe(w);
             bool dropped = false, fell = true;
             foreach (var m in w.Monsters.Where(m => m.Id >= ArenaSimulation.WaysideFirstId).ToArray())
             {

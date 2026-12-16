@@ -353,13 +353,16 @@ internal static class WoodlandDensityTests
     {
         var world=Start(legacy);int count=world.Monsters.Count;
         world.Progression.UseCombatV2();var m=world.Monsters[0];
-        // Encoding fixture for an already announced companion strike, matching the current main save contract.
-        m.AttackCooldownTicks=17;m.WindupAtCompanion=true;
+        // Encoding fixture for an already announced companion strike, matching the current main save contract: the
+        // cooldown of the tick the blow is announced, its whole swing (revision 8: a ghoul's 24 ticks, no longer 17).
+        int swing=CombatV2Rules.EnemyWindupTicks(m.Role,m.Kind)+1+CombatV2Rules.EnemyRecoveryTicks(m.Role,m.Kind);
+        int overLongest=MonsterState.LongestSavedCooldownFor(m.Role,m.Kind)+1;
+        m.AttackCooldownTicks=swing;m.WindupAtCompanion=true;
         var loaded=Read(world.Progression.SaveString());var restored=loaded.Woodland.Monsters[0];
-        check(restored.AttackCooldownTicks==17&&restored.WindupAtCompanion&&restored.SavedCooldown==49,
+        check(restored.AttackCooldownTicks==swing&&restored.WindupAtCompanion&&restored.SavedCooldown==MonsterState.SavedCompanionTarget+swing,
             "woodland-density-main-companion-cooldown-encoding-kept-"+count);
         string token=loaded.Woodland.Token();var rows=token.Split(';')[13].Split('/');
-        foreach(int bad in new[]{18,31,32,50})
+        foreach(int bad in new[]{overLongest,31,32,MonsterState.SavedCompanionTarget+overLongest})
         {
             var cells=rows[0].Split(',');cells[3]=bad.ToString(Inv);var forged=(string[])rows.Clone();forged[0]=string.Join(",",cells);
             check(!AcceptsToken(Field(token,13,string.Join("/",forged)),loaded),"woodland-density-main-cooldown-rejects-invalid-"+count+"-"+bad);

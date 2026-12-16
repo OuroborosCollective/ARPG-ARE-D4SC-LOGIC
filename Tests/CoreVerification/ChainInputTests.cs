@@ -68,7 +68,7 @@ public static class ChainInputTests
         var chain = new StandingMeleeChain();
         chain.Observe(world, false);
         check(world.ActivateSkill(0).Activated && chain.Accept(world, 0) == 0, "chain-steered-strike-fixture");
-        for (int tick = 0; tick < 3; tick++) world.Step();
+        for (int tick = 0; tick < CombatV2Rules.Primary(null).Startup + 1; tick++) world.Step(); // to the impact tick
         check(world.ActionPhase == CombatPhase.Active && chain.Buffer(world, 0), "chain-steered-strike-has-early-tap");
         long before = world.PlayerZmm;
         world.SetMoveInput(0, 10000);

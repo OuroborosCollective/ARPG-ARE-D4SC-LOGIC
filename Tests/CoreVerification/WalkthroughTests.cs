@@ -193,6 +193,9 @@ internal static class WalkthroughTests
         var w = walk.World;
         foreach (var m in w.Monsters.ToList())
         {
+            if (m.IsDead || w.GameOver) continue;
+            // Revision 8: no stamina comes back while an attack runs, so the hero catches his breath before the next creature.
+            for (int rest = 0; rest < 40 && w.Stamina < w.MaxStamina && !w.GameOver; rest++) w.Step();
             if (m.IsDead || w.GameOver || !walk.Go(m.Xmm, m.Zmm, 1400)) continue;
             m.Health = 1; // worn down to the last blow; the blow is the game's own
             for (int i = 0; i < 60 && !m.LootGranted && !w.GameOver; i++) { w.ActivateSkill(0); w.Step(); }

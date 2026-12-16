@@ -134,7 +134,8 @@ internal static class JewelryTests
         require(p.AwardJewelry(73) && p.ToggleJewelry(6) && p.EquippedRing.Affix == WeaponAffix.Haste &&
             p.EquippedRing.BonusBp == 185, "jewelry-haste-fixture-equips-real-185bp-ring");
         int withRing = ResourceLandExpedition.HeroStrike(p).Total;
-        require(withoutRing == 12 && withRing == 11, "jewelry-haste-ring-reduces-actual-action-duration");
+        // Revision 8: the two-handed axe is 6/1/6; 1500 bp Haste keeps six recovery ticks, the ring's 185 bp more makes five.
+        require(withoutRing == 13 && withRing == 12, "jewelry-haste-ring-reduces-actual-action-duration");
 
         var world = new ArenaSimulation(0x2687, p);
         var guard = ResourceLandExpedition.Watch[0];
@@ -188,8 +189,8 @@ internal static class JewelryTests
         var guard = ResourceLandExpedition.Watch[0];
         p.ResourceLandRoute = new ResourceLandRouteState(false, guard.HomeX + 1000, guard.HomeZ, 0x2687, 69, 20000, 0);
         p.WildwoodFight = new WildwoodFightState(CombatRules.MaximumHealth(p), 0x57494C44UL)
-        { Active = 0, X = guard.HomeX, Z = guard.HomeZ, Action = 1, ActionAge = 11 };
-        require(ResourceLandExpedition.HeroStrike(p).Total == 12 && CharacterProgression.TryLoad(p.SaveString(), out _),
+        { Active = 0, X = guard.HomeX, Z = guard.HomeZ, Action = 1, ActionAge = 12 };
+        require(ResourceLandExpedition.HeroStrike(p).Total == 13 && CharacterProgression.TryLoad(p.SaveString(), out _),
             "jewelry-weapon-swap-fixture-last-recovery-tick-is-valid");
         return world;
     }
@@ -214,7 +215,7 @@ internal static class JewelryTests
         RequireAtomicWeaponChangeRejection(equip, () => equip.TryEquipWeapon(1), require, "jewelry-live-strike-faster-weapon");
         equip.Progression.WildwoodFight.Action = equip.Progression.WildwoodFight.ActionAge = 0;
         require(equip.TryEquipWeapon(2) && equip.TryEquipWeapon(1) && equip.Progression.Equipment.Weapon.Ordinal == 1 &&
-            ResourceLandExpedition.HeroStrike(equip.Progression).Total == 11 && CharacterProgression.TryLoad(equip.Progression.SaveString(), out _),
+            ResourceLandExpedition.HeroStrike(equip.Progression).Total == 12 && CharacterProgression.TryLoad(equip.Progression.SaveString(), out _),
             "jewelry-idle-faster-weapon-change-is-allowed");
         equip.Progression.WildwoodFight.Action = equip.Progression.WildwoodFight.ActionAge = 1;
         require(equip.TryEquipWeapon(2) && equip.TryEquipWeapon(1) && CharacterProgression.TryLoad(equip.Progression.SaveString(), out _),
@@ -224,7 +225,7 @@ internal static class JewelryTests
         RequireAtomicWeaponChangeRejection(unequip, () => unequip.TryUnequipWeapon(), require, "jewelry-live-strike-weapon-removal");
         unequip.Progression.WildwoodFight.Action = unequip.Progression.WildwoodFight.ActionAge = 0;
         require(unequip.TryEquipWeapon(2) && unequip.TryUnequipWeapon() && unequip.Progression.Equipment.Weapon == null &&
-            ResourceLandExpedition.HeroStrike(unequip.Progression).Total == 6 && CharacterProgression.TryLoad(unequip.Progression.SaveString(), out _),
+            ResourceLandExpedition.HeroStrike(unequip.Progression).Total == 8 && CharacterProgression.TryLoad(unequip.Progression.SaveString(), out _),
             "jewelry-idle-weapon-removal-is-allowed");
 
         var shield = ShieldSwapFixture(require);
@@ -232,11 +233,11 @@ internal static class JewelryTests
         var p = shield.Progression;
         p.WildwoodFight.Action = p.WildwoodFight.ActionAge = 0;
         require(shield.TryEquipWeapon(2) && p.Equipment.Weapon.Ordinal == 1 && p.Equipment.Shield.Ordinal == 2 &&
-            ResourceLandExpedition.HeroStrike(p).Total == 7 && CharacterProgression.TryLoad(p.SaveString(), out _),
+            ResourceLandExpedition.HeroStrike(p).Total == 9 && CharacterProgression.TryLoad(p.SaveString(), out _),
             "jewelry-idle-haste-shield-change-is-allowed");
-        p.WildwoodFight.Action = 1; p.WildwoodFight.ActionAge = 6;
+        p.WildwoodFight.Action = 1; p.WildwoodFight.ActionAge = 8;
         require(shield.TryUnequipWeapon(true) && p.Equipment.Weapon.Ordinal == 1 && p.Equipment.Shield == null &&
-            ResourceLandExpedition.HeroStrike(p).Total == 8 && CharacterProgression.TryLoad(p.SaveString(), out _),
+            ResourceLandExpedition.HeroStrike(p).Total == 10 && CharacterProgression.TryLoad(p.SaveString(), out _),
             "jewelry-live-strike-shield-removal-that-lengthens-recovery-is-allowed");
     }
 
@@ -259,8 +260,8 @@ internal static class JewelryTests
         var guard = ResourceLandExpedition.Watch[0];
         p.ResourceLandRoute = new ResourceLandRouteState(false, guard.HomeX + 1000, guard.HomeZ, 0x2687, 69, 20000, 0);
         p.WildwoodFight = new WildwoodFightState(CombatRules.MaximumHealth(p), 0x57494C44UL)
-        { Active = 0, X = guard.HomeX, Z = guard.HomeZ, Action = 1, ActionAge = 7 };
-        require(ResourceLandExpedition.HeroStrike(p).Total == 8 && CharacterProgression.TryLoad(p.SaveString(), out _),
+        { Active = 0, X = guard.HomeX, Z = guard.HomeZ, Action = 1, ActionAge = 9 };
+        require(ResourceLandExpedition.HeroStrike(p).Total == 10 && CharacterProgression.TryLoad(p.SaveString(), out _),
             "jewelry-shield-swap-fixture-last-recovery-tick-is-valid");
         return world;
     }
@@ -275,10 +276,10 @@ internal static class JewelryTests
             require, "jewelry-live-strike-regional-weapon-replacement");
         p.WildwoodFight.Action = p.WildwoodFight.ActionAge = 0;
         require(replace.TryUnequipWeapon() && replace.TrySetRegionalRelicEquipped(RegionalRelic.B_Brennerspeer, true) &&
-            p.Equipment.IsRegionalRelicEquipped(RegionalRelic.B_Brennerspeer) && ResourceLandExpedition.HeroStrike(p).Total == 9 &&
+            p.Equipment.IsRegionalRelicEquipped(RegionalRelic.B_Brennerspeer) && ResourceLandExpedition.HeroStrike(p).Total == 10 &&
             CharacterProgression.TryLoad(p.SaveString(), out _), "jewelry-idle-regional-weapon-replacement-is-allowed");
 
-        p.WildwoodFight.Action = 1; p.WildwoodFight.ActionAge = 8;
+        p.WildwoodFight.Action = 1; p.WildwoodFight.ActionAge = 9;
         require(CharacterProgression.TryLoad(p.SaveString(), out _), "jewelry-regional-removal-fixture-last-recovery-tick-is-valid");
         RequireAtomicWeaponChangeRejection(replace, () => replace.TrySetRegionalRelicEquipped(RegionalRelic.B_Brennerspeer, false),
             require, "jewelry-live-strike-regional-weapon-removal");
@@ -298,7 +299,7 @@ internal static class JewelryTests
         p.WildwoodFight.Action = p.WildwoodFight.ActionAge = 0;
         transfer.TryUnequipCompanionWeapon();
         require(transfer.TryEquipWeapon(2), "jewelry-companion-transfer-control-restores-player-ownership");
-        p.WildwoodFight.Action = 1; p.WildwoodFight.ActionAge = 11;
+        p.WildwoodFight.Action = 1; p.WildwoodFight.ActionAge = 12;
         require(transfer.TryEquipCompanionWeapon(3) && p.Companion.WeaponOrdinal == 3 && p.Equipment.Weapon?.Ordinal == 2 &&
             CharacterProgression.TryLoad(p.SaveString(), out _), "jewelry-live-strike-unworn-inventory-weapon-can-go-to-companion");
         p.WildwoodFight.Action = p.WildwoodFight.ActionAge = 0;
@@ -345,8 +346,8 @@ internal static class JewelryTests
         p.ResourceLandRoute = new ResourceLandRouteState(false, guard.HomeX + 1000, guard.HomeZ, 0x2687,
             world.CurrentTick, (int)world.PlayerXmm, (int)world.PlayerZmm);
         p.WildwoodFight = new WildwoodFightState(CombatRules.MaximumHealth(p), 0x57494C44UL)
-        { Active = 0, X = guard.HomeX, Z = guard.HomeZ, Action = 1, ActionAge = 11 };
-        require(ResourceLandExpedition.HeroStrike(p).Total == 12 && CharacterProgression.TryLoad(p.SaveString(), out _),
+        { Active = 0, X = guard.HomeX, Z = guard.HomeZ, Action = 1, ActionAge = 12 };
+        require(ResourceLandExpedition.HeroStrike(p).Total == 13 && CharacterProgression.TryLoad(p.SaveString(), out _),
             "jewelry-companion-transfer-fixture-last-recovery-tick-is-valid");
         return world;
     }

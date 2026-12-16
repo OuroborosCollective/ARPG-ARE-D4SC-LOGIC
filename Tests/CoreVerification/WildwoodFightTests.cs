@@ -86,6 +86,8 @@ internal static class WildwoodFightTests
         require(CharacterProgression.TryLoad(WithSection(during, FightSection, token), out var resealed) &&
             resealed.SaveString() == during, "wildwood-watch-section-reseal-helper-is-neutral");
 
+        // The longest recovery any guard of the watch holds (revision 8: the kind-2 guards' 18 ticks).
+        int longestRecovery = ResourceLandExpedition.Watch.Max(g => CombatV2Rules.EnemyRecoveryTicks(MonsterRole.None, g.Kind));
         string Fields(Func<int[], int[]> edit, string roll = ",6000,8000", int[] health = null, string state = null) =>
             Join(edit((int[])v.Clone())) + roll + "|" + Join(health ?? hp) + "|" + (state ?? rng);
         int[] Set(int[] a, int i, int value) { a[i] = value; return a; }
@@ -104,7 +106,7 @@ internal static class WildwoodFightTests
             ("hero-dead", Fields(a => Set(a, 0, 0))),
             ("hero-over-maximum", Fields(a => Set(a, 0, max + 1))),
             ("windup-over-role-table", Fields(a => Set(a, 4, CombatV2Rules.EnemyWindupTicks(MonsterRole.None, 0) + 1))),
-            ("cooldown-over-bound", Fields(a => Set(Set(Set(Set(a, 4, 0), 5, 12), 6, 0), 7, 0))),
+            ("cooldown-over-bound", Fields(a => Set(Set(Set(Set(a, 4, 0), 5, longestRecovery + 1), 6, 0), 7, 0))),
             ("cooldown-during-windup", Fields(a => Set(a, 5, 1))),
             ("unknown-action", Fields(a => Set(a, 8, 3), roll: "")),
             ("action-without-age", Fields(a => Set(Set(a, 8, 1), 9, 0), roll: "")),
@@ -132,6 +134,26 @@ internal static class WildwoodFightTests
             require(bad != token && !WildwoodFightState.TryRead(bad, route, progress, out _) &&
                 !CharacterProgression.TryLoad(WithSection(during, FightSection, bad), out _),
                 "wildwood-watch-section-rejects-" + label);
+
+        // Revision 8: a kind-2 guard (Wurzelwächter, Moorhenker) winds up eleven ticks and recovers eighteen. A fight
+        // saved at those bounds loads; the reader's fixed limits of 9 and 11 would refuse every such save.
+        var root = ResourceLandExpedition.Watch[2];
+        require(root.Kind == 2 && !root.Mansion && CombatV2Rules.EnemyWindupTicks(MonsterRole.None, root.Kind) == 11 &&
+            CombatV2Rules.EnemyRecoveryTicks(MonsterRole.None, root.Kind) == 18, "wildwood-watch-section-tempo-kind-two-guard-is-11-and-18");
+        foreach (var (windup, cooldown) in new[] { (11, 0), (0, 18) })
+        {
+            var heavy = new WildwoodFightState(max - 137, 0x5EED5EED12345678UL)
+            {
+                Active = 2, X = root.HomeX, Z = root.HomeZ, Windup = windup, Cooldown = cooldown,
+                AimX = windup > 0 ? root.HomeX + 500 : 0, AimZ = windup > 0 ? root.HomeZ : 0
+            };
+            progress.WildwoodFight = heavy;
+            string swinging = progress.SaveString();
+            require(WildwoodFightState.TryRead(heavy.Token(), route, progress, out var read) && read.Windup == windup && read.Cooldown == cooldown &&
+                CharacterProgression.TryLoad(swinging, out var heavyLoad) && heavyLoad.SaveString() == swinging,
+                "wildwood-watch-section-tempo-kind-two-guard-loads-windup-" + windup + "-cooldown-" + cooldown);
+        }
+        progress.WildwoodFight = fight;
 
         // The fight only exists inside an outing: a section without its route is refused, and the writer never emits one.
         require(!CharacterProgression.TryLoad(WithSection(during, "resource-land.v1", null), out _),
