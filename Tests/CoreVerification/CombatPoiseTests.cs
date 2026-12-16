@@ -252,7 +252,69 @@ internal static class CombatPoiseTests
             else check(boss.Broke && boss.Ran && !boss.Down, "poise-tempo-boss-only-staggers-under-" + weapon.name + "-" + bossLine);
             var single = RunLine(weapon.family, weapon.twoHanded, MonsterRole.None, 2, bossLine.Split('|')[0] + "|P");
             check(single.Broke && single.FollowUpStaggered, "poise-tempo-a-follow-up-lands-inside-the-boss-stagger-" + weapon.name);
+
+            // Review 2026-12-16: HHPP|HH wears 14 of the 16 a one-handed knockdown needs, so it stays standing at any
+            // tempo. Only time may decide: the two-handed line reaches 16, and where one bar carries it the one-handed
+            // hand strikes a line that reaches 16 too (starter and dagger: PPHH|HHPP).
+            int bossStance = CombatV2Rules.Stance(MonsterRole.None, 2);
+            if (two) check(StanceSum(bossLine, true) >= 2 * bossStance, "poise-tempo-boss-line-reaches-twice-the-stance-" + weapon.name + "-" + bossLine);
+            if (weapon.name == "starter" || weapon.name == "dagger")
+            {
+                const string full = "PPHH|HHPP";
+                var standing = RunLine(weapon.family, weapon.twoHanded, MonsterRole.None, 2, full);
+                check(StanceSum(full, false) >= 2 * bossStance && standing.Ran && standing.Broke && !standing.Down,
+                    "poise-tempo-boss-only-staggers-under-" + weapon.name + "-" + full + "-although-the-line-reaches-twice-the-stance");
+            }
+            // And for every hand: the fastest line that could wear twice the stance (stamina and focus aside) lands its
+            // last hit within the boss's eighteen-tick pause exactly where the matrix says the boss goes down.
+            int fastest = FastestKnockdownAfterBreak(weapon.family, weapon.twoHanded, bossStance);
+            int pause = CombatV2Rules.EnemyRecoveryTicks(MonsterRole.None, 2);
+            check(possible == (fastest <= pause), "poise-tempo-boss-pause-" + (possible ? "holds" : "ends-before") +
+                "-the-fastest-knockdown-" + weapon.name + "-" + fastest + "-ticks");
         }
+    }
+
+    /// <summary>Stance damage of a line: P wears 1 and H 3, twice that with a two-handed weapon.</summary>
+    private static int StanceSum(string line, bool twoHanded)
+    {
+        int sum = 0;
+        foreach (char hit in line) if (hit != '|') sum += (hit == 'P' ? 1 : 3) * (twoHanded ? 2 : 1);
+        return sum;
+    }
+
+    /// <summary>
+    /// Fewest ticks from the impact that breaks a stance to the impact that wears it to twice the stance, over every line
+    /// of primaries and heavies struck back to back. The break may overshoot: before the breaking hit the stance may be
+    /// worn to anything below the stance that the hits can make. Stamina and focus are left aside; they only add ticks.
+    /// </summary>
+    private static int FastestKnockdownAfterBreak(WeaponFamily? family, bool twoHanded, int stance)
+    {
+        var w = World(321, out var p);
+        if (family.HasValue && !w.TryEquipWeapon(CombatV2Tests.GiveImportedChainWeapon(p, family.Value, twoHanded).KillOrdinal))
+            throw new Exception("Knockdown timing fixture could not equip " + family + "/" + twoHanded);
+        var weapon = p.Equipment.Weapon?.Definition;
+        var hits = new[] { (wear: CombatV2Rules.StanceDamage(0, weapon), t: CombatV2Rules.Primary(weapon)),
+            (wear: CombatV2Rules.StanceDamage(1, weapon), t: CombatV2Rules.Heavy(weapon)) };
+        // fastest[n]: ticks from the start of the next action to the impact that wears n more.
+        var fastest = new int[2 * stance + 1];
+        for (int n = 1; n <= 2 * stance; n++)
+        {
+            fastest[n] = int.MaxValue;
+            foreach (var h in hits)
+                fastest[n] = Math.Min(fastest[n], h.t.Startup + 1 + (n > h.wear ? h.t.Recovery + fastest[n - h.wear] : 0));
+        }
+        var worn = new bool[stance];
+        worn[0] = true;
+        for (int n = 1; n < stance; n++) foreach (var h in hits) worn[n] |= n >= h.wear && worn[n - h.wear];
+        int best = int.MaxValue;
+        for (int before = 0; before < stance; before++)
+            foreach (var h in hits)
+                if (worn[before] && before + h.wear >= stance)
+                {
+                    int need = 2 * stance - before - h.wear;
+                    best = Math.Min(best, need <= 0 ? 0 : h.t.Recovery + fastest[need]);
+                }
+        return best;
     }
 
     private struct LineRun { public bool Ran, Broke, FollowUpStaggered, Down; }

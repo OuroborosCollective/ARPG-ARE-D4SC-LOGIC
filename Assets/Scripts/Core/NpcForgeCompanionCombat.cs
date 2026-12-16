@@ -63,8 +63,11 @@ namespace AreArpg.Core
         {
             foreach(MonsterState enemy in Monsters)
             {
+                // A creature killed during its blow at the companion keeps the mark (the dead are not stepped); its blow
+                // never comes, so the next save holds the plain cooldown (a revision-7 mark included, review 2026-12-16).
+                if(enemy.IsDead){enemy.WindupAtCompanion=false;continue;}
                 // The bear and the Rattler save their own windup.
-                if(enemy.IsDead||enemy.Kind==4||enemy.Kind==5||enemy.BossWindupTicks>0)continue;
+                if(enemy.Kind==4||enemy.Kind==5||enemy.BossWindupTicks>0)continue;
                 int left=CombatV2?CombatV2Rules.EnemyWindupTicksLeft(enemy.Role,enemy.Kind,enemy.AttackCooldownTicks):0;
                 enemy.BossWindupTicks=left;
                 if(left==0)enemy.WindupAtCompanion=false;

@@ -212,7 +212,11 @@ public static class CombatV2Tests
         world.Step();
         check(world.ActionPhase == CombatPhase.Recovery && chain.Buffer(world, 0) && chain.Buffer(world, 0) && chain.TakeReady(world) == -1,
             "haste-short-recovery-remains-observable-and-buffers-once");
-        while (world.ActionKind != CombatActionKind.None) world.Step();
+        // Every recovery tick still left (two of the three) holds the buffered tap back.
+        bool waited = true;
+        int recoveryLeft = 0, recovery = world.CurrentActionTiming.Recovery;
+        while (world.ActionKind != CombatActionKind.None) { waited &= chain.TakeReady(world) == -1; world.Step(); recoveryLeft++; }
+        check(waited && recovery == 3 && recoveryLeft == recovery - 1, "haste-buffered-primary-waits-through-every-recovery-tick");
         check(chain.TakeReady(world) == 0 && chain.TakeReady(world) == -1 && world.ActivateSkill(0).Activated && chain.Accept(world, 0) == 1,
             "haste-buffered-primary-starts-only-after-real-action-end");
 
@@ -764,10 +768,30 @@ public static class CombatV2Tests
         var same = resumed?.Monsters.Find(m => m.Id == aimedAtCompanion.Id);
         check(same != null && same.AttackCooldownTicks == announced && !same.WindupAtCompanion && same.BossWindupTicks == 0 &&
             same.RecoveryTicksLeft == announced - 1, "combat-v2-tempo-revision-7-crypt-save-with-a-companion-mark-loads-as-a-pause");
-        // The next save of the resumed world no longer carries the mark: the blow is gone for good.
-        check(resumed != null && CharacterProgression.TryLoad(resumed.Progression.SaveString(), out var resaved) &&
+        // The next save of the resumed world no longer carries the mark: the blow is gone for good. The save itself is
+        // read, before a world is built from it (a world build would drop a mark again).
+        string nextSave = resumed?.Progression.SaveString();
+        var raw = nextSave != null && CharacterProgression.TryLoad(nextSave, out var resavedRaw)
+            ? Array.Find(resavedRaw.Dungeon.Current.Monsters, m => m.Id == aimedAtCompanion.Id) : null;
+        check(resumed != null && nextSave != oldSave && raw != null && raw.SavedCooldown == announced && !raw.WindupAtCompanion &&
+            CharacterProgression.TryLoad(nextSave, out var resaved) &&
             new ArenaSimulation(123, resaved, 1, LootCatalog.Version1).Monsters.Find(m => m.Id == aimedAtCompanion.Id).SavedCooldown == announced,
-            "combat-v2-tempo-revision-7-companion-mark-is-gone-from-the-next-save"); 
+            "combat-v2-tempo-revision-7-companion-mark-is-gone-from-the-next-save");
+        // A creature killed during its revision-7 blow at the companion keeps its cooldown and the mark (the dead are not
+        // stepped). The world drops the mark of the fallen as well when it is built, so the next save holds the plain
+        // cooldown and no longer needs the revision-7 band to load.
+        var fallenCrypt = CryptDungeonTests.EnterFixed();
+        fallenCrypt.Progression.UseCombatV2();
+        var fallen = fallenCrypt.Monsters.Find(m => !m.IsDead && m.Kind == 0);
+        Revision7Band(fallen.Role, fallen.Kind, out _, out int fallenCooldown);
+        fallen.AttackCooldownTicks = fallenCooldown; fallen.WindupAtCompanion = true; fallen.Health = 0; fallen.LootGranted = true;
+        string fallenSave = fallenCrypt.Progression.SaveString();
+        bool fallenLoads = CharacterProgression.TryLoad(fallenSave, out var fallenMigrated) && fallenMigrated.SaveString() == fallenSave;
+        string fallenNext = fallenLoads ? new ArenaSimulation(123, fallenMigrated, 1, LootCatalog.Version1).Progression.SaveString() : null;
+        var fallenRaw = fallenNext != null && CharacterProgression.TryLoad(fallenNext, out var fallenResaved)
+            ? Array.Find(fallenResaved.Dungeon.Current.Monsters, m => m.Id == fallen.Id) : null;
+        check(fallenLoads && fallenRaw != null && fallenRaw.IsDead && fallenRaw.SavedCooldown == fallenCooldown && !fallenRaw.WindupAtCompanion,
+            "combat-v2-tempo-revision-7-companion-mark-of-a-fallen-creature-is-gone-from-the-next-save");
 
         MidSwingSaveLoads(check, "crypt", CryptDungeonTests.EnterFixed(), save =>
             CharacterProgression.TryLoad(save, out var q) ? new ArenaSimulation(123, q, 1, LootCatalog.Version1) : null);
@@ -1679,10 +1703,16 @@ public static class CombatV2Tests
         // The pause is read from the saved cooldown, and the crypt, the woodland, the journey and the wayside refuse a
         // cooldown above a creature's longest saved one. A table row whose whole swing ran longer would turn every save
         // during that swing into a refused one (revision 8: 24, 26 and 30 ticks, no longer the legacy 17).
+        // The reader's limit is pinned on its own (it is built from the swing, so the comparison alone cannot fail).
         bool fits = true;
+        int[] acceptedPerKind = { 24, 26, 30, 30 };
         for (int kind = 0; kind <= 3; kind++)
-            fits &= CombatV2Rules.EnemyWindupTicks(MonsterRole.None, kind) + 1 + CombatV2Rules.EnemyRecoveryTicks(MonsterRole.None, kind) <=
-                MonsterState.LongestSavedCooldownFor(MonsterRole.None, kind);
+        {
+            int swing = CombatV2Rules.EnemyWindupTicks(MonsterRole.None, kind) + 1 + CombatV2Rules.EnemyRecoveryTicks(MonsterRole.None, kind);
+            fits &= swing <= MonsterState.LongestSavedCooldownFor(MonsterRole.None, kind) &&
+                MonsterState.LongestSavedCooldownFor(MonsterRole.None, kind) == acceptedPerKind[kind] &&
+                swing <= 30 && 30 < MonsterState.SavedCompanionTarget;
+        }
         check(fits, "combat-v2-legacy-swing-fits-the-cooldown-a-save-accepts");
 
         // A save taken while the blow is still announced brings the blow back as well. While a swing is announced

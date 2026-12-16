@@ -169,7 +169,9 @@ namespace AreArpg.Core
         /// the target mark is only valid on a cooldown that belongs to a blow still being announced. A revision-7 save
         /// may carry the mark on a cooldown of that revision's warning, which revision 8 reads as a pause: it is accepted
         /// as written, so the layered save readers still find their bytes, and the world drops the mark with the blow
-        /// when it is built (RestoreAnnouncedBlows). A mark on any other cooldown without a warning stays refused.
+        /// when it is built (RestoreAnnouncedBlows, the fallen included). A floor or world that is never built again keeps
+        /// such a mark in every later save, so the revision-7 band is a permanent part of this reader. A mark on any other
+        /// cooldown without a warning stays refused.
         /// </summary>
         internal bool TryReadSavedCooldown(long saved)
         {

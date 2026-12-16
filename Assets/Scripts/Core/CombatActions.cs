@@ -78,6 +78,8 @@ namespace AreArpg.Core
         /// The cooldowns a revision-7 world saved while a blow was announced: that revision's recovery + 2 up to its
         /// recovery + 1 + windup (ghouls, grunts and the swarm 13 to 17, knights and shield bearers 12 to 17, bosses 8 to
         /// 16, shamans and archers 16 to 22, warriors and chargers 11 to 18). Revision 8 reads every one of them as a pause.
+        /// The band stays part of the save contract for good: a floor or world the hero never enters again keeps its
+        /// revision-7 marks in every later save, so it cannot be removed and must be kept when the table changes again.
         /// </summary>
         internal static bool InRevision7WindupBand(MonsterRole role, int kind, int cooldownTicks)
         {
@@ -199,6 +201,28 @@ namespace AreArpg.Core
 
         /// <summary>Haste eases only recovery; two ticks retain the observable follow-up and dodge window.</summary>
         public static ActionTiming Primary(WeaponDefinition weapon, int hasteBp) => WithHaste(Primary(weapon), hasteBp);
+
+        /// <summary>
+        /// The primary strike of revisions 1 to 7 (#129 up to the stance revision) with the carried Haste, only to read a
+        /// Wildwood fight those revisions saved (section wildwood-watch.v1): its age tells whether the strike had landed.
+        /// Every revision-8 windup and recovery is at least the one here.
+        /// </summary>
+        internal static ActionTiming Revision7Primary(WeaponDefinition weapon, int hasteBp)
+        {
+            ActionTiming basis;
+            switch (weapon?.Family)
+            {
+                case WeaponFamily.Dagger: basis = new ActionTiming(2, 1, 2, 12); break;
+                case WeaponFamily.Sword: basis = weapon.TwoHanded ? new ActionTiming(4, 1, 5, 27) : new ActionTiming(2, 1, 3, 17); break;
+                case WeaponFamily.Axe: basis = weapon.TwoHanded ? new ActionTiming(5, 1, 6, 34) : new ActionTiming(3, 1, 4, 20); break;
+                case WeaponFamily.Mace: basis = weapon.TwoHanded ? new ActionTiming(4, 1, 6, 31) : new ActionTiming(3, 1, 4, 20); break;
+                case WeaponFamily.Spear: basis = new ActionTiming(3, 1, 5, 22); break;
+                case WeaponFamily.Bow: basis = new ActionTiming(4, 1, 5, 20); break;
+                case WeaponFamily.Staff: basis = new ActionTiming(3, 1, 5, 24); break;
+                default: basis = new ActionTiming(2, 1, 3, 12); break;
+            }
+            return WithHaste(basis, hasteBp);
+        }
 
         /// <summary>Build the full heavy timing first, then apply the carried Haste once.</summary>
         public static ActionTiming Heavy(WeaponDefinition weapon, int hasteBp) => WithHaste(Heavy(weapon), hasteBp);

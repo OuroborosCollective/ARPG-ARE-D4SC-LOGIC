@@ -10,7 +10,9 @@ internal static class WildwoodFightTests
     // Owner-provisioned and gitignored: public CI has no Wildwood layout, the owner's checkout has it.
     private const string WildwoodLayoutPath = "Assets/Resources/ARE/ResourceLand/Wildwood.bytes";
 
-    private const string FightSection = "wildwood-watch.v1";
+    // Revision 8 (the slow tempo) writes v2; v1 holds a fight saved under the hero windups of revisions 1 to 7.
+    private const string FightSection = "wildwood-watch.v2";
+    private const string LegacyFightSection = "wildwood-watch.v1";
 
     private static ulong HashText(string payload)
     {
@@ -153,6 +155,46 @@ internal static class WildwoodFightTests
                 CharacterProgression.TryLoad(swinging, out var heavyLoad) && heavyLoad.SaveString() == swinging,
                 "wildwood-watch-section-tempo-kind-two-guard-loads-windup-" + windup + "-cooldown-" + cooldown);
         }
+
+        // Revision 8 moved the weight into the windups (unarmed: impact on the fourth tick instead of the third). A fight
+        // saved by revision 7 (section v1) one tick after the strike landed must not land it a second time: it is read as
+        // written, then the strike moves past the new impact tick, and the next save writes section v2 (review 2026-12-16).
+        var unarmed = ResourceLandExpedition.HeroStrike(progress);
+        require(progress.Equipment.Weapon == null && unarmed.Startup == 3 && unarmed.Total == 8,
+            "wildwood-watch-section-legacy-setup-unarmed-strike-3-1-4");
+        WildwoodFightState Strike(int age) => new WildwoodFightState(max - 137, 0x5EED5EED12345678UL)
+        {
+            Active = 0, X = home.HomeX + 500, Z = home.HomeZ, Cooldown = 10, Action = 1, ActionAge = age,
+            Stamina = CombatV2Rules.StaminaMax - unarmed.Stamina, RegenDelay = 3
+        };
+        string LegacySave(int age)
+        {
+            progress.WildwoodFight = Strike(age);
+            return WithSection(WithSection(progress.SaveString(), FightSection, null), LegacyFightSection, Strike(age).Token());
+        }
+        string landed = LegacySave(3);
+        require(CharacterProgression.TryLoad(landed, out var afterImpact) && afterImpact.WildwoodFight != null &&
+            afterImpact.WildwoodFight.Action == 1 && afterImpact.WildwoodFight.ActionAge == 4,
+            "wildwood-watch-section-legacy-strike-after-its-impact-moves-past-the-new-impact");
+        string migrated = afterImpact?.SaveString();
+        require(migrated != null && migrated != landed && afterImpact.TryGetSection(FightSection, out var movedToken) &&
+            movedToken == afterImpact.WildwoodFight.Token() && !afterImpact.TryGetSection(LegacyFightSection, out _) &&
+            CharacterProgression.TryLoad(migrated, out var migratedLoad) && migratedLoad.SaveString() == migrated &&
+            migratedLoad.WildwoodFight.ActionAge == 4, "wildwood-watch-section-legacy-fight-is-written-as-v2-by-the-next-save");
+        require(CharacterProgression.TryLoad(LegacySave(2), out var beforeImpact) && beforeImpact.WildwoodFight.ActionAge == 2,
+            "wildwood-watch-section-legacy-strike-before-its-impact-keeps-its-age");
+        progress.WildwoodFight = Strike(3);
+        string windingUp = progress.SaveString();
+        require(progress.TryGetSection(FightSection, out _) && !progress.TryGetSection(LegacyFightSection, out _) &&
+            CharacterProgression.TryLoad(windingUp, out var current) && current.SaveString() == windingUp &&
+            current.WildwoodFight.ActionAge == 3, "wildwood-watch-section-revision-8-strike-before-its-impact-keeps-its-age");
+        // Revision 7's unarmed strike ran six ticks: an older age was never written to v1, although revision 8 runs eight.
+        require(!CharacterProgression.TryLoad(LegacySave(6), out _) && CharacterProgression.TryLoad(WithSection(windingUp, FightSection, Strike(6).Token()), out _),
+            "wildwood-watch-section-legacy-rejects-a-strike-past-its-revision-7-total");
+        require(!CharacterProgression.TryLoad(WithSection(windingUp, LegacyFightSection, Strike(3).Token()), out _),
+            "wildwood-watch-section-rejects-both-revisions-at-once");
+        require(!CharacterProgression.TryLoad(WithSection(village, LegacyFightSection, Strike(3).Token()), out _),
+            "wildwood-watch-section-legacy-rejected-on-a-village-save");
         progress.WildwoodFight = fight;
 
         // The fight only exists inside an outing: a section without its route is refused, and the writer never emits one.
@@ -208,7 +250,7 @@ internal static class WildwoodFightTests
         require(land.TryBind(village), "wildwood-night-actual-gate");
         string quiet = progress.SaveString();
         require(land.StepEncounters(true, true) == WildwoodCombatEvent.None && progress.SaveString() == quiet &&
-            !progress.TryGetSection("wildwood-watch.v1", out _), "wildwood-night-shelter-legacy-save");
+            !progress.TryGetSection(FightSection, out _) && !progress.TryGetSection(LegacyFightSection, out _), "wildwood-night-shelter-legacy-save");
         for (int i = 0; i < 27; i++) land.Step(0, 10000, 10000);
         for (int i = 0; i < 35; i++) land.Step(10000, 0, 10000);
         require(land.Xmm == land.EncounterAt(0).HomeX && land.Zmm == land.EncounterAt(0).HomeZ &&
@@ -339,6 +381,31 @@ internal static class WildwoodFightTests
             if ((RingStep(roller, rollProgress, 5) & WildwoodCombatEvent.Dodge) != 0) rolls++;
         require(roller.EncounterHealth(5) == 0 && rolls > 0 && roller.ExpeditionHealth > 0 &&
             rollProgress.Social.Coins == rollCoins + roller.EncounterAt(5).Coins, "wildwood-night-mansion-guard-actual-reward");
+
+        // Review 2026-12-16: the Hueter fight a revision-7 build saved one tick after the hero's unarmed strike landed
+        // (impact on the third tick, saved at age 3). Revision 8 lands an unarmed strike on its fourth tick; the loaded
+        // fight must not land the old strike a second time.
+        var (legacyProgress, legacyVillage) = FreshVillage(require, heights);
+        var legacyRoom = EnterSideRoom(require, heights, legacyProgress, legacyVillage);
+        int firstImpactAge = -1;
+        for (int i = 0; i < 200 && firstImpactAge < 0 && legacyRoom.ActiveEncounterIndex == 5; i++)
+        {
+            var before = legacyProgress.WildwoodFight;
+            if ((legacyRoom.StepEncounters(before == null || before.Action == 0, false) & WildwoodCombatEvent.HurtGuard) != 0)
+                firstImpactAge = legacyProgress.WildwoodFight.ActionAge;
+        }
+        var held = legacyProgress.WildwoodFight;
+        for (int i = 0; i < 20 && held != null && held.Action != 0; i++) legacyRoom.StepEncounters(false, false);
+        require(legacyProgress.Equipment.Weapon == null && firstImpactAge == ResourceLandExpedition.HeroStrike(legacyProgress).Startup + 1 &&
+            held != null && held.Active == 5 && held.Action == 0 && held.Health[5] > 0, "wildwood-night-legacy-strike-setup-hueter-in-reach");
+        held.Action = 1; held.ActionAge = 3; held.Windup = 0; held.AimX = held.AimZ = 0; held.Cooldown = 10; held.RegenDelay = 0;
+        int hueterHealth = held.Health[5];
+        string revisionSeven = WithSection(WithSection(legacyProgress.SaveString(), FightSection, null), LegacyFightSection, held.Token());
+        require(CharacterProgression.TryLoad(revisionSeven, out var legacyCopy), "wildwood-night-legacy-strike-save-loads");
+        var legacyResumed = new ResourceLandExpedition(heights);
+        require(legacyCopy != null && legacyResumed.TryBind(new ArenaSimulation(9863, legacyCopy)) &&
+            (legacyResumed.StepEncounters(false, false) & WildwoodCombatEvent.HurtGuard) == 0 && legacyCopy.WildwoodFight.Health[5] == hueterHealth,
+            "wildwood-night-legacy-strike-after-its-impact-does-not-land-again");
     }
 
     private static (CharacterProgression, ArenaSimulation) FreshVillage(Action<bool, string> require, byte[] heights)
