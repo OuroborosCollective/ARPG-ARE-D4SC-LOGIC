@@ -1819,6 +1819,19 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 
 - Basis `40920cff5588bdc41260f901b8bd379a7a30f7f8`, Skript-Blob `3ea8c3487c12496d893fce9be6b1d534907ede82`, Test-Blob `60918a67a3a130596b85b350c0253f18b8b82f9c`. Der Szenenbericht akzeptierte einen fremden Kurznamen bei passender Methode und Klasse mit und ohne Vollnamen. Beide Gegenproben schlagen jetzt erwartungsgemäß fehl. Fehlende optionale Namen bleiben zulässig.
 - [Lizenzierter Referenzlauf 49714635859](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49714635859), Quelle `d42db2c22b2b67fa85b36b2758040736021cff1e`, XML SHA-256 `6d3c99dfec3a1dda3bfaaca0f8be3097be084dfff1474e4c2df0f2ef0ea494eb`: bytegleicher Bericht mit zwei bestandenen und acht ungeprüften Szenen. Kandidaten-CI steht separat im PR; private Szenen und Geräteabdeckung für #312 bleiben offen.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b83a632d8c9a5565938b9fbb02b140a5db266c16567e77eeefffe2593ed3a6d3 -->
+
 - Der lokale Director empfahl Regressionstests und unabhängige Belegprüfung. Externe Beratung und Rückschreibung in das nicht zugängliche Original-DOCX bleiben offen.
+
+### 2026-12-16 – NUnit-Testidentitäten mit umgebendem Leerraum
+
+- Basis `d0caeebb865d47747ee2987f7b4c3392c03e4457`. Der Validator und der Szenenbericht vergleichen IDs und vollständige Ersatznamen nach Entfernen von umgebendem Leerraum. Fehlende IDs bleiben zulässig. Acht Gegenproben waren zuerst rot; 168 Preflights und der statische Unity-/Android-Vertrag bestanden, ein bestehender Skip.
+- [Lizenzierter Referenzlauf 49714635859](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49714635859), Quelle `d42db2c22b2b67fa85b36b2758040736021cff1e`, XML-SHA-256 `6d3c99dfec3a1dda3bfaaca0f8be3097be084dfff1474e4c2df0f2ef0ea494eb`: beide GameCI-Pfade akzeptiert (286 bestanden, 126 übersprungen); Szenenbericht bytegleich.
+- Der lokale Director verwies auf testgestützte Reparatur und unabhängige Nachweisprüfung. Kandidaten-CI separat prüfen. Private Szenen und Gerät bleiben offen; das Original-DOCX ist hier nicht verfügbar.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->

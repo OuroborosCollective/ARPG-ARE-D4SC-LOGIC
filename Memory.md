@@ -162,7 +162,15 @@
 
 <!-- coderabbit-ai-generated-section:v1:742fbb1bdaf27c3c8c1338a212e176158d1b381f9eadd71fead26eb87663dd5d -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:248a7d8b0a377ba9ba7e8532d6055f45a8056d56b059a630f7f911833b22d186 -->
+
 # ARPG-ARE-D4SC-LOGIC — Memory
+
+- 2026-12-16 [Unity-CI · #312] PlayMode-Validator und Szenenbericht erkennen doppelte NUnit-Identitäten auch mit umgebendem Leerraum. Acht Gegenproben rot → grün; 168 Preflights bestanden, ein bestehender Skip. Referenzlauf 49714635859 bleibt gültig.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - 2026-12-16 [Unity-CI · #312] Der Szenenbericht lehnt widersprüchliche NUnit-Kurznamen bei den erwarteten Szenentests ab. Zwei Gegenproben waren zuvor fälschlich grün; der lizenzierte Referenzbericht aus Lauf 49714635859 blieb bytegleich.
 

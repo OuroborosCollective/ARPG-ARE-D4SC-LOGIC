@@ -154,6 +154,7 @@ class SceneReadbackTests(unittest.TestCase):
             ("suite-1", '<test-case id="case-0" name="Unrelated" result="Passed"/>', "test-case"),
             ("suite-1", '<test-suite id="suite-1"/>', "test-suite"),
             ("case-0", "", "suite/case"),
+            (" case-0&#9;", "", "suite/case"),
         ):
             with self.subTest(kind=expected):
                 xml = f'<test-run><test-suite id="{suite_id}">{cases}{extra}</test-suite></test-run>'.encode()
@@ -167,6 +168,7 @@ class SceneReadbackTests(unittest.TestCase):
         for first, second, duplicate in (
             ('fullname="Other.Test"', 'fullname="Other.Test"', True),
             ('fullname="Other.Test"', 'id=" " fullname="Other.Test"', True),
+            ('fullname="Other.Test"', 'fullname=" Other.Test "', True),
             ('id="case-1" fullname="Other.Test"', 'id="case-2" fullname="Other.Test"', False),
             ('fullname="Other.Test"', 'id="case-2" fullname="Other.Test"', False),
             ('name="Test" fullname="First.Test"', 'name="Test" fullname="Second.Test"', False),

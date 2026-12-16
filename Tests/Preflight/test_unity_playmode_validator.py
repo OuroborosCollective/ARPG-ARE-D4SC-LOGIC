@@ -200,14 +200,15 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
             self.assertEqual(1, validate(root, "failure")["skipped"])
 
     def test_rejects_duplicate_case_ids_even_when_summary_matches(self):
-        xml = ('<test-run result="Passed" total="2" passed="2">'
-               '<test-suite result="Passed"><test-case id="1-42" fullname="Fixture.ok" result="Passed"/>'
-               '<test-case id="1-42" fullname="Fixture.ok" result="Passed"/></test-suite></test-run>')
-        folder, root = self._fixture(xml)
-        with folder:
-            for outcome in ("success", "failure"):
-                with self.subTest(outcome=outcome), self.assertRaisesRegex(ValueError, "duplicate NUnit test-case ID"):
-                    validate(root, outcome)
+        for second_id in ("1-42", " 1-42 ", "&#9;1-42"):
+            xml = ('<test-run result="Passed" total="2" passed="2">'
+                   '<test-suite result="Passed"><test-case id="1-42" fullname="Fixture.ok" result="Passed"/>'
+                   f'<test-case id="{second_id}" fullname="Fixture.ok" result="Passed"/></test-suite></test-run>')
+            folder, root = self._fixture(xml)
+            with folder:
+                for outcome in ("success", "failure"):
+                    with self.subTest(outcome=outcome), self.assertRaisesRegex(ValueError, "duplicate NUnit test-case ID"):
+                        validate(root, outcome)
 
     def test_rejects_a_suite_id_reused_by_another_result(self):
         for duplicate in (
@@ -274,10 +275,11 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
                 validate(root, outcome)
 
     def test_rejects_duplicate_case_fullnames_without_ids(self):
-        for identity in ('', ' id=" "'):
+        for identity, second_name in (('', "Fixture.ok"), (' id=" "', "Fixture.ok"),
+                                      ('', " Fixture.ok ")):
             xml = ('<test-run result="Passed" total="2" passed="2">'
                    f'<test-suite result="Passed"><test-case fullname="Fixture.ok"{identity} result="Passed"/></test-suite>'
-                   '<test-suite result="Passed"><test-case fullname="Fixture.ok" result="Passed"/></test-suite>'
+                   f'<test-suite result="Passed"><test-case fullname="{second_name}" result="Passed"/></test-suite>'
                    '</test-run>')
             folder, root = self._fixture(xml)
             with folder:
