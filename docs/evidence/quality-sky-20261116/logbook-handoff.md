@@ -1881,3 +1881,15 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 - 57 Regressionsteilfälle waren auf der Basis rot und bestehen jetzt. 168 Python-Preflights bestanden, ein bestehender Skip; statischer Unity-/Android-Konfigurationsvertrag bestanden.
 - [Lizenzierter Referenzlauf 49714635859](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49714635859), PR-Head `d42db2c22b2b67fa85b36b2758040736021cff1e`, Merge-Stand laut Artefakt `ade41761c1fa7b69083734efe6cba2f5f60b8f70`: beide GameCI-Ausgänge akzeptiert (286 bestanden, 126 übersprungen, keine Fehler). Szenenbericht bytegleich: zwei bestanden, acht ungeprüft. Der Kandidatenlauf wird separat in der PR-CI geprüft.
 - Der lokale Director ordnete die Aufgabe Tests & Debugging zu. Externe Beratung und Gerätetests wurden nicht ausgeführt. Das Original-DOCX war nicht verfügbar; der Nachtrag in dieselbe Datei bleibt offen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0b5ca3780ebfcc6b3645790c6206c27877bb039c52fd855bab402d695bd559c1 -->
+
+## Unity PlayMode: Trennzeichen in der Batchmode-Abbruchmeldung — 16. Dezember 2026
+
+- Basis `529b1f8536bcf8a2db61085a4775152dc0fdeeda`; Validator-Blob `e2bab85bcd12cae2f03d41cda791c18dc26cfbac`, Test-Blob `db1724d99c8db27f7be1d636209bfda60c761e5b`. Vier Gegenproben waren rot (Leerzeichen oder Tab vor dem Doppelpunkt, jeweils GameCI-Erfolg und -Fehler); danach 171 Preflight-Tests bestanden, ein bestehender Skip. Eine eingebettete Erwähnung der Meldung bleibt zulässig.
+- [Lizenzierter Referenzlauf 49737344593](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49737344593), Quellrevision `f5c7a4ea08e4adccdd12aa2e9b4ff7e22aaf57df`, XML-SHA-256 `db4a968748fc1f482575a4dadc0bad69f6202c9ab5fd734d2b0107d6b177d560`: Beide Validatorpfade akzeptieren 287 bestandene und 127 übersprungene Tests. Der Replay ist kein nativer Lauf des Kandidaten.
+- Der lokale Director empfahl Tests & Debugging und Nachweisprüfung. Externe Beratung und der Nachtrag im Original-DOCX waren aus der Sandbox nicht verfügbar.
+
+<!-- /coderabbit-ai-generated:v1 -->

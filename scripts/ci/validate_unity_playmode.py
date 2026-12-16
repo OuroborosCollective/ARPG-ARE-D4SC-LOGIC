@@ -227,7 +227,7 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
                 if not line:
                     continue
                 has_log_content = True
-                if line == UNITY_BATCHMODE_ABORT or line.startswith(UNITY_BATCHMODE_ABORT + ":"):
+                if line.partition(":")[0].rstrip() == UNITY_BATCHMODE_ABORT:
                     raise ValueError("Unity reported a batchmode failure")
                 exit_marker = UNITY_EXIT_LINE.match(line)
                 if exit_marker and int(exit_marker[1]) != 0:
