@@ -76,10 +76,10 @@ def _validate_skipped_summary(element: ET.Element, passed: int, skipped: int) ->
     raise ValueError(f"NUnit {element.tag} {name!r} reported {result!r} but contains no skipped tests or suites")
 
 
-def _validate_suite_counts(test_run: ET.Element) -> None:
+def _validate_suite_counts(suites: list[ET.Element]) -> None:
     # Aggregate each suite once, starting with the innermost suites.
     counts_by_suite: dict[ET.Element, tuple[int, int]] = {}
-    for suite in reversed(list(test_run.iter("test-suite"))):
+    for suite in reversed(suites):
         passed = skipped = 0
         for child in suite:
             if child.tag == "test-suite":
@@ -126,14 +126,26 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
     # Result nodes belong directly under the run or a suite, never in metadata.
     result_ids: dict[str, str] = {}
     result_tags = {"test-run", "test-suite", "test-case"}
+    namespaced_result_tags = result_tags | {"failure"}
+    result_nodes: list[ET.Element] = []
+    suites: list[ET.Element] = []
+    cases: list[ET.Element] = []
+    has_failure_record = False
     for parent in test_run.iter():
         # ElementTree would otherwise leave these nodes out of NUnit validation.
-        if parent.tag.startswith("{") and parent.tag.rsplit("}", 1)[1] in result_tags | {"failure"}:
+        if parent.tag.startswith("{") and parent.tag.rsplit("}", 1)[1] in namespaced_result_tags:
             raise ValueError(f"unexpected namespaced NUnit element {parent.tag!r}")
         if parent.tag in result_tags:
+            result_nodes.append(parent)
             for attribute in parent.attrib:
                 if attribute.startswith("{") and attribute.rsplit("}", 1)[1] in NUNIT_EVIDENCE_ATTRIBUTES:
                     raise ValueError(f"unexpected namespaced NUnit attribute {attribute!r} on {parent.tag}")
+        if parent.tag == "test-suite":
+            suites.append(parent)
+        elif parent.tag == "test-case":
+            cases.append(parent)
+        elif parent.tag == "failure":
+            has_failure_record = True
         if parent.tag in {"test-suite", "test-case"}:
             result_id = parent.get("id", "").strip()
             if result_id:
@@ -164,7 +176,7 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
         raise ValueError(f"NUnit counts do not reconcile: total={total} passed={passed} skipped={skipped}")
     case_counts = Counter()
     fullnames_without_ids: set[str] = set()
-    for case in test_run.iter("test-case"):
+    for case in cases:
         case_id = case.get("id")
         if not any(case.get(attribute, "").strip() for attribute in ("id", "name", "fullname")):
             raise ValueError("NUnit test-case has no test identity (id, name or fullname)")
@@ -197,9 +209,7 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
 
     # OneTimeTearDown may fail at suite level after its cases have passed.
     # Unity also appends labels to run results (for example Skipped:Ignored).
-    for element in test_run.iter():
-        if element.tag not in {"test-run", "test-suite"}:
-            continue
+    for element in (test_run, *suites):
         name = element.get("fullname") or element.get("name") or ""
         result = element.get("result", "")
         status, _, result_label = result.partition(":")
@@ -216,13 +226,11 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
                     raise ValueError(f"NUnit test-suite {name!r} reported {counter}={count}")
 
     # A failure record is evidence of failure even if the NUnit metadata disagrees.
-    if next(test_run.iter("failure"), None) is not None:
+    if has_failure_record:
         raise ValueError("NUnit result contains an explicit failure record")
 
     # Known NUnit failure labels are contradictory even on a Passed or Skipped node.
-    for element in test_run.iter():
-        if element.tag not in {"test-run", "test-suite", "test-case"}:
-            continue
+    for element in result_nodes:
         for raw_label in (element.get("label", ""), element.get("result", "").partition(":")[2]):
             label = raw_label.strip()
             if label in NUNIT_FAILURE_LABELS:
@@ -230,7 +238,7 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
                 raise ValueError(f"NUnit {element.tag} {name!r} reported failure label {label!r}")
 
     _validate_skipped_summary(test_run, passed, skipped)
-    _validate_suite_counts(test_run)
+    _validate_suite_counts(suites)
 
     has_log_content = False
     has_success_marker = False

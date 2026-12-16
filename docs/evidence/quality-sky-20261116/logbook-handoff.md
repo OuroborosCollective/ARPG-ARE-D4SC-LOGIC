@@ -2052,3 +2052,11 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 - Das lokale Director-Routing empfahl Test und unabhängige Nachweisprüfung. Das Original-DOCX ist hier nicht verfügbar. Den Nachtrag bei verfügbarem Zugriff in dieselbe Datei übernehmen. Der Referenzlauf ersetzt keine Prüfung des neuen Stands mit privaten Assets oder auf dem Gerät.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-16 – Weniger XML-Durchläufe im PlayMode-Validator (#312)
+
+- Basis `cb0e8b61c76afb35a963f361bbfcbdf144a47a11`; Validator-Blob `d2d2852d6831037e5558cec5c508f56d8de90208`. Die Strukturprüfung sammelt die NUnit-Ergebnisknoten und merkt sich explizite Fehlerdatensätze. Die nachfolgenden Prüfungen nutzen diese Daten in derselben Reihenfolge und mit denselben Regeln.
+- [Lizenzierter Referenzlauf 49818374474](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49818374474), Quelle `503ae92636b41b3de1983dd8c733c9401245d197`, XML-SHA-256 `21c60cce7139ec094e09cd77235dc4c9ee017915b9e53540a96fef91a3d0f6d4`: bytegleiche Validatorausgabe bei beiden GameCI-Ausgängen, 294 bestanden, 128 übersprungen. Der statische Unity-/Android-Konfigurationsvertrag bestand.
+- Der lokale Director verwies auf Tests & Debugging und unabhängige Artefaktprüfung. Das Original `Ashen_Crypt_Evidenz_Logbuch.docx` ist in diesem Workspace nicht verfügbar. Der Nachtrag in das Original und die Prüfungen mit privaten Assets und auf dem Gerät bleiben offen.
