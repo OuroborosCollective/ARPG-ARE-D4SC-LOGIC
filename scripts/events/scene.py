@@ -76,7 +76,7 @@ if root.tag != "test-run":
 result_ids = {}
 for parent in root.iter():
     if parent.tag in {"test-suite", "test-case"}:
-        result_id = parent.get("id")
+        result_id = parent.get("id", "").strip()
         if result_id:
             previous_tag = result_ids.get(result_id)
             if previous_tag is not None:
@@ -193,8 +193,8 @@ if next(root.iter("failure"), None) is not None:
 # Match the PlayMode validator's fallback identity across the entire artifact.
 fullnames_without_ids = set()
 for test in root.iter("test-case"):
-    fullname = test.get("fullname", "")
-    if not test.get("id", "").strip() and fullname.strip():
+    fullname = test.get("fullname", "").strip()
+    if not test.get("id", "").strip() and fullname:
         if fullname in fullnames_without_ids:
             reject([f"duplicate NUnit test-case full name {fullname!r} without IDs"])
         fullnames_without_ids.add(fullname)
