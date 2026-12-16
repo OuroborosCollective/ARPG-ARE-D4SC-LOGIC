@@ -19,7 +19,7 @@ namespace AreArpg.EditorTools
         public static void InstallAndroidDiagnostics()
         {
             if (_request != null) throw new InvalidOperationException("Package installation already running.");
-            _request = Client.Add(Logcat + "@1.4.7");
+            _request = Client.Add(Logcat + "@1.5.0");
             _deadline = EditorApplication.timeSinceStartup + 300;
             EditorApplication.update += Poll;
         }
@@ -43,7 +43,7 @@ namespace AreArpg.EditorTools
             try
             {
                 var package = UnityEditor.PackageManager.PackageInfo.GetAllRegisteredPackages().Single(p => p.name == Logcat);
-                if (package.version != "1.4.7") throw new InvalidOperationException("Unexpected Logcat version.");
+                if (package.version != "1.5.0") throw new InvalidOperationException("Unexpected Logcat version.");
                 var assembly = System.Reflection.Assembly.Load("Unity.Mobile.AndroidLogcat.Editor");
                 var type = assembly.GetType("Unity.Android.Logcat.AndroidLogcatConsoleWindow", true);
                 if (!typeof(EditorWindow).IsAssignableFrom(type)) throw new InvalidOperationException("Logcat window type is invalid.");

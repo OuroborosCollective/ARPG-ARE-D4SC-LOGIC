@@ -51,7 +51,7 @@ def route(task, catalog, vcs="git"):
                for word in keywords):
             selected.update(names)
     if any(word in text for word in ("android", "tablet", "logcat", "adb")):
-        packages.append(dict(id="com.unity.mobile.android-logcat", version="1.4.7",
+        packages.append(dict(id="com.unity.mobile.android-logcat", version="1.5.0",
                              role="EDITOR_DIAGNOSTICS", minimum_unity="2021.3"))
     if any(word in text for word in ("netcode", "multiplayer", "ko-op", "coop")):
         selected.update(("setup-multiplayer-services", "unity-package-management"))

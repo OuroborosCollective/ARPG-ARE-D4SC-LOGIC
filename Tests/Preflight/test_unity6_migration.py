@@ -35,7 +35,18 @@ class Unity6MigrationContract(unittest.TestCase):
         data = json.loads((ROOT / 'Packages/manifest.json').read_text())
         version = data['dependencies'].get('com.unity.pipeline')
         self.assertIsNotNone(version, 'Unity CLI Pipeline package required for MCP')
-        self.assertEqual('1.0.0', version, 'Unity Pipeline must be pinned to the stable release')
+        # Owner 2026-12-16: update every package that can be updated; 1.1.0 is the current stable release.
+        self.assertEqual('1.1.0', version, 'Unity Pipeline must be pinned to the stable release')
+
+    def test_logcat_installer_and_route_follow_the_manifest(self):
+        # Review #421: the editor menu must not install, or demand, a Logcat older than the manifest pin.
+        logcat = 'com.unity.mobile.android-logcat'
+        version = json.loads((ROOT / 'Packages/manifest.json').read_text())['dependencies'][logcat]
+        installer = (ROOT / 'Assets/Editor/OfficialUnityPackageTools.cs').read_text()
+        self.assertIn('Client.Add(Logcat + "@' + version + '")', installer)
+        self.assertIn('package.version != "' + version + '"', installer)
+        route = (ROOT / 'Tools/Director/official_unity.py').read_text()
+        self.assertIn('id="' + logcat + '", version="' + version + '"', route)
 
 
 if __name__ == '__main__':
