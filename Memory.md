@@ -952,4 +952,12 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:21c6d4b9c02e7b429d872e229298c18e5f660166f5e628fbf777acfba40e7c05 -->
+
 - 2026-12-16 [Unity-CI · #312] Der Szenenbericht erkennt widersprüchliche NUnit-Klassen und Methoden auch bei umgebendem Leerraum. Drei Regressionen rot → grün, gleichnamige Tests anderer Klassen bleiben gültig; der lizenzierte Referenzbericht aus Lauf 49743849445 blieb bytegleich.
+
+- 2026-12-16 [Unity-CI · #312] Der Szenenbericht weist einen Szenentest mit widersprüchlicher NUnit-TestFixture zurück. Drei zuvor falsch grüne Gegenproben sind grün; der lizenzierte Referenzbericht blieb bytegleich.
+
+<!-- /coderabbit-ai-generated:v1 -->

@@ -84,6 +84,7 @@ if root.tag != "test-run":
 
 # Keep independent artifact readbacks consistent with the PlayMode validator.
 result_ids = {}
+result_parents = {}
 for parent in root.iter():
     if parent.tag in {"test-suite", "test-case"}:
         result_id = parent.get("id", "").strip()
@@ -94,6 +95,8 @@ for parent in root.iter():
                 reject([f"duplicate NUnit {kind} ID {result_id!r}"])
             result_ids[result_id] = parent.tag
     for child in parent:
+        if child.tag in {"test-suite", "test-case"}:
+            result_parents[child] = parent
         if child.tag == "test-run" or (
             child.tag in {"test-suite", "test-case"}
             and parent.tag not in {"test-run", "test-suite"}
@@ -157,6 +160,18 @@ for aggregate in aggregates:
                 reject([f"NUnit {aggregate.tag} {name!r} reported {result!r} but contains no skipped tests or suites"])
 
 
+def enclosing_fixture_conflicts(test):
+    # Legacy reports may omit fixture metadata. Where present, the closest
+    # NUnit TestFixture must agree with the case's class.
+    parent = result_parents.get(test)
+    while parent is not None and parent.tag == "test-suite":
+        if parent.get("type") == "TestFixture":
+            declared = (parent.get("classname", "").strip(), parent.get("fullname", "").strip())
+            return any(identity and identity != fixture for identity in declared)
+        parent = result_parents.get(parent)
+    return False
+
+
 conflicting = set()
 unselected = []
 for test in root.iter("test-case"):
@@ -179,7 +194,9 @@ for test in root.iter("test-case"):
         continue
     # These scene checks are non-parameterized and have no custom NUnit names.
     # Legacy XML may omit either name, but supplied names must agree.
-    if (fullname is not None and fullname != f"{fixture}.{method}") or (name is not None and name != method):
+    if ((fullname is not None and fullname != f"{fixture}.{method}")
+            or (name is not None and name != method)
+            or enclosing_fixture_conflicts(test)):
         conflicting.add(method)
         if fullname_method is not None:
             conflicting.add(fullname_method)
