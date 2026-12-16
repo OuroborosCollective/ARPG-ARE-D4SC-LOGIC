@@ -461,7 +461,19 @@ The document contains five rounds: selected material intake; tick-projected sky 
 - [Licensed reference run 49465960109](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49465960109) remained valid on both GameCI paths: 280 passed, 123 skipped, zero failures. XML SHA-256: `54067d139bd494739c5117bc9827cb19a346584fbc1af43fc7dc7cd63f172e50`. See the PR for fresh Unity evidence.
 - Local Director routed to Tools & MCP, Tests & Debugging, and evidence readback. External advisor access was not verified. The owner DOCX was unavailable; same-document writeback remains pending.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:187187d9ad46a331a1ede04c6539fc209242ef35ef2bf16a4af5735137d12cb2 -->
+
+### 2026-12-15 – Unity batchmode failure in a PlayMode log
+
+- Fix `41888b7`: a batchmode abort now invalidates a passing NUnit artifact even after a success marker. Three false accepts and one weaker diagnostic were reproduced and corrected. Preflight: 110 tests, one existing skip.
+- [Licensed reference run 49470914324](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49470914324), source head `a5019f0f3e44c3491bef2f0338b4403db7086f7c`: both GameCI paths accept the artifact (280 passed, 123 skipped, zero failures; XML SHA-256 `5ac9becd2a8789633488cbadfcf3dc8d5952a8c034efc0f76930ecb9094854cb`). Candidate Unity execution is tracked in PR CI.
+- The local Director suggested Tests & Debugging, Tools & MCP, and Core & Determinism; external consultation was not verified. The owner DOCX was unavailable here; writeback to the same document remains pending.
+
 ### 2026-12-15 – PlayMode result and log pairing
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
