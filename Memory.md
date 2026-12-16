@@ -1019,3 +1019,12 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 - 2026-12-16 [Unity-CI · #312] Der NUnit-Szenenbericht lehnt XML-Namensräume bei Ergebnis- und Identitätsattributen ab. Drei Gegenproben rot → grün, 182 Preflights bestanden, ein bestehender Skip; lizenzierter Referenzbericht bytegleich.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:858f65756b230ef1070f20b7e0a89baa7fc44d2032705adc22c9e83b4fa25d23 -->
+
+- 2026-12-16 [Unity-CI · #312] Der PlayMode-Prüfer erkennt Unity-Fehlercodes auch nach Tabs oder mehreren Leerzeichen. Vier Gegenproben rot → grün; lizenzierter Referenzlauf 49743849445 weiterhin gültig (287 bestanden, 127 übersprungen).
+
+<!-- /coderabbit-ai-generated:v1 -->

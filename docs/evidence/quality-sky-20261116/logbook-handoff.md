@@ -2007,3 +2007,16 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 - Das lokale Director-Routing empfahl Fehlerdiagnose, TDD und Nachweisprüfung. Externe Beratung und das Original-DOCX waren nicht erreichbar. Rückschreibung in dasselbe Dokument sowie Abnahme mit privater Kunst und auf dem Gerät bleiben offen.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:415fb7aecbb9d17dbc18e54970a7105aed1196f261e0e61db96e936beb6641ac -->
+
+### 2026-12-16 – Unity-Fehlercode bei abweichendem Leerraum (#312)
+
+- Basis `46431d03df6e7b9b9bd843f5b9261c5499443a0f`; SHA-256 des Prüfcodes `40b2131553a3cb1265fcf30f8326031d846eccb5f4f51d1700cee57bccc4371a`. Vier Gegenproben (zwei Abstände, beide GameCI-Ausgänge) wurden vor der Korrektur fälschlich akzeptiert und werden jetzt abgelehnt. Nur wenn GameCI `failure` meldet, verlangt der Prüfer zusätzlich eine bekannte Unity-Erfolgsmeldung.
+- [Lizenzierter Referenzlauf 49743849445](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49743849445), XML-SHA-256 `2eae5c52d0dca0712884740c3c7b4e250ba4285fbb1c4247a269e3f38cc76c6c`: Beide Validatorpfade akzeptieren 287 bestandene und 127 übersprungene Tests. Das ist eine Wiederprüfung des historischen Artefakts.
+- Der lokale Director verwies auf Tests & Debugging. Externe Beratung wurde nicht verifiziert. Das private Evidenz-Logbuch meldete HTTP 403; der Nachtrag ins bestehende Original-DOCX bleibt offen. Tests mit privaten Assets und der Geräterundgang gehören weiterhin zu #312.
+
+<!-- /coderabbit-ai-generated:v1 -->
