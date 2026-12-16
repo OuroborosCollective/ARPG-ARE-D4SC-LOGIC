@@ -49,6 +49,8 @@ public static class CombatV2Tests
         AnnouncedVillagerBlowIsSavedAndNeedsSight(check);
         WarningsNameTheirAttackAndTarget(check);
         SameInputsGiveTheSameWorld(check);
+        // Combat path A (owner 2026-12-16): stance, stagger and knockdown run with the combat v2 suite.
+        CombatPoiseTests.Run(check);
     }
 
     private static readonly Dictionary<string, LootItem> HasteReceipts = new Dictionary<string, LootItem>();
@@ -182,7 +184,7 @@ public static class CombatV2Tests
             check(world.ActivateSkill(slot).Activated && world.CurrentTick == ended && world.ActionSequence == 2,
                 "haste-next-real-action-at-effective-end-" + sample.Item1 + "-" + slot);
         }
-        check(CombatV2Rules.Revision == 6, "haste-action-rule-revision-is-explicit"); // 6 includes the bear's longer committed recovery
+        check(CombatV2Rules.Revision == 7, "haste-action-rule-revision-is-explicit"); // 6 the bear's longer committed recovery, 7 stance, stagger and knockdown
     }
 
     private static void HasteKeepsTwoTickRecoveryInputs(Action<bool, string> check)

@@ -123,6 +123,16 @@ namespace AreArpg.Core
         public bool PulseWindup;
         /// <summary>Combat v2: the running windup is aimed at the companion, not at the player; false in legacy worlds.</summary>
         public bool WindupAtCompanion;
+        /// <summary>Combat v2 (owner 2026-12-16, path A): its stance is broken; it stands without a blow. Read-only projection.</summary>
+        public bool Staggered { get; internal set; }
+        /// <summary>Combat v2: knocked to the ground; it lies until its pause runs out. Read-only projection.</summary>
+        public bool KnockedDown { get; internal set; }
+        /// <summary>
+        /// Combat v2: how much the current flurry wore the stance, and the ticks since its last hit. Not saved: a
+        /// loaded world starts with whole stances, and staggering or lying creatures come back as creatures in their
+        /// pause, which the saved cooldown already carries.
+        /// </summary>
+        internal int StanceDamage, StanceQuietTicks;
 
         /// <summary>Added to the saved cooldown of a creature whose announced blow is aimed at the companion.</summary>
         internal const int SavedCompanionTarget = 32;
@@ -958,6 +968,7 @@ namespace AreArpg.Core
                 if (enemy.IsDead || enemy.Kind == 4 || enemy.Kind == 5) continue;
                 EnsureCreatureMind(enemy);
                 if (enemy.AttackCooldownTicks > 0) enemy.AttackCooldownTicks--;
+                if (CombatV2) SettleStance(enemy);
                 if (enemy.BossPulseCooldownTicks > 0) enemy.BossPulseCooldownTicks--;
                 if (CombatV2 && enemy.Role == MonsterRole.None && !enemy.PulseWindup && enemy.BossWindupTicks > 0)
                 {
@@ -1142,7 +1153,37 @@ namespace AreArpg.Core
                 FinishBear(); if (firstKill) result.Kills++; SaveRoadPlayer(); return;
             }
             if (enemy.Kind == 5) { FinishRattler(result); return; }
+            WearStance(enemy, slot);
             ResolveMonsterDefeat(enemy,result);
+        }
+
+        /// <summary>
+        /// Combat v2 (owner 2026-12-16, path A): a landed hit wears the creature's stance. Worn through, the creature
+        /// staggers: its announced blow is lost and it stands one full recovery. Worn to twice its stance while it
+        /// staggers, it goes down and lies one full recovery more. Both pauses stay within the saved cooldown and below
+        /// a windup, so a save reads them back as pauses. The ember warden's pulse is no blow a strike can break.
+        /// </summary>
+        private void WearStance(MonsterState enemy, int slot)
+        {
+            if (!CombatV2 || enemy.IsDead || enemy.KnockedDown) return;
+            if (enemy.PulseWindup && enemy.BossWindupTicks > 0) return;
+            enemy.StanceDamage += CombatV2Rules.StanceDamage(slot, Progression.Equipment.Weapon?.Definition);
+            enemy.StanceQuietTicks = 0;
+            int stance = CombatV2Rules.Stance(enemy.Role, enemy.Kind);
+            bool down = enemy.Staggered && enemy.StanceDamage >= 2 * stance;
+            if (!down && (enemy.Staggered || enemy.StanceDamage < stance)) return;
+            enemy.BossWindupTicks = 0; enemy.WindupAtCompanion = false;
+            enemy.AttackCooldownTicks = CombatV2Rules.EnemyRecoveryTicks(enemy.Role, enemy.Kind) + 1;
+            enemy.Staggered = !down; enemy.KnockedDown = down;
+            if (down) enemy.StanceDamage = 0;
+        }
+
+        /// <summary>Combat v2: a stance comes back after a quiet spell; a creature whose pause ran out is on its feet again.</summary>
+        private static void SettleStance(MonsterState enemy)
+        {
+            if (enemy.StanceDamage > 0 && ++enemy.StanceQuietTicks >= CombatV2Rules.StanceRecoveryTicks) enemy.StanceDamage = 0;
+            if (enemy.AttackCooldownTicks == 0 && (enemy.Staggered || enemy.KnockedDown))
+            { enemy.Staggered = enemy.KnockedDown = false; enemy.StanceDamage = 0; }
         }
 
         private void ResolveMonsterDefeat(MonsterState enemy,SkillResult result,bool playerCredit=true)

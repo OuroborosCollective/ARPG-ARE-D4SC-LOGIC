@@ -1783,8 +1783,10 @@ namespace AreArpg.UnityClient
                     float x = Mathf.Lerp(enemy.PreviousXmm, enemy.Xmm, alpha) / 1000f;
                     float z = Mathf.Lerp(enemy.PreviousZmm, enemy.Zmm, alpha) / 1000f;
                     visual.position = new Vector3(x, visual.localScale.y * 0.6f + GroundHeight(x,z), z);
+                    UndoStancePose(enemy.Id, visual);
                     AnimateActor(visual, enemy.Xmm - enemy.PreviousXmm, enemy.Zmm - enemy.PreviousZmm);
                     ApplyHitReaction(enemy.Id, visual);
+                    ApplyStancePose(enemy, visual);
                     UpdateEnemyClips(enemy, visual);
                 }
             }
