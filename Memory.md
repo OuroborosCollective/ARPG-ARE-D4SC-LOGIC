@@ -174,7 +174,15 @@
 
 <!-- coderabbit-ai-generated-section:v1:b3001186babb15495f81678a12f0d7bdf3a106afaa461148575eb3b5e30f0b16 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:42cd181b0af11582551624b45002bbf3f447e2ff1e97539f1c04ed8e7c576e8f -->
+
 # ARPG-ARE-D4SC-LOGIC — Memory
+
+- 2026-12-16 [Unity-CI · #312] Integriert #437 auf `main` (`13ed629`): PlayMode-Validator und Szenenbericht lehnen NUnit-Ergebnis- und Fehlerknoten mit XML-Namensraum ab. Zwölf Gegenproben rot → grün; 179 Preflights bestanden, ein bestehender Skip.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - 2026-12-16 [#312 · Unity-CI] Beide NUnit-Auswertungen lehnen Zähler mit Unterstrich oder nicht-ASCII-Ziffern ab. 18 Gegenproben reproduzierten fälschlich grüne Artefakte; der lizenzierte Referenzlauf 49714635859 bleibt gültig und sein Szenenbericht bytegleich.
 

@@ -86,6 +86,11 @@ if root.tag != "test-run":
 result_ids = {}
 result_parents = {}
 for parent in root.iter():
+    # ElementTree would otherwise leave these nodes out of NUnit validation.
+    if parent.tag.startswith("{") and parent.tag.rsplit("}", 1)[1] in {
+        "test-run", "test-suite", "test-case", "failure",
+    }:
+        reject([f"unexpected namespaced NUnit element {parent.tag!r}"])
     if parent.tag in {"test-suite", "test-case"}:
         result_id = parent.get("id", "").strip()
         if result_id:
