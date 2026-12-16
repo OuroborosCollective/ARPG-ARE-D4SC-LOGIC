@@ -109,7 +109,7 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
     result_ids: dict[str, str] = {}
     for parent in test_run.iter():
         if parent.tag in {"test-suite", "test-case"}:
-            result_id = parent.get("id")
+            result_id = parent.get("id", "").strip()
             if result_id:
                 previous_tag = result_ids.get(result_id)
                 if previous_tag is not None:
@@ -142,8 +142,8 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
         case_id = case.get("id")
         if not any(case.get(attribute, "").strip() for attribute in ("id", "name", "fullname")):
             raise ValueError("NUnit test-case has no test identity (id, name or fullname)")
-        fullname = case.get("fullname", "")
-        if not (case_id or "").strip() and fullname.strip():
+        fullname = case.get("fullname", "").strip()
+        if not (case_id or "").strip() and fullname:
             if fullname in fullnames_without_ids:
                 raise ValueError(f"duplicate NUnit test-case full name {fullname!r} without IDs")
             fullnames_without_ids.add(fullname)
