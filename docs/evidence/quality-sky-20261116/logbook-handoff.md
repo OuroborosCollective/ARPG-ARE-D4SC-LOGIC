@@ -1707,3 +1707,11 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 - Basis `9396ef15de93dad1f8bb99352f2981ea156e90ee`, Bericht-SHA-256 `64045f09c8c7169c7e505a7151b193b8b58cb7e822b6ced8ba680ad2dd8494d7`, Test-SHA-256 `9a3c08fd2241a620c916f50a5f03f7e2591ccb2de92281d2dd060c396a4a3124`. Acht widersprüchliche Kombinationen waren vorher grün und werden jetzt abgewiesen. 155 Preflights bestanden, ein bestehender Skip; statischer Unity/Android-Vertrag grün.
 - [Lizenzierter Referenzlauf 49623041031](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49623041031), Quelle `15d5d31850b5cbc3599021405847f6bff7864a90`, XML-SHA-256 `85543849691e1970c23ae9d5e4b38e7a584d2da6956f050a9c75f65b3e9a1a2b`: Vor und nach der Änderung bytegleicher Bericht mit zwei bestandenen und acht ungeprüften Szenen. PR-CI prüft den neuen Stand; ein Gerätetest steht aus.
 - Der lokale Director empfahl TDD und unabhängige Artefaktprüfung. Externe Beratung ist nicht verifiziert. Das Original-DOCX war nicht verfügbar; der Eintrag steht im Repository-Handoff.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-16 – Struktur des NUnit-Ergebnisbaums im Szenenbericht
+
+- Basis `0ac86b45d74732bd1c58982fcb2f76d6780818da`; Skript-SHA-256 `36e43238fb215279f0eac8299d4b8192ad0cf0dd75da0fadbdb7d5d607b8909d`, Test-SHA-256 `88a7185fef2793bbe97c5a4e4926a6621ad73459a265ac92ee47d79229729a5a`. Testfälle und Suites in Metadaten sowie ein verschachtelter Lauf ergaben vorher einen falschen Erfolg. Jetzt schlagen alle drei Gegenproben erwartungsgemäß fehl und der Bericht behält den XML-Hash.
+- 156 Python-Preflights bestanden, ein bestehender Skip; statischer Unity-/Android-Vertrag bestanden. Replay des [lizenzierten Referenzlaufs 49623041031](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49623041031), Quelle `15d5d31850b5cbc3599021405847f6bff7864a90`, XML-SHA-256 `85543849691e1970c23ae9d5e4b38e7a584d2da6956f050a9c75f65b3e9a1a2b`: bytegleicher Bericht, zwei bestanden und acht ungeprüft.
+- Der lokale Director verwies auf Tests & Debugging; externe Beratung blieb unbestätigt. Kandidatenlauf in der PR-CI separat prüfen. Physische Geräteprüfung und Rückschreibung ins nicht verfügbare Original-DOCX bleiben offen.

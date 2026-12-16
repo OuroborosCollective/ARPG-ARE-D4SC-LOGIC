@@ -61,6 +61,14 @@ if root.tag != "test-run":
     reject(["expected NUnit test-run root"])
 
 # Keep independent artifact readbacks consistent with the PlayMode validator.
+for parent in root.iter():
+    for child in parent:
+        if child.tag == "test-run" or (
+            child.tag in {"test-suite", "test-case"}
+            and parent.tag not in {"test-run", "test-suite"}
+        ):
+            reject([f"unexpected NUnit result node {child.tag!r} under {parent.tag!r}"])
+
 for aggregate in (root, *root.iter("test-suite")):
     name = aggregate.get("fullname") or aggregate.get("name") or ""
     runstate = aggregate.get("runstate")

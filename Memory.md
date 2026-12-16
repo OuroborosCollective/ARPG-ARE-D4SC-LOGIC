@@ -809,3 +809,7 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 <!-- coderabbit-ai-generated:v1 -->
 
 - 2026-12-15 [Unity-CI · #312] Der Szenenbericht weist bestandene NUnit-Läufe und Suites mit Skip-Labels ab. Acht Gegenproben rot → grün, 155 Preflights bestanden, ein bestehender Skip; Referenzbericht bytegleich.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+- 2026-12-16 [Unity-CI · #312] Der Szenenbericht akzeptiert NUnit-Ergebnisse nur unter dem Lauf oder einer Suite. Drei Gegenproben rot → grün, 156 Preflights bestanden, ein bestehender Skip; lizenzierter Referenzbericht bytegleich.
