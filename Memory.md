@@ -1084,4 +1084,12 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0e6aa87454860fc0dcf7c4a92f0491d8db340602427ef9c0afa32da0ee1eab01 -->
+
 - 2026-12-16 [Unity-CI · #312] Fix aus #453 auf aktuellem main integriert: Als übersprungen gemeldete NUnit-Fälle mit `NotRunnable` werden abgelehnt. Beide Validatorpfade rot → grün; 187 Preflights bestanden, ein bestehender Skip. Der lizenzierte Referenzlauf 49917023647 bleibt unverändert bewertet.
+
+- 2026-12-16 [Unity-CI · #312] Der Szenenbericht sammelt NUnit-Knoten bei der Strukturprüfung und verwendet sie für die Auswertung erneut. 49 Szenentests bestanden; der lizenzierte Referenzbericht ist bytegleich.
+
+<!-- /coderabbit-ai-generated:v1 -->
