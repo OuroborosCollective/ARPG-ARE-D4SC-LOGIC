@@ -44,20 +44,31 @@ namespace AreArpg.PlayMode.Tests
                 var r = Game.Progression.Rattler; var m = r.Creature;
                 if (m.BossWindupTicks > 0)
                 {
-                    // The blind creature attacks the remembered position. Roll sideways out of the committed circle.
+                    // The blind creature attacks the remembered position. Walk sideways out of the committed circle and, in
+                    // revision 8 (#433), roll late, through the blow: the roll (2.34 m) is shorter than the 2.6 m circle
+                    // (Core lock: RattlerTempoTests).
                     long side = Game.PlayerXmm > r.StrikeX ? 10000 : Game.PlayerXmm < r.StrikeX ? -10000 :
                         (Game.PlayerXmm > 0 ? -10000 : 10000);
                     Game.SetMoveInput(side, 0);
-                    if (Game.CombatV2) Game.StartDodge(side, 0);
+                    if (Game.CombatV2 && m.BossWindupTicks <= 3) Game.StartDodge(side, 0);
                 }
                 else
                 {
                     long dx = m.Xmm - Game.PlayerXmm, dz = m.Zmm - Game.PlayerZmm;
                     bool approach = dx * dx + dz * dz > 2500L * 2500;
                     Game.SetMoveInput(approach ? System.Math.Sign(dx) * 10000 : 0, approach ? System.Math.Sign(dz) * 10000 : 0);
-                    // Ruin roots the player during its startup. Use the recovery after a strike for a locked action.
-                    if (!Game.CombatV2 || m.AttackCooldownTicks > CombatV2Rules.Ruin.Startup) Game.ActivateSkill(3);
-                    Game.ActivateSkill(1); Game.ActivateSkill(0);
+                    // Ruin roots the player during its startup. Use the recovery after a strike for a locked action; in
+                    // combat v2 strike only with what ends, with a tick to roll, before its next blow (pause + 10 ticks).
+                    if (!Game.CombatV2) { Game.ActivateSkill(3); Game.ActivateSkill(1); Game.ActivateSkill(0); }
+                    else
+                    {
+                        int window = m.AttackCooldownTicks + 10;
+                        var weapon = Game.Progression.Equipment.Weapon?.Definition;
+                        int haste = Game.Progression.GearBonus(WeaponAffix.Haste);
+                        if (CombatV2Rules.Ruin.Total + 2 <= window) Game.ActivateSkill(3);
+                        if (CombatV2Rules.Heavy(weapon, haste).Total + 2 <= window) Game.ActivateSkill(1);
+                        if (CombatV2Rules.Primary(weapon, haste).Total + 2 <= window) Game.ActivateSkill(0);
+                    }
                 }
                 Game.Step();
                 typeof(ArenaRuntime).GetMethod("UpdateRattlerPresentation", Flags).Invoke(_runtime, null);

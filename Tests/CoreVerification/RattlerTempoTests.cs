@@ -23,6 +23,88 @@ internal static class RattlerTempoTests
             Console.WriteLine("RATTLER_TEMPO " + hand + " early-roll " + early.report + " | late-roll " + late.report);
             check(late.won, "rattler-tempo-a-late-roll-wins-the-den-fight-with-the-" + hand + "-blade, " + late.report);
         }
+        // The road bear: 8 ticks of windup, a 2.4 m swipe around where the target stood, 20 ticks of rest. The roll
+        // (2.34 m over 9 ticks) is still rolling when the swipe lands, so only a late roll avoids it.
+        foreach (var (hand, family, twoHanded) in hands)
+        {
+            var early = BearFight(Road(family, twoHanded), timed: false);
+            var late = BearFight(Road(family, twoHanded), timed: true);
+            Console.WriteLine("BEAR_TEMPO " + hand + " early-roll " + early.report + " | late-roll " + late.report);
+            check(late.won && late.drank && late.rescued, "bear-tempo-a-late-roll-rescues-the-hunter-with-the-" + hand + "-blade-and-a-drink, " + late.report);
+        }
+    }
+
+    private static ArenaSimulation Road(WeaponFamily? family, bool twoHanded)
+    {
+        var w = HunterEncounterTests.Road();
+        w.Progression.UseCombatV2();
+        if (family.HasValue && !w.TryEquipWeapon(CombatV2Tests.GiveImportedChainWeapon(w.Progression, family.Value, twoHanded).KillOrdinal))
+            throw new InvalidOperationException("Road weapon fixture refused");
+        if (w.Progression.Crafting.PotionCount(PotionType.Heal) == 0 && !w.Progression.Crafting.AddPotion(PotionType.Heal, PotionTier.Small))
+            throw new InvalidOperationException("Road flask fixture refused");
+        return w;
+    }
+
+    /// <summary>
+    /// The PlayMode rescue bot (HunterBearRescuePersistsAndProjectsReviewedAnimations). The late variant takes the first
+    /// swipe at the hero on purpose, so the flask's low-health condition is still exercised, then rolls late.
+    /// </summary>
+    private static (bool won, bool drank, bool rescued, string report) BearFight(ArenaSimulation game, bool timed)
+    {
+        var crafting = game.Progression.Crafting;
+        bool drank = false;
+        int lowest = game.PlayerHealth, swipesAtHero = 0, rolls = 0;
+        bool sawSwipe = false;
+        for (int tick = 0; tick < 1500 && !game.GameOver && !game.Progression.Road.Bear.IsDead; tick++)
+        {
+            var h = game.Progression.Road; var bear = h.Bear;
+            bool atHero = bear.BossWindupTicks > 0 && h.StrikePlayer;
+            if (atHero && !sawSwipe) swipesAtHero++;
+            sawSwipe = atHero;
+            if (atHero)
+            {
+                long away = game.PlayerXmm >= h.StrikeX ? 10000 : -10000;
+                game.SetMoveInput(away, 0);
+                bool roll = !timed || (swipesAtHero > 1 && bear.BossWindupTicks <= 3);
+                if (roll && game.StartDodge(away, 0)) rolls++;
+            }
+            else
+            {
+                long dx = bear.Xmm - game.PlayerXmm, dz = bear.Zmm - game.PlayerZmm;
+                bool far = dx * dx + dz * dz > 2700L * 2700;
+                game.SetMoveInput(far ? Math.Sign(dx) * 10000 : 0, far ? Math.Sign(dz) * 10000 : 0);
+            }
+            bool startedDrink = false;
+            if (!drank && game.PlayerHealth * 4 < game.MaxPlayerHealth * 3 && game.ActionKind == CombatActionKind.None &&
+                bear.BossWindupTicks == 0 && bear.AttackCooldownTicks > CombatV2Rules.Drink.Startup + 1 && crafting.PotionCount(PotionType.Heal) > 0)
+                drank = startedDrink = game.DrinkPotion(PotionType.Heal);
+            if (!atHero && !startedDrink)
+            {
+                if (!timed)
+                {
+                    if (bear.AttackCooldownTicks > CombatV2Rules.Ruin.Startup) game.ActivateSkill(3);
+                    game.ActivateSkill(1); game.ActivateSkill(0);
+                }
+                else
+                {
+                    // The next swipe at the hero comes after the one at the hunter (and its rest), or after this rest.
+                    int window = bear.BossWindupTicks > 0 ? bear.BossWindupTicks + 20 + 8 : bear.AttackCooldownTicks + 8;
+                    var weapon = game.Progression.Equipment.Weapon?.Definition;
+                    int haste = game.Progression.GearBonus(WeaponAffix.Haste);
+                    if (CombatV2Rules.Ruin.Total + 2 <= window) game.ActivateSkill(3);
+                    if (CombatV2Rules.Heavy(weapon, haste).Total + 2 <= window) game.ActivateSkill(1);
+                    if (CombatV2Rules.Primary(weapon, haste).Total + 2 <= window) game.ActivateSkill(0);
+                }
+            }
+            game.Step();
+            lowest = Math.Min(lowest, game.PlayerHealth);
+        }
+        game.SetMoveInput(0, 0);
+        var road = game.Progression.Road;
+        bool won = road.Bear.IsDead && !game.GameOver;
+        return (won, drank, road.Rescued, "bear " + road.Bear.Health + "/" + road.Bear.MaxHealth + ", hunter " + road.HunterHealth +
+            ", hero " + game.PlayerHealth + "/" + game.MaxPlayerHealth + ", lowest " + lowest + ", drank " + drank + ", rescued " + road.Rescued +
+            ", rolls " + rolls + ", dodged " + game.DodgedAttacks + ", tick " + game.CurrentTick);
     }
 
     private static ArenaSimulation Arena(WeaponFamily? family, bool twoHanded)
