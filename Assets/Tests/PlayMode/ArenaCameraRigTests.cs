@@ -222,6 +222,45 @@ namespace AreArpg.PlayMode.Tests
             Assert.AreEqual(4.2f, Vector3.Distance(_camera.transform.position, _rig.FocusPoint), .01f);
         }
 
+        /// <summary>
+        /// Stream of Play 1.0.3 (#309, 0:35–0:37): in a fight between grave pillars the camera jumped in and out within a
+        /// second. A slim prop pulls the camera in fast but not in one frame; in a fight the camera holds between two
+        /// obstructions instead of pumping out and back, and once the pillars are clear it eases out again.
+        /// </summary>
+        [Test] public void FightBetweenPillarsDoesNotPumpTheCamera()
+        {
+            const float frame = 1f / 60f;
+            _rig.SetContext(false, true, false, Vector3.zero);
+            for (int i = 0; i < 90; i++) _rig.AdvancePresentation(frame);
+            float open = FocusDistance();
+            Assert.AreEqual(5.4f, open, .05f, "A fight frames the hero from a little further back");
+            var pillar = new[] { new Bounds(new Vector3(0f, 1f, -2.5f), new Vector3(.8f, 6f, .8f)) };
+            float last = open, worstStep = 0f;
+            void Run(Bounds[] boxes, float seconds)
+            {
+                _rig.SetOccluders(boxes);
+                for (int i = 0; i < Mathf.RoundToInt(seconds / frame); i++)
+                {
+                    _rig.AdvancePresentation(frame);
+                    float now = FocusDistance();
+                    worstStep = Mathf.Max(worstStep, Mathf.Abs(now - last)); last = now;
+                }
+            }
+            Run(pillar, .3f);
+            float covered = last;
+            Assert.Less(covered, 2.6f, "Behind a pillar the camera comes in front of it");
+            Run(new Bounds[0], .4f);
+            Assert.Less(last - covered, .2f, "Between two pillars in a fight it holds instead of pumping out: from " +
+                covered.ToString("F2") + " to " + last.ToString("F2") + " m");
+            Run(pillar, .3f);
+            Run(new Bounds[0], 2f);
+            Assert.AreEqual(open, last, .05f, "Once the fight is clear of pillars the camera eases back out");
+            Assert.Less(worstStep, .6f, "No frame moves the camera more than 0.6 m at 60 frames a second: worst " +
+                worstStep.ToString("F2") + " m");
+        }
+
+        private float FocusDistance() => Vector3.Distance(_camera.transform.position, _rig.FocusPoint);
+
         /// <summary>A 200-to-300-unit spread magnifies the hero; touch enumeration order is irrelevant.</summary>
         [Test] public void PinchTracksFingerIdsAndCanResetItsFraming()
         {
