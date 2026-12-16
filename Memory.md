@@ -910,3 +910,7 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 <!-- coderabbit-ai-generated:v1 -->
 
 - 2026-12-16 [#312 · NUnit-Fehlerlabels] PlayMode-Validator und Szenenbericht weisen `Error`, `Cancelled` und `Invalid` auch bei grünen Ergebnisfeldern ab. Auf Basis `fa65ac03` waren 36 Gegenproben rot; Referenzlauf 49705022366 bleibt gültig (286 PASS, 126 SKIP), Szenenbericht bytegleich.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+- 2026-12-16 [Unity-CI · #312] PlayMode-Validator und Szenenbericht erkennen widersprüchliche NUnit-Skip-Labels und Ausführungszustände auch mit umgebenden Leerzeichen. 57 Gegenproben rot → grün; 168 Preflights bestanden, ein bestehender Skip; lizenzierter Referenzbericht aus Lauf 49714635859 bytegleich.

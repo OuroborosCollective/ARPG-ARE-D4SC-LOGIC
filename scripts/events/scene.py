@@ -42,11 +42,11 @@ def reject(problems):
 def check_passing_case(test, name):
     if test.get("result") != "Passed":
         return
-    runstate = test.get("runstate")
-    if runstate in NON_EXECUTABLE_RUNSTATES:
+    runstate = test.get("runstate", "")
+    if runstate.strip() in NON_EXECUTABLE_RUNSTATES:
         reject([f"NUnit test-case {name!r} reported Passed with runstate {runstate!r}"])
-    label = test.get("label")
-    if label in NUNIT_SKIP_LABELS:
+    label = test.get("label", "")
+    if label.strip() in NUNIT_SKIP_LABELS:
         reject([f"NUnit test-case {name!r} reported Passed with skip label {label!r}"])
 
 
@@ -107,9 +107,9 @@ for aggregate in reversed(aggregates):
 
 for aggregate in aggregates:
     name = aggregate.get("fullname") or aggregate.get("name") or ""
-    runstate = aggregate.get("runstate")
+    runstate = aggregate.get("runstate", "")
     counts = case_counts[aggregate]
-    if runstate in NON_EXECUTABLE_RUNSTATES and counts["Passed"]:
+    if runstate.strip() in NON_EXECUTABLE_RUNSTATES and counts["Passed"]:
         reject([f"NUnit {aggregate.tag} {name!r} has passed tests with runstate {runstate!r}"])
 
     # An aggregate can record a failure independently of its scene cases.
@@ -143,8 +143,8 @@ for aggregate in aggregates:
         if status not in {"Passed", "Skipped"}:
             reject([f"NUnit {aggregate.tag} {name!r} reported invalid result {result!r}"])
         if status == "Passed":
-            for label in (result_label, aggregate.get("label")):
-                if label in NUNIT_SKIP_LABELS:
+            for label in (result_label, aggregate.get("label", "")):
+                if label.strip() in NUNIT_SKIP_LABELS:
                     reject([f"NUnit {aggregate.tag} {name!r} reported Passed with skip label {label!r}"])
         elif counts["Passed"] and not counts["Skipped"]:
             # An empty skipped child suite can propagate its status without adding a test case.

@@ -1859,3 +1859,12 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 <!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+## 2026-12-16 – NUnit-Skip-Metadaten mit Leerzeichen (#312)
+
+- Basis: `bcf7cfe2771b790d8e4d6bffc88fc3b30f8c3084`. Validator und unabhängiger Szenenbericht erkennen widersprüchliche Skip-Labels und nicht ausführbare Zustände trotz Leerraum. Regulär übersprungene Tests und fehlende optionale Metadaten bleiben zulässig.
+- 57 Regressionsteilfälle waren auf der Basis rot und bestehen jetzt. 168 Python-Preflights bestanden, ein bestehender Skip; statischer Unity-/Android-Konfigurationsvertrag bestanden.
+- [Lizenzierter Referenzlauf 49714635859](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49714635859), PR-Head `d42db2c22b2b67fa85b36b2758040736021cff1e`, Merge-Stand laut Artefakt `ade41761c1fa7b69083734efe6cba2f5f60b8f70`: beide GameCI-Ausgänge akzeptiert (286 bestanden, 126 übersprungen, keine Fehler). Szenenbericht bytegleich: zwei bestanden, acht ungeprüft. Der Kandidatenlauf wird separat in der PR-CI geprüft.
+- Der lokale Director ordnete die Aufgabe Tests & Debugging zu. Externe Beratung und Gerätetests wurden nicht ausgeführt. Das Original-DOCX war nicht verfügbar; der Nachtrag in dieselbe Datei bleibt offen.
