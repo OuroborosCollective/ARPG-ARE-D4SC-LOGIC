@@ -142,7 +142,15 @@
 
 <!-- coderabbit-ai-generated-section:v1:eb7490e37421dcc2dc0bf5f701101bdc7c978e6105807ae4cac6b4ce7af23f05 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:09f2cd17ac1d2f4972eca631b8e72704485137a7035e11b78830ea8a56bd21ad -->
+
 # ARPG-ARE-D4SC-LOGIC — Memory
+
+- 2026-12-16 [Unity-CI · #312] Der Szenenbericht lehnt ungültige NUnit-Einzelresultate auch außerhalb der Szenenauswahl ab. Vier Gegenproben rot → grün; 160 Preflights bestanden, ein bestehender Skip. Der lizenzierte Referenzbericht ist bis auf lokale Pfade unverändert.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - 2026-12-16 [Unity-CI · #312] Der Szenenbericht weist doppelte NUnit-IDs bei Testfällen und Suites zurück. Drei falsch grüne Gegenproben sind behoben; 159 Preflights bestanden, ein bestehender Skip. Der lizenzierte Referenzbericht ist bytegleich.
 

@@ -94,7 +94,19 @@
 
 <!-- coderabbit-ai-generated-section:v1:bd9f8f284675316b95d4b83eb7e1da0f9ce3b87d528faf12d8775d851e7bda70 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:57ade994f8b18fb0d061b70146e5223d1b8bc7d3d86d6820c9e9c3a2ba405001 -->
+
 # Ashen Crypt evidence logbook handoff
+
+### 2026-12-16 – Ungültige NUnit-Einzelresultate außerhalb der Szenenauswahl
+
+- Basis `53c21f750047545f3b8c01c18c020d7126e86e69`; vier falsch grüne Gegenproben (`Failed`, `Inconclusive`, unbekannter oder fehlender Status) schlagen jetzt fehl. Der Bericht behält die Szenenbefunde und den XML-Hash.
+- 160 Python-Preflights bestanden, ein bestehender Skip; statischer Unity-/Android-Vertrag bestanden. Der Replay des [lizenzierten Referenzlaufs 49694341176](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49694341176) mit XML-SHA-256 `96654d63acc499d25fef30f02084567f6041d8bbe77d15a48c3f3a2b2150bb81` ergab bis auf lokale Pfade denselben Bericht: zwei bestanden, acht ungeprüft.
+- Der lokale Director empfahl Diagnose, TDD und unabhängige Belegprüfung; externe Beratung war nicht verifiziert. Das Original-DOCX war nicht verfügbar; die Rückschreibung bleibt offen. Die Kandidaten-CI ist separat im PR dokumentiert.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-16 – Eindeutige NUnit-IDs im Szenenbericht
 
