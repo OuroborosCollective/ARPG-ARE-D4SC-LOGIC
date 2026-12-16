@@ -68,6 +68,19 @@ def check_passing_case(test, name):
         reject([f"NUnit test-case {name!r} reported Passed with skip label {label!r}"])
 
 
+def fixture_identities(suite):
+    identities = frozenset(identity for attr in ("classname", "fullname")
+                           if (identity := suite.get(attr, "").strip()))
+    if identities:
+        return identities
+    # A display name can differ when a qualified identity is present.
+    # Without one, a supplied fixture name must still agree with the scene.
+    name = suite.get("name", "").strip()
+    if name == fixture.rpartition(".")[2]:
+        name = fixture
+    return frozenset({name}) if name else frozenset()
+
+
 # Match the result file selected by the PlayMode validator for this attempt.
 paths = sorted(args.artifact_dir.rglob("playmode-results.xml"))
 if len(paths) != 1:
@@ -92,7 +105,8 @@ if root.tag != "test-run":
 
 # Keep independent artifact readbacks consistent with the PlayMode validator.
 result_ids = {}
-result_parents = {}
+enclosing_fixtures = {}
+no_fixture = frozenset()
 result_tags = {"test-run", "test-suite", "test-case"}
 for parent in root.iter():
     # ElementTree would otherwise leave these nodes out of NUnit validation.
@@ -111,9 +125,14 @@ for parent in root.iter():
                 kind = parent.tag if parent.tag == previous_tag else "suite/case"
                 reject([f"duplicate NUnit {kind} ID {result_id!r}"])
             result_ids[result_id] = parent.tag
+    # ElementTree visits parents first. Resolve each fixture once and share its
+    # identities with descendants until a closer TestFixture takes precedence.
+    identities = enclosing_fixtures.get(parent, no_fixture)
+    if parent.tag == "test-suite" and parent.get("type", "").strip() == "TestFixture":
+        identities = fixture_identities(parent)
     for child in parent:
         if child.tag in {"test-suite", "test-case"}:
-            result_parents[child] = parent
+            enclosing_fixtures[child] = identities
         if child.tag == "test-run" or (
             child.tag in {"test-suite", "test-case"}
             and parent.tag not in {"test-run", "test-suite"}
@@ -177,25 +196,6 @@ for aggregate in aggregates:
                 reject([f"NUnit {aggregate.tag} {name!r} reported {result!r} but contains no skipped tests or suites"])
 
 
-def enclosing_fixture_identities(test):
-    # Only the closest NUnit TestFixture describes the case's class.
-    parent = result_parents.get(test)
-    while parent is not None and parent.tag == "test-suite":
-        if parent.get("type", "").strip() == "TestFixture":
-            identities = {identity for attr in ("classname", "fullname")
-                          if (identity := parent.get(attr, "").strip())}
-            if identities:
-                return identities
-            # A display name can differ when a qualified identity is present.
-            # Without one, a supplied fixture name must still agree with the scene.
-            name = parent.get("name", "").strip()
-            if name == fixture.rpartition(".")[2]:
-                name = fixture
-            return {name} if name else set()
-        parent = result_parents.get(parent)
-    return set()
-
-
 conflicting = set()
 unselected = []
 for test in root.iter("test-case"):
@@ -203,7 +203,7 @@ for test in root.iter("test-case"):
     fullname = test.get("fullname")
     name = test.get("name")
     classname = test.get("classname", "")
-    fixture_identities = enclosing_fixture_identities(test)
+    identities = enclosing_fixtures[test]
     # Match the fallback identity comparison below when looking for conflicts.
     fullname_method = methods_by_fullname.get((fullname or "").strip())
     if method not in areas or classname != fixture:
@@ -211,7 +211,7 @@ for test in root.iter("test-case"):
             conflicting.add(fullname_method)
         # Normalize only to detect conflicts. Only exact class and method names
         # can supply a scene verdict.
-        if classname.strip() == fixture or fixture in fixture_identities:
+        if classname.strip() == fixture or fixture in identities:
             for candidate in ((method or "").strip(), (name or "").strip()):
                 if candidate in areas:
                     conflicting.add(candidate)
@@ -221,7 +221,7 @@ for test in root.iter("test-case"):
     # Legacy XML may omit either name, but supplied names must agree.
     if ((fullname is not None and fullname != f"{fixture}.{method}")
             or (name is not None and name != method)
-            or fixture_identities - {fixture}):
+            or identities - {fixture}):
         conflicting.add(method)
         if fullname_method is not None:
             conflicting.add(fullname_method)

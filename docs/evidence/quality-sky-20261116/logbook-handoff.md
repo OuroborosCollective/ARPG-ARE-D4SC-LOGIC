@@ -2039,4 +2039,16 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 
 - Geprüfter Teststand `f5bb150b5b989bc57a8e76eaae3d95184398e1c3` auf Basis `cfd9a7ce3aa973efcde5f3ec54e5b73f03217884`. Die fünf Kampfbots für Tiefscharrer und Bär beginnen Angriffe nur, wenn neben dem Zeitfenster genug Ausdauer für die nächste Rolle bleibt. Spielcode und Speicherformat sind unverändert.
 - [Core](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49855981349) und [Test Guard](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49855980643) sind für diesen Teststand grün. Im unabhängigen Core-Lauf ließen alle acht geprüften Varianten nach jedem gestarteten Angriff noch genug Ausdauer für die Rolle. Der [lizenzierte PlayMode-Lauf](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49855980642) war beim Nachtrag noch offen; private Kunst und Geräte wurden nicht geprüft.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5357a34e2eed672d516188bab2dabdbcbff8a11ecb01633c684710462e7a2d3d -->
+
 - Der lokale Director verwies auf Tests & Debugging sowie Combat & Skills. Beide lokalen Fachberater enthielten sich; externe Beratung wurde nicht verifiziert. Das Original `Ashen_Crypt_Evidenz_Logbuch.docx` war hier nicht zugänglich; den Nachtrag bei verfügbarem Zugriff in dasselbe Dokument übernehmen.
+
+### 2026-12-16 – Fixture-Zuordnung im Szenenbericht (#312)
+
+- Basis `371f256d50dea72b8ba6485183b9e22e4d33d630`; SHA-256 von `scripts/events/scene.py`: `03b68ca47bc9b38174762954dfd92bc83186755ed220e61bc82fdb1865569f7f`. Der Bericht ermittelt die nächste NUnit-Fixture beim Traversieren und vermeidet die wiederholte Suche durch übergeordnete Suites für jeden Testfall.
+- Wiederholung des [lizenzierten Referenzlaufs 49743849445](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49743849445) (Quelle `843c6ecbf2454498fa09daaca6a51bfe380ce436`, XML-SHA-256 `2eae5c52d0dca0712884740c3c7b4e250ba4285fbb1c4247a269e3f38cc76c6c`): alter und neuer Bericht bytegleich (zwei bestanden, acht ungeprüft). Synthetischer Stresstest mit 256 verschachtelten Suites und 16.000 zusätzlichen Fällen: Ergebnis bytegleich; Median aus fünf Läufen 0,851 s vorher, 0,239 s nachher.
+- Das lokale Director-Routing empfahl Test und unabhängige Nachweisprüfung. Das Original-DOCX ist hier nicht verfügbar. Den Nachtrag bei verfügbarem Zugriff in dieselbe Datei übernehmen. Der Referenzlauf ersetzt keine Prüfung des neuen Stands mit privaten Assets oder auf dem Gerät.
+
+<!-- /coderabbit-ai-generated:v1 -->
