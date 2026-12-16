@@ -942,3 +942,10 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 
 - Auf Basis `ec0f8ff9d7d07da3a64bf21d5d14f9956f58d85c` haben zwei NUnit-Gegenproben mit falscher Klasse oder Methode und umgebendem Leerraum im vollständigen Namen den Szenenbericht fälschlich bestanden. Die Konfliktsuche erkennt nun beide Varianten. Die Zuordnung gültiger Szenentests bleibt exakt. 172 Preflights bestanden, ein bestehender Skip; statischer Unity-/Android-Vertrag bestanden.
 - Der lizenzierte Referenzlauf [49743849445](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49743849445) ergibt denselben Szenenbericht (zwei bestanden, acht ungeprüft). Der lokale Director verwies auf Tests & Debugging. Externe Beratung, Gerätetest und Rückschreibung ins nicht verfügbare Original-DOCX stehen aus.
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+- 2026-12-16 [Unity-CI · #312] Der Szenenbericht lehnt erwartete NUnit-Kurznamen in der richtigen Testklasse mit falscher oder fehlender Methode ab. Drei zuvor fälschlich grüne Gegenproben sind abgedeckt; 174 Preflights bestanden, ein bestehender Skip. Der Referenzbericht aus Lauf 49743849445 bleibt bytegleich.
+
+<!-- /coderabbit-ai-generated:v1 -->

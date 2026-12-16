@@ -670,6 +670,28 @@ class SceneReadbackTests(unittest.TestCase):
                 self.assertNotEqual(0, result.returncode)
                 self.assertIn(f"conflicting identity: {name}", result.stderr)
 
+    def test_checks_scene_short_name_when_method_does_not_match(self):
+        fixture = "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests"
+        method = ENTRY_CHECKPOINT_TEST
+        for classname, method_attribute, short_name, conflict in (
+            (fixture, 'methodname="OtherTest"', method, True),
+            (fixture, "", method, True),
+            (fixture, 'methodname="OtherTest"', f" &#x9;{method} ", True),
+            ("OtherFixture", 'methodname="OtherTest"', method, False),
+            (fixture, 'methodname="OtherTest"', "OtherTest", False),
+        ):
+            with self.subTest(classname=classname, method_attribute=method_attribute, name=short_name):
+                completed, report = self.run_readback(
+                    dict.fromkeys(CASES, "Passed"),
+                    additional_xml=f'<test-case {method_attribute} classname="{classname}" '
+                                   f'name="{short_name}" result="Passed"/>',
+                )
+                self.assertEqual(int(conflict), completed.returncode, completed.stderr)
+                self.assertEqual("failed" if conflict else "verified", report["status"])
+                self.assertEqual(len(CASES), len(report["cases"]))
+                if conflict:
+                    self.assertIn(f"conflicting identity: {method}", report["problems"])
+
     def test_rejects_a_conflicting_scene_fullname_with_surrounding_whitespace(self):
         method = CASES[0]
         fixture = "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests"
