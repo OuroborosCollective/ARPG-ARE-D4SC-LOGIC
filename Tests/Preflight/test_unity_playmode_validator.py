@@ -1,8 +1,11 @@
+import io
+import json
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 
-from scripts.ci.validate_unity_playmode import validate
+from scripts.ci.validate_unity_playmode import main, validate
 
 
 GREEN_XML = '''<?xml version="1.0"?><test-run result="Skipped:Ignored" total="2" passed="1" failed="0" inconclusive="0" skipped="1"><test-case fullname="ok" result="Passed"/><test-case fullname="skip" result="Skipped"/></test-run>'''
@@ -44,6 +47,26 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
                         with self.assertRaisesRegex(ValueError, "PlayMode log is empty"):
                             validate(root, outcome)
 
+    def test_rejects_invalid_utf8_playmode_logs(self):
+        for log in (b"\xff\xfe", GREEN_LOG.encode("utf-8") + b"\xe2\x82"):
+            folder, root = self._fixture(GREEN_XML)
+            with folder:
+                (root / "playmode.log").write_bytes(log)
+                for outcome in ("success", "failure"):
+                    with self.subTest(log=log, outcome=outcome):
+                        with self.assertRaisesRegex(ValueError, "invalid UTF-8"):
+                            validate(root, outcome)
+
+    def test_rejects_nul_bytes_in_playmode_logs(self):
+        abort = "Aborting batchmode due to failure: Editor crashed"
+        for log in ("\0", "\0" + abort + "\n" + GREEN_LOG, GREEN_LOG + "\0"):
+            folder, root = self._fixture(GREEN_XML, log)
+            with folder:
+                for outcome in ("success", "failure"):
+                    with self.subTest(log=log, outcome=outcome):
+                        with self.assertRaisesRegex(ValueError, "PlayMode log contains a NUL byte"):
+                            validate(root, outcome)
+
     def test_rejects_run_with_only_skipped_tests(self):
         xml = '<test-run total="1" passed="0" failed="0" inconclusive="0" skipped="1"><test-case fullname="skip" result="Skipped"/></test-run>'
         folder, root = self._fixture(xml)
@@ -60,6 +83,24 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
             with self.subTest(outcome=outcome), self.assertRaisesRegex(ValueError, "test-case counts"):
                 validate(root, outcome)
 
+    def test_rejects_result_entries_without_a_test_identity(self):
+        for name, result in (("ok", "Passed"), ("skip", "Skipped")):
+            for identity in ("", 'id=" " name=" " fullname=" " '):
+                xml = GREEN_XML.replace(f'fullname="{name}" ', identity)
+                folder, root = self._fixture(xml)
+                with folder:
+                    for outcome in ("success", "failure"):
+                        with self.subTest(result=result, identity=identity, outcome=outcome):
+                            with self.assertRaisesRegex(ValueError, "test-case.*no test identity"):
+                                validate(root, outcome)
+
+    def test_accepts_legacy_results_with_only_name_or_id(self):
+        for attribute in ("name", "id"):
+            folder, root = self._fixture(GREEN_XML.replace("fullname=", f"{attribute}="))
+            with folder:
+                with self.subTest(attribute=attribute):
+                    self.assertEqual(1, validate(root, "success")["passed"])
+
     def test_rejects_case_results_that_disagree_with_summary(self):
         for changed_case in ('result="Skipped"', 'result="Unknown"', 'label="MissingResult"'):
             with self.subTest(changed_case=changed_case):
@@ -67,6 +108,96 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
                 folder, root = self._fixture(xml)
                 with folder, self.assertRaisesRegex(ValueError, "test-case counts"):
                     validate(root, "success")
+
+    def test_rejects_passing_cases_marked_as_unable_to_run(self):
+        for runstate in ("Ignored", "NotRunnable", "Skipped"):
+            xml = GREEN_XML.replace('fullname="ok"', f'fullname="ok" runstate="{runstate}"')
+            folder, root = self._fixture(xml)
+            with folder:
+                for outcome in ("success", "failure"):
+                    with self.subTest(runstate=runstate, outcome=outcome):
+                        with self.assertRaisesRegex(ValueError, f"ok.*Passed.*{runstate}"):
+                            validate(root, outcome)
+
+    def test_rejects_passing_cases_with_nunit_skip_labels(self):
+        for label in ("Ignored", "Explicit"):
+            xml = GREEN_XML.replace('result="Passed"/>', f'result="Passed" label="{label}"/>')
+            folder, root = self._fixture(xml)
+            with folder:
+                for outcome in ("success", "failure"):
+                    with self.subTest(label=label, outcome=outcome):
+                        with self.assertRaisesRegex(ValueError, f"ok.*Passed.*skip label {label!r}"):
+                            validate(root, outcome)
+
+    def test_rejects_nunit_failure_labels_despite_green_summary(self):
+        for label in ("Error", "Cancelled", "Invalid"):
+            variants = (
+                GREEN_XML.replace('result="Skipped:Ignored"', f'result="Skipped:{label}"'),
+                GREEN_XML.replace('result="Passed"/>', f'result="Passed" label="{label}"/>'),
+                GREEN_XML.replace('result="Skipped"/>', f'result="Skipped" label="{label}"/>'),
+                GREEN_XML.replace('<test-case fullname="ok" result="Passed"/>',
+                                  f'<test-suite result="Passed" label="{label}">'
+                                  '<test-case fullname="ok" result="Passed"/></test-suite>'),
+            )
+            for xml in variants:
+                folder, root = self._fixture(xml)
+                with folder:
+                    for outcome in ("success", "failure"):
+                        with self.subTest(xml=xml, outcome=outcome):
+                            with self.assertRaisesRegex(ValueError, f"failure label {label!r}"):
+                                validate(root, outcome)
+
+    def test_accepts_a_passing_case_with_an_assert_pass_reason(self):
+        xml = GREEN_XML.replace(
+            'result="Passed"/>',
+            'result="Passed"><reason><message>Probe complete.</message></reason></test-case>',
+        )
+        folder, root = self._fixture(xml)
+        with folder:
+            for outcome in ("success", "failure"):
+                with self.subTest(outcome=outcome):
+                    self.assertEqual(1, validate(root, outcome)["passed"])
+
+    def test_accepts_a_passing_explicit_case(self):
+        xml = GREEN_XML.replace('fullname="ok"', 'fullname="ok" runstate="Explicit"')
+        folder, root = self._fixture(xml)
+        with folder:
+            self.assertEqual(1, validate(root, "success")["passed"])
+
+    def test_rejects_passed_descendants_of_suites_marked_as_unable_to_run(self):
+        for runstate in ("Ignored", "NotRunnable", "Skipped"):
+            cases = GREEN_XML.replace(
+                '<test-case fullname="ok" result="Passed"/>',
+                f'<test-suite fullname="Fixture" result="Skipped" runstate="{runstate}">'
+                '<test-suite result="Passed"><test-case fullname="ok" result="Passed"/>'
+                '</test-suite></test-suite>',
+            )
+            folder, root = self._fixture(cases)
+            with folder:
+                for outcome in ("success", "failure"):
+                    with self.subTest(runstate=runstate, outcome=outcome):
+                        with self.assertRaisesRegex(ValueError, f"Fixture.*passed.*{runstate}"):
+                            validate(root, outcome)
+
+    def test_rejects_passed_cases_when_the_run_is_marked_as_unable_to_run(self):
+        for runstate in ("Ignored", "NotRunnable", "Skipped"):
+            xml = GREEN_XML.replace("<test-run ", f'<test-run runstate="{runstate}" ')
+            folder, root = self._fixture(xml)
+            with folder:
+                for outcome in ("success", "failure"):
+                    with self.subTest(runstate=runstate, outcome=outcome):
+                        with self.assertRaisesRegex(ValueError, f"NUnit test-run.*passed.*{runstate}"):
+                            validate(root, outcome)
+
+    def test_accepts_ignored_suite_containing_only_skipped_cases(self):
+        xml = GREEN_XML.replace(
+            '<test-case fullname="skip" result="Skipped"/>',
+            '<test-suite result="Skipped" runstate="Ignored">'
+            '<test-case fullname="skip" result="Skipped"/></test-suite>',
+        )
+        folder, root = self._fixture(xml)
+        with folder:
+            self.assertEqual(1, validate(root, "failure")["skipped"])
 
     def test_rejects_duplicate_case_ids_even_when_summary_matches(self):
         xml = ('<test-run result="Passed" total="2" passed="2">'
@@ -77,6 +208,46 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
             for outcome in ("success", "failure"):
                 with self.subTest(outcome=outcome), self.assertRaisesRegex(ValueError, "duplicate NUnit test-case ID"):
                     validate(root, outcome)
+
+    def test_rejects_a_suite_id_reused_by_another_result(self):
+        for duplicate in (
+            '<test-suite id="1-42" result="Passed"><test-case id="1-43" result="Passed"/></test-suite>',
+            '<test-case id="1-42" result="Passed"/>',
+        ):
+            xml = ('<test-run result="Passed" total="2" passed="2">'
+                   '<test-suite id="1-42" result="Passed"><test-case id="1-44" result="Passed"/></test-suite>'
+                   f'{duplicate}</test-run>')
+            folder, root = self._fixture(xml)
+            with folder:
+                for outcome in ("success", "failure"):
+                    with self.subTest(duplicate=duplicate, outcome=outcome):
+                        with self.assertRaisesRegex(ValueError, "duplicate NUnit.*ID.*1-42"):
+                            validate(root, outcome)
+
+    def test_cli_preserves_rejected_attempt_diagnostic_for_artifact_upload(self):
+        for outcome in ("success", "failure"):
+            with self.subTest(outcome=outcome), tempfile.TemporaryDirectory() as folder:
+                attempt = Path(folder) / "artifacts-attempt"
+                with redirect_stdout(io.StringIO()):
+                    self.assertEqual(1, main([str(attempt), "--action-outcome", outcome]))
+                report_path = attempt / "playmode-validation-failure.json"
+                report = json.loads(report_path.read_text(encoding="utf-8"))
+                self.assertEqual("failed", report["status"])
+                self.assertEqual(outcome, report["actionOutcome"])
+                self.assertIn("expected exactly one playmode-results.xml", report["problem"])
+
+    def test_cli_reports_unreadable_nunit_xml_as_a_validation_error(self):
+        for encoding in ("unknown-nunit-encoding", "shift_jis", "UTF-8"):
+            xml = GREEN_XML.replace('version="1.0"', f'version="1.0" encoding="{encoding}"')
+            if encoding == "UTF-8":
+                xml = xml.removesuffix("</test-run>")
+            folder, root = self._fixture(xml)
+            with folder:
+                for outcome in ("success", "failure"):
+                    output = io.StringIO()
+                    with self.subTest(encoding=encoding, outcome=outcome), redirect_stdout(output):
+                        self.assertEqual(1, main([str(root), "--action-outcome", outcome]))
+                        self.assertIn("::error::Cannot parse NUnit PlayMode XML", output.getvalue())
 
     def test_rejects_result_nodes_outside_the_nunit_result_tree(self):
         case = '<test-case fullname="Fixture.ok" result="Passed"/>'
@@ -101,6 +272,28 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
         for outcome in ("success", "failure"):
             with self.subTest(outcome=outcome), self.assertRaisesRegex(ValueError, "test-run.*Failed"):
                 validate(root, outcome)
+
+    def test_rejects_duplicate_case_fullnames_without_ids(self):
+        for identity in ('', ' id=" "'):
+            xml = ('<test-run result="Passed" total="2" passed="2">'
+                   f'<test-suite result="Passed"><test-case fullname="Fixture.ok"{identity} result="Passed"/></test-suite>'
+                   '<test-suite result="Passed"><test-case fullname="Fixture.ok" result="Passed"/></test-suite>'
+                   '</test-run>')
+            folder, root = self._fixture(xml)
+            with folder:
+                for outcome in ("success", "failure"):
+                    with self.subTest(identity=identity, outcome=outcome):
+                        with self.assertRaisesRegex(ValueError, "duplicate NUnit test-case full name.*Fixture.ok"):
+                            validate(root, outcome)
+
+    def test_accepts_same_case_fullname_with_distinct_ids(self):
+        xml = ('<test-run result="Passed" total="2" passed="2">'
+               '<test-case id="1-41" fullname="Fixture.ok" result="Passed"/>'
+               '<test-case id="1-42" fullname="Fixture.ok" result="Passed"/>'
+               '</test-run>')
+        folder, root = self._fixture(xml)
+        with folder:
+            self.assertEqual(2, validate(root, "failure")["passed"])
 
     def test_rejects_failed_fixture_teardown_with_passing_cases(self):
         xml = ('<test-run result="Skipped:Ignored" total="2" passed="1" skipped="1">'
@@ -140,6 +333,60 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
                         with self.subTest(node=node, result=result, outcome=outcome):
                             with self.assertRaisesRegex(ValueError, f"NUnit {node}.*result"):
                                 validate(root, outcome)
+
+    def test_rejects_skipped_summary_with_only_passed_cases(self):
+        for tag in ("test-run", "test-suite"):
+            for result in ("Skipped", "Skipped:Ignored"):
+                run_result = result if tag == "test-run" else "Skipped:Ignored"
+                suite_result = result if tag == "test-suite" else "Passed"
+                extra_case = ('<test-case fullname="Other.skip" result="Skipped"/>'
+                              if tag == "test-suite" else "")
+                xml = (
+                    f'<test-run result="{run_result}" total="{1 + bool(extra_case)}" '
+                    f'passed="1" skipped="{int(bool(extra_case))}">'
+                    f'<test-suite fullname="Assembly" result="{suite_result}">'
+                    '<test-suite fullname="Fixture" result="Passed" passed="1" skipped="0">'
+                    '<test-case fullname="Fixture.ok" result="Passed"/>'
+                    f'</test-suite></test-suite>{extra_case}</test-run>'
+                )
+                folder, root = self._fixture(xml)
+                with folder:
+                    for outcome in ("success", "failure"):
+                        with self.subTest(tag=tag, result=result, outcome=outcome):
+                            with self.assertRaisesRegex(ValueError, f"{tag}.*Skipped.*no skipped tests"):
+                                validate(root, outcome)
+
+    def test_accepts_skipped_aggregate_with_an_empty_skipped_child_suite(self):
+        # NUnit can propagate a skipped child suite even if it has no test cases.
+        xml = (
+            '<test-run result="Skipped:Ignored" total="1" passed="1" skipped="0">'
+            '<test-suite result="Skipped" label="Ignored" total="1" passed="1" skipped="0">'
+            '<test-suite result="Skipped" label="Ignored" total="0" passed="0" skipped="0"/>'
+            '<test-case fullname="Fixture.ok" result="Passed"/>'
+            '</test-suite></test-run>'
+        )
+        folder, root = self._fixture(xml)
+        with folder:
+            for outcome in ("success", "failure"):
+                with self.subTest(outcome=outcome):
+                    self.assertEqual(1, validate(root, outcome)["passed"])
+
+    def test_rejects_passed_run_or_suite_with_skip_label(self):
+        for tag in ("test-run", "test-suite"):
+            for label in ("Ignored", "Explicit"):
+                for result_fields in (f'result="Passed:{label}"', f'result="Passed" label="{label}"'):
+                    xml = GREEN_XML
+                    if tag == "test-run":
+                        xml = xml.replace('result="Skipped:Ignored"', result_fields)
+                    else:
+                        xml = xml.replace("<test-case", f"<test-suite {result_fields}><test-case", 1)
+                        xml = xml.replace("</test-run>", "</test-suite></test-run>")
+                    folder, root = self._fixture(xml)
+                    with folder:
+                        for outcome in ("success", "failure"):
+                            with self.subTest(tag=tag, fields=result_fields, outcome=outcome):
+                                with self.assertRaisesRegex(ValueError, f"{tag}.*Passed.*skip label.*{label}"):
+                                    validate(root, outcome)
 
     def test_rejects_suite_summary_that_disagrees_with_its_nested_cases(self):
         for summary in ('total="1" passed="1" skipped="0"',
@@ -212,8 +459,9 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
                 self.assertEqual(1, validate(root, "failure")["passed"])
 
     def test_rejects_unity_batchmode_abort_after_passing_results(self):
-        for separator in (" ", "\n"):
-            abort = f"Aborting batchmode due to failure:{separator}The Editor stopped unexpectedly.\n"
+        marker = "Aborting batchmode due to failure"
+        for suffix in ("", ": The Editor stopped unexpectedly.", ":\nThe Editor stopped unexpectedly."):
+            abort = marker + suffix + "\n"
             for log in (abort, GREEN_LOG + "\n" + abort):
                 folder, root = self._fixture(GREEN_XML, log)
                 with folder:

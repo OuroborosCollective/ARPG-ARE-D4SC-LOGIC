@@ -40,8 +40,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest]
         public IEnumerator HunterBowShotMovesTheHumanoidArmsAndReturnsWithoutChangingCoreOrSave()
         {
-            if(string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("ARE_ENTRY_EVIDENCE_DIR")))
-                Assert.Ignore("Requires the reviewed private hunter and animation overlay");
+            RequirePrivateArt("RoadHunter"); RequirePrivateClip("ARE/Visuals/WeaponBowShot");
             _runtime.enabled=false;
             var p=CharacterProgression.CreateEntryProfile();
             typeof(CharacterProgression).GetMethod("EnterVillage",Flags).Invoke(p,null);

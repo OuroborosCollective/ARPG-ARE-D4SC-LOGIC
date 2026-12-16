@@ -12,8 +12,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest]
         public IEnumerator StorySpeechPlaysOnlyAfterAcceptedContactAndStopsOnTravel()
         {
-            if (string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("ARE_ENTRY_EVIDENCE_DIR")))
-                Assert.Ignore("Requires the reviewed private audio overlay; native acceptance must run with evidence enabled.");
+            RequirePrivateAudio();
             _runtime.enabled = false;
             var audio = _runtime.GetComponentInChildren<AshenAtmosphere>();
             Assert.IsTrue(audio.HasMedia, "The reviewed audio library must actually be imported.");
@@ -47,8 +46,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest]
         public IEnumerator MovementAndCombatUseRealMediaWithoutAllocatingSources()
         {
-            if (string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("ARE_ENTRY_EVIDENCE_DIR")))
-                Assert.Ignore("Requires the reviewed private audio overlay; native acceptance must run with evidence enabled.");
+            RequirePrivateAudio();
             _runtime.enabled = false;
             var audio = _runtime.GetComponentInChildren<AshenAtmosphere>();
             var library = Resources.Load<AtmosphereLibrary>("AshenAtmosphere"); Assert.IsNotNull(library);
@@ -92,8 +90,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest]
         public IEnumerator NewlyAcceptedDonationsEachReplaceTheActiveResponse()
         {
-            if (string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("ARE_ENTRY_EVIDENCE_DIR")))
-                Assert.Ignore("Requires the reviewed private audio overlay; native acceptance must run with evidence enabled.");
+            RequirePrivateAudio();
             _runtime.enabled = false;
             ArrangeCryptKill(); CollectCryptLoot();
             MoveStory(0, 24000); TravelStory();
@@ -112,8 +109,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest]
         public IEnumerator AcceptedSpeechWaitsForAppResume()
         {
-            if (string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("ARE_ENTRY_EVIDENCE_DIR")))
-                Assert.Ignore("Requires the reviewed private audio overlay; native acceptance must run with evidence enabled.");
+            RequirePrivateAudio();
             _runtime.enabled = false;
             ArrangeCryptKill(); CollectCryptLoot();
             MoveStory(0, 24000); TravelStory();

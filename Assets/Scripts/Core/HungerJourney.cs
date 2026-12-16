@@ -67,8 +67,19 @@ namespace AreArpg.Core
     public sealed partial class ArenaSimulation
     {
         public const long ReturnPassageZmm = -24000L;
-        public const long AshRoadBandageXmm = 1650L;
+        /// <summary>The ash road's paving reaches this far to each side of its centre line.</summary>
+        public const long AshRoadPavingHalfWidthMm = 2500L;
+        /// <summary>
+        /// The way marker that carries the bandage stands beside the paving, not on the road (issue #305): the centre of
+        /// its post and half the post's width.
+        /// </summary>
+        public const long AshRoadTrailMarkerXmm = 2600L;
+        public const long AshRoadTrailMarkerHalfWidthMm = 90L;
+        /// <summary>Where the hero examines the bandage: the cloth hangs from the marker towards the road.</summary>
+        public const long AshRoadBandageXmm = 2350L;
         public const long AshRoadBandageZmm = -2000L;
+        /// <summary>The marker stands off the road, so the hero reads it from the road: further than he reaches to a person.</summary>
+        public const long AshRoadTrailReachMm = 3000L;
         public const long MillShortcutXmm = -14500L;
         public const long MillShortcutZmm = 14400L;
         public bool AtReturnPassage { get { return !InJourney && !InWoodlandRegion && !InNordwechselRift && Progression.EntryAct >= 3 &&
