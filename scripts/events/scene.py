@@ -169,7 +169,7 @@ def enclosing_fixture_identities(test):
     # Only the closest NUnit TestFixture describes the case's class.
     parent = result_parents.get(test)
     while parent is not None and parent.tag == "test-suite":
-        if parent.get("type") == "TestFixture":
+        if parent.get("type", "").strip() == "TestFixture":
             identities = {identity for attr in ("classname", "fullname")
                           if (identity := parent.get(attr, "").strip())}
             if identities:
