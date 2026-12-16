@@ -670,6 +670,21 @@ class SceneReadbackTests(unittest.TestCase):
                 self.assertNotEqual(0, result.returncode)
                 self.assertIn(f"conflicting identity: {name}", result.stderr)
 
+    def test_rejects_a_conflicting_scene_fullname_with_surrounding_whitespace(self):
+        method = CASES[0]
+        fixture = "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests"
+        for classname, other_method in (("Other.Fixture", method), (fixture, "OtherMethod")):
+            with self.subTest(classname=classname, method=other_method):
+                completed, report = self.run_readback(
+                    {case: "Passed" for case in CASES},
+                    additional_xml=f'<test-case id="foreign" methodname="{other_method}" '
+                                   f'classname="{classname}" fullname=" &#x9;{fixture}.{method} " result="Passed"/>',
+                )
+                self.assertEqual(1, completed.returncode)
+                self.assertEqual("failed", report["status"])
+                self.assertIn(f"conflicting identity: {method}", report["problems"])
+                self.assertEqual(len(CASES), len(report["cases"]))
+
     def test_report_records_why_scene_evidence_was_rejected(self):
         name = CASES[0]
         fixture = "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests"
