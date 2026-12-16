@@ -108,15 +108,28 @@ result_ids = {}
 enclosing_fixtures = {}
 no_fixture = frozenset()
 result_tags = {"test-run", "test-suite", "test-case"}
+namespaced_result_tags = result_tags | {"failure"}
+evidence_by_tag = {tag: NUNIT_EVIDENCE_ATTRIBUTES | SCENE_IDENTITY_ATTRIBUTES.get(tag, set())
+                   for tag in result_tags}
+result_nodes = []
+aggregates = []
+test_cases = []
+has_failure_record = False
 for parent in root.iter():
     # ElementTree would otherwise leave these nodes out of NUnit validation.
-    if parent.tag.startswith("{") and parent.tag.rsplit("}", 1)[1] in result_tags | {"failure"}:
+    if parent.tag.startswith("{") and parent.tag.rsplit("}", 1)[1] in namespaced_result_tags:
         reject([f"unexpected namespaced NUnit element {parent.tag!r}"])
     if parent.tag in result_tags:
-        evidence_attributes = NUNIT_EVIDENCE_ATTRIBUTES | SCENE_IDENTITY_ATTRIBUTES.get(parent.tag, set())
+        result_nodes.append(parent)
+        if parent.tag == "test-case":
+            test_cases.append(parent)
+        else:
+            aggregates.append(parent)
         for attribute in parent.attrib:
-            if attribute.startswith("{") and attribute.rsplit("}", 1)[1] in evidence_attributes:
+            if attribute.startswith("{") and attribute.rsplit("}", 1)[1] in evidence_by_tag[parent.tag]:
                 reject([f"unexpected namespaced NUnit attribute {attribute!r} on {parent.tag}"])
+    elif parent.tag == "failure":
+        has_failure_record = True
     if parent.tag in {"test-suite", "test-case"}:
         result_id = parent.get("id", "").strip()
         if result_id:
@@ -139,7 +152,6 @@ for parent in root.iter():
         ):
             reject([f"unexpected NUnit result node {child.tag!r} under {parent.tag!r}"])
 
-aggregates = (root, *root.iter("test-suite"))
 # Count the complete NUnit tree once, including cases outside the scene selection.
 case_counts = {}
 for aggregate in reversed(aggregates):
@@ -198,7 +210,7 @@ for aggregate in aggregates:
 
 conflicting = set()
 unselected = []
-for test in root.iter("test-case"):
+for test in test_cases:
     method = test.get("methodname")
     fullname = test.get("fullname")
     name = test.get("name")
@@ -242,11 +254,11 @@ skipped = [c["test"] for c in cases if c["result"] == "Skipped"]
 if problems:
     reject(problems)
 # Preserve case diagnostics above, but never verify an artifact with an explicit failure.
-if next(root.iter("failure"), None) is not None:
+if has_failure_record:
     reject(["NUnit result contains an explicit failure record"])
 # Match the PlayMode validator's fallback identity across the entire artifact.
 fullnames_without_ids = set()
-for test in root.iter("test-case"):
+for test in test_cases:
     fullname = test.get("fullname", "").strip()
     if not test.get("id", "").strip() and fullname:
         if fullname in fullnames_without_ids:
@@ -262,9 +274,7 @@ for test in unselected:
         reject([f"NUnit test-case {name!r} reported invalid result {result!r}"])
     check_passing_case(test, name)
 # Keep scene diagnostics, but never verify a known failure label on a result node.
-for element in root.iter():
-    if element.tag not in {"test-run", "test-suite", "test-case"}:
-        continue
+for element in result_nodes:
     # NUnit treats NotRunnable as Invalid even if a report lists the node as skipped.
     runstate = element.get("runstate", "")
     if element.tag == "test-suite" and runstate.strip() == "NotRunnable":

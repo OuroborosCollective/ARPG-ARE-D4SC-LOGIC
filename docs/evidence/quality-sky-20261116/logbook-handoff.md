@@ -2127,4 +2127,23 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 
 - Basis `c8617b61839d06097d10c352a587b99a3162a788`; Validator-Blob `21eb48affc3d6e677c900856f545ff1ba6d6c057`, Test-Blob `fefd9227076190565de90c8c397dede78cff1ef8`. Beide GameCI-Ausgänge nahmen auf der Basis einen als übersprungen ausgewiesenen `NotRunnable`-Fall an. Beide Gegenproben bestehen mit dem Fix; reguläre Skips bleiben gültig. 187 Preflights bestanden, ein bestehender Skip.
 - Unabhängig erneut ausgewertet: [lizenzierter Lauf 49917023647](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49917023647), Quelle `f6354be5eaf5fc2fcf00ec8607652969c13352d8`, XML-SHA-256 `7d6eb3686d4cdd97c1d679eb9c27a019858687b5c44d61c938ea73d6b5b954d6`. Beide GameCI-Ausgänge liefern vor und nach dem Fix bytegleiche Berichte mit 295 bestandenen, 128 übersprungenen und 0 fehlgeschlagenen Tests. Der Referenzlauf ist keine Unity-Ausführung des neuen Kandidaten.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d76814ff0f8d8ca5712afdec8fac7dc8531cc0e93f72dcf081fa40a69fc925b2 -->
+
 - Die lokale Director-Route nannte Tests & Debugging. Die Fachabteilung enthielt sich bei #312; der Validatorvertrag wurde direkt geprüft. Private Assets, Gerätestand und Zugriff auf das Original `Ashen_Crypt_Evidenz_Logbuch.docx` sind offen. Den Nachtrag bei verfügbarem Zugriff ins Original übernehmen.
+
+### 2026-12-16 – Weniger XML-Durchläufe für den Szenenbericht (#312)
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:85967d88e8c6e374551e277211876ebb858caefac56fcce007b4c703c8beff13 -->
+
+- Basis `2aa6887215a63f95ccf56661a4cf75fa7a0771e0`; Szenen-Blob `893f4395de6402777ad405695e2808db22c9e2d7`. Die Strukturprüfung sammelt die Ergebnisknoten und merkt sich Fehlerdatensätze. Berichtsformat, Prüfreihenfolge und Diagnosen bleiben erhalten.
+- Synthetischer Stresstest mit 75.000 zusätzlichen Testfällen und Metadaten: Median aus sechs abwechselnden Läufen pro Variante, CPU-Zeit 3,266 s → 3,148 s; Berichte bytegleich. Das ist keine Messung der gesamten CI-Laufzeit.
+
+<!-- /coderabbit-ai-generated:v1 -->
+- 49 lokale Szenen-Preflights bestanden. Unabhängige Neuauswertung des [lizenzierten Referenzlaufs 49917023647](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49917023647), Quelle `f6354be5eaf5fc2fcf00ec8607652969c13352d8`, XML-SHA-256 `7d6eb3686d4cdd97c1d679eb9c27a019858687b5c44d61c938ea73d6b5b954d6`: Basis und Kandidat liefern bytegleiche Szenenberichte (2 bestanden, 8 übersprungen). Die lokale Director-Route nannte Tests & Debugging.
+- Ein bestehender Test legt fest, dass der eigenständige Bericht bei übersprungenen, nicht ausgewählten `NotRunnable`-Einzelfällen weiterhin einen Bericht erstellt. Die vorgeschaltete PlayMode-Validierung weist diese Fälle bereits ab. Die Optimierung lässt beides unverändert. Der Referenzlauf ersetzt keine Unity-Ausführung des Kandidaten. Geräteprüfung, private Assets und die Rückschreibung ins nicht verfügbare Original `Ashen_Crypt_Evidenz_Logbuch.docx` bleiben offen.
+
+<!-- /coderabbit-ai-generated:v1 -->
