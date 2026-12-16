@@ -2108,7 +2108,15 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 
 - Basis `dd6dcaa70184ec5d29573c2aa42a782ec1dc490c`; Test-Blob `f0d2728fd78bdfc4d9192778754ee2a2e9ae06e9` aus `2f0efab7613e3502e3985cb659edaa6d64bef341`. Die Fixture behandelt alle vier PlayerPrefs-Schlüssel. Der Startpfad von ArenaRuntime nutzt bei einem vorhandenen regionalen Haupt- oder Backup-Slot den regionalen Spielstand. Laufzeitcode und Spielstandformat bleiben unverändert.
 - [PR #454](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/pull/454) berichtet den roten nativen Inventartest mit vorhandenem Regional-Spielstand, danach 1/1 für den Inventartest und 10/10 für die Fixture bei unveränderten vorhandenen Spielständen. Unabhängig zurückgelesen: [lizenzierter GitHub-Lauf](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49902496037) mit 294 bestandenen, 128 übersprungenen und 0 fehlgeschlagenen Tests. Der Integrationsstand unterscheidet sich vom Referenzstand nur in Memory und Übergabe.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6fa3e2b656424ff48fb066feaa4290ae9f9c11c46213e8ed4731e8eeccc776f5 -->
+
 - Die lokale Director-Route nannte Tests & Debugging sowie Save & Persistence; Auswahl und Wiederherstellung wurden am Code abgeglichen. Externe Fachberatung, private Kunst und Geräteprüfung sind nicht verifiziert. #345 und #331 bleiben offen. Das Original `Ashen_Crypt_Evidenz_Logbuch.docx` ist nicht zugänglich; die Rückschreibung in dieselbe Datei bleibt offen.
+
+- Nachtrag zur Integration in #455: Der [erste Kandidat 497fbf3b](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49914974049) bestand 294 PlayMode-Tests (alle zehn MobileUi-Tests; 128 übersprungen, 0 Fehler). Der PR-Review erkannte ein Verlustrisiko: Ein dauerhaftes PlayerPrefs.Save vor einem Prozessabbruch lässt Vorbereitung und Wiederherstellung auseinanderfallen. Die Fixture verwendet nun vor Awake einen eigenen Slot und entfernt nur ihre eigenen Testdaten. Der zuvor auf den Editor begrenzte, nicht serialisierte Test-Override ist dafür auch bei PlayMode-Tests im Player verfügbar. Ohne expliziten Override bleiben Schlüsselwahl, Dateiformat und Speicherregeln unverändert. Der neue Regressionstest prüft eine echte Speicheroperation und unveränderte Schlüssel der Entry- und Regionalprofile. Diese Revision benötigt eigene CI-Evidenz.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 
 <!-- /coderabbit-ai-generated:v1 -->
