@@ -69,12 +69,26 @@ for parent in root.iter():
         ):
             reject([f"unexpected NUnit result node {child.tag!r} under {parent.tag!r}"])
 
-for aggregate in (root, *root.iter("test-suite")):
+aggregates = (root, *root.iter("test-suite"))
+# Count the complete NUnit tree once, including cases outside the scene selection.
+case_counts = {}
+for aggregate in reversed(aggregates):
+    counts = Counter()
+    for child in aggregate:
+        if child.tag == "test-case":
+            counts["total"] += 1
+            result = child.get("result")
+            if result in {"Passed", "Skipped"}:
+                counts[result] += 1
+        elif child.tag == "test-suite":
+            counts.update(case_counts[child])
+    case_counts[aggregate] = counts
+
+for aggregate in aggregates:
     name = aggregate.get("fullname") or aggregate.get("name") or ""
     runstate = aggregate.get("runstate")
-    if runstate in NON_EXECUTABLE_RUNSTATES and any(
-        test.get("result") == "Passed" for test in aggregate.iter("test-case")
-    ):
+    counts = case_counts[aggregate]
+    if runstate in NON_EXECUTABLE_RUNSTATES and counts["Passed"]:
         reject([f"NUnit {aggregate.tag} {name!r} has passed tests with runstate {runstate!r}"])
 
     # An aggregate can record a failure independently of its scene cases.
@@ -86,6 +100,20 @@ for aggregate in (root, *root.iter("test-suite")):
             reject([f"NUnit {aggregate.tag} {name!r} has invalid {counter} count {count!r}"])
         if value != 0:
             reject([f"NUnit {aggregate.tag} {name!r} reported {counter}={count}"])
+
+    # Some NUnit results omit summary counters; verify each one that is present.
+    for counter, expected in (("total", counts["total"]),
+                              ("passed", counts["Passed"]), ("skipped", counts["Skipped"])):
+        count = aggregate.get(counter)
+        if count is None:
+            continue
+        try:
+            value = int(count)
+        except ValueError:
+            reject([f"NUnit {aggregate.tag} {name!r} has invalid {counter} count {count!r}"])
+        if value != expected:
+            reject([f"NUnit {aggregate.tag} {name!r} counts do not match its test cases: "
+                    f"{counter}={value}, expected {expected}"])
 
     # A suite can fail during teardown after all of its individual cases pass.
     result = aggregate.get("result")

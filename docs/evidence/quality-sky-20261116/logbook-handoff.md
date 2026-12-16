@@ -86,7 +86,19 @@
 
 <!-- coderabbit-ai-generated-section:v1:3fa22ff1a5cde67d6b3a2e7240c8386de87d7c1f60053d6901221f62fb8741db -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:59d02b1d17bb759ff94c7b01b2d48b0d769ca0a05b3c8a159001936c0f6b5a42 -->
+
 # Ashen Crypt evidence logbook handoff
+
+### 2026-12-16 – NUnit-Summenzähler im Szenenbericht
+
+- Basis `ca796cb7aa3af639463d9f62561e27808eb895eb`; Skript-Blob `080fe52a70be8a17104dabe486a82cc93511d19c`, Test-Blob `cce8be96ff3c56c0ba9d4ca20bf524e1aa0e0d54`. Acht falsche oder ungültige Summenzähler führten vorher zu einem grünen Szenenbericht. Übereinstimmende Zähler einschließlich fremder Testfälle und ältere XML-Dateien ohne Summenzähler bleiben gültig.
+- 158 Python-Preflights bestanden, ein bestehender Skip; statischer Unity-/Android-Vertrag bestanden. [Lizenzierter Referenzlauf 49623041031](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49623041031), Quelle `15d5d31850b5cbc3599021405847f6bff7864a90`, XML-SHA-256 `85543849691e1970c23ae9d5e4b38e7a584d2da6956f050a9c75f65b3e9a1a2b`: bytegleicher Bericht mit zwei bestandenen und acht ungeprüften Szenen.
+- Der lokale Director empfahl Fehlerdiagnose, TDD und unabhängige Belegprüfung. Externe Beratung blieb unbestätigt. Kandidatenlauf und Geräteprüfung sind vom historischen Replay zu trennen. Das Original-DOCX war im zugänglichen Workspace nicht verfügbar; die Rückschreibung bleibt offen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-15 – Ausdrückliche NUnit-Fehler im Szenenbericht
 

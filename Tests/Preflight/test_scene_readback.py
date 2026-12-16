@@ -188,6 +188,36 @@ class SceneReadbackTests(unittest.TestCase):
                         self.assertIn(counter, report["problems"][0])
                         self.assertEqual(hashlib.sha256(xml).hexdigest(), report["sha256"])
 
+    def test_reconciles_optional_aggregate_counts_with_nested_cases(self):
+        cases = "".join(
+            f'<test-case methodname="{name}" classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" '
+            'result="Passed"/>'
+            for name in CASES
+        )
+        # Counts describe every case, including ones that do not appear in the scene report.
+        cases += '<test-case name="Unrelated" result="Skipped"/>'
+        for tag in ("test-run", "test-suite"):
+            for attributes, wrong_counter in (
+                (f'total="{len(CASES) + 1}" passed="{len(CASES)}" skipped="1"', None),
+                (f'total="{len(CASES)}"', "total"),
+                (f'passed="{len(CASES) - 1}"', "passed"),
+                ('skipped="0"', "skipped"),
+                ('passed="invalid"', "passed"),
+            ):
+                with self.subTest(tag=tag, attributes=attributes):
+                    aggregate = f'<{tag} {attributes}><test-suite>{cases}</test-suite></{tag}>'
+                    xml = (aggregate if tag == "test-run" else f"<test-run>{aggregate}</test-run>").encode()
+                    completed, report = self.run_readback({}, source_xml=xml)
+                    self.assertEqual(hashlib.sha256(xml).hexdigest(), report["sha256"])
+                    if wrong_counter is None:
+                        self.assertEqual(0, completed.returncode)
+                        self.assertEqual("verified", report["status"])
+                    else:
+                        self.assertEqual(1, completed.returncode)
+                        self.assertEqual("failed", report["status"])
+                        self.assertIn(f"NUnit {tag}", report["problems"][0])
+                        self.assertIn(wrong_counter, report["problems"][0])
+
     def test_rejects_passed_aggregate_with_skip_label(self):
         cases = "".join(
             f'<test-case methodname="{name}" classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" result="Passed"/>'
