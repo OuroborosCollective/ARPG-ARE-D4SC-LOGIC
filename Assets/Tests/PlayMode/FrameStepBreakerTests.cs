@@ -50,7 +50,8 @@ namespace AreArpg.PlayMode.Tests
                 warningField.SetValue(_runtime, null);
                 _runtime.ScriptMove((10000L, 0L));
                 float until = Time.time + 1.5f;
-                while (Time.time < until) yield return null;
+                int frames = 0;
+                while (Time.time < until) { yield return null; frames++; }
                 _runtime.ScriptMove((0L, 0L));
                 yield return null; yield return null;
                 float coreX = Game.PlayerXmm / 1000f;
@@ -58,12 +59,17 @@ namespace AreArpg.PlayMode.Tests
                 Assert.Less(Mathf.Abs(hero.position.x - coreX), .6f,
                     "The hero follows the Core although the road step throws (was " + hero.position.x + ", Core " + coreX + ")");
                 Assert.Greater(camera.position.x - cameraStart.x, 1f, "The camera follows the hero although the road step throws");
-                Assert.GreaterOrEqual(logged, 1, "The first failure of a streak is logged, so it reaches the in-game error report");
-                Assert.LessOrEqual(logged, 2, "A step failing every frame is logged once per streak, not every frame (" + logged + ")");
                 var trips = typeof(ArenaRuntime).GetMethod("FrameStepTrips", Flags);
                 Assert.IsNotNull(trips, "The frame has a circuit breaker per step");
                 object road = System.Enum.Parse(trips.GetParameters()[0].ParameterType, "Road");
-                Assert.GreaterOrEqual((int)trips.Invoke(_runtime, new[] { road }), 1, "The road step's breaker opened");
+                int opened = (int)trips.Invoke(_runtime, new[] { road });
+                Assert.GreaterOrEqual(opened, 1, "The road step's breaker opened");
+                Assert.GreaterOrEqual(logged, 1, "The first failure of a streak is logged, so it reaches the in-game error report");
+                // One log per streak: a streak ends when the breaker opens; its rest is real time, so on a slow machine a few
+                // streaks fit into the window (the native VPS logged 10 in 1.5 s of game time). Never one log per frame.
+                Assert.LessOrEqual(logged, opened + 1, "A step failing every frame is logged once per streak (" + logged + " logs, " +
+                    opened + " openings, " + frames + " frames)");
+                Assert.Less(logged, frames, "Not every failing frame is logged (" + logged + " logs in " + frames + " frames)");
             }
             finally
             {
