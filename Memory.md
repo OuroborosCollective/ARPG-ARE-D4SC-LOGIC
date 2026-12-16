@@ -174,7 +174,15 @@
 
 <!-- coderabbit-ai-generated-section:v1:b3001186babb15495f81678a12f0d7bdf3a106afaa461148575eb3b5e30f0b16 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c67f59740d981f2e677d522ab407da69a264d2add743216478405210a11fbe51 -->
+
 # ARPG-ARE-D4SC-LOGIC — Memory
+
+- 2026-12-16 [Dorf-Questfluss · #434/#309] Die Testkamera folgt nach Core-Schritten ohne Zwischenbilder der neu projizierten Heldenposition; Questprüfungen, Bildzahl und Zeitlimit bleiben erhalten. 177 Python-Preflights bestanden, ein bestehender Skip; PlayMode und privater Haupteditor noch zu prüfen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - 2026-12-16 [#312 · Unity-CI] Beide NUnit-Auswertungen lehnen Zähler mit Unterstrich oder nicht-ASCII-Ziffern ab. 18 Gegenproben reproduzierten fälschlich grüne Artefakte; der lizenzierte Referenzlauf 49714635859 bleibt gültig und sein Szenenbericht bytegleich.
 

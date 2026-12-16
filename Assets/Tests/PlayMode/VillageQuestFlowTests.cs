@@ -150,7 +150,15 @@ namespace AreArpg.PlayMode.Tests
         private IEnumerator RunFrames(int frames)
         {
             _runtime.enabled = true;
-            for (int i = 0; i < frames * 4; i++) yield return null;
+            yield return null; // Let the runtime project the new Core position before moving the camera.
+            // Core steps between frame batches can move the hero across the village in a single rendered frame (#309).
+            // Start at the projected position so this quest test does not measure the resulting camera glide.
+            var camera = Camera.main;
+            Assert.IsNotNull(camera, "The journey fixture must have a main camera");
+            var rig = camera.GetComponent<ArenaCameraRig>();
+            Assert.IsNotNull(rig, "The journey fixture must have a camera rig");
+            rig.SnapToTarget();
+            for (int i = 1; i < frames * 4; i++) yield return null;
             _runtime.enabled = false;
         }
 

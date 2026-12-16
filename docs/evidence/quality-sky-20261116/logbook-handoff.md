@@ -122,7 +122,19 @@
 
 <!-- coderabbit-ai-generated-section:v1:e9e6aed752564585e7e677ce04cb7f5366b5d7641f64edb69e6dfbbac46e04fb -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:480f93965b324f8ad596e18fd8acb9914cde2480cb6ba47e69f520554fcf3f34 -->
+
 # Ashen Crypt evidence logbook handoff
+
+### 2026-12-16 – Kamera im Dorf-Questtest nach Core-Schritten
+
+- Basis `a5ff7b80cf082b779cc244392488789ff27485f8`, Test-Blob `65b51396968d2d208cf1dcf788afec260f1bc2be`. [PR #434](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/pull/434) meldet vor der Korrektur 697–779 s im privaten Haupteditor. Der gemeinsame Testhelfer richtet das Kamerarig nach dem ersten Projektionsbild neu aus. Er verlangt tatsächlich ein Kamerarig und erhält Bildzahl, Zeitlimit und fachliche Assertions.
+- Python-Preflight: 177 bestanden, ein bestehender Skip (Wiederholung auf tmpfs nach Stale-File-Handle beim Aufräumen im ersten Lauf). Statischer Unity-/Android-Vertrag bestanden. Der gepinnte Editor fehlt in der Sandbox. Die lizenzierte Kandidaten-CI und die Wiederholung der Zeitmessung im privaten Haupteditor sind getrennte Nachweise.
+- Die lokalen Neuro-Berater für Kamera und Tests enthielten sich beim aktuellen Issue-Satz, der Director verwies auf Diagnose, TDD und Review. Das Original `Ashen_Crypt_Evidenz_Logbuch.docx` war nicht erreichbar; bei Zugriff in dieselbe Datei nachtragen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-16 – NUnit-Fixture ohne qualifizierten Namen (#312)
 
