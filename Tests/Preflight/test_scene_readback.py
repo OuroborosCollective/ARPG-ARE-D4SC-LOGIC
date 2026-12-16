@@ -183,6 +183,26 @@ class SceneReadbackTests(unittest.TestCase):
                     self.assertIn("duplicate NUnit test-case full name 'Other.Test' without IDs",
                                   report["problems"])
 
+    def test_checks_identity_of_cases_outside_scene_selection(self):
+        for attributes, valid in (
+            ("", False),
+            ('id=" " name="" fullname="&#9;"', False),
+            ('id="case-1"', True),
+            ('name="Test"', True),
+            ('fullname="Other.Test"', True),
+        ):
+            for verdict in ("Passed", "Skipped"):
+                with self.subTest(attributes=attributes, verdict=verdict):
+                    extra = f'<test-suite><test-case {attributes} result="{verdict}"/></test-suite>'
+                    completed, report = self.run_readback(dict.fromkeys(CASES, "Passed"), additional_xml=extra)
+                    self.assertEqual(0 if valid else 1, completed.returncode, completed.stderr)
+                    self.assertEqual("verified" if valid else "failed", report["status"])
+                    self.assertEqual(len(CASES), len(report["cases"]))
+                    self.assertIn("sha256", report)
+                    if not valid:
+                        self.assertIn("NUnit test-case has no test identity (id, name or fullname)",
+                                      report["problems"])
+
     def test_does_not_verify_passing_scenes_from_a_non_executable_run(self):
         cases = "".join(
             f'<test-case methodname="{name}" classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" result="Passed"/>'
