@@ -403,6 +403,20 @@ class SceneReadbackTests(unittest.TestCase):
                 self.assertIn("explicit failure record", report["problems"][0])
                 self.assertEqual(hashlib.sha256(xml).hexdigest(), report["sha256"])
 
+    def test_rejects_namespaced_nunit_result_elements_in_green_artifact(self):
+        results = dict.fromkeys(CASES, "Passed")
+        for node in (
+            '<n:test-case xmlns:n="urn:example:nunit" name="bad" result="Failed"/>',
+            '<test-suite xmlns="urn:example:nunit" result="Failed"/>',
+            '<n:test-run xmlns:n="urn:example:nunit" result="Failed"/>',
+            '<failure xmlns="urn:example:nunit"><message>Teardown failed</message></failure>',
+        ):
+            with self.subTest(node=node):
+                completed, report = self.run_readback(results, additional_xml=node)
+                self.assertEqual(1, completed.returncode)
+                self.assertEqual("failed", report["status"])
+                self.assertIn("unexpected namespaced NUnit element", report["problems"][0])
+
     def test_rejects_passing_scene_cases_with_skip_metadata(self):
         for attribute, value in (
             ("runstate", "Ignored"), ("runstate", "NotRunnable"), ("runstate", "Skipped"),

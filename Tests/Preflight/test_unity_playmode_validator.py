@@ -266,6 +266,21 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
                         with self.assertRaisesRegex(ValueError, "unexpected NUnit result node"):
                             validate(root, outcome)
 
+    def test_rejects_namespaced_nunit_result_elements_in_green_artifact(self):
+        for node in (
+            '<n:test-case xmlns:n="urn:example:nunit" name="bad" result="Failed"/>',
+            '<test-suite xmlns="urn:example:nunit" result="Failed"/>',
+            '<n:test-run xmlns:n="urn:example:nunit" result="Failed"/>',
+            '<failure xmlns="urn:example:nunit"><message>Teardown failed</message></failure>',
+        ):
+            xml = GREEN_XML.replace("</test-run>", f"{node}</test-run>")
+            folder, root = self._fixture(xml)
+            with folder:
+                for outcome in ("success", "failure"):
+                    with self.subTest(node=node, outcome=outcome):
+                        with self.assertRaisesRegex(ValueError, "unexpected namespaced NUnit element"):
+                            validate(root, outcome)
+
     def test_rejects_failed_run_even_when_all_cases_passed(self):
         xml = ('<test-run result="Failed:Error" total="1" passed="1" failed="0">'
                '<test-case fullname="ok" result="Passed"/></test-run>')

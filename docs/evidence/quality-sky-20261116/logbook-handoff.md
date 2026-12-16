@@ -1953,8 +1953,20 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 
 - Basis `130119eddd048ecb51936736a05adb6a44c02386`. Geprüfte Git-Blobs: `d92a2209471dad94b003648ef3ec5875fb83d907` (Szenenbericht) und `095b68533d3f8487d0c132622029809730a3f406` (Regression). Zwei zuvor falsch grüne Gegenproben werden zurückgewiesen; der gleichnamige Test in einer anderen Fixture bleibt zulässig.
 - Lizenzierter [Referenzlauf 49743849445](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49743849445), XML-SHA-256 `2eae5c52d0dca0712884740c3c7b4e250ba4285fbb1c4247a269e3f38cc76c6c`: Der Szenenbericht blieb bytegleich (zwei bestanden, acht ungeprüft). Beide GameCI-Pfade akzeptierten 287 bestandene und 127 übersprungene Tests.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:bea7d19b97006cacbb416a6c7ce1bb05b387a282523f2e051028c86bf1c2a003 -->
+
 - Der lokale Director empfahl Fehlerdiagnose, TDD und Nachweisprüfung. Externe Beratung und das Original-DOCX waren nicht verfügbar; der Nachtrag in dieselbe Datei bleibt offen. Der historische Vergleich ersetzt keinen nativen Lauf des Kandidaten.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-16 – XML-Namensräume im NUnit-Ergebnis (#312)
+
+- Basis `a5ff7b80cf082b779cc244392488789ff27485f8`. Beide Prüfer ignorierten Ergebnis- und Fehlerknoten mit XML-Namensraum. Zwölf Gegenproben rot → grün; 179 Python-Preflights bestanden, ein bestehender Skip.
+- Lizenzierter [Referenzlauf 49743849445](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49743849445), Quellrevision im Bericht `843c6ecbf2454498fa09daaca6a51bfe380ce436`, XML-SHA-256 `2eae5c52d0dca0712884740c3c7b4e250ba4285fbb1c4247a269e3f38cc76c6c`: 287 bestanden, 127 übersprungen. Beide GameCI-Ausgänge akzeptiert, Szenenbericht bytegleich.
+- Der lokale Director empfahl Tests & Debugging. Externe Beratung und das Original-DOCX waren nicht verfügbar. Kandidatenlauf in der PR-CI separat prüfen; acht Szenennachweise im Referenzlauf blieben ungeprüft.
 
 <!-- /coderabbit-ai-generated:v1 -->
