@@ -181,6 +181,14 @@ if problems:
 # Preserve case diagnostics above, but never verify an artifact with an explicit failure.
 if next(root.iter("failure"), None) is not None:
     reject(["NUnit result contains an explicit failure record"])
+# Match the PlayMode validator's fallback identity across the entire artifact.
+fullnames_without_ids = set()
+for test in root.iter("test-case"):
+    fullname = test.get("fullname", "")
+    if not test.get("id", "").strip() and fullname.strip():
+        if fullname in fullnames_without_ids:
+            reject([f"duplicate NUnit test-case full name {fullname!r} without IDs"])
+        fullnames_without_ids.add(fullname)
 # The artifact must also be sound outside the cases selected for the report.
 for test in unselected:
     result = test.get("result")

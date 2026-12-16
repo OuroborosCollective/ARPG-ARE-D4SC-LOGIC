@@ -102,7 +102,19 @@
 
 <!-- coderabbit-ai-generated-section:v1:e70c835f539e478863167dfb81f6e261dc20e6d41903cace7d83d6beeff6bd01 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6853a67628f9d07b486b18f7725c9b223f2a4e1d402c653a89b36cd73cab721b -->
+
 # Ashen Crypt evidence logbook handoff
+
+### 2026-12-16 – Doppelte NUnit-Testnamen ohne IDs
+
+- Basis `dc503429ae6dcdebc0d75bdefe88122d6ebe7b26`; Szenenskript-Blob `a88c2029d1f626cf2f05dfef267ac2e9b868f5d1`, Test-Blob `034b50becd565086ddb4e61281866ec13be6de20`. Zwei falsch akzeptierte Artefakte mit doppelten vollqualifizierten Namen ohne ID werden abgelehnt. Drei zulässige Varianten bestehen weiterhin. Der Fehlerbericht behält die Szenenbefunde und den XML-Hash.
+- 162 Preflights bestanden, ein bestehender Skip; statischer Unity-/Android-Vertrag bestanden. Der [lizenzierte Referenzlauf 49694341176](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49694341176) ergibt bis auf lokale Pfade denselben Bericht: zwei bestanden, acht ungeprüft. Bericht-Quelle `3c86ba439a75a5eb66959dbea83bcf0604b11c04`, XML-SHA-256 `96654d63acc499d25fef30f02084567f6041d8bbe77d15a48c3f3a2b2150bb81`.
+- Der lokale Director empfahl TDD und unabhängige Artefaktprüfung; externe Beratung blieb unbestätigt. Kandidatenlauf über PR-CI prüfen. Das Original-DOCX war im Workspace nicht zugänglich; die Rückschreibung steht aus.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-16 – Widersprüchliche Metadaten außerhalb der Szenenauswahl
 
