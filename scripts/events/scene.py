@@ -145,6 +145,11 @@ for aggregate in aggregates:
             for label in (result_label, aggregate.get("label")):
                 if label in NUNIT_SKIP_LABELS:
                     reject([f"NUnit {aggregate.tag} {name!r} reported Passed with skip label {label!r}"])
+        elif counts["Passed"] and not counts["Skipped"]:
+            # An empty skipped child suite can propagate its status without adding a test case.
+            if not any(child.tag == "test-suite" and child.get("result", "").partition(":")[0] == "Skipped"
+                       for child in aggregate):
+                reject([f"NUnit {aggregate.tag} {name!r} reported {result!r} but contains no skipped tests or suites"])
 
 
 conflicting = set()
