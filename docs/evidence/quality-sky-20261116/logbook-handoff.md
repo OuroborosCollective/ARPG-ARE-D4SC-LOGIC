@@ -1715,3 +1715,11 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 - Basis `0ac86b45d74732bd1c58982fcb2f76d6780818da`; Skript-SHA-256 `36e43238fb215279f0eac8299d4b8192ad0cf0dd75da0fadbdb7d5d607b8909d`, Test-SHA-256 `88a7185fef2793bbe97c5a4e4926a6621ad73459a265ac92ee47d79229729a5a`. Testfälle und Suites in Metadaten sowie ein verschachtelter Lauf ergaben vorher einen falschen Erfolg. Jetzt schlagen alle drei Gegenproben erwartungsgemäß fehl und der Bericht behält den XML-Hash.
 - 156 Python-Preflights bestanden, ein bestehender Skip; statischer Unity-/Android-Vertrag bestanden. Replay des [lizenzierten Referenzlaufs 49623041031](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49623041031), Quelle `15d5d31850b5cbc3599021405847f6bff7864a90`, XML-SHA-256 `85543849691e1970c23ae9d5e4b38e7a584d2da6956f050a9c75f65b3e9a1a2b`: bytegleicher Bericht, zwei bestanden und acht ungeprüft.
 - Der lokale Director verwies auf Tests & Debugging; externe Beratung blieb unbestätigt. Kandidatenlauf in der PR-CI separat prüfen. Physische Geräteprüfung und Rückschreibung ins nicht verfügbare Original-DOCX bleiben offen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-16 – NUnit-Fehlerzähler im Szenenbericht
+
+- Basis `fb60f81fd6261c63aaba7eb4edaf4ea864427412`; Skript-SHA-256 `211dba177213013ab623c6ee188704f313964a46155070625ae12d1d76e93cc8`, Test-SHA-256 `6c532f31732554e345134c0adcf76cf988c0253760d35e0d7bf25128dde759d9`. Acht Fälle mit widersprüchlichen oder ungültigen Zählern am NUnit-Lauf oder an einer Suite waren fälschlich grün und werden nun im Fehlerbericht zurückgewiesen.
+- 157 Preflights bestanden, ein bestehender Skip. [Lizenzierter Referenzlauf 49623041031](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49623041031), Quelle `15d5d31850b5cbc3599021405847f6bff7864a90`, XML-SHA-256 `85543849691e1970c23ae9d5e4b38e7a584d2da6956f050a9c75f65b3e9a1a2b`: bytegleicher Bericht mit zwei bestandenen und acht ungeprüften Szenen.
+- Der lokale Director verwies auf Tests & Debugging und unabhängige Belegprüfung. Externe Beratung blieb unbestätigt. Kandidatenlauf in der PR-CI separat prüfen. Das Original-DOCX war in der Sandbox nicht verfügbar; die Rückschreibung bleibt offen.
