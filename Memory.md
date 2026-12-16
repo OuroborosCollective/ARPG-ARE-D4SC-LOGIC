@@ -166,7 +166,15 @@
 
 <!-- coderabbit-ai-generated-section:v1:248a7d8b0a377ba9ba7e8532d6055f45a8056d56b059a630f7f911833b22d186 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c7af212123b1ba07b1ac9a100149861aa33740c5b355aa919d5ab8d894ab581a -->
+
 # ARPG-ARE-D4SC-LOGIC — Memory
+
+- 2026-12-16 [#312 · Unity-CI] Beide NUnit-Auswertungen erkennen bekannte Fehlerlabels auch mit umgebendem Leerraum. 36 Gegenproben reproduzierten die Lücke; der lizenzierte Referenzlauf 49714635859 bleibt gültig und sein Szenenbericht bytegleich.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 

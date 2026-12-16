@@ -368,19 +368,20 @@ class SceneReadbackTests(unittest.TestCase):
             for name in CASES
         )
         for label in ("Error", "Cancelled", "Invalid"):
-            labeled_cases = cases.replace('result="Passed"', f'result="Passed" label="{label}"', 1)
-            for xml in (
-                f'<test-run result="Passed:{label}">{cases}</test-run>',
-                f'<test-run><test-suite result="Passed" label="{label}">{cases}</test-suite></test-run>',
-                f'<test-run>{labeled_cases}</test-run>',
-                f'<test-run>{cases}<test-case name="Other" result="Skipped" label="{label}"/></test-run>',
-            ):
-                with self.subTest(xml=xml):
-                    completed, report = self.run_readback({}, source_xml=xml.encode())
-                    self.assertEqual(1, completed.returncode)
-                    self.assertEqual("failed", report["status"])
-                    self.assertIn(f"failure label {label!r}", report["problems"][0])
-                    self.assertEqual(hashlib.sha256(xml.encode()).hexdigest(), report["sha256"])
+            for xml_label in (label, f" {label}&#x9;"):
+                labeled_cases = cases.replace('result="Passed"', f'result="Passed" label="{xml_label}"', 1)
+                for xml in (
+                    f'<test-run result="Passed:{xml_label}">{cases}</test-run>',
+                    f'<test-run><test-suite result="Passed" label="{xml_label}">{cases}</test-suite></test-run>',
+                    f'<test-run>{labeled_cases}</test-run>',
+                    f'<test-run>{cases}<test-case name="Other" result="Skipped" label="{xml_label}"/></test-run>',
+                ):
+                    with self.subTest(xml=xml):
+                        completed, report = self.run_readback({}, source_xml=xml.encode())
+                        self.assertEqual(1, completed.returncode)
+                        self.assertEqual("failed", report["status"])
+                        self.assertIn(f"failure label {label!r}", report["problems"][0])
+                        self.assertEqual(hashlib.sha256(xml.encode()).hexdigest(), report["sha256"])
 
     def test_rejects_explicit_failure_records_even_when_scene_cases_pass(self):
         tests = "".join(

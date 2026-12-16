@@ -211,7 +211,8 @@ for test in unselected:
 for element in root.iter():
     if element.tag not in {"test-run", "test-suite", "test-case"}:
         continue
-    for label in (element.get("label"), element.get("result", "").partition(":")[2]):
+    for raw_label in (element.get("label", ""), element.get("result", "").partition(":")[2]):
+        label = raw_label.strip()
         if label in NUNIT_FAILURE_LABELS:
             name = element.get("fullname") or element.get("name") or element.get("id") or ""
             reject([f"NUnit {element.tag} {name!r} reported failure label {label!r}"])
