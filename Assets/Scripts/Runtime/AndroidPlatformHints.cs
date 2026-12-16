@@ -64,6 +64,22 @@ namespace AreArpg.UnityClient
             Debug.Log("Ashen Crypt: world render scale " + scale.ToString("0.000") + " for " + Screen.width + "x" + Screen.height);
         }
 
+
+        /// <summary>How often Android warned about low memory in this session (the error report and tests read it).</summary>
+        internal int LowMemoryWarnings { get; private set; }
+
+        /// <summary>
+        /// Open beta, 2026-12-16: Android warns before it ends a starving app. The progress is written at once, so a kill
+        /// right after the warning loses nothing, and assets nothing uses any more are released.
+        /// </summary>
+        private void OnLowMemory()
+        {
+            LowMemoryWarnings++;
+            SaveCharacter();
+            Resources.UnloadUnusedAssets();
+            Debug.LogWarning("Ashen Crypt: low memory warning " + LowMemoryWarnings + ": progress saved, unused assets released.");
+        }
+
         private void ReapplyAndroidGameMode()
         {
             if (Application.platform != RuntimePlatform.Android) return;

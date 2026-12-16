@@ -109,6 +109,7 @@ namespace AreArpg.UnityClient
         private void Awake()
         {
             InstallFehlerbericht(); // first, so errors while loading are kept too (#337)
+            Application.lowMemory += OnLowMemory; // open beta 2026-12-16: keep the progress before Android ends the app
             _entryProfile = gameObject.scene.name == "AshenEntry";
             Application.targetFrameRate = 60;
             ApplyAndroidHints();
