@@ -132,7 +132,9 @@ namespace AreArpg.PlayMode.Tests
             Assert.AreEqual(0, queue.Count);
         }
 
-        [UnityTest, Timeout(360000)]
+        // Four weapon families with four strokes each: natively 358.9 s and 363 s on 2026-12-16 against a 360 s limit (the
+        // software-rendered VPS, not the game); 600 s as the suite's other scene tests.
+        [UnityTest, Timeout(600000)]
         public IEnumerator HcapAdditionalWeaponFamiliesFollowFourAcceptedPrimaryStrikes()
         {
             var index = Resources.Load<TextAsset>("ARE/Hcap/index");

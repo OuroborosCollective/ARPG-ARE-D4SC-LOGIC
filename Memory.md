@@ -1001,3 +1001,4 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 - 2026-12-16 [Unity-CI · #312] Der Szenenbericht erkennt eine widersprüchliche NUnit-TestFixture auch bei Leerraum im Typ. Die Regression war auf der Basis rot und ist mit dem Fix grün; der lizenzierte Referenzbericht blieb bytegleich.
 
 <!-- /coderabbit-ai-generated:v1 -->
+- 2026-12-16 [Test · Hcap-Zeitgrenze] `HcapAdditionalWeaponFamiliesFollowFourAcceptedPrimaryStrikes` (vier Waffenfamilien mit je vier Schlägen) brauchte nativ 358,9 s und 363 s gegen eine eigene Grenze von 360 s; die Dauer kommt vom software-gerenderten VPS, nicht vom Spiel. Grenze 600 s wie die übrigen Szenen-Tests.
