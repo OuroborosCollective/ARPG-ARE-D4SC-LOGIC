@@ -146,7 +146,15 @@
 
 <!-- coderabbit-ai-generated-section:v1:09f2cd17ac1d2f4972eca631b8e72704485137a7035e11b78830ea8a56bd21ad -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5ce5a27536cde7647c65c0a6206bb000bf4afd05bfaf244ec92ed7a420301e8e -->
+
 # ARPG-ARE-D4SC-LOGIC — Memory
+
+- 2026-12-16 [Unity-CI · #312] Der Szenenbericht weist widersprüchliche Skip-Metadaten auch bei nicht ausgewählten NUnit-Fällen zurück. Fünf Gegenproben rot → grün, fünf reguläre Skips akzeptiert; 161 Preflights bestanden, ein bestehender Skip. Der lizenzierte Referenzbericht bleibt bytegleich.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - 2026-12-16 [Unity-CI · #312] Der Szenenbericht lehnt ungültige NUnit-Einzelresultate auch außerhalb der Szenenauswahl ab. Vier Gegenproben rot → grün; 160 Preflights bestanden, ein bestehender Skip. Der lizenzierte Referenzbericht ist bis auf lokale Pfade unverändert.
 

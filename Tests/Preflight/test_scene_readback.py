@@ -220,6 +220,26 @@ class SceneReadbackTests(unittest.TestCase):
                 self.assertEqual(len(CASES), len(report["cases"]))
                 self.assertIn("sha256", report)
 
+    def test_checks_skip_metadata_outside_the_selected_scene_cases(self):
+        for attribute, value in (
+            ("runstate", "Ignored"), ("runstate", "NotRunnable"), ("runstate", "Skipped"),
+            ("label", "Ignored"), ("label", "Explicit"),
+        ):
+            for verdict in ("Passed", "Skipped"):
+                with self.subTest(attribute=attribute, value=value, verdict=verdict):
+                    extra = f'<test-case name="Unrelated" result="{verdict}" {attribute}="{value}"/>'
+                    completed, report = self.run_readback(dict.fromkeys(CASES, "Passed"), additional_xml=extra)
+                    self.assertEqual(len(CASES), len(report["cases"]))
+                    self.assertIn("sha256", report)
+                    if verdict == "Passed":
+                        self.assertEqual(1, completed.returncode)
+                        self.assertEqual("failed", report["status"])
+                        self.assertIn("'Unrelated' reported Passed", report["problems"][0])
+                        self.assertIn(repr(value), report["problems"][0])
+                    else:
+                        self.assertEqual(0, completed.returncode)
+                        self.assertEqual("verified", report["status"])
+
     def test_reconciles_optional_aggregate_counts_with_nested_cases(self):
         cases = "".join(
             f'<test-case methodname="{name}" classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" '
