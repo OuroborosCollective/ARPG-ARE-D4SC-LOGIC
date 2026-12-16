@@ -42,6 +42,7 @@ public static class CombatV2Tests
         EnemiesFollowTheIssueTable(check);
         HostileVillagersAnnounceTheirBlow(check);
         BearAndRattlerFollowTheIssueTable(check);
+        RattlerTempoTests.Run(check);
         BearRecoveryAllowsDodgeThenHealingFlask(check);
         EmberWardenSwingIsNotAPulse(check);
         EnemiesAnnounceTheirBlowAtTheCompanion(check);

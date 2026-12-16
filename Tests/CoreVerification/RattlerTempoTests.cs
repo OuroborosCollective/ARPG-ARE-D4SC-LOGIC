@@ -1,0 +1,99 @@
+using System;
+using AreArpg.Core;
+
+/// <summary>
+/// Revision 8 (slow, heavy tempo) against the Tiefscharrer, the blind Rattler of the den: its blow lands 10 ticks after
+/// the windup starts, hits everything within 2.6 m of the point it heard, and pauses 14 ticks afterwards. The new roll
+/// covers only 2.34 m, so running out of the radius on the first warning tick no longer works; a player rolls late,
+/// through the blow (untouchable ticks 2 to 4 of the roll), and strikes only with what ends before the next blow.
+/// </summary>
+internal static class RattlerTempoTests
+{
+    internal static void Run(Action<bool, string> check)
+    {
+        var hands = new (string name, WeaponFamily? family, bool twoHanded)[]
+        {
+            ("starter", null, false), ("sword-1h", WeaponFamily.Sword, false), ("sword-2h", WeaponFamily.Sword, true),
+            ("mace-2h", WeaponFamily.Mace, true),
+        };
+        foreach (var (hand, family, twoHanded) in hands)
+        {
+            var early = Fight(Arena(family, twoHanded), timed: false);
+            var late = Fight(Arena(family, twoHanded), timed: true);
+            Console.WriteLine("RATTLER_TEMPO " + hand + " early-roll " + early.report + " | late-roll " + late.report);
+            check(late.won, "rattler-tempo-a-late-roll-wins-the-den-fight-with-the-" + hand + "-blade, " + late.report);
+        }
+    }
+
+    private static ArenaSimulation Arena(WeaponFamily? family, bool twoHanded)
+    {
+        if (!CharacterProgression.TryLoad(RattlerEncounterTests.Den().Progression.SaveString(), out var p))
+            throw new InvalidOperationException("Den checkpoint no longer loads");
+        p.UseCombatV2();
+        var w = new ArenaSimulation(123, p, 1, LootCatalog.Version1);
+        if (family.HasValue && !w.TryEquipWeapon(CombatV2Tests.GiveImportedChainWeapon(p, family.Value, twoHanded).KillOrdinal))
+            throw new InvalidOperationException("Den weapon fixture refused");
+        var beast = w.Progression.Rattler.Creature;
+        HunterEncounterTests.Move(w, beast.Xmm - 700, beast.Zmm - 2600);
+        return w;
+    }
+
+    private const long Move = 10000;
+
+    private static (bool won, string report) Fight(ArenaSimulation game, bool timed)
+    {
+        var m = game.Progression.Rattler.Creature;
+        var r = game.Progression.Rattler;
+        int rolls = 0;
+        for (int i = 0; i < 3000 && !game.GameOver && !m.IsDead; i++)
+        {
+            long tx = m.Xmm - game.PlayerXmm, tz = m.Zmm - game.PlayerZmm, distance = (long)Math.Sqrt((double)(tx * tx + tz * tz));
+            if (m.BossWindupTicks > 0)
+            {
+                long ax = game.PlayerXmm - r.StrikeX, az = game.PlayerZmm - r.StrikeZ;
+                if (ax == 0 && az == 0) { ax = -tx; az = -tz; }
+                if (ax == 0 && az == 0) az = -Move;
+                game.SetMoveInput(ax, az);
+                // The PlayMode bot of revision 7 rolled on the first warning tick; a late roll puts the blow on the
+                // untouchable ticks of the roll.
+                if ((!timed || m.BossWindupTicks <= 3) && game.StartDodge(ax, az)) rolls++;
+            }
+            else if (game.Stamina < CombatV2Rules.Dodge.Stamina + 15 || (m.AttackCooldownTicks < 6 && r.MemoryTicks > 0) ||
+                     (timed && !Fits(game, m.AttackCooldownTicks)))
+            {
+                long away = distance < 2600 ? -1 : distance > 3200 ? 1 : 0;
+                game.SetMoveInput(away * Math.Sign(tx) * Move, away * Math.Sign(tz) * Move);
+            }
+            else
+            {
+                game.SetMoveInput(Math.Abs(tx) > 1100 ? Math.Sign(tx) * Move : 0, Math.Abs(tz) > 1700 ? Math.Sign(tz) * Move : 0);
+                if (!timed)
+                {
+                    if (m.AttackCooldownTicks > CombatV2Rules.Ruin.Startup + 1) game.ActivateSkill(3);
+                    game.ActivateSkill(1); game.ActivateSkill(0);
+                }
+                else
+                {
+                    // Strike only with what ends, with a tick to start the roll, before the next blow can land.
+                    int window = m.AttackCooldownTicks + 10;
+                    var weapon = game.Progression.Equipment.Weapon?.Definition;
+                    int haste = game.Progression.GearBonus(WeaponAffix.Haste);
+                    if (CombatV2Rules.Ruin.Total + 2 <= window) game.ActivateSkill(3);
+                    if (CombatV2Rules.Heavy(weapon, haste).Total + 2 <= window) game.ActivateSkill(1);
+                    if (CombatV2Rules.Primary(weapon, haste).Total + 2 <= window) game.ActivateSkill(0);
+                }
+            }
+            game.Step();
+        }
+        game.SetMoveInput(0, 0);
+        bool won = m.IsDead && !game.GameOver;
+        return (won, "rattler " + m.Health + "/" + m.MaxHealth + ", hero " + game.PlayerHealth + "/" + game.MaxPlayerHealth +
+            ", rolls " + rolls + ", dodged " + game.DodgedAttacks + ", tick " + game.CurrentTick);
+    }
+
+    private static bool Fits(ArenaSimulation game, int cooldown)
+    {
+        var weapon = game.Progression.Equipment.Weapon?.Definition;
+        return CombatV2Rules.Primary(weapon, game.Progression.GearBonus(WeaponAffix.Haste)).Total + 2 <= cooldown + 10;
+    }
+}
