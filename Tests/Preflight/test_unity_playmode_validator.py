@@ -532,6 +532,16 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
             with folder, self.subTest(prefix=prefix):
                 self.assertEqual(1, validate(root, "failure")["passed"])
 
+    def test_rejects_explicitly_positive_unity_exit_even_with_green_results(self):
+        failed_exit = "Test run completed. Exiting with code +2 (Failed). Run completed.\n"
+        for log in (GREEN_LOG + failed_exit, failed_exit + GREEN_LOG):
+            folder, root = self._fixture(GREEN_XML, log)
+            with folder:
+                for outcome in ("success", "failure"):
+                    with self.subTest(log=log, outcome=outcome):
+                        with self.assertRaisesRegex(ValueError, "Unity reported a nonzero test-run exit"):
+                            validate(root, outcome)
+
     def test_rejects_unity_batchmode_abort_after_passing_results(self):
         marker = "Aborting batchmode due to failure"
         for suffix in ("", ": The Editor stopped unexpectedly.", ":\nThe Editor stopped unexpectedly."):

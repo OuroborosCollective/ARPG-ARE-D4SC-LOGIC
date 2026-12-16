@@ -1062,3 +1062,7 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 - 2026-12-16 [Release-Übergabe · #450] Den Logbuchnachtrag konfliktfrei auf main übernommen. Git-Historie, Rendercode und Testprotokoll #430 bestätigen die Korrekturen zu Merge, Pixelbudget und 639 Mutationen; die Rückschreibung ins Original-DOCX bleibt offen. Den im CI-Audit reproduzierten Vite-Befund behebt der Pin auf 8.1.7; der erneute Audit meldet null Funde.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+- 2026-12-16 [Unity-CI · #312] Der PlayMode-Validator erkennt Unity-Exitcodes mit Pluszeichen auch neben einer Erfolgsmeldung. Vier Gegenproben rot → grün; der lizenzierte Referenzlauf 49818374474 bleibt mit 294 bestandenen und 128 übersprungenen Tests unverändert.

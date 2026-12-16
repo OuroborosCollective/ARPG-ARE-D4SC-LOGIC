@@ -2084,3 +2084,11 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 - Integration von #450: Git-Historie und PR-Daten bestätigen den Merge über #447; Renderbudget und Mindestfaktor wurden gegen `WorldRenderScaleFor` und die zugehörigen Tests abgeglichen. Das lokale Director-Routing empfahl Review und unabhängige Nachweisprüfung. Externe Beratung und Zugriff auf das Original-DOCX stehen aus. Der Neural-Hub-Audit meldete auf `520968842fa58f935ac845f2a96ca2ef9ea47366` [GHSA-p4f5-76q4-ffq7](https://github.com/advisories/GHSA-p4f5-76q4-ffq7) für die aus main übernommene Vite-Version 8.1.6. Der Patch-Pin 8.1.7 ergibt im gleichen Audit 0 Funde; mcp-use und Zod bleiben auf ihren bisherigen Versionen. Protokoll- und Image-Nachweise laufen erneut in der PR-CI.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-16 – Unity-Exitcode mit Pluszeichen (#312)
+
+- Basis `b11636a0a4fa8315998da5829088f0fc5754a5c9`; neuer Validator-Blob `f86b5ff92b60f43841903e939bb713ced31248aa`, Test-Blob `cb55d62398a204440ff6cd9923e7b028f23c174f`. Vier Gegenproben mit `+2` vor oder nach der Erfolgsmeldung wurden auf beiden GameCI-Pfaden vorher akzeptiert und werden jetzt abgelehnt. Die exakten Erfolgsmeldungen bleiben unverändert.
+- [Lizenzierter Referenzlauf 49818374474](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49818374474), Quelle `503ae92636b41b3de1983dd8c733c9401245d197`, XML-SHA-256 `21c60cce7139ec094e09cd77235dc4c9ee017915b9e53540a96fef91a3d0f6d4`. Validator-Ausgaben auf Basis und Kandidat sind für beide GameCI-Pfade bytegleich: 294 bestanden, 128 übersprungen.
+- 187 lokale Preflights: 186 bestanden, ein bestehender Skip. Die lokale Director-Route empfiehlt Fehlerdiagnose, TDD und Nachweisprüfung; externe Beratung wurde nicht verifiziert. Geräteprüfung und Rückschreibung ins nicht verfügbare Original-DOCX bleiben offen. Der Referenzlauf prüft keinen neuen Unity-Kandidaten.
