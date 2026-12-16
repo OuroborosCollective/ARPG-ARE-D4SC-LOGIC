@@ -94,6 +94,25 @@ class SceneReadbackTests(unittest.TestCase):
                 self.assertEqual([], report["cases"])
                 self.assertNotIn("sha256", report)
 
+    def test_rejects_nunit_result_nodes_outside_the_result_tree(self):
+        cases = "".join(
+            f'<test-case methodname="{name}" classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" result="Passed"/>'
+            for name in CASES
+        )
+        for contents, node, parent in (
+            (f"<properties>{cases}</properties>", "test-case", "properties"),
+            (f"<properties><test-suite>{cases}</test-suite></properties>", "test-suite", "properties"),
+            (f"<test-run>{cases}</test-run>", "test-run", "test-run"),
+        ):
+            with self.subTest(node=node, parent=parent):
+                xml = f"<test-run>{contents}</test-run>".encode()
+                completed, report = self.run_readback({}, source_xml=xml)
+                self.assertEqual(1, completed.returncode)
+                self.assertEqual("failed", report["status"])
+                self.assertIn(f"{node!r} under {parent!r}", report["problems"][0])
+                self.assertEqual(hashlib.sha256(xml).hexdigest(), report["sha256"])
+                self.assertEqual([], report["cases"])
+
     def test_does_not_verify_passing_scenes_from_a_non_executable_run(self):
         cases = "".join(
             f'<test-case methodname="{name}" classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" result="Passed"/>'
