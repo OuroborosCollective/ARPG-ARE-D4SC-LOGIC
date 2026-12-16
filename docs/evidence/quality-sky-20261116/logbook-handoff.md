@@ -1783,3 +1783,11 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 - Basis `fb60f81fd6261c63aaba7eb4edaf4ea864427412`; Skript-SHA-256 `211dba177213013ab623c6ee188704f313964a46155070625ae12d1d76e93cc8`, Test-SHA-256 `6c532f31732554e345134c0adcf76cf988c0253760d35e0d7bf25128dde759d9`. Acht Fälle mit widersprüchlichen oder ungültigen Zählern am NUnit-Lauf oder an einer Suite waren fälschlich grün und werden nun im Fehlerbericht zurückgewiesen.
 - 157 Preflights bestanden, ein bestehender Skip. [Lizenzierter Referenzlauf 49623041031](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49623041031), Quelle `15d5d31850b5cbc3599021405847f6bff7864a90`, XML-SHA-256 `85543849691e1970c23ae9d5e4b38e7a584d2da6956f050a9c75f65b3e9a1a2b`: bytegleicher Bericht mit zwei bestandenen und acht ungeprüften Szenen.
 - Der lokale Director verwies auf Tests & Debugging und unabhängige Belegprüfung. Externe Beratung blieb unbestätigt. Kandidatenlauf in der PR-CI separat prüfen. Das Original-DOCX war in der Sandbox nicht verfügbar; die Rückschreibung bleibt offen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-16 – Fehlender Skip-Nachweis im NUnit-Szenenbericht
+
+- Basis `ef94b90f7e074aa5d26eee339b2e1b635704fb93`, Skript-Blob `a8c45e39c5b0a1699329896fa6e0e8795164c26a`, Test-Blob `561cbdcec850b85a5771acfbd9e631ff4ecb5d19`. Vier Gegenproben für Run und Suite rot → grün; ein übersprungener Test oder eine übersprungene leere Kind-Suite bleibt gültig. 164 Preflights bestanden, ein bestehender Skip; statischer Unity/Android-Vertrag bestanden.
+- [Lizenzierter Referenzlauf 49705022366](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49705022366), Head `13c0a75f021f74c2c4f95017a0705cc2d3ef6434`, XML-SHA-256 `e08d43a0f5f939b09efc9bdac685c0b92ae8dfa744987749a3a4374a87da17d8`: bytegleicher Bericht mit zwei bestandenen und acht ungeprüften Szenen. Der native Kandidatenlauf steht separat in der PR-CI.
+- Der lokale Director empfahl TDD und unabhängige Nachweisprüfung. Externe Beratung und Rückschreibung ins Original-DOCX bleiben offen; das Original war im Workspace nicht verfügbar.

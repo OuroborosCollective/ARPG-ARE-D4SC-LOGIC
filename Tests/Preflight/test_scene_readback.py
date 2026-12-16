@@ -113,6 +113,37 @@ class SceneReadbackTests(unittest.TestCase):
                 self.assertEqual(hashlib.sha256(xml).hexdigest(), report["sha256"])
                 self.assertEqual([], report["cases"])
 
+    def test_rejects_unexplained_skipped_nunit_summaries(self):
+        cases = "".join(
+            f'<test-case methodname="{name}" classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" result="Passed"/>'
+            for name in CASES
+        )
+        for tag in ("test-run", "test-suite"):
+            for verdict in ("Skipped", "Skipped:Ignored"):
+                with self.subTest(tag=tag, verdict=verdict):
+                    xml = (f'<test-run result="{verdict}">{cases}</test-run>' if tag == "test-run" else
+                           f'<test-run result="Skipped"><test-suite result="{verdict}">{cases}</test-suite>'
+                           '<test-case fullname="Other.Skip" result="Skipped"/></test-run>')
+                    completed, report = self.run_readback({}, source_xml=xml.encode())
+                    self.assertEqual(1, completed.returncode)
+                    self.assertEqual("failed", report["status"])
+                    self.assertIn(f"NUnit {tag}", report["problems"][0])
+                    self.assertIn("no skipped tests or suites", report["problems"][0])
+
+    def test_accepts_skipped_nunit_summary_with_skip_evidence(self):
+        cases = "".join(
+            f'<test-case methodname="{name}" classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" result="Passed"/>'
+            for name in CASES
+        )
+        for skipped in ('<test-case fullname="Other.Skip" result="Skipped"/>',
+                        '<test-suite result="Skipped" label="Ignored" total="0"/>'):
+            with self.subTest(skipped=skipped):
+                xml = ('<test-run result="Skipped:Ignored"><test-suite result="Skipped">'
+                       f'{cases}{skipped}</test-suite></test-run>')
+                completed, report = self.run_readback({}, source_xml=xml.encode())
+                self.assertEqual(0, completed.returncode, completed.stderr)
+                self.assertEqual(len(CASES), len(report["cases"]))
+
     def test_rejects_duplicate_nunit_result_ids(self):
         cases = "".join(
             f'<test-case id="case-{index}" methodname="{name}" '
