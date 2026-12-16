@@ -1774,6 +1774,8 @@ namespace AreArpg.UnityClient
                 if (!_monsterVisuals.TryGetValue(enemy.Id, out visual) || visual == null) continue;
                 if (enemy.IsDead)
                 {
+                    // A creature killed while it reels or lies dies from its own pose, not on top of the stance tilt.
+                    UndoStancePose(enemy.Id, visual);
                     if (!PresentDeath(enemy.Id, visual) && visual.gameObject.activeSelf) visual.gameObject.SetActive(false);
                 }
                 else

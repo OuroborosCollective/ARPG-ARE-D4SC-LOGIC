@@ -73,7 +73,9 @@ namespace AreArpg.UnityClient
             {
                 bool announced = windup > 0 && clips.Windup == 0;
                 // The old combat lands a blow without a windup; the cooldown starting anew is the only sign of it.
-                bool unannounced = windup == 0 && clips.Windup == 0 && cooldown > clips.Cooldown && clips.Health != int.MinValue;
+                // A broken stance also starts a pause without a windup; that is no blow (path A, review of #419).
+                bool unannounced = windup == 0 && clips.Windup == 0 && cooldown > clips.Cooldown && clips.Health != int.MinValue &&
+                    !enemy.Staggered && !enemy.KnockedDown;
                 if (announced || unannounced)
                 {
                     float seconds = announced ? windup * ArenaSimulation.TickMs / 1000f : LegacyBlowSeconds;
