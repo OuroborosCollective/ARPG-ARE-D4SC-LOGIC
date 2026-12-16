@@ -869,3 +869,6 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 <!-- coderabbit-ai-generated:v1 -->
 
 - 2026-12-16 [Unity-CI · #312] Der Szenenbericht weist übersprungene NUnit-Läufe und Suites mit bestandenen Tests ohne passenden Skip-Nachweis ab. Vier Gegenproben rot → grün, 164 Preflights bestanden, ein bestehender Skip; lizenzierter Referenzbericht bytegleich.
+<!-- coderabbit-ai-generated:v1 -->
+
+- 2026-12-16 [#312 · NUnit-Fehlerlabels] PlayMode-Validator und Szenenbericht weisen `Error`, `Cancelled` und `Invalid` auch bei grünen Ergebnisfeldern ab. Auf Basis `fa65ac03` waren 36 Gegenproben rot; Referenzlauf 49705022366 bleibt gültig (286 PASS, 126 SKIP), Szenenbericht bytegleich.

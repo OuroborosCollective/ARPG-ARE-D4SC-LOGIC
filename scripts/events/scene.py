@@ -19,6 +19,7 @@ areas = {"CryptLeadsToVillageAndResumesItsCheckpoint": "Entry journey checkpoint
          "TheBrennerhofShowsGroundUnderEveryPlaceTheHeroCanReach": "Brennerhof"}
 NON_EXECUTABLE_RUNSTATES = {"Ignored", "NotRunnable", "Skipped"}
 NUNIT_SKIP_LABELS = {"Ignored", "Explicit"}
+NUNIT_FAILURE_LABELS = {"Error", "Cancelled", "Invalid"}
 fixture = "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests"
 methods_by_fullname = {f"{fixture}.{method}": method for method in areas}
 parser = argparse.ArgumentParser(description=__doc__)
@@ -203,6 +204,14 @@ for test in unselected:
     if result not in {"Passed", "Skipped"}:
         reject([f"NUnit test-case {name!r} reported invalid result {result!r}"])
     check_passing_case(test, name)
+# Keep scene diagnostics, but never verify a known failure label on a result node.
+for element in root.iter():
+    if element.tag not in {"test-run", "test-suite", "test-case"}:
+        continue
+    for label in (element.get("label"), element.get("result", "").partition(":")[2]):
+        if label in NUNIT_FAILURE_LABELS:
+            name = element.get("fullname") or element.get("name") or element.get("id") or ""
+            reject([f"NUnit {element.tag} {name!r} reported failure label {label!r}"])
 report["status"] = "unverified" if skipped else "verified"
 report_path.write_text(json.dumps(report, indent=2))
 if skipped:

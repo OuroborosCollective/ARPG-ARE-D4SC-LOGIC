@@ -5,7 +5,7 @@ The GameCI action can return non-zero after Unity has completed a valid test run
 because the entitlement-based Personal license has no classic ULF serial to
 return. This validator never turns failed Unity tests green: it requires a
 fresh NUnit XML whose test cases match the summary, with at least one passing
-test, no failed/inconclusive results and no explicit failure records. Each case must
+test, no failed/inconclusive results, known failure labels or explicit failure records. Each case must
 identify a test by ID, name or full name. Cases without IDs must not repeat
 the same full name. The log
 and XML must be in the same artifact directory. The log must contain
@@ -31,6 +31,7 @@ SUCCESS_LOG_LINES = {
 }
 NON_EXECUTABLE_RUNSTATES = {"Ignored", "NotRunnable", "Skipped"}
 NUNIT_SKIP_LABELS = {"Ignored", "Explicit"}
+NUNIT_FAILURE_LABELS = {"Error", "Cancelled", "Invalid"}
 UNITY_BATCHMODE_ABORT = "Aborting batchmode due to failure"
 UNITY_EXIT_LINE = re.compile(r"^Test run completed\. Exiting with code (-?[0-9]+)\b")
 
@@ -191,6 +192,15 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
     # A failure record is evidence of failure even if the NUnit metadata disagrees.
     if next(test_run.iter("failure"), None) is not None:
         raise ValueError("NUnit result contains an explicit failure record")
+
+    # Known NUnit failure labels are contradictory even on a Passed or Skipped node.
+    for element in test_run.iter():
+        if element.tag not in {"test-run", "test-suite", "test-case"}:
+            continue
+        for label in (element.get("label"), element.get("result", "").partition(":")[2]):
+            if label in NUNIT_FAILURE_LABELS:
+                name = element.get("fullname") or element.get("name") or element.get("id") or ""
+                raise ValueError(f"NUnit {element.tag} {name!r} reported failure label {label!r}")
 
     _validate_skipped_summary(test_run, passed, skipped)
     _validate_suite_counts(test_run)
