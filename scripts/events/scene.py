@@ -61,7 +61,16 @@ if root.tag != "test-run":
     reject(["expected NUnit test-run root"])
 
 # Keep independent artifact readbacks consistent with the PlayMode validator.
+result_ids = {}
 for parent in root.iter():
+    if parent.tag in {"test-suite", "test-case"}:
+        result_id = parent.get("id")
+        if result_id:
+            previous_tag = result_ids.get(result_id)
+            if previous_tag is not None:
+                kind = parent.tag if parent.tag == previous_tag else "suite/case"
+                reject([f"duplicate NUnit {kind} ID {result_id!r}"])
+            result_ids[result_id] = parent.tag
     for child in parent:
         if child.tag == "test-run" or (
             child.tag in {"test-suite", "test-case"}

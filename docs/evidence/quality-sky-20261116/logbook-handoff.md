@@ -90,7 +90,19 @@
 
 <!-- coderabbit-ai-generated-section:v1:59d02b1d17bb759ff94c7b01b2d48b0d769ca0a05b3c8a159001936c0f6b5a42 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:bd9f8f284675316b95d4b83eb7e1da0f9ce3b87d528faf12d8775d851e7bda70 -->
+
 # Ashen Crypt evidence logbook handoff
+
+### 2026-12-16 – Eindeutige NUnit-IDs im Szenenbericht
+
+- Basis `59d7b9fcc269b3871c20b8bf89657afcf928c26d`; SHA-256 des Skripts `295b1f8cfb8dbdf57de077ebd33b92dc8c8780007af98080ca240eb4f6818a31`, der Tests `36054519c2c3730ffe0c2fe744fe91ad58b59eef2a8aeffd8ba471a02f95bd18`. Drei Gegenproben (Fall/Fall, Suite/Suite, Suite/Fall) erzeugten vorher einen falschen Erfolg. Jetzt weist der Bericht sie zurück und behält den XML-Hash. Ergebnisse ohne optionale IDs bleiben zulässig.
+- 159 Python-Preflights bestanden, ein bestehender Skip; statischer Unity-/Android-Vertrag bestanden. Der [lizenzierte Referenzlauf 49623041031](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49623041031) auf `15d5d31850b5cbc3599021405847f6bff7864a90` ergab beim Replay einen bytegleichen Bericht mit zwei bestandenen und acht ungeprüften Szenen (XML-SHA-256 `85543849691e1970c23ae9d5e4b38e7a584d2da6956f050a9c75f65b3e9a1a2b`).
+- Der lokale Director verwies auf Tests & Debugging und unabhängige Belegprüfung. Externe Beratung blieb unbestätigt. Native Kandidatenevidenz steht in der PR-CI; das Original-DOCX war nicht verfügbar und wurde nicht geändert.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-16 – NUnit-Summenzähler im Szenenbericht
 

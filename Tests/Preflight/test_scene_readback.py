@@ -113,6 +113,25 @@ class SceneReadbackTests(unittest.TestCase):
                 self.assertEqual(hashlib.sha256(xml).hexdigest(), report["sha256"])
                 self.assertEqual([], report["cases"])
 
+    def test_rejects_duplicate_nunit_result_ids(self):
+        cases = "".join(
+            f'<test-case id="case-{index}" methodname="{name}" '
+            'classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" result="Passed"/>'
+            for index, name in enumerate(CASES)
+        )
+        for suite_id, extra, expected in (
+            ("suite-1", '<test-case id="case-0" name="Unrelated" result="Passed"/>', "test-case"),
+            ("suite-1", '<test-suite id="suite-1"/>', "test-suite"),
+            ("case-0", "", "suite/case"),
+        ):
+            with self.subTest(kind=expected):
+                xml = f'<test-run><test-suite id="{suite_id}">{cases}{extra}</test-suite></test-run>'.encode()
+                completed, report = self.run_readback({}, source_xml=xml)
+                self.assertEqual(1, completed.returncode)
+                self.assertEqual("failed", report["status"])
+                self.assertIn(f"duplicate NUnit {expected} ID", report["problems"][0])
+                self.assertEqual(hashlib.sha256(xml).hexdigest(), report["sha256"])
+
     def test_does_not_verify_passing_scenes_from_a_non_executable_run(self):
         cases = "".join(
             f'<test-case methodname="{name}" classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" result="Passed"/>'
