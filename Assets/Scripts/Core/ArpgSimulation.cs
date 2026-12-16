@@ -136,17 +136,17 @@ namespace AreArpg.Core
 
         /// <summary>Added to the saved cooldown of a creature whose announced blow is aimed at the companion.</summary>
         internal const int SavedCompanionTarget = 32;
-        /// <summary>The longest cooldown a saved world accepts: a legacy creature's 17 ticks after its blow.</summary>
+        /// <summary>The longest cooldown a legacy creature holds under combat v1: 17 ticks after its blow.</summary>
         internal const int LongestSavedCooldown = 17;
         /// <summary>
         /// The longest cooldown a creature of this role can hold (#223, role creatures in the crypt): its role cooldown
-        /// under combat v1 or its whole swing under combat v2. Legacy creatures keep the 17 above.
+        /// under combat v1 or its whole swing under combat v2. Legacy creatures hold at least the 17 above; since revision
+        /// 8 their whole swing is longer (ghouls 24, knights 26, bosses 30), and a save taken during it must load.
         /// </summary>
         internal static int LongestSavedCooldownFor(MonsterRole role, int kind)
         {
-            if (role == MonsterRole.None) return LongestSavedCooldown;
-            return Math.Max(MonsterRoles.AttackCooldownTicks(role),
-                CombatV2Rules.EnemyWindupTicks(role, kind) + 1 + CombatV2Rules.EnemyRecoveryTicks(role, kind));
+            int swing = CombatV2Rules.EnemyWindupTicks(role, kind) + 1 + CombatV2Rules.EnemyRecoveryTicks(role, kind);
+            return Math.Max(role == MonsterRole.None ? LongestSavedCooldown : MonsterRoles.AttackCooldownTicks(role), swing);
         }
         /// <summary>The longest cooldown any creature can hold; it stays below the companion mark.</summary>
         internal static int LongestSavedCooldownOfAnyRole
@@ -165,15 +165,19 @@ namespace AreArpg.Core
         /// </summary>
         internal int SavedCooldown { get { return AttackCooldownTicks + (WindupAtCompanion ? SavedCompanionTarget : 0); } }
         /// <summary>
-        /// Read that number back from a save, which is untrusted: the cooldown must be within the legacy limit, and
-        /// the target mark is only valid on a cooldown that belongs to a blow still being announced.
+        /// Read that number back from a save, which is untrusted: the cooldown must be within the creature's limit, and
+        /// the target mark is only valid on a cooldown that belongs to a blow still being announced. A revision-7 save
+        /// may carry the mark on a cooldown of that revision's warning, which revision 8 reads as a pause: it is accepted
+        /// as written, so the layered save readers still find their bytes, and the world drops the mark with the blow
+        /// when it is built (RestoreAnnouncedBlows). A mark on any other cooldown without a warning stays refused.
         /// </summary>
         internal bool TryReadSavedCooldown(long saved)
         {
             bool atCompanion = saved >= SavedCompanionTarget;
             long cooldown = atCompanion ? saved - SavedCompanionTarget : saved;
             if (cooldown < 0 || cooldown > LongestSavedCooldownFor(Role, Kind)) return false;
-            if (atCompanion && CombatV2Rules.EnemyWindupTicksLeft(Role, Kind, (int)cooldown) == 0) return false;
+            if (atCompanion && CombatV2Rules.EnemyWindupTicksLeft(Role, Kind, (int)cooldown) == 0 &&
+                !CombatV2Rules.InRevision7WindupBand(Role, Kind, (int)cooldown)) return false;
             AttackCooldownTicks = (int)cooldown; WindupAtCompanion = atCompanion;
             return true;
         }

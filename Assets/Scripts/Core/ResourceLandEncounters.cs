@@ -281,6 +281,14 @@ namespace AreArpg.Core
             return string.Join(",", Array.ConvertAll(values, v => v.ToString(c))) + direction + "|" +
                 string.Join(",", Array.ConvertAll(Health, v => v.ToString(c))) + "|" + Rng.S0.ToString("X16", c) + "|" + Rng.S1.ToString("X16", c);
         }
+        /// <summary>
+        /// The longest windup and recovery any guard of the watch holds (revision 8: the kind-2 guards' 11 and 18 ticks).
+        /// Taken from the rule table, so a slower tempo never turns the fights saved during it into refused ones.
+        /// </summary>
+        private static int LongestWatchWindup
+        { get { int t = 0; foreach (var g in ResourceLandExpedition.Watch) t = Math.Max(t, CombatV2Rules.EnemyWindupTicks(MonsterRole.None, g.Kind)); return t; } }
+        private static int LongestWatchRecovery
+        { get { int t = 0; foreach (var g in ResourceLandExpedition.Watch) t = Math.Max(t, CombatV2Rules.EnemyRecoveryTicks(MonsterRole.None, g.Kind)); return t; } }
         // The Hüter's post in the old house (before #280), only to read fights saved there.
         private const long LegacyMansionGuardXmm = 467829, LegacyMansionGuardZmm = 576717;
 
@@ -302,7 +310,7 @@ namespace AreArpg.Core
                 !ulong.TryParse(parts[3], NumberStyles.AllowHexSpecifier, c, out ulong b) || (a | b) == 0) return false;
             for (int i = 0; i < v.Length; i++) if (!int.TryParse(fields[i], NumberStyles.AllowLeadingSign, c, out v[i])) return false;
             if (v[0] < 1 || v[0] > CombatRules.MaximumHealth(p) || v[1] < -1 || v[1] >= hp.Length ||
-                v[4] < 0 || v[4] > 9 || v[5] < 0 || v[5] > 11 || v[8] < 0 || v[8] > 2 || v[9] < 0 ||
+                v[4] < 0 || v[4] > LongestWatchWindup || v[5] < 0 || v[5] > LongestWatchRecovery || v[8] < 0 || v[8] > 2 || v[9] < 0 ||
                 (v[8] == 0) != (v[9] == 0) || v[10] < 0 || v[10] > CombatV2Rules.StaminaMax ||
                 v[11] < 0 || v[11] > CombatV2Rules.StaminaRegenDelayTicks) return false;
             if (v[8] != 0 && v[9] >= (v[8] == 1 ? ResourceLandExpedition.HeroStrike(p) : CombatV2Rules.Dodge).Total) return false;

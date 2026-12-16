@@ -19,13 +19,16 @@ namespace AreArpg.Core
     /// Combat v2 rule table (issue #127, revision 2): the start values of the issue's tables, as integer ticks of
     /// 100 ms. Weapon archetypes come from <see cref="WeaponDefinition.Family"/> and <see cref="WeaponDefinition.TwoHanded"/>;
     /// damage still comes from the existing weapon profiles and skills. Values are calibration candidates, not tested balance.
+    /// Revision 8 (owner 2026-12-16: slower, heavier, "Kraft und Wucht"): the weight goes into the windups of hero and
+    /// creature, every recovery grew by at least its revision-7 windup, and the dodge is a shorter, heavier roll.
     /// </summary>
     public static class CombatV2Rules
     {
-        public const int Revision = 7;
+        public const int Revision = 8;
         public const int StaminaMax = 100, StaminaRegenPerTick = 6, StaminaRegenDelayTicks = 5;
-        public static readonly ActionTiming Dodge = new ActionTiming(1, 3, 4, 25);
-        public const long DodgeSpeedMmPerTick = 350;
+        /// <summary>Revision 8: 2.34 m over 9 ticks (2.6 m/s) instead of 2.8 m over 8; the untouchable ticks 2 to 4 stay.</summary>
+        public static readonly ActionTiming Dodge = new ActionTiming(1, 3, 5, 25);
+        public const long DodgeSpeedMmPerTick = 260;
         public static readonly ActionTiming Drink = new ActionTiming(5, 1, 3, 0);
         public static readonly ActionTiming Ruin = new ActionTiming(6, 1, 8, 20);
         public const int GuardRaiseTicks = 1, GuardHoldStaminaPerTick = 3, GuardLowerTicks = 1, GuardBreakTicks = 6;
@@ -40,33 +43,54 @@ namespace AreArpg.Core
         public const int DeflectChipBp = 3000, GuardBreakChipBp = 5000;
 
         /// <summary>
-        /// Enemies that used to hit at once (issue #127 phase-4 table): ghouls and plain melee 5/1/11, knights 6/1/10, the
-        /// heavy crypt boss 9/1/6. The blow lands only within reach of the swing, so a step back or a dodge avoids it.
-        /// Role enemies follow the same table: shield bearers 6/1/10, shamans and archers 7/1/14, ork warriors and
-        /// centaur chargers 8/1/9, grunts (and the swarm, which the table does not name) 5/1/11. Every windup is at
-        /// least the five warning ticks of the issue's reaction budget.
+        /// Enemies that used to hit at once (issue #127 phase-4 table), slowed by revision 8: ghouls and plain melee
+        /// 7/1/16, knights 8/1/17, the heavy crypt boss and the ember warden's swing 11/1/18. The blow lands only within
+        /// reach of the swing, so a step back or a dodge avoids it. Role enemies follow the same table: shield bearers
+        /// 8/1/17, shamans and archers 8/1/21, ork warriors and centaur chargers 10/1/19, grunts (and the swarm, which the
+        /// table does not name) 7/1/16. Every windup is longer than the five warning ticks of the issue's reaction budget.
+        /// Each recovery is the smallest that keeps a stagger follow-up knockdown possible for every weapon against every
+        /// creature but the boss, grew by at least its revision-7 windup (so a revision-7 save reads an announced blow
+        /// back as a pause) and keeps the whole swing within 30 ticks, below the companion mark of the saves.
         /// </summary>
         public static int EnemyWindupTicks(MonsterRole role, int kind)
         {
             switch (role)
             {
-                case MonsterRole.None: return kind == 1 ? 6 : kind >= 2 ? 9 : 5;
-                case MonsterRole.Shield: return 6;
-                case MonsterRole.Ranged: return 7;
-                case MonsterRole.Elite: return 8;
-                default: return 5;
+                case MonsterRole.None: return kind == 1 ? 8 : kind >= 2 ? 11 : 7;
+                case MonsterRole.Shield: return 8;
+                case MonsterRole.Ranged: return 8;
+                case MonsterRole.Elite: return 10;
+                default: return 7;
             }
         }
         public static int EnemyRecoveryTicks(MonsterRole role, int kind)
         {
             switch (role)
             {
-                case MonsterRole.None: return kind == 1 ? 10 : kind >= 2 ? 6 : 11;
-                case MonsterRole.Shield: return 10;
-                case MonsterRole.Ranged: return 14;
-                case MonsterRole.Elite: return 9;
-                default: return 11;
+                case MonsterRole.None: return kind == 1 ? 17 : kind >= 2 ? 18 : 16;
+                case MonsterRole.Shield: return 17;
+                case MonsterRole.Ranged: return 21;
+                case MonsterRole.Elite: return 19;
+                default: return 16;
             }
+        }
+        /// <summary>
+        /// The cooldowns a revision-7 world saved while a blow was announced: that revision's recovery + 2 up to its
+        /// recovery + 1 + windup (ghouls, grunts and the swarm 13 to 17, knights and shield bearers 12 to 17, bosses 8 to
+        /// 16, shamans and archers 16 to 22, warriors and chargers 11 to 18). Revision 8 reads every one of them as a pause.
+        /// </summary>
+        internal static bool InRevision7WindupBand(MonsterRole role, int kind, int cooldownTicks)
+        {
+            int windup, recovery;
+            switch (role)
+            {
+                case MonsterRole.None: windup = kind == 1 ? 6 : kind >= 2 ? 9 : 5; recovery = kind == 1 ? 10 : kind >= 2 ? 6 : 11; break;
+                case MonsterRole.Shield: windup = 6; recovery = 10; break;
+                case MonsterRole.Ranged: windup = 7; recovery = 14; break;
+                case MonsterRole.Elite: windup = 8; recovery = 9; break;
+                default: windup = 5; recovery = 11; break;
+            }
+            return cooldownTicks >= recovery + 2 && cooldownTicks <= recovery + 1 + windup;
         }
         /// <summary>
         /// Warning ticks still to run for a creature whose attack cooldown reads <paramref name="cooldownTicks"/>.
@@ -141,28 +165,36 @@ namespace AreArpg.Core
             return MonsterRoles.SpeedMmPerTick(role, family);
         }
 
-        /// <summary>Primary strike of the carried weapon (issue #127 table; one-handed mace like the one-handed axe).</summary>
+        /// <summary>
+        /// Primary strike of the carried weapon (issue #127 table; one-handed mace like the one-handed axe). Revision 8
+        /// moves the weight into the windup, from the dagger's 0.3 s to the two-handed mace's 0.8 s to impact (Dark Souls 3's
+        /// great hammer); the recoveries stay close to revision 7, because every hero recovery tick counts against every
+        /// creature's stagger pause.
+        /// </summary>
         public static ActionTiming Primary(WeaponDefinition weapon)
         {
-            if (weapon == null) return new ActionTiming(2, 1, 3, 12);
+            if (weapon == null) return new ActionTiming(3, 1, 4, 12);
             switch (weapon.Family)
             {
-                case WeaponFamily.Dagger: return new ActionTiming(2, 1, 2, 12);
-                case WeaponFamily.Sword: return weapon.TwoHanded ? new ActionTiming(4, 1, 5, 27) : new ActionTiming(2, 1, 3, 17);
-                case WeaponFamily.Axe: return weapon.TwoHanded ? new ActionTiming(5, 1, 6, 34) : new ActionTiming(3, 1, 4, 20);
-                case WeaponFamily.Mace: return weapon.TwoHanded ? new ActionTiming(4, 1, 6, 31) : new ActionTiming(3, 1, 4, 20);
-                case WeaponFamily.Spear: return new ActionTiming(3, 1, 5, 22);
-                case WeaponFamily.Bow: return new ActionTiming(4, 1, 5, 20);
-                case WeaponFamily.Staff: return new ActionTiming(3, 1, 5, 24);
-                default: return new ActionTiming(2, 1, 3, 12);
+                case WeaponFamily.Dagger: return new ActionTiming(2, 1, 3, 12);
+                case WeaponFamily.Sword: return weapon.TwoHanded ? new ActionTiming(5, 1, 5, 30) : new ActionTiming(3, 1, 4, 17);
+                case WeaponFamily.Axe: return weapon.TwoHanded ? new ActionTiming(6, 1, 6, 32) : new ActionTiming(4, 1, 5, 22);
+                case WeaponFamily.Mace: return weapon.TwoHanded ? new ActionTiming(7, 1, 6, 32) : new ActionTiming(4, 1, 5, 22);
+                case WeaponFamily.Spear: return new ActionTiming(4, 1, 5, 24);
+                case WeaponFamily.Bow: return new ActionTiming(5, 1, 5, 20);
+                case WeaponFamily.Staff: return new ActionTiming(4, 1, 5, 24);
+                default: return new ActionTiming(3, 1, 4, 12);
             }
         }
 
-        /// <summary>Heavy strike: two ticks longer windup and recovery and half again the stamina of the primary strike.</summary>
+        /// <summary>
+        /// Heavy strike: the windup grows by two ticks and a third of the primary's (the heavier the weapon, the longer it
+        /// winds up: the two-handed mace lands after 1.2 s), two ticks more recovery and half again the stamina.
+        /// </summary>
         public static ActionTiming Heavy(WeaponDefinition weapon)
         {
             var p = Primary(weapon);
-            return new ActionTiming(p.Startup + 2, p.Active, p.Recovery + 2, (p.Stamina * 3 + 1) / 2);
+            return new ActionTiming(p.Startup + 2 + p.Startup / 3, p.Active, p.Recovery + 2, (p.Stamina * 3 + 1) / 2);
         }
 
         /// <summary>Haste eases only recovery; two ticks retain the observable follow-up and dodge window.</summary>
@@ -203,9 +235,18 @@ namespace AreArpg.Core
         public int ActionTick { get; private set; }
         public ulong ActionSequence { get; private set; }
         public int Stamina { get; private set; } = CombatV2Rules.StaminaMax;
-        /// <summary>Ticks until stamina refills again: five full ticks pass after the last spending (issue #127).</summary>
+        /// <summary>
+        /// Ticks until stamina refills again: five full ticks pass after the last spending (issue #127), and since revision 8
+        /// none comes back while a strike, a heavy strike or Ruin still runs.
+        /// </summary>
         public int StaminaDelayTicks
-        { get { return !_staminaSpent ? 0 : (int)Math.Max(0L, (long)_staminaSpentTick + CombatV2Rules.StaminaRegenDelayTicks - (long)CurrentTick); } }
+        {
+            get
+            {
+                int delay = !_staminaSpent ? 0 : (int)Math.Max(0L, (long)_staminaSpentTick + CombatV2Rules.StaminaRegenDelayTicks - (long)CurrentTick);
+                return IsAttack(ActionKind) ? Math.Max(delay, _timing.Total - ActionTick) : delay;
+            }
+        }
         public bool GuardHeld { get; private set; }
         /// <summary>The way the player faces, as a direction of length 10000.</summary>
         public long FacingXbp { get; private set; }
@@ -291,7 +332,7 @@ namespace AreArpg.Core
         public int DodgeStaminaCost => CombatV2Rules.Dodge.Stamina - (CombatV2 && Progression.Equipment.SteadyHandTier == 2 ? 2 : 0)
             - (CombatV2 ? ThreeOrderSet.Moorvogt.Tier(Progression.Equipment) : 0);
 
-        /// <summary>Dodge toward a direction (or step back without one): 2.8 m over 8 ticks, ticks 2–4 untouchable.</summary>
+        /// <summary>Dodge toward a direction (or step back without one): 2.34 m over 9 ticks, ticks 2–4 untouchable.</summary>
         public bool StartDodge(long directionXbp, long directionZbp)
         {
             int cost = DodgeStaminaCost;
@@ -375,13 +416,18 @@ namespace AreArpg.Core
             }
         }
 
-        /// <summary>Last part of a v2 tick: finish a completed action and refill stamina after its delay.</summary>
+        /// <summary>
+        /// Last part of a v2 tick: finish a completed action and refill stamina after its delay. Revision 8: no stamina
+        /// comes back on a tick on which a strike, a heavy strike or Ruin runs (its last tick included), so a slow attack
+        /// no longer pays for itself; the delay still counts from the spend, and the guard and the dodge keep their rule.
+        /// </summary>
         private void AdvanceCombatAfterTick()
         {
+            bool attacking = IsAttack(ActionKind);
             if (ActionKind == CombatActionKind.Guard && _guardReleased && ActionTick >= _timing.Recovery) EndAction();
             else if (ActionKind != CombatActionKind.None && ActionKind != CombatActionKind.Guard && ActionTick >= _timing.Total) EndAction();
             bool rested = !_staminaSpent || CurrentTick > _staminaSpentTick + CombatV2Rules.StaminaRegenDelayTicks;
-            if (rested && Stamina < MaxStamina && !GuardRaised) Stamina = Math.Min(MaxStamina, Stamina + CombatV2Rules.StaminaRegenPerTick);
+            if (rested && !attacking && Stamina < MaxStamina && !GuardRaised) Stamina = Math.Min(MaxStamina, Stamina + CombatV2Rules.StaminaRegenPerTick);
         }
 
         /// <summary>The player's movement this tick under v2: slower in a fight, guided by the action phase.</summary>
