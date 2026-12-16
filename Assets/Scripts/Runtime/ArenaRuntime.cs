@@ -27,16 +27,13 @@ namespace AreArpg.UnityClient
             return Resources.Load<TextAsset>("ARE/GearBanks/schwarz") != null ? LootCatalog.Version4 : LootCatalog.Version3;
         }
         private bool _regionalSaveSlot;
-#if UNITY_EDITOR
+        // The PlayMode fixture sets this before Awake, including tests hosted in a player.
         [System.NonSerialized] internal string EditorTestSaveKey;
-#endif
         private string LegacyCharacterKey
         {
             get
             {
-#if UNITY_EDITOR
                 if (!string.IsNullOrEmpty(EditorTestSaveKey)) return EditorTestSaveKey;
-#endif
                 return _entryProfile ? "ARE_ARPG_entry_v1" : "ARE_ARPG_character_ac1";
             }
         }
