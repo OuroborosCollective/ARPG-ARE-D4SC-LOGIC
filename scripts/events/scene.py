@@ -265,6 +265,11 @@ for test in unselected:
 for element in root.iter():
     if element.tag not in {"test-run", "test-suite", "test-case"}:
         continue
+    # NUnit treats NotRunnable as Invalid even if a report lists the node as skipped.
+    runstate = element.get("runstate", "")
+    if element.tag == "test-suite" and runstate.strip() == "NotRunnable":
+        name = element.get("fullname") or element.get("name") or element.get("id") or ""
+        reject([f"NUnit {element.tag} {name!r} reported invalid runstate {runstate!r}"])
     for raw_label in (element.get("label", ""), element.get("result", "").partition(":")[2]):
         label = raw_label.strip()
         if label in NUNIT_FAILURE_LABELS:

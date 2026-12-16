@@ -96,6 +96,10 @@ def _validate_suite_counts(test_run: ET.Element) -> None:
             name = suite.get("fullname") or suite.get("name") or ""
             raise ValueError(f"NUnit test-suite {name!r} has passed tests with runstate {runstate!r}")
 
+        if runstate.strip() == "NotRunnable":
+            name = suite.get("fullname") or suite.get("name") or ""
+            raise ValueError(f"NUnit test-suite {name!r} reported invalid runstate {runstate!r}")
+
         _validate_skipped_summary(suite, passed, skipped)
 
         # Legacy results may omit suite counters. Verify each counter that exists.
