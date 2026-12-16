@@ -1809,4 +1809,16 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 
 - Base `fa65ac03e4977c3df52040fbb6a1e4d83fadc59d`. The CI validator and the independent scene readback accepted otherwise green NUnit summaries carrying the standard failure labels `Error`, `Cancelled` or `Invalid`. Both readers now reject those labels on results; custom labels remain supported. No changes to Unity runtime, saves, art or CI configuration.
 - Regression first: 36 failing subcases across the two readers on the old implementation. Licensed reference run [49705022366](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49705022366) (source `13c0a75f021f74c2c4f95017a0705cc2d3ef6434`): 286 passed, 126 skipped on both GameCI outcome paths. The independent scene report is byte-identical (SHA-256 `cddf2d38ad44cd7f3a788f28a3d909e3520f28842f0a2cfd9518819a7cd1c697`); two scene cases passed and eight private checks stayed unverified. This is readback evidence for the reference run; candidate CI and device execution are separate.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7ccfc61815348cfb7a8ddbbe74e8aca78e2016f165da0ad82165524678213f3f -->
+
 - The authorized Director host and owner `Ashen_Crypt_Evidenz_Logbuch.docx` are unavailable in this sandbox. Keep the writeback pending against the existing document identity. Next: verify green checks on the candidate before merging; #312 remains open for private art and device coverage.
+
+### 2026-12-16 – Widersprüchliche Kurznamen im NUnit-Szenenbericht
+
+- Basis `40920cff5588bdc41260f901b8bd379a7a30f7f8`, Skript-Blob `3ea8c3487c12496d893fce9be6b1d534907ede82`, Test-Blob `60918a67a3a130596b85b350c0253f18b8b82f9c`. Der Szenenbericht akzeptierte einen fremden Kurznamen bei passender Methode und Klasse mit und ohne Vollnamen. Beide Gegenproben schlagen jetzt erwartungsgemäß fehl. Fehlende optionale Namen bleiben zulässig.
+- [Lizenzierter Referenzlauf 49714635859](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49714635859), Quelle `d42db2c22b2b67fa85b36b2758040736021cff1e`, XML SHA-256 `6d3c99dfec3a1dda3bfaaca0f8be3097be084dfff1474e4c2df0f2ef0ea494eb`: bytegleicher Bericht mit zwei bestandenen und acht ungeprüften Szenen. Kandidaten-CI steht separat im PR; private Szenen und Geräteabdeckung für #312 bleiben offen.
+- Der lokale Director empfahl Regressionstests und unabhängige Belegprüfung. Externe Beratung und Rückschreibung in das nicht zugängliche Original-DOCX bleiben offen.
+
+<!-- /coderabbit-ai-generated:v1 -->

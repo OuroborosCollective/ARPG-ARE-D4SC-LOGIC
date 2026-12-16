@@ -623,6 +623,21 @@ class SceneReadbackTests(unittest.TestCase):
         self.assertEqual(["Passed", "Skipped"],
                          [case["result"] for case in report["cases"] if case["test"] == CASES[0]])
 
+    def test_rejects_a_scene_check_with_conflicting_nunit_short_name(self):
+        fixture = "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests"
+        method = CASES[-1]
+        for fullname in ("", f' fullname="{fixture}.{method}"'):
+            with self.subTest(fullname=fullname):
+                completed, report = self.run_readback(
+                    {name: "Passed" for name in CASES[:-1]},
+                    additional_xml=f'<test-case methodname="{method}" classname="{fixture}"'
+                                   f'{fullname} name="OtherTest" result="Passed"/>',
+                )
+                self.assertEqual(1, completed.returncode)
+                self.assertEqual("failed", report["status"])
+                self.assertIn(f"conflicting identity: {method}", report["problems"])
+                self.assertNotIn(method, [case["test"] for case in report["cases"]])
+
     def test_rejects_a_scene_check_with_conflicting_nunit_identity(self):
         result, report = self.run_readback(
             {name: "Passed" for name in CASES[:-1]},
