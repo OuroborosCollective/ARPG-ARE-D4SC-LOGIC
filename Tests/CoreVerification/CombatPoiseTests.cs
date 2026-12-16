@@ -20,6 +20,7 @@ internal static class CombatPoiseTests
         StaggerAndKnockdownSurviveASave(check);
         TheWardensPulseCannotBeBroken(check);
         LegacyWorldsHaveNoStance(check);
+        AfterItsPauseTheStanceIsWholeAgain(check);
     }
 
     private static ArenaSimulation World(ulong seed, out CharacterProgression p)
@@ -187,5 +188,25 @@ internal static class CombatPoiseTests
         var g = Ghoul(legacy);
         for (int i = 0; i < 4; i++) { legacy.ActivateSkill(1); legacy.Step(); }
         check(!g.Staggered && !g.KnockedDown, "poise-legacy-creatures-never-stagger");
+    }
+
+    /// <summary>
+    /// Review of #419 (declined suggestion): the wear that broke a stance must not outlive the pause. A creature getting up
+    /// with its old wear would stagger again from the next light hit, and a light flurry could hold it for good.
+    /// </summary>
+    private static void AfterItsPauseTheStanceIsWholeAgain(Action<bool, string> check)
+    {
+        var w = World(311, out _);
+        var g = Ghoul(w);
+        check(w.ActivateSkill(1).Activated, "poise-whole-heavy-starts");
+        Steps(w, 4); Announce(g); Steps(w, 1);
+        check(g.Staggered, "poise-whole-heavy-staggers");
+        Steps(w, CombatV2Rules.EnemyRecoveryTicks(g.Role, g.Kind) + 1);
+        check(!g.Staggered && g.AttackCooldownTicks <= CombatV2Rules.EnemyWindupTicks(g.Role, g.Kind) + 1 + CombatV2Rules.EnemyRecoveryTicks(g.Role, g.Kind),
+            "poise-whole-the-ghoul-is-on-its-feet-again");
+        g.AttackCooldownTicks = 0; g.BossWindupTicks = 0; Announce(g);
+        check(w.ActivateSkill(0).Activated, "poise-whole-light-starts");
+        Steps(w, 3);
+        check(!g.Staggered && g.BossWindupTicks > 0, "poise-after-its-pause-one-light-hit-does-not-stagger-it-again");
     }
 }

@@ -1325,7 +1325,9 @@ namespace AreArpg.Core
             return supplyIndex >= 0 && Near(selectedSupply.Xmm, selectedSupply.Zmm, PickupRadiusMm) && CollectSupply(supplyIndex);
         }
 
-        // Stable FNV-1a over every field that currently affects future simulation outcomes.
+        // Stable FNV-1a over the saved simulation state. The unsaved combat v2 stance (StanceDamage, StanceQuietTicks and the
+        // Staggered/KnockedDown projections) is left out by design: a loaded world starts with whole stances, and hashes must
+        // stay equal across a save and restore. Equal hashes therefore do not prove equal stance progress.
         /// <summary>Hash canonical simulation state; catalog mode additionally binds its revision, seed and ground receipts.</summary>
         public ulong ComputeWorldHash()
         {
