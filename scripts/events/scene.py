@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import xml.etree.ElementTree as ET
 
 areas = {"CryptLeadsToVillageAndResumesItsCheckpoint": "Entry journey checkpoint",
@@ -39,14 +40,23 @@ def reject(problems):
                      "). Inspect scene-readback.json")
 
 
+def read_count(aggregate, name, counter, raw):
+    try:
+        if re.fullmatch(r"[+-]?[0-9]+", raw.strip()):
+            return int(raw)
+    except ValueError:
+        pass  # Python can reject excessively long decimal strings.
+    reject([f"NUnit {aggregate.tag} {name!r} has invalid {counter} count {raw!r}"])
+
+
 def check_passing_case(test, name):
     if test.get("result") != "Passed":
         return
-    runstate = test.get("runstate")
-    if runstate in NON_EXECUTABLE_RUNSTATES:
+    runstate = test.get("runstate", "")
+    if runstate.strip() in NON_EXECUTABLE_RUNSTATES:
         reject([f"NUnit test-case {name!r} reported Passed with runstate {runstate!r}"])
-    label = test.get("label")
-    if label in NUNIT_SKIP_LABELS:
+    label = test.get("label", "")
+    if label.strip() in NUNIT_SKIP_LABELS:
         reject([f"NUnit test-case {name!r} reported Passed with skip label {label!r}"])
 
 
@@ -107,18 +117,15 @@ for aggregate in reversed(aggregates):
 
 for aggregate in aggregates:
     name = aggregate.get("fullname") or aggregate.get("name") or ""
-    runstate = aggregate.get("runstate")
+    runstate = aggregate.get("runstate", "")
     counts = case_counts[aggregate]
-    if runstate in NON_EXECUTABLE_RUNSTATES and counts["Passed"]:
+    if runstate.strip() in NON_EXECUTABLE_RUNSTATES and counts["Passed"]:
         reject([f"NUnit {aggregate.tag} {name!r} has passed tests with runstate {runstate!r}"])
 
     # An aggregate can record a failure independently of its scene cases.
     for counter in ("failed", "inconclusive"):
         count = aggregate.get(counter, "0")
-        try:
-            value = int(count)
-        except ValueError:
-            reject([f"NUnit {aggregate.tag} {name!r} has invalid {counter} count {count!r}"])
+        value = read_count(aggregate, name, counter, count)
         if value != 0:
             reject([f"NUnit {aggregate.tag} {name!r} reported {counter}={count}"])
 
@@ -128,10 +135,7 @@ for aggregate in aggregates:
         count = aggregate.get(counter)
         if count is None:
             continue
-        try:
-            value = int(count)
-        except ValueError:
-            reject([f"NUnit {aggregate.tag} {name!r} has invalid {counter} count {count!r}"])
+        value = read_count(aggregate, name, counter, count)
         if value != expected:
             reject([f"NUnit {aggregate.tag} {name!r} counts do not match its test cases: "
                     f"{counter}={value}, expected {expected}"])
@@ -143,8 +147,8 @@ for aggregate in aggregates:
         if status not in {"Passed", "Skipped"}:
             reject([f"NUnit {aggregate.tag} {name!r} reported invalid result {result!r}"])
         if status == "Passed":
-            for label in (result_label, aggregate.get("label")):
-                if label in NUNIT_SKIP_LABELS:
+            for label in (result_label, aggregate.get("label", "")):
+                if label.strip() in NUNIT_SKIP_LABELS:
                     reject([f"NUnit {aggregate.tag} {name!r} reported Passed with skip label {label!r}"])
         elif counts["Passed"] and not counts["Skipped"]:
             # An empty skipped child suite can propagate its status without adding a test case.

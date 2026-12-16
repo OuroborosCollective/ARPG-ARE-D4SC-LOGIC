@@ -190,6 +190,44 @@ namespace AreArpg.UnityClient
             _hitAppliedRotation[id] = visual.rotation;
         }
 
+        private const float StaggerLeanDegrees = 18f, KnockdownDegrees = 80f, KnockdownDropMetres = .45f;
+        private readonly Dictionary<int, float> _stanceWeight = new Dictionary<int, float>();
+        private readonly Dictionary<int, float> _stanceLying = new Dictionary<int, float>();
+        private readonly Dictionary<int, Quaternion> _stanceBase = new Dictionary<int, Quaternion>();
+        private readonly Dictionary<int, Quaternion> _stanceApplied = new Dictionary<int, Quaternion>();
+
+        /// <summary>Takes last frame's stance pose off again, so facing and hit reactions work on the upright figure.</summary>
+        private void UndoStancePose(int id, Transform visual)
+        {
+            if (_stanceApplied.TryGetValue(id, out Quaternion applied) && applied == visual.rotation) visual.rotation = _stanceBase[id];
+            _stanceApplied.Remove(id);
+        }
+
+        /// <summary>
+        /// Path A (owner 2026-12-16): a creature whose stance broke reels back; one that went down lies on the ground and
+        /// gets up when the Core ends its pause. Falls fast, rises slower. Presentation only; the Core decides both.
+        /// </summary>
+        private void ApplyStancePose(MonsterState enemy, Transform visual)
+        {
+            int id = enemy.Id;
+            float target = enemy.KnockedDown ? 1f : enemy.Staggered ? 1f : 0f;
+            float lying = enemy.KnockedDown ? 1f : 0f;
+            _stanceWeight.TryGetValue(id, out float weight);
+            _stanceLying.TryGetValue(id, out float down);
+            weight = Mathf.MoveTowards(weight, target, (target > weight ? 8f : 2.5f) * Time.deltaTime);
+            down = Mathf.MoveTowards(down, lying, (lying > down ? 6f : 2f) * Time.deltaTime);
+            _stanceWeight[id] = weight; _stanceLying[id] = down;
+            if (weight <= 0f && down <= 0f) return;
+            Vector3 away = visual.position - _hero.position; away.y = 0f;
+            if (away.sqrMagnitude < .0001f) away = -visual.forward;
+            away.Normalize();
+            float degrees = Mathf.Lerp(StaggerLeanDegrees * weight, KnockdownDegrees, down);
+            _stanceBase[id] = visual.rotation;
+            visual.rotation = Quaternion.AngleAxis(degrees, Vector3.Cross(Vector3.up, away)) * visual.rotation;
+            visual.position += Vector3.down * (KnockdownDropMetres * visual.localScale.y * down);
+            _stanceApplied[id] = visual.rotation;
+        }
+
         /// <summary>A defeated enemy topples away from the hero and sinks; false once nothing remains to show.</summary>
         private bool PresentDeath(int id, Transform visual)
         {

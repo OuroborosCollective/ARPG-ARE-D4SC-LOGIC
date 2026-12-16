@@ -170,7 +170,16 @@
 
 <!-- coderabbit-ai-generated-section:v1:c7af212123b1ba07b1ac9a100149861aa33740c5b355aa919d5ab8d894ab581a -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b3001186babb15495f81678a12f0d7bdf3a106afaa461148575eb3b5e30f0b16 -->
+
 # ARPG-ARE-D4SC-LOGIC — Memory
+
+- 2026-12-16 [#312 · Unity-CI] Beide NUnit-Auswertungen lehnen Zähler mit Unterstrich oder nicht-ASCII-Ziffern ab. 18 Gegenproben reproduzierten fälschlich grüne Artefakte; der lizenzierte Referenzlauf 49714635859 bleibt gültig und sein Szenenbericht bytegleich.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - 2026-12-16 [#312 · Unity-CI] Beide NUnit-Auswertungen erkennen bekannte Fehlerlabels auch mit umgebendem Leerraum. 36 Gegenproben reproduzierten die Lücke; der lizenzierte Referenzlauf 49714635859 bleibt gültig und sein Szenenbericht bytegleich.
 
@@ -413,7 +422,7 @@
 
 - 2026-12-16 [#309 · Kamera pumpt nicht mehr zwischen Säulen] Im Stream (Play 1.0.3, 0:35–0:37) sprang die Kamera im Kampf zwischen Grabsteinen und Säulen: Jede schmale Stütze im Blick zog sie in einem Bild bis zu 3 m heran, sobald der Blick frei war, glitt sie sofort zurück, und das im Sekundentakt. `ArenaCameraRig`: Eine schmale Stütze (Grundfläche höchstens 1,5 m, also Säule, Grabstein, Stamm) zieht die Kamera mit höchstens 30 m/s heran statt in einem Bild; eine Wand weiterhin sofort, damit der Held nie hinter Mauern verschwindet. Im Kampf bleibt die Kamera nach einer Verdeckung 0,75 s nah, bevor sie wie bisher zurückgleitet. Test `FightBetweenPillarsDoesNotPumpTheCamera`: rot auf main („zwischen zwei Säulen von 1,98 auf 4,94 m hinaus“), nativ grün; die sieben Kamera-Nachbartests und `RoadBearReactsToHitsOptically` (54 s) grün. Der zweite Fund aus #309 (7:12, Kamera im dunklen Block) war der Bergblock in Aschenwacht, behoben seit 1.0.5. Gerät nicht geprüft.
 
-- 2026-12-16 [Pakete · Owner-Auftrag „alles updaten“] Unity-Registry-Pakete auf den neuesten zu 6000.6.8f1 passenden Stand: `com.unity.mobile.android-logcat` 1.4.7 → 1.5.0 und `com.unity.pipeline` 1.0.0 → 1.1.0 (beide im Repo; der Vertragstest `test_official_pipeline_package_declared` pinnt jetzt 1.1.0), im Haupteditor zusätzlich glTFast 6.21.0 → 6.22.0 und AI Assistant 2.21.0-pre.2 → 2.23.0-pre.2 (nur Editor). Pipeline 1.1.0 meldet den Teststatus kurz nach dem Start als Tabelle und nimmt beim Wechsel in den Spielmodus etwa 30 s keine Befehle an; das VPS-Werkzeug `runpm2.sh` wartet jetzt auf beides (Test `test_runpm2_status.sh`, 11 Fälle, rot → grün). Stichproben im Haupteditor nach dem Update grün: `FightBetweenPillarsDoesNotPump`, `HuntedHunterStandsVisibly`, `PrivateVillageActorsAllContain`, `HeroBreathesWalksStrikes`; 0 Kompilierfehler. Store-Pakete (BoZo 2.7.3) warten auf eine Unity-Anmeldung des Owners im Editor.
+- 2026-12-16 [Kampf, Weg A · Standfestigkeit, Taumeln, Niederschlag] Owner-Wahl vom 16.12. ersetzt die Regel vom 15.11. („Treffer stoßen nur optisch zurück“): Treffer zehren an der Standfestigkeit eines Gegners (`CombatV2Rules.Stance`: Ghul, Grunzer, Schütze 2; Ritter, Schildträger 3; Elite 5; Krypta-Bosse 8). Ein Treffer zählt 1, ein Wuchtschlag 3, eine Zweihandwaffe das Doppelte (Wolfram: sonst könnten Zweihänder einen Ghul nie unterbrechen, ihr Hieb kommt nach seinem Ausholen); nach 3 s ohne Treffer ist die Standfestigkeit wieder voll. Gebrochen taumelt der Gegner: sein angesagter Schlag fällt weg, er steht eine volle Erholung. Erreicht die Wucht beim Taumeln das Doppelte, geht er zu Boden und liegt eine weitere Erholung. Beides steckt in der gespeicherten Abklingzeit und bleibt unter einem Ausholen, das Speicherformat ändert sich nicht; die Puls-Welle des Glutwächters ist nicht zu brechen, Bär und Rasselschlange bleiben außen vor. `CombatV2Rules.Revision` 7. Anzeige: der Taumelnde neigt sich zurück, der Niedergeschlagene liegt und steht nach der Pause wieder auf. Core: `CombatPoiseTests` rot („poise-heavy-breaks-the-ghoul-and-drops-its-blow“), dann ALL PASS 33348 (+35). Nativ `BrokenStanceReelsAndAKnockedDownCreatureLiesAndRises`: rot ohne Anzeige (liegt 13,9°), grün mit Anzeige (Schwanken 29,5°, Liegen 88,7°, danach aufrecht 0,0°); acht Kampf-Nachbartests grün. Gerät nicht geprüft; Tempo, Animationen und Niederschlag des Helden folgen.
 
 - 2026-12-15 [#312 · Bären-Treffertest] `RoadBearReactsToHitsOptically` stellt die Kamera zum Helden, bevor er misst (`ArenaCameraRig.SnapToTarget`). Die Aufstellung setzt den Helden 24 m die Straße hinauf, ohne dass ein Bild dazwischen liegt; die Kamera glitt deshalb während der Messung die ganze Strecke nach. Auf diesem Gleitweg braucht im Haupteditor (Software-Grafik llvmpipe) genau ein Bild 232 bis 245 s, der Test lief in die Zeitgrenze. Gemessen (18 Läufe mit zwei Messsonden, 14 davon mit `Probe309`): Das lange Bild kommt bei 60 Hz immer als Bild 29, bei 30 Hz nicht (dort 5 s und 37 s an anderen Stellen), also an bestimmten Kamerastellungen; es kommt auch ohne Schlag, ohne Bär, ohne Pfeil, ohne Wegrand-Bewuchs, mit 64×36-Bild, ohne LOD-Überblendung und ohne Wechsel globaler Shader-Schlüsselwörter; in dem Bild ändert sich an keinem der 378 Renderer etwas, das Bild sieht aus wie das davor, der Hauptthread wartet in einem Zeichenaufruf, und genau ein llvmpipe-Thread rechnet. Was llvmpipe in dieser Stellung rechnet, ist nicht geklärt; ein Fehler im Spiel ist nicht belegt, für Geräte ist nichts gemessen. Mit der Änderung nativ dreimal grün in 44 bis 48 s.
 
@@ -912,3 +921,7 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 <!-- coderabbit-ai-generated:v1 -->
 
 - 2026-12-16 [#312 · NUnit-Fehlerlabels] PlayMode-Validator und Szenenbericht weisen `Error`, `Cancelled` und `Invalid` auch bei grünen Ergebnisfeldern ab. Auf Basis `fa65ac03` waren 36 Gegenproben rot; Referenzlauf 49705022366 bleibt gültig (286 PASS, 126 SKIP), Szenenbericht bytegleich.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+- 2026-12-16 [Unity-CI · #312] PlayMode-Validator und Szenenbericht erkennen widersprüchliche NUnit-Skip-Labels und Ausführungszustände auch mit umgebenden Leerzeichen. 57 Gegenproben rot → grün; 168 Preflights bestanden, ein bestehender Skip; lizenzierter Referenzbericht aus Lauf 49714635859 bytegleich.

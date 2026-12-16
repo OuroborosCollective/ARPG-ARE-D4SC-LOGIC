@@ -210,7 +210,7 @@ class SceneReadbackTests(unittest.TestCase):
             f'<test-case methodname="{name}" classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" result="Passed"/>'
             for name in CASES
         )
-        for runstate in ("Ignored", "NotRunnable", "Skipped"):
+        for runstate in ("Ignored", "NotRunnable", "Skipped", " Ignored ", " NotRunnable ", " Skipped "):
             with self.subTest(runstate=runstate):
                 xml = f'<test-run runstate="{runstate}">{cases}</test-run>'.encode()
                 completed, report = self.run_readback({}, source_xml=xml)
@@ -224,7 +224,7 @@ class SceneReadbackTests(unittest.TestCase):
             f'<test-case methodname="{name}" classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" result="Passed"/>'
             for name in CASES
         )
-        for runstate in ("Ignored", "NotRunnable", "Skipped"):
+        for runstate in ("Ignored", "NotRunnable", "Skipped", " Ignored ", " NotRunnable ", " Skipped "):
             with self.subTest(runstate=runstate):
                 xml = (f'<test-run><test-suite name="Outer" runstate="{runstate}">'
                        f'<test-suite name="Inner">{cases}</test-suite></test-suite></test-run>').encode()
@@ -297,6 +297,8 @@ class SceneReadbackTests(unittest.TestCase):
         for attribute, value in (
             ("runstate", "Ignored"), ("runstate", "NotRunnable"), ("runstate", "Skipped"),
             ("label", "Ignored"), ("label", "Explicit"),
+            ("runstate", " Ignored "), ("runstate", " NotRunnable "), ("runstate", " Skipped "),
+            ("label", " Ignored "), ("label", " Explicit "),
         ):
             for verdict in ("Passed", "Skipped"):
                 with self.subTest(attribute=attribute, value=value, verdict=verdict):
@@ -328,6 +330,9 @@ class SceneReadbackTests(unittest.TestCase):
                 (f'passed="{len(CASES) - 1}"', "passed"),
                 ('skipped="0"', "skipped"),
                 ('passed="invalid"', "passed"),
+                ('skipped="0_1"', "skipped"),
+                ('skipped="١"', "skipped"),
+                ('failed="0_0"', "failed"),
             ):
                 with self.subTest(tag=tag, attributes=attributes):
                     aggregate = f'<{tag} {attributes}><test-suite>{cases}</test-suite></{tag}>'
@@ -349,7 +354,7 @@ class SceneReadbackTests(unittest.TestCase):
             for name in CASES
         )
         for tag in ("test-run", "test-suite"):
-            for label in ("Ignored", "Explicit"):
+            for label in ("Ignored", "Explicit", " Ignored ", " Explicit "):
                 for attrs in (f'result="Passed:{label}"', f'result="Passed" label="{label}"'):
                     with self.subTest(tag=tag, attrs=attrs):
                         xml = (f'<{tag} {attrs}>{cases}</{tag}>' if tag == "test-run" else
