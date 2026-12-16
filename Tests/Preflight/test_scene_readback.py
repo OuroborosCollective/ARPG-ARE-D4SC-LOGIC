@@ -620,6 +620,29 @@ class SceneReadbackTests(unittest.TestCase):
         self.assertNotEqual(0, result.returncode)
         self.assertNotIn(CASES[-1], {case["test"] for case in report["cases"]})
 
+    def test_enclosing_scene_fixture_exposes_a_conflicting_case_identity(self):
+        fixture = "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests"
+        method = ROAD_BEAR_TEST
+        for fixture_name, case_identity, conflict in (
+            (fixture, f'methodname="{method}"', True),
+            (fixture, f'classname="Other.Fixture" name="{method}"', True),
+            ("Other.Fixture", f'classname="Other.Fixture" name="{method}"', False),
+        ):
+            with self.subTest(fixture_name=fixture_name, case_identity=case_identity):
+                result, report = self.run_readback(
+                    dict.fromkeys(CASES, "Passed"),
+                    additional_xml=f'<test-suite type="TestFixture" fullname="{fixture_name}">'
+                                   f'<test-case id="extra" {case_identity} result="Skipped"/>'
+                                   '</test-suite>',
+                )
+                if conflict:
+                    self.assertEqual(1, result.returncode)
+                    self.assertEqual("failed", report["status"])
+                    self.assertIn(f"conflicting identity: {method}", report["problems"])
+                else:
+                    self.assertEqual(0, result.returncode, result.stderr)
+                    self.assertEqual("verified", report["status"])
+
     def test_scene_case_must_agree_with_its_enclosing_fixture(self):
         fixture = "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests"
         method = CASES[-1]

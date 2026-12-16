@@ -160,16 +160,15 @@ for aggregate in aggregates:
                 reject([f"NUnit {aggregate.tag} {name!r} reported {result!r} but contains no skipped tests or suites"])
 
 
-def enclosing_fixture_conflicts(test):
-    # Legacy reports may omit fixture metadata. Where present, the closest
-    # NUnit TestFixture must agree with the case's class.
+def enclosing_fixture_identities(test):
+    # Only the closest NUnit TestFixture describes the case's class.
     parent = result_parents.get(test)
     while parent is not None and parent.tag == "test-suite":
         if parent.get("type") == "TestFixture":
-            declared = (parent.get("classname", "").strip(), parent.get("fullname", "").strip())
-            return any(identity and identity != fixture for identity in declared)
+            return {identity for attr in ("classname", "fullname")
+                    if (identity := parent.get(attr, "").strip())}
         parent = result_parents.get(parent)
-    return False
+    return set()
 
 
 conflicting = set()
@@ -179,6 +178,7 @@ for test in root.iter("test-case"):
     fullname = test.get("fullname")
     name = test.get("name")
     classname = test.get("classname", "")
+    fixture_identities = enclosing_fixture_identities(test)
     # Match the fallback identity comparison below when looking for conflicts.
     fullname_method = methods_by_fullname.get((fullname or "").strip())
     if method not in areas or classname != fixture:
@@ -186,7 +186,7 @@ for test in root.iter("test-case"):
             conflicting.add(fullname_method)
         # Normalize only to detect conflicts. Only exact class and method names
         # can supply a scene verdict.
-        if classname.strip() == fixture:
+        if classname.strip() == fixture or fixture in fixture_identities:
             for candidate in ((method or "").strip(), (name or "").strip()):
                 if candidate in areas:
                     conflicting.add(candidate)
@@ -196,7 +196,7 @@ for test in root.iter("test-case"):
     # Legacy XML may omit either name, but supplied names must agree.
     if ((fullname is not None and fullname != f"{fixture}.{method}")
             or (name is not None and name != method)
-            or enclosing_fixture_conflicts(test)):
+            or fixture_identities - {fixture}):
         conflicting.add(method)
         if fullname_method is not None:
             conflicting.add(fullname_method)
