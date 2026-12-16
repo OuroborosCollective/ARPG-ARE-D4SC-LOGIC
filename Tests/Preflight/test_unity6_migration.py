@@ -35,7 +35,8 @@ class Unity6MigrationContract(unittest.TestCase):
         data = json.loads((ROOT / 'Packages/manifest.json').read_text())
         version = data['dependencies'].get('com.unity.pipeline')
         self.assertIsNotNone(version, 'Unity CLI Pipeline package required for MCP')
-        self.assertEqual('1.0.0', version, 'Unity Pipeline must be pinned to the stable release')
+        # Owner 2026-12-16: update every package that can be updated; 1.1.0 is the current stable release.
+        self.assertEqual('1.1.0', version, 'Unity Pipeline must be pinned to the stable release')
 
 
 if __name__ == '__main__':
