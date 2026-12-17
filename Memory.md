@@ -1406,3 +1406,7 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 ### 2026-12-17 – Fehlende und ungültige NUnit-Assertion-Urteile (#312)
 
 PlayMode-Validator und Szenennachweis akzeptieren bei expliziten Assertions nur `Passed` und `Warning`. Zwölf Gegenproben zeigten auf der Basis fälschlich grüne Ergebnisse. Der lizenzierte Referenzlauf 50030630328 bleibt im Replay unverändert (302 bestanden, 129 übersprungen); kein lokaler Unity- oder Gerätelauf.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+- 2026-12-17 [Unity-CI · #312] Der PlayMode-Klassifizierer erkennt jetzt Änderungen an Submodul-Revisionen unter `Assets/` auch bei Git-Einstellung `ignore=all`. Der Regressionstest war auf der Basis rot; alle 15 Klassifizierertests und der statische Unity-/Android-Vertrag bestanden.

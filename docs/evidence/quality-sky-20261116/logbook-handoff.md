@@ -2675,3 +2675,11 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 - Basis `f5df263356b4920c80b365769915c181466f74fc`. Zwölf Gegenproben waren auf der Basis fälschlich grün. Beide Auswertungen lehnen fehlende, leere oder unbekannte Assertion-Urteile ab. `Passed` und `Warning` bleiben gültig.
 - Der lizenzierte [Referenzlauf 50030630328](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/50030630328) von `a5ae27823a4ed5fb045cb5d9b89172700924c881` liefert in beiden GameCI-Pfaden unverändert 302 bestandene und 129 übersprungene Tests. Der Szenenbericht blieb bytegleich. XML-SHA256 `9c0f6ea0b590df916703e0d7c6e3fc755b27b5447f07c551a8775c06a619ea23`. Das Replay ist kein neuer Unity- oder Gerätelauf.
 - Das lokale Director-Routing empfahl TDD und eine unabhängige Nachweisprüfung; externe Beratung blieb unverifiziert. GitHub verweigerte der Integration das private Logbuch (HTTP 403). Bei autorisiertem Zugriff diesen Nachtrag samt PR- und CI-Nachweis übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-17 – Ausgeblendete Submodul-Änderung im PlayMode-Klassifizierer (#312)
+
+- Basis `a3f1d17372d05efa8812970dfe5e3d9c54aaddc5`: Ein Git-Testrepository änderte den Submodul-Zeiger unter `Assets/Shared` und eine README. Bei `ignore=all` meldete der Klassifizierer davor nur die README und `unity=false`. Mit `--ignore-submodules=none` meldet er beide Pfade und `unity=true`. Alle 15 Klassifizierertests und der statische Unity-/Android-Vertrag sind grün. Auf der Basis existieren keine eingecheckten Submodule.
+- Der lokale Neuro Director ordnete den Fix den Bereichen Tools & MCP sowie Tests & Debugging zu und empfahl Fehlerdiagnose und TDD; externe Beratung wurde nicht ausgeführt.
+- Kein lokaler Unity- oder Gerätelauf. Das private Evidenz-Logbuch war für diese Integration nicht zugänglich (HTTP 403). Bei autorisiertem Zugriff diesen Nachtrag samt PR-, CI- und Merge-Nachweis übernehmen.
