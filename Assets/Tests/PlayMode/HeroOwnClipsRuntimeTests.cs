@@ -17,6 +17,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest, Timeout(600000)]
         public IEnumerator StrikeGuardAndDodgeShowTheHerosOwnClipsWithoutForeignCaptures()
         {
+            RequirePrivateArt("EntryHero", "Hero"); // GitHub's Unity run has no private hero and no EntryMelee clips
             foreach (var m in Game.Monsters) { m.Xmm = 25000; m.Zmm = 25000; m.AttackCooldownTicks = 99999; }
             var rig = Find("Wanderer").GetComponentInChildren<Animator>();
             Assert.NotNull(rig, "The hero has his humanoid animator");
