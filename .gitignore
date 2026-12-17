@@ -127,3 +127,5 @@ Tools/Director/KnowledgeGraph/obj/
 # Immergrün: private baked walk map (cut from the purchased city scene)
 /Assets/Resources/ARE/JourneyMaps/Immergruen.bytes
 /Assets/Resources/ARE/JourneyMaps/Immergruen.bytes.meta
+/Assets/Resources/ARE/JourneyMaps/ImmergruenBurg.bytes
+/Assets/Resources/ARE/JourneyMaps/ImmergruenBurg.bytes.meta

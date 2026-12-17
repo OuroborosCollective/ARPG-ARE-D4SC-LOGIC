@@ -4,6 +4,7 @@ using System.Linq;
 using System.Reflection;
 using AreArpg.Core;
 using AreArpg.UnityClient;
+using AshenCrypt.WorldForge.Core;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -40,6 +41,8 @@ namespace AreArpg.PlayMode.Tests
             TickOnce();
             Assert.AreEqual(RenderSettings.fogColor, Camera.main.backgroundColor, "Beyond the shown tiles lies the haze, not a black sky");
             Assert.AreEqual("Immergrün", ArenaRuntime.DisplayChapterName(Game));
+            // The only daylight in the world (owner 2026-12-10): at noon the sun is up, warm and bright, the sky is day blue.
+            AssertImmergruenDaylight(1f);
 
             var city = GameObject.Find("Immergruen_City");
             Assert.IsNotNull(city, "The city's art root");
@@ -49,7 +52,8 @@ namespace AreArpg.PlayMode.Tests
             Assert.IsTrue(tiles.All(t => t.GetComponentsInChildren<MeshRenderer>().Length > 0), "Every shown tile carries its baked art");
             Assert.IsTrue(city.GetComponentsInChildren<Collider>().Length == 0, "The Core owns collision");
             var king = GameObject.Find("Immergruen_KingOnThrone");
-            Assert.IsNotNull(king); Assert.Greater(king.GetComponentsInChildren<Renderer>().Length, 0, "The king sits on his throne");
+            if (NativeJourneyMaps.Castle == null) { Assert.IsNotNull(king); Assert.Greater(king.GetComponentsInChildren<Renderer>().Length, 0, "The king sits on his throne"); }
+            else Assert.IsNull(king, "With the castle as a scene of its own the king sits in there, not in the streets");
             var occluders = (List<Bounds>)typeof(ArenaRuntime).GetField("_occluderBoxes", Flags).GetValue(_runtime);
             Assert.Greater(occluders.Count, 0, "The camera knows the city's tall walls near the hero");
             var neuro = (NeuroWaechter)typeof(ArenaRuntime).GetProperty("Neuro", Flags).GetValue(_runtime);
@@ -73,6 +77,7 @@ namespace AreArpg.PlayMode.Tests
             // Nightfall: the bells, the watch, the way out.
             SetSkyTicks(VillageEconomyRules.NightStart); TickOnce();
             Assert.IsTrue(Game.ImmergruenCurfew); StringAssert.Contains("Torschluss", Game.JourneyObjective);
+            AssertImmergruenDaylight(0f);
             var offered = (HungerAction[])typeof(ArenaRuntime).GetMethod("HungerActions", Flags).Invoke(_runtime, null);
             CollectionAssert.Contains(offered, HungerAction.LeaveImmergruen); CollectionAssert.Contains(offered, HungerAction.DefyImmergruenCurfew);
             yield return StoryAction(HungerAction.DefyImmergruenCurfew);
@@ -93,9 +98,181 @@ namespace AreArpg.PlayMode.Tests
             Assert.IsFalse(Game.InImmergruen, "He walks out with the poor");
             Assert.AreEqual(keptBackground, Camera.main.backgroundColor, "The road has its own sky again");
             Assert.IsTrue(Game.InJourney);
+            SetSkyTicks(0); TickOnce();
+            Assert.AreEqual(0f, RenderSettings.skybox.GetFloat("_Daylight"), 1e-4f, "Outside Immergrün the Dauernacht holds even at noon");
+            // From the long road (owner 2026-12-10): the sun stands opposite the moon at the moon's height in a tear torn into the
+            // starry sky; its beam falls on Immergrün far ahead where the road leads, beyond the horizon.
+            yield return null;
+            var sky = RenderSettings.skybox;
+            Assert.Greater(sky.GetFloat("_SunTear"), .9f, "The tear around the sun");
+            var moon = ((Vector3)sky.GetVector("_MoonDirection")).normalized;
+            var tear = ((Vector3)sky.GetVector("_SunTearDirection")).normalized;
+            Assert.AreEqual(moon.y, tear.y, 1e-3f, "The sun stands as high as the moon");
+            Assert.Less(Vector2.Dot(new Vector2(moon.x, moon.z).normalized, new Vector2(tear.x, tear.z).normalized), -.999f, "on the opposite side of the sky");
+            // Owner 2026-12-10: the city itself is not seen from afar, it lies behind the mountains; only its light is seen.
+            Assert.IsNull(GameObject.Find("Immergruen_Horizon"), "No city on the horizon: only its light");
+            var ahead = new Vector3(route.ForwardX - route.ReturnX, 0f, route.ForwardZ - route.ReturnZ).normalized;
+            var hero = new Vector3(Game.PlayerXmm / 1000f, 0f, Game.PlayerZmm / 1000f);
+            var shaft = GameObject.Find("Immergruen_SunShaft");
+            Assert.IsNotNull(shaft, "The light that falls on Immergrün beyond the horizon");
+            Assert.IsTrue(shaft.GetComponent<Renderer>().enabled);
+            var toLight = shaft.transform.position - hero; toLight.y = 0f;
+            Assert.Greater(toLight.magnitude, 250f, "Far away");
+            Assert.Less(toLight.magnitude, Camera.main.farClipPlane, "Within the camera's sight");
+            Assert.Greater(Vector3.Dot(toLight.normalized, ahead), .9f, "Ahead, where the road leads");
+            Assert.Greater(Vector3.Dot(shaft.transform.up, tear), .999f, "The light runs towards the sun");
+            // The beam runs through the sky from the tear and comes down ahead at the horizon, behind the mountains.
+            Assert.Greater(sky.GetFloat("_SunBeam"), .9f, "The beam in the sky");
+            var cityDir = ((Vector3)sky.GetVector("_CityDirection")).normalized;
+            Assert.Greater(Vector3.Dot(new Vector3(cityDir.x, 0f, cityDir.z).normalized, ahead), .95f, "It comes down ahead");
+            Assert.Less(Mathf.Abs(Mathf.Asin(cityDir.y) * Mathf.Rad2Deg), 3f, "at the horizon");
+            SetSkyTicks(VillageEconomyRules.NightStart); TickOnce(); yield return null;
+            Assert.AreEqual(0f, RenderSettings.skybox.GetFloat("_SunTear"), 1e-4f, "Immergrün's night has no sun either");
+            Assert.AreEqual(0f, RenderSettings.skybox.GetFloat("_SunBeam"), 1e-4f, "and no beam in the sky");
+            Assert.IsFalse(shaft.GetComponent<Renderer>().enabled, "No light at night");
             yield return null;
             var sign = GameObject.Find("Journey_Onward_Sign");
             Assert.IsNotNull(sign); StringAssert.Contains("geschlossen", sign.GetComponent<TextMesh>().text, "The road's sign says the gate is shut");
+        }
+
+        /// <summary>Immergrün's day (1) or night (0): the sky shader's daylight, the sun's warmth and height, the haze's brightness.</summary>
+/// <summary>A hall of 16 m that stands in for the castle while its bake is not published: arrival south, throne north.</summary>
+        private static ForgedWorldMap FixtureCastleHall()
+        {
+            const int nodes = 33, cells = 32;
+            var heights = new int[nodes * nodes];
+            var walk = new bool[cells * cells];
+            for (int z = 0; z < cells; z++) for (int x = 0; x < cells; x++) walk[z * cells + x] = x >= 1 && z >= 1 && x < cells - 1 && z < cells - 1;
+            return new ForgedWorldMap(-8000, -8000, 500, nodes, nodes, heights, walk, null, new[]
+            {
+                new ForgedPoiRecord("arrival", ForgedPoiKind.Waypoint, 0, -5000, 3000, "exit"),
+                new ForgedPoiRecord("throne", ForgedPoiKind.Landmark, 0, 5000, 2000, "throne")
+            });
+        }
+
+        /// <summary>
+        /// "Burg innen" (owner 2026-12-10): the castle gate in the city leads into a scene of its own. Inside, the city's tiles
+        /// are gone and the castle's own scenery stands; the checkpoint keeps the castle; its arrival leads back to the gate.
+        /// </summary>
+        [UnityTest, Timeout(900000), Category("PrivateArt")]
+        public IEnumerator ImmergruenCastleGateLeadsIntoItsOwnSceneAndBack()
+        {
+            InstallJourneyStationFixture();
+            if (NativeJourneyMaps.City == null) Assert.Ignore("Requires Immergrün's private map and art (Resources/ARE/JourneyMaps/Immergruen, ARE/Visuals/Immergruen)");
+            // The castle joins the catalog only as a published bake whose art manifest names the same map.
+            var fixture = FixtureCastleHall();
+            string named = "map " + fixture.ContentHash.ToString("X16") + "\n";
+            Assert.IsTrue(ArenaRuntime.ImmergruenCastleManifestMatches(named, fixture.ContentHash));
+            Assert.IsFalse(ArenaRuntime.ImmergruenCastleManifestMatches(named, fixture.ContentHash + 1), "Art of another bake does not bind");
+            Assert.IsFalse(ArenaRuntime.ImmergruenCastleManifestMatches(null, fixture.ContentHash));
+            if (NativeJourneyMaps.Castle == null)
+            {
+                // Until the hall's bake is published (step 3) the fixture hall stands in for it.
+                Assert.IsNull(ArenaRuntime.WithImmergruenCastle(NativeJourneyMaps, fixture, named).Castle, "A bake that is not the published one stays out");
+                var withHall = NativeJourneyMaps.WithCastle(fixture);
+                typeof(ArenaRuntime).GetField("_journeyMaps", Flags).SetValue(_runtime, withHall);
+                typeof(ArenaSimulation).GetField("_journeyMaps", Flags).SetValue(Game, withHall);
+            }
+            MoveStory(0, 18000); TravelStory(); yield return null;
+            Assert.IsTrue(Game.InJourney);
+            SetSkyTicks(0);
+            var route = Game.JourneyGeometry;
+            PlaceHero(route.ForwardX, route.ForwardZ);
+            TravelStory(); yield return null;
+            Assert.IsTrue(Game.InImmergruen, "The long road leads into Immergrün");
+            var streets = (ImmergruenLayout)Game.JourneyGeometry;
+            Assert.IsTrue(streets.HasGate, "The city's bake names the castle gate");
+            Assert.IsNotNull(GameObject.Find("Woodland_Passage_Burgtor"), "The castle gate is marked as a way in");
+            // A player walks up to the gate: the nearest spot where he can stand, within the passage's reach.
+            long standX = 0, standZ = 0, best = long.MaxValue;
+            for (long dz = -ArenaSimulation.PassageRadiusMm; dz <= ArenaSimulation.PassageRadiusMm; dz += 250)
+                for (long dx = -ArenaSimulation.PassageRadiusMm; dx <= ArenaSimulation.PassageRadiusMm; dx += 250)
+                    if (dx * dx + dz * dz < best && dx * dx + dz * dz <= ArenaSimulation.PassageRadiusMm * ArenaSimulation.PassageRadiusMm && streets.CanStand(streets.GateX + dx, streets.GateZ + dz))
+                    { best = dx * dx + dz * dz; standX = streets.GateX + dx; standZ = streets.GateZ + dz; }
+            Assert.AreNotEqual(long.MaxValue, best, "The castle gate can be reached on foot");
+            // Stepping to the gate by day takes him in, as every passage of the journey does.
+            PlaceHero(standX, standZ);
+            for (int i = 0; i < 4 && !Game.InImmergruenCastle; i++) { TickOnce(); yield return null; }
+            Assert.IsTrue(Game.InImmergruenCastle, "The gate leads into the castle (hero " + Game.PlayerXmm + "/" + Game.PlayerZmm + ", gate " + streets.GateX + "/" + streets.GateZ +
+                ", stand " + standX + "/" + standZ + ", open " + Game.CityGateOpen + ", watch " + Game.CityGuardsCalled + ")");
+            Assert.AreEqual(15, Game.CurrentAreaId);
+            Assert.AreEqual("Immergrün – Die Burg", ArenaRuntime.DisplayChapterName(Game));
+            TickOnce(); yield return null;
+            Assert.IsNull(GameObject.Find("Immergruen_City"), "Inside the castle the city's tiles are not shown");
+            Assert.IsFalse(Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).Any(t => t.name.StartsWith("Immergruen_Tile_")), "No city tile streams in inside the castle");
+            var burg = GameObject.Find("Immergruen_Burg");
+            Assert.IsNotNull(burg, "The castle's own scene root");
+            Assert.AreEqual(0, burg.GetComponentsInChildren<Collider>().Length, "The Core owns collision");
+            Assert.IsNotNull(GameObject.Find("Woodland_Passage_Zur Stadt"), "The way back to the city is marked");
+            bool publishedHall = ImmergruenCastle.IsPublished(NativeJourneyMaps.Castle);
+            if (publishedHall)
+            {
+                // The throne hall built from the Duskbane kit (step 3): its art stands, with the kit's authored levels of detail.
+                Assert.Greater(burg.GetComponentsInChildren<MeshRenderer>().Length, 50, "The hall's walls, pillars and floor are bound");
+                Assert.Greater(burg.GetComponentsInChildren<LODGroup>().Length, 30, "The kit's authored levels of detail are kept");
+            }
+            var hall = (ImmergruenLayout)Game.JourneyGeometry;
+            var throne = hall.Map.FindPoi("throne");
+            var king = GameObject.Find("Immergruen_KingOnThrone");
+            Assert.IsNotNull(king, "The king's seat stands in the hall");
+            Assert.AreEqual(throne.Xmm / 1000f, king.transform.position.x, .01f); Assert.AreEqual(throne.Zmm / 1000f, king.transform.position.z, .01f);
+            var cityWalls = new List<Bounds>();
+            typeof(ArenaRuntime).GetMethod("AddImmergruenOccluders", Flags).Invoke(_runtime, new object[] { cityWalls });
+            Assert.AreEqual(0, cityWalls.Count, "The camera does not get the city's walls inside the castle");
+            var neuro = (NeuroWaechter)typeof(ArenaRuntime).GetProperty("Neuro", Flags).GetValue(_runtime);
+            StringAssert.Contains("Gebiet 15", neuro.Node(NeuroWaechter.Region).Nachricht);
+            if (publishedHall)
+            {
+                Assert.AreEqual(NeuroZustand.Ok, neuro.Node(NeuroWaechter.Kunst).Zustand, neuro.Snapshot());
+                Assert.Greater(king.GetComponentsInChildren<Renderer>().Length, 0, "The king sits on his throne in the hall");
+                // Internal check pictures from the game camera (only with ASHEN_REVIEW_OUTPUT set).
+                string review = System.Environment.GetEnvironmentVariable("ASHEN_REVIEW_OUTPUT");
+                if (!string.IsNullOrEmpty(review))
+                {
+                    yield return StoreGameView(review, "burg-ankunft");
+                    PlaceHero(throne.Xmm, throne.Zmm - 5000); TickOnce(); yield return null;
+                    yield return StoreGameView(review, "burg-thron");
+                }
+            }
+
+            // The checkpoint keeps the castle.
+            TickOnce();
+            Assert.IsTrue(CharacterProgression.TryLoad(PlayerPrefs.GetString(_keys[0]), NativeJourneyMaps, out var stored), "The castle saves");
+            Assert.IsTrue(stored.Journey.InCity && stored.Journey.InCastle);
+
+            // Its arrival leads back to the gate in the city.
+            PlaceHero(hall.ReturnX, hall.ReturnZ);
+            for (int i = 0; i < 4 && Game.InImmergruenCastle; i++) { TickOnce(); yield return null; }
+            Assert.IsTrue(Game.InImmergruen); Assert.IsFalse(Game.InImmergruenCastle, "Back in the streets");
+            TickOnce(); yield return null;
+            long outX = Game.PlayerXmm - streets.GateX, outZ = Game.PlayerZmm - streets.GateZ;
+            // He comes out a few steps before the gate (outside the passage's reach, so he does not walk straight back in).
+            Assert.IsTrue(outX * outX + outZ * outZ <= 3500L * 3500L && streets.CanStand(Game.PlayerXmm, Game.PlayerZmm) && Game.JourneyPassage == 0,
+                "He stands before the castle gate, also after the next tick (hero " + Game.PlayerXmm + "/" + Game.PlayerZmm + ", stand " + standX + "/" + standZ + ")");
+            Assert.IsNull(GameObject.Find("Immergruen_Burg"), "The castle's scene is gone");
+            var city = GameObject.Find("Immergruen_City");
+            Assert.IsNotNull(city, "The city's art is back");
+            Assert.Greater(city.transform.childCount, 0);
+        }
+
+        private static void AssertImmergruenDaylight(float day)
+        {
+            Assert.IsNotNull(RenderSettings.skybox, "The city has the world sky");
+            Assert.AreEqual(day, RenderSettings.skybox.GetFloat("_Daylight"), 1e-3f, "Sky daylight");
+            var sun = RenderSettings.sun;
+            Assert.IsNotNull(sun);
+            if (day > .5f)
+            {
+                Assert.Greater(-sun.transform.forward.y, Mathf.Sin(50f * Mathf.Deg2Rad), "The noon sun stands high");
+                Assert.Greater(sun.color.r, sun.color.b, "Sunlight is warm, not moon blue");
+                Assert.Greater(sun.intensity, 1.15f);
+                Assert.Greater(RenderSettings.fogColor.grayscale, .55f, "Bright day haze, not grey decay");
+            }
+            else
+            {
+                Assert.Less(sun.color.r, sun.color.b, "At night the city lies in moonlight");
+                Assert.Less(RenderSettings.fogColor.grayscale, .2f);
+            }
         }
 
         private void SetSkyTicks(ulong phase)

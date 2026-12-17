@@ -112,12 +112,13 @@ namespace AreArpg.UnityClient
             foreach (var backdrop in _worldSkyBackdrops)
             {
                 backdrop.SetSkyDomeVisible(false);
-                if (!outside || _game.ActiveResourceLand != null || _game.FjordPlace != FjordPlace.None)
+                if (!outside || _game.ActiveResourceLand != null || _game.FjordPlace != FjordPlace.None || _game.InImmergruen)
                     foreach (var renderer in backdrop.GetComponentsInChildren<Renderer>(true)) HideExteriorRenderer(renderer);
             }
             // An interior owns its frame: no exterior relief behind its walls. The Wildwood brings its own terrain.
             // The Rotwellen fjord has continuous local architecture: the station's remote relief stays hidden there.
-            if (!outside || _game.ActiveResourceLand != null || _game.FjordPlace != FjordPlace.None)
+            // Immergrün brings its whole city: neither the station's relief nor the borderland stand around it.
+            if (!outside || _game.ActiveResourceLand != null || _game.FjordPlace != FjordPlace.None || _game.InImmergruen)
                 foreach (var land in FindObjectsByType<BorderlandLandscape>(FindObjectsSortMode.None))
                     foreach (var renderer in land.GetComponentsInChildren<Renderer>(true)) HideExteriorRenderer(renderer);
             // Under the mansion roof the Wildwood's own trees and terrain stay behind the walls as well.
@@ -229,6 +230,7 @@ namespace AreArpg.UnityClient
             RenderSettings.fogMode = FogMode.Exponential;
             RenderSettings.fogColor = new Color(.10f,.12f,.17f);
             RenderSettings.fogDensity = expedition ? .0045f : .003f;
+            ApplyImmergruenSky(phase, reduced, moon);
         }
 
         /// <summary>Lowest and highest moon elevation over one orbit; the moon never touches the horizon.</summary>

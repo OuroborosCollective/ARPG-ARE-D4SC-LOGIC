@@ -81,6 +81,7 @@ namespace AreArpg.Core
             SyncCourtVisit();
             SyncFjordSection();
             SyncImmergruenSection();
+            SyncImmergruenCastleSection();
             SyncImmergruenGateSection();
             SyncWaysideSection();
         }
