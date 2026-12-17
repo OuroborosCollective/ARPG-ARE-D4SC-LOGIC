@@ -127,7 +127,11 @@ def _validate_suite_counts(suites: list[ET.Element]) -> None:
         # Legacy results may omit suite counters. Verify each counter that exists.
         for counter, expected in (("total", passed + skipped), ("passed", passed), ("skipped", skipped)):
             value = suite.get(counter)
-            if value is not None and _read_count(suite, counter, value) != expected:
+            # The normal NUnit spelling can be checked directly against the observed count.
+            # Keep the parser for legacy spellings and the existing invalid-count diagnostic.
+            if value is None or value == str(expected):
+                continue
+            if _read_count(suite, counter, value) != expected:
                 name = suite.get("fullname") or suite.get("name") or ""
                 raise ValueError(f"NUnit test-suite {name!r} counts do not match its test cases: "
                                  f"{counter}={value}, expected {expected}")

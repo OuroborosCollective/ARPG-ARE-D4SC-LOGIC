@@ -1272,6 +1272,14 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 
 - 2026-12-17 [Unity-CI] Die Laufentscheidung liest Git-Pfade unverändert: drei Fehlentscheidungen rot → grün, fünf Git-Fälle korrekt; 219 Preflight-Tests bestanden, ein bestehender Skip.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ffc00c604240af2d6c372723bcca265db9348d5c9540bf3534ad41ca3b558697 -->
+
 - 2026-12-17 [#312 · Unity-CI] Der PlayMode-Validator überspringt die Zahlenprüfung für fehlende oder exakt als `0` gemeldete Suite-Fehlerzähler. Am lizenzierten Referenzartefakt 49818374474: 205 → 125 Aufrufe, identische Ergebnisse auf beiden GameCI-Pfaden und 22 Gegenproben mit gleichen Entscheidungen.
+
+- 2026-12-17 [#312 · Unity-CI] Der PlayMode-Validator vergleicht übliche NUnit-Suite-Zähler direkt mit den beobachteten Werten. Beim Referenzartefakt 49818374474 sinken die Zahlenprüfungen von 125 auf 5; beide GameCI-Pfade und 36 Gegenproben liefern dieselben Ergebnisse und Diagnosen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
