@@ -198,7 +198,21 @@
 
 <!-- coderabbit-ai-generated-section:v1:0ebbb81169f4d4510e959eb7c71eff335f5d4aeb2d931a9eb7da8a8fa5fe144c -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ac37f836218f7d30edc5c6a646b1971a163271ed8d31fef5f4cfe050d8896157 -->
+
 # ARPG-ARE-D4SC-LOGIC — Memory
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:241389f33fbbe1e74b23f1a09f7d044d23036b5715d423f62b518c1e1e8b1d56 -->
+
+- 2026-12-17 [Unity-CI · #312] Der PlayMode-Validator erkennt unmittelbar an eine bekannte Erfolgsmeldung angehängte Fehlerurteile. 24 zuvor falsch grüne Gegenproben werden abgelehnt; der lizenzierte Referenzlauf 50030630328 bleibt unverändert.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - 2026-12-17 [Unity-CI · #312] Der PlayMode-Validator erkennt nichtnull Exitcodes und explizite Fehlerurteile auch bei horizontalem Unicode-Leerraum. Vier vorher fälschlich grüne Gegenproben werden abgelehnt; der Referenzlauf 50030630328 bleibt auf beiden GameCI-Pfaden unverändert.
 

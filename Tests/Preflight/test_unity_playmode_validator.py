@@ -650,6 +650,38 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
                         with self.assertRaisesRegex(ValueError, "Unity reported a failed test-run verdict"):
                             validate(root, outcome)
 
+    def test_rejects_failure_joined_to_a_successful_unity_verdict(self):
+        for success, separator in (
+            ("Test run completed. Exiting with code 0 (Ok). Run completed.", ""),
+            ("Test run completed. Exiting with code 0 (Passed).", "\t"),
+            ("Test run completed. Exiting with code 0.", ""),
+        ):
+            for failure, diagnostic in (
+                ("Aborting batchmode due to failure", "batchmode failure"),
+                ("Test run completed. Exiting with code 2 (Failed).", "nonzero test-run exit"),
+                ("Test run completed. Exiting with code 0 (Failed).", "failed test-run verdict"),
+            ):
+                folder, root = self._fixture(GREEN_XML, GREEN_LOG + success + separator + failure + "\n")
+                with folder:
+                    for outcome in ("success", "failure"):
+                        with self.subTest(success=success, failure=failure, outcome=outcome):
+                            with self.assertRaisesRegex(ValueError, diagnostic):
+                                validate(root, outcome)
+
+    def test_rejects_failure_in_a_joined_bom_prefixed_log_segment(self):
+        success = "Test run completed. Exiting with code 0 (Passed)."
+        for failure, diagnostic in (
+            ("Aborting batchmode due to failure", "batchmode failure"),
+            ("Test run completed. Exiting with code 2 (Failed).", "nonzero test-run exit"),
+            ("Test run completed. Exiting with code 0 (Failed).", "failed test-run verdict"),
+        ):
+            folder, root = self._fixture(GREEN_XML, GREEN_LOG + f"{success}\ufeff\t{failure}\n")
+            with folder:
+                for outcome in ("success", "failure"):
+                    with self.subTest(failure=failure, outcome=outcome):
+                        with self.assertRaisesRegex(ValueError, diagnostic):
+                            validate(root, outcome)
+
     def test_rejects_nonzero_unity_exit_even_with_green_results(self):
         failed_exit = "Test run completed. Exiting with code 2 (Failed). Run completed.\n"
         for log in (GREEN_LOG + failed_exit, failed_exit + GREEN_LOG):
@@ -808,10 +840,12 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
             self.assertEqual(1, validate(root, "failure")["passed"])
 
     def test_accepts_log_containing_an_incidental_mention_of_the_abort_marker(self):
-        log = GREEN_LOG + "Expected diagnostic: Aborting batchmode due to failure : Example\n"
-        folder, root = self._fixture(GREEN_XML, log)
-        with folder:
-            self.assertEqual(1, validate(root, "failure")["passed"])
+        for prefix in ("", "Test run completed. Exiting with code 0 (Passed)."):
+            with self.subTest(prefix=prefix):
+                log = GREEN_LOG + prefix + "Expected diagnostic: Aborting batchmode due to failure : Example\n"
+                folder, root = self._fixture(GREEN_XML, log)
+                with folder:
+                    self.assertEqual(1, validate(root, "failure")["passed"])
 
     def test_rejects_failed_test_even_when_action_succeeded(self):
         folder, root = self._fixture(RED_XML)

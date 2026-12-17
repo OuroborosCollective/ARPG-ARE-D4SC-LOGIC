@@ -33,6 +33,8 @@ SUCCESS_LOG_LINES = {
     "Test run completed. Exiting with code 0 (Passed).",
     "Test run completed. Exiting with code 0 (Ok). Run completed.",
 }
+# Several markers are prefixes of longer spellings. Consume the longest first.
+SUCCESS_LOG_PREFIXES = tuple(sorted(SUCCESS_LOG_LINES, key=len, reverse=True))
 NON_EXECUTABLE_RUNSTATES = {"Ignored", "NotRunnable", "Skipped"}
 NUNIT_SKIP_LABELS = {"Ignored", "Explicit"}
 NUNIT_ACCEPTABLE_ASSERTION_RESULTS = {"Passed", "Warning"}
@@ -323,22 +325,31 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
                 # Unicode line separators in text forwarded to the editor log.
                 for part in line.splitlines():
                     part = part.lstrip()
-                    # A concatenated UTF-8 log segment can start with its own BOM.
-                    if part.startswith("\ufeff"):
-                        part = part[1:].lstrip()
-                    if not part.startswith(UNITY_VERDICT_PREFIXES):
-                        continue
-                    # A failure marker can be followed immediately by more log output.
-                    if part.startswith(UNITY_BATCHMODE_ABORT):
-                        raise ValueError("Unity reported a batchmode failure")
-                    exit_marker = UNITY_EXIT_LINE.match(part)
-                    # The regex captures only an optional sign and ASCII digits.
-                    if exit_marker:
+                    while True:
+                        # A concatenated UTF-8 log segment can start with its own BOM.
+                        if part.startswith("\ufeff"):
+                            part = part[1:].lstrip()
+                        if not part.startswith(UNITY_VERDICT_PREFIXES):
+                            break
+                        # A failure marker can be followed immediately by more log output.
+                        if part.startswith(UNITY_BATCHMODE_ABORT):
+                            raise ValueError("Unity reported a batchmode failure")
+                        exit_marker = UNITY_EXIT_LINE.match(part)
+                        if not exit_marker:
+                            break
+                        # The regex captures only an optional sign and ASCII digits.
                         if exit_marker[1].strip("+-0"):
                             raise ValueError(f"Unity reported a nonzero test-run exit: {exit_marker[1]}")
                         # A zero code does not override an explicit failure verdict.
                         if part[exit_marker.end():].lstrip().startswith("(Failed)"):
                             raise ValueError("Unity reported a failed test-run verdict")
+                        # A complete success message may be immediately followed by
+                        # another verdict. Stop at ordinary text to avoid matching
+                        # incidental mentions, and keep the physical success rule above.
+                        success = next((prefix for prefix in SUCCESS_LOG_PREFIXES if part.startswith(prefix)), None)
+                        if success is None:
+                            break
+                        part = part[len(success):].lstrip()
     except UnicodeDecodeError as error:
         raise ValueError("PlayMode log contains invalid UTF-8") from error
     if not has_log_content:
