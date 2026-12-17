@@ -2645,3 +2645,15 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 - GitHub verweigerte dieser Integration den Zugriff auf das private Logbuch. Diesen Eintrag bei autorisiertem Zugang mit PR-, CI- und Merge-Nachweis übernehmen.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9b1887009e22816132e4b8dfdabf70e091781dcdf27766057b684fbaa525fd2a -->
+
+### 2026-12-17 – Widersprüchliche NUnit-Assertions (#312)
+
+- Basis `a0f64d6e6c595893e316d01b3461f0a4a84f52fd`. Neun Gegenproben wechselten von rot zu grün. Beide unabhängigen XML-Auswertungen lehnen Failed, Error und Inconclusive in NUnit-Assertions ab; Warning bleibt zulässig.
+- Der lizenzierte [Referenzlauf 50030630328](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/50030630328) von `a5ae27823a4ed5fb045cb5d9b89172700924c881` liefert beim Replay auf beiden GameCI-Pfaden unverändert 302 bestandene und 129 übersprungene Tests; der Szenenbericht blieb bytegleich. Log-SHA256 `b82bcdc59fdc87b03a63012e8acf9fff0e4cf76f9e6f487cf69d8fabf789ab49`, XML-SHA256 `9c0f6ea0b590df916703e0d7c6e3fc755b27b5447f07c551a8775c06a619ea23`. Das Replay ist kein neuer Editor- oder Gerätelauf.
+- Der lokale Director verwies auf Fehlerdiagnose, TDD und unabhängige Nachweisprüfung; externe Beratung blieb unverifiziert. Das private Evidenz-Logbuch meldete HTTP 403. Bei autorisiertem Zugriff den Nachtrag mit dem PR, der CI und dem tatsächlichen Merge-Stand übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->

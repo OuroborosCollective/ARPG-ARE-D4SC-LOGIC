@@ -500,6 +500,19 @@ runpy.run_path(sys.argv[0], run_name="__main__")
                 self.assertIn("explicit failure record", report["problems"][0])
                 self.assertEqual(hashlib.sha256(xml).hexdigest(), report["sha256"])
 
+    def test_rejects_failed_assertions_outside_the_reviewed_scene_cases(self):
+        for result in ("Failed", "Error", "Inconclusive", "Warning"):
+            with self.subTest(result=result):
+                extra = ('<test-suite result="Passed"><test-case fullname="Other.Test" result="Passed">'
+                         f'<assertions><assertion result="{result}"/></assertions></test-case></test-suite>')
+                completed, report = self.run_readback(dict.fromkeys(CASES, "Passed"), additional_xml=extra)
+                if result == "Warning":
+                    self.assertEqual(0, completed.returncode, completed.stderr)
+                else:
+                    self.assertEqual(1, completed.returncode)
+                    self.assertEqual("failed", report["status"])
+                    self.assertIn(f"assertion reported {result}", report["problems"][0])
+
     def test_rejects_namespaced_nunit_result_elements_in_green_artifact(self):
         results = dict.fromkeys(CASES, "Passed")
         for node in (

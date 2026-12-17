@@ -21,6 +21,7 @@ areas = {"CryptLeadsToVillageAndResumesItsCheckpoint": "Entry journey checkpoint
          "TheBrennerhofShowsGroundUnderEveryPlaceTheHeroCanReach": "Brennerhof"}
 NON_EXECUTABLE_RUNSTATES = {"Ignored", "NotRunnable", "Skipped"}
 NUNIT_SKIP_LABELS = {"Ignored", "Explicit"}
+NUNIT_BAD_ASSERTION_RESULTS = {"Failed", "Error", "Inconclusive"}
 NUNIT_FAILURE_LABELS = {"Error", "Cancelled", "Invalid"}
 NUNIT_EVIDENCE_ATTRIBUTES = {
     "result", "runstate", "label", "total", "passed", "failed", "inconclusive", "skipped",
@@ -179,6 +180,11 @@ for parent in root.iter():
     else:
         identities = no_fixture
     for child in parent:
+        if child.tag == "assertions" and parent.tag in result_tags:
+            for assertion in child.findall("assertion"):
+                verdict = assertion.get("result", "").strip()
+                if verdict in NUNIT_BAD_ASSERTION_RESULTS:
+                    reject([f"NUnit assertion reported {verdict}"])
         if identities and child.tag in {"test-suite", "test-case"}:
             enclosing_fixtures[child] = identities
         if child.tag == "test-run" or (

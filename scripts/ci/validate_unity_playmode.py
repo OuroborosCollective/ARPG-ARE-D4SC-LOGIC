@@ -35,6 +35,7 @@ SUCCESS_LOG_LINES = {
 }
 NON_EXECUTABLE_RUNSTATES = {"Ignored", "NotRunnable", "Skipped"}
 NUNIT_SKIP_LABELS = {"Ignored", "Explicit"}
+NUNIT_BAD_ASSERTION_RESULTS = {"Failed", "Error", "Inconclusive"}
 NUNIT_FAILURE_LABELS = {"Error", "Cancelled", "Invalid"}
 NUNIT_EVIDENCE_ATTRIBUTES = {
     "result", "runstate", "label", "total", "passed", "failed", "inconclusive", "skipped",
@@ -185,6 +186,11 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
                     raise ValueError(f"duplicate NUnit {result_kind} ID {result_id!r}")
                 result_ids[result_id] = parent.tag
         for child in parent:
+            if child.tag == "assertions" and parent.tag in result_tags:
+                for assertion in child.findall("assertion"):
+                    verdict = assertion.get("result", "").strip()
+                    if verdict in NUNIT_BAD_ASSERTION_RESULTS:
+                        raise ValueError(f"NUnit assertion reported {verdict}")
             if child.tag == "test-run" or (
                 child.tag in {"test-suite", "test-case"}
                 and parent.tag not in {"test-run", "test-suite"}
