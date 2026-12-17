@@ -32,7 +32,7 @@ CASES = (
 
 
 class SceneReadbackTests(unittest.TestCase):
-    def run_readback(self, results, extra_results=None, additional_xml="", *, source_xml=None, source_state=None):
+    def run_readback(self, results, extra_results=None, additional_xml="", *, source_xml=None, source_state=None, scan_error=False):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         root = Path(temporary.name)
@@ -63,10 +63,33 @@ class SceneReadbackTests(unittest.TestCase):
         elif source_state == "directory":
             candidate.unlink()
             candidate.mkdir()
+        command = [sys.executable, str(SCRIPT), str(artifact)]
+        if scan_error:
+            blocked = artifact / "unreadable"
+            (blocked / "nested").mkdir(parents=True)
+            (blocked / "nested" / candidate.name).write_bytes(candidate.read_bytes())
+            command = [sys.executable, "-c", """
+import os
+from pathlib import Path
+import runpy
+import sys
+
+scan_directory = os.scandir
+blocked = Path(sys.argv.pop())
+
+def scan(path):
+    if Path(path) == blocked:
+        raise PermissionError(13, "Permission denied", str(blocked))
+    return scan_directory(path)
+
+os.scandir = scan
+sys.argv.pop(0)
+runpy.run_path(sys.argv[0], run_name="__main__")
+""", str(SCRIPT), str(artifact), str(blocked)]
         env = os.environ.copy()
         env.update(SOURCE_SHA="a" * 40, GITHUB_RUN_ID="123", GITHUB_RUN_ATTEMPT="1")
         completed = subprocess.run(
-            [sys.executable, str(SCRIPT), str(artifact)],
+            command,
             cwd=root,
             env=env,
             capture_output=True,
@@ -93,6 +116,12 @@ class SceneReadbackTests(unittest.TestCase):
                                  (report["sourceSha"], report["run"], report["attempt"]))
                 self.assertEqual([], report["cases"])
                 self.assertNotIn("sha256", report)
+
+    def test_rejects_incomplete_nunit_source_search(self):
+        completed, report = self.run_readback(dict.fromkeys(CASES, "Passed"), scan_error=True)
+        self.assertEqual(1, completed.returncode)
+        self.assertEqual("failed", report["status"])
+        self.assertRegex(report["problems"][0], "Cannot scan.*unreadable")
 
     def test_rejects_nunit_result_nodes_outside_the_result_tree(self):
         cases = "".join(
@@ -256,6 +285,20 @@ class SceneReadbackTests(unittest.TestCase):
         self.assertEqual("failed", report["status"])
         self.assertRegex(report["problems"][0], "InvalidFixture.*runstate.*NotRunnable")
 
+    def test_rejects_not_runnable_case_even_when_reported_as_skipped(self):
+        for selected in (True, False):
+            with self.subTest(selected=selected):
+                cases = {name: "Passed" for name in CASES if not selected or name != ROAD_BEAR_TEST}
+                case = (f'methodname="{ROAD_BEAR_TEST}" '
+                        'classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests"'
+                        if selected else 'fullname="Other.BrokenCase"')
+                completed, report = self.run_readback(
+                    cases, additional_xml=f'<test-case {case} result="Skipped" runstate=" NotRunnable "/>')
+                self.assertEqual(1, completed.returncode)
+                self.assertEqual("failed", report["status"])
+                name = ROAD_BEAR_TEST if selected else "BrokenCase"
+                self.assertRegex(report["problems"][0], f"test-case.*{name}.*runstate.*NotRunnable")
+
     def test_rejects_failed_aggregate_even_when_scene_cases_pass(self):
         cases = "".join(
             f'<test-case methodname="{name}" classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" result="Passed"/>'
@@ -322,6 +365,10 @@ class SceneReadbackTests(unittest.TestCase):
                         self.assertEqual("failed", report["status"])
                         self.assertIn("'Unrelated' reported Passed", report["problems"][0])
                         self.assertIn(repr(value), report["problems"][0])
+                    elif attribute == "runstate" and value.strip() == "NotRunnable":
+                        self.assertEqual(1, completed.returncode)
+                        self.assertEqual("failed", report["status"])
+                        self.assertIn(f"'Unrelated' reported invalid runstate {value!r}", report["problems"][0])
                     else:
                         self.assertEqual(0, completed.returncode)
                         self.assertEqual("verified", report["status"])

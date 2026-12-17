@@ -81,8 +81,19 @@ def fixture_identities(suite):
     return frozenset({name}) if name else frozenset()
 
 
-# Match the result file selected by the PlayMode validator for this attempt.
-paths = sorted(args.artifact_dir.rglob("playmode-results.xml"))
+def scan_error(error):
+    if isinstance(error, FileNotFoundError) and error.filename == os.fspath(args.artifact_dir):
+        return
+    report["artifactDir"] = str(args.artifact_dir)
+    reject([f"Cannot scan NUnit PlayMode artifact directory: {error}"])
+
+
+# Match the validator: an incomplete scan cannot establish that the result is unique.
+paths = []
+result_name = "playmode-results.xml"
+for directory, subdirectories, files in os.walk(args.artifact_dir, onerror=scan_error):
+    for entries in (subdirectories, files):
+        paths.extend(Path(directory) / name for name in entries if os.path.normcase(name) == result_name)
 if len(paths) != 1:
     report["artifactDir"] = str(args.artifact_dir)
     reject([f"Expected exactly one playmode-results.xml, found {len(paths)}."])
@@ -108,15 +119,28 @@ result_ids = {}
 enclosing_fixtures = {}
 no_fixture = frozenset()
 result_tags = {"test-run", "test-suite", "test-case"}
+namespaced_result_tags = result_tags | {"failure"}
+evidence_by_tag = {tag: NUNIT_EVIDENCE_ATTRIBUTES | SCENE_IDENTITY_ATTRIBUTES.get(tag, set())
+                   for tag in result_tags}
+result_nodes = []
+aggregates = []
+test_cases = []
+has_failure_record = False
 for parent in root.iter():
     # ElementTree would otherwise leave these nodes out of NUnit validation.
-    if parent.tag.startswith("{") and parent.tag.rsplit("}", 1)[1] in result_tags | {"failure"}:
+    if parent.tag.startswith("{") and parent.tag.rsplit("}", 1)[1] in namespaced_result_tags:
         reject([f"unexpected namespaced NUnit element {parent.tag!r}"])
     if parent.tag in result_tags:
-        evidence_attributes = NUNIT_EVIDENCE_ATTRIBUTES | SCENE_IDENTITY_ATTRIBUTES.get(parent.tag, set())
+        result_nodes.append(parent)
+        if parent.tag == "test-case":
+            test_cases.append(parent)
+        else:
+            aggregates.append(parent)
         for attribute in parent.attrib:
-            if attribute.startswith("{") and attribute.rsplit("}", 1)[1] in evidence_attributes:
+            if attribute.startswith("{") and attribute.rsplit("}", 1)[1] in evidence_by_tag[parent.tag]:
                 reject([f"unexpected namespaced NUnit attribute {attribute!r} on {parent.tag}"])
+    elif parent.tag == "failure":
+        has_failure_record = True
     if parent.tag in {"test-suite", "test-case"}:
         result_id = parent.get("id", "").strip()
         if result_id:
@@ -139,26 +163,28 @@ for parent in root.iter():
         ):
             reject([f"unexpected NUnit result node {child.tag!r} under {parent.tag!r}"])
 
-aggregates = (root, *root.iter("test-suite"))
 # Count the complete NUnit tree once, including cases outside the scene selection.
 case_counts = {}
 for aggregate in reversed(aggregates):
-    counts = Counter()
+    total = passed = skipped = 0
     for child in aggregate:
         if child.tag == "test-case":
-            counts["total"] += 1
+            total += 1
             result = child.get("result")
-            if result in {"Passed", "Skipped"}:
-                counts[result] += 1
+            passed += result == "Passed"
+            skipped += result == "Skipped"
         elif child.tag == "test-suite":
-            counts.update(case_counts[child])
-    case_counts[aggregate] = counts
+            child_total, child_passed, child_skipped = case_counts[child]
+            total += child_total
+            passed += child_passed
+            skipped += child_skipped
+    case_counts[aggregate] = total, passed, skipped
 
 for aggregate in aggregates:
     name = aggregate.get("fullname") or aggregate.get("name") or ""
     runstate = aggregate.get("runstate", "")
-    counts = case_counts[aggregate]
-    if runstate.strip() in NON_EXECUTABLE_RUNSTATES and counts["Passed"]:
+    total, passed, skipped = case_counts[aggregate]
+    if runstate.strip() in NON_EXECUTABLE_RUNSTATES and passed:
         reject([f"NUnit {aggregate.tag} {name!r} has passed tests with runstate {runstate!r}"])
 
     # An aggregate can record a failure independently of its scene cases.
@@ -169,8 +195,7 @@ for aggregate in aggregates:
             reject([f"NUnit {aggregate.tag} {name!r} reported {counter}={count}"])
 
     # Some NUnit results omit summary counters; verify each one that is present.
-    for counter, expected in (("total", counts["total"]),
-                              ("passed", counts["Passed"]), ("skipped", counts["Skipped"])):
+    for counter, expected in (("total", total), ("passed", passed), ("skipped", skipped)):
         count = aggregate.get(counter)
         if count is None:
             continue
@@ -189,7 +214,7 @@ for aggregate in aggregates:
             for label in (result_label, aggregate.get("label", "")):
                 if label.strip() in NUNIT_SKIP_LABELS:
                     reject([f"NUnit {aggregate.tag} {name!r} reported Passed with skip label {label!r}"])
-        elif counts["Passed"] and not counts["Skipped"]:
+        elif passed and not skipped:
             # An empty skipped child suite can propagate its status without adding a test case.
             if not any(child.tag == "test-suite" and child.get("result", "").partition(":")[0] == "Skipped"
                        for child in aggregate):
@@ -198,7 +223,7 @@ for aggregate in aggregates:
 
 conflicting = set()
 unselected = []
-for test in root.iter("test-case"):
+for test in test_cases:
     method = test.get("methodname")
     fullname = test.get("fullname")
     name = test.get("name")
@@ -242,11 +267,11 @@ skipped = [c["test"] for c in cases if c["result"] == "Skipped"]
 if problems:
     reject(problems)
 # Preserve case diagnostics above, but never verify an artifact with an explicit failure.
-if next(root.iter("failure"), None) is not None:
+if has_failure_record:
     reject(["NUnit result contains an explicit failure record"])
 # Match the PlayMode validator's fallback identity across the entire artifact.
 fullnames_without_ids = set()
-for test in root.iter("test-case"):
+for test in test_cases:
     fullname = test.get("fullname", "").strip()
     if not test.get("id", "").strip() and fullname:
         if fullname in fullnames_without_ids:
@@ -262,13 +287,12 @@ for test in unselected:
         reject([f"NUnit test-case {name!r} reported invalid result {result!r}"])
     check_passing_case(test, name)
 # Keep scene diagnostics, but never verify a known failure label on a result node.
-for element in root.iter():
-    if element.tag not in {"test-run", "test-suite", "test-case"}:
-        continue
+for element in result_nodes:
     # NUnit treats NotRunnable as Invalid even if a report lists the node as skipped.
     runstate = element.get("runstate", "")
-    if element.tag == "test-suite" and runstate.strip() == "NotRunnable":
-        name = element.get("fullname") or element.get("name") or element.get("id") or ""
+    if (element.tag in {"test-suite", "test-case"} and runstate.strip() == "NotRunnable"):
+        name = (element.get("fullname") or element.get("name") or element.get("id")
+                or element.get("methodname") or "")
         reject([f"NUnit {element.tag} {name!r} reported invalid runstate {runstate!r}"])
     for raw_label in (element.get("label", ""), element.get("result", "").partition(":")[2]):
         label = raw_label.strip()

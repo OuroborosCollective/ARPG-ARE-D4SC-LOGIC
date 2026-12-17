@@ -17,8 +17,10 @@ from __future__ import annotations
 import argparse
 from collections import Counter
 import json
+import os
 import re
 import sys
+from itertools import chain
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
@@ -37,26 +39,36 @@ NUNIT_EVIDENCE_ATTRIBUTES = {
     "id", "name", "fullname",
 }
 UNITY_BATCHMODE_ABORT = "Aborting batchmode due to failure"
-UNITY_EXIT_LINE = re.compile(r"^Test run completed\. Exiting with code[ \t]+([+-]?[0-9]+)\b")
+UNITY_TEST_EXIT_PREFIX = "Test run completed. Exiting with code"
+# A later log message may begin immediately after the exit code.
+UNITY_EXIT_LINE = re.compile(rf"^{re.escape(UNITY_TEST_EXIT_PREFIX)}[ \t]+([+-]?[0-9]+)")
 
 
-def _result_file(root: Path) -> Path:
-    candidates = sorted(root.rglob("playmode-results.xml"))
-    if len(candidates) != 1:
-        raise ValueError(f"expected exactly one playmode-results.xml under {root}, found {len(candidates)}")
-    return candidates[0]
+def _artifact_files(root: Path) -> tuple[Path, Path]:
+    def fail_scan(error: OSError) -> None:
+        # GameCI may leave no output directory at all. Keep the missing artifact diagnostic.
+        if isinstance(error, FileNotFoundError) and error.filename == os.fspath(root):
+            return
+        # A partial scan cannot establish that each artifact is unique.
+        raise error
 
-
-def _log_file(root: Path) -> Path:
-    candidates = sorted(root.rglob("playmode.log"))
-    if len(candidates) != 1:
-        raise ValueError(f"expected exactly one playmode.log under {root}, found {len(candidates)}")
-    return candidates[0]
+    names = ("playmode-results.xml", "playmode.log")
+    candidates: dict[str, list[Path]] = {name: [] for name in names}
+    for directory, subdirectories, files in os.walk(root, onerror=fail_scan):
+        # Match directory entries too, as the original glob did.
+        for name in chain(subdirectories, files):
+            matches = candidates.get(os.path.normcase(name))
+            if matches is not None:
+                matches.append(Path(directory) / name)
+    for name in names:
+        if len(candidates[name]) != 1:
+            raise ValueError(f"expected exactly one {name} under {root}, found {len(candidates[name])}")
+    return candidates[names[0]][0], candidates[names[1]][0]
 
 
 def _read_count(element: ET.Element, counter: str, raw: str) -> int:
     try:
-        if re.fullmatch(r"[+-]?[0-9]+", raw.strip()):
+        if (raw.isascii() and raw.isdecimal()) or re.fullmatch(r"[+-]?[0-9]+", raw.strip()):
             return int(raw)
     except ValueError:
         pass  # Python can reject excessively long decimal strings.
@@ -112,8 +124,7 @@ def _validate_suite_counts(suites: list[ET.Element]) -> None:
 
 
 def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
-    result_path = _result_file(root)
-    log_path = _log_file(root)
+    result_path, log_path = _artifact_files(root)
     if result_path.parent != log_path.parent:
         raise ValueError("PlayMode result and log must be in the same directory")
     try:
@@ -177,24 +188,29 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
     case_counts = Counter()
     fullnames_without_ids: set[str] = set()
     for case in cases:
-        case_id = case.get("id")
-        if not any(case.get(attribute, "").strip() for attribute in ("id", "name", "fullname")):
-            raise ValueError("NUnit test-case has no test identity (id, name or fullname)")
-        fullname = case.get("fullname", "").strip()
-        if not (case_id or "").strip() and fullname:
-            if fullname in fullnames_without_ids:
-                raise ValueError(f"duplicate NUnit test-case full name {fullname!r} without IDs")
-            fullnames_without_ids.add(fullname)
+        case_id = case.get("id", "")
+        if not case_id.strip():
+            fullname = case.get("fullname", "").strip()
+            if fullname:
+                if fullname in fullnames_without_ids:
+                    raise ValueError(f"duplicate NUnit test-case full name {fullname!r} without IDs")
+                fullnames_without_ids.add(fullname)
+            elif not case.get("name", "").strip():
+                raise ValueError("NUnit test-case has no test identity (id, name or fullname)")
         result = case.get("result")
         runstate = case.get("runstate", "")
         if result == "Passed":
-            name = case.get("fullname") or case.get("name") or case_id or ""
             if runstate.strip() in NON_EXECUTABLE_RUNSTATES:
+                name = case.get("fullname") or case.get("name") or case_id
                 raise ValueError(f"NUnit test-case {name!r} reported Passed with runstate {runstate!r}")
             label = case.get("label", "")
             # A reason can also come from Assert.Pass; only known skip labels contradict Passed.
             if label.strip() in NUNIT_SKIP_LABELS:
+                name = case.get("fullname") or case.get("name") or case_id
                 raise ValueError(f"NUnit test-case {name!r} reported Passed with skip label {label!r}")
+        elif result == "Skipped" and runstate.strip() == "NotRunnable":
+            name = case.get("fullname") or case.get("name") or case_id
+            raise ValueError(f"NUnit test-case {name!r} reported invalid runstate {runstate!r}")
         case_counts[result] += 1
     if case_counts != Counter({"Passed": passed, "Skipped": skipped}):
         raise ValueError(f"NUnit test-case counts do not match the summary: expected "
@@ -251,10 +267,14 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
                 if not line:
                     continue
                 has_log_content = True
+                # Most lines cannot carry either Unity verdict.
+                if not line.startswith((UNITY_BATCHMODE_ABORT, UNITY_TEST_EXIT_PREFIX)):
+                    continue
                 if line.partition(":")[0].rstrip() == UNITY_BATCHMODE_ABORT:
                     raise ValueError("Unity reported a batchmode failure")
                 exit_marker = UNITY_EXIT_LINE.match(line)
-                if exit_marker and int(exit_marker[1]) != 0:
+                # The regex captures only an optional sign and ASCII digits.
+                if exit_marker and exit_marker[1].strip("+-0"):
                     raise ValueError(f"Unity reported a nonzero test-run exit: {exit_marker[1]}")
                 has_success_marker |= line in SUCCESS_LOG_LINES
     except UnicodeDecodeError as error:

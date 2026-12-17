@@ -2092,9 +2092,170 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 - Basis `b11636a0a4fa8315998da5829088f0fc5754a5c9`; neuer Validator-Blob `f86b5ff92b60f43841903e939bb713ced31248aa`, Test-Blob `cb55d62398a204440ff6cd9923e7b028f23c174f`. Vier Gegenproben mit `+2` vor oder nach der Erfolgsmeldung wurden auf beiden GameCI-Pfaden vorher akzeptiert und werden jetzt abgelehnt. Die exakten Erfolgsmeldungen bleiben unverändert.
 - [Lizenzierter Referenzlauf 49818374474](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49818374474), Quelle `503ae92636b41b3de1983dd8c733c9401245d197`, XML-SHA-256 `21c60cce7139ec094e09cd77235dc4c9ee017915b9e53540a96fef91a3d0f6d4`. Validator-Ausgaben auf Basis und Kandidat sind für beide GameCI-Pfade bytegleich: 294 bestanden, 128 übersprungen.
 - 187 lokale Preflights: 186 bestanden, ein bestehender Skip. Die lokale Director-Route empfiehlt Fehlerdiagnose, TDD und Nachweisprüfung; externe Beratung wurde nicht verifiziert. Geräteprüfung und Rückschreibung ins nicht verfügbare Original-DOCX bleiben offen. Der Referenzlauf prüft keinen neuen Unity-Kandidaten.
+### 2026-12-16 – Open-Beta-Härtung, Kampftempo Revision 8 und Play-Releases 1.0.10/1.0.11
 
-### 2026-12-16 – Isolation der MobileUi-Tests gegen einen Regional-Spielstand
+- Merges dieser Runde: #430 Speicherstand-Chaos `b946f9c0`, #432 Circuit Breaker pro Frame-Schritt, Android-Renderbudget (3D-Welt höchstens 1340 × 800 Pixel) und Speicherwarnung `13ed6293`, #434 Dorf-Questtest `6515d873`, #439 Breaker-Logbegrenzung `1a60648f`, #442 Hcap-Zeitgrenze `9ae3621f`, #433 Tempo Revision 8 `cfd9a7ce`, #446 Ausdauerreserve der Testbots `371f256d`.
+- Belege: 1008 absichtlich beschädigte Spielstände aller 12 Kapitel ohne Absturz; ChapterSweep-Soak mit 63 Seeds (191 739 Prüfungen) und 43 Seeds mit Tempo (130 798), jeweils 0 Funde. Nativer Volllauf auf `b946f9c0`: 395 Tests, 381 bestanden; Kandidatenlauf mit Tempo: 400 Tests, 379 bestanden. Danach wurden alle Tempo-Fehler einzeln nativ grün geprüft: Hcap 8/8, Kampf 13/13, Rattler 4/4, Tiefscharrer, Bärenrettung, HeroBreathes, Wildwood-Nachtfarm, Waffenprofil. Offen bleiben #345 (alte Krypta) und #331 (Pflaster).
+- Tempo: Zweihandschläge kosten 24 Ausdauer (Option A, mit Wolfram nachgerechnet: 4 × 24 = 96 von 100). Die nativen Fehler lagen an Testbots, die beim ersten Warn-Tick rollten. Die Rolle (2,34 m in 9 Ticks) ist kürzer als die Hiebe von Tiefscharrer (2,6 m) und Bär (2,4 m). Core-Nachweis `RattlerTempoTests`. Wildwood-Kämpfe speichert Revision 8 als `wildwood-watch.v2`. Core ALL PASS 33823.
+- Play: 1.0.10 = `1a60648f`, versionCode 30209497, AAB-SHA-256 `f7902c10477cf194b8ee4fa76d12db709e822ffe5cd91cfe054004f6bab5a990`. 1.0.11 = `cfd9a7ce`, versionCode 30218109, AAB-SHA-256 `133c5d506417913aa288c035ce23096946b92e63906bc14af7121b63a6fee932`. Beide liefen über internal und alpha, das Rücklesen bestätigte das. Production ist unberührt. Der Open-Testing-Track `beta` lehnte 1.0.10 ab (FAILED_PRECONDITION), weil er die Länder von Production übernimmt und Production noch nicht freigegeben ist. Das braucht Googles Freigabe oder eine Länderwahl in der Console.
+<!-- coderabbit-ai-generated:v1 -->
 
-- Basis `7e11b3e7`. Nativer Volllauf auf main `7b0be666` (mit Tempo Revision 8): 402 Tests, 387 bestanden, 4 rot, 11 gewollt übersprungen. Rot waren #345 (alte Krypta, Zeitgrenze), #331 (Pflaster am Krypta-Ausgang), der Breaker-Test (veraltete Datei im Editor; mit der main-Fassung nativ grün in 200 s) und `InventoryPagingKeepsEveryCollectedReceiptReachable`.
-- Ursache beim Inventar-Test: Ist ein Regional-Spielstand vorhanden, bootet `ArenaRuntime` aus diesem Slot. Die Fixture leerte nur die Entry-Schlüssel. Fix: alle vier Schlüssel sichern, leeren und wiederherstellen. Nativ InventoryPaging 1/1, MobileUi 10/10; vorhandene Spielstände unverändert.
-- Grenzen: #345 und #331 bleiben offen; kein Geräte-Rundgang. Das Original-DOCX war hier nicht zugänglich.
+<!-- coderabbit-ai-generated-section:v1:65b6c7a08e682967897b2ca010ac123d7f1a108ce2d0f29ce11f47929231f62f -->
+
+- Grenzen: Ein Geräte-Rundgang und ein kompletter nativer Lauf auf `cfd9a7ce` stehen aus. Das Original `Ashen_Crypt_Evidenz_Logbuch.docx` war hier nicht zugänglich. Die Runde steht im privaten Evidenz-Logbuch (Eintrag `20261216T0800Z-kamera-309-pakete-kampf-a-tempo`).
+
+### 2026-12-16 – Integration der MobileUi-Testisolation (#454)
+
+- Basis `dd6dcaa70184ec5d29573c2aa42a782ec1dc490c`; Test-Blob `f0d2728fd78bdfc4d9192778754ee2a2e9ae06e9` aus `2f0efab7613e3502e3985cb659edaa6d64bef341`. Die Fixture behandelt alle vier PlayerPrefs-Schlüssel. Der Startpfad von ArenaRuntime nutzt bei einem vorhandenen regionalen Haupt- oder Backup-Slot den regionalen Spielstand. Laufzeitcode und Spielstandformat bleiben unverändert.
+- [PR #454](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/pull/454) berichtet den roten nativen Inventartest mit vorhandenem Regional-Spielstand, danach 1/1 für den Inventartest und 10/10 für die Fixture bei unveränderten vorhandenen Spielständen. Unabhängig zurückgelesen: [lizenzierter GitHub-Lauf](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49902496037) mit 294 bestandenen, 128 übersprungenen und 0 fehlgeschlagenen Tests. Der Integrationsstand unterscheidet sich vom Referenzstand nur in Memory und Übergabe.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6fa3e2b656424ff48fb066feaa4290ae9f9c11c46213e8ed4731e8eeccc776f5 -->
+
+- Die lokale Director-Route nannte Tests & Debugging sowie Save & Persistence; Auswahl und Wiederherstellung wurden am Code abgeglichen. Externe Fachberatung, private Kunst und Geräteprüfung sind nicht verifiziert. #345 und #331 bleiben offen. Das Original `Ashen_Crypt_Evidenz_Logbuch.docx` ist nicht zugänglich; die Rückschreibung in dieselbe Datei bleibt offen.
+
+- Nachtrag zur Integration in #455: Der [erste Kandidat 497fbf3b](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49914974049) bestand 294 PlayMode-Tests (alle zehn MobileUi-Tests; 128 übersprungen, 0 Fehler). Der PR-Review erkannte ein Verlustrisiko: Ein dauerhaftes PlayerPrefs.Save vor einem Prozessabbruch lässt Vorbereitung und Wiederherstellung auseinanderfallen. Die Fixture verwendet nun vor Awake einen eigenen Slot und entfernt nur ihre eigenen Testdaten. Der zuvor auf den Editor begrenzte, nicht serialisierte Test-Override ist dafür auch bei PlayMode-Tests im Player verfügbar. Ohne expliziten Override bleiben Schlüsselwahl, Dateiformat und Speicherregeln unverändert. Der neue Regressionstest prüft eine echte Speicheroperation und unveränderte Schlüssel der Entry- und Regionalprofile. Diese Revision benötigt eigene CI-Evidenz.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-16 – Ungültige übersprungene NUnit-Testfälle (#312, #453)
+
+- Basis `c8617b61839d06097d10c352a587b99a3162a788`; Validator-Blob `21eb48affc3d6e677c900856f545ff1ba6d6c057`, Test-Blob `fefd9227076190565de90c8c397dede78cff1ef8`. Beide GameCI-Ausgänge nahmen auf der Basis einen als übersprungen ausgewiesenen `NotRunnable`-Fall an. Beide Gegenproben bestehen mit dem Fix; reguläre Skips bleiben gültig. 187 Preflights bestanden, ein bestehender Skip.
+- Unabhängig erneut ausgewertet: [lizenzierter Lauf 49917023647](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49917023647), Quelle `f6354be5eaf5fc2fcf00ec8607652969c13352d8`, XML-SHA-256 `7d6eb3686d4cdd97c1d679eb9c27a019858687b5c44d61c938ea73d6b5b954d6`. Beide GameCI-Ausgänge liefern vor und nach dem Fix bytegleiche Berichte mit 295 bestandenen, 128 übersprungenen und 0 fehlgeschlagenen Tests. Der Referenzlauf ist keine Unity-Ausführung des neuen Kandidaten.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d76814ff0f8d8ca5712afdec8fac7dc8531cc0e93f72dcf081fa40a69fc925b2 -->
+
+- Die lokale Director-Route nannte Tests & Debugging. Die Fachabteilung enthielt sich bei #312; der Validatorvertrag wurde direkt geprüft. Private Assets, Gerätestand und Zugriff auf das Original `Ashen_Crypt_Evidenz_Logbuch.docx` sind offen. Den Nachtrag bei verfügbarem Zugriff ins Original übernehmen.
+
+### 2026-12-16 – Weniger XML-Durchläufe für den Szenenbericht (#312)
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:85967d88e8c6e374551e277211876ebb858caefac56fcce007b4c703c8beff13 -->
+
+- Basis `2aa6887215a63f95ccf56661a4cf75fa7a0771e0`; Szenen-Blob `893f4395de6402777ad405695e2808db22c9e2d7`. Die Strukturprüfung sammelt die Ergebnisknoten und merkt sich Fehlerdatensätze. Berichtsformat, Prüfreihenfolge und Diagnosen bleiben erhalten.
+- Synthetischer Stresstest mit 75.000 zusätzlichen Testfällen und Metadaten: Median aus sechs abwechselnden Läufen pro Variante, CPU-Zeit 3,266 s → 3,148 s; Berichte bytegleich. Das ist keine Messung der gesamten CI-Laufzeit.
+
+<!-- /coderabbit-ai-generated:v1 -->
+- 49 lokale Szenen-Preflights bestanden. Unabhängige Neuauswertung des [lizenzierten Referenzlaufs 49917023647](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49917023647), Quelle `f6354be5eaf5fc2fcf00ec8607652969c13352d8`, XML-SHA-256 `7d6eb3686d4cdd97c1d679eb9c27a019858687b5c44d61c938ea73d6b5b954d6`: Basis und Kandidat liefern bytegleiche Szenenberichte (2 bestanden, 8 übersprungen). Die lokale Director-Route nannte Tests & Debugging.
+- Ein bestehender Test legt fest, dass der eigenständige Bericht bei übersprungenen, nicht ausgewählten `NotRunnable`-Einzelfällen weiterhin einen Bericht erstellt. Die vorgeschaltete PlayMode-Validierung weist diese Fälle bereits ab. Die Optimierung lässt beides unverändert. Der Referenzlauf ersetzt keine Unity-Ausführung des Kandidaten. Geräteprüfung, private Assets und die Rückschreibung ins nicht verfügbare Original `Ashen_Crypt_Evidenz_Logbuch.docx` bleiben offen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:61240255db24916044961fb1934c8318fb314cc48187b97d7e74f01a7ea7a421 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:57ef26b40f28e836f79915626c18b073b8e496b3990d902f1ca4c83859dcdb0a -->
+
+### 2026-12-16 – NUnit-Zähler für den Szenenbericht (#312)
+
+- Basis `8bf87bb6f6fbc1f883bdf7d65feef7a8964592dd`; SHA-256 der geprüften `scripts/events/scene.py`: `2a07e6a6afc89dd799588acdf9010eb34dcc46d7878e42b054ca7603fd57bde9`. Pro Suite werden Gesamtzahl, bestandene und übersprungene Fälle direkt gezählt und weitergegeben. Die Prüfregeln und ihre Reihenfolge bleiben gleich.
+- [Lizenzierter Referenzlauf 49917023647](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49917023647), Quelle `f6354be5eaf5fc2fcf00ec8607652969c13352d8`, XML-SHA-256 `7d6eb3686d4cdd97c1d679eb9c27a019858687b5c44d61c938ea73d6b5b954d6`: JSON und Konsolenausgaben bytegleich (2 Szenentests bestanden, 8 übersprungen). Mit 20.000 zusätzlichen Suiten und 20.000 zusätzlichen Fällen ebenfalls bytegleich; mediane CPU-Zeit 0,6956 → 0,6177 Sekunden (acht Läufe je Variante). Die lokalen Preflights meldeten 187 bestanden und einen bestehenden Skip.
+- Die lokale Director-Route empfahl Prüfungen und einen unabhängigen Abgleich der Nachweise. Externe Beratung, private Assets und Geräteprüfung sind hier nicht verifiziert. Das Original `Ashen_Crypt_Evidenz_Logbuch.docx` ist im Workspace nicht verfügbar; bei Zugriff diesen Nachtrag in dasselbe Dokument übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-16 – Exitcode mit direkt folgendem Logtext (#312)
+
+- Basis `cee3b38d786f51fdf0fae3802bd7d54f32406cac`, Validator-SHA-256 `21e2b1d628f1eabe84efab01ff70facd7b512c168a5cac825cd9404a9bded355`. Beide GameCI-Pfade akzeptierten auf der Basis einen Exitcode 12 mit direkt folgendem Buchstaben und einer separaten Erfolgsmeldung. Der Regressionstest weist beide Varianten jetzt zurück.
+- 51 Validator-Tests bestanden. Preflights: 188 bestanden, ein bestehender Skip. [Lizenzierter Referenzlauf 49917023647](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49917023647) auf `f6354be5eaf5fc2fcf00ec8607652969c13352d8`, XML-SHA-256 `7d6eb3686d4cdd97c1d679eb9c27a019858687b5c44d61c938ea73d6b5b954d6`: Berichte auf beiden GameCI-Pfaden bytegleich (295 bestanden, 128 übersprungen).
+- Der lokale Director verwies auf Tests & Debugging, Fehlerdiagnose und Nachweisprüfung. Das Original `Ashen_Crypt_Evidenz_Logbuch.docx` war nicht verfügbar. Die Referenzauswertung ersetzt keinen neuen Unity-Lauf und keinen Geräte-Rundgang.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:df0bc5d1b589da95a0d6feab97064ef0d225b3334296d51dc66c04e42440ff5a -->
+
+### 2026-12-17 – Unity-Log auf relevante Zeilen prüfen (#312)
+
+- Basis `9bde061edd1108a4ec06e6f066df1a1c3deda2d7`; Validator-SHA-256 `4aea43723a6786bc7dc0bb60baacfd36c41be2102b60afbf3bbddd8adc19bb57`. Der Präfixfilter spart Prüfungen bei gewöhnlichen Logzeilen. Prüfung auf NUL-Bytes, Nichtleerheit und Regeln für beide Marker bleiben bestehen.
+- [Lizenzierter Referenzlauf 49934571787](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49934571787), PR-Kopf `3b075b015c7d11033af122f4d548dcbbd30243de`, Log-SHA-256 `b9454fb57055a68ae9ed070c82cda4d9d7df6a8c81f4e8dcc19c0273c5b21e96`, XML-SHA-256 `0467b6e80679e1de864e5c916a8e66223d8542134730d7815a548ea6e50f6ce1`: Ausgabe für beide GameCI-Pfade bytegleich (295 bestanden, 128 übersprungen). Median von 24 gemischten Stichproben mit je acht vollständigen Auswertungen pro Variante: 17,1 → 12,3 ms CPU-Zeit pro Auswertung. Das ist keine Messung der gesamten CI-Laufzeit.
+- Die lokalen Director-Abteilungen Tests & Debugging sowie Performance & Cache enthielten sich zu #312. Die Auswertung des Referenzartefakts ist kein neuer Unity-Lauf. Geräteprüfung und Original `Ashen_Crypt_Evidenz_Logbuch.docx` waren im Sandbox-Workspace nicht verfügbar; diesen Nachtrag bei Zugriff ins Original übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ac6d2e57c824206e1a34d83f861dd01b5c5aeeb5d3168dbd4673a3d0fb264fc4 -->
+
+### 2026-12-17 – Gemeinsame Artefaktsuche für PlayMode (#312)
+
+- Basis `ab3c4b98486bd12f5899b60ac851d1a23af9c7b7`; Validator-Blob `b8bdcd7835dca9b4ae4ec8dda43d20da1d5a3eda`. Die Suche meldet weiterhin zuerst Probleme beim NUnit-XML und verlangt genau eine Datei pro erwartetem Namen im selben Ordner.
+- [Lizenzierter Referenzlauf 49934571787](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49934571787) auf `3b075b015c7d11033af122f4d548dcbbd30243de`: beide GameCI-Ausgänge bytegleich (295 bestanden, 128 übersprungen). Beide Duplikatdiagnosen sind unverändert. Mit 500 zusätzlichen Verzeichnissen und je einem irrelevanten Diagnoseeintrag: Median von acht Stichproben aus je drei vollständigen Auswertungen, 46,6 → 30,6 ms CPU-Zeit pro Auswertung. Kein Maß für die Gesamtlaufzeit von CI.
+- Der lokale Director verwies auf Tests & Debugging sowie Performance & Cache; die Messung prüft die Verbesserung unabhängig davon. Kein neuer lokaler Unity- oder Gerätelauf. Das Original `Ashen_Crypt_Evidenz_Logbuch.docx` ist im Workspace nicht verfügbar; diesen Nachtrag bei Zugriff ins Original übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-17 – Unvollständige Artefaktsuche ablehnen (#312)
+
+- Basis `ae940fa6d77fb1ff20534a9a7b1cc1d81fa51e22`; Validator-Blob `cdf7cdf455e46d1f8d1eafe4ec1dbed605f4cd40`, Test-Blob `635dd2dbaf2b4b56f52c3b4fd5dbcfea43e00def`. Ein nicht lesbarer Unterordner konnte eine zweite Ergebnisdatei verbergen. Reproduktion auf beiden GameCI-Pfaden rot → grün; die vorhandene Fehlerdatei nennt das betroffene Verzeichnis. Die Diagnose für fehlende Artefakte bleibt erhalten, wenn GameCI den Ausgabeordner gar nicht anlegt.
+- [Lizenzierter Referenzlauf 49934571787](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49934571787), PR-Kopf `3b075b015c7d11033af122f4d548dcbbd30243de`, XML-SHA-256 `0467b6e80679e1de864e5c916a8e66223d8542134730d7815a548ea6e50f6ce1`: Validator-Ausgaben für beide Pfade bytegleich (295 bestanden, 128 übersprungen).
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:287524cb6aec2bdf3ca45c121eb13b655e333b548f67c180ad1a891374a6a1d1 -->
+
+- Die lokale Director-Route empfiehlt Tests & Debugging und eine unabhängige Prüfung der Nachweise. Externe Beratung wurde nicht verifiziert. Kein neuer lokaler Unity-Lauf, kein Gerätetest. Das Original-DOCX war im Workspace nicht verfügbar; diesen Nachtrag bei Zugriff übernehmen.
+
+### 2026-12-17 – Unvollständige Artefaktsuche bei der Szenenauswertung (#312)
+
+- Basis `0c1bf6fab8d4529096bd8b3363df2f0e7e28efac`. Ein unlesbarer Unterordner konnte eine zweite NUnit-Datei verbergen und einen grünen Szenenbericht erzeugen. Der Regressionstest reproduziert das Verhalten und verlangt jetzt einen Fehlerbericht mit dem betroffenen Pfad.
+- [Lizenzierter Referenzlauf 49934571787](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49934571787), PR-Kopf `3b075b015c7d11033af122f4d548dcbbd30243de`, NUnit-XML SHA-256 `0467b6e80679e1de864e5c916a8e66223d8542134730d7815a548ea6e50f6ce1`: Der vollständige Szenenbericht bleibt bytegleich (zwei bestanden, acht übersprungen, Status `unverified`).
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:297d6c87c0c3cb502116316b719005aeda3533980ce603a0db3dbdd868ae1d09 -->
+
+- Die lokale Director-Route verwies auf Tools & MCP sowie Tests & Debugging. Kein neuer lokaler Unity- oder Gerätelauf. Das Original `Ashen_Crypt_Evidenz_Logbuch.docx` war nicht verfügbar; diesen Nachtrag bei Zugriff übernehmen.
+
+### 2026-12-17 – Nicht ausführbare Fälle im Szenenbericht (#312)
+
+- Basis `2d5b6da5f1aa01db3579e30076e30e0ba3432141`; Szenenparser-Blob `91cc1434a5ce00bba45b5c5df5194a848c96c527`, Test-Blob `e0829466f8da6bcc6957b24915d0ff3eef4ed8df`. Der alte Szenenvertrag akzeptierte `Skipped` mit `NotRunnable`; wie der PlayMode-Validator behandelt der Bericht diese Kombination jetzt als ungültig. Rot → grün für Fälle innerhalb und außerhalb der Szenenauswahl. Reguläre Überspringungen bleiben zulässig.
+- 191 lokale Preflights bestanden, ein bestehender Skip; statischer Unity-/Android-Vertrag bestanden. [Lizenzierter Referenzlauf 49934571787](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49934571787), Quelle `3b075b015c7d11033af122f4d548dcbbd30243de`, XML-SHA-256 `0467b6e80679e1de864e5c916a8e66223d8542134730d7815a548ea6e50f6ce1`: Bericht und Konsolenausgabe bytegleich (2 bestanden, 8 übersprungen).
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d634ebcf07f2d203700f2ecae84d8d6c287489c95c231aa7282f10effb1e2e5b -->
+
+- Der lokale Director verwies auf Tests & Debugging und unabhängige Nachweisprüfung. Kein neuer lokaler Unity-Lauf, kein Gerätetest. Das Original `Ashen_Crypt_Evidenz_Logbuch.docx` war nicht verfügbar; diesen Nachtrag bei Zugriff ins Original übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-17 – Unity-Exitcodes ohne Dezimalkonvertierung (#312)
+
+- Basis `4af778d5c05a1d1a8ed1f7a56a99881c3881027b`, Validator-SHA-256 `5a6aadabaf0167034bcb52dbfd74f61ccae7603f490bffd5146b4c472c11f0b3`. Zwei Regressionen waren auf beiden GameCI-Pfaden rot und sind jetzt grün: Bei langen Ziffernfolgen meldet der Prüfer den Unity-Befund. Die exakten Erfolgsmeldungen bleiben unverändert.
+- [Lizenzierter Referenzlauf 49961857248](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49961857248), PR-Kopf `506a6c5946a116a061b6bb02e68806f6b7e53240`, NUnit-XML-SHA-256 `d6cce8b775082a21b9d2a394288c1bd6e793057e10fea84dc988d98007c4cf5f`: Berichte für beide Pfade bytegleich (295 bestanden, 128 übersprungen).
+- Der lokale Director verwies auf Tests & Debugging und unabhängige Nachweisprüfung. Kein lokaler Unity- oder Gerätetest. Das Original `Ashen_Crypt_Evidenz_Logbuch.docx` war im Workspace nicht verfügbar; diesen Nachtrag bei Zugriff übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-17 – NUnit-Testidentitäten in PlayMode effizienter prüfen (#312)
+
+- Basis `474c8f451573039abb3f6526016c5be8ac1f9278`; Validator-Blob `5df216b0f81b4b2bd277902a0ef68b14cc5bbe98`. Fälle mit ID brauchen keine Namensprüfung; bei fehlender ID gelten dieselben Identitäts- und Duplikatregeln.
+- [Lizenzierter Referenzlauf 49964909318](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49964909318), Quelle `d04a7944b6e5932f467cf52d8e6204b41d0b358b`, NUnit-XML-SHA-256 `99143a480d3da0d15270c82f50f1f23da8413b46e2710577ee41d1b3d66124d2`: CLI-Ausgaben beider GameCI-Pfade bytegleich (295 bestanden, 128 übersprungen). Median pro Auswertung: 13,143 → 12,913 ms CPU-Zeit, 30 Stichproben pro Variante mit je 15 Auswertungen. Das misst nicht die CI-Laufzeit.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1d9e12db29fb57a30d855f9f2d420d7a6ac43e746971d7f17e03308707e8c0a1 -->
+
+- 193 lokale Preflights bestanden, ein bestehender Skip; statischer Unity-/Android-Vertrag bestanden. Der lokale Director verwies auf Tools & MCP und Tests & Debugging. Kein lokaler Unity- oder Gerätetest. Original-DOCX im Workspace nicht verfügbar; diesen Nachtrag bei Zugriff ins Original übernehmen.
+
+### 2026-12-17 – Einfache NUnit-Zähler direkt lesen (#312)
+
+- Basis `7e083d0cf5170581c7a741b63a31f0d84b61f2b2`, Validator-SHA-256 `a5160f5173f101364f1f2ceac62d7ee280e51380d76ddad5805705de6bf405ee`. Reine ASCII-Ziffern überspringen den regulären Ausdruck; Vorzeichen, Leerraum und ungültige Werte behalten die bisherigen Regeln. 7.384 Gegenproben lieferten dieselben Werte oder Fehlermeldungen.
+- [Lizenzierter Referenzlauf 49964909318](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49964909318), Quelle `d04a7944b6e5932f467cf52d8e6204b41d0b358b`, XML-SHA-256 `99143a480d3da0d15270c82f50f1f23da8413b46e2710577ee41d1b3d66124d2`: Beide GameCI-Ausgaben sind unverändert (295 bestanden, 128 übersprungen).
+- 193 lokale Preflights bestanden, ein bestehender Skip; der statische Unity-/Android-Vertrag bestand. Der lokale Director verwies auf Tools & MCP und Tests & Debugging. Externe Beratung, Gerätetest und Rückschreibung ins nicht verfügbare Original-DOCX bleiben offen.
+
+<!-- /coderabbit-ai-generated:v1 -->
