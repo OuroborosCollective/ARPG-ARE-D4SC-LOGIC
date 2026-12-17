@@ -1191,4 +1191,12 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 - 2026-12-17 [Unity-CI · #312] Die Szenenauswertung überspringt die Namensprüfung für NUnit-Fälle mit eigener ID. Der Bericht aus Referenzlauf 49976127012 bleibt bytegleich; 193 Preflights bestanden, ein bestehender Skip.
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a9dd1392e3d9000b1996bff6868ee96675ddba7aea5f466d4a9ba9b04101a835 -->
+
 - 2026-12-17 [Unity-CI · #312] Der PlayMode-Validator zählt Passed/Skipped direkt. Beide Pfade des Referenzlaufs 49976127012 und 4.320 Gegenproben liefern dieselben Ergebnisse oder Diagnosen; 193 Preflights bestanden, ein bestehender Skip.
+
+- 2026-12-17 [Unity-CI · #312] Der PlayMode-Validator prüft bei NUnit-Testfällen nur vorhandene Fehlerlabel-Attribute. Beide GameCI-Pfade des Referenzlaufs 49976127012 bleiben bytegleich; 193 Preflights bestanden, ein bestehender Skip.
+
+<!-- /coderabbit-ai-generated:v1 -->

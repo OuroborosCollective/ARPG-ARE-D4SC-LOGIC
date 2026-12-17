@@ -252,7 +252,16 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
 
     # Known NUnit failure labels are contradictory even on a Passed or Skipped node.
     for element in result_nodes:
-        for raw_label in (element.get("label", ""), element.get("result", "").partition(":")[2]):
+        label_attribute = element.get("label", "")
+        # Case results were already checked as exactly Passed or Skipped.
+        # Only run and suite results can still carry a label after a colon.
+        if element.tag == "test-case":
+            if not label_attribute:
+                continue
+            raw_labels = (label_attribute,)
+        else:
+            raw_labels = (label_attribute, element.get("result", "").partition(":")[2])
+        for raw_label in raw_labels:
             label = raw_label.strip()
             if label in NUNIT_FAILURE_LABELS:
                 name = element.get("fullname") or element.get("name") or element.get("id") or ""
