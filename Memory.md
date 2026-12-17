@@ -1204,3 +1204,7 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 <!-- coderabbit-ai-generated:v1 -->
 
 - 2026-12-17 [Unity-CI · #312] Der Szenenbericht weist einen vollständig übersprungenen NUnit-Lauf mit `NotRunnable` als fehlgeschlagen aus. Regression rot → grün; 194 Preflights bestanden (ein bestehender Skip). Referenzbericht 49976127012 bytegleich.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+- 2026-12-17 [Unity-CI · #312] PlayMode-Prüfung und Szenenbericht verlangen reguläre Artefaktdateien. Fünf Gegenproben rot → grün; Referenzlauf 49976127012 unverändert.

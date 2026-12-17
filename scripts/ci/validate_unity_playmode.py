@@ -8,7 +8,7 @@ fresh NUnit XML whose test cases match the summary, with at least one passing
 test, no failed/inconclusive results, known failure labels or explicit failure records. Each case must
 identify a test by ID, name or full name. Cases without IDs must not repeat
 the same full name. The log
-and XML must be in the same artifact directory. The log must contain
+and XML must be regular files in the same artifact directory. The log must contain
 non-whitespace UTF-8 text, with no NUL bytes or Unity batchmode failure.
 When the action failed, it also requires Unity's successful test-run exit marker.
 """
@@ -19,6 +19,7 @@ from collections import Counter
 import json
 import os
 import re
+import stat
 import sys
 from itertools import chain
 from pathlib import Path
@@ -64,7 +65,11 @@ def _artifact_files(root: Path) -> tuple[Path, Path]:
     for name in names:
         if len(candidates[name]) != 1:
             raise ValueError(f"expected exactly one {name} under {root}, found {len(candidates[name])}")
-    return candidates[names[0]][0], candidates[names[1]][0]
+    result_path, log_path = (candidates[name][0] for name in names)
+    for path in (result_path, log_path):
+        if not stat.S_ISREG(path.lstat().st_mode):
+            raise ValueError(f"expected a regular file for {path}")
+    return result_path, log_path
 
 
 def _read_count(element: ET.Element, counter: str, raw: str) -> int:
