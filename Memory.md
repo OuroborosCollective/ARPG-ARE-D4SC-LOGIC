@@ -1170,6 +1170,14 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 
 <!-- coderabbit-ai-generated-section:v1:afe2f5496289f970dd6f3fc37e1d007125a7c03408fa61edee81f7c23ee420cc -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9ac4484d889f4ce141c3ac08cb3aeee1d887b0cd18530ac89635c3694c67eb68 -->
+
 - 2026-12-17 [Unity-CI · #312] Der PlayMode-Prüfer entfernt nachgestellten Leerraum nur bei möglichen Unity-Statuszeilen. Referenzlauf 49964909318: beide Ausgaben unverändert; 193 Preflights bestanden, ein bestehender Skip.
+
+- 2026-12-17 [Prozess · Evidenz-Logbuch · #469] Auf Basis `f16eb715` auf das private Evidenz-Repository umgestellt; die frühere DOCX-Anweisung ist historisch. Git meldete Konflikte in beiden Protokollen; die bestehenden Einträge bleiben erhalten. Der private Logbuchzugriff lieferte HTTP 403. [Übergabe](docs/evidence/quality-sky-20261116/logbook-handoff.md#aktuelles-evidenz-logbuch-17122026).
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
