@@ -2344,4 +2344,16 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 
 - Basis `a9f8bab50e3b5b238e38f5cde11509f00b8032c5`: Links auf NUnit-XML oder Log aus einem anderen Versuch konnten als Nachweis gelten. Beide Auswertungen verlangen reguläre Dateien; der Szenenbericht behält seine JSON-Fehlerdiagnose.
 - Fünf Gegenproben rot → grün; 196 Preflight-Tests bestanden, ein bestehender Skip. Statischer Unity-/Android-Vertrag bestanden. [Referenzlauf 49976127012](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49976127012): Beide Validatorpfade unverändert; Szenenbericht bytegleich (zehn Szenen, `unverified`).
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:bc61450ba392f48b51d89c756e76d0ea5dfd6860cb7466e550c24d56bd3b8d13 -->
+
 - Director-Routing: Tests & Debugging. Externe Beratung und Gerätetest nicht verifiziert. Das private Evidenz-Repository ist aus dieser Sitzung nicht zugänglich (HTTP 403); bei autorisiertem Zugriff diesen Nachtrag mit PR, Merge und CI-Checks übernehmen.
+
+### 2026-12-17 – Verlinkte PlayMode-Versuchsordner (#312)
+
+- Basis `8c0a651f30ec7261444f3d73859b6605fd7c5bcf`. Ein symbolischer Link auf den vorherigen Versuch lieferte in beiden Prüfern Exit 0. Jetzt lehnen beide den verlinkten Ordner ab; der Validator schreibt seine Fehlerdatei nicht durch den Link.
+- Zwei Regressionstests rot → grün. 199 Python-Preflight-Tests (ein bestehender Skip); statischer Unity-/Android-Vertrag bestanden. Replay von [Lauf 50003232765](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/50003232765), Quelle `5c8f6911ba2bc2b194e3bf5e1a10ddf9e10ead9c`, XML-SHA-256 `acc27af67dfc4fe4f088c1431732f3206ac52c258278e62dcf636d80e3105cd9`: Alt und Neu liefern bytegleiche Ausgaben; der veröffentlichte Bericht stimmt nach Ausblenden der lokalen Dateipfade überein. Zehn Szenenprüfungen; der Bericht bleibt `unverified`.
+- Der lokale Director verwies auf Tests & Debugging. Externe Beratung und Gerätetest wurden nicht ausgeführt. Privates Logbuch: HTTP 403; Nachtrag bei autorisiertem Zugriff um PR, Merge und CI ergänzen.
+
+<!-- /coderabbit-ai-generated:v1 -->

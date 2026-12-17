@@ -77,6 +77,17 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
                         with self.assertRaisesRegex(ValueError, "regular file"):
                             validate(root, outcome)
 
+    def test_rejects_linked_attempt_directory_without_writing_through_it(self):
+        folder, previous = self._fixture(GREEN_XML)
+        with folder, tempfile.TemporaryDirectory() as workspace:
+            attempt = Path(workspace) / "attempt"
+            attempt.symlink_to(previous, target_is_directory=True)
+            for outcome in ("success", "failure"):
+                with self.subTest(outcome=outcome), redirect_stdout(io.StringIO()) as output:
+                    self.assertEqual(1, main([str(attempt), "--action-outcome", outcome]))
+                    self.assertIn("symbolic link", output.getvalue())
+            self.assertFalse((previous / "playmode-validation-failure.json").exists())
+
     def test_rejects_empty_or_blank_unity_log_even_when_results_pass(self):
         for log in ("", " \n\t\n", "\ufeff", "\ufeff \n\t\n"):
             folder, root = self._fixture(GREEN_XML, log)
