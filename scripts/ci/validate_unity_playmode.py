@@ -37,8 +37,9 @@ NUNIT_EVIDENCE_ATTRIBUTES = {
     "id", "name", "fullname",
 }
 UNITY_BATCHMODE_ABORT = "Aborting batchmode due to failure"
+UNITY_TEST_EXIT_PREFIX = "Test run completed. Exiting with code"
 # A later log message may begin immediately after the exit code.
-UNITY_EXIT_LINE = re.compile(r"^Test run completed\. Exiting with code[ \t]+([+-]?[0-9]+)")
+UNITY_EXIT_LINE = re.compile(rf"^{re.escape(UNITY_TEST_EXIT_PREFIX)}[ \t]+([+-]?[0-9]+)")
 
 
 def _result_file(root: Path) -> Path:
@@ -255,6 +256,9 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
                 if not line:
                     continue
                 has_log_content = True
+                # Most lines cannot carry either Unity verdict.
+                if not line.startswith((UNITY_BATCHMODE_ABORT, UNITY_TEST_EXIT_PREFIX)):
+                    continue
                 if line.partition(":")[0].rstrip() == UNITY_BATCHMODE_ABORT:
                     raise ValueError("Unity reported a batchmode failure")
                 exit_marker = UNITY_EXIT_LINE.match(line)

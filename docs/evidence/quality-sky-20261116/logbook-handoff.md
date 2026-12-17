@@ -2171,3 +2171,15 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 - Der lokale Director verwies auf Tests & Debugging, Fehlerdiagnose und Nachweisprüfung. Das Original `Ashen_Crypt_Evidenz_Logbuch.docx` war nicht verfügbar. Die Referenzauswertung ersetzt keinen neuen Unity-Lauf und keinen Geräte-Rundgang.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:df0bc5d1b589da95a0d6feab97064ef0d225b3334296d51dc66c04e42440ff5a -->
+
+### 2026-12-17 – Unity-Log auf relevante Zeilen prüfen (#312)
+
+- Basis `9bde061edd1108a4ec06e6f066df1a1c3deda2d7`; Validator-SHA-256 `4aea43723a6786bc7dc0bb60baacfd36c41be2102b60afbf3bbddd8adc19bb57`. Der Präfixfilter spart Prüfungen bei gewöhnlichen Logzeilen. Prüfung auf NUL-Bytes, Nichtleerheit und Regeln für beide Marker bleiben bestehen.
+- [Lizenzierter Referenzlauf 49934571787](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49934571787), PR-Kopf `3b075b015c7d11033af122f4d548dcbbd30243de`, Log-SHA-256 `b9454fb57055a68ae9ed070c82cda4d9d7df6a8c81f4e8dcc19c0273c5b21e96`, XML-SHA-256 `0467b6e80679e1de864e5c916a8e66223d8542134730d7815a548ea6e50f6ce1`: Ausgabe für beide GameCI-Pfade bytegleich (295 bestanden, 128 übersprungen). Median von 24 gemischten Stichproben mit je acht vollständigen Auswertungen pro Variante: 17,1 → 12,3 ms CPU-Zeit pro Auswertung. Das ist keine Messung der gesamten CI-Laufzeit.
+- Die lokalen Director-Abteilungen Tests & Debugging sowie Performance & Cache enthielten sich zu #312. Die Auswertung des Referenzartefakts ist kein neuer Unity-Lauf. Geräteprüfung und Original `Ashen_Crypt_Evidenz_Logbuch.docx` waren im Sandbox-Workspace nicht verfügbar; diesen Nachtrag bei Zugriff ins Original übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
