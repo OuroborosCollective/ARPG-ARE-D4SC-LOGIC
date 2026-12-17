@@ -1243,3 +1243,8 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 - 2026-12-17 [Unity-CI · #312] Die Szenenauswertung sammelt NUnit-Fälle ohne nutzbare ID direkt bei der ID-Prüfung, damit die spätere Namensprüfung nur diese Fälle besucht. Lizenzierter Referenzbericht bytegleich; mit 100.000 zusätzlichen Fällen mit ID sank die mediane CPU-Zeit in zwölf Messpaaren um 4,7 %.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+- 2026-12-17 [Unity-CI · #312] Der Szenenbericht liest kurze NUnit-Namen erst für die Auswahl oder Konfliktprüfung relevanter Fälle. Die Preflights bestanden mit einem bestehenden Skip; der lizenzierte Referenzbericht blieb bytegleich.

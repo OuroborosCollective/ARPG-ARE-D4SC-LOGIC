@@ -2402,3 +2402,12 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 - Der lokale Director verwies auf Tests und unabhängige Nachweisprüfung. Externe Beratung und Gerätetest sind unbestätigt. Das private Logbuch lieferte HTTP 403; diesen Nachtrag bei autorisiertem Zugriff mit PR, Merge-Commit und CI-Nachweisen übernehmen.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-17 – Kurze NUnit-Namen erst bei Bedarf lesen (#312)
+
+- Basis `f0d3723dfcb05e064b98d7c32c547ab17bbf8b39`, Szenenskript-Blob `0ac3096f545a5fee79b3ae8504037f217aa0d02f`. Kurze Namen werden nur für die Szenenidentität oder bei einem möglichen Konflikt gelesen. Reihenfolge und Inhalt der Diagnosen bleiben erhalten.
+- Der [lizenzierte Referenzlauf 50030630328](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/50030630328), Quelle `eafc9e29b3521c541c47284026ddb0993fb870e9`, XML-SHA-256 `9c0f6ea0b590df916703e0d7c6e3fc755b27b5447f07c551a8775c06a619ea23`: Die lokale Wiederholung liefert bytegleiche Berichte und Ausgaben (zehn Szenenprüfungen, Status `unverified`). Auch die synthetische Gegenprobe mit 100.000 Zusatzfällen liefert identische Ausgaben. Das misst keine Verkürzung der Unity-CI.
+- 199 Preflight-Tests liefen, davon ein bestehender Skip; statischer Unity-/Android-Vertrag bestanden. Das lokale Director-Routing verwies auf Performance und Nachweisprüfung. Kein lokaler Unity- oder Gerätelauf. Das private Logbuch ist mit HTTP 403 gesperrt; diesen Nachtrag bei autorisiertem Zugriff mit PR- und Merge-Nachweisen übernehmen.
