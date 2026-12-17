@@ -1140,8 +1140,16 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 
 - 2026-12-17 [Unity-CI · #312] Die Szenenauswertung lehnt unvollständige Artefaktsuchen ab. Der Regressionstest war rot und ist mit dem Fix grün; der lizenzierte Referenzbericht 49934571787 bleibt bytegleich.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5aef9259b7543c63c217c6cbe0e2270dacfa78ae59a87b0016e1947c80886aea -->
+
 - 2026-12-17 [Unity-CI · #312] Der Szenenbericht lehnt übersprungene NUnit-Fälle mit `NotRunnable` ab. Beide Gegenproben waren rot und sind jetzt grün; Referenzlauf 49934571787 bleibt bytegleich.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-17 [Unity-CI · #312] Der PlayMode-Prüfer wertet Exitcodes ohne Ganzzahlkonvertierung aus. Zwei Regressionen waren auf beiden GameCI-Pfaden rot und sind jetzt grün. Lizenzierter Referenzlauf 49961857248: unverändert 295 bestanden und 128 übersprungen.
 
 <!-- /coderabbit-ai-generated:v1 -->

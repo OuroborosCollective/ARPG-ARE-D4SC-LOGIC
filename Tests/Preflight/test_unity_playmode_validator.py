@@ -568,6 +568,26 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, "Unity reported a nonzero test-run exit: 12$"):
                         validate(root, outcome)
 
+    def test_reports_nonzero_unity_exit_even_when_digits_exceed_integer_conversion_limit(self):
+        # Adjacent log output can add digits to the captured code.
+        code = "-" + "0" * 5000 + "2"
+        log = GREEN_LOG + f"Test run completed. Exiting with code {code}Editor shutdown\n"
+        folder, root = self._fixture(GREEN_XML, log)
+        with folder:
+            for outcome in ("success", "failure"):
+                with self.subTest(outcome=outcome):
+                    with self.assertRaisesRegex(ValueError, "Unity reported a nonzero test-run exit"):
+                        validate(root, outcome)
+
+    def test_ignores_zero_exit_with_long_padding_next_to_an_exact_success_marker(self):
+        code = "+" + "0" * 5000
+        log = f"Test run completed. Exiting with code {code}Editor shutdown\n" + GREEN_LOG
+        folder, root = self._fixture(GREEN_XML, log)
+        with folder:
+            for outcome in ("success", "failure"):
+                with self.subTest(outcome=outcome):
+                    self.assertEqual(1, validate(root, outcome)["passed"])
+
     def test_accepts_completion_marker_emitted_by_gameci(self):
         for prefix in ("", "\ufeff"):
             log = prefix + "Test run completed. Exiting with code 0 (Ok). Run completed.\n"
