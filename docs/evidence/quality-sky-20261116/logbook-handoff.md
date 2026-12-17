@@ -2183,3 +2183,15 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 - Die lokalen Director-Abteilungen Tests & Debugging sowie Performance & Cache enthielten sich zu #312. Die Auswertung des Referenzartefakts ist kein neuer Unity-Lauf. Geräteprüfung und Original `Ashen_Crypt_Evidenz_Logbuch.docx` waren im Sandbox-Workspace nicht verfügbar; diesen Nachtrag bei Zugriff ins Original übernehmen.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ac6d2e57c824206e1a34d83f861dd01b5c5aeeb5d3168dbd4673a3d0fb264fc4 -->
+
+### 2026-12-17 – Gemeinsame Artefaktsuche für PlayMode (#312)
+
+- Basis `ab3c4b98486bd12f5899b60ac851d1a23af9c7b7`; Validator-Blob `b8bdcd7835dca9b4ae4ec8dda43d20da1d5a3eda`. Die Suche meldet weiterhin zuerst Probleme beim NUnit-XML und verlangt genau eine Datei pro erwartetem Namen im selben Ordner.
+- [Lizenzierter Referenzlauf 49934571787](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49934571787) auf `3b075b015c7d11033af122f4d548dcbbd30243de`: beide GameCI-Ausgänge bytegleich (295 bestanden, 128 übersprungen). Beide Duplikatdiagnosen sind unverändert. Mit 500 zusätzlichen Verzeichnissen und je einem irrelevanten Diagnoseeintrag: Median von acht Stichproben aus je drei vollständigen Auswertungen, 46,6 → 30,6 ms CPU-Zeit pro Auswertung. Kein Maß für die Gesamtlaufzeit von CI.
+- Der lokale Director verwies auf Tests & Debugging sowie Performance & Cache; die Messung prüft die Verbesserung unabhängig davon. Kein neuer lokaler Unity- oder Gerätelauf. Das Original `Ashen_Crypt_Evidenz_Logbuch.docx` ist im Workspace nicht verfügbar; diesen Nachtrag bei Zugriff ins Original übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->

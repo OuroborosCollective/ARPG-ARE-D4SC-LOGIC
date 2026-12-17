@@ -17,8 +17,10 @@ from __future__ import annotations
 import argparse
 from collections import Counter
 import json
+import os
 import re
 import sys
+from itertools import chain
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
@@ -42,18 +44,19 @@ UNITY_TEST_EXIT_PREFIX = "Test run completed. Exiting with code"
 UNITY_EXIT_LINE = re.compile(rf"^{re.escape(UNITY_TEST_EXIT_PREFIX)}[ \t]+([+-]?[0-9]+)")
 
 
-def _result_file(root: Path) -> Path:
-    candidates = sorted(root.rglob("playmode-results.xml"))
-    if len(candidates) != 1:
-        raise ValueError(f"expected exactly one playmode-results.xml under {root}, found {len(candidates)}")
-    return candidates[0]
-
-
-def _log_file(root: Path) -> Path:
-    candidates = sorted(root.rglob("playmode.log"))
-    if len(candidates) != 1:
-        raise ValueError(f"expected exactly one playmode.log under {root}, found {len(candidates)}")
-    return candidates[0]
+def _artifact_files(root: Path) -> tuple[Path, Path]:
+    names = ("playmode-results.xml", "playmode.log")
+    candidates: dict[str, list[Path]] = {name: [] for name in names}
+    for directory, subdirectories, files in os.walk(root):
+        # Match directory entries too, as the original glob did.
+        for name in chain(subdirectories, files):
+            matches = candidates.get(os.path.normcase(name))
+            if matches is not None:
+                matches.append(Path(directory) / name)
+    for name in names:
+        if len(candidates[name]) != 1:
+            raise ValueError(f"expected exactly one {name} under {root}, found {len(candidates[name])}")
+    return candidates[names[0]][0], candidates[names[1]][0]
 
 
 def _read_count(element: ET.Element, counter: str, raw: str) -> int:
@@ -114,8 +117,7 @@ def _validate_suite_counts(suites: list[ET.Element]) -> None:
 
 
 def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
-    result_path = _result_file(root)
-    log_path = _log_file(root)
+    result_path, log_path = _artifact_files(root)
     if result_path.parent != log_path.parent:
         raise ValueError("PlayMode result and log must be in the same directory")
     try:
