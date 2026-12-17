@@ -58,15 +58,21 @@ def read_count(aggregate, name, counter, raw):
     reject([f"NUnit {aggregate.tag} {name!r} has invalid {counter} count {raw!r}"])
 
 
-def check_passing_case(test, name):
+def check_passing_case(test, name=None):
     if test.get("result") != "Passed":
         return
     runstate = test.get("runstate", "")
     if runstate.strip() in NON_EXECUTABLE_RUNSTATES:
-        reject([f"NUnit test-case {name!r} reported Passed with runstate {runstate!r}"])
+        reject([f"NUnit test-case {name if name is not None else case_identity(test)!r} "
+                f"reported Passed with runstate {runstate!r}"])
     label = test.get("label", "")
     if label.strip() in NUNIT_SKIP_LABELS:
-        reject([f"NUnit test-case {name!r} reported Passed with skip label {label!r}"])
+        reject([f"NUnit test-case {name if name is not None else case_identity(test)!r} "
+                f"reported Passed with skip label {label!r}"])
+
+
+def case_identity(test):
+    return test.get("fullname") or test.get("name") or test.get("id") or ""
 
 
 def fixture_identities(suite):
@@ -293,10 +299,9 @@ for test in unselected:
     if not any(test.get(attribute, "").strip() for attribute in ("id", "name", "fullname")):
         reject(["NUnit test-case has no test identity (id, name or fullname)"])
     result = test.get("result")
-    name = test.get("fullname") or test.get("name") or test.get("id") or ""
     if result not in {"Passed", "Skipped"}:
-        reject([f"NUnit test-case {name!r} reported invalid result {result!r}"])
-    check_passing_case(test, name)
+        reject([f"NUnit test-case {case_identity(test)!r} reported invalid result {result!r}"])
+    check_passing_case(test)
 # Keep scene diagnostics, but never verify a known failure label on a result node.
 for element in result_nodes:
     # NUnit treats NotRunnable as Invalid even if a report lists the node as skipped.
@@ -305,7 +310,15 @@ for element in result_nodes:
         name = (element.get("fullname") or element.get("name") or element.get("id")
                 or element.get("methodname") or "")
         reject([f"NUnit {element.tag} {name!r} reported invalid runstate {runstate!r}"])
-    for raw_label in (element.get("label", ""), element.get("result", "").partition(":")[2]):
+    label_attribute = element.get("label", "")
+    # Case results are already checked as exactly Passed or Skipped.
+    if element.tag == "test-case":
+        if not label_attribute:
+            continue
+        raw_labels = (label_attribute,)
+    else:
+        raw_labels = (label_attribute, element.get("result", "").partition(":")[2])
+    for raw_label in raw_labels:
         label = raw_label.strip()
         if label in NUNIT_FAILURE_LABELS:
             name = element.get("fullname") or element.get("name") or element.get("id") or ""
