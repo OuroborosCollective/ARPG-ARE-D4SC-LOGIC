@@ -1400,3 +1400,9 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 - 2026-12-17 [Unity-CI · #312] Beide NUnit-Auswertungen erkennen fehlgeschlagene Assertions auch außerhalb des üblichen XML-Containers. Neun Gegenproben wechselten von rot auf grün; der lizenzierte Referenzlauf 50030630328 und sein Szenenbericht bleiben unverändert.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-17 – Fehlende und ungültige NUnit-Assertion-Urteile (#312)
+
+PlayMode-Validator und Szenennachweis akzeptieren bei expliziten Assertions nur `Passed` und `Warning`. Zwölf Gegenproben zeigten auf der Basis fälschlich grüne Ergebnisse. Der lizenzierte Referenzlauf 50030630328 bleibt im Replay unverändert (302 bestanden, 129 übersprungen); kein lokaler Unity- oder Gerätelauf.
