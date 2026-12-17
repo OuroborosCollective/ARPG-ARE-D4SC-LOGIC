@@ -2516,3 +2516,11 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 - Der lokale Director verwies auf Tests & Debugging und unabhängige Nachweisprüfung; externe Beratung ist unverifiziert. Das private Evidenz-Logbuch antwortete mit HTTP 403. Bei autorisiertem Zugriff diesen Nachtrag samt PR- und Merge-Nachweis übernehmen.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-17 – NUnit-Szenenzähler direkt vergleichen (#312)
+
+- Basis `839608cabcebf383e02cd3b273f47f17b414cee8`, Szenenskript-Blob `c7e6003470ebc572c8968e50525d114a0f85a1c3`. Andere Schreibweisen und Abweichungen werden weiterhin vollständig geprüft. Der lokale Director empfahl verhaltensbezogene Tests und eine unabhängige Nachweisprüfung; externe Beratung ist unverifiziert.
+- Replay des [lizenzierten Referenzlaufs 50030630328](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/50030630328), XML-SHA-256 `9c0f6ea0b590df916703e0d7c6e3fc755b27b5447f07c551a8775c06a619ea23`: 126 → 0 Aufrufe der Zahlenprüfung bei bytegleichem Bericht und gleicher Konsolenausgabe. 18 Varianten lieferten identische Ergebnisse und Diagnosen. Keine Messung der Dauer des gesamten Workflows.
+- Kein lokaler Unity- oder Gerätelauf. GitHub verweigert der Repository-Integration das private Evidenz-Logbuch. Bei autorisiertem Zugriff den Nachtrag mit PR- und Merge-Nachweis übernehmen.

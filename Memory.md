@@ -1307,3 +1307,7 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 - 2026-12-17 [#312 · Unity-CI] Eine anonyme NUnit-Fixture übernimmt die bekannte Identität der äußeren Fixture. Der Regressionstest erkannte zuvor die falsche Freigabe; 222 Preflight-Tests bestanden bei einem vorhandenen Skip, und der lizenzierte Referenzbericht blieb bytegleich.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+- 2026-12-17 [Unity-CI · #312] Die Szenenauswertung vergleicht übliche NUnit-Zähler direkt. Am lizenzierten Referenzlauf 50030630328 entfallen 126 Zahlenprüfungen; Bericht und Diagnosen bleiben beim Replay und bei 18 Gegenproben unverändert.
