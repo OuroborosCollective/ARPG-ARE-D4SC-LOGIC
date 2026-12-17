@@ -564,6 +564,11 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "completion marker"):
             validate(root, "failure")
 
+    def test_does_not_treat_a_unicode_separator_as_a_cleanup_success_line(self):
+        folder, root = self._fixture(GREEN_XML, "Unexpected output:\u2028" + GREEN_LOG)
+        with folder, self.assertRaisesRegex(ValueError, "completion marker"):
+            validate(root, "failure")
+
     def test_rejects_nonzero_unity_exit_even_with_green_results(self):
         failed_exit = "Test run completed. Exiting with code 2 (Failed). Run completed.\n"
         for log in (GREEN_LOG + failed_exit, failed_exit + GREEN_LOG):
@@ -660,6 +665,20 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
                 with self.subTest(outcome=outcome):
                     with self.assertRaisesRegex(ValueError, "Unity reported a batchmode failure"):
                         validate(root, outcome)
+
+    def test_rejects_failure_markers_after_unicode_log_line_separators(self):
+        for separator in ("\u0085", "\u2028", "\u2029"):
+            for marker, diagnostic in (
+                ("Aborting batchmode due to failure: Editor stopped", "batchmode failure"),
+                ("Test run completed. Exiting with code 2 (Failed).", "nonzero test-run exit"),
+            ):
+                log = GREEN_LOG + f"Last editor message{separator}{marker}\n"
+                folder, root = self._fixture(GREEN_XML, log)
+                with folder:
+                    for outcome in ("success", "failure"):
+                        with self.subTest(separator=separator, marker=marker, outcome=outcome):
+                            with self.assertRaisesRegex(ValueError, diagnostic):
+                                validate(root, outcome)
 
     def test_accepts_log_containing_an_incidental_mention_of_the_abort_marker(self):
         log = GREEN_LOG + "Expected diagnostic: Aborting batchmode due to failure : Example\n"
