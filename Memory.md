@@ -182,7 +182,15 @@
 
 <!-- coderabbit-ai-generated-section:v1:8e9571a4a74493056d6e2532ff043a27b5ff0d8f73c3dde5004778a728c19ad2 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8c662bb45b7a12b3399afd2fbac9ca4e7040b24ab58ef148d598772ce8454022 -->
+
 # ARPG-ARE-D4SC-LOGIC — Memory
+
+- 2026-12-17 [#312 · Unity-CI] Der PlayMode-Selektor behält Pfade ab der Repository-Wurzel auch bei `diff.relative=true`. Ein Git-Test war rot und ist nach dem Fix grün; 221 Preflight-Tests bestanden, einer bleibt übersprungen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - 2026-12-16 [Unity-CI · #312] Der PlayMode-Validator lehnt mehrdeutige NUnit-Status-, Zähl- und Identitätsattribute mit XML-Namensraum ab. Sechs Gegenproben waren vorher rot; der Unity-Referenzlauf 49818374474 bleibt auf beiden GameCI-Pfaden gültig.
 
