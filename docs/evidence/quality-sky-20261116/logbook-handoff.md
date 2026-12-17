@@ -2392,6 +2392,13 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 - Immer Unity: `Assets/`, `Packages/`, `ProjectSettings/`, dieser Workflow, `validate_unity_playmode.py`, `scripts/events/`, `Tests/CoreVerification/Fixtures/` (PlayMode liest sie zur Laufzeit, Review #478), der Klassifizierer selbst und jede unbekannte Datei.
 - Nachweis: `Tests/Preflight/test_unity_relevant.py` 11 Tests (rot: Modul fehlte; Fixture-Fall rot vor der Review-Korrektur), vier Vertragstests in `test_unity_contract.py` (rot vor der Workflow-Änderung), Preflights 208 grün. Der eigene Lauf dieses PRs prüft die neue Workflow-Datei.
 
+### 2026-12-17 – Owner-Paket 1 im Totenhain
+
+- Owner-Entscheidungen 12-17: Reihenfolge „Paket 1 + 2: Totenhain mit seinen Untoten“, Budget anheben (statt Gräber tauschen/Pflanzen ausdünnen), Platzplan „passt“ (Bild im Evidenz-Logbuch `evidenz/20261217-totenhain/plan-vorschlag.jpg`). Das Engelsmonument stand hinter dem 8 m hohen Schrein unsichtbar: Owner wählte „Beides“ – Monument neben den Schrein (x −98), die zwei Engelchen allein (vom Bogen abgetrennt, 4.198 Dreiecke) als Altarfigur in der Kinderkapelle, ohne neue Sperrfläche (Serachs Glut in der Kapelle bleibt erreichbar).
+- Modelle auf dem VPS reduziert (Blender: Punkte verschweißen, Decimate, Normal-Map vom Original gebacken, Karten 2048/Android 1024): Gargoyle 1,64 Mio. → 8.000 Dreiecke sichtgleich. Meshy trennt Meshes an UV-Nähten; ohne Verschweißen blieb das Tor bei 16.600 statt 12.000.
+- Core: `totenhain_ownerstuecke.csv` (Modell, x, z, Maßstab, Gier, Sperrbreite, Sperrtiefe); das Tor sperrt nur seine Pfeiler, der Durchgang bleibt 2,5 m. `CourtLayout.cs` vorher bytegleich nachgebaut, danach 2.264 Zellen weniger im Totenhain, 0 im alten Hof.
+- Nachweis: Core rot → grün (33828); EditMode `AschenwachtCourtArtTests` nativ 3/3 (15 Stücke auf ihren Grundrissen, Hof 1.494.019 ≤ 1.500.000 Dreiecke); PlayMode Totenhain 1/1, Ossarium 2/2, Aschenwacht 3/5 (rot nur #331 Gehwegplatte, übersprungen 1). Budget 1,5 Mio. ohne Gerätemessung. Meshy-Riesenmeshes stoppen beim Reduzieren früh (Tor 16.106, Mausoleum 31.205, Kreuz 13.046 statt 12/15/5 Tsd.), dafür Laternen 1.500 und Gräber 4.500.
+
 <!-- coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated-section:v1:27ae4f54230a872cf4d7efe034dd62fd86ba32dbf769220a3806a39c086fb572 -->
