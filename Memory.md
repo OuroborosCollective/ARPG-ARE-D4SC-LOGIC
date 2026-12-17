@@ -1166,3 +1166,38 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 
 <!-- /coderabbit-ai-generated:v1 -->
 - 2026-12-17 [Prozess · Evidenz-Logbuch] Owner: Das Evidenz-Logbuch ist das private Repository `OuroborosCollective/evidenz-logbuch`. Die Google-Drive-DOCX `Ashen_Crypt_Evidenz_Logbuch.docx` ist abgeschafft. AGENTS.md Zeile 6 nannte noch die DOCX, deshalb verlangten Reviews (Codex P1 an #446 und #454) einen Nachtrag dort. Die Zeile verweist jetzt auf das Repository.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:afe2f5496289f970dd6f3fc37e1d007125a7c03408fa61edee81f7c23ee420cc -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9ac4484d889f4ce141c3ac08cb3aeee1d887b0cd18530ac89635c3694c67eb68 -->
+
+- 2026-12-17 [Unity-CI · #312] Der PlayMode-Prüfer entfernt nachgestellten Leerraum nur bei möglichen Unity-Statuszeilen. Referenzlauf 49964909318: beide Ausgaben unverändert; 193 Preflights bestanden, ein bestehender Skip.
+
+- 2026-12-17 [Prozess · Evidenz-Logbuch · #469] Auf Basis `f16eb715` auf das private Evidenz-Repository umgestellt; die frühere DOCX-Anweisung ist historisch. Git meldete Konflikte in beiden Protokollen; die bestehenden Einträge bleiben erhalten. Der private Logbuchzugriff lieferte HTTP 403. [Übergabe](docs/evidence/quality-sky-20261116/logbook-handoff.md#aktuelles-evidenz-logbuch-17122026).
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+- 2026-12-17 [Unity-CI · #312] Die Szenenauswertung liest reine ASCII-Zähler ohne regulären Ausdruck. 8.382 Vergleichswerte und der Szenenbericht aus Unity-Referenzlauf 49976127012 bleiben unverändert.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+- 2026-12-17 [Unity-CI · #312] Die Szenenauswertung überspringt die Namensprüfung für NUnit-Fälle mit eigener ID. Der Bericht aus Referenzlauf 49976127012 bleibt bytegleich; 193 Preflights bestanden, ein bestehender Skip.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a9dd1392e3d9000b1996bff6868ee96675ddba7aea5f466d4a9ba9b04101a835 -->
+
+- 2026-12-17 [Unity-CI · #312] Der PlayMode-Validator zählt Passed/Skipped direkt. Beide Pfade des Referenzlaufs 49976127012 und 4.320 Gegenproben liefern dieselben Ergebnisse oder Diagnosen; 193 Preflights bestanden, ein bestehender Skip.
+
+- 2026-12-17 [Unity-CI · #312] Der PlayMode-Validator prüft bei NUnit-Testfällen nur vorhandene Fehlerlabel-Attribute. Beide GameCI-Pfade des Referenzlaufs 49976127012 bleiben bytegleich; 193 Preflights bestanden, ein bestehender Skip.
+
+<!-- /coderabbit-ai-generated:v1 -->

@@ -40,6 +40,7 @@ NUNIT_EVIDENCE_ATTRIBUTES = {
 }
 UNITY_BATCHMODE_ABORT = "Aborting batchmode due to failure"
 UNITY_TEST_EXIT_PREFIX = "Test run completed. Exiting with code"
+UNITY_VERDICT_PREFIXES = (UNITY_BATCHMODE_ABORT, UNITY_TEST_EXIT_PREFIX)
 # A later log message may begin immediately after the exit code.
 UNITY_EXIT_LINE = re.compile(rf"^{re.escape(UNITY_TEST_EXIT_PREFIX)}[ \t]+([+-]?[0-9]+)")
 
@@ -185,7 +186,7 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
                          f"inconclusive={inconclusive} skipped={skipped}")
     if passed + skipped != total:
         raise ValueError(f"NUnit counts do not reconcile: total={total} passed={passed} skipped={skipped}")
-    case_counts = Counter()
+    observed_passed = observed_skipped = 0
     fullnames_without_ids: set[str] = set()
     for case in cases:
         case_id = case.get("id", "")
@@ -200,6 +201,7 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
         result = case.get("result")
         runstate = case.get("runstate", "")
         if result == "Passed":
+            observed_passed += 1
             if runstate.strip() in NON_EXECUTABLE_RUNSTATES:
                 name = case.get("fullname") or case.get("name") or case_id
                 raise ValueError(f"NUnit test-case {name!r} reported Passed with runstate {runstate!r}")
@@ -208,11 +210,14 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
             if label.strip() in NUNIT_SKIP_LABELS:
                 name = case.get("fullname") or case.get("name") or case_id
                 raise ValueError(f"NUnit test-case {name!r} reported Passed with skip label {label!r}")
-        elif result == "Skipped" and runstate.strip() == "NotRunnable":
-            name = case.get("fullname") or case.get("name") or case_id
-            raise ValueError(f"NUnit test-case {name!r} reported invalid runstate {runstate!r}")
-        case_counts[result] += 1
-    if case_counts != Counter({"Passed": passed, "Skipped": skipped}):
+        elif result == "Skipped":
+            observed_skipped += 1
+            if runstate.strip() == "NotRunnable":
+                name = case.get("fullname") or case.get("name") or case_id
+                raise ValueError(f"NUnit test-case {name!r} reported invalid runstate {runstate!r}")
+    # The total also catches missing or unexpected case results.
+    if observed_passed != passed or observed_skipped != skipped or len(cases) != total:
+        case_counts = Counter(case.get("result") for case in cases)
         raise ValueError(f"NUnit test-case counts do not match the summary: expected "
                          f"Passed={passed} Skipped={skipped}, found {dict(case_counts)!r}")
     if passed <= 0:
@@ -247,7 +252,16 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
 
     # Known NUnit failure labels are contradictory even on a Passed or Skipped node.
     for element in result_nodes:
-        for raw_label in (element.get("label", ""), element.get("result", "").partition(":")[2]):
+        label_attribute = element.get("label", "")
+        # Case results were already checked as exactly Passed or Skipped.
+        # Only run and suite results can still carry a label after a colon.
+        if element.tag == "test-case":
+            if not label_attribute:
+                continue
+            raw_labels = (label_attribute,)
+        else:
+            raw_labels = (label_attribute, element.get("result", "").partition(":")[2])
+        for raw_label in raw_labels:
             label = raw_label.strip()
             if label in NUNIT_FAILURE_LABELS:
                 name = element.get("fullname") or element.get("name") or element.get("id") or ""
@@ -263,13 +277,14 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
             for raw_line in log:
                 if "\0" in raw_line:
                     raise ValueError("PlayMode log contains a NUL byte")
-                line = raw_line.strip()
+                line = raw_line.lstrip()
                 if not line:
                     continue
                 has_log_content = True
                 # Most lines cannot carry either Unity verdict.
-                if not line.startswith((UNITY_BATCHMODE_ABORT, UNITY_TEST_EXIT_PREFIX)):
+                if not line.startswith(UNITY_VERDICT_PREFIXES):
                     continue
+                line = line.rstrip()
                 if line.partition(":")[0].rstrip() == UNITY_BATCHMODE_ABORT:
                     raise ValueError("Unity reported a batchmode failure")
                 exit_marker = UNITY_EXIT_LINE.match(line)

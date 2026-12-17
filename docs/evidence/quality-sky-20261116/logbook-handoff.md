@@ -130,7 +130,28 @@
 
 <!-- coderabbit-ai-generated-section:v1:b75a2a0403d8d8834e712b55abd6b1e9a2eeab62989b3447c611dc9d3b5d4a09 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f654d4174cbe36e9a824c0ee55b16f6b88f1446b399734b63e17eeadbb722ea0 -->
+
 # Ashen Crypt evidence logbook handoff
+
+### Aktuelles Evidenz-Logbuch (17.12.2026)
+
+Die in [PR #469](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/pull/469) dokumentierte Owner-Entscheidung ersetzt die Anweisung vom 16.11.2026: Neue Einträge gehören in das private Repository `OuroborosCollective/evidenz-logbuch` unter `projects/github.com/ouroboroscollective/arpg-are-d4sc-logic/entries/`. Die Google-Drive-Datei `Ashen_Crypt_Evidenz_Logbuch.docx` wird nicht mehr gepflegt. Die folgenden DOCX-Verweise dokumentieren frühere Arbeitsrunden; sie sind keine offenen Aufträge. Die Runden vom 16.12. sind laut PR #469 im Eintrag `20261216T0800Z-kamera-309-pakete-kampf-a-tempo` festgehalten.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e37259d6d0e0e9077dc219bfb1424ef834984b53b575f5918ea340887b49e577 -->
+
+- **Integration:** Basis `f16eb715889d1d9b30e77c73a295c734cc662c15`, ursprünglicher PR-Stand `6ce87c5398b51d9d7314a8a75e9fe083ce2c0435`. Beide Protokollverläufe wurden in [PR #470](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/pull/470) zusammengeführt. Der lokale Director verwies auf Tools & MCP (nur Routing; externe Beratung nicht verifiziert).
+- **Prüfungen:** 33.652 lokale Core-Prüfungen und 13 Test-Guard-Tests bestanden; Testzahlen und Skip-Markierungen sind unverändert. GitHub-`core` und `guard` waren für `4d4e14dda05cfc81d7b34bc2fb43a80a42c26de7` grün. Die Checks der finalen Revision stehen unter [PR-Checks](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/pull/470/checks).
+- **Privater Logbucheintrag offen:** Der Zugriff wurde mit HTTP 403 verweigert. Sobald autorisierter Schreibzugriff besteht, diesen Nachtrag unter dem oben genannten Eintragspfad übernehmen und mit der endgültigen PR-Revision, dem Merge-Commit und den zugehörigen CI-Ergebnissen ergänzen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-16 – XML-Namensräume in NUnit-Nachweisattributen
 
@@ -2260,7 +2281,51 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 
 <!-- /coderabbit-ai-generated:v1 -->
 
-### 2026-12-17 – Evidenz-Logbuch ist das Repository
+<!-- coderabbit-ai-generated:v1 -->
 
-- Owner-Entscheidung: Das persistente Evidenz-Logbuch ist das private Repository `OuroborosCollective/evidenz-logbuch` (Einträge unter `projects/github.com/ouroboroscollective/arpg-are-d4sc-logic/entries/`). Die Google-Drive-DOCX `Ashen_Crypt_Evidenz_Logbuch.docx` ist abgeschafft. Ältere Einträge hier mit „DOCX nicht zugänglich“ sind damit erledigt.
-- AGENTS.md Zeile 6 entsprechend ersetzt. Die Runden vom 16.12. stehen im Logbuch-Eintrag `20261216T0800Z-kamera-309-pakete-kampf-a-tempo`.
+<!-- coderabbit-ai-generated-section:v1:d6f2c37f38ff2a93d1a72a00468eefec7f638fd4859b906aaeed7d971e96938b -->
+
+### 2026-12-17 – PlayMode-Logprüfung: nachgestellten Leerraum gezielt entfernen (#312)
+
+- Basis `a3dc36fdd15e6ef88a93d2e56742d8e440d99405`; Validator-SHA-256 `aa9e713440e1afd5e2e25d52755c6e52b8038c8ee16beab11010b45e6be10a52`. Normale Logzeilen brauchen keine Nachbearbeitung am Zeilenende. Leerzeilen, NUL-Bytes, Unity-Abbrüche und Exitmarker behalten dieselbe Auswertung.
+- [Lizenzierter Referenzlauf 49964909318](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49964909318), Quelle `d04a7944b6e5932f467cf52d8e6204b41d0b358b`, Log-SHA-256 `b85e155eddf886cf306cc11c9c7a50b88b8ee2374fab11fa050a82f4fbf8f87d`: CLI-Ausgaben in beiden GameCI-Fällen bytegleich (295 bestanden, 128 übersprungen). Lokal 12,294 → 11,649 ms CPU-Zeit pro Auswertung im Median (30 Stichproben je Variante mit je zehn Auswertungen). Das misst keine CI-Gesamtlaufzeit.
+- 193 Preflights bestanden, ein bestehender Skip; statischer Unity-/Android-Vertrag bestanden. Die lokale Director-Route empfahl Test- und Nachweisprüfung; externe Beratung bleibt unbestätigt. Kein neuer Geräte- oder Unity-Lauf vor Ort. Das Original-DOCX steht im Sandbox-Workspace nicht zur Verfügung; der Nachtrag ist für die Übernahme hinterlegt.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-17 – NUnit-Zähler in der Szenenauswertung (#312)
+
+- Basis `031e052ea3304e92b0ecac12f4992f81487e1fb8`, Szenenskript SHA-256 `a7df2ea9dce084506cf94395e5e833f93d8cd91c965b6f8e912e188710d1cb88`. Reine ASCII-Ziffern umgehen den regulären Ausdruck; bei Vorzeichen, Leerraum und ungültigen Werten greifen dieselben Regeln wie zuvor. 8.382 Werte lieferten dieselben Ergebnisse oder Diagnosen.
+- [Lizenzierter Referenzlauf 49976127012](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49976127012), Quelle `a611cda9886537a87ccf2dedd68f95da4eeac7b2`, XML-SHA-256 `55569859ce8f33b9c1393f4ccf4419dc0336edb47b56e4105b162ca8ead60c0a`: Der Szenenbericht bleibt im Replay bytegleich. Die zehn Prüfpunkte und der Status `unverified` für übersprungene Szenen bleiben erhalten. Median der lokalen CPU-Zeit: 21,047 → 19,962 ms pro Bericht (36 Stichproben mit je 18 Auswertungen; keine Messung der CI-Laufzeit).
+- Der lokale Director verwies auf Tests und unabhängige Nachweisprüfung; externe Beratung bleibt unbestätigt. Der Zugriff auf das private Evidenz-Repository lieferte HTTP 403. Diesen Eintrag bei autorisiertem Zugriff um PR, Merge-SHA und CI ergänzen und ins private Logbuch übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-17 – Namensprüfung nur für NUnit-Fälle ohne ID (#312)
+
+- Basis `66f5ef8a984d5de99d76d5931accaef625ccafeb`, Szenenskript Git-Blob `3c81110621176f66b1210e6183046a98de5b942b`. Die separate Prüfung doppelter IDs und die Namensprüfung für Fälle ohne ID bleiben erhalten.
+- Für [Referenzlauf 49976127012](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49976127012) (Berichtsquelle `a611cda9886537a87ccf2dedd68f95da4eeac7b2`, XML-SHA-256 `55569859ce8f33b9c1393f4ccf4419dc0336edb47b56e4105b162ca8ead60c0a`) sind Bericht und Konsolenausgabe bytegleich. Zehn Szenen, Status weiterhin `unverified`. Lokale CPU-Zeit im Median: 11,48 → 11,38 ms pro Bericht (28 Paare mit je zwölf Auswertungen); keine Aussage über die CI-Gesamtlaufzeit.
+- 193 Preflights bestanden mit einem bestehenden Skip. Der erste Lauf unter `/tmp` traf auf veraltete Dateihandles; derselbe Lauf mit `TMPDIR=/dev/shm` war grün. Der statische Unity-/Android-Vertrag bestand. Das lokale Director-Routing empfahl Test und Nachweisprüfung; externe Beratung und Gerätetest wurden nicht verifiziert.
+- Das private Evidenz-Repository lieferte HTTP 403. Bei autorisiertem Zugriff diesen Nachtrag mit PR, Merge-SHA und CI-Ergebnissen ins Logbuch übernehmen.
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-17 – Ergebniszähler im PlayMode-Validator (#312)
+
+- Basis `eec643bfe7465309f4811412ca58b6b322eb9c58`, Validator-SHA-256 `0868d732f572a45991185b57109292b85c621fc7b1b0c56cb9c131d0b04a813a`. Direkte Passed/Skipped-Zähler; bei Abweichungen bleibt die bisherige Statusverteilung in der Diagnose. 4.320 synthetische Zähler- und Statuskombinationen lieferten identische Ergebnisse oder Fehlermeldungen.
+- Beide GameCI-Pfade liefern mit den Artefakten aus [Referenzlauf 49976127012](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49976127012) (PR-Kopf `6ce87c5398b51d9d7314a8a75e9fe083ce2c0435`, XML-SHA-256 `55569859ce8f33b9c1393f4ccf4419dc0336edb47b56e4105b162ca8ead60c0a`) dieselben Zähler: 295 bestanden, 128 übersprungen. Lokale CPU-Zeit pro Prüfung im Median: 16,073 → 15,958 ms (32 Paare mit je 16 Prüfungen; keine Aussage über die CI-Laufzeit).
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2cd5b4718f83ed796df57783c849c5e3e2b44e53523fe719dc215da4894879aa -->
+
+- 193 Preflights bestanden, ein bestehender Skip; statischer Unity-/Android-Vertrag bestanden. Der lokale Director verwies auf Tests & Debugging und Tools & MCP. Externe Beratung und Gerätetest sind unverifiziert. Das private Evidenz-Repository antwortete mit HTTP 403; bei autorisiertem Zugriff diesen Eintrag mit PR, Merge-Commit und CI-Nachweisen übernehmen.
+
+### 2026-12-17 – Fehlerlabels in PlayMode-Testfällen (#312)
+
+- Basis `25006c6e4045bd71b0cc4bc1f62271ab76d5fe4b`, Validator-SHA-256 `1fc2460565bfb1dc7c95396f16734ebc599bfbb3ef7861fc38d7ad58f2fb23b0`. Die erlaubten Fallstatus sind bereits exakt geprüft. Ein fehlendes Label-Attribut kann daher direkt übersprungen werden; bei Lauf- und Suite-Status werden weiterhin auch Zusätze nach dem Doppelpunkt geprüft.
+- Beide GameCI-Pfade ergeben im Replay von [Referenzlauf 49976127012](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49976127012) bytegleiche Ausgaben: 295 bestanden, 128 übersprungen. XML-SHA-256 `55569859ce8f33b9c1393f4ccf4419dc0336edb47b56e4105b162ca8ead60c0a`. Der lokale Unterschied (paarweise 0,012 ms CPU-Zeit pro Aufruf im Median) erlaubt keine Aussage über die CI-Laufzeit.
+- 193 Preflights bestanden, ein bestehender Skip; statischer Unity-/Android-Vertrag bestanden. Lokales Routing: Tests & Debugging und Core & Determinism. Externe Beratung und Gerätetest nicht verifiziert.
+- Zugriff auf das private Evidenz-Repository: HTTP 403. Bei autorisiertem Zugriff diesen Nachtrag mit PR, Merge-Commit und CI-Ergebnissen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
