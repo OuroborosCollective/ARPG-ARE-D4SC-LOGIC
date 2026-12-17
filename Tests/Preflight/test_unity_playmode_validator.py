@@ -63,6 +63,20 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, "same directory"):
                         validate(root, outcome)
 
+    def test_rejects_artifact_links_to_another_attempt(self):
+        for filename in ("playmode-results.xml", "playmode.log"):
+            folder, root = self._fixture(GREEN_XML)
+            with folder, tempfile.TemporaryDirectory() as other:
+                artifact = root / filename
+                previous = Path(other) / filename
+                previous.write_bytes(artifact.read_bytes())
+                artifact.unlink()
+                artifact.symlink_to(previous)
+                for outcome in ("success", "failure"):
+                    with self.subTest(filename=filename, outcome=outcome):
+                        with self.assertRaisesRegex(ValueError, "regular file"):
+                            validate(root, outcome)
+
     def test_rejects_empty_or_blank_unity_log_even_when_results_pass(self):
         for log in ("", " \n\t\n", "\ufeff", "\ufeff \n\t\n"):
             folder, root = self._fixture(GREEN_XML, log)
