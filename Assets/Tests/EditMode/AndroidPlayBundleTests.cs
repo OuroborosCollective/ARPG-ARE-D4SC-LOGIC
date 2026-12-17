@@ -30,6 +30,20 @@ namespace AreArpg.EditMode.Tests
             catch (TargetInvocationException e) when (e.InnerException is InvalidOperationException) { return e.InnerException.Message; }
         }
 
+        /// <summary>#337: the bundle carries its own source and version code, so a device error report names its build.</summary>
+        [Test]
+        public void TheBundleIsStampedWithItsSourceAndVersionCode()
+        {
+            MethodInfo text = Tools().GetMethod("BuildStampText", BindingFlags.NonPublic | BindingFlags.Static);
+            Assert.IsNotNull(text, "ArpgBuildTools.BuildStampText is missing");
+            Assert.AreEqual("e24f646f / 29906533", text.Invoke(null, new object[] { "e24f646f00112233445566778899aabbccddeeff", 29906533 }));
+            Assert.AreEqual("unbekannt / 7", text.Invoke(null, new object[] { "", 7 }), "A local build without a source still says so");
+            Assert.AreEqual("unbekannt / 7", text.Invoke(null, new object[] { "not-a-sha;rm", 7 }), "Only a hex commit is written");
+            var path = (string)Tools().GetField("BuildStampPath", BindingFlags.NonPublic | BindingFlags.Static).GetValue(null);
+            Assert.AreEqual("Assets/Resources/" + AreArpg.UnityClient.ArenaRuntime.BuildStampResource + ".txt", path,
+                "The game reads the stamp where the build writes it");
+        }
+
         [Test]
         public void EveryLaterBundleCarriesAHigherVersionCode()
         {

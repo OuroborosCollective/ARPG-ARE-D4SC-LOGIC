@@ -14,9 +14,7 @@ namespace AreArpg.PlayMode.Tests
     [Category("Presentation")]
     public sealed class MobileUiRuntimeTests
     {
-        private readonly string[] _keys = { "ARE_ARPG_entry_v1", "ARE_ARPG_entry_v1_backup" };
-        private readonly string[] _saved = new string[2];
-        private readonly bool[] _had = new bool[2];
+        private readonly string _testSlot = "ARE_QA_MobileUi_" + System.Guid.NewGuid().ToString("N");
         private Scene _previous, _scene;
         private GameObject[] _previousRoots;
         private bool[] _previousActive;
@@ -27,7 +25,6 @@ namespace AreArpg.PlayMode.Tests
         [UnitySetUp]
         public IEnumerator Setup()
         {
-            for (int i = 0; i < _keys.Length; i++) { _had[i] = PlayerPrefs.HasKey(_keys[i]); _saved[i] = PlayerPrefs.GetString(_keys[i], ""); PlayerPrefs.DeleteKey(_keys[i]); }
             _previous = SceneManager.GetActiveScene();
             _previousRoots = _previous.GetRootGameObjects();
             _previousActive = new bool[_previousRoots.Length];
@@ -42,7 +39,12 @@ namespace AreArpg.PlayMode.Tests
             }
             _scene = SceneManager.CreateScene("AshenEntry");
             SceneManager.SetActiveScene(_scene);
-            _runtime = new GameObject("Mobile_UI_Check").AddComponent<ArenaRuntime>();
+            var host = new GameObject("Mobile_UI_Check");
+            host.SetActive(false);
+            _runtime = host.AddComponent<ArenaRuntime>();
+            // Set the scratch slot before Awake can read or write the real entry profile.
+            typeof(ArenaRuntime).GetField("EditorTestSaveKey", Flags).SetValue(_runtime, _testSlot);
+            host.SetActive(true);
             yield return null;
         }
 
@@ -54,8 +56,10 @@ namespace AreArpg.PlayMode.Tests
             if (_scene.IsValid() && _scene.isLoaded) yield return SceneManager.UnloadSceneAsync(_scene);
             for (int i = 0; i < _previousRoots.Length; i++)
                 if (_previousRoots[i] != null) _previousRoots[i].SetActive(_previousActive[i]);
-            for (int i = 0; i < _keys.Length; i++)
-                if (_had[i]) PlayerPrefs.SetString(_keys[i], _saved[i]); else PlayerPrefs.DeleteKey(_keys[i]);
+            PlayerPrefs.DeleteKey(_testSlot);
+            PlayerPrefs.DeleteKey(_testSlot + "_backup");
+            PlayerPrefs.DeleteKey(_testSlot + "_regional_v1");
+            PlayerPrefs.DeleteKey(_testSlot + "_regional_v1_backup");
             PlayerPrefs.Save();
         }
 
@@ -213,6 +217,22 @@ namespace AreArpg.PlayMode.Tests
             var corners = new Vector3[4]; close.GetWorldCorners(corners);
             foreach (var point in corners) Assert.That(point.x, Is.InRange(0f, 1280f));
             Assert.AreEqual(ArenaRuntime.MenuInventory, _runtime.MenuTab);
+        }
+
+        [UnityTest]
+        public IEnumerator CheckpointWritesOnlyToTheFixtureSlot()
+        {
+            string[] liveKeys = { "ARE_ARPG_entry_v1", "ARE_ARPG_entry_v1_backup", "ARE_ARPG_entry_v1_regional_v1", "ARE_ARPG_entry_v1_regional_v1_backup" };
+            var before = System.Array.ConvertAll(liveKeys, key => PlayerPrefs.GetString(key, null));
+
+            _runtime.SaveNpcControllerChange();
+
+            Assert.IsTrue(CharacterProgression.TryLoad(PlayerPrefs.GetString(_testSlot), out _) ||
+                CharacterProgression.TryLoad(PlayerPrefs.GetString(_testSlot + "_regional_v1"), out _),
+                "The test runtime must persist a valid checkpoint in its own slot.");
+            for (int i = 0; i < liveKeys.Length; i++)
+                Assert.AreEqual(before[i], PlayerPrefs.GetString(liveKeys[i], null), liveKeys[i]);
+            yield return null;
         }
 
         [UnityTest]

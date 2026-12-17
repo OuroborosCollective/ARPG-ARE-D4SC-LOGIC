@@ -52,7 +52,7 @@ namespace AreArpg.PlayMode.Tests
                 Assert.IsTrue(Game.InCourt);
 
                 // A stranger is not traded with; the quest is accepted through the existing conversation.
-                Assert.IsTrue(WalkCourt(1000, 55500, 500, 720));
+                Assert.IsTrue(WalkCourt(CourtLore.SerachSpeakXmm, CourtLore.SerachSpeakZmm, 500, 720));
                 TapSerachPlace("Serach", 0);
                 Assert.IsFalse(SerachAnswerOffered(SerachTrade.TradeLabel), "No trade before the first word");
                 SelectSerachAnswer("Schweigen"); TickOnce();
@@ -71,7 +71,7 @@ namespace AreArpg.PlayMode.Tests
                 Assert.IsTrue(WalkCourt(BellGuardSpot[0], BellGuardSpot[1], 400, 2600));
                 TapSerachPlace("SerachSite", (int)SerachSite.BellGuard);
                 SelectSerachAnswer("Namen aussprechen und Funken nehmen"); TickOnce();
-                Assert.IsTrue(WalkCourt(1000, 55500, 500, 720));
+                Assert.IsTrue(WalkCourt(CourtLore.SerachSpeakXmm, CourtLore.SerachSpeakZmm, 500, 720));
                 TapSerachPlace("Serach", 0);
                 SelectSerachAnswer("Der Name auf dem Grab war kaum noch zu lesen."); TickOnce();
                 SelectSerachAnswer("Verlassen");
@@ -81,7 +81,7 @@ namespace AreArpg.PlayMode.Tests
                 TapSerachPlace("SerachSite", (int)SerachSite.ChildChapel);
                 SelectSerachAnswer("Namen aussprechen und Funken nehmen"); TickOnce();
                 Assert.AreEqual(2, Game.Progression.SerachWarmthEarned, "Two names spoken, two Wärme");
-                Assert.IsTrue(WalkCourt(1000, 55500, 500, 1000));
+                Assert.IsTrue(WalkCourt(CourtLore.SerachSpeakXmm, CourtLore.SerachSpeakZmm, 500, 1000));
                 TapSerachPlace("Serach", 0);
                 Assert.IsFalse(SerachAnswerOffered(SerachTrade.TradeLabel), "The open report comes before trade");
                 SelectSerachAnswer("In der Kapelle waren Kinderstimmen."); TickOnce();

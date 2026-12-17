@@ -126,11 +126,17 @@ namespace AreArpg.Core
             s.RollX = (int)(x * 10000 / length); s.RollZ = (int)(z * 10000 / length);
         }
 
+        /// <summary>
+        /// The Wildwood roll moves only in its three evasive ticks, 1.05 m in all. Revision 8 slowed the village dodge
+        /// (260 mm a tick over nine ticks) but was not meant to shorten this one, so it keeps its own speed (review of #433).
+        /// </summary>
+        internal const long WildwoodRollSpeedMmPerTick = 350;
+
         private void MoveRoll(WildwoodFightState s)
         {
             if (s.RollX == 0 && s.RollZ == 0) AimRoll(s, 0, 0); // a checkpoint written by the earlier stationary-roll revision
-            long dx = s.RollX * CombatV2Rules.DodgeSpeedMmPerTick / 10000L;
-            long dz = s.RollZ * CombatV2Rules.DodgeSpeedMmPerTick / 10000L;
+            long dx = s.RollX * WildwoodRollSpeedMmPerTick / 10000L;
+            long dz = s.RollZ * WildwoodRollSpeedMmPerTick / 10000L;
             if (!TryStep(dx, dz) && dz != 0 && !TryStep(dx, 0) && dx != 0) TryStep(0, dz);
         }
 
@@ -173,8 +179,10 @@ namespace AreArpg.Core
                 }
                 else if (strike && s.Stamina >= timing.Stamina) { s.Begin(1, timing.Stamina); events |= WildwoodCombatEvent.Swing; }
             }
+            // Revision 8, as in the village: the delay counts from the spend, but no stamina comes back on a tick on which a
+            // strike runs (its last tick included), so a slow strike does not pay for itself (review of #433).
             if (s.RegenDelay > 0) s.RegenDelay--;
-            else s.Stamina = Math.Min(CombatV2Rules.StaminaMax, s.Stamina + CombatV2Rules.StaminaRegenPerTick);
+            else if (s.Action != 1) s.Stamina = Math.Min(CombatV2Rules.StaminaMax, s.Stamina + CombatV2Rules.StaminaRegenPerTick);
             bool evading = false;
             if (s.Action != 0)
             {
@@ -257,6 +265,26 @@ namespace AreArpg.Core
             Active = -1; X = Z = Windup = Cooldown = AimX = AimZ = Action = ActionAge = RegenDelay = RollX = RollZ = 0;
             Stamina = CombatV2Rules.StaminaMax; FromOldHouse = false;
         }
+
+        /// <summary>Read from a fight saved under the hero windups of revisions 1 to 7 (section v1); it is written back there
+        /// until <see cref="MoveToCurrentTiming"/> runs once the save passed its byte-identity checks as written.</summary>
+        internal bool Revision7Timing { get; private set; }
+
+        /// <summary>
+        /// Revision 8 strikes later. A strike that had already landed under the old windup moves past the new impact tick
+        /// by as many ticks as the windup grew, so it never lands twice (review 2026-12-16); a strike still winding up keeps
+        /// its age and lands on the new impact tick. The roll and the guard keep their state. The next save writes v2.
+        /// </summary>
+        internal void MoveToCurrentTiming(CharacterProgression p)
+        {
+            if (!Revision7Timing) return;
+            Revision7Timing = false;
+            if (Action != 1) return;
+            var before = CombatV2Rules.Revision7Primary(p.Equipment.Weapon?.Definition, p.GearBonus(WeaponAffix.Haste));
+            var now = ResourceLandExpedition.HeroStrike(p);
+            // The cap is never reached: every revision-8 recovery is at least its revision-7 one; it keeps the save readable.
+            if (ActionAge > before.Startup) ActionAge = Math.Min(ActionAge + now.Startup - before.Startup, now.Total - 1);
+        }
         internal readonly int[] Health = new int[ResourceLandExpedition.Watch.Length];
         internal readonly DeterministicRng Rng;
         internal WildwoodFightState(int heroHealth, ulong seed)
@@ -281,6 +309,14 @@ namespace AreArpg.Core
             return string.Join(",", Array.ConvertAll(values, v => v.ToString(c))) + direction + "|" +
                 string.Join(",", Array.ConvertAll(Health, v => v.ToString(c))) + "|" + Rng.S0.ToString("X16", c) + "|" + Rng.S1.ToString("X16", c);
         }
+        /// <summary>
+        /// The longest windup and recovery any guard of the watch holds (revision 8: the kind-2 guards' 11 and 18 ticks).
+        /// Taken from the rule table, so a slower tempo never turns the fights saved during it into refused ones.
+        /// </summary>
+        private static int LongestWatchWindup
+        { get { int t = 0; foreach (var g in ResourceLandExpedition.Watch) t = Math.Max(t, CombatV2Rules.EnemyWindupTicks(MonsterRole.None, g.Kind)); return t; } }
+        private static int LongestWatchRecovery
+        { get { int t = 0; foreach (var g in ResourceLandExpedition.Watch) t = Math.Max(t, CombatV2Rules.EnemyRecoveryTicks(MonsterRole.None, g.Kind)); return t; } }
         // The Hüter's post in the old house (before #280), only to read fights saved there.
         private const long LegacyMansionGuardXmm = 467829, LegacyMansionGuardZmm = 576717;
 
@@ -290,7 +326,9 @@ namespace AreArpg.Core
             return dx * dx + dz * dz <= radius * radius;
         }
 
-        internal static bool TryRead(string token, ResourceLandRouteState route, CharacterProgression p, out WildwoodFightState state)
+        /// <param name="revision7">The token comes from section v1: a strike is checked against the revision-7 timing.</param>
+        internal static bool TryRead(string token, ResourceLandRouteState route, CharacterProgression p, out WildwoodFightState state,
+            bool revision7 = false)
         {
             state = null;
             if (string.IsNullOrEmpty(token) || token.Length > 240) return false;
@@ -302,10 +340,12 @@ namespace AreArpg.Core
                 !ulong.TryParse(parts[3], NumberStyles.AllowHexSpecifier, c, out ulong b) || (a | b) == 0) return false;
             for (int i = 0; i < v.Length; i++) if (!int.TryParse(fields[i], NumberStyles.AllowLeadingSign, c, out v[i])) return false;
             if (v[0] < 1 || v[0] > CombatRules.MaximumHealth(p) || v[1] < -1 || v[1] >= hp.Length ||
-                v[4] < 0 || v[4] > 9 || v[5] < 0 || v[5] > 11 || v[8] < 0 || v[8] > 2 || v[9] < 0 ||
+                v[4] < 0 || v[4] > LongestWatchWindup || v[5] < 0 || v[5] > LongestWatchRecovery || v[8] < 0 || v[8] > 2 || v[9] < 0 ||
                 (v[8] == 0) != (v[9] == 0) || v[10] < 0 || v[10] > CombatV2Rules.StaminaMax ||
                 v[11] < 0 || v[11] > CombatV2Rules.StaminaRegenDelayTicks) return false;
-            if (v[8] != 0 && v[9] >= (v[8] == 1 ? ResourceLandExpedition.HeroStrike(p) : CombatV2Rules.Dodge).Total) return false;
+            var strike = revision7 ? CombatV2Rules.Revision7Primary(p.Equipment.Weapon?.Definition, p.GearBonus(WeaponAffix.Haste))
+                : ResourceLandExpedition.HeroStrike(p);
+            if (v[8] != 0 && v[9] >= (v[8] == 1 ? strike : CombatV2Rules.Dodge).Total) return false;
             var s = new WildwoodFightState(v[0], 0) { Active = v[1], X = v[2], Z = v[3], Windup = v[4], Cooldown = v[5],
                 AimX = v[6], AimZ = v[7], Action = v[8], ActionAge = v[9], Stamina = v[10], RegenDelay = v[11] };
             if (fields.Length > v.Length)
@@ -349,24 +389,34 @@ namespace AreArpg.Core
             else if (s.AimX != 0 || s.AimZ != 0) return false;
             if (s.Token() != token) return false;
             s.FromOldHouse = settle;
+            s.Revision7Timing = revision7;
             state = s; return true;
         }
     }
 
     public sealed partial class CharacterProgression
     {
-        private const string WildwoodFightSection = "wildwood-watch.v1";
+        /// <summary>Revision 8 (the slow tempo) writes v2. v1 holds a fight saved under the hero windups of revisions 1 to 7:
+        /// its strike age cannot say on its own whether the strike already landed under the longer windup.</summary>
+        private const string WildwoodFightSection = "wildwood-watch.v2";
+        private const string Revision7WildwoodFightSection = "wildwood-watch.v1";
         internal WildwoodFightState WildwoodFight { get; set; }
         private void SyncWildwoodFight()
         {
-            // A fight belongs to an outing. Without a route the loader refuses it, so the writer never emits one.
-            if (WildwoodFight == null || !ResourceLandRoute.HasValue) _sections.Remove(WildwoodFightSection);
-            else SetSection(WildwoodFightSection, WildwoodFight.Token());
+            // A fight belongs to an outing. Without a route the loader refuses it, so the writer never emits one. A fight
+            // read from v1 is written back there until the save passed its byte-identity checks (MoveToCurrentTiming).
+            _sections.Remove(WildwoodFightSection);
+            _sections.Remove(Revision7WildwoodFightSection);
+            if (WildwoodFight != null && ResourceLandRoute.HasValue)
+                SetSection(WildwoodFight.Revision7Timing ? Revision7WildwoodFightSection : WildwoodFightSection, WildwoodFight.Token());
         }
         private bool RestoreWildwoodFight(ResourceLandRouteState? route)
         {
-            if (!_sections.TryGetValue(WildwoodFightSection, out var raw)) return true;
-            if (!route.HasValue || !WildwoodFightState.TryRead(raw, route.Value, this, out var s)) return false;
+            bool current = _sections.TryGetValue(WildwoodFightSection, out var raw);
+            bool revision7 = _sections.TryGetValue(Revision7WildwoodFightSection, out var old);
+            if (!current && !revision7) return true;
+            if (current && revision7) return false;
+            if (!route.HasValue || !WildwoodFightState.TryRead(current ? raw : old, route.Value, this, out var s, revision7)) return false;
             WildwoodFight = s; return true;
         }
     }

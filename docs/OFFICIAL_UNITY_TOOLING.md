@@ -10,10 +10,10 @@ keine Cloud-Dienste, Werbung, Käufe oder Multiplayer-Funktionen.
 | Unity-Technologies/skills | 37 Skills für CLI, Pakete, URP, UI, Audio, Assets, Prüfung und weitere Unity-Aufgaben |
 | Unity-Technologies/unity-agent-plugin | Offizielles Codex-Plugin 0.1.9-beta mit 35 gebündelten Skills; zwei zusätzliche Skills aus dem Skills-Repository |
 | Unity-Technologies/uvcs-agent-plugin | Sieben zusammengehörige Skills; `uvcs-core` bleibt Voraussetzung. Ashen Crypt nutzt weiterhin Git/GitHub. |
-| Unity-Technologies/com.unity.mobile.logcat | Android Logcat 1.4.7 aus der Unity Registry; Editor-Diagnose für Android |
+| Unity-Technologies/com.unity.mobile.logcat | Android Logcat 1.5.0 aus der Unity Registry (seit 2026-12-16, vorher 1.4.7); Editor-Diagnose für Android |
 | Unity-Technologies/com.unity.netcode.gameobjects | Kompatible Registry-Version 2.14.0 für isolierte Erprobung; kein Networking im Spiel |
 
-Der untersuchte Logcat-Gitstand enthält 1.5.0, die Registry veröffentlicht 1.4.7.
+Seit 2026-12-16 veröffentlicht die Registry Logcat 1.5.0 (Stand 2026-11-13: 1.4.7).
 Netcode `develop` enthält 3.3.0 und verlangt Unity 6000.7. Diese Version wird nicht in
 das auf 6000.6.8f1 festgelegte Projekt übernommen. Netcode 2.14.0 verlangt Unity6000.0
 und deklariert Unity Transport2.6.0. Unity 6000.6.8f1 löst im Prüfprojekt tatsächlich

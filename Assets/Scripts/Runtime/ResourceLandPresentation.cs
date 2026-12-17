@@ -512,7 +512,9 @@ namespace AreArpg.UnityClient
                 AsyncOperation unload = SceneManager.UnloadSceneAsync(_resourceScene);
                 if (unload != null) yield return unload;
             }
-            FailResourceLand("Das Ressourcenland konnte nicht betreten werden (" + fault.GetType().Name + "). Du bist zurück in Aschengrenze.");
+            // #337: the exception above is kept with its stack; the player can send it from OPTIONEN.
+            FailResourceLand("Das Ressourcenland konnte nicht betreten werden (" + fault.GetType().Name + "). Du bist zurück in Aschengrenze. " +
+                             "Optionen › Fehlerbericht › Teilen schickt uns die Ursache.");
             try
             {
                 SaveCharacter();

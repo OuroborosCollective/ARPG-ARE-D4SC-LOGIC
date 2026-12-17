@@ -345,7 +345,7 @@ namespace AreArpg.UnityClient
             var slate = Resources.Load<Material>("ARE/Borderland/RoughSlate");
             for (int z = -24; z <= 24; z += 4)
                 ProjectRoadStone(ChapterShape(PrimitiveType.Cube, "AshRoad_Paving", new Vector3(0, -.08f, z),
-                    new Vector3(5, .12f, 4), new Color(.4f, .38f, .34f), "AshStoneFloor"), slate);
+                    new Vector3(ArenaSimulation.AshRoadPavingHalfWidthMm * .002f, .12f, 4), new Color(.4f, .38f, .34f), "AshStoneFloor"), slate);
             for (int side = -1; side <= 1; side += 2)
                 for (int z = -24; z <= 24; z += 8)
                     ProjectRoadStone(ChapterShape(PrimitiveType.Cube, "AshRoad_Boundary", new Vector3(side * 28.5f, 1.2f, z),
@@ -360,12 +360,19 @@ namespace AreArpg.UnityClient
             _refugeFlora = roadside.GetComponent<RefugeScenery>();
             if (!mill)
             {
+                // Issue #305: the way marker stands beside the paving, not on the road. The bandage is knotted round its post
+                // and hangs from there towards the road, to the place where the Core lets the hero examine it.
+                float markerX = ArenaSimulation.AshRoadTrailMarkerXmm * .001f, post = ArenaSimulation.AshRoadTrailMarkerHalfWidthMm * .002f;
                 float bandageX = ArenaSimulation.AshRoadBandageXmm * .001f;
                 float bandageZ = ArenaSimulation.AshRoadBandageZmm * .001f;
-                ChapterShape(PrimitiveType.Cube, "AshRoad_Trail_Marker", new Vector3(bandageX + .05f, .8f, bandageZ),
-                    new Vector3(.18f, 1.6f, .18f), new Color(.4f, .3f, .2f));
+                float cloth = (markerX - post * .5f - bandageX) * 2f; // from the post's road side to as far beyond the Core's place
+                var linen = new Color(.8f, .75f, .64f);
+                ChapterShape(PrimitiveType.Cube, "AshRoad_Trail_Marker", new Vector3(markerX, .8f, bandageZ),
+                    new Vector3(post, 1.6f, post), new Color(.4f, .3f, .2f));
+                ChapterShape(PrimitiveType.Cube, "AshRoad_Bandage_Knot", new Vector3(markerX, AshRoadBandageHeight, bandageZ),
+                    new Vector3(post + .06f, .1f, post + .06f), linen);
                 ChapterShape(PrimitiveType.Cube, "AshRoad_Bandage", new Vector3(bandageX, AshRoadBandageHeight, bandageZ),
-                    new Vector3(.75f, .25f, .08f), new Color(.8f, .75f, .64f));
+                    new Vector3(cloth, .2f, .03f), linen);
                 return;
             }
             ChapterShape(PrimitiveType.Cube, "OldMill_House", new Vector3(10.5f, 3f, 5),

@@ -104,6 +104,7 @@ namespace AreArpg.Core
             if (!ResourceLandRoute.HasValue) return;
             ResourceLandRoute = ResourceLandRoute.Value.Resumed();
             WildwoodFight?.SettleAtPost();
+            WildwoodFight?.MoveToCurrentTiming(this);
             SyncResourceLandSection();
         }
 

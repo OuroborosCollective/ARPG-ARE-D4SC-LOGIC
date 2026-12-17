@@ -121,13 +121,16 @@ namespace AreArpg.PlayMode.Tests
                 }
                 else if(m.BossWindupTicks>0)
                 {
-                    // Combat v2: roll away from the point the strike was aimed at, then keep walking out of its radius.
+                    // Combat v2, revision 8: the roll covers 2.34 m, less than the 2.6 m the blow reaches, so walk away from
+                    // the point it was aimed at and roll late, through the blow, on the roll's untouchable ticks.
                     long ax=game.PlayerXmm-r.StrikeX,az=game.PlayerZmm-r.StrikeZ;
                     if(ax==0&&az==0){ax=-tx;az=-tz;}
                     if(ax==0&&az==0)az=-Move;
-                    game.SetMoveInput(ax,az);game.StartDodge(ax,az);
+                    game.SetMoveInput(ax,az);
+                    if(m.BossWindupTicks<=3)game.StartDodge(ax,az);
                 }
-                else if(game.Stamina<CombatV2Rules.Dodge.Stamina+15||(m.AttackCooldownTicks<6&&r.MemoryTicks>0))
+                else if(game.Stamina<CombatV2Rules.Dodge.Stamina+15||(m.AttackCooldownTicks<6&&r.MemoryTicks>0)||
+                        !RattlerOpeningFits(game,CombatV2Rules.Primary(game.Progression.Equipment.Weapon?.Definition,game.Progression.GearBonus(WeaponAffix.Haste)),m))
                 {
                     // No swing into a strike that can still come (the blind Rattler strikes only what it heard or smelled):
                     // hold about 2.6 m, outside its 2.1 m trigger, and breathe.
@@ -136,10 +139,13 @@ namespace AreArpg.PlayMode.Tests
                 }
                 else
                 {
-                    // Its recovery is the opening: step in and strike; Ruin only when its long windup still fits.
+                    // Its recovery is the opening: step in and strike only with what ends, with a tick left to roll, before
+                    // the next blow can land (its pause plus its 10-tick windup); Ruin and the heavy strike only when they fit.
                     game.SetMoveInput(Math.Abs(tx)>1100?Math.Sign(tx)*Move:0,Math.Abs(tz)>1700?Math.Sign(tz)*Move:0);
-                    if(m.AttackCooldownTicks>CombatV2Rules.Ruin.Startup+1) game.ActivateSkill(3);
-                    game.ActivateSkill(1);game.ActivateSkill(0);
+                    var weapon=game.Progression.Equipment.Weapon?.Definition;int haste=game.Progression.GearBonus(WeaponAffix.Haste);
+                    if(RattlerOpeningFits(game,CombatV2Rules.Ruin,m)) game.ActivateSkill(3);
+                    if(RattlerOpeningFits(game,CombatV2Rules.Heavy(weapon,haste),m)) game.ActivateSkill(1);
+                    if(RattlerOpeningFits(game,CombatV2Rules.Primary(weapon,haste),m)) game.ActivateSkill(0);
                 }
                 game.Step();
             }
@@ -147,5 +153,13 @@ namespace AreArpg.PlayMode.Tests
             if(game.GameOver || !m.IsDead) throw new InvalidOperationException("The Rattler fight did not finish normally: rattler "+m.Health+"/"+m.MaxHealth+
                 ", player "+game.PlayerHealth+"/"+game.MaxPlayerHealth+", over "+game.GameOver+", dodged "+game.DodgedAttacks+", stamina "+game.Stamina+", tick "+game.CurrentTick+".");
         }
+
+
+        /// <summary>
+        /// The Rattler's next blow lands at the earliest after its pause and its 10-tick windup; the action must end before
+        /// it, with a tick left to roll, and leave the roll's real stamina cost (no stamina comes back while it runs).
+        /// </summary>
+        private static bool RattlerOpeningFits(ArenaSimulation game,ActionTiming action,MonsterState m)
+            => action.Total+2<=m.AttackCooldownTicks+10&&game.Stamina-action.Stamina>=game.DodgeStaminaCost;
     }
 }

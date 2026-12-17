@@ -21,6 +21,9 @@ namespace AreArpg.UnityClient
             if (game == null || !entryProfile || game.InJourney) return null;
             // The rooms of the village houses are no building sites (yet): inside one nothing of the village plan is placed.
             if (game.InsidePlace != VillagePlace.None) return null;
+            // The start crypt and the Aschenwacht courts share EntryAct 1, but only the crypt owns the "krypta" plan.
+            // Rebuilding court scenery must not leave or reproject that crypt plan when the hero reaches a court.
+            if (game.InCourt || game.InKilnYard) return null;
             if (game.InWoodlandRegion) return game.InForest ? "wald" : game.Progression.EntryAct == 9 ? "baerenhoehle" : "aschenzoll";
             if (game.InDungeon) return null;
             switch (game.Progression.EntryAct)

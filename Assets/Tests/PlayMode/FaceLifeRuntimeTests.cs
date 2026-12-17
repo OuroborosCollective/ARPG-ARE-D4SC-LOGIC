@@ -56,6 +56,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest, Timeout(300000)]
         public IEnumerator CampFiguresWearTheMoodOfTheirRole()
         {
+            RequirePrivateArt("EntryNpc0", "Npc0");
             _runtime.enabled = false;
             ArrangeCryptKill();
             CollectCryptLoot();
@@ -108,6 +109,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest, Timeout(300000)]
         public IEnumerator RescuedHunterMovesHisMouthWhileHisThanksAreHeard()
         {
+            RequirePrivateArt("RoadHunter");
             _runtime.enabled = false;
             var p = CharacterProgression.CreateEntryProfile();
             typeof(CharacterProgression).GetMethod("EnterVillage", Flags).Invoke(p, null);
@@ -149,6 +151,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest, Timeout(900000)]
         public IEnumerator OrselBlinksKeepsHerMoodAndMovesHerLips()
         {
+            RequirePrivateArt("Orsel0");
             _runtime.enabled = false;
             ArrangeCryptKill();
             CollectCryptLoot();

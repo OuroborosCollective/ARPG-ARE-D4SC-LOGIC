@@ -196,7 +196,8 @@ namespace AreArpg.PlayMode.Tests
             bool Touch(Vector2 p, TouchPhase phase) => (bool)typeof(ArenaRuntime).GetMethod("TryWildwoodTouch", Hidden)
                 .Invoke(_runtime, new object[] { layout, p, phase });
             Assert.IsFalse(Touch(layout.MoveRect.center, TouchPhase.Began));
-            Assert.IsTrue(Touch(layout.DodgeRect.center, TouchPhase.Began)); Assert.IsFalse(Roll());
+            Assert.IsTrue(Touch(layout.DodgeRect.center, TouchPhase.Began), "The dodge button rolls during the guard's windup: stamina " +
+                Land.ExpeditionStamina + ", windup " + Land.EncounterWindup + ", health " + Land.ExpeditionHealth); Assert.IsFalse(Roll());
             Assert.IsFalse(Touch(layout.DodgeRect.center, TouchPhase.Ended));
             for (int i = 0; i < CombatV2Rules.Dodge.Total; i++) StepLand(0, 0);
             Assert.AreEqual(initial, Land.ExpeditionHealth);
@@ -204,12 +205,15 @@ namespace AreArpg.PlayMode.Tests
             Assert.GreaterOrEqual(rolledX * rolledX + rolledZ * rolledZ, 700L * 700, "The native dodge action must traverse the terrain.");
             for (int i = 0; i < 40 && Land.ExpeditionHealth == initial; i++) StepLand(0, 0);
             Assert.Less(Land.ExpeditionHealth, initial);
-            Assert.IsTrue(Touch(layout.SkillRect(0).center, TouchPhase.Began)); Assert.IsFalse(Strike());
+            Assert.IsTrue(Touch(layout.SkillRect(0).center, TouchPhase.Began), "The strike button swings after the guard's blow: stamina " +
+                Land.ExpeditionStamina + ", windup " + Land.EncounterWindup + ", health " + Land.ExpeditionHealth + "/" + initial); Assert.IsFalse(Strike());
             for (int i = 0; i < 8 && Land.EncounterHealth(0) == guard.MaxHealth; i++) StepLand(0, 0);
             int wounded = Land.EncounterHealth(0); Assert.That(wounded, Is.InRange(1, guard.MaxHealth - 1));
             string saved = PlayerPrefs.GetString(Slot);
-            Assert.IsTrue(CharacterProgression.TryLoad(saved, out var savedWound));
-            Assert.IsTrue(savedWound.TryGetSection("wildwood-watch.v1", out _));
+            Assert.IsTrue(CharacterProgression.TryLoad(saved, out var savedWound), "The wounded guard's save reads back");
+            // Revision 8 (#433) saves the fight as wildwood-watch.v2; v1 stays readable for revision-7 saves only.
+            Assert.IsTrue(savedWound.TryGetSection("wildwood-watch.v2", out _), "The save keeps the Wildwood fight");
+            Assert.IsFalse(savedWound.TryGetSection("wildwood-watch.v1", out _), "A revision-8 save writes no revision-7 fight section");
             Assert.AreEqual(wounded, Land.EncounterHealth(0)); Assert.AreEqual(coins, savedWound.Social.Coins);
             yield return ShutDown(); Boot(); yield return WaitForZone();
             Assert.AreEqual(wounded, Land.EncounterHealth(0)); Assert.AreEqual(0, Land.ActiveEncounterIndex);
@@ -225,7 +229,7 @@ namespace AreArpg.PlayMode.Tests
             for (int i = 0; i < 900 && Land != null; i++) yield return null;
             Assert.IsNull(Land); Assert.IsNull(_runtime.Simulation.ActiveResourceLand); Assert.IsFalse(Strike());
             Assert.IsTrue(CharacterProgression.TryLoad(PlayerPrefs.GetString(Slot), out var returned));
-            Assert.IsFalse(returned.TryGetSection("wildwood-watch.v1", out _)); Assert.AreEqual(paid.Social.Coins, returned.Social.Coins);
+            Assert.IsFalse(returned.TryGetSection("wildwood-watch.v2", out _)); Assert.IsFalse(returned.TryGetSection("wildwood-watch.v1", out _)); Assert.AreEqual(paid.Social.Coins, returned.Social.Coins);
             Assert.IsTrue(Gate()); yield return WaitForZone(); Assert.AreEqual(guard.MaxHealth, Land.EncounterHealth(0));
             Assert.AreEqual(paid.Social.Coins, _runtime.Simulation.Progression.Social.Coins);
         }

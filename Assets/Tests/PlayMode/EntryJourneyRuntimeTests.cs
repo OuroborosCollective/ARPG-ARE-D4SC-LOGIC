@@ -199,8 +199,12 @@ namespace AreArpg.PlayMode.Tests
             Assert.AreEqual(Game.Progression.Items.Count, loaded.Items.Count);
             Assert.GreaterOrEqual((int)loaded.Social.Provisions, 3, "The first three bags hold the rations Mara asks for");
             yield return null;
-            Assert.IsNotNull(Find("Aschengrenze_Supply_Hall"));
-            Assert.IsNotNull(Find(AschengrenzeArt.BackdropLabel));
+            // The supply hall is part of the private village art; the primitive village fallback has none.
+            if (PassiveArtVisuals.Has("EntryVillageWorld"))
+            {
+                Assert.IsNotNull(Find("Aschengrenze_Supply_Hall"));
+                Assert.IsNotNull(Find(AschengrenzeArt.BackdropLabel));
+            }
             _runtime.enabled = true;
             yield return new WaitForSeconds(0.8f);
             yield return Capture("act2-arrival.png");
@@ -251,8 +255,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest]
         public IEnumerator MeleeAnimationRequiresAnAcceptedCoreStrike()
         {
-            if (string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("ARE_ENTRY_EVIDENCE_DIR")))
-                Assert.Ignore("Requires the reviewed private character and animation overlay");
+            RequirePrivateArt("EntryHero", "Hero"); AssertActorArt("Wanderer");
             _runtime.enabled = false;
             var hero = Find("Wanderer");
             var animator = hero.GetComponentInChildren<Animator>();
@@ -302,8 +305,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest]
         public IEnumerator ArmedRunKeepsTheReviewedGrip()
         {
-            if (string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("ARE_ENTRY_EVIDENCE_DIR")))
-                Assert.Ignore("Requires the reviewed private character and animation overlay");
+            RequirePrivateArt("EntryHero", "Hero"); AssertActorArt("Wanderer");
             _runtime.enabled = false;
             var hero = Find("Wanderer");
             var animator = hero.GetComponentInChildren<Animator>();
@@ -335,8 +337,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest]
         public IEnumerator StrikeReleasesGripAndResumesRunning()
         {
-            if (string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("ARE_ENTRY_EVIDENCE_DIR")))
-                Assert.Ignore("Requires the reviewed private character and animation overlay");
+            RequirePrivateArt("EntryHero", "Hero"); AssertActorArt("Wanderer");
             _runtime.enabled = false;
             var animator = Find("Wanderer").GetComponentInChildren<Animator>();
             animator.SetFloat("MoveMagnitude", 1f);
@@ -824,7 +825,7 @@ namespace AreArpg.PlayMode.Tests
             MoveStory(0, 24000); TravelStory(); MoveStory(0, 3000);
             typeof(ArenaRuntime).GetMethod("UpdateRoadPresentation", Flags).Invoke(_runtime, null);
             var bearArt = Find("ARE_Road_Bear"); Assert.IsNotNull(bearArt);
-            if (!string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("ARE_ENTRY_EVIDENCE_DIR")))
+            if (PassiveArtVisuals.Has("RoadBear") || !string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("ARE_REQUIRE_PRIVATE_ART")))
             {
                 Assert.IsNotEmpty(bearArt.GetComponentsInChildren<SkinnedMeshRenderer>(), "Owned bear model is required for art acceptance");
                 var animator = bearArt.GetComponentInChildren<Animator>(); Assert.IsNotNull(animator);
@@ -856,15 +857,28 @@ namespace AreArpg.PlayMode.Tests
                 }
                 animator.Play("Idle", 0, 0f); animator.Update(0f);
             }
-            bool arrow = false, warning = false;
+            var crafting = Game.Progression.Crafting;
+            if (crafting.PotionCount(PotionType.Heal) == 0)
+                Assert.IsTrue(crafting.AddPotion(PotionType.Heal, PotionTier.Small), "The rescue fixture must provide a flask charge.");
+            int healChargesBefore = crafting.PotionCount(PotionType.Heal);
+            int lowestPlayerHealth = Game.PlayerHealth;
+            bool healingFlaskStarted = false;
+            bool arrow = false, warning = false, sawSwipe = false;
+            int swipesAtHero = 0;
             for (int tick = 0; tick < 1500 && !Game.GameOver && !Game.Progression.Road.Bear.IsDead; tick++)
             {
                 var h = Game.Progression.Road; var bear = h.Bear;
-                if (bear.BossWindupTicks > 0 && h.StrikePlayer)
+                bool atHero = bear.BossWindupTicks > 0 && h.StrikePlayer;
+                if (atHero && !sawSwipe) swipesAtHero++;
+                sawSwipe = atHero;
+                if (atHero)
                 {
                     long away = Game.PlayerXmm >= h.StrikeX ? 10000 : -10000;
                     Game.SetMoveInput(away, 0);
-                    if (Game.CombatV2) Game.StartDodge(away, 0); // combat v2: roll out of the red swipe
+                    // Combat v2, revision 8 (#433): the roll (2.34 m over 9 ticks) is still rolling when the 2.4 m swipe
+                    // lands, so roll late, through the swipe. The first swipe is taken on purpose, so the flask's
+                    // low-health condition below is exercised (Core lock: RattlerTempoTests, bear-tempo-*).
+                    if (Game.CombatV2 && swipesAtHero > 1 && bear.BossWindupTicks <= 3) Game.StartDodge(away, 0);
                 }
                 else
                 {
@@ -872,17 +886,31 @@ namespace AreArpg.PlayMode.Tests
                     Game.SetMoveInput(dx * dx + dz * dz > 2700L * 2700 ? System.Math.Sign(dx) * 10000 : 0,
                         dx * dx + dz * dz > 2700L * 2700 ? System.Math.Sign(dz) * 10000 : 0);
                 }
-                // Combat v2 commits to each swing: keep the bear busy with short swings, never start one into its red
-                // swipe, and cast Ruin only when its long windup ends before the bear can strike again.
+                // Combat v2 commits to each swing: keep the bear busy with short swings and cast Ruin only when
+                // its long windup ends before the bear can strike again. A ready flask takes priority over attacks.
+                bool startedDrink = false;
+                if (!healingFlaskStarted && Game.PlayerHealth * 4 < Game.MaxPlayerHealth * 3 &&
+                    Game.ActionKind == CombatActionKind.None && bear.BossWindupTicks == 0 &&
+                    bear.AttackCooldownTicks > CombatV2Rules.Drink.Startup + 1 &&
+                    crafting.PotionCount(PotionType.Heal) > 0)
+                    healingFlaskStarted = startedDrink = Game.DrinkPotion(PotionType.Heal);
                 if (!Game.CombatV2) { Game.ActivateSkill(0); Game.ActivateSkill(1); Game.ActivateSkill(3); }
-                else if (!(bear.BossWindupTicks > 0 && h.StrikePlayer))
+                else if (!atHero && !startedDrink)
                 {
-                    if (bear.AttackCooldownTicks > CombatV2Rules.Ruin.Startup) Game.ActivateSkill(3);
-                    Game.ActivateSkill(1); Game.ActivateSkill(0);
+                    // Strike only with what ends, with a tick to roll, before the next swipe at the hero can land: after
+                    // the swipe at the hunter and its 20-tick rest, or after the current rest, plus the 8-tick windup.
+                    int window = bear.BossWindupTicks > 0 ? bear.BossWindupTicks + 20 + 8 : bear.AttackCooldownTicks + 8;
+                    var weapon = Game.Progression.Equipment.Weapon?.Definition;
+                    int haste = Game.Progression.GearBonus(WeaponAffix.Haste);
+                    // Each strike must also leave the roll's real stamina cost: none comes back while it runs.
+                    bool Affords(ActionTiming action) => action.Total + 2 <= window && Game.Stamina - action.Stamina >= Game.DodgeStaminaCost;
+                    if (Affords(CombatV2Rules.Ruin)) Game.ActivateSkill(3);
+                    if (Affords(CombatV2Rules.Heavy(weapon, haste))) Game.ActivateSkill(1);
+                    if (Affords(CombatV2Rules.Primary(weapon, haste))) Game.ActivateSkill(0);
                 }
-                if (Game.PlayerHealth < 1000 && !Game.CombatV2) Game.ActivateSkill(2);
                 Game.Step(); typeof(ArenaRuntime).GetMethod("UpdateRoadPresentation", Flags).Invoke(_runtime, null);
                 typeof(ArenaRuntime).GetMethod("UpdatePresentation", Flags).Invoke(_runtime, new object[] { 1f });
+                lowestPlayerHealth = System.Math.Min(lowestPlayerHealth, Game.PlayerHealth);
                 if (!warning && h.Bear.BossWindupTicks > 0)
                 {
                     warning = true; Assert.IsTrue(Find("ARE_Bear_Swipe_Warning").activeSelf);
@@ -891,9 +919,26 @@ namespace AreArpg.PlayMode.Tests
                 arrow |= h.ArrowFlash > 0;
             }
             var road = Game.Progression.Road;
+            string outcome = Game.GameOver ? "game over" : road.Rescued ? "rescued" : road.Bear.IsDead ? "bear dead, hunter not rescued" : "bear alive";
             string fight = "bear " + road.Bear.Health + "/" + road.Bear.MaxHealth + ", hunter " + road.HunterHealth + ", player " + Game.PlayerHealth +
-                ", player damage " + road.PlayerDamage + ", dodged " + Game.DodgedAttacks + ", tick " + Game.CurrentTick;
+                ", player damage " + road.PlayerDamage + ", dodged " + Game.DodgedAttacks + ", tick " + Game.CurrentTick +
+                ", flask charges at start " + healChargesBefore + ", lowest player health " + lowestPlayerHealth + "/" + Game.MaxPlayerHealth +
+                ", outcome " + outcome;
+            Assert.IsTrue(healingFlaskStarted, "The rescue must use the Combat V2 healing flask. " + fight);
+            Assert.Less(lowestPlayerHealth * 4, Game.MaxPlayerHealth * 3, "The rescue should exercise the flask's low-health condition. " + fight);
+            Assert.Less(Game.Progression.Crafting.PotionCount(PotionType.Heal), healChargesBefore,
+                "The flask's five-tick windup must reach its effect tick before the rescue is accepted.");
             Assert.IsFalse(Game.GameOver, fight); Assert.IsTrue(road.Rescued, fight); Assert.IsTrue(arrow && warning, fight);
+            // The slower revision-8 fight (#433) ends on other ticks and can leave a supply on the road; the passage refuses
+            // travel while anything lies on the ground ("Deine Beute liegt noch hier"), so take it as a player would.
+            for (int pickup = 0; pickup < 8 && Game.LootOnGround; pickup++)
+            {
+                bool item = Game.GroundLoot.Count > 0;
+                MoveStory(item ? Game.GroundLoot[0].Xmm : Game.GroundSupplies[0].Xmm, item ? Game.GroundLoot[0].Zmm : Game.GroundSupplies[0].Zmm);
+                Assert.IsTrue(Game.TryCollectLoot(), "What the fight left on the road is within reach (loot " + Game.GroundLoot.Count +
+                    ", supplies " + Game.GroundSupplies.Count + "). " + fight);
+            }
+            Assert.IsFalse(Game.LootOnGround, "Nothing stays on the road after the rescue. " + fight);
             typeof(ArenaRuntime).GetMethod("UpdateRoadPresentation", Flags).Invoke(_runtime, null);
             var purse = Find("ARE_HunterPurse");
             Assert.IsNotNull(purse);
@@ -951,7 +996,10 @@ namespace AreArpg.PlayMode.Tests
 
             MoveStory(0, ArenaSimulation.PassageZmm);
             TickOnce();
-            Assert.AreEqual(4, Game.Progression.EntryAct);
+            Assert.AreEqual(4, Game.Progression.EntryAct, "The mill passage commits with the following hunter: at passage " + Game.AtWorldPassage +
+                ", forward open " + Game.HungerForwardOpen + ", ground loot " + Game.GroundLoot.Count + ", ground supplies " + Game.Progression.Supplies.Ground.Count +
+                ", game over " + Game.GameOver + ", save reads back " + CharacterProgression.TryLoad(Game.Progression.SaveString(), NativeJourneyMaps, out _) +
+                ", message '" + typeof(ArenaRuntime).GetField("_message", Flags).GetValue(_runtime) + "'");
             Assert.IsTrue(Game.CompanionPresent);
             Assert.AreEqual(CompanionStatus.Following, Game.Progression.Companion.Status);
             Assert.AreEqual(experience, Game.Progression.Companion.TotalExperience, "Travel cannot award companion experience");
@@ -1128,23 +1176,33 @@ namespace AreArpg.PlayMode.Tests
             return null;
         }
 
+        /// <summary>A figure of private art is the real thing: a skinned body, every material textured, every animator with
+        /// its controller. Tests of provisioned art call this themselves; it does not wait for an evidence folder (#312).</summary>
+        private void AssertActorArt(string actorName)
+        {
+            var actor = Find(actorName);
+            Assert.IsNotNull(actor, "Private visual acceptance requires the actual actor");
+            var skins = actor.GetComponentsInChildren<SkinnedMeshRenderer>();
+            Assert.IsNotEmpty(skins, "A primitive cannot satisfy actor art acceptance");
+            foreach (var skin in skins)
+            {
+                Assert.IsNotEmpty(skin.sharedMaterials, actorName + " has a skinned mesh without any material");
+                foreach (var material in skin.sharedMaterials)
+                    Assert.IsTrue(material != null && material.mainTexture != null, actorName + " has an untextured character material");
+            }
+            var animators = actor.GetComponentsInChildren<Animator>();
+            Assert.IsNotEmpty(animators, actorName + " has no animator");
+            foreach (var animator in animators)
+                Assert.IsNotNull(animator.runtimeAnimatorController, actorName + " is missing its idle/movement controller");
+        }
+
         /// <summary>Optional real camera render for private visual inspection; never a gameplay input.</summary>
         private IEnumerator Capture(string name, bool heroDetail = false, bool patientDetail = false, bool refugeDetail = false, Transform actorDetail = null, Vector3? overridePosition = null, Vector3? overrideFocus = null)
         {
             string directory = System.Environment.GetEnvironmentVariable("ARE_ENTRY_EVIDENCE_DIR");
             if (string.IsNullOrEmpty(directory)) yield break;
             foreach (string actorName in Game.IsVillage ? new[] { "Wanderer", "ARE_NPC_0", "ARE_NPC_1", "ARE_NPC_2" } : new[] { "Wanderer" })
-            {
-                var actor = Find(actorName);
-                Assert.IsNotNull(actor, "Private visual acceptance requires the actual actor");
-                var skins = actor.GetComponentsInChildren<SkinnedMeshRenderer>();
-                Assert.IsNotEmpty(skins, "A primitive cannot satisfy actor art acceptance");
-                foreach (var skin in skins)
-                    foreach (var material in skin.sharedMaterials)
-                        Assert.IsTrue(material != null && material.mainTexture != null, actorName + " has an untextured character material");
-                foreach (var animator in actor.GetComponentsInChildren<Animator>())
-                    Assert.IsNotNull(animator.runtimeAnimatorController, actorName + " is missing its idle/movement controller");
-            }
+                AssertActorArt(actorName);
             yield return null;
             var camera = (Camera)typeof(ArenaRuntime).GetField("_camera", Flags).GetValue(_runtime);
             var previous = camera.targetTexture;

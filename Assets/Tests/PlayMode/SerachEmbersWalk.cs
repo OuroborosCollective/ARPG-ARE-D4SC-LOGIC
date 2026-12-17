@@ -70,7 +70,7 @@ namespace AreArpg.PlayMode.Tests
                 AssertOnlyMarker(-1);
 
                 // The lantern quest through Serach's conversation (first part).
-                Assert.IsTrue(WalkCourt(1000, 55500, 500, 720));
+                Assert.IsTrue(WalkCourt(CourtLore.SerachSpeakXmm, CourtLore.SerachSpeakZmm, 500, 720));
                 TapSerachPlace("Serach", 0);
                 SelectSerachAnswer("Schweigen"); TickOnce();
                 SelectSerachAnswer("Verlassen");
@@ -99,7 +99,7 @@ namespace AreArpg.PlayMode.Tests
                 Assert.AreEqual("2,a,s--,0", SerachToken());
                 Assert.AreEqual(1, Game.Progression.SerachNamesPreserved);
                 Assert.AreEqual(0, Game.Progression.SerachEmbersReturned, "An ember counts as returned only at the return");
-                Assert.IsTrue(WalkCourt(1000, 55500, 500, 720));
+                Assert.IsTrue(WalkCourt(CourtLore.SerachSpeakXmm, CourtLore.SerachSpeakZmm, 500, 720));
                 TapSerachPlace("Serach", 0);
                 StringAssert.StartsWith("Du hast den ersten gefunden.", SerachDialogueLine());
                 SelectSerachAnswer("Der Name auf dem Grab war kaum noch zu lesen."); TickOnce();
@@ -137,7 +137,7 @@ namespace AreArpg.PlayMode.Tests
                 Assert.AreEqual("Kehre zur Laterne des Dochtpilgers zurück.", SerachTracker());
 
                 // 5. The return: both open reports in the order of the embers, then the neutral completion (a name passed over).
-                Assert.IsTrue(WalkCourt(1000, 55500, 500, 2600));
+                Assert.IsTrue(WalkCourt(CourtLore.SerachSpeakXmm, CourtLore.SerachSpeakZmm, 500, 2600));
                 TapSerachPlace("Serach", 0);
                 SelectSerachAnswer("In der Kapelle waren Kinderstimmen."); TickOnce();
                 StringAssert.StartsWith("Nein.", SerachDialogueLine());
@@ -171,7 +171,7 @@ namespace AreArpg.PlayMode.Tests
                 Assert.AreEqual(SerachQuestEnding.Neutral, Game.Progression.SerachEnding);
                 typeof(ArenaRuntime).GetMethod("UpdatePresentation", Flags).Invoke(_runtime, new object[] { 1f });
                 AssertOnlyMarker(-1);
-                Assert.IsTrue(WalkCourt(1000, 55500, 500, 720));
+                Assert.IsTrue(WalkCourt(CourtLore.SerachSpeakXmm, CourtLore.SerachSpeakZmm, 500, 720));
                 TapSerachPlace("Serach", 0);
                 StringAssert.StartsWith("Etwas, das bereits wach war.", SerachDialogueLine());
                 SelectSerachAnswer("Verlassen");

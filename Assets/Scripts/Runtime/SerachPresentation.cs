@@ -38,6 +38,21 @@ namespace AreArpg.UnityClient
             _childChapelHinges[0] = ChildChapelLeaf("Links", -1.2f, floor);
             _childChapelHinges[1] = ChildChapelLeaf("Rechts", 1.2f, floor);
             UpdateChildChapelDoor();
+            PlaceChildMonument(scenery);
+        }
+
+        /// <summary>The owner's cherub monument (2026-12-13) right of the children's chapel front, turned to the pilgrim path. The
+        /// Core blocks its footprint (<see cref="ChildMonument"/>); without the private model a plinth marks it.</summary>
+        private void PlaceChildMonument(Transform scenery)
+        {
+            float x = ChildMonument.Xmm * .001f, z = ChildMonument.Zmm * .001f;
+            var root = new GameObject("ARE_Engelempore").transform;
+            root.SetParent(scenery, false);
+            root.position = new Vector3(x, GroundHeight(x, z), z);
+            root.rotation = Quaternion.LookRotation(Vector3.left); // its 1.9 m width runs along the path, its face looks west to it
+            if (PassiveArtVisuals.TryBind(root, "Engelempore")) return;
+            var plinth = Shape(PrimitiveType.Cube, "Engelempore_Sockel", Vector3.zero, new Vector3(1.6f, 1.2f, .7f), new Color(.33f, .31f, .29f));
+            plinth.SetParent(root, false); plinth.localPosition = new Vector3(0f, .6f, 0f); plinth.localRotation = Quaternion.identity;
         }
 
         private Transform ChildChapelLeaf(string side, float hingeX, float floor)
@@ -64,8 +79,10 @@ namespace AreArpg.UnityClient
             _serachFigure = new GameObject(CourtLore.SerachName).transform;
             _serachFigure.SetParent(scenery, false);
             float x = CourtLore.SerachXmm * .001f, z = CourtLore.SerachZmm * .001f;
-            _serachFigure.position = new Vector3(x, old != null ? old.position.y : GroundHeight(x, z), z);
-            _serachFigure.rotation = old != null ? old.rotation : Quaternion.Euler(0f, 180f, 0f);
+            _serachFigure.position = new Vector3(x, GroundHeight(x, z), z);
+            // He turns to the hero who comes up the pilgrim path into the bell court (#323), not to the exit.
+            var towardArrival = new Vector3(-x, 0f, CourtLayout.BellCourtZmm * .001f - z);
+            _serachFigure.rotation = towardArrival.sqrMagnitude > .01f ? Quaternion.LookRotation(towardArrival) : Quaternion.Euler(0f, 180f, 0f);
 
             // The owner's revised model (Serach, der Dochtpilger, 2026-12-12) first; the first Pilgerkutte and the primitive
             // figure only where it is not provisioned.

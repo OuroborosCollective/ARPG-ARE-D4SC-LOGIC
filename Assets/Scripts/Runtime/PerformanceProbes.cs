@@ -37,6 +37,9 @@ namespace AreArpg.UnityClient
         /// tests that walk with the runtime running; null gives the input back.
         /// </summary>
         public void ScriptMove((long x, long z)? move) { _scriptedMove = move; }
+        /// <summary>Holds the guard like a held SCHUTZ finger, for scripted probes and tests (#326).</summary>
+        public void ScriptGuard(bool held) { _scriptedGuard = held; }
+        private bool _scriptedGuard;
         private bool? _performanceOn;
         private PerformanceLog _performanceLog;
         public PerformanceLog PerformanceLog => _performanceLog;

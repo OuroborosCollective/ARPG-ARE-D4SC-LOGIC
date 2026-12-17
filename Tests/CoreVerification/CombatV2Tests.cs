@@ -42,12 +42,22 @@ public static class CombatV2Tests
         EnemiesFollowTheIssueTable(check);
         HostileVillagersAnnounceTheirBlow(check);
         BearAndRattlerFollowTheIssueTable(check);
+        RattlerTempoTests.Run(check);
+        BearRecoveryAllowsDodgeThenHealingFlask(check);
         EmberWardenSwingIsNotAPulse(check);
         EnemiesAnnounceTheirBlowAtTheCompanion(check);
         RecoveryPauseSurvivesSaveAndLoad(check);
         AnnouncedVillagerBlowIsSavedAndNeedsSight(check);
         WarningsNameTheirAttackAndTarget(check);
         SameInputsGiveTheSameWorld(check);
+        // Revision 8 (owner 2026-12-16: slower, heavier, "Kraft und Wucht"): the tempo tables, the stamina rule that
+        // makes stamina count, and the readers that keep revision-7 saves and the longer swings loading.
+        TempoTablesOfRevisionEight(check);
+        NoStaminaRegenWhileAnAttackRuns(check);
+        StrikesPerFullStaminaBar(check);
+        RevisionSevenSavesStillLoad(check);
+        // Combat path A (owner 2026-12-16): stance, stagger and knockdown run with the combat v2 suite.
+        CombatPoiseTests.Run(check);
     }
 
     private static readonly Dictionary<string, LootItem> HasteReceipts = new Dictionary<string, LootItem>();
@@ -68,6 +78,7 @@ public static class CombatV2Tests
                 var item = p.Equipment.ForItem(candidate);
                 int haste = item.Bonus(WeaponAffix.Haste);
                 bool wanted = fixture == "max-sword" ? item.Definition.Family == WeaponFamily.Sword && !item.Definition.TwoHanded && haste == 2250 :
+                    fixture == "max-dagger" ? item.Definition.Family == WeaponFamily.Dagger && haste == 2250 :
                     fixture == "max-shield" ? item.Definition.Family == WeaponFamily.Shield && haste == 2250 :
                     item.Definition.Id == "glut.12" && (fixture == "high" ? haste >= 2000 :
                         fixture == "zero" ? haste == 0 : fixture == "small" ? haste >= 500 && haste < 1250 :
@@ -107,11 +118,11 @@ public static class CombatV2Tests
         return world;
     }
 
-    private static ArenaSimulation MaximumHasteWorld(out CharacterProgression p)
+    private static ArenaSimulation MaximumHasteWorld(out CharacterProgression p, string weaponFixture = "max-sword")
     {
         p = new CharacterProgression();
         p.UseCombatV2();
-        var sword = GiveHasteFixture(p, "max-sword");
+        var sword = GiveHasteFixture(p, weaponFixture);
         var shield = GiveHasteFixture(p, "max-shield");
         var world = new ArenaSimulation(905, p, 1, LootCatalog.Version2);
         if (!world.TryEquipWeapon(sword.KillOrdinal) || !world.TryEquipWeapon(shield.KillOrdinal))
@@ -181,33 +192,42 @@ public static class CombatV2Tests
             check(world.ActivateSkill(slot).Activated && world.CurrentTick == ended && world.ActionSequence == 2,
                 "haste-next-real-action-at-effective-end-" + sample.Item1 + "-" + slot);
         }
-        check(CombatV2Rules.Revision == 5, "haste-action-rule-revision-is-explicit"); // 3 since the enemy table of issue #127, 4 since the role tactics, 5 since the group rule
+        check(CombatV2Rules.Revision == 8, "haste-action-rule-revision-is-explicit"); // 6 the bear's longer committed recovery, 7 stance, stagger and knockdown, 8 the slow, heavy tempo
     }
 
     private static void HasteKeepsTwoTickRecoveryInputs(Action<bool, string> check)
     {
+        // Revision 8: the one-handed sword recovers four ticks, which the legal maximum Haste eases to three. The
+        // dagger's three recovery ticks reach the two-tick floor; a dagger with a shield has no chain of its own, so
+        // the chain inputs are read on the sword and the shield, and the dodge after the floor on the dagger.
+        var floor = MaximumHasteWorld(out _, "max-dagger");
+        check(floor.ActivateSkill(0).Activated && floor.CurrentActionTiming.Recovery == 2, "haste-maximum-primary-keeps-two-recovery-ticks");
         var world = MaximumHasteWorld(out _);
         var chain = new AreArpg.UnityClient.StandingMeleeChain();
         chain.Observe(world, false);
-        check(world.ActivateSkill(0).Activated && chain.Accept(world, 0, false) == 0 && world.CurrentActionTiming.Recovery == 2,
-            "haste-maximum-primary-keeps-two-recovery-ticks");
-        for (int tick = 0; tick < 3; tick++) world.Step();
+        check(world.ActivateSkill(0).Activated && chain.Accept(world, 0) == 0 && world.CurrentActionTiming.Recovery == 3,
+            "haste-maximum-sword-primary-keeps-three-recovery-ticks");
+        for (int tick = 0; tick < world.CurrentActionTiming.Startup + 1; tick++) world.Step();
         check(world.ActionPhase == CombatPhase.Active && chain.Buffer(world, 0) && chain.TakeReady(world) == -1,
             "haste-impact-tap-buffers-without-starting-early");
         world.Step();
         check(world.ActionPhase == CombatPhase.Recovery && chain.Buffer(world, 0) && chain.Buffer(world, 0) && chain.TakeReady(world) == -1,
             "haste-short-recovery-remains-observable-and-buffers-once");
-        world.Step();
-        check(chain.TakeReady(world) == 0 && chain.TakeReady(world) == -1 && world.ActivateSkill(0).Activated && chain.Accept(world, 0, false) == 1,
+        // Every recovery tick still left (two of the three) holds the buffered tap back.
+        bool waited = true;
+        int recoveryLeft = 0, recovery = world.CurrentActionTiming.Recovery;
+        while (world.ActionKind != CombatActionKind.None) { waited &= chain.TakeReady(world) == -1; world.Step(); recoveryLeft++; }
+        check(waited && recovery == 3 && recoveryLeft == recovery - 1, "haste-buffered-primary-waits-through-every-recovery-tick");
+        check(chain.TakeReady(world) == 0 && chain.TakeReady(world) == -1 && world.ActivateSkill(0).Activated && chain.Accept(world, 0) == 1,
             "haste-buffered-primary-starts-only-after-real-action-end");
 
-        var dodge = MaximumHasteWorld(out _);
+        var dodge = MaximumHasteWorld(out _, "max-dagger");
         check(dodge.ActivateSkill(0).Activated, "haste-dodge-fixture-started");
-        for (int tick = 0; tick < 3; tick++) dodge.Step();
+        for (int tick = 0; tick < dodge.CurrentActionTiming.Startup + 1; tick++) dodge.Step();
         check(!dodge.StartDodge(10000, 0), "haste-dodge-cannot-cancel-impact");
         dodge.Step();
         int stamina = dodge.Stamina;
-        check(dodge.ActionPhase == CombatPhase.Recovery && dodge.StartDodge(10000, 0) &&
+        check(dodge.ActionPhase == CombatPhase.Recovery && dodge.CurrentActionTiming.Recovery == 2 && dodge.StartDodge(10000, 0) &&
             dodge.ActionKind == CombatActionKind.Dodge && dodge.Stamina == stamina - dodge.DodgeStaminaCost &&
             dodge.CurrentActionTiming.Total == CombatV2Rules.Dodge.Total, "haste-short-recovery-still-allows-normal-dodge");
     }
@@ -296,11 +316,13 @@ public static class CombatV2Tests
         p.UseCombatV2();
         var receipt = GiveHasteFixture(p, "high");
         // This common enemy does not always drop. Choose a real catalog origin that does, then earn it in combat.
+        // The drop is seeded by the tick of the kill: the two-handed mace (revision 8: 7/1/6) lands on tick 8.
+        const int impactTick = 8;
         ulong seed = 907;
         LootItem expectedDrop;
-        while ((expectedDrop = LootCatalog.Version3.Generate(seed, 1, 5, 1, 0, p.LootOrdinal + 1)) == null && seed < 1907) seed++;
+        while ((expectedDrop = LootCatalog.Version3.Generate(seed, 1, impactTick, 1, 0, p.LootOrdinal + 1)) == null && seed < 1907) seed++;
         check(expectedDrop != null, "haste-checkpoint-has-canonical-drop-origin");
-        Console.WriteLine("HASTE_CHECKPOINT_ORIGIN seed=" + seed + " catalog=3 depth=1 tick=5 enemy=1 kind=0 ordinal=" + (p.LootOrdinal + 1));
+        Console.WriteLine("HASTE_CHECKPOINT_ORIGIN seed=" + seed + " catalog=3 depth=1 tick=" + impactTick + " enemy=1 kind=0 ordinal=" + (p.LootOrdinal + 1));
         var world = new ArenaSimulation(seed, p, 1, LootCatalog.Version3);
         check(world.TryEquipWeapon(receipt.KillOrdinal), "haste-checkpoint-equips-real-receipt");
         QuietHasteEncounter(world);
@@ -325,7 +347,7 @@ public static class CombatV2Tests
         for (int tick = 0; tick < 12; tick++) before.Step();
         check(before.Progression.LifetimeKills == kills && before.Monsters[0].Health == enemy && before.Impacts.Count == 0,
             "haste-windup-load-does-not-invent-an-impact");
-        for (int tick = 1; tick <= 5; tick++)
+        for (int tick = 1; tick <= impactTick; tick++) // into the recovery: the blow lands on tick impactTick
         {
             world.Step();
             foreach (var impact in world.Impacts)
@@ -363,22 +385,23 @@ public static class CombatV2Tests
         {
             chain.Observe(w, false);
             check(w.ActivateSkill(0).Activated, "standing-chain-real-attack-" + swing);
-            check(chain.Accept(w, 0, false) == swing % 4, "standing-chain-stage-" + swing);
+            check(chain.Accept(w, 0) == swing % 4, "standing-chain-stage-" + swing);
             int duration = w.CurrentActionTiming.Total;
-            while (w.ActionTick < duration - 3) w.Step();
+            while (w.ActionTick < w.CurrentActionTiming.Startup + 1) w.Step(); // the impact tick
             check(chain.Buffer(w, 0) && chain.TakeReady(w) == -1, "standing-chain-impact-tap-not-early-hit-" + swing);
             w.Step();
             check(chain.Buffer(w, 0) && chain.Buffer(w, 0), "standing-chain-window-" + swing);
-            w.Step(); check(chain.TakeReady(w) < 0, "standing-chain-no-early-hit-" + swing);
+            while (w.ActionTick < duration - 1) w.Step();
+            check(chain.TakeReady(w) < 0, "standing-chain-no-early-hit-" + swing);
             w.Step(); check(chain.TakeReady(w) == 0 && chain.TakeReady(w) < 0, "standing-chain-only-one-" + swing);
         }
         chain.Observe(w, true);
-        check(w.ActivateSkill(0).Activated && chain.Accept(w, 0, false) == 0, "standing-chain-move-resets");
+        check(w.ActivateSkill(0).Activated && chain.Accept(w, 0) == 0, "standing-chain-interrupt-resets");
         while (w.ActionTick < w.CurrentActionTiming.Total - 1) w.Step();
         check(chain.Buffer(w, 0), "standing-chain-last-tick");
         chain.Observe(w, true);
         w.Step();
-        check(chain.TakeReady(w) < 0, "standing-chain-move-clears-buffer");
+        check(chain.TakeReady(w) < 0, "standing-chain-interrupt-clears-buffer");
 
         var equipped = V2World(891, out var equippedProgression);
         var gear = equippedProgression.Equipment;
@@ -392,7 +415,7 @@ public static class CombatV2Tests
         check(AreArpg.UnityClient.StandingMeleeChain.Form(gear) == AreArpg.UnityClient.MeleeForm.Sword,
             "standing-chain-single-hand-lotklinge");
         chain.Observe(equipped, false);
-        check(equipped.ActivateSkill(0).Activated && chain.Accept(equipped, 0, false) == 0,
+        check(equipped.ActivateSkill(0).Activated && chain.Accept(equipped, 0) == 0,
             "standing-chain-new-world-start");
         while (equipped.ActionTick < equipped.CurrentActionTiming.Total - 1) equipped.Step();
         check(!chain.Buffer(equipped, 1) && chain.Buffer(equipped, 0), "standing-chain-matching-button");
@@ -416,9 +439,10 @@ public static class CombatV2Tests
         var chain = new AreArpg.UnityClient.StandingMeleeChain();
         for (int stroke = 0; stroke < 5; stroke++)
         {
+            CatchBreath(world, CombatV2Rules.Primary(progression.Equipment.Weapon.Definition).Stamina);
             chain.Observe(world, false);
             check(world.ActivateSkill(0).Activated, "greatsword-chain-authorized-" + stroke);
-            check(chain.Accept(world, 0, false) == stroke % 4, "greatsword-chain-stage-" + stroke);
+            check(chain.Accept(world, 0) == stroke % 4, "greatsword-chain-stage-" + stroke);
             int duration = world.CurrentActionTiming.Total;
             for (int tick = 0; tick < duration - 1; tick++) world.Step();
             check(chain.Buffer(world, 0), "greatsword-chain-buffer-" + stroke);
@@ -447,6 +471,7 @@ public static class CombatV2Tests
             var chain = new AreArpg.UnityClient.StandingMeleeChain();
             for (int stroke = 0; stroke < 5; stroke++)
             {
+                CatchBreath(world, CombatV2Rules.Primary(progression.Equipment.Weapon.Definition).Stamina);
                 chain.Observe(world, false);
                 int staminaBefore = world.Stamina;
                 check(world.ActivateSkill(0).Activated, "imported-chain-core-accepted-" + name + "-" + stroke);
@@ -454,7 +479,7 @@ public static class CombatV2Tests
                 check(world.Stamina == staminaBefore - timing.Stamina,
                     "imported-chain-core-charges-once-" + name + "-" + stroke);
                 ulong hash = world.ComputeWorldHash();
-                check(chain.Accept(world, 0, false) == stroke % 4,
+                check(chain.Accept(world, 0) == stroke % 4,
                     "imported-chain-four-stroke-index-" + name + "-" + stroke);
                 check(world.ComputeWorldHash() == hash,
                     "imported-chain-index-is-not-authority-" + name + "-" + stroke);
@@ -475,13 +500,13 @@ public static class CombatV2Tests
             // These families already use their fourth imported clip for the heavy attack.
             // Adding primary chains must leave that independent fallback intact.
             while (world.Stamina < CombatV2Rules.Heavy(progression.Equipment.Weapon.Definition).Stamina) world.Step();
-            check(world.ActivateSkill(1).Activated && chain.Accept(world, 1, false) == -1,
+            check(world.ActivateSkill(1).Activated && chain.Accept(world, 1) == -1,
                 "imported-chain-preserves-heavy-fallback-" + name);
             while (world.ActionKind != CombatActionKind.None) world.Step();
             while (world.Stamina < world.MaxStamina) world.Step();
 
             chain.Observe(world, false);
-            check(world.ActivateSkill(0).Activated && chain.Accept(world, 0, false) == 0,
+            check(world.ActivateSkill(0).Activated && chain.Accept(world, 0) == 0,
                 "imported-chain-new-primary-after-heavy-" + name);
             while (world.ActionTick < world.CurrentActionTiming.Total - 1) world.Step();
             check(chain.Buffer(world, 0), "imported-chain-interrupt-fixture-" + name);
@@ -494,13 +519,22 @@ public static class CombatV2Tests
                 var shield = Give(progression, WeaponFamily.Shield);
                 check(world.TryEquipWeapon(shield.KillOrdinal), "imported-chain-shield-equipped-" + name);
                 chain.Observe(world, false);
-                check(world.ActivateSkill(0).Activated && chain.Accept(world, 0, false) == -1,
+                check(world.ActivateSkill(0).Activated && chain.Accept(world, 0) == -1,
                     "imported-chain-does-not-invent-shield-pose-" + name);
             }
         }
     }
 
-    private static LootItem GiveImportedChainWeapon(CharacterProgression progression, WeaponFamily family, bool twoHanded)
+    /// <summary>
+    /// Revision 8: no stamina comes back while an attack runs, so a full bar carries only three to eight primaries struck
+    /// back to back. A player who chains five strokes catches his breath between two of them, within the chain's hold.
+    /// </summary>
+    private static void CatchBreath(ArenaSimulation world, int cost)
+    {
+        for (int tick = 0; tick < AreArpg.UnityClient.StandingMeleeChain.HoldTicks && world.Stamina < cost; tick++) world.Step();
+    }
+
+    internal static LootItem GiveImportedChainWeapon(CharacterProgression progression, WeaponFamily family, bool twoHanded)
     {
         progression.Equipment.Enable(progression);
         for (ulong seed = 1; seed <= 20000; seed++)
@@ -513,6 +547,292 @@ public static class CombatV2Tests
             return receipt;
         }
         throw new Exception("No catalog weapon for imported chain " + family + "/" + twoHanded);
+    }
+
+    /// <summary>Revision 7's enemy windups (before the slow tempo), only to build the saves that revision wrote.</summary>
+    internal static int Revision7Windup(MonsterRole role, int kind) =>
+        role == MonsterRole.None ? (kind == 1 ? 6 : kind >= 2 ? 9 : 5) :
+        role == MonsterRole.Shield ? 6 : role == MonsterRole.Ranged ? 7 : role == MonsterRole.Elite ? 8 : 5;
+    /// <summary>Revision 7's enemy recoveries (before the slow tempo), only to build the saves that revision wrote.</summary>
+    internal static int Revision7Recovery(MonsterRole role, int kind) =>
+        role == MonsterRole.None ? (kind == 1 ? 10 : kind >= 2 ? 6 : 11) :
+        role == MonsterRole.Shield ? 10 : role == MonsterRole.Ranged ? 14 : role == MonsterRole.Elite ? 9 : 11;
+    /// <summary>The cooldowns a revision-7 creature held while its blow was announced: recovery + 2 up to recovery + 1 + windup.</summary>
+    internal static void Revision7Band(MonsterRole role, int kind, out int low, out int high)
+    {
+        low = Revision7Recovery(role, kind) + 2;
+        high = Revision7Recovery(role, kind) + 1 + Revision7Windup(role, kind);
+    }
+
+    private static string Timing(ActionTiming t) => t.Startup + "/" + t.Active + "/" + t.Recovery + "/" + t.Stamina;
+
+    /// <summary>Every hand a hero can carry: the catalog, both armories of the final crypt, the regional relics and the loot of version 3.</summary>
+    private static List<WeaponDefinition> EveryHand()
+    {
+        var hands = new SortedDictionary<string, WeaponDefinition>(StringComparer.Ordinal);
+        for (int i = 0; i < WeaponCatalog.Count; i++) hands[WeaponCatalog.Get(i).Id] = WeaponCatalog.Get(i);
+        for (ulong seed = 1; seed <= 2500; seed++)
+        {
+            var receipt = LootCatalog.Version4.GenerateFlagged(seed, 3, 50, 42, 2, seed, LootCatalog.FinalCryptFlag | LootCatalog.BossFlag);
+            if (receipt != null) { var weapon = new WeaponItem(receipt).Definition; hands[weapon.Id] = weapon; }
+        }
+        var owner = new CharacterProgression();
+        owner.Equipment.Enable(owner);
+        for (ulong seed = 1; seed <= 4000; seed++)
+        {
+            var receipt = LootCatalog.Version3.Generate(seed, 1, 1, 3, 3, 1);
+            var weapon = receipt == null ? null : owner.Equipment.ForItem(receipt)?.Definition;
+            if (weapon != null) hands[weapon.Id] = weapon;
+        }
+        foreach (var id in RegionalRelics.All)
+        {
+            var weapon = RegionalRelics.HandDefinition(id);
+            if (weapon != null) hands[weapon.Id] = weapon;
+        }
+        return new List<WeaponDefinition>(hands.Values);
+    }
+
+    /// <summary>
+    /// Revision 8 tables. Hero primaries per weapon class (the weight goes into the windup, anchored on Dark Souls 3);
+    /// heavy = startup + 2 + startup / 3, recovery + 2, half again the stamina. Enemy windups 7/8/10/11 and recoveries
+    /// 16 to 21: each recovery grew by at least its revision-7 windup, and every whole swing stays below the companion
+    /// mark of the saves. The dodge is a shorter, slower, heavier roll; the combat walk stays at 4.6 m/s.
+    /// </summary>
+    private static void TempoTablesOfRevisionEight(Action<bool, string> check)
+    {
+        check(Timing(CombatV2Rules.Primary(null)) == "3/1/4/12" && Timing(CombatV2Rules.Heavy(null)) == "6/1/6/18",
+            "combat-v2-tempo-starter-primary-3-1-4-and-heavy-6-1-6");
+        var classes = new (string name, WeaponFamily family, bool twoHanded, string primary, string heavy)[]
+        {
+            ("dagger", WeaponFamily.Dagger, false, "2/1/3/12", "4/1/5/18"),
+            ("sword-1h", WeaponFamily.Sword, false, "3/1/4/17", "6/1/6/26"),
+            ("axe-1h", WeaponFamily.Axe, false, "4/1/5/22", "7/1/7/33"),
+            ("mace-1h", WeaponFamily.Mace, false, "4/1/5/22", "7/1/7/33"),
+            ("spear", WeaponFamily.Spear, true, "4/1/5/24", "7/1/7/36"),
+            ("staff", WeaponFamily.Staff, true, "4/1/5/24", "7/1/7/36"),
+            ("bow", WeaponFamily.Bow, true, "5/1/5/20", "8/1/7/30"),
+            // Owner representative 2026-12-16 (option A): two-handed strikes cost 24, so a full bar carries the whole
+            // four-stroke chain (attack_04) like a one-handed mace or a spear, each stroke still the heaviest.
+            ("sword-2h", WeaponFamily.Sword, true, "5/1/5/24", "8/1/7/36"),
+            ("axe-2h", WeaponFamily.Axe, true, "6/1/6/24", "10/1/8/36"),
+            ("mace-2h", WeaponFamily.Mace, true, "7/1/6/24", "11/1/8/36"),
+        };
+        var hands = EveryHand();
+        foreach (var c in classes)
+        {
+            // Spears, staves and bows have one timing however they are carried.
+            bool anyHand = c.family == WeaponFamily.Spear || c.family == WeaponFamily.Staff || c.family == WeaponFamily.Bow;
+            int seen = 0;
+            bool all = true;
+            foreach (var weapon in hands)
+            {
+                if (weapon.Family != c.family || (!anyHand && weapon.TwoHanded != c.twoHanded)) continue;
+                seen++;
+                all &= Timing(CombatV2Rules.Primary(weapon)) == c.primary && Timing(CombatV2Rules.Heavy(weapon)) == c.heavy;
+            }
+            check(seen > 0 && all, "combat-v2-tempo-primary-" + c.primary.Replace('/', '-') + "-and-heavy-" + c.heavy.Replace('/', '-') + "-" + c.name);
+        }
+        check(Timing(CombatV2Rules.Ruin) == "6/1/8/20" && Timing(CombatV2Rules.Drink) == "5/1/3/0" &&
+            CombatV2Rules.GuardRaiseTicks == 1 && CombatV2Rules.GuardLowerTicks == 1 && CombatV2Rules.GuardHoldStaminaPerTick == 3 &&
+            CombatV2Rules.GuardBreakTicks == 6 && SkillCatalog.Get(1).FocusCost == 25,
+            "combat-v2-tempo-keeps-ruin-drink-guard-and-heavy-focus");
+        check(Timing(CombatV2Rules.Dodge) == "1/3/5/25" && CombatV2Rules.DodgeSpeedMmPerTick == 260 &&
+            CombatV2Rules.Dodge.Total * CombatV2Rules.DodgeSpeedMmPerTick == 2340, "combat-v2-tempo-dodge-1-3-5-at-260-mm-per-tick-covers-2-34-m");
+        check(CombatV2Rules.CombatSpeedMmPerTick == 460, "combat-v2-tempo-combat-walk-stays-460-mm-per-tick");
+
+        var enemies = new (string name, MonsterRole role, int kind, int windup, int recovery)[]
+        {
+            ("ghoul", MonsterRole.None, 0, 7, 16), ("knight", MonsterRole.None, 1, 8, 17), ("heavy-boss", MonsterRole.None, 2, 11, 18),
+            ("ember-warden-swing", MonsterRole.None, 3, 11, 18), ("grunt", MonsterRole.Melee, 0, 7, 16), ("swarm", MonsterRole.Swarm, 0, 7, 16),
+            ("shield-bearer", MonsterRole.Shield, 0, 8, 17), ("shaman-and-archer", MonsterRole.Ranged, 0, 8, 21),
+            ("warrior-and-charger", MonsterRole.Elite, 0, 10, 19),
+        };
+        foreach (var e in enemies)
+            check(CombatV2Rules.EnemyWindupTicks(e.role, e.kind) == e.windup && CombatV2Rules.EnemyRecoveryTicks(e.role, e.kind) == e.recovery,
+                "combat-v2-tempo-enemy-" + e.name + "-winds-up-" + e.windup + "-recovers-" + e.recovery);
+        check(CombatV2Rules.VillagerWindupTicks == 5 && CombatV2Rules.VillagerRecoveryTicks == 15, "combat-v2-tempo-villagers-keep-5-and-15");
+        bool cap = true, grows = true;
+        foreach (MonsterRole role in Enum.GetValues(typeof(MonsterRole)))
+            for (int kind = 0; kind <= 3; kind++)
+            {
+                int swing = CombatV2Rules.EnemyWindupTicks(role, kind) + 1 + CombatV2Rules.EnemyRecoveryTicks(role, kind);
+                cap &= swing <= 30 && swing <= MonsterState.LongestSavedCooldownFor(role, kind);
+                grows &= CombatV2Rules.EnemyRecoveryTicks(role, kind) - Revision7Recovery(role, kind) >= Revision7Windup(role, kind);
+            }
+        check(cap && MonsterState.LongestSavedCooldownOfAnyRole == 30 && MonsterState.LongestSavedCooldownOfAnyRole < MonsterState.SavedCompanionTarget,
+            "combat-v2-tempo-every-whole-swing-is-saved-below-the-companion-mark");
+        check(grows, "combat-v2-tempo-every-recovery-grew-by-at-least-its-revision-7-windup");
+    }
+
+    /// <summary>
+    /// Revision 8: a stamina spend used to be refunded on the action's own ticks from the sixth on, so every slower action
+    /// paid for itself. Now no stamina comes back on a tick on which a strike, a heavy strike or Ruin runs; the five-tick
+    /// delay still counts from the spend, and the guard and the dodge keep their rule.
+    /// </summary>
+    private static void NoStaminaRegenWhileAnAttackRuns(Action<bool, string> check)
+    {
+        var w = V2World(24, out _);
+        foreach (int slot in new[] { 1, 0, 3 })
+        {
+            check(w.ActivateSkill(slot).Activated, "combat-v2-tempo-stamina-attack-starts-" + slot);
+            check(w.StaminaDelayTicks == w.CurrentActionTiming.Total, "combat-v2-tempo-stamina-delay-counts-the-whole-attack-" + slot);
+            int paid = w.Stamina;
+            ulong started = w.CurrentTick;
+            bool flat = true;
+            while (w.ActionKind != CombatActionKind.None) { w.Step(); flat &= w.Stamina == paid; }
+            check(flat && w.CurrentTick - started > (ulong)CombatV2Rules.StaminaRegenDelayTicks + 1,
+                "combat-v2-tempo-no-stamina-regen-while-the-attack-runs-" + slot);
+            w.Step();
+            check(w.Stamina == Math.Min(w.MaxStamina, paid + CombatV2Rules.StaminaRegenPerTick),
+                "combat-v2-tempo-stamina-regen-resumes-on-the-first-idle-tick-" + slot);
+            for (int i = 0; i < 40 && w.Stamina < w.MaxStamina; i++) w.Step();
+        }
+        var d = V2World(25, out _);
+        check(d.StartDodge(10000, 0), "combat-v2-tempo-stamina-dodge-starts");
+        int afterDodge = d.Stamina;
+        for (int i = 0; i < CombatV2Rules.Dodge.Total; i++) d.Step();
+        check(d.ActionKind == CombatActionKind.None && d.Stamina == afterDodge + (CombatV2Rules.Dodge.Total - CombatV2Rules.StaminaRegenDelayTicks) * CombatV2Rules.StaminaRegenPerTick,
+            "combat-v2-tempo-the-dodge-keeps-its-regen-from-the-sixth-tick");
+    }
+
+    /// <summary>With no regen while attacking, a full bar of 100 carries this many primaries struck back to back.</summary>
+    private static void StrikesPerFullStaminaBar(Action<bool, string> check)
+    {
+        var rows = new (string name, WeaponFamily? family, bool twoHanded, int strikes)[]
+        {
+            ("starter", null, false, 8), ("dagger", WeaponFamily.Dagger, false, 8), ("sword-1h", WeaponFamily.Sword, false, 5),
+            ("axe-1h", WeaponFamily.Axe, false, 4), ("mace-1h", WeaponFamily.Mace, false, 4), ("spear", WeaponFamily.Spear, true, 4),
+            ("staff", WeaponFamily.Staff, true, 4), ("bow", WeaponFamily.Bow, true, 5), ("sword-2h", WeaponFamily.Sword, true, 4),
+            ("axe-2h", WeaponFamily.Axe, true, 4), ("mace-2h", WeaponFamily.Mace, true, 4),
+        };
+        foreach (var row in rows)
+        {
+            var w = V2World(26, out var p);
+            if (row.family.HasValue)
+                check(w.TryEquipWeapon(GiveImportedChainWeapon(p, row.family.Value, row.twoHanded).KillOrdinal), "combat-v2-tempo-bar-setup-equips-" + row.name);
+            check(w.Stamina == CombatV2Rules.StaminaMax && w.MaxStamina == CombatV2Rules.StaminaMax, "combat-v2-tempo-bar-setup-full-bar-" + row.name);
+            int strikes = 0;
+            for (int tick = 0; tick < 400; tick++)
+            {
+                if (w.ActionKind == CombatActionKind.None)
+                {
+                    if (!w.ActivateSkill(0).Activated) break;
+                    strikes++;
+                }
+                w.Step();
+            }
+            check(strikes == row.strikes, "combat-v2-tempo-a-full-bar-carries-" + row.strikes + "-primaries-" + row.name + ", measured " + strikes);
+        }
+    }
+
+    /// <summary>
+    /// The save readers of revision 8. Every recovery grew by at least its revision-7 windup, so a cooldown a revision-7
+    /// world saved while a blow was announced now reads as a pause: the blow is dropped once, which is harmless, and no
+    /// old pause turns into a blow. A companion mark on such a cooldown is dropped with it; a mark with nothing to
+    /// belong to stays refused. The longer swings (24, 26, 30 ticks) save and load in every world that keeps creatures.
+    /// </summary>
+    private static void RevisionSevenSavesStillLoad(Action<bool, string> check)
+    {
+        bool pauses = true, marked = true, refused = true;
+        foreach (MonsterRole role in Enum.GetValues(typeof(MonsterRole)))
+            for (int kind = 0; kind <= 3; kind++)
+            {
+                Revision7Band(role, kind, out int low, out int high);
+                for (int cooldown = 1; cooldown <= high; cooldown++)
+                {
+                    pauses &= CombatV2Rules.EnemyWindupTicksLeft(role, kind, cooldown) == 0;
+                    var plain = new MonsterState { Role = role, Kind = kind };
+                    pauses &= plain.TryReadSavedCooldown(cooldown) && plain.AttackCooldownTicks == cooldown && !plain.WindupAtCompanion;
+                    if (cooldown < low) continue;
+                    // Read as written (the layered save readers compare their bytes); no warning is left in it.
+                    var aimed = new MonsterState { Role = role, Kind = kind };
+                    marked &= aimed.TryReadSavedCooldown(MonsterState.SavedCompanionTarget + cooldown) &&
+                        aimed.AttackCooldownTicks == cooldown && aimed.SavedCooldown == MonsterState.SavedCompanionTarget + cooldown;
+                }
+                var idle = new MonsterState { Role = role, Kind = kind };
+                var stray = new MonsterState { Role = role, Kind = kind };
+                refused &= !idle.TryReadSavedCooldown(MonsterState.SavedCompanionTarget) &&
+                    !stray.TryReadSavedCooldown(MonsterState.SavedCompanionTarget + low - 1);
+            }
+        check(pauses, "combat-v2-tempo-every-revision-7-announced-cooldown-reads-back-as-a-pause");
+        check(marked, "combat-v2-tempo-revision-7-companion-mark-in-its-windup-band-is-accepted");
+        check(refused, "combat-v2-tempo-companion-mark-without-a-warning-stays-refused");
+
+        // A whole revision-7 crypt save: one creature had announced its blow at the companion when the world was saved.
+        var crypt = CryptDungeonTests.EnterFixed();
+        crypt.Progression.UseCombatV2();
+        var aimedAtCompanion = crypt.Monsters.Find(m => !m.IsDead && m.Kind == 0);
+        Revision7Band(aimedAtCompanion.Role, aimedAtCompanion.Kind, out _, out int announced);
+        aimedAtCompanion.AttackCooldownTicks = announced; aimedAtCompanion.WindupAtCompanion = true;
+        aimedAtCompanion.BossWindupTicks = announced - 1 - Revision7Recovery(aimedAtCompanion.Role, aimedAtCompanion.Kind);
+        var oldSave = crypt.Progression.SaveString();
+        bool loads = CharacterProgression.TryLoad(oldSave, out var migrated) && migrated.SaveString() == oldSave;
+        var resumed = loads ? new ArenaSimulation(123, migrated, 1, LootCatalog.Version1) : null;
+        var same = resumed?.Monsters.Find(m => m.Id == aimedAtCompanion.Id);
+        check(same != null && same.AttackCooldownTicks == announced && !same.WindupAtCompanion && same.BossWindupTicks == 0 &&
+            same.RecoveryTicksLeft == announced - 1, "combat-v2-tempo-revision-7-crypt-save-with-a-companion-mark-loads-as-a-pause");
+        // The next save of the resumed world no longer carries the mark: the blow is gone for good. The save itself is
+        // read, before a world is built from it (a world build would drop a mark again).
+        string nextSave = resumed?.Progression.SaveString();
+        var raw = nextSave != null && CharacterProgression.TryLoad(nextSave, out var resavedRaw)
+            ? Array.Find(resavedRaw.Dungeon.Current.Monsters, m => m.Id == aimedAtCompanion.Id) : null;
+        check(resumed != null && nextSave != oldSave && raw != null && raw.SavedCooldown == announced && !raw.WindupAtCompanion &&
+            CharacterProgression.TryLoad(nextSave, out var resaved) &&
+            new ArenaSimulation(123, resaved, 1, LootCatalog.Version1).Monsters.Find(m => m.Id == aimedAtCompanion.Id).SavedCooldown == announced,
+            "combat-v2-tempo-revision-7-companion-mark-is-gone-from-the-next-save");
+        // A creature killed during its revision-7 blow at the companion keeps its cooldown and the mark (the dead are not
+        // stepped). The world drops the mark of the fallen as well when it is built, so the next save holds the plain
+        // cooldown and no longer needs the revision-7 band to load.
+        var fallenCrypt = CryptDungeonTests.EnterFixed();
+        fallenCrypt.Progression.UseCombatV2();
+        var fallen = fallenCrypt.Monsters.Find(m => !m.IsDead && m.Kind == 0);
+        Revision7Band(fallen.Role, fallen.Kind, out _, out int fallenCooldown);
+        fallen.AttackCooldownTicks = fallenCooldown; fallen.WindupAtCompanion = true; fallen.Health = 0; fallen.LootGranted = true;
+        string fallenSave = fallenCrypt.Progression.SaveString();
+        bool fallenLoads = CharacterProgression.TryLoad(fallenSave, out var fallenMigrated) && fallenMigrated.SaveString() == fallenSave;
+        string fallenNext = fallenLoads ? new ArenaSimulation(123, fallenMigrated, 1, LootCatalog.Version1).Progression.SaveString() : null;
+        var fallenRaw = fallenNext != null && CharacterProgression.TryLoad(fallenNext, out var fallenResaved)
+            ? Array.Find(fallenResaved.Dungeon.Current.Monsters, m => m.Id == fallen.Id) : null;
+        check(fallenLoads && fallenRaw != null && fallenRaw.IsDead && fallenRaw.SavedCooldown == fallenCooldown && !fallenRaw.WindupAtCompanion,
+            "combat-v2-tempo-revision-7-companion-mark-of-a-fallen-creature-is-gone-from-the-next-save");
+
+        MidSwingSaveLoads(check, "crypt", CryptDungeonTests.EnterFixed(), save =>
+            CharacterProgression.TryLoad(save, out var q) ? new ArenaSimulation(123, q, 1, LootCatalog.Version1) : null);
+        MidSwingSaveLoads(check, "crypt-room-network", CryptDungeonTests.Enter(), save =>
+            CharacterProgression.TryLoad(save, out var q) ? new ArenaSimulation(123, q, 1, LootCatalog.Version1) : null);
+        MidSwingSaveLoads(check, "woodland", WoodlandTests.Enter(), save =>
+            CharacterProgression.TryLoad(save, out var q) ? new ArenaSimulation(71, q, 1, LootCatalog.Version1) : null);
+    }
+
+    /// <summary>
+    /// Revision 8: on the tick a creature announces its blow it holds windup + 1 + recovery ticks (ghouls and grunts 24,
+    /// knights and shield bearers 26, bosses, archers and elites 30). Every world that saves creatures must take that
+    /// cooldown back with the warning, or every save taken during a swing is refused. One creature of every role and kind
+    /// the world holds swings; the save is written and read the way the game does it.
+    /// </summary>
+    internal static void MidSwingSaveLoads(Action<bool, string> check, string name, ArenaSimulation world,
+        Func<string, ArenaSimulation> load, Predicate<MonsterState> include = null)
+    {
+        world.Progression.UseCombatV2();
+        var swinging = new List<(int id, int cooldown, int windup)>();
+        var kinds = new HashSet<(MonsterRole, int)>();
+        foreach (var m in world.Monsters)
+        {
+            if (m.IsDead || m.Kind == 4 || m.Kind == 5 || (include != null && !include(m)) || !kinds.Add((m.Role, m.Kind))) continue;
+            int windup = CombatV2Rules.EnemyWindupTicks(m.Role, m.Kind);
+            m.BossWindupTicks = windup; m.WindupAtCompanion = false; m.PulseWindup = false;
+            m.AttackCooldownTicks = windup + 1 + CombatV2Rules.EnemyRecoveryTicks(m.Role, m.Kind);
+            swinging.Add((m.Id, m.AttackCooldownTicks, windup));
+        }
+        check(world.CombatV2 && swinging.Exists(s => s.cooldown > MonsterState.LongestSavedCooldown), "combat-v2-tempo-mid-swing-setup-" + name);
+        var loaded = load(world.Progression.SaveString());
+        bool all = loaded != null && loaded.CombatV2;
+        foreach (var s in swinging)
+        {
+            var m = loaded?.Monsters.Find(x => x.Id == s.id);
+            all &= m != null && m.AttackCooldownTicks == s.cooldown && m.BossWindupTicks == s.windup;
+        }
+        check(all, "combat-v2-tempo-mid-swing-save-loads-with-its-warning-" + name);
     }
 
     private static ArenaSimulation V2World(ulong seed, out CharacterProgression p)
@@ -564,16 +884,16 @@ public static class CombatV2Tests
         var start = w.ActivateSkill(0);
         check(start.Activated && w.ActionKind == CombatActionKind.Strike && target.Health == 50000 && w.Stamina == 88,
             "combat-v2-strike-starts-a-windup-without-damage");
-        w.Step(); w.Step();
-        check(target.Health == 50000 && w.ActionPhase == CombatPhase.Windup, "combat-v2-two-windup-ticks-unarmed");
+        w.Step(); w.Step(); w.Step();
+        check(target.Health == 50000 && w.ActionPhase == CombatPhase.Windup, "combat-v2-three-windup-ticks-unarmed");
         w.Step();
         int afterImpact = target.Health;
         check(afterImpact < 50000 && w.Impacts.Count == 1 && w.Impacts[0].TotalDamage == 50000 - afterImpact,
-            "combat-v2-hit-lands-on-the-third-tick");
+            "combat-v2-hit-lands-on-the-fourth-tick");
         check(!w.ActivateSkill(0).Activated, "combat-v2-no-new-strike-during-recovery");
-        w.Step(); w.Step(); w.Step();
+        w.Step(); w.Step(); w.Step(); w.Step();
         check(target.Health == afterImpact && w.ActionKind == CombatActionKind.None && w.Impacts.Count == 0,
-            "combat-v2-exactly-one-impact-then-idle-after-six-ticks");
+            "combat-v2-exactly-one-impact-then-idle-after-eight-ticks");
         check(w.ActivateSkill(0).Activated, "combat-v2-next-strike-after-recovery");
     }
 
@@ -583,7 +903,7 @@ public static class CombatV2Tests
         var w = V2World(7, out _);
         Target(w, 1500);
         w.ActivateSkill(0);
-        w.Step(); w.Step(); w.Step();
+        w.Step(); w.Step(); w.Step(); w.Step();
         check(w.Impacts.Count == 1, "combat-v2-impact-reported-on-its-tick");
         w.ReceiveBlowFrom(1000000, w.PlayerXmm + 1000, w.PlayerZmm);
         check(w.GameOver, "combat-v2-defeat-fixture");
@@ -606,13 +926,14 @@ public static class CombatV2Tests
                 if (WeaponCatalog.Get(i).Id == id) { var t = CombatV2Rules.Primary(WeaponCatalog.Get(i)); return t.Startup + "/" + t.Active + "/" + t.Recovery + "/" + t.Stamina; }
             return "missing";
         };
-        check(timing("dagger_1h_newbie.1") == "2/1/2/12" && timing("sword_1h_newbie.1") == "2/1/3/17" &&
-              timing("sword_2h_newbie.1") == "4/1/5/27" && timing("axe_1h_newbie.1") == "3/1/4/20" &&
-              timing("axe_2hl_newbie.1") == "5/1/6/34" && timing("bow_newbie.1") == "4/1/5/20" && timing("staff.fire") == "3/1/5/24",
+        // Revision 8 (owner 2026-12-16: slower, heavier, "Kraft und Wucht"): the weight goes into the windup.
+        check(timing("dagger_1h_newbie.1") == "2/1/3/12" && timing("sword_1h_newbie.1") == "3/1/4/17" &&
+              timing("sword_2h_newbie.1") == "5/1/5/24" && timing("axe_1h_newbie.1") == "4/1/5/22" &&
+              timing("axe_2hl_newbie.1") == "6/1/6/24" && timing("bow_newbie.1") == "5/1/5/20" && timing("staff.fire") == "4/1/5/24",
             "combat-v2-issue-127-archetype-table");
         var unarmed = CombatV2Rules.Primary(null);
         var heavy = CombatV2Rules.Heavy(null);
-        check(unarmed.Total == 6 && heavy.Startup == 4 && heavy.Recovery == 5 && heavy.Stamina == 18, "combat-v2-unarmed-and-heavy-timing");
+        check(unarmed.Total == 8 && heavy.Startup == 6 && heavy.Recovery == 6 && heavy.Stamina == 18, "combat-v2-unarmed-and-heavy-timing");
     }
 
     private static void HandProfilesAcrossMasteryLevels(Action<bool, string> check)
@@ -673,11 +994,11 @@ public static class CombatV2Tests
         var w = V2World(8, out _);
         var target = Target(w, 1500);
         check(w.ActivateSkill(1).Activated && w.Resource == 75 && w.Stamina == 82, "combat-v2-heavy-costs-focus-and-stamina");
-        for (int i = 0; i < 4; i++) w.Step();
-        check(target.Health == 50000, "combat-v2-heavy-four-windup-ticks");
+        for (int i = 0; i < 6; i++) w.Step();
+        check(target.Health == 50000, "combat-v2-heavy-six-windup-ticks");
         w.Step();
-        check(target.Health < 50000, "combat-v2-heavy-lands-on-the-fifth-tick");
-        for (int i = 0; i < 5; i++) w.Step();
+        check(target.Health < 50000, "combat-v2-heavy-lands-on-the-seventh-tick");
+        for (int i = 0; i < 6; i++) w.Step();
         int before = target.Health;
         check(w.ActionKind == CombatActionKind.None && w.ActivateSkill(3).Activated && w.Cooldowns[3] > 0, "combat-v2-ruin-starts-with-its-cooldown");
         for (int i = 0; i < 6; i++) w.Step();
@@ -736,8 +1057,8 @@ public static class CombatV2Tests
         w.Step(); // tick 5: recovery
         w.ReceiveBlowFrom(60, w.PlayerXmm, w.PlayerZmm + 1500);
         check(w.PlayerHealth == hp - 60, "combat-v2-dodge-recovery-is-not-safe");
-        w.Step(); w.Step(); w.Step();
-        check(w.PlayerXmm == x + 2800 && w.PlayerZmm == z && w.ActionKind == CombatActionKind.None, "combat-v2-dodge-travels-2-8-m-in-8-ticks");
+        w.Step(); w.Step(); w.Step(); w.Step();
+        check(w.PlayerXmm == x + 2340 && w.PlayerZmm == z && w.ActionKind == CombatActionKind.None, "combat-v2-dodge-travels-2-34-m-in-9-ticks");
         check(p.CombatVersion == 2, "combat-v2-progression-keeps-the-version");
     }
 
@@ -997,9 +1318,9 @@ public static class CombatV2Tests
         ghoul.Kind = 0; ghoul.Xmm = w.PlayerXmm + 1000; ghoul.Zmm = w.PlayerZmm; ghoul.AttackCooldownTicks = 0; ghoul.Health = ghoul.MaxHealth = 5000;
         int hp = w.PlayerHealth;
         w.Step();
-        check(w.PlayerHealth == hp && ghoul.BossWindupTicks == 5, "combat-v2-ghoul-announces-its-swing");
-        for (int i = 0; i < 4; i++) w.Step();
-        check(w.PlayerHealth == hp, "combat-v2-ghoul-five-windup-ticks");
+        check(w.PlayerHealth == hp && ghoul.BossWindupTicks == 7, "combat-v2-ghoul-announces-its-swing");
+        for (int i = 0; i < 6; i++) w.Step();
+        check(w.PlayerHealth == hp, "combat-v2-ghoul-seven-windup-ticks");
         w.Step();
         check(w.PlayerHealth == hp - 40 && ghoul.AttackCooldownTicks > 0, "combat-v2-ghoul-hits-on-its-impact-tick");
         var s = V2World(19, out _);
@@ -1007,7 +1328,7 @@ public static class CombatV2Tests
         slow.Kind = 1; slow.Xmm = s.PlayerXmm + 1000; slow.Zmm = s.PlayerZmm; slow.AttackCooldownTicks = 0; slow.Health = slow.MaxHealth = 5000;
         int shp = s.PlayerHealth;
         s.Step();
-        check(slow.BossWindupTicks == 6, "combat-v2-knight-winds-up-six-ticks");
+        check(slow.BossWindupTicks == 8, "combat-v2-knight-winds-up-eight-ticks");
         s.SetMoveInput(-10000, 0);
         for (int i = 0; i < 8; i++) s.Step();
         check(s.PlayerHealth == shp, "combat-v2-stepping-out-of-reach-avoids-the-announced-blow");
@@ -1032,16 +1353,16 @@ public static class CombatV2Tests
         long before = runner.Xmm;
         chase.Step();
         check(before - runner.Xmm == 320, "combat-v2-ghoul-chases-at-320-mm-per-tick");
-        // After its impact tick the ghoul stands for eleven ticks, even when the player walks away.
+        // After its impact tick the ghoul stands for sixteen ticks, even when the player walks away.
         var w = V2World(32, out _);
         var ghoul = w.Monsters[0];
         ghoul.Kind = 0; ghoul.Xmm = w.PlayerXmm + 1000; ghoul.Zmm = w.PlayerZmm; ghoul.AttackCooldownTicks = 0; ghoul.Health = ghoul.MaxHealth = 5000;
-        for (int i = 0; i < 6; i++) w.Step(); // one tick to commit, five windup ticks, the blow lands on the sixth
+        for (int i = 0; i < 8; i++) w.Step(); // one tick to commit, seven windup ticks, the blow lands on the eighth
         long restX = ghoul.Xmm, restZ = ghoul.Zmm;
         w.SetMoveInput(-10000, 0);
         bool stood = true;
-        for (int i = 0; i < 11; i++) { w.Step(); stood &= ghoul.Xmm == restX && ghoul.Zmm == restZ; }
-        check(stood, "combat-v2-ghoul-stands-through-eleven-recovery-ticks");
+        for (int i = 0; i < 16; i++) { w.Step(); stood &= ghoul.Xmm == restX && ghoul.Zmm == restZ; }
+        check(stood, "combat-v2-ghoul-stands-through-sixteen-recovery-ticks");
         w.Step();
         check(ghoul.Xmm != restX, "combat-v2-ghoul-moves-again-after-recovery");
         // Legacy worlds keep the old pace.
@@ -1056,20 +1377,21 @@ public static class CombatV2Tests
         check(CombatV2Rules.Revision >= 3, "combat-v2-enemy-table-rule-revision-is-at-least-three");
 
         // Every row of the issue's table: chase speed, windup and recovery ticks, and at least five warning ticks.
-        EnemyTableRow(check, "ghoul", () => LegacyCreature(0), 1000, 320, 5, 11);
-        EnemyTableRow(check, "knight", () => LegacyCreature(1), 1000, 280, 6, 10);
-        EnemyTableRow(check, "heavy-boss", () => LegacyCreature(2), 1000, 230, 9, 6);
-        EnemyTableRow(check, "ork-grunt", () => MonsterCatalog.Spawn("ork.grunt", 1, 0, 0, 1), 1000, 320, 5, 11);
+        // Revision 8: windups 7/8/10/11 carry the identity, recoveries 16 to 21 the opening to punish.
+        EnemyTableRow(check, "ghoul", () => LegacyCreature(0), 1000, 320, 7, 16);
+        EnemyTableRow(check, "knight", () => LegacyCreature(1), 1000, 280, 8, 17);
+        EnemyTableRow(check, "heavy-boss", () => LegacyCreature(2), 1000, 230, 11, 18);
+        EnemyTableRow(check, "ork-grunt", () => MonsterCatalog.Spawn("ork.grunt", 1, 0, 0, 1), 1000, 320, 7, 16);
         EnemyTableRow(check, "shield-bearer", () =>
         {
             var bearer = MonsterCatalog.Spawn("ork.grunt", 1, 0, 0, 1);
             bearer.Role = MonsterRole.Shield; bearer.Family = MonsterFamily.Human;
             return bearer;
-        }, 1000, 240, 6, 10);
-        EnemyTableRow(check, "ork-shaman", () => MonsterCatalog.Spawn("ork.shaman", 1, 0, 0, 1), 5000, 260, 7, 14);
-        EnemyTableRow(check, "ork-warrior", () => MonsterCatalog.Spawn("ork.warrior", 1, 0, 0, 1), 1000, 240, 8, 9);
-        EnemyTableRow(check, "centaur-archer", () => MonsterCatalog.Spawn("centaur.archer", 1, 0, 0, 1), 5000, 340, 7, 14);
-        EnemyTableRow(check, "centaur-charger", () => MonsterCatalog.Spawn("centaur.charger", 1, 0, 0, 1), 1000, 350, 8, 9);
+        }, 1000, 240, 8, 17);
+        EnemyTableRow(check, "ork-shaman", () => MonsterCatalog.Spawn("ork.shaman", 1, 0, 0, 1), 5000, 260, 8, 21);
+        EnemyTableRow(check, "ork-warrior", () => MonsterCatalog.Spawn("ork.warrior", 1, 0, 0, 1), 1000, 240, 10, 19);
+        EnemyTableRow(check, "centaur-archer", () => MonsterCatalog.Spawn("centaur.archer", 1, 0, 0, 1), 5000, 340, 8, 21);
+        EnemyTableRow(check, "centaur-charger", () => MonsterCatalog.Spawn("centaur.charger", 1, 0, 0, 1), 1000, 350, 10, 19);
         // The table names the ork grunt for 3.2 m/s, not every melee profile. Another family's keeps its role pace.
         var unnamed = MonsterCatalog.Spawn("ork.grunt", 1, 0, 0, 1);
         check(unnamed.Role == MonsterRole.Melee && unnamed.Family == MonsterFamily.Ork, "combat-v2-table-setup-ork-grunt-is-an-ork-melee-profile");
@@ -1139,11 +1461,56 @@ public static class CombatV2Tests
         check(rester.Xmm != stayX || rester.Zmm != stayZ, "combat-v2-villager-moves-again-after-his-pause");
     }
 
-    /// <summary>Issue #127 section 4: the bear tracks at 3.9 m/s (8/1/16), the Rattler at 3.6 m/s (10/1/14), under combat v2.</summary>
+    /// <summary>The bear's recovery must fit a complete dodge followed by a real healing-flask action.</summary>
+    private static void BearRecoveryAllowsDodgeThenHealingFlask(Action<bool, string> check)
+    {
+        var world = HunterEncounterTests.Road();
+        world.Progression.UseCombatV2();
+        var road = world.Progression.Road;
+        var bear = road.Bear;
+        road.Started = true;
+        road.Age = 31;
+        road.AggroTicks = 80;
+        bear.Xmm = world.PlayerXmm + 1000;
+        bear.Zmm = world.PlayerZmm;
+        road.StrikePlayer = true;
+        road.StrikeX = world.PlayerXmm;
+        road.StrikeZ = world.PlayerZmm;
+        bear.BossWindupTicks = 1;
+
+        int beforeImpact = world.PlayerHealth;
+        world.Step();
+        check(world.PlayerHealth < beforeImpact && bear.AttackCooldownTicks == 20,
+            "bear-impact-enters-twenty-tick-recovery");
+
+        if (world.Progression.Crafting.PotionCount(PotionType.Heal) == 0)
+            world.Progression.Crafting.AddPotion(PotionType.Heal, PotionTier.Small);
+        int chargesBefore = world.Progression.Crafting.PotionCount(PotionType.Heal);
+        check(world.StartDodge(10000, 0), "bear-recovery-accepts-a-dodge");
+        for (int i = 0; i < CombatV2Rules.Dodge.Total; i++) world.Step();
+        check(world.ActionKind == CombatActionKind.None, "bear-recovery-dodge-finishes-before-drinking");
+
+        int afterDodge = world.PlayerHealth;
+        check(world.DrinkPotion(PotionType.Heal), "bear-recovery-accepts-healing-flask-after-dodge");
+        for (int i = 0; i < CombatV2Rules.Drink.Startup + 1; i++) world.Step();
+        check(world.PlayerHealth > afterDodge &&
+            world.Progression.Crafting.PotionCount(PotionType.Heal) == chargesBefore - 1,
+            "bear-recovery-flask-reaches-its-real-effect-tick");
+        for (int i = 0; i < CombatV2Rules.Drink.Recovery; i++) world.Step();
+        check(world.ActionKind == CombatActionKind.None && bear.BossWindupTicks == 0 &&
+            bear.AttackCooldownTicks > 0, "bear-recovery-covers-dodge-and-complete-flask-action");
+
+        string saved = world.Progression.SaveString();
+        check(CharacterProgression.TryLoad(saved, out var loaded) && loaded.SaveString() == saved &&
+            loaded.Road.Bear.AttackCooldownTicks == bear.AttackCooldownTicks,
+            "bear-twenty-tick-recovery-survives-canonical-save-load");
+    }
+
+    /// <summary>Issue #127 section 4: the bear tracks at 3.9 m/s (8/1/20), the Rattler at 3.6 m/s (10/1/14), under combat v2.</summary>
     private static void BearAndRattlerFollowTheIssueTable(Action<bool, string> check)
     {
         check(BearTopSpeed(true, out bool stood) is >= 388 and <= 390, "combat-v2-table-bear-tracks-at-390-mm-per-tick");
-        check(stood, "combat-v2-table-bear-stands-sixteen-ticks-after-its-swipe");
+        check(stood, "combat-v2-table-bear-stands-twenty-ticks-after-its-swipe");
         check(BearTopSpeed(false, out _) is >= 428 and <= 430, "combat-v2-table-legacy-bear-keeps-430-mm-per-tick");
 
         foreach (bool v2 in new[] { true, false })
@@ -1178,7 +1545,7 @@ public static class CombatV2Tests
         }
     }
 
-    /// <summary>Fastest bear step while it closes on its target, and whether it stood sixteen ticks after the swipe.</summary>
+    /// <summary>Fastest bear step while it closes on its target, and whether it stood twenty ticks after the swipe.</summary>
     private static long BearTopSpeed(bool v2, out bool stoodAfterSwipe)
     {
         var road = HunterEncounterTests.Road();
@@ -1198,23 +1565,23 @@ public static class CombatV2Tests
         for (int i = 0; i < 20 && bear.BossWindupTicks > 0; i++) road.Step();
         if (bear.BossWindupTicks > 0) throw new Exception("The bear's swipe did not resolve");
         long restX = bear.Xmm, restZ = bear.Zmm;
-        for (int i = 0; i < 16; i++) { road.Step(); stoodAfterSwipe &= bear.Xmm == restX && bear.Zmm == restZ; }
+        for (int i = 0; i < 20; i++) { road.Step(); stoodAfterSwipe &= bear.Xmm == restX && bear.Zmm == restZ; }
         return fastest;
     }
 
     /// <summary>
     /// Issue #127 section 4 (ember warden: keep the pulse apart from other attacks). Between two pulses the warden's
-    /// melee swing is the heavy boss blow of the table (9/1/6), not a second pulse.
+    /// melee swing is the heavy boss blow of the table (revision 8: 11/1/18), not a second pulse.
     /// </summary>
     private static void EmberWardenSwingIsNotAPulse(Action<bool, string> check)
     {
         int heavyLoss = BossBlowLoss(2, false, out int heavyWindup, out int heavyRecovery);
         int swingLoss = BossBlowLoss(3, false, out int swingWindup, out int swingRecovery);
         int pulseLoss = BossBlowLoss(3, true, out int pulseWindup, out int pulseRecovery);
-        check(heavyWindup == 9 && heavyRecovery == 6 && heavyLoss > 0, "combat-v2-warden-setup-heavy-boss-blow-is-nine-one-six");
-        check(swingWindup == 9, "combat-v2-warden-swing-winds-up-nine-ticks");
+        check(heavyWindup == 11 && heavyRecovery == 18 && heavyLoss > 0, "combat-v2-warden-setup-heavy-boss-blow-is-eleven-one-eighteen");
+        check(swingWindup == 11, "combat-v2-warden-swing-winds-up-eleven-ticks");
         check(swingLoss == heavyLoss, "combat-v2-warden-swing-costs-the-heavy-boss-blow-not-a-pulse");
-        check(swingRecovery == 6, "combat-v2-warden-stands-six-ticks-after-its-swing");
+        check(swingRecovery == 18, "combat-v2-warden-stands-eighteen-ticks-after-its-swing");
         check(pulseWindup == 8 && pulseLoss > heavyLoss && pulseRecovery == 0, "combat-v2-warden-pulse-stays-an-eight-tick-pulse");
     }
 
@@ -1247,11 +1614,11 @@ public static class CombatV2Tests
         int hp = c.Health, playerHp = w.PlayerHealth;
         w.Step();
         check(c.Health == hp, "combat-v2-companion-creature-announces-instead-of-hitting-at-once");
-        for (int i = 0; i < 4; i++) w.Step();
-        check(c.Health == hp, "combat-v2-companion-creature-warns-five-ticks");
+        for (int i = 0; i < 6; i++) w.Step();
+        check(c.Health == hp, "combat-v2-companion-creature-warns-seven-ticks");
         w.Step();
         check(c.Health < hp && w.PlayerHealth == playerHp, "combat-v2-companion-creature-hits-the-companion-on-its-impact-tick");
-        check(ghoul.RecoveryTicksLeft == 11, "combat-v2-companion-creature-stands-eleven-ticks-afterwards");
+        check(ghoul.RecoveryTicksLeft == 16, "combat-v2-companion-creature-stands-sixteen-ticks-afterwards");
 
         var far = CompanionFight(true, 4000, out _, out var runner);
         long from = runner.Xmm;
@@ -1263,7 +1630,7 @@ public static class CombatV2Tests
         int safeHp = safe.Health;
         gone.Step();
         safe.Xmm = safe.PreviousXmm = safe.Xmm - 6000;
-        for (int i = 0; i < 6; i++) gone.Step();
+        for (int i = 0; i < 8; i++) gone.Step(); // past the seven-tick warning and its impact
         check(safe.Health == safeHp, "combat-v2-companion-out-of-reach-is-not-hit");
 
         // Review finding on PR #212: a ranged creature keeps its role's range against the companion as well. The
@@ -1314,7 +1681,7 @@ public static class CombatV2Tests
         // Legacy crypt creatures: the fixed first crypt that old saves hold (new runs lay the room network, #223).
         var crypt = CryptDungeonTests.EnterFixed();
         crypt.Progression.UseCombatV2();
-        // Only values a real save may hold: the crypt refuses cooldowns above 17, health above the layout's and
+        // Only values a real save may hold: the crypt refuses cooldowns above a creature's whole swing, health above the layout's and
         // creatures inside walls, so the fixture moves one creature to open ground and changes nothing else.
         var creature = crypt.Monsters[0];
         long nearX = crypt.PlayerXmm + 1000, nearZ = crypt.PlayerZmm;
@@ -1336,11 +1703,19 @@ public static class CombatV2Tests
         bool stood = true;
         for (int i = 0; i < 5; i++) { loaded.Step(); stood &= same.Xmm == restX && same.Zmm == restZ; }
         check(stood, "combat-v2-recovery-pause-survives-save-and-load");
-        // The pause is read from the saved cooldown, and the crypt, the woodland and the journey refuse a cooldown
-        // above 17. A table row whose whole swing ran longer would turn every save during that swing into a refused one.
+        // The pause is read from the saved cooldown, and the crypt, the woodland, the journey and the wayside refuse a
+        // cooldown above a creature's longest saved one. A table row whose whole swing ran longer would turn every save
+        // during that swing into a refused one (revision 8: 24, 26 and 30 ticks, no longer the legacy 17).
+        // The reader's limit is pinned on its own (it is built from the swing, so the comparison alone cannot fail).
         bool fits = true;
+        int[] acceptedPerKind = { 24, 26, 30, 30 };
         for (int kind = 0; kind <= 3; kind++)
-            fits &= CombatV2Rules.EnemyWindupTicks(MonsterRole.None, kind) + 1 + CombatV2Rules.EnemyRecoveryTicks(MonsterRole.None, kind) <= 17;
+        {
+            int swing = CombatV2Rules.EnemyWindupTicks(MonsterRole.None, kind) + 1 + CombatV2Rules.EnemyRecoveryTicks(MonsterRole.None, kind);
+            fits &= swing <= MonsterState.LongestSavedCooldownFor(MonsterRole.None, kind) &&
+                MonsterState.LongestSavedCooldownFor(MonsterRole.None, kind) == acceptedPerKind[kind] &&
+                swing <= 30 && 30 < MonsterState.SavedCompanionTarget;
+        }
         check(fits, "combat-v2-legacy-swing-fits-the-cooldown-a-save-accepts");
 
         // A save taken while the blow is still announced brings the blow back as well. While a swing is announced
@@ -1380,6 +1755,12 @@ public static class CombatV2Tests
         archer.WindupAtCompanion = false;
         for (int i = 0; i < 20 && archer.BossWindupTicks > 0; i++) aimed.Step();
         check(archer.BossWindupTicks == 0, "combat-v2-save-setup-aimed-blow-is-spent");
+        // Revision 8 reads a marked cooldown in the revision-7 windup band as an old announced blow and drops the mark
+        // (see RevisionSevenSavesStillLoad); below that band the mark has no warning to belong to.
+        Revision7Band(archer.Role, archer.Kind, out int bandLow, out _);
+        for (int i = 0; i < 40 && archer.AttackCooldownTicks >= bandLow; i++) aimed.Step();
+        check(archer.AttackCooldownTicks > 0 && archer.AttackCooldownTicks < bandLow && archer.BossWindupTicks == 0,
+            "combat-v2-save-setup-aimed-blow-pause-below-the-revision-7-band");
         archer.WindupAtCompanion = true;
         check(!CharacterProgression.TryLoad(aimed.Progression.SaveString(), out _), "combat-v2-save-refuses-a-target-mark-without-a-warning");
         archer.WindupAtCompanion = false;
@@ -1531,7 +1912,7 @@ public static class CombatV2Tests
         // The ember warden's pulse is drawn as a four-metre ring. Under combat v2 he also swings between two pulses;
         // that warning is an ordinary swing and must not be drawn as the ring.
         var swing = WardenAnnounces(true, false, out var swinging);
-        check(swinging.BossWindupTicks == 9, "combat-v2-warning-setup-warden-swings");
+        check(swinging.BossWindupTicks == 11, "combat-v2-warning-setup-warden-swings");
         check(!swing.PulseAnnounced(swinging), "combat-v2-warden-swing-is-not-announced-as-a-pulse");
         var pulse = WardenAnnounces(true, true, out var pulsing);
         check(pulsing.BossWindupTicks == 8 && pulse.PulseAnnounced(pulsing), "combat-v2-warden-pulse-is-announced-as-a-pulse");

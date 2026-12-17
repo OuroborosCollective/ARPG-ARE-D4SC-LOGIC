@@ -27,16 +27,13 @@ namespace AreArpg.UnityClient
             return Resources.Load<TextAsset>("ARE/GearBanks/schwarz") != null ? LootCatalog.Version4 : LootCatalog.Version3;
         }
         private bool _regionalSaveSlot;
-#if UNITY_EDITOR
+        // The PlayMode fixture sets this before Awake, including tests hosted in a player.
         [System.NonSerialized] internal string EditorTestSaveKey;
-#endif
         private string LegacyCharacterKey
         {
             get
             {
-#if UNITY_EDITOR
                 if (!string.IsNullOrEmpty(EditorTestSaveKey)) return EditorTestSaveKey;
-#endif
                 return _entryProfile ? "ARE_ARPG_entry_v1" : "ARE_ARPG_character_ac1";
             }
         }
@@ -108,6 +105,8 @@ namespace AreArpg.UnityClient
         /// <summary>Load only an independently verified character save and install its real chapter projection.</summary>
         private void Awake()
         {
+            InstallFehlerbericht(); // first, so errors while loading are kept too (#337)
+            Application.lowMemory += OnLowMemory; // open beta 2026-12-16: keep the progress before Android ends the app
             _entryProfile = gameObject.scene.name == "AshenEntry";
             Application.targetFrameRate = 60;
             ApplyAndroidHints();
@@ -305,6 +304,9 @@ namespace AreArpg.UnityClient
             return material;
         }
 
+        /// <summary>The material the last <see cref="Shape"/> call created for its figure, or null when the figure got a shared one.</summary>
+        private static Material _lastShapeMaterial;
+
         /// <summary>Create a projection host and remove its physics component; Core collision remains authoritative.</summary>
         private static Transform Shape(PrimitiveType primitive, string label, Vector3 position,
             Vector3 size, Color color, float metallic = 0f)
@@ -316,8 +318,9 @@ namespace AreArpg.UnityClient
             Collider collider = go.GetComponent<Collider>();
             if (collider != null) collider.enabled = false; // Collision is handled by ArenaSimulation.
             Renderer renderer = go.GetComponent<Renderer>();
+            _lastShapeMaterial = null;
             if (renderer != null && !WorldSurfacePresentation.TryApply(renderer, label))
-                renderer.sharedMaterial = Material(color, metallic);
+                renderer.sharedMaterial = _lastShapeMaterial = Material(color, metallic);
             return go.transform;
         }
 
@@ -1300,7 +1303,7 @@ namespace AreArpg.UnityClient
             _moveWorldX = x; _moveWorldZ = z;
             if (_game.CombatV2)
             {
-                _game.SetGuard(_guardFinger >= 0 || _guardMouse || Input.GetKey(KeyCode.Alpha3));
+                _game.SetGuard(_guardFinger >= 0 || _guardMouse || _scriptedGuard || Input.GetKey(KeyCode.Alpha3));
                 if (Input.GetKeyDown(KeyCode.Space)) _pendingDodge = true;
                 if (Input.GetKeyDown(KeyCode.Q)) _pendingFlask = true;
                 if (Input.GetKeyDown(KeyCode.X) && _game.Progression.Healing.Learned) _pendingHeal = true;
@@ -1460,6 +1463,7 @@ namespace AreArpg.UnityClient
             ClearBossWarning();
             foreach (Transform t in _monsterVisuals.Values) if (t != null) Destroy(t.gameObject);
             foreach (Transform t in _lootVisuals.Values) if (t != null) Destroy(t.gameObject);
+            ReleaseLootMaterials();
             _monsterVisuals.Clear();
             _lootVisuals.Clear();
             ClearSupplyVisuals();
@@ -1507,14 +1511,27 @@ namespace AreArpg.UnityClient
 
         private void Update()
         {
-            UpdateNeuroWaechter();
+            // Each step of the frame is contained by its own circuit breaker (FrameStepBreaker.cs, open beta 2026-12-16).
+            if (StepClosed(FrameStep.Watcher)) try { UpdateNeuroWaechter(); RescaleWorldIfResized(); StepOk(FrameStep.Watcher); } catch (Exception e) { StepFailed(FrameStep.Watcher, e); }
             if (_storageFault) { UpdateHud(); return; }
-            if (PollResourceLand()) return;
+            // The Wildwood runs its whole frame here; a failing or resting Wildwood holds still instead of throwing each frame,
+            // and the arena path never runs in its place (review of #432).
+            if (StepClosed(FrameStep.ResourceLand))
+            {
+                try { bool handled = PollResourceLand(); StepOk(FrameStep.ResourceLand); if (handled) return; }
+                catch (Exception e) { StepFailed(FrameStep.ResourceLand, e); return; }
+            }
+            else if (_resourceLand != null || _resourceBusy) return;
             _regionFade = Mathf.Max(0f, _regionFade - Time.deltaTime / 0.75f);
-            PollInputs();
+            if (StepClosed(FrameStep.Input)) try { PollInputs(); StepOk(FrameStep.Input); } catch (Exception e) { StepFailed(FrameStep.Input, e); HaltMoveInput(); }
+            else HaltMoveInput();
             // The modal menu pauses the deterministic simulation; no ticks accumulate while it is open.
             if (SimulationPaused) _meleeChain.Clear();
             if (!SimulationPaused) _accumulator += Mathf.Min(Time.deltaTime, 0.25f);
+            // A resting simulation holds the world still: it must not run on while the player cannot act on it.
+            if (!StepClosed(FrameStep.Simulation)) _accumulator = 0f;
+            else try
+            {
             int steps = 0;
             while (!SimulationPaused && _accumulator >= TickSeconds && steps < CatchUpLimit)
             {
@@ -1588,8 +1605,8 @@ namespace AreArpg.UnityClient
                     _message = spent ? "Meisterschaft verteilt: " + MasteryName(path) : "Keine Meisterschaftspunkte frei.";
                     if (spent) SaveCharacter();
                 }
-                bool moving = _moveWorldX != 0 || _moveWorldZ != 0;
-                _meleeChain.Observe(_game, moving || _pendingDodge || _pendingHeal || _pendingFlask);
+                // Steering keeps the combo (owner 2026-12-12, #324); a dodge, heal or flask ends it.
+                _meleeChain.Observe(_game, _pendingDodge || _pendingHeal || _pendingFlask);
                 int followUp = _meleeChain.TakeReady(_game);
                 while (followUp >= 0 || _pendingSkills.Count > 0)
                 {
@@ -1609,7 +1626,7 @@ namespace AreArpg.UnityClient
                 if (_pendingDodge)
                 {
                     _pendingDodge = false;
-                    if (_game.StartDodge(_moveWorldX, _moveWorldZ)) PresentDodge();
+                    if (_game.StartDodge(_moveWorldX, _moveWorldZ)) PresentDodge(_moveWorldX == 0 && _moveWorldZ == 0);
                     else _message = _game.Stamina < _game.DodgeStaminaCost ? "Zu erschöpft zum Ausweichen." : "Erst die laufende Bewegung beenden.";
                 }
                 if (_pendingFlask)
@@ -1631,7 +1648,7 @@ namespace AreArpg.UnityClient
                     CheckpointLanternResult lantern = _game.UseCheckpointLantern();
                     _message = lantern.Text;
                     RefreshCheckpointLantern();
-                    if (lantern.Accepted) SaveCharacter();
+                    if (lantern.Accepted) { ResetLootVisuals(); SaveCharacter(); }
                     if (_storageFault) break;
                 }
                 if (_pendingPickup)
@@ -1664,19 +1681,23 @@ namespace AreArpg.UnityClient
                 }
                 if (StepVillageDoors()) break;
             }
-            UpdateRoadPresentation();
-            UpdateCompanionPresentation(Mathf.Clamp01(_accumulator / TickSeconds));
-            UpdateInvestigationPresentation();
-            UpdateRattlerPresentation();
-            UpdateVillageEconomy(SimulationPaused ? 0f : Time.deltaTime);
-            UpdatePresentation(Mathf.Clamp01(_accumulator / TickSeconds));
-            RefreshWorldTargets(CurrentHudLayout());
-            UpdateWorldCamera();
-            UpdateSerachBark();
-            UpdateSerachPresence();
-            UpdateSerachVoice();
-            UpdateHud();
-            UpdateMenu();
+            StepOk(FrameStep.Simulation);
+            }
+            catch (Exception e) { StepFailed(FrameStep.Simulation, e); }
+            float alpha = Mathf.Clamp01(_accumulator / TickSeconds);
+            if (StepClosed(FrameStep.Road)) try { UpdateRoadPresentation(); StepOk(FrameStep.Road); } catch (Exception e) { StepFailed(FrameStep.Road, e); }
+            if (StepClosed(FrameStep.Companion)) try { UpdateCompanionPresentation(alpha); StepOk(FrameStep.Companion); } catch (Exception e) { StepFailed(FrameStep.Companion, e); }
+            if (StepClosed(FrameStep.Investigation)) try { UpdateInvestigationPresentation(); StepOk(FrameStep.Investigation); } catch (Exception e) { StepFailed(FrameStep.Investigation, e); }
+            if (StepClosed(FrameStep.Rattler)) try { UpdateRattlerPresentation(); StepOk(FrameStep.Rattler); } catch (Exception e) { StepFailed(FrameStep.Rattler, e); }
+            if (StepClosed(FrameStep.VillageEconomy)) try { UpdateVillageEconomy(SimulationPaused ? 0f : Time.deltaTime); StepOk(FrameStep.VillageEconomy); } catch (Exception e) { StepFailed(FrameStep.VillageEconomy, e); }
+            if (StepClosed(FrameStep.Presentation)) try { UpdatePresentation(alpha); StepOk(FrameStep.Presentation); } catch (Exception e) { StepFailed(FrameStep.Presentation, e); }
+            if (StepClosed(FrameStep.WorldTargets)) try { RefreshWorldTargets(CurrentHudLayout()); StepOk(FrameStep.WorldTargets); } catch (Exception e) { StepFailed(FrameStep.WorldTargets, e); }
+            if (StepClosed(FrameStep.Camera)) try { UpdateWorldCamera(); StepOk(FrameStep.Camera); } catch (Exception e) { StepFailed(FrameStep.Camera, e); }
+            if (StepClosed(FrameStep.SerachBark)) try { UpdateSerachBark(); StepOk(FrameStep.SerachBark); } catch (Exception e) { StepFailed(FrameStep.SerachBark, e); }
+            if (StepClosed(FrameStep.SerachPresence)) try { UpdateSerachPresence(); StepOk(FrameStep.SerachPresence); } catch (Exception e) { StepFailed(FrameStep.SerachPresence, e); }
+            if (StepClosed(FrameStep.SerachVoice)) try { UpdateSerachVoice(); StepOk(FrameStep.SerachVoice); } catch (Exception e) { StepFailed(FrameStep.SerachVoice, e); }
+            if (StepClosed(FrameStep.Hud)) try { UpdateHud(); StepOk(FrameStep.Hud); } catch (Exception e) { StepFailed(FrameStep.Hud, e); }
+            if (StepClosed(FrameStep.Menu)) try { UpdateMenu(); StepOk(FrameStep.Menu); } catch (Exception e) { StepFailed(FrameStep.Menu, e); }
         }
 
         /// <summary>Project actual game state as visuals; never create a second stock owner.</summary>
@@ -1768,6 +1789,8 @@ namespace AreArpg.UnityClient
                 if (!_monsterVisuals.TryGetValue(enemy.Id, out visual) || visual == null) continue;
                 if (enemy.IsDead)
                 {
+                    // A creature killed while it reels or lies dies from its own pose, not on top of the stance tilt.
+                    UndoStancePose(enemy.Id, visual);
                     if (!PresentDeath(enemy.Id, visual) && visual.gameObject.activeSelf) visual.gameObject.SetActive(false);
                 }
                 else
@@ -1777,8 +1800,10 @@ namespace AreArpg.UnityClient
                     float x = Mathf.Lerp(enemy.PreviousXmm, enemy.Xmm, alpha) / 1000f;
                     float z = Mathf.Lerp(enemy.PreviousZmm, enemy.Zmm, alpha) / 1000f;
                     visual.position = new Vector3(x, visual.localScale.y * 0.6f + GroundHeight(x,z), z);
+                    UndoStancePose(enemy.Id, visual);
                     AnimateActor(visual, enemy.Xmm - enemy.PreviousXmm, enemy.Zmm - enemy.PreviousZmm);
                     ApplyHitReaction(enemy.Id, visual);
+                    ApplyStancePose(enemy, visual);
                     UpdateEnemyClips(enemy, visual);
                 }
             }
@@ -1790,6 +1815,7 @@ namespace AreArpg.UnityClient
                 var drop=Shape(PrimitiveType.Sphere, "Loot_" + item.Id,
                     new Vector3(item.Xmm / 1000f, 0.55f + GroundHeight(item.Xmm/1000f,item.Zmm/1000f), item.Zmm / 1000f),
                     Vector3.one * 0.55f, item.Item != null ? AshenUiTheme.RarityColor(item.Item.Rarity) : new Color(0.97f, 0.76f, 0.18f), 0.8f);
+                if (_lastShapeMaterial != null) _lootMaterials[item.Id] = _lastShapeMaterial; // the figure's own material goes with it
                 var equipment=_game.Progression.Equipment.ForItem(item.Item);
                 float floor = GroundHeight(item.Xmm * .001f, item.Zmm * .001f);
                 if (item.HasFieldPauldron && TryGroundFieldPauldron(drop, floor))
@@ -1825,6 +1851,7 @@ namespace AreArpg.UnityClient
             {
                 _lootVisuals.Remove(id);
                 _stationaryLootVisuals.Remove(id);
+                ReleaseLootMaterial(id);
             }
         }
 

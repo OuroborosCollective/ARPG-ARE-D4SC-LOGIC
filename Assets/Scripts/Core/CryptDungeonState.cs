@@ -145,7 +145,9 @@ namespace AreArpg.Core
                 floor.RefreshGate();
                 if(revision>=2 && !floor.Layout.GateOpen && floor.Monsters.Any(m=>!floor.Layout.CanStand(m.Xmm,m.Zmm))) return false;
                 if(d>unlocked && (chests!=0 || f[2].Length!=0)) return false;
-                if(d<unlocked && !floor.Cleared) return false;
+                // A passed floor was cleared once. A rest at the bell lantern returns its ordinary creatures (kind 0 and 1);
+                // what does not return stays down.
+                if(d<unlocked && floor.Monsters.Any(m=>m.Kind>=2 && !m.IsDead)) return false;
                 var ids=new HashSet<int>();
                 foreach(string drop in f[2].Length==0 ? new string[0] : f[2].Split('/'))
                 {

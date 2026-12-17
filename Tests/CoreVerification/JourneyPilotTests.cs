@@ -27,6 +27,9 @@ internal static class JourneyPilotTests
             historical.Journey.Depth == 1 && historical.Journey.Route.OpenChests == 1,
             "journey-historical-ac20-route-after-real-chest");
         Sweep(check,maps);
+        // Revision 8: a journey saved while its creatures swing (24 to 30 ticks of cooldown) loads with their warnings.
+        CombatV2Tests.MidSwingSaveLoads(check,"journey",Enter(maps),save=>CharacterProgression.TryLoad(save,maps,out var q)?
+            new ArenaSimulation(71,q,1,LootCatalog.Version1,maps):null);
         var w=Enter(maps);
         check(w.Progression.Regions.CurrentRegion(w.Progression.EntryAct) == RegionNetwork.Reise,
             "journey-current-region-matches-real-route");

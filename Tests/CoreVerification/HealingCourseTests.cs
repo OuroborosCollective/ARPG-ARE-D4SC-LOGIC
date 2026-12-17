@@ -150,8 +150,14 @@ public static class HealingCourseTests
         p.Equipment.SetRegionalRelicEquipped(RegionalRelic.M_Heilerstab, true);
         check(w.CanCastWundschluss, "healing-castable-with-staff");
         Run(w, 1);
-        // Heavy swings at the air pay their focus at the start: four of them empty the bar.
-        for (int i = 0; i < 6 && w.Resource >= HealingRules.WundschlussFocus; i++) { w.ActivateSkill(1); Run(w, 14); }
+        // Heavy swings at the air pay their focus at the start: four of them empty the bar. Revision 8: the staff's heavy
+        // swing runs fifteen ticks and no stamina returns while it runs, so the healer catches her breath between two.
+        var heavy = CombatV2Rules.Heavy(p.Equipment.Weapon?.Definition);
+        for (int i = 0; i < 6 && w.Resource >= HealingRules.WundschlussFocus; i++)
+        {
+            w.ActivateSkill(1); Run(w, heavy.Total);
+            for (int rest = 0; rest < 30 && w.Stamina < heavy.Stamina; rest++) Run(w, 1);
+        }
         check(!w.CanCastWundschluss && w.WundschlussBlocker(out _, out _).Contains("Fokus"), "healing-needs-focus");
         check(HealingRules.StaffBp(null) == 0, "healing-no-staff-no-factor");
     }

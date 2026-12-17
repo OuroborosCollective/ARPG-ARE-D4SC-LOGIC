@@ -1,4 +1,506 @@
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:fa86175ffeea30d23b178ef76327e59f8877c5a02335296a017e41bd1ea4d2cd -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:22a4ce33daf4981ba0c64a4494586a06de1fe9276c90e57eaae82b5534743be2 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:776613a5637d1714acd60b8827e58c616b65ae693b1a4e73f4ed29a12e28b75f -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b4421a5f1f01b7693d46bc9cd26144081a14ba001f9db0fc61e027573aca2dcd -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c85cd701a7458e3cc9c45873f244c5d6bf0c54bd6ac9370c74bdacd6cd6048cd -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a9bc44752121fcfcfa6ef506657a8469faeef8dfdd38892dac8581cfb3b8aef9 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f1c4f9be3c63e2d3c05ee760b45a0e5248382f63ed2e04a9c4555d84dc851fbb -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a0c80075c6b1add9cc7a013ea89ce9e64c8e70673ef3a2a44df7051d11637963 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e10030827dd5bb9fbf1b3109c54a6e051dacc6025b3af5cd1e3d54771292dac3 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a1337442a3296566774163a76a2dd0ad460c60c90152b87529748e2c971e40f8 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:41c56c5a9c5840fc1236cc5346e96cbf4408bcd179b00a7799a083ee112348fe -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:32258e8f61f11284954da2040ddb871148e718422ce19b6ed6535d9ffcd064f0 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b791d8ae0b95748226ef2dbf3dad37cb3f12e14af7ea8044be472d82bc1a63d8 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:279b560dca6afbd177d6d6ed22a463f752eb66b0c28492b7d098f1139d2836a5 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:240a0bff18db9591d6470761af3bedd6eba74a5d928f3432e89e1ddddf9806bf -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8709203bb980c78419ad0978f8380cd46cb458aa951c85e8e485bee1f24c4fc4 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1c2fa609543256fd1195911a694ed11c9033521a6065b328fff6b6c8a0eccbd2 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ab56946255fbd9884087cb6827f1dabe962c6f253ce61d1852b8c5ca4003ee58 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:707d751e5d1b4e0328268174d31533bc4686338f72f1bdfeb907e937a1473000 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6a6b45a756d6958a5c017bbc60dc9c7af8565b42a18e3b5fce7db696291c87f5 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1fde904d71525a123ea868253d9b2235cdb5b7377450f22ffe12f7ce6b382953 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f645ef81089730b7ad273755d4f63ae8359b250804469b6d86fbe99bb4f83c94 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ce2205cdbae1cb85b8f79ca03ecc1bcf37db14a33b912852c63136a7f7b2f677 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1e52a1d0636b637d5f15c3a58fc187a4ebbbb26ece7c7cd770e1e2b1cc419991 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:849be68773a318c9fab7a83823673bc4b8fbee090568341f1b5c88aa361931e0 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b242158e5cd8d474b40d008eef0066a462915cf4839a11cdbf51f280d3992a34 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:add19b1749042a797b14277f0cf644c505a0bea552d7cdff5ab7c50441f69916 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ef9d5b1cf7cb62fcbc09348b1d0713b7bddf36fa0106ec02c1d50ad3bf031c34 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:80c301778aadc2864fff64dc604b65b5dc379d938e65b3d3750770f94382cd73 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0a5c215360aab455668c3eb9d2937f8510b0828519cb0774873a9cf7ea2571e6 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0dd52f9843ab78cefe4601710318e0738c70729e962eee81953a71fd497011ff -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b57f60d1a363f5d64b1b7a930157f6f070f209878123861c80bbf174f6568c06 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:793b2fdf4a178f256264b62b99ad8d378ad643fafcbe22d080942b11c22b05fb -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:54e4df3a555a42033e1033992aca8b0aaa0bf4c5f9b02536c134c9260c7264b3 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:23841378c14f7439ef660c58dcb078c427429d4ecc78adc6b152d4679d178594 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:eb7490e37421dcc2dc0bf5f701101bdc7c978e6105807ae4cac6b4ce7af23f05 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:09f2cd17ac1d2f4972eca631b8e72704485137a7035e11b78830ea8a56bd21ad -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5ce5a27536cde7647c65c0a6206bb000bf4afd05bfaf244ec92ed7a420301e8e -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2f8dc49b347722d127759d2afb1155df8a86e7e4bcb8e230a0df109cddb94234 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f3749d6435a3072b42183527e3eea526b7b0b856b07e6e1db6fba04bb0a04742 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:742fbb1bdaf27c3c8c1338a212e176158d1b381f9eadd71fead26eb87663dd5d -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:248a7d8b0a377ba9ba7e8532d6055f45a8056d56b059a630f7f911833b22d186 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c7af212123b1ba07b1ac9a100149861aa33740c5b355aa919d5ab8d894ab581a -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b3001186babb15495f81678a12f0d7bdf3a106afaa461148575eb3b5e30f0b16 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:42cd181b0af11582551624b45002bbf3f447e2ff1e97539f1c04ed8e7c576e8f -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8e9571a4a74493056d6e2532ff043a27b5ff0d8f73c3dde5004778a728c19ad2 -->
+
 # ARPG-ARE-D4SC-LOGIC — Memory
+
+- 2026-12-16 [Unity-CI · #312] Der PlayMode-Validator lehnt mehrdeutige NUnit-Status-, Zähl- und Identitätsattribute mit XML-Namensraum ab. Sechs Gegenproben waren vorher rot; der Unity-Referenzlauf 49818374474 bleibt auf beiden GameCI-Pfaden gültig.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-16 [Unity-CI · #312] Integriert #437 auf `main` (`13ed629`): PlayMode-Validator und Szenenbericht lehnen NUnit-Ergebnis- und Fehlerknoten mit XML-Namensraum ab. Zwölf Gegenproben rot → grün; 179 Preflights bestanden, ein bestehender Skip.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-16 [#312 · Unity-CI] Beide NUnit-Auswertungen lehnen Zähler mit Unterstrich oder nicht-ASCII-Ziffern ab. 18 Gegenproben reproduzierten fälschlich grüne Artefakte; der lizenzierte Referenzlauf 49714635859 bleibt gültig und sein Szenenbericht bytegleich.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-16 [#312 · Unity-CI] Beide NUnit-Auswertungen erkennen bekannte Fehlerlabels auch mit umgebendem Leerraum. 36 Gegenproben reproduzierten die Lücke; der lizenzierte Referenzlauf 49714635859 bleibt gültig und sein Szenenbericht bytegleich.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3a761cc7f674cdad02d0e0bf181cb146d1953fcef7c513bfc53ecd47c8286032 -->
+
+- 2026-12-16 [Unity-CI · #312] PlayMode-Validator und Szenenbericht erkennen doppelte NUnit-Identitäten auch mit umgebendem Leerraum. Acht Gegenproben rot → grün; 168 Preflights bestanden, ein bestehender Skip. Separater Replay: Beide GameCI-Pfade akzeptieren das XML aus Lauf 49714635859 mit den geänderten Skripten; der Szenenbericht bleibt bytegleich.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+<!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-16 [Unity-CI · #312] Der Szenenbericht lehnt widersprüchliche NUnit-Kurznamen bei den erwarteten Szenentests ab. Zwei Gegenproben waren zuvor fälschlich grün; der lizenzierte Referenzbericht aus Lauf 49714635859 blieb bytegleich.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-16 [Unity-CI · #312] Der Szenenbericht lehnt fremde NUnit-Testfälle ohne ID oder Namen ab. Vier falsche Erfolge reproduziert; der Bericht aus dem lizenzierten Referenzlauf 49705022366 bleibt bytegleich.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-16 [Unity-CI · #312] Der Szenenbericht lehnt wie der PlayMode-Validator doppelte vollqualifizierte Testnamen ohne IDs ab. Zwei falsche Erfolge reproduziert, drei Kompatibilitätsfälle grün; 162 Preflights bestanden, ein bestehender Skip. Lizenzierter Referenzbericht bis auf Pfade unverändert.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-16 [Unity-CI · #312] Der Szenenbericht weist widersprüchliche Skip-Metadaten auch bei nicht ausgewählten NUnit-Fällen zurück. Fünf Gegenproben rot → grün, fünf reguläre Skips akzeptiert; 161 Preflights bestanden, ein bestehender Skip. Der lizenzierte Referenzbericht bleibt bytegleich.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-16 [Unity-CI · #312] Der Szenenbericht lehnt ungültige NUnit-Einzelresultate auch außerhalb der Szenenauswahl ab. Vier Gegenproben rot → grün; 160 Preflights bestanden, ein bestehender Skip. Der lizenzierte Referenzbericht ist bis auf lokale Pfade unverändert.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-16 [Unity-CI · #312] Der Szenenbericht weist doppelte NUnit-IDs bei Testfällen und Suites zurück. Drei falsch grüne Gegenproben sind behoben; 159 Preflights bestanden, ein bestehender Skip. Der lizenzierte Referenzbericht ist bytegleich.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-16 [Unity-CI · #312] Der Szenenbericht vergleicht vorhandene NUnit-Gesamt-, Bestanden- und Skip-Zähler mit allen Testfällen des jeweiligen Laufs oder der Suite. Acht Gegenproben rot → grün, 158 Preflights bestanden, ein bestehender Skip; lizenzierter Referenzbericht bytegleich.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-15 [#312 · Unity-CI] Der Szenenbericht lehnt ausdrückliche NUnit-Fehler auch bei grünen Einzeltests ab. Beide Gegenproben waren vorher grün; nach dem Fix bestanden 154 Preflights, einer blieb übersprungen. Der lizenzierte Referenzbericht ist bytegleich.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d1d85bf44811f9cbb93ef076056d17bb6ce5b06d3c6f1f90ba3f8150f1b6b116 -->
+
+- 2026-12-15 [#312 · Unity-CI] Der Szenenbericht weist bestandene Tests unter nicht ausführbaren NUnit-Suites ab. Drei rote Gegenproben sind grün; 153 Preflights bestanden, einer blieb übersprungen. Der lizenzierte Referenzbericht ist bytegleich.
+
+- 2026-12-15 [#312 · Unity-CI] Der Szenenbericht lehnt explizit fehlgeschlagene NUnit-Läufe und Suites auch bei grünen Einzeltests ab. Sechs Gegenproben wurden korrigiert; 151 Preflights bestanden, einer blieb übersprungen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:75fe9cb1bd76119c890496cd76da42e9b6df864e02189fbae1b824129dc6ab41 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f99026419c9d438544638787b6bc457f3c8bd2774968f976a48f031edf859f0f -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1f4d5a5f93cad7f5f586a4a91470139251e7f46ef75a084ecdd30fff812c4083 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:26e917c001f847a2218a8bc4e33d164d295e9590af1ab1ed72ba21d9c81d322f -->
+
+- 2026-12-15 [#312 · Unity-CI] Die separate Szenenauswertung weist nicht ausführbare NUnit-Läufe mit bestandenen Tests zurück. Drei Gegenproben waren vorher rot; 149 Preflights bestanden, ein bestehender Skip. Der Bericht zum Referenzlauf 49623041031 bleibt bytegleich.
+
+- 2026-12-15 [#312 · Unity-CI] Der Szenenbericht weist bestandene Einzeltests mit widersprüchlichem NUnit-Ausführungsstatus oder Skip-Label zurück. Fünf Gegenproben waren vorher rot; der Szenenbericht zum Referenzlauf 49623041031 bleibt bytegleich.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-15 [#304, #312 · Unity-CI] Der Szenenbericht weist die Bärenrettung und den gespeicherten Questfortschritt aus. Vier Gegenproben waren vorher rot; 148 Preflights bestanden, ein bestehender Skip. Das XML aus Referenzlauf 49623041031 meldet den Rettungstest als bestanden.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-15 [#312 · Unity-CI] Der Szenenbericht führt den Test vom Krypta-Ausgang bis zum Dorf und zum Fortsetzen des Spielstands. Vier Gegenproben waren zuvor rot; 147 Preflight-Tests bestanden, ein bestehender Skip. Das XML aus Referenzlauf 49623041031 weist den Test als bestanden aus.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-15 [#304, #312 · Unity-CI] Der Szenenbericht weist die Sichtbarkeit des Jägers auf der Aschestraße aus. Vier Gegenproben waren vor dem Fix rot; danach bestanden 146 Preflight-Tests bei einem bestehenden Skip. Der lizenzierte Referenzlauf 49623041031 meldet den Jägertest wegen fehlender privater Kunst als ungeprüft.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:dfb3d4d44130931d273189935de99f913dae9e6483987b0d3063276428bca800 -->
+
+- 2026-12-15 [#312 · Unity-CI] Der Szenenbericht erfasst beide Animationstests für die bewaffnete Heldenfigur samt NUnit-Befund. Acht Gegenproben: rot → grün; 145 Preflights bestanden, ein bestehender Skip. Referenzlauf 49623041031 weist fehlende private Heldenkunst als Grund aus.
+
+- 2026-12-15 [#312 · Unity-CI] Der Szenenbericht führt den Bären-Treffertest samt NUnit-Befund. Vier Gegenproben zeigten die Lücke; 144 Preflights bestanden, ein bestehender Skip. Im Referenzlauf 49623041031 bleibt der Bär mangels privatem Asset ausdrücklich ungeprüft.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-15 [Unity-CI · #312] Der PlayMode-Validator zählt identische vollqualifizierte NUnit-Testnamen ohne IDs nicht doppelt. Vier Gegenproben waren vorher rot, 143 Preflights bestanden, einer blieb übersprungen; der lizenzierte Referenzlauf 49611234666 bleibt gültig.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-15 [Brennerhof · #308] Der Szenenbericht erfasst den integrierten Bodentest. Vier Gegenproben waren zuvor rot; danach 141 Preflight-Tests bestanden, einer übersprungen. Im lizenzierten Referenzlauf 49611234666 ist Brennerhof mangels `EntryKilnWorld` ausdrücklich ungeprüft.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+- 2026-12-15 [Unity-CI · #312] NUnit-Läufe und -Suiten mit Status `Skipped` und ausschließlich bestandenen Tests ohne übersprungene Untersuite werden abgelehnt. Acht Gegenproben waren vorher rot. 135 Preflights bestanden, ein bestehender Skip. Der lizenzierte Referenzlauf 49561471592 bleibt auf beiden GameCI-Pfaden gültig.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8807431d50017949df6d0ed95957c6dce9eecaa5c77a022e697b710ac115d6cd -->
+
+- 2026-12-15 [Brennerhof · #308] Der Bodentest aus #383 zählt keine Renderer ohne Material und verwendet die aktive Core-Kollision. Der Rastervergleich bestätigt 60 zu Unrecht erreichbare Torzellen im alten Audit, null nach der Korrektur und 1067 verbleibende Messpunkte. Statischer Preflight: 133 bestanden, ein bestehender Skip. Die Folgeprüfung berücksichtigt zusätzlich breite Bodenplatten und die sichtbare Seite bei Materialien mit bekannter Culling-Einstellung.
+
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-15 [Unity-CI · #312] Der PlayMode-Prüfer lehnt den Status `Passed` mit den Skip-Labels `Ignored` oder `Explicit` auch auf Lauf- und Suite-Ebene ab. Alle 16 Gegenproben zeigten den Fehler; danach 133 Preflights bestanden, einer übersprungen. Der lizenzierte Referenzlauf 49561471592 bleibt gültig.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+- 2026-12-15 [Unity-CI · #312] Der Validator lehnt doppelte Suite-IDs und Kollisionen zwischen Suite- und Fall-IDs ab. Vier Gegenproben waren vorher rot; 130 Preflights bestanden, einer übersprungen. Referenzlauf 49536499331 bleibt auf beiden GameCI-Pfaden gültig.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-15 [Unity-CI · #312] Der Validator weist bestandene NUnit-Tests unter nicht ausführbaren Suiten zurück. Sechs Gegenproben waren zuvor rot; danach 129 Preflights bestanden, ein bestehender Skip. Der lizenzierte Referenzlauf 49536499331 bleibt auf beiden GameCI-Pfaden gültig.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4670b1ce069ae352ae7ce761e41f6109ece8de66fc76273d5b60ce0f3f772ce3 -->
+
+- 2026-12-15 [Unity-CI · #312] NUnit-Fälle mit `Passed` und nicht ausführbarem `runstate` sperren jetzt beide GameCI-Pfade. Sechs Regressionsteilfälle waren vorher rot; 127 Preflight-Tests bestanden. Referenzlauf 49502619773 bleibt gültig (282 bestanden, 124 übersprungen).
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+- 2026-12-15 [Unity-CI · #312] Der PlayMode-Validator lehnt Logs mit Nullbytes ab: Ein Nullbyte konnte einen Unity-Abbruch verdecken. Sechs Gegenproben waren vorher rot; 125 Preflights bestanden, einer übersprungen. Referenzlauf 49536499331: Beide GameCI-Pfade akzeptieren weiterhin 282 bestandene und 124 übersprungene Tests.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0f6f4c947b976384033a484ba50a94f11fe1abfa7f9891d8646ad636b58ea776 -->
+
+- 2026-12-15 [Unity-CI · #312] Der PlayMode-Validator legt die Fehlerdiagnose im jeweiligen CI-Artefakt ab. Der Szenenleser erzeugt auch bei nicht verfügbarer NUnit-Quelle einen Fehlerbericht. Fünf Regressionsteilfälle vor dem Fix rot; 124 Preflight-Tests bestanden, ein bestehender Skip. Referenzlauf 49502619773 bleibt gültig, Szenenbericht bytegleich.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-15 [Unity PlayMode · NUnit-XML] Der Validator meldet nicht lesbares NUnit-XML als konkreten CI-Fehler. Sechs rote Regressionsteilfälle wurden grün; statischer Preflight 122 bestanden, ein bestehender Skip. Referenzlauf 49502619773: auf beiden GameCI-Pfaden 282 bestanden und 124 übersprungen.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-15 [Unity-CI · #312] Der Szenenbericht lehnt ungültige NUnit-Dokumente ab und speichert Fehlerstatus, Grund und XML-Prüfsumme. Vier Gegenproben vor dem Fix rot; 121 Preflight-Tests bestanden, ein bestehender Skip. Der Bericht des Referenzlaufs 49502619773 bleibt bytegleich.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-15 [Unity-CI · #312] Szenenberichte unterscheiden jetzt bestandene, übersprungene und fehlgeschlagene Prüfnachweise. Vier Fälle waren zuvor ohne Status; 120 Preflight-Tests bestanden, ein bestehender Skip. Referenzlauf 49502619773 bleibt für die drei übersprungenen Szenen ungeprüft.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-15 [Unity-CI · #312] Der Szenenbericht speichert die Ablehnungsgründe jetzt auch im JSON. Der Regressionstest reproduzierte den fehlenden Eintrag; danach 119 Preflight-Tests bestanden, ein bestehender Skip. Das JSON des Referenzlaufs 49502619773 blieb unverändert.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-15 [Unity-CI · #312] Der Szenenbericht meldet widersprüchliche Angaben zu Klasse oder Methode auch dann, wenn der vollständige NUnit-Name auf einen erwarteten Test zeigt. Zwei zuvor falsch grüne Fälle werden abgelehnt; 118 Preflight-Tests bestanden, ein bestehender Skip. Der Bericht für Run 49502619773 bleibt bytegleich.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-15 [Unity-CI · #312] Der Szenenbericht lehnt widersprüchliche NUnit-Testidentitäten ab. Der Regressionstest war vorher rot; danach 117 Preflight-Tests bestanden und ein bestehender Skip. Das lizenzierte Referenzartefakt 49502619773 erzeugt auf Basis und Fix denselben Bericht.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-15 [Unity-CI · #312] Der Szenenbericht nennt XML-Pfad und vollständige SHA-256 auch bei fehlenden Szenentests. Regression vor dem Fix rot; Preflight: 116 bestanden, ein bestehender Skip. Der Referenzlauf 49502619773 behält seine drei als ungeprüft ausgewiesenen Szenen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-15 [Unity-CI] PlayMode akzeptiert keine beschädigten UTF-8-Logs mehr. Vier Regressionsteilfälle zuvor rot; Preflight: 115 bestanden, ein bestehender Skip. Der lizenzierte Referenzlauf 49491008453 bleibt auf beiden GameCI-Pfaden gültig.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-15 [Unity-CI · #312] Der Szenenbericht übernimmt NUnit-Gründe für übersprungene Prüfungen. Der Regressionstest war zuvor rot; im Referenzlauf 49491008453 bleiben alle drei privaten Prüfungen übersprungen und nennen jetzt die jeweils fehlenden Assets. Preflight: 114 bestanden, ein bestehender Skip.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-15 [Unity-CI] Der Szenenbericht verlangt pro erwartetem Test genau einen Befund aus der vollständigen Testklasse. Zwei Regressionen waren vor dem Fix rot; Preflight: 113 bestanden, ein bestehender Skip. Der Szenenbericht aus Run 49491008453 blieb bytegleich.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-15 [Unity-CI] Der Szenenbericht für Dorf und Krypta liest nur die von der PlayMode-Prüfung ausgewählte Ergebnisdatei. Zwei Regressionstests belegen, dass fremde XML-Dateien weder fehlende Prüfungen ersetzen noch gültige Ergebnisse kippen können; Python-Preflight: 111 bestanden, ein bestehender Skip.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-15 [Unity-CI] Integriert #361 einschließlich des Review-Funds zum Abbruch ohne Doppelpunkt: 12 Fälle waren vor dem Fix rot und sind jetzt grün. Preflight: 109 bestanden, ein bestehender Skip. Das lizenzierte Referenzartefakt 49477923699 bleibt auf beiden GameCI-Pfaden gültig.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7fe68a4bead7142dc3721d76ba0bb98589ad97e906e2b05243d3486403c608ff -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:26aefb05cf24ffb78d2ff6463819948b58d2f2fa7abf5adad819c92a7b2ea5be -->
+
+- 2026-12-15 [Unity-CI] Eine explizite Batchmode-Abbruchmeldung schlägt die PlayMode-Prüfung auch bei grünen NUnit-Daten fehl. Drei Fälle wurden zuvor falsch akzeptiert; Referenzlauf 49470914324 bleibt auf beiden GameCI-Pfaden gültig.
+
+- 2026-12-15 [Unity-CI] Der PlayMode-Prüfer weist leere oder rein aus Leerraum bestehende Unity-Logs auch bei GameCI-Erfolg ab; eine UTF-8-Signatur zählt dabei nicht als Inhalt. Die zuvor fälschlich freigegebenen Fälle sind abgedeckt; der lizenzierte Referenzlauf 49465960109 bleibt gültig (280 bestanden, 123 übersprungen).
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-15 [#336 · Ausweich-Messung] Die Hüfthöhe im Ausweichen wird wie jede andere Phase gemessen: wahre Höhe gegen 0,35 m. Der Aufschlag von 0,15 m und die eigene 0,2-m-Grenze aus #342 sind weg; damit hätte eine Hüfte 6 cm über dem Boden noch bestanden. Gemessen im Haupteditor bei festen 60 Hz in drei Runden: Rolle und Rückschritt aller vier Rüstungslasten halten die Hüfte bei 0,68 m (stehend 0,99 m), die Füße bleiben auf dem Boden, 42 Bilder je Ausweichen, in allen Runden gleich. Neu: `TheGroundMeasureTakesTheHipsOfADodgeAsTheyAre` (ohne private Kunst; nativ RED „Expected: 0.1 But was: 3.4028235E+38“, dann grün) und `EveryDodgeOfEveryArmourLoadKeepsTheHeroOverTheFloor` (private Kunst, nativ grün in 190 s). `HeroBreathesWalksStrikesHisComboAndStaysOnTheGround` nativ dreimal in Folge grün. Erkenntnis: Die Schwankung von 0,30 bis 0,36 m aus #336 trat mit den Ausweich-Clips je Rüstungslast (#328) und fester Abtastung nicht mehr auf. Alle acht Ausweichbewegungen haben denselben Hüftverlauf (0,99 → 1,19 → 0,68 m), weil die Knochenpositionen vom Animator kommen und die HCAP-Clips nur drehen; ob das als Rolle gut aussieht, ist offen und gehört zu #326.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-15 [#305 · Wegzeichen an der Aschestraße] Das Wegzeichen mit dem Verband steht neben dem Pflaster statt auf dem Weg: Pfosten bei x 2,60 m (`AshRoadTrailMarkerXmm`; das Pflaster reicht bis 2,50 m, `AshRoadPavingHalfWidthMm`), der Verband ist am Pfosten verknotet und hängt von dort zur Straße. Untersucht wird er bei x 2,35 m von der Straße aus; nur für diese eine Stelle gilt die Reichweite `AshRoadTrailReachMm` von 3,0 m. Vorher stand der Pfosten bei 1,70 m auf dem Pflaster, und der Verband steckte als 75 cm breite Platte im Pfosten (Owner im Stream von Play 1.0.3). Spielstände sind nicht betroffen. RED Core `ash-road-trail-marker-stands-beside-the-paving`, in der Gegenprobe `ash-road-bandage-hangs-on-the-marker's-road-side-not-inside-it`; RED nativ „the marker begins at 1.61 m, the paving reaches to 2.50 m“. GREEN Core 33313 (vorher 33307); `TheTrailMarkerStandsBesideTheAshRoadAndTheBandageHangsOnItsRoadSide` nativ grün, auch mit privater Kunst steht im Umkreis von 1,5 m nichts anderes. Nativ grün außerdem die neun PlayMode-Tests, die zum Wegzeichen gehen (Bärenrettung, Welt-Interaktion, Orsel, Mühle, Aschefeld), und EditMode 312 von 341 (29 übersprungen, 0 rot). Erkenntnis: `Move` und `MoveStory` halten bis zu 0,6 m vor dem Ziel, Testorte brauchen so viel Luft. Der Spieler-Durchlauf `APlayerFinishesTheMillChapterWithStickAndTapsAlone` braucht nativ seit der Hof-Kunst über eine Stunde und wurde abgebrochen; GitHub spielt ihn ohne private Kunst in rund einer Minute.
+
+- 2026-12-15 [#312 · Tests mit privater Kunst] 24 Tests fragten nach `ARE_ENTRY_EVIDENCE_DIR`, bevor sie irgendetwas prüften, und wurden deshalb im Haupteditor (private Kunst vorhanden, Variable nie gesetzt) in jedem Lauf übersprungen, darunter `ArmedRunKeepsTheReviewedGrip`, `StrikeReleasesGripAndResumesRunning`, alle Ton-Tests, Treffer-Reaktionen, Bogenschuss und die Dorf-Bodenprüfungen. Sie fragen jetzt nach der Kunst, die sie brauchen (`RequirePrivateArt`, neu `RequirePrivateAudio`, Dorf-Prefab) und schlagen fehl, wo sie vorhanden und falsch ist. Neue Preflight-Regel `Tests/Preflight/test_private_art_test_gates.py` (RED auf main: 28 Verstöße): Kein Test darf sich nur wegen der fehlenden Variable ignorieren; Ausnahmen sind reine Bildtests (`…PicturesOnRequest`) und drei Authoring-Fixtures, die Projekt-Assets schreiben (Liste in der Regel, darf nur schrumpfen). Nativ im ersten Lauf: 23 von 26 grün. Zwei der drei roten Tests stammten vom November und beschrieben das Dorf vor dem Aschengrenze-Umbau (alte Dorfstraße ausgeschaltet, Horizont ist der Osthang); nach ihrer Anpassung 25 von 26 grün. Offen und nicht kaschiert: `RoadBearReactsToHitsOptically` besteht in der Sache (Rückstoß 0,34 m, zurück auf 0,00 m), läuft nativ aber in die Zeitgrenze, weil ein einzelnes Bild nach dem ersten Treffer 4 bis 21 Minuten braucht; laut Profiler steckt die Zeit im Zeichnen der Wegrand-Sträucher und des Aschegrases (`Render.Mesh`), Verdacht: Kamera fährt beim Kampf-Rückzug durch einen Strauch (#309).
+
+- 2026-12-15 [#304 · Der Jäger kämpft mit dem Bogen] Der gejagte Jäger auf der Aschestraße stand als starre Figur da: Controller `BozoLocomotionM` (nur Stehen und Gehen), Blick stur nach Norden, kein Bogen, obwohl der Core ihn Pfeile auf den Bären schießen lässt. Der Owner sah im Stream „einen, der aussieht wie der Jäger, der bewegt sich nicht“. Jetzt bekommt er den Bogenkampf-Controller (Nahkampf-Controller mit dem Bogenschuss statt des Schlags), den Bogen seiner Waffe in der linken Hand (`HumanoidBowGrip`), schaut zum Bären, solange der Kampf läuft, und spielt den Schuss, sobald der Core einen Pfeil auslöst (`ArrowCooldown` springt hoch). Begleiter und Jäger halten je eine eigene Controller-Instanz; eine geteilte wurde beim Aufräumen des Begleiters zerstört, und der Jäger stand ohne Controller da (vom neuen Test gefunden). Test `TheHuntedHunterFacesTheBearAndShootsHisBow`: rot auf main („controller BozoLocomotionM“), nativ grün in 128 s; die fünf Nachbartests (`HuntedHunterStandsVisibly`, `HunterBearRescuePersists…`, `HunterBowShotMovesTheHumanoidArms`, `RoadBearReactsToHits…`, `RoadWitnessStaysOnTheGround`) grün. Der Test setzt die Kamera nach dem ersten Bild hinter den Helden; mit Gleitfahrt dauerte er 517 s (#309). Gerät nicht geprüft.
+
+- 2026-12-16 [#309 · Kamera pumpt nicht mehr zwischen Säulen] Im Stream (Play 1.0.3, 0:35–0:37) sprang die Kamera im Kampf zwischen Grabsteinen und Säulen: Jede schmale Stütze im Blick zog sie in einem Bild bis zu 3 m heran, sobald der Blick frei war, glitt sie sofort zurück, und das im Sekundentakt. `ArenaCameraRig`: Eine schmale Stütze (Grundfläche höchstens 1,5 m, also Säule, Grabstein, Stamm) zieht die Kamera mit höchstens 30 m/s heran statt in einem Bild; eine Wand weiterhin sofort, damit der Held nie hinter Mauern verschwindet. Im Kampf bleibt die Kamera nach einer Verdeckung 0,75 s nah, bevor sie wie bisher zurückgleitet. Test `FightBetweenPillarsDoesNotPumpTheCamera`: rot auf main („zwischen zwei Säulen von 1,98 auf 4,94 m hinaus“), nativ grün; die sieben Kamera-Nachbartests und `RoadBearReactsToHitsOptically` (54 s) grün. Der zweite Fund aus #309 (7:12, Kamera im dunklen Block) war der Bergblock in Aschenwacht, behoben seit 1.0.5. Gerät nicht geprüft.
+
+- 2026-12-16 [Kampf, Weg A · Standfestigkeit, Taumeln, Niederschlag] Owner-Wahl vom 16.12. ersetzt die Regel vom 15.11. („Treffer stoßen nur optisch zurück“): Treffer zehren an der Standfestigkeit eines Gegners (`CombatV2Rules.Stance`: Ghul, Grunzer, Schütze 2; Ritter, Schildträger 3; Elite 5; Krypta-Bosse 8). Ein Treffer zählt 1, ein Wuchtschlag 3, eine Zweihandwaffe das Doppelte (Wolfram: sonst könnten Zweihänder einen Ghul nie unterbrechen, ihr Hieb kommt nach seinem Ausholen); nach 3 s ohne Treffer ist die Standfestigkeit wieder voll. Gebrochen taumelt der Gegner: sein angesagter Schlag fällt weg, er steht eine volle Erholung. Erreicht die Wucht beim Taumeln das Doppelte, geht er zu Boden und liegt eine weitere Erholung. Beides steckt in der gespeicherten Abklingzeit und bleibt unter einem Ausholen, das Speicherformat ändert sich nicht; die Puls-Welle des Glutwächters ist nicht zu brechen, Bär und Rasselschlange bleiben außen vor. `CombatV2Rules.Revision` 7. Anzeige: der Taumelnde neigt sich zurück, der Niedergeschlagene liegt und steht nach der Pause wieder auf. Core: `CombatPoiseTests` rot („poise-heavy-breaks-the-ghoul-and-drops-its-blow“), dann ALL PASS 33348 (+35). Nativ `BrokenStanceReelsAndAKnockedDownCreatureLiesAndRises`: rot ohne Anzeige (liegt 13,9°), grün mit Anzeige (Schwanken 29,5°, Liegen 88,7°, danach aufrecht 0,0°); acht Kampf-Nachbartests grün. Gerät nicht geprüft; Tempo, Animationen und Niederschlag des Helden folgen.
+
+- 2026-12-15 [#312 · Bären-Treffertest] `RoadBearReactsToHitsOptically` stellt die Kamera zum Helden, bevor er misst (`ArenaCameraRig.SnapToTarget`). Die Aufstellung setzt den Helden 24 m die Straße hinauf, ohne dass ein Bild dazwischen liegt; die Kamera glitt deshalb während der Messung die ganze Strecke nach. Auf diesem Gleitweg braucht im Haupteditor (Software-Grafik llvmpipe) genau ein Bild 232 bis 245 s, der Test lief in die Zeitgrenze. Gemessen (18 Läufe mit zwei Messsonden, 14 davon mit `Probe309`): Das lange Bild kommt bei 60 Hz immer als Bild 29, bei 30 Hz nicht (dort 5 s und 37 s an anderen Stellen), also an bestimmten Kamerastellungen; es kommt auch ohne Schlag, ohne Bär, ohne Pfeil, ohne Wegrand-Bewuchs, mit 64×36-Bild, ohne LOD-Überblendung und ohne Wechsel globaler Shader-Schlüsselwörter; in dem Bild ändert sich an keinem der 378 Renderer etwas, das Bild sieht aus wie das davor, der Hauptthread wartet in einem Zeichenaufruf, und genau ein llvmpipe-Thread rechnet. Was llvmpipe in dieser Stellung rechnet, ist nicht geklärt; ein Fehler im Spiel ist nicht belegt, für Geräte ist nichts gemessen. Mit der Änderung nativ dreimal grün in 44 bis 48 s.
+
+- 2026-12-15 [Unity-CI] NUnit-Ergebnis und Unity-Log müssen im selben Artefaktordner liegen. Beide GameCI-Pfade nahmen getrennte Dateien zuvor an; der erneut geprüfte Lauf 49463098699 bleibt gültig (280 bestanden, 123 übersprungen).
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-15 [Unity-CI] Der PlayMode-Prüfer lehnt einen im Unity-Log gemeldeten Exitcode ungleich null auch bei grünen NUnit-Daten ab. Vier Regressionsteilfälle waren vorher rot; das echte CI-Artefakt aus Run 49454448899 bleibt gültig.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-15 [Unity-CI] Der PlayMode-Prüfer gleicht vorhandene NUnit-Suite-Zähler mit den tatsächlichen Testfällen ab. Sechs zuvor falsch akzeptierte Fälle werden abgelehnt; das lizenzierte Referenzartefakt bleibt auf beiden GameCI-Pfaden gültig.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-15 [Unity-CI] Der PlayMode-Prüfer lehnt falsch platzierte NUnit-Ergebnisknoten ab. Sechs Fälle waren vor dem Fix rot und sind jetzt grün; Unity-Artefakt 49454448899 bleibt auf beiden GameCI-Pfaden gültig.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-15 [Unity-CI] Der PlayMode-Prüfer lehnt explizite NUnit-Fehlereinträge auf Lauf-, Suite- und Testfallebene auch bei grünen Statuswerten und Summen ab. Sechs Regressionsteilfälle waren vorher rot und sind jetzt grün; PlayMode-Artefakt 49451076158 bleibt gültig.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-15 [Unity-CI] Der PlayMode-Prüfer lehnt Suites mit fehlgeschlagenen oder unentschiedenen Tests laut Suite-Zähler ab, selbst wenn der Suite-Status grün ist. Vier Regressionsteilfälle waren vorher rot, danach grün; CI-Artefakt 49437236639 bleibt gültig (280 bestanden, 123 übersprungen).
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-15 [Unity-CI] Der PlayMode-Prüfer lehnt doppelte NUnit-Testfall-IDs auch bei stimmigen Summen ab. Beide Pfade reproduzierten die falsche Freigabe und sind jetzt grün; CI-Artefakt 49437236639 bleibt gültig (280 bestanden, 123 übersprungen).
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-15 [Unity-CI] Fehlende und unbekannte NUnit-Statuswerte auf Lauf- und Suite-Ebene werden abgelehnt. Alle zwölf Regressionsteilfälle reproduzierten die falsche Freigabe und sind jetzt grün; der echte Lauf 49437236639 bleibt gültig (280 bestanden, 123 übersprungen).
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:798672565770dd569b4e0592b3ad1f430e07c0e7de01d5616903ed61400c7590 -->
+
+- 2026-12-15 [Unity-CI] Der PlayMode-Prüfer weist Fehler auf Lauf- und Suite-Ebene auch bei grünen Einzeltests ab. Beide Regressionen waren vorher rot und sind jetzt grün; der echte CI-Lauf 49437236639 bleibt gültig (280 bestanden, 123 übersprungen).
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-15 [Unity-CI] Der Prüfer gleicht die NUnit-Zusammenfassung mit den einzelnen Testfällen ab. Regressionstests decken fehlende und widersprüchliche Fälle ab; der historische GitHub-Lauf 49419301272 bleibt gültig (280 bestanden, 123 übersprungen).
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-15 [#338 · Unity-CI] Der PlayMode-Prüfer lehnt Läufe ohne bestandenen Test und eingebettete Erfolgsmeldungen ab. Regressionstests zeigen beide vorherigen falschen Freigaben; Preflight und der erneute Readback von GitHub-Run 49419301272 (280 bestanden, 123 übersprungen) sind grün.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-14 [#340 · Akt-II-Glockenhof-Laterne] Bei gespeicherter angezündeter Laterne setzt `CourtRevisit` den Wiedereinstieg auf den kanonischen Hofanker; das Save-Format bleibt unverändert. Der neue PlayMode-End-to-End-Test folgt dem echten Hofweg, entzündet/rastet, speichert und lädt über `ArenaRuntime.Awake` und prüft Tod/`Restart` ohne Teleport. Unity 6000.6.8f1, PR-Kopf `f66d25d8`: Zieltest `ActTwoReturnLoadsAndRestartsAtTheLitBellCourtAnchor` bestanden; Suite 276/401 bestanden, 2 fehlgeschlagen, 123 übersprungen. Auf exakter Basis `e24f646f` zeigt Run 49231494494 dieselben zwei Suite-Fehler (`AschenwachtPathIsFreeOfBackdropGeometry`, `HunterBearRescuePersistsAndProjectsReviewedAnimations`; 275/400 bestanden, 2 fehlgeschlagen, 123 übersprungen), also keine neu eingeführten Unity-Fehler. PR-Checks `core` und `guard` grün.
+
+- 2026-12-13 [Aschenwacht · Engelempore an der Kinderkapelle] Owner liefert sein Meshy-Modell „Kinderengelempore“ (Engelskind-Grabmal, 2,85 Mio. Dreiecke) und wünscht es verkleinert in der Nähe der Kinderkapelle. Blender-Dezimierung (privat, `tools/engelempore/decimate.py` auf dem VPS) auf 30 000/8 000/2 500 Dreiecke, Texturen 4096→1024 px, Rauheit als Glätte in die Metallic-Map gepackt; Prefab `Resources/ARE/Visuals/Engelempore` (privat) mit LODGroup, 1,90 × 1,90 × 0,84 m. Es steht rechts vor der Kinderkapelle (`ChildMonument` 6,2/60,0 m, Blick zum Pilgerweg); der Core sperrt seine Grundfläche samt Heldenradius (`ChildMonument.Blocks` in `CanStand` des Hofs), ohne Kunst markiert ein Sockel die Stelle. Evidence: Core RED `court-child-monument-blocks-its-footprint`, GREEN 33103 (+2); PlayMode `TheCherubMonumentStandsBesideTheChildrensChapel`.
+
+- 2026-12-13 [#323 · Serach und Glockenlaterne in der Glockenhof-Mitte · Unity-CI ohne private Kunst] Owner-Entscheid „Mitte des Glockenhofs“: Serach steht links vom Pilgerweg vor der Chorkapelle (`CourtLore.SerachXmm/Zmm` −2500/54500, vorher 1490/57020 direkt am Ausgang) und dreht sich zum Hofeingang statt die Drehung einer Platzhalterfigur zu übernehmen; gesprochen wird von `CourtLore.SerachSpeak` (−1500/53500) aus. Der Rastanker des zweiten Akts liegt rechts vom Weg in der Mitte (`CourtLore.BellCourtRest` 1000/52000, vorher 1000/55500 am Ausgang). Die Glockenlaterne steht 3,0 m neben jedem Anker (vorher 1,6 m): außerhalb des 4-m-Wegkorridors, auch mit dem 1,64 m breiten Modell. Tests laufen den Sprechplatz über die Konstante an; `SerachLoreTests` liest die Hofspuren von Nord nach Süd, damit der schlurfende Aschbeter nicht im Weg steht; der Wegtest überspringt Wegpunkte am lebenden Aschbeter. GitHub-Unity-Lauf (ohne private Kunst): Kunsttests ignorieren sich nur ohne ihr Prefab (`RequirePrivateArt`, `ARE_REQUIRE_PRIVATE_ART` erzwingt), gemischte Tests prüfen die Kunst nur, wo sie liegt. Ergebnis: 12 rote → 3 rot → nach diesem Stand erwartet 1 (#329 Bärenkampf nur auf GitHub verloren). Evidence: Core RED `bell-court-rest-anchor-right-of-the-path-in-the-middle`, `bell-court-serach-left-of-the-path-before-the-chapel`, GREEN 33101; nativ Serach 10/10, Glockenlaterne, Totenhain-Sperre und alle angepassten Kunsttests grün.
+
+- 2026-12-12 [#326 · Blocken und Ausweichen je Waffe und Rüstung] Owner: „jede Waffenart hat ihren eigenen Animationsfluss, sogar Blocken und Ausweichen“. `HcapHeroProjection` zeigt jetzt bei gehaltener Deckung den Block der Griffart (`GuardGrip`: one_handed, two_handed, polearm für Speer, bow, catalyst für Stab, unarmed; mit Schild bleibt die eingepasste Schildhaltung): `block_start`, dann `block_hold` in Schleife, nach jedem geblockten Treffer 0,35 s `block_hit`. Ausweichen nach Rüstungslast (`ArmorLoad` aus `ArmorState.ProtectionBp`: <1200 leicht, <2400 mittel, <3600 schwer, sonst überladen) als `armor_<last>__dodge_forward`, ohne Richtung (der Core tritt zurück) als `__backstep`; fehlt ein Clip, bleibt `dodge_forward`. Die 29 Clips kommen aus der privaten `PrivateArt/HcapAuthoring` nach `Resources/ARE/Hcap` (privat, nicht im Repo). `ArenaRuntime.ScriptGuard` hält die Deckung für Tests. Evidence nativ: RED `HcapGuardShowsTheBlockOfTheEquippedGrip` (kein Clip), `HcapDodgeFollowsTheArmorLoadAndItsDirection` (`dodge_forward`), angepasstes `HcapDodgeSamplesTheNewBank`; GREEN alle 8 Hcap-Tests und die drei Kombo-Tests; Core ALL PASS 33098; Kompilierreplay 0 Fehler. Offen: Gehen/Laufen je Griffart (berührt die Grundbewegung, #300) und Schild-Block aus der Bibliothek.
+
+- 2026-12-12 [#324 · Kombo mit gehaltenem Stick] Owner-Test 1.0.6: der Held reiht keine Kombo-Animationen aneinander. Ursache: `StandingMeleeChain` löschte die Kette bei jeder Bewegungseingabe (aus #299/#317); am Handy hält ein Daumen den Stick, also lief immer nur `attack_01`. Owner-Entscheid 12.12. „Stick lenkt nur“: Lenken behält die Kette und den gepufferten Folgeschlag; nur wer zwischen zwei Schlägen mehr als 1 m läuft (`WalkOffMm` = 1000; ein Lenkschritt ist 460–620 mm, Weglaufen bricht nach 2–3 Ticks und damit innerhalb des 5-Tick-Fensters ab), wartet zu lange oder ausweicht/heilt/trinkt, beginnt bei Schlag 1. Test-Gerüst von #299 repariert: `Issue299Rest` wartet einen Frame, weil `Time.captureDeltaTime` erst ab dem nächsten Frame gilt (sonst drei Core-Ticks im ersten `TickOnce`, die #299-Tests waren nativ nie grün). Core: `ChainInputTests` prüft jetzt Lenken mit Folgeschlag, kurzen Schritt und Weglaufen statt „Bewegung löscht“ (ALL PASS 33098, main 33096 + 2). Evidence nativ: RED `TapsWithTheStickHeld…` (Stufen 0,0,0) und `ForwardSteering…BufferedFollowUp` (Puffer -1), GREEN beide plus `ThreeStandingTaps…` nach dem Fix; Kompilierreplay 0 Fehler. Offen: `HeroBreathesWalks…` wackelt beim Ausweichen (Hüfte 0,30–0,36 m gegen 0,35 m, unabhängig von der Kette) → #326.
+
+- 2026-12-12 [CI · Test-Wächter und Schutz von main] Owner-Auftrag 12.12. (Stufe A): `main` nur noch per PR mit grünen Checks `core` und `guard`, auch für Admins, ohne Force-Push. Neuer Workflow `Test guard` (`scripts/ci/test_guard.py`): zählt Core-Prüfungen (check/require-Aufrufe), Unity-Tests ([Test]/[UnityTest]) und Python-Tests zwischen Basis und PR-Kopf; weniger Tests oder neue Ignore/Explicit/skip-Markierungen nur mit Label `tests-removal-approved`, geschützte Dateien (Workflows, Wächter, Packages, ProjectVersion, SaveSections, Core-Testregister) nur mit `owner-approved`. Beleg: 13 Wächter-Tests rot (Import fehlt) → grün, Preflight 86 grün, Trockenlauf gegen 65c9feae: 4443 Core-Prüfungen, 568 Unity-Tests, 202→215 Python-Tests. Grenze: alle Agenten nutzen dasselbe Konto, ein Agent könnte Labels selbst setzen; der Wächter verhindert Versehen, nicht Absicht.
 
 - 2026-12-10 [Gegnerverteilung · Stadtwache · Store-Bilder] Owner-Entscheide 10.12.: (1) Reiseroute 13 statt 4 Gegner, je 5 Heldenstufen +1 normaler und +1 Elite; (2) kleine Gruppen auf den Wegen, Dorf und Städte bleiben sicher; (3) der neue Meshy-Ritter ist die Stadtwache von Immergrün; (4) zwei neue Store-Bilder zum Release. Umsetzung: Routen-Revision 3 (`JourneyRouteLayout.EncounterRevision`, Stufe = Heldenstufe/5 beim Anlegen des Laufs, höchstens 10 = 33 Gegner; Reise-Kopf 3 mit 15 Zahlen; die vier Gegner und der Laufweg von Revision 2 bleiben, die übrigen stehen in Gruppen zu zweit oder dritt mit einem Elite voran; alte Läufe behalten vier). Wegegruppen (`WaysideGroups.cs`): Aschestraße und Mühle je 3+2 an den Rändern, außerhalb der Wahrnehmung (14 m) von Laufweg und Story-Orten; der Speicher erst, wenn das Siegel entschieden ist; Zustand in Sektion `wayside.v1` nur nach einer Veränderung, ein neuer Besuch bringt sie frisch. Wolfram: Route 3.330 EP + 570 je Stufe (vorher 1.140), LP-Summe 6.850 + 1.100 je Stufe (vorher 2.200). Stadtwache: privates Prefab `ImmergruenGuard` (Ritter mit Schwert und Schild im Modell; `meshy_enemy_setup`), Rückfall auf die Dorfwachen. Stadt ohne Himmelskuppel: Kamera-Hintergrund = Nebelfarbe, außerhalb wieder der eigene. Store: `StoreScreenshotsOfImmergruen` nimmt Thronsaal (König) und Stadtwache auf; sie ersetzen Mühle-Szene und Aschengrenze-Szene (Play erlaubt 8). Erkenntnis Kunst: Die Vereinfachung je Teil (/8) nimmt Burgmauern, die Stein für Stein modelliert sind, ganze Steine weg (Löcher, Splitter am Himmel; am Markt aus der Spielkamera sichtbar). Bewiesen: dieselbe Kachel ohne Vereinfachung ist heil, kostet aber 3,34 Mio. Dreiecke; mit 90 % Flächenerhalt 2,09 Mio. und 5,5 Mio. Eckpunkte: für Handys zu schwer. Ausgeliefert wird der leichte Bake; offen ist eine handytaugliche Mauerdarstellung. Evidence: RED `FAIL route-encounter-tier-every-five-hero-levels`, `FAIL wayside-road-mill-storehouse-hold-two-small-groups`, nativ Stadt-Test rot am schwarzen Himmel; GREEN Core `ALL PASS: 32769`, nativ `ImmergruenCityStreamsItsArt…` und `StoreScreenshotsOfImmergruen` grün. Blocker/offen: Mauerlöcher im Stadt-Bake; Leistung auf dem Gerät ungemessen.
 
@@ -386,8 +888,319 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 
 - 2026-12-10 [Play 1.0.3 · veröffentlicht] Main `52ccf7b8` (PR #295) als Ashen Crypt 1.0.3, Versionscode 29681335, in den Play-Tracks intern und Alpha; Produktion und Beta leer. Immergrün (Karte und Kunst) ist nicht im Bundle, das Schild sagt „Bald geöffnet“. Store-Eintrag de/en mit 8 Bildern committet (bei Google in Prüfung). Erkenntnis: Unity teilt die gewachsene Wildwood-Szene in `level2.split0..2`; die Release-Prüfung setzt die Teile jetzt in Reihenfolge zusammen (Generator-Test `release-verify-joins-split-scene-data` rot → grün). Evidence: AAB 981.178.442 Byte, SHA-256 `82378442…e143e9`, arm64/IL2CPP, targetSdk 36; verify exit 0 (drei Szenen, Herrenhaus-Merkmal); Rücklese nach beiden Commits mit neuer authentifizierter Bearbeitung. Nicht geprüft: Leistung auf dem Gerät.
 
-- 2026-12-10 [Immergrün · Version 2, erste Fassung] Owner-Entscheide vom 10.12.: Immergrün ist der einzige Ort mit Tag und Tag-Nacht-Wechsel, überall sonst gilt die Dauernacht; Burg und Thronsaal bleiben, die alte Unterstadt wird durch Glimvale-Häuser ersetzt; von außen steht die Sonne so hoch wie der Mond auf der gegenüberliegenden Himmelsseite, um sie reißt der Sternenhimmel auf, die Stadt selbst liegt hinter den Bergen, man sieht nur den Lichtkegel. Umsetzung: 80 Glimvale-Häuser in den Grundrissen der 44 alten Häuserblöcke, jedes auf seinem eigenen Gelände (Sockel = Median des Bodens, höchstens 1,2 m Gefälle), Hausböden in der Laufkarte gesperrt; neue private Karte `9B91BE3A456C1BC5` gepinnt. Die Stadt liegt unter freiem Himmel: eigener Sonnenlauf (Mittag 60°, Sonnenuntergang genau zum Torschluss, Mitternacht −20°; Wolfram), Taghimmel im Himmels-Shader, nachts Mondlicht. Auf der langen Straße: Riss um die Sonne (`_SunTear`), Strahl durch den Himmel bis zum Horizont (`_SunBeam`), Lichtschein dahinter (`ImmergruenSunShaft`), nachts nichts davon. Erkenntnis: Die Sockelhöhe der alten Blöcke versenkte 51 von 80 Häusern bis zu 3 m im Hang; das Manifest der Kunst trug eine fest eingetragene Prüfsumme. Evidence: Core `ALL PASS: 32769` (RED `immergruen-published-map-has-the-pinned-hash`, zweimal); Werkzeugtest `test_mk_glimvale_town.py` 0 Fehler (jede Prüfung zuerst rot); Kompilierreplay 0 Fehler; nativ EditMode ImmergruenDaylightTests 3/3 (rot zuerst), PlayMode Stadttest grün (rot zuerst: „No city on the horizon“), Reise-Pilot, 6 Wildwald- und 5 Himmels-Tests grün. Kunst 4,64 Mio. Dreiecke in 64 Kacheln (Version 1: 6,59 Mio.). Nicht geprüft: Gerät, volle native Reihe; offen: Burgmauern mit Löchern aus der alten Vereinfachung, unscharfer Stadtboden, kein Grün in der Stadt, Wildwood-Paket fehlt. Immergrün bleibt im Play-Build zurückgehalten.
-- 2026-12-10 [Immergrün · Burgmauern Weg A, Richtungsentscheid „Burg innen“] Weg A (Owner-Entscheid 10.12.) ist im privaten Bake-Werkzeug gebaut: Stücke aus lauter kleinen Steinen werden zu einem geschlossenen Körper (verstreute Steine zu Kästen je 2-m-Zelle, Böden zu einer Deckfläche), Wände behalten ihren ausgedünnten Körper und verlieren nur Steine, hinter denen seitlich Wandfläche liegt; Dächer bleiben unberührt. Selbstprüfung `shrunk=` im Bake fand einen echten Fehler: Beim Wechsel des Indexformats wurde ein per Skript gebauter Mauerkörper leer (73 660 Dreiecke, ganze Ringmauer weg), behoben. Voller Neuaufbau: Karte unverändert `9B91BE3A456C1BC5`, 64 Kacheln, `shrunk=0`; die sechs Burgkacheln 1 818 116 → 1 527 794 Dreiecke (−16 %, Wolfram; mit Blöcken war Kachel 2_3 bei rund 970 000). ROT→GRÜN Werkzeugtest `test_mk_glimvale_town.py` (3 Fehler → 23 bestanden), nativ `ImmergruenCityStreamsItsArtKeepsTheSaveAndRingsTheBellsAtNight` bestanden. Kein Repo-Code geändert; Kunst und Werkzeuge bleiben privat. NICHT geprüft: Zielgerät, APK; Torpfeiler am Nordrand der Kachel 2_3 sind noch grobe versetzte Kästen. Owner-Entscheid am selben Abend: Die Stadt zeigt künftig nur die Außenmauern der Burg, am Burgtor beginnt eine eigene Szene „Burg innen“ (zuerst Thronsaal, dann Raum für Raum); Baumaterial und Lage des Markts sind noch offen.
-- 2026-12-10 [Immergrün · „Burg innen“, Schritt 1 Core] Owner-Entscheid 10.12.: Die Stadt zeigt nur die Außenmauern der Burg, am Burgtor beginnt ein eigener Ort; der Thronsaal wird aus dem Duskbane-Kirchenbausatz gebaut. Core: Burg als eigene Reise-Ebene über eigener Karte (`JourneyImmergruenCastle.cs`), Durchgang 5 am Anker `gate` der Stadtkarte, Ankunft der Burg führt zurück ans Tor, Bereich 15, Ortsname „Immergrün – Die Burg“, eigener Abschnitt `immergruen-castle.v1` (entsteht erst beim ersten Besuch, alte Spielstände bleiben bytegleich; Fälschungen abgelehnt; fehlende oder neu gebackene Burgkarte wird nach dem Laden bereinigt). Vorläufige Regeln: Burgtor folgt dem Stadttor (nachts ohne Bleiberecht zu, nicht mit gerufenen Wachen); in der Burg kein Torschluss, er greift wieder auf der Straße. ROT `castle-gate-opens-at-the-gate-anchor` → GRÜN `ALL PASS: 32792` (23 neue Prüfungen), Kompilierprüfung 0 Fehler, nativ `ImmergruenCityStreamsItsArtKeepsTheSaveAndRingsTheBellsAtNight` bestanden. NICHT gebaut/geprüft: Anzeige in Unity, Burgkarte (noch kein Pin, `PublishedMapHash` 0), Saal-Kunst, Sperrung des Burgbereichs in der Stadtkarte, Lage des Markts (Owner offen), Zielgerät.
-- 2026-12-10 [Immergrün · „Burg innen“, Schritt 2 Laufzeit] Die Laufzeit zeigt die Burg als eigene Szene (`ImmergruenCastlePresentation.cs`): In der Burg stehen keine Stadtkacheln und keine Stadt-Verdecker für die Kamera, sondern die Wurzel `Immergruen_Burg` (private Kunst `ARE/Visuals/ImmergruenBurg/Hall`, noch nicht gebaut), der König am Anker `throne` der Burgkarte mit Blick zur Ankunft und der markierte Rückweg „Zur Stadt“. In der Stadt ist das Burgtor als Durchgang markiert, sobald die Burg im Katalog steht; der König sitzt dann nur noch in der Burg. Die Burgkarte kommt nur als veröffentlichter Bake in den Katalog, dessen Kunst-Manifest denselben Karten-Hash nennt (`WithImmergruenCastle`); solange `ImmergruenCastle.PublishedMapHash` 0 ist, bleibt im Spiel alles wie bisher. Test `ImmergruenCastleGateLeadsIntoItsOwnSceneAndBack` (PlayMode, mit einer Ersatz-Halle, bis der Bake veröffentlicht ist): RED „The castle gate is marked as a way in“, danach grün zusammen mit dem Stadttest. Beobachtet: Wer ans Tor tritt, geht mit dem nächsten Tick hinein; heraus kommt er 3 m vor dem Tor (z +3 m, Brückenseite) und bleibt dort stehen. Nicht geprüft: Gerät, echte Hallenkunst (Schritt 3), neue Stadtkarte mit gesperrtem Burgbereich (Schritt 4).
-- 2026-12-11 [Immergrün · „Burg innen“, Schritt 3 Thronhalle] Die Thronhalle steht als private Kunst aus dem Duskbane-Kirchenbausatz (Owner-Entscheid 10.12.): 16,4 m × 27,3 m, Tür im Süden, drei Maßwerkfenster hinter dem Thron im Norden, zwei Reihen freier Pfeiler, kein Dach (die Kamera blickt von oben hinein); die Detailstufen des Bausatzes bleiben unverändert erhalten, nichts wurde selbst ausgedünnt. Kunst und Laufkarte stammen aus demselben Bau (privates Werkzeug `burg_hall_bake.cs`): 32-m-Karte in Halbmeter-Zellen, Anker `arrival` und `throne`; der Sitz selbst gehört dem König (ringsum gesperrt). `ImmergruenCastle.PublishedMapHash` = `5A32A8535B569366`; damit ist die Burg in Arbeitsständen mit der privaten Karte und Kunst betretbar, öffentliche Builds ohne die Dateien bleiben unverändert. Wolfram: alle Teile in höchster Detailstufe 316 913 Dreiecke = 52,8 % von 600 000, gröbste Stufe 26 560. Core: RED `immergruen-castle-published-map-has-the-pinned-hash`, danach `ALL PASS: 32797` (5 neue Prüfungen: Hash, Größe, Mittelschiff von der Tür bis vor den Thron, Sitz des Königs, Katalog). Nativ: Burgtest (jetzt mit der echten Halle: Kunst gebunden, Detailstufen vorhanden, König in der Halle, Neuro-Wächter Kunst Ok) und Stadttest bestanden; in der Stadt sitzt der König nicht mehr. Interne Kontrollbilder aus der Spielkamera angesehen. Nicht geprüft: Gerät, volle native Suite nach dem Pin, Möblierung (keine Banner/Teppiche im Besitz), neue Stadtkarte (Schritt 4).
+- 2026-12-14 [#337 · Fehlerbericht teilen] `Fehlerbericht` (Runtime, reines C#) hält die letzten 50 Fehler/Ausnahmen/Asserts (Wiederholung zählt hoch, Datei `fehlerbericht.jsonl` atomar ersetzt, threadsicher); `ArenaRuntime` greift `Application.logMessageReceivedThreaded` ab Awake ab. OPTIONEN › Kamera und Steuerung: Zeile „FEHLERBERICHT · n gespeichert“ mit TEILEN (Android-Teilen-Menü, Text), KOPIEREN, LÖSCHEN. Bericht: Version, Build-Stempel (`ARE/BuildStamp`, von `ArpgBuildTools` aus `ARE_BUILD_SOURCE` und versionCode, nach dem Build wieder gelöscht), Gerät, Gebiet, Akt, Welt-Hash, Neuro-Wächter; nie Spielstand. RED: PlayMode `AnErrorInTheGameCanBeSharedAndClearedFromTheOptions` ohne Anschluss (Expected 1, was 0). GREEN nativ: EditMode Fehlerbericht 7/7, AndroidPlayBundle 7/7; PlayMode neu 1/1, Menu 3/3, MobileUi 10/10, ResourceLand 6/6; Core ALL PASS 32939. Nicht geprüft: Teilen auf dem Gerät.
+
+- 2026-12-14 [#329 · Wegrand-Gegner im Grenzland] Ein Wegrand-Gegner der Aschestraße darf dem Helden ins Grenzland folgen (Karten geladen). Stand der Held dabei auf der Straße, schrieb das Spiel den einfachen AC22-Kontrollpunkt; dessen Sektion `wayside.v1` wurde beim Rücklesen ohne Grenzland geprüft und abgelehnt, die Runtime setzte `_storageFault` („readback failed; no further overwrites allowed“). Fix: `TryLoadSectionContainer` prüft die Wegrand-Positionen gegen `borderland ?? maps?.Borderland`. RED: `wayside-creature-in-the-borderland-reads-back-with-the-maps` (Position aus dem im Haupteditor aufgezeichneten Kontrollpunkt). GREEN: Core ALL PASS 32955. Gefunden im Haupteditor beim Bären-Test von PR #342.
+- 2026-12-14 [Kapitel-Durchlauf · Kontrollpunkte nach Kampf und Rast] Owner-Auftrag: jedes Kapitel vom Start bis zum erreichbaren Endlevel prüfen. Vier neue Core-Tests spielen das Spiel mit den Befehlen der Runtime und prüfen nach jedem Schritt deren Regeln (Kontrollpunkt liest sich zurück, sonst „SPIELSTAND-PRÜFUNG FEHLGESCHLAGEN“; Held, Gegner, Personen auf begehbarem Boden; Beute erreichbar; Neustart nach Niederlage spielbar; gleicher Seed, gleiches Spiel): `ChapterSweepTests` (zufälliger Spieler, 12 Kapitelstarts, 17 Regeln), `PassageCrawlTests` (jeder Ausgang jedes erreichbaren Gebiets: 17 Gebiete, 32 Übergänge), `WalkthroughTests` (neues Spiel bis Rattler, Bärenhöhle und Aschenzoll, nur auf zu Fuß erreichbarem Boden), `KillCheckpointTests` (gezielte Fälle). Gefunden und behoben, jeweils RED zuerst: (1) Wegrand-Gegner auf Straße/Mühle erschlagen, bevor Jäger getroffen oder Kernfläche verlassen: `combat.health` kannte keine gefallenen Wegrand-Gegner (`wayside-kill-checkpoint-reads-back-and-resumes-road-with-the-game-maps`); Wegrand-Sektion wird jetzt vor dem Gesundheits-Kontrollpunkt gelesen. (2) Rast an der Glockenlaterne nach Kämpfen (`lantern-rest-after-kills-checkpoint-reads-back-crypt`). Owner-Entscheidung 14.12.: Rasten geht immer, Beute der zurückkehrenden Gegner verschwindet, sie können erneut droppen; Boss- und Truhenbeute bleibt liegen (`ClearLootOfReturningEnemies`). (3) Rast nach App-Neustart stellte Gegner am Kontrollpunkt-Ort statt am Platz wieder auf (`lantern-rest-after-reopen-returns-the-creatures-home-mill`, auch Krypta-Ebenen, Wald, Waldweg). (4) Rast nach Grenzland-Gang parkte die Regional-Pose (`checkpoint-follows-the-hero-after-a-rest-in-the-borderland-road`). (5) Wegrand-Gegner fällt knapp außerhalb der Kernfläche: Beute-Ort wurde nur gegen ±27 m geprüft (`drop-outside-the-square-checkpoint-reads-back-road`). (6) Rast auf einer passierten Ebene (Krypta unter der Mühle, Seitenhöhle): Leser verlangten jede passierte Ebene geräumt (`lantern-rest-on-a-passed-floor-checkpoint-reads-back-crypt-under-the-mill`); verlangt wird jetzt nur, dass nicht Zurückkehrendes (Art ≥ 2) gefallen bleibt. Runtime: Beute-Figuren werden nach der Rast neu aufgebaut, weil der Core die verbleibende Beute neu nummeriert (PlayMode `LanternRestTakesReturningEnemiesLootAwayAndShowsTheBossLootWhereItLies`). Core: ALL PASS 33303 (vorher 32955). Nicht geprüft: Gerät; Ressourcenland, Immergrün, Fjord und Dorfwirtschaft liegen außerhalb dieser Durchläufe.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3423b8ecb0d5b1ef437e8372a1687c3bac709d31e9f3f7a12424f410f3c95ca6 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5f1c50fa0d2982ec5d845c7bed6bb51c1aa332905bf217929c381131964bdfb4 -->
+
+<!-- coderabbit-ai-generated-section:v1:910c8bb01d6972fcdb3c626283e937877b4dc08aec0d8c4c9231c07197ae29fc -->
+
+- 2026-12-15 [Unity-CI] Als bestanden gemeldete NUnit-Tests mit den Skip-Labels Ignored oder Explicit werden abgewiesen. Assert.Pass bleibt mit Begründung gültig. Vier Gegenproben waren vorher rot; der lizenzierte Referenzlauf 49536499331 bleibt gültig.
+
+- 2026-12-15 [Unity-CI] NUnit-Einträge ohne Testkennung zählen nicht mehr zum PlayMode-Ergebnis. Acht Gegenproben scheiterten vor dem Fix; 137 Preflights und der Replay von Run 49589074152 bestätigen die Korrektur.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-15 [Unity-CI] Integriert #387: NUnit-Läufe mit bestandenen Tests und explizit nicht ausführbarem Status werden abgewiesen. Sechs Gegenproben rot → grün, 140 Preflights bestanden, ein bestehender Skip; lizenzierter Artefakt-Replay 49604530850 auf beiden GameCI-Pfaden gültig.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+- 2026-12-15 [Unity-CI · #312] Der Szenenbericht weist bestandene NUnit-Läufe und Suites mit Skip-Labels ab. Acht Gegenproben rot → grün, 155 Preflights bestanden, ein bestehender Skip; Referenzbericht bytegleich.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+- 2026-12-16 [Unity-CI · #312] Der Szenenbericht akzeptiert NUnit-Ergebnisse nur unter dem Lauf oder einer Suite. Drei Gegenproben rot → grün, 156 Preflights bestanden, ein bestehender Skip; lizenzierter Referenzbericht bytegleich.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+- 2026-12-16 [Unity-CI · #312] Der Szenenbericht weist von null abweichende und ungültige NUnit-Zähler für fehlgeschlagene oder ergebnislose Tests zurück. Acht Gegenproben rot → grün, 157 Preflights bestanden, ein bestehender Skip; der lizenzierte Referenzbericht bleibt bytegleich.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+- 2026-12-16 [Unity-CI · #312] Der Szenenbericht weist übersprungene NUnit-Läufe und Suites mit bestandenen Tests ohne passenden Skip-Nachweis ab. Vier Gegenproben rot → grün, 164 Preflights bestanden, ein bestehender Skip; lizenzierter Referenzbericht bytegleich.
+<!-- coderabbit-ai-generated:v1 -->
+
+- 2026-12-16 [#312 · NUnit-Fehlerlabels] PlayMode-Validator und Szenenbericht weisen `Error`, `Cancelled` und `Invalid` auch bei grünen Ergebnisfeldern ab. Auf Basis `fa65ac03` waren 36 Gegenproben rot; Referenzlauf 49705022366 bleibt gültig (286 PASS, 126 SKIP), Szenenbericht bytegleich.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+- 2026-12-16 [Unity-CI · #312] PlayMode-Validator und Szenenbericht erkennen widersprüchliche NUnit-Skip-Labels und Ausführungszustände auch mit umgebenden Leerzeichen. 57 Gegenproben rot → grün; 168 Preflights bestanden, ein bestehender Skip; lizenzierter Referenzbericht aus Lauf 49714635859 bytegleich.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1d81221de4b048627a143464cd7873cee6e5feb37707cc6486ce1604e8b04228 -->
+
+- 2026-12-16 [Unity-CI · #312] Der PlayMode-Prüfer erkennt Batchmode-Abbrüche mit Leerzeichen oder Tab vor dem Doppelpunkt. Vier zuvor falsch akzeptierte Fälle sind abgedeckt. Preflight: 171 bestanden, ein bestehender Skip. Der lizenzierte Lauf 49737344593 bleibt auf beiden GameCI-Pfaden gültig.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:53a8e3c22cef793d4eafa8025d6735ebc9f93cc3cf3abed41e9a773b68872442 -->
+
+## 2026-12-16 – Vollnamenkonflikte im Szenennachweis (#312)
+
+- 2026-12-16 [#312 · Unity-CI] Der Szenenbericht erkennt einen fremden NUnit-Fixture-Namen auch dann, wenn qualifizierte Fixture-Namen fehlen. Zwei Gegenproben waren auf der Basis rot. 177 Python-Preflights bestanden, ein bestehender Skip; Referenzlauf 49694341176 unverändert (zwei Szenenprüfungen bestanden, acht ungeprüft).
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- Auf Basis `ec0f8ff9d7d07da3a64bf21d5d14f9956f58d85c` haben zwei NUnit-Gegenproben mit falscher Klasse oder Methode und umgebendem Leerraum im vollständigen Namen den Szenenbericht fälschlich bestanden. Die Konfliktsuche erkennt nun beide Varianten. Die Zuordnung gültiger Szenentests bleibt exakt. 172 Preflights bestanden, ein bestehender Skip; statischer Unity-/Android-Vertrag bestanden.
+- Der lizenzierte Referenzlauf [49743849445](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49743849445) ergibt denselben Szenenbericht (zwei bestanden, acht ungeprüft). Der lokale Director verwies auf Tests & Debugging. Externe Beratung, Gerätetest und Rückschreibung ins nicht verfügbare Original-DOCX stehen aus.
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+- 2026-12-16 [Unity-CI · #312] Der Szenenbericht lehnt erwartete NUnit-Kurznamen in der richtigen Testklasse mit falscher oder fehlender Methode ab. Drei zuvor fälschlich grüne Gegenproben sind abgedeckt; 174 Preflights bestanden, ein bestehender Skip. Der Referenzbericht aus Lauf 49743849445 bleibt bytegleich.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:21c6d4b9c02e7b429d872e229298c18e5f660166f5e628fbf777acfba40e7c05 -->
+
+- 2026-12-16 [Unity-CI · #312] Der Szenenbericht erkennt widersprüchliche NUnit-Klassen und Methoden auch bei umgebendem Leerraum. Drei Regressionen rot → grün, gleichnamige Tests anderer Klassen bleiben gültig; der lizenzierte Referenzbericht aus Lauf 49743849445 blieb bytegleich.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:86d8dee1a943ca48aa8b277fc4f68746bc2a6e2a8530a4de6b34983fbcea9d82 -->
+
+- 2026-12-16 [Unity-CI · #312] Der Szenenbericht weist einen Szenentest mit widersprüchlicher NUnit-TestFixture zurück. Drei zuvor falsch grüne Gegenproben sind grün; der lizenzierte Referenzbericht blieb bytegleich.
+
+- 2026-12-16 [Unity-CI · #312] Der Szenenbericht erkennt einen widersprüchlichen zweiten Testeintrag anhand seiner umschließenden NUnit-TestFixture. Zwei zuvor falsch grüne Fälle werden abgelehnt; fremde Fixtures und der lizenzierte Referenzbericht bleiben unverändert.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+- 2026-12-16 [Kampf, Weg A · Review-Nacharbeiten zu #419] Vier CodeRabbit-Funde übernommen: Ein Gegner, der im Liegen stirbt, fällt aus seiner eigenen Lage statt in der 80°-Kipplage zu erstarren (`UndoStancePose` vor dem Tod). Ein taumelnder oder liegender Gegner zeigt keinen Schlag, obwohl seine Pause neu beginnt (`EnemyClipPresentation`). `ResetCombatFeel` vergisst die Standposen eines alten Laufs. Ein Kommentar am Welt-Hash erklärt, warum die ungespeicherte Standfestigkeit nicht hineinzählt. Zwei Codex-Funde begründet abgelehnt. Core: „nach der Pause ist die Standfestigkeit wieder ganz“, ALL PASS 33353. Nativ `AStaggeringFigureShowsNoBlowAndAFallenOneDiesFromItsOwnPose`: auf main rot mit allen drei Fehlern, mit Fixes grün (103 s); `BrokenStanceReels…` grün. Testfalle: Ein Sprung der Abklingzeit im Testaufbau löst selbst einen Schlag aus, und ein Übergang erscheint im Animator erst nach dessen nächstem Update. Darum wartet der Test vier Bilder und prüft, dass er sauber beginnt.
+- 2026-12-16 [Open Beta · Chaos-Test für Spielstände] `SaveChaosTests` (aufgerufen am Ende von `ChapterSweepTests.Run`) nimmt echte Spielstände aller 12 Kapitelstarts, die der Kapitel-Durchlauf erreicht, und beschädigt sie absichtlich: tief in einem Feld der verschachtelten Datensätze (auch in Base64-Abschnitten) mit neu berechneten Prüfsummen, damit die Parser den Schaden sehen, und roh ohne neue Prüfsummen (abschneiden, Zeichen tauschen, auffüllen). Regeln: Laden wirft nie, ein angenommener Stand schreibt, liest sich zurück, öffnet und spielt 40 Ticks ohne Ausnahme. Ergebnis heute: 36 Spielstände, 423 tiefe und 216 rohe Schäden, 21 angenommen, alle spielbar; kein Fehler gefunden (der Test war nie rot, er sichert den Stand). Neu: `ASHEN_SWEEP_SOAK=n` spielt im Kapitel-Durchlauf n zusätzliche Seeds für einen Dauerlauf vor Releases (Standard 0, CI bleibt schnell). Core ALL PASS 33356.
+- 2026-12-16 [Test · Dorf-Questfluss] `VillageGreetingAskingAndRationsBehaveLikeTheShownObjective` lief am 14.12. nativ in 57 s und jetzt in 697 bis 779 s in die Zeitgrenze von 180 s. Die Profilmessung zeigte: Die erste Ration kam 8 s vor dem Ende, der Stillstand lag in den wenigen gerenderten Frames davor (rund 90 s pro Frame). Ursache ist die #309-Falle: Der Test versetzt den Helden über Core-Schritte ohne Frames, die Kamera gleitet hinterher durch die Kulisse, und der Software-Renderer des VPS braucht dafür Minuten. `RunFrames` setzt die Kamera jetzt nach dem ersten Frame mit `SnapToTarget` auf ihren Ruheplatz und loggt die Dauer (`QUEST_FRAMES`); Zeitgrenze 600 s wie die übrigen Szenen-Tests. Kein Spielfehler (Spieler gehen, statt zu springen).
+<!-- /coderabbit-ai-generated:v1 -->- 2026-12-16 [Open Beta · Circuit Breaker pro Frame-Schritt] Unity bricht ein `Update` bei der ersten Ausnahme ab: Ein Anzeige-Schritt, der in jedem Frame wirft, hielt bisher alle späteren Schritte an (Held, Kamera, HUD und Menü standen, der Core lief weiter), und die Ausnahme wurde in jedem Frame geloggt. `FrameStepBreaker.cs` sichert jeden Schritt von `ArenaRuntime.Update` einzeln ab (Wächter, Eingabe, Simulation, Straße, Begleiter, Ermittlung, Rattler, Dorfwirtschaft, Anzeige, Weltziele, Kamera, Serach ×3, HUD, Menü): erster Fehler einer Serie geloggt (also im Fehlerbericht), nach 3 Fehl-Frames 2 s Ruhe, dann neuer Versuch; ruht die Simulation, steht die Welt still. Test `ABrokenPresenterDoesNotFreezeTheHeroOrTheCamera` (Straße ohne Schlag-Warnmarke): rot auf main in der Unity-CI, grün mit dem Fix.
+- 2026-12-16 [Open Beta · Render-Auflösung der 3D-Welt] Owner-Option A vom 15.12., entschieden unter seiner Vollmacht für die Open Beta: Auf Android wird die 3D-Welt mit höchstens den Pixeln des Zielgeräts Galaxy Tab A9 (1340 × 800) gezeichnet und gestreckt (`ArenaRuntime.WorldRenderScaleFor`, gesetzt in `ApplyAndroidHints` über `UniversalRenderPipelineAsset.renderScale`); HUD und Menüs bleiben scharf. 1340 × 800 bleibt bei 1, 2944 × 1840 (sein neues Tablet, Helio G99) bekommt 0,445 (1310 × 819), 2400 × 1080 bekommt 0,643; Untergrenze 0,4. Werte mit Wolfram nachgerechnet. Im Editor ändert sich nichts. Test `WorldRenderScaleTests` (rot auf main, grün mit der Regel). Auf einem Gerät nicht gemessen.
+- 2026-12-16 [Open Beta · Speicherwarnung von Android] `ArenaRuntime` meldet sich bei `Application.lowMemory` an (abgemeldet in `OnDestroy`): Bei der Warnung wird der Fortschritt sofort gespeichert und ungenutzte Assets werden freigegeben (`OnLowMemory`, Zähler `LowMemoryWarnings`). Vorher reagierte das Spiel nicht, gespeichert wurde nur beim Pausieren und Beenden. Test `ALowMemoryWarningKeepsTheProgress`: rot auf main, grün mit dem Fix.
+- 2026-12-16 [Open Beta · Review-Nacharbeiten zu #432] Codex: Der Wildwood-Pfad (`PollResourceLand`, der dort den ganzen Frame macht) hat einen eigenen Breaker-Schritt; ruht er, steht das Wildwood still, und der Arena-Pfad läuft nie an seiner Stelle. Ein scheiternder oder ruhender Eingabe-Schritt setzt die Bewegung auf null (`HaltMoveInput`), statt die letzte Richtung weiterlaufen zu lassen (Test `ABrokenInputStepStopsTheHero`, rot: Richtung blieb Ost). Auf Android folgt die Render-Skala einem veränderten Fenster (Splitscreen, `WorldScaleIsStale`). CodeRabbit: Der Breaker-Test verlangt jetzt auch, dass der erste Fehler geloggt wird.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9a5330e2a3e9a4fd3960987ccd28aea70a2a768c67e01709041c1bc823ed3fb8 -->
+
+- 2026-12-16 [Test · Breaker-Loggrenze] Der native Rundgang loggte im Breaker-Test 10 Fehler in 1,5 s Spielzeit statt höchstens 2: Die Ruhepause des Breakers misst echte Zeit, und auf dem langsamen VPS passen mehrere Serien in das Fenster. Richtig ist das Verhalten (ein Log pro Serie); der Test prüft jetzt genau das: Logs ≤ Auslösungen + 1, Logs < Frames, mindestens ein Log.
+
+- 2026-12-16 [Unity-CI · #312] Der Szenenbericht erkennt eine widersprüchliche NUnit-TestFixture auch bei Leerraum im Typ. Die Regression war auf der Basis rot und ist mit dem Fix grün; der lizenzierte Referenzbericht blieb bytegleich.
+
+<!-- /coderabbit-ai-generated:v1 -->
+- 2026-12-16 [Test · Hcap-Zeitgrenze] `HcapAdditionalWeaponFamiliesFollowFourAcceptedPrimaryStrikes` (vier Waffenfamilien mit je vier Schlägen) brauchte nativ 358,9 s und 363 s gegen eine eigene Grenze von 360 s; die Dauer kommt vom software-gerenderten VPS, nicht vom Spiel. Grenze 600 s wie die übrigen Szenen-Tests.
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ba20edefb85f4cecc45a6bcc30e9e808a1eca5147c64d94b0bcbbc1493411819 -->
+
+- 2026-12-16 [Unity-CI · #312] Der NUnit-Szenenbericht lehnt XML-Namensräume bei Ergebnis- und Identitätsattributen ab. Drei Gegenproben rot → grün, 182 Preflights bestanden, ein bestehender Skip; lizenzierter Referenzbericht bytegleich.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:858f65756b230ef1070f20b7e0a89baa7fc44d2032705adc22c9e83b4fa25d23 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3f53f278534a5076cc10f2babe8b5029f8c12be74eed53e763da07c25cd45244 -->
+
+- 2026-12-16 [Unity-CI · #312] Der PlayMode-Prüfer erkennt Unity-Fehlercodes auch nach Tabs oder mehreren Leerzeichen. Vier Gegenproben rot → grün; lizenzierter Referenzlauf 49743849445 weiterhin gültig (287 bestanden, 127 übersprungen).
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-16 [Unity-CI · #312] Als übersprungen gemeldete NUnit-Suiten mit `NotRunnable` gelten jetzt in beiden PlayMode-Auswertungen als ungültig. Neue Gegenproben rot → grün; der lizenzierte Referenzbericht blieb bytegleich.
+
+<!-- /coderabbit-ai-generated:v1 -->
+- 2026-12-16 [Kampf · Tempo langsam und schwer, Revision 8] Owner 16.12.: „Der Kampf kann ruhig etwas gemütlicher werden … langsam muss nicht bedeuten, dass da keine Kraft und Wucht drinsteckt.“ Die Wucht liegt im Ausholen (`CombatV2Rules`): Held waffenlos 3/1/4, Dolch 2/1/3, Schwert 3/1/4, Streitkolben zweihändig 7/1/6 (Ausholen/Treffer/Erholung in Ticks); Wuchtschlag = Ausholen + 2 + Ausholen/3, Erholung + 2. Gegner holen länger aus und stehen länger: Ghul 7/16, Ritter 8/17, Krypta-Boss 11/18, Schütze 8/21, Elite 10/19, Grunzer 7/16, Schildträger 8/17. Ausweichrolle 1/3/5 bei 260 mm/Tick (2,34 m in 9 Ticks). Während eines Schlags, Wuchtschlags oder Ruin erholt sich die Ausdauer nicht. Laufgeschwindigkeit bleibt. `Revision` 8; Speicherleser angepasst (`LongestSavedCooldownFor`, Begleiter-Markierung, Wildwood-Grenzen), alte Spielstände laden weiter. Matrix: Jede Waffe kann jeden Gegner außer dem Krypta-Boss nach dem Taumeln niederwerfen; den Boss nur Speer, Stab, Bogen und Zweihandschwert. Core ALL PASS 33628; fünf PlayMode-Tests mit alten Zeiten umgestellt (Zweck je Test erhalten). Rüstungsgewicht und Gegnerschaden ×1,25 nicht gebaut.
+- 2026-12-16 [Kampf · Tempo-Review #433, Wildwood] Codex: Die Wildwood-Rolle bewegt sich nur in ihren drei Ausweich-Ticks und wäre mit 260 mm/Tick von 1,05 m auf 0,78 m geschrumpft; sie behält ihre eigene Geschwindigkeit `WildwoodRollSpeedMmPerTick` 350 (1,05 m). Im Wildwood kommt wie im Dorf keine Ausdauer zurück, solange ein Schlag läuft. Beide Prüfungen laufen nur mit dem privaten Layout `Resources/ARE/ResourceLand/Wildwood.bytes` (gitignored): rot, dann grün; mit Layout Core ALL PASS 33807 (ohne Layout werden die echten Wildwood-Kämpfe übersprungen).
+- 2026-12-16 [Kampf · Tempo #433: Zweihand-Ausdauer und Testbots] Unter der Open-Beta-Vollmacht Option A: Zweihand-Schläge kosten 24 Ausdauer (Wuchtschlag 36), eine volle Leiste trägt die Vier-Schlag-Kette (Wolfram: 4 × 24 = 96). Die übrigen nativen Fehler lagen an Testbots, die beim ersten Warn-Tick rollten: Die Rolle (2,34 m in 9 Ticks) ist kürzer als die Hiebe von Tiefscharrer (2,6 m, 10 Ticks Ausholen) und Bär (2,4 m, 8 Ticks). Spät rollen und nur schlagen, was vor dem nächsten Hieb endet, gewinnt mit jeder Waffe; Core-Nachweis `RattlerTempoTests` (rattler-tempo-*, bear-tempo-*). Rev 8 speichert Wildwood-Kämpfe als `wildwood-watch.v2`. Nativ grün: Hcap 8/8, Kampf 13/13, Rattler 4/4, Tiefscharrer, Bärenrettung, HeroBreathes, Wildwood-Nachtfarm. Core 33815.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:36ffdee0a03fb4e02d69874e3e2c30b981bcfa9aa0de3807c4f20455130e8eb1 -->
+
+- 2026-12-16 [Kampf · Tempo-Testbots: Ausdauer für die Rolle] Review #433 (CodeRabbit): Die Bots für Tiefscharrer und Bär prüften beim Schlag nur das Zeitfenster. Ein Zweihänder-Schlag konnte die Ausdauer unter die Rollkosten drücken, und während eines Schlags kommt keine Ausdauer zurück. Jetzt verlangen alle fünf Bots (Core `RattlerTempoTests`, `AshWorksJourney`, `RattlerRuntimeTests`, Bärenrettung) nach dem Schlag mindestens `DodgeStaminaCost`. Rot: `rattler-tempo-the-late-bot-never-strikes-itself-out-of-a-roll-sword-2h` (3 Schläge ohne Rollreserve). Grün: Core 33823; mit Zweihändern gewinnt der Bot den Tiefscharrer jetzt ohne Treffer.
+
+- 2026-12-16 [Unity-CI · #312] Der Szenenbericht bestimmt die nächste NUnit-Fixture einmal pro Teilbaum. Historischer und synthetischer Bericht blieben bytegleich; der synthetische Stresstest lief im Median in 0,239 statt 0,851 Sekunden.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+- 2026-12-16 [Unity-CI · #312] Der PlayMode-Validator sammelt NUnit-Ergebnisknoten bei der Strukturprüfung und nutzt sie für die folgenden Prüfungen. Referenzlauf 49818374474: auf beiden GameCI-Pfaden weiterhin 294 bestanden und 128 übersprungen, Ausgabe bytegleich.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1da4cd6b899b1078a0f391be8f565f15d0ae89c058a665a21470a74367b46311 -->
+
+- 2026-12-16 [Release-Übergabe · #450] Den Logbuchnachtrag konfliktfrei auf main übernommen. Git-Historie, Rendercode und Testprotokoll #430 bestätigen die Korrekturen zu Merge, Pixelbudget und 639 Mutationen; die Rückschreibung ins Original-DOCX bleibt offen. Den im CI-Audit reproduzierten Vite-Befund behebt der Pin auf 8.1.7; der erneute Audit meldet null Funde.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:927a861ad4b30ed2b17777adf05bc0fa8f6e49170122cc0dd9907fa83fa00031 -->
+
+- 2026-12-16 [Unity-CI · #312] Der PlayMode-Validator erkennt Unity-Exitcodes mit Pluszeichen auch neben einer Erfolgsmeldung. Vier Gegenproben rot → grün; der lizenzierte Referenzlauf 49818374474 bleibt mit 294 bestandenen und 128 übersprungenen Tests unverändert.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3e4a1192be2ef088182f95ab8d0b39b432d1880742dc4dfa7523cd08522b3fd5 -->
+
+- 2026-12-16 [MobileUi-Testisolation · #454] Ein Regional-Spielstand beeinflusste den Inventartest. Die erste Integration bestand den lizenzierten Lauf 49914974049 (294 bestanden, 128 übersprungen); der PR-Review fand ein Verlustrisiko bei Prozessabbruch. Die Fixture verwendet nun einen eigenen temporären Slot; ein zusätzlicher PlayMode-Test prüft den echten Schreibpfad.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0e6aa87454860fc0dcf7c4a92f0491d8db340602427ef9c0afa32da0ee1eab01 -->
+
+- 2026-12-16 [Unity-CI · #312] Fix aus #453 auf aktuellem main integriert: Als übersprungen gemeldete NUnit-Fälle mit `NotRunnable` werden abgelehnt. Beide Validatorpfade rot → grün; 187 Preflights bestanden, ein bestehender Skip. Der lizenzierte Referenzlauf 49917023647 bleibt unverändert bewertet.
+
+- 2026-12-16 [Unity-CI · #312] Der Szenenbericht sammelt NUnit-Knoten bei der Strukturprüfung und verwendet sie für die Auswertung erneut. 49 Szenentests bestanden; der lizenzierte Referenzbericht ist bytegleich.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7ce600a8c6117fb89c96af28410ad7a4370d0d5e8e6c7727dea93e040de83773 -->
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4b2869ba86ab734b832758d118d175e46ab55f0ab72d0fad952b7a88bf092852 -->
+
+- 2026-12-16 [Unity-CI · #312] Der NUnit-Szenenbericht zählt Gesamtfälle, bestandene und übersprungene Fälle direkt. Referenzbericht und synthetischer Bericht sind bytegleich; im Test mit 20.000 zusätzlichen Suiten sank die mediane CPU-Zeit von 0,696 auf 0,618 s.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-16 [Unity-CI · #312] Der PlayMode-Validator weist einen Exitcode ungleich null auch bei direkt folgendem Logtext zurück. Regression auf beiden GameCI-Pfaden rot → grün; Referenzlauf unverändert.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e50bafec75a710017e604140839196bc32ab2ffff13e1d6ef97384196d47cc80 -->
+
+- 2026-12-17 [Unity-CI · #312] Der PlayMode-Validator überspringt die Erkennung von Abschluss- und Abbruchmarkern bei gewöhnlichen Logzeilen. Im lizenzierten Referenzartefakt 49934571787 sank die mediane CPU-Zeit des Validators von 17,1 auf 12,3 ms; beide GameCI-Ausgaben blieben bytegleich.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ab7d57d3e7a19ff2fb247f147e7f3173062d05d583e3260a3988dfffd34126cf -->
+
+- 2026-12-17 [Unity-CI · #312] Der PlayMode-Validator sucht NUnit-XML und Unity-Log in einem Verzeichnisdurchlauf. Der lizenzierte Referenzbericht und die Diagnosen für doppelte Dateien blieben unverändert; mit 500 zusätzlichen Verzeichnissen sank die mediane CPU-Zeit von 46,6 auf 30,6 ms.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0d68fb780f997ad025ac79e8862debf40a354b5b4e3ce283028ff662bd05f268 -->
+
+- 2026-12-17 [Unity-CI · #312] Der PlayMode-Validator lehnt unvollständige Verzeichnissuchen ab. Auf beiden GameCI-Pfaden ist der Regressionstest grün; die Ausgaben des lizenzierten Referenzlaufs 49934571787 bleiben bytegleich.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6d0fc477a0b4a263737e8f3611da3af050473b12350413fce2475fad29bb2cfb -->
+
+- 2026-12-17 [Unity-CI · #312] Die Szenenauswertung lehnt unvollständige Artefaktsuchen ab. Der Regressionstest war rot und ist mit dem Fix grün; der lizenzierte Referenzbericht 49934571787 bleibt bytegleich.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5aef9259b7543c63c217c6cbe0e2270dacfa78ae59a87b0016e1947c80886aea -->
+
+- 2026-12-17 [Unity-CI · #312] Der Szenenbericht lehnt übersprungene NUnit-Fälle mit `NotRunnable` ab. Beide Gegenproben waren rot und sind jetzt grün; Referenzlauf 49934571787 bleibt bytegleich.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-17 [Unity-CI · #312] Der PlayMode-Prüfer wertet Exitcodes ohne Ganzzahlkonvertierung aus. Zwei Regressionen waren auf beiden GameCI-Pfaden rot und sind jetzt grün. Lizenzierter Referenzlauf 49961857248: unverändert 295 bestanden und 128 übersprungen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ae20b152d17f784b63b2dad34f90c788110510cf017fcba5072c2d8095cf9b8b -->
+
+- 2026-12-17 [Unity-CI · #312] Der PlayMode-Validator prüft Namen erst bei fehlender NUnit-ID oder für Fehlerdiagnosen. 193 Preflights bestanden, ein bestehender Skip; beide Ausgaben des lizenzierten Referenzlaufs 49964909318 sind bytegleich.
+
+- 2026-12-17 [Unity-CI · #312] Der PlayMode-Prüfer liest einfache ASCII-Zähler ohne regulären Ausdruck. Beide GameCI-Ausgaben des Referenzlaufs 49964909318 sind bytegleich; 193 Preflights bestanden, ein bestehender Skip.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:afe2f5496289f970dd6f3fc37e1d007125a7c03408fa61edee81f7c23ee420cc -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9ac4484d889f4ce141c3ac08cb3aeee1d887b0cd18530ac89635c3694c67eb68 -->
+
+- 2026-12-17 [Unity-CI · #312] Der PlayMode-Prüfer entfernt nachgestellten Leerraum nur bei möglichen Unity-Statuszeilen. Referenzlauf 49964909318: beide Ausgaben unverändert; 193 Preflights bestanden, ein bestehender Skip.
+
+- 2026-12-17 [Prozess · Evidenz-Logbuch · #469] Auf Basis `f16eb715` auf das private Evidenz-Repository umgestellt; die frühere DOCX-Anweisung ist historisch. Git meldete Konflikte in beiden Protokollen; die bestehenden Einträge bleiben erhalten. Der private Logbuchzugriff lieferte HTTP 403. [Übergabe](docs/evidence/quality-sky-20261116/logbook-handoff.md#aktuelles-evidenz-logbuch-17122026).
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+- 2026-12-17 [Unity-CI · #312] Die Szenenauswertung liest reine ASCII-Zähler ohne regulären Ausdruck. 8.382 Vergleichswerte und der Szenenbericht aus Unity-Referenzlauf 49976127012 bleiben unverändert.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+- 2026-12-17 [Unity-CI · #312] Die Szenenauswertung überspringt die Namensprüfung für NUnit-Fälle mit eigener ID. Der Bericht aus Referenzlauf 49976127012 bleibt bytegleich; 193 Preflights bestanden, ein bestehender Skip.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a9dd1392e3d9000b1996bff6868ee96675ddba7aea5f466d4a9ba9b04101a835 -->
+
+- 2026-12-17 [Unity-CI · #312] Der PlayMode-Validator zählt Passed/Skipped direkt. Beide Pfade des Referenzlaufs 49976127012 und 4.320 Gegenproben liefern dieselben Ergebnisse oder Diagnosen; 193 Preflights bestanden, ein bestehender Skip.
+
+- 2026-12-17 [Unity-CI · #312] Der PlayMode-Validator prüft bei NUnit-Testfällen nur vorhandene Fehlerlabel-Attribute. Beide GameCI-Pfade des Referenzlaufs 49976127012 bleiben bytegleich; 193 Preflights bestanden, ein bestehender Skip.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+- 2026-12-17 [Unity-CI · #312] Der Szenenbericht weist einen vollständig übersprungenen NUnit-Lauf mit `NotRunnable` als fehlgeschlagen aus. Regression rot → grün; 194 Preflights bestanden (ein bestehender Skip). Referenzbericht 49976127012 bytegleich.

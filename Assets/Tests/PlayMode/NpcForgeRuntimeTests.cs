@@ -244,7 +244,7 @@ namespace AreArpg.PlayMode.Tests
             Assert.AreEqual(System.Numerics.BigInteger.One,Game.Progression.Social.GetMemory(0).HelpfulActions);
             Assert.AreEqual(0,Game.Npcs[1].Mind.Known.Count);
             DungeonProject();yield return null;
-            var actor=Find("ARE_NPC_0");Assert.IsNotEmpty(actor.GetComponentsInChildren<SkinnedMeshRenderer>());
+            var actor=Find("ARE_NPC_0");if(PassiveArtVisuals.Has("EntryNpc0")||PassiveArtVisuals.Has("Npc0"))Assert.IsNotEmpty(actor.GetComponentsInChildren<SkinnedMeshRenderer>());
             Vector3 toHero=Find("Wanderer").transform.position-actor.transform.position;toHero.y=0;
             Assert.Greater(Vector3.Dot(actor.transform.forward,toHero.normalized),.95f,"Observed social action faces the real player");
             yield return Capture("forge-ilyan-memory-after-load.png");

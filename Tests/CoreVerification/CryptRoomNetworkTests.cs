@@ -84,11 +84,14 @@ internal static class CryptRoomNetworkTests
         require(reachable, "roomnet-every-creature-chest-shrine-and-trap-can-be-reached");
         require(corners, "roomnet-closed-gate-blocks-the-whole-body");
 
-        // Role creatures hold longer cooldowns than legacy ones (an archer 22 ticks); a save keeps them, below the companion mark.
-        require(MonsterState.LongestSavedCooldownFor(MonsterRole.Ranged, 0) == 22 && MonsterState.LongestSavedCooldownFor(MonsterRole.None, 0) == 17 &&
+        // Every creature's whole swing is saved (revision 8: an archer 30 ticks, a ghoul 24, a knight 26, a boss 30), below the companion mark.
+        require(MonsterState.LongestSavedCooldownFor(MonsterRole.Ranged, 0) == 30 && MonsterState.LongestSavedCooldownFor(MonsterRole.None, 0) == 24 &&
                 MonsterState.LongestSavedCooldownOfAnyRole < MonsterState.SavedCompanionTarget, "roomnet-role-cooldowns-fit-the-save");
+        require(MonsterState.LongestSavedCooldownFor(MonsterRole.None, 1) == 26 && MonsterState.LongestSavedCooldownFor(MonsterRole.None, 2) == 30 &&
+                MonsterState.LongestSavedCooldownFor(MonsterRole.Elite, 0) == 30 && MonsterState.LongestSavedCooldownFor(MonsterRole.Shield, 1) == 26 &&
+                MonsterState.LongestSavedCooldownOfAnyRole == 30, "roomnet-tempo-every-whole-swing-is-the-longest-saved-cooldown");
         var archer = CryptDungeonLayout.Create(5UL, 1, 2).Monster(1);
-        require(archer.Role == MonsterRole.Ranged && archer.TryReadSavedCooldown(22) && !archer.TryReadSavedCooldown(23), "roomnet-saved-archer-cooldown-is-bounded-by-its-role");
+        require(archer.Role == MonsterRole.Ranged && archer.TryReadSavedCooldown(30) && !archer.TryReadSavedCooldown(31), "roomnet-saved-archer-cooldown-is-bounded-by-its-role");
 
         // Saves: a new run writes token 3 and reads it back unchanged; the fixed first crypt (token 2) keeps loading.
         var w = CryptDungeonTests.Enter();

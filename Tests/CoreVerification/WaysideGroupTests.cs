@@ -95,6 +95,9 @@ internal static class WaysideGroupTests
         var village = new ArenaSimulation(123, VillageFixture(), BigInteger.One, LootCatalog.Version1);
         var station = AschenzollTests.Station();
         require(village.Monsters.Count == 0 && station.Monsters.Count == 0, "wayside-village-and-aschenzoll-stay-safe");
+        // Revision 8: a wayside group saved while it swings (a knight 26 ticks of cooldown, a ghoul 24) loads with its warnings.
+        CombatV2Tests.MidSwingSaveLoads(require, "wayside", Act(3), save => CharacterProgression.TryLoad(save, out var q) ?
+            new ArenaSimulation(123, q, BigInteger.One, LootCatalog.Version1) : null, IsWayside);
     }
 
     private static CharacterProgression VillageFixture()

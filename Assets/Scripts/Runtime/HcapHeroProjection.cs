@@ -23,6 +23,13 @@ namespace AreArpg.UnityClient
         private float sampleTime, weight;
         private ulong sequence;
         private int stage = -1;
+        // Owner 2026-12-12 (#326): every weapon has its own flow, blocking and dodging included. Blocks follow the grip of the
+        // equipped weapon, dodges the load of the worn armor; a dodge without a direction is the load's backstep.
+        private ulong dodgeSequence;
+        private bool dodgeBackstep;
+        private float guardSince = -1f, blockHitAt = -10f;
+        private int blocksSeen = -1;
+        internal const float BlockHitSeconds = .35f;
         public string SampledClip { get; private set; }
         public int SampleCount { get; private set; }
 
@@ -60,13 +67,73 @@ namespace AreArpg.UnityClient
             stage = acceptedStage;
         }
 
+        internal void AcceptDodge(ulong actionSequence, bool backstep)
+        {
+            dodgeSequence = actionSequence;
+            dodgeBackstep = backstep;
+        }
+
+        /// <summary>The block bank of the equipped grip; null with a shield, which keeps its fitted off-hand guard.</summary>
+        internal static string GuardGrip(WeaponDefinition weapon, bool shield)
+        {
+            if (shield) return null;
+            if (weapon == null) return "one_handed"; // The starting hand shows the starter sword.
+            switch (weapon.Family)
+            {
+                case WeaponFamily.Bow: return "bow";
+                case WeaponFamily.Staff: return "catalyst";
+                case WeaponFamily.Spear: return "polearm";
+                case WeaponFamily.Sword: case WeaponFamily.Axe: case WeaponFamily.Mace:
+                    return weapon.TwoHanded ? "two_handed" : "one_handed";
+                case WeaponFamily.Dagger: return "one_handed";
+                default: return "unarmed";
+            }
+        }
+
+        /// <summary>The dodge bank of the worn armor, by the protection the Core computes (cloth 0 … full plate 4500 bp).</summary>
+        internal static string ArmorLoad(int protectionBp) =>
+            protectionBp < 1200 ? "armor_light" : protectionBp < 2400 ? "armor_medium" : protectionBp < 3600 ? "armor_heavy" : "armor_overloaded";
+
+        private AnimationClip Clip(string key)
+        {
+            if (!loaded.TryGetValue(key, out var clip))
+            {
+                clip = Resources.Load<AnimationClip>(Folder + key);
+                loaded.Add(key, clip);
+            }
+            return clip;
+        }
+
+        private void ProjectGuard(ArenaSimulation world, WeaponDefinition weapon)
+        {
+            string grip = GuardGrip(weapon, world.Progression.Equipment.Shield != null);
+            if (grip == null) return;
+            float now = Time.time;
+            if (guardSince < 0f) { guardSince = now; blocksSeen = world.BlockedAttacks; }
+            if (world.BlockedAttacks > blocksSeen) { blocksSeen = world.BlockedAttacks; blockHitAt = now; }
+            float held = now - guardSince, sinceHit = now - blockHitAt;
+            var start = Clip(grip + "__block_start");
+            if (sinceHit < BlockHitSeconds && (motion = Clip(grip + "__block_hit")) != null)
+                sampleTime = sinceHit / BlockHitSeconds * motion.length;
+            else if (start != null && held < start.length) { motion = start; sampleTime = held; }
+            else if ((motion = Clip(grip + "__block_hold")) != null)
+                sampleTime = Mathf.Repeat(held - (start != null ? start.length : 0f), Mathf.Max(.01f, motion.length));
+            weight = Mathf.SmoothStep(0, 1, Mathf.Clamp01(held * 6f));
+        }
+
         internal void Project(ArenaSimulation world, float fraction, bool paused)
         {
             if (paused) return;
             motion = null;
-            if (!world.CombatV2 || world.GameOver) return;
+            if (!world.CombatV2 || world.GameOver) { guardSince = -1f; return; }
             var action = world.ActionKind;
             var weapon = world.Progression.Equipment.Weapon?.Definition;
+            if (world.GuardHeld && (action == CombatActionKind.None || action == CombatActionKind.Guard))
+            {
+                ProjectGuard(world, weapon);
+                return;
+            }
+            guardSince = -1f;
             var timing = world.CurrentActionTiming;
             if (timing.Total <= 0) return;
             float tick = Mathf.Clamp(world.ActionTick + fraction,0,timing.Total);
@@ -94,14 +161,17 @@ namespace AreArpg.UnityClient
                 int stroke = sequence == world.ActionSequence && stage >= 0 ? stage : (action == CombatActionKind.HeavyStrike ? 3 : 0);
                 key = family + AttackSuffixes[Mathf.Clamp(stroke,0,3)];
             }
-            else if (action == CombatActionKind.Dodge) key = "dodge_forward";
-            else return;
-            if (!markers.TryGetValue(key,out float contact)) return;
-            if (!loaded.TryGetValue(key,out motion))
+            else if (action == CombatActionKind.Dodge)
             {
-                motion = Resources.Load<AnimationClip>(Folder+key);
-                loaded.Add(key,motion);
+                string load = ArmorLoad(world.Progression.Armor.ProtectionBp);
+                bool back = dodgeSequence == world.ActionSequence && dodgeBackstep;
+                key = load + (back ? "__backstep" : "__dodge_forward");
+                if (Clip(key) == null) key = "dodge_forward";
             }
+            else return;
+            float contact = 0f;
+            if (attack && !markers.TryGetValue(key,out contact)) return;
+            motion = Clip(key);
             if (motion == null) return;
             float impact = timing.Startup+1f;
             float phase = attack ? (tick <= impact ? contact * Mathf.InverseLerp(0,impact,tick) :

@@ -58,7 +58,13 @@ def inspect_project(root):
         wf = files.get(wfname, '')
         if 'Fail closed if Unity credentials are missing' not in wf:
             errors.append('Missing credential guard in ' + wfname)
-        if 'UNITY_LICENSE' not in wf or 'UNITY_EMAIL' not in wf or 'UNITY_PASSWORD' not in wf:
+        if wfname == '.github/workflows/unity-playmode-smoke.yml':
+            # PlayMode uses the repository's Personal-license credentials path.
+            # UNITY_LICENSE may be declared as an empty optional fallback, but
+            # it must not replace the required email/password guard.
+            if any(token not in wf for token in ('UNITY_EMAIL', 'UNITY_PASSWORD')):
+                errors.append('Missing explicit credentials env in ' + wfname)
+        elif 'UNITY_LICENSE' not in wf or 'UNITY_EMAIL' not in wf or 'UNITY_PASSWORD' not in wf:
             errors.append('Missing explicit license env in ' + wfname)
     android = files.get('.github/workflows/unity-android-build.yml', '')
     if 'apk-receipt' not in android or 'apk-receipt.json' not in android:

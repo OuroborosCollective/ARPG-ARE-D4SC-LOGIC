@@ -123,20 +123,30 @@ namespace AreArpg.Core
         public bool PulseWindup;
         /// <summary>Combat v2: the running windup is aimed at the companion, not at the player; false in legacy worlds.</summary>
         public bool WindupAtCompanion;
+        /// <summary>Combat v2 (owner 2026-12-16, path A): its stance is broken; it stands without a blow. Read-only projection.</summary>
+        public bool Staggered { get; internal set; }
+        /// <summary>Combat v2: knocked to the ground; it lies until its pause runs out. Read-only projection.</summary>
+        public bool KnockedDown { get; internal set; }
+        /// <summary>
+        /// Combat v2: how much the current flurry wore the stance, and the ticks since its last hit. Not saved: a
+        /// loaded world starts with whole stances, and staggering or lying creatures come back as creatures in their
+        /// pause, which the saved cooldown already carries.
+        /// </summary>
+        internal int StanceDamage, StanceQuietTicks;
 
         /// <summary>Added to the saved cooldown of a creature whose announced blow is aimed at the companion.</summary>
         internal const int SavedCompanionTarget = 32;
-        /// <summary>The longest cooldown a saved world accepts: a legacy creature's 17 ticks after its blow.</summary>
+        /// <summary>The longest cooldown a legacy creature holds under combat v1: 17 ticks after its blow.</summary>
         internal const int LongestSavedCooldown = 17;
         /// <summary>
         /// The longest cooldown a creature of this role can hold (#223, role creatures in the crypt): its role cooldown
-        /// under combat v1 or its whole swing under combat v2. Legacy creatures keep the 17 above.
+        /// under combat v1 or its whole swing under combat v2. Legacy creatures hold at least the 17 above; since revision
+        /// 8 their whole swing is longer (ghouls 24, knights 26, bosses 30), and a save taken during it must load.
         /// </summary>
         internal static int LongestSavedCooldownFor(MonsterRole role, int kind)
         {
-            if (role == MonsterRole.None) return LongestSavedCooldown;
-            return Math.Max(MonsterRoles.AttackCooldownTicks(role),
-                CombatV2Rules.EnemyWindupTicks(role, kind) + 1 + CombatV2Rules.EnemyRecoveryTicks(role, kind));
+            int swing = CombatV2Rules.EnemyWindupTicks(role, kind) + 1 + CombatV2Rules.EnemyRecoveryTicks(role, kind);
+            return Math.Max(role == MonsterRole.None ? LongestSavedCooldown : MonsterRoles.AttackCooldownTicks(role), swing);
         }
         /// <summary>The longest cooldown any creature can hold; it stays below the companion mark.</summary>
         internal static int LongestSavedCooldownOfAnyRole
@@ -155,15 +165,21 @@ namespace AreArpg.Core
         /// </summary>
         internal int SavedCooldown { get { return AttackCooldownTicks + (WindupAtCompanion ? SavedCompanionTarget : 0); } }
         /// <summary>
-        /// Read that number back from a save, which is untrusted: the cooldown must be within the legacy limit, and
-        /// the target mark is only valid on a cooldown that belongs to a blow still being announced.
+        /// Read that number back from a save, which is untrusted: the cooldown must be within the creature's limit, and
+        /// the target mark is only valid on a cooldown that belongs to a blow still being announced. A revision-7 save
+        /// may carry the mark on a cooldown of that revision's warning, which revision 8 reads as a pause: it is accepted
+        /// as written, so the layered save readers still find their bytes, and the world drops the mark with the blow
+        /// when it is built (RestoreAnnouncedBlows, the fallen included). A floor or world that is never built again keeps
+        /// such a mark in every later save, so the revision-7 band is a permanent part of this reader. A mark on any other
+        /// cooldown without a warning stays refused.
         /// </summary>
         internal bool TryReadSavedCooldown(long saved)
         {
             bool atCompanion = saved >= SavedCompanionTarget;
             long cooldown = atCompanion ? saved - SavedCompanionTarget : saved;
             if (cooldown < 0 || cooldown > LongestSavedCooldownFor(Role, Kind)) return false;
-            if (atCompanion && CombatV2Rules.EnemyWindupTicksLeft(Role, Kind, (int)cooldown) == 0) return false;
+            if (atCompanion && CombatV2Rules.EnemyWindupTicksLeft(Role, Kind, (int)cooldown) == 0 &&
+                !CombatV2Rules.InRevision7WindupBand(Role, Kind, (int)cooldown)) return false;
             AttackCooldownTicks = (int)cooldown; WindupAtCompanion = atCompanion;
             return true;
         }
@@ -393,7 +409,13 @@ namespace AreArpg.Core
                 // Brennerhof, the side gate he last came out of is where he resumes.
                 PlayerXmm = PrevPlayerXmm = Progression.KilnVisited ? KilnYard.CourtReturnXmm : CourtLayout.SpawnXmm;
                 PlayerZmm = PrevPlayerZmm = Progression.KilnVisited ? KilnYard.CourtReturnZmm : CourtLayout.SpawnZmm;
-                if (Progression.EntryAct == 2)
+                if (Progression.EntryAct == 2 && Progression.IsCheckpointLanternLit(CheckpointLanternAreaId) &&
+                    TryGetCheckpointLanternAnchor(out long checkpointX, out long checkpointZ))
+                {
+                    PlayerXmm = PrevPlayerXmm = checkpointX;
+                    PlayerZmm = PrevPlayerZmm = checkpointZ;
+                }
+                else if (Progression.EntryAct == 2)
                 {
                     PlayerXmm = PrevPlayerXmm = CourtRevisitXmm;
                     PlayerZmm = PrevPlayerZmm = CourtRevisitZmm;
@@ -793,7 +815,7 @@ namespace AreArpg.Core
                 if (room != VillagePlace.None) return VillagePlaceLayout.CanStandInRoom(room, x, z);
             }
             if (InKilnYard) return CanStandInKilnYard(x, z);
-            if (InCourt) return CourtLayout.CanStand(x, z) && !ChildChapel.IsBlocked(x, z, Progression.ChildChapelOpen);
+            if (InCourt) return CourtLayout.CanStand(x, z) && !ChildChapel.IsBlocked(x, z, Progression.ChildChapelOpen) && !ChildMonument.Blocks(x, z);
             if (RegionalMap != null) return _journeyMaps.Borderland.CanStand(Progression.EntryAct, x, z);
             if (ChapterId == 1 && Progression.EntryAct == 1 && !InDungeon)
             {
@@ -952,6 +974,7 @@ namespace AreArpg.Core
                 if (enemy.IsDead || enemy.Kind == 4 || enemy.Kind == 5) continue;
                 EnsureCreatureMind(enemy);
                 if (enemy.AttackCooldownTicks > 0) enemy.AttackCooldownTicks--;
+                if (CombatV2) SettleStance(enemy);
                 if (enemy.BossPulseCooldownTicks > 0) enemy.BossPulseCooldownTicks--;
                 if (CombatV2 && enemy.Role == MonsterRole.None && !enemy.PulseWindup && enemy.BossWindupTicks > 0)
                 {
@@ -1136,7 +1159,37 @@ namespace AreArpg.Core
                 FinishBear(); if (firstKill) result.Kills++; SaveRoadPlayer(); return;
             }
             if (enemy.Kind == 5) { FinishRattler(result); return; }
+            WearStance(enemy, slot);
             ResolveMonsterDefeat(enemy,result);
+        }
+
+        /// <summary>
+        /// Combat v2 (owner 2026-12-16, path A): a landed hit wears the creature's stance. Worn through, the creature
+        /// staggers: its announced blow is lost and it stands one full recovery. Worn to twice its stance while it
+        /// staggers, it goes down and lies one full recovery more. Both pauses stay within the saved cooldown and below
+        /// a windup, so a save reads them back as pauses. The ember warden's pulse is no blow a strike can break.
+        /// </summary>
+        private void WearStance(MonsterState enemy, int slot)
+        {
+            if (!CombatV2 || enemy.IsDead || enemy.KnockedDown) return;
+            if (enemy.PulseWindup && enemy.BossWindupTicks > 0) return;
+            enemy.StanceDamage += CombatV2Rules.StanceDamage(slot, Progression.Equipment.Weapon?.Definition);
+            enemy.StanceQuietTicks = 0;
+            int stance = CombatV2Rules.Stance(enemy.Role, enemy.Kind);
+            bool down = enemy.Staggered && enemy.StanceDamage >= 2 * stance;
+            if (!down && (enemy.Staggered || enemy.StanceDamage < stance)) return;
+            enemy.BossWindupTicks = 0; enemy.WindupAtCompanion = false;
+            enemy.AttackCooldownTicks = CombatV2Rules.EnemyRecoveryTicks(enemy.Role, enemy.Kind) + 1;
+            enemy.Staggered = !down; enemy.KnockedDown = down;
+            if (down) enemy.StanceDamage = 0;
+        }
+
+        /// <summary>Combat v2: a stance comes back after a quiet spell; a creature whose pause ran out is on its feet again.</summary>
+        private static void SettleStance(MonsterState enemy)
+        {
+            if (enemy.StanceDamage > 0 && ++enemy.StanceQuietTicks >= CombatV2Rules.StanceRecoveryTicks) enemy.StanceDamage = 0;
+            if (enemy.AttackCooldownTicks == 0 && (enemy.Staggered || enemy.KnockedDown))
+            { enemy.Staggered = enemy.KnockedDown = false; enemy.StanceDamage = 0; }
         }
 
         private void ResolveMonsterDefeat(MonsterState enemy,SkillResult result,bool playerCredit=true)
@@ -1278,7 +1331,9 @@ namespace AreArpg.Core
             return supplyIndex >= 0 && Near(selectedSupply.Xmm, selectedSupply.Zmm, PickupRadiusMm) && CollectSupply(supplyIndex);
         }
 
-        // Stable FNV-1a over every field that currently affects future simulation outcomes.
+        // Stable FNV-1a over the saved simulation state. The unsaved combat v2 stance (StanceDamage, StanceQuietTicks and the
+        // Staggered/KnockedDown projections) is left out by design: a loaded world starts with whole stances, and hashes must
+        // stay equal across a save and restore. Equal hashes therefore do not prove equal stance progress.
         /// <summary>Hash canonical simulation state; catalog mode additionally binds its revision, seed and ground receipts.</summary>
         public ulong ComputeWorldHash()
         {

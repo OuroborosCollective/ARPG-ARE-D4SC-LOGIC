@@ -61,7 +61,7 @@ namespace AreArpg.PlayMode.Tests
             foreach (var target in (IList)WorldRuntimeField("_worldTargets"))
                 Assert.AreNotEqual("Serach", target.GetType().GetField("Kind").GetValue(target).ToString());
 
-            Assert.IsTrue(WalkCourt(1000, 55500, 500, 720));
+            Assert.IsTrue(WalkCourt(CourtLore.SerachSpeakXmm, CourtLore.SerachSpeakZmm, 500, 720));
             Assert.IsTrue(Game.CanSpeakToSerach);
             CallWorldInteraction("UpdatePresentation", 1f);
             var camera = Camera.main.GetComponent<ArenaCameraRig>();

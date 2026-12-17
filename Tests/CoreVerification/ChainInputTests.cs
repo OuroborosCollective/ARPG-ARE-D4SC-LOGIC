@@ -9,7 +9,7 @@ public static class ChainInputTests
     {
         BufferPhases(check);
         HoldBoundary(check);
-        MovingStrikeClearsEarlyTap(check);
+        SteeringKeepsTheChainAndWalkingOffStartsOver(check);
         HumanTapRhythms(check);
     }
 
@@ -33,7 +33,7 @@ public static class ChainInputTests
                 var world = World();
                 var chain = new StandingMeleeChain();
                 chain.Observe(world, false);
-                check(world.ActivateSkill(slot).Activated && chain.Accept(world, slot, false) == 0,
+                check(world.ActivateSkill(slot).Activated && chain.Accept(world, slot) == 0,
                     "chain-phase-fixture-" + slot + "-" + tapTick);
                 for (int tick = 0; tick < tapTick; tick++) world.Step();
                 bool eligible = world.ActionPhase == CombatPhase.Active || world.ActionPhase == CombatPhase.Recovery;
@@ -52,7 +52,7 @@ public static class ChainInputTests
                     "chain-tap-consumed-once-only-after-action-" + slot + "-" + tapTick);
                 if (!eligible) continue;
                 stamina = world.Stamina; focus = world.Resource;
-                check(world.ActivateSkill(slot).Activated && chain.Accept(world, slot, false) == 1 &&
+                check(world.ActivateSkill(slot).Activated && chain.Accept(world, slot) == 1 &&
                     world.Stamina == stamina - world.CurrentActionTiming.Stamina &&
                     world.Resource == focus - SkillCatalog.Get(slot).FocusCost && world.ActionSequence == 2,
                     "chain-follow-up-core-authorizes-and-charges-once-" + slot + "-" + tapTick);
@@ -60,26 +60,37 @@ public static class ChainInputTests
         }
     }
 
-    private static void MovingStrikeClearsEarlyTap(Action<bool, string> check)
+    // Owner 2026-12-12 (#324): the stick only steers. A tap during a steered strike stays buffered and plays as the next
+    // stroke, a short step between two strokes keeps the chain, and only walking off more than WalkOffMm starts it over.
+    private static void SteeringKeepsTheChainAndWalkingOffStartsOver(Action<bool, string> check)
     {
         var world = World();
         var chain = new StandingMeleeChain();
         chain.Observe(world, false);
-        check(world.ActivateSkill(0).Activated && chain.Accept(world, 0, false) == 0,
-            "chain-moving-strike-fixture");
-        for (int tick = 0; tick < 3; tick++) world.Step();
-        check(world.ActionPhase == CombatPhase.Active && chain.Buffer(world, 0),
-            "chain-moving-strike-has-early-tap");
+        check(world.ActivateSkill(0).Activated && chain.Accept(world, 0) == 0, "chain-steered-strike-fixture");
+        for (int tick = 0; tick < CombatV2Rules.Primary(null).Startup + 1; tick++) world.Step(); // to the impact tick
+        check(world.ActionPhase == CombatPhase.Active && chain.Buffer(world, 0), "chain-steered-strike-has-early-tap");
         long before = world.PlayerZmm;
-        chain.Observe(world, true); // Movement INPUT interrupts even on the immobile impact tick.
         world.SetMoveInput(0, 10000);
-        while (world.ActionKind != CombatActionKind.None) world.Step();
+        while (world.ActionKind != CombatActionKind.None) { world.Step(); chain.Observe(world, false); }
+        check(world.PlayerZmm > before && world.ActionSequence == 1 && chain.TakeReady(world) == 0 && chain.TakeReady(world) == -1,
+            "chain-steering-keeps-the-strike-and-its-follow-up");
+        check(world.ActivateSkill(0).Activated && chain.Accept(world, 0) == 1, "chain-steered-follow-up-is-the-second-stroke");
+
+        while (world.ActionKind != CombatActionKind.None) { world.Step(); chain.Observe(world, false); }
+        long stepX = world.PlayerXmm, stepZ = world.PlayerZmm;
+        world.Step(); chain.Observe(world, false);
+        long step = System.Math.Abs(world.PlayerZmm - stepZ) + System.Math.Abs(world.PlayerXmm - stepX);
+        check(step > 0 && step < StandingMeleeChain.WalkOffMm && world.ActivateSkill(0).Activated && chain.Accept(world, 0) == 2,
+            "chain-a-short-step-between-strokes-keeps-the-chain");
+
+        while (world.ActionKind != CombatActionKind.None) { world.Step(); chain.Observe(world, false); }
+        long walkX = world.PlayerXmm, walkZ = world.PlayerZmm;
+        for (int tick = 0; tick < 3; tick++) { world.Step(); chain.Observe(world, false); }
         world.SetMoveInput(0, 0);
-        chain.Observe(world, false);
-        check(world.PlayerZmm > before && world.ActionSequence == 1 && chain.TakeReady(world) == -1,
-            "chain-forward-step-keeps-strike-and-discards-follow-up");
-        check(world.ActivateSkill(0).Activated && chain.Accept(world, 0, true) == 0,
-            "chain-moving-strike-restarts-at-stage-zero");
+        long walked = System.Math.Abs(world.PlayerZmm - walkZ) + System.Math.Abs(world.PlayerXmm - walkX);
+        check(walked > StandingMeleeChain.WalkOffMm && world.ActivateSkill(0).Activated && chain.Accept(world, 0) == 0,
+            "chain-walking-off-between-strokes-starts-over");
     }
 
     private static void HoldBoundary(Action<bool, string> check)
@@ -89,12 +100,12 @@ public static class ChainInputTests
             var world = World();
             var chain = new StandingMeleeChain();
             chain.Observe(world, false);
-            check(world.ActivateSkill(0).Activated && chain.Accept(world, 0, false) == 0,
+            check(world.ActivateSkill(0).Activated && chain.Accept(world, 0) == 0,
                 "chain-hold-fixture-" + idleTicks);
             while (world.ActionKind != CombatActionKind.None) world.Step();
             for (int tick = 0; tick < idleTicks; tick++) { world.Step(); chain.Observe(world, false); }
             check(!chain.Buffer(world, 0), "chain-idle-tap-is-not-buffered-" + idleTicks);
-            check(world.ActivateSkill(0).Activated && chain.Accept(world, 0, false) == (idleTicks <= 5 ? 1 : 0),
+            check(world.ActivateSkill(0).Activated && chain.Accept(world, 0) == (idleTicks <= 5 ? 1 : 0),
                 "chain-holds-through-five-ticks-not-six-" + idleTicks);
         }
     }
@@ -154,7 +165,7 @@ public static class ChainInputTests
                             "chain-rhythm-windup-tap-is-rejected-without-mutation-" + name + "-" + tick);
                         continue;
                     }
-                    int stage = chain.Accept(world, slot, false);
+                    int stage = chain.Accept(world, slot);
                     Console.WriteLine("CHAIN_ACCEPT " + name + " tick=" + world.CurrentTick +
                         " sequence=" + world.ActionSequence + " stage=" + stage);
                     check(stage == accepted && world.ActionSequence == (ulong)(accepted + 1),

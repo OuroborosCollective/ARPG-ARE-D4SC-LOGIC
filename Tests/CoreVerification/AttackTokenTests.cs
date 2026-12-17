@@ -100,7 +100,7 @@ internal static class AttackTokenTests
 
     public static void Run(Action<bool, string> require)
     {
-        require(CombatV2Rules.Revision == 5 && MonsterTactics.MaximumAttackers == 2, "tokens-rule-revision-is-5-and-two-attack-at-once");
+        require(CombatV2Rules.Revision == 8 && MonsterTactics.MaximumAttackers == 2, "tokens-rule-revision-is-8-and-two-attack-at-once"); // 7: stance, stagger and knockdown, 8: the slow, heavy tempo
 
         // Four ghouls round a standing player: never more than two announce at once and everyone gets a turn.
         var four = World(4711);
@@ -144,11 +144,14 @@ internal static class AttackTokenTests
         Console.WriteLine("ATTACK_TOKENS three-elites starts=" + eliteFewest + ".." + eliteMost + " longestGap=" + eliteGap);
         require(eliteFewest * 10 >= eliteMost * 7 && eliteGap <= 80, "tokens-three-elites-all-get-their-turn");
 
-        // Two creatures are below the limit: both strike together as before.
+        // Two creatures are below the limit: both strike together as before. Revision 8: a ghoul's whole swing takes
+        // 24 ticks (revision 7: 17), so each strikes twelve times in 300 ticks instead of seventeen.
         var two = World(4711);
         Add(two, 1, MonsterRole.None, 0, 6000, 0); Add(two, 2, MonsterRole.None, 0, -6000, 0);
         var t2 = Stand(two, 300);
-        require(t2.MaxAtOnce == 2 && t2.HitTicks == 17 && t2.HealthLost == 1360 && two.Monsters.All(m => t2.Started[m.Id] == 17),
+        Console.WriteLine("ATTACK_TOKENS two-ghouls hitTicks=" + t2.HitTicks + " hpLost=" + t2.HealthLost +
+            " starts=" + string.Join(",", two.Monsters.Select(m => t2.Started.TryGetValue(m.Id, out int c) ? c : 0)));
+        require(t2.MaxAtOnce == 2 && t2.HitTicks == 12 && t2.HealthLost == 960 && two.Monsters.All(m => t2.Started[m.Id] == 12),
             "tokens-two-ghouls-fight-as-before");
 
         // A room group of the crypt (two archers, a shield bearer, two swarm creatures): arrows count too.

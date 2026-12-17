@@ -15,6 +15,7 @@ internal static class CourtTests
     public static void Run(Action<bool, string> check)
     {
         LayoutIsSoundAndConnected(check);
+        ActTwoCourtResumeUsesTheLitLanternAnchor(check);
         ReturningCourtKeepsVillageBoundaries(check);
         ReturningKilnKeepsUnclaimedFinds(check);
         ReturningAschbeterUsesOrdinaryLoot(check);
@@ -69,7 +70,7 @@ internal static class CourtTests
             all.CourtTraces == CourtLore.AllTraces, "court-all-traces-survive-the-save");
         check(court.ChapterName.EndsWith("Der Glockenhof"), "court-bell-court-named-in-the-north");
 
-        check(WalkTo(court, 1000, 55500, 400) && court.CanSpeakToSerach, "serach-reachable-on-foot-beside-pilgrim-path");
+        check(WalkTo(court, CourtLore.SerachSpeakXmm, CourtLore.SerachSpeakZmm, 400) && court.CanSpeakToSerach, "serach-reachable-on-foot-beside-pilgrim-path");
         string beforeSerach = court.Progression.SaveString();
         ulong beforeSerachHash = court.ComputeWorldHash();
         check(court.TryAnswerSerach(SerachLine.Greeting, SerachAnswer.Ask, out var flame) && flame == SerachLine.Flame &&
@@ -94,7 +95,7 @@ internal static class CourtTests
             court.Progression.SaveString() == beforeSerach && court.ComputeWorldHash() == beforeSerachHash,
             "serach-no-skipped-pages-or-checkpoint-changes");
         var meetingWorld = new ArenaSimulation(91, LoadOrThrow(beforeSerach), BigInteger.One, LootCatalog.Version1);
-        check(WalkTo(meetingWorld, 1000, 55500, 1500) && meetingWorld.CanSpeakToSerach,
+        check(WalkTo(meetingWorld, CourtLore.SerachSpeakXmm, CourtLore.SerachSpeakZmm, 1500) && meetingWorld.CanSpeakToSerach,
             "serach-meeting-world-reached");
         check(!meetingWorld.Progression.SerachFirstMeeting, "serach-only-selection-records-the-meeting");
         check(meetingWorld.RecordSerachMeeting() && meetingWorld.Progression.SerachFirstMeeting,
@@ -112,7 +113,7 @@ internal static class CourtTests
             remembered.SaveString() == meetingSave, "serach-memory-canonical-save-roundtrip");
 
         var questWorld = new ArenaSimulation(91, LoadOrThrow(meetingSave), BigInteger.One, LootCatalog.Version1);
-        check(WalkTo(questWorld, 1000, 55500, 1500), "serach-quest-speaker-reachable");
+        check(WalkTo(questWorld, CourtLore.SerachSpeakXmm, CourtLore.SerachSpeakZmm, 1500), "serach-quest-speaker-reachable");
         string beforeQuest = questWorld.Progression.SaveString();
         ulong beforeQuestHash = questWorld.ComputeWorldHash();
         check(!questWorld.TryAnswerSerachQuest(SerachQuestLine.Request, SerachQuestAnswer.Accept, out _) &&
@@ -189,6 +190,32 @@ internal static class CourtTests
         check(ClearedCrypt(92).TryAdvanceCrypt()?.IsVillage == true, "court-legacy-advance-unchanged");
     }
 
+    private static void ActTwoCourtResumeUsesTheLitLanternAnchor(Action<bool, string> check)
+    {
+        var legacy = RevisitedCourt();
+        var legacyResume = new ArenaSimulation(33, LoadOrThrow(legacy.Progression.SaveString()), BigInteger.One, LootCatalog.Version2);
+        check(legacyResume.InCourt && !legacyResume.CheckpointLanternLit && legacyResume.PlayerXmm == 1000 && legacyResume.PlayerZmm == 55500,
+            "court-act-two-unlit-legacy-resume-keeps-the-gate-revisit-position");
+
+        var court = RevisitedCourt();
+        check(WalkTo(court, CourtLore.BellCourtRestXmm, CourtLore.BellCourtRestZmm, 400, 500),
+            "court-act-two-walks-to-the-bell-lantern-rest-anchor");
+        var lit = court.UseCheckpointLantern();
+        check(lit.Accepted && lit.Lit && court.CheckpointLanternLit, "court-act-two-lantern-lights-at-its-rest-anchor");
+        var rested = court.UseCheckpointLantern();
+        check(rested.Accepted && rested.Lit && court.PlayerXmm == CourtLore.BellCourtRestXmm &&
+            court.PlayerZmm == CourtLore.BellCourtRestZmm, "court-act-two-lantern-rest-sets-the-exact-anchor");
+
+        var resumed = new ArenaSimulation(33, LoadOrThrow(court.Progression.SaveString()), BigInteger.One, LootCatalog.Version2);
+        check(resumed.InCourt && resumed.CheckpointLanternLit, "court-act-two-lit-lantern-state-survives-load");
+        check(resumed.PlayerXmm == CourtLore.BellCourtRestXmm && resumed.PlayerZmm == CourtLore.BellCourtRestZmm &&
+            resumed.PrevPlayerXmm == CourtLore.BellCourtRestXmm &&
+            resumed.PrevPlayerZmm == CourtLore.BellCourtRestZmm,
+            "court-act-two-lit-lantern-load-resumes-at-the-exact-anchor expected=(" + CourtLore.BellCourtRestXmm + "," +
+            CourtLore.BellCourtRestZmm + ") actual=(" + resumed.PlayerXmm + "," + resumed.PlayerZmm + ") previous=(" +
+            resumed.PrevPlayerXmm + "," + resumed.PrevPlayerZmm + ")");
+    }
+
     internal static void ReturningCourtKeepsVillageBoundaries(Action<bool, string> check)
     {
         var court = RevisitedCourt();
@@ -205,6 +232,17 @@ internal static class CourtTests
             "court-revisit-enters-kiln-in-act-two");
         VillagePlaceTests.Walk(kiln, 10900, 14900);
         RejectVillageDoor(kiln, "kiln", check);
+
+        // Owner 2026-12-13: the cherub monument stands beside the children's chapel; the wanderer cannot walk through it, and
+        // the chapel door, the pilgrim path and Serach stay reachable.
+        var monumentCourt = RevisitedCourt();
+        check(!monumentCourt.CanStand(ChildMonument.Xmm, ChildMonument.Zmm) &&
+            !monumentCourt.CanStand(ChildMonument.Xmm, ChildMonument.Zmm + ChildMonument.HalfZmm - 100),
+            "court-child-monument-blocks-its-footprint");
+        long toDoorX = ChildMonument.Xmm - ChildChapel.DoorXmm, toDoorZ = ChildMonument.Zmm - ChildChapel.DoorZmm;
+        check(toDoorX * toDoorX + toDoorZ * toDoorZ <= 8000L * 8000L && monumentCourt.CanStand(0, 62800) && monumentCourt.CanStand(0, 55000) &&
+            WalkTo(monumentCourt, CourtLore.SerachSpeakXmm, CourtLore.SerachSpeakZmm, 1500),
+            "court-child-monument-beside-the-chapel-leaves-door-path-and-serach-free");
 
         var wildwoodOverlap = RevisitedCourt();
         // A real free court cell also lies in the village's Wildwood doormat. Its coordinates alone cannot own a passage.
