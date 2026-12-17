@@ -604,6 +604,25 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
                         with self.assertRaisesRegex(ValueError, "Unity reported a nonzero test-run exit"):
                             validate(root, outcome)
 
+    def test_rejects_unity_failure_verdict_with_unicode_horizontal_whitespace(self):
+        for verdict, diagnostic in (
+            ("code\u00a02 (Failed).", "nonzero test-run exit"),
+            ("code 0\u2009(Failed).", "failed test-run verdict"),
+        ):
+            folder, root = self._fixture(GREEN_XML, GREEN_LOG + f"Test run completed. Exiting with {verdict}\n")
+            with folder:
+                for outcome in ("success", "failure"):
+                    with self.subTest(verdict=verdict, outcome=outcome):
+                        with self.assertRaisesRegex(ValueError, diagnostic):
+                            validate(root, outcome)
+
+    def test_does_not_join_verdict_tokens_across_logical_lines(self):
+        for verdict in ("code\u20282", "code 0\u2028(Failed)."):
+            with self.subTest(verdict=verdict):
+                folder, root = self._fixture(GREEN_XML, GREEN_LOG + f"Test run completed. Exiting with {verdict}\n")
+                with folder:
+                    self.assertEqual(1, validate(root, "failure")["passed"])
+
     def test_rejects_nonzero_unity_exit_with_horizontal_spacing_before_code(self):
         for separator, code in (("  ", "2"), ("\t", "-2")):
             log = GREEN_LOG + f"Test run completed. Exiting with code{separator}{code} (Failed).\n"
