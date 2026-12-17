@@ -32,6 +32,12 @@ class UnityRelevantTests(unittest.TestCase):
                      'scripts/events/scene.py', 'scripts/ci/unity_relevant.py'):
             self.assertTrue(needs_unity([path]), path)
 
+    def test_a_core_fixture_that_playmode_tests_read_runs(self):
+        # ChamberDressingRuntimeTests reads Tests/CoreVerification/Fixtures/walkways-main-b20b41c-crypt.txt at run time.
+        self.assertTrue(needs_unity(['Tests/CoreVerification/Fixtures/walkways-main-b20b41c-crypt.txt']))
+        self.assertTrue(needs_unity(['Tests/CoreVerification/Fixtures/some-new-shared-record.txt']))
+        self.assertFalse(needs_unity(['Tests/CoreVerification/WalkwayTests.cs']))
+
     def test_one_unity_file_among_documentation_runs(self):
         self.assertTrue(needs_unity(['Memory.md', 'docs/a.md', 'Assets/Scripts/Core/CombatActions.cs']))
 

@@ -17,7 +17,9 @@ ALWAYS = (
     'scripts/ci/validate_unity_playmode.py',
     'scripts/ci/unity_relevant.py',
 )
-ALWAYS_PREFIXES = ('scripts/events/',)
+# Core fixtures are shared: PlayMode tests read some of them at run time (ChamberDressingRuntimeTests reads
+# Tests/CoreVerification/Fixtures/walkways-main-b20b41c-crypt.txt), so a changed fixture runs Unity.
+ALWAYS_PREFIXES = ('scripts/events/', 'Tests/CoreVerification/Fixtures/')
 
 # Outside the Unity project: documentation, Core tests (they run in the core check), preflight tests, art tools,
 # the other workflows and the remaining CI scripts.

@@ -2337,12 +2337,6 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 - Basis `4d4f7ee51ddb03bddb37b4494ec81ebc7058e337`, Szenenskript-Blob `2c9e01b53e6734eb4c3590c1ab584ecdbc42d4c5`, Test-Blob `61c61e6a8b3f7db0c13af0e05ab1290baaa21891`. Ein vollständig übersprungener Lauf mit `NotRunnable` lieferte Exit 0; jetzt liefert er Exit 1 und behält den XML-Nachweis. `Ignored` bleibt ungeprüft.
 - 194 Preflights bestanden, ein bestehender Skip; statischer Unity-/Android-Vertrag bestanden. Replay von [Referenzlauf 49976127012](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49976127012), Berichtsquelle `a611cda9886537a87ccf2dedd68f95da4eeac7b2`, XML-SHA-256 `55569859ce8f33b9c1393f4ccf4419dc0336edb47b56e4105b162ca8ead60c0a`: Bericht und Konsolenausgabe bytegleich, zehn Szenen, Status `unverified`.
 - Lokales Director-Routing: Tests & Debugging. Externe Beratung und Gerätetest nicht verifiziert. Zugriff auf das private Evidenz-Repository: HTTP 403. Diesen Nachtrag bei autorisiertem Zugriff mit PR-, Merge- und CI-Nachweisen übernehmen.
-### 2026-12-17 – Unity-Lauf nur bei Unity-relevanten PRs (Owner-Entscheidung A)
-
-- Anlass: Der Owner fragte, ob jeder kleine Fix eine Stunde auf den Pflichtlauf warten muss. Messung: 22 Unity-Läufe seit 15.12., Median 12 min (9–35); die Stunde ist die Warteschlange vor der einen Personal-Lizenz.
-- Änderung: Job `changes` stuft den PR mit main's `scripts/ci/unity_relevant.py` ein (git show vom Basis-SHA, nie die PR-Kopie). `unity-playmode` läuft, außer die Einstufung war erfolgreich und fand nichts Unity-Relevantes; ein übersprungener Job zählt bei GitHub als bestandene Pflichtprüfung. Die Lizenz-Concurrency sitzt jetzt am Unity-Job. Ein Lauf, dessen PR inzwischen einen neueren Kopf hat, bricht sich vor dem Unity-Schritt selbst ab (`actions: write`).
-- Immer Unity: `Assets/`, `Packages/`, `ProjectSettings/`, dieser Workflow, `validate_unity_playmode.py`, `scripts/events/`, der Klassifizierer selbst und jede unbekannte Datei.
-- Nachweis: `Tests/Preflight/test_unity_relevant.py` 10 Tests (rot: Modul fehlte), drei Vertragstests in `test_unity_contract.py` (rot vor der Workflow-Änderung), Preflights 208 grün. Der eigene Lauf dieses PRs prüft die neue Workflow-Datei.
 
 <!-- coderabbit-ai-generated:v1 -->
 
@@ -2363,3 +2357,10 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 - Der lokale Director verwies auf Tests & Debugging. Externe Beratung und Gerätetest wurden nicht ausgeführt. Privates Logbuch: HTTP 403; Nachtrag bei autorisiertem Zugriff um PR, Merge und CI ergänzen.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-17 – Unity-Lauf nur bei Unity-relevanten PRs (Owner-Entscheidung A)
+
+- Anlass: Der Owner fragte, ob jeder kleine Fix eine Stunde auf den Pflichtlauf warten muss. Messung: 22 Unity-Läufe seit 15.12., Median 12 min (9–35); die Stunde ist die Warteschlange vor der einen Personal-Lizenz.
+- Änderung: Job `changes` stuft den PR mit main's `scripts/ci/unity_relevant.py` ein (git show vom Basis-SHA, nie die PR-Kopie). `unity-playmode` läuft, außer die Einstufung war erfolgreich und fand nichts Unity-Relevantes; ein übersprungener Job zählt bei GitHub als bestandene Pflichtprüfung. Die Lizenz-Concurrency sitzt jetzt am Unity-Job. Ein Lauf, dessen PR inzwischen einen neueren Kopf hat, bricht sich vor dem Unity-Schritt selbst ab (`actions: write`); der Kopf wird bis zu dreimal abgefragt und nur als volle Commit-SHA angenommen, ohne Antwort wird getestet.
+- Immer Unity: `Assets/`, `Packages/`, `ProjectSettings/`, dieser Workflow, `validate_unity_playmode.py`, `scripts/events/`, `Tests/CoreVerification/Fixtures/` (PlayMode liest sie zur Laufzeit, Review #478), der Klassifizierer selbst und jede unbekannte Datei.
+- Nachweis: `Tests/Preflight/test_unity_relevant.py` 11 Tests (rot: Modul fehlte; Fixture-Fall rot vor der Review-Korrektur), vier Vertragstests in `test_unity_contract.py` (rot vor der Workflow-Änderung), Preflights 208 grün. Der eigene Lauf dieses PRs prüft die neue Workflow-Datei.

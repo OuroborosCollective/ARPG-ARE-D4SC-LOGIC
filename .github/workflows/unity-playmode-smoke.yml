@@ -70,14 +70,25 @@ jobs:
         shell: bash
         run: |
           set -uo pipefail
-          latest=$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}" --jq .head.sha 2>/dev/null || true)
-          if [ -n "$latest" ] && [ "$latest" != "$RUN_HEAD" ]; then
+          # Only a full commit SHA counts as an answer; three tries with a growing pause.
+          latest=''
+          for attempt in 1 2 3; do
+            answer=$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}" --jq .head.sha 2>/dev/null) || answer=''
+            if [[ "$answer" =~ ^[0-9a-f]{40}$ ]]; then latest=$answer; break; fi
+            echo "Head lookup attempt ${attempt} gave no commit SHA."
+            sleep $((attempt * 10))
+          done
+          if [ -z "$latest" ]; then
+            # Not knowing whether a newer push exists is no reason to skip: this commit is tested.
+            echo "::warning::Could not read the pull request head; testing ${RUN_HEAD} rather than guessing it is superseded."
+          elif [ "$latest" != "$RUN_HEAD" ]; then
             echo "Superseded: the pull request head is now ${latest}; that run tests it. Cancelling before the licence is activated."
             gh run cancel "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" || true
             sleep 300
             exit 1
+          else
+            echo "Current head ${RUN_HEAD}: testing it."
           fi
-          echo "Current head ${RUN_HEAD}: testing it."
 
       - uses: actions/checkout@v4
 

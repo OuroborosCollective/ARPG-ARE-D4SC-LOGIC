@@ -1204,7 +1204,6 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 
 <!-- coderabbit-ai-generated:v1 -->
 
-- 2026-12-17 [Unity-CI · #312] Der Szenenbericht weist einen vollständig übersprungenen NUnit-Lauf mit `NotRunnable` als fehlgeschlagen aus. Regression rot → grün; 194 Preflights bestanden (ein bestehender Skip). Referenzbericht 49976127012 bytegleich.- 2026-12-17 [CI · Owner-Entscheidung A] Der Unity-PlayMode-Lauf (eine Lizenz, eine Warteschlange, Median 12 min) läuft nur noch, wenn ein PR das Unity-Projekt oder die Bewertung seines Ergebnisses ändern kann; Doku-, Core-Test-, Preflight-, Werkzeug- und andere Workflow-PRs überspringen ihn. Es entscheidet main's eigener Klassifizierer (`scripts/ci/unity_relevant.py`), ein Fehler der Einstufung startet Unity, ein durch neuen Push überholter Lauf bricht vor der Lizenzaktivierung ab. Klassifizierer 10 Tests rot → grün, Vertrag 3 Tests rot → grün, Preflights 208 grün.
 - 2026-12-17 [Unity-CI · #312] Der Szenenbericht weist einen vollständig übersprungenen NUnit-Lauf mit `NotRunnable` als fehlgeschlagen aus. Regression rot → grün; 194 Preflights bestanden (ein bestehender Skip). Referenzbericht 49976127012 bytegleich.
 
 <!-- coderabbit-ai-generated:v1 -->
@@ -1218,3 +1217,5 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 - 2026-12-17 [Unity-CI · #312] PlayMode-Prüfer und Szenenbericht lehnen verlinkte Versuchsordner ab. Zwei Regressionstests rot → grün; 199 Preflight-Tests, ein bestehender Skip. Referenzlauf 50003232765 liefert denselben Bericht.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-17 [CI · Owner-Entscheidung A] Der Unity-PlayMode-Lauf (eine Lizenz, eine Warteschlange, Median 12 min) läuft nur noch, wenn ein PR das Unity-Projekt oder die Bewertung seines Ergebnisses ändern kann; Doku-, Core-Test-, Preflight-, Werkzeug- und andere Workflow-PRs überspringen ihn. Es entscheidet main's eigener Klassifizierer (`scripts/ci/unity_relevant.py`), ein Fehler der Einstufung startet Unity, geteilte Core-Fixtures starten Unity, ein durch neuen Push überholter Lauf (Kopf dreimal abgefragt, nur volle SHA) bricht vor der Lizenzaktivierung ab. Klassifizierer 11 Tests rot → grün, Vertrag 4 Tests rot → grün, Preflights grün.

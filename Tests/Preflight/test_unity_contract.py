@@ -71,6 +71,15 @@ class UnityContractTests(unittest.TestCase):
             wf.write_text(moved[:at] + block + moved[at:], encoding='utf-8')
             self.assertTrue(any('before the licence' in error for error in inspect_project(target)))
 
+    def test_rejects_a_superseded_check_that_trusts_one_unvalidated_answer(self):
+        # Review of #478: the head lookup retries a bounded number of times and accepts only a full commit SHA.
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder)
+            self._copy_contract_files(target)
+            wf = target / '.github/workflows/unity-playmode-smoke.yml'
+            wf.write_text(wf.read_text(encoding='utf-8').replace('^[0-9a-f]{40}$', '.+'), encoding='utf-8')
+            self.assertTrue(any('validated head' in error for error in inspect_project(target)))
+
     def test_rejects_release_pipeline_missing_guard(self):
         with tempfile.TemporaryDirectory() as folder:
             target = Path(folder)

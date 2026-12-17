@@ -63,6 +63,8 @@ def inspect_project(root):
     runner = play.find('game-ci/unity-test-runner')
     if stop < 0 or runner < 0 or stop > runner:
         errors.append('A superseded Unity PlayMode run must stop before the licence is activated')
+    if 'for attempt in 1 2 3' not in play or '^[0-9a-f]{40}$' not in play:
+        errors.append('The superseded check must retry and compare only a validated head commit SHA')
     for wfname in ('.github/workflows/unity-playmode-smoke.yml',
                   '.github/workflows/unity-android-build.yml'):
         wf = files.get(wfname, '')
