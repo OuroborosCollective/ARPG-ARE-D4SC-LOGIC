@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import re
+import stat
 import xml.etree.ElementTree as ET
 
 areas = {"CryptLeadsToVillageAndResumesItsCheckpoint": "Entry journey checkpoint",
@@ -99,6 +100,9 @@ if len(paths) != 1:
     reject([f"Expected exactly one playmode-results.xml, found {len(paths)}."])
 path = paths[0]
 try:
+    if not stat.S_ISREG(path.lstat().st_mode):
+        report["xml"] = str(path)
+        reject([f"Cannot read NUnit PlayMode XML: expected a regular file for {path}"])
     data = path.read_bytes()
 except OSError as error:
     report["xml"] = str(path)
