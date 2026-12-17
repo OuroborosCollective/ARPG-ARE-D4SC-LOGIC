@@ -246,7 +246,6 @@ unselected = []
 for test in test_cases:
     method = test.get("methodname")
     fullname = test.get("fullname")
-    name = test.get("name")
     classname = test.get("classname", "")
     identities = enclosing_fixtures.get(test, no_fixture)
     # Match the fallback identity comparison below when looking for conflicts.
@@ -257,11 +256,12 @@ for test in test_cases:
         # Normalize only to detect conflicts. Only exact class and method names
         # can supply a scene verdict.
         if classname.strip() == fixture or fixture in identities:
-            for candidate in ((method or "").strip(), (name or "").strip()):
+            for candidate in ((method or "").strip(), test.get("name", "").strip()):
                 if candidate in areas:
                     conflicting.add(candidate)
         unselected.append(test)
         continue
+    name = test.get("name")
     # These scene checks are non-parameterized and have no custom NUnit names.
     # Legacy XML may omit either name, but supplied names must agree.
     if ((fullname is not None and fullname != f"{fixture}.{method}")
