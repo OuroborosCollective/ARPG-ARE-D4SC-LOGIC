@@ -682,6 +682,22 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
                         with self.assertRaisesRegex(ValueError, diagnostic):
                             validate(root, outcome)
 
+    def test_rejects_failure_after_repeated_boms_at_log_boundary(self):
+        success = "Test run completed. Exiting with code 0 (Passed)."
+        for prefix in ("", success, "Earlier message\u2028"):
+            for failure, diagnostic in (
+                ("Aborting batchmode due to failure", "batchmode failure"),
+                ("Test run completed. Exiting with code 2 (Failed).", "nonzero test-run exit"),
+                ("Test run completed. Exiting with code 0 (Failed).", "failed test-run verdict"),
+            ):
+                log = GREEN_LOG + f"{prefix}\ufeff\t\ufeff\ufeff{failure}\n"
+                folder, root = self._fixture(GREEN_XML, log)
+                with folder:
+                    for outcome in ("success", "failure"):
+                        with self.subTest(prefix=prefix, failure=failure, outcome=outcome):
+                            with self.assertRaisesRegex(ValueError, diagnostic):
+                                validate(root, outcome)
+
     def test_rejects_nonzero_unity_exit_even_with_green_results(self):
         failed_exit = "Test run completed. Exiting with code 2 (Failed). Run completed.\n"
         for log in (GREEN_LOG + failed_exit, failed_exit + GREEN_LOG):

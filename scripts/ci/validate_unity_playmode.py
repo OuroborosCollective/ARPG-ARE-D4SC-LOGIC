@@ -47,6 +47,7 @@ NUNIT_EVIDENCE_ATTRIBUTES = {
 UNITY_BATCHMODE_ABORT = "Aborting batchmode due to failure"
 UNITY_TEST_EXIT_PREFIX = "Test run completed. Exiting with code"
 UNITY_VERDICT_PREFIXES = (UNITY_BATCHMODE_ABORT, UNITY_TEST_EXIT_PREFIX)
+LOG_SEGMENT_BOMS = re.compile(r"(?:\ufeff\s*)+")
 # A later log message may begin immediately after the exit code.
 # Match whitespace only after splitting into logical lines below.
 UNITY_EXIT_LINE = re.compile(rf"^{re.escape(UNITY_TEST_EXIT_PREFIX)}\s+([+-]?[0-9]+)")
@@ -326,9 +327,9 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
                 for part in line.splitlines():
                     part = part.lstrip()
                     while True:
-                        # A concatenated UTF-8 log segment can start with its own BOM.
-                        if part.startswith("\ufeff"):
-                            part = part[1:].lstrip()
+                        # Empty concatenated UTF-8 segments can leave consecutive BOMs.
+                        if boms := LOG_SEGMENT_BOMS.match(part):
+                            part = part[boms.end():]
                         if not part.startswith(UNITY_VERDICT_PREFIXES):
                             break
                         # A failure marker can be followed immediately by more log output.
