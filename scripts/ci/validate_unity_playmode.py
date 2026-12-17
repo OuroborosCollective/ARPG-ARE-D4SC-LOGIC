@@ -68,7 +68,7 @@ def _artifact_files(root: Path) -> tuple[Path, Path]:
 
 def _read_count(element: ET.Element, counter: str, raw: str) -> int:
     try:
-        if re.fullmatch(r"[+-]?[0-9]+", raw.strip()):
+        if (raw.isascii() and raw.isdecimal()) or re.fullmatch(r"[+-]?[0-9]+", raw.strip()):
             return int(raw)
     except ValueError:
         pass  # Python can reject excessively long decimal strings.
