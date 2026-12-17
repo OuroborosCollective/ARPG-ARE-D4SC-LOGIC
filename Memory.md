@@ -1185,3 +1185,7 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 <!-- coderabbit-ai-generated:v1 -->
 
 - 2026-12-17 [Unity-CI · #312] Die Szenenauswertung liest reine ASCII-Zähler ohne regulären Ausdruck. 8.382 Vergleichswerte und der Szenenbericht aus Unity-Referenzlauf 49976127012 bleiben unverändert.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+- 2026-12-17 [Unity-CI · #312] Die Szenenauswertung überspringt die Namensprüfung für NUnit-Fälle mit eigener ID. Der Bericht aus Referenzlauf 49976127012 bleibt bytegleich; 193 Preflights bestanden, ein bestehender Skip.
