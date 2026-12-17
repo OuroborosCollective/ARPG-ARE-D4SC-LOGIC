@@ -2429,3 +2429,12 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 - 199 Preflight-Tests liefen, davon ein bestehender Skip; statischer Unity-/Android-Vertrag bestanden. Das lokale Director-Routing verwies auf Performance und Nachweisprüfung. Kein lokaler Unity- oder Gerätelauf. Das private Logbuch ist mit HTTP 403 gesperrt; diesen Nachtrag bei autorisiertem Zugriff mit PR- und Merge-Nachweisen übernehmen.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-17 – Nullzähler im NUnit-Szenenbericht (#312)
+
+- Basis: `3d78c80bd27c1b851ab24bd68d77447481df0148`. Der Szenenbericht prüft andere Schreibweisen und Fehlerwerte wie bisher. Der lokale Director verwies auf Tests & Debugging sowie Tools & MCP; externe Beratung ist nicht verifiziert.
+- Gegenprobe am [Unity-Artefakt 49818374474](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49818374474), Quellrevision `503ae92636b41b3de1983dd8c733c9401245d197`: 205 → 123 Aufrufe der Zahlenprüfung; JSON SHA-256 unverändert (`f3b8717840fd27e0f4c61cbc823e6d6a1c9c5268c7a5dbb089bd6badd3f8c3d7`). Acht private Szenenchecks im Referenzartefakt bleiben ungeprüft; kein neuer Unity- oder Gerätelauf.
+- Der Eintrag im privaten Evidenz-Logbuch bleibt offen: GitHub verweigert der Repository-Integration den Zugriff (HTTP 403).
