@@ -134,10 +134,10 @@ namespace AreArpg.UnityClient
         {
             SupplyBag bag = _game.LastSupply;
             if (bag != null)
-                return "Vorratsbeutel aufgenommen: " + CoinDenominations.Format(bag.Coins) + (bag.Rations > 0 ? " und eine Ration." : ".");
+                return UiText.T("Vorratsbeutel aufgenommen: ") + CoinDenominations.Format(bag.Coins) + (bag.Rations > 0 ? UiText.T(" und eine Ration.") : ".");
             LootItem item = _game.LastLoot;
-            if (item != null && item.Rarity == ItemRarity.Legendary) return "Legendäre Waffe aufgenommen! Du kannst sie im Inventar ausrüsten.";
-            return "Beute aufgenommen" + (item != null ? " (" + RarityName(item.Rarity) + ")" : "") + ". Neue Waffen kannst du im Inventar vergleichen und ausrüsten.";
+            if (item != null && item.Rarity == ItemRarity.Legendary) return UiText.T("Legendäre Waffe aufgenommen! Du kannst sie im Inventar ausrüsten.");
+            return UiText.T("Beute aufgenommen") + (item != null ? " (" + RarityName(item.Rarity) + ")" : "") + UiText.T(". Neue Waffen kannst du im Inventar vergleichen und ausrüsten.");
         }
     }
 }

@@ -333,3 +333,40 @@ keine Punkte frei	no points free
 Über Maras fehlende Rationen entschieden	Decided on Mara's missing rations
 Über den Mühlenpfad zurück nach Aschengrenze.	Back to Aschengrenze along the Mühlenpfad.
 Über die Vorräte entschieden	Decided on the supplies
+Vorratsbeutel aufgenommen: 	Supply bag picked up: 
+ und eine Ration.	 and a ration.
+Legendäre Waffe aufgenommen! Du kannst sie im Inventar ausrüsten.	Legendary weapon picked up! You can equip it in the inventory.
+Beute aufgenommen	Loot picked up
+. Neue Waffen kannst du im Inventar vergleichen und ausrüsten.	. You can compare and equip new weapons in the inventory.
+Betreten	Enter
+Helm	Helmet
+Brustpanzer	Breastplate
+Schulterschutz	Shoulder guard
+Arm- und Beinschutz	Arm and leg guard
+Armschutz	Arm guard
+Handschutz	Hand guard
+Gürtung	Girding
+Beinschutz	Leg guard
+Fußschutz	Foot guard
+Rüstung	Armor
+Anhänger · 	Pendant · 
+Montur	Outfit
+Kopfschmuck	Headdress
+Schulterrüstung	Shoulder armor
+Gliedpanzer	Limb armor
+Gürtellicht	Belt light
+Werkzeug für die Nebenhand	Off-hand tool
+Angelegt	Equipped
+Der gespeicherte Wildwood-Weg ist nicht verfügbar.	The saved Wildwood path is not available.
+Der Weg ins Ressourcenland ist derzeit gesperrt.	The way into the resource land is closed right now.
+Das Ressourcenland konnte nicht geladen werden.	The resource land could not be loaded.
+Der gespeicherte Weg passt nicht zum Wildwood-Eingang. Du bist zurück in Aschengrenze.	The saved path does not match the Wildwood entrance. You are back in Aschengrenze.
+Das Ressourcenland konnte nicht betreten werden (	The resource land could not be entered (
+). Du bist zurück in Aschengrenze. 	). You are back in Aschengrenze. 
+Optionen › Fehlerbericht › Teilen schickt uns die Ursache.	Options › Bug report › Share sends us the cause.
+Der Dorfweg konnte nicht bestätigt werden.	The village path could not be confirmed.
+Der Weg nach Wildwood öffnet sich …	The way to Wildwood opens …
+Rückkehr nach Aschengrenze …	Returning to Aschengrenze …
+Zurück nach Wildwood	Back to Wildwood
+Mansion-Vorplatz betreten	Enter the mansion forecourt
+Zurück nach Aschengrenze	Back to Aschengrenze

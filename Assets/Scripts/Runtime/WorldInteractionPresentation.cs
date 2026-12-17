@@ -152,7 +152,7 @@ namespace AreArpg.UnityClient
                 AddWorldTarget(WorldTargetKind.Site, (int)site, VillageBuildRules.AskerXmm(site), VillageBuildRules.AskerZmm(site), UiText.T("Sprechen"), 1.3f);
             var door = _game.DoorInReach;
             if (door != VillagePlace.None && !_game.DoorsBarred)
-                AddWorldTarget(WorldTargetKind.HouseDoor, (int)door, VillagePlaceLayout.DoorXmm(door), VillagePlaceLayout.DoorZmm(door), "Betreten", 1.3f);
+                AddWorldTarget(WorldTargetKind.HouseDoor, (int)door, VillagePlaceLayout.DoorXmm(door), VillagePlaceLayout.DoorZmm(door), UiText.T("Betreten"), 1.3f);
             if (_game.AtRoomDoor)
                 AddWorldTarget(WorldTargetKind.HouseDoor, 0, VillagePlaceLayout.RoomDoorXmm(_game.InsidePlace),
                     VillagePlaceLayout.RoomDoorZmm(_game.InsidePlace), UiText.T("Verlassen"), 1.3f);

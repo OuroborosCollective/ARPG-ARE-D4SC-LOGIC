@@ -61,7 +61,7 @@ namespace AreArpg.UnityClient
         {
             if (_storageFault || !_game.Progression.ResourceLandRoute.HasValue) return;
             if (ResourceLandAvailable) _resourceRequested = true;
-            else FailResourceLand("Der gespeicherte Wildwood-Weg ist nicht verfügbar.");
+            else FailResourceLand(UiText.T("Der gespeicherte Wildwood-Weg ist nicht verfügbar."));
         }
 
 #if UNITY_EDITOR
@@ -320,7 +320,7 @@ namespace AreArpg.UnityClient
             { Debug.LogError("Ressourcenland input rejected: " + e.Message); }
             if (layout == null)
             {
-                FailResourceLand("Der Weg ins Ressourcenland ist derzeit gesperrt.");
+                FailResourceLand(UiText.T("Der Weg ins Ressourcenland ist derzeit gesperrt."));
                 yield break;
             }
 
@@ -339,7 +339,7 @@ namespace AreArpg.UnityClient
             }
             if (load == null)
             {
-                FailResourceLand("Das Ressourcenland konnte nicht geladen werden.");
+                FailResourceLand(UiText.T("Das Ressourcenland konnte nicht geladen werden."));
                 yield break;
             }
             // The outgoing village is parked. Keep drawing its loading message without rendering
@@ -378,7 +378,7 @@ namespace AreArpg.UnityClient
             if (!_resourceScene.IsValid() || !_resourceScene.isLoaded)
             {
                 SceneManager.sceneLoaded -= CaptureResourceLandScene;
-                FailResourceLand("Das Ressourcenland konnte nicht geladen werden.");
+                FailResourceLand(UiText.T("Das Ressourcenland konnte nicht geladen werden."));
                 yield break;
             }
             // What the village looked like before the entry, so a broken entry can hand it back (#303).
@@ -401,7 +401,7 @@ namespace AreArpg.UnityClient
                 // A saved route that no expedition can bind would lock the game at every start (owner 2026-12-12): forget it.
                 try { if (ResourceLandExpedition.ForgetRoute(_game)) SaveCharacter(); }
                 catch (Exception e) { Debug.LogException(e); }
-                FailResourceLand("Der gespeicherte Weg passt nicht zum Wildwood-Eingang. Du bist zurück in Aschengrenze.");
+                FailResourceLand(UiText.T("Der gespeicherte Weg passt nicht zum Wildwood-Eingang. Du bist zurück in Aschengrenze."));
                 yield break;
             }
             if (fault == null)
@@ -412,7 +412,7 @@ namespace AreArpg.UnityClient
             if (fault != null)
             {
                 // Play 1.0.3 on the owner's stream (#303): such an exception ended this coroutine with _resourceBusy set, and the
-                // hero stood in the village without HUD behind "Rückkehr nach Aschengrenze …" until the app was closed.
+                // hero stood in the village without HUD behind UiText.T("Rückkehr nach Aschengrenze …") until the app was closed.
                 Debug.LogException(fault);
                 yield return AbandonWildwoodEntry(layout, fault);
             }
@@ -513,8 +513,8 @@ namespace AreArpg.UnityClient
                 if (unload != null) yield return unload;
             }
             // #337: the exception above is kept with its stack; the player can send it from OPTIONEN.
-            FailResourceLand("Das Ressourcenland konnte nicht betreten werden (" + fault.GetType().Name + "). Du bist zurück in Aschengrenze. " +
-                             "Optionen › Fehlerbericht › Teilen schickt uns die Ursache.");
+            FailResourceLand(UiText.T("Das Ressourcenland konnte nicht betreten werden (") + fault.GetType().Name + UiText.T("). Du bist zurück in Aschengrenze. ") +
+                             UiText.T("Optionen › Fehlerbericht › Teilen schickt uns die Ursache."));
             try
             {
                 SaveCharacter();
@@ -656,7 +656,7 @@ namespace AreArpg.UnityClient
             if (_resourceScene.isLoaded || !_resourceLand.TryReturn())
             {
                 if (_resourceScene.isLoaded) SceneManager.SetActiveScene(_resourceScene);
-                FailResourceLand("Der Dorfweg konnte nicht bestätigt werden.");
+                FailResourceLand(UiText.T("Der Dorfweg konnte nicht bestätigt werden."));
                 yield break;
             }
             SaveCharacter();
@@ -689,7 +689,7 @@ namespace AreArpg.UnityClient
             if (_resourceBusy)
             {
                 var notice = new Rect((layout.Width - 340f) * .5f, (layout.Height - 54f) * .5f, 340f, 54f);
-                GUI.Box(notice, _resourceLand == null ? "Der Weg nach Wildwood öffnet sich …" : "Rückkehr nach Aschengrenze …");
+                GUI.Box(notice, _resourceLand == null ? UiText.T("Der Weg nach Wildwood öffnet sich …") : UiText.T("Rückkehr nach Aschengrenze …"));
                 return true;
             }
             if (_resourceLand != null)
@@ -729,9 +729,9 @@ namespace AreArpg.UnityClient
                     if (GUI.Button(layout.ContextActionRect, "Kerze absetzen")) QueueMansionCandle();
                 }
                 else if (_mansionEntrance != null && _resourceLand.CanSetMansion &&
-                    GUI.Button(layout.ContextActionRect, _resourceLand.InMansion ? "Zurück nach Wildwood" : "Mansion-Vorplatz betreten"))
+                    GUI.Button(layout.ContextActionRect, _resourceLand.InMansion ? UiText.T("Zurück nach Wildwood") : UiText.T("Mansion-Vorplatz betreten")))
                     QueueResourceLand();
-                else if (_resourceLand.AtReturn && GUI.Button(layout.ContextActionRect, "Zurück nach Aschengrenze"))
+                else if (_resourceLand.AtReturn && GUI.Button(layout.ContextActionRect, UiText.T("Zurück nach Aschengrenze")))
                     QueueResourceLand();
                 return true;
             }
