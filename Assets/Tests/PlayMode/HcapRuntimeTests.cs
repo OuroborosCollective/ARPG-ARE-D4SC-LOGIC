@@ -13,6 +13,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest, Timeout(180000)]
         public IEnumerator HcapHasteShortensAcceptedPrimaryAndHeavyRecovery()
         {
+            HcapHeroProjection.Enabled = true; // the dormant captures stay tested for the retargeted version (owner 12-17, C)
             var index = Resources.Load<TextAsset>("ARE/Hcap/index");
             if (index == null && string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("HCAP_REQUIRE_BANK")))
                 Assert.Ignore("Requires the private EntryHero clip bank.");
@@ -139,6 +140,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest, Timeout(600000)]
         public IEnumerator HcapAdditionalWeaponFamiliesFollowFourAcceptedPrimaryStrikes()
         {
+            HcapHeroProjection.Enabled = true; // the dormant captures stay tested for the retargeted version (owner 12-17, C)
             var index = Resources.Load<TextAsset>("ARE/Hcap/index");
             if (index == null && string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("HCAP_REQUIRE_BANK")))
                 Assert.Ignore("Requires the private EntryHero clip bank.");
@@ -237,6 +239,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest, Timeout(120000)]
         public IEnumerator HcapGreatswordFollowsFourAcceptedStrikes()
         {
+            HcapHeroProjection.Enabled = true; // the dormant captures stay tested for the retargeted version (owner 12-17, C)
             if (Resources.Load<TextAsset>("ARE/Hcap/index") == null &&
                 string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("HCAP_REQUIRE_BANK")))
                 Assert.Ignore("Requires the private EntryHero clip bank.");
@@ -293,6 +296,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest,Timeout(120000)]
         public IEnumerator HcapAcceptedStrikeSamplesPrivateHero()
         {
+            HcapHeroProjection.Enabled = true; // the dormant captures stay tested for the retargeted version (owner 12-17, C)
             if (Resources.Load<TextAsset>("ARE/Hcap/index") == null && string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("HCAP_REQUIRE_BANK")))
                 Assert.Ignore("Private EntryHero bank is absent from this checkout.");
             var rig=Find("Wanderer").GetComponentInChildren<Animator>();
@@ -331,6 +335,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest,Timeout(120000)]
         public IEnumerator HcapDodgeSamplesTheNewBank()
         {
+            HcapHeroProjection.Enabled = true; // the dormant captures stay tested for the retargeted version (owner 12-17, C)
             if (Resources.Load<TextAsset>("ARE/Hcap/index") == null && string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("HCAP_REQUIRE_BANK")))
                 Assert.Ignore("Private EntryHero bank is absent from this checkout.");
             foreach (var m in Game.Monsters) { m.Xmm=25000; m.Zmm=25000; m.AttackCooldownTicks=99999; }
@@ -389,6 +394,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest, Timeout(180000)]
         public IEnumerator HcapGuardShowsTheBlockOfTheEquippedGrip()
         {
+            HcapHeroProjection.Enabled = true; // the dormant captures stay tested for the retargeted version (owner 12-17, C)
             var projection = RequireArmouryClips("one_handed__block_start", out var rig);
             Time.captureDeltaTime = 1f / 30;
             for (int i = 0; i < 4; i++) yield return null;
@@ -433,6 +439,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest, Timeout(180000)]
         public IEnumerator HcapDodgeFollowsTheArmorLoadAndItsDirection()
         {
+            HcapHeroProjection.Enabled = true; // the dormant captures stay tested for the retargeted version (owner 12-17, C)
             var projection = RequireArmouryClips("armor_light__backstep", out var rig);
             Time.captureDeltaTime = 1f / 10;
             for (int i = 0; i < 5; i++) yield return null;
