@@ -142,7 +142,19 @@
 
 <!-- coderabbit-ai-generated-section:v1:2564447aff429f9f2170397f8dbdce18339d3e25a930b513a61bd793eaa4fa6e -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8a54730b90e7141d7203a03cefedf6ef1fc043a11f230fca4f9be0c26dbe51d9 -->
+
 # Ashen Crypt evidence logbook handoff
+
+### 2026-12-17 – Widersprüchliches PlayMode-Urteil (#312)
+
+- Basis `02f0a5154d457a693f19bfac72d85076aeb2ea45`; Validator-SHA256 `63724ad1cf9d23f5a346f6a27de7030e7968396a2f12d5285169dde581ec6c08`. Vier synthetische Gegenproben wurden zuvor falsch akzeptiert. Nach dem Fix werden sie abgelehnt. 228 Preflight-Tests bestanden, einer bleibt übersprungen; der statische Unity-/Android-Vertrag bestand.
+- Der lizenzierte [Referenzlauf 50030630328](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/50030630328) auf `a5ae27823a4ed5fb045cb5d9b89172700924c881` liefert beim Replay für beide GameCI-Ausgänge dieselbe Ausgabe wie die Basis (302 bestanden, 129 übersprungen). Log-SHA256 `b82bcdc59fdc87b03a63012e8acf9fff0e4cf76f9e6f487cf69d8fabf789ab49`, XML-SHA256 `9c0f6ea0b590df916703e0d7c6e3fc755b27b5447f07c551a8775c06a619ea23`. Das Replay ist kein neuer Unity- oder Gerätelauf.
+- Das lokale Director-Routing empfahl Fehlerdiagnose, TDD und separate Nachweisprüfung; externe Beratung ist unverifiziert. Das private Evidenz-Logbuch meldete HTTP 403. Bei autorisiertem Zugriff diesen Nachtrag samt PR-, CI- und Merge-Nachweis übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-17 – Optimierung der PlayMode-Logprüfung (#312)
 
