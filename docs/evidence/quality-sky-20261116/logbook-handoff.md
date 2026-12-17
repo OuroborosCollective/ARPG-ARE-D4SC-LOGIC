@@ -130,7 +130,20 @@
 
 <!-- coderabbit-ai-generated-section:v1:b75a2a0403d8d8834e712b55abd6b1e9a2eeab62989b3447c611dc9d3b5d4a09 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f654d4174cbe36e9a824c0ee55b16f6b88f1446b399734b63e17eeadbb722ea0 -->
+
 # Ashen Crypt evidence logbook handoff
+
+### Aktuelles Evidenz-Logbuch (17.12.2026)
+
+Die in [PR #469](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/pull/469) dokumentierte Owner-Entscheidung ersetzt die Anweisung vom 16.11.2026: Neue Einträge gehören in das private Repository `OuroborosCollective/evidenz-logbuch` unter `projects/github.com/ouroboroscollective/arpg-are-d4sc-logic/entries/`. Die Google-Drive-Datei `Ashen_Crypt_Evidenz_Logbuch.docx` wird nicht mehr gepflegt. Die folgenden DOCX-Verweise dokumentieren frühere Arbeitsrunden; sie sind keine offenen Aufträge. Die Runden vom 16.12. sind laut PR #469 im Eintrag `20261216T0800Z-kamera-309-pakete-kampf-a-tempo` festgehalten.
+
+Für die Integration auf Basis `f16eb715889d1d9b30e77c73a295c734cc662c15` bleiben die neueren CI-Nachweise erhalten. Der lokale Director verwies auf Tools & MCP (nur Routing; externe Beratung nicht verifiziert). GitHub verweigerte den Zugriff auf das private Logbuch (HTTP 403); dort wurde kein Eintrag geschrieben.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-16 – XML-Namensräume in NUnit-Nachweisattributen
 
