@@ -2259,3 +2259,15 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 - 193 lokale Preflights bestanden, ein bestehender Skip; der statische Unity-/Android-Vertrag bestand. Der lokale Director verwies auf Tools & MCP und Tests & Debugging. Externe Beratung, Gerätetest und Rückschreibung ins nicht verfügbare Original-DOCX bleiben offen.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d6f2c37f38ff2a93d1a72a00468eefec7f638fd4859b906aaeed7d971e96938b -->
+
+### 2026-12-17 – PlayMode-Logprüfung: nachgestellten Leerraum gezielt entfernen (#312)
+
+- Basis `a3dc36fdd15e6ef88a93d2e56742d8e440d99405`; Validator-SHA-256 `aa9e713440e1afd5e2e25d52755c6e52b8038c8ee16beab11010b45e6be10a52`. Normale Logzeilen brauchen keine Nachbearbeitung am Zeilenende. Leerzeilen, NUL-Bytes, Unity-Abbrüche und Exitmarker behalten dieselbe Auswertung.
+- [Lizenzierter Referenzlauf 49964909318](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49964909318), Quelle `d04a7944b6e5932f467cf52d8e6204b41d0b358b`, Log-SHA-256 `b85e155eddf886cf306cc11c9c7a50b88b8ee2374fab11fa050a82f4fbf8f87d`: CLI-Ausgaben in beiden GameCI-Fällen bytegleich (295 bestanden, 128 übersprungen). Lokal 12,294 → 11,649 ms CPU-Zeit pro Auswertung im Median (30 Stichproben je Variante mit je zehn Auswertungen). Das misst keine CI-Gesamtlaufzeit.
+- 193 Preflights bestanden, ein bestehender Skip; statischer Unity-/Android-Vertrag bestanden. Die lokale Director-Route empfahl Test- und Nachweisprüfung; externe Beratung bleibt unbestätigt. Kein neuer Geräte- oder Unity-Lauf vor Ort. Das Original-DOCX steht im Sandbox-Workspace nicht zur Verfügung; der Nachtrag ist für die Übernahme hinterlegt.
+
+<!-- /coderabbit-ai-generated:v1 -->

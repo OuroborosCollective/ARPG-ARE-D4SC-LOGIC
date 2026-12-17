@@ -40,6 +40,7 @@ NUNIT_EVIDENCE_ATTRIBUTES = {
 }
 UNITY_BATCHMODE_ABORT = "Aborting batchmode due to failure"
 UNITY_TEST_EXIT_PREFIX = "Test run completed. Exiting with code"
+UNITY_VERDICT_PREFIXES = (UNITY_BATCHMODE_ABORT, UNITY_TEST_EXIT_PREFIX)
 # A later log message may begin immediately after the exit code.
 UNITY_EXIT_LINE = re.compile(rf"^{re.escape(UNITY_TEST_EXIT_PREFIX)}[ \t]+([+-]?[0-9]+)")
 
@@ -263,13 +264,14 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
             for raw_line in log:
                 if "\0" in raw_line:
                     raise ValueError("PlayMode log contains a NUL byte")
-                line = raw_line.strip()
+                line = raw_line.lstrip()
                 if not line:
                     continue
                 has_log_content = True
                 # Most lines cannot carry either Unity verdict.
-                if not line.startswith((UNITY_BATCHMODE_ABORT, UNITY_TEST_EXIT_PREFIX)):
+                if not line.startswith(UNITY_VERDICT_PREFIXES):
                     continue
+                line = line.rstrip()
                 if line.partition(":")[0].rstrip() == UNITY_BATCHMODE_ABORT:
                     raise ValueError("Unity reported a batchmode failure")
                 exit_marker = UNITY_EXIT_LINE.match(line)

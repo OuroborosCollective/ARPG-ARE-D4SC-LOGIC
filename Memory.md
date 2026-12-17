@@ -1165,3 +1165,11 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 - 2026-12-17 [Unity-CI · #312] Der PlayMode-Prüfer liest einfache ASCII-Zähler ohne regulären Ausdruck. Beide GameCI-Ausgaben des Referenzlaufs 49964909318 sind bytegleich; 193 Preflights bestanden, ein bestehender Skip.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:afe2f5496289f970dd6f3fc37e1d007125a7c03408fa61edee81f7c23ee420cc -->
+
+- 2026-12-17 [Unity-CI · #312] Der PlayMode-Prüfer entfernt nachgestellten Leerraum nur bei möglichen Unity-Statuszeilen. Referenzlauf 49964909318: beide Ausgaben unverändert; 193 Preflights bestanden, ein bestehender Skip.
+
+<!-- /coderabbit-ai-generated:v1 -->
