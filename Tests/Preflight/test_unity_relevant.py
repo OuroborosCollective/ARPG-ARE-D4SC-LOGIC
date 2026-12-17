@@ -122,6 +122,40 @@ class UnityRelevantTests(unittest.TestCase):
             self.assertEqual(0, code)
             self.assertIn('unity=true', out.getvalue())
 
+    def test_ambiguous_merge_bases_cannot_skip_unity(self):
+        with tempfile.TemporaryDirectory() as folder:
+            repo = Path(folder)
+
+            def git(*args):
+                return subprocess.check_output(
+                    ["git", "-C", folder, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                     *args], text=True,
+                ).strip()
+
+            git("init", "-q")
+            git("commit", "--allow-empty", "-qm", "common ancestor")
+            root = git("rev-parse", "HEAD")
+            asset = repo / "Assets" / "sample.txt"
+            asset.parent.mkdir()
+            asset.write_text("Unity input", encoding="utf-8")
+            git("add", ".")
+            asset_tree = git("write-tree")
+            empty_tree = git("rev-parse", f"{root}^{{tree}}")
+            left = git("commit-tree", asset_tree, "-p", root, "-m", "add asset")
+            right = git("commit-tree", empty_tree, "-p", root, "-m", "parallel history")
+            base = git("commit-tree", asset_tree, "-p", left, "-p", right, "-m", "base merge")
+            docs = repo / "docs" / "note.md"
+            docs.parent.mkdir()
+            docs.write_text("documentation", encoding="utf-8")
+            git("add", ".")
+            head = git("commit-tree", git("write-tree"), "-p", right, "-p", left, "-m", "head merge")
+
+            self.assertCountEqual([left, right], git("merge-base", "--all", base, head).splitlines())
+            out = io.StringIO()
+            with redirect_stdout(out):
+                self.assertEqual(0, main(["--base", base, "--head", head, "--repo", folder]))
+            self.assertEqual("unity=true", out.getvalue().strip())
+
 
 if __name__ == '__main__':
     unittest.main()
