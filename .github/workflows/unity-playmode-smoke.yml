@@ -3,26 +3,82 @@ name: Unity PlayMode smoke (licensed runner)
 # A real Unity engine test. PRs must run it; skips are NOT VERIFIED.
 # Personal-license mode uses UNITY_EMAIL/UNITY_PASSWORD only. UNITY_LICENSE is
 # intentionally optional and empty; no ULF content or UNITY_SERIAL is required.
+#
+# Owner decision 2026-12-17 (option A): a pull request that cannot change the
+# Unity project (documentation, Core tests, preflight tests, art tools, other
+# workflows) skips the licence queue. main's own classifier decides; a failed
+# classification runs Unity. A run that a newer push replaced stops before it
+# activates the licence.
 on:
   workflow_dispatch:
   pull_request:
 
-# One entitlement-based Personal seat must not be activated/returned by two
-# containers at the same time. Queuing is safer than cancelling an active seat.
-concurrency:
-  group: unity-personal-license
-  cancel-in-progress: false
-  queue: max
-
 permissions:
   contents: read
   checks: write
+  pull-requests: read
+  actions: write
 
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      unity: ${{ steps.classify.outputs.unity }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Does this pull request touch the Unity project?
+        id: classify
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        shell: bash
+        run: |
+          set -uo pipefail
+          # Use main's classifier, never the pull request's copy of it.
+          if [ -n "$BASE_SHA" ] && git show "$BASE_SHA:scripts/ci/unity_relevant.py" > "$RUNNER_TEMP/unity_relevant.py" 2>/dev/null; then
+            python3 "$RUNNER_TEMP/unity_relevant.py" --base "$BASE_SHA" --head "$HEAD_SHA" >> "$GITHUB_OUTPUT" || echo 'unity=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'No classifier on the base branch (or a manual run): running Unity.'
+            echo 'unity=true' >> "$GITHUB_OUTPUT"
+          fi
+
   unity-playmode:
+    needs: changes
+    # Runs unless the classification succeeded AND found nothing Unity-relevant.
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.unity != 'false') }}
     runs-on: ubuntu-latest
     timeout-minutes: 110
+    # One entitlement-based Personal seat must not be activated/returned by two
+    # containers at the same time. Queuing is safer than cancelling an active seat.
+    concurrency:
+      group: unity-personal-license
+      cancel-in-progress: false
+      queue: max
     steps:
+      # Waiting for the seat can take a while; if the pull request moved on in the
+      # meantime, its newer run tests the new head. Stop here, before activation.
+      - name: Stop a run that a newer push replaced
+        if: ${{ github.event_name == 'pull_request' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          RUN_HEAD: ${{ github.event.pull_request.head.sha }}
+        shell: bash
+        run: |
+          set -uo pipefail
+          latest=$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}" --jq .head.sha 2>/dev/null || true)
+          if [ -n "$latest" ] && [ "$latest" != "$RUN_HEAD" ]; then
+            echo "Superseded: the pull request head is now ${latest}; that run tests it. Cancelling before the licence is activated."
+            gh run cancel "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" || true
+            sleep 300
+            exit 1
+          fi
+          echo "Current head ${RUN_HEAD}: testing it."
+
       - uses: actions/checkout@v4
 
       - name: Fail closed if Unity credentials are missing

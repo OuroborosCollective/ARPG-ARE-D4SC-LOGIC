@@ -1,0 +1,77 @@
+"""Decide whether a pull request needs the Unity PlayMode run (owner decision 2026-12-17, option A).
+
+Only one Unity run can hold the Personal licence at a time, so every pull request waits in one queue. A change that
+cannot alter what Unity builds, nor how its result is judged, skips the run. The rule fails closed: a path that is not
+known to be outside the Unity project, an empty change list, or a git error all mean "run Unity".
+
+Usage in CI: python3 scripts/ci/unity_relevant.py --base <sha> --head <sha>  (prints unity=true|false for GITHUB_OUTPUT)
+"""
+import argparse
+import posixpath
+import subprocess
+import sys
+
+# Always run: these judge or define the Unity result, even though they sit in otherwise skipped folders.
+ALWAYS = (
+    '.github/workflows/unity-playmode-smoke.yml',
+    'scripts/ci/validate_unity_playmode.py',
+    'scripts/ci/unity_relevant.py',
+)
+ALWAYS_PREFIXES = ('scripts/events/',)
+
+# Outside the Unity project: documentation, Core tests (they run in the core check), preflight tests, art tools,
+# the other workflows and the remaining CI scripts.
+SKIP_PREFIXES = ('docs/', 'Tests/CoreVerification/', 'Tests/Preflight/', 'Tools/', '.github/workflows/', 'scripts/')
+
+
+def _normal(path):
+    path = posixpath.normpath(path.strip().replace('\\', '/'))
+    return None if path.startswith('../') or path in ('..', '.') or path.startswith('/') else path
+
+
+def needs_unity(paths):
+    """True unless every changed path is known to lie outside the Unity project."""
+    paths = [p for p in paths if p.strip()]
+    if not paths:
+        return True
+    for raw in paths:
+        path = _normal(raw)
+        if path is None or path in ALWAYS or path.startswith(ALWAYS_PREFIXES):
+            return True
+        if path.startswith(('Assets/', 'Packages/', 'ProjectSettings/')):
+            return True
+        if path.startswith(SKIP_PREFIXES):
+            continue
+        if '/' not in path and path.endswith('.md'):
+            continue  # Memory.md, AGENTS.md, README.md at the repository root
+        return True
+    return False
+
+
+def changed_files(base, head, repo='.'):
+    out = subprocess.run(['git', '-C', repo, 'diff', '--name-only', '--no-renames', f'{base}...{head}'],
+                         capture_output=True, text=True, timeout=120, check=True)
+    return out.stdout.splitlines()
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument('--base', default='')
+    parser.add_argument('--head', default='')
+    parser.add_argument('--repo', default='.')
+    args = parser.parse_args(argv)
+    try:
+        if not args.base or not args.head:
+            raise ValueError('no pull request range (manual run)')
+        paths = changed_files(args.base, args.head, args.repo)
+        unity = needs_unity(paths)
+        reason = f'{len(paths)} changed file(s)'
+    except Exception as error:  # fail closed: any doubt runs Unity
+        unity, reason = True, f'could not read the change list ({error.__class__.__name__}); running Unity'
+    print(f'unity={"true" if unity else "false"}')
+    print(f'Unity PlayMode run needed: {unity} ({reason})', file=sys.stderr)
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

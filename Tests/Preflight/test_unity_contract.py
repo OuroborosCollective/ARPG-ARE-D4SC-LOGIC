@@ -39,6 +39,38 @@ class UnityContractTests(unittest.TestCase):
             wf.write_text(wf.read_text(encoding='utf-8').replace('  pull_request:', '  never_pr:'), encoding='utf-8')
             self.assertTrue(any('pull_request' in error for error in inspect_project(target)))
 
+    def test_rejects_a_skip_decided_by_the_pull_requests_own_classifier(self):
+        # Owner decision 2026-12-17 (option A): a pull request must not be able to rewrite the rule that skips its Unity run.
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder)
+            self._copy_contract_files(target)
+            wf = target / '.github/workflows/unity-playmode-smoke.yml'
+            wf.write_text(wf.read_text(encoding='utf-8').replace('git show "$BASE_SHA:scripts/ci/unity_relevant.py"',
+                                                                 'cat scripts/ci/unity_relevant.py'), encoding='utf-8')
+            self.assertTrue(any('base branch classifier' in error for error in inspect_project(target)))
+
+    def test_rejects_a_failed_classification_that_would_skip_the_unity_run(self):
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder)
+            self._copy_contract_files(target)
+            wf = target / '.github/workflows/unity-playmode-smoke.yml'
+            wf.write_text(wf.read_text(encoding='utf-8').replace("needs.changes.result != 'success' || ", ''), encoding='utf-8')
+            self.assertTrue(any('fail closed' in error for error in inspect_project(target)))
+
+    def test_rejects_a_superseded_run_that_cancels_after_the_licence_is_active(self):
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder)
+            self._copy_contract_files(target)
+            wf = target / '.github/workflows/unity-playmode-smoke.yml'
+            text = wf.read_text(encoding='utf-8')
+            start = text.index('      - name: Stop a run that a newer push replaced')
+            end = text.index('      - uses: actions/checkout@v4', start)
+            block = text[start:end]
+            moved = text[:start] + text[end:]
+            at = moved.index('      - name: Validate PlayMode attempt 1')
+            wf.write_text(moved[:at] + block + moved[at:], encoding='utf-8')
+            self.assertTrue(any('before the licence' in error for error in inspect_project(target)))
+
     def test_rejects_release_pipeline_missing_guard(self):
         with tempfile.TemporaryDirectory() as folder:
             target = Path(folder)
