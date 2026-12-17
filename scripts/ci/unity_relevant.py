@@ -7,6 +7,7 @@ known to be outside the Unity project, an empty change list, or a git error all 
 Usage in CI: python3 scripts/ci/unity_relevant.py --base <sha> --head <sha>  (prints unity=true|false for GITHUB_OUTPUT)
 """
 import argparse
+import os
 import posixpath
 import subprocess
 import sys
@@ -27,16 +28,15 @@ SKIP_PREFIXES = ('docs/', 'Tests/CoreVerification/', 'Tests/Preflight/', 'Tools/
 
 
 def _normal(path):
-    path = posixpath.normpath(path.strip().replace('\\', '/'))
+    path = posixpath.normpath(path)
     return None if path.startswith('../') or path in ('..', '.') or path.startswith('/') else path
 
 
 def needs_unity(paths):
     """True unless every changed path is known to lie outside the Unity project."""
-    paths = [p for p in paths if p.strip()]
-    if not paths:
-        return True
+    found_path = False
     for raw in paths:
+        found_path = True
         path = _normal(raw)
         if path is None or path in ALWAYS or path.startswith(ALWAYS_PREFIXES):
             return True
@@ -47,13 +47,20 @@ def needs_unity(paths):
         if '/' not in path and path.endswith('.md'):
             continue  # Memory.md, AGENTS.md, README.md at the repository root
         return True
-    return False
+    return not found_path
 
 
 def changed_files(base, head, repo='.'):
-    out = subprocess.run(['git', '-C', repo, 'diff', '--name-only', '--no-renames', f'{base}...{head}'],
-                         capture_output=True, text=True, timeout=120, check=True)
-    return out.stdout.splitlines()
+    # Classify repository-root paths even when invoked below the root with diff.relative enabled.
+    out = subprocess.run(['git', '-C', repo, 'diff', '--no-relative', '--name-only', '-z', '--no-renames',
+                          f'{base}...{head}'],
+                         capture_output=True, timeout=120, check=True)
+    # Git's NUL format preserves literal names, including newline and backslash bytes.
+    if not out.stdout:
+        return []
+    if not out.stdout.endswith(b'\0'):
+        raise ValueError('unterminated Git path list')
+    return [os.fsdecode(path) for path in out.stdout[:-1].split(b'\0')]
 
 
 def main(argv=None):

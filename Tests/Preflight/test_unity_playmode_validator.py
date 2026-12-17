@@ -652,6 +652,15 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
                         with self.assertRaisesRegex(ValueError, "Unity reported a batchmode failure"):
                             validate(root, outcome)
 
+    def test_rejects_batchmode_abort_with_adjacent_log_output(self):
+        log = GREEN_LOG + "Aborting batchmode due to failureEditor shutdown\n"
+        folder, root = self._fixture(GREEN_XML, log)
+        with folder:
+            for outcome in ("success", "failure"):
+                with self.subTest(outcome=outcome):
+                    with self.assertRaisesRegex(ValueError, "Unity reported a batchmode failure"):
+                        validate(root, outcome)
+
     def test_accepts_log_containing_an_incidental_mention_of_the_abort_marker(self):
         log = GREEN_LOG + "Expected diagnostic: Aborting batchmode due to failure : Example\n"
         folder, root = self._fixture(GREEN_XML, log)

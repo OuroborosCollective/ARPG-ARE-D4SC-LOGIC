@@ -127,7 +127,11 @@ def _validate_suite_counts(suites: list[ET.Element]) -> None:
         # Legacy results may omit suite counters. Verify each counter that exists.
         for counter, expected in (("total", passed + skipped), ("passed", passed), ("skipped", skipped)):
             value = suite.get(counter)
-            if value is not None and _read_count(suite, counter, value) != expected:
+            # The normal NUnit spelling can be checked directly against the observed count.
+            # Keep the parser for legacy spellings and the existing invalid-count diagnostic.
+            if value is None or value == str(expected):
+                continue
+            if _read_count(suite, counter, value) != expected:
                 name = suite.get("fullname") or suite.get("name") or ""
                 raise ValueError(f"NUnit test-suite {name!r} counts do not match its test cases: "
                                  f"{counter}={value}, expected {expected}")
@@ -251,8 +255,9 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
                     raise ValueError(f"NUnit {element.tag} {name!r} reported Passed with skip label {label!r}")
         if element.tag == "test-suite":
             for counter in ("failed", "inconclusive"):
-                count = _read_count(element, counter, element.get(counter, "0"))
-                if count != 0:
+                raw_count = element.get(counter, "0")
+                # Missing counters and the ordinary NUnit zero need no numeric parsing.
+                if raw_count != "0" and (count := _read_count(element, counter, raw_count)) != 0:
                     raise ValueError(f"NUnit test-suite {name!r} reported {counter}={count}")
 
     # A failure record is evidence of failure even if the NUnit metadata disagrees.
@@ -293,9 +298,10 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
                 # Most lines cannot carry either Unity verdict.
                 if not line.startswith(UNITY_VERDICT_PREFIXES):
                     continue
-                line = line.rstrip()
-                if line.partition(":")[0].rstrip() == UNITY_BATCHMODE_ABORT:
+                # Unity's abort marker can be followed immediately by more log output.
+                if line.startswith(UNITY_BATCHMODE_ABORT):
                     raise ValueError("Unity reported a batchmode failure")
+                line = line.rstrip()
                 exit_marker = UNITY_EXIT_LINE.match(line)
                 # The regex captures only an optional sign and ASCII digits.
                 if exit_marker and exit_marker[1].strip("+-0"):

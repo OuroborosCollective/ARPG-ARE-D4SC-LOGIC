@@ -4,9 +4,11 @@ Owner decision 2026-12-17 (option A): a documentation, tooling or Core-test-only
 Unity licence queue. Everything that is not clearly outside the Unity project runs the full check (fail closed).
 """
 import io
+import subprocess
 import tempfile
 import unittest
 from contextlib import redirect_stdout
+from pathlib import Path
 
 from scripts.ci.unity_relevant import needs_unity, main
 
@@ -52,6 +54,65 @@ class UnityRelevantTests(unittest.TestCase):
 
     def test_a_markdown_file_inside_the_unity_project_still_runs(self):
         self.assertTrue(needs_unity(['Assets/PrivateArt/README.md']))
+
+    def test_git_paths_preserve_special_characters_and_directory_boundaries(self):
+        cases = (
+            ("docs/Überblick.md", False),
+            ("docs/Notes\nAssets/Example.txt", False),
+            ("Assets/Überblick.txt", True),
+            ("docs\\unknown.txt", True),
+            (" docs/unknown.txt", True),
+        )
+        with tempfile.TemporaryDirectory() as folder:
+            def git(*args):
+                return subprocess.check_output(
+                    ["git", "-C", folder, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                     "-c", "core.quotePath=true", *args], text=True,
+                ).strip()
+
+            git("init", "-q")
+            git("commit", "--allow-empty", "-qm", "base")
+            for path, expected in cases:
+                with self.subTest(path=path):
+                    base = git("rev-parse", "HEAD")
+                    changed = Path(folder) / path
+                    changed.parent.mkdir(parents=True, exist_ok=True)
+                    changed.write_text("fixture", encoding="utf-8")
+                    git("add", "--", path)
+                    git("commit", "-qm", "add fixture")
+                    out = io.StringIO()
+                    with redirect_stdout(out):
+                        self.assertEqual(0, main(["--base", base, "--head", "HEAD", "--repo", folder]))
+                    self.assertEqual(f"unity={str(expected).lower()}", out.getvalue().strip())
+
+    def test_git_relative_diff_cannot_hide_assets_from_a_subdirectory(self):
+        with tempfile.TemporaryDirectory() as folder:
+            def git(*args):
+                return subprocess.check_output(
+                    ["git", "-C", folder, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                     *args], text=True,
+                ).strip()
+
+            git("init", "-q")
+            git("config", "diff.relative", "true")
+            docs = Path(folder) / "docs"
+            docs.mkdir()
+            notes = docs / "notes.md"
+            notes.write_text("base", encoding="utf-8")
+            git("add", ".")
+            git("commit", "-qm", "base")
+            base = git("rev-parse", "HEAD")
+            assets = Path(folder) / "Assets"
+            assets.mkdir()
+            (assets / "example.txt").write_text("Unity input", encoding="utf-8")
+            notes.write_text("changed", encoding="utf-8")
+            git("add", ".")
+            git("commit", "-qm", "change documentation and Unity input")
+
+            out = io.StringIO()
+            with redirect_stdout(out):
+                self.assertEqual(0, main(["--base", base, "--head", "HEAD", "--repo", str(docs)]))
+            self.assertEqual("unity=true", out.getvalue().strip())
 
     def test_when_git_cannot_answer_the_run_happens(self):
         with tempfile.TemporaryDirectory() as folder:

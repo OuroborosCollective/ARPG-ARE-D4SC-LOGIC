@@ -134,7 +134,19 @@
 
 <!-- coderabbit-ai-generated-section:v1:f654d4174cbe36e9a824c0ee55b16f6b88f1446b399734b63e17eeadbb722ea0 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1ae1830e940d6f10c55cea1f9514c4200e286cb11b98737114d3de636bbaa550 -->
+
 # Ashen Crypt evidence logbook handoff
+
+### 2026-12-17 – Relative Git-Diffs bei der Unity-Laufentscheidung (#312)
+
+- Basis `1a678d78a9a89ea67a24efda872177e5141bccc9`, Selektor-Blob `fcbb00720f21ba18909f7764f00202f01a764ea8`. Ein Git-Test aus einem Unterverzeichnis zeigte, dass `diff.relative=true` ein geändertes Asset ausblendet. Mit `--no-relative` berücksichtigt der Selektor beide geänderten Pfade und fordert PlayMode an. Die Workflows und ihre Prüfschwellen bleiben unverändert.
+- 221 Preflight-Tests bestanden, einer bleibt übersprungen; statischer Unity-/Android-Vertrag bestanden. Der lokale Director verwies auf Diagnose, TDD und unabhängige Nachweisprüfung. Externe Beratung wurde nicht verifiziert.
+- GitHub verweigert der Integration den Zugriff auf das private Evidenz-Logbuch (HTTP 403). Bei autorisiertem Zugriff den Nachtrag samt PR- und Merge-Nachweis dort übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### Aktuelles Evidenz-Logbuch (17.12.2026)
 
@@ -2457,3 +2469,48 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 - Basis: `3d78c80bd27c1b851ab24bd68d77447481df0148`. Der Szenenbericht prüft andere Schreibweisen und Fehlerwerte wie bisher. Der lokale Director verwies auf Tests & Debugging sowie Tools & MCP; externe Beratung ist nicht verifiziert.
 - Gegenprobe am [Unity-Artefakt 49818374474](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49818374474), Quellrevision `503ae92636b41b3de1983dd8c733c9401245d197`: 205 → 123 Aufrufe der Zahlenprüfung; JSON SHA-256 unverändert (`f3b8717840fd27e0f4c61cbc823e6d6a1c9c5268c7a5dbb089bd6badd3f8c3d7`). Acht private Szenenchecks im Referenzartefakt bleiben ungeprüft; kein neuer Unity- oder Gerätelauf.
 - Der Eintrag im privaten Evidenz-Logbuch bleibt offen: GitHub verweigert der Repository-Integration den Zugriff (HTTP 403).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-17 – Git-Pfade für die Unity-Laufentscheidung unverändert lesen
+
+- Basis: `3a8c9a8b5dc254a0d61b255a134612bedaa6ae6a`, neuer Selektor-Blob `179e244110f5de1005f1efbf11b3785a09b4d4a9`. Reale Git-Diffs reproduzierten drei falsche Entscheidungen: Unicode und Zeilenumbruch in Dokumentationspfaden sowie ein führendes Leerzeichen vor einem unbekannten Verzeichnis. Die NUL-Ausgabe erhält Pfade und Verzeichnisgrenzen; Assets und unbekannte Pfade lösen weiterhin Unity aus.
+- Fünf Pfadfälle bestanden, 219 Preflights bestanden (ein bestehender Skip), statischer Unity-/Android-Vertrag bestanden. Der lokale Director ordnete die Aufgabe Tests & Debugging zu und empfahl, CI-Ergebnisse unabhängig zu prüfen. Kein lokaler Unity- oder Gerätelauf; der PR nutzt weiterhin den Selektor vom Basiscommit.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:14fd9ac82c119864337d6033cfc591f00c27674c0e26bbed2672a0ec821b167b -->
+
+- Das private Evidenz-Logbuch ist für diese Repository-Integration nicht zugänglich (HTTP 403). Bei autorisiertem Zugriff diesen Nachtrag mit CI- und Merge-Nachweisen übernehmen.
+
+### 2026-12-17 – Nullzähler im PlayMode-Validator (#312)
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:687c1a69652b4e9f23f24aaaa8634fcb1e241d45be8314448b41427a3d8aa4fa -->
+
+- Basis `071c9e0148c5a92bf293143f1b1a3f3f07f0c8c8`, Validator-Blob `f89d7f409f917053c9462799897ae610eb15c174`. Fehlende und exakt als `0` gemeldete Suite-Zähler überspringen die Zahlenprüfung. Alle anderen Werte durchlaufen die bisherige Prüfung. Das lokale Director-Routing verwies auf Tests & Debugging und Tools & MCP; externe Beratung ist nicht verifiziert.
+- Replay des [Unity-Artefakts 49818374474](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49818374474), Quelle `503ae92636b41b3de1983dd8c733c9401245d197`, XML-SHA-256 `21c60cce7139ec094e09cd77235dc4c9ee017915b9e53540a96fef91a3d0f6d4`: 205 → 125 Aufrufe der Zahlenprüfung je GameCI-Ausgang; 294 bestanden, 128 übersprungen, 0 Fehler. In 22 Gegenproben blieben auch Annahme und Fehlerdiagnosen unverändert. Preflight: 219 bestanden, ein bestehender Skip. Kein Gerätetest.
+- Der private Logbucheintrag ist offen (GitHub HTTP 403 für diese Integration). Bei autorisiertem Zugriff zusammen mit PR- und Merge-Nachweis übernehmen.
+
+### 2026-12-17 – NUnit-Suite-Zähler direkt vergleichen (#312)
+
+- Basis `509e22399c52409dcbb84be507919cc51e091d4a`; SHA-256 des geänderten Validators: `53920e68e89b976fa1399f9c0b3026a8ce3048ce56caf3e333c2dc3ccea62886`. Tests & Debugging wurde durch den lokalen Director vorgeschlagen; externe Beratung bleibt unverifiziert.
+- [Lizenzierter Referenzlauf 49818374474](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49818374474), Quelle `503ae92636b41b3de1983dd8c733c9401245d197`, XML-SHA-256 `21c60cce7139ec094e09cd77235dc4c9ee017915b9e53540a96fef91a3d0f6d4`: 125 → 5 Aufrufe der Zahlenprüfung je GameCI-Ausgang bei identischem Bericht (294 bestanden, 128 übersprungen, 0 Fehler). In 36 Gegenproben blieben Annahme und Fehlerdiagnosen unverändert. Lokaler Mikrobenchmark nur für die Suite-Aggregation: Median 114,0 → 106,6 µs pro Artefakt, keine Messung der gesamten CI-Dauer.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:72ff1801bebf4cec16e0a1fe5edf7c61b797b697c53d633c69fa1785b26689d1 -->
+
+- 219 Preflights bestanden (ein vorhandener Skip); statischer Unity-/Android-Vertrag bestanden. Kein lokaler Unity- oder Gerätelauf. Das private Evidenz-Logbuch ist für diese Integration nicht zugänglich (HTTP 403). Bei autorisiertem Zugriff diesen Nachtrag samt CI- und Merge-Nachweis übernehmen.
+
+### 2026-12-17 – Unity-Abbruch mit angehängtem Logtext (#312)
+
+- Basis `bfedead2d2eb2b603714d025aec7d047c174a1ca`, Validator-Blob `48b579749c388156a27982041b51a82358b16fa7`. Der lokale Director schlug TDD und unabhängige Nachweisprüfung vor; externe Beratung ist unverifiziert.
+- Die neue Gegenprobe reproduzierte falsche Freigaben auf beiden GameCI-Pfaden. Nach dem Fix: 220 Preflights bestanden, ein bestehender Skip, statischer Unity-/Android-Vertrag bestanden.
+- Replay des [lizenzierten Referenzlaufs 49818374474](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49818374474) (`503ae92636b41b3de1983dd8c733c9401245d197`): Auf beiden Pfaden unverändert 294 bestanden, 128 übersprungen, keine Fehler. Kein Gerätetest.
+- Abruf des privaten Logbuchs mit HTTP 403 verweigert. Bei autorisiertem Zugriff diesen Eintrag mit PR- und Merge-Nachweis nachtragen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
