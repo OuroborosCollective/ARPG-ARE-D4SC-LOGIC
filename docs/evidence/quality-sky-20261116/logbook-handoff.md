@@ -2246,4 +2246,16 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 
 - Basis `474c8f451573039abb3f6526016c5be8ac1f9278`; Validator-Blob `5df216b0f81b4b2bd277902a0ef68b14cc5bbe98`. Fälle mit ID brauchen keine Namensprüfung; bei fehlender ID gelten dieselben Identitäts- und Duplikatregeln.
 - [Lizenzierter Referenzlauf 49964909318](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49964909318), Quelle `d04a7944b6e5932f467cf52d8e6204b41d0b358b`, NUnit-XML-SHA-256 `99143a480d3da0d15270c82f50f1f23da8413b46e2710577ee41d1b3d66124d2`: CLI-Ausgaben beider GameCI-Pfade bytegleich (295 bestanden, 128 übersprungen). Median pro Auswertung: 13,143 → 12,913 ms CPU-Zeit, 30 Stichproben pro Variante mit je 15 Auswertungen. Das misst nicht die CI-Laufzeit.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1d9e12db29fb57a30d855f9f2d420d7a6ac43e746971d7f17e03308707e8c0a1 -->
+
 - 193 lokale Preflights bestanden, ein bestehender Skip; statischer Unity-/Android-Vertrag bestanden. Der lokale Director verwies auf Tools & MCP und Tests & Debugging. Kein lokaler Unity- oder Gerätetest. Original-DOCX im Workspace nicht verfügbar; diesen Nachtrag bei Zugriff ins Original übernehmen.
+
+### 2026-12-17 – Einfache NUnit-Zähler direkt lesen (#312)
+
+- Basis `7e083d0cf5170581c7a741b63a31f0d84b61f2b2`, Validator-SHA-256 `a5160f5173f101364f1f2ceac62d7ee280e51380d76ddad5805705de6bf405ee`. Reine ASCII-Ziffern überspringen den regulären Ausdruck; Vorzeichen, Leerraum und ungültige Werte behalten die bisherigen Regeln. 7.384 Gegenproben lieferten dieselben Werte oder Fehlermeldungen.
+- [Lizenzierter Referenzlauf 49964909318](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49964909318), Quelle `d04a7944b6e5932f467cf52d8e6204b41d0b358b`, XML-SHA-256 `99143a480d3da0d15270c82f50f1f23da8413b46e2710577ee41d1b3d66124d2`: Beide GameCI-Ausgaben sind unverändert (295 bestanden, 128 übersprungen).
+- 193 lokale Preflights bestanden, ein bestehender Skip; der statische Unity-/Android-Vertrag bestand. Der lokale Director verwies auf Tools & MCP und Tests & Debugging. Externe Beratung, Gerätetest und Rückschreibung ins nicht verfügbare Original-DOCX bleiben offen.
+
+<!-- /coderabbit-ai-generated:v1 -->

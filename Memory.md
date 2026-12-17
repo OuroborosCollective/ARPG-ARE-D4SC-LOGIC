@@ -1156,4 +1156,12 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ae20b152d17f784b63b2dad34f90c788110510cf017fcba5072c2d8095cf9b8b -->
+
 - 2026-12-17 [Unity-CI · #312] Der PlayMode-Validator prüft Namen erst bei fehlender NUnit-ID oder für Fehlerdiagnosen. 193 Preflights bestanden, ein bestehender Skip; beide Ausgaben des lizenzierten Referenzlaufs 49964909318 sind bytegleich.
+
+- 2026-12-17 [Unity-CI · #312] Der PlayMode-Prüfer liest einfache ASCII-Zähler ohne regulären Ausdruck. Beide GameCI-Ausgaben des Referenzlaufs 49964909318 sind bytegleich; 193 Preflights bestanden, ein bestehender Skip.
+
+<!-- /coderabbit-ai-generated:v1 -->
