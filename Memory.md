@@ -1299,3 +1299,11 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 <!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c5811d6ff7c15dbfc53f9a3922f9397d82700b2f4ca8db0ba2c905f0825e478b -->
+
+- 2026-12-17 [#312 · Unity-CI] Eine anonyme NUnit-Fixture übernimmt die bekannte Identität der äußeren Fixture. Der Regressionstest erkannte zuvor die falsche Freigabe; 222 Preflight-Tests bestanden bei einem vorhandenen Skip, und der lizenzierte Referenzbericht blieb bytegleich.
+
+<!-- /coderabbit-ai-generated:v1 -->

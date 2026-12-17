@@ -165,13 +165,12 @@ for parent in root.iter():
             result_ids[result_id] = parent.tag
         elif parent.tag == "test-case":
             cases_without_ids.append(parent)
-    # ElementTree visits parents first. Resolve each fixture once and share its
-    # identities with descendants until a closer TestFixture takes precedence.
+    # ElementTree visits parents first. A closer TestFixture replaces the
+    # enclosing identity only when it actually supplies an identity.
     if parent.tag == "test-suite":
+        identities = enclosing_fixtures.get(parent, no_fixture)
         if parent.get("type", "").strip() == "TestFixture":
-            identities = fixture_identities(parent)
-        else:
-            identities = enclosing_fixtures.get(parent, no_fixture)
+            identities = fixture_identities(parent) or identities
     else:
         identities = no_fixture
     for child in parent:

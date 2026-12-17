@@ -2504,3 +2504,15 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 <!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4c1a3a79c9f8d65b4ee6b62c850fca255bec127685f5ab12509a99177836dad0 -->
+
+### 2026-12-17 – Anonyme NUnit-Fixtures im Szenenbericht (#312)
+
+- Basis `8ba3cd3c4a1889fd85bf3d9346e015e6136365f8`, Szenenskript-Blob `b7f987666a341c62ff98855105450c5ac6ea691c`. Der neue Verhaltenstest reproduzierte eine falsche Freigabe bei widersprüchlicher äußerer Fixture. Eine anonyme innere Fixture übernimmt nun die bekannte Identität; eine benannte innere Fixture bleibt maßgeblich.
+- 222 Preflight-Tests bestanden, einer bleibt übersprungen; statischer Unity-/Android-Vertrag bestanden. Replay von [Lauf 50030630328](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/50030630328) mit XML-SHA-256 `9c0f6ea0b590df916703e0d7c6e3fc755b27b5447f07c551a8775c06a619ea23`: Bericht und Konsolenausgabe sind bytegleich. Zehn Szenenprüfungen, Status `unverified`. Kein neuer lokaler Unity- oder Gerätelauf.
+- Der lokale Director verwies auf Tests & Debugging und unabhängige Nachweisprüfung; externe Beratung ist unverifiziert. Das private Evidenz-Logbuch antwortete mit HTTP 403. Bei autorisiertem Zugriff diesen Nachtrag samt PR- und Merge-Nachweis übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->

@@ -816,6 +816,24 @@ runpy.run_path(sys.argv[0], run_name="__main__")
                 if conflict:
                     self.assertIn(f"conflicting identity: {method}", report["problems"])
 
+    def test_anonymous_nested_fixture_keeps_the_enclosing_fixture_identity(self):
+        fixture = "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests"
+        method = CASES[-1]
+        for outer in (fixture, "Other.Fixture"):
+            with self.subTest(outer=outer):
+                contents = (f'<test-suite type="TestFixture" fullname="{outer}">'
+                            '<test-suite type="TestFixture" name=" ">'
+                            f'<test-case methodname="{method}" classname="{fixture}" result="Passed"/>'
+                            '</test-suite></test-suite>')
+                result, report = self.run_readback(dict.fromkeys(CASES[:-1], "Passed"), additional_xml=contents)
+                if outer == fixture:
+                    self.assertEqual(0, result.returncode, result.stderr)
+                    self.assertEqual("verified", report["status"])
+                else:
+                    self.assertEqual(1, result.returncode, result.stderr)
+                    self.assertEqual("failed", report["status"])
+                    self.assertIn(f"conflicting identity: {method}", report["problems"])
+
     def test_rejects_multiple_verdicts_for_the_same_scene_check(self):
         result, report = self.run_readback(
             {name: "Passed" for name in CASES},
