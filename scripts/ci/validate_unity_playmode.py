@@ -10,7 +10,7 @@ identify a test by ID, name or full name. Cases without IDs must not repeat
 the same full name. The log
 and XML must be regular files in the same artifact directory. The attempt
 directory itself must not be a symbolic link. The log must contain
-non-whitespace UTF-8 text, with no NUL bytes or Unity batchmode failure.
+non-whitespace UTF-8 text, with no NUL bytes or Unity failure verdict.
 When the action failed, it also requires Unity's successful test-run exit marker.
 """
 from __future__ import annotations
@@ -317,8 +317,12 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
                         raise ValueError("Unity reported a batchmode failure")
                     exit_marker = UNITY_EXIT_LINE.match(part)
                     # The regex captures only an optional sign and ASCII digits.
-                    if exit_marker and exit_marker[1].strip("+-0"):
-                        raise ValueError(f"Unity reported a nonzero test-run exit: {exit_marker[1]}")
+                    if exit_marker:
+                        if exit_marker[1].strip("+-0"):
+                            raise ValueError(f"Unity reported a nonzero test-run exit: {exit_marker[1]}")
+                        # A zero code does not override an explicit failure verdict.
+                        if part[exit_marker.end():].lstrip(" \t").startswith("(Failed)"):
+                            raise ValueError("Unity reported a failed test-run verdict")
     except UnicodeDecodeError as error:
         raise ValueError("PlayMode log contains invalid UTF-8") from error
     if not has_log_content:
