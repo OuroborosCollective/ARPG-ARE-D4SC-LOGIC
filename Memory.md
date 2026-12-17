@@ -1317,3 +1317,12 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 <!-- coderabbit-ai-generated:v1 -->
 
 - 2026-12-17 [Unity-CI · #312] Bei mehreren Git-Merge-Basen startet die Auswahl den Unity-Lauf. Ein echter Git-Test zeigte vor dem Fix eine falsche Überspring-Entscheidung; danach bestanden alle 14 Auswahltests.
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:625c74af58b920421ae56aa4dfe76bd3a6259f5fa741dc1a3599d1074d5ea1e0 -->
+
+- 2026-12-17 [Unity-CI · #312] Der PlayMode-Validator liest Namen von NUnit-Läufen und -Suites erst bei einer Diagnose. Im lizenzierten Referenzartefakt 50030630328 entfallen pro Auswertung 43 Namensabfragen; beide GameCI-Pfade und 28 Gegenproben liefern dieselben Ergebnisse und Diagnosen.
+
+<!-- /coderabbit-ai-generated:v1 -->
