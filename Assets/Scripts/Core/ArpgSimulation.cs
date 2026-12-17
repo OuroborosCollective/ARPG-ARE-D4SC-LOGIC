@@ -421,6 +421,7 @@ namespace AreArpg.Core
                     PlayerZmm = PrevPlayerZmm = CourtRevisitZmm;
                 }
                 PlaceAschbeter();
+                PlaceTotenhainWatch(); // owner 2026-12-17: the undead of the Totenhain, beside the crypt's creatures
                 BindForge();
                 CaptureRestSpawns();
                 return;
@@ -965,6 +966,7 @@ namespace AreArpg.Core
             StepInvestigation();
             StepRoomNetwork();
             StepAschbeter();
+            StepTotenhainWatch();
             StepImmergruenCurfew();
             if (GameOver) { SaveDungeonPlayer(); SaveWoodlandPlayer(); return; }
 
@@ -1267,6 +1269,15 @@ namespace AreArpg.Core
                 result.Message = skill.DisplayName + ": gegen den Aschbeter";
                 return result;
             }
+            if (nearest == null && TotenhainInReach(range) is TotenhainWatchMember undead)
+            {
+                Resource = Math.Min(100, Resource - skill.FocusCost + skill.FocusGain);
+                Cooldowns[slot] = AttackCooldown(slot);
+                HitTotenhainSkill(skill, slot, undead, range, result);
+                result.Activated = true;
+                result.Message = skill.DisplayName + ": gegen " + undead.Name;
+                return result;
+            }
             if (nearest == null) { result.Message = "No enemy within reach"; return result; }
             Resource = Math.Min(100, Resource - skill.FocusCost + skill.FocusGain);
             Cooldowns[slot] = AttackCooldown(slot);
@@ -1412,6 +1423,7 @@ namespace AreArpg.Core
             MixHealing(ref h); // Orsel's course only when present
             MixSupplies(ref h); // supply bags only while some lie on the ground
             MixAschbeter(ref h); // the Aschbeter only while he stands in Aschenwacht
+            MixTotenhainWatch(ref h); // the Totenhain's undead only in the court
             MixJewelry(ref h); // optional generation capability and owned/equipped jewelry
             return h;
         }
