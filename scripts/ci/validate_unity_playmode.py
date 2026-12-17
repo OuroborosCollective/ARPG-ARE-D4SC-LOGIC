@@ -251,8 +251,9 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
                     raise ValueError(f"NUnit {element.tag} {name!r} reported Passed with skip label {label!r}")
         if element.tag == "test-suite":
             for counter in ("failed", "inconclusive"):
-                count = _read_count(element, counter, element.get(counter, "0"))
-                if count != 0:
+                raw_count = element.get(counter, "0")
+                # Missing counters and the ordinary NUnit zero need no numeric parsing.
+                if raw_count != "0" and (count := _read_count(element, counter, raw_count)) != 0:
                     raise ValueError(f"NUnit test-suite {name!r} reported {counter}={count}")
 
     # A failure record is evidence of failure even if the NUnit metadata disagrees.
