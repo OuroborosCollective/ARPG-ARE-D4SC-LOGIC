@@ -298,9 +298,10 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
                 # Most lines cannot carry either Unity verdict.
                 if not line.startswith(UNITY_VERDICT_PREFIXES):
                     continue
-                line = line.rstrip()
-                if line.partition(":")[0].rstrip() == UNITY_BATCHMODE_ABORT:
+                # Unity's abort marker can be followed immediately by more log output.
+                if line.startswith(UNITY_BATCHMODE_ABORT):
                     raise ValueError("Unity reported a batchmode failure")
+                line = line.rstrip()
                 exit_marker = UNITY_EXIT_LINE.match(line)
                 # The regex captures only an optional sign and ASCII digits.
                 if exit_marker and exit_marker[1].strip("+-0"):

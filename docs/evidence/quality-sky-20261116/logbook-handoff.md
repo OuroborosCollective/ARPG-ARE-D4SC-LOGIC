@@ -2474,7 +2474,20 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 
 - Basis `509e22399c52409dcbb84be507919cc51e091d4a`; SHA-256 des geänderten Validators: `53920e68e89b976fa1399f9c0b3026a8ce3048ce56caf3e333c2dc3ccea62886`. Tests & Debugging wurde durch den lokalen Director vorgeschlagen; externe Beratung bleibt unverifiziert.
 - [Lizenzierter Referenzlauf 49818374474](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49818374474), Quelle `503ae92636b41b3de1983dd8c733c9401245d197`, XML-SHA-256 `21c60cce7139ec094e09cd77235dc4c9ee017915b9e53540a96fef91a3d0f6d4`: 125 → 5 Aufrufe der Zahlenprüfung je GameCI-Ausgang bei identischem Bericht (294 bestanden, 128 übersprungen, 0 Fehler). In 36 Gegenproben blieben Annahme und Fehlerdiagnosen unverändert. Lokaler Mikrobenchmark nur für die Suite-Aggregation: Median 114,0 → 106,6 µs pro Artefakt, keine Messung der gesamten CI-Dauer.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:72ff1801bebf4cec16e0a1fe5edf7c61b797b697c53d633c69fa1785b26689d1 -->
+
 - 219 Preflights bestanden (ein vorhandener Skip); statischer Unity-/Android-Vertrag bestanden. Kein lokaler Unity- oder Gerätelauf. Das private Evidenz-Logbuch ist für diese Integration nicht zugänglich (HTTP 403). Bei autorisiertem Zugriff diesen Nachtrag samt CI- und Merge-Nachweis übernehmen.
+
+### 2026-12-17 – Unity-Abbruch mit angehängtem Logtext (#312)
+
+- Basis `bfedead2d2eb2b603714d025aec7d047c174a1ca`, Validator-Blob `48b579749c388156a27982041b51a82358b16fa7`. Der lokale Director schlug TDD und unabhängige Nachweisprüfung vor; externe Beratung ist unverifiziert.
+- Die neue Gegenprobe reproduzierte falsche Freigaben auf beiden GameCI-Pfaden. Nach dem Fix: 220 Preflights bestanden, ein bestehender Skip, statischer Unity-/Android-Vertrag bestanden.
+- Replay des [lizenzierten Referenzlaufs 49818374474](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49818374474) (`503ae92636b41b3de1983dd8c733c9401245d197`): Auf beiden Pfaden unverändert 294 bestanden, 128 übersprungen, keine Fehler. Kein Gerätetest.
+- Abruf des privaten Logbuchs mit HTTP 403 verweigert. Bei autorisiertem Zugriff diesen Eintrag mit PR- und Merge-Nachweis nachtragen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

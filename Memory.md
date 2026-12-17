@@ -1278,7 +1278,15 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 
 - 2026-12-17 [#312 · Unity-CI] Der PlayMode-Validator überspringt die Zahlenprüfung für fehlende oder exakt als `0` gemeldete Suite-Fehlerzähler. Am lizenzierten Referenzartefakt 49818374474: 205 → 125 Aufrufe, identische Ergebnisse auf beiden GameCI-Pfaden und 22 Gegenproben mit gleichen Entscheidungen.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5c2e54c59ceba1f56fd38bf5b10b4d6f5bcabaa53a96f015d81e6a17bd4936aa -->
+
 - 2026-12-17 [#312 · Unity-CI] Der PlayMode-Validator vergleicht übliche NUnit-Suite-Zähler direkt mit den beobachteten Werten. Beim Referenzartefakt 49818374474 sinken die Zahlenprüfungen von 125 auf 5; beide GameCI-Pfade und 36 Gegenproben liefern dieselben Ergebnisse und Diagnosen.
+
+- 2026-12-17 [#312 · Unity-CI] Der PlayMode-Validator erkennt Unity-Abbrüche mit direkt angehängtem Logtext. Beide GameCI-Pfade waren vorher rot; der Referenzlauf 49818374474 liefert weiter 294 bestandene Tests und 128 Skips.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
