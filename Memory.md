@@ -1351,3 +1351,11 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 - 2026-12-17 [Unity-CI · #312] Der PlayMode-Validator erkennt Fehler nach Unicode-Zeilentrennern. Die Regression reproduzierte zwölf falsch grüne Entscheidungen; 59 Validatortests bestanden und der Unity-Referenzbericht blieb unverändert.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:54652139ae5de545e04c8e890c89be4493890736530c030213760a0e9ce5b957 -->
+
+- 2026-12-17 [Unity-CI · #312] Der Cleanup-Nachweis verlangt eine eigenständige Unity-Erfolgszeile mit normaler Einrückung. 16 Fälle mit eingebetteten Zeilentrennern waren rot und sind grün; der Unity-Referenzlauf 50030630328 liefert unverändert 302 bestandene Tests und 129 Skips.
+
+<!-- /coderabbit-ai-generated:v1 -->
