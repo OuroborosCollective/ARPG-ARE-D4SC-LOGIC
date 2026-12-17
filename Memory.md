@@ -1117,3 +1117,11 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 - 2026-12-17 [Unity-CI · #312] Der PlayMode-Validator überspringt die Erkennung von Abschluss- und Abbruchmarkern bei gewöhnlichen Logzeilen. Im lizenzierten Referenzartefakt 49934571787 sank die mediane CPU-Zeit des Validators von 17,1 auf 12,3 ms; beide GameCI-Ausgaben blieben bytegleich.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ab7d57d3e7a19ff2fb247f147e7f3173062d05d583e3260a3988dfffd34126cf -->
+
+- 2026-12-17 [Unity-CI · #312] Der PlayMode-Validator sucht NUnit-XML und Unity-Log in einem Verzeichnisdurchlauf. Der lizenzierte Referenzbericht und die Diagnosen für doppelte Dateien blieben unverändert; mit 500 zusätzlichen Verzeichnissen sank die mediane CPU-Zeit von 46,6 auf 30,6 ms.
+
+<!-- /coderabbit-ai-generated:v1 -->
