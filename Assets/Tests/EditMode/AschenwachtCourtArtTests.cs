@@ -18,7 +18,9 @@ namespace AreArpg.EditMode.Tests
     {
         private const string Prefab = "Assets/Resources/ARE/Visuals/EntryCourtWorld.prefab";
         private const string Placements = "Assets/PrivateArt/Aschenwacht/station-placements.tsv";
-        private const long TriangleBudget = 1400000;
+        // Owner decision 2026-12-17: raised from 1,400,000 for his Totenhain pieces (the court stood at 1,370,961). The tablet's
+        // frame rate in the Totenhain at this count is NOT measured yet: a device claim until the owner's tablet shows it.
+        private const long TriangleBudget = 1500000;
 
         [Test]
         public void TheBuiltCourtKeepsEveryPlacementAsAPassivePicture()
@@ -109,5 +111,47 @@ namespace AreArpg.EditMode.Tests
             }
             finally { Object.DestroyImmediate(instance); }
         }
+
+        [Test]
+        public void TheOwnersTotenhainPiecesStandOnTheirFootprints()
+        {
+            // Owner order 2026-12-17 (package 1): each model row of the public footprint table is one copy of its private
+            // prefab in the court, centred on its row, turned by its yaw, foot on the garden's ground; the Core blocks the
+            // same rows (ossuary_grid.py), so the picture and the walk agree.
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Prefab);
+            if (prefab == null || !File.Exists(Placements)) Assert.Ignore("Requires the private Aschenwacht sets");
+            if (AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Resources/ARE/Visuals/TotenhainOwner_Mausoleum.prefab") == null)
+                Assert.Ignore("Requires the owner's private Totenhain pieces");
+            string[][] rows = File.ReadAllLines("Tools/Art/aschenwacht/totenhain_ownerstuecke.csv").Where(l => l.Length > 0)
+                .Select(l => l.Split(',')).Where(r => r[0] != "-").ToArray();
+            Assert.AreEqual(15, rows.Length, "gate, mausoleum, two gargoyles, angels, grave group, cross, four graves, three lanterns, the chapel's cherubs");
+            Transform group = prefab.transform.Find("Totenhain - Owner-Stuecke");
+            Assert.IsNotNull(group, "the owner's pieces are built into the court");
+            Transform[] holders = group.Cast<Transform>().ToArray();
+            Assert.AreEqual(rows.Length, holders.Length, "one copy per model row");
+            foreach (string[] row in rows)
+            {
+                float x = float.Parse(row[1], System.Globalization.CultureInfo.InvariantCulture);
+                float z = float.Parse(row[2], System.Globalization.CultureInfo.InvariantCulture);
+                float yaw = float.Parse(row[4], System.Globalization.CultureInfo.InvariantCulture);
+                Transform holder = holders.Where(h => h.name == "TotenhainOwner_" + row[0])
+                    .OrderBy(h => FootDistance(h, x, z)).FirstOrDefault();
+                Assert.IsNotNull(holder, row[0] + " is placed");
+                Assert.Less(FootDistance(holder, x, z), .05f, row[0] + " stands centred on its footprint at " + x + ", " + z);
+                Assert.Less(Mathf.Abs(Mathf.DeltaAngle(holder.eulerAngles.y, yaw)), .5f, row[0] + " is turned by its yaw");
+                Bounds b = PieceBounds(holder);
+                float ground = AreArpg.Core.CourtLayout.HeightMm((long)Mathf.Round(x * 1000), (long)Mathf.Round(z * 1000)) / 1000f;
+                Assert.Less(Mathf.Abs(b.min.y - ground), .05f, row[0] + " stands on the Core's ground there");
+            }
+        }
+
+        private static float FootDistance(Transform holder, float x, float z)
+        {
+            Bounds b = PieceBounds(holder);
+            return new Vector2(b.center.x - x, b.center.z - z).magnitude;
+        }
+
+        private static Bounds PieceBounds(Transform holder) =>
+            holder.GetComponentsInChildren<Renderer>(true).Select(r => r.bounds).Aggregate((a, c) => { a.Encapsulate(c); return a; });
     }
 }
