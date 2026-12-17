@@ -2364,7 +2364,20 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 
 - Basis `f64cefe83a9d0dd83eaff2b595bfdbada822b4aa`. Der Szenenbericht liest Diagnose-Namen nur bei Fehlern und zerlegt die bereits geprüften Ergebniswerte einzelner Testfälle nicht erneut. Fehlerlabels an Testfällen, Suiten und am Lauf werden weiterhin geprüft.
 - [Referenzlauf 50003232765](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/50003232765), Berichtsquelle `5c8f6911ba2bc2b194e3bf5e1a10ddf9e10ead9c`: Baseline und Kandidat lieferten bytegleiche Konsolenausgaben und JSON-Berichte. Zehn Szenenprüfungen, Status `unverified`. Python 3.14.4, zehn Vergleichspaare mit 100.000 zusätzlichen Testfällen: Median 0,7073 s → 0,6782 s (4,1 %); bytegleiche Ausgaben.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0d3d57e8e29c8e7a1c4739c3fcf0033a2afce77f524f30a71b4414704d87567a -->
+
 - Core: 33.652 Assertions. Preflight: 199 Tests, ein bestehender Skip. Statischer Unity-/Android-Vertrag bestanden. Lokale Director-Route: Tests & Debugging und unabhängige Nachweisprüfung. Kein lokaler Unity- oder Gerätelauf. Privates Evidenz-Repository: HTTP 403; diesen Nachtrag bei autorisiertem Zugriff mit PR-, Merge- und CI-Nachweisen übernehmen.
+
+### 2026-12-17 – Weniger Arbeit je NUnit-Testfall (#312)
+
+- Basis `3c3e2e64649def49bc73bc8613ada4a51149f821`, Szenenskript-Blob `643521560c258c87e3ea1d952e13991e1b4dc777`. Leere Fixture-Identitäten brauchen keinen Zuordnungseintrag; die Regeln für Namen, Fixture-Konflikte und Status bleiben erhalten.
+- [Lizenzierter Referenzlauf 50003232765](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/50003232765), Berichtsquelle `5c8f6911ba2bc2b194e3bf5e1a10ddf9e10ead9c`, XML-SHA-256 `acc27af67dfc4fe4f088c1431732f3206ac52c258278e62dcf636d80e3105cd9`: JSON und Konsolenausgabe bytegleich; zehn Szenenprüfungen, Status `unverified`. Der veröffentlichte Bericht stimmt nach Normalisierung der Dateipfade überein.
+- Python 3.14.4, zwölf abwechselnde Messpaare mit 100.000 zusätzlichen Testfällen: mediane CPU-Zeit 0,4756 s → 0,4152 s (12,7 %); keine Messung der CI-Laufzeit. 199 Preflights (ein bestehender Skip) und statischer Unity-/Android-Vertrag grün.
+- Director routete lokal an Tests & Debugging und Nachweisprüfung; externe Beratung und Gerätetest bleiben unbestätigt. Zugriff auf das private Logbuch: HTTP 403. Bei autorisiertem Zugriff diesen Nachtrag mit PR, Merge und CI übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

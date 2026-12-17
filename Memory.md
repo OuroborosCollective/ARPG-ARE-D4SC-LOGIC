@@ -1220,7 +1220,15 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 
 - 2026-12-17 [Unity-CI · #312] PlayMode-Prüfer und Szenenbericht lehnen verlinkte Versuchsordner ab. Zwei Regressionstests rot → grün; 199 Preflight-Tests, ein bestehender Skip. Referenzlauf 50003232765 liefert denselben Bericht.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2bbebd2bafd9f8f7442d5494819ecba10329baa9fd512cd0321fc37ffdfc740e -->
+
 - 2026-12-17 [Unity-CI · #312] Der Szenenbericht löst Diagnose-Namen nur bei Bedarf auf und überspringt fehlende Fehlerlabels bei bereits geprüften Testfällen. Referenzbericht bytegleich; synthetische 100.000 Zusatzfälle im Median 4,1 % schneller. Core: 33.652 Assertions; Preflight: 199 Tests, ein bestehender Skip.
+
+- 2026-12-17 [Unity-CI · #312] Der Szenenbericht spart leere Fixture-Einträge und prüft Testidentitäten direkt. Lizenzierter Referenzbericht bytegleich; bei 100.000 Zusatzfällen sank die mediane CPU-Zeit um 12,7 %. 199 Preflights, ein bestehender Skip.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
