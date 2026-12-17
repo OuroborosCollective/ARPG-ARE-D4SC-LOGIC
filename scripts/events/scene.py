@@ -210,8 +210,8 @@ for aggregate in aggregates:
     # An aggregate can record a failure independently of its scene cases.
     for counter in ("failed", "inconclusive"):
         count = aggregate.get(counter, "0")
-        value = read_count(aggregate, name, counter, count)
-        if value != 0:
+        # Missing counters and the ordinary NUnit zero need no numeric parsing.
+        if count != "0" and read_count(aggregate, name, counter, count) != 0:
             reject([f"NUnit {aggregate.tag} {name!r} reported {counter}={count}"])
 
     # Some NUnit results omit summary counters; verify each one that is present.

@@ -1256,3 +1256,8 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 - 2026-12-17 [Unity-CI · #312] Die Szenenauswahl liest kurze NUnit-Namen erst, wenn sie für ein Ergebnis oder einen Konflikt relevant sind. Die allgemeine Identitätsprüfung liest sie bei Bedarf weiterhin. Die Preflights bestanden mit einem bestehenden Skip; der lizenzierte Referenzbericht blieb bytegleich.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+- 2026-12-17 [#312 · Unity-CI] Der Szenenbericht überspringt die Zahlenprüfung für fehlende oder exakt als `0` gemeldete Fehler- und Inconclusive-Zähler. Im Unity-Referenzartefakt 49818374474 sinken die Aufrufe der Zahlenprüfung von 205 auf 123; der Szenenbericht bleibt bytegleich.
