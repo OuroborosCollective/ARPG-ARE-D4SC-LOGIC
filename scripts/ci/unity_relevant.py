@@ -52,8 +52,9 @@ def needs_unity(paths):
 
 def changed_files(base, head, repo='.'):
     # Classify repository-root paths even when invoked below the root with diff.relative enabled.
+    # Unlike the three-dot form, --merge-base fails if Git finds several merge bases.
     out = subprocess.run(['git', '-C', repo, 'diff', '--no-relative', '--name-only', '-z', '--no-renames',
-                          f'{base}...{head}'],
+                          '--merge-base', base, head, '--'],
                          capture_output=True, timeout=120, check=True)
     # Git's NUL format preserves literal names, including newline and backslash bytes.
     if not out.stdout:

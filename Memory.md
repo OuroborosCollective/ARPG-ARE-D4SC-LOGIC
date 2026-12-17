@@ -1313,3 +1313,7 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 <!-- coderabbit-ai-generated:v1 -->
 
 - 2026-12-17 [Unity-CI · #312] Die Szenenauswertung vergleicht übliche NUnit-Zähler direkt. Am lizenzierten Referenzlauf 50030630328 entfallen 126 Zahlenprüfungen; Bericht und Diagnosen bleiben beim Replay und bei 18 Gegenproben unverändert.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+- 2026-12-17 [Unity-CI · #312] Bei mehreren Git-Merge-Basen startet die Auswahl den Unity-Lauf. Ein echter Git-Test zeigte vor dem Fix eine falsche Überspring-Entscheidung; danach bestanden alle 14 Auswahltests.

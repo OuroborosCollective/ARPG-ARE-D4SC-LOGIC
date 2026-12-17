@@ -2535,3 +2535,11 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 - Basis `839608cabcebf383e02cd3b273f47f17b414cee8`, Szenenskript-Blob `c7e6003470ebc572c8968e50525d114a0f85a1c3`. Andere Schreibweisen und Abweichungen werden weiterhin vollständig geprüft. Der lokale Director empfahl verhaltensbezogene Tests und eine unabhängige Nachweisprüfung; externe Beratung ist unverifiziert.
 - Replay des [lizenzierten Referenzlaufs 50030630328](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/50030630328), XML-SHA-256 `9c0f6ea0b590df916703e0d7c6e3fc755b27b5447f07c551a8775c06a619ea23`: 126 → 0 Aufrufe der Zahlenprüfung bei bytegleichem Bericht und gleicher Konsolenausgabe. 18 Varianten lieferten identische Ergebnisse und Diagnosen. Keine Messung der Dauer des gesamten Workflows.
 - Kein lokaler Unity- oder Gerätelauf. GitHub verweigert der Repository-Integration das private Evidenz-Logbuch. Bei autorisiertem Zugriff den Nachtrag mit PR- und Merge-Nachweis übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-17 – Eindeutige Git-Merge-Basis für Unity-CI (#312)
+
+- Basis `46c75a3605b949d33b80c04d950d299b830cee20`, Selektor-Blob `845b92e5b07594fd3bdd34864bf061418e2daf7f`, Test-Blob `71e32c7a2afbf81a738e8bbc3b9e913865e8030c`. Der lokale Director verwies auf Tests & Debugging und unabhängige Nachweisprüfung; externe Beratung bleibt unverifiziert.
+- In einer temporären Git-Historie mit zwei gleichwertigen Merge-Basen meldete der alte Selektor `unity=false`. Mit `git diff --merge-base` führt die mehrdeutige Basis über den vorhandenen Fehlerpfad zu `unity=true`. Alle 14 Auswahltests bestanden, einschließlich der Fälle für eindeutige und fehlende Basen. Kein lokaler Unity- oder Gerätelauf.
+- Das private Evidenz-Logbuch ist für diese Integration nicht zugänglich. Bei autorisiertem Zugriff den Nachtrag mit PR- und Merge-Nachweis übernehmen.
