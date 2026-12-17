@@ -2259,3 +2259,8 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 - 193 lokale Preflights bestanden, ein bestehender Skip; der statische Unity-/Android-Vertrag bestand. Der lokale Director verwies auf Tools & MCP und Tests & Debugging. Externe Beratung, Gerätetest und Rückschreibung ins nicht verfügbare Original-DOCX bleiben offen.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-17 – Evidenz-Logbuch ist das Repository
+
+- Owner-Entscheidung: Das persistente Evidenz-Logbuch ist das private Repository `OuroborosCollective/evidenz-logbuch` (Einträge unter `projects/github.com/ouroboroscollective/arpg-are-d4sc-logic/entries/`). Die Google-Drive-DOCX `Ashen_Crypt_Evidenz_Logbuch.docx` ist abgeschafft. Ältere Einträge hier mit „DOCX nicht zugänglich“ sind damit erledigt.
+- AGENTS.md Zeile 6 entsprechend ersetzt. Die Runden vom 16.12. stehen im Logbuch-Eintrag `20261216T0800Z-kamera-309-pakete-kampf-a-tempo`.
