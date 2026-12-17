@@ -10,7 +10,7 @@ identify a test by ID, name or full name. Cases without IDs must not repeat
 the same full name. The log
 and XML must be regular files in the same artifact directory. The attempt
 directory itself must not be a symbolic link. The log must contain
-non-whitespace UTF-8 text, with no NUL bytes or Unity failure verdict.
+UTF-8 text beyond whitespace and byte order marks (BOMs), with no NUL bytes or Unity failure verdict.
 When the action failed, it also requires Unity's successful test-run exit marker.
 """
 from __future__ import annotations
@@ -313,7 +313,9 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
                 line = raw_line.lstrip()
                 if not line:
                     continue
-                has_log_content = True
+                # Empty concatenated UTF-8 segments are not editor output.
+                if not has_log_content:
+                    has_log_content = bool(line.replace("\ufeff", "").strip())
                 # Any verdict, including one after a Unicode separator, needs
                 # its complete prefix somewhere on this physical line.
                 if UNITY_BATCHMODE_ABORT not in line and UNITY_TEST_EXIT_PREFIX not in line:
