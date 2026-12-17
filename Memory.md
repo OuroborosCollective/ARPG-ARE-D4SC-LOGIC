@@ -186,7 +186,15 @@
 
 <!-- coderabbit-ai-generated-section:v1:8c662bb45b7a12b3399afd2fbac9ca4e7040b24ab58ef148d598772ce8454022 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:dcfbd4e406edb6bc63b99985c39598916eb2f9e14acb5cc8fc4b9e4c0e230db9 -->
+
 # ARPG-ARE-D4SC-LOGIC — Memory
+
+- 2026-12-17 [Unity-CI · #312] Der PlayMode-Validator zerlegt nur noch Logzeilen, die einen Urteilspräfix enthalten. Der lizenzierte Referenzlauf 50030630328 und 56 Gegenproben lieferten identische Ergebnisse und Diagnosen; nur 1 von 15.909 nichtleeren Zeilen benötigte die Zerlegung.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - 2026-12-17 [#312 · Unity-CI] Der PlayMode-Selektor behält Pfade ab der Repository-Wurzel auch bei `diff.relative=true`. Ein Git-Test war rot und ist nach dem Fix grün; 221 Preflight-Tests bestanden, einer bleibt übersprungen.
 

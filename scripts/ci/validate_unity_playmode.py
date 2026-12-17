@@ -298,6 +298,10 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
                 if not line:
                     continue
                 has_log_content = True
+                # Any verdict, including one after a Unicode separator, needs
+                # its complete prefix somewhere on this physical line.
+                if UNITY_BATCHMODE_ABORT not in line and UNITY_TEST_EXIT_PREFIX not in line:
+                    continue
                 # Only a complete physical line can establish successful cleanup.
                 if line.startswith(UNITY_TEST_EXIT_PREFIX):
                     has_success_marker |= line.rstrip() in SUCCESS_LOG_LINES
