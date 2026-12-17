@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using AreArpg.UnityClient;
 using NUnit.Framework;
 using UnityEngine;
@@ -21,6 +22,8 @@ namespace AreArpg.PlayMode.Tests
             foreach (var m in Game.Monsters) { m.Xmm = 25000; m.Zmm = 25000; m.AttackCooldownTicks = 99999; }
             var rig = Find("Wanderer").GetComponentInChildren<Animator>();
             Assert.NotNull(rig, "The hero has his humanoid animator");
+            // Where the private hero is provisioned the capture bank is too: without it "no foreign capture" would prove nothing.
+            Assert.NotNull(Resources.Load<TextAsset>("ARE/Hcap/index"), "The HCAP capture bank is provisioned beside the private hero");
             Time.captureDeltaTime = 1f / 30;
             for (int i = 0; i < 4; i++) yield return null;
             var queue = (Queue<int>)typeof(ArenaRuntime).GetField("_pendingSkills", Flags).GetValue(_runtime);
@@ -32,8 +35,11 @@ namespace AreArpg.PlayMode.Tests
             {
                 var projection = rig.GetComponent<HcapHeroProjection>();
                 if (projection != null && projection.SampledClip != null) { foreign++; foreignClip = projection.SampledClip; }
+                // A state counts only while it plays a real clip of the hero's own controller, not by its name alone.
+                var clips = rig.GetCurrentAnimatorClipInfo(0);
                 foreach (var state in new[] { "Melee", "Guard", "Dodge" })
-                    if (rig.GetCurrentAnimatorStateInfo(0).IsName(state) || rig.GetNextAnimatorStateInfo(0).IsName(state)) shown.Add(state);
+                    if (rig.GetCurrentAnimatorStateInfo(0).IsName(state) && clips.Length > 0 && clips[0].clip != null && clips[0].clip.length > 0f)
+                        shown.Add(state + ":" + clips[0].clip.name);
             }
 
             ulong before = Game.ActionSequence;
@@ -52,8 +58,17 @@ namespace AreArpg.PlayMode.Tests
             Assert.Greater(Game.ActionSequence, before, "The dodge was accepted through the real input path");
 
             Assert.AreEqual(0, foreign, "No foreign capture is laid over the hero; last sampled: " + foreignClip);
-            CollectionAssert.IsSupersetOf(shown, new[] { "Melee", "Guard", "Dodge" },
-                "The hero's own clips play: " + string.Join(", ", shown));
+            foreach (var state in new[] { "Melee", "Guard", "Dodge" })
+                Assert.IsTrue(shown.Any(s => s.StartsWith(state + ":")), state + " plays a clip of the hero's own controller: " + string.Join(", ", shown));
+
+            // Positive control: with the projection switched on, the same strike does sample a capture, so the zero above is
+            // the switch at work and not a missing bank or binding.
+            HcapHeroProjection.Enabled = true;
+            for (int i = 0; i < 20; i++) yield return null;
+            foreign = 0;
+            queue.Enqueue(0);
+            for (int i = 0; i < 45; i++) { yield return null; Observe(); }
+            Assert.Greater(foreign, 2, "With the projection on, the strike samples a capture (control)");
             Time.captureDeltaTime = 0f;
         }
     }
