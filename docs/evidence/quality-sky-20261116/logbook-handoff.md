@@ -2462,8 +2462,20 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 
 ### 2026-12-17 – Nullzähler im PlayMode-Validator (#312)
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:687c1a69652b4e9f23f24aaaa8634fcb1e241d45be8314448b41427a3d8aa4fa -->
+
 - Basis `071c9e0148c5a92bf293143f1b1a3f3f07f0c8c8`, Validator-Blob `f89d7f409f917053c9462799897ae610eb15c174`. Fehlende und exakt als `0` gemeldete Suite-Zähler überspringen die Zahlenprüfung. Alle anderen Werte durchlaufen die bisherige Prüfung. Das lokale Director-Routing verwies auf Tests & Debugging und Tools & MCP; externe Beratung ist nicht verifiziert.
 - Replay des [Unity-Artefakts 49818374474](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49818374474), Quelle `503ae92636b41b3de1983dd8c733c9401245d197`, XML-SHA-256 `21c60cce7139ec094e09cd77235dc4c9ee017915b9e53540a96fef91a3d0f6d4`: 205 → 125 Aufrufe der Zahlenprüfung je GameCI-Ausgang; 294 bestanden, 128 übersprungen, 0 Fehler. In 22 Gegenproben blieben auch Annahme und Fehlerdiagnosen unverändert. Preflight: 219 bestanden, ein bestehender Skip. Kein Gerätetest.
 - Der private Logbucheintrag ist offen (GitHub HTTP 403 für diese Integration). Bei autorisiertem Zugriff zusammen mit PR- und Merge-Nachweis übernehmen.
+
+### 2026-12-17 – NUnit-Suite-Zähler direkt vergleichen (#312)
+
+- Basis `509e22399c52409dcbb84be507919cc51e091d4a`; SHA-256 des geänderten Validators: `53920e68e89b976fa1399f9c0b3026a8ce3048ce56caf3e333c2dc3ccea62886`. Tests & Debugging wurde durch den lokalen Director vorgeschlagen; externe Beratung bleibt unverifiziert.
+- [Lizenzierter Referenzlauf 49818374474](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49818374474), Quelle `503ae92636b41b3de1983dd8c733c9401245d197`, XML-SHA-256 `21c60cce7139ec094e09cd77235dc4c9ee017915b9e53540a96fef91a3d0f6d4`: 125 → 5 Aufrufe der Zahlenprüfung je GameCI-Ausgang bei identischem Bericht (294 bestanden, 128 übersprungen, 0 Fehler). In 36 Gegenproben blieben Annahme und Fehlerdiagnosen unverändert. Lokaler Mikrobenchmark nur für die Suite-Aggregation: Median 114,0 → 106,6 µs pro Artefakt, keine Messung der gesamten CI-Dauer.
+- 219 Preflights bestanden (ein vorhandener Skip); statischer Unity-/Android-Vertrag bestanden. Kein lokaler Unity- oder Gerätelauf. Das private Evidenz-Logbuch ist für diese Integration nicht zugänglich (HTTP 403). Bei autorisiertem Zugriff diesen Nachtrag samt CI- und Merge-Nachweis übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
