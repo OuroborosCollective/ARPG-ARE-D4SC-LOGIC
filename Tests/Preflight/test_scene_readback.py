@@ -513,6 +513,19 @@ runpy.run_path(sys.argv[0], run_name="__main__")
                     self.assertEqual("failed", report["status"])
                     self.assertIn(f"assertion reported {result}", report["problems"][0])
 
+    def test_rejects_failed_assertions_even_when_misplaced(self):
+        for assertion in (
+            '<assertion result="Failed"/>',
+            '<metadata><assertions><assertion result="Error"/></assertions></metadata>',
+            '<assertions><metadata><assertion result="Inconclusive"/></metadata></assertions>',
+        ):
+            with self.subTest(assertion=assertion):
+                extra = f'<test-case fullname="Other.Test" result="Passed">{assertion}</test-case>'
+                completed, report = self.run_readback(dict.fromkeys(CASES, "Passed"), additional_xml=extra)
+                self.assertEqual(1, completed.returncode)
+                self.assertEqual("failed", report["status"])
+                self.assertIn("NUnit assertion reported", report["problems"][0])
+
     def test_rejects_namespaced_assertion_evidence(self):
         for assertion in (
             '<n:assertions xmlns:n="urn:other"><assertion result="Failed"/></n:assertions>',

@@ -166,6 +166,14 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
         # ElementTree would otherwise leave these nodes out of NUnit validation.
         if parent.tag.startswith("{") and parent.tag.rsplit("}", 1)[1] in namespaced_result_tags:
             raise ValueError(f"unexpected namespaced NUnit element {parent.tag!r}")
+        # A failing assertion remains evidence even outside the usual container.
+        if parent.tag == "assertion":
+            if any(attr.startswith("{") and attr.rsplit("}", 1)[1] == "result"
+                   for attr in parent.attrib):
+                raise ValueError("unexpected namespaced NUnit assertion result")
+            verdict = parent.get("result", "").strip()
+            if verdict in NUNIT_BAD_ASSERTION_RESULTS:
+                raise ValueError(f"NUnit assertion reported {verdict}")
         if parent.tag in result_tags:
             result_nodes.append(parent)
             for attribute in parent.attrib:
@@ -186,14 +194,6 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
                     raise ValueError(f"duplicate NUnit {result_kind} ID {result_id!r}")
                 result_ids[result_id] = parent.tag
         for child in parent:
-            if child.tag == "assertions" and parent.tag in result_tags:
-                for assertion in child.findall("assertion"):
-                    if any(attr.startswith("{") and attr.rsplit("}", 1)[1] == "result"
-                           for attr in assertion.attrib):
-                        raise ValueError("unexpected namespaced NUnit assertion result")
-                    verdict = assertion.get("result", "").strip()
-                    if verdict in NUNIT_BAD_ASSERTION_RESULTS:
-                        raise ValueError(f"NUnit assertion reported {verdict}")
             if child.tag == "test-run" or (
                 child.tag in {"test-suite", "test-case"}
                 and parent.tag not in {"test-run", "test-suite"}
