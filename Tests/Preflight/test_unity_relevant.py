@@ -85,6 +85,35 @@ class UnityRelevantTests(unittest.TestCase):
                         self.assertEqual(0, main(["--base", base, "--head", "HEAD", "--repo", folder]))
                     self.assertEqual(f"unity={str(expected).lower()}", out.getvalue().strip())
 
+    def test_git_relative_diff_cannot_hide_assets_from_a_subdirectory(self):
+        with tempfile.TemporaryDirectory() as folder:
+            def git(*args):
+                return subprocess.check_output(
+                    ["git", "-C", folder, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                     *args], text=True,
+                ).strip()
+
+            git("init", "-q")
+            git("config", "diff.relative", "true")
+            docs = Path(folder) / "docs"
+            docs.mkdir()
+            notes = docs / "notes.md"
+            notes.write_text("base", encoding="utf-8")
+            git("add", ".")
+            git("commit", "-qm", "base")
+            base = git("rev-parse", "HEAD")
+            assets = Path(folder) / "Assets"
+            assets.mkdir()
+            (assets / "example.txt").write_text("Unity input", encoding="utf-8")
+            notes.write_text("changed", encoding="utf-8")
+            git("add", ".")
+            git("commit", "-qm", "change documentation and Unity input")
+
+            out = io.StringIO()
+            with redirect_stdout(out):
+                self.assertEqual(0, main(["--base", base, "--head", "HEAD", "--repo", str(docs)]))
+            self.assertEqual("unity=true", out.getvalue().strip())
+
     def test_when_git_cannot_answer_the_run_happens(self):
         with tempfile.TemporaryDirectory() as folder:
             out = io.StringIO()

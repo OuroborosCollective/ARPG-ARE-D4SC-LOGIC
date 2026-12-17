@@ -134,7 +134,19 @@
 
 <!-- coderabbit-ai-generated-section:v1:f654d4174cbe36e9a824c0ee55b16f6b88f1446b399734b63e17eeadbb722ea0 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1ae1830e940d6f10c55cea1f9514c4200e286cb11b98737114d3de636bbaa550 -->
+
 # Ashen Crypt evidence logbook handoff
+
+### 2026-12-17 – Relative Git-Diffs bei der Unity-Laufentscheidung (#312)
+
+- Basis `1a678d78a9a89ea67a24efda872177e5141bccc9`, Selektor-Blob `fcbb00720f21ba18909f7764f00202f01a764ea8`. Ein Git-Test aus einem Unterverzeichnis zeigte, dass `diff.relative=true` ein geändertes Asset ausblendet. Mit `--no-relative` berücksichtigt der Selektor beide geänderten Pfade und fordert PlayMode an. Die Workflows und ihre Prüfschwellen bleiben unverändert.
+- 221 Preflight-Tests bestanden, einer bleibt übersprungen; statischer Unity-/Android-Vertrag bestanden. Der lokale Director verwies auf Diagnose, TDD und unabhängige Nachweisprüfung. Externe Beratung wurde nicht verifiziert.
+- GitHub verweigert der Integration den Zugriff auf das private Evidenz-Logbuch (HTTP 403). Bei autorisiertem Zugriff den Nachtrag samt PR- und Merge-Nachweis dort übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### Aktuelles Evidenz-Logbuch (17.12.2026)
 
