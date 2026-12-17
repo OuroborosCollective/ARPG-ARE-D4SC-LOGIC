@@ -2222,8 +2222,20 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 
 - Basis `2d5b6da5f1aa01db3579e30076e30e0ba3432141`; Szenenparser-Blob `91cc1434a5ce00bba45b5c5df5194a848c96c527`, Test-Blob `e0829466f8da6bcc6957b24915d0ff3eef4ed8df`. Der alte Szenenvertrag akzeptierte `Skipped` mit `NotRunnable`; wie der PlayMode-Validator behandelt der Bericht diese Kombination jetzt als ungültig. Rot → grün für Fälle innerhalb und außerhalb der Szenenauswahl. Reguläre Überspringungen bleiben zulässig.
 - 191 lokale Preflights bestanden, ein bestehender Skip; statischer Unity-/Android-Vertrag bestanden. [Lizenzierter Referenzlauf 49934571787](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49934571787), Quelle `3b075b015c7d11033af122f4d548dcbbd30243de`, XML-SHA-256 `0467b6e80679e1de864e5c916a8e66223d8542134730d7815a548ea6e50f6ce1`: Bericht und Konsolenausgabe bytegleich (2 bestanden, 8 übersprungen).
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d634ebcf07f2d203700f2ecae84d8d6c287489c95c231aa7282f10effb1e2e5b -->
+
 - Der lokale Director verwies auf Tests & Debugging und unabhängige Nachweisprüfung. Kein neuer lokaler Unity-Lauf, kein Gerätetest. Das Original `Ashen_Crypt_Evidenz_Logbuch.docx` war nicht verfügbar; diesen Nachtrag bei Zugriff ins Original übernehmen.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-17 – Unity-Exitcodes ohne Dezimalkonvertierung (#312)
+
+- Basis `4af778d5c05a1d1a8ed1f7a56a99881c3881027b`, Validator-SHA-256 `5a6aadabaf0167034bcb52dbfd74f61ccae7603f490bffd5146b4c472c11f0b3`. Zwei Regressionen waren auf beiden GameCI-Pfaden rot und sind jetzt grün: Bei langen Ziffernfolgen meldet der Prüfer den Unity-Befund. Die exakten Erfolgsmeldungen bleiben unverändert.
+- [Lizenzierter Referenzlauf 49961857248](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49961857248), PR-Kopf `506a6c5946a116a061b6bb02e68806f6b7e53240`, NUnit-XML-SHA-256 `d6cce8b775082a21b9d2a394288c1bd6e793057e10fea84dc988d98007c4cf5f`: Berichte für beide Pfade bytegleich (295 bestanden, 128 übersprungen).
+- Der lokale Director verwies auf Tests & Debugging und unabhängige Nachweisprüfung. Kein lokaler Unity- oder Gerätetest. Das Original `Ashen_Crypt_Evidenz_Logbuch.docx` war im Workspace nicht verfügbar; diesen Nachtrag bei Zugriff übernehmen.
 
 <!-- /coderabbit-ai-generated:v1 -->
