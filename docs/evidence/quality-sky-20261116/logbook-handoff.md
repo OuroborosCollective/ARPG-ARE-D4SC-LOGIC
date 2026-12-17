@@ -2329,3 +2329,11 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 - Zugriff auf das private Evidenz-Repository: HTTP 403. Bei autorisiertem Zugriff diesen Nachtrag mit PR, Merge-Commit und CI-Ergebnissen übernehmen.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-17 – Nicht ausführbarer NUnit-Lauf im Szenenbericht (#312)
+
+- Basis `4d4f7ee51ddb03bddb37b4494ec81ebc7058e337`, Szenenskript-Blob `2c9e01b53e6734eb4c3590c1ab584ecdbc42d4c5`, Test-Blob `61c61e6a8b3f7db0c13af0e05ab1290baaa21891`. Ein vollständig übersprungener Lauf mit `NotRunnable` lieferte Exit 0; jetzt liefert er Exit 1 und behält den XML-Nachweis. `Ignored` bleibt ungeprüft.
+- 194 Preflights bestanden, ein bestehender Skip; statischer Unity-/Android-Vertrag bestanden. Replay von [Referenzlauf 49976127012](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49976127012), Berichtsquelle `a611cda9886537a87ccf2dedd68f95da4eeac7b2`, XML-SHA-256 `55569859ce8f33b9c1393f4ccf4419dc0336edb47b56e4105b162ca8ead60c0a`: Bericht und Konsolenausgabe bytegleich, zehn Szenen, Status `unverified`.
+- Lokales Director-Routing: Tests & Debugging. Externe Beratung und Gerätetest nicht verifiziert. Zugriff auf das private Evidenz-Repository: HTTP 403. Diesen Nachtrag bei autorisiertem Zugriff mit PR-, Merge- und CI-Nachweisen übernehmen.
