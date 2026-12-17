@@ -2195,3 +2195,11 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 - Der lokale Director verwies auf Tests & Debugging sowie Performance & Cache; die Messung prüft die Verbesserung unabhängig davon. Kein neuer lokaler Unity- oder Gerätelauf. Das Original `Ashen_Crypt_Evidenz_Logbuch.docx` ist im Workspace nicht verfügbar; diesen Nachtrag bei Zugriff ins Original übernehmen.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-17 – Unvollständige Artefaktsuche ablehnen (#312)
+
+- Basis `ae940fa6d77fb1ff20534a9a7b1cc1d81fa51e22`; Validator-Blob `cdf7cdf455e46d1f8d1eafe4ec1dbed605f4cd40`, Test-Blob `635dd2dbaf2b4b56f52c3b4fd5dbcfea43e00def`. Ein nicht lesbarer Unterordner konnte eine zweite Ergebnisdatei verbergen. Reproduktion auf beiden GameCI-Pfaden rot → grün; die vorhandene Fehlerdatei nennt das betroffene Verzeichnis. Die Diagnose für fehlende Artefakte bleibt erhalten, wenn GameCI den Ausgabeordner gar nicht anlegt.
+- [Lizenzierter Referenzlauf 49934571787](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49934571787), PR-Kopf `3b075b015c7d11033af122f4d548dcbbd30243de`, XML-SHA-256 `0467b6e80679e1de864e5c916a8e66223d8542134730d7815a548ea6e50f6ce1`: Validator-Ausgaben für beide Pfade bytegleich (295 bestanden, 128 übersprungen).
+- Die lokale Director-Route empfiehlt Tests & Debugging und eine unabhängige Prüfung der Nachweise. Externe Beratung wurde nicht verifiziert. Kein neuer lokaler Unity-Lauf, kein Gerätetest. Das Original-DOCX war im Workspace nicht verfügbar; diesen Nachtrag bei Zugriff übernehmen.

@@ -45,9 +45,16 @@ UNITY_EXIT_LINE = re.compile(rf"^{re.escape(UNITY_TEST_EXIT_PREFIX)}[ \t]+([+-]?
 
 
 def _artifact_files(root: Path) -> tuple[Path, Path]:
+    def fail_scan(error: OSError) -> None:
+        # GameCI may leave no output directory at all. Keep the missing artifact diagnostic.
+        if isinstance(error, FileNotFoundError) and error.filename == os.fspath(root):
+            return
+        # A partial scan cannot establish that each artifact is unique.
+        raise error
+
     names = ("playmode-results.xml", "playmode.log")
     candidates: dict[str, list[Path]] = {name: [] for name in names}
-    for directory, subdirectories, files in os.walk(root):
+    for directory, subdirectories, files in os.walk(root, onerror=fail_scan):
         # Match directory entries too, as the original glob did.
         for name in chain(subdirectories, files):
             matches = candidates.get(os.path.normcase(name))

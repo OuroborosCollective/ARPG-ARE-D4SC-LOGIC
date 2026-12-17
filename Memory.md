@@ -1125,3 +1125,7 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 - 2026-12-17 [Unity-CI · #312] Der PlayMode-Validator sucht NUnit-XML und Unity-Log in einem Verzeichnisdurchlauf. Der lizenzierte Referenzbericht und die Diagnosen für doppelte Dateien blieben unverändert; mit 500 zusätzlichen Verzeichnissen sank die mediane CPU-Zeit von 46,6 auf 30,6 ms.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+- 2026-12-17 [Unity-CI · #312] Der PlayMode-Validator lehnt unvollständige Verzeichnissuchen ab. Auf beiden GameCI-Pfaden ist der Regressionstest grün; die Ausgaben des lizenzierten Referenzlaufs 49934571787 bleiben bytegleich.

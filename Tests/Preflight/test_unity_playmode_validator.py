@@ -1,9 +1,11 @@
 import io
 import json
+import os
 import tempfile
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
+from unittest.mock import patch
 
 from scripts.ci.validate_unity_playmode import main, validate
 
@@ -26,6 +28,29 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         result = validate(root, "failure")
         self.assertEqual({"total": 2, "passed": 1, "failed": 0, "inconclusive": 0, "skipped": 1}, result)
+
+    def test_rejects_artifacts_when_a_subdirectory_cannot_be_scanned(self):
+        folder, root = self._fixture(GREEN_XML)
+        with folder:
+            blocked = root / "unreadable"
+            blocked.mkdir()
+            (blocked / "playmode-results.xml").write_text(RED_XML, encoding="utf-8")
+            scan_directory = os.scandir
+
+            def scan(path):
+                if Path(path) == blocked:
+                    raise PermissionError(13, "Permission denied", str(blocked))
+                return scan_directory(path)
+
+            # Simulate the filesystem error even when the test runner is privileged.
+            with patch("os.scandir", side_effect=scan):
+                for outcome in ("success", "failure"):
+                    with self.subTest(outcome=outcome), redirect_stdout(io.StringIO()):
+                        self.assertEqual(1, main([str(root), "--action-outcome", outcome]))
+                        report = json.loads((root / "playmode-validation-failure.json").read_text(encoding="utf-8"))
+                        self.assertEqual("failed", report["status"])
+                        self.assertEqual(outcome, report["actionOutcome"])
+                        self.assertIn(str(blocked), report["problem"])
 
     def test_rejects_result_and_log_from_different_directories(self):
         folder, root = self._fixture(GREEN_XML)
