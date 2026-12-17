@@ -1153,3 +1153,7 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 - 2026-12-17 [Unity-CI · #312] Der PlayMode-Prüfer wertet Exitcodes ohne Ganzzahlkonvertierung aus. Zwei Regressionen waren auf beiden GameCI-Pfaden rot und sind jetzt grün. Lizenzierter Referenzlauf 49961857248: unverändert 295 bestanden und 128 übersprungen.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+- 2026-12-17 [Unity-CI · #312] Der PlayMode-Validator prüft Namen erst bei fehlender NUnit-ID oder für Fehlerdiagnosen. 193 Preflights bestanden, ein bestehender Skip; beide Ausgaben des lizenzierten Referenzlaufs 49964909318 sind bytegleich.
