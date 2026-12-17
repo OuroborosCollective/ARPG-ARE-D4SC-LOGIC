@@ -2212,6 +2212,18 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 
 - Basis `0c1bf6fab8d4529096bd8b3363df2f0e7e28efac`. Ein unlesbarer Unterordner konnte eine zweite NUnit-Datei verbergen und einen grünen Szenenbericht erzeugen. Der Regressionstest reproduziert das Verhalten und verlangt jetzt einen Fehlerbericht mit dem betroffenen Pfad.
 - [Lizenzierter Referenzlauf 49934571787](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49934571787), PR-Kopf `3b075b015c7d11033af122f4d548dcbbd30243de`, NUnit-XML SHA-256 `0467b6e80679e1de864e5c916a8e66223d8542134730d7815a548ea6e50f6ce1`: Der vollständige Szenenbericht bleibt bytegleich (zwei bestanden, acht übersprungen, Status `unverified`).
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:297d6c87c0c3cb502116316b719005aeda3533980ce603a0db3dbdd868ae1d09 -->
+
 - Die lokale Director-Route verwies auf Tools & MCP sowie Tests & Debugging. Kein neuer lokaler Unity- oder Gerätelauf. Das Original `Ashen_Crypt_Evidenz_Logbuch.docx` war nicht verfügbar; diesen Nachtrag bei Zugriff übernehmen.
+
+### 2026-12-17 – Nicht ausführbare Fälle im Szenenbericht (#312)
+
+- Basis `2d5b6da5f1aa01db3579e30076e30e0ba3432141`; Szenenparser-Blob `91cc1434a5ce00bba45b5c5df5194a848c96c527`, Test-Blob `e0829466f8da6bcc6957b24915d0ff3eef4ed8df`. Der alte Szenenvertrag akzeptierte `Skipped` mit `NotRunnable`; wie der PlayMode-Validator behandelt der Bericht diese Kombination jetzt als ungültig. Rot → grün für Fälle innerhalb und außerhalb der Szenenauswahl. Reguläre Überspringungen bleiben zulässig.
+- 191 lokale Preflights bestanden, ein bestehender Skip; statischer Unity-/Android-Vertrag bestanden. [Lizenzierter Referenzlauf 49934571787](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49934571787), Quelle `3b075b015c7d11033af122f4d548dcbbd30243de`, XML-SHA-256 `0467b6e80679e1de864e5c916a8e66223d8542134730d7815a548ea6e50f6ce1`: Bericht und Konsolenausgabe bytegleich (2 bestanden, 8 übersprungen).
+- Der lokale Director verwies auf Tests & Debugging und unabhängige Nachweisprüfung. Kein neuer lokaler Unity-Lauf, kein Gerätetest. Das Original `Ashen_Crypt_Evidenz_Logbuch.docx` war nicht verfügbar; diesen Nachtrag bei Zugriff ins Original übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
