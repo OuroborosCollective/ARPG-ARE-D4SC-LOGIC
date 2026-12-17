@@ -1263,3 +1263,7 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 <!-- coderabbit-ai-generated:v1 -->
 
 - 2026-12-17 [#312 · Unity-CI] Der Szenenbericht überspringt die Zahlenprüfung für fehlende oder exakt als `0` gemeldete Fehler- und Inconclusive-Zähler. Im Unity-Referenzartefakt 49818374474 sinken die Aufrufe der Zahlenprüfung von 205 auf 123; der Szenenbericht bleibt bytegleich.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+- 2026-12-17 [Unity-CI] Die Laufentscheidung liest Git-Pfade unverändert: drei Fehlentscheidungen rot → grün, fünf Git-Fälle korrekt; 219 Preflight-Tests bestanden, ein bestehender Skip.
