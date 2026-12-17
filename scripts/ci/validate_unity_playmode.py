@@ -8,7 +8,8 @@ fresh NUnit XML whose test cases match the summary, with at least one passing
 test, no failed/inconclusive results, known failure labels or explicit failure records. Each case must
 identify a test by ID, name or full name. Cases without IDs must not repeat
 the same full name. The log
-and XML must be regular files in the same artifact directory. The log must contain
+and XML must be regular files in the same artifact directory. The attempt
+directory itself must not be a symbolic link. The log must contain
 non-whitespace UTF-8 text, with no NUL bytes or Unity batchmode failure.
 When the action failed, it also requires Unity's successful test-run exit marker.
 """
@@ -47,6 +48,9 @@ UNITY_EXIT_LINE = re.compile(rf"^{re.escape(UNITY_TEST_EXIT_PREFIX)}[ \t]+([+-]?
 
 
 def _artifact_files(root: Path) -> tuple[Path, Path]:
+    if root.is_symlink():
+        raise ValueError(f"PlayMode attempt directory must not be a symbolic link: {root}")
+
     def fail_scan(error: OSError) -> None:
         # GameCI may leave no output directory at all. Keep the missing artifact diagnostic.
         if isinstance(error, FileNotFoundError) and error.filename == os.fspath(root):
@@ -320,6 +324,9 @@ def main(argv: list[str] | None = None) -> int:
         print(f"::error::{error}")
         # The workflow uploads each attempt directory even if no result passes validation.
         try:
+            # Never attach the failure report to a different attempt.
+            if args.artifact_dir.is_symlink():
+                return 1
             args.artifact_dir.mkdir(parents=True, exist_ok=True)
             report = {"status": "failed", "actionOutcome": args.action_outcome, "problem": str(error)}
             (args.artifact_dir / "playmode-validation-failure.json").write_text(
