@@ -59,8 +59,6 @@ def read_count(aggregate, name, counter, raw):
 
 
 def check_passing_case(test, name=None):
-    if test.get("result") != "Passed":
-        return
     runstate = test.get("runstate", "")
     if runstate.strip() in NON_EXECUTABLE_RUNSTATES:
         reject([f"NUnit test-case {name if name is not None else case_identity(test)!r} "
@@ -166,11 +164,15 @@ for parent in root.iter():
             result_ids[result_id] = parent.tag
     # ElementTree visits parents first. Resolve each fixture once and share its
     # identities with descendants until a closer TestFixture takes precedence.
-    identities = enclosing_fixtures.get(parent, no_fixture)
-    if parent.tag == "test-suite" and parent.get("type", "").strip() == "TestFixture":
-        identities = fixture_identities(parent)
+    if parent.tag == "test-suite":
+        if parent.get("type", "").strip() == "TestFixture":
+            identities = fixture_identities(parent)
+        else:
+            identities = enclosing_fixtures.get(parent, no_fixture)
+    else:
+        identities = no_fixture
     for child in parent:
-        if child.tag in {"test-suite", "test-case"}:
+        if identities and child.tag in {"test-suite", "test-case"}:
             enclosing_fixtures[child] = identities
         if child.tag == "test-run" or (
             child.tag in {"test-suite", "test-case"}
@@ -243,7 +245,7 @@ for test in test_cases:
     fullname = test.get("fullname")
     name = test.get("name")
     classname = test.get("classname", "")
-    identities = enclosing_fixtures[test]
+    identities = enclosing_fixtures.get(test, no_fixture)
     # Match the fallback identity comparison below when looking for conflicts.
     fullname_method = methods_by_fullname.get((fullname or "").strip())
     if method not in areas or classname != fixture:
@@ -267,7 +269,8 @@ for test in test_cases:
             conflicting.add(fullname_method)
         continue
     result = test.get("result")
-    check_passing_case(test, method)
+    if result == "Passed":
+        check_passing_case(test, method)
     message_path = "reason/message" if result == "Skipped" else "failure/message"
     cases.append(dict(scene=areas[method], test=method, result=result,
                       message=test.findtext(message_path), **source))
@@ -296,12 +299,14 @@ for test in test_cases:
         fullnames_without_ids.add(fullname)
 # Selected cases already have a recognized fixture and method identity.
 for test in unselected:
-    if not any(test.get(attribute, "").strip() for attribute in ("id", "name", "fullname")):
+    if not (test.get("id", "").strip() or test.get("name", "").strip()
+            or test.get("fullname", "").strip()):
         reject(["NUnit test-case has no test identity (id, name or fullname)"])
     result = test.get("result")
     if result not in {"Passed", "Skipped"}:
         reject([f"NUnit test-case {case_identity(test)!r} reported invalid result {result!r}"])
-    check_passing_case(test)
+    if result == "Passed":
+        check_passing_case(test)
 # Keep scene diagnostics, but never verify a known failure label on a result node.
 for element in result_nodes:
     # NUnit treats NotRunnable as Invalid even if a report lists the node as skipped.
