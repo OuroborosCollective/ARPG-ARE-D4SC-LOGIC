@@ -1065,12 +1065,103 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:927a861ad4b30ed2b17777adf05bc0fa8f6e49170122cc0dd9907fa83fa00031 -->
+
 - 2026-12-16 [Unity-CI · #312] Der PlayMode-Validator erkennt Unity-Exitcodes mit Pluszeichen auch neben einer Erfolgsmeldung. Vier Gegenproben rot → grün; der lizenzierte Referenzlauf 49818374474 bleibt mit 294 bestandenen und 128 übersprungenen Tests unverändert.
 
 <!-- coderabbit-ai-generated:v1 -->
 
-<!-- coderabbit-ai-generated-section:v1:735cfb4de8d89976469cb2e31b11abe2396f780134188357c2bff9a1ce177312 -->
+<!-- coderabbit-ai-generated-section:v1:3e4a1192be2ef088182f95ab8d0b39b432d1880742dc4dfa7523cd08522b3fd5 -->
 
-- 2026-12-16 [Unity-CI · #312] Der PlayMode-Validator lehnt als übersprungen gemeldete „NotRunnable“-Testfälle ab. Beide GameCI-Pfade wurden rot → grün geprüft; der lizenzierte Referenzlauf 49818374474 bleibt mit 294 bestandenen und 128 übersprungenen Tests unverändert.
+- 2026-12-16 [MobileUi-Testisolation · #454] Ein Regional-Spielstand beeinflusste den Inventartest. Die erste Integration bestand den lizenzierten Lauf 49914974049 (294 bestanden, 128 übersprungen); der PR-Review fand ein Verlustrisiko bei Prozessabbruch. Die Fixture verwendet nun einen eigenen temporären Slot; ein zusätzlicher PlayMode-Test prüft den echten Schreibpfad.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0e6aa87454860fc0dcf7c4a92f0491d8db340602427ef9c0afa32da0ee1eab01 -->
+
+- 2026-12-16 [Unity-CI · #312] Fix aus #453 auf aktuellem main integriert: Als übersprungen gemeldete NUnit-Fälle mit `NotRunnable` werden abgelehnt. Beide Validatorpfade rot → grün; 187 Preflights bestanden, ein bestehender Skip. Der lizenzierte Referenzlauf 49917023647 bleibt unverändert bewertet.
+
+- 2026-12-16 [Unity-CI · #312] Der Szenenbericht sammelt NUnit-Knoten bei der Strukturprüfung und verwendet sie für die Auswertung erneut. 49 Szenentests bestanden; der lizenzierte Referenzbericht ist bytegleich.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7ce600a8c6117fb89c96af28410ad7a4370d0d5e8e6c7727dea93e040de83773 -->
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4b2869ba86ab734b832758d118d175e46ab55f0ab72d0fad952b7a88bf092852 -->
+
+- 2026-12-16 [Unity-CI · #312] Der NUnit-Szenenbericht zählt Gesamtfälle, bestandene und übersprungene Fälle direkt. Referenzbericht und synthetischer Bericht sind bytegleich; im Test mit 20.000 zusätzlichen Suiten sank die mediane CPU-Zeit von 0,696 auf 0,618 s.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-16 [Unity-CI · #312] Der PlayMode-Validator weist einen Exitcode ungleich null auch bei direkt folgendem Logtext zurück. Regression auf beiden GameCI-Pfaden rot → grün; Referenzlauf unverändert.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e50bafec75a710017e604140839196bc32ab2ffff13e1d6ef97384196d47cc80 -->
+
+- 2026-12-17 [Unity-CI · #312] Der PlayMode-Validator überspringt die Erkennung von Abschluss- und Abbruchmarkern bei gewöhnlichen Logzeilen. Im lizenzierten Referenzartefakt 49934571787 sank die mediane CPU-Zeit des Validators von 17,1 auf 12,3 ms; beide GameCI-Ausgaben blieben bytegleich.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ab7d57d3e7a19ff2fb247f147e7f3173062d05d583e3260a3988dfffd34126cf -->
+
+- 2026-12-17 [Unity-CI · #312] Der PlayMode-Validator sucht NUnit-XML und Unity-Log in einem Verzeichnisdurchlauf. Der lizenzierte Referenzbericht und die Diagnosen für doppelte Dateien blieben unverändert; mit 500 zusätzlichen Verzeichnissen sank die mediane CPU-Zeit von 46,6 auf 30,6 ms.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0d68fb780f997ad025ac79e8862debf40a354b5b4e3ce283028ff662bd05f268 -->
+
+- 2026-12-17 [Unity-CI · #312] Der PlayMode-Validator lehnt unvollständige Verzeichnissuchen ab. Auf beiden GameCI-Pfaden ist der Regressionstest grün; die Ausgaben des lizenzierten Referenzlaufs 49934571787 bleiben bytegleich.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6d0fc477a0b4a263737e8f3611da3af050473b12350413fce2475fad29bb2cfb -->
+
+- 2026-12-17 [Unity-CI · #312] Die Szenenauswertung lehnt unvollständige Artefaktsuchen ab. Der Regressionstest war rot und ist mit dem Fix grün; der lizenzierte Referenzbericht 49934571787 bleibt bytegleich.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5aef9259b7543c63c217c6cbe0e2270dacfa78ae59a87b0016e1947c80886aea -->
+
+- 2026-12-17 [Unity-CI · #312] Der Szenenbericht lehnt übersprungene NUnit-Fälle mit `NotRunnable` ab. Beide Gegenproben waren rot und sind jetzt grün; Referenzlauf 49934571787 bleibt bytegleich.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-17 [Unity-CI · #312] Der PlayMode-Prüfer wertet Exitcodes ohne Ganzzahlkonvertierung aus. Zwei Regressionen waren auf beiden GameCI-Pfaden rot und sind jetzt grün. Lizenzierter Referenzlauf 49961857248: unverändert 295 bestanden und 128 übersprungen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ae20b152d17f784b63b2dad34f90c788110510cf017fcba5072c2d8095cf9b8b -->
+
+- 2026-12-17 [Unity-CI · #312] Der PlayMode-Validator prüft Namen erst bei fehlender NUnit-ID oder für Fehlerdiagnosen. 193 Preflights bestanden, ein bestehender Skip; beide Ausgaben des lizenzierten Referenzlaufs 49964909318 sind bytegleich.
+
+- 2026-12-17 [Unity-CI · #312] Der PlayMode-Prüfer liest einfache ASCII-Zähler ohne regulären Ausdruck. Beide GameCI-Ausgaben des Referenzlaufs 49964909318 sind bytegleich; 193 Preflights bestanden, ein bestehender Skip.
 
 <!-- /coderabbit-ai-generated:v1 -->
