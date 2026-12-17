@@ -1165,6 +1165,7 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 - 2026-12-17 [Unity-CI · #312] Der PlayMode-Prüfer liest einfache ASCII-Zähler ohne regulären Ausdruck. Beide GameCI-Ausgaben des Referenzlaufs 49964909318 sind bytegleich; 193 Preflights bestanden, ein bestehender Skip.
 
 <!-- /coderabbit-ai-generated:v1 -->
+- 2026-12-17 [Prozess · Evidenz-Logbuch] Owner: Das Evidenz-Logbuch ist das private Repository `OuroborosCollective/evidenz-logbuch`. Die Google-Drive-DOCX `Ashen_Crypt_Evidenz_Logbuch.docx` ist abgeschafft. AGENTS.md Zeile 6 nannte noch die DOCX, deshalb verlangten Reviews (Codex P1 an #446 und #454) einen Nachtrag dort. Die Zeile verweist jetzt auf das Repository.
 
 <!-- coderabbit-ai-generated:v1 -->
 
