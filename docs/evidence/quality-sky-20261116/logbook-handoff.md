@@ -2343,3 +2343,11 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 - Änderung: Job `changes` stuft den PR mit main's `scripts/ci/unity_relevant.py` ein (git show vom Basis-SHA, nie die PR-Kopie). `unity-playmode` läuft, außer die Einstufung war erfolgreich und fand nichts Unity-Relevantes; ein übersprungener Job zählt bei GitHub als bestandene Pflichtprüfung. Die Lizenz-Concurrency sitzt jetzt am Unity-Job. Ein Lauf, dessen PR inzwischen einen neueren Kopf hat, bricht sich vor dem Unity-Schritt selbst ab (`actions: write`).
 - Immer Unity: `Assets/`, `Packages/`, `ProjectSettings/`, dieser Workflow, `validate_unity_playmode.py`, `scripts/events/`, der Klassifizierer selbst und jede unbekannte Datei.
 - Nachweis: `Tests/Preflight/test_unity_relevant.py` 10 Tests (rot: Modul fehlte), drei Vertragstests in `test_unity_contract.py` (rot vor der Workflow-Änderung), Preflights 208 grün. Der eigene Lauf dieses PRs prüft die neue Workflow-Datei.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-17 – Dateityp der PlayMode-Artefakte (#312)
+
+- Basis `a9f8bab50e3b5b238e38f5cde11509f00b8032c5`: Links auf NUnit-XML oder Log aus einem anderen Versuch konnten als Nachweis gelten. Beide Auswertungen verlangen reguläre Dateien; der Szenenbericht behält seine JSON-Fehlerdiagnose.
+- Fünf Gegenproben rot → grün; 196 Preflight-Tests bestanden, ein bestehender Skip. Statischer Unity-/Android-Vertrag bestanden. [Referenzlauf 49976127012](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49976127012): Beide Validatorpfade unverändert; Szenenbericht bytegleich (zehn Szenen, `unverified`).
+- Director-Routing: Tests & Debugging. Externe Beratung und Gerätetest nicht verifiziert. Das private Evidenz-Repository ist aus dieser Sitzung nicht zugänglich (HTTP 403); bei autorisiertem Zugriff diesen Nachtrag mit PR, Merge und CI-Checks übernehmen.
