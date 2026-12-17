@@ -1201,3 +1201,7 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 - 2026-12-17 [Unity-CI · #312] Der PlayMode-Validator prüft bei NUnit-Testfällen nur vorhandene Fehlerlabel-Attribute. Beide GameCI-Pfade des Referenzlaufs 49976127012 bleiben bytegleich; 193 Preflights bestanden, ein bestehender Skip.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+- 2026-12-17 [Unity-CI · #312] Der Szenenbericht weist einen vollständig übersprungenen NUnit-Lauf mit `NotRunnable` als fehlgeschlagen aus. Regression rot → grün; 194 Preflights bestanden (ein bestehender Skip). Referenzbericht 49976127012 bytegleich.

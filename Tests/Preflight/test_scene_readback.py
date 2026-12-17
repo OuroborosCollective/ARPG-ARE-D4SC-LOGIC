@@ -248,6 +248,23 @@ runpy.run_path(sys.argv[0], run_name="__main__")
                 self.assertIn(runstate, report["problems"][0])
                 self.assertEqual(hashlib.sha256(xml).hexdigest(), report["sha256"])
 
+    def test_distinguishes_an_invalid_run_from_an_ignored_run(self):
+        cases = "".join(
+            f'<test-case methodname="{name}" '
+            'classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" result="Skipped"/>'
+            for name in CASES
+        )
+        for runstate, status, exit_code in ((" NotRunnable ", "failed", 1), ("Ignored", "unverified", 0)):
+            with self.subTest(runstate=runstate):
+                xml = (f'<test-run runstate="{runstate}" result="Skipped" total="{len(CASES)}" '
+                       f'passed="0" skipped="{len(CASES)}">{cases}</test-run>').encode()
+                completed, report = self.run_readback({}, source_xml=xml)
+                self.assertEqual(exit_code, completed.returncode)
+                self.assertEqual(status, report["status"])
+                self.assertEqual(hashlib.sha256(xml).hexdigest(), report["sha256"])
+                if exit_code:
+                    self.assertRegex(report["problems"][0], "test-run.*runstate.*NotRunnable")
+
     def test_rejects_passing_cases_in_a_non_executable_suite(self):
         cases = "".join(
             f'<test-case methodname="{name}" classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" result="Passed"/>'
