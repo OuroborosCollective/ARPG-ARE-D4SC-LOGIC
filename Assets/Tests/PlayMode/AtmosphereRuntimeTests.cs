@@ -39,7 +39,8 @@ namespace AreArpg.PlayMode.Tests
             int playingMusic = 0;
             foreach (var source in audio.GetComponentsInChildren<AudioSource>()) if (source.loop && source.name.StartsWith("Music") && source.isPlaying) playingMusic++;
             Assert.AreEqual(1, playingMusic, "Crossfade must retire the previous music source.");
-            Assert.AreEqual(12, audio.GetComponentsInChildren<AudioSource>().Length);
+            // 6 effect voices, 6 fixed sources and, since the weapon pack (2026-12-17), the one blow-cue source.
+            Assert.AreEqual(13, audio.GetComponentsInChildren<AudioSource>().Length);
             yield return Capture("atmosphere-ash-road.png");
         }
 
