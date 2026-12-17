@@ -109,6 +109,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest, Timeout(600000), Category("PrivateArt")]
         public IEnumerator HeroBreathesWalksStrikesHisComboAndStaysOnTheGround()
         {
+            HcapHeroProjection.Enabled = true; // the dormant captures stay tested for the retargeted version (owner 12-17, C)
             if (Resources.Load<GameObject>("ARE/Visuals/EntryHero") == null) Assert.Ignore("Requires the private hero (Resources/ARE/Visuals/EntryHero)");
             var hero = HeroSkeleton();
             var failures = new List<string>();
@@ -188,6 +189,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest, Timeout(900000), Category("PrivateArt")]
         public IEnumerator EveryDodgeOfEveryArmourLoadKeepsTheHeroOverTheFloor()
         {
+            HcapHeroProjection.Enabled = true; // the dormant captures stay tested for the retargeted version (owner 12-17, C)
             var projection = RequireArmouryClips("armor_light__backstep", out var rig);
             var standingHero = HeroSkeleton();
             float clock = Time.captureDeltaTime;
@@ -307,6 +309,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest, Timeout(600000), Category("PrivateArt")]
         public IEnumerator ThreeStandingTapsAtSixAndNineCoreTicksPlayThreeAcceptedHcapStages()
         {
+            HcapHeroProjection.Enabled = true; // the dormant captures stay tested for the retargeted version (owner 12-17, C)
             var hero = RequireIssue299Hero(out var projection, out string bank);
             float clock = Time.captureDeltaTime; _runtime.enabled = false;
             Time.captureDeltaTime = 1f / 30; // TickOnce's accumulator plus this frame clock cannot catch up twice.
@@ -354,6 +357,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest, Timeout(600000), Category("PrivateArt")]
         public IEnumerator ForwardSteeringKeepsTheAcceptedStrikeAndItsBufferedFollowUp()
         {
+            HcapHeroProjection.Enabled = true; // the dormant captures stay tested for the retargeted version (owner 12-17, C)
             var hero = RequireIssue299Hero(out var projection, out string bank);
             float clock = Time.captureDeltaTime; _runtime.enabled = false; Time.captureDeltaTime = 1f / 30;
             var queue = (Queue<int>)typeof(ArenaRuntime).GetField("_pendingSkills", Flags).GetValue(_runtime);
@@ -407,6 +411,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest, Timeout(600000), Category("PrivateArt")]
         public IEnumerator TapsWithTheStickHeldChainTheWeaponsStrokesAndWalkingOffStartsOver()
         {
+            HcapHeroProjection.Enabled = true; // the dormant captures stay tested for the retargeted version (owner 12-17, C)
             // Owner 2026-12-12 (#324): on a phone one thumb holds the stick while the other taps strike. The stick only steers:
             // the taps still run through the weapon's own strokes. Only walking off between two strokes starts the combo over.
             var hero = RequireIssue299Hero(out var projection, out string bank);

@@ -1,0 +1,12 @@
+<!--
+  Play 1.0.12 Fehlerbericht (2026-12-17): the release build strips engine code, and GameObject.CreatePrimitive then
+  logged "class 'CapsuleCollider'/'SphereCollider' doesn't exist" on every start. Keep every collider it adds.
+-->
+<linker>
+  <assembly fullname="UnityEngine.PhysicsModule">
+    <type fullname="UnityEngine.BoxCollider" preserve="all"/>
+    <type fullname="UnityEngine.SphereCollider" preserve="all"/>
+    <type fullname="UnityEngine.CapsuleCollider" preserve="all"/>
+    <type fullname="UnityEngine.MeshCollider" preserve="all"/>
+  </assembly>
+</linker>

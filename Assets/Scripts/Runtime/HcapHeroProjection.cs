@@ -30,6 +30,12 @@ namespace AreArpg.UnityClient
         private float guardSince = -1f, blockHitAt = -10f;
         private int blocksSeen = -1;
         internal const float BlockHitSeconds = .35f;
+        /// <summary>
+        /// Owner 2026-12-17 (option C): the captures come from another skeleton and were laid over the hero's own humanoid
+        /// clips without retargeting; on tablet and phone he stood stiff and floated in strikes, guard and dodge. The
+        /// projection stays off until a retargeted version passes the owner's look; the animator's own clips show these actions.
+        /// </summary>
+        public static bool Enabled;
         public string SampledClip { get; private set; }
         public int SampleCount { get; private set; }
 
@@ -125,6 +131,7 @@ namespace AreArpg.UnityClient
         {
             if (paused) return;
             motion = null;
+            if (!Enabled) { guardSince = -1f; return; }
             if (!world.CombatV2 || world.GameOver) { guardSince = -1f; return; }
             var action = world.ActionKind;
             var weapon = world.Progression.Equipment.Weapon?.Definition;

@@ -1374,6 +1374,8 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 
 - 2026-12-17 [Unity-CI · #312] Der Cleanup-Nachweis verlangt eine eigenständige Unity-Erfolgszeile mit normaler Einrückung. 16 Fälle mit eingebetteten Zeilentrennern waren rot und sind grün; der Unity-Referenzlauf 50030630328 liefert unverändert 302 bestandene Tests und 129 Skips.
 
+- 2026-12-17 [Held · #503] Owner-Test 1.0.12/1.0.13 auf Tablet und Handy: bei Angriff, Block und Ausweichen starr und schwebend. Ursache: HcapHeroProjection legte Aufnahmen eines fremden Skeletts ohne Retargeting über die Humanoid-Clips und hob die Hüfte. Owner-Wahl C: Projektion aus (`HcapHeroProjection.Enabled`, Standard false), eigene Clips zeigen die Aktionen; Retargeting folgt erst nach Owner-Abnahme. RED 88 fremde Samples → GREEN; Regression Hcap 8/8 plus 4 HeroMotion-Tests grün; Bildvergleich aus der Spielkamera bestätigt. Dazu `Assets/link.xml` gegen das Engine-Stripping der Collider (Fehlerbericht 1.0.12: CreatePrimitive-Fehler bei jedem Start); EditMode-Test grün, im Build noch nicht geprüft.
+
 <!-- /coderabbit-ai-generated:v1 -->
 
 
