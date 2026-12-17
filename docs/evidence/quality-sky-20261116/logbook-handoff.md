@@ -146,7 +146,19 @@
 
 <!-- coderabbit-ai-generated-section:v1:8a54730b90e7141d7203a03cefedf6ef1fc043a11f230fca4f9be0c26dbe51d9 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f9f0e3b54ea0138fa5e532c2554722eb19bc2bd6572ed72660535a7bfeef246a -->
+
 # Ashen Crypt evidence logbook handoff
+
+### 2026-12-17 – Horizontaler Unicode-Leerraum im PlayMode-Fehlerurteil (#312)
+
+- Basis `8b8981336bf7d950ab47019b77bbd49edddd312b`, ursprünglicher Validator-SHA256 `63724ad1cf9d23f5a346f6a27de7030e7968396a2f12d5285169dde581ec6c08`. Vier Gegenproben waren auf der Basis fälschlich grün; nach der Reparatur werden alle abgelehnt. Logische Zeilen bleiben getrennt und der physische Erfolgsmarker bleibt unverändert.
+- Der lizenzierte [Referenzlauf 50030630328](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/50030630328) von `a5ae27823a4ed5fb045cb5d9b89172700924c881` liefert beim Replay vor und nach der Änderung 302 bestandene und 129 übersprungene Tests für beide GameCI-Ausgänge. Log-SHA256 `b82bcdc59fdc87b03a63012e8acf9fff0e4cf76f9e6f487cf69d8fabf789ab49`, XML-SHA256 `9c0f6ea0b590df916703e0d7c6e3fc755b27b5447f07c551a8775c06a619ea23`. Das Replay ist kein neuer Editor- oder Gerätelauf.
+- Das lokale Director-Routing empfahl Diagnose, TDD und unabhängige Nachweisprüfung; externe Beratung ist unverifiziert. Der Zugriff auf das private Evidenz-Logbuch scheiterte mit HTTP 403. Bei autorisiertem Zugriff diesen Nachtrag samt PR-, CI- und Merge-Nachweis übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-17 – Widersprüchliches PlayMode-Urteil (#312)
 
@@ -2617,5 +2629,19 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 - Je acht führende und nachgestellte eingebettete Zeilentrenner wurden zuvor fälschlich als Cleanup-Nachweis akzeptiert. Alle 16 Fälle sind nach dem Fix grün. Reguläres CRLF, Leerzeichen und Tabs bleiben erlaubt; bei bereits erfolgreichem GameCI bleibt dieselbe NUnit-Ausgabe gültig.
 - Der [Unity-Referenzlauf 50030630328](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/50030630328) von `a5ae27823a4ed5fb045cb5d9b89172700924c881` liefert beim Replay auf beiden GameCI-Pfaden dieselbe Ausgabe wie die Basis: 302 bestanden, 129 übersprungen. Lokal: 61 Validatortests, 228 Preflights mit einem bestehenden Skip, statischer Unity-/Android-Vertrag grün. Kein neuer lokaler Unity- oder Gerätelauf.
 - Der Zugriff auf das private Evidenz-Logbuch wurde mit HTTP 403 verweigert. Bei autorisiertem Zugang den Nachtrag mit PR-, CI- und Merge-Nachweisen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:92fbf426bed48b2781266ed5a83dc4e501d6b3f3a9822d3734ff9ef4a04d9141 -->
+
+### 2026-12-17 – Unity-Fehler mit eingebetteter UTF-8-Dateimarkierung (#312)
+
+- Basis `6a65f285f9cedae52d533e3560614ff32eef510f`, Validator SHA-256 `b05713a5a43f5e99e4f3fec0e947b77550bbda2d2d818907d09e6a5cb4faccd1`. Der lokale Neuro Director empfahl TDD und eine unabhängige Nachweisprüfung; externe Beratung wurde nicht ausgeführt.
+- Auf der Basis fehlte die erwartete Fehlerdiagnose in zwölf Fällen: drei Unity-Fehlermeldungen, zwei Zeilenanfänge, beide GameCI-Ausgänge. Eine UTF-8-Dateimarkierung mitten in einer Zeile gilt weiterhin weder als Zeilentrenner noch als erfolgreicher Cleanup-Nachweis.
+- Replay des [lizenzierten Unity-Referenzlaufs 50030630328](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/50030630328) von `a5ae27823a4ed5fb045cb5d9b89172700924c881`, XML SHA-256 `9c0f6ea0b590df916703e0d7c6e3fc755b27b5447f07c551a8775c06a619ea23`: auf beiden GameCI-Pfaden bytegleiche Ausgabe mit 302 bestandenen Tests, 129 Skips und null Fehlern. Kein lokaler Unity- oder Gerätelauf.
+- GitHub verweigerte dieser Integration den Zugriff auf das private Logbuch. Diesen Eintrag bei autorisiertem Zugang mit PR-, CI- und Merge-Nachweis übernehmen.
 
 <!-- /coderabbit-ai-generated:v1 -->

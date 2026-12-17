@@ -604,6 +604,25 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
                         with self.assertRaisesRegex(ValueError, "Unity reported a nonzero test-run exit"):
                             validate(root, outcome)
 
+    def test_rejects_unity_failure_verdict_with_unicode_horizontal_whitespace(self):
+        for verdict, diagnostic in (
+            ("code\u00a02 (Failed).", "nonzero test-run exit"),
+            ("code 0\u2009(Failed).", "failed test-run verdict"),
+        ):
+            folder, root = self._fixture(GREEN_XML, GREEN_LOG + f"Test run completed. Exiting with {verdict}\n")
+            with folder:
+                for outcome in ("success", "failure"):
+                    with self.subTest(verdict=verdict, outcome=outcome):
+                        with self.assertRaisesRegex(ValueError, diagnostic):
+                            validate(root, outcome)
+
+    def test_does_not_join_verdict_tokens_across_logical_lines(self):
+        for verdict in ("code\u20282", "code 0\u2028(Failed)."):
+            with self.subTest(verdict=verdict):
+                folder, root = self._fixture(GREEN_XML, GREEN_LOG + f"Test run completed. Exiting with {verdict}\n")
+                with folder:
+                    self.assertEqual(1, validate(root, "failure")["passed"])
+
     def test_rejects_nonzero_unity_exit_with_horizontal_spacing_before_code(self):
         for separator, code in (("  ", "2"), ("\t", "-2")):
             log = GREEN_LOG + f"Test run completed. Exiting with code{separator}{code} (Failed).\n"
@@ -704,6 +723,33 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
                         with self.subTest(separator=separator, marker=marker, outcome=outcome):
                             with self.assertRaisesRegex(ValueError, diagnostic):
                                 validate(root, outcome)
+
+    def test_rejects_failure_markers_at_start_of_a_bom_prefixed_log_line(self):
+        for prefix in ("", "Earlier message\u2028"):
+            for marker, diagnostic in (
+                ("Aborting batchmode due to failure", "batchmode failure"),
+                ("Test run completed. Exiting with code 2 (Failed).", "nonzero test-run exit"),
+                ("Test run completed. Exiting with code 0 (Failed).", "failed test-run verdict"),
+            ):
+                folder, root = self._fixture(GREEN_XML, GREEN_LOG + f"{prefix}\ufeff\t{marker}\n")
+                with folder:
+                    for outcome in ("success", "failure"):
+                        with self.subTest(prefix=prefix, marker=marker, outcome=outcome):
+                            with self.assertRaisesRegex(ValueError, diagnostic):
+                                validate(root, outcome)
+
+    def test_does_not_use_an_embedded_bom_as_a_success_marker_or_line_separator(self):
+        bom_marker = "\ufeff" + GREEN_LOG
+        folder, root = self._fixture(GREEN_XML, "Earlier message\n" + bom_marker)
+        with folder:
+            self.assertEqual(1, validate(root, "success")["passed"])
+            with self.assertRaisesRegex(ValueError, "without Unity's successful"):
+                validate(root, "failure")
+
+        incidental = "Earlier message\ufeffAborting batchmode due to failure\n"
+        folder, root = self._fixture(GREEN_XML, GREEN_LOG + incidental)
+        with folder:
+            self.assertEqual(1, validate(root, "failure")["passed"])
 
     def test_accepts_log_containing_an_incidental_mention_of_the_abort_marker(self):
         log = GREEN_LOG + "Expected diagnostic: Aborting batchmode due to failure : Example\n"

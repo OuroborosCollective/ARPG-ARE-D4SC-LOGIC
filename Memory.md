@@ -194,7 +194,15 @@
 
 <!-- coderabbit-ai-generated-section:v1:3444447223c25436a522af89bf20922f55df0106e950d5d2edcef03b036cf95a -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0ebbb81169f4d4510e959eb7c71eff335f5d4aeb2d931a9eb7da8a8fa5fe144c -->
+
 # ARPG-ARE-D4SC-LOGIC — Memory
+
+- 2026-12-17 [Unity-CI · #312] Der PlayMode-Validator erkennt nichtnull Exitcodes und explizite Fehlerurteile auch bei horizontalem Unicode-Leerraum. Vier vorher fälschlich grüne Gegenproben werden abgelehnt; der Referenzlauf 50030630328 bleibt auf beiden GameCI-Pfaden unverändert.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - 2026-12-17 [Unity-CI · #312] Der PlayMode-Validator lehnt Unitys explizites `(Failed)` auch bei Exitcode null ab. Vier Gegenproben wechselten von rot auf grün; der lizenzierte Referenzlauf 50030630328 liefert unverändert 302 bestandene und 129 übersprungene Tests.
 
@@ -1367,5 +1375,14 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 - 2026-12-17 [Unity-CI · #312] Der Cleanup-Nachweis verlangt eine eigenständige Unity-Erfolgszeile mit normaler Einrückung. 16 Fälle mit eingebetteten Zeilentrennern waren rot und sind grün; der Unity-Referenzlauf 50030630328 liefert unverändert 302 bestandene Tests und 129 Skips.
 
 - 2026-12-17 [Held · #503] Owner-Test 1.0.12/1.0.13 auf Tablet und Handy: bei Angriff, Block und Ausweichen starr und schwebend. Ursache: HcapHeroProjection legte Aufnahmen eines fremden Skeletts ohne Retargeting über die Humanoid-Clips und hob die Hüfte. Owner-Wahl C: Projektion aus (`HcapHeroProjection.Enabled`, Standard false), eigene Clips zeigen die Aktionen; Retargeting folgt erst nach Owner-Abnahme. RED 88 fremde Samples → GREEN; Regression Hcap 8/8 plus 4 HeroMotion-Tests grün; Bildvergleich aus der Spielkamera bestätigt. Dazu `Assets/link.xml` gegen das Engine-Stripping der Collider (Fehlerbericht 1.0.12: CreatePrimitive-Fehler bei jedem Start); EditMode-Test grün, im Build noch nicht geprüft.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:bb0c79b5a1687b42155201438764142147ae3264be80df57efee47deb149e9c0 -->
+
+- 2026-12-17 [Unity-CI · #312] Der PlayMode-Validator erkennt Unity-Fehler hinter der UTF-8-Dateimarkierung eines angehängten Logabschnitts. Der Regressionstest reproduzierte zwölf falsche Freigaben; der lizenzierte Referenzlauf 50030630328 behält beim Replay 302 bestandene Tests und 129 Skips.
 
 <!-- /coderabbit-ai-generated:v1 -->
