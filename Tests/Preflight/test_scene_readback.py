@@ -285,6 +285,20 @@ runpy.run_path(sys.argv[0], run_name="__main__")
         self.assertEqual("failed", report["status"])
         self.assertRegex(report["problems"][0], "InvalidFixture.*runstate.*NotRunnable")
 
+    def test_rejects_not_runnable_case_even_when_reported_as_skipped(self):
+        for selected in (True, False):
+            with self.subTest(selected=selected):
+                cases = {name: "Passed" for name in CASES if not selected or name != ROAD_BEAR_TEST}
+                case = (f'methodname="{ROAD_BEAR_TEST}" '
+                        'classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests"'
+                        if selected else 'fullname="Other.BrokenCase"')
+                completed, report = self.run_readback(
+                    cases, additional_xml=f'<test-case {case} result="Skipped" runstate=" NotRunnable "/>')
+                self.assertEqual(1, completed.returncode)
+                self.assertEqual("failed", report["status"])
+                name = ROAD_BEAR_TEST if selected else "BrokenCase"
+                self.assertRegex(report["problems"][0], f"test-case.*{name}.*runstate.*NotRunnable")
+
     def test_rejects_failed_aggregate_even_when_scene_cases_pass(self):
         cases = "".join(
             f'<test-case methodname="{name}" classname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests" result="Passed"/>'
@@ -351,6 +365,10 @@ runpy.run_path(sys.argv[0], run_name="__main__")
                         self.assertEqual("failed", report["status"])
                         self.assertIn("'Unrelated' reported Passed", report["problems"][0])
                         self.assertIn(repr(value), report["problems"][0])
+                    elif attribute == "runstate" and value.strip() == "NotRunnable":
+                        self.assertEqual(1, completed.returncode)
+                        self.assertEqual("failed", report["status"])
+                        self.assertIn(f"'Unrelated' reported invalid runstate {value!r}", report["problems"][0])
                     else:
                         self.assertEqual(0, completed.returncode)
                         self.assertEqual("verified", report["status"])
