@@ -1330,8 +1330,16 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f903804e7f7da66a35dc702b74516f79a9e655b7eb34500e8c253005dfcd5257 -->
+
 <!-- coderabbit-ai-generated-section:v1:36f8a3582bf0f7f3b4a25e013486cf5baf20acf66d9a2b733db59b3b92141a10 -->
 
 - 2026-12-17 [Unity-CI · #312] Die Szenenauswertung liest NUnit-Zusammenfassungsnamen erst bei einem Fehler. Der lizenzierte Referenzbericht bleibt bytegleich; 54 Gegenproben liefern dieselben Entscheidungen und Diagnosen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-17 [Unity-CI · #312] Der PlayMode-Validator erkennt Fehler nach Unicode-Zeilentrennern. Die Regression reproduzierte zwölf falsch grüne Entscheidungen; 59 Validatortests bestanden und der Unity-Referenzbericht blieb unverändert.
 
 <!-- /coderabbit-ai-generated:v1 -->

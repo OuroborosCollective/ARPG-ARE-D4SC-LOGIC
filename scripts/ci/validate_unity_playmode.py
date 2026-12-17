@@ -298,18 +298,22 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
                 if not line:
                     continue
                 has_log_content = True
-                # Most lines cannot carry either Unity verdict.
-                if not line.startswith(UNITY_VERDICT_PREFIXES):
-                    continue
-                # Unity's abort marker can be followed immediately by more log output.
-                if line.startswith(UNITY_BATCHMODE_ABORT):
-                    raise ValueError("Unity reported a batchmode failure")
-                line = line.rstrip()
-                exit_marker = UNITY_EXIT_LINE.match(line)
-                # The regex captures only an optional sign and ASCII digits.
-                if exit_marker and exit_marker[1].strip("+-0"):
-                    raise ValueError(f"Unity reported a nonzero test-run exit: {exit_marker[1]}")
-                has_success_marker |= line in SUCCESS_LOG_LINES
+                # Only a complete physical line can establish successful cleanup.
+                if line.startswith(UNITY_TEST_EXIT_PREFIX):
+                    has_success_marker |= line.rstrip() in SUCCESS_LOG_LINES
+                # Text streams split on CR/LF only. Also check for failures after
+                # Unicode line separators in text forwarded to the editor log.
+                for part in line.splitlines():
+                    part = part.lstrip()
+                    if not part.startswith(UNITY_VERDICT_PREFIXES):
+                        continue
+                    # A failure marker can be followed immediately by more log output.
+                    if part.startswith(UNITY_BATCHMODE_ABORT):
+                        raise ValueError("Unity reported a batchmode failure")
+                    exit_marker = UNITY_EXIT_LINE.match(part)
+                    # The regex captures only an optional sign and ASCII digits.
+                    if exit_marker and exit_marker[1].strip("+-0"):
+                        raise ValueError(f"Unity reported a nonzero test-run exit: {exit_marker[1]}")
     except UnicodeDecodeError as error:
         raise ValueError("PlayMode log contains invalid UTF-8") from error
     if not has_log_content:

@@ -2560,6 +2560,10 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c92276abfe71136a873f80ef981c8f0a03c49a638c060ea99541a0da8b31b6fa -->
+
 <!-- coderabbit-ai-generated-section:v1:769d9097882809c33685469dbe9deab338dcc55bfdde4592b1deb9f1bc3cae1c -->
 
 ### 2026-12-17 – NUnit-Zusammenfassungsnamen im Szenenbericht (#312)
@@ -2567,5 +2571,14 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 - Basis `a120fde8124bd05715cf71ce8c1f42e7f0ca44f5`, SHA-256 des Szenenskripts `b32c127f70c60e6a60e766af340e3cd81f75b53c97919bb6d4be58ad4715766d`. Auf dem Erfolgspfad entfallen die Namensabfragen für 42 Zusammenfassungen. Lokales Director-Routing: Accelerator & Cache sowie Tests & Debugging; externe Beratung unverifiziert.
 - Replay von [Unity-Lauf 50030630328](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/50030630328), Quelle `a5ae27823a4ed5fb045cb5d9b89172700924c881`, XML-SHA-256 `9c0f6ea0b590df916703e0d7c6e3fc755b27b5447f07c551a8775c06a619ea23`: bytegleicher Szenenbericht, identische Konsolenausgabe, 54 Gegenproben mit gleicher Entscheidung und Diagnose. Der Referenzbericht enthält weiterhin ungeprüfte Szenenchecks mit privater Kunst. Kein lokaler Unity- oder Gerätelauf.
 - Das private Evidenz-Logbuch verweigert dieser Integration den Zugriff (HTTP 403). Bei autorisiertem Zugang den Eintrag mit PR-, CI- und Merge-Nachweis übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-17 – Unity-Fehlermeldungen nach Unicode-Zeilentrennern (#312)
+
+- Ausgangsrevision `6920b06cbc09deeb1348a5c873021953588c2315`; Validator SHA-256 `c39ded31f1f13c4785eb461da4ebb6408fd9f2a9f1f89c64ce0941b93e72b269`. Das lokale Neuro-Director-Routing verwies auf Tests & Debugging; externe Beratung wurde nicht ausgeführt.
+- Ein neuer Test reproduzierte zwölf falsch grüne Fälle: Batchmode-Abbruch oder Exitcode 2 nach NEL, Zeilen- oder Absatztrenner, auf beiden GameCI-Pfaden. Nach dem Fix bestanden 59 Validatortests; ein Unicode-Trenner allein macht eine eingebettete Erfolgsmeldung weiterhin nicht zum Cleanup-Nachweis.
+- Beim Replay des [Unity-Referenzlaufs 50030630328](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/50030630328) an `a5ae27823a4ed5fb045cb5d9b89172700924c881` lieferten Basis und Fix beide 302 bestandene Tests und 129 Skips. Kein neuer lokaler Unity- oder Gerätelauf.
+- Das private Evidenz-Logbuch verweigert der Integration den Zugriff (HTTP 403). Bei autorisiertem Zugang diesen Nachtrag zusammen mit PR- und Merge-Nachweisen übernehmen.
 
 <!-- /coderabbit-ai-generated:v1 -->
