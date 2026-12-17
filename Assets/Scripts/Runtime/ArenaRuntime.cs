@@ -141,16 +141,16 @@ namespace AreArpg.UnityClient
             _savedWeaponLevels = WeaponLevelSum(_game.Progression);
             _savedJewelryCount = _game.Progression.Jewelry.Count;
             if (_game.IsVillage)
-                _message = "Aschengrenze: Lager, Wache und Nordpass. Deine Taten bleiben in Erinnerung.";
+                _message = UiText.T("Aschengrenze: Lager, Wache und Nordpass. Deine Taten bleiben in Erinnerung.");
             if (_game.Progression.EntryAct == 1)
                 _message = CourtLore.Prologue;
             if (_game.Progression.EntryAct == 2)
-                _message = "AKT II: Folge dem Dorfweg. Ilyan hungert; Mara und Dorn erwarten dich.";
+                _message = UiText.T("AKT II: Folge dem Dorfweg. Ilyan hungert; Mara und Dorn erwarten dich.");
             if (_game.Progression.HungerStage > 0) _message = _game.HungerObjective;
             if (combatMoved)
             {
-                _message = "Neues Kampfgefühl: SCHUTZ halten blockt, AUSWEICHEN rollt dich weg, TRANK heilt nach kurzem Ansetzen. Freies Heilen gibt es nicht mehr; " +
-                    "deine bisherige Schutz-Übung bleibt erhalten und zählt jetzt als Heilkunst, die Orsel an der Mühle lehrt.";
+                _message = UiText.T("Neues Kampfgefühl: SCHUTZ halten blockt, AUSWEICHEN rollt dich weg, TRANK heilt nach kurzem Ansetzen. Freies Heilen gibt es nicht mehr; ") +
+                    UiText.T("deine bisherige Schutz-Übung bleibt erhalten und zählt jetzt als Heilkunst, die Orsel an der Mühle lehrt.");
                 SaveCharacter();
             }
             BuildWorld();
@@ -1350,7 +1350,7 @@ namespace AreArpg.UnityClient
             {
                 // A first tap only arms the theft; a second tap within three seconds confirms it.
                 if (TakeRationArmed) { _pendingTakeRation = true; _takeRationArmedUntil = -1f; }
-                else { _takeRationArmedUntil = Time.time + 3f; _message = "Wirklich eine Ration von Mara stehlen? Zum Bestätigen erneut tippen."; }
+                else { _takeRationArmedUntil = Time.time + 3f; _message = UiText.T("Wirklich eine Ration von Mara stehlen? Zum Bestätigen erneut tippen."); }
             }
             else if (control == ArenaHudControl.Pickup)
                 _pendingPickup = true;
@@ -1395,7 +1395,7 @@ namespace AreArpg.UnityClient
                 return;
             if (_game.LootOnGround)
             {
-                _message = "Deine Beute liegt noch hier. Sichere sie vor dem Durchgang.";
+                _message = UiText.T("Deine Beute liegt noch hier. Sichere sie vor dem Durchgang.");
                 return;
             }
             if (_game.AtNordwechsel && !_game.NordwechselOpen)
@@ -1484,7 +1484,7 @@ namespace AreArpg.UnityClient
             _message = pickedUp ? PickupMessage() : "Keine Beute in Reichweite.";
             if (!hadFieldPauldron && _game.Progression.Equipment.FieldPauldronOwned)
             {
-                _message = "Feldschulter der Heilerin geborgen. Du kannst sie in der Tasche anlegen.";
+                _message = UiText.T("Feldschulter der Heilerin geborgen. Du kannst sie in der Tasche anlegen.");
                 _selectedItem = _game.Progression.Items.Count;
                 _inventoryPage = _selectedItem / InventoryPageSize;
             }
@@ -1492,7 +1492,7 @@ namespace AreArpg.UnityClient
             {
                 // Aschenwacht's rare gear and the Nachtvesper ride on ordinary loot (owner 2026-11-26).
                 var found = _game.LastGearFind;
-                _message = "Unter der Beute: " + RegionalRelics.Name(found) + "! Anlegen kannst du es in der Tasche.";
+                _message = UiText.T("Unter der Beute: ") + RegionalRelics.Name(found) + UiText.T("! Anlegen kannst du es in der Tasche.");
                 int index = OwnedRegionalRelics().IndexOf(found);
                 _selectedItem = _game.Progression.Items.Count + (_game.Progression.Equipment.FieldPauldronOwned ? 1 : 0) + index;
                 _inventoryPage = _selectedItem / InventoryPageSize;
@@ -1632,7 +1632,7 @@ namespace AreArpg.UnityClient
                 if (_pendingFlask)
                 {
                     _pendingFlask = false;
-                    if (_game.DrinkPotion(PotionType.Heal)) _message = "Du setzt einen Heiltrank an …";
+                    if (_game.DrinkPotion(PotionType.Heal)) _message = UiText.T("Du setzt einen Heiltrank an …");
                     else _message = _game.Progression.Crafting.FlaskCharges == 0 ? HealingFlask.EmptyLabel : "Erst die laufende Bewegung beenden.";
                 }
                 if (_pendingHeal)

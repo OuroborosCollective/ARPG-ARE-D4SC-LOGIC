@@ -24,7 +24,7 @@ namespace AreArpg.UnityClient
             }
             if (_game.Progression.Crafting.PotionCount(PotionType.Heal) < potionsBefore)
             {
-                _message = "Heiltrank getrunken: +" + Mathf.Max(0, _game.PlayerHealth - healthBefore) + " Lebenspunkte.";
+                _message = UiText.T("Heiltrank getrunken: +") + Mathf.Max(0, _game.PlayerHealth - healthBefore) + UiText.T(" Lebenspunkte.");
                 PresentFlask();
                 SaveCharacter(); // the flask is gone for good; the save must know
             }

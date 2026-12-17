@@ -672,7 +672,7 @@ namespace AreArpg.UnityClient
             if (_hudCanvas != null) _hudCanvas.enabled = _resourceHudWasEnabled;
             _accumulator = 0f;
             _regionFade = 1f;
-            _message = "Zurück in Aschengrenze.";
+            _message = UiText.T("Zurück in Aschengrenze.");
             if (_cameraRig != null) { RefreshCameraOccluders(); _cameraRig.SnapToTarget(); }
             RefreshWorldSky();
             _resourceBusy = false;

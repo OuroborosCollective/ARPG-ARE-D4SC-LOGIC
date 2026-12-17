@@ -39,12 +39,12 @@ namespace AreArpg.UnityClient
             var p = _game.Progression;
             float width = size.x;
             // One learn-by-doing track per trained weapon type; the values and their effects are in the WERTE tab.
-            var skills = AshenUiTheme.Frame("WeaponSkills", body, new Rect(0f, 0f, width, size.y), "Waffenkünste");
+            var skills = AshenUiTheme.Frame("WeaponSkills", body, new Rect(0f, 0f, width, size.y), UiText.T("Waffenkünste"));
             float y = 34f;
             var intro = AshenUiTheme.Label("Intro", skills.transform, 12, AshenUiTheme.Muted, TextAnchor.UpperLeft);
             AshenUiTheme.Place(intro.rectTransform, new Rect(16f, y, width - 32f, 18f));
-            intro.text = "Lernen durch Tun · alle 5 Stufen +1 Wertepunkt und +2,5 % Schaden · " +
-                (_game.CombatV2 ? "Schild senkt Ausdauerkosten je Treffer" : "Schild +0,25 % Block je Stufe");
+            intro.text = UiText.T("Lernen durch Tun · alle 5 Stufen +1 Wertepunkt und +2,5 % Schaden · ") +
+                (_game.CombatV2 ? UiText.T("Schild senkt Ausdauerkosten je Treffer") : UiText.T("Schild +0,25 % Block je Stufe"));
             Fit(intro);
             y += 24f;
             WeaponFamily? equipped = p.TrainingFamily;
@@ -57,10 +57,10 @@ namespace AreArpg.UnityClient
                 var name = AshenUiTheme.Label("Skill_" + family, skills.transform, 15, active ? AshenUiTheme.Ember : AshenUiTheme.Parchment,
                     TextAnchor.MiddleLeft, FontStyle.Bold);
                 AshenUiTheme.Place(name.rectTransform, new Rect(16f, y, width * 0.5f, 20f));
-                name.text = WeaponMasteryRules.SkillName(family) + (active ? "  · angelegt" : "");
+                name.text = WeaponMasteryRules.SkillName(family) + (active ? UiText.T("  · angelegt") : "");
                 var lvl = AshenUiTheme.Label("Level_" + family, skills.transform, 15, AshenUiTheme.Parchment, TextAnchor.MiddleRight, FontStyle.Bold);
                 AshenUiTheme.Place(lvl.rectTransform, new Rect(width * 0.5f, y, width * 0.5f - 16f, 20f));
-                lvl.text = "Stufe " + level + " / " + WeaponMasteryRules.MaxLevel;
+                lvl.text = UiText.T("Stufe ") + level + " / " + WeaponMasteryRules.MaxLevel;
 
                 long floor = WeaponMasteryRules.ExperienceForLevel(level);
                 long next = level >= WeaponMasteryRules.MaxLevel ? floor : WeaponMasteryRules.ExperienceForLevel(level + 1);
@@ -72,20 +72,20 @@ namespace AreArpg.UnityClient
 
                 var detail = AshenUiTheme.Label("Detail_" + family, skills.transform, 12, AshenUiTheme.Muted, TextAnchor.MiddleLeft);
                 AshenUiTheme.Place(detail.rectTransform, new Rect(16f, y + 32f, width - 32f, 18f));
-                detail.text = (level >= WeaponMasteryRules.MaxLevel ? Thousands(xp) + " EP · Höchststufe"
+                detail.text = (level >= WeaponMasteryRules.MaxLevel ? Thousands(xp) + UiText.T(" EP · Höchststufe")
                                    : Thousands(xp) + " / " + Thousands(next) + " EP") +
                               "   ·   +" + WeaponMasteryRules.StatPoints(level) + " Wertepunkte   ·   " +
-                              (family == WeaponFamily.Shield ? (_game.CombatV2 ? "Trefferkosten −" : "Block ") + Percent(WeaponProfiles.BlockChanceBp(level))
-                                  + (_game.CombatV2 ? " (gerundet)" : "")
+                              (family == WeaponFamily.Shield ? (_game.CombatV2 ? UiText.T("Trefferkosten −") : UiText.T("Block ")) + Percent(WeaponProfiles.BlockChanceBp(level))
+                                  + (_game.CombatV2 ? UiText.T(" (gerundet)") : "")
                                   : "+" + Percent(WeaponMasteryRules.DamageBonusBp(level)) + " Schaden") +
-                              (family == WeaponFamily.Bow ? "   ·   Treffsicherheit " + Percent(BowAccuracy(level)) : "");
+                              (family == WeaponFamily.Bow ? UiText.T("   ·   Treffsicherheit ") + Percent(BowAccuracy(level)) : "");
                 Fit(detail);
                 y += rowH;
             }
             var foot = AshenUiTheme.Label("ShieldNote", skills.transform, 12, AshenUiTheme.Muted, TextAnchor.LowerLeft);
             AshenUiTheme.Place(foot.rectTransform, new Rect(16f, size.y - 34f, width - 32f, 24f));
-            foot.text = (equipped.HasValue ? "Trainiert gerade: " + WeaponMasteryRules.SkillName(equipped.Value) + "."
-                                           : "Ohne Waffe trainiert keine Waffenkunst.") + "  Werte und Schaden: Tab WERTE.";
+            foot.text = (equipped.HasValue ? UiText.T("Trainiert gerade: ") + WeaponMasteryRules.SkillName(equipped.Value) + "."
+                                           : UiText.T("Ohne Waffe trainiert keine Waffenkunst.")) + UiText.T("  Werte und Schaden: Tab WERTE.");
             Fit(foot);
         }
 
@@ -130,8 +130,8 @@ namespace AreArpg.UnityClient
 
         private static string SkillName(int slot)
         {
-            string label = SkillLabels[slot];
-            return label.Substring(0, 1) + label.Substring(1).ToLowerInvariant();
+            string label = UiText.T(SkillLabels[slot]);
+            return UiText.TitleCase(label);
         }
     }
 }

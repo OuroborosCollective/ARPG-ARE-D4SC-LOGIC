@@ -208,7 +208,7 @@ namespace AreArpg.UnityClient
                 SaveCharacter();
                 UpdateEquipmentPresentation();
             }
-            else _message = "Dafür brauchst du eine freie Hand. Lege zuerst die Zweihandwaffe, das Werkzeug oder den Schild ab.";
+            else _message = UiText.T("Dafür brauchst du eine freie Hand. Lege zuerst die Zweihandwaffe, das Werkzeug oder den Schild ab.");
             BuildMenu();
         }
 

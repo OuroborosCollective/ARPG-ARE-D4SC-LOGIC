@@ -1,0 +1,335 @@
+# English menu, button, hint and option text (owner decision 2026-12-17). German<TAB>English per line.
+# The German text is the key, exactly as in the C# source (\n = line break). Proper names stay German.
+# Story and dialogue stay German for now. Tests: UiTextTests (EditMode), Tests/Preflight/test_ui_text_table.py.
+CHARAKTER	CHARACTER
+TASCHE	BAG
+QUESTS	QUESTS
+OPTIONEN	OPTIONS
+BEGLEITER	COMPANION
+FÄHIGKEITEN	SKILLS
+WERTE	STATS
+KOPF	HEAD
+BRUST	CHEST
+HÄNDE	HANDS
+BEINE	LEGS
+WAFFE	WEAPON
+NEBENHAND	OFF-HAND
+AMULETT	AMULET
+RING	RING
+KLINGE	BLADE
+WUCHT	CRUSH
+SCHUTZ	GUARD
+RUIN	RUIN
+HELD	HERO
+OPTION	OPTION
++ MACHT	+ MIGHT
++ VITALITÄT	+ VITALITY
++ ENTSCHLOSSENHEIT	+ RESOLVE
+GRÜSSEN	GREET
+VERSORGEN	PROVIDE
+ANGREIFEN	ATTACK
+AUSRAUBEN	ROB
+      <color=#C9A26B>■</color> Proviant 	      <color=#C9A26B>■</color> Provisions
+      Gegenstände 	      Items
+   Fehlbestand: 	   Missing:
+   ·   Erschöpfung 	   ·   Exhaustion
+   ·   Münzen 	   ·   Coins
+   ·   Proviant 	   ·   Provisions
+   ·   Treffsicherheit 	   ·   Accuracy
+   ·   Übergriffe −	   ·   Offences −
+  Werte und Schaden: Tab WERTE.	  Stats and damage: tab STATS.
+  · angelegt	  · equipped
+ % Schadensminderung	 % damage reduction
+ % · Müdigkeit 	 % · Fatigue
+ %\n\nWaffenübung: Rang 	 %\n\nWeapon practice: rank
+ (+0,25 % je Stufe) · Schadensminderung 	 (+0.25 % per level) · damage reduction
+ (gerundet)	 (rounded)
+ + 1,25 % je Bogenstufe (Stufe 	 + 1.25 % per bow level (level
+ Ausdauer/s\n	 stamina/s\n
+ Basisheilung für Wundschluss	 base healing for Mend
+ Chance für ×	 chance for ×
+ EP · Höchststufe	 XP · maximum level
+ Erfahrung\nWaffe: 	 experience\nWeapon:
+ Fehler gespeichert	 errors saved
+ Fokus · heilt höchstens das fehlende Leben	 Focus · heals at most the missing health
+ Funde: 	 Finds:
+ Heilung für 	 healing for
+ LP	 HP
+ LP · Stab 	 HP · staff
+ Leben · +20 je Punkt	 health · +20 per point
+ Lebenspunkte.	 health.
+ Punkte	 points
+ Punkte frei</color>	 points free</color>
+ Punkte · nur Einhandwaffen	 points · one-handed weapons only
+ Schaden für alle Angriffe · +1 % je Punkt, höchstens +100 %	 damage for all attacks · +1 % per point, at most +100 %
+ Schaden · 	 damage ·
+ Schadensanteil, solange der Stab angelegt ist · verfehlt nie	 damage share while the staff is equipped · never misses
+ Schläge pro Sekunde	 hits per second
+ Schläge/s	 hits/s
+ Spuren: 	 Traces:
+ Ticks (	 ticks (
+ aus Stufen · 	 from levels ·
+ aus Vitalität	 from Vitality
+ aus Waffenkünsten · mit + auf Macht, Vitalität oder Entschlossenheit verteilen	 from weapon skills · spend with + on Might, Vitality or Resolve
+ der Basisheilung vor Rüstung.	 of the base healing before armor.
+ durch	 through
+ frei	 free
+ heilt 	 heals
+ im Mittel gegen einen Ghul, mit Krit	 on average against a ghoul, with crits
+ je Treffer · 	 per hit ·
+ m · Tempo 	 m · speed
+ trifft bis 	 hits up to
+ und Fehlschüssen	 and misses
+ verfehlt nie	 never misses
+ vor Rüstung	 before armor
+ · +10 je Punkt	 · +10 per point
+ · Bewegung −	 · movement −
+ · Dankbarkeit 	 · gratitude
+ · Disziplin 	 · discipline
+ · Entschlossenheit 	 · Resolve
+ · Erfahrung 	 · experience
+ · Hunger 	 · Hunger
+ · Keine Kampfboni\nGeborgen beim 	 · No combat bonuses\nRecovered at victory
+ · Macht 	 · Might
+ · Magiefokus 	 · magic focus
+ · Rüstung 	 · armor
+ · Rüstung: Ghul −	 · armor: ghoul −
+ · Schild −	 · shield −
+ · Waffenaffix 	 · weapon affix
+ · Waffenkunst 	 · weapon skill
+ · Zweihand	 · two-handed
+ · bei Bruch 	 · on break
+ · nur Einhandwaffen	 · one-handed weapons only
+ · ohne Ausdauerpausen	 · without stamina pauses
+! Anlegen kannst du es in der Tasche.	! You can equip it in the bag.
+), 100 % ab Stufe 32 · Fehlschüsse verursachen nichts und trainieren nichts	), 100 % from level 32 · misses deal nothing and train nothing
+, Ritter −	, knight −
+, Zweihand 	, two-handed
+, davon +	, of which +
+. Sieg.	.
+. Sieg.\nKennung 	.\nID
+/100   ·   Waffe +	/100   ·   Weapon +
+1 Fehler gespeichert	1 error saved
+: Basis 	: base
+: Block 	: block
+</b>  <color=#A89A84>(dauerhaft eingesetzt)</color>\n\n	</b>  <color=#A89A84>(permanently applied)</color>\n\n
+</b></size>\nStufe 	</b></size>\nLevel
+<b><color=#F3E5C8>Tastatur und Maus</color></b>\nWASD: bewegen    1–4: Fertigkeiten    E: aufheben\nF / V / B / H: grüßen, versorgen, angreifen, ausrauben\nK: Held    I: Tasche    L: Quests    O: Begleiter\nF8: Optionen    J: Spuren\nRechte Maustaste ziehen: Kamera drehen    Mausrad: Zoom\nEsc: Menü schließen	<b><color=#F3E5C8>Keyboard and mouse</color></b>\nWASD: move    1–4: skills    E: pick up\nF / V / B / H: greet, provide, attack, rob\nK: hero    I: bag    L: quests    O: companion\nF8: options    J: traces\nDrag right mouse button: turn camera    Mouse wheel: zoom\nEsc: close menu
+<b><color=#F3E5C8>Touch</color></b>\nLinks unten ziehen: bewegen\nRechts unten: Klinge und Fertigkeiten\nFreie Fläche ziehen: Kamera drehen\nZwei Finger: Kamera zoomen\nOben rechts: Held, Tasche, Quests, Optionen	<b><color=#F3E5C8>Touch</color></b>\nDrag bottom left: move\nBottom right: blade and skills\nDrag an empty area: turn camera\nTwo fingers: zoom camera\nTop right: hero, bag, quests, options
+<color=#8FD16A>freundlich</color>	<color=#8FD16A>friendly</color>
+<color=#A89A84>Erbeutet beim 	<color=#A89A84>Looted at victory
+<color=#BBB2A2>neutral</color>	<color=#BBB2A2>neutral</color>
+<color=#E0472C>BESIEGT</color>\n<size=14>	<color=#E0472C>DEFEATED</color>\n<size=14>
+<color=#E0472C>feindselig</color>	<color=#E0472C>hostile</color>
+<color=#E8C25A>misstrauisch</color>	<color=#E8C25A>suspicious</color>
+<color=#F2C14E>●</color> Münzen 	<color=#F2C14E>●</color> Coins
+ABLEGEN	UNEQUIP
+AKT II: Folge dem Dorfweg. Ilyan hungert; Mara und Dorn erwarten dich.	ACT II: Follow the village path. Ilyan is starving; Mara and Dorn are waiting for you.
+ANLEGEN	EQUIP
+ASCHENCHRONIK ÖFFNEN	OPEN THE ASCHENCHRONIK
+AUF-\nHEBEN	PICK UP
+AUF-\nHEBEN (E)	PICK UP (E)
+AUS-\nWEICHEN	DODGE
+AUS-\nWEICHEN\n(LEER)	DODGE\n(SPACE)
+AUSRÜSTEN	EQUIP
+Abklingzeit 	Cooldown
+Abkürzung\nins Dorf	Shortcut\nto the village
+Absteigen	Descend
+Abwehr	Guard
+Aktiv	Active
+Aktuelle Aufgabe	Current task
+Alte Mühle: Erst den Verband am Wegzeichen untersuchen.	Alte Mühle: first examine the bandage at the waymark.
+An deiner Seite	At your side
+Aschengrenze: Lager, Wache und Nordpass.	Aschengrenze: camp, guard and north pass.
+Aschengrenze: Lager, Wache und Nordpass. Deine Taten bleiben in Erinnerung.	Aschengrenze: camp, guard and north pass. Your deeds are remembered.
+Audio ist nicht initialisiert.	Audio is not initialised.
+Auf der Straße gerät ein Jäger in Gefahr. Wenn er überlebt, kann er sich dir anschließen.	A hunter on the road is in danger. If he survives, he can join you.
+Aus der Krypta entkommen	Escaped the crypt
+Bei genug Ausdauer vollständig geblockt	Fully blocked with enough stamina
+Besiegte Gegner	Enemies defeated
+Bewegung	Movement
+Block	Block
+Block 	Block
+Credits fehlen.	Credits are missing.
+DEM JÄGER GEBEN	GIVE TO THE HUNTER
+DISZIPLINEN  ·  Lernen durch Tun	DISCIPLINES  ·  Learning by doing
+Dafür brauchst du eine freie Hand. Lege zuerst die Zweihandwaffe, das Werkzeug oder den Schild ab.	You need a free hand for that. First unequip the two-handed weapon, the tool or the shield.
+Das Siegel der Kinderkapelle löst sich.	The seal of the Kinderkapelle comes loose.
+Das Verletztenlager in der alten Mühle	The camp of the wounded in the Alte Mühle
+Deine Beute liegt noch hier. Sichere sie vor dem Durchgang.	Your loot is still lying here. Secure it before the passage.
+Der Jäger auf der Aschestraße	The hunter on the Aschestraße
+Der Jäger hat deine Rettung nicht vergessen. Sprich ihn an der Straße an, damit er dich begleitet.\n\nEr gewinnt eigene Erfahrung durch seine Treffer. Du kannst ihn an einem sicheren Ort warten lassen und später wieder abholen.	The hunter has not forgotten that you saved him. Speak to him on the road so that he travels with you.\n\nHe gains his own experience through his hits. You can leave him waiting at a safe place and fetch him again later.
+Der gerettete Jäger	The rescued hunter
+Die Abkürzung ist gerade nicht verfügbar.	The shortcut is not available right now.
+Die Aschengrenze	The Aschengrenze
+Die Halle ist frei. Suche den Weg in die Tiefe.	The hall is clear. Find the way into the depths.
+Die Kamera steht wieder hinter dem Helden.	The camera is back behind the hero.
+Die gestohlenen Vorräte	The stolen supplies
+Dieses Ziel ist nicht mehr verfügbar.	This destination is no longer available.
+Dorn  <size=12><color=#A88A5A>Wache</color></size>	Dorn  <size=12><color=#A88A5A>guard</color></size>
+Du setzt einen Heiltrank an …	You raise a healing potion …
+ENTWENDEN	TAKE
+ERNEUT TIPPEN	TAP AGAIN
+Entscheiden	Decide
+Entschlossenheit	Resolve
+Entschlossenheit 	Resolve
+Erfahrung bis Stufe 	Experience to level
+Erkunde die Krypta und bezwinge ihre Bewohner.	Explore the crypt and defeat its dwellers.
+Eure letzte gemeinsame Reise	Your last journey together
+FEHLERBERICHT  ·  	BUG REPORT  ·
+FELL\n10 %	FUR\n10 %
+FLASCHE (Q)\n	FLASK (Q)\n
+FLASCHE\n	FLASK\n
+Fehlerbericht geöffnet: Wähle, womit du ihn senden willst.	Bug report opened: choose how you want to send it.
+Fehlerbericht in die Zwischenablage kopiert.	Bug report copied to the clipboard.
+Fehlerbericht teilen	Share bug report
+Feldschulter der Heilerin geborgen. Du kannst sie in der Tasche anlegen.	Recovered the Feldschulter der Heilerin. You can equip it in the bag.
+Fokus	Focus
+Fokus 	Focus
+Folge dem Dorfweg: Ilyan hungert, Mara und Dorn erwarten dich.	Follow the village path: Ilyan is starving, Mara and Dorn are waiting for you.
+GESAMTER TON: AN	ALL SOUND: ON
+GESAMTER TON: AUS	ALL SOUND: OFF
+Gebiet: 	Area:
+Geblockt! Der Schild fängt den Angriff ab.	Blocked! The shield catches the attack.
+Gehe zum Jäger. Ein Schild benötigt eine freie Nebenhand.	Go to the hunter. A shield needs a free off-hand.
+Gehe zum lebenden Jäger, um mit ihm zu sprechen.	Go to the living hunter to speak with him.
+Gesammelte Beute	Loot collected
+Gespeicherte Fehler gelöscht.	Saved errors deleted.
+Gewöhnlich	Common
+Grundschaden 	Base damage
+Gute Taten +	Good deeds +
+HIER WARTEN	WAIT HERE
+Heilkunst	Healing
+Heiltrank getrunken: +	Healing potion drunk: +
+Heilung	Healing
+Hunger 	Hunger
+Höchstleben 	Maximum health
+Ilyan  <size=12><color=#A88A5A>verarmter Pfadleser</color></size>	Ilyan  <size=12><color=#A88A5A>impoverished path-reader</color></size>
+Ilyans Geheimnis gehört	Heard Ilyan's secret
+Im Inventar	In the inventory
+In der Tasche	In the bag
+Jäger	Hunter
+Jäger ausgerüstet: 	Hunter equipped:
+KAMERA HINTER DEN HELDEN	CAMERA BEHIND THE HERO
+KAMPF  ·  	COMBAT  ·
+KEIN PROVIANT	NO PROVISIONS
+KOPIEREN	COPY
+Kamera und Steuerung	Camera and controls
+Kein Schild angelegt · ein Schild blockt +0,25 % je Schildkunst-Stufe und erlaubt nur Einhandwaffen	No shield equipped · a shield blocks +0.25 % per shield skill level and allows only one-handed weapons
+Keine Meisterschaftspunkte frei.	No mastery points free.
+Keiner	None
+Krit	Crit
+Kritischer Treffer: 	Critical hit:
+LAGER VOLL	CAMP FULL
+Leben	Health
+Legendär	Legendary
+Lernen durch Tun · alle 5 Stufen +1 Wertepunkt und +2,5 % Schaden · 	Learning by doing · every 5 levels +1 stat point and +2.5 % damage ·
+Lesen	Read
+LÖSCHEN	DELETE
+MEISTERSCHAFT  ·  	MASTERY  ·
+MITKOMMEN	COME ALONG
+Macht	Might
+Macht 	Might
+Magiefokus: Ruin +	Magic focus: Ruin +
+Magisch	Magic
+Mara  <size=12><color=#A88A5A>Versorgerin</color></size>	Mara  <size=12><color=#A88A5A>quartermaster</color></size>
+Maras Lager: 	Mara's camp:
+Meisterschaft verteilt: 	Mastery spent:
+Mitnehmen	Take
+Musik	Music
+NEU BEGINNEN	START AGAIN
+Neues Kampfgefühl: SCHUTZ halten blockt, AUSWEICHEN rollt dich weg, TRANK heilt nach kurzem Ansetzen. Freies Heilen gibt es nicht mehr; 	New combat feel: holding GUARD blocks, DODGE rolls you away, POTION heals after a short drink. Free healing is gone;
+Nicht erlernt	Not learned
+Noch keine Beute.\n\nBesiege Gegner und hebe ihre Beute auf. Waffen kannst du hier vergleichen und ausrüsten.	No loot yet.\n\nDefeat enemies and pick up their loot. You can compare and equip weapons here.
+Ohne Waffe trainiert keine Waffenkunst.	Without a weapon, no weapon skill trains.
+PARTIKEL: NORMAL	PARTICLES: NORMAL
+PARTIKEL: REDUZIERT	PARTICLES: REDUCED
+PROVIANT GEBEN	GIVE PROVISIONS
+Parade	Parry
+Punkte	Points
+R oder Klick: neu beginnen	R or click: start again
+Rang 	Rank
+Reichweite	Reach
+SCHILD	SHIELD
+SPIELSTAND-PRÜFUNG FEHLGESCHLAGEN\nDein Charakter wurde nicht überschrieben.\nStelle einen gültigen Spielstand wieder her.	SAVE CHECK FAILED\nYour character was not overwritten.\nRestore a valid save.
+SPUREN UND ENTSCHEIDUNGEN ÖFFNEN	OPEN TRACES AND DECISIONS
+STIMMEN UND QUELLEN	VOICES AND SOURCES
+STUFE	LEVEL
+STUFE 	LEVEL
+Sammeln	Collect
+Schaden je Treffer gegen einen Ghul: normal / kritisch	Damage per hit against a ghoul: normal / critical
+Schild	Shield
+Schild +0,25 % Block je Stufe	Shield +0.25 % block per level
+Schild senkt Ausdauerkosten je Treffer	Shield lowers stamina cost per hit
+Schild: 	Shield:
+Schildkunst Stufe 	Shield skill level
+Schlagabstand 	Swing interval
+Sein Tod bleibt Teil eurer Geschichte. Überlassene Ausrüstung kannst du an seinem Leichnam zurücknehmen.	His death remains part of your story. You can take back the gear you gave him from his body.
+Seitenhöhle	Side cave
+Selten	Rare
+Siegel lösen	Break seal
+Speicher und verborgene Krypta	Storehouse and hidden crypt
+Sprache	Voice
+Sprechen	Talk
+Spuren an der Aschestraße	Traces on the Aschestraße
+Stab fehlt	No staff
+Stufe 	Level
+T: ENTWENDEN	T: TAKE
+TEILEN	SHARE
+Teilen ging nicht. Der Fehlerbericht ist in der Zwischenablage.	Sharing did not work. The bug report is on the clipboard.
+Tempo	Speed
+Tippe auf NEU BEGINNEN	Tap START AGAIN
+Ton und Effekte	Sound and effects
+Trainiert gerade: 	Training now:
+Treffer	Hit
+Treffer lassen 	Hits let
+Trefferkosten −	Hit cost −
+Treffsicherheit 	Accuracy
+Umgebung / Kampf	Ambience / combat
+Unter der Beute: 	Among the loot:
+Untersuchen	Examine
+VOM JÄGER NEHMEN	TAKE FROM THE HUNTER
+Verband\nuntersuchen	Examine\nbandage
+Verlasse die Krypta. Besiege ihre Wächter und sichere die Beute.	Leave the crypt. Defeat its wardens and secure the loot.
+Verlassen	Leave
+Verstorben	Deceased
+Vitalität	Vitality
+Vitalität 	Vitality
+WEITER	NEXT
+WIEDER MITKOMMEN	COME ALONG AGAIN
+WUND-\nSCHLUSS	MEND
+WUND-\nSCHLUSS\n(X)	MEND\n(X)
+Waffe / Verstärkung	Weapon / reinforcement
+Waffe <b>+	Weapon <b>+
+Waffen und Schilde kannst du ihm in der Tasche übergeben. Proviant versorgt ihn, ohne ihm Erfahrung zu schenken.	You can hand him weapons and shields in the bag. Provisions feed him without giving him experience.
+Waffenkünste	Weapon skills
+Waldweg jenseits von Aschenzoll	Forest path beyond Aschenzoll
+Wartet auf dich	Waiting for you
+Wert antippen für Details.	Tap a value for details.
+Werte	Stats
+Wirklich eine Ration von Mara stehlen? Zum Bestätigen erneut tippen.	Really steal a ration from Mara? Tap again to confirm.
+Wundschluss braucht einen angelegten Stab · Einhand 	Mend needs an equipped staff · one-handed
+Wundschluss ist noch nicht erlernt · Orsel kann es dir beibringen.	Mend is not learned yet · Orsel can teach it to you.
+Wundschluss: bis zu 	Mend: up to
+ZURÜCK	BACK
+Zerschlagen	Smash
+Zurück in Aschengrenze.	Back in Aschengrenze.
+Zurück in deiner Tasche: 	Back in your bag:
+\nAufenthaltsort: 	\nWhereabouts:
+\nBasis 	\nBase
+\nBeim Jäger angelegt	\nEquipped on the hunter
+\nErbeutet beim 	\nLooted at victory
+\nGesundheit 	\nHealth
+\nLetzte Nachricht: 	\nLast message:
+\nReichweite 	\nReach
+\nRitter 	\nKnight
+\nSchild: 	\nShield:
+\n\nVertrauen 	\n\nTrust
+deine bisherige Schutz-Übung bleibt erhalten und zählt jetzt als Heilkunst, die Orsel an der Mühle lehrt.	your earlier guard practice is kept and now counts as Healing, which Orsel teaches at the mill.
+keine Fehler gespeichert	no errors saved
+keine Punkte frei	no points free
+° Front · Abwehr halten: 	° front · holding guard:
+Öffnen	Open
+Über Maras fehlende Rationen entschieden	Decided on Mara's missing rations
+Über den Mühlenpfad zurück nach Aschengrenze.	Back to Aschengrenze along the Mühlenpfad.
+Über die Vorräte entschieden	Decided on the supplies

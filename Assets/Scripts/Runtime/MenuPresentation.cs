@@ -116,7 +116,7 @@ namespace AreArpg.UnityClient
             {
                 int tab = i;
                 bool active = i == _menuTab;
-                var b = AshenUiTheme.MenuButton("Tab" + i, w, new Rect(16f + i * (tabW + 6f), 12f, tabW, 40f), MenuTitles[i],
+                var b = AshenUiTheme.MenuButton("Tab" + i, w, new Rect(16f + i * (tabW + 6f), 12f, tabW, 40f), UiText.T(MenuTitles[i]),
                     () => OpenMenu(tab), active ? new Color(0.62f, 0.38f, 0.16f, 1f) : new Color(0.24f, 0.19f, 0.14f, 1f), tabFont);
                 if (active)
                 {
@@ -152,10 +152,10 @@ namespace AreArpg.UnityClient
             float slotsTop = 8f;
             for (int i = 0; i < 4; i++)
             {
-                EquipmentSlot(body, new Rect(colX0, slotsTop + i * (slot + gap + 14f), slot, slot), ArmorSlots[i], i==1&&p.Woodland.ArmorCrafted?"FELL\n10 %":null, Color.white);
+                EquipmentSlot(body, new Rect(colX0, slotsTop + i * (slot + gap + 14f), slot, slot), UiText.T(ArmorSlots[i]), i==1&&p.Woodland.ArmorCrafted?UiText.T("FELL\n10 %"):null, Color.white);
                 bool weapon = i == 0;
-                EquipmentSlot(body, new Rect(colX1, slotsTop + i * (slot + gap + 14f), slot, slot), TrinketSlots[i],
-                    weapon ? (p.Equipment.Weapon==null?"⚔\n+"+_game.WeaponBonus:"⚔\n"+p.Equipment.Weapon.Definition.BasePower) : i==1 ? (p.Equipment.Shield!=null ? "SCHILD" : null) : i==2 ? p.EquippedNecklace?.Name : p.EquippedRing?.Name, weapon ? AshenUiTheme.Ember : Color.white);
+                EquipmentSlot(body, new Rect(colX1, slotsTop + i * (slot + gap + 14f), slot, slot), UiText.T(TrinketSlots[i]),
+                    weapon ? (p.Equipment.Weapon==null?"⚔\n+"+_game.WeaponBonus:"⚔\n"+p.Equipment.Weapon.Definition.BasePower) : i==1 ? (p.Equipment.Shield!=null ? UiText.T("SCHILD") : null) : i==2 ? p.EquippedNecklace?.Name : p.EquippedRing?.Name, weapon ? AshenUiTheme.Ember : Color.white);
             }
 
             Rect stage = new Rect(slot + 14f, 0f, slotsW - 2f * slot - 28f, size.y - 40f);
@@ -170,7 +170,7 @@ namespace AreArpg.UnityClient
             if (render.texture == null) render.color = Color.clear;
             var caption = AshenUiTheme.Label("Caption", body, 15, AshenUiTheme.Parchment, TextAnchor.MiddleCenter, FontStyle.Bold);
             AshenUiTheme.Place(caption.rectTransform, new Rect(stage.x, stage.yMax + 6f, stage.width, 30f));
-            caption.text = "STUFE " + p.Level + "   ·   " + DisplayChapterName(_game);
+            caption.text = UiText.T("STUFE ") + p.Level + "   ·   " + DisplayChapterName(_game);
 
             var note = AshenUiTheme.Label("Note", body, 11, AshenUiTheme.Muted, TextAnchor.UpperCenter);
             AshenUiTheme.Place(note.rectTransform, new Rect(0f, size.y - 32f, slot * 1f + 6f, 32f));
@@ -187,18 +187,18 @@ namespace AreArpg.UnityClient
                 y += 21f;
             };
             row("Leben", _game.PlayerHealth + " / " + _game.MaxPlayerHealth);
-            row("Fokus", _game.Resource + " / 100");
-            row("Waffe / Verstärkung", (_game.Progression.Equipment.Weapon?.Definition.BasePower??95)+" / +"+_game.WeaponBonus);
-            row("Erfahrung bis Stufe " + (p.Level + BigInteger.One), p.ExperienceToNextLevel.ToString());
-            row("Besiegte Gegner", p.LifetimeKills.ToString());
-            row("Gesammelte Beute", p.LootCollected.ToString());
+            row(UiText.T("Fokus"), _game.Resource + " / 100");
+            row(UiText.T("Waffe / Verstärkung"), (_game.Progression.Equipment.Weapon?.Definition.BasePower??95)+" / +"+_game.WeaponBonus);
+            row(UiText.T("Erfahrung bis Stufe ") + (p.Level + BigInteger.One), p.ExperienceToNextLevel.ToString());
+            row(UiText.T("Besiegte Gegner"), p.LifetimeKills.ToString());
+            row(UiText.T("Gesammelte Beute"), p.LootCollected.ToString());
             y += 6f;
-            string[] mastery = { "Macht", "Vitalität", "Entschlossenheit" };
+            string[] mastery = { UiText.T("Macht"), UiText.T("Vitalität"), UiText.T("Entschlossenheit") };
             BigInteger[] ranks = { p.TotalMightRank, p.TotalVitalityRank, p.TotalResolveRank };
             bool canSpend = p.UnspentMasteryPoints > BigInteger.Zero;
             var head = AshenUiTheme.Label("MasteryHead", panel.transform, 13, AshenUiTheme.Bronze, TextAnchor.MiddleLeft, FontStyle.Bold);
             AshenUiTheme.Place(head.rectTransform, new Rect(16f, y, statsW - 32f, 20f));
-            head.text = "MEISTERSCHAFT  ·  " + (canSpend ? "<color=#F7A23A>" + p.UnspentMasteryPoints + " Punkte frei</color>" : "keine Punkte frei");
+            head.text = UiText.T("MEISTERSCHAFT  ·  ") + (canSpend ? "<color=#F7A23A>" + p.UnspentMasteryPoints + UiText.T(" Punkte frei</color>") : UiText.T("keine Punkte frei"));
             y += 24f;
             for (int i = 0; i < 3; i++)
             {
@@ -206,7 +206,7 @@ namespace AreArpg.UnityClient
                 var kt = AshenUiTheme.Label("M", panel.transform, 13, AshenUiTheme.Muted, TextAnchor.MiddleLeft);
                 AshenUiTheme.Place(kt.rectTransform, new Rect(16f, y, statsW * 0.5f, 26f)); kt.text = mastery[i];
                 var vt = AshenUiTheme.Label("R", panel.transform, 13, AshenUiTheme.Parchment, TextAnchor.MiddleRight, FontStyle.Bold);
-                AshenUiTheme.Place(vt.rectTransform, new Rect(statsW * 0.5f, y, statsW * 0.5f - 60f, 26f)); vt.text = "Rang " + ranks[i];
+                AshenUiTheme.Place(vt.rectTransform, new Rect(statsW * 0.5f, y, statsW * 0.5f - 60f, 26f)); vt.text = UiText.T("Rang ") + ranks[i];
                 var b = AshenUiTheme.MenuButton("Spend" + i, panel.transform, new Rect(statsW - 52f, y, 36f, 26f), "+",
                     () => SpendMasteryFromMenu((MasteryPath)path), new Color(0.58f, 0.34f, 0.12f, 1f), 16);
                 b.interactable = canSpend;
@@ -214,12 +214,12 @@ namespace AreArpg.UnityClient
             }
             y += 4f;
             var dh = AshenUiTheme.Label("DisciplineHead", panel.transform, 13, AshenUiTheme.Bronze, TextAnchor.MiddleLeft, FontStyle.Bold);
-            AshenUiTheme.Place(dh.rectTransform, new Rect(16f, y, statsW - 32f, 20f)); dh.text = "DISZIPLINEN  ·  Lernen durch Tun";
+            AshenUiTheme.Place(dh.rectTransform, new Rect(16f, y, statsW - 32f, 20f)); dh.text = UiText.T("DISZIPLINEN  ·  Lernen durch Tun");
             y += 22f;
             for (int i = 0; i < 4; i++)
                 // Under combat v2 the former guard practice is the healing mastery (owner 2026-11-23).
-                row(_game.CombatV2 && i == 2 ? "Heilkunst" : SkillLabels[i].Substring(0, 1) + SkillLabels[i].Substring(1).ToLowerInvariant(),
-                    "Rang " + p.PracticeLevel(i) + "  ·  " + p.PracticeExperience(i) + " EP");
+                row(_game.CombatV2 && i == 2 ? UiText.T("Heilkunst") : UiText.TitleCase(UiText.T(SkillLabels[i])),
+                    UiText.T("Rang ") + p.PracticeLevel(i) + "  ·  " + p.PracticeExperience(i) + " EP");
         }
 
         private void EquipmentSlot(Transform parent, Rect r, string label, string content, Color accent)
@@ -246,13 +246,13 @@ namespace AreArpg.UnityClient
         private void SpendMasteryFromMenu(MasteryPath path)
         {
             bool spent = _game.Progression.TrySpendMastery(path);
-            _message = spent ? "Meisterschaft verteilt: " + MasteryName(path) : "Keine Meisterschaftspunkte frei.";
+            _message = spent ? UiText.T("Meisterschaft verteilt: ") + MasteryName(path) : UiText.T("Keine Meisterschaftspunkte frei.");
             if (spent) SaveCharacter();
             BuildMenu();
         }
 
         public static string MasteryName(MasteryPath path)
-        { return path == MasteryPath.Might ? "Macht" : path == MasteryPath.Vitality ? "Vitalität" : "Entschlossenheit"; }
+        { return path == MasteryPath.Might ? UiText.T("Macht") : path == MasteryPath.Vitality ? UiText.T("Vitalität") : UiText.T("Entschlossenheit"); }
 
         /// <summary>Render the actual hero (only its layer) into a texture for the character screen.</summary>
         private RenderTexture HeroPortrait()
@@ -336,7 +336,7 @@ namespace AreArpg.UnityClient
         /// <summary>The four tiers of loot revision 2; revision 1 only knows the middle two.</summary>
         public static string RarityName(ItemRarity rarity)
         {
-            return rarity == ItemRarity.Legendary ? "Legendär" : rarity == ItemRarity.Rare ? "Selten" : rarity == ItemRarity.Magic ? "Magisch" : "Gewöhnlich";
+            return rarity == ItemRarity.Legendary ? UiText.T("Legendär") : rarity == ItemRarity.Rare ? UiText.T("Selten") : rarity == ItemRarity.Magic ? UiText.T("Magisch") : UiText.T("Gewöhnlich");
         }
 
         private void BuildInventoryTab(RectTransform body, Vector2 size)
@@ -355,18 +355,18 @@ namespace AreArpg.UnityClient
 
             var purse = AshenUiTheme.Label("Purse", body, 14, AshenUiTheme.Parchment, TextAnchor.MiddleLeft, FontStyle.Bold);
             AshenUiTheme.Place(purse.rectTransform, new Rect(0f, 0f, gridW, 28f));
-            purse.text = "<color=#F2C14E>●</color> Münzen " + CoinDenominations.Format(p.Social.Coins) + "      <color=#C9A26B>■</color> Proviant " + p.Social.Provisions +
-                "      Gegenstände " + itemCount;
+            purse.text = UiText.T("<color=#F2C14E>●</color> Münzen ") + CoinDenominations.Format(p.Social.Coins) + UiText.T("      <color=#C9A26B>■</color> Proviant ") + p.Social.Provisions +
+                UiText.T("      Gegenstände ") + itemCount;
 
             const int pageSize = InventoryPageSize;
             int pages = itemCount == 0 ? 1 : (itemCount - 1) / pageSize + 1;
             _inventoryPage = Mathf.Clamp(_inventoryPage, 0, pages - 1);
             int first = _inventoryPage * pageSize;
             _selectedItem = itemCount == 0 ? -1 : Mathf.Clamp(_selectedItem, first, Mathf.Min(itemCount - 1, first + pageSize - 1));
-            var previous = AshenUiTheme.MenuButton("PreviousPage", body, new Rect(0, size.y - 32f, 90, 30), "ZURÜCK",
+            var previous = AshenUiTheme.MenuButton("PreviousPage", body, new Rect(0, size.y - 32f, 90, 30), UiText.T("ZURÜCK"),
                 () => { _inventoryPage--; _selectedItem = _inventoryPage * pageSize; BuildMenu(); }, fontSize: 12);
             previous.interactable = _inventoryPage > 0;
-            var next = AshenUiTheme.MenuButton("NextPage", body, new Rect(gridW - 90, size.y - 32f, 90, 30), "WEITER",
+            var next = AshenUiTheme.MenuButton("NextPage", body, new Rect(gridW - 90, size.y - 32f, 90, 30), UiText.T("WEITER"),
                 () => { _inventoryPage++; _selectedItem = _inventoryPage * pageSize; BuildMenu(); }, fontSize: 12);
             next.interactable = _inventoryPage < pages - 1;
             var pageLabel = AshenUiTheme.Label("Page", body, 12, AshenUiTheme.Muted, TextAnchor.MiddleCenter);
@@ -439,7 +439,7 @@ namespace AreArpg.UnityClient
                     (piece.Affix == WeaponAffix.Haste ? " −" : " +") + (piece.BonusBp / 100m).ToString("0.##") + " %";
                 AshenUiTheme.Place(text.rectTransform, new Rect(16, 36, detailW - 32, size.y - 92));
                 AshenUiTheme.MenuButton("EquipJewelry", panel.transform, new Rect(16, size.y - 48, detailW - 32, 34),
-                    equipped ? "ABLEGEN" : "ANLEGEN", () =>
+                    equipped ? UiText.T("ABLEGEN") : UiText.T("ANLEGEN"), () =>
                     {
                         if (!_game.GameOver && p.ToggleJewelry(piece.Ordinal)) SaveCharacter();
                         BuildMenu();
@@ -457,12 +457,12 @@ namespace AreArpg.UnityClient
                 AshenUiTheme.Place(text.rectTransform, new Rect(16f, 36f, detailW - 32f, size.y - 92f));
                 text.text = "<size=18><b>Feldschulter der Heilerin</b></size>\nLinke Schulter · Gewandstück\n\n" +
                     "Ruß sitzt in den Kerben der drei Stahlplatten. Eine Kante hat das Tragen der Verwundeten blank gerieben.\n\n" +
-                    (equipped ? "Angelegt" : "In der Tasche") + " · Keine Kampfboni\nGeborgen beim " + p.Equipment.FieldPauldronOrdinal + ". Sieg.";
+                    (equipped ? "Angelegt" : UiText.T("In der Tasche")) + UiText.T(" · Keine Kampfboni\nGeborgen beim ") + p.Equipment.FieldPauldronOrdinal + UiText.T(". Sieg.");
                 AshenUiTheme.MenuButton("EquipFieldPauldron", panel.transform, new Rect(16, size.y - 48, detailW - 32, 34),
-                    equipped ? "ABLEGEN" : "ANLEGEN", ToggleFieldPauldron, fontSize: 13);
+                    equipped ? UiText.T("ABLEGEN") : UiText.T("ANLEGEN"), ToggleFieldPauldron, fontSize: 13);
             }
             else if (itemCount == 0)
-                text.text = "Noch keine Beute.\n\nBesiege Gegner und hebe ihre Beute auf. Waffen kannst du hier vergleichen und ausrüsten.";
+                text.text = UiText.T("Noch keine Beute.\n\nBesiege Gegner und hebe ihre Beute auf. Waffen kannst du hier vergleichen und ausrüsten.");
             else
             {
                 LootItem item = items[_selectedItem < 0 ? items.Count - 1 : _selectedItem];
@@ -470,21 +470,21 @@ namespace AreArpg.UnityClient
                 var gear=p.Equipment.ForItem(item);
                 text.text = "<size=18><b><color=#" + hex + ">" + ItemName(item) + "</color></b></size>\n" +
                     "<color=#" + hex + ">" + RarityName(item.Rarity) + "</color>\n\n" +
-                    "Waffe <b>+" + item.AffixValue + "</b>  <color=#A89A84>(dauerhaft eingesetzt)</color>\n\n" +
-                    "<color=#A89A84>Erbeutet beim " + item.KillOrdinal + ". Sieg.\nKennung " + item.InstanceId.Substring(0, Mathf.Min(18, item.InstanceId.Length)) + "…</color>";
+                    UiText.T("Waffe <b>+") + item.AffixValue + UiText.T("</b>  <color=#A89A84>(dauerhaft eingesetzt)</color>\n\n") +
+                    UiText.T("<color=#A89A84>Erbeutet beim ") + item.KillOrdinal + UiText.T(". Sieg.\nKennung ") + item.InstanceId.Substring(0, Mathf.Min(18, item.InstanceId.Length)) + "…</color>";
                 if(gear!=null)
                 {
                     bool equipped=p.Equipment.Weapon?.Ordinal==gear.Ordinal||p.Equipment.Shield?.Ordinal==gear.Ordinal;
                     var def=gear.Definition;
-                    text.text="<size=18><b><color=#"+hex+">"+gear.DisplayName+"</color></b></size>\n"+RarityName(gear.Rarity)+" · "+def.FamilyName+(def.TwoHanded?" · Zweihand":"")+"\n\n"+
-                        (def.Family==WeaponFamily.Shield?"Schild: "+(def.BasePower/100f).ToString("0.#")+" % Schadensminderung": "Grundschaden "+def.BasePower+"\nReichweite "+(def.RangeMm/1000f).ToString("0.0")+" m · Tempo "+(def.StrikeCooldown/10f).ToString("0.0")+" s")+"\n\n"+gear.AffixDescription+"\n\n"+(equipped?"Angelegt":"Im Inventar")+"\nErbeutet beim "+gear.Ordinal+". Sieg.";
+                    text.text="<size=18><b><color=#"+hex+">"+gear.DisplayName+"</color></b></size>\n"+RarityName(gear.Rarity)+" · "+def.FamilyName+(def.TwoHanded?UiText.T(" · Zweihand"):"")+"\n\n"+
+                        (def.Family==WeaponFamily.Shield?UiText.T("Schild: ")+(def.BasePower/100f).ToString("0.#")+UiText.T(" % Schadensminderung"): UiText.T("Grundschaden ")+def.BasePower+UiText.T("\nReichweite ")+(def.RangeMm/1000f).ToString("0.0")+UiText.T(" m · Tempo ")+(def.StrikeCooldown/10f).ToString("0.0")+" s")+"\n\n"+gear.AffixDescription+"\n\n"+(equipped?"Angelegt":UiText.T("Im Inventar"))+UiText.T("\nErbeutet beim ")+gear.Ordinal+UiText.T(". Sieg.");
                     bool companion=p.Companion.WeaponOrdinal==gear.Ordinal||p.Companion.ShieldOrdinal==gear.Ordinal;
-                    if(companion)text.text+="\nBeim Jäger angelegt";
+                    if(companion)text.text+=UiText.T("\nBeim Jäger angelegt");
                     bool manage=_game.CanManageCompanionEquipment;
                     AshenUiTheme.Place(text.rectTransform,new Rect(16f,36f,detailW-32f,size.y-(manage?140f:100f)));
-                    var equip=AshenUiTheme.MenuButton("EquipWeapon",panel.transform,new Rect(16,size.y-48,detailW-32,34),equipped?"ABLEGEN":"AUSRÜSTEN",()=>EquipInventoryItem(gear),fontSize:13);
+                    var equip=AshenUiTheme.MenuButton("EquipWeapon",panel.transform,new Rect(16,size.y-48,detailW-32,34),equipped?UiText.T("ABLEGEN"):UiText.T("AUSRÜSTEN"),()=>EquipInventoryItem(gear),fontSize:13);
                     equip.interactable=!companion;
-                    if(manage)AshenUiTheme.MenuButton("CompanionEquip",panel.transform,new Rect(16,size.y-88,detailW-32,34),companion?"VOM JÄGER NEHMEN":"DEM JÄGER GEBEN",()=>EquipCompanionInventoryItem(gear),fontSize:12);
+                    if(manage)AshenUiTheme.MenuButton("CompanionEquip",panel.transform,new Rect(16,size.y-88,detailW-32,34),companion?UiText.T("VOM JÄGER NEHMEN"):UiText.T("DEM JÄGER GEBEN"),()=>EquipCompanionInventoryItem(gear),fontSize:12);
                 }
             }
         }
@@ -494,16 +494,16 @@ namespace AreArpg.UnityClient
         {
             var p = _game.Progression;
             float leftW = Mathf.Round(size.x * 0.55f);
-            var active = AshenUiTheme.Frame("Active", body, new Rect(0f, 0f, leftW, size.y), "Aktuelle Aufgabe");
+            var active = AshenUiTheme.Frame("Active", body, new Rect(0f, 0f, leftW, size.y), UiText.T("Aktuelle Aufgabe"));
             var objective = AshenUiTheme.Label("Objective", active.transform, 17, AshenUiTheme.Parchment, TextAnchor.UpperLeft, FontStyle.Bold);
             AshenUiTheme.Place(objective.rectTransform, new Rect(18f, 40f, leftW - 36f, 90f));
             objective.text = "<color=#F7A23A>◆</color> " + PresentedTrackerObjective();
             var where = AshenUiTheme.Label("Where", active.transform, 13, AshenUiTheme.Muted, TextAnchor.UpperLeft);
             AshenUiTheme.Place(where.rectTransform, new Rect(18f, 134f, leftW - 36f, Mathf.Max(60f, size.y - 210f)));
-            where.text = "Gebiet: " + DisplayChapterName(_game) + "\nLetzte Nachricht: " + _message;
+            where.text = UiText.T("Gebiet: ") + DisplayChapterName(_game) + UiText.T("\nLetzte Nachricht: ") + _message;
             if (StoryJournalAvailable)
                 AshenUiTheme.MenuButton("Journal", active.transform, new Rect(18f, size.y - 60f, leftW - 36f, 42f),
-                    "SPUREN UND ENTSCHEIDUNGEN ÖFFNEN", () => { CloseMenu(); OpenStoryJournal(); },
+                    UiText.T("SPUREN UND ENTSCHEIDUNGEN ÖFFNEN"), () => { CloseMenu(); OpenStoryJournal(); },
                     new Color(0.55f, 0.32f, 0.12f, 1f), 15);
 
             float logWidth = size.x - leftW - 12f;
@@ -518,7 +518,7 @@ namespace AreArpg.UnityClient
             }
             if (StoryJournalAvailable)
                 AshenUiTheme.MenuButton("Chronicle", log.transform, new Rect(16f, size.y - 60f, logWidth - 32f, 42f),
-                    "ASCHENCHRONIK ÖFFNEN", () => { CloseMenu(); OpenStoryJournal(showChronicle: true); }, fontSize: 15);
+                    UiText.T("ASCHENCHRONIK ÖFFNEN"), () => { CloseMenu(); OpenStoryJournal(showChronicle: true); }, fontSize: 15);
         }
 
         /// <summary>Milestones derived only from persisted Core progress flags.</summary>
@@ -526,14 +526,14 @@ namespace AreArpg.UnityClient
         {
             var list = new List<KeyValuePair<string, bool>>();
             System.Action<string, bool> add = (n, d) => list.Add(new KeyValuePair<string, bool>(n, d));
-            add("Aus der Krypta entkommen", p.EntryAct >= 2);
-            add("Über Maras fehlende Rationen entschieden", p.CampDecisionMade);
-            add("Ilyans Geheimnis gehört", p.HungerStage >= 1);
-            add("Spuren an der Aschestraße", p.HungerStage >= 2);
-            add("Das Verletztenlager in der alten Mühle", p.HungerStage >= 3);
-            add("Über die Vorräte entschieden", p.SupplyChoice != HungerChoice.Undecided);
-            add("Der Jäger auf der Aschestraße", p.Road.Started);
-            add("Speicher und verborgene Krypta", p.Investigation.Active || p.HungerStage >= 4);
+            add(UiText.T("Aus der Krypta entkommen"), p.EntryAct >= 2);
+            add(UiText.T("Über Maras fehlende Rationen entschieden"), p.CampDecisionMade);
+            add(UiText.T("Ilyans Geheimnis gehört"), p.HungerStage >= 1);
+            add(UiText.T("Spuren an der Aschestraße"), p.HungerStage >= 2);
+            add(UiText.T("Das Verletztenlager in der alten Mühle"), p.HungerStage >= 3);
+            add(UiText.T("Über die Vorräte entschieden"), p.SupplyChoice != HungerChoice.Undecided);
+            add(UiText.T("Der Jäger auf der Aschestraße"), p.Road.Started);
+            add(UiText.T("Speicher und verborgene Krypta"), p.Investigation.Active || p.HungerStage >= 4);
             return list;
         }
 
@@ -541,25 +541,25 @@ namespace AreArpg.UnityClient
         private void BuildSettingsTab(RectTransform body, Vector2 size)
         {
             float colW = Mathf.Round(size.x * 0.5f - 6f);
-            var audio = AshenUiTheme.Frame("Audio", body, new Rect(0f, 0f, colW, size.y), "Ton und Effekte");
+            var audio = AshenUiTheme.Frame("Audio", body, new Rect(0f, 0f, colW, size.y), UiText.T("Ton und Effekte"));
             var a = _atmosphere;
             if (a == null)
             {
                 var none = AshenUiTheme.Label("None", audio.transform, 13, AshenUiTheme.Muted, TextAnchor.UpperLeft);
-                AshenUiTheme.Place(none.rectTransform, new Rect(16f, 40f, colW - 32f, 40f)); none.text = "Audio ist nicht initialisiert.";
+                AshenUiTheme.Place(none.rectTransform, new Rect(16f, 40f, colW - 32f, 40f)); none.text = UiText.T("Audio ist nicht initialisiert.");
             }
             else if (_menuCredits)
             {
                 if (_audioCredits == null) _audioCredits = Resources.Load<TextAsset>("AshenAudioCredits");
                 var credits = AshenUiTheme.Label("Credits", audio.transform, 11, AshenUiTheme.Muted, TextAnchor.UpperLeft);
                 AshenUiTheme.Place(credits.rectTransform, new Rect(16f, 36f, colW - 32f, size.y - 96f));
-                credits.text = _audioCredits != null ? _audioCredits.text : "Credits fehlen.";
-                AshenUiTheme.MenuButton("Back", audio.transform, new Rect(16f, size.y - 54f, colW - 32f, 40f), "ZURÜCK",
+                credits.text = _audioCredits != null ? _audioCredits.text : UiText.T("Credits fehlen.");
+                AshenUiTheme.MenuButton("Back", audio.transform, new Rect(16f, size.y - 54f, colW - 32f, 40f), UiText.T("ZURÜCK"),
                     () => { _menuCredits = false; BuildMenu(); });
             }
             else
             {
-                string[] names = { "Sprache", "Musik", "Umgebung / Kampf" };
+                string[] names = { UiText.T("Sprache"), UiText.T("Musik"), UiText.T("Umgebung / Kampf") };
                 float[] values = { a.VoiceVolume, a.MusicVolume, a.EffectsVolume };
                 int[] options = { 0, 1, 2 };
                 for (int i = 0; i < 3; i++)
@@ -575,22 +575,32 @@ namespace AreArpg.UnityClient
                         Mathf.RoundToInt(values[i] * 100f) + "%", () => { ChangeAudioOption(option); BuildMenu(); });
                 }
                 AshenUiTheme.MenuButton("Mute", audio.transform, new Rect(16f, 202f, colW - 32f, 40f),
-                    a.Muted ? "GESAMTER TON: AUS" : "GESAMTER TON: AN", () => { ChangeAudioOption(3); BuildMenu(); });
+                    a.Muted ? UiText.T("GESAMTER TON: AUS") : UiText.T("GESAMTER TON: AN"), () => { ChangeAudioOption(3); BuildMenu(); });
                 AshenUiTheme.MenuButton("Particles", audio.transform, new Rect(16f, 250f, colW - 32f, 40f),
-                    a.ReducedEffects ? "PARTIKEL: REDUZIERT" : "PARTIKEL: NORMAL", () => { ChangeAudioOption(4); BuildMenu(); });
+                    a.ReducedEffects ? UiText.T("PARTIKEL: REDUZIERT") : UiText.T("PARTIKEL: NORMAL"), () => { ChangeAudioOption(4); BuildMenu(); });
                 AshenUiTheme.MenuButton("Credits", audio.transform, new Rect(16f, 298f, colW - 32f, 40f),
-                    "STIMMEN UND QUELLEN", () => { _menuCredits = true; BuildMenu(); });
+                    UiText.T("STIMMEN UND QUELLEN"), () => { _menuCredits = true; BuildMenu(); });
             }
 
-            var view = AshenUiTheme.Frame("View", body, new Rect(colW + 12f, 0f, colW, size.y), "Kamera und Steuerung");
-            AshenUiTheme.MenuButton("CameraAuto", view.transform, new Rect(16f, 40f, colW - 32f, 40f), "KAMERA HINTER DEN HELDEN",
-                () => { ApplyCameraControl(2); _message = "Die Kamera steht wieder hinter dem Helden."; });
+            var view = AshenUiTheme.Frame("View", body, new Rect(colW + 12f, 0f, colW, size.y), UiText.T("Kamera und Steuerung"));
+            AshenUiTheme.MenuButton("CameraAuto", view.transform, new Rect(16f, 40f, colW - 32f, 40f), UiText.T("KAMERA HINTER DEN HELDEN"),
+                () => { ApplyCameraControl(2); _message = UiText.T("Die Kamera steht wieder hinter dem Helden."); });
+            // Owner 2026-12-17: menus, buttons, hints and options in English; both words stay so either reader finds it.
+            AshenUiTheme.MenuButton("Language", view.transform, new Rect(16f, 88f, colW - 32f, 40f),
+                UiText.English ? "LANGUAGE / SPRACHE: ENGLISH" : "LANGUAGE / SPRACHE: DEUTSCH", ToggleLanguage);
             var help = AshenUiTheme.Label("Help", view.transform, 13, AshenUiTheme.Muted, TextAnchor.UpperLeft);
-            AshenUiTheme.Place(help.rectTransform, new Rect(16f, 92f, colW - 32f, size.y - 196f));
+            AshenUiTheme.Place(help.rectTransform, new Rect(16f, 140f, colW - 32f, size.y - 244f));
             BuildFehlerberichtRow(view.transform, colW, size.y);
             help.text = Application.isMobilePlatform
-                ? "<b><color=#F3E5C8>Touch</color></b>\nLinks unten ziehen: bewegen\nRechts unten: Klinge und Fertigkeiten\nFreie Fläche ziehen: Kamera drehen\nZwei Finger: Kamera zoomen\nOben rechts: Held, Tasche, Quests, Optionen"
-                : "<b><color=#F3E5C8>Tastatur und Maus</color></b>\nWASD: bewegen    1–4: Fertigkeiten    E: aufheben\nF / V / B / H: grüßen, versorgen, angreifen, ausrauben\nK: Held    I: Tasche    L: Quests    O: Begleiter\nF8: Optionen    J: Spuren\nRechte Maustaste ziehen: Kamera drehen    Mausrad: Zoom\nEsc: Menü schließen";
+                ? UiText.T("<b><color=#F3E5C8>Touch</color></b>\nLinks unten ziehen: bewegen\nRechts unten: Klinge und Fertigkeiten\nFreie Fläche ziehen: Kamera drehen\nZwei Finger: Kamera zoomen\nOben rechts: Held, Tasche, Quests, Optionen")
+                : UiText.T("<b><color=#F3E5C8>Tastatur und Maus</color></b>\nWASD: bewegen    1–4: Fertigkeiten    E: aufheben\nF / V / B / H: grüßen, versorgen, angreifen, ausrauben\nK: Held    I: Tasche    L: Quests    O: Begleiter\nF8: Optionen    J: Spuren\nRechte Maustaste ziehen: Kamera drehen    Mausrad: Zoom\nEsc: Menü schließen");
+        }
+
+        /// <summary>Switches menus, buttons and hints between German and English; the HUD rebuilds on its next update.</summary>
+        private void ToggleLanguage()
+        {
+            UiText.SetEnglish(!UiText.English);
+            BuildMenu();
         }
 
         /// <summary>Issue #337: share, copy or clear the kept errors. Buttons as tall as the other menu buttons.</summary>
@@ -599,12 +609,12 @@ namespace AreArpg.UnityClient
             var status = AshenUiTheme.Label("FehlerberichtStatus", view, 13, AshenUiTheme.Parchment, TextAnchor.MiddleLeft, FontStyle.Bold);
             AshenUiTheme.Place(status.rectTransform, new Rect(16f, height - 96f, colW - 32f, 28f));
             int count = Fehler.Count;
-            status.text = "FEHLERBERICHT  ·  " + (count == 0 ? "keine Fehler gespeichert" : count == 1 ? "1 Fehler gespeichert" : count + " Fehler gespeichert");
+            status.text = UiText.T("FEHLERBERICHT  ·  ") + (count == 0 ? UiText.T("keine Fehler gespeichert") : count == 1 ? UiText.T("1 Fehler gespeichert") : count + UiText.T(" Fehler gespeichert"));
             float w = Mathf.Floor((colW - 32f - 16f) / 3f);
-            AshenUiTheme.MenuButton("FehlerberichtTeilen", view, new Rect(16f, height - 60f, w, 44f), "TEILEN", ShareFehlerbericht,
+            AshenUiTheme.MenuButton("FehlerberichtTeilen", view, new Rect(16f, height - 60f, w, 44f), UiText.T("TEILEN"), ShareFehlerbericht,
                 new Color(0.55f, 0.32f, 0.12f, 1f), 13);
-            AshenUiTheme.MenuButton("FehlerberichtKopieren", view, new Rect(24f + w, height - 60f, w, 44f), "KOPIEREN", CopyFehlerbericht, fontSize: 13);
-            var clear = AshenUiTheme.MenuButton("FehlerberichtLoeschen", view, new Rect(32f + 2f * w, height - 60f, w, 44f), "LÖSCHEN", ClearFehlerbericht,
+            AshenUiTheme.MenuButton("FehlerberichtKopieren", view, new Rect(24f + w, height - 60f, w, 44f), UiText.T("KOPIEREN"), CopyFehlerbericht, fontSize: 13);
+            var clear = AshenUiTheme.MenuButton("FehlerberichtLoeschen", view, new Rect(32f + 2f * w, height - 60f, w, 44f), UiText.T("LÖSCHEN"), ClearFehlerbericht,
                 new Color(0.45f, 0.17f, 0.13f, 1f), 13);
             clear.interactable = count > 0;
         }

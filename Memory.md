@@ -1249,6 +1249,8 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 <!-- /coderabbit-ai-generated:v1 -->
 
 
+- 2026-12-17 [Englische Menüs] Owner (Wunsch eines Testers): Menüs, Knöpfe, Hinweise und Optionen gibt es auf Englisch. `UiText` (deutscher Text = Schlüssel, `Resources/UiText.en.txt`, 332 Zeilen), Schalter LANGUAGE / SPRACHE in OPTIONEN → Kamera und Steuerung; das HUD baut sich beim Umschalten neu. Handy: Start nach Systemsprache (nicht Deutsch → Englisch), Wahl in PlayerPrefs `ashen.language`; Editor und Tests immer Deutsch, der Editor speichert die Wahl nie. Eigennamen bleiben deutsch; Story, Dialoge, Chronik und Meldungen aus dem Core bleiben vorerst deutsch. Tests: Preflight `test_ui_text_table.py` rot (fehlender Eintrag „Öffnen“) → grün 5/5, EditMode `UiTextTests` 4/4 nativ, PlayMode `TheOptionsSwitchMenusButtonsAndTheHudToEnglishAndBack` 1/1 nativ. Die englische Store-Seite war schon live.
+
 <!-- coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated-section:v1:81b3c36e049f8fde327e7a1f3af28d4075a5300d108582b996ff5220f2a3d675 -->

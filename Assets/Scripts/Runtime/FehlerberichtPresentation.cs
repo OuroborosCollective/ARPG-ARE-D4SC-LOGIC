@@ -63,22 +63,22 @@ namespace AreArpg.UnityClient
             string text = FehlerberichtText();
             bool started = FehlerberichtShareOverride != null ? FehlerberichtShareOverride(text) : OpenShareSheet(text);
             if (!started) GUIUtility.systemCopyBuffer = text;
-            _message = started ? "Fehlerbericht geöffnet: Wähle, womit du ihn senden willst."
-                : "Teilen ging nicht. Der Fehlerbericht ist in der Zwischenablage.";
+            _message = started ? UiText.T("Fehlerbericht geöffnet: Wähle, womit du ihn senden willst.")
+                : UiText.T("Teilen ging nicht. Der Fehlerbericht ist in der Zwischenablage.");
             if (MenuOpen) BuildMenu();
         }
 
         public void CopyFehlerbericht()
         {
             GUIUtility.systemCopyBuffer = FehlerberichtText();
-            _message = "Fehlerbericht in die Zwischenablage kopiert.";
+            _message = UiText.T("Fehlerbericht in die Zwischenablage kopiert.");
             if (MenuOpen) BuildMenu();
         }
 
         public void ClearFehlerbericht()
         {
             Fehler.Clear();
-            _message = "Gespeicherte Fehler gelöscht.";
+            _message = UiText.T("Gespeicherte Fehler gelöscht.");
             if (MenuOpen) BuildMenu();
         }
 
@@ -95,7 +95,7 @@ namespace AreArpg.UnityClient
                     intent.Call<AndroidJavaObject>("setType", "text/plain").Dispose();
                     intent.Call<AndroidJavaObject>("putExtra", "android.intent.extra.SUBJECT", "Ashen Crypt Fehlerbericht " + Application.version).Dispose();
                     intent.Call<AndroidJavaObject>("putExtra", "android.intent.extra.TEXT", text).Dispose();
-                    using (var chooser = intentClass.CallStatic<AndroidJavaObject>("createChooser", intent, "Fehlerbericht teilen"))
+                    using (var chooser = intentClass.CallStatic<AndroidJavaObject>("createChooser", intent, UiText.T("Fehlerbericht teilen")))
                         activity.Call("startActivity", chooser);
                 }
                 return true;
