@@ -186,7 +186,7 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
                          f"inconclusive={inconclusive} skipped={skipped}")
     if passed + skipped != total:
         raise ValueError(f"NUnit counts do not reconcile: total={total} passed={passed} skipped={skipped}")
-    case_counts = Counter()
+    observed_passed = observed_skipped = 0
     fullnames_without_ids: set[str] = set()
     for case in cases:
         case_id = case.get("id", "")
@@ -201,6 +201,7 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
         result = case.get("result")
         runstate = case.get("runstate", "")
         if result == "Passed":
+            observed_passed += 1
             if runstate.strip() in NON_EXECUTABLE_RUNSTATES:
                 name = case.get("fullname") or case.get("name") or case_id
                 raise ValueError(f"NUnit test-case {name!r} reported Passed with runstate {runstate!r}")
@@ -209,11 +210,14 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
             if label.strip() in NUNIT_SKIP_LABELS:
                 name = case.get("fullname") or case.get("name") or case_id
                 raise ValueError(f"NUnit test-case {name!r} reported Passed with skip label {label!r}")
-        elif result == "Skipped" and runstate.strip() == "NotRunnable":
-            name = case.get("fullname") or case.get("name") or case_id
-            raise ValueError(f"NUnit test-case {name!r} reported invalid runstate {runstate!r}")
-        case_counts[result] += 1
-    if case_counts != Counter({"Passed": passed, "Skipped": skipped}):
+        elif result == "Skipped":
+            observed_skipped += 1
+            if runstate.strip() == "NotRunnable":
+                name = case.get("fullname") or case.get("name") or case_id
+                raise ValueError(f"NUnit test-case {name!r} reported invalid runstate {runstate!r}")
+    # The total also catches missing or unexpected case results.
+    if observed_passed != passed or observed_skipped != skipped or len(cases) != total:
+        case_counts = Counter(case.get("result") for case in cases)
         raise ValueError(f"NUnit test-case counts do not match the summary: expected "
                          f"Passed={passed} Skipped={skipped}, found {dict(case_counts)!r}")
     if passed <= 0:
