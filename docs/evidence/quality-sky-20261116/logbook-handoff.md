@@ -2202,4 +2202,16 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 
 - Basis `ae940fa6d77fb1ff20534a9a7b1cc1d81fa51e22`; Validator-Blob `cdf7cdf455e46d1f8d1eafe4ec1dbed605f4cd40`, Test-Blob `635dd2dbaf2b4b56f52c3b4fd5dbcfea43e00def`. Ein nicht lesbarer Unterordner konnte eine zweite Ergebnisdatei verbergen. Reproduktion auf beiden GameCI-Pfaden rot → grün; die vorhandene Fehlerdatei nennt das betroffene Verzeichnis. Die Diagnose für fehlende Artefakte bleibt erhalten, wenn GameCI den Ausgabeordner gar nicht anlegt.
 - [Lizenzierter Referenzlauf 49934571787](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49934571787), PR-Kopf `3b075b015c7d11033af122f4d548dcbbd30243de`, XML-SHA-256 `0467b6e80679e1de864e5c916a8e66223d8542134730d7815a548ea6e50f6ce1`: Validator-Ausgaben für beide Pfade bytegleich (295 bestanden, 128 übersprungen).
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:287524cb6aec2bdf3ca45c121eb13b655e333b548f67c180ad1a891374a6a1d1 -->
+
 - Die lokale Director-Route empfiehlt Tests & Debugging und eine unabhängige Prüfung der Nachweise. Externe Beratung wurde nicht verifiziert. Kein neuer lokaler Unity-Lauf, kein Gerätetest. Das Original-DOCX war im Workspace nicht verfügbar; diesen Nachtrag bei Zugriff übernehmen.
+
+### 2026-12-17 – Unvollständige Artefaktsuche bei der Szenenauswertung (#312)
+
+- Basis `0c1bf6fab8d4529096bd8b3363df2f0e7e28efac`. Ein unlesbarer Unterordner konnte eine zweite NUnit-Datei verbergen und einen grünen Szenenbericht erzeugen. Der Regressionstest reproduziert das Verhalten und verlangt jetzt einen Fehlerbericht mit dem betroffenen Pfad.
+- [Lizenzierter Referenzlauf 49934571787](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49934571787), PR-Kopf `3b075b015c7d11033af122f4d548dcbbd30243de`, NUnit-XML SHA-256 `0467b6e80679e1de864e5c916a8e66223d8542134730d7815a548ea6e50f6ce1`: Der vollständige Szenenbericht bleibt bytegleich (zwei bestanden, acht übersprungen, Status `unverified`).
+- Die lokale Director-Route verwies auf Tools & MCP sowie Tests & Debugging. Kein neuer lokaler Unity- oder Gerätelauf. Das Original `Ashen_Crypt_Evidenz_Logbuch.docx` war nicht verfügbar; diesen Nachtrag bei Zugriff übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
