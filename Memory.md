@@ -1109,3 +1109,11 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 - 2026-12-16 [Unity-CI · #312] Der PlayMode-Validator weist einen Exitcode ungleich null auch bei direkt folgendem Logtext zurück. Regression auf beiden GameCI-Pfaden rot → grün; Referenzlauf unverändert.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e50bafec75a710017e604140839196bc32ab2ffff13e1d6ef97384196d47cc80 -->
+
+- 2026-12-17 [Unity-CI · #312] Der PlayMode-Validator überspringt die Erkennung von Abschluss- und Abbruchmarkern bei gewöhnlichen Logzeilen. Im lizenzierten Referenzartefakt 49934571787 sank die mediane CPU-Zeit des Validators von 17,1 auf 12,3 ms; beide GameCI-Ausgaben blieben bytegleich.
+
+<!-- /coderabbit-ai-generated:v1 -->
