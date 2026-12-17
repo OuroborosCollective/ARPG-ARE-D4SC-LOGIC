@@ -2382,3 +2382,10 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 <!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-17 – Kampfgeräusche aus dem Owner-Waffenpaket
+
+- Owner-Auftrag: das gekaufte Waffen-Soundpaket (Unity-Cloud-Sammlung „Music 4 Games Rpg/Fight weapons set new“) einbauen. 102 WAV geladen, 52 Clips (13 Schlüssel × 4 Takes) mono 44,1 kHz, RMS −18 dB, Spitze −1 dB, privat unter `Assets/PrivateArt/AshenAudio`; Bibliothek im Haupteditor neu gebaut.
+- Code: `AshenAtmosphere` wählt Schwung- und Trefferklang nach Waffe und Ziel, `ObserveCombat` vergleicht die Kampfzähler vor und nach dem Tick; Core-Zähler `CombatActions.GuardBreaks` (nicht gehasht, nicht gespeichert).
+- Review per Workflow: 17 bestätigte Befunde (7 verschiedene) behoben, u. a. Rolle klang nie, Bär- und Klapperschlag auf Begleiter wurden als Heldenschlag angekündigt, falscher Deckungsbruch.
+- Nachweis: Core rot → grün (33828); PlayMode nativ rot 3/8 → grün 8/8; Kampf 21/21, Jäger 5/5. Zwei Tests zählen die Tonquellen (`MovementAndCombatUseRealMediaWithoutAllocatingSources`, `StorySpeechPlaysOnlyAfterAcceptedContactAndStopsOnTravel`): 12 → 13 durch die gewollte Ausholstimme, beide nativ grün. Gesamtlauf der Hauptklasse nativ 253 Tests: 238 grün, 11 übersprungen, rot nur #345 (alte Krypta, Zeitlimit) und #331 (Gehwegplatte) neben den zwei angepassten Zählern. Gerätetest offen.

@@ -1233,3 +1233,5 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 <!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-17 [Kampf-Sound · Owner-Waffenpaket] Schwünge und Treffer klingen nach Waffengewicht und Ziel; Ausholen gegen den Helden hat eine eigene Stimme; Rolle, Ausweichen, Klingen- und Schildblock, Deckungsbruch (neuer Core-Zähler `GuardBreaks`, nur Darstellung), Taumeln und Sturz klingen je einmal. Nur Schläge auf den Helden und Kreaturen der aktuellen Region lösen aus. Clips privat (13 Schlüssel × 4), ohne sie gelten die alten Klänge. Core rot → grün (`combat-v2-a-blow-on-an-emptied-guard-counts-one-break`); PlayMode `AtmosphereCombatSoundTests` nativ rot 3/8 → grün 8/8; Kampf 21/21, Jäger 5/5; zwei Quellenzähler 12 → 13 (neue Ausholstimme) nativ grün; Gesamtlauf der Hauptklasse 238/253 mit nur den bekannten #345/#331.

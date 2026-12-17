@@ -43,6 +43,7 @@ public static class CombatV2Tests
         HostileVillagersAnnounceTheirBlow(check);
         BearAndRattlerFollowTheIssueTable(check);
         RattlerTempoTests.Run(check);
+        GuardBreaksAreCountedForThePresentation(check);
         BearRecoveryAllowsDodgeThenHealingFlask(check);
         EmberWardenSwingIsNotAPulse(check);
         EnemiesAnnounceTheirBlowAtTheCompanion(check);
@@ -693,6 +694,34 @@ public static class CombatV2Tests
         for (int i = 0; i < CombatV2Rules.Dodge.Total; i++) d.Step();
         check(d.ActionKind == CombatActionKind.None && d.Stamina == afterDodge + (CombatV2Rules.Dodge.Total - CombatV2Rules.StaminaRegenDelayTicks) * CombatV2Rules.StaminaRegenPerTick,
             "combat-v2-tempo-the-dodge-keeps-its-regen-from-the-sixth-tick");
+    }
+
+
+    /// <summary>
+    /// The presentation hears a broken guard by a counter, like BlockedAttacks and DodgedAttacks (weapon pack 2026-12-17):
+    /// only a blow that breaks a raised guard counts, not a blocked blow and not a blow after the guard was lowered.
+    /// </summary>
+    private static void GuardBreaksAreCountedForThePresentation(Action<bool, string> check)
+    {
+        var w = V2World(27, out _);
+        w.SetGuard(true);
+        for (int i = 0; i < 4 && !w.GuardRaised; i++) w.Step();
+        check(w.GuardRaised && w.GuardBreaks == 0, "combat-v2-guard-break-setup-guard-up-nothing-broken");
+        int blocked = w.BlockedAttacks;
+        w.ReceiveBlowFrom(60, w.PlayerXmm, w.PlayerZmm + 1500);
+        check(w.BlockedAttacks == blocked + 1 && w.GuardBreaks == 0, "combat-v2-a-blocked-blow-is-no-guard-break");
+        for (int i = 0; i < 200 && w.Stamina > 0; i++) w.Step();
+        check(w.GuardRaised, "combat-v2-guard-break-setup-guard-held-while-the-stamina-ran-out");
+        w.ReceiveBlowFrom(400, w.PlayerXmm, w.PlayerZmm + 1500);
+        check(w.GuardBreaks == 1 && w.BlockedAttacks == blocked + 1, "combat-v2-a-blow-on-an-emptied-guard-counts-one-break");
+
+        var lowered = V2World(28, out _);
+        lowered.SetGuard(true);
+        for (int i = 0; i < 4 && !lowered.GuardRaised; i++) lowered.Step();
+        lowered.SetGuard(false);
+        for (int i = 0; i < 4 && lowered.GuardRaised; i++) lowered.Step();
+        lowered.ReceiveBlowFrom(400, lowered.PlayerXmm, lowered.PlayerZmm + 1500);
+        check(!lowered.GuardRaised && lowered.GuardBreaks == 0, "combat-v2-a-blow-after-the-guard-was-lowered-is-no-break");
     }
 
     /// <summary>With no regen while attacking, a full bar of 100 carries this many primaries struck back to back.</summary>

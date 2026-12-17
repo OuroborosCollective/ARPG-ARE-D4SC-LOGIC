@@ -12,7 +12,7 @@ namespace AreArpg.UnityClient
         private AtmosphereLibrary _library;
         private readonly List<AudioSource> _sources = new List<AudioSource>();
         private readonly float[] _effectGains = new float[EffectVoices];
-        private AudioSource _musicA, _musicB, _ambience, _water, _voice, _character;
+        private AudioSource _musicA, _musicB, _ambience, _water, _voice, _character, _cue;
         /// <summary>Recorded sentences of a figure's open page (Serach), spoken one after another on their own source.</summary>
         private readonly Queue<AudioClip> _characterLines = new Queue<AudioClip>();
         private float _characterPause;
@@ -28,8 +28,13 @@ namespace AreArpg.UnityClient
         private Texture2D _particleTexture;
         private MaterialPropertyBlock _regionGlow;
         private Transform _hero;
-        private int _act = -1, _effectIndex, _stepVariant, _swordSwing, _swordImpact, _speaker = -1;
+        private int _act = -1, _effectIndex, _stepVariant, _speaker = -1;
         private readonly Dictionary<string, int> _variants = new Dictionary<string, int>();
+        /// <summary>Next take of each numbered combat sound; swings and hits go through their takes each on their own.</summary>
+        private readonly Dictionary<string, int> _takes = new Dictionary<string, int>();
+        /// <summary>Creatures announcing a blow at the hero, reeling or down on the last observed tick (swapped each tick).</summary>
+        private HashSet<MonsterState> _winding = new HashSet<MonsterState>(), _reeling = new HashSet<MonsterState>(), _fallen = new HashSet<MonsterState>();
+        private HashSet<MonsterState> _nowWinding = new HashSet<MonsterState>(), _nowReeling = new HashSet<MonsterState>(), _nowFallen = new HashSet<MonsterState>();
         private float _walked, _subtitleLeft, _fade = 1f;
         private ulong _lastStepTick;
         private bool _suspended;
@@ -42,6 +47,10 @@ namespace AreArpg.UnityClient
         public string Subtitle { get; private set; } = "";
         public int SpeakerId { get { return _speaker; } }
         public string LastEffectKey { get; private set; } = "";
+        /// <summary>The last effect keys asked for, newest last (bounded); recorded even without the private clips.</summary>
+        public IReadOnlyList<string> RequestedEffects => _requested;
+        private readonly List<string> _requested = new List<string>();
+        private const int RequestMemory = 24;
         public int FootstepCount { get; private set; }
         public int SpeechCount { get; private set; }
         /// <summary>Recorded sentences started on the figure voice, and the one now speaking (empty when silent).</summary>
@@ -61,6 +70,7 @@ namespace AreArpg.UnityClient
             _voice = Source("NPC speech", false, 0); _voice.priority = 32;
             _character = Source("Figure speech", false, 0); _character.priority = 32;
             for (int i = 0; i < _effects.Length; i++) _effects[i] = Source("World effect " + i, false, .65f);
+            _cue = Source("Blow cue", false, .65f); _cue.priority = 64;
             MusicVolume = ReadVolume("music", .35f); VoiceVolume = ReadVolume("voice", .9f); EffectsVolume = ReadVolume("effects", .65f);
             Muted = PlayerPrefs.GetInt(PreferencePrefix + "mute", 0) != 0;
             ReducedEffects = PlayerPrefs.GetInt(PreferencePrefix + "reduced", 0) != 0;
@@ -95,26 +105,13 @@ namespace AreArpg.UnityClient
             return count;
         }
 
-        /// <summary>
-        /// Swords sound like swords (SwordSoundPack, owner 2026-11-26): their swing and hit come from the recorded takes;
-        /// every other weapon, the staffs among them, keeps the existing swing and hit, so the two can be heard side by side.
-        /// </summary>
-        private string WeaponSound(string kind, ArenaSimulation game)
-        {
-            var weapon = game?.Progression?.Equipment?.Weapon;
-            if (weapon == null || weapon.Definition.Family != WeaponFamily.Sword) return kind;
-            int takes = Variants(kind + "_sword_");
-            if (takes == 0) return kind;
-            // Swings and hits go through their takes each on their own, so a hit after every swing hears them all.
-            int take = kind == "swing" ? _swordSwing++ : _swordImpact++;
-            return kind + "_sword_" + (take % takes);
-        }
         private void Loop(AudioSource source, AudioClip clip)
         { source.Stop(); source.clip = clip; if (clip != null && !_suspended) source.Play(); }
 
         public void EnterRegion(int act)
         {
             _act = act; _walked = 0; _lastStepTick = 0; CancelSpeech(); StopCharacter();
+            _winding.Clear(); _reeling.Clear(); _fallen.Clear();
             foreach (var source in _effects) source.Stop();
             // Exactly two music sources crossfade; rapid travel reuses the same bounded pair.
             var old = _musicA; _musicA = _musicB; _musicB = old; _fade = 0;
@@ -213,20 +210,156 @@ namespace AreArpg.UnityClient
         public void Skill(SkillResult result, int slot, ArenaSimulation game)
         {
             if (!result.Activated || _suspended) return;
-            Effect(slot <= 1 ? WeaponSound("swing", game) : "spell", Position(game), .8f);
-            if (result.Hits > 0) { Effect(WeaponSound("impact", game), Position(game), .8f); _sparks.transform.position = Position(game); _sparks.Emit(ReducedEffects ? 3 : 9); }
+            var weapon = game?.Progression?.Equipment?.Weapon?.Definition;
+            Effect(slot <= 1 ? Take(SwingSound(weapon, slot), "swing") : "spell", Position(game), .8f);
+            if (result.Hits > 0) { Effect(Take(ImpactSound(weapon, FirstHit(result, game)), "impact"), Position(game), .8f); _sparks.transform.position = Position(game); _sparks.Emit(ReducedEffects ? 3 : 9); }
         }
 
         /// <summary>Combat v2: the swing was heard at the windup; on the impact tick only the hit sounds.</summary>
         public void Impact(SkillResult result, ArenaSimulation game)
         {
             if (!result.Activated || _suspended || result.Hits <= 0) return;
-            Effect(WeaponSound("impact", game), Position(game), .8f); _sparks.transform.position = Position(game); _sparks.Emit(ReducedEffects ? 3 : 9);
+            Effect(Take(ImpactSound(game?.Progression?.Equipment?.Weapon?.Definition, FirstHit(result, game)), "impact"), Position(game), .8f); _sparks.transform.position = Position(game); _sparks.Emit(ReducedEffects ? 3 : 9);
+        }
+
+        /// <summary>
+        /// Combat sounds of one Core tick (weapon pack "Sword Sound Effects - Combat &amp; Foley", owner 2026-12-17). Revision 8
+        /// is played by rolling late through an announced blow, so its start is heard (a blade drawn up), once per blow and
+        /// only when it is aimed at the hero; then the hero's answers: the roll, a block on the shield or the blade, a guard
+        /// broken by the blow, a blow rolled through; and every broken stance (a glancing blade) and fall (a dropped weapon).
+        /// Reads the Core only.
+        /// </summary>
+        public void ObserveCombat(ArenaSimulation game, CombatSnapshot before)
+        {
+            // Runs while suspended too, so the creature sets stay current; Effect and Cue drop the sound themselves.
+            if (game == null || !game.CombatV2 || game.GameOver) return;
+            Vector3 hero = Position(game);
+            // The runtime accepts a roll before its snapshot; the roll's first step is its one tick 1 (review 2026-12-17).
+            if (game.ActionKind == CombatActionKind.Dodge && game.ActionTick == 1) Effect(Take("roll_"), hero, .55f);
+            if (game.DodgedAttacks > before.Dodged) Effect(Take("swing_heavy_"), hero, .7f);
+            if (game.BlockedAttacks > before.Blocked)
+                Effect(Take(game.Progression.Equipment.Shield != null ? "hit_shield_" : "block_weapon_"), hero, .8f);
+            if (game.GuardBreaks > before.Broken) Effect(Take("clash_heavy_"), hero, .85f);
+
+            // Only the region's own creatures: the road bear is among them in its region, the Rattler in its den.
+            MonsterState cue = null, reel = null, fall = null;
+            long cueAt = HearingMm * HearingMm, reelAt = cueAt, fallAt = cueAt;
+            _nowWinding.Clear(); _nowReeling.Clear(); _nowFallen.Clear();
+            foreach (var creature in game.Monsters)
+            {
+                if (creature == null || creature.IsDead) continue;
+                long dx = creature.Xmm - game.PlayerXmm, dz = creature.Zmm - game.PlayerZmm, distance = dx * dx + dz * dz;
+                if (creature.BossWindupTicks > 0 && AimedAtHero(game, creature))
+                {
+                    _nowWinding.Add(creature);
+                    if (!_winding.Contains(creature) && distance <= cueAt) { cueAt = distance; cue = creature; }
+                }
+                if (creature.Staggered)
+                {
+                    _nowReeling.Add(creature);
+                    if (!_reeling.Contains(creature) && distance <= reelAt) { reelAt = distance; reel = creature; }
+                }
+                if (creature.KnockedDown)
+                {
+                    _nowFallen.Add(creature);
+                    if (!_fallen.Contains(creature) && distance <= fallAt) { fallAt = distance; fall = creature; }
+                }
+            }
+            (_winding, _nowWinding) = (_nowWinding, _winding);
+            (_reeling, _nowReeling) = (_nowReeling, _reeling);
+            (_fallen, _nowFallen) = (_nowFallen, _fallen);
+            // At most one glance and one fall per tick, the nearest; the cue on its own source, so no burst can steal it.
+            if (reel != null) Effect(Take("deflect_"), At(game, reel), .75f);
+            if (fall != null) Effect(Take("drop_"), At(game, fall), .8f);
+            if (cue != null) Cue(Take("windup_"), At(game, cue), .9f);
+        }
+
+        /// <summary>Announced blows farther than this from the hero are not his cue.</summary>
+        public const long HearingMm = 20000;
+
+        /// <summary>
+        /// Whether an announced blow is aimed at the hero: not at the companion; the road bear only while it swipes at the
+        /// player (not at the hunter); the Rattler only when the point it strikes lies within its reach of the hero.
+        /// </summary>
+        public static bool AimedAtHero(ArenaSimulation game, MonsterState creature)
+        {
+            if (creature.WindupAtCompanion) return false;
+            if (ReferenceEquals(creature, game.Progression.Road.Bear)) return game.Progression.Road.StrikePlayer;
+            var rattler = game.Progression.Rattler;
+            if (ReferenceEquals(creature, rattler.Creature))
+            {
+                long dx = game.PlayerXmm - rattler.StrikeX, dz = game.PlayerZmm - rattler.StrikeZ;
+                return dx * dx + dz * dz <= RattlerEncounter.StrikeRadius * RattlerEncounter.StrikeRadius;
+            }
+            return true;
+        }
+
+        /// <summary>The blow cue plays on its own source, above the effects, and is recorded like every effect.</summary>
+        private void Cue(string key, Vector3 position, float volume)
+        {
+            if (_suspended || _cue == null) return;
+            _requested.Add(key); if (_requested.Count > RequestMemory) _requested.RemoveAt(0);
+            var clip = Clip(key); if (clip == null) return;
+            _cue.Stop(); _cue.transform.position = position; _cue.clip = clip;
+            _cue.volume = volume * EffectsVolume; _cue.mute = Muted; _cue.Play();
+            LastEffectKey = key;
+        }
+
+        private Vector3 At(ArenaSimulation game, MonsterState creature)
+        {
+            Vector3 hero = Position(game);
+            return new Vector3(creature.Xmm / 1000f, hero.y, creature.Zmm / 1000f);
+        }
+
+        /// <summary>The next take of a numbered sound (prefix0, prefix1, ...); without recorded takes the fallback, else take 0.</summary>
+        private string Take(string prefix, string fallback = null)
+        {
+            if (!prefix.EndsWith("_", System.StringComparison.Ordinal)) return prefix;
+            int takes = Variants(prefix);
+            if (takes == 0) return fallback ?? prefix + "0";
+            _takes.TryGetValue(prefix, out int next); _takes[prefix] = next + 1;
+            return prefix + (next % takes);
+        }
+
+        /// <summary>
+        /// The swing of a weapon: bare hands, staves and bows keep the existing swing; swords keep their own pack (owner
+        /// 2026-11-26) and slash on the heavy strike; every other weapon swings by its weight (owner's weapon pack,
+        /// 2026-12-17): daggers light, one-handed weapons and spears medium, two-handed axes and maces and every heavy
+        /// strike heavy.
+        /// </summary>
+        public static string SwingSound(WeaponDefinition weapon, int slot)
+        {
+            if (weapon == null || weapon.Family == WeaponFamily.Staff || weapon.Family == WeaponFamily.Bow) return "swing";
+            if (weapon.Family == WeaponFamily.Sword) return slot == 1 ? "slash_heavy_" : "swing_sword_";
+            if (slot == 1) return "swing_heavy_";
+            if (weapon.Family == WeaponFamily.Dagger) return "swing_light_";
+            if (weapon.TwoHanded && (weapon.Family == WeaponFamily.Axe || weapon.Family == WeaponFamily.Mace)) return "swing_heavy_";
+            return "swing_medium_";
+        }
+
+        /// <summary>The hit of a weapon on a creature: swords keep their hit; other melee weapons strike flesh or armour.</summary>
+        public static string ImpactSound(WeaponDefinition weapon, MonsterState target)
+        {
+            if (weapon == null || weapon.Family == WeaponFamily.Staff || weapon.Family == WeaponFamily.Bow) return "impact";
+            if (weapon.Family == WeaponFamily.Sword) return "impact_sword_";
+            return Armored(target) ? "hit_armor_" : "hit_flesh_";
+        }
+
+        /// <summary>Knights, the crypt bosses, the ember warden and shield bearers wear metal.</summary>
+        public static bool Armored(MonsterState creature) =>
+            creature != null && (creature.Kind == 1 || creature.Kind == 2 || creature.Kind == 3 || creature.Role == MonsterRole.Shield);
+
+        private static MonsterState FirstHit(SkillResult result, ArenaSimulation game)
+        {
+            if (result.HitMonsterIds.Count == 0) return null;
+            int id = result.HitMonsterIds[0];
+            return game.Monsters.Find(m => m.Id == id);
         }
 
         public void Effect(string key, Vector3 position, float volume)
         {
             if (_suspended) return; // Transient world effects are dropped while the app is inactive.
+            _requested.Add(key); if (_requested.Count > RequestMemory) _requested.RemoveAt(0);
             var clip = Clip(key); if (clip == null) return;
             int index = _effectIndex; _effectIndex = (_effectIndex + 1) % EffectVoices;
             _effectGains[index] = volume; var source = _effects[index]; source.Stop(); source.transform.position = position;
@@ -443,5 +576,19 @@ namespace AreArpg.UnityClient
         private void OnDisable() { if (_musicA != null) Suspend(true); }
         private void OnEnable() { if (_musicA != null) Suspend(false); }
         private void OnDestroy() { if (_particleMaterial != null) Destroy(_particleMaterial); if (_particleTexture != null) Destroy(_particleTexture); }
+    }
+
+
+    /// <summary>What the presentation keeps of the hero's combat state from before a Core step, to hear what it changed.</summary>
+    public struct CombatSnapshot
+    {
+        public int Health, Blocked, Dodged, Broken;
+        public bool Guard;
+
+        public static CombatSnapshot Of(ArenaSimulation game) => new CombatSnapshot
+        {
+            Health = game.PlayerHealth, Blocked = game.BlockedAttacks, Dodged = game.DodgedAttacks, Broken = game.GuardBreaks,
+            Guard = game.GuardRaised,
+        };
     }
 }

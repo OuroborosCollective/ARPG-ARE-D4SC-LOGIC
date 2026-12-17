@@ -278,6 +278,8 @@ namespace AreArpg.Core
         public long FacingXbp { get; private set; }
         public long FacingZbp { get; private set; } = 10000;
         public int DodgedAttacks { get; private set; }
+        /// <summary>Blows that broke a raised guard (stamina gone); for the presentation like BlockedAttacks, never hashed or saved.</summary>
+        public int GuardBreaks { get; private set; }
         /// <summary>Strike results that landed during the last <see cref="Step"/>; the presentation reads them after the tick.</summary>
         public readonly List<SkillResult> Impacts = new List<SkillResult>();
         public ActionTiming CurrentActionTiming => _timing;
@@ -506,7 +508,7 @@ namespace AreArpg.Core
                         return Math.Max(1, amount * CombatV2Rules.DeflectChipBp / 10000);
                     }
                     // Guard break: stamina is gone, the guard drops and half the blow gets through.
-                    SpendStamina(Stamina);
+                    SpendStamina(Stamina); GuardBreaks++;
                     _guardReleased = true; ActionTick = 0; _timing = new ActionTiming(0, 0, CombatV2Rules.GuardBreakTicks, 0);
                     damage = Math.Max(1, amount * CombatV2Rules.GuardBreakChipBp / 10000);
                 }
