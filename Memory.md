@@ -1410,3 +1410,7 @@ PlayMode-Validator und Szenennachweis akzeptieren bei expliziten Assertions nur 
 <!-- coderabbit-ai-generated:v1 -->
 
 - 2026-12-17 [Unity-CI · #312] Der PlayMode-Klassifizierer erkennt jetzt Änderungen an Submodul-Revisionen unter `Assets/` auch bei Git-Einstellung `ignore=all`. Der Regressionstest war auf der Basis rot; alle 15 Klassifizierertests und der statische Unity-/Android-Vertrag bestanden.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+- 2026-12-17 [Unity-CI · #312 / #503] Der Szenenbericht verlangt den PlayMode-Test für die eigenen Angriffs-, Block- und Ausweichclips. Drei Regressionstestfälle waren auf der Basis rot. Im Replay von CI-Lauf 50167206752 erscheint der Test mit `Skipped` und dem Grund „Requires the private art EntryHero or Hero“; der Bericht bleibt unverifiziert.

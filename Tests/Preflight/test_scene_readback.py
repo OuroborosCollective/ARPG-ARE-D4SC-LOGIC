@@ -14,6 +14,7 @@ BRENNERHOF_TEST = "TheBrennerhofShowsGroundUnderEveryPlaceTheHeroCanReach"
 ROAD_BEAR_TEST = "RoadBearReactsToHitsOptically"
 HUNTER_TEST = "HuntedHunterStandsVisiblyOnTheAschestrasse"
 HUNTER_RESCUE_TEST = "HunterBearRescuePersistsAndProjectsReviewedAnimations"
+HERO_OWN_CLIPS_TEST = "StrikeGuardAndDodgeShowTheHerosOwnClipsWithoutForeignCaptures"
 ANIMATION_TESTS = (
     "ArmedRunKeepsTheReviewedGrip",
     "StrikeReleasesGripAndResumesRunning",
@@ -26,6 +27,7 @@ CASES = (
     HUNTER_TEST,
     HUNTER_RESCUE_TEST,
     *ANIMATION_TESTS,
+    HERO_OWN_CLIPS_TEST,
     BRENNERHOF_TEST,
     ENTRY_CHECKPOINT_TEST,
 )
@@ -106,6 +108,23 @@ runpy.run_path(sys.argv[0], run_name="__main__")
         report_path = root / "scene-readback.json"
         report = json.loads(report_path.read_text(encoding="utf-8")) if report_path.exists() else None
         return completed, report
+
+    def test_hero_own_clips_regression_is_required_in_scene_evidence(self):
+        baseline = dict.fromkeys((name for name in CASES if name != HERO_OWN_CLIPS_TEST), "Passed")
+        for verdict, status in ((None, "failed"), ("Skipped", "unverified"), ("Passed", "verified")):
+            with self.subTest(verdict=verdict):
+                results = baseline.copy()
+                if verdict is not None:
+                    results[HERO_OWN_CLIPS_TEST] = verdict
+                completed, report = self.run_readback(results)
+                self.assertEqual(1 if verdict is None else 0, completed.returncode)
+                self.assertEqual(status, report["status"])
+                if verdict is None:
+                    self.assertIn(f"missing: {HERO_OWN_CLIPS_TEST}", report["problems"])
+                else:
+                    cases = [case for case in report["cases"] if case["test"] == HERO_OWN_CLIPS_TEST]
+                    self.assertEqual([("Hero animation", verdict)],
+                                     [(case["scene"], case["result"]) for case in cases])
 
     def test_retains_failed_report_when_nunit_source_cannot_be_read(self):
         for state, expected in (

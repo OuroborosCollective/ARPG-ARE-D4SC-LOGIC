@@ -15,6 +15,7 @@ areas = {"CryptLeadsToVillageAndResumesItsCheckpoint": "Entry journey checkpoint
          "PrivateVillageNpcFallbackFeetTouchTheGround": "Village",
          "ArmedRunKeepsTheReviewedGrip": "Hero animation",
          "StrikeReleasesGripAndResumesRunning": "Hero animation",
+         "StrikeGuardAndDodgeShowTheHerosOwnClipsWithoutForeignCaptures": "Hero animation",
          "RoadBearReactsToHitsOptically": "Road bear encounter",
          "HuntedHunterStandsVisiblyOnTheAschestrasse": "Road bear encounter",
          "HunterBearRescuePersistsAndProjectsReviewedAnimations": "Road bear encounter",

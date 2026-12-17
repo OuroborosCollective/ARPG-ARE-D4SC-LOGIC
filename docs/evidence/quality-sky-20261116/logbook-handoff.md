@@ -2683,3 +2683,11 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 - Basis `a3f1d17372d05efa8812970dfe5e3d9c54aaddc5`: Ein Git-Testrepository änderte den Submodul-Zeiger unter `Assets/Shared` und eine README. Bei `ignore=all` meldete der Klassifizierer davor nur die README und `unity=false`. Mit `--ignore-submodules=none` meldet er beide Pfade und `unity=true`. Alle 15 Klassifizierertests und der statische Unity-/Android-Vertrag sind grün. Auf der Basis existieren keine eingecheckten Submodule.
 - Der lokale Neuro Director ordnete den Fix den Bereichen Tools & MCP sowie Tests & Debugging zu und empfahl Fehlerdiagnose und TDD; externe Beratung wurde nicht ausgeführt.
 - Kein lokaler Unity- oder Gerätelauf. Das private Evidenz-Logbuch war für diese Integration nicht zugänglich (HTTP 403). Bei autorisiertem Zugriff diesen Nachtrag samt PR-, CI- und Merge-Nachweis übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-17 – Eigene Heldenclips im Szenenbericht (#312 / #503)
+
+- Basis `f78d5f8a927c28cd69ae1e68be379d85d03e6343`. Der Szenenbericht erwartet den bereits integrierten Test `StrikeGuardAndDodgeShowTheHerosOwnClipsWithoutForeignCaptures`. Ältere Artefakte ohne diesen Fall gelten als unvollständig. Ein Skip bleibt unverifiziert.
+- Replay aus [Unity-Lauf 50167206752](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/50167206752), PR-Head `44107a0608c68f3fe475611013da33532b04ccba`, XML-SHA256 `04ae3a1fe343c4d44a74385ec3ac1fa6005ac43366b5a3f37bb696d91b1db46c`: elf ausgewählte Fälle; der neue Eintrag ist wegen fehlender privater Helden-Assets übersprungen. Bild- und Gerätenachweis bleiben offen.
+- Das lokale Director-Routing verwies auf Tools & MCP, Tests & Debugging und Animation & Rigging. Externe Beratung wurde nicht ausgeführt. Das private Evidenz-Logbuch ist für diese Integration nicht zugänglich (HTTP 403); diesen Nachtrag bei autorisiertem Zugriff mit dem PR- und Merge-Nachweis übernehmen.
