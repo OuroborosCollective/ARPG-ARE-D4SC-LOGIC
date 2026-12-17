@@ -140,7 +140,15 @@
 
 Die in [PR #469](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/pull/469) dokumentierte Owner-Entscheidung ersetzt die Anweisung vom 16.11.2026: Neue Einträge gehören in das private Repository `OuroborosCollective/evidenz-logbuch` unter `projects/github.com/ouroboroscollective/arpg-are-d4sc-logic/entries/`. Die Google-Drive-Datei `Ashen_Crypt_Evidenz_Logbuch.docx` wird nicht mehr gepflegt. Die folgenden DOCX-Verweise dokumentieren frühere Arbeitsrunden; sie sind keine offenen Aufträge. Die Runden vom 16.12. sind laut PR #469 im Eintrag `20261216T0800Z-kamera-309-pakete-kampf-a-tempo` festgehalten.
 
-Für die Integration auf Basis `f16eb715889d1d9b30e77c73a295c734cc662c15` bleiben die neueren CI-Nachweise erhalten. Der lokale Director verwies auf Tools & MCP (nur Routing; externe Beratung nicht verifiziert). GitHub verweigerte den Zugriff auf das private Logbuch (HTTP 403); dort wurde kein Eintrag geschrieben.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e37259d6d0e0e9077dc219bfb1424ef834984b53b575f5918ea340887b49e577 -->
+
+- **Integration:** Basis `f16eb715889d1d9b30e77c73a295c734cc662c15`, ursprünglicher PR-Stand `6ce87c5398b51d9d7314a8a75e9fe083ce2c0435`. Beide Protokollverläufe wurden in [PR #470](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/pull/470) zusammengeführt. Der lokale Director verwies auf Tools & MCP (nur Routing; externe Beratung nicht verifiziert).
+- **Prüfungen:** 33.652 lokale Core-Prüfungen und 13 Test-Guard-Tests bestanden; Testzahlen und Skip-Markierungen sind unverändert. GitHub-`core` und `guard` waren für `4d4e14dda05cfc81d7b34bc2fb43a80a42c26de7` grün. Die Checks der finalen Revision stehen unter [PR-Checks](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/pull/470/checks).
+- **Privater Logbucheintrag offen:** Der Zugriff wurde mit HTTP 403 verweigert. Sobald autorisierter Schreibzugriff besteht, diesen Nachtrag unter dem oben genannten Eintragspfad übernehmen und mit der endgültigen PR-Revision, dem Merge-Commit und den zugehörigen CI-Ergebnissen ergänzen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 
 <!-- /coderabbit-ai-generated:v1 -->
