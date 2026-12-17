@@ -1128,4 +1128,12 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0d68fb780f997ad025ac79e8862debf40a354b5b4e3ce283028ff662bd05f268 -->
+
 - 2026-12-17 [Unity-CI · #312] Der PlayMode-Validator lehnt unvollständige Verzeichnissuchen ab. Auf beiden GameCI-Pfaden ist der Regressionstest grün; die Ausgaben des lizenzierten Referenzlaufs 49934571787 bleiben bytegleich.
+
+- 2026-12-17 [Unity-CI · #312] Die Szenenauswertung lehnt unvollständige Artefaktsuchen ab. Der Regressionstest war rot und ist mit dem Fix grün; der lizenzierte Referenzbericht 49934571787 bleibt bytegleich.
+
+<!-- /coderabbit-ai-generated:v1 -->

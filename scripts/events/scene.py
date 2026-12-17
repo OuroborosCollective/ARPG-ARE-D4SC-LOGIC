@@ -81,8 +81,19 @@ def fixture_identities(suite):
     return frozenset({name}) if name else frozenset()
 
 
-# Match the result file selected by the PlayMode validator for this attempt.
-paths = sorted(args.artifact_dir.rglob("playmode-results.xml"))
+def scan_error(error):
+    if isinstance(error, FileNotFoundError) and error.filename == os.fspath(args.artifact_dir):
+        return
+    report["artifactDir"] = str(args.artifact_dir)
+    reject([f"Cannot scan NUnit PlayMode artifact directory: {error}"])
+
+
+# Match the validator: an incomplete scan cannot establish that the result is unique.
+paths = []
+result_name = "playmode-results.xml"
+for directory, subdirectories, files in os.walk(args.artifact_dir, onerror=scan_error):
+    for entries in (subdirectories, files):
+        paths.extend(Path(directory) / name for name in entries if os.path.normcase(name) == result_name)
 if len(paths) != 1:
     report["artifactDir"] = str(args.artifact_dir)
     reject([f"Expected exactly one playmode-results.xml, found {len(paths)}."])
