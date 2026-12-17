@@ -1,0 +1,66 @@
+"""The Unity PlayMode check runs only for pull requests that can change what Unity builds or how its result is judged.
+
+Owner decision 2026-12-17 (option A): a documentation, tooling or Core-test-only pull request does not wait in the single
+Unity licence queue. Everything that is not clearly outside the Unity project runs the full check (fail closed).
+"""
+import io
+import tempfile
+import unittest
+from contextlib import redirect_stdout
+
+from scripts.ci.unity_relevant import needs_unity, main
+
+
+class UnityRelevantTests(unittest.TestCase):
+    def test_documentation_and_notes_skip_the_unity_run(self):
+        self.assertFalse(needs_unity(['docs/evidence/quality-sky-20261116/logbook-handoff.md', 'Memory.md', 'AGENTS.md']))
+
+    def test_core_tests_preflight_tests_and_art_tools_skip_the_unity_run(self):
+        self.assertFalse(needs_unity(['Tests/CoreVerification/CombatV2Tests.cs', 'Tests/Preflight/test_unity_contract.py',
+                                      'Tools/Art/brennerhof/kiln_grid.py']))
+
+    def test_other_workflows_and_the_test_guard_skip_the_unity_run(self):
+        self.assertFalse(needs_unity(['.github/workflows/core-checks.yml', 'scripts/ci/test_guard.py']))
+
+    def test_the_unity_project_always_runs(self):
+        for path in ('Assets/Scripts/Runtime/AshenAtmosphere.cs', 'Assets/Tests/PlayMode/X.cs.meta',
+                     'Packages/manifest.json', 'ProjectSettings/ProjectVersion.txt'):
+            self.assertTrue(needs_unity([path]), path)
+
+    def test_whatever_judges_the_unity_result_always_runs(self):
+        for path in ('.github/workflows/unity-playmode-smoke.yml', 'scripts/ci/validate_unity_playmode.py',
+                     'scripts/events/scene.py', 'scripts/ci/unity_relevant.py'):
+            self.assertTrue(needs_unity([path]), path)
+
+    def test_a_core_fixture_that_playmode_tests_read_runs(self):
+        # ChamberDressingRuntimeTests reads Tests/CoreVerification/Fixtures/walkways-main-b20b41c-crypt.txt at run time.
+        self.assertTrue(needs_unity(['Tests/CoreVerification/Fixtures/walkways-main-b20b41c-crypt.txt']))
+        self.assertTrue(needs_unity(['Tests/CoreVerification/Fixtures/some-new-shared-record.txt']))
+        self.assertFalse(needs_unity(['Tests/CoreVerification/WalkwayTests.cs']))
+
+    def test_one_unity_file_among_documentation_runs(self):
+        self.assertTrue(needs_unity(['Memory.md', 'docs/a.md', 'Assets/Scripts/Core/CombatActions.cs']))
+
+    def test_unknown_files_and_an_empty_change_list_fail_closed(self):
+        self.assertTrue(needs_unity(['some-new-root-file.txt']))
+        self.assertTrue(needs_unity(['.gitattributes']))
+        self.assertTrue(needs_unity([]))
+
+    def test_a_path_that_climbs_out_of_a_skipped_folder_is_judged_by_where_it_lands(self):
+        self.assertTrue(needs_unity(['docs/../Assets/Scripts/Core/CombatActions.cs']))
+        self.assertTrue(needs_unity(['Tools/../../outside.cs']))
+
+    def test_a_markdown_file_inside_the_unity_project_still_runs(self):
+        self.assertTrue(needs_unity(['Assets/PrivateArt/README.md']))
+
+    def test_when_git_cannot_answer_the_run_happens(self):
+        with tempfile.TemporaryDirectory() as folder:
+            out = io.StringIO()
+            with redirect_stdout(out):
+                code = main(['--base', '0' * 40, '--head', '1' * 40, '--repo', folder])
+            self.assertEqual(0, code)
+            self.assertIn('unity=true', out.getvalue())
+
+
+if __name__ == '__main__':
+    unittest.main()

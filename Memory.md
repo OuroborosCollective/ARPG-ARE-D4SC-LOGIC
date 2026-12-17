@@ -1234,6 +1234,8 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 
 <!-- /coderabbit-ai-generated:v1 -->
 
+- 2026-12-17 [CI · Owner-Entscheidung A] Der Unity-PlayMode-Lauf (eine Lizenz, eine Warteschlange, Median 12 min) läuft nur noch, wenn ein PR das Unity-Projekt oder die Bewertung seines Ergebnisses ändern kann; Doku-, Core-Test-, Preflight-, Werkzeug- und andere Workflow-PRs überspringen ihn. Es entscheidet main's eigener Klassifizierer (`scripts/ci/unity_relevant.py`), ein Fehler der Einstufung startet Unity, geteilte Core-Fixtures starten Unity, ein durch neuen Push überholter Lauf (Kopf dreimal abgefragt, nur volle SHA) bricht vor der Lizenzaktivierung ab. Klassifizierer 11 Tests rot → grün, Vertrag 4 Tests rot → grün, Preflights grün.
+
 <!-- coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated-section:v1:35ec5472cf9442d23705de8703980da0c55fbfa7e4efe247ea9e438e4edde49f -->

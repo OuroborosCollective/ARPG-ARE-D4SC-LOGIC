@@ -53,6 +53,18 @@ def inspect_project(root):
     play = files.get('.github/workflows/unity-playmode-smoke.yml', '')
     if not re.search(r'^\s*pull_request\s*:', play, re.MULTILINE):
         errors.append('Unity playmode smoke must have pull_request trigger')
+    # Owner decision 2026-12-17 (option A): pull requests that cannot change the Unity project skip the licence queue,
+    # but only by main's own rule, never because the classification failed, and a replaced run stops before activation.
+    if 'git show "$BASE_SHA:scripts/ci/unity_relevant.py"' not in play:
+        errors.append('Unity PlayMode skip must use the base branch classifier, not the pull request copy')
+    if "needs.changes.result != 'success' || " not in play:
+        errors.append('Unity PlayMode skip must fail closed when the classification job fails')
+    stop = play.find('- name: Stop a run that a newer push replaced')
+    runner = play.find('game-ci/unity-test-runner')
+    if stop < 0 or runner < 0 or stop > runner:
+        errors.append('A superseded Unity PlayMode run must stop before the licence is activated')
+    if 'for attempt in 1 2 3' not in play or '^[0-9a-f]{40}$' not in play:
+        errors.append('The superseded check must retry and compare only a validated head commit SHA')
     for wfname in ('.github/workflows/unity-playmode-smoke.yml',
                   '.github/workflows/unity-android-build.yml'):
         wf = files.get(wfname, '')

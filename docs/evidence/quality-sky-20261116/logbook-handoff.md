@@ -2385,6 +2385,13 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 
 ### 2026-12-17 – Kampfgeräusche aus dem Owner-Waffenpaket
 
+### 2026-12-17 – Unity-Lauf nur bei Unity-relevanten PRs (Owner-Entscheidung A)
+
+- Anlass: Der Owner fragte, ob jeder kleine Fix eine Stunde auf den Pflichtlauf warten muss. Messung: 22 Unity-Läufe seit 15.12., Median 12 min (9–35); die Stunde ist die Warteschlange vor der einen Personal-Lizenz.
+- Änderung: Job `changes` stuft den PR mit main's `scripts/ci/unity_relevant.py` ein (git show vom Basis-SHA, nie die PR-Kopie). `unity-playmode` läuft, außer die Einstufung war erfolgreich und fand nichts Unity-Relevantes; ein übersprungener Job zählt bei GitHub als bestandene Pflichtprüfung. Die Lizenz-Concurrency sitzt jetzt am Unity-Job. Ein Lauf, dessen PR inzwischen einen neueren Kopf hat, bricht sich vor dem Unity-Schritt selbst ab (`actions: write`); der Kopf wird bis zu dreimal abgefragt und nur als volle Commit-SHA angenommen, ohne Antwort wird getestet.
+- Immer Unity: `Assets/`, `Packages/`, `ProjectSettings/`, dieser Workflow, `validate_unity_playmode.py`, `scripts/events/`, `Tests/CoreVerification/Fixtures/` (PlayMode liest sie zur Laufzeit, Review #478), der Klassifizierer selbst und jede unbekannte Datei.
+- Nachweis: `Tests/Preflight/test_unity_relevant.py` 11 Tests (rot: Modul fehlte; Fixture-Fall rot vor der Review-Korrektur), vier Vertragstests in `test_unity_contract.py` (rot vor der Workflow-Änderung), Preflights 208 grün. Der eigene Lauf dieses PRs prüft die neue Workflow-Datei.
+
 <!-- coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated-section:v1:27ae4f54230a872cf4d7efe034dd62fd86ba32dbf769220a3806a39c086fb572 -->
