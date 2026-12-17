@@ -1375,3 +1375,12 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 - 2026-12-17 [Unity-CI · #312] Der Cleanup-Nachweis verlangt eine eigenständige Unity-Erfolgszeile mit normaler Einrückung. 16 Fälle mit eingebetteten Zeilentrennern waren rot und sind grün; der Unity-Referenzlauf 50030630328 liefert unverändert 302 bestandene Tests und 129 Skips.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:bb0c79b5a1687b42155201438764142147ae3264be80df57efee47deb149e9c0 -->
+
+- 2026-12-17 [Unity-CI · #312] Der PlayMode-Validator erkennt Unity-Fehler hinter der UTF-8-Dateimarkierung eines angehängten Logabschnitts. Der Regressionstest reproduzierte zwölf falsche Freigaben; der lizenzierte Referenzlauf 50030630328 behält beim Replay 302 bestandene Tests und 129 Skips.
+
+<!-- /coderabbit-ai-generated:v1 -->

@@ -724,6 +724,33 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
                             with self.assertRaisesRegex(ValueError, diagnostic):
                                 validate(root, outcome)
 
+    def test_rejects_failure_markers_at_start_of_a_bom_prefixed_log_line(self):
+        for prefix in ("", "Earlier message\u2028"):
+            for marker, diagnostic in (
+                ("Aborting batchmode due to failure", "batchmode failure"),
+                ("Test run completed. Exiting with code 2 (Failed).", "nonzero test-run exit"),
+                ("Test run completed. Exiting with code 0 (Failed).", "failed test-run verdict"),
+            ):
+                folder, root = self._fixture(GREEN_XML, GREEN_LOG + f"{prefix}\ufeff\t{marker}\n")
+                with folder:
+                    for outcome in ("success", "failure"):
+                        with self.subTest(prefix=prefix, marker=marker, outcome=outcome):
+                            with self.assertRaisesRegex(ValueError, diagnostic):
+                                validate(root, outcome)
+
+    def test_does_not_use_an_embedded_bom_as_a_success_marker_or_line_separator(self):
+        bom_marker = "\ufeff" + GREEN_LOG
+        folder, root = self._fixture(GREEN_XML, "Earlier message\n" + bom_marker)
+        with folder:
+            self.assertEqual(1, validate(root, "success")["passed"])
+            with self.assertRaisesRegex(ValueError, "without Unity's successful"):
+                validate(root, "failure")
+
+        incidental = "Earlier message\ufeffAborting batchmode due to failure\n"
+        folder, root = self._fixture(GREEN_XML, GREEN_LOG + incidental)
+        with folder:
+            self.assertEqual(1, validate(root, "failure")["passed"])
+
     def test_accepts_log_containing_an_incidental_mention_of_the_abort_marker(self):
         log = GREEN_LOG + "Expected diagnostic: Aborting batchmode due to failure : Example\n"
         folder, root = self._fixture(GREEN_XML, log)
