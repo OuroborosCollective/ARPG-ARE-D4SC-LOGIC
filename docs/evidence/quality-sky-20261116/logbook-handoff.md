@@ -2454,4 +2454,16 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 
 - Basis: `3a8c9a8b5dc254a0d61b255a134612bedaa6ae6a`, neuer Selektor-Blob `179e244110f5de1005f1efbf11b3785a09b4d4a9`. Reale Git-Diffs reproduzierten drei falsche Entscheidungen: Unicode und Zeilenumbruch in Dokumentationspfaden sowie ein führendes Leerzeichen vor einem unbekannten Verzeichnis. Die NUL-Ausgabe erhält Pfade und Verzeichnisgrenzen; Assets und unbekannte Pfade lösen weiterhin Unity aus.
 - Fünf Pfadfälle bestanden, 219 Preflights bestanden (ein bestehender Skip), statischer Unity-/Android-Vertrag bestanden. Der lokale Director ordnete die Aufgabe Tests & Debugging zu und empfahl, CI-Ergebnisse unabhängig zu prüfen. Kein lokaler Unity- oder Gerätelauf; der PR nutzt weiterhin den Selektor vom Basiscommit.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:14fd9ac82c119864337d6033cfc591f00c27674c0e26bbed2672a0ec821b167b -->
+
 - Das private Evidenz-Logbuch ist für diese Repository-Integration nicht zugänglich (HTTP 403). Bei autorisiertem Zugriff diesen Nachtrag mit CI- und Merge-Nachweisen übernehmen.
+
+### 2026-12-17 – Nullzähler im PlayMode-Validator (#312)
+
+- Basis `071c9e0148c5a92bf293143f1b1a3f3f07f0c8c8`, Validator-Blob `f89d7f409f917053c9462799897ae610eb15c174`. Fehlende und exakt als `0` gemeldete Suite-Zähler überspringen die Zahlenprüfung. Alle anderen Werte durchlaufen die bisherige Prüfung. Das lokale Director-Routing verwies auf Tests & Debugging und Tools & MCP; externe Beratung ist nicht verifiziert.
+- Replay des [Unity-Artefakts 49818374474](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49818374474), Quelle `503ae92636b41b3de1983dd8c733c9401245d197`, XML-SHA-256 `21c60cce7139ec094e09cd77235dc4c9ee017915b9e53540a96fef91a3d0f6d4`: 205 → 125 Aufrufe der Zahlenprüfung je GameCI-Ausgang; 294 bestanden, 128 übersprungen, 0 Fehler. In 22 Gegenproben blieben auch Annahme und Fehlerdiagnosen unverändert. Preflight: 219 bestanden, ein bestehender Skip. Kein Gerätetest.
+- Der private Logbucheintrag ist offen (GitHub HTTP 403 für diese Integration). Bei autorisiertem Zugriff zusammen mit PR- und Merge-Nachweis übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->

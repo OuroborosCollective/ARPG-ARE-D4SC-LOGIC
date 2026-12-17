@@ -1266,4 +1266,12 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:86be5e7b0932640ead14bb2bd0d5a1a3018bf0ef88c8ee1541fc0fa9ae545fa9 -->
+
 - 2026-12-17 [Unity-CI] Die Laufentscheidung liest Git-Pfade unverändert: drei Fehlentscheidungen rot → grün, fünf Git-Fälle korrekt; 219 Preflight-Tests bestanden, ein bestehender Skip.
+
+- 2026-12-17 [#312 · Unity-CI] Der PlayMode-Validator überspringt die Zahlenprüfung für fehlende oder exakt als `0` gemeldete Suite-Fehlerzähler. Am lizenzierten Referenzartefakt 49818374474: 205 → 125 Aufrufe, identische Ergebnisse auf beiden GameCI-Pfaden und 22 Gegenproben mit gleichen Entscheidungen.
+
+<!-- /coderabbit-ai-generated:v1 -->
