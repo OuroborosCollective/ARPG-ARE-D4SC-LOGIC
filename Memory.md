@@ -1428,3 +1428,7 @@ PlayMode-Validator und Szenennachweis akzeptieren bei expliziten Assertions nur 
 <!-- coderabbit-ai-generated:v1 -->
 
 - 2026-12-17 [Unity-CI · #312 / #503] Der Szenenbericht verlangt den PlayMode-Test für die eigenen Angriffs-, Block- und Ausweichclips. Drei Regressionstestfälle waren auf der Basis rot. Im Replay von CI-Lauf 50167206752 erscheint der Test mit `Skipped` und dem Grund „Requires the private art EntryHero or Hero“; der Bericht bleibt unverifiziert.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+- 2026-12-17 [Unity-CI · #312] Der PlayMode-Validator erkennt Fehler hinter mehreren aufeinanderfolgenden UTF-8-Dateimarkierungen an Loggrenzen. 18 Gegenproben wechselten von rot auf grün; das archivierte Unity-Ergebnis blieb in beiden GameCI-Pfaden unverändert.

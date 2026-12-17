@@ -2709,3 +2709,11 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 - Basis `f78d5f8a927c28cd69ae1e68be379d85d03e6343`. Der Szenenbericht erwartet den bereits integrierten Test `StrikeGuardAndDodgeShowTheHerosOwnClipsWithoutForeignCaptures`. Ältere Artefakte ohne diesen Fall gelten als unvollständig. Ein Skip bleibt unverifiziert.
 - Replay aus [Unity-Lauf 50167206752](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/50167206752), PR-Head `44107a0608c68f3fe475611013da33532b04ccba`, XML-SHA256 `04ae3a1fe343c4d44a74385ec3ac1fa6005ac43366b5a3f37bb696d91b1db46c`: elf ausgewählte Fälle; der neue Eintrag ist wegen fehlender privater Helden-Assets übersprungen. Bild- und Gerätenachweis bleiben offen.
 - Das lokale Director-Routing verwies auf Tools & MCP, Tests & Debugging und Animation & Rigging. Externe Beratung wurde nicht ausgeführt. Das private Evidenz-Logbuch ist für diese Integration nicht zugänglich (HTTP 403); diesen Nachtrag bei autorisiertem Zugriff mit dem PR- und Merge-Nachweis übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-17 – Mehrere UTF-8-Dateimarkierungen im PlayMode-Log (#312)
+
+- Basis: `2465a4c004022b34b561a3070c02970aaa7346ed`. 18 Gegenproben decken Batchmode-Abbruch, Exitcode 2 und Exitcode 0 mit explizitem Fehlerurteil ab. Der Validator wertet diese Meldungen auch hinter mehreren Dateimarkierungen aus. Für die Ausnahme bei der GameCI-Lizenzbereinigung bleibt eine eigenständige Erfolgszeile erforderlich.
+- Replay von [Unity-Lauf 50030630328](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/50030630328), Quelle `a5ae27823a4ed5fb045cb5d9b89172700924c881`: bei beiden GameCI-Ausgängen bytegleiche Ausgabe (302 bestanden, 129 übersprungen); Log-SHA-256 `b82bcdc59fdc87b03a63012e8acf9fff0e4cf76f9e6f487cf69d8fabf789ab49`. Lokal bestanden die Preflights (246 Tests, ein bestehender Skip) sowie der statische Unity-/Android-Vertrag. Das Replay ist kein neuer Unity- oder Gerätetest.
+- Der lokale Neuro Director ordnete den Fix den Bereichen Test und Nachweisprüfung zu; externe Beratung blieb unverifiziert. Das private Evidenz-Logbuch war für diese Integration nicht zugänglich (HTTP 403). Bei autorisiertem Zugriff diesen Nachtrag mit dem PR- und Merge-Nachweis übernehmen.
