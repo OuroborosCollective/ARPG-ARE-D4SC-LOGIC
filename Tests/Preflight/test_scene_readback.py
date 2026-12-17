@@ -513,6 +513,18 @@ runpy.run_path(sys.argv[0], run_name="__main__")
                     self.assertEqual("failed", report["status"])
                     self.assertIn(f"assertion reported {result}", report["problems"][0])
 
+    def test_rejects_namespaced_assertion_evidence(self):
+        for assertion in (
+            '<n:assertions xmlns:n="urn:other"><assertion result="Failed"/></n:assertions>',
+            '<assertions xmlns:n="urn:other"><n:assertion result="Failed"/></assertions>',
+            '<assertions xmlns:n="urn:other"><assertion n:result="Failed"/></assertions>',
+        ):
+            with self.subTest(assertion=assertion):
+                extra = f'<test-case fullname="Other.Test" result="Passed">{assertion}</test-case>'
+                completed, report = self.run_readback(dict.fromkeys(CASES, "Passed"), additional_xml=extra)
+                self.assertEqual(1, completed.returncode)
+                self.assertIn("unexpected namespaced NUnit", report["problems"][0])
+
     def test_rejects_namespaced_nunit_result_elements_in_green_artifact(self):
         results = dict.fromkeys(CASES, "Passed")
         for node in (

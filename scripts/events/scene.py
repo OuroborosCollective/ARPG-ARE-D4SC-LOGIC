@@ -138,7 +138,7 @@ result_ids = {}
 enclosing_fixtures = {}
 no_fixture = frozenset()
 result_tags = {"test-run", "test-suite", "test-case"}
-namespaced_result_tags = result_tags | {"failure"}
+namespaced_result_tags = result_tags | {"failure", "assertions", "assertion"}
 evidence_by_tag = {tag: NUNIT_EVIDENCE_ATTRIBUTES | SCENE_IDENTITY_ATTRIBUTES.get(tag, set())
                    for tag in result_tags}
 result_nodes = []
@@ -182,6 +182,9 @@ for parent in root.iter():
     for child in parent:
         if child.tag == "assertions" and parent.tag in result_tags:
             for assertion in child.findall("assertion"):
+                if any(attr.startswith("{") and attr.rsplit("}", 1)[1] == "result"
+                       for attr in assertion.attrib):
+                    reject(["unexpected namespaced NUnit assertion result"])
                 verdict = assertion.get("result", "").strip()
                 if verdict in NUNIT_BAD_ASSERTION_RESULTS:
                     reject([f"NUnit assertion reported {verdict}"])
