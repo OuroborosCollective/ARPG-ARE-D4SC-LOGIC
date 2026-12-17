@@ -2354,7 +2354,19 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 
 - Basis `8c0a651f30ec7261444f3d73859b6605fd7c5bcf`. Ein symbolischer Link auf den vorherigen Versuch lieferte in beiden Prüfern Exit 0. Jetzt lehnen beide den verlinkten Ordner ab; der Validator schreibt seine Fehlerdatei nicht durch den Link.
 - Zwei Regressionstests rot → grün. 199 Python-Preflight-Tests (ein bestehender Skip); statischer Unity-/Android-Vertrag bestanden. Replay von [Lauf 50003232765](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/50003232765), Quelle `5c8f6911ba2bc2b194e3bf5e1a10ddf9e10ead9c`, XML-SHA-256 `acc27af67dfc4fe4f088c1431732f3206ac52c258278e62dcf636d80e3105cd9`: Alt und Neu liefern bytegleiche Ausgaben; der veröffentlichte Bericht stimmt nach Ausblenden der lokalen Dateipfade überein. Zehn Szenenprüfungen; der Bericht bleibt `unverified`.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f174d13216a23994c1832301fcf9f9010eea8d3cc892126db5034b587739efb7 -->
+
 - Der lokale Director verwies auf Tests & Debugging. Externe Beratung und Gerätetest wurden nicht ausgeführt. Privates Logbuch: HTTP 403; Nachtrag bei autorisiertem Zugriff um PR, Merge und CI ergänzen.
+
+### 2026-12-17 – Schnellere NUnit-Szenenauswertung (#312)
+
+- Basis `f64cefe83a9d0dd83eaff2b595bfdbada822b4aa`. Der Szenenbericht liest Diagnose-Namen nur bei Fehlern und zerlegt die bereits geprüften Ergebniswerte einzelner Testfälle nicht erneut. Fehlerlabels an Testfällen, Suiten und am Lauf werden weiterhin geprüft.
+- [Referenzlauf 50003232765](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/50003232765), Berichtsquelle `5c8f6911ba2bc2b194e3bf5e1a10ddf9e10ead9c`: Baseline und Kandidat lieferten bytegleiche Konsolenausgaben und JSON-Berichte. Zehn Szenenprüfungen, Status `unverified`. Python 3.14.4, zehn Vergleichspaare mit 100.000 zusätzlichen Testfällen: Median 0,7073 s → 0,6782 s (4,1 %); bytegleiche Ausgaben.
+- Core: 33.652 Assertions. Preflight: 199 Tests, ein bestehender Skip. Statischer Unity-/Android-Vertrag bestanden. Lokale Director-Route: Tests & Debugging und unabhängige Nachweisprüfung. Kein lokaler Unity- oder Gerätelauf. Privates Evidenz-Repository: HTTP 403; diesen Nachtrag bei autorisiertem Zugriff mit PR-, Merge- und CI-Nachweisen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
