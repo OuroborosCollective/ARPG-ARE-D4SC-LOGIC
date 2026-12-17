@@ -1714,6 +1714,7 @@ namespace AreArpg.UnityClient
             UpdateRegionalSources();
             UpdateKilnYard();
             UpdateAschbeter();
+            UpdateTotenhainWatch();
             UpdateSerachEmbers();
             UpdateMemorySnapshots();
             UpdatePerformanceProbes();

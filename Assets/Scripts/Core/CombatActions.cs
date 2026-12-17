@@ -318,6 +318,7 @@ namespace AreArpg.Core
                 if (ActionKind != CombatActionKind.None) return true;
                 if (Aschbeter != null && !Aschbeter.IsDead &&
                     DistanceSquared(Aschbeter.Xmm, Aschbeter.Zmm, PlayerXmm, PlayerZmm) <= FixedMath.Square(AschbeterState.DetectMm)) return true;
+                if (TotenhainNear(CombatV2Rules.CombatRadiusMm)) return true;
                 foreach (var m in Monsters)
                     if (!m.IsDead && (m.Kind != 4 || Progression.Road.Started) &&
                         DistanceSquared(m.Xmm, m.Zmm, PlayerXmm, PlayerZmm) <= FixedMath.Square(CombatV2Rules.CombatRadiusMm)) return true;
@@ -350,6 +351,11 @@ namespace AreArpg.Core
             {
                 Face(Aschbeter.Xmm - PlayerXmm, Aschbeter.Zmm - PlayerZmm);
                 result.HasTarget = true; result.TargetXmm = Aschbeter.Xmm; result.TargetZmm = Aschbeter.Zmm;
+            }
+            else if (TotenhainInReach(AttackRange(slot)) is TotenhainWatchMember undead)
+            {
+                Face(undead.Xmm - PlayerXmm, undead.Zmm - PlayerZmm);
+                result.HasTarget = true; result.TargetXmm = undead.Xmm; result.TargetZmm = undead.Zmm;
             }
             BeginAction(slot == 0 ? CombatActionKind.Strike : slot == 1 ? CombatActionKind.HeavyStrike : CombatActionKind.Ruin, timing, slot);
             result.Activated = true;
@@ -536,6 +542,14 @@ namespace AreArpg.Core
                 Resource = Math.Min(100, Resource + skill.FocusGain);
                 result.HasTarget = true; result.TargetXmm = Aschbeter.Xmm; result.TargetZmm = Aschbeter.Zmm;
                 result.Message = skill.DisplayName + ": gegen den Aschbeter";
+                Impacts.Add(result);
+                return;
+            }
+            if (nearest == null && TotenhainInReach(range) is TotenhainWatchMember undead)
+            {
+                Resource = Math.Min(100, Resource + skill.FocusGain);
+                HitTotenhainSkill(skill, slot, undead, range, result);
+                result.Message = skill.DisplayName + ": gegen " + undead.Name;
                 Impacts.Add(result);
                 return;
             }

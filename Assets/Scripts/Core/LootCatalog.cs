@@ -186,9 +186,11 @@ namespace AreArpg.Core
             return true;
         }
 
-        /// <summary>The Aschbeter guarantees a weapon in the forecourt at depth one and never drops a supply bag.</summary>
+        /// <summary>The Aschbeter guarantees a weapon in the forecourt at depth one and never drops a supply bag; so does the
+        /// Skeleton Warrior in front of the Totenhain's mausoleum (2026-12-17, review of #492).</summary>
         internal static bool WeaponFlagsFit(int flags, int kind, int enemyId, BigInteger depth) =>
             (flags == GuaranteedFlag && kind == 2 && enemyId == ArenaSimulation.AschbeterLootId && depth.IsOne) ||
+            (flags == GuaranteedFlag && kind == 1 && enemyId == ArenaSimulation.TotenhainEliteLootId && depth.IsOne) ||
             FlagsFit(flags, kind, enemyId, depth);
 
         private static void RequireKill(BigInteger depth, int enemyId, int kind, BigInteger killOrdinal, int flags)
