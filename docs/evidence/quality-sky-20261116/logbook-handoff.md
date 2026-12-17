@@ -2239,3 +2239,11 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 - Der lokale Director verwies auf Tests & Debugging und unabhängige Nachweisprüfung. Kein lokaler Unity- oder Gerätetest. Das Original `Ashen_Crypt_Evidenz_Logbuch.docx` war im Workspace nicht verfügbar; diesen Nachtrag bei Zugriff übernehmen.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-17 – NUnit-Testidentitäten in PlayMode effizienter prüfen (#312)
+
+- Basis `474c8f451573039abb3f6526016c5be8ac1f9278`; Validator-Blob `5df216b0f81b4b2bd277902a0ef68b14cc5bbe98`. Fälle mit ID brauchen keine Namensprüfung; bei fehlender ID gelten dieselben Identitäts- und Duplikatregeln.
+- [Lizenzierter Referenzlauf 49964909318](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49964909318), Quelle `d04a7944b6e5932f467cf52d8e6204b41d0b358b`, NUnit-XML-SHA-256 `99143a480d3da0d15270c82f50f1f23da8413b46e2710577ee41d1b3d66124d2`: CLI-Ausgaben beider GameCI-Pfade bytegleich (295 bestanden, 128 übersprungen). Median pro Auswertung: 13,143 → 12,913 ms CPU-Zeit, 30 Stichproben pro Variante mit je 15 Auswertungen. Das misst nicht die CI-Laufzeit.
+- 193 lokale Preflights bestanden, ein bestehender Skip; statischer Unity-/Android-Vertrag bestanden. Der lokale Director verwies auf Tools & MCP und Tests & Debugging. Kein lokaler Unity- oder Gerätetest. Original-DOCX im Workspace nicht verfügbar; diesen Nachtrag bei Zugriff ins Original übernehmen.
