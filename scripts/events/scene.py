@@ -50,7 +50,7 @@ def reject(problems):
 
 def read_count(aggregate, name, counter, raw):
     try:
-        if re.fullmatch(r"[+-]?[0-9]+", raw.strip()):
+        if (raw.isascii() and raw.isdecimal()) or re.fullmatch(r"[+-]?[0-9]+", raw.strip()):
             return int(raw)
     except ValueError:
         pass  # Python can reject excessively long decimal strings.
