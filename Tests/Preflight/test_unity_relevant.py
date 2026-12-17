@@ -114,6 +114,41 @@ class UnityRelevantTests(unittest.TestCase):
                 self.assertEqual(0, main(["--base", base, "--head", "HEAD", "--repo", str(docs)]))
             self.assertEqual("unity=true", out.getvalue().strip())
 
+    def test_git_submodule_ignore_cannot_hide_a_unity_asset_change(self):
+        with tempfile.TemporaryDirectory() as folder:
+            def git(*args):
+                return subprocess.check_output(
+                    ["git", "-C", folder, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                     *args], text=True,
+                ).strip()
+
+            git("init", "-q")
+            git("commit", "--allow-empty", "-qm", "first asset revision")
+            old_asset = git("rev-parse", "HEAD")
+            git("commit", "--allow-empty", "-qm", "second asset revision")
+            new_asset = git("rev-parse", "HEAD")
+
+            asset_path = "Assets/Shared"
+            notes = Path(folder) / "README.md"
+            notes.write_text("base", encoding="utf-8")
+            git("config", "-f", ".gitmodules", "submodule.shared.path", asset_path)
+            git("config", "-f", ".gitmodules", "submodule.shared.url", "./shared")
+            git("config", "-f", ".gitmodules", "submodule.shared.ignore", "all")
+            git("add", "README.md", ".gitmodules")
+            git("update-index", "--add", "--cacheinfo", f"160000,{old_asset},{asset_path}")
+            git("commit", "-qm", "base with shared assets")
+            base = git("rev-parse", "HEAD")
+
+            notes.write_text("head", encoding="utf-8")
+            git("add", "README.md")
+            git("update-index", "--cacheinfo", f"160000,{new_asset},{asset_path}")
+            git("commit", "-qm", "change shared assets and documentation")
+
+            out = io.StringIO()
+            with redirect_stdout(out):
+                self.assertEqual(0, main(["--base", base, "--head", "HEAD", "--repo", folder]))
+            self.assertEqual("unity=true", out.getvalue().strip())
+
     def test_when_git_cannot_answer_the_run_happens(self):
         with tempfile.TemporaryDirectory() as folder:
             out = io.StringIO()
