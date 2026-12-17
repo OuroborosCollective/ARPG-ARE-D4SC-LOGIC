@@ -2315,4 +2315,17 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 
 - Basis `eec643bfe7465309f4811412ca58b6b322eb9c58`, Validator-SHA-256 `0868d732f572a45991185b57109292b85c621fc7b1b0c56cb9c131d0b04a813a`. Direkte Passed/Skipped-Zähler; bei Abweichungen bleibt die bisherige Statusverteilung in der Diagnose. 4.320 synthetische Zähler- und Statuskombinationen lieferten identische Ergebnisse oder Fehlermeldungen.
 - Beide GameCI-Pfade liefern mit den Artefakten aus [Referenzlauf 49976127012](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49976127012) (PR-Kopf `6ce87c5398b51d9d7314a8a75e9fe083ce2c0435`, XML-SHA-256 `55569859ce8f33b9c1393f4ccf4419dc0336edb47b56e4105b162ca8ead60c0a`) dieselben Zähler: 295 bestanden, 128 übersprungen. Lokale CPU-Zeit pro Prüfung im Median: 16,073 → 15,958 ms (32 Paare mit je 16 Prüfungen; keine Aussage über die CI-Laufzeit).
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2cd5b4718f83ed796df57783c849c5e3e2b44e53523fe719dc215da4894879aa -->
+
 - 193 Preflights bestanden, ein bestehender Skip; statischer Unity-/Android-Vertrag bestanden. Der lokale Director verwies auf Tests & Debugging und Tools & MCP. Externe Beratung und Gerätetest sind unverifiziert. Das private Evidenz-Repository antwortete mit HTTP 403; bei autorisiertem Zugriff diesen Eintrag mit PR, Merge-Commit und CI-Nachweisen übernehmen.
+
+### 2026-12-17 – Fehlerlabels in PlayMode-Testfällen (#312)
+
+- Basis `25006c6e4045bd71b0cc4bc1f62271ab76d5fe4b`, Validator-SHA-256 `1fc2460565bfb1dc7c95396f16734ebc599bfbb3ef7861fc38d7ad58f2fb23b0`. Die erlaubten Fallstatus sind bereits exakt geprüft. Ein fehlendes Label-Attribut kann daher direkt übersprungen werden; bei Lauf- und Suite-Status werden weiterhin auch Zusätze nach dem Doppelpunkt geprüft.
+- Beide GameCI-Pfade ergeben im Replay von [Referenzlauf 49976127012](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49976127012) bytegleiche Ausgaben: 295 bestanden, 128 übersprungen. XML-SHA-256 `55569859ce8f33b9c1393f4ccf4419dc0336edb47b56e4105b162ca8ead60c0a`. Der lokale Unterschied (paarweise 0,012 ms CPU-Zeit pro Aufruf im Median) erlaubt keine Aussage über die CI-Laufzeit.
+- 193 Preflights bestanden, ein bestehender Skip; statischer Unity-/Android-Vertrag bestanden. Lokales Routing: Tests & Debugging und Core & Determinism. Externe Beratung und Gerätetest nicht verifiziert.
+- Zugriff auf das private Evidenz-Repository: HTTP 403. Bei autorisiertem Zugriff diesen Nachtrag mit PR, Merge-Commit und CI-Ergebnissen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
