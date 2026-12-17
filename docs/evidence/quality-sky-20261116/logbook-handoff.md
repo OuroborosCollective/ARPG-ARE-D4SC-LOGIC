@@ -2543,3 +2543,16 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 - Basis `46c75a3605b949d33b80c04d950d299b830cee20`, Selektor-Blob `845b92e5b07594fd3bdd34864bf061418e2daf7f`, Test-Blob `71e32c7a2afbf81a738e8bbc3b9e913865e8030c`. Der lokale Director verwies auf Tests & Debugging und unabhängige Nachweisprüfung; externe Beratung bleibt unverifiziert.
 - In einer temporären Git-Historie mit zwei gleichwertigen Merge-Basen meldete der alte Selektor `unity=false`. Mit `git diff --merge-base` führt die mehrdeutige Basis über den vorhandenen Fehlerpfad zu `unity=true`. Alle 14 Auswahltests bestanden, einschließlich der Fälle für eindeutige und fehlende Basen. Kein lokaler Unity- oder Gerätelauf.
 - Das private Evidenz-Logbuch ist für diese Integration nicht zugänglich. Bei autorisiertem Zugriff den Nachtrag mit PR- und Merge-Nachweis übernehmen.
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b815375938498611dcd3ea0c741a995b8b294c3b32264be3c2f4b030fa829451 -->
+
+### 2026-12-17 – NUnit-Zusammenfassungsnamen erst bei Diagnosen lesen (#312)
+
+- Basis `0a1ad632239eb33757b3610217890f4e20c308d3`; Validator-SHA-256 `552182a3f92bf171f56554412e63c70a8026a7368049bc2c93a6fa706dcffceb`. Der lokale Director verwies auf Tests & Debugging und unabhängige Nachweisprüfung. Externe Beratung ist unverifiziert.
+- Replay von [Unity-Lauf 50030630328](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/50030630328), Quellrevision `a5ae27823a4ed5fb045cb5d9b89172700924c881`, XML-SHA-256 `9c0f6ea0b590df916703e0d7c6e3fc755b27b5447f07c551a8775c06a619ea23`: auf beiden GameCI-Pfaden weiterhin 302 bestanden und 129 übersprungen, ohne Fehler oder unklare Ergebnisse. Auf jedem Pfad 43 → 0 Namensabfragen auf Zusammenfassungen; 28 Gegenproben mit identischen Ergebnissen und Diagnosen. Preflight: 224 Tests, ein bestehender Skip.
+- Der Referenzlauf belegt den Validator-Replay. Ein neuer lokaler Unity- oder Gerätelauf fand nicht statt. Das private Evidenz-Logbuch verweigert der Integration den Zugriff (HTTP 403); bei autorisiertem Zugriff diesen Nachtrag mit PR- und Merge-Nachweis übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->

@@ -86,6 +86,10 @@ def _read_count(element: ET.Element, counter: str, raw: str) -> int:
     raise ValueError(f"NUnit {element.tag} {name!r} has invalid {counter} count {raw!r}")
 
 
+def _summary_name(element: ET.Element) -> str:
+    return element.get("fullname") or element.get("name") or ""
+
+
 def _validate_skipped_summary(element: ET.Element, passed: int, skipped: int) -> None:
     result = element.get("result", "")
     if result.partition(":")[0] != "Skipped" or not passed or skipped:
@@ -244,21 +248,20 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
     # OneTimeTearDown may fail at suite level after its cases have passed.
     # Unity also appends labels to run results (for example Skipped:Ignored).
     for element in (test_run, *suites):
-        name = element.get("fullname") or element.get("name") or ""
         result = element.get("result", "")
         status, _, result_label = result.partition(":")
         if status not in {"Passed", "Skipped"}:
-            raise ValueError(f"NUnit {element.tag} {name!r} reported invalid result {result!r}")
+            raise ValueError(f"NUnit {element.tag} {_summary_name(element)!r} reported invalid result {result!r}")
         if status == "Passed":
             for label in (result_label, element.get("label", "")):
                 if label.strip() in NUNIT_SKIP_LABELS:
-                    raise ValueError(f"NUnit {element.tag} {name!r} reported Passed with skip label {label!r}")
+                    raise ValueError(f"NUnit {element.tag} {_summary_name(element)!r} reported Passed with skip label {label!r}")
         if element.tag == "test-suite":
             for counter in ("failed", "inconclusive"):
                 raw_count = element.get(counter, "0")
                 # Missing counters and the ordinary NUnit zero need no numeric parsing.
                 if raw_count != "0" and (count := _read_count(element, counter, raw_count)) != 0:
-                    raise ValueError(f"NUnit test-suite {name!r} reported {counter}={count}")
+                    raise ValueError(f"NUnit test-suite {_summary_name(element)!r} reported {counter}={count}")
 
     # A failure record is evidence of failure even if the NUnit metadata disagrees.
     if has_failure_record:
