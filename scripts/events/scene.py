@@ -89,6 +89,11 @@ def scan_error(error):
     reject([f"Cannot scan NUnit PlayMode artifact directory: {error}"])
 
 
+# Like the validator, only read evidence from the selected attempt.
+if args.artifact_dir.is_symlink():
+    report["artifactDir"] = str(args.artifact_dir)
+    reject(["PlayMode attempt directory must not be a symbolic link."])
+
 # Match the validator: an incomplete scan cannot establish that the result is unique.
 paths = []
 result_name = "playmode-results.xml"
