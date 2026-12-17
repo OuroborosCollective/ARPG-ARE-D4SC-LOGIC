@@ -2631,3 +2631,17 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 - Der Zugriff auf das private Evidenz-Logbuch wurde mit HTTP 403 verweigert. Bei autorisiertem Zugang den Nachtrag mit PR-, CI- und Merge-Nachweisen übernehmen.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:92fbf426bed48b2781266ed5a83dc4e501d6b3f3a9822d3734ff9ef4a04d9141 -->
+
+### 2026-12-17 – Unity-Fehler mit eingebetteter UTF-8-Dateimarkierung (#312)
+
+- Basis `6a65f285f9cedae52d533e3560614ff32eef510f`, Validator SHA-256 `b05713a5a43f5e99e4f3fec0e947b77550bbda2d2d818907d09e6a5cb4faccd1`. Der lokale Neuro Director empfahl TDD und eine unabhängige Nachweisprüfung; externe Beratung wurde nicht ausgeführt.
+- Auf der Basis fehlte die erwartete Fehlerdiagnose in zwölf Fällen: drei Unity-Fehlermeldungen, zwei Zeilenanfänge, beide GameCI-Ausgänge. Eine UTF-8-Dateimarkierung mitten in einer Zeile gilt weiterhin weder als Zeilentrenner noch als erfolgreicher Cleanup-Nachweis.
+- Replay des [lizenzierten Unity-Referenzlaufs 50030630328](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/50030630328) von `a5ae27823a4ed5fb045cb5d9b89172700924c881`, XML SHA-256 `9c0f6ea0b590df916703e0d7c6e3fc755b27b5447f07c551a8775c06a619ea23`: auf beiden GameCI-Pfaden bytegleiche Ausgabe mit 302 bestandenen Tests, 129 Skips und null Fehlern. Kein lokaler Unity- oder Gerätelauf.
+- GitHub verweigerte dieser Integration den Zugriff auf das private Logbuch. Diesen Eintrag bei autorisiertem Zugang mit PR-, CI- und Merge-Nachweis übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
