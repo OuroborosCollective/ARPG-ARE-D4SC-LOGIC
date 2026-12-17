@@ -2440,6 +2440,16 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 <!-- /coderabbit-ai-generated:v1 -->
 
 
+### 2026-12-17 – Play 1.0.12 und Owner-Paket 2: Untote im Totenhain
+
+- Play 1.0.12 (versionCode 30286873, main 3a8c9a8b, englische Menüs + Totenhain-Paket 1 + Kampfgeräusche) auf Internal und Alpha, Readback beide `completed`; Production/Beta unberührt. Englische Store-Seite (en-US) nach Owner-OK angepasst: „Aschestraße“ statt „Ash Road“ und der Satz „Menus and controls are in English and German; the story is in German for now.“ (Readback).
+- Owner-Paket 2: Rusted Revenant und Skeleton Warrior auf dem VPS gerigt (`/srv/ashen-source/rigging/rig_humanoid.py`, je 12.000 Dreiecke, Normal-Map vom Original), private Prefabs `MeshyRustedRevenant`/`MeshySkeletonWarrior` (Humanoid gültig, 22 Knochen; Clips von Ashen/Abyssal/Rustbound; Skelett mit `Weapons/sword.bone`). Der bandagierte Untote mit Glockenschild ist verworfen (Owner: „ganz weg“).
+- Platzierung (Owner: „Neu im Totenhain“): Wiedergänger bei (−75,−10), (−84,−20), (−100,−20) m, mindestens 19 m von Gedenkgrab, Nordgrab und offenem Grab; Skelettkrieger bei (−113,3) vor der Mausoleumstür.
+- Werte (Wolfram, Einstiegsheld 1200 LP, 133/120 Schaden je Treffer, 0,8 s): Wiedergänger fällt nach 3 Treffern, kostet allein ~90 LP, drei zugleich ~530; Elite 13 Treffer, hält 8 Hiebe aus, ~570 LP ohne Ausweichen.
+- Nicht in `Monsters` (Hof-Regeln „nothing fights here“, Akt-1-Ausgang, Gesundheits-Checkpoint, NPC-Schmiede bleiben unberührt); Anschluss wie beim Aschbeter: Platzierung, Takt, Zielwahl (alt und v2), Kampfstatus, Laternenrast, Checkpoint-Quelle, Welt-Hash.
+- Nachweis: Core rot (`totenhain-watch-three-revenants-and-the-skeleton-warrior`) → grün, 33833 → 33845 (+12); PlayMode `TheTotenhainShowsItsUndeadWindingUpAndFalling` und Hof-Regression siehe PR.
+- Nicht geprüft: Gerät (Bildrate mit vier weiteren Figuren im Totenhain), Kampfgefühl durch den Owner.
+
 <!-- coderabbit-ai-generated:v1 -->
 
 ### 2026-12-17 – Nullzähler im NUnit-Szenenbericht (#312)

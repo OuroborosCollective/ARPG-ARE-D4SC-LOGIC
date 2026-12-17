@@ -24,6 +24,7 @@ internal static class TotenhainMemorialTests
         check(saves.Length == 7, "memorial-quest-state-fixtures-complete");
         for (int i = 0; i < saves.Length; i++) ReadInQuestState(check, saves[i], spot, i);
         OutsideTheCourt(check);
+        TotenhainWatch(check, saves[0]);
     }
 
     private static void Wording(Action<bool, string> check)
@@ -116,6 +117,99 @@ internal static class TotenhainMemorialTests
         var crypt = new ArenaSimulation(91, new CharacterProgression(), BigInteger.One, LootCatalog.Version1);
         check(!crypt.InCourt && !crypt.CanReadMemorial && !crypt.TryReadMemorial() && !crypt.MemorialReadThisStay,
             "memorial-exists-only-in-the-court");
+    }
+
+    /// <summary>
+    /// Owner decision 2026-12-17 (package 2, "Neu im Totenhain"): three Rusted Revenants among the graves and the Skeleton
+    /// Warrior in front of the mausoleum. They spot, follow within a leash and strike; they fall to the wanderer's strikes for
+    /// experience and coins; the elite leaves a guaranteed weapon once and stays dead, and that drop reads back through the
+    /// health checkpoint. Building the court writes nothing; they never join the crypt's creatures.
+    /// </summary>
+    private static void TotenhainWatch(Action<bool, string> check, string save)
+    {
+        var crypt = new ArenaSimulation(91, new CharacterProgression(), BigInteger.One, LootCatalog.Version1);
+        check(crypt.TotenhainWatch == null, "totenhain-watch-only-in-the-court");
+        var w = World(save);
+        var p = w.Progression;
+        var watch = w.TotenhainWatch;
+        check(watch != null && watch.Count == 4 && watch.Count(m => !m.Elite && m.Kind == 0 && m.Art == "MeshyRustedRevenant") == 3 &&
+            watch[3].Elite && watch[3].Kind == 1 && watch[3].Art == "MeshySkeletonWarrior" && watch.All(m => !m.IsDead && !m.Engaged),
+            "totenhain-watch-three-revenants-and-the-skeleton-warrior");
+        if (watch == null || watch.Count != 4) return;
+        check(watch.All(m => CourtLayout.CanStand(m.HomeXmm, m.HomeZmm) && w.CanStand(m.HomeXmm, m.HomeZmm)), "totenhain-watch-homes-on-walkable-ground");
+        check(Square(watch[3].HomeXmm + 115750) + Square(watch[3].HomeZmm - 3000) <= Square(3000), "totenhain-skeleton-warrior-guards-the-mausoleum-door");
+        long[][] graves = { new[] { TotenhainMemorial.StoneXmm, TotenhainMemorial.StoneZmm }, new[] { -104000L, 37000L }, new[] { -54000L, -11000L } };
+        check(watch.Where(m => !m.Elite).All(m => graves.All(g => Square(m.HomeXmm - g[0]) + Square(m.HomeZmm - g[1]) >= Square(19000))),
+            "totenhain-revenants-keep-clear-of-the-quest-graves");
+        check(w.Monsters.Count == 0 && p.SaveString() == save && !p.TotenhainEliteFallen, "totenhain-watch-writes-nothing-and-stays-out-of-the-crypt-roster");
+
+        // A Revenant spots the wanderer, closes in and strikes.
+        var r = watch[0];
+        bool reached = CourtTests.WalkTo(w, r.HomeXmm, r.HomeZmm, 3000, 6000);
+        w.SetMoveInput(0, 0);
+        int health = w.PlayerHealth, ticks = 0;
+        while (ticks < 150 && w.PlayerHealth == health && !w.GameOver) { w.Step(); ticks++; }
+        check(reached && r.Engaged && w.PlayerHealth < health && !w.GameOver, "totenhain-revenant-spots-follows-and-strikes");
+
+        // The wanderer's strikes fell it: experience, coins and a kill, no drop and nothing written to the save.
+        BigInteger xp = p.TotalExperience, kills = p.LifetimeKills, coins = p.Social.Coins;
+        int loot = w.GroundLoot.Count;
+        for (int i = 0; i < 400 && !r.IsDead && !w.GameOver; i++)
+        {
+            long dx = r.Xmm - w.PlayerXmm, dz = r.Zmm - w.PlayerZmm;
+            if (dx * dx + dz * dz > 1600L * 1600L) { long sc = Math.Max(1, Math.Max(Math.Abs(dx), Math.Abs(dz))); w.SetMoveInput(dx * 10000 / sc, dz * 10000 / sc); }
+            else { w.SetMoveInput(0, 0); w.ActivateSkill(0); }
+            w.Step();
+        }
+        check(r.IsDead && !w.GameOver && p.TotalExperience - xp >= 180 && p.LifetimeKills == kills + 1 && p.Social.Coins == coins + 3 &&
+            w.GroundLoot.Count == loot && !p.TotenhainEliteFallen, "totenhain-revenant-falls-for-experience-and-coins");
+
+        // Out of its leash a member gives up and walks home.
+        var r2 = watch[1];
+        CourtTests.WalkTo(w, r2.HomeXmm, r2.HomeZmm, 3000, 6500);
+        for (int i = 0; i < 20 && !r2.Engaged; i++) { w.SetMoveInput(0, 0); w.Step(); }
+        bool engaged = r2.Engaged;
+        CourtTests.WalkTo(w, -46000, 3000, 4000, 1500);
+        for (int i = 0; i < 300 && (r2.Xmm != r2.HomeXmm || r2.Zmm != r2.HomeZmm); i++) { w.SetMoveInput(0, 0); w.Step(); }
+        check(engaged && !r2.Engaged && r2.Xmm == r2.HomeXmm && r2.Zmm == r2.HomeZmm && !w.GameOver, "totenhain-member-out-of-its-leash-walks-home");
+
+        // The Skeleton Warrior falls once: a guaranteed weapon at his feet, a section in the save, dead after loading.
+        var elite = watch[3];
+        CourtTests.WalkTo(w, elite.HomeXmm + 4000, elite.HomeZmm, 4000, 2500);
+        elite.Health = 1;
+        for (int i = 0; i < 200 && !elite.IsDead && !w.GameOver; i++)
+        {
+            long dx = elite.Xmm - w.PlayerXmm, dz = elite.Zmm - w.PlayerZmm;
+            if (dx * dx + dz * dz > 1600L * 1600L) { long sc = Math.Max(1, Math.Max(Math.Abs(dx), Math.Abs(dz))); w.SetMoveInput(dx * 10000 / sc, dz * 10000 / sc); }
+            else { w.SetMoveInput(0, 0); w.ActivateSkill(0); }
+            w.Step();
+        }
+        var drop = w.GroundLoot.LastOrDefault();
+        check(elite.IsDead && p.TotenhainEliteFallen && w.GroundLoot.Count == loot + 1 && drop != null && drop.WeaponBonus == 17 &&
+            (drop.Item == null || drop.Item.SourceEnemyId == 91 && drop.Item.EnemyKind == 1), "totenhain-skeleton-warrior-falls-and-leaves-a-weapon");
+        string fallen = p.SaveString();
+        var again = World(fallen);
+        check(fallen.Contains("totenhain-watch.v1") && again.TotenhainWatch[3].IsDead && again.TotenhainWatch.Count(m => !m.IsDead) == 3 &&
+            again.Progression.SaveString() == fallen, "totenhain-skeleton-warrior-stays-dead-and-revenants-return-after-loading");
+
+        // Combat v2: the elite's drop is a known source of the health checkpoint, so the save with his weapon still loads.
+        if (!CharacterProgression.TryLoad(save, out var v2) || !v2.UseCombatV2()) { check(false, "totenhain-v2-court-ready"); return; }
+        var fight = new ArenaSimulation(92, v2, BigInteger.One, LootCatalog.Version1);
+        var guard = fight.TotenhainWatch[3];
+        CourtTests.WalkTo(fight, guard.HomeXmm + 4000, guard.HomeZmm, 4000, 2500);
+        guard.Health = 1;
+        for (int i = 0; i < 300 && !guard.IsDead && !fight.GameOver; i++)
+        {
+            long dx = guard.Xmm - fight.PlayerXmm, dz = guard.Zmm - fight.PlayerZmm;
+            if (dx * dx + dz * dz > 1600L * 1600L) { long sc = Math.Max(1, Math.Max(Math.Abs(dx), Math.Abs(dz))); fight.SetMoveInput(dx * 10000 / sc, dz * 10000 / sc); }
+            else { fight.SetMoveInput(0, 0); fight.ActivateSkill(0); }
+            fight.Step();
+        }
+        string withHealth = fight.SaveHealthCheckpoint();
+        bool loads = CharacterProgression.TryLoad(withHealth, out var back);
+        var resumed = loads ? new ArenaSimulation(92, back, BigInteger.One, LootCatalog.Version1) : null;
+        check(guard.IsDead && fight.GroundLoot.Count == 1 && loads && resumed.ResumeHealthCheckpoint() && resumed.GroundLoot.Count == 1 &&
+            resumed.TotenhainWatch[3].IsDead, "totenhain-skeleton-warrior-drop-reads-back-through-the-health-checkpoint");
     }
 
     private static string QuestState(CharacterProgression p) =>

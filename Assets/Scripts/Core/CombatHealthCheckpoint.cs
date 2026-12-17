@@ -74,6 +74,12 @@ namespace AreArpg.Core
                 combatants.Add(new MonsterState { Id = ArenaSimulation.AschbeterLootId, Kind = p.EntryAct == 2 ? 0 : 2, Health = 0 });
                 dead++;
             }
+            // The Skeleton Warrior of the Totenhain (2026-12-17) leaves his weapon once, like the Aschbeter.
+            if (p.InCourt && !p.InKilnYard && p.TotenhainEliteFallen)
+            {
+                combatants.Add(new MonsterState { Id = ArenaSimulation.TotenhainEliteLootId, Kind = 1, Health = 0 });
+                dead++;
+            }
             // The wayside groups of road and mill fall like roster creatures: their loot numbers and drops count too.
             foreach (var member in p.Wayside.Members)
                 if (member.IsDead) { combatants.Add(member); dead++; }
