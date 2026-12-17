@@ -2657,3 +2657,13 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 - Der lokale Director verwies auf Fehlerdiagnose, TDD und unabhängige Nachweisprüfung; externe Beratung blieb unverifiziert. Das private Evidenz-Logbuch meldete HTTP 403. Bei autorisiertem Zugriff den Nachtrag mit dem PR, der CI und dem tatsächlichen Merge-Stand übernehmen.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-17 – Fehlgeschlagene Assertions außerhalb des NUnit-Containers (#312)
+
+- Ausgangsrevision `3bf69ab532af72af920924bf891ace8e53172bbc`. Beide Auswertungen prüfen nun explizite Assertion-Urteile beim Durchlaufen des XML-Baums. Neun Gegenproben reproduzierten zuvor fälschlich grüne Ergebnisse. Gültige Warnungen bleiben zulässig.
+- Replay des [lizenzierten Referenzlaufs 50030630328](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/50030630328), Quelle `a5ae27823a4ed5fb045cb5d9b89172700924c881`, XML-SHA256 `9c0f6ea0b590df916703e0d7c6e3fc755b27b5447f07c551a8775c06a619ea23`: beide GameCI-Pfade liefern unverändert 302 bestandene und 129 übersprungene Tests. Basis und Fix lieferten bytegleiche Szenenberichte. Kein lokaler Unity- oder Gerätelauf.
+- Der lokale Director empfahl Fehlerdiagnose, TDD und unabhängige Nachweisprüfung; externe Beratung blieb unverifiziert. Das private Logbuch verweigerte dieser Integration den Zugriff (HTTP 403). Bei autorisiertem Zugriff den Nachtrag samt PR-, CI- und Merge-Nachweis übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->

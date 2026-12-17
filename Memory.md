@@ -1392,3 +1392,9 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 - 2026-12-17 [Unity-CI · #312] Validator und Szenenbericht weisen NUnit-Assertions mit Failed, Error oder Inconclusive auch bei grünen Gesamtzahlen zurück. Neun Gegenproben wechselten von rot zu grün; Warning und der archivierte Unity-Bericht bleiben unverändert.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+- 2026-12-17 [Unity-CI · #312] Beide NUnit-Auswertungen erkennen fehlgeschlagene Assertions auch außerhalb des üblichen XML-Containers. Neun Gegenproben wechselten von rot auf grün; der lizenzierte Referenzlauf 50030630328 und sein Szenenbericht bleiben unverändert.
+
+<!-- /coderabbit-ai-generated:v1 -->

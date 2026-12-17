@@ -150,6 +150,14 @@ for parent in root.iter():
     # ElementTree would otherwise leave these nodes out of NUnit validation.
     if parent.tag.startswith("{") and parent.tag.rsplit("}", 1)[1] in namespaced_result_tags:
         reject([f"unexpected namespaced NUnit element {parent.tag!r}"])
+    # A failing assertion remains evidence even outside the usual container.
+    if parent.tag == "assertion":
+        if any(attr.startswith("{") and attr.rsplit("}", 1)[1] == "result"
+               for attr in parent.attrib):
+            reject(["unexpected namespaced NUnit assertion result"])
+        verdict = parent.get("result", "").strip()
+        if verdict in NUNIT_BAD_ASSERTION_RESULTS:
+            reject([f"NUnit assertion reported {verdict}"])
     if parent.tag in result_tags:
         result_nodes.append(parent)
         if parent.tag == "test-case":
@@ -180,14 +188,6 @@ for parent in root.iter():
     else:
         identities = no_fixture
     for child in parent:
-        if child.tag == "assertions" and parent.tag in result_tags:
-            for assertion in child.findall("assertion"):
-                if any(attr.startswith("{") and attr.rsplit("}", 1)[1] == "result"
-                       for attr in assertion.attrib):
-                    reject(["unexpected namespaced NUnit assertion result"])
-                verdict = assertion.get("result", "").strip()
-                if verdict in NUNIT_BAD_ASSERTION_RESULTS:
-                    reject([f"NUnit assertion reported {verdict}"])
         if identities and child.tag in {"test-suite", "test-case"}:
             enclosing_fixtures[child] = identities
         if child.tag == "test-run" or (

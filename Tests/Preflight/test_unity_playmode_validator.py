@@ -573,6 +573,21 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
                             with self.assertRaisesRegex(ValueError, f"assertion reported {result}"):
                                 validate(root, outcome)
 
+    def test_rejects_failed_assertions_even_when_misplaced(self):
+        for assertion in (
+            '<assertion result="Failed"/>',
+            '<metadata><assertions><assertion result="Error"/></assertions></metadata>',
+            '<assertions><metadata><assertion result="Inconclusive"/></metadata></assertions>',
+        ):
+            xml = GREEN_XML.replace('<test-case fullname="ok" result="Passed"/>',
+                                    f'<test-case fullname="ok" result="Passed">{assertion}</test-case>')
+            folder, root = self._fixture(xml)
+            with folder:
+                for outcome in ("success", "failure"):
+                    with self.subTest(assertion=assertion, outcome=outcome):
+                        with self.assertRaisesRegex(ValueError, "NUnit assertion reported"):
+                            validate(root, outcome)
+
     def test_rejects_namespaced_assertion_evidence(self):
         for assertion in (
             '<n:assertions xmlns:n="urn:other"><assertion result="Failed"/></n:assertions>',
