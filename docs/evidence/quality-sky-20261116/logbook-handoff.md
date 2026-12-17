@@ -146,7 +146,19 @@
 
 <!-- coderabbit-ai-generated-section:v1:8a54730b90e7141d7203a03cefedf6ef1fc043a11f230fca4f9be0c26dbe51d9 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f9f0e3b54ea0138fa5e532c2554722eb19bc2bd6572ed72660535a7bfeef246a -->
+
 # Ashen Crypt evidence logbook handoff
+
+### 2026-12-17 – Horizontaler Unicode-Leerraum im PlayMode-Fehlerurteil (#312)
+
+- Basis `8b8981336bf7d950ab47019b77bbd49edddd312b`, ursprünglicher Validator-SHA256 `63724ad1cf9d23f5a346f6a27de7030e7968396a2f12d5285169dde581ec6c08`. Vier Gegenproben waren auf der Basis fälschlich grün; nach der Reparatur werden alle abgelehnt. Logische Zeilen bleiben getrennt und der physische Erfolgsmarker bleibt unverändert.
+- Der lizenzierte [Referenzlauf 50030630328](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/50030630328) von `a5ae27823a4ed5fb045cb5d9b89172700924c881` liefert beim Replay vor und nach der Änderung 302 bestandene und 129 übersprungene Tests für beide GameCI-Ausgänge. Log-SHA256 `b82bcdc59fdc87b03a63012e8acf9fff0e4cf76f9e6f487cf69d8fabf789ab49`, XML-SHA256 `9c0f6ea0b590df916703e0d7c6e3fc755b27b5447f07c551a8775c06a619ea23`. Das Replay ist kein neuer Editor- oder Gerätelauf.
+- Das lokale Director-Routing empfahl Diagnose, TDD und unabhängige Nachweisprüfung; externe Beratung ist unverifiziert. Der Zugriff auf das private Evidenz-Logbuch scheiterte mit HTTP 403. Bei autorisiertem Zugriff diesen Nachtrag samt PR-, CI- und Merge-Nachweis übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-17 – Widersprüchliches PlayMode-Urteil (#312)
 

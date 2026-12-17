@@ -194,7 +194,15 @@
 
 <!-- coderabbit-ai-generated-section:v1:3444447223c25436a522af89bf20922f55df0106e950d5d2edcef03b036cf95a -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0ebbb81169f4d4510e959eb7c71eff335f5d4aeb2d931a9eb7da8a8fa5fe144c -->
+
 # ARPG-ARE-D4SC-LOGIC — Memory
+
+- 2026-12-17 [Unity-CI · #312] Der PlayMode-Validator erkennt nichtnull Exitcodes und explizite Fehlerurteile auch bei horizontalem Unicode-Leerraum. Vier vorher fälschlich grüne Gegenproben werden abgelehnt; der Referenzlauf 50030630328 bleibt auf beiden GameCI-Pfaden unverändert.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - 2026-12-17 [Unity-CI · #312] Der PlayMode-Validator lehnt Unitys explizites `(Failed)` auch bei Exitcode null ab. Vier Gegenproben wechselten von rot auf grün; der lizenzierte Referenzlauf 50030630328 liefert unverändert 302 bestandene und 129 übersprungene Tests.
 

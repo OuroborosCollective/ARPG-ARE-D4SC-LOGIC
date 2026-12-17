@@ -44,7 +44,8 @@ UNITY_BATCHMODE_ABORT = "Aborting batchmode due to failure"
 UNITY_TEST_EXIT_PREFIX = "Test run completed. Exiting with code"
 UNITY_VERDICT_PREFIXES = (UNITY_BATCHMODE_ABORT, UNITY_TEST_EXIT_PREFIX)
 # A later log message may begin immediately after the exit code.
-UNITY_EXIT_LINE = re.compile(rf"^{re.escape(UNITY_TEST_EXIT_PREFIX)}[ \t]+([+-]?[0-9]+)")
+# Match whitespace only after splitting into logical lines below.
+UNITY_EXIT_LINE = re.compile(rf"^{re.escape(UNITY_TEST_EXIT_PREFIX)}\s+([+-]?[0-9]+)")
 
 
 def _artifact_files(root: Path) -> tuple[Path, Path]:
@@ -321,7 +322,7 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
                         if exit_marker[1].strip("+-0"):
                             raise ValueError(f"Unity reported a nonzero test-run exit: {exit_marker[1]}")
                         # A zero code does not override an explicit failure verdict.
-                        if part[exit_marker.end():].lstrip(" \t").startswith("(Failed)"):
+                        if part[exit_marker.end():].lstrip().startswith("(Failed)"):
                             raise ValueError("Unity reported a failed test-run verdict")
     except UnicodeDecodeError as error:
         raise ValueError("PlayMode log contains invalid UTF-8") from error
