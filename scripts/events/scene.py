@@ -138,6 +138,7 @@ evidence_by_tag = {tag: NUNIT_EVIDENCE_ATTRIBUTES | SCENE_IDENTITY_ATTRIBUTES.ge
 result_nodes = []
 aggregates = []
 test_cases = []
+cases_without_ids = []
 has_failure_record = False
 for parent in root.iter():
     # ElementTree would otherwise leave these nodes out of NUnit validation.
@@ -162,6 +163,8 @@ for parent in root.iter():
                 kind = parent.tag if parent.tag == previous_tag else "suite/case"
                 reject([f"duplicate NUnit {kind} ID {result_id!r}"])
             result_ids[result_id] = parent.tag
+        elif parent.tag == "test-case":
+            cases_without_ids.append(parent)
     # ElementTree visits parents first. Resolve each fixture once and share its
     # identities with descendants until a closer TestFixture takes precedence.
     if parent.tag == "test-suite":
@@ -289,9 +292,7 @@ if has_failure_record:
     reject(["NUnit result contains an explicit failure record"])
 # Match the PlayMode validator's fallback identity across the entire artifact.
 fullnames_without_ids = set()
-for test in test_cases:
-    if test.get("id", "").strip():
-        continue
+for test in cases_without_ids:
     fullname = test.get("fullname", "").strip()
     if fullname:
         if fullname in fullnames_without_ids:

@@ -2385,7 +2385,20 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 
 ### 2026-12-17 – Kampfgeräusche aus dem Owner-Waffenpaket
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:27ae4f54230a872cf4d7efe034dd62fd86ba32dbf769220a3806a39c086fb572 -->
+
 - Owner-Auftrag: das gekaufte Waffen-Soundpaket (Unity-Cloud-Sammlung „Music 4 Games Rpg/Fight weapons set new“) einbauen. 102 WAV geladen, 52 Clips (13 Schlüssel × 4 Takes) mono 44,1 kHz, RMS −18 dB, Spitze −1 dB, privat unter `Assets/PrivateArt/AshenAudio`; Bibliothek im Haupteditor neu gebaut.
 - Code: `AshenAtmosphere` wählt Schwung- und Trefferklang nach Waffe und Ziel, `ObserveCombat` vergleicht die Kampfzähler vor und nach dem Tick; Core-Zähler `CombatActions.GuardBreaks` (nicht gehasht, nicht gespeichert).
 - Review per Workflow: 17 bestätigte Befunde (7 verschiedene) behoben, u. a. Rolle klang nie, Bär- und Klapperschlag auf Begleiter wurden als Heldenschlag angekündigt, falscher Deckungsbruch.
 - Nachweis: Core rot → grün (33828); PlayMode nativ rot 3/8 → grün 8/8; Kampf 21/21, Jäger 5/5. Zwei Tests zählen die Tonquellen (`MovementAndCombatUseRealMediaWithoutAllocatingSources`, `StorySpeechPlaysOnlyAfterAcceptedContactAndStopsOnTravel`): 12 → 13 durch die gewollte Ausholstimme, beide nativ grün. Gesamtlauf der Hauptklasse nativ 253 Tests: 238 grün, 11 übersprungen, rot nur #345 (alte Krypta, Zeitlimit) und #331 (Gehwegplatte) neben den zwei angepassten Zählern. Gerätetest offen.
+
+### 2026-12-17 – NUnit-Namensprüfung ohne erneuten ID-Durchlauf (#312)
+
+- Basis `f22f7ceec6ae2c71befb34923f42909f67a3be2f`, Szenenskript-Blob `eb9b71eb`. Der erste Durchlauf sammelt NUnit-Testfälle ohne nutzbare ID. Die spätere Prüfung auf doppelte vollständige Namen behält ihre Reihenfolge und Diagnosen.
+- Im [lizenzierten Referenzlauf 50003232765](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/50003232765), Quelle `5c8f6911ba2bc2b194e3bf5e1a10ddf9e10ead9c`, XML-SHA-256 `acc27af67dfc4fe4f088c1431732f3206ac52c258278e62dcf636d80e3105cd9`, blieben Bericht und Konsolenausgaben bytegleich. Zehn Szenenprüfungen; der Bericht bleibt `unverified`. Der veröffentlichte Bericht stimmt nach Ausblenden der lokalen XML-Pfade überein.
+- Python 3.14.4: zwölf abwechselnde Messpaare mit 100.000 zusätzlichen Testfällen mit ID, identische Ausgaben; mediane CPU-Zeit 0,6641 s → 0,6329 s. Keine Messung der CI-Laufzeit.
+- Der lokale Director verwies auf Tests und unabhängige Nachweisprüfung. Externe Beratung und Gerätetest sind unbestätigt. Das private Logbuch lieferte HTTP 403; diesen Nachtrag bei autorisiertem Zugriff mit PR, Merge-Commit und CI-Nachweisen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
