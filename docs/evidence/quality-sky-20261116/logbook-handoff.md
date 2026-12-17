@@ -2556,3 +2556,16 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 - Der Referenzlauf belegt den Validator-Replay. Ein neuer lokaler Unity- oder Gerätelauf fand nicht statt. Das private Evidenz-Logbuch verweigert der Integration den Zugriff (HTTP 403); bei autorisiertem Zugriff diesen Nachtrag mit PR- und Merge-Nachweis übernehmen.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:769d9097882809c33685469dbe9deab338dcc55bfdde4592b1deb9f1bc3cae1c -->
+
+### 2026-12-17 – NUnit-Zusammenfassungsnamen im Szenenbericht (#312)
+
+- Basis `a120fde8124bd05715cf71ce8c1f42e7f0ca44f5`, SHA-256 des Szenenskripts `b32c127f70c60e6a60e766af340e3cd81f75b53c97919bb6d4be58ad4715766d`. Auf dem Erfolgspfad entfallen die Namensabfragen für 42 Zusammenfassungen. Lokales Director-Routing: Accelerator & Cache sowie Tests & Debugging; externe Beratung unverifiziert.
+- Replay von [Unity-Lauf 50030630328](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/50030630328), Quelle `a5ae27823a4ed5fb045cb5d9b89172700924c881`, XML-SHA-256 `9c0f6ea0b590df916703e0d7c6e3fc755b27b5447f07c551a8775c06a619ea23`: bytegleicher Szenenbericht, identische Konsolenausgabe, 54 Gegenproben mit gleicher Entscheidung und Diagnose. Der Referenzbericht enthält weiterhin ungeprüfte Szenenchecks mit privater Kunst. Kein lokaler Unity- oder Gerätelauf.
+- Das private Evidenz-Logbuch verweigert dieser Integration den Zugriff (HTTP 403). Bei autorisiertem Zugang den Eintrag mit PR-, CI- und Merge-Nachweis übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->

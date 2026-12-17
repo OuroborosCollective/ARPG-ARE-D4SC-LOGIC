@@ -49,13 +49,18 @@ def reject(problems):
                      "). Inspect scene-readback.json")
 
 
-def read_count(aggregate, name, counter, raw):
+def reject_summary(aggregate, message):
+    name = aggregate.get("fullname") or aggregate.get("name") or ""
+    reject([f"NUnit {aggregate.tag} {name!r} {message}"])
+
+
+def read_count(aggregate, counter, raw):
     try:
         if (raw.isascii() and raw.isdecimal()) or re.fullmatch(r"[+-]?[0-9]+", raw.strip()):
             return int(raw)
     except ValueError:
         pass  # Python can reject excessively long decimal strings.
-    reject([f"NUnit {aggregate.tag} {name!r} has invalid {counter} count {raw!r}"])
+    reject_summary(aggregate, f"has invalid {counter} count {raw!r}")
 
 
 def check_passing_case(test, name=None):
@@ -200,18 +205,17 @@ for aggregate in reversed(aggregates):
     case_counts[aggregate] = total, passed, skipped
 
 for aggregate in aggregates:
-    name = aggregate.get("fullname") or aggregate.get("name") or ""
     runstate = aggregate.get("runstate", "")
     total, passed, skipped = case_counts[aggregate]
     if runstate.strip() in NON_EXECUTABLE_RUNSTATES and passed:
-        reject([f"NUnit {aggregate.tag} {name!r} has passed tests with runstate {runstate!r}"])
+        reject_summary(aggregate, f"has passed tests with runstate {runstate!r}")
 
     # An aggregate can record a failure independently of its scene cases.
     for counter in ("failed", "inconclusive"):
         count = aggregate.get(counter, "0")
         # Missing counters and the ordinary NUnit zero need no numeric parsing.
-        if count != "0" and read_count(aggregate, name, counter, count) != 0:
-            reject([f"NUnit {aggregate.tag} {name!r} reported {counter}={count}"])
+        if count != "0" and read_count(aggregate, counter, count) != 0:
+            reject_summary(aggregate, f"reported {counter}={count}")
 
     # Some NUnit results omit summary counters; verify each one that is present.
     for counter, expected in (("total", total), ("passed", passed), ("skipped", skipped)):
@@ -219,26 +223,26 @@ for aggregate in aggregates:
         # As in the PlayMode validator, exact matches need no numeric parsing.
         if count is None or count == str(expected):
             continue
-        value = read_count(aggregate, name, counter, count)
+        value = read_count(aggregate, counter, count)
         if value != expected:
-            reject([f"NUnit {aggregate.tag} {name!r} counts do not match its test cases: "
-                    f"{counter}={value}, expected {expected}"])
+            reject_summary(aggregate, f"counts do not match its test cases: "
+                                      f"{counter}={value}, expected {expected}")
 
     # A suite can fail during teardown after all of its individual cases pass.
     result = aggregate.get("result")
     if result is not None:
         status, _, result_label = result.partition(":")
         if status not in {"Passed", "Skipped"}:
-            reject([f"NUnit {aggregate.tag} {name!r} reported invalid result {result!r}"])
+            reject_summary(aggregate, f"reported invalid result {result!r}")
         if status == "Passed":
             for label in (result_label, aggregate.get("label", "")):
                 if label.strip() in NUNIT_SKIP_LABELS:
-                    reject([f"NUnit {aggregate.tag} {name!r} reported Passed with skip label {label!r}"])
+                    reject_summary(aggregate, f"reported Passed with skip label {label!r}")
         elif passed and not skipped:
             # An empty skipped child suite can propagate its status without adding a test case.
             if not any(child.tag == "test-suite" and child.get("result", "").partition(":")[0] == "Skipped"
                        for child in aggregate):
-                reject([f"NUnit {aggregate.tag} {name!r} reported {result!r} but contains no skipped tests or suites"])
+                reject_summary(aggregate, f"reported {result!r} but contains no skipped tests or suites")
 
 
 conflicting = set()
