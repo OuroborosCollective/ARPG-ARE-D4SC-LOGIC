@@ -21,6 +21,7 @@ areas = {"CryptLeadsToVillageAndResumesItsCheckpoint": "Entry journey checkpoint
          "TheBrennerhofShowsGroundUnderEveryPlaceTheHeroCanReach": "Brennerhof"}
 NON_EXECUTABLE_RUNSTATES = {"Ignored", "NotRunnable", "Skipped"}
 NUNIT_SKIP_LABELS = {"Ignored", "Explicit"}
+NUNIT_BAD_ASSERTION_RESULTS = {"Failed", "Error", "Inconclusive"}
 NUNIT_FAILURE_LABELS = {"Error", "Cancelled", "Invalid"}
 NUNIT_EVIDENCE_ATTRIBUTES = {
     "result", "runstate", "label", "total", "passed", "failed", "inconclusive", "skipped",
@@ -137,7 +138,7 @@ result_ids = {}
 enclosing_fixtures = {}
 no_fixture = frozenset()
 result_tags = {"test-run", "test-suite", "test-case"}
-namespaced_result_tags = result_tags | {"failure"}
+namespaced_result_tags = result_tags | {"failure", "assertions", "assertion"}
 evidence_by_tag = {tag: NUNIT_EVIDENCE_ATTRIBUTES | SCENE_IDENTITY_ATTRIBUTES.get(tag, set())
                    for tag in result_tags}
 result_nodes = []
@@ -179,6 +180,14 @@ for parent in root.iter():
     else:
         identities = no_fixture
     for child in parent:
+        if child.tag == "assertions" and parent.tag in result_tags:
+            for assertion in child.findall("assertion"):
+                if any(attr.startswith("{") and attr.rsplit("}", 1)[1] == "result"
+                       for attr in assertion.attrib):
+                    reject(["unexpected namespaced NUnit assertion result"])
+                verdict = assertion.get("result", "").strip()
+                if verdict in NUNIT_BAD_ASSERTION_RESULTS:
+                    reject([f"NUnit assertion reported {verdict}"])
         if identities and child.tag in {"test-suite", "test-case"}:
             enclosing_fixtures[child] = identities
         if child.tag == "test-run" or (

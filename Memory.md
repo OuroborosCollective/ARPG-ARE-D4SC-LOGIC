@@ -1384,3 +1384,11 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 - 2026-12-17 [Unity-CI · #312] Der PlayMode-Validator erkennt Unity-Fehler hinter der UTF-8-Dateimarkierung eines angehängten Logabschnitts. Der Regressionstest reproduzierte zwölf falsche Freigaben; der lizenzierte Referenzlauf 50030630328 behält beim Replay 302 bestandene Tests und 129 Skips.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1f1219928467f34c8646960d2680bdb7d89e8403bf3463247cb818a24686ad00 -->
+
+- 2026-12-17 [Unity-CI · #312] Validator und Szenenbericht weisen NUnit-Assertions mit Failed, Error oder Inconclusive auch bei grünen Gesamtzahlen zurück. Neun Gegenproben wechselten von rot zu grün; Warning und der archivierte Unity-Bericht bleiben unverändert.
+
+<!-- /coderabbit-ai-generated:v1 -->

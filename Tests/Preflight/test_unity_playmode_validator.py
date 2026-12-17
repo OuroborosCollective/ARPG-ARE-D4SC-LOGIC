@@ -558,6 +558,35 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
                         with self.assertRaisesRegex(ValueError, "explicit failure record"):
                             validate(root, outcome)
 
+    def test_explicit_assertion_results_must_agree_with_green_counts(self):
+        for result in ("Failed", "Error", "Inconclusive", "Warning"):
+            assertion = f'<assertions><assertion result="{result}"/></assertions>'
+            xml = GREEN_XML.replace('<test-case fullname="ok" result="Passed"/>',
+                                    f'<test-case fullname="ok" result="Passed">{assertion}</test-case>')
+            folder, root = self._fixture(xml)
+            with folder:
+                for outcome in ("success", "failure"):
+                    with self.subTest(result=result, outcome=outcome):
+                        if result == "Warning":
+                            self.assertEqual(1, validate(root, outcome)["passed"])
+                        else:
+                            with self.assertRaisesRegex(ValueError, f"assertion reported {result}"):
+                                validate(root, outcome)
+
+    def test_rejects_namespaced_assertion_evidence(self):
+        for assertion in (
+            '<n:assertions xmlns:n="urn:other"><assertion result="Failed"/></n:assertions>',
+            '<assertions xmlns:n="urn:other"><n:assertion result="Failed"/></assertions>',
+            '<assertions xmlns:n="urn:other"><assertion n:result="Failed"/></assertions>',
+        ):
+            with self.subTest(assertion=assertion):
+                xml = GREEN_XML.replace('<test-case fullname="ok" result="Passed"/>',
+                                        f'<test-case fullname="ok" result="Passed">{assertion}</test-case>')
+                folder, root = self._fixture(xml)
+                with folder:
+                    with self.assertRaisesRegex(ValueError, "unexpected namespaced NUnit"):
+                        validate(root, "success")
+
     def test_rejects_successful_exit_marker_embedded_in_other_log_text(self):
         folder, root = self._fixture(GREEN_XML, "Unexpected output: " + GREEN_LOG)
         self.addCleanup(folder.cleanup)
