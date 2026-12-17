@@ -1207,4 +1207,12 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4dae2c1686ff3dd7849d5034cca395027ad4a2dce16c0a3e6ef2102a5eec15be -->
+
 - 2026-12-17 [Unity-CI · #312] PlayMode-Prüfung und Szenenbericht verlangen reguläre Artefaktdateien. Fünf Gegenproben rot → grün; Referenzlauf 49976127012 unverändert.
+
+- 2026-12-17 [Unity-CI · #312] PlayMode-Prüfer und Szenenbericht lehnen verlinkte Versuchsordner ab. Zwei Regressionstests rot → grün; 199 Preflight-Tests, ein bestehender Skip. Referenzlauf 50003232765 liefert denselben Bericht.
+
+<!-- /coderabbit-ai-generated:v1 -->
