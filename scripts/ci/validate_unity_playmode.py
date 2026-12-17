@@ -325,10 +325,12 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
                 # Unicode line separators in text forwarded to the editor log.
                 for part in line.splitlines():
                     part = part.lstrip()
-                    # A concatenated UTF-8 log segment can start with its own BOM.
-                    if part.startswith("\ufeff"):
-                        part = part[1:].lstrip()
-                    while part.startswith(UNITY_VERDICT_PREFIXES):
+                    while True:
+                        # A concatenated UTF-8 log segment can start with its own BOM.
+                        if part.startswith("\ufeff"):
+                            part = part[1:].lstrip()
+                        if not part.startswith(UNITY_VERDICT_PREFIXES):
+                            break
                         # A failure marker can be followed immediately by more log output.
                         if part.startswith(UNITY_BATCHMODE_ABORT):
                             raise ValueError("Unity reported a batchmode failure")

@@ -204,7 +204,13 @@
 
 # ARPG-ARE-D4SC-LOGIC — Memory
 
-- 2026-12-17 [Unity-CI · #312] Der PlayMode-Validator erkennt unmittelbar an eine bekannte Erfolgsmeldung angehängte Fehlerurteile. 18 zuvor falsch grüne Gegenproben werden abgelehnt; der lizenzierte Referenzlauf 50030630328 bleibt unverändert.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:241389f33fbbe1e74b23f1a09f7d044d23036b5715d423f62b518c1e1e8b1d56 -->
+
+- 2026-12-17 [Unity-CI · #312] Der PlayMode-Validator erkennt unmittelbar an eine bekannte Erfolgsmeldung angehängte Fehlerurteile. 24 zuvor falsch grüne Gegenproben werden abgelehnt; der lizenzierte Referenzlauf 50030630328 bleibt unverändert.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

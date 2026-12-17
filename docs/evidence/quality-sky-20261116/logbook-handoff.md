@@ -158,7 +158,13 @@
 
 ### 2026-12-17 – Verkettete PlayMode-Logmeldungen (#312)
 
-- Basis `24d6f77d12e495d5d133938c14d8c91d1af3dd7a`, Validator-SHA256 vor der Änderung `68a172ef3dbcf05ae8d506fc264fec3c664bc1fa3eb3f16c8fed32d6c0a4fc66`. 18 Gegenproben wurden vorher fälschlich akzeptiert und werden jetzt abgelehnt. Eine beiläufige Erwähnung im Nachrichtentext bleibt zulässig. Der physische Erfolgsmarker bleibt Voraussetzung für die Ausnahme bei GameCI-Aufräumfehlern.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a2177a5674258b592878f5c1551fb0c19eddeefa5efee49a338e5b772fb4c34c -->
+
+- Basis `24d6f77d12e495d5d133938c14d8c91d1af3dd7a`, Validator-SHA256 vor der Änderung `68a172ef3dbcf05ae8d506fc264fec3c664bc1fa3eb3f16c8fed32d6c0a4fc66`. 24 Gegenproben wurden vorher fälschlich akzeptiert und werden jetzt abgelehnt. Eine beiläufige Erwähnung im Nachrichtentext bleibt zulässig. Der physische Erfolgsmarker bleibt Voraussetzung für die Ausnahme bei GameCI-Aufräumfehlern. Das PR-Review führte zu sechs zusätzlichen Gegenproben für angehängte UTF-8-Segmente mit eigener BOM.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - Replay des lizenzierten [CI-Laufs 50030630328](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/50030630328) auf `a5ae27823a4ed5fb045cb5d9b89172700924c881`: vorher und nachher 302 bestanden und 129 übersprungen, auf beiden GameCI-Pfaden. Log-SHA256 `b82bcdc59fdc87b03a63012e8acf9fff0e4cf76f9e6f487cf69d8fabf789ab49`, XML-SHA256 `9c0f6ea0b590df916703e0d7c6e3fc755b27b5447f07c551a8775c06a619ea23`. Das Replay ist kein neuer Unity- oder Gerätelauf.
 - Lokales Director-Routing: Tests & Debugging, Regressionstest und Nachweisprüfung; externe Beratung unverifiziert. Das private Evidenz-Logbuch meldete HTTP 403. Bei autorisiertem Zugriff den Nachtrag samt PR-, CI- und Merge-Nachweis übernehmen.
 
