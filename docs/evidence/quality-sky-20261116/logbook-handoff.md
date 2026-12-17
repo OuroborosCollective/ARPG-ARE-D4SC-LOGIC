@@ -2300,3 +2300,12 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 - Basis `031e052ea3304e92b0ecac12f4992f81487e1fb8`, Szenenskript SHA-256 `a7df2ea9dce084506cf94395e5e833f93d8cd91c965b6f8e912e188710d1cb88`. Reine ASCII-Ziffern umgehen den regulären Ausdruck; bei Vorzeichen, Leerraum und ungültigen Werten greifen dieselben Regeln wie zuvor. 8.382 Werte lieferten dieselben Ergebnisse oder Diagnosen.
 - [Lizenzierter Referenzlauf 49976127012](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49976127012), Quelle `a611cda9886537a87ccf2dedd68f95da4eeac7b2`, XML-SHA-256 `55569859ce8f33b9c1393f4ccf4419dc0336edb47b56e4105b162ca8ead60c0a`: Der Szenenbericht bleibt im Replay bytegleich. Die zehn Prüfpunkte und der Status `unverified` für übersprungene Szenen bleiben erhalten. Median der lokalen CPU-Zeit: 21,047 → 19,962 ms pro Bericht (36 Stichproben mit je 18 Auswertungen; keine Messung der CI-Laufzeit).
 - Der lokale Director verwies auf Tests und unabhängige Nachweisprüfung; externe Beratung bleibt unbestätigt. Der Zugriff auf das private Evidenz-Repository lieferte HTTP 403. Diesen Eintrag bei autorisiertem Zugriff um PR, Merge-SHA und CI ergänzen und ins private Logbuch übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-17 – Namensprüfung nur für NUnit-Fälle ohne ID (#312)
+
+- Basis `66f5ef8a984d5de99d76d5931accaef625ccafeb`, Szenenskript Git-Blob `3c81110621176f66b1210e6183046a98de5b942b`. Die separate Prüfung doppelter IDs und die Namensprüfung für Fälle ohne ID bleiben erhalten.
+- Für [Referenzlauf 49976127012](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49976127012) (Berichtsquelle `a611cda9886537a87ccf2dedd68f95da4eeac7b2`, XML-SHA-256 `55569859ce8f33b9c1393f4ccf4419dc0336edb47b56e4105b162ca8ead60c0a`) sind Bericht und Konsolenausgabe bytegleich. Zehn Szenen, Status weiterhin `unverified`. Lokale CPU-Zeit im Median: 11,48 → 11,38 ms pro Bericht (28 Paare mit je zwölf Auswertungen); keine Aussage über die CI-Gesamtlaufzeit.
+- 193 Preflights bestanden mit einem bestehenden Skip. Der erste Lauf unter `/tmp` traf auf veraltete Dateihandles; derselbe Lauf mit `TMPDIR=/dev/shm` war grün. Der statische Unity-/Android-Vertrag bestand. Das lokale Director-Routing empfahl Test und Nachweisprüfung; externe Beratung und Gerätetest wurden nicht verifiziert.
+- Das private Evidenz-Repository lieferte HTTP 403. Bei autorisiertem Zugriff diesen Nachtrag mit PR, Merge-SHA und CI-Ergebnissen ins Logbuch übernehmen.

@@ -272,8 +272,10 @@ if has_failure_record:
 # Match the PlayMode validator's fallback identity across the entire artifact.
 fullnames_without_ids = set()
 for test in test_cases:
+    if test.get("id", "").strip():
+        continue
     fullname = test.get("fullname", "").strip()
-    if not test.get("id", "").strip() and fullname:
+    if fullname:
         if fullname in fullnames_without_ids:
             reject([f"duplicate NUnit test-case full name {fullname!r} without IDs"])
         fullnames_without_ids.add(fullname)
