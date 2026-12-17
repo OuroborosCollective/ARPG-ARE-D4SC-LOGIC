@@ -63,6 +63,10 @@ class SceneReadbackTests(unittest.TestCase):
         elif source_state == "directory":
             candidate.unlink()
             candidate.mkdir()
+        elif source_state == "linked":
+            previous = root / "previous-attempt.xml"
+            candidate.rename(previous)
+            candidate.symlink_to(previous)
         command = [sys.executable, str(SCRIPT), str(artifact)]
         if scan_error:
             blocked = artifact / "unreadable"
@@ -116,6 +120,13 @@ runpy.run_path(sys.argv[0], run_name="__main__")
                                  (report["sourceSha"], report["run"], report["attempt"]))
                 self.assertEqual([], report["cases"])
                 self.assertNotIn("sha256", report)
+
+    def test_rejects_nunit_source_linked_from_another_attempt(self):
+        completed, report = self.run_readback(dict.fromkeys(CASES, "Passed"), source_state="linked")
+        self.assertEqual(1, completed.returncode)
+        self.assertEqual("failed", report["status"])
+        self.assertIn("regular file", report["problems"][0])
+        self.assertNotIn("sha256", report)
 
     def test_rejects_incomplete_nunit_source_search(self):
         completed, report = self.run_readback(dict.fromkeys(CASES, "Passed"), scan_error=True)

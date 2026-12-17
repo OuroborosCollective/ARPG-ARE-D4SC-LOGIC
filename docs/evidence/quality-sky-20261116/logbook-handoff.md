@@ -2343,3 +2343,11 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 - Code: `AshenAtmosphere` wählt Schwung- und Trefferklang nach Waffe und Ziel, `ObserveCombat` vergleicht die Kampfzähler vor und nach dem Tick; Core-Zähler `CombatActions.GuardBreaks` (nicht gehasht, nicht gespeichert).
 - Review per Workflow: 17 bestätigte Befunde (7 verschiedene) behoben, u. a. Rolle klang nie, Bär- und Klapperschlag auf Begleiter wurden als Heldenschlag angekündigt, falscher Deckungsbruch.
 - Nachweis: Core rot → grün; PlayMode nativ rot 3/8 → grün 8/8; Kampf 20/21 (Quellenzahl 12 → 13 durch die neue Ausholstimme, Test angepasst, Nachlauf offen). Gesamtlauf nativ und Gerätetest offen; Eintrag im Evidenz-Logbuch-Repository folgt nach dem Merge.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-17 – Dateityp der PlayMode-Artefakte (#312)
+
+- Basis `a9f8bab50e3b5b238e38f5cde11509f00b8032c5`: Links auf NUnit-XML oder Log aus einem anderen Versuch konnten als Nachweis gelten. Beide Auswertungen verlangen reguläre Dateien; der Szenenbericht behält seine JSON-Fehlerdiagnose.
+- Fünf Gegenproben rot → grün; 196 Preflight-Tests bestanden, ein bestehender Skip. Statischer Unity-/Android-Vertrag bestanden. [Referenzlauf 49976127012](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49976127012): Beide Validatorpfade unverändert; Szenenbericht bytegleich (zehn Szenen, `unverified`).
+- Director-Routing: Tests & Debugging. Externe Beratung und Gerätetest nicht verifiziert. Das private Evidenz-Repository ist aus dieser Sitzung nicht zugänglich (HTTP 403); bei autorisiertem Zugriff diesen Nachtrag mit PR, Merge und CI-Checks übernehmen.

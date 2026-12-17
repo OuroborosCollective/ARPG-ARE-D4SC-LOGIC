@@ -1204,3 +1204,8 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 <!-- coderabbit-ai-generated:v1 -->
 
 - 2026-12-17 [Unity-CI · #312] Der Szenenbericht weist einen vollständig übersprungenen NUnit-Lauf mit `NotRunnable` als fehlgeschlagen aus. Regression rot → grün; 194 Preflights bestanden (ein bestehender Skip). Referenzbericht 49976127012 bytegleich.- 2026-12-17 [Kampf-Sound · Owner-Waffenpaket] Schwünge und Treffer klingen nach Waffengewicht und Ziel; Ausholen gegen den Helden hat eine eigene Stimme; Rolle, Ausweichen, Klingen- und Schildblock, Deckungsbruch (neuer Core-Zähler `GuardBreaks`, nur Darstellung), Taumeln und Sturz klingen je einmal. Nur Schläge auf den Helden und Kreaturen der aktuellen Region lösen aus. Clips privat (13 Schlüssel × 4), ohne sie gelten die alten Klänge. Core rot → grün (`combat-v2-a-blow-on-an-emptied-guard-counts-one-break`); PlayMode `AtmosphereCombatSoundTests` nativ rot 3/8 → grün 8/8, Atmosphäre 8/8.
+- 2026-12-17 [Unity-CI · #312] Der Szenenbericht weist einen vollständig übersprungenen NUnit-Lauf mit `NotRunnable` als fehlgeschlagen aus. Regression rot → grün; 194 Preflights bestanden (ein bestehender Skip). Referenzbericht 49976127012 bytegleich.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+- 2026-12-17 [Unity-CI · #312] PlayMode-Prüfung und Szenenbericht verlangen reguläre Artefaktdateien. Fünf Gegenproben rot → grün; Referenzlauf 49976127012 unverändert.
