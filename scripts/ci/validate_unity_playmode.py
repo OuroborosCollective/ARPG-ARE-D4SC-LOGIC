@@ -35,6 +35,7 @@ SUCCESS_LOG_LINES = {
 }
 NON_EXECUTABLE_RUNSTATES = {"Ignored", "NotRunnable", "Skipped"}
 NUNIT_SKIP_LABELS = {"Ignored", "Explicit"}
+NUNIT_ACCEPTABLE_ASSERTION_RESULTS = {"Passed", "Warning"}
 NUNIT_BAD_ASSERTION_RESULTS = {"Failed", "Error", "Inconclusive"}
 NUNIT_FAILURE_LABELS = {"Error", "Cancelled", "Invalid"}
 NUNIT_EVIDENCE_ATTRIBUTES = {
@@ -174,6 +175,8 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
             verdict = parent.get("result", "").strip()
             if verdict in NUNIT_BAD_ASSERTION_RESULTS:
                 raise ValueError(f"NUnit assertion reported {verdict}")
+            if verdict not in NUNIT_ACCEPTABLE_ASSERTION_RESULTS:
+                raise ValueError(f"invalid NUnit assertion result {verdict!r}")
         if parent.tag in result_tags:
             result_nodes.append(parent)
             for attribute in parent.attrib:

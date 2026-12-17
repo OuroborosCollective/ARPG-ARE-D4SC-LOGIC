@@ -559,7 +559,7 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
                             validate(root, outcome)
 
     def test_explicit_assertion_results_must_agree_with_green_counts(self):
-        for result in ("Failed", "Error", "Inconclusive", "Warning"):
+        for result in ("Failed", "Error", "Inconclusive", "Warning", "Passed"):
             assertion = f'<assertions><assertion result="{result}"/></assertions>'
             xml = GREEN_XML.replace('<test-case fullname="ok" result="Passed"/>',
                                     f'<test-case fullname="ok" result="Passed">{assertion}</test-case>')
@@ -567,11 +567,23 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
             with folder:
                 for outcome in ("success", "failure"):
                     with self.subTest(result=result, outcome=outcome):
-                        if result == "Warning":
+                        if result in {"Warning", "Passed"}:
                             self.assertEqual(1, validate(root, outcome)["passed"])
                         else:
                             with self.assertRaisesRegex(ValueError, f"assertion reported {result}"):
                                 validate(root, outcome)
+
+    def test_rejects_missing_or_unrecognized_assertion_verdicts(self):
+        for attributes in ("", ' result=""', ' result="failed"', ' result="Unknown"'):
+            assertion = f'<assertions><assertion{attributes}/></assertions>'
+            xml = GREEN_XML.replace('<test-case fullname="ok" result="Passed"/>',
+                                    f'<test-case fullname="ok" result="Passed">{assertion}</test-case>')
+            folder, root = self._fixture(xml)
+            with folder:
+                for outcome in ("success", "failure"):
+                    with self.subTest(attributes=attributes, outcome=outcome):
+                        with self.assertRaisesRegex(ValueError, "invalid NUnit assertion result"):
+                            validate(root, outcome)
 
     def test_rejects_failed_assertions_even_when_misplaced(self):
         for assertion in (

@@ -501,17 +501,26 @@ runpy.run_path(sys.argv[0], run_name="__main__")
                 self.assertEqual(hashlib.sha256(xml).hexdigest(), report["sha256"])
 
     def test_rejects_failed_assertions_outside_the_reviewed_scene_cases(self):
-        for result in ("Failed", "Error", "Inconclusive", "Warning"):
+        for result in ("Failed", "Error", "Inconclusive", "Warning", "Passed"):
             with self.subTest(result=result):
                 extra = ('<test-suite result="Passed"><test-case fullname="Other.Test" result="Passed">'
                          f'<assertions><assertion result="{result}"/></assertions></test-case></test-suite>')
                 completed, report = self.run_readback(dict.fromkeys(CASES, "Passed"), additional_xml=extra)
-                if result == "Warning":
+                if result in {"Warning", "Passed"}:
                     self.assertEqual(0, completed.returncode, completed.stderr)
                 else:
                     self.assertEqual(1, completed.returncode)
                     self.assertEqual("failed", report["status"])
                     self.assertIn(f"assertion reported {result}", report["problems"][0])
+
+    def test_rejects_missing_or_unrecognized_assertion_verdicts(self):
+        for attributes in ("", ' result=""', ' result="failed"', ' result="Unknown"'):
+            with self.subTest(attributes=attributes):
+                extra = (f'<test-case fullname="Other.Test" result="Passed"><assertions>'
+                         f'<assertion{attributes}/></assertions></test-case>')
+                completed, report = self.run_readback(dict.fromkeys(CASES, "Passed"), additional_xml=extra)
+                self.assertEqual(1, completed.returncode)
+                self.assertIn("invalid NUnit assertion result", report["problems"][0])
 
     def test_rejects_failed_assertions_even_when_misplaced(self):
         for assertion in (
