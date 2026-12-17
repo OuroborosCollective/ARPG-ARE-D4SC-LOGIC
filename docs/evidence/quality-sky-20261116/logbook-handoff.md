@@ -2459,7 +2459,8 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 - Platzierung (Owner: „Neu im Totenhain“): Wiedergänger bei (−75,−10), (−84,−20), (−100,−20) m, mindestens 19 m von Gedenkgrab, Nordgrab und offenem Grab; Skelettkrieger bei (−113,3) vor der Mausoleumstür.
 - Werte (Wolfram, Einstiegsheld 1200 LP, 133/120 Schaden je Treffer, 0,8 s): Wiedergänger fällt nach 3 Treffern, kostet allein ~90 LP, drei zugleich ~530; Elite 13 Treffer, hält 8 Hiebe aus, ~570 LP ohne Ausweichen.
 - Nicht in `Monsters` (Hof-Regeln „nothing fights here“, Akt-1-Ausgang, Gesundheits-Checkpoint, NPC-Schmiede bleiben unberührt); Anschluss wie beim Aschbeter: Platzierung, Takt, Zielwahl (alt und v2), Kampfstatus, Laternenrast, Checkpoint-Quelle, Welt-Hash.
-- Nachweis: Core rot (`totenhain-watch-three-revenants-and-the-skeleton-warrior`) → grün, 33833 → 33845 (+12); PlayMode `TheTotenhainShowsItsUndeadWindingUpAndFalling` und Hof-Regression siehe PR.
+- Review (Codex, #492), je rot → grün: Garantie-Waffe der Elite ab Beute-Revision 2 von `LootCatalog.WeaponFlagsFit` zugelassen (sonst Spielstand unlesbar), Ruinensturm trifft alle Wache-Mitglieder im Radius, Zielpunkt im Welt-Hash.
+- Nachweis: Core rot (`totenhain-watch-three-revenants-and-the-skeleton-warrior`) → grün, 33833 → 33848 (+15); PlayMode `TheTotenhainShowsItsUndeadWindingUpAndFalling` und Hof-Regression siehe PR.
 - Nicht geprüft: Gerät (Bildrate mit vier weiteren Figuren im Totenhain), Kampfgefühl durch den Owner.
 
 <!-- coderabbit-ai-generated:v1 -->

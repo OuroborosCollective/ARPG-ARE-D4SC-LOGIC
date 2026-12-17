@@ -1273,7 +1273,7 @@ namespace AreArpg.Core
             {
                 Resource = Math.Min(100, Resource - skill.FocusCost + skill.FocusGain);
                 Cooldowns[slot] = AttackCooldown(slot);
-                HitTotenhain(undead, skill.PowerBp, slot, result);
+                HitTotenhainSkill(skill, slot, undead, range, result);
                 result.Activated = true;
                 result.Message = skill.DisplayName + ": gegen " + undead.Name;
                 return result;

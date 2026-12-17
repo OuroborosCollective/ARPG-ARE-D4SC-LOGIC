@@ -221,6 +221,16 @@ namespace AreArpg.Core
             if (w.Health == 0) { FellTotenhainMember(w); result.Kills++; }
         }
 
+        /// <summary>A skill lands on the watch: a single target strikes the nearest member, an area skill (the Ruin) every member
+        /// within its radius, as it does the crypt's creatures (review of #492).</summary>
+        private void HitTotenhainSkill(SkillDefinition skill, int slot, TotenhainWatchMember nearest, long range, SkillResult result)
+        {
+            if (skill.Target != SkillTarget.Area) { HitTotenhain(nearest, skill.PowerBp, slot, result); return; }
+            foreach (var w in _totenhainWatch)
+                if (!w.IsDead && DistanceSquared(PlayerXmm, PlayerZmm, w.Xmm, w.Zmm) <= range * range) HitTotenhain(w, skill.PowerBp, slot, result);
+            result.HasTarget = true; result.TargetXmm = nearest.Xmm; result.TargetZmm = nearest.Zmm;
+        }
+
         /// <summary>Experience, coins and a kill for each; the Skeleton Warrior also leaves a guaranteed weapon, once.</summary>
         private void FellTotenhainMember(TotenhainWatchMember w)
         {
@@ -255,6 +265,7 @@ namespace AreArpg.Core
                     if (DistanceSquared(PlayerXmm, PlayerZmm, w.Xmm, w.Zmm) <= CombatV2Rules.EnemyImpactReachMm * CombatV2Rules.EnemyImpactReachMm &&
                         DistanceSquared(PlayerXmm, PlayerZmm, w.AimXmm, w.AimZmm) <= 1400L * 1400L)
                         ReceiveBlowFrom(w.Damage, w.Xmm, w.Zmm);
+                    w.AimXmm = w.AimZmm = 0;
                     if (GameOver) return;
                     continue;
                 }
@@ -310,6 +321,8 @@ namespace AreArpg.Core
             {
                 Mix(ref h, unchecked((ulong)w.Xmm)); Mix(ref h, unchecked((ulong)w.Zmm)); Mix(ref h, (ulong)w.Health);
                 Mix(ref h, (ulong)w.Windup); Mix(ref h, (ulong)w.Cooldown); Mix(ref h, w.Engaged ? 1UL : 0UL);
+                // The aim decides whether a wind-up's blow lands (review of #492).
+                Mix(ref h, unchecked((ulong)w.AimXmm)); Mix(ref h, unchecked((ulong)w.AimZmm));
             }
         }
     }

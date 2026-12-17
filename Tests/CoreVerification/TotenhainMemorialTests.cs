@@ -164,6 +164,21 @@ internal static class TotenhainMemorialTests
         check(r.IsDead && !w.GameOver && p.TotalExperience - xp >= 180 && p.LifetimeKills == kills + 1 && p.Social.Coins == coins + 3 &&
             w.GroundLoot.Count == loot && !p.TotenhainEliteFallen, "totenhain-revenant-falls-for-experience-and-coins");
 
+        // The Ruin's area strike reaches every member in its radius, not only the nearest (review of #492).
+        var area = World(save);
+        var a0 = area.TotenhainWatch[0]; var a1 = area.TotenhainWatch[1];
+        a0.Xmm = area.PlayerXmm + 1200; a0.Zmm = area.PlayerZmm; a1.Xmm = area.PlayerXmm - 1200; a1.Zmm = area.PlayerZmm;
+        var ruin = area.ActivateSkill(3);
+        for (int i = 0; i < 12 && (a0.Health == a0.MaxHealth || a1.Health == a1.MaxHealth); i++) area.Step();
+        check(ruin.Activated && a0.Health < a0.MaxHealth && a1.Health < a1.MaxHealth, "totenhain-ruin-strikes-every-member-in-its-radius");
+
+        // Two wind-ups that differ only in their aim are different worlds: the aim decides whether the blow lands (review of #492).
+        var aimA = World(save); var aimB = World(save);
+        foreach (var x in new[] { aimA, aimB }) { x.TotenhainWatch[0].Windup = 5; x.TotenhainWatch[0].Engaged = true; }
+        aimA.TotenhainWatch[0].AimXmm = aimA.PlayerXmm; aimA.TotenhainWatch[0].AimZmm = aimA.PlayerZmm;
+        aimB.TotenhainWatch[0].AimXmm = aimB.PlayerXmm + 3000; aimB.TotenhainWatch[0].AimZmm = aimB.PlayerZmm;
+        check(aimA.ComputeWorldHash() != aimB.ComputeWorldHash(), "totenhain-watch-hash-tells-apart-two-aims");
+
         // Out of its leash a member gives up and walks home.
         var r2 = watch[1];
         CourtTests.WalkTo(w, r2.HomeXmm, r2.HomeZmm, 3000, 6500);
@@ -194,7 +209,8 @@ internal static class TotenhainMemorialTests
 
         // Combat v2: the elite's drop is a known source of the health checkpoint, so the save with his weapon still loads.
         if (!CharacterProgression.TryLoad(save, out var v2) || !v2.UseCombatV2()) { check(false, "totenhain-v2-court-ready"); return; }
-        var fight = new ArenaSimulation(92, v2, BigInteger.One, LootCatalog.Version1);
+        // The current loot revision rolls the guaranteed drop with its flag; its receipt must read back (review of #492).
+        var fight = new ArenaSimulation(92, v2, BigInteger.One, LootCatalog.Version4);
         var guard = fight.TotenhainWatch[3];
         CourtTests.WalkTo(fight, guard.HomeXmm + 4000, guard.HomeZmm, 4000, 2500);
         guard.Health = 1;
@@ -205,9 +221,12 @@ internal static class TotenhainMemorialTests
             else { fight.SetMoveInput(0, 0); fight.ActivateSkill(0); }
             fight.Step();
         }
+        var weapon = fight.GroundLoot.Count == 1 ? fight.GroundLoot[0].Item : null;
+        check(weapon != null && LootItem.TryRead(weapon.Token(), out var read) && read.Token() == weapon.Token(),
+            "totenhain-skeleton-warrior-guaranteed-weapon-receipt-reads-back");
         string withHealth = fight.SaveHealthCheckpoint();
         bool loads = CharacterProgression.TryLoad(withHealth, out var back);
-        var resumed = loads ? new ArenaSimulation(92, back, BigInteger.One, LootCatalog.Version1) : null;
+        var resumed = loads ? new ArenaSimulation(92, back, BigInteger.One, LootCatalog.Version4) : null;
         check(guard.IsDead && fight.GroundLoot.Count == 1 && loads && resumed.ResumeHealthCheckpoint() && resumed.GroundLoot.Count == 1 &&
             resumed.TotenhainWatch[3].IsDead, "totenhain-skeleton-warrior-drop-reads-back-through-the-health-checkpoint");
     }

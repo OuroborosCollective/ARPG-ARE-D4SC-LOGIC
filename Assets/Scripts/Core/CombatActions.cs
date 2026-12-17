@@ -548,7 +548,7 @@ namespace AreArpg.Core
             if (nearest == null && TotenhainInReach(range) is TotenhainWatchMember undead)
             {
                 Resource = Math.Min(100, Resource + skill.FocusGain);
-                HitTotenhain(undead, skill.PowerBp, slot, result);
+                HitTotenhainSkill(skill, slot, undead, range, result);
                 result.Message = skill.DisplayName + ": gegen " + undead.Name;
                 Impacts.Add(result);
                 return;
