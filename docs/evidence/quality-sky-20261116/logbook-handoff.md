@@ -138,7 +138,19 @@
 
 <!-- coderabbit-ai-generated-section:v1:1ae1830e940d6f10c55cea1f9514c4200e286cb11b98737114d3de636bbaa550 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2564447aff429f9f2170397f8dbdce18339d3e25a930b513a61bd793eaa4fa6e -->
+
 # Ashen Crypt evidence logbook handoff
+
+### 2026-12-17 – Optimierung der PlayMode-Logprüfung (#312)
+
+- Basis `b0aaa465c52e63234e98b07a616db98888ed2921`, Validator SHA-256 `6e14902f3eb701a442c5be07bfd061d78a93a4cb84011981d387aa2d08c55a49`. Der lokale Director verwies auf Tests & Debugging; externe Beratung unverifiziert.
+- Referenzlauf [50030630328](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/50030630328), Quelle `a5ae27823a4ed5fb045cb5d9b89172700924c881`; Log-SHA-256 `b82bcdc59fdc87b03a63012e8acf9fff0e4cf76f9e6f487cf69d8fabf789ab49`, XML-SHA-256 `9c0f6ea0b590df916703e0d7c6e3fc755b27b5447f07c551a8775c06a619ea23`. Vorher und nachher 302 bestanden und 129 übersprungen, auch bei GameCI-Ausgang failure. 56 synthetische Gegenproben blieben unverändert. Median der lokalen Validator-Laufzeit bei zehn abwechselnden Messgruppen zu je 20 Aufrufen: 16,35 → 14,06 ms. Kein lokaler Unity- oder Gerätelauf.
+- GitHub verweigert der Repository-Integration den Zugriff auf das private Evidenz-Logbuch. Bei autorisiertem Zugriff den Nachtrag mit PR-, CI- und Merge-Nachweis übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-17 – Relative Git-Diffs bei der Unity-Laufentscheidung (#312)
 
