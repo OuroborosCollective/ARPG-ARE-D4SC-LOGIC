@@ -1326,3 +1326,12 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 - 2026-12-17 [Unity-CI · #312] Der PlayMode-Validator liest Namen von NUnit-Läufen und -Suites erst bei einer Diagnose. Im lizenzierten Referenzartefakt 50030630328 entfallen pro Auswertung 43 Namensabfragen; beide GameCI-Pfade und 28 Gegenproben liefern dieselben Ergebnisse und Diagnosen.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:36f8a3582bf0f7f3b4a25e013486cf5baf20acf66d9a2b733db59b3b92141a10 -->
+
+- 2026-12-17 [Unity-CI · #312] Die Szenenauswertung liest NUnit-Zusammenfassungsnamen erst bei einem Fehler. Der lizenzierte Referenzbericht bleibt bytegleich; 54 Gegenproben liefern dieselben Entscheidungen und Diagnosen.
+
+<!-- /coderabbit-ai-generated:v1 -->
