@@ -2594,3 +2594,16 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 - Das private Evidenz-Logbuch verweigert der Integration den Zugriff (HTTP 403). Bei autorisiertem Zugang diesen Nachtrag zusammen mit PR- und Merge-Nachweisen übernehmen.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e8ddab1509c1f6c62fef322ed67a23495575b7272f9bb4615828cf2f5e98b133 -->
+
+### 2026-12-17 – Eigenständige Erfolgsmeldung für den GameCI-Cleanup-Nachweis (#312)
+
+- Basis `74352f005346cab2f46ca8f823d4ed5427c3a428`; Validator-SHA-256 `2c7f1a895173ab417b7c2a54b783eaa13d7e6c52755ff823f96b164d625e8543`. Das lokale Director-Routing verwies auf Tests, Regression und unabhängige Nachweisprüfung.
+- Je acht führende und nachgestellte eingebettete Zeilentrenner wurden zuvor fälschlich als Cleanup-Nachweis akzeptiert. Alle 16 Fälle sind nach dem Fix grün. Reguläres CRLF, Leerzeichen und Tabs bleiben erlaubt; bei bereits erfolgreichem GameCI bleibt dieselbe NUnit-Ausgabe gültig.
+- Der [Unity-Referenzlauf 50030630328](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/50030630328) von `a5ae27823a4ed5fb045cb5d9b89172700924c881` liefert beim Replay auf beiden GameCI-Pfaden dieselbe Ausgabe wie die Basis: 302 bestanden, 129 übersprungen. Lokal: 61 Validatortests, 228 Preflights mit einem bestehenden Skip, statischer Unity-/Android-Vertrag grün. Kein neuer lokaler Unity- oder Gerätelauf.
+- Der Zugriff auf das private Evidenz-Logbuch wurde mit HTTP 403 verweigert. Bei autorisiertem Zugang den Nachtrag mit PR-, CI- und Merge-Nachweisen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->

@@ -569,6 +569,21 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
         with folder, self.assertRaisesRegex(ValueError, "completion marker"):
             validate(root, "failure")
 
+    def test_rejects_cleanup_success_marker_padded_with_nonphysical_line_separators(self):
+        for separator in ("\v", "\f", "\x1c", "\x1d", "\x1e", "\x85", "\u2028", "\u2029"):
+            for log in (separator + GREEN_LOG, GREEN_LOG.rstrip("\n") + separator + "\n"):
+                with self.subTest(log=log):
+                    folder, root = self._fixture(GREEN_XML, log)
+                    with folder:
+                        self.assertEqual(1, validate(root, "success")["passed"])
+                        with self.assertRaisesRegex(ValueError, "completion marker"):
+                            validate(root, "failure")
+
+    def test_accepts_cleanup_success_marker_with_horizontal_padding_and_crlf(self):
+        folder, root = self._fixture(GREEN_XML, " \t" + GREEN_LOG.rstrip("\n") + "\t \r\n")
+        with folder:
+            self.assertEqual(1, validate(root, "failure")["passed"])
+
     def test_rejects_nonzero_unity_exit_even_with_green_results(self):
         failed_exit = "Test run completed. Exiting with code 2 (Failed). Run completed.\n"
         for log in (GREEN_LOG + failed_exit, failed_exit + GREEN_LOG):

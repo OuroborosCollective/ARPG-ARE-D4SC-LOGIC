@@ -302,9 +302,10 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
                 # its complete prefix somewhere on this physical line.
                 if UNITY_BATCHMODE_ABORT not in line and UNITY_TEST_EXIT_PREFIX not in line:
                     continue
-                # Only a complete physical line can establish successful cleanup.
+                # Strip only indentation and CR/LF when accepting a physical
+                # success line; Unicode whitespace can include line separators.
                 if line.startswith(UNITY_TEST_EXIT_PREFIX):
-                    has_success_marker |= line.rstrip() in SUCCESS_LOG_LINES
+                    has_success_marker |= raw_line.strip(" \t\r\n") in SUCCESS_LOG_LINES
                 # Text streams split on CR/LF only. Also check for failures after
                 # Unicode line separators in text forwarded to the editor log.
                 for part in line.splitlines():
