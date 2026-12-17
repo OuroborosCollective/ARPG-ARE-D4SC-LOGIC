@@ -216,7 +216,8 @@ for aggregate in aggregates:
     # Some NUnit results omit summary counters; verify each one that is present.
     for counter, expected in (("total", total), ("passed", passed), ("skipped", skipped)):
         count = aggregate.get(counter)
-        if count is None:
+        # As in the PlayMode validator, exact matches need no numeric parsing.
+        if count is None or count == str(expected):
             continue
         value = read_count(aggregate, name, counter, count)
         if value != expected:
