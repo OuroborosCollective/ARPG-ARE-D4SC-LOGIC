@@ -38,7 +38,7 @@ namespace AreArpg.UnityClient
         private const float AshRoadBandageHeight = 1.1f;
 
         private static string WorldNpcName(int id) =>
-            id == 0 ? "Ilyan" : id == SocialLedger.MaraNpcId ? "Mara" : id == 2 ? "Dorn" : "Jäger";
+            id == 0 ? "Ilyan" : id == SocialLedger.MaraNpcId ? "Mara" : id == 2 ? "Dorn" : UiText.T("Jäger");
 
         private void ResetWorldInteractions()
         {
@@ -69,15 +69,15 @@ namespace AreArpg.UnityClient
         {
             switch (action)
             {
-                case HungerAction.InspectTrail: return "Verband\nuntersuchen";
+                case HungerAction.InspectTrail: return UiText.T("Verband\nuntersuchen");
                 case HungerAction.OpenWestChest: case HungerAction.OpenEastChest: case HungerAction.OpenVaultChest:
                 case HungerAction.ForestChest0: case HungerAction.ForestChest1:
                 case HungerAction.ForestChest2: case HungerAction.ForestChest3:
-                case HungerAction.OpenInnerDoor: return "Öffnen";
-                case HungerAction.BeginDungeonRun: return "Absteigen";
-                case HungerAction.TakeFreightOriginal: return "Mitnehmen";
-                case HungerAction.InspectFreightNotice: case HungerAction.ReadFreightManifest: case HungerAction.InspectEmberPedestal: return "Lesen";
-                default: return "Untersuchen";
+                case HungerAction.OpenInnerDoor: return UiText.T("Öffnen");
+                case HungerAction.BeginDungeonRun: return UiText.T("Absteigen");
+                case HungerAction.TakeFreightOriginal: return UiText.T("Mitnehmen");
+                case HungerAction.InspectFreightNotice: case HungerAction.ReadFreightManifest: case HungerAction.InspectEmberPedestal: return UiText.T("Lesen");
+                default: return UiText.T("Untersuchen");
             }
         }
 
@@ -88,7 +88,7 @@ namespace AreArpg.UnityClient
             foreach (var npc in _game.Npcs)
                 if (_game.CanTalkToWorldNpc(npc.Id) && _npcVisuals.TryGetValue(npc.Id, out var actor) && actor != null)
                 {
-                    AddWorldTarget(WorldTargetKind.Npc, npc.Id, npc.Xmm, npc.Zmm, "Sprechen");
+                    AddWorldTarget(WorldTargetKind.Npc, npc.Id, npc.Xmm, npc.Zmm, UiText.T("Sprechen"));
                     _worldTargets[_worldTargets.Count - 1].Anchor = actor.position + Vector3.up * 1.35f;
                 }
             for (int i = 0; i <= (int)HungerAction.BreakKilnVase + 1; i++)
@@ -109,7 +109,7 @@ namespace AreArpg.UnityClient
                     var target = _worldTargets.Find(t => t.Kind == WorldTargetKind.Choice && t.Id == group);
                     if (target == null)
                     {
-                        AddWorldTarget(WorldTargetKind.Choice, group, x, z, "Entscheiden");
+                        AddWorldTarget(WorldTargetKind.Choice, group, x, z, UiText.T("Entscheiden"));
                         target = _worldTargets[_worldTargets.Count - 1];
                         target.Actions = new List<HungerAction>();
                     }
@@ -121,44 +121,44 @@ namespace AreArpg.UnityClient
             if (_game.InCourt)
                 foreach (var trace in CourtLore.Traces)
                     if (_game.CanReadWorldTrace(trace))
-                        AddWorldTarget(WorldTargetKind.CourtTrace, trace.Id, trace.Xmm, trace.Zmm, "Untersuchen");
+                        AddWorldTarget(WorldTargetKind.CourtTrace, trace.Id, trace.Xmm, trace.Zmm, UiText.T("Untersuchen"));
             if (_game.CanSpeakToSerach && _serachFigure != null)
             {
-                AddWorldTarget(WorldTargetKind.Serach, 0, CourtLore.SerachXmm, CourtLore.SerachZmm, "Sprechen");
+                AddWorldTarget(WorldTargetKind.Serach, 0, CourtLore.SerachXmm, CourtLore.SerachZmm, UiText.T("Sprechen"));
                 _worldTargets[_worldTargets.Count - 1].Anchor = _serachFigure.position + Vector3.up * 1.55f;
             }
             if (_game.CanOpenChildChapel && _childChapelDoor != null)
-                AddWorldTarget(WorldTargetKind.ChildChapel, 0, ChildChapel.DoorXmm, ChildChapel.DoorZmm, "Siegel lösen", 1.2f);
+                AddWorldTarget(WorldTargetKind.ChildChapel, 0, ChildChapel.DoorXmm, ChildChapel.DoorZmm, UiText.T("Siegel lösen"), 1.2f);
             if (_game.InCourt) { AddSerachSiteTargets(); AddMemorialTarget(); }
             if (_game.InKilnYard)
             {
                 if (_game.NearKilnGate)
                     AddWorldTarget(WorldTargetKind.KilnGate, 0, KilnYard.GateXmm, KilnYard.GateZmm,
-                        KilnYard.OnLatchSide(_game.PlayerXmm, _game.PlayerZmm) ? "Öffnen" : "Untersuchen", 1.35f);
+                        KilnYard.OnLatchSide(_game.PlayerXmm, _game.PlayerZmm) ? UiText.T("Öffnen") : UiText.T("Untersuchen"), 1.35f);
                 foreach (var vase in KilnYard.Vases)
                     if (_game.CanBreakWorldVase(vase.Id))
-                        AddWorldTarget(WorldTargetKind.Vase, vase.Id, vase.Xmm, vase.Zmm, "Zerschlagen");
+                        AddWorldTarget(WorldTargetKind.Vase, vase.Id, vase.Xmm, vase.Zmm, UiText.T("Zerschlagen"));
             }
             if (_game.OrselInReach && _orselFigure != null && _game.TryGetOrselTeachingSpot(out long ox, out long oz))
             {
-                AddWorldTarget(WorldTargetKind.Orsel, 0, ox, oz, "Sprechen");
+                AddWorldTarget(WorldTargetKind.Orsel, 0, ox, oz, UiText.T("Sprechen"));
                 _worldTargets[_worldTargets.Count - 1].Anchor = _orselFigure.position + Vector3.up * 1.35f;
             }
             if (_game.VillageBoardInReach && _game.InsidePlace == VillagePlace.None)
                 AddWorldTarget(WorldTargetKind.Board, 0, VillageEconomyLayout.PlaceXmm(VillageSpot.Board),
-                    VillageEconomyLayout.PlaceZmm(VillageSpot.Board), "Lesen", 1.3f);
+                    VillageEconomyLayout.PlaceZmm(VillageSpot.Board), UiText.T("Lesen"), 1.3f);
             var site = _game.SiteInReach;
             if (site != VillagePlace.None)
-                AddWorldTarget(WorldTargetKind.Site, (int)site, VillageBuildRules.AskerXmm(site), VillageBuildRules.AskerZmm(site), "Sprechen", 1.3f);
+                AddWorldTarget(WorldTargetKind.Site, (int)site, VillageBuildRules.AskerXmm(site), VillageBuildRules.AskerZmm(site), UiText.T("Sprechen"), 1.3f);
             var door = _game.DoorInReach;
             if (door != VillagePlace.None && !_game.DoorsBarred)
-                AddWorldTarget(WorldTargetKind.HouseDoor, (int)door, VillagePlaceLayout.DoorXmm(door), VillagePlaceLayout.DoorZmm(door), "Betreten", 1.3f);
+                AddWorldTarget(WorldTargetKind.HouseDoor, (int)door, VillagePlaceLayout.DoorXmm(door), VillagePlaceLayout.DoorZmm(door), UiText.T("Betreten"), 1.3f);
             if (_game.AtRoomDoor)
                 AddWorldTarget(WorldTargetKind.HouseDoor, 0, VillagePlaceLayout.RoomDoorXmm(_game.InsidePlace),
-                    VillagePlaceLayout.RoomDoorZmm(_game.InsidePlace), "Verlassen", 1.3f);
+                    VillagePlaceLayout.RoomDoorZmm(_game.InsidePlace), UiText.T("Verlassen"), 1.3f);
             if (_game.CanTakeMillShortcut)
                 AddWorldTarget(WorldTargetKind.MillShortcut, 0, ArenaSimulation.MillShortcutXmm,
-                    ArenaSimulation.MillShortcutZmm, "Abkürzung\nins Dorf", 1.3f);
+                    ArenaSimulation.MillShortcutZmm, UiText.T("Abkürzung\nins Dorf"), 1.3f);
 
             var road = _game.Progression.Road;
             if (_game.Progression.EntryAct == 3 && !_game.Progression.Companion.HasJoined)
@@ -166,17 +166,17 @@ namespace AreArpg.UnityClient
                 long dx = _game.PlayerXmm - HunterEncounter.HunterX, dz = _game.PlayerZmm - HunterEncounter.HunterZ;
                 if (dx * dx + dz * dz <= 2400L * 2400 && (road.Rescued && !road.FavorClaimed || road.HunterHealth == 0 && road.Purse > 0))
                     AddWorldTarget(WorldTargetKind.Hunter, 3, HunterEncounter.HunterX, HunterEncounter.HunterZ,
-                        road.HunterHealth > 0 ? "Sprechen" : "Untersuchen", road.HunterHealth > 0 ? 1.35f : .45f);
+                        road.HunterHealth > 0 ? UiText.T("Sprechen") : UiText.T("Untersuchen"), road.HunterHealth > 0 ? 1.35f : .45f);
             }
             foreach (var relic in RegionalRelics.All)
                 if (_game.TryGetWorldRelic(relic, out long rx, out long rz))
-                    AddWorldTarget(WorldTargetKind.Relic, (int)relic, rx, rz, "Mitnehmen");
+                    AddWorldTarget(WorldTargetKind.Relic, (int)relic, rx, rz, UiText.T("Mitnehmen"));
             foreach (var loot in _game.GroundLoot)
                 if (_game.CanTakeWorldLoot(loot))
-                    AddWorldTarget(WorldTargetKind.Loot, loot.Id, loot.Xmm, loot.Zmm, "Sammeln", .45f, loot: loot);
+                    AddWorldTarget(WorldTargetKind.Loot, loot.Id, loot.Xmm, loot.Zmm, UiText.T("Sammeln"), .45f, loot: loot);
             foreach (var bag in _game.Progression.Supplies.Ground)
                 if (_game.CanTakeWorldSupply(bag))
-                    AddWorldTarget(WorldTargetKind.Supplies, bag.Id, bag.Xmm, bag.Zmm, "Sammeln", .45f, supply: bag);
+                    AddWorldTarget(WorldTargetKind.Supplies, bag.Id, bag.Xmm, bag.Zmm, UiText.T("Sammeln"), .45f, supply: bag);
 
             // Clustered targets keep independent touch areas. The ring stays at the physical anchor.
             for (int i = 0; i < _worldTargets.Count; i++)
@@ -282,7 +282,7 @@ namespace AreArpg.UnityClient
                 case WorldTargetKind.CourtTrace: ApplyWorldResult(_game.ReadWorldTrace(target.Id)); break;
                 case WorldTargetKind.KilnGate: ApplyWorldResult(_game.ActOnHunger(HungerAction.OpenKilnGate)); break;
                 case WorldTargetKind.ChildChapel:
-                    if (_game.TryOpenChildChapel()) { SaveCharacter(); UpdateChildChapelDoor(); _message = "Das Siegel der Kinderkapelle löst sich."; }
+                    if (_game.TryOpenChildChapel()) { SaveCharacter(); UpdateChildChapelDoor(); _message = UiText.T("Das Siegel der Kinderkapelle löst sich."); }
                     break;
                 case WorldTargetKind.SerachSite: ExecuteSerachNorthGrave(); break;
                 case WorldTargetKind.Vase: ApplyWorldResult(_game.BreakWorldVase(target.Id)); break;
@@ -299,8 +299,8 @@ namespace AreArpg.UnityClient
                 case WorldTargetKind.Supplies: ProcessPickup(() => _game.TryTakeWorldSupply(target.Supply)); break;
                 case WorldTargetKind.MillShortcut:
                     var next = _game.TryTraverseMillShortcut();
-                    if (next == null) _message = "Die Abkürzung ist gerade nicht verfügbar.";
-                    else CommitPassage(next, "Über den Mühlenpfad zurück nach Aschengrenze.");
+                    if (next == null) _message = UiText.T("Die Abkürzung ist gerade nicht verfügbar.");
+                    else CommitPassage(next, UiText.T("Über den Mühlenpfad zurück nach Aschengrenze."));
                     break;
             }
         }
@@ -308,7 +308,7 @@ namespace AreArpg.UnityClient
         private void ExecuteWorldStory(HungerAction action)
         {
             if (!_game.TryGetWorldStorySite(action, out _, out _, out _))
-            { _message = "Dieses Ziel ist nicht mehr verfügbar."; return; }
+            { _message = UiText.T("Dieses Ziel ist nicht mehr verfügbar."); return; }
             string binding = AuthoredHungerBinding.ActionId(action);
             var result = binding == null ? _game.ActOnHunger(action) : AuthoredHungerBinding.Execute(_game, binding);
             ApplyWorldResult(result, PresentedStoryResult(action, result));
@@ -317,7 +317,7 @@ namespace AreArpg.UnityClient
         private void ApplyWorldResult(SocialResult result, string text = null)
         {
             _message = text ?? result.Text;
-            if (string.IsNullOrEmpty(_message)) _message = "Dieses Ziel ist nicht mehr verfügbar.";
+            if (string.IsNullOrEmpty(_message)) _message = UiText.T("Dieses Ziel ist nicht mehr verfügbar.");
             _atmosphere.AcceptedSpeech(result);
             if (result.Accepted) SaveCharacter();
         }
@@ -475,7 +475,7 @@ namespace AreArpg.UnityClient
                 _worldAnswers.Add((corpse ? "Den Münzbeutel nehmen" : "Für den Münzbeutel danken",
                     () => ApplyWorldResult(_game.InteractHunter(corpse))));
             }
-            _worldAnswers.Add(("Verlassen", null));
+            _worldAnswers.Add((UiText.T("Verlassen"), null));
         }
 
         private void AddSerachAnswer(WorldTarget target, string label, SerachAnswer answer)

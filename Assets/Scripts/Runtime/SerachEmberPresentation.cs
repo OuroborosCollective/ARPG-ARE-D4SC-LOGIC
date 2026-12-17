@@ -86,7 +86,7 @@ namespace AreArpg.UnityClient
         private void ExecuteSerachNorthGrave()
         {
             if (_game.TryReadSerachNorthGrave()) { SaveCharacter(); _message = SerachNorthGraveRead; UpdateSerachEmbers(); }
-            else _message = "Dieses Ziel ist nicht mehr verfügbar.";
+            else _message = UiText.T("Dieses Ziel ist nicht mehr verfügbar.");
         }
 
         private void AddSerachEmberChoices(WorldTarget target)
@@ -98,7 +98,7 @@ namespace AreArpg.UnityClient
                 _worldAnswers.Add((SerachEmberChoiceLabels[i], () =>
                 {
                     if (_game.TryTakeSerachEmber(site, choice)) { SaveCharacter(); _message = SerachEmberResults[(int)choice]; UpdateSerachEmbers(); }
-                    else _message = "Dieses Ziel ist nicht mehr verfügbar.";
+                    else _message = UiText.T("Dieses Ziel ist nicht mehr verfügbar.");
                 }));
             }
         }

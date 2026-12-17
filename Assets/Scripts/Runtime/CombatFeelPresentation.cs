@@ -261,7 +261,7 @@ namespace AreArpg.UnityClient
         {
             if (_game != null && _game.BlockedAttacks != _shownBlocks)
             {
-                if (_game.BlockedAttacks > _shownBlocks) _message = "Geblockt! Der Schild fängt den Angriff ab.";
+                if (_game.BlockedAttacks > _shownBlocks) _message = UiText.T("Geblockt! Der Schild fängt den Angriff ab.");
                 _shownBlocks = _game.BlockedAttacks;
             }
             bool stop = Time.unscaledTime < _hitStopUntil;

@@ -2418,6 +2418,15 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 <!-- /coderabbit-ai-generated:v1 -->
 
 
+### 2026-12-17 – Englische Menüs (Owner: „Erst nur Menüs“, Namen bleiben deutsch)
+
+- Anlass: Ein Tester fragte nach Englisch. Owner-Wahl: erst Menüs, Knöpfe, Hinweise, Optionen und Store-Seite; Story später; Eigennamen (Aschengrenze, Aschenzoll, Aschestraße, Kinderkapelle, Alte Mühle, Serach …) bleiben deutsch.
+- Umsetzung: `Assets/Scripts/Runtime/UiText.cs` (`T`, `English`, `SetEnglish`, `TitleCase`, `Parse`), Tabelle `Assets/Resources/UiText.en.txt` (Deutsch<TAB>Englisch, `\n` = Zeilenumbruch). Rund 300 Texte in Menü, WERTE, FÄHIGKEITEN, BEGLEITER, HUD, Weltknöpfen, Fehlerbericht und Laufzeit-Hinweisen eingepackt (Werkzeug `/srv/ashen-source/tools/wrap_uitext.py`). Statische Beschriftungsfelder (`MenuTitles`, `SkillLabels` …) werden beim Zeichnen übersetzt, nie im Initialisierer.
+- Glossar: Stufe = Level, Tasche = Bag, Werte = Stats, Wundschluss = Mend, Macht/Vitalität/Entschlossenheit = Might/Vitality/Resolve, KLINGE/WUCHT/SCHUTZ/RUIN = BLADE/CRUSH/GUARD/RUIN, „Sprache“ (Lautstärke) = Voice.
+- Bleibt deutsch (nächste Stufe): Dialoge und Antworten, Chronik/Spuren, Gegenstands- und Reliktnamen, Ziele und Meldungen aus dem Core (`KilnYard.Objective`, `CourtLore` …), `HungerJourneyPresentation`.
+- Nachweis: Preflight rot → grün 5/5; Kompilierprüfung ucc 0 Fehler (Core, Runtime, EditMode, PlayMode); EditMode `UiTextTests` 4/4 und PlayMode Sprachschalter 1/1 nativ im Haupteditor; Regressionsläufe Menü/HUD/Begleiter siehe PR.
+- Nicht geprüft: Gerät (Systemsprache als Start, Textbreite auf 6"-Handy). Store: de-DE und en-US sind seit 12-10 live; Vorschlag an den Owner, „Ash Road“ → „Aschestraße“ und einen Satz zu „Menüs englisch, Geschichte vorerst deutsch“ zu ergänzen – nur nach seinem OK.
+
 <!-- coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated-section:v1:9f0fbdd61ecc0f8e20499b20d07c5cf18755053943e614eb18335ffd88b5f31f -->
