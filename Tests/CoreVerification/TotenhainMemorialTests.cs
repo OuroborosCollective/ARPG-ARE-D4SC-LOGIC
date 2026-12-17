@@ -207,6 +207,15 @@ internal static class TotenhainMemorialTests
         check(fallen.Contains("totenhain-watch.v1") && again.TotenhainWatch[3].IsDead && again.TotenhainWatch.Count(m => !m.IsDead) == 3 &&
             again.Progression.SaveString() == fallen, "totenhain-skeleton-warrior-stays-dead-and-revenants-return-after-loading");
 
+        // Every revision that flags the guaranteed drop (2, 3 and 4) writes a receipt the reader accepts (review of #492).
+        bool receipts = true;
+        foreach (var catalog in new[] { LootCatalog.Version2, LootCatalog.Version3, LootCatalog.Version4 })
+        {
+            var rolled = catalog.GenerateFlagged(0x5445UL, BigInteger.One, 7UL, ArenaSimulation.TotenhainEliteLootId, 1, BigInteger.One, LootCatalog.GuaranteedFlag);
+            receipts &= rolled != null && LootItem.TryRead(rolled.Token(), out var readBack) && readBack.Token() == rolled.Token();
+        }
+        check(receipts, "totenhain-skeleton-warrior-guaranteed-weapon-reads-back-in-revisions-2-to-4");
+
         // Combat v2: the elite's drop is a known source of the health checkpoint, so the save with his weapon still loads.
         if (!CharacterProgression.TryLoad(save, out var v2) || !v2.UseCombatV2()) { check(false, "totenhain-v2-court-ready"); return; }
         // The current loot revision rolls the guaranteed drop with its flag; its receipt must read back (review of #492).
