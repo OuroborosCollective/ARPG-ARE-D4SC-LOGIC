@@ -1220,10 +1220,21 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 
 - 2026-12-17 [Unity-CI · #312] PlayMode-Prüfer und Szenenbericht lehnen verlinkte Versuchsordner ab. Zwei Regressionstests rot → grün; 199 Preflight-Tests, ein bestehender Skip. Referenzlauf 50003232765 liefert denselben Bericht.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2bbebd2bafd9f8f7442d5494819ecba10329baa9fd512cd0321fc37ffdfc740e -->
+
 - 2026-12-17 [Unity-CI · #312] Der Szenenbericht löst Diagnose-Namen nur bei Bedarf auf und überspringt fehlende Fehlerlabels bei bereits geprüften Testfällen. Referenzbericht bytegleich; synthetische 100.000 Zusatzfälle im Median 4,1 % schneller. Core: 33.652 Assertions; Preflight: 199 Tests, ein bestehender Skip.
 
+- 2026-12-17 [Unity-CI · #312] Der Szenenbericht spart leere Fixture-Einträge und prüft Testidentitäten direkt. Lizenzierter Referenzbericht bytegleich; bei 100.000 Zusatzfällen sank die mediane CPU-Zeit um 12,7 %. 199 Preflights, ein bestehender Skip.
+
 <!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-17 [Kampf-Sound · Owner-Waffenpaket] Schwünge und Treffer klingen nach Waffengewicht und Ziel; Ausholen gegen den Helden hat eine eigene Stimme; Rolle, Ausweichen, Klingen- und Schildblock, Deckungsbruch (neuer Core-Zähler `GuardBreaks`, nur Darstellung), Taumeln und Sturz klingen je einmal. Nur Schläge auf den Helden und Kreaturen der aktuellen Region lösen aus. Clips privat (13 Schlüssel × 4), ohne sie gelten die alten Klänge. Core rot → grün (`combat-v2-a-blow-on-an-emptied-guard-counts-one-break`); PlayMode `AtmosphereCombatSoundTests` nativ rot 3/8 → grün 8/8; Kampf 21/21, Jäger 5/5; zwei Quellenzähler 12 → 13 (neue Ausholstimme) nativ grün; Gesamtlauf der Hauptklasse 238/253 mit nur den bekannten #345/#331.
+
 
 - 2026-12-17 [CI · Owner-Entscheidung A] Der Unity-PlayMode-Lauf (eine Lizenz, eine Warteschlange, Median 12 min) läuft nur noch, wenn ein PR das Unity-Projekt oder die Bewertung seines Ergebnisses ändern kann; Doku-, Core-Test-, Preflight-, Werkzeug- und andere Workflow-PRs überspringen ihn. Es entscheidet main's eigener Klassifizierer (`scripts/ci/unity_relevant.py`), ein Fehler der Einstufung startet Unity, geteilte Core-Fixtures starten Unity, ein durch neuen Push überholter Lauf (Kopf dreimal abgefragt, nur volle SHA) bricht vor der Lizenzaktivierung ab. Klassifizierer 11 Tests rot → grün, Vertrag 4 Tests rot → grün, Preflights grün.

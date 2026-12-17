@@ -1659,6 +1659,7 @@ namespace AreArpg.UnityClient
                 long oldX = _game.PlayerXmm, oldZ = _game.PlayerZmm; int oldHealth = _game.PlayerHealth;
                 int potionsBefore = _game.Progression.Crafting.PotionCount(PotionType.Heal), blockedBefore = _game.BlockedAttacks;
                 bool guardBefore = _game.GuardRaised;
+                var combatBefore = CombatSnapshot.Of(_game);
                 for (int slot = 0; slot < _practiceBefore.Length; slot++) _practiceBefore[slot] = _game.Progression.PracticeLevel(slot);
                 long stepStart = BeginStepTiming();
                 _game.Step();
@@ -1668,6 +1669,7 @@ namespace AreArpg.UnityClient
                 int returned = _game.FlaskExcessConverted;
                 if (returned > 0) { _message = HealingFlask.ExcessReturnedLabel(returned); SaveCharacter(); }
                 if (_game.CombatV2) PresentCombatTick(oldHealth, potionsBefore - returned, blockedBefore, guardBefore);
+                if (_game.CombatV2) _atmosphere.ObserveCombat(_game, combatBefore);
                 _atmosphere.ObserveTick(_game, oldX, oldZ, oldHealth);
                 SaveWeaponLevelUps(); // a shield trains on incoming attacks inside the step
                 if ((_game.Progression.Road.Started || _game.Progression.Investigation.Active) && _game.CurrentTick % 10 == 0) SaveCharacter();

@@ -39,7 +39,8 @@ namespace AreArpg.PlayMode.Tests
             int playingMusic = 0;
             foreach (var source in audio.GetComponentsInChildren<AudioSource>()) if (source.loop && source.name.StartsWith("Music") && source.isPlaying) playingMusic++;
             Assert.AreEqual(1, playingMusic, "Crossfade must retire the previous music source.");
-            Assert.AreEqual(12, audio.GetComponentsInChildren<AudioSource>().Length);
+            // 6 effect voices, 6 fixed sources and, since the weapon pack (2026-12-17), the one blow-cue source.
+            Assert.AreEqual(13, audio.GetComponentsInChildren<AudioSource>().Length);
             yield return Capture("atmosphere-ash-road.png");
         }
 
@@ -73,7 +74,8 @@ namespace AreArpg.PlayMode.Tests
             var skill = Game.ActivateSkill(0); Assert.IsTrue(skill.Activated); audio.Skill(skill, 0, Game);
             Assert.AreEqual(skill.Hits > 0 ? "impact" : "swing", audio.LastEffectKey);
             for (int i = 0; i < 30; i++) audio.Effect("impact", Vector3.zero, .5f);
-            Assert.AreEqual(12, audio.GetComponentsInChildren<AudioSource>().Length, "Effect pool must stay bounded.");
+            // 6 effect voices, 6 fixed sources and, since the weapon pack (2026-12-17), the one blow-cue source.
+            Assert.AreEqual(13, audio.GetComponentsInChildren<AudioSource>().Length, "Effect pool must stay bounded.");
             Assert.AreEqual(GroundSurface.Grass, AtmosphereSurfaces.At(3, 8000, 0));
             Assert.AreEqual(GroundSurface.Sand, AtmosphereSurfaces.At(3, 4000, 0));
             Assert.AreEqual(GroundSurface.Wood, AtmosphereSurfaces.At(4, -4000, -2000));
