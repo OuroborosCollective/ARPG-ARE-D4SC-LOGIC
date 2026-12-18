@@ -45,10 +45,14 @@ def inspect_project(root):
         errors.append('Pinned Unity version does not match ' + VERSION)
     try:
         manifest = json.loads(files.get('Packages/manifest.json', '{}'))
-        if 'com.unity.test-framework' not in manifest.get('dependencies', {}):
-            errors.append('Unity Test Framework package is missing')
     except ValueError:
         errors.append('Invalid Unity packages manifest')
+    else:
+        dependencies = manifest.get('dependencies', {}) if isinstance(manifest, dict) else None
+        if not isinstance(dependencies, dict):
+            errors.append('Invalid Unity packages manifest')
+        elif 'com.unity.test-framework' not in dependencies:
+            errors.append('Unity Test Framework package is missing')
     ed = files.get('Assets/Editor/ArpgBuildTools.cs', '')
     for guard in ('BuildAndroidApk', 'BuildReportGuard', 'BuildPipeline.BuildPlayer',
                   'BuildResult.Succeeded', 'BuildTarget.Android', 'AndroidArchitecture.ARM64',

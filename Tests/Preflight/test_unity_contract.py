@@ -28,6 +28,31 @@ class UnityContractTests(unittest.TestCase):
     def test_repository_ready_for_licensed_unity_runner(self):
         self.assertEqual([], inspect_project(ROOT))
 
+    def test_preflight_rejects_malformed_manifest_structure(self):
+        malformed = (
+            None,
+            [],
+            {'dependencies': None},
+            {'dependencies': ['com.unity.test-framework']},
+            {'dependencies': 'com.unity.test-framework'},
+        )
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder)
+            self._copy_contract_files(target)
+            manifest = target / 'Packages/manifest.json'
+            for data in malformed:
+                with self.subTest(manifest=data):
+                    manifest.write_text(json.dumps(data), encoding='utf-8')
+                    result = subprocess.run(
+                        [sys.executable, 'scripts/ci/unity_contract.py', 'preflight',
+                         '--project', str(target)],
+                        cwd=ROOT, capture_output=True, text=True, timeout=10,
+                    )
+                    self.assertEqual(result.returncode, 1)
+                    self.assertEqual(result.stdout,
+                                     'PREFLIGHT ERROR: Invalid Unity packages manifest\n')
+                    self.assertEqual(result.stderr, '')
+
     def test_rejects_unpinned_unity_version(self):
         with tempfile.TemporaryDirectory() as folder:
             target = Path(folder)
