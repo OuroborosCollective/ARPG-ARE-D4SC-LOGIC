@@ -96,6 +96,15 @@ class PlayEventTests(unittest.TestCase):
                 self.assertEqual(result.stdout, "")
                 self.assertIn(f"Duplicate JSON field {field!r}", result.stderr)
 
+    def test_reports_nonscalar_publisher_status_as_invalid_receipt(self):
+        # Even if the bundle, track and revision match, a release status must be a string.
+        for status in (["completed"], {"status": "completed"}):
+            with self.subTest(status=status):
+                self.track["status"] = status
+                result = self.run_cli()
+                self.assertEqual((result.returncode, result.stdout), (1, ""))
+                self.assertIn("Publisher track receipt", result.stderr)
+
     def test_rejects_non_json_numbers_in_archived_receipts(self):
         for token in ("NaN", "Infinity", "-Infinity"):
             for receipt, payload in (("build_json", self.build), ("track_json", self.track)):

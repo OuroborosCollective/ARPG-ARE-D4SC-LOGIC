@@ -1,5 +1,12 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+### 2026-12-18 – Ungültiger Status im Play-Readback (#312)
+
+- Basis `0611412f896ac6508434cd147741bddcf3218bd8`. Vor dem Fix meldeten zwei Gegenproben einen Python-Hashingfehler; danach liefern sie Exitcode 1 mit Belegdiagnose und ohne Erfolgsnachweis. Alle 26 Readback-Tests unter CPython 3.14.4 bestanden. SHA-256: Skript `85be769fb1361a9954c57e829a25719dc979d80b4bde1ac51e5570cca56098cd`, Tests `351119996408bb34e2404ca6e9a4ff6107bb2eb1b0e5b7b27debddfd3945f8a9`.
+- Die lokalen Neuro-Berater Android & Release sowie Tests & Debugging enthielten sich; die Routing-Empfehlung war TDD und unabhängige Nachweisprüfung. Kein Live-Aufruf von Google Play, kein neuer Gerätetest. Das private Evidenz-Logbuch verweigert dieser Integration den Zugriff (HTTP 403); diesen Nachtrag bei autorisiertem Zugang samt PR und Merge-Beleg übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
 ### 2026-12-18 – Fehlende Dienstkonto-Konfiguration im Play-Readback (#312)
 
 - Basis `791ef10a3f1e2b0f0d634c0489727bc9183f099e`. Fehlende und leere Konfiguration reproduzierten mit simuliertem Transport zwei unklare Diagnosen. Nach dem Fix: beide Fälle ohne Play-Anfrage oder Erfolgsnachweis; 25 Readback-Tests und statischer Unity-/Android-Vertrag grün. Kein Live-Aufruf oder Gerätetest. Readback-SHA-256 `3c5e65dca26de2ac5660985e5ddfdc83c59d685b67babe3067f94b492574acf7`, Test-SHA-256 `39b8dd68ff4aa914ad0c173b91e8c4a2798006d1482641f573a01da278ee4a9b`.
