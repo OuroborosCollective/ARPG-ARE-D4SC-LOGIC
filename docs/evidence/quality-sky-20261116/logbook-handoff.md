@@ -2,8 +2,8 @@
 
 ### 2026-12-18 – Ungültiger Status im Play-Readback (#312)
 
-- Basis `0611412f896ac6508434cd147741bddcf3218bd8`. Vor dem Fix meldeten zwei Gegenproben einen Python-Hashingfehler; danach liefern sie Exitcode 1 mit Belegdiagnose und ohne Erfolgsnachweis. Alle 26 Readback-Tests unter CPython 3.14.4 bestanden. SHA-256: Skript `85be769fb1361a9954c57e829a25719dc979d80b4bde1ac51e5570cca56098cd`, Tests `351119996408bb34e2404ca6e9a4ff6107bb2eb1b0e5b7b27debddfd3945f8a9`.
-- Die lokalen Neuro-Berater Android & Release sowie Tests & Debugging enthielten sich; die Routing-Empfehlung war TDD und unabhängige Nachweisprüfung. Kein Live-Aufruf von Google Play, kein neuer Gerätetest. Das private Evidenz-Logbuch verweigert dieser Integration den Zugriff (HTTP 403); diesen Nachtrag bei autorisiertem Zugang samt PR und Merge-Beleg übernehmen.
+- Basis `0611412f896ac6508434cd147741bddcf3218bd8`. Zwei Gegenproben für Liste und Objekt reproduzierten eine Python-Hashingdiagnose. Die Review auf `e2f03af1b8cd13c7d2f5a10b4158a7867c4cf01c` fand eine unklare Diagnose bei fehlendem Status; zwei weitere Gegenproben bestätigten sie. Alle vier Fälle melden nun einen Belegfehler mit Exitcode 1 und ohne Erfolgsnachweis. Alle 27 Readback-Tests unter CPython 3.14.4 und der statische Unity-/Android-Vertrag bestanden. SHA-256: Skript `426f136122168dff5d511e5f47678377c5cfd0f39db85dbdbc40382cc0436e31`, Tests `25e43889e66c5c748cd10e31b055604f7f50c4c1d1d34e2f8504df2bada693f5`.
+- Der lokale Core-Lauf bestand mit 33.678 Assertions; die Review-Korrektur berührt keine Core-Eingaben. Android & Release sowie Tests & Debugging enthielten sich; das Routing empfahl TDD und unabhängige Nachweisprüfung. Kein Live-Aufruf von Google Play und kein Gerätetest. Das private Evidenz-Logbuch verweigert dieser Integration den Zugriff (HTTP 403); bei autorisiertem Zugang diesen Nachtrag mit PR und Merge-Beleg übernehmen.
 
 <!-- coderabbit-ai-generated:v1 -->
 

@@ -2,7 +2,7 @@
 
 ### 2026-12-18 – Ungültiger Status im Play-Readback (#312)
 
-- Ein Publisher-Beleg mit Liste oder Objekt als Status liefert jetzt einen Belegfehler. Beide Gegenproben waren rot, danach bestanden alle 26 Readback-Tests.
+- Bei fehlendem Status, einer Liste oder einem Objekt liefert der Publisher-Beleg jetzt eine Belegdiagnose. Vier Gegenproben waren rot; nach der Korrektur bestanden alle 27 Readback-Tests.
 
 <!-- coderabbit-ai-generated:v1 -->
 

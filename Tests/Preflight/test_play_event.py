@@ -105,6 +105,15 @@ class PlayEventTests(unittest.TestCase):
                 self.assertEqual((result.returncode, result.stdout), (1, ""))
                 self.assertIn("Publisher track receipt", result.stderr)
 
+    def test_reports_missing_publisher_status_as_invalid_receipt(self):
+        del self.track["status"]
+        for package in (PACKAGE, "other.app"):
+            with self.subTest(package=package):
+                self.track["package"] = package
+                result = self.run_cli()
+                self.assertEqual((result.returncode, result.stdout), (1, ""))
+                self.assertIn("Publisher track receipt", result.stderr)
+
     def test_rejects_non_json_numbers_in_archived_receipts(self):
         for token in ("NaN", "Infinity", "-Infinity"):
             for receipt, payload in (("build_json", self.build), ("track_json", self.track)):
