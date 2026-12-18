@@ -149,6 +149,9 @@ def edit_releases(edit_id, digest, version):
         except OSError as error:
             raise ValueError("Could not read the service account JSON file set by "
                              f"GOOGLE_APPLICATION_CREDENTIALS: {error.strerror or 'I/O error'}") from None
+        except (json.JSONDecodeError, UnicodeDecodeError, RecursionError):
+            raise ValueError("Invalid service account JSON in the file set by "
+                             "GOOGLE_APPLICATION_CREDENTIALS") from None
         url = f"{EDITS}/{edit_id}"
         with AuthorizedSession(credentials) as session:
             bundles = read_edit_response(session, f"{url}/bundles", "bundles")

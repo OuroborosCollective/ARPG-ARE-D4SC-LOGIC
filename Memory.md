@@ -2,7 +2,17 @@
 
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:833023edff38b94e12cdf55eebb3d1ba262828811ed5330b96a9b385b518fef0 -->
+
+### 2026-12-18 – Fehlerhaftes Dienstkonto-JSON im Play-Readback (#312)
+
+- Ungültiges Dienstkonto-JSON erhält eine klare Meldung zu `GOOGLE_APPLICATION_CREDENTIALS`. Drei Gegenproben waren vor dem Fix rot; danach Exit 1 ohne Pfad, Traceback oder Play-Anfrage.
+
 <!-- coderabbit-ai-generated-section:v1:83b2d03b9a25c7fd1109e7affecc79b92d8591873ef4eedb36d26defe2a7c08a -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-18 – Nicht lesbare Dienstkontodatei im Play-Readback (#312)
 
