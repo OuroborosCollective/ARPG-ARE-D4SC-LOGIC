@@ -1,9 +1,20 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated-section:v1:ce378588ada760f1251300e47f8b0ee2b0f399a383eb45602606683e2b9e1656 -->
+
+### 2026-12-18 – Nicht lesbare Eingaben im Play-Readback (#312)
+
+- Basis `0a19056c896256b02a7d631684c6018c792f5b8c`. Je ein fehlender Pfad und ein Verzeichnis für AAB, Build-Beleg und Publisher-Beleg reproduzierten die generische I/O-Diagnose. Danach meldeten alle sechs Fälle den betroffenen Eingang ohne Pfad und ohne Erfolgsnachweis (Exit 1); alle 36 Readback-Tests, 278 Preflight-Fälle (ein bestehender Skip) und der statische Unity-/Android-Vertrag unter Python 3.14.4 bestanden. SHA-256: Skript `3ad640ec3c0ed0ca842d3e86e9db5e057f8e451e546dd541cb67650e18c4e933`, Tests `fa3819fd712223e56c9ae5d12e8bbe0432fdb90aefdecb209e6f07c94fdda7d9`. Kein Play-Aufruf, Unity- oder Gerätelauf.
+- Android & Release sowie Tests & Debugging enthielten sich; das lokale Routing empfahl TDD und Nachweisprüfung. Das private Logbuch verweigert der Integration den Zugriff (HTTP 403). Bei autorisiertem Zugriff diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
 ### 2026-12-18 – Quelle ungültiger JSON-Daten im Play-Readback (#312)
 
 - Basis `998a1614e670ec4804c4ed93df990ae9f9be28e5`. Vier Gegenproben zeigten dieselbe generische Syntaxdiagnose für verschiedene Quellen. Nach dem Fix: 35 Readback-Tests und 277 Preflight-Fälle (ein bestehender Skip) unter Python 3.14.4 sowie der statische Unity-/Android-Vertrag. Kein Live-Aufruf, Editor- oder Gerätetest.
 - SHA-256: Skript `40f7c7e22c959531380f4d3ad1d103e99b3057503c0899a5dba518ca3a88eb55`, Tests `ee8870138044390db03dd16ed9ab52eb96c65fa9efcd2be695f567ac14446aaf`. Director Android & Release sowie Tests & Debugging enthielten sich; lokales Routing empfahl TDD und Nachweisprüfung. Das private Logbuch verweigert den Zugriff (HTTP 403). Bei autorisiertem Zugang den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 
