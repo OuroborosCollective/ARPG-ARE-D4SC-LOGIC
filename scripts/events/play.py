@@ -42,6 +42,13 @@ def publisher_releases(path, digest, version):
     return [{"status": receipt["status"], "versionCodes": [version]}]
 
 
+def matches_bundle(row, digest, version):
+    if not isinstance(row, dict):
+        return False
+    sha256 = row.get("sha256")
+    return isinstance(sha256, str) and sha256.lower() == digest and str(row.get("versionCode")) == version
+
+
 def edit_releases(edit_id, digest, version):
     if not re.fullmatch(r"[A-Za-z0-9_-]+", edit_id):
         raise ValueError("Invalid Google Play edit ID")
@@ -55,8 +62,7 @@ def edit_releases(edit_id, digest, version):
     with AuthorizedSession(credentials) as session:
         bundles = session.get(f"{url}/bundles", timeout=30)
         bundles.raise_for_status()
-        if not any(b.get("sha256", "").lower() == digest and str(b["versionCode"]) == version
-                   for b in bundles.json().get("bundles", [])):
+        if not any(matches_bundle(row, digest, version) for row in bundles.json().get("bundles", [])):
             raise ValueError("Exact bundle not found in Google Play edit")
         response = session.get(f"{url}/tracks/internal", timeout=30)
         response.raise_for_status()

@@ -68,7 +68,7 @@ class PlayEventTests(unittest.TestCase):
                 self.assertEqual(result.stdout, "")
                 self.track[key] = original
 
-    def run_with_recorded_transport(self, options, *, version_codes=None, releases=None):
+    def run_with_recorded_transport(self, options, *, version_codes=None, releases=None, bundles=None):
         """A transport spy for method/path assertions only. No Play credentials or network."""
         from contextlib import redirect_stderr, redirect_stdout
         from io import StringIO
@@ -84,7 +84,8 @@ class PlayEventTests(unittest.TestCase):
             calls.append((method, url.rsplit("/", 1)[-1]))
             response = MagicMock()
             if url.endswith("/bundles"):
-                data = {"bundles": [{"sha256": self.digest, "versionCode": 7}]}
+                default_bundle = {"sha256": self.digest, "versionCode": 7}
+                data = {"bundles": [default_bundle] if bundles is None else bundles}
             elif url.endswith("/tracks/internal"):
                 default = {"status": "draft", "versionCodes": ["5", "7"] if version_codes is None else version_codes}
                 data = {"track": "internal", "releases": [default] if releases is None else releases}
@@ -157,4 +158,24 @@ class PlayEventTests(unittest.TestCase):
         rows = [{"versionCodes": ["7"]}, {"status": ["completed"], "versionCodes": ["7"]}]
         code, _, output = self.run_with_recorded_transport(options, releases=rows)
         self.assertEqual(code, 1)
+        self.assertEqual(output, "")
+
+    def test_edit_snapshot_ignores_invalid_rows_before_exact_bundle(self):
+        options = ["--source-sha", SHA, "--build-receipt", str(self.build_file), "--edit-id", "fixture-edit"]
+        good = {"sha256": self.digest.upper(), "versionCode": 7}
+        for row in (None, {"sha256": None, "versionCode": 7}, {"sha256": self.digest},
+                    {"sha256": self.digest, "versionCode": 8}):
+            with self.subTest(row=row):
+                code, calls, output = self.run_with_recorded_transport(options, bundles=[row, good])
+                self.assertEqual(code, 0)
+                self.assertEqual(calls, [("GET", "bundles"), ("GET", "internal")])
+                self.assertEqual(json.loads(output)["bundleSha256"], self.digest)
+
+    def test_edit_snapshot_requires_digest_and_version_on_the_same_bundle(self):
+        options = ["--source-sha", SHA, "--build-receipt", str(self.build_file), "--edit-id", "fixture-edit"]
+        rows = [{"sha256": self.digest, "versionCode": 8}, {"sha256": "f" * 64, "versionCode": 7},
+                {"sha256": self.digest, "versionCode": 7.0}]
+        code, calls, output = self.run_with_recorded_transport(options, bundles=rows)
+        self.assertEqual(code, 1)
+        self.assertEqual(calls, [("GET", "bundles")])
         self.assertEqual(output, "")
