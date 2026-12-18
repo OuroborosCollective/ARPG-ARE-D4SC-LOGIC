@@ -121,9 +121,9 @@ def read_edit_response(session, url, step):
         response = session.get(url, timeout=30, allow_redirects=False)
     except OSError:
         raise ValueError(f"Google Play {step} request failed (network error)") from None
-    # An accepted but unfinished request or partial content cannot establish a complete edit snapshot.
+    # Only HTTP OK represents a successful read of the requested representation.
     status = response.status_code
-    if status in (202, 206) or not 200 <= status < 300:
+    if status != 200:
         raise ValueError(f"Google Play {step} request failed (HTTP {status})")
     try:
         return response.json(**JSON_OPTIONS)
