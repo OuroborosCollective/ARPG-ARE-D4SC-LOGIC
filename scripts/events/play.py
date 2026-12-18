@@ -17,7 +17,7 @@ def unique_json_object(pairs):
     fields = {}
     for key, value in pairs:
         if key in fields:
-            raise ValueError(f"Duplicate JSON field {key!r} in archived receipt")
+            raise ValueError(f"Duplicate JSON field {key!r}")
         fields[key] = value
     return fields
 
@@ -83,12 +83,12 @@ def edit_releases(edit_id, digest, version):
     with AuthorizedSession(credentials) as session:
         bundles = session.get(f"{url}/bundles", timeout=30)
         bundles.raise_for_status()
-        bundle_rows = response_rows(bundles.json(), "bundles")
+        bundle_rows = response_rows(bundles.json(object_pairs_hook=unique_json_object), "bundles")
         if not any(matches_bundle(row, digest, version) for row in bundle_rows):
             raise ValueError("Exact bundle not found in Google Play edit")
         response = session.get(f"{url}/tracks/internal", timeout=30)
         response.raise_for_status()
-        track = response.json()
+        track = response.json(object_pairs_hook=unique_json_object)
 
     release_rows = response_rows(track, "releases")
     if track.get("track") != "internal":
