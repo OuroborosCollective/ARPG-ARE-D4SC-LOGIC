@@ -1709,3 +1709,10 @@ PlayMode-Validator und Szenennachweis akzeptieren bei expliziten Assertions nur 
 ### 2026-12-18 – UTF-8 im Play-Readback (#312)
 
 - Beschädigte UTF-8-Antworten können keinen Play-Nachweis mehr erzeugen. Beide Gegenproben wechselten von rot zu grün; 289 Preflight-Fälle (ein bestehender Skip) und der statische Unity-/Android-Vertrag wurden geprüft.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Einzelne Surrogatcodepunkte in archivierten Play-Belegen (#312)
+
+- Basis `ec4bd2c1f3f8f0348060c35d56587572de2e660c`: Vier synthetische CLI-Fälle erzeugten zuvor trotz unpaariger Unicode-Surrogate einen Erfolgsbeleg. Jetzt werden Schlüssel und Textwerte einschließlich verschachtelter Listen geprüft. Gültige Surrogatpaare und alle bisher geprüften Dateikodierungen bleiben lesbar. 51 Play-Tests, 293 Preflight-Fälle (ein vorhandener Skip) und der statische Unity/Android-Vertrag geprüft. SHA-256: Skript `4003edc6cb17701d24b4ae8984a4e2153a6641e760467555821c5c5081dda606`, Tests `02e05205fd3355ff737d3fb7343bf168e260c6018ad2db44660bc04943133c8f`.
+- Die lokalen Fachbereiche Android & Release, Tests & Debugging und Tools enthielten sich. Das private Evidenz-Logbuch antwortete mit HTTP 403; bei Zugriff diesen Nachtrag mit PR-, CI- und Merge-Beleg übernehmen. Kein Live-Play- oder Gerätetest.

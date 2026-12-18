@@ -3046,3 +3046,10 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 - Basis: `290e08d33ea2f41b31bd00d3d7ca742689cdb94e`. Beide GETs lieferten auf der Basis mit beschädigtem UTF-8 einen Erfolgsbeleg. Der Fix dekodiert die Antwort vor der JSON-Prüfung strikt als UTF-8 und toleriert eine optionale Dateimarkierung. Beide Gegenproben brechen jetzt mit Exitcode 1 und ohne Beleg ab.
 - Python 3.14.4: 289 Preflight-Fälle, ein bestehender Skip; statischer Unity-/Android-Vertrag grün. Gegenprobe mit Requests 2.34.2 und simuliertem Transport bestätigt Ablehnung und gültigen UTF-8-Pfad; kein Live-Aufruf, kein Unity-Editor- oder Gerätetest. SHA-256: Skript `f6a2e47393d73d79fb17a02e4b94b98d30f310ccc4f7b5d421d48f79503e53f0`, Tests `acb3e2cea3593573141dcc4006f9d38011a0271e223ceb406ebf5d90618d3497`.
 - Lokales Director-Routing: Regressionstest und Nachweisprüfung; lokaler Council konsultiert. Das private Evidenz-Logbuch verweigerte den Zugriff (HTTP 403). Diesen Nachtrag bei autorisiertem Zugang zusammen mit PR-, CI- und Merge-Nachweisen übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Escape-Sequenzen in archivierten Play-Belegen (#312)
+
+- Lokaler Nachweis: Unpaarige Unicode-Surrogate in Schlüsseln und verschachtelten Werten führen in beiden Archivbelegtypen zum Abbruch ohne Erfolgsbeleg. Gültige Paare und bisherige Dateikodierungen bleiben lesbar. Ausgangsrevision und Dateiprüfsummen stehen im zugehörigen Memory-Eintrag.
+- Nächster Schritt: PR-, CI- und Merge-Beleg mit dem privaten Logbuch nachtragen, sobald es für die Integration zugänglich ist (derzeit HTTP 403). Der Live- und Gerätenachweis für #312 bleibt offen.
