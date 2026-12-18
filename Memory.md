@@ -1520,3 +1520,9 @@ PlayMode-Validator und Szenennachweis akzeptieren bei expliziten Assertions nur 
 <!-- coderabbit-ai-generated:v1 -->
 
 - 2026-12-18 [Play-Readback · #312] Der interne Play-Track bestätigt eine Version nur als exakten Eintrag in einer Liste. Drei fehlerhafte Antworten erzeugten zuvor einen positiven Nachweis; danach bestanden alle sieben Readback-Tests und der Preflight (249 Fälle, ein bestehender Skip).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – HTTP-Fehler im Play-Readback (#312)
+
+- Der Play-Readback meldet den fehlgeschlagenen Schritt und den HTTP-Status ohne die Edit-URL. Zwei Gegenproben reproduzierten die Ausgabe der URL; danach waren alle 19 Readback-Tests grün.

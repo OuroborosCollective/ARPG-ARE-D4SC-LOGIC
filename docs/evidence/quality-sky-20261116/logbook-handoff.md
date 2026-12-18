@@ -2828,3 +2828,11 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 - Basis: `2465a4c004022b34b561a3070c02970aaa7346ed`. 18 Gegenproben decken Batchmode-Abbruch, Exitcode 2 und Exitcode 0 mit explizitem Fehlerurteil ab. Der Validator wertet diese Meldungen auch hinter mehreren Dateimarkierungen aus. Für die Ausnahme bei der GameCI-Lizenzbereinigung bleibt eine eigenständige Erfolgszeile erforderlich.
 - Replay von [Unity-Lauf 50030630328](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/50030630328), Quelle `a5ae27823a4ed5fb045cb5d9b89172700924c881`: bei beiden GameCI-Ausgängen bytegleiche Ausgabe (302 bestanden, 129 übersprungen); Log-SHA-256 `b82bcdc59fdc87b03a63012e8acf9fff0e4cf76f9e6f487cf69d8fabf789ab49`. Lokal bestanden die Preflights (246 Tests, ein bestehender Skip) sowie der statische Unity-/Android-Vertrag. Das Replay ist kein neuer Unity- oder Gerätetest.
 - Der lokale Neuro Director ordnete den Fix den Bereichen Test und Nachweisprüfung zu; externe Beratung blieb unverifiziert. Das private Evidenz-Logbuch war für diese Integration nicht zugänglich (HTTP 403). Bei autorisiertem Zugriff diesen Nachtrag mit dem PR- und Merge-Nachweis übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – HTTP-Fehler im Play-Readback (#312)
+
+- Basis `3075188c96a5bc1d041f067e460aebfc54be5204`; SHA-256: Readback `771ac6395058d6e19be636f8e609f237a6d2a9e36764bc2d499981bc7ba6ceb1`, Tests `768c2d661a74ee9670982c6f52122d53b525c1ae82d0e2ead67bc89a0059fc0b`.
+- HTTP 404 beim Bundle-Abruf und HTTP 503 beim Track-Abruf gaben zuvor die Edit-URL aus. Beide Gegenproben sind grün: Exitcode 1, kein Nachweis und eine Diagnose mit Schritt und Statuscode. Alle 19 Readback-Tests sowie 261 Preflight-Fälle mit einem bestehenden Skip und der statische Unity-/Android-Vertrag sind geprüft. Kein Live-Aufruf, Editor- oder Gerätetest.
+- Der lokale Director ordnete die Aufgabe Tests sowie Android & Release zu. Die lokalen Fachberater für diese Bereiche und Tools enthielten sich zu #312; externe Beratung blieb unverifiziert. Das private Logbuch verweigert den Zugriff (HTTP 403). Bei autorisiertem Zugang diesen Nachtrag mit PR-, CI- und Merge-Nachweis übernehmen.
