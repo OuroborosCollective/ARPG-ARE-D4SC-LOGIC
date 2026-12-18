@@ -6,7 +6,19 @@
 
 <!-- coderabbit-ai-generated-section:v1:191caaf2283c1a5d3c125b114b6bd3a9cf4eb824dbb015aaabadfe8daa45cc29 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:270837f80cefba3fbcc569073784e7d2be6229de9009090b02719021ef4b8a41 -->
+
+### 2026-12-18 – Fehlerhafte Bundle-Einträge im Play-Readback
+
+- Fix `83a5ae66ef3860be239e4a03fd2b3c2359e5de62` auf Basis `224ae6a530c8888a8b7482bab34f0fc806a511c3`: Drei fehlerhafte Zeilen brachen den Readback vor dem gültigen Bundle ab. Die Gegenproben sind grün. Ohne Zeile mit passender Prüfsumme und Version endet der Readback ohne Nachweis und ohne Track-Abfrage.
+- Statischer Unity-/Android-Vertrag grün. Die Transporttests nutzten simulierte Antworten. Kein Aufruf von Google Play, kein Upload oder Gerätetest.
+- Das lokale Director-Routing empfahl Fehlerdiagnose, TDD und unabhängige Nachweisprüfung. Externe Beratung blieb unverifiziert. Das private Evidenz-Logbuch meldete HTTP 403; bei autorisiertem Zugriff den Eintrag mit PR-, CI- und Merge-Nachweis übernehmen.
+
 ### 2026-12-18 – Ungültige Release-Einträge im Play-Readback
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - Fix-Commit `82297f8e859d39cc10663edc93cc327597a22419`, Basis `cc474471a07c82e0205b7c952e2be0ce26a3fa99`. Vier Gegenproben reproduzierten den Abbruch vor einem gültigen Treffer; ohne gültigen Eintrag gibt das Skript weiterhin keinen Nachweis aus.
 - Zehn Readback-Tests und 252 Preflights (ein bestehender Skip); der statische Unity-/Android-Vertrag bestand. Nachgestellte HTTP-Antworten bestätigen weiterhin genau zwei GET-Aufrufe. Google Play, Unity und Gerät wurden für diesen Fix lokal nicht ausgeführt.
