@@ -2,7 +2,18 @@
 
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:71048badb351be96c393d318f0fe1192313aeb19af84da0729b0d182df007244 -->
+
+### 2026-12-18 – Fehlerhaftes Dienstkonto-JSON im Play-Readback (#312)
+
+- Basis `cd4f846e08dfc7462239915f176dd9cc99fb3566`; SHA-256 für Skript `a988ea4b6b6d5448a06924289a5f12c36f0d18ebbc1ae8d998eb2a08220d531b` und Tests `43c6b4a577bcab6ad94c4ace7fd1dbada624dae451c869807479bf166d48293e`. Ungültige JSON-Syntax und ungültiges UTF-8 gaben generische Meldungen aus; ein simuliertes Decoder-Rekursionslimit löste einen Traceback aus. Unter Python 3.14.4 melden alle drei Fälle jetzt Exit 1 ohne Pfad, Traceback, Anfrage oder Erfolgsnachweis. Der statische Unity-/Android-Vertrag ist grün. Kein Live-Test mit Google Play, Unity oder auf einem Gerät.
+- Tests & Debugging sowie Android & Release enthielten sich. Das lokale Director-Routing empfiehlt Regressionstest und Nachweisprüfung. Das private Evidenz-Logbuch ist für diese Integration gesperrt (HTTP 403). Bei autorisiertem Zugriff diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
 <!-- coderabbit-ai-generated-section:v1:55a9d42448695423713cc466758d04b4953f956f3277fe5b7cab8347937164af -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-18 – Nicht lesbare Dienstkontodatei im Play-Readback (#312)
 
