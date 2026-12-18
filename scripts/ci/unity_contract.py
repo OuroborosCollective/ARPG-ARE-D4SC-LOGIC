@@ -128,6 +128,8 @@ def inspect_apk(path):
             # Only read ZIP payloads once the required entries are present.
             try:
                 bad = zf.testzip()
+            except NotImplementedError as error:
+                raise ValueError('APK contains an unsupported ZIP compression method') from error
             except zlib.error as error:
                 raise ValueError('APK contains invalid DEFLATE data') from error
             if bad is not None:

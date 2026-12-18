@@ -1846,9 +1846,21 @@ PlayMode-Validator und Szenennachweis akzeptieren bei expliziten Assertions nur 
 
 - Eine ungültige APK führte bei der Belegerstellung zu einem Python-Traceback. Der CLI-Regressionstest reproduziert den Fehler; die CLI gibt nun eine Fehlermeldung auf stderr aus und schreibt keinen Beleg. Der Exitcode bleibt 1.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2d87109800235e955a6688ac34f956b018cf50ab60b29433432b5bcf64e6fd74 -->
+
 ### 2026-12-18 – Beschädigte DEFLATE-Daten im Android-APK-Beleg (#312)
 
 - Ein beschädigter DEFLATE-Strom führte zu einem Traceback. Der Beleggenerator meldet jetzt den Fehler auf stderr, liefert weiterhin Exit 1 und schreibt keinen Beleg. Der zuvor rote Regressionstest und alle 25 Vertragstests bestanden.
+
+### 2026-12-18 – Nicht unterstützte ZIP-Kompression im Android-APK-Beleg (#312)
+
+- Basis: `2cf15a23cf5bfe1b3a2ebdda61a04a7d2005e676`. Ein synthetisches APK mit einer vom ZIP-Leser nicht unterstützten Kompressionsmethode erzeugte im CLI-Test einen Traceback. Der Regressionstest prüft danach Exit 1, genau eine Fehlerzeile, leeres stdout und keinen Beleg. SHA-256: Skript `a2b0732cadab1051658fb029b3942d9110529ffab6bfd8183ff5ca908ed13a83`, Tests `92d9b7fe86b3ce07c8a173b2ee7d1660ee3a1f418b05119fc5c6868b70d96483`.
+- Die lokalen Director-Fachbereiche Tests & Debugging und Android & Release enthielten sich. Kein Unity-Build, keine Signatur- oder Geräteprüfung. Das private Evidenz-Logbuch meldet HTTP 403; bei Freigabe diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
