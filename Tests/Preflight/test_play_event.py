@@ -259,10 +259,13 @@ class PlayEventTests(unittest.TestCase):
             if response.status_code >= 400:
                 # Requests HTTPError inherits OSError and includes the request URL.
                 response.raise_for_status.side_effect = OSError(f"{response.status_code} for url: {url}")
-            if endpoint in (raw_payloads or {}):
-                response.json.side_effect = lambda **kwargs: json.loads(raw_payloads[endpoint], **kwargs)
-            else:
-                response.json.return_value = (payloads or {}).get(endpoint, data)
+            raw = (raw_payloads or {}).get(endpoint)
+            if raw is None:
+                raw = json.dumps((payloads or {}).get(endpoint, data))
+            response.content = raw.encode("utf-8") if isinstance(raw, str) else raw
+            # Model Requests' JSON fallback, which decodes response.text with replacement.
+            response.json.side_effect = lambda **kwargs: json.loads(
+                response.content.decode("utf-8", errors="replace"), **kwargs)
             return response
 
         transport = http.AuthorizedSession.return_value.__enter__.return_value
@@ -483,6 +486,34 @@ class PlayEventTests(unittest.TestCase):
                 self.assertIn(f"Google Play {step} JSON is invalid:", errors.getvalue())
                 self.assertIn("line 1", errors.getvalue())
                 self.assertNotIn("<html>", errors.getvalue())
+
+    def test_edit_snapshot_rejects_invalid_utf8_without_producing_evidence(self):
+        from io import StringIO
+
+        options = ["--source-sha", SHA, "--build-receipt", str(self.build_file), "--edit-id", "fixture-edit"]
+        bundle = {"bundles": [{"sha256": self.digest, "versionCode": 7}]}
+        track = {"track": "internal", "releases": [{"status": "draft", "versionCodes": ["7"]}]}
+        for endpoint, payload, step, calls in (
+            ("bundles", bundle, "bundles", [("GET", "bundles")]),
+            ("internal", track, "internal track", [("GET", "bundles"), ("GET", "internal")]),
+        ):
+            with self.subTest(endpoint=endpoint):
+                stderr = StringIO()
+                raw = json.dumps(payload)[:-1].encode("utf-8") + b', "extra": "\xff"}'
+                result = self.run_with_recorded_transport(options, raw_payloads={endpoint: raw}, stderr=stderr)
+                self.assertEqual(result, (1, calls, ""))
+                self.assertIn(f"Google Play {step} JSON is not valid UTF-8", stderr.getvalue())
+
+    def test_edit_snapshot_accepts_valid_utf8_and_an_optional_bom(self):
+        options = ["--source-sha", SHA, "--build-receipt", str(self.build_file), "--edit-id", "fixture-edit"]
+        bundle = {"bundles": [{"sha256": self.digest, "versionCode": 7}], "extra": "Grüße"}
+        track = {"track": "internal", "releases": [{"status": "draft", "versionCodes": ["7"]}]}
+        code, calls, output = self.run_with_recorded_transport(options, raw_payloads={
+            "bundles": json.dumps(bundle, ensure_ascii=False).encode("utf-8"),
+            "internal": json.dumps(track).encode("utf-8-sig"),
+        })
+        self.assertEqual((code, calls), (0, [("GET", "bundles"), ("GET", "internal")]))
+        self.assertEqual(json.loads(output)["bundleSha256"], self.digest)
 
     def test_edit_snapshot_requires_exact_version_in_a_list(self):
         options = ["--source-sha", SHA, "--build-receipt", str(self.build_file), "--edit-id", "fixture-edit"]

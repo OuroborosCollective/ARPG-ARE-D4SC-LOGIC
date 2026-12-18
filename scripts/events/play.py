@@ -126,7 +126,10 @@ def read_edit_response(session, url, step):
     if status != 200:
         raise ValueError(f"Google Play {step} request failed (HTTP {status})")
     try:
-        return response.json(**JSON_OPTIONS)
+        # Requests can replace undecodable bytes before parsing JSON.
+        return json.loads(response.content.decode("utf-8-sig"), **JSON_OPTIONS)
+    except UnicodeDecodeError:
+        raise ValueError(f"Google Play {step} JSON is not valid UTF-8") from None
     except RecursionError:
         raise ValueError(f"Google Play {step} JSON is nested too deeply") from None
     except ValueError as error:
