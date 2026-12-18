@@ -151,11 +151,11 @@ def edit_releases(edit_id, digest, version):
 
     try:
         with open(credentials_path, encoding="utf-8") as stream:
-            info = json.load(stream)
+            info = json.load(stream, **JSON_OPTIONS)
     except OSError as error:
         raise ValueError("Could not read the service account JSON file set by "
                          f"GOOGLE_APPLICATION_CREDENTIALS: {error.strerror or 'I/O error'}") from None
-    except (json.JSONDecodeError, UnicodeDecodeError, RecursionError):
+    except (ValueError, RecursionError):
         raise ValueError("Invalid service account JSON in the file set by "
                          "GOOGLE_APPLICATION_CREDENTIALS") from None
     if not isinstance(info, dict):

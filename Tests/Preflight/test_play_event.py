@@ -335,6 +335,8 @@ class PlayEventTests(unittest.TestCase):
         for label, contents in (
                 ("invalid JSON", b'{"fixture":'),
                 ("invalid UTF-8", bytes([255])),
+                ("duplicate field", b'{"fixture": "first", "fixture": "second"}'),
+                ("non-JSON constant", b'{"fixture": NaN}'),
                 ("decoder recursion limit", b"[" * (sys.getrecursionlimit() * 2))):
             with self.subTest(case=label):
                 path.write_bytes(contents)
