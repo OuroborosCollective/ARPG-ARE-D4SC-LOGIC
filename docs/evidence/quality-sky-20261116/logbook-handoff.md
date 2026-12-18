@@ -18,7 +18,18 @@
 
 <!-- coderabbit-ai-generated-section:v1:ca9cb7f3ba223e173d3c935990c10b7e60c2b87bc6ec5f74b648dfa9d535178b -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b7819a77f08977c4f094d1f26c2def510e50a2c7443ad77ce9f827502716bfcc -->
+
+### 2026-12-18 – Ausgetauschte APK bei der Belegerstellung (#312)
+
+- Basis: `e98fc72d1815a5b486efa0feb2370e6713fce609`. Ein Austausch durch Nicht-ZIP-Bytes unmittelbar nach der ZIP-Prüfung erzeugte zuvor einen Beleg. Danach brach derselbe Test mit einer eindeutigen Meldung ohne Beleg ab; die 19 Tests des Vertragsmoduls und der statische Preflight bestanden unter Python 3.14.4. Kein Unity-Build und kein Gerätetest.
+- SHA-256: Skript `4efae551592b2a613d0f9e4942613d5817d070059c037566494ab4cea7a2bde4`, Test `15ab52695125b8056669598ae9323251f05e425e2a5dd969a5839e06d9975197`. Die lokalen Director-Fachbereiche Android & Release sowie Tests & Debugging enthielten sich. Das private Logbuch verweigert der Integration den Zugriff (HTTP 403); diesen Nachtrag bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen übernehmen.
+
 ### 2026-12-18 – Speicherbedarf beim Android-APK-Beleg (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - Basis: `01e80ae32a22710748ed1fde2465882563538983`. Der APK-Beleg berechnet die unveränderte SHA-256-Prüfsumme in Blöcken. Der Regressionstest mit einem synthetischen 12-MiB-APK scheiterte vor dem Fix bei 12.628.514 Byte und bestand danach mit 2.278.868 Byte Python-Allokationen unter Python 3.14.4. Prüfsumme und Größe wurden abgeglichen; kein Unity-Build oder Gerätetest.
 - SHA-256: Skript `bf335151793367547520cbc43915a84d2e0da30c988b80795491b4a716b408db`, Test `f840c552b9bc88a744e67dad434b971c4a75a41c9a9e771d9a7da03ce9ad5679`. Die lokalen Director-Fachbereiche Android & Release und Tests & Debugging enthielten sich. Das private Logbuch meldet HTTP 403; diesen Nachtrag bei autorisiertem Zugriff zusammen mit PR, CI und Merge übernehmen.

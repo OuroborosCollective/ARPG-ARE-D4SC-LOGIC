@@ -7,6 +7,7 @@ APK launches. They validate wiring and produce a SHA-bound artifact receipt.
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import zipfile
@@ -91,33 +92,49 @@ def inspect_project(root):
 def inspect_apk(path):
     """Inspect an APK ZIP's minimum physical features; NOT functional verification."""
     path = Path(path)
-    if not path.is_file() or path.stat().st_size < 1024:
+    if not path.is_file():
         raise ValueError('APK missing or suspiciously small')
-    if not zipfile.is_zipfile(path):
-        raise ValueError('APK does not have a valid ZIP container')
-    with zipfile.ZipFile(path) as zf:
-        names = set()
-        nonempty_names = set()
-        for entry in zf.infolist():
-            if entry.filename in names:
-                raise ValueError('APK duplicate ZIP entry: ' + entry.filename)
-            names.add(entry.filename)
-            if entry.file_size > 0:
-                nonempty_names.add(entry.filename)
-        bad = zf.testzip()
-        if bad is not None:
-            raise ValueError('APK corrupt ZIP entry: ' + bad)
-        if 'AndroidManifest.xml' not in nonempty_names:
-            raise ValueError('APK missing or empty Android manifest')
-        if not any(re.fullmatch(r'classes\d*\.dex', n) for n in nonempty_names):
-            raise ValueError('APK missing or empty DEX bytecode')
-        if not {'lib/arm64-v8a/libil2cpp.so', 'lib/arm64-v8a/libunity.so'} <= nonempty_names:
-            raise ValueError('APK missing or empty arm64 Unity IL2CPP runtime')
+
+    def file_identity(metadata):
+        # Ignore access time: reading the APK can update it.
+        return (metadata.st_dev, metadata.st_ino, metadata.st_size,
+                metadata.st_mtime_ns, metadata.st_ctime_ns)
+
     digest = hashlib.sha256()
     with path.open('rb') as apk:
+        initial = os.fstat(apk.fileno())
+        if initial.st_size < 1024:
+            raise ValueError('APK missing or suspiciously small')
+        if not zipfile.is_zipfile(apk):
+            raise ValueError('APK does not have a valid ZIP container')
+        with zipfile.ZipFile(apk) as zf:
+            names = set()
+            nonempty_names = set()
+            for entry in zf.infolist():
+                if entry.filename in names:
+                    raise ValueError('APK duplicate ZIP entry: ' + entry.filename)
+                names.add(entry.filename)
+                if entry.file_size > 0:
+                    nonempty_names.add(entry.filename)
+            bad = zf.testzip()
+            if bad is not None:
+                raise ValueError('APK corrupt ZIP entry: ' + bad)
+            if 'AndroidManifest.xml' not in nonempty_names:
+                raise ValueError('APK missing or empty Android manifest')
+            if not any(re.fullmatch(r'classes\d*\.dex', n) for n in nonempty_names):
+                raise ValueError('APK missing or empty DEX bytecode')
+            if not {'lib/arm64-v8a/libil2cpp.so', 'lib/arm64-v8a/libunity.so'} <= nonempty_names:
+                raise ValueError('APK missing or empty arm64 Unity IL2CPP runtime')
+        apk.seek(0)
         for chunk in iter(lambda: apk.read(1024 * 1024), b''):
             digest.update(chunk)
-    return {'size_bytes': path.stat().st_size, 'sha256': digest.hexdigest()}
+        try:
+            current = path.stat()
+        except FileNotFoundError as error:
+            raise ValueError('APK changed during inspection') from error
+        if file_identity(initial) != file_identity(current):
+            raise ValueError('APK changed during inspection')
+    return {'size_bytes': initial.st_size, 'sha256': digest.hexdigest()}
 
 
 def create_apk_receipt(apk_path, receipt_path, source_sha, unity_version, run_id):
