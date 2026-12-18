@@ -1814,3 +1814,8 @@ PlayMode-Validator und Szenennachweis akzeptieren bei expliziten Assertions nur 
 - Der Beleggenerator verweigert den Ausgabepfad, wenn er auf dieselbe Datei wie die Eingabe-APK zeigt. Alle drei Regressionen (direkter Pfad, Symlink, Hardlink) überschrieben vor dem Fix das ZIP-Fixture; danach bleiben dessen Bytes unverändert. Acht Belegtests und der statische Unity-/Android-Vertrag bestanden.
 
 <!-- /coderabbit-ai-generated:v1 -->
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Android-APK-Preflight prüft Pflichtdateien zuerst (#312)
+
+- Fehlt eine Pflichtdatei, bricht der APK-Preflight vor dem Lesen der ZIP-Inhalte ab. Der Regressionstest war vor dem Fix rot; danach bestanden alle 21 Tests des Vertragsmoduls, einschließlich der CRC-Gegenprobe.

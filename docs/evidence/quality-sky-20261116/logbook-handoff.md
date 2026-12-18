@@ -3165,3 +3165,9 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 - SHA-256: Validator `e84fd180a21a83a9b4114dc2fddefcdc3d94dfd4fc411f6a25218a6d9da1fc8e`, Testdatei `002584b1c67257227063f9b66921e3356e99a4c2725a895f662397e0242bacff`. Der lokale Director enthielt sich in den Bereichen Tests, Android und Werkzeuge. Kein Nachweis für Unity-Build, Signatur, Installation oder Laufzeit. Das private Evidenz-Logbuch verweigerte den Zugriff (HTTP 403); bei Freigabe den Nachtrag mit PR, CI und Merge übernehmen.
 
 <!-- /coderabbit-ai-generated:v1 -->
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Android-APK-Preflight prüft Pflichtdateien zuerst (#312)
+
+- Basis: `469fd8d54832093ad373f5abb8860d5e785a7890`. Ein synthetisches ZIP ohne Manifest öffnete vor dem Fix einen ZIP-Eintrag. Danach werden keine Inhalte gelesen; ein ZIP mit allen Pflichtdateien und geändertem Inhalt wird weiterhin per CRC abgelehnt. Alle 21 Tests des Vertragsmoduls und der statische Preflight bestanden unter Python 3.14.4.
+- SHA-256: Skript `e6040315630eb1e993311dbb97558b8b54c224070b8eaf79d49a60f610be000c`, Test `15deb70bf62df222cde5a0fd09c79e1db5268be79ae1e0f16904d26d86e833b8`. Die lokalen Director-Fachbereiche Tests & Debugging und Android & Release enthielten sich. Unity, Signatur und Gerät bleiben ungeprüft. Das private Logbuch verweigert dieser Integration den Zugriff (HTTP 403); bei autorisiertem Zugriff diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
