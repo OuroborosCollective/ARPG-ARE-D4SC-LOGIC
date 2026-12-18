@@ -3209,10 +3209,28 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 
 - Basis: `ebc8693ef1aeea226d5cffd208b53364057c3944`. Der CLI-Test mit synthetischer APK reproduzierte einen Traceback. Nach dem Fix: Exit 1, eine Fehlerzeile, kein stdout, kein neuer Beleg. 25 Vertragstests, 13 Guard-Tests und statischer Preflight bestanden unter Python 3.14.4. SHA-256: Skript `65ab8722574fc2c51026670ae8c9b273021af2149f8cdd3ff2822d4ac8c3851b`, Test `e3031bd9a7f6b1fb0f6c32bb26e12d91a3df1f08efa940c3c91b34d0225338c2`. Tests & Debugging und Android & Release enthielten sich im lokalen Director. Kein Unity-Build, keine Signatur- und keine Geräteprüfung. Das private Logbuch verweigert weiterhin den Zugriff (HTTP 403); nach Freigabe den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e97764a539dbf3d97185a02284cadff8966f8fb0de5e75fb8c52c767a4ddd7a4 -->
+
 ### 2026-12-18 – Nicht unterstützte ZIP-Kompression im Android-APK-Beleg (#312)
 
 - Basis: `2cf15a23cf5bfe1b3a2ebdda61a04a7d2005e676`. Ein synthetisches APK mit einer vom ZIP-Leser nicht unterstützten Kompressionsmethode erzeugte im CLI-Test einen Traceback. Der Regressionstest prüft danach Exit 1, genau eine Fehlerzeile, leeres stdout und keinen Beleg. SHA-256: Skript `a2b0732cadab1051658fb029b3942d9110529ffab6bfd8183ff5ca908ed13a83`, Tests `92d9b7fe86b3ce07c8a173b2ee7d1660ee3a1f418b05119fc5c6868b70d96483`.
 - Die lokalen Director-Fachbereiche Tests & Debugging und Android & Release enthielten sich. Kein Unity-Build, keine Signatur- oder Geräteprüfung. Das private Evidenz-Logbuch meldet HTTP 403; bei Freigabe diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+### 2026-12-18 – Verschlüsselte ZIP-Einträge im Android-APK-Beleg (#312)
+
+- Der synthetische CLI-Regressionstest reproduzierte einen Python-Traceback bei einem ZIP-Eintrag mit gesetztem Verschlüsselungsflag. Die statische Prüfung weist solche APKs jetzt mit Exit 1 und einer klaren Meldung ab; sie gibt keinen Beleg aus.
+
+- Basis: `6ac314e737995d66c3eae586c056540b511ab2ef`. Tests & Debugging und Android & Release enthielten sich im lokalen Director. Kein Unity-Build, keine Signatur- oder Geräteprüfung. Der Zugriff auf das private Logbuch wurde der Integration verweigert; diesen Nachtrag bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen übernehmen.
+- SHA-256:
+
+```text
+e2c4403fed7b1d3c79daf47afe902e743e5929c489e251be72ea69dd74daf274  scripts/ci/unity_contract.py
+0984d80f0870d01a46afa9bf519cbcffa12c81407b04cb664f3fcbd2bbc9e1f2  Tests/Preflight/test_unity_contract.py
+```
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 
 <!-- /coderabbit-ai-generated:v1 -->
