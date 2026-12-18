@@ -119,8 +119,8 @@ def inspect_apk(path):
                     nonempty_names.add(entry.filename)
             if 'AndroidManifest.xml' not in nonempty_names:
                 raise ValueError('APK missing or empty Android manifest')
-            if not any(re.fullmatch(r'classes\d*\.dex', n) for n in nonempty_names):
-                raise ValueError('APK missing or empty DEX bytecode')
+            if 'classes.dex' not in nonempty_names:
+                raise ValueError('APK missing or empty primary DEX (classes.dex)')
             if not {'lib/arm64-v8a/libil2cpp.so', 'lib/arm64-v8a/libunity.so'} <= nonempty_names:
                 raise ValueError('APK missing or empty arm64 Unity IL2CPP runtime')
             # Only read ZIP payloads once the required entries are present.
