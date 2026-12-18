@@ -34,7 +34,8 @@ CASES = (
 
 
 class SceneReadbackTests(unittest.TestCase):
-    def run_readback(self, results, extra_results=None, additional_xml="", *, source_xml=None, source_state=None, scan_error=False):
+    def run_readback(self, results, extra_results=None, additional_xml="", *, source_xml=None, source_state=None, scan_error=False,
+                     source_sha="a" * 40):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         root = Path(temporary.name)
@@ -97,7 +98,11 @@ sys.argv.pop(0)
 runpy.run_path(sys.argv[0], run_name="__main__")
 """, str(SCRIPT), str(artifact), str(blocked)]
         env = os.environ.copy()
-        env.update(SOURCE_SHA="a" * 40, GITHUB_RUN_ID="123", GITHUB_RUN_ATTEMPT="1")
+        env.update(GITHUB_RUN_ID="123", GITHUB_RUN_ATTEMPT="1")
+        if source_sha is None:
+            env.pop("SOURCE_SHA", None)
+        else:
+            env["SOURCE_SHA"] = source_sha
         completed = subprocess.run(
             command,
             cwd=root,
@@ -108,6 +113,17 @@ runpy.run_path(sys.argv[0], run_name="__main__")
         report_path = root / "scene-readback.json"
         report = json.loads(report_path.read_text(encoding="utf-8")) if report_path.exists() else None
         return completed, report
+
+    def test_requires_full_source_revision_before_verifying_scenes(self):
+        results = dict.fromkeys(CASES, "Passed")
+        for source_sha in (None, "", "abc1234", "g" * 40, "a" * 40 + "\n"):
+            with self.subTest(source_sha=source_sha):
+                completed, report = self.run_readback(results, source_sha=source_sha)
+                self.assertEqual(completed.returncode, 1)
+                self.assertNotIn("Traceback", completed.stderr)
+                self.assertEqual(report["status"], "failed")
+                self.assertIn("SOURCE_SHA", report["problems"][0])
+                self.assertEqual(report["cases"], [])
 
     def test_hero_own_clips_regression_is_required_in_scene_evidence(self):
         baseline = dict.fromkeys((name for name in CASES if name != HERO_OWN_CLIPS_TEST), "Passed")

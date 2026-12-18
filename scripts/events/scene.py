@@ -40,7 +40,8 @@ parser.add_argument("artifact_dir", type=Path, help="the single attempt director
 args = parser.parse_args()
 
 cases = []
-report = dict(name="ashen.scene.reviewed", sourceSha=os.environ["SOURCE_SHA"],
+source_sha = os.environ.get("SOURCE_SHA", "")
+report = dict(name="ashen.scene.reviewed", sourceSha=None,
               run=os.environ["GITHUB_RUN_ID"], attempt=os.environ["GITHUB_RUN_ATTEMPT"], cases=cases)
 report_path = Path("scene-readback.json")
 
@@ -50,6 +51,11 @@ def reject(problems):
     report_path.write_text(json.dumps(report, indent=2))
     raise SystemExit("Scene verification incomplete or failed (" + "; ".join(problems) +
                      "). Inspect scene-readback.json")
+
+
+if not re.fullmatch(r"[0-9a-f]{40}", source_sha):
+    reject(["SOURCE_SHA must be a full 40-character lowercase Git commit SHA."])
+report["sourceSha"] = source_sha
 
 
 def reject_summary(aggregate, message):

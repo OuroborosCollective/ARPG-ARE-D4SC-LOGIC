@@ -1737,3 +1737,9 @@ PlayMode-Validator und Szenennachweis akzeptieren bei expliziten Assertions nur 
 
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Commit-ID im PlayMode-Szenennachweis (#312)
+
+- Fehlt `SOURCE_SHA` oder ist die Commit-ID ungültig, schreibt der Szenennachweis einen Fehlerbericht statt eines Erfolgsbelegs oder Tracebacks. Alle fünf Regressionen waren vor dem Fix rot; danach bestanden alle 61 Szenenprüfungen.
