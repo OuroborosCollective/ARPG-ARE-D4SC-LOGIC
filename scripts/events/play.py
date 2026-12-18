@@ -13,8 +13,21 @@ VERSION_CODE = re.compile(r"[1-9][0-9]*")
 RELEASE_STATES = {"draft", "inProgress", "halted", "completed"}
 
 
+def unique_json_object(pairs):
+    fields = {}
+    for key, value in pairs:
+        if key in fields:
+            raise ValueError(f"Duplicate JSON field {key!r} in archived receipt")
+        fields[key] = value
+    return fields
+
+
+def read_receipt(path):
+    return json.loads(path.read_bytes(), object_pairs_hook=unique_json_object)
+
+
 def verified_build(path, receipt_path, source_sha):
-    receipt = json.loads(receipt_path.read_bytes())
+    receipt = read_receipt(receipt_path)
     if not re.fullmatch(r"[0-9a-f]{40}", source_sha) or receipt["source"]["commit"] != source_sha:
         raise ValueError("Build receipt source revision does not match --source-sha")
     build = receipt["build"]
@@ -34,7 +47,7 @@ def verified_build(path, receipt_path, source_sha):
 
 
 def publisher_releases(path, digest, version):
-    receipt = json.loads(path.read_bytes())
+    receipt = read_receipt(path)
     if (receipt["package"] != PACKAGE or receipt["track"] != "internal"
             or receipt["sha256"] != digest or str(receipt["versionCode"]) != version
             or receipt["status"] not in RELEASE_STATES):

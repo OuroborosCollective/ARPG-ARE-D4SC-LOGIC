@@ -1,5 +1,14 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+### 2026-12-18 – Doppelte JSON-Felder im Play-Readback
+
+- Archivierte Build- und Publisher-Belege mit mehrfach vergebenen JSON-Feldern werden ohne Nachweis abgewiesen. Zwei Gegenproben reproduzierten den Fehler; alle 14 gezielten Tests bestanden.
+- Basis `f16a4a835576ef4e06d96bba215d495dc6f1965c`. SHA-256 der geprüften Datei und der Tests: `e53983d343ce28889f4bded5c67c84caaa1eca630beec55cd3b4309e6bd3d3b4`, `10fe96e3ff16a7f04d337f76d54357e0a2ad3858cf6bcaffc1b7310f3c63c0b3`. Eine widersprüchliche Version und ein widersprüchlicher Track erzeugten auf der Basis je einen gültig aussehenden Nachweis.
+- Das lokale Director-Routing empfahl Fehlerdiagnose, TDD und unabhängige Nachweisprüfung. Der Test verwendet lokale Belege und simulierten Transport; Google Play, Unity und Geräte wurden nicht ausgeführt.
+- Das private Evidenz-Logbuch meldet HTTP 403. Bei autorisiertem Zugriff diesen Nachtrag mit PR-, CI- und Merge-Nachweis übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
 <!-- coderabbit-ai-generated-section:v1:8aa97ad6d9319bc3a3497fdda449d1ec9432f89b8641dce1b04200c1b9f0b210 -->
 
 <!-- coderabbit-ai-generated:v1 -->

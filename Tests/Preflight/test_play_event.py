@@ -27,9 +27,9 @@ class PlayEventTests(unittest.TestCase):
         self.track = {"package": PACKAGE, "track": "internal", "status": "completed",
                       "versionCode": "7", "sha256": self.digest}
 
-    def run_cli(self, sha=SHA, observation=None):
-        self.build_file.write_text(json.dumps(self.build))
-        self.track_file.write_text(json.dumps(self.track))
+    def run_cli(self, sha=SHA, observation=None, *, build_json=None, track_json=None):
+        self.build_file.write_text(json.dumps(self.build) if build_json is None else build_json)
+        self.track_file.write_text(json.dumps(self.track) if track_json is None else track_json)
         return subprocess.run([sys.executable, str(SCRIPT), "--aab", str(self.aab),
                                "--source-sha", sha, "--build-receipt", str(self.build_file),
                                *(observation or ["--track-receipt", str(self.track_file)])],
@@ -67,6 +67,19 @@ class PlayEventTests(unittest.TestCase):
                 self.assertIn("track receipt", result.stderr)
                 self.assertEqual(result.stdout, "")
                 self.track[key] = original
+
+    def test_rejects_conflicting_fields_in_archived_receipts(self):
+        build_json = json.dumps(self.build).replace(
+            '"version_code": 7', '"version_code": 8, "version_code": 7')
+        track_json = json.dumps(self.track).replace(
+            '"track": "internal"', '"track": "alpha", "track": "internal"')
+        for inputs, field in (({"build_json": build_json}, "version_code"),
+                              ({"track_json": track_json}, "track")):
+            with self.subTest(field=field):
+                result = self.run_cli(**inputs)
+                self.assertEqual(result.returncode, 1)
+                self.assertEqual(result.stdout, "")
+                self.assertIn(f"Duplicate JSON field {field!r}", result.stderr)
 
     def run_with_recorded_transport(self, options, *, version_codes=None, releases=None, bundles=None,
                                     payloads=None, stderr=None):
