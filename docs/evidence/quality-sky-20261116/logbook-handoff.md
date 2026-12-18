@@ -3171,3 +3171,10 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 
 - Basis: `469fd8d54832093ad373f5abb8860d5e785a7890`. Ein synthetisches ZIP ohne Manifest öffnete vor dem Fix einen ZIP-Eintrag. Danach werden keine Inhalte gelesen; ein ZIP mit allen Pflichtdateien und geändertem Inhalt wird weiterhin per CRC abgelehnt. Alle 21 Tests des Vertragsmoduls und der statische Preflight bestanden unter Python 3.14.4.
 - SHA-256: Skript `e6040315630eb1e993311dbb97558b8b54c224070b8eaf79d49a60f610be000c`, Test `15deb70bf62df222cde5a0fd09c79e1db5268be79ae1e0f16904d26d86e833b8`. Die lokalen Director-Fachbereiche Tests & Debugging und Android & Release enthielten sich. Unity, Signatur und Gerät bleiben ungeprüft. Das private Logbuch verweigert dieser Integration den Zugriff (HTTP 403); bei autorisiertem Zugriff diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Android-APK-Beleg in einem Schritt veröffentlichen (#312)
+
+- Basis: `1782740e52422d7fbd937549776c4ede37e8f0af`. Die synthetische APK wurde durch einen nach der Prüfung angelegten Symlink überschrieben. Die Gegenprobe bestätigt jetzt unveränderte APK-Bytes, korrekte SHA-256 und gültiges Beleg-JSON. 22 Vertragstests und statischer Unity-/Android-Preflight bestanden unter Python 3.14.4. Kein Unity-Build, Signatur- oder Gerätetest.
+- SHA-256: Generator `9db2b983cdfca2bdabae78c9ff9d6f33bb025be716a19feb7858d3b332d0cba1`, Testdatei `c3e09ed81d95adfd731f2a07cfd417d5df3be9d1537d090e3afb981f95605688`. Tests & Debugging und Android & Release enthielten sich im lokalen Director. Das private Logbuch verweigert den Zugriff (HTTP 403); den Eintrag nach Freigabe zusammen mit PR und CI nachtragen.

@@ -1,5 +1,6 @@
 """Unit tests for static Unity/Android CI contracts, NOT Unity runtime tests."""
 import hashlib
+import json
 import os
 from pathlib import Path
 import shutil
@@ -18,7 +19,6 @@ class UnityContractTests(unittest.TestCase):
     def test_pinned_unity_editor_has_no_nonexistent_input_package(self):
         # Verified against installed Unity 2022.3.62f1 BuiltInPackages and real UPM failure.
         # UnityEngine.Input exists in InputLegacyModule.dll; there is no com.unity.modules.input.
-        import json
         dependencies = json.loads((ROOT / "Packages/manifest.json").read_text(encoding="utf-8"))["dependencies"]
         self.assertNotIn("com.unity.modules.input", dependencies,
                          "Unity 2022.3.62f1 package manager cannot resolve com.unity.modules.input@1.0.0")
@@ -272,6 +272,32 @@ class ApkReceiptUnitTests(unittest.TestCase):
                     else:
                         self.fail(f'receipt was accepted; APK overwritten: {fixture.read_bytes() != original}')
                     self.assertEqual(original, fixture.read_bytes())
+
+    def test_apk_receipt_is_published_without_following_a_late_symlink(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            fixture = root / 'game.apk'
+            report = root / 'receipt.json'
+            with zipfile.ZipFile(fixture, 'w', zipfile.ZIP_STORED) as fake:
+                fake.writestr('AndroidManifest.xml', b'fixture')
+                fake.writestr('classes.dex', b'fixture')
+                fake.writestr('lib/arm64-v8a/libil2cpp.so', b'fixture')
+                fake.writestr('lib/arm64-v8a/libunity.so', b'fixture')
+                fake.writestr('padding.bin', b'0' * 1024)
+            original = fixture.read_bytes()
+
+            def inspect_then_link(path):
+                result = inspect_apk(path)
+                report.symlink_to(fixture)
+                return result
+
+            with patch('scripts.ci.unity_contract.inspect_apk', side_effect=inspect_then_link):
+                receipt = create_apk_receipt(fixture, report, 'a' * 40, '6000.6.8f1', '123456')
+
+            self.assertTrue(fixture.read_bytes() == original, 'receipt overwrote the APK')
+            self.assertFalse(report.is_symlink())
+            self.assertEqual(receipt, json.loads(report.read_text(encoding='utf-8')))
+            self.assertEqual(hashlib.sha256(original).hexdigest(), receipt['apk_sha256'])
 
     def test_rejects_duplicate_apk_entries_without_writing_receipt(self):
         with tempfile.TemporaryDirectory() as folder:

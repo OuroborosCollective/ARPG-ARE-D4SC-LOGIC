@@ -1819,3 +1819,9 @@ PlayMode-Validator und Szenennachweis akzeptieren bei expliziten Assertions nur 
 ### 2026-12-18 – Android-APK-Preflight prüft Pflichtdateien zuerst (#312)
 
 - Fehlt eine Pflichtdatei, bricht der APK-Preflight vor dem Lesen der ZIP-Inhalte ab. Der Regressionstest war vor dem Fix rot; danach bestanden alle 21 Tests des Vertragsmoduls, einschließlich der CRC-Gegenprobe.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Android-APK-Beleg in einem Schritt veröffentlichen (#312)
+
+- Ein erst nach der APK-Prüfung angelegter Symlink ließ den Generator die APK überschreiben. Der fertige JSON-Beleg ersetzt jetzt den Zielpfad in einem Schritt. Der zuvor rote Regressionstest und alle 22 Vertragstests bestanden.
