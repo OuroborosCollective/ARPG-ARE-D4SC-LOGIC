@@ -1905,3 +1905,13 @@ PlayMode-Validator und Szenennachweis akzeptieren bei expliziten Assertions nur 
 - Pflichtdateien mit ungültigem UTF-8 werden mit Pfadangabe gemeldet. Der zuvor rote CLI-Test prüft zwei betroffene Dateien, Exitcode 1 und keinen Traceback; alle 31 Vertragstests sind grün. Tests & Debugging sowie Android & Release enthielten sich im lokalen Director. Das private Logbuch ist für die Integration nicht zugänglich (HTTP 403).
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0b599e3d363f72717695411f2bfd194e1f1ee4218400087f51599b15c986aa46 -->
+
+### 2026-12-18 – Paketangaben im Unity-Preflight (#312)
+
+- Fünf ungültige Paketangaben bestanden den statischen Vorabcheck fälschlich. Er verlangt jetzt nicht leere Zeichenketten; ein lokaler Dateiverweis besteht weiterhin. Alle 32 Tests des Vertragsmoduls und der statische Projekt-Preflight sind grün.
+
+<!-- /coderabbit-ai-generated:v1 -->

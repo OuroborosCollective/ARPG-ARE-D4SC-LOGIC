@@ -53,6 +53,29 @@ class UnityContractTests(unittest.TestCase):
                                      'PREFLIGHT ERROR: Invalid Unity packages manifest\n')
                     self.assertEqual(result.stderr, '')
 
+    def test_preflight_rejects_invalid_package_references(self):
+        framework = 'com.unity.test-framework'
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder)
+            self._copy_contract_files(target)
+            manifest = target / 'Packages/manifest.json'
+            for package, reference in (
+                (framework, None),
+                (framework, 1),
+                (framework, ''),
+                (framework, '  '),
+                ('com.example.local', {'path': 'file:../example'}),
+                ('com.example.local', 'file:../example'),
+            ):
+                with self.subTest(package=package, reference=reference):
+                    dependencies = {framework: '1.8.0', package: reference}
+                    manifest.write_text(json.dumps({'dependencies': dependencies}), encoding='utf-8')
+                    self.assertEqual(
+                        inspect_project(target),
+                        [] if reference == 'file:../example'
+                        else [f'Invalid Unity package reference: {package!r}'],
+                    )
+
     def test_preflight_reports_required_files_with_invalid_utf8(self):
         with tempfile.TemporaryDirectory() as folder:
             target = Path(folder)
