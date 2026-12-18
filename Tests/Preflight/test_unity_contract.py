@@ -188,6 +188,40 @@ class ApkReceiptUnitTests(unittest.TestCase):
                              'APK RECEIPT ERROR: APK contains an unsupported ZIP compression method\n')
             self.assertFalse(receipt.exists())
 
+    def test_cli_reports_encrypted_zip_entry_without_emitting_receipt(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            apk = root / 'encrypted.apk'
+            receipt = root / 'receipt.json'
+            with zipfile.ZipFile(apk, 'w') as archive:
+                archive.writestr('AndroidManifest.xml', b'fixture')
+                archive.writestr('classes.dex', b'fixture')
+                archive.writestr('lib/arm64-v8a/libil2cpp.so', b'fixture')
+                archive.writestr('lib/arm64-v8a/libunity.so', b'fixture')
+                archive.writestr('padding.bin', bytes(1024))
+                local_offset = archive.getinfo('padding.bin').header_offset
+                central_offset = archive.start_dir
+
+            # Flag the final entry as encrypted in both ZIP headers.
+            data = bytearray(apk.read_bytes())
+            data[local_offset + 6] |= 1
+            entry_header = data.rindex(b'PK\x01\x02', central_offset)
+            data[entry_header + 8] |= 1
+            apk.write_bytes(data)
+
+            result = subprocess.run(
+                [sys.executable, 'scripts/ci/unity_contract.py', 'apk-receipt',
+                 '--apk', str(apk), '--receipt', str(receipt),
+                 '--source-sha', 'a' * 40, '--run-id', '123'],
+                cwd=ROOT, capture_output=True, text=True, timeout=10,
+            )
+
+            self.assertEqual(result.returncode, 1)
+            self.assertEqual(result.stdout, '')
+            self.assertEqual(result.stderr,
+                             'APK RECEIPT ERROR: APK contains an encrypted ZIP entry\n')
+            self.assertFalse(receipt.exists())
+
     def test_rejects_non_apk_file(self):
         with tempfile.TemporaryDirectory() as folder:
             fake = Path(folder) / 'ARE-Ashen-Crypt.apk'

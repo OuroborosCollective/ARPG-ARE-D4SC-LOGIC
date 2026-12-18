@@ -114,6 +114,8 @@ def inspect_apk(path):
             names = set()
             nonempty_names = set()
             for entry in zf.infolist():
+                if entry.flag_bits & 0x1:  # ZIP general-purpose encryption flag.
+                    raise ValueError('APK contains an encrypted ZIP entry')
                 if entry.filename in names:
                     raise ValueError('APK duplicate ZIP entry: ' + entry.filename)
                 names.add(entry.filename)

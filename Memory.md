@@ -1854,10 +1854,20 @@ PlayMode-Validator und Szenennachweis akzeptieren bei expliziten Assertions nur 
 
 - Ein beschädigter DEFLATE-Strom führte zu einem Traceback. Der Beleggenerator meldet jetzt den Fehler auf stderr, liefert weiterhin Exit 1 und schreibt keinen Beleg. Der zuvor rote Regressionstest und alle 25 Vertragstests bestanden.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3bdc0841fc3964496a7e41e61799c7e6e048f53077d1cdaaa2b2387574b6f323 -->
+
 ### 2026-12-18 – Nicht unterstützte ZIP-Kompression im Android-APK-Beleg (#312)
 
 - Basis: `2cf15a23cf5bfe1b3a2ebdda61a04a7d2005e676`. Ein synthetisches APK mit einer vom ZIP-Leser nicht unterstützten Kompressionsmethode erzeugte im CLI-Test einen Traceback. Der Regressionstest prüft danach Exit 1, genau eine Fehlerzeile, leeres stdout und keinen Beleg. SHA-256: Skript `a2b0732cadab1051658fb029b3942d9110529ffab6bfd8183ff5ca908ed13a83`, Tests `92d9b7fe86b3ce07c8a173b2ee7d1660ee3a1f418b05119fc5c6868b70d96483`.
 - Die lokalen Director-Fachbereiche Tests & Debugging und Android & Release enthielten sich. Kein Unity-Build, keine Signatur- oder Geräteprüfung. Das private Evidenz-Logbuch meldet HTTP 403; bei Freigabe diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+### 2026-12-18 – Verschlüsselte ZIP-Einträge im Android-APK-Beleg (#312)
+
+- Der synthetische CLI-Regressionstest reproduzierte einen Python-Traceback bei einem ZIP-Eintrag mit gesetztem Verschlüsselungsflag. Die statische Prüfung weist solche APKs jetzt mit Exit 1 und einer klaren Meldung ab; sie gibt keinen Beleg aus.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 
 <!-- /coderabbit-ai-generated:v1 -->
