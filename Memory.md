@@ -14,7 +14,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:045defba4641201c648fbbfa0e761f4465a02c1aa72046e4a80da50400959826 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:31a7d3ddc7015ce56476d5d697feb632d2d59a9222b9bcd79c19b4b028628972 -->
+
+### 2026-12-18 – Laufkennung im PlayMode-Szenennachweis (#312)
+
+- Fehlende oder ungültige GitHub-Lauf- und Versuch IDs führen zu einem Fehlerbericht. 14 zuvor rote Fälle sind grün; ein gültiger Wiederholungslauf bleibt verifiziert.
+
 ### 2026-12-18 – Ungültige Unicode-Zeichen in Play-API-Antworten (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - Der Edit-Readback meldet einzelne Surrogatzeichen in JSON-Schlüsseln und Werten als Fehler. Vier rote Gegenproben sind grün; gültige Unicode-Paare bleiben lesbar.
 
