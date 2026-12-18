@@ -42,7 +42,7 @@ args = parser.parse_args()
 cases = []
 source_sha = os.environ.get("SOURCE_SHA", "")
 report = dict(name="ashen.scene.reviewed", sourceSha=None,
-              run=os.environ["GITHUB_RUN_ID"], attempt=os.environ["GITHUB_RUN_ATTEMPT"], cases=cases)
+              run=None, attempt=None, cases=cases)
 report_path = Path("scene-readback.json")
 
 
@@ -56,6 +56,18 @@ def reject(problems):
 if not re.fullmatch(r"[0-9a-f]{40}", source_sha):
     reject(["SOURCE_SHA must be a full 40-character lowercase Git commit SHA."])
 report["sourceSha"] = source_sha
+
+# GitHub supplies both values as positive decimal identifiers. Keep them as
+# strings in the receipt, rejecting missing or malformed values before XML I/O.
+problems = []
+for variable, field in (("GITHUB_RUN_ID", "run"), ("GITHUB_RUN_ATTEMPT", "attempt")):
+    value = os.environ.get(variable, "")
+    if re.fullmatch(r"[1-9][0-9]*", value):
+        report[field] = value
+    else:
+        problems.append(f"{variable} must be a positive decimal integer.")
+if problems:
+    reject(problems)
 
 
 def reject_summary(aggregate, message):

@@ -3084,4 +3084,17 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 - Fehlt `SOURCE_SHA` oder ist die Commit-ID ungültig, schreibt der Szenennachweis einen Fehlerbericht statt eines Erfolgsbelegs oder Tracebacks. Alle fünf Regressionen waren vor dem Fix rot; danach bestanden alle 61 Szenenprüfungen.
 
 - Basis: `aa904f7df812bffa82654d744c04f0e436dee8c2`. Python 3.14.4; der statische Unity-/Android-Vertrag ist grün. Der lokale Director (Tests & Debugging, Android & Release und Tools) enthielt sich. Der Test verwendet synthetisches NUnit-XML; kein neuer Lauf in Unity oder auf einem Gerät. Der Zugriff auf das private Logbuch ist gesperrt (HTTP 403). Bei autorisiertem Zugriff diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:82b02d29f99741f6bf55d734c29f96223b511bed1f93083f7df5f47579b0873d -->
+
 - SHA-256: `scripts/events/scene.py`: `c7ba6ed268c4c41879b58561f9b8b96059c0911109dea4b144122165315f2c0e`; `Tests/Preflight/test_scene_readback.py`: `59d01983c05b6efbdf021deed9172075ad1be99cb018d3567b17ac37f95712ac`.
+
+### 2026-12-18 – Laufkennung im PlayMode-Szenennachweis (#312)
+
+- Basis: `2631f2763647c536143365a8cb9f1d841d647c3c`. 14 synthetische Gegenproben waren vor dem Fix rot; alle 63 Szenentests und der statische Unity-/Android-Vertrag bestanden unter Python 3.14.4. Ein gültiger Wiederholungslauf behält seine Kennungen als Strings. Kein Unity- oder Gerätelauf.
+- Der lokale Director benannte Tests & Debugging, Android & Release und Tools & MCP als zuständige Fachbereiche (nur Empfehlung, kein Laufzeitbeleg). Das private Evidenz-Logbuch verweigerte den Zugriff (HTTP 403); den Nachtrag bei autorisiertem Zugriff mit PR, CI und Merge übernehmen.
+- SHA-256: `scripts/events/scene.py`: `69d12e8cdf44a2cc79d8a4d1d07b0f24e3f467b4dfcb142db811ee11e3087685`; `Tests/Preflight/test_scene_readback.py`: `7fde7a9ece83a0ea9addc3314de02a2fad10aa3788541b1cd8b44e4bd86e3086`.
+
+
+<!-- /coderabbit-ai-generated:v1 -->

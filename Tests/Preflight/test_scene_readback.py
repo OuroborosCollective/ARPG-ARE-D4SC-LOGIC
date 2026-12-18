@@ -35,7 +35,7 @@ CASES = (
 
 class SceneReadbackTests(unittest.TestCase):
     def run_readback(self, results, extra_results=None, additional_xml="", *, source_xml=None, source_state=None, scan_error=False,
-                     source_sha="a" * 40):
+                     source_sha="a" * 40, run_id="123", run_attempt="1"):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         root = Path(temporary.name)
@@ -98,11 +98,12 @@ sys.argv.pop(0)
 runpy.run_path(sys.argv[0], run_name="__main__")
 """, str(SCRIPT), str(artifact), str(blocked)]
         env = os.environ.copy()
-        env.update(GITHUB_RUN_ID="123", GITHUB_RUN_ATTEMPT="1")
-        if source_sha is None:
-            env.pop("SOURCE_SHA", None)
-        else:
-            env["SOURCE_SHA"] = source_sha
+        for key, value in (("GITHUB_RUN_ID", run_id), ("GITHUB_RUN_ATTEMPT", run_attempt),
+                           ("SOURCE_SHA", source_sha)):
+            if value is None:
+                env.pop(key, None)
+            else:
+                env[key] = value
         completed = subprocess.run(
             command,
             cwd=root,
@@ -124,6 +125,30 @@ runpy.run_path(sys.argv[0], run_name="__main__")
                 self.assertEqual(report["status"], "failed")
                 self.assertIn("SOURCE_SHA", report["problems"][0])
                 self.assertEqual(report["cases"], [])
+
+    def test_rejects_missing_or_invalid_workflow_run_identity(self):
+        results = dict.fromkeys(CASES, "Passed")
+        for variable, field, keyword in (
+            ("GITHUB_RUN_ID", "run", "run_id"),
+            ("GITHUB_RUN_ATTEMPT", "attempt", "run_attempt"),
+        ):
+            for value in (None, "", "0", "01", "-1", "123\n", "١"):
+                with self.subTest(variable=variable, value=value):
+                    completed, report = self.run_readback(results, **{keyword: value})
+                    self.assertEqual(completed.returncode, 1)
+                    self.assertNotIn("Traceback", completed.stderr)
+                    self.assertEqual(report["status"], "failed")
+                    self.assertIsNone(report[field])
+                    self.assertIn(variable, report["problems"][0])
+                    self.assertEqual(report["cases"], [])
+
+    def test_records_valid_workflow_run_and_retry(self):
+        results = dict.fromkeys(CASES, "Passed")
+        completed, report = self.run_readback(results, run_id="123456789012", run_attempt="2")
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+        self.assertEqual(report["status"], "verified")
+        self.assertEqual(report["run"], "123456789012")
+        self.assertEqual(report["attempt"], "2")
 
     def test_hero_own_clips_regression_is_required_in_scene_evidence(self):
         baseline = dict.fromkeys((name for name in CASES if name != HERO_OWN_CLIPS_TEST), "Passed")
