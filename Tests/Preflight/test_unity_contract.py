@@ -53,6 +53,27 @@ class UnityContractTests(unittest.TestCase):
                                      'PREFLIGHT ERROR: Invalid Unity packages manifest\n')
                     self.assertEqual(result.stderr, '')
 
+    def test_preflight_reports_required_files_with_invalid_utf8(self):
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder)
+            self._copy_contract_files(target)
+            invalid_files = ('Packages/manifest.json', 'Assets/Editor/ArpgBuildTools.cs')
+            for relative in invalid_files:
+                path = target / relative
+                path.write_bytes(path.read_bytes() + b'\xff')
+
+            result = subprocess.run(
+                [sys.executable, 'scripts/ci/unity_contract.py', 'preflight',
+                 '--project', str(target)],
+                cwd=ROOT, capture_output=True, text=True, timeout=10,
+            )
+            self.assertEqual(result.returncode, 1)
+            self.assertEqual(result.stderr, '')
+            self.assertEqual(result.stdout.splitlines(), [
+                f'PREFLIGHT ERROR: Source file is not valid UTF-8: {relative}'
+                for relative in invalid_files
+            ])
+
     def test_rejects_unpinned_unity_version(self):
         with tempfile.TemporaryDirectory() as folder:
             target = Path(folder)

@@ -1894,4 +1894,14 @@ PlayMode-Validator und Szenennachweis akzeptieren bei expliziten Assertions nur 
 
 ### 2026-12-18 – Unity-Paketmanifest im CI-Preflight (#312)
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2513d3b5d1277e9860bb964c244af52dd98c0d3869f010ac2178cd62eb4a995d -->
+
 - Der Preflight weist ein falsch strukturiertes Paketmanifest mit einer Diagnose ab. Zuvor stürzten drei der fünf CLI-Fälle ab und zwei bestanden fälschlich. Der neue Regressionstest und die 30 Tests des Vertragsmoduls sind grün.
+
+### 2026-12-18 – UTF-8-Diagnose im Unity-Preflight (#312)
+
+- Pflichtdateien mit ungültigem UTF-8 werden mit Pfadangabe gemeldet. Der zuvor rote CLI-Test prüft zwei betroffene Dateien, Exitcode 1 und keinen Traceback; alle 31 Vertragstests sind grün. Tests & Debugging sowie Android & Release enthielten sich im lokalen Director. Das private Logbuch ist für die Integration nicht zugänglich (HTTP 403).
+
+<!-- /coderabbit-ai-generated:v1 -->
