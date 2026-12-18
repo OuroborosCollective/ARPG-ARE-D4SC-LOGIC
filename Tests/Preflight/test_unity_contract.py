@@ -181,6 +181,32 @@ class ApkReceiptUnitTests(unittest.TestCase):
                         create_apk_receipt(fixture, report, 'a' * 40, '6000.6.8f1', '123456')
                     self.assertFalse(report.exists())
 
+    def test_multidex_receipt_requires_nonempty_primary_dex(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            fixture = root / 'game.apk'
+            report = root / 'receipt.json'
+            for primary in (None, b'', b'primary'):
+                with self.subTest(primary=primary):
+                    with zipfile.ZipFile(fixture, 'w', zipfile.ZIP_STORED) as apk:
+                        apk.writestr('AndroidManifest.xml', b'fixture')
+                        apk.writestr('classes2.dex', b'secondary')
+                        if primary is not None:
+                            apk.writestr('classes.dex', primary)
+                        apk.writestr('lib/arm64-v8a/libil2cpp.so', b'fixture')
+                        apk.writestr('lib/arm64-v8a/libunity.so', b'fixture')
+                        apk.writestr('padding.bin', b'0' * 1024)
+                    args = (fixture, report, 'a' * 40, '6000.6.8f1', '123456')
+                    if not primary:
+                        report.unlink(missing_ok=True)
+                        with self.assertRaisesRegex(ValueError, r'primary DEX.*classes[.]dex'):
+                            create_apk_receipt(*args)
+                        self.assertFalse(report.exists())
+                    else:
+                        receipt = create_apk_receipt(*args)
+                        self.assertEqual(hashlib.sha256(fixture.read_bytes()).hexdigest(), receipt['apk_sha256'])
+                        self.assertEqual(receipt, json.loads(report.read_text(encoding='utf-8')))
+
     def test_writes_digest_for_explicit_test_fixture_only(self):
         # Synthetic zip fixture exercises validator, NEVER evidence of a real Unity build.
         with tempfile.TemporaryDirectory() as folder:

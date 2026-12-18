@@ -3177,4 +3177,15 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 ### 2026-12-18 – Android-APK-Beleg in einem Schritt veröffentlichen (#312)
 
 - Basis: `1782740e52422d7fbd937549776c4ede37e8f0af`. Die synthetische APK wurde durch einen nach der Prüfung angelegten Symlink überschrieben. Die Gegenprobe bestätigt jetzt unveränderte APK-Bytes, korrekte SHA-256 und gültiges Beleg-JSON. 22 Vertragstests und statischer Unity-/Android-Preflight bestanden unter Python 3.14.4. Kein Unity-Build, Signatur- oder Gerätetest.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:76cfc073bab246f7bf05de9a1555ea6c13f07c3c65674a29c94c2f288a5d2b4e -->
+
 - SHA-256: Generator `9db2b983cdfca2bdabae78c9ff9d6f33bb025be716a19feb7858d3b332d0cba1`, Testdatei `c3e09ed81d95adfd731f2a07cfd417d5df3be9d1537d090e3afb981f95605688`. Tests & Debugging und Android & Release enthielten sich im lokalen Director. Das private Logbuch verweigert den Zugriff (HTTP 403); den Eintrag nach Freigabe zusammen mit PR und CI nachtragen.
+
+### 2026-12-18 – Primäre DEX im Android-APK-Beleg (#312)
+
+- Basis: `8c2fe484150ace6a689dacd96a98c1fc3c5b5163`. Zwei synthetische APKs mit sekundärer DEX, aber ohne nichtleere primäre DEX, erhielten vor der Korrektur einen Beleg. Jetzt werden beide abgewiesen; mit beiden DEX-Dateien stimmen JSON und APK-Prüfsumme. 23 Vertragstests und statischer Preflight unter Python 3.14.4 bestanden.
+- SHA-256: Generator `21c5994c787b7e710b3e8422149ba5a433d292f433f9de35604b577df1c7b721`, Tests `df46d616e1d48aff7ab8f2c4d1fe3bd4d1d7b57f8c68ed7893c9ca1297fd28a0`. Tests & Debugging und Android & Release enthielten sich im lokalen Director. Unity-Build, Signatur und Gerät nicht geprüft. Das private Logbuch verweigert dieser Integration den Zugriff (HTTP 403); den Nachtrag nach Freigabe mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->

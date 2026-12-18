@@ -1824,4 +1824,14 @@ PlayMode-Validator und Szenennachweis akzeptieren bei expliziten Assertions nur 
 
 ### 2026-12-18 – Android-APK-Beleg in einem Schritt veröffentlichen (#312)
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:719a82c53afa5e3cab6e0f82a5efaf1ef8b6aa92106c40c883aa05313cf36077 -->
+
 - Ein erst nach der APK-Prüfung angelegter Symlink ließ den Generator die APK überschreiben. Der fertige JSON-Beleg ersetzt jetzt den Zielpfad in einem Schritt. Der zuvor rote Regressionstest und alle 22 Vertragstests bestanden.
+
+### 2026-12-18 – Primäre DEX im Android-APK-Beleg (#312)
+
+- Die Strukturprüfung verlangt eine nichtleere `classes.dex`. Zwei zuvor rote Fälle mit bloßer `classes2.dex` bzw. leerer primärer DEX bestehen jetzt; ein reguläres Multi-DEX-Archiv erzeugt weiterhin einen Beleg. Alle 23 Vertragstests bestanden.
+
+<!-- /coderabbit-ai-generated:v1 -->
