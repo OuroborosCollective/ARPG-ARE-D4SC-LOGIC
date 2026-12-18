@@ -1877,3 +1877,9 @@ PlayMode-Validator und Szenennachweis akzeptieren bei expliziten Assertions nur 
 <!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Beschädigte LZMA-Daten im Android-APK-Beleg (#312)
+
+- Ein synthetisches APK mit beschädigten LZMA-Daten löste einen Python-Traceback aus. Die CLI meldet den Fehler jetzt auf stderr, behält Exitcode 1 bei und erzeugt keinen Beleg; der Regressionstest prüft alle drei Punkte.

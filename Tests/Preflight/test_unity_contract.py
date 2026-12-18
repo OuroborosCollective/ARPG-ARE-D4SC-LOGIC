@@ -156,6 +156,38 @@ class ApkReceiptUnitTests(unittest.TestCase):
                              'APK RECEIPT ERROR: APK contains invalid DEFLATE data\n')
             self.assertFalse(receipt.exists())
 
+    def test_cli_reports_invalid_lzma_stream_without_emitting_receipt(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            apk = root / 'invalid.apk'
+            receipt = root / 'receipt.json'
+            entry = 'classes.dex'
+            with zipfile.ZipFile(apk, 'w') as archive:
+                archive.writestr('AndroidManifest.xml', b'fixture')
+                archive.writestr(entry, b'fixture', compress_type=zipfile.ZIP_LZMA)
+                archive.writestr('lib/arm64-v8a/libil2cpp.so', b'fixture')
+                archive.writestr('lib/arm64-v8a/libunity.so', b'fixture')
+                archive.writestr('padding.bin', bytes(1024))
+                payload_offset = archive.getinfo(entry).header_offset + 30 + len(entry)
+
+            with apk.open('r+b') as stream:
+                # Four ZIP LZMA header bytes precede the LZMA properties.
+                stream.seek(payload_offset + 4)
+                stream.write(b'\xff')  # Invalid encoded LZMA properties.
+
+            result = subprocess.run(
+                [sys.executable, 'scripts/ci/unity_contract.py', 'apk-receipt',
+                 '--apk', str(apk), '--receipt', str(receipt),
+                 '--source-sha', 'a' * 40, '--run-id', '123'],
+                cwd=ROOT, capture_output=True, text=True, timeout=10,
+            )
+
+            self.assertEqual(result.returncode, 1)
+            self.assertEqual(result.stdout, '')
+            self.assertEqual(result.stderr,
+                             'APK RECEIPT ERROR: APK contains invalid LZMA data\n')
+            self.assertFalse(receipt.exists())
+
     def test_cli_reports_unsupported_zip_compression_without_emitting_receipt(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
