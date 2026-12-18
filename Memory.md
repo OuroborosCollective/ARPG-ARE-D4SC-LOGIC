@@ -1,5 +1,11 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+### 2026-12-18 – Fehlende Dienstkonto-Konfiguration im Play-Readback (#312)
+
+- Der Edit-Readback erklärt, wie `GOOGLE_APPLICATION_CREDENTIALS` gesetzt wird, wenn die Variable fehlt oder leer ist. Beide Gegenproben waren vor dem Fix rot; danach bestanden alle 25 Readback-Tests.
+
+<!-- coderabbit-ai-generated:v1 -->
+
 ### 2026-12-18 – Fehlende Bibliotheken im Play-Readback (#312)
 
 - Der Play-Readback nennt bei fehlenden Bibliotheken für `--edit-id` die Voraussetzungen. Die Regression war mit Traceback rot; danach bestanden alle 24 Readback-Tests, einschließlich Offline-Beleg ohne Bibliotheken.

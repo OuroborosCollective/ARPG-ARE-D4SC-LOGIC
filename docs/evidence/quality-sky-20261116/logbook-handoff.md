@@ -1,5 +1,12 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+### 2026-12-18 – Fehlende Dienstkonto-Konfiguration im Play-Readback (#312)
+
+- Basis `791ef10a3f1e2b0f0d634c0489727bc9183f099e`. Fehlende und leere Konfiguration reproduzierten mit simuliertem Transport zwei unklare Diagnosen. Nach dem Fix: beide Fälle ohne Play-Anfrage oder Erfolgsnachweis; 25 Readback-Tests und statischer Unity-/Android-Vertrag grün. Kein Live-Aufruf oder Gerätetest. Readback-SHA-256 `3c5e65dca26de2ac5660985e5ddfdc83c59d685b67babe3067f94b492574acf7`, Test-SHA-256 `39b8dd68ff4aa914ad0c173b91e8c4a2798006d1482641f573a01da278ee4a9b`.
+- Lokales Director-Routing: Android & Release, Tests & Debugging, TDD und unabhängige Nachweisprüfung. Externe Beratung blieb unverifiziert. Das private Logbuch ist für die Integration nicht zugänglich (HTTP 403); bei autorisiertem Zugang diesen Eintrag mit PR-, CI- und Merge-Nachweis übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
 ### 2026-12-18 – Fehlende Bibliotheken im Play-Readback (#312)
 
 - Basis `b1caa3a69ed4dbe193232321315ea59977c3afef`; SHA-256 für Readback und Tests: `b9d7523731056d92e075ea9980238cfde14e2873521fbba17a13e3727d25965b` und `5f924efa0f86740f987e7244e5ca64a9e7d34ae26b5a086ad87af64a278121b9`. Ein isolierter Python-3.14-Prozess reproduzierte den Traceback ohne optionale Bibliotheken. Nach dem Fix: 24 Readback-Tests und 266 Preflight-Fälle (ein bestehender Skip), statischer Unity-/Android-Vertrag grün. Kein Google-Play-Aufruf, Unity- oder Gerätetest.

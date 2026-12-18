@@ -1,6 +1,7 @@
 """Readback CLI contracts. All bundle and receipt bytes in this module are test fixtures."""
 import hashlib
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -115,7 +116,8 @@ class PlayEventTests(unittest.TestCase):
 
     def run_with_recorded_transport(self, options, *, version_codes=None, releases=None, bundles=None,
                                     payloads=None, raw_payloads=None, auth_failure=None, http_errors=None,
-                                    stderr=None, redirects=(), connection_failure=None):
+                                    stderr=None, redirects=(), connection_failure=None,
+                                    credentials_path="fixture"):
         """A transport spy for method/path assertions only. No Play credentials or network."""
         from contextlib import redirect_stderr, redirect_stdout
         from io import StringIO
@@ -124,6 +126,9 @@ class PlayEventTests(unittest.TestCase):
 
         self.build_file.write_text(json.dumps(self.build))
         auth = MagicMock()
+        if credentials_path == "":
+            auth.service_account.Credentials.from_service_account_file.side_effect = FileNotFoundError(
+                "No such file or directory: ''")
         http = MagicMock()
         calls = []
         failure = FakeGoogleAuthError("private fixture details")
@@ -167,7 +172,11 @@ class PlayEventTests(unittest.TestCase):
         modules = {"google.oauth2": auth, "google.auth.transport.requests": http,
                    "google.auth.exceptions": SimpleNamespace(GoogleAuthError=FakeGoogleAuthError)}
         stdout = StringIO()
-        with patch.dict(sys.modules, modules), patch.dict("os.environ", GOOGLE_APPLICATION_CREDENTIALS="fixture"), \
+        environment = os.environ.copy()
+        environment.pop("GOOGLE_APPLICATION_CREDENTIALS", None)
+        if credentials_path is not None:
+            environment["GOOGLE_APPLICATION_CREDENTIALS"] = credentials_path
+        with patch.dict(sys.modules, modules), patch.dict(os.environ, environment, clear=True), \
              patch.object(sys, "argv", [str(SCRIPT), "--aab", str(self.aab), *options]), \
              redirect_stdout(stdout), redirect_stderr(stderr if stderr is not None else StringIO()):
             try:
@@ -190,6 +199,18 @@ class PlayEventTests(unittest.TestCase):
         report = json.loads(output)
         self.assertEqual(report["observation"], "edit-snapshot")
         self.assertEqual(report["releases"], [{"status": "draft", "versionCodes": ["7"]}])
+
+    def test_edit_readback_explains_missing_credentials_configuration(self):
+        from io import StringIO
+
+        options = ["--source-sha", SHA, "--build-receipt", str(self.build_file), "--edit-id", "fixture-edit"]
+        for path in (None, ""):
+            with self.subTest(credentials_path=path):
+                errors = StringIO()
+                result = self.run_with_recorded_transport(options, credentials_path=path, stderr=errors)
+                self.assertEqual(result, (1, [], ""))
+                self.assertEqual(errors.getvalue(), "Play readback failed: Set GOOGLE_APPLICATION_CREDENTIALS "
+                                 "to the service account JSON file for Google Play edit readback\n")
 
     def test_http_errors_report_the_step_without_exposing_the_edit_id(self):
         from io import StringIO
