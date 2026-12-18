@@ -3109,3 +3109,15 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6b9ea5c4604db19a17db7e354bdf9ba1365e2e66811d6d7a819df69239ac2ba2 -->
+
+### 2026-12-18 – Leere Pflichtbestandteile im Android-APK-Beleg (#312)
+
+- Basis: `8662fb8abd277ce255b68f7b21b176c33a063c82`. Je ein leeres Manifest, DEX, `libil2cpp.so` oder `libunity.so` erzeugte zuvor einen Beleg. Die vier synthetischen Fälle werden jetzt vor dem Schreiben des Belegs abgewiesen; das bestehende nichtleere Fixture bleibt gültig. Sechs Belegtests bestanden unter Python 3.14.4. SHA-256: Skript `ad9bd08595099dd12d77b43c870531c65c1f4292e04dd86af30fe2797647ebe9`, Tests `40d267a45013a819928228cad0a60e81d0ec189e22ac3278b096ab45bac3f19a`.
+- Das lokale Director-Routing benannte Tests & Debugging und Android & Release. Das private Logbuch ist für die Integration gesperrt (HTTP 403). Bei autorisiertem Zugriff diesen Eintrag mit PR und CI nachtragen. Die Prüfung belegt weder einen Unity-Build noch Signatur, Installation oder Laufzeit.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
