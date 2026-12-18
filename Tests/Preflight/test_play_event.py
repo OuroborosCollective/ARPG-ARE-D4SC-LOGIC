@@ -48,6 +48,23 @@ class PlayEventTests(unittest.TestCase):
         self.assertEqual(report["buildSourceSha"], SHA)
         self.assertEqual(report["releases"], [{"status": "completed", "versionCodes": ["7"]}])
 
+    def test_reports_which_input_cannot_be_read(self):
+        args = ["--aab", str(self.aab), "--source-sha", SHA,
+                "--build-receipt", str(self.build_file), "--track-receipt", str(self.track_file)]
+        self.build_file.write_text(json.dumps(self.build))
+        self.track_file.write_text(json.dumps(self.track))
+        for flag, label in (("--aab", "AAB"), ("--build-receipt", "Build receipt"),
+                            ("--track-receipt", "Publisher track receipt")):
+            for path in (self.root / "missing", self.root):
+                with self.subTest(flag=flag, path=path.name):
+                    broken = args.copy()
+                    broken[broken.index(flag) + 1] = str(path)
+                    result = subprocess.run([sys.executable, str(SCRIPT), *broken],
+                                            capture_output=True, text=True)
+                    self.assertEqual((result.returncode, result.stdout), (1, ""))
+                    self.assertIn(f"Play readback failed: {label} could not be read: ", result.stderr)
+                    self.assertNotIn(str(path), result.stderr)
+
     def test_rejects_wrong_revision_before_opening_google_session(self):
         result = self.run_cli("b" * 40, ["--edit-id", "existing-edit"])
         self.assertNotEqual(result.returncode, 0)

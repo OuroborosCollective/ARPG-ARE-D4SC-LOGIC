@@ -30,7 +30,10 @@ JSON_OPTIONS = {"object_pairs_hook": unique_json_object, "parse_constant": rejec
 
 
 def read_receipt(path, label):
-    data = path.read_bytes()
+    try:
+        data = path.read_bytes()
+    except OSError as error:
+        raise ValueError(f"{label} could not be read: {error.strerror or 'I/O error'}") from None
     try:
         return json.loads(data, **JSON_OPTIONS)
     except RecursionError:
@@ -67,9 +70,12 @@ def verified_build(path, receipt_path, source_sha):
     if not isinstance(expected_digest, str) or not re.fullmatch(r"[0-9a-f]{64}", expected_digest):
         raise ValueError("Invalid build receipt field build.bundle.aab_sha256: expected lowercase SHA-256 hex")
     digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for block in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(block)
+    try:
+        with path.open("rb") as stream:
+            for block in iter(lambda: stream.read(1024 * 1024), b""):
+                digest.update(block)
+    except OSError as error:
+        raise ValueError(f"AAB could not be read: {error.strerror or 'I/O error'}") from None
     actual_digest = digest.hexdigest()
     if actual_digest != expected_digest:
         raise ValueError("AAB digest does not match the build receipt")
