@@ -1,8 +1,18 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated-section:v1:7729a4bb13ad9f3f28872cd06e738140ad57292f91d6d71b0cf8fbfa677e2481 -->
+
+### 2026-12-18 – Nicht lesbare Eingaben im Play-Readback (#312)
+
+- Der Readback benennt nicht lesbare Eingaben und den Grund ohne lokalen Pfad. Sechs Gegenproben waren rot; nach dem Fix bestanden alle 36 Readback-Tests.
+
+<!-- coderabbit-ai-generated:v1 -->
+
 ### 2026-12-18 – Quelle ungültiger JSON-Daten im Play-Readback (#312)
 
 - Der Readback benennt den fehlerhaften Beleg oder Play-Abruf und erhält die JSON-Diagnose. Vier Gegenproben waren vorher rot; alle 35 Readback-Tests sind grün.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 
