@@ -95,7 +95,8 @@ class PlayEventTests(unittest.TestCase):
                     self.assertIn(f"Invalid JSON constant {token!r}", result.stderr)
 
     def run_with_recorded_transport(self, options, *, version_codes=None, releases=None, bundles=None,
-                                    payloads=None, raw_payloads=None, auth_failure=None, stderr=None):
+                                    payloads=None, raw_payloads=None, auth_failure=None, http_errors=None,
+                                    stderr=None):
         """A transport spy for method/path assertions only. No Play credentials or network."""
         from contextlib import redirect_stderr, redirect_stdout
         from io import StringIO
@@ -124,6 +125,10 @@ class PlayEventTests(unittest.TestCase):
             else:
                 data = {"id": "fixture-edit"}
             endpoint = url.rsplit("/", 1)[-1]
+            response.status_code = (http_errors or {}).get(endpoint, 200)
+            if response.status_code >= 400:
+                # Requests HTTPError inherits OSError and includes the request URL.
+                response.raise_for_status.side_effect = OSError(f"{response.status_code} for url: {url}")
             if endpoint in (raw_payloads or {}):
                 response.json.side_effect = lambda **kwargs: json.loads(raw_payloads[endpoint], **kwargs)
             else:
@@ -161,6 +166,20 @@ class PlayEventTests(unittest.TestCase):
         report = json.loads(output)
         self.assertEqual(report["observation"], "edit-snapshot")
         self.assertEqual(report["releases"], [{"status": "draft", "versionCodes": ["7"]}])
+
+    def test_http_errors_report_the_step_without_exposing_the_edit_id(self):
+        from io import StringIO
+
+        options = ["--source-sha", SHA, "--build-receipt", str(self.build_file), "--edit-id", "private-edit"]
+        for endpoint, step, status, calls in (
+                ("bundles", "bundles", 404, [("GET", "bundles")]),
+                ("internal", "internal track", 503, [("GET", "bundles"), ("GET", "internal")])):
+            with self.subTest(endpoint=endpoint):
+                errors = StringIO()
+                self.assertEqual(self.run_with_recorded_transport(
+                    options, http_errors={endpoint: status}, stderr=errors), (1, calls, ""))
+                self.assertEqual(errors.getvalue(),
+                                 f"Play readback failed: Google Play {step} request failed (HTTP {status})\n")
 
     def test_edit_snapshot_requires_exact_version_in_a_list(self):
         options = ["--source-sha", SHA, "--build-receipt", str(self.build_file), "--edit-id", "fixture-edit"]

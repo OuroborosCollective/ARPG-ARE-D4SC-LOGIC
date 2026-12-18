@@ -77,6 +77,14 @@ def response_rows(payload, field):
     raise ValueError(f"Invalid Google Play {field} response: expected an object with an array")
 
 
+def read_edit_response(response, step):
+    # Requests includes the edit URL in its HTTP errors. Report only the step and status.
+    status = response.status_code
+    if 400 <= status < 600:
+        raise ValueError(f"Google Play {step} request failed (HTTP {status})")
+    return response.json(**JSON_OPTIONS)
+
+
 def edit_releases(edit_id, digest, version):
     if not re.fullmatch(r"[A-Za-z0-9_-]+", edit_id):
         raise ValueError("Invalid Google Play edit ID")
@@ -91,13 +99,11 @@ def edit_releases(edit_id, digest, version):
         url = f"{EDITS}/{edit_id}"
         with AuthorizedSession(credentials) as session:
             bundles = session.get(f"{url}/bundles", timeout=30)
-            bundles.raise_for_status()
-            bundle_rows = response_rows(bundles.json(**JSON_OPTIONS), "bundles")
+            bundle_rows = response_rows(read_edit_response(bundles, "bundles"), "bundles")
             if not any(matches_bundle(row, digest, version) for row in bundle_rows):
                 raise ValueError("Exact bundle not found in Google Play edit")
             response = session.get(f"{url}/tracks/internal", timeout=30)
-            response.raise_for_status()
-            track = response.json(**JSON_OPTIONS)
+            track = read_edit_response(response, "internal track")
     except GoogleAuthError:
         raise ValueError("Google Play authentication or transport failed") from None
 
