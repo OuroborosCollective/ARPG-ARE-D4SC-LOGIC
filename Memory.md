@@ -10,7 +10,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:27b344b227e618e8b92cd222c9822e6500dfe2610e5bb1f55b0c05c42cea65de -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a9eeb5aa2fa6ebda705c17fd07810158f8648bd2ba82c3717e07a6a7411997d6 -->
+
+### 2026-12-18 – Dienstkonto-JSON mit falschem Wurzeltyp im Play-Readback (#312)
+
+- Der Play-Readback prüft den JSON-Wurzeltyp vor der Übergabe an Google Auth. Fünf zuvor rote Fälle liefern jetzt eine klare Diagnose ohne Traceback; ein gültiges synthetisches Dienstkonto durchläuft mit echtem Google Auth und simuliertem Transport weiterhin beide Lesezugriffe.
+
 ### 2026-12-18 – Widersprüchliche Bundle-Prüfsummen im Play-Readback (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - Zwei rote Gegenproben meldeten trotz widersprüchlicher Prüfsummen Erfolg. Nach dem Fix brechen beide vor der Track-Abfrage ab; identische Prüfsummen bleiben gültig. Alle 40 Readback-Tests bestanden.
 

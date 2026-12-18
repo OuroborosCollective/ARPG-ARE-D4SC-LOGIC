@@ -150,15 +150,20 @@ def edit_releases(edit_id, digest, version):
                          "for Google Play edit readback")
 
     try:
-        try:
-            credentials = service_account.Credentials.from_service_account_file(
-                credentials_path, scopes=[SCOPE])
-        except OSError as error:
-            raise ValueError("Could not read the service account JSON file set by "
-                             f"GOOGLE_APPLICATION_CREDENTIALS: {error.strerror or 'I/O error'}") from None
-        except (json.JSONDecodeError, UnicodeDecodeError, RecursionError):
-            raise ValueError("Invalid service account JSON in the file set by "
-                             "GOOGLE_APPLICATION_CREDENTIALS") from None
+        with open(credentials_path, encoding="utf-8") as stream:
+            info = json.load(stream)
+    except OSError as error:
+        raise ValueError("Could not read the service account JSON file set by "
+                         f"GOOGLE_APPLICATION_CREDENTIALS: {error.strerror or 'I/O error'}") from None
+    except (json.JSONDecodeError, UnicodeDecodeError, RecursionError):
+        raise ValueError("Invalid service account JSON in the file set by "
+                         "GOOGLE_APPLICATION_CREDENTIALS") from None
+    if not isinstance(info, dict):
+        raise ValueError("Invalid service account JSON in the file set by "
+                         "GOOGLE_APPLICATION_CREDENTIALS")
+
+    try:
+        credentials = service_account.Credentials.from_service_account_info(info, scopes=[SCOPE])
         url = f"{EDITS}/{edit_id}"
         with AuthorizedSession(credentials) as session:
             bundles = read_edit_response(session, f"{url}/bundles", "bundles")

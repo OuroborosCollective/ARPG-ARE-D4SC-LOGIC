@@ -10,7 +10,18 @@
 
 <!-- coderabbit-ai-generated-section:v1:fcb6eb2998c542c379ef4d4693438607aa0906345d82fb506069ae574c674de7 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:df43efea8759887064430a6ff1137d2f832e6f41363ad23a378c89b66d5bcdaa -->
+
+### 2026-12-18 – Dienstkonto-JSON mit falschem Wurzeltyp im Play-Readback (#312)
+
+- Basis `853cec73c18b6c1f8faab768ee093957a8ba33c7`. Fünf Gegenproben (Nullwert, Liste, Zahl, Text und Boolean) reproduzierten mit Google Auth 2.63.7 einen AttributeError. Nach dem Fix liefern alle fünf eine Diagnose ohne Traceback; ein synthetisches Konto mit gültigem Schlüssel behält den Scope und beide Lesezugriffe mit simuliertem Transport. Python 3.14.4, Requests 2.34.2; kein Live-Aufruf bei Play und kein Gerätetest.
+- Tests & Debugging sowie Android & Release enthielten sich. Das lokale Director-Routing empfahl Regressionstest und Nachweisprüfung. Das private Evidenz-Logbuch ist für diese Integration gesperrt (HTTP 403); bei autorisiertem Zugang den Nachtrag mit PR- und CI-Beleg übernehmen.
+
 ### 2026-12-18 – Widersprüchliche Bundle-Prüfsummen im Play-Readback (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - Basis `a4d04883e3fd48bd0c2464e97a498045eb73116a`; SHA-256 für Skript `619cc4eb4246426c50899c025e57c49f2655490ef8e0ed0fe8be3ae22ec1eadc` und Tests `a6fda4f1ea0ca4fc97b8dee7f60f87a0e11ceaf4c74f2a663513e270d960cbc5`. Zwei Reihenfolgen widersprüchlicher Bundle-Zeilen lieferten vor dem Fix einen Erfolgsnachweis; danach Exit 1 vor der Track-Abfrage. Alle 40 Readback-Tests bestanden unter Python 3.14.4. Kein Live-Aufruf bei Play, Unity- oder Gerätetest.
 - Tests & Debugging sowie Android & Release enthielten sich; die lokale Route empfahl Regressionstest und Nachweisprüfung. Das private Evidenz-Logbuch ist für diese Integration gesperrt (HTTP 403). Bei autorisiertem Zugriff diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.

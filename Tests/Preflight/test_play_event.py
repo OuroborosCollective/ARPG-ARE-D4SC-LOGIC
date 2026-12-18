@@ -217,7 +217,7 @@ class PlayEventTests(unittest.TestCase):
 
     def run_with_recorded_transport(self, options, *, version_codes=None, releases=None, bundles=None,
                                     payloads=None, raw_payloads=None, auth_failure=None, http_errors=None,
-                                    stderr=None, redirects=(), connection_failure=None, credential_decode_failure=None,
+                                    stderr=None, redirects=(), connection_failure=None,
                                     credentials_path="fixture"):
         """A transport spy for method/path assertions only. No Play credentials or network."""
         from contextlib import redirect_stderr, redirect_stdout
@@ -227,17 +227,11 @@ class PlayEventTests(unittest.TestCase):
 
         self.build_file.write_text(json.dumps(self.build))
         auth = MagicMock()
-        if credentials_path != "fixture":
-            # Exercise file access and JSON decoding without real credentials.
-            auth.service_account.Credentials.from_service_account_file.side_effect = (
-                lambda filename, **_: json.loads(Path(filename).read_text(encoding="utf-8")))
-        if credential_decode_failure is not None:
-            auth.service_account.Credentials.from_service_account_file.side_effect = credential_decode_failure
         http = MagicMock()
         calls = []
         failure = FakeGoogleAuthError("private fixture details")
         if auth_failure == "credentials":
-            auth.service_account.Credentials.from_service_account_file.side_effect = failure
+            auth.service_account.Credentials.from_service_account_info.side_effect = failure
 
         def respond(method, url, **kwargs):
             calls.append((method, url.rsplit("/", 1)[-1]))
@@ -279,6 +273,10 @@ class PlayEventTests(unittest.TestCase):
         environment = os.environ.copy()
         environment.pop("GOOGLE_APPLICATION_CREDENTIALS", None)
         if credentials_path is not None:
+            if credentials_path == "fixture":
+                default_path = self.root / "service-account-fixture.json"
+                default_path.write_text("{}", encoding="utf-8")
+                credentials_path = str(default_path)
             environment["GOOGLE_APPLICATION_CREDENTIALS"] = credentials_path
         with patch.dict(sys.modules, modules), patch.dict(os.environ, environment, clear=True), \
              patch.object(sys, "argv", [str(SCRIPT), "--aab", str(self.aab), *options]), \
@@ -334,15 +332,29 @@ class PlayEventTests(unittest.TestCase):
 
         options = ["--source-sha", SHA, "--build-receipt", str(self.build_file), "--edit-id", "fixture-edit"]
         path = self.root / "private-service-account.json"
-        for label, contents, decode_failure in (
-                ("invalid JSON", b'{"fixture":', None),
-                ("invalid UTF-8", bytes([255]), None),
-                ("decoder recursion limit", b"{}", RecursionError("private fixture details"))):
+        for label, contents in (
+                ("invalid JSON", b'{"fixture":'),
+                ("invalid UTF-8", bytes([255])),
+                ("decoder recursion limit", b"[" * (sys.getrecursionlimit() * 2))):
             with self.subTest(case=label):
                 path.write_bytes(contents)
                 errors = StringIO()
-                result = self.run_with_recorded_transport(options, credentials_path=str(path), stderr=errors,
-                                                          credential_decode_failure=decode_failure)
+                result = self.run_with_recorded_transport(options, credentials_path=str(path), stderr=errors)
+                self.assertEqual(result, (1, [], ""))
+                self.assertEqual(errors.getvalue(),
+                                 "Play readback failed: Invalid service account JSON in the file set by "
+                                 "GOOGLE_APPLICATION_CREDENTIALS\n")
+
+    def test_edit_readback_rejects_non_object_credentials_before_transport(self):
+        from io import StringIO
+
+        options = ["--source-sha", SHA, "--build-receipt", str(self.build_file), "--edit-id", "fixture-edit"]
+        path = self.root / "private-service-account.json"
+        for payload in (None, [], 42, "fixture value", True):
+            with self.subTest(payload=payload):
+                path.write_text(json.dumps(payload), encoding="utf-8")
+                errors = StringIO()
+                result = self.run_with_recorded_transport(options, credentials_path=str(path), stderr=errors)
                 self.assertEqual(result, (1, [], ""))
                 self.assertEqual(errors.getvalue(),
                                  "Play readback failed: Invalid service account JSON in the file set by "
