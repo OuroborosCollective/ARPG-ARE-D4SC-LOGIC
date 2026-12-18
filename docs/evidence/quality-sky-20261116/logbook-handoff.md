@@ -3301,6 +3301,10 @@ Eine Gegenprobe aus dem PR-Review bestätigt, dass ein führendes UTF-8-BOM weit
 
 <!-- /coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3f1eb5db553e798211ca28a6be40e9ddd7ed88e5d8a6731a61fcf01622c926a4 -->
+
 ### 2026-12-18 – Doppelte Manifest-Schlüssel im Unity-Preflight (#312)
 
 - Basis: `b320ff59454d41f76f3c8070093d2229697302ca`. Zwei Gegenproben (doppeltes `dependencies`-Feld und doppelte Paketangabe) bestanden auf der Basis fälschlich. Nach dem Fix bestehen alle 35 Vertragsmodultests und der statische Projektcheck (Python 3.14.4). Keine Unity- oder Geräteausführung.
@@ -3310,5 +3314,18 @@ Eine Gegenprobe aus dem PR-Review bestätigt, dass ein führendes UTF-8-BOM weit
 2f6f554a7e4252c123f7711f1264ee8170cdb544ec7809b05332388393e88f3b  scripts/ci/unity_contract.py
 089693bc149bd31f33207a13f3d3f3573d3a72452959c11bacfb5b2cd3d299e7  Tests/Preflight/test_unity_contract.py
 ```
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Ungültige JSON-Zahlen im Unity-Preflight (#312)
+
+- Basis: `faeee6986ebd4f650f15e93c7909988530f83f83`. Der statische Preflight weist die drei nicht in JSON erlaubten Zahlenliterale im Paketmanifest ab. Drei Gegenproben waren vorher rot; alle 36 Vertragstests und der Projekt-Preflight bestanden mit Python 3.14.4. Normale JSON-Zahlen bleiben lesbar. Kein Unity-Build, keine Geräteprüfung.
+- Die Fachbereiche Tests & Debugging sowie Android & Release enthielten sich. Das private Evidenz-Logbuch meldet HTTP 403; bei Freigabe diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+```text
+fc5b28336d2a787c548d106b857ed81771f51731b833f5f93e0d5b26f9c5660b  scripts/ci/unity_contract.py
+373b8828f1d99cbd49078e13d0f7bfab6b9a340c34e05724170e4ebdee61da8b  Tests/Preflight/test_unity_contract.py
+```
+
 
 <!-- /coderabbit-ai-generated:v1 -->

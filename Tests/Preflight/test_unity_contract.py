@@ -68,6 +68,21 @@ class UnityContractTests(unittest.TestCase):
                     self.assertEqual(inspect_project(target),
                                      ['Invalid Unity packages manifest'])
 
+    def test_preflight_rejects_non_json_numbers_in_manifest_metadata(self):
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder)
+            self._copy_contract_files(target)
+            manifest = target / 'Packages/manifest.json'
+            for value in ('NaN', 'Infinity', '-Infinity', '0'):
+                with self.subTest(value=value):
+                    manifest.write_text(
+                        '{"dependencies": {"com.unity.test-framework": "1.8.0"}, '
+                        '"metadata": {"value": ' + value + '}}',
+                        encoding='utf-8',
+                    )
+                    expected = [] if value == '0' else ['Invalid Unity packages manifest']
+                    self.assertEqual(inspect_project(target), expected)
+
     def test_preflight_rejects_invalid_package_references(self):
         framework = 'com.unity.test-framework'
         with tempfile.TemporaryDirectory() as folder:
