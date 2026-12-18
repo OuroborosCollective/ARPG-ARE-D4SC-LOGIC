@@ -229,6 +229,23 @@ class PlayEventTests(unittest.TestCase):
                 self.assertEqual((result.returncode, result.stdout), (1, ""))
                 self.assertEqual(result.stderr, f"Play readback failed: {label} JSON has invalid Unicode encoding\n")
 
+    def test_rejects_escaped_lone_surrogates_in_archived_receipt_metadata(self):
+        for argument, label, payload in (("build_json", "Build receipt", self.build),
+                                         ("track_json", "Publisher track receipt", self.track)):
+            for metadata in ({"note": ["\ud800"]}, {"\udfff": "note"}):
+                with self.subTest(argument=argument, metadata=metadata):
+                    result = self.run_cli(**{argument: json.dumps({**payload, **metadata})})
+                    self.assertEqual((result.returncode, result.stdout), (1, ""))
+                    self.assertEqual(result.stderr,
+                                     f"Play readback failed: {label} JSON contains an unpaired Unicode surrogate\n")
+
+    def test_reads_archived_receipts_with_escaped_supplementary_characters(self):
+        metadata = {"\U0001f409": ["\U0001f31f", r"\ud800"]}
+        result = self.run_cli(build_json=json.dumps({**self.build, **metadata}),
+                              track_json=json.dumps({**self.track, **metadata}))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout)["observation"], "publisher-receipt")
+
     def test_reads_archived_receipts_with_unicode_metadata(self):
         build = json.dumps({**self.build, "note": "Prüfung"}, ensure_ascii=False)
         track = json.dumps({**self.track, "note": "Prüfung"}, ensure_ascii=False)

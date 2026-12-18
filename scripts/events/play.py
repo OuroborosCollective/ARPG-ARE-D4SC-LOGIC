@@ -10,6 +10,7 @@ PACKAGE = "com.ouroboroscollective.areashencrypt"
 SCOPE = "https://www.googleapis.com/auth/androidpublisher"
 EDITS = f"https://androidpublisher.googleapis.com/androidpublisher/v3/applications/{PACKAGE}/edits"
 VERSION_CODE = re.compile(r"[1-9][0-9]*")
+UNPAIRED_SURROGATE = re.compile(r"[\ud800-\udfff]")
 RELEASE_STATES = {"draft", "inProgress", "halted", "completed"}
 
 
@@ -36,13 +37,25 @@ def read_receipt(path, label):
         raise ValueError(f"{label} could not be read: {error.strerror or 'I/O error'}") from None
     try:
         # Preserve the JSON byte decoder's encoding detection, but reject invalid code units.
-        return json.loads(data.decode(json.detect_encoding(data)), **JSON_OPTIONS)
+        receipt = json.loads(data.decode(json.detect_encoding(data)), **JSON_OPTIONS)
     except UnicodeDecodeError:
         raise ValueError(f"{label} JSON has invalid Unicode encoding") from None
     except RecursionError:
         raise ValueError(f"{label} JSON is nested too deeply") from None
     except ValueError as error:
         raise ValueError(f"{label} JSON is invalid: {error}") from None
+    # The JSON parser combines valid escaped pairs but leaves lone escaped surrogates in strings.
+    pending = [receipt]
+    while pending:
+        item = pending.pop()
+        if isinstance(item, dict):
+            pending.extend(item)
+            pending.extend(item.values())
+        elif isinstance(item, list):
+            pending.extend(item)
+        elif isinstance(item, str) and UNPAIRED_SURROGATE.search(item):
+            raise ValueError(f"{label} JSON contains an unpaired Unicode surrogate")
+    return receipt
 
 
 def build_receipt_field(parent, key, section=""):
