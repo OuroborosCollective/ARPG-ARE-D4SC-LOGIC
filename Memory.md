@@ -10,7 +10,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:69a195ceead1f8b8abbda59162d5be64c0ecb9fd6ef48301de4a28a059303ddc -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9628f8572a6354d5e4d96fff0a373559c2d06dfe4a89b2d9618af66ef3ec7893 -->
+
+### 2026-12-18 – Fehlerstruktur im Play-Readback
+
+- Der Play-Readback meldet ungültige JSON-Antwortstrukturen mit einer Fehlermeldung, ohne einen Nachweis auszugeben. Acht rote Gegenproben sind grün; 13 gezielte Tests bestanden.
+
 ### 2026-12-18 – Fehlerhafte Bundle-Einträge im Play-Readback
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - Fehlerhafte Bundle-Zeilen vor dem gesuchten AAB brachen den Readback ab. Drei rote Gegenproben sind jetzt grün; Prüfsumme und Version müssen weiterhin in derselben Zeile stehen.
 

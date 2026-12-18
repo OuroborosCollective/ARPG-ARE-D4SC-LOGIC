@@ -10,7 +10,18 @@
 
 <!-- coderabbit-ai-generated-section:v1:270837f80cefba3fbcc569073784e7d2be6229de9009090b02719021ef4b8a41 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:748996fb9cfa8a16ed03cadc9dbaa26ceaa9760f8c2693caa509095e80e3dbac -->
+
+### 2026-12-18 – Fehlerstruktur im Play-Readback
+
+- Basis `e61ad81f5ad1a7f0e4b356aa119ebedda5536bc7`; SHA-256 der geprüften Scriptdatei `1eaab740fa902adfedd5686a49d7f2c7bc18c47e5b9157ff216dd212e6df8b72`, Testdatei `db45c28b1b6e3641b2957cb53954ad54c66a579ae96f074580576a19033a5843`. Acht Gegenproben für Bundle- und Track-Antworten waren vor dem Fix rot. Der gezielte Lauf bestand danach alle 13 Tests mit simuliertem Transport.
+- Lokales Director-Routing für Tests, Android und Tools empfahl Diagnose, TDD und unabhängige Nachweisprüfung. Kein externer Director, kein Aufruf von Google Play und kein Gerätetest. Das private Logbuch meldete HTTP 403; bei autorisiertem Zugriff den Eintrag mit PR und CI-Nachweis übernehmen.
+
 ### 2026-12-18 – Fehlerhafte Bundle-Einträge im Play-Readback
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - Fix `83a5ae66ef3860be239e4a03fd2b3c2359e5de62` auf Basis `224ae6a530c8888a8b7482bab34f0fc806a511c3`: Drei fehlerhafte Zeilen brachen den Readback vor dem gültigen Bundle ab. Die Gegenproben sind grün. Ohne Zeile mit passender Prüfsumme und Version endet der Readback ohne Nachweis und ohne Track-Abfrage.
 - Statischer Unity-/Android-Vertrag grün. Die Transporttests nutzten simulierte Antworten. Kein Aufruf von Google Play, kein Upload oder Gerätetest.

@@ -68,7 +68,8 @@ class PlayEventTests(unittest.TestCase):
                 self.assertEqual(result.stdout, "")
                 self.track[key] = original
 
-    def run_with_recorded_transport(self, options, *, version_codes=None, releases=None, bundles=None):
+    def run_with_recorded_transport(self, options, *, version_codes=None, releases=None, bundles=None,
+                                    payloads=None, stderr=None):
         """A transport spy for method/path assertions only. No Play credentials or network."""
         from contextlib import redirect_stderr, redirect_stdout
         from io import StringIO
@@ -91,7 +92,7 @@ class PlayEventTests(unittest.TestCase):
                 data = {"track": "internal", "releases": [default] if releases is None else releases}
             else:
                 data = {"id": "fixture-edit"}
-            response.json.return_value = data
+            response.json.return_value = (payloads or {}).get(url.rsplit("/", 1)[-1], data)
             return response
 
         transport = http.AuthorizedSession.return_value.__enter__.return_value
@@ -101,7 +102,7 @@ class PlayEventTests(unittest.TestCase):
         stdout = StringIO()
         with patch.dict(sys.modules, modules), patch.dict("os.environ", GOOGLE_APPLICATION_CREDENTIALS="fixture"), \
              patch.object(sys, "argv", [str(SCRIPT), "--aab", str(self.aab), *options]), \
-             redirect_stdout(stdout), redirect_stderr(StringIO()):
+             redirect_stdout(stdout), redirect_stderr(stderr if stderr is not None else StringIO()):
             try:
                 runpy.run_path(str(SCRIPT), run_name="__main__")
             except SystemExit as exc:
@@ -179,3 +180,24 @@ class PlayEventTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertEqual(calls, [("GET", "bundles")])
         self.assertEqual(output, "")
+
+
+    def test_edit_snapshot_reports_invalid_response_shapes_without_a_traceback(self):
+        from io import StringIO
+
+        options = ["--source-sha", SHA, "--build-receipt", str(self.build_file), "--edit-id", "fixture-edit"]
+        for endpoint, field in (("bundles", "bundles"), ("internal", "releases")):
+            expected_calls = [("GET", "bundles")]
+            if endpoint == "internal":
+                expected_calls.append(("GET", "internal"))
+            for payload in (None, [], {field: None, "track": "internal"},
+                            {field: {"unexpected": []}, "track": "internal"}):
+                with self.subTest(endpoint=endpoint, payload=payload):
+                    stderr = StringIO()
+                    code, calls, output = self.run_with_recorded_transport(
+                        options, payloads={endpoint: payload}, stderr=stderr)
+                    self.assertEqual(code, 1)
+                    self.assertEqual(calls, expected_calls)
+                    self.assertEqual(output, "")
+                    self.assertIn(f"Invalid Google Play {field} response", stderr.getvalue())
+                    self.assertNotIn("Traceback", stderr.getvalue())
