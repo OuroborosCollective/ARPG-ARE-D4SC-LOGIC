@@ -2,10 +2,22 @@
 
 <!-- coderabbit-ai-generated-section:v1:8aa97ad6d9319bc3a3497fdda449d1ec9432f89b8641dce1b04200c1b9f0b210 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:191caaf2283c1a5d3c125b114b6bd3a9cf4eb824dbb015aaabadfe8daa45cc29 -->
+
+### 2026-12-18 – Ungültige Release-Einträge im Play-Readback
+
+- Fix-Commit `82297f8e859d39cc10663edc93cc327597a22419`, Basis `cc474471a07c82e0205b7c952e2be0ce26a3fa99`. Vier Gegenproben reproduzierten den Abbruch vor einem gültigen Treffer; ohne gültigen Eintrag gibt das Skript weiterhin keinen Nachweis aus.
+- Zehn Readback-Tests und 252 Preflights (ein bestehender Skip); der statische Unity-/Android-Vertrag bestand. Nachgestellte HTTP-Antworten bestätigen weiterhin genau zwei GET-Aufrufe. Google Play, Unity und Gerät wurden für diesen Fix lokal nicht ausgeführt.
+- Das lokale Director-Routing empfahl Fehlerdiagnose, TDD und unabhängige Nachweisprüfung; externe Beratung blieb unverifiziert. Das private Evidenz-Logbuch ist für diese Integration nicht zugänglich (HTTP 403). Bei autorisiertem Zugriff diesen Nachtrag samt PR- und Merge-Nachweis übernehmen.
+
 ### 2026-12-18 – Vollständige Versionsliste im Play-Readback
 
 - Basis `436ca7e45d7955fe637422518411dda44ac240a2`; Git-Blobs: Readback `c3c96695c160e26fcdf6bad4b8a7b6d92c4a93a0`, Tests `cdd4d23318ecfde651eb64e8c19bb9772ecb15a7`. Sechs ungültige Listen bestätigten zuvor die Zielversion; der Readback prüft jetzt jeden Versionscode. Eine gültige Liste mit beibehaltener älterer Version bleibt zulässig. Die acht Readback-Tests bestätigen auch, dass der nachgestellte Transport nur zwei GET-Aufrufe ausführt.
 - Das lokale Director-Routing nannte Tools & MCP, Tests & Debugging sowie Android & Release. Keine externe Director-Beratung und kein echter Play-Aufruf oder Gerätetest. Das private Logbuch ist für diese Integration nicht zugänglich (HTTP 403); bei autorisiertem Zugriff den Eintrag samt CI- und Merge-Nachweis übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
