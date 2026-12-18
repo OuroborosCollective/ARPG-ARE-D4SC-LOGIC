@@ -1,5 +1,11 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+### 2026-12-18 – Doppelte JSON-Felder im Play-Readback
+
+- Archivierte Build- und Publisher-Belege mit mehrfach vergebenen JSON-Feldern werden ohne Nachweis abgewiesen. Zwei Gegenproben reproduzierten den Fehler; alle 14 gezielten Tests bestanden.
+
+<!-- coderabbit-ai-generated:v1 -->
+
 <!-- coderabbit-ai-generated-section:v1:f6d012aa8f66e8b172ee9790b6bd8811563206890d508664aaa74026cbae0122 -->
 
 <!-- coderabbit-ai-generated:v1 -->
