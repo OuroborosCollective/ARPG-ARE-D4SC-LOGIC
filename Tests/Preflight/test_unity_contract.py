@@ -83,6 +83,24 @@ class UnityContractTests(unittest.TestCase):
                     expected = [] if value == '0' else ['Invalid Unity packages manifest']
                     self.assertEqual(inspect_project(target), expected)
 
+    def test_preflight_rejects_unpaired_manifest_surrogates(self):
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder)
+            self._copy_contract_files(target)
+            manifest = target / 'Packages/manifest.json'
+            for metadata, expected in (
+                (r'{"\ud800": "value"}', ['Invalid Unity packages manifest']),
+                (r'["\udfff"]', ['Invalid Unity packages manifest']),
+                (r'{"\ud83d\ude00": ["\ud83d\ude00", "\\ud800"]}', []),
+            ):
+                with self.subTest(metadata=metadata):
+                    manifest.write_text(
+                        '{"dependencies": {"com.unity.test-framework": "1.8.0"}, '
+                        '"metadata": ' + metadata + '}',
+                        encoding='utf-8',
+                    )
+                    self.assertEqual(inspect_project(target), expected)
+
     def test_preflight_rejects_invalid_package_references(self):
         framework = 'com.unity.test-framework'
         with tempfile.TemporaryDirectory() as folder:
