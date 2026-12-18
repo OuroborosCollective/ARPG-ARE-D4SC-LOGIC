@@ -4,7 +4,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:9e5789d81ac5ff44fdc974522fb212219e70f115482df2a32355fae67bff605f -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:05d6c007465d295715a68f750e74458398a4c1f3c4c10fc22bd394c36846ebf6 -->
+
+### 2026-12-18 – Verschachtelung im Unity-Paketmanifest (#312)
+
+Der Preflight meldet ein überschrittenes JSON-Decoder-Limit als ungültiges Paketmanifest. Der CLI-Test auf Basis `990382d50484b9e95ebde09129904c7a8719455b` zeigte zuvor einen Traceback; danach gab der Check seine Standarddiagnose aus (Exit 1, leeres stderr). Kein Unity- oder Gerätelauf.
+
 ### 2026-12-18 – Unicode im Unity-Paketmanifest (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Zwei ungültige Unicode-Escapes bestanden den statischen Vorabcheck. Der Check lehnt jetzt alleinstehende Surrogate in Schlüsseln und Werten ab; ein gültiges Paar sowie ein wörtlicher Escape bleiben zulässig.
 

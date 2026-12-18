@@ -86,7 +86,7 @@ def inspect_project(root):
             parse_constant=_reject_manifest_constant,
         )
         _validate_manifest_unicode(manifest)
-    except ValueError:
+    except (ValueError, RecursionError):
         errors.append('Invalid Unity packages manifest')
     else:
         dependencies = manifest.get('dependencies', {}) if isinstance(manifest, dict) else None

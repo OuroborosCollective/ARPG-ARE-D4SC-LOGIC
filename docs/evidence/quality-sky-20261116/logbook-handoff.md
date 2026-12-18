@@ -4,7 +4,19 @@
 
 <!-- coderabbit-ai-generated-section:v1:7f982aafcd47053b0128905adbb94046f9d03824092893caee433ee815a6d41a -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9c5f79df4b5f3e4447395a492be8bfcdac9d43e2bb06c581d094c3bb94bbce86 -->
+
+### 2026-12-18 – Verschachtelung im Unity-Paketmanifest (#312)
+
+Basis: `990382d50484b9e95ebde09129904c7a8719455b`. Die CLI-Gegenprobe mit 200.000 Array-Ebenen zeigte unter Python 3.14.4 zunächst einen `RecursionError` und bestand nach dem Fix. Der unveränderte Projekt-Preflight blieb grün. Tests & Debugging und Android & Release enthielten sich. Kein Unity- oder Gerätelauf. Das private Logbuch meldet HTTP 403; bei autorisiertem Zugriff diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+SHA-256: Skript `282eb960ab7d9ab6f2449cb2664d8367d760156989e6679c9242b793c5b51876`, Test `c042fc4acd9719eb069dc6d9dc083d9cd1604da794f90372a19e00266cd12bc3`.
+
 ### 2026-12-18 – Unicode im Unity-Paketmanifest (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Basis: `973cf3431e7de208dc4c7b60e004ef6923780fb6`. Zwei Gegenproben waren unter Python 3.14.4 vor dem Fix rot (Schlüssel und Wert). Danach meldet der Projektcheck das gleiche Diagnoseformat wie für andere ungültige Manifeste. Kein Unity-Build und kein Gerätetest. Die lokalen Fachbereiche Tests & Debugging und Android & Release enthielten sich. Das private Logbuch ist für die Integration gesperrt (HTTP 403); nach autorisiertem Zugriff den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
 
