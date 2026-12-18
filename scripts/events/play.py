@@ -60,8 +60,9 @@ def verified_build(path, receipt_path, source_sha):
 def publisher_releases(path, digest, version):
     receipt = read_receipt(path)
     status = receipt.get("status") if isinstance(receipt, dict) else None
-    if (receipt["package"] != PACKAGE or receipt["track"] != "internal"
-            or receipt["sha256"] != digest or str(receipt["versionCode"]) != version
+    if (not isinstance(receipt, dict)
+            or receipt.get("package") != PACKAGE or receipt.get("track") != "internal"
+            or receipt.get("sha256") != digest or str(receipt.get("versionCode")) != version
             or not isinstance(status, str) or status not in RELEASE_STATES):
         raise ValueError("Publisher track receipt does not match the exact internal release")
     return [{"status": status, "versionCodes": [version]}]

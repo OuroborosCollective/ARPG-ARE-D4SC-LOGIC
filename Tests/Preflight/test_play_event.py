@@ -114,6 +114,23 @@ class PlayEventTests(unittest.TestCase):
                 self.assertEqual((result.returncode, result.stdout), (1, ""))
                 self.assertIn("Publisher track receipt", result.stderr)
 
+    def test_reports_missing_publisher_identity_fields_as_invalid_receipt(self):
+        for field in ("package", "track", "sha256", "versionCode"):
+            with self.subTest(field=field):
+                receipt = {key: value for key, value in self.track.items() if key != field}
+                result = self.run_cli(track_json=json.dumps(receipt))
+                self.assertEqual((result.returncode, result.stdout), (1, ""))
+                self.assertEqual(result.stderr, "Play readback failed: Publisher track receipt "
+                                               "does not match the exact internal release\n")
+
+    def test_reports_non_object_publisher_payloads_as_invalid_receipt(self):
+        for receipt in (None, [], "internal"):
+            with self.subTest(receipt=receipt):
+                result = self.run_cli(track_json=json.dumps(receipt))
+                self.assertEqual((result.returncode, result.stdout), (1, ""))
+                self.assertEqual(result.stderr, "Play readback failed: Publisher track receipt "
+                                               "does not match the exact internal release\n")
+
     def test_rejects_non_json_numbers_in_archived_receipts(self):
         for token in ("NaN", "Infinity", "-Infinity"):
             for receipt, payload in (("build_json", self.build), ("track_json", self.track)):
