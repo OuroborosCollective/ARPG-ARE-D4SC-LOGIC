@@ -1,5 +1,13 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+### 2026-12-18 – Unvollständige Play-Publisher-Belege (#312)
+
+- Basis `71114c863ad155b3504bf456c28bd3db8f2d3bd8`. Vier fehlende Identitätsfelder sowie null, Liste und String als Belegwurzel reproduzierten Python-Fehlermeldungen. Alle sieben liefern jetzt die bestehende Belegdiagnose mit Exitcode 1 ohne Erfolgsnachweis. SHA-256: Readback `566a6fb4808a4706b7c7bbc913ba2e5ff81a18f00f256050dfdb4499ce549d9b`, Tests `da4fde5b1a9504fc98a688779407be1fade696135181131cf0703a6f7b0bb760`.
+- Lokal: 29 Play-Readback-Tests, 271 Preflight-Fälle (ein bestehender Skip) und der statische Unity-/Android-Vertrag. Die Fachabteilungen Android & Release sowie Tests & Debugging enthielten sich; das Routing empfahl TDD und Nachweisprüfung. Kein Live-Aufruf, Unity- oder Gerätetest.
+- Das private Evidenz-Logbuch meldete HTTP 403. Bei autorisiertem Zugriff den Eintrag mit PR-, CI- und Merge-Beleg übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
 ### 2026-12-18 – Ungültiger Status im Play-Readback (#312)
 
 - Basis `0611412f896ac6508434cd147741bddcf3218bd8`. Zwei Gegenproben für Liste und Objekt reproduzierten eine Python-Hashingdiagnose. Die Review auf `e2f03af1b8cd13c7d2f5a10b4158a7867c4cf01c` fand eine unklare Diagnose bei fehlendem Status; zwei weitere Gegenproben bestätigten sie. Alle vier Fälle melden nun einen Belegfehler mit Exitcode 1 und ohne Erfolgsnachweis. Alle 27 Readback-Tests unter CPython 3.14.4 und der statische Unity-/Android-Vertrag bestanden. SHA-256: Skript `426f136122168dff5d511e5f47678377c5cfd0f39db85dbdbc40382cc0436e31`, Tests `25e43889e66c5c748cd10e31b055604f7f50c4c1d1d34e2f8504df2bada693f5`.

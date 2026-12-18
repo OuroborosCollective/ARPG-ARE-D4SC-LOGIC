@@ -1,5 +1,11 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+### 2026-12-18 – Unvollständige Play-Publisher-Belege (#312)
+
+- Fehlende Identitätsfelder und JSON ohne Objekt liefern die bestehende Belegdiagnose. Sieben Gegenproben waren vor dem Fix rot; danach bestanden alle 29 Play-Readback-Tests.
+
+<!-- coderabbit-ai-generated:v1 -->
+
 ### 2026-12-18 – Ungültiger Status im Play-Readback (#312)
 
 - Bei fehlendem Status, einer Liste oder einem Objekt liefert der Publisher-Beleg jetzt eine Belegdiagnose. Vier Gegenproben waren rot; nach der Korrektur bestanden alle 27 Readback-Tests.
