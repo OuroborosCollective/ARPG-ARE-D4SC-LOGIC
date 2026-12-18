@@ -101,9 +101,12 @@ def edit_releases(edit_id, digest, version):
     if not re.fullmatch(r"[A-Za-z0-9_-]+", edit_id):
         raise ValueError("Invalid Google Play edit ID")
 
-    from google.auth.exceptions import GoogleAuthError
-    from google.auth.transport.requests import AuthorizedSession
-    from google.oauth2 import service_account
+    try:
+        from google.auth.exceptions import GoogleAuthError
+        from google.auth.transport.requests import AuthorizedSession
+        from google.oauth2 import service_account
+    except ImportError:
+        raise ValueError("Google Play edit readback requires google-auth and requests") from None
 
     try:
         credentials = service_account.Credentials.from_service_account_file(

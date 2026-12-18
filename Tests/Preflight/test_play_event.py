@@ -31,10 +31,10 @@ class PlayEventTests(unittest.TestCase):
         self.track = {"package": PACKAGE, "track": "internal", "status": "completed",
                       "versionCode": "7", "sha256": self.digest}
 
-    def run_cli(self, sha=SHA, observation=None, *, build_json=None, track_json=None):
+    def run_cli(self, sha=SHA, observation=None, *, build_json=None, track_json=None, python_options=()):
         self.build_file.write_text(json.dumps(self.build) if build_json is None else build_json)
         self.track_file.write_text(json.dumps(self.track) if track_json is None else track_json)
-        return subprocess.run([sys.executable, str(SCRIPT), "--aab", str(self.aab),
+        return subprocess.run([sys.executable, *python_options, str(SCRIPT), "--aab", str(self.aab),
                                "--source-sha", sha, "--build-receipt", str(self.build_file),
                                *(observation or ["--track-receipt", str(self.track_file)])],
                               capture_output=True, text=True)
@@ -52,6 +52,16 @@ class PlayEventTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("source revision", result.stderr)
         self.assertEqual(result.stdout, "")
+
+    def test_edit_readback_reports_missing_dependencies_and_offline_readback_still_works(self):
+        # Disable site packages and ignore PYTHONPATH so the test needs no Google installation.
+        python_options = ("-I", "-S")
+        offline = self.run_cli(python_options=python_options)
+        self.assertEqual(offline.returncode, 0, offline.stderr)
+        live = self.run_cli(observation=["--edit-id", "existing-edit"], python_options=python_options)
+        self.assertEqual((live.returncode, live.stdout), (1, ""))
+        self.assertEqual(live.stderr, "Play readback failed: Google Play edit readback requires "
+                                      "google-auth and requests\n")
 
     def test_rejects_changed_bundle_before_opening_google_session(self):
         self.aab.write_bytes(b"different")
