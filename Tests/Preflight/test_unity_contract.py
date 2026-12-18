@@ -170,6 +170,23 @@ class ApkReceiptUnitTests(unittest.TestCase):
             self.assertEqual('not-verified', info['signature_status'])
             self.assertTrue(report.is_file())
 
+    def test_rejects_duplicate_apk_entries_without_writing_receipt(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            fixture = root / 'ARE-Ashen-Crypt.apk'
+            report = root / 'receipt.json'
+            with zipfile.ZipFile(fixture, 'w', zipfile.ZIP_STORED) as fake:
+                fake.writestr('AndroidManifest.xml', b'first')
+                with self.assertWarnsRegex(UserWarning, 'Duplicate name'):
+                    fake.writestr('AndroidManifest.xml', b'second')
+                fake.writestr('classes.dex', b'fixture')
+                fake.writestr('lib/arm64-v8a/libil2cpp.so', b'fixture')
+                fake.writestr('lib/arm64-v8a/libunity.so', b'fixture')
+                fake.writestr('padding.bin', b'0' * 1024)
+            with self.assertRaisesRegex(ValueError, 'duplicate ZIP entry: AndroidManifest.xml'):
+                create_apk_receipt(fixture, report, 'a' * 40, '6000.6.8f1', '123456')
+            self.assertFalse(report.exists())
+
 
 if __name__ == '__main__':
     unittest.main()

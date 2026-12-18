@@ -22,7 +22,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:b0613f3ac8a01cc447ebb5642fe2719b9f764e1120624a1b78e59b4afbb01465 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b034f2d59d1c7e92382ddc95546f0b1da2817b342061508012208c7e3f3d68d9 -->
+
+### 2026-12-18 – Doppelte ZIP-Einträge im Android-APK-Beleg (#312)
+
+- Zwei gleichnamige Manifest-Einträge erzeugten vor dem Fix einen APK-Beleg. Die statische Prüfung weist doppelte ZIP-Pfade jetzt ab; alle sieben APK-Belegtests bestanden. Die lokalen Director-Fachbereiche Android & Release sowie Tests & Debugging enthielten sich.
+
 ### 2026-12-18 – Laufkennung im Android-APK-Beleg (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - Der APK-Beleg verlangt jetzt wie der Szenennachweis eine positive ASCII-Laufkennung. Vier zuvor akzeptierte Eingaben reproduzierten die Lücke im Regressionstest; eine gültige ID bleibt im Beleg erhalten.
 

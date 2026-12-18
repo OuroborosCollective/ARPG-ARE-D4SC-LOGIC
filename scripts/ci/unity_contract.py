@@ -96,10 +96,17 @@ def inspect_apk(path):
     if not zipfile.is_zipfile(path):
         raise ValueError('APK does not have a valid ZIP container')
     with zipfile.ZipFile(path) as zf:
+        names = set()
+        nonempty_names = set()
+        for entry in zf.infolist():
+            if entry.filename in names:
+                raise ValueError('APK duplicate ZIP entry: ' + entry.filename)
+            names.add(entry.filename)
+            if entry.file_size > 0:
+                nonempty_names.add(entry.filename)
         bad = zf.testzip()
         if bad is not None:
             raise ValueError('APK corrupt ZIP entry: ' + bad)
-        nonempty_names = {name for name in zf.namelist() if zf.getinfo(name).file_size > 0}
         if 'AndroidManifest.xml' not in nonempty_names:
             raise ValueError('APK missing or empty Android manifest')
         if not any(re.fullmatch(r'classes\d*\.dex', n) for n in nonempty_names):
