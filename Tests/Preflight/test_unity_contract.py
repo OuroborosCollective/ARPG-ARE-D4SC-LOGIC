@@ -53,6 +53,25 @@ class UnityContractTests(unittest.TestCase):
                                      'PREFLIGHT ERROR: Invalid Unity packages manifest\n')
                     self.assertEqual(result.stderr, '')
 
+    def test_preflight_reports_manifest_that_exceeds_decoder_recursion_limit(self):
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder)
+            self._copy_contract_files(target)
+            depth = 200_000
+            (target / 'Packages/manifest.json').write_text(
+                '{"dependencies": {"com.unity.test-framework": "1.8.0"}, '
+                '"metadata": ' + '[' * depth + '0' + ']' * depth + '}',
+                encoding='utf-8',
+            )
+            result = subprocess.run(
+                [sys.executable, 'scripts/ci/unity_contract.py', 'preflight',
+                 '--project', str(target)],
+                cwd=ROOT, capture_output=True, text=True, timeout=10,
+            )
+            self.assertEqual(result.returncode, 1)
+            self.assertEqual(result.stdout, 'PREFLIGHT ERROR: Invalid Unity packages manifest\n')
+            self.assertEqual(result.stderr, '')
+
     def test_preflight_rejects_duplicate_manifest_keys(self):
         with tempfile.TemporaryDirectory() as folder:
             target = Path(folder)
