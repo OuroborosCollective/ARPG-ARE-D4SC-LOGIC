@@ -232,6 +232,9 @@ class PlayEventTests(unittest.TestCase):
         failure = FakeGoogleAuthError("private fixture details")
         if auth_failure == "credentials":
             auth.service_account.Credentials.from_service_account_info.side_effect = failure
+        elif auth_failure == "private key":
+            auth.service_account.Credentials.from_service_account_info.side_effect = ValueError(
+                "private fixture details")
 
         def respond(method, url, **kwargs):
             calls.append((method, url.rsplit("/", 1)[-1]))
@@ -578,7 +581,8 @@ class PlayEventTests(unittest.TestCase):
         from io import StringIO
 
         options = ["--source-sha", SHA, "--build-receipt", str(self.build_file), "--edit-id", "fixture-edit"]
-        for stage, expected_calls in (("credentials", []), ("bundles", [("GET", "bundles")]),
+        for stage, expected_calls in (("credentials", []), ("private key", []),
+                                      ("bundles", [("GET", "bundles")]),
                                       ("internal", [("GET", "bundles"), ("GET", "internal")])):
             with self.subTest(stage=stage):
                 stderr = StringIO()
