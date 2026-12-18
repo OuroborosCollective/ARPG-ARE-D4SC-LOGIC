@@ -1,5 +1,14 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated-section:v1:835d0b0fdb039e890d2d33c779478d85080902e84515a157982761c9bf106073 -->
+
+### 2026-12-18 – Ungültiger PEM-Schlüssel im Play-Readback (#312)
+
+- Basis: `4c6f0f0a645bef429854b825ba82b6d112fd1228`. Der Regressionstest für einen Signaturfehler war vor dem Fix rot. Mit Google Auth 2.63.7 und cryptography 51.0.1 meldet ein ungültiger synthetischer PEM-Schlüssel jetzt den vorhandenen Auth-Fehler ohne Bibliotheksdetails, Netzwerkzugriff oder Erfolgsbeleg. Ein gültiger synthetischer Schlüssel lieferte weiterhin einen Nachweis mit zwei simulierten GETs. Kein Live-Aufruf bei Play und kein Gerätetest.
+- SHA-256: Skript `b0dfa3f97c6f257227c2fc8a3fbdddf2e10cedc48a6de202e3fee5343a58667e`, Regression `9f1119d1931e4e10b5970935c1ca855798f1f92cac5542cf56bfc28047d64d2a`. Die lokalen Fachbereiche Android & Release sowie Tests & Debugging enthielten sich. Der Zugriff auf das private Evidenz-Logbuch ist für diese Integration gesperrt; diesen Nachtrag mit PR-, CI- und Merge-Belegen bei autorisiertem Zugriff übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
 <!-- coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
@@ -19,6 +28,8 @@
 <!-- coderabbit-ai-generated-section:v1:6a0d02e34bbd02e7b5eef260af01a11c97ce35a483b2c3f0109e3184590bcea1 -->
 
 ### 2026-12-18 – Mehrdeutiges Dienstkonto-JSON im Play-Readback (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - Basis: `39b9e836afe4dd6389ff307009d2d113624c680e`. Zwei Gegenproben (doppeltes Feld und `NaN`) gaben mit simuliertem Transport einen Erfolgsbeleg aus. Nach dem Fix: Exit 1, keine Anfrage und kein Beleg. Alle 41 Readback-Tests unter Python 3.14.4 und der statische Unity-/Android-Vertrag bestanden. Skript-SHA-256: `8766d9651f326b37e3c3b69dd3e4caaeec478327afa25418b3afdb4686e9cf81`; Test-SHA-256: `3890a319acecb0a686b8f75bbdc6119d449f5ec9f90ddcca7d7ae7180a86b6a0`. Kein Live-Play-, Unity- oder Gerätetest.
 - Die lokalen Director-Fachbereiche Tests & Debugging und Android & Release enthielten sich. Das private Logbuch ist für diese Integration gesperrt (HTTP 403); bei autorisiertem Zugriff den Eintrag mit PR-, CI- und Merge-Beleg übernehmen.

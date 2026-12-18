@@ -1,5 +1,13 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated-section:v1:5a2316750132e03154adf54c0bb622001daa01f3386d18fd67310fa5374382f6 -->
+
+### 2026-12-18 – Ungültiger PEM-Schlüssel im Play-Readback (#312)
+
+- Fehler beim Einlesen des Signaturschlüssels nutzen die vorhandene Auth-Diagnose ohne Bibliotheksdetails. Der Regressionstest sowie die Gegenprobe mit Google Auth und simuliertem Transport bestätigen den Abbruch vor dem ersten Lesezugriff; ein gültiger Schlüssel erlaubt weiterhin beide Lesezugriffe.
+
+<!-- coderabbit-ai-generated:v1 -->
+
 <!-- coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
@@ -19,6 +27,8 @@
 <!-- coderabbit-ai-generated-section:v1:aa0b55b706bfeee8148c95065ecbd1aa5ed8c8a2fbab7dcc3ea6eea2bca5a6be -->
 
 ### 2026-12-18 – Mehrdeutiges Dienstkonto-JSON im Play-Readback (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - Doppelte Felder und ungültige JSON-Konstanten werden vor der ersten Play-Anfrage abgewiesen. Zwei Gegenproben gaben vorher einen Erfolgsbeleg aus; jetzt bestehen alle 41 Readback-Tests.
 

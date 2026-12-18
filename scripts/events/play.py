@@ -162,8 +162,14 @@ def edit_releases(edit_id, digest, version):
         raise ValueError("Invalid service account JSON in the file set by "
                          "GOOGLE_APPLICATION_CREDENTIALS")
 
+    auth_failure = "Google Play authentication or transport failed"
     try:
         credentials = service_account.Credentials.from_service_account_info(info, scopes=[SCOPE])
+    except (GoogleAuthError, ValueError):
+        # Invalid PEM can raise a plain ValueError from the signing backend.
+        raise ValueError(auth_failure) from None
+
+    try:
         url = f"{EDITS}/{edit_id}"
         with AuthorizedSession(credentials) as session:
             bundles = read_edit_response(session, f"{url}/bundles", "bundles")
@@ -171,7 +177,7 @@ def edit_releases(edit_id, digest, version):
             verify_edit_bundle(bundle_rows, digest, version)
             track = read_edit_response(session, f"{url}/tracks/internal", "internal track")
     except GoogleAuthError:
-        raise ValueError("Google Play authentication or transport failed") from None
+        raise ValueError(auth_failure) from None
 
     release_rows = response_rows(track, "releases")
     if track.get("track") != "internal":
