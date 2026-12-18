@@ -66,6 +66,8 @@ def edit_releases(edit_id, digest, version):
         raise ValueError("Unexpected Google Play track")
     releases = []
     for release in track.get("releases", []):
+        if not isinstance(release, dict):
+            continue
         version_codes = release.get("versionCodes")
         # A scalar string would match substrings; a mapping would match its keys.
         if (not isinstance(version_codes, list)
@@ -73,8 +75,8 @@ def edit_releases(edit_id, digest, version):
                 or any(not isinstance(code, str) or not VERSION_CODE.fullmatch(code)
                        for code in version_codes)):
             continue
-        status = release["status"]
-        if status in RELEASE_STATES:
+        status = release.get("status")
+        if isinstance(status, str) and status in RELEASE_STATES:
             releases.append({"status": status, "versionCodes": [version]})
     if not releases:
         raise ValueError("Exact bundle not found on internal track in the supplied edit")

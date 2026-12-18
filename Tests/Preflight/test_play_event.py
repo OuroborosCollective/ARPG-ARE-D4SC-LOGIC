@@ -68,7 +68,7 @@ class PlayEventTests(unittest.TestCase):
                 self.assertEqual(result.stdout, "")
                 self.track[key] = original
 
-    def run_with_recorded_transport(self, options, *, version_codes=None):
+    def run_with_recorded_transport(self, options, *, version_codes=None, releases=None):
         """A transport spy for method/path assertions only. No Play credentials or network."""
         from contextlib import redirect_stderr, redirect_stdout
         from io import StringIO
@@ -86,8 +86,8 @@ class PlayEventTests(unittest.TestCase):
             if url.endswith("/bundles"):
                 data = {"bundles": [{"sha256": self.digest, "versionCode": 7}]}
             elif url.endswith("/tracks/internal"):
-                data = {"track": "internal", "releases": [
-                    {"status": "draft", "versionCodes": ["5", "7"] if version_codes is None else version_codes}]}
+                default = {"status": "draft", "versionCodes": ["5", "7"] if version_codes is None else version_codes}
+                data = {"track": "internal", "releases": [default] if releases is None else releases}
             else:
                 data = {"id": "fixture-edit"}
             response.json.return_value = data
@@ -140,3 +140,21 @@ class PlayEventTests(unittest.TestCase):
                 self.assertEqual(calls, [("GET", "bundles"), ("GET", "internal")])
                 self.assertEqual(code, 1)
                 self.assertEqual(output, "")
+
+    def test_edit_snapshot_ignores_invalid_rows_before_a_valid_release(self):
+        options = ["--source-sha", SHA, "--build-receipt", str(self.build_file), "--edit-id", "fixture-edit"]
+        for row in (None, "release", {"versionCodes": ["7"]},
+                    {"status": ["completed"], "versionCodes": ["7"]}):
+            with self.subTest(row=row):
+                good = {"status": "completed", "versionCodes": ["7"]}
+                code, calls, output = self.run_with_recorded_transport(options, releases=[row, good])
+                self.assertEqual(calls, [("GET", "bundles"), ("GET", "internal")])
+                self.assertEqual(code, 0)
+                self.assertEqual(json.loads(output)["releases"], [good])
+
+    def test_edit_snapshot_does_not_accept_invalid_rows_as_evidence(self):
+        options = ["--source-sha", SHA, "--build-receipt", str(self.build_file), "--edit-id", "fixture-edit"]
+        rows = [{"versionCodes": ["7"]}, {"status": ["completed"], "versionCodes": ["7"]}]
+        code, _, output = self.run_with_recorded_transport(options, releases=rows)
+        self.assertEqual(code, 1)
+        self.assertEqual(output, "")
