@@ -1,5 +1,16 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated-section:v1:8aa97ad6d9319bc3a3497fdda449d1ec9432f89b8641dce1b04200c1b9f0b210 -->
+
+### 2026-12-18 – Vollständige Versionsliste im Play-Readback
+
+- Basis `436ca7e45d7955fe637422518411dda44ac240a2`; Git-Blobs: Readback `c3c96695c160e26fcdf6bad4b8a7b6d92c4a93a0`, Tests `cdd4d23318ecfde651eb64e8c19bb9772ecb15a7`. Sechs ungültige Listen bestätigten zuvor die Zielversion; der Readback prüft jetzt jeden Versionscode. Eine gültige Liste mit beibehaltener älterer Version bleibt zulässig. Die acht Readback-Tests bestätigen auch, dass der nachgestellte Transport nur zwei GET-Aufrufe ausführt.
+- Das lokale Director-Routing nannte Tools & MCP, Tests & Debugging sowie Android & Release. Keine externe Director-Beratung und kein echter Play-Aufruf oder Gerätetest. Das private Logbuch ist für diese Integration nicht zugänglich (HTTP 403); bei autorisiertem Zugriff den Eintrag samt CI- und Merge-Nachweis übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
 <!-- coderabbit-ai-generated:v1 -->
 
 ### 2026-12-18 – Exakter Versionsabgleich im Google-Play-Readback

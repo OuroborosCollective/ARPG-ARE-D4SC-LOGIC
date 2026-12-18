@@ -87,7 +87,7 @@ class PlayEventTests(unittest.TestCase):
                 data = {"bundles": [{"sha256": self.digest, "versionCode": 7}]}
             elif url.endswith("/tracks/internal"):
                 data = {"track": "internal", "releases": [
-                    {"status": "draft", "versionCodes": ["7"] if version_codes is None else version_codes}]}
+                    {"status": "draft", "versionCodes": ["5", "7"] if version_codes is None else version_codes}]}
             else:
                 data = {"id": "fixture-edit"}
             response.json.return_value = data
@@ -118,13 +118,25 @@ class PlayEventTests(unittest.TestCase):
             "--source-sha", SHA, "--build-receipt", str(self.build_file), "--edit-id", "fixture-edit"])
         self.assertEqual(code, 0)
         self.assertEqual(calls, [("GET", "bundles"), ("GET", "internal")])
-        self.assertEqual(json.loads(output)["observation"], "edit-snapshot")
+        report = json.loads(output)
+        self.assertEqual(report["observation"], "edit-snapshot")
+        self.assertEqual(report["releases"], [{"status": "draft", "versionCodes": ["7"]}])
 
     def test_edit_snapshot_requires_exact_version_in_a_list(self):
         options = ["--source-sha", SHA, "--build-receipt", str(self.build_file), "--edit-id", "fixture-edit"]
         for invalid in ("17", "7", {"7": True}, ["17"]):
             with self.subTest(version_codes=invalid):
                 code, calls, output = self.run_with_recorded_transport(options, version_codes=invalid)
+                self.assertEqual(calls, [("GET", "bundles"), ("GET", "internal")])
+                self.assertEqual(code, 1)
+                self.assertEqual(output, "")
+
+    def test_edit_snapshot_rejects_malformed_lists_even_with_the_expected_version(self):
+        options = ["--source-sha", SHA, "--build-receipt", str(self.build_file), "--edit-id", "fixture-edit"]
+        for invalid_code in (8, None, {"versionCode": "8"}, "missing", " 8", "８"):
+            with self.subTest(invalid_code=invalid_code):
+                code, calls, output = self.run_with_recorded_transport(
+                    options, version_codes=["7", invalid_code])
                 self.assertEqual(calls, [("GET", "bundles"), ("GET", "internal")])
                 self.assertEqual(code, 1)
                 self.assertEqual(output, "")

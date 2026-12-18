@@ -1,5 +1,15 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated-section:v1:f6d012aa8f66e8b172ee9790b6bd8811563206890d508664aaa74026cbae0122 -->
+
+### 2026-12-18 – Vollständige Versionsliste im Play-Readback
+
+- Sechs ungültige Listen bestätigten zuvor die Zielversion; der Readback prüft jetzt jeden Versionscode. Eine gültige Liste mit beibehaltener älterer Version bleibt zulässig. Die acht Readback-Tests bestätigen auch, dass der nachgestellte Transport nur zwei GET-Aufrufe ausführt.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
 <!-- coderabbit-ai-generated-section:v1:fa86175ffeea30d23b178ef76327e59f8877c5a02335296a017e41bd1ea4d2cd -->
 
 <!-- coderabbit-ai-generated:v1 -->

@@ -9,6 +9,7 @@ from pathlib import Path
 PACKAGE = "com.ouroboroscollective.areashencrypt"
 SCOPE = "https://www.googleapis.com/auth/androidpublisher"
 EDITS = f"https://androidpublisher.googleapis.com/androidpublisher/v3/applications/{PACKAGE}/edits"
+VERSION_CODE = re.compile(r"[1-9][0-9]*")
 RELEASE_STATES = {"draft", "inProgress", "halted", "completed"}
 
 
@@ -21,7 +22,7 @@ def verified_build(path, receipt_path, source_sha):
     if build["status"] != "built" or bundle["package"] != PACKAGE:
         raise ValueError("Expected a successful Ashen Crypt bundle build")
     version = str(bundle["version_code"])
-    if not re.fullmatch(r"[1-9][0-9]*", version):
+    if not VERSION_CODE.fullmatch(version):
         raise ValueError("Invalid version code in the build receipt")
     digest = hashlib.sha256()
     with path.open("rb") as stream:
@@ -67,7 +68,10 @@ def edit_releases(edit_id, digest, version):
     for release in track.get("releases", []):
         version_codes = release.get("versionCodes")
         # A scalar string would match substrings; a mapping would match its keys.
-        if not isinstance(version_codes, list) or version not in version_codes:
+        if (not isinstance(version_codes, list)
+                or version not in version_codes
+                or any(not isinstance(code, str) or not VERSION_CODE.fullmatch(code)
+                       for code in version_codes)):
             continue
         status = release["status"]
         if status in RELEASE_STATES:
