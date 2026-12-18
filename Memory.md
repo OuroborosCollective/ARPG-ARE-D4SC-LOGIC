@@ -6,7 +6,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:5931c0df7900873d15891c065ee688adf83c7e7b88bff3dc1b9ca1582d30bc33 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:69a195ceead1f8b8abbda59162d5be64c0ecb9fd6ef48301de4a28a059303ddc -->
+
+### 2026-12-18 – Fehlerhafte Bundle-Einträge im Play-Readback
+
+- Fehlerhafte Bundle-Zeilen vor dem gesuchten AAB brachen den Readback ab. Drei rote Gegenproben sind jetzt grün; Prüfsumme und Version müssen weiterhin in derselben Zeile stehen.
+
 ### 2026-12-18 – Ungültige Release-Einträge im Play-Readback
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - Ein ungültiger Eintrag blockierte einen gültigen Nachweis im selben internen Track. Der Readback überspringt jetzt Einträge ohne gültigen Status oder Objektstruktur; die exakte Versionsprüfung bleibt unverändert. Vier rote Gegenproben, danach zehn Readback-Tests und 252 Preflights mit einem bestehenden Skip.
 
