@@ -6,6 +6,18 @@
 
 <!-- coderabbit-ai-generated-section:v1:af82f30dae883fbd24fc4c85ba294e78100bc2d42ff8fd4981ae0aea038a559e -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:39b4e51725fe28a9956bfdb7904d4fd1a1703d4139a73df6ebc2f944b79bc351 -->
+
+### 2026-12-18 – Authentifizierungsfehler im Play-Readback (#312)
+
+- Basis `0f7585a87db20a178736bba177106cce86bcdddf`. SHA-256: Readback `58ffc6660a0d5d3ea108d6267931e932a248582f1d5c7ff2e4bb07126276dbf0`, Tests `95f42466f02889e9b6dbd08fe90e259e65cb48e53c8240dc7f724e0f7b7a78ed`.
+- Drei simulierte Fehler beim Laden der Zugangsdaten und bei den beiden GET-Anfragen entkamen der CLI als Ausnahmen. Nach dem Fix: Exitcode 1, leerer Standardausgabestrom und feste Fehlerdiagnose; 18 Readback-Tests grün. Kein Live-Aufruf, Unity- oder Gerätetest.
+- Das lokale Director-Routing schlug Tools & MCP, Tests & Debugging sowie Android & Release vor; die Engineering-Route empfahl TDD und Evidence Readback. Externe Beratung blieb unverifiziert. Das private Logbuch meldete HTTP 403. Bei autorisiertem Zugriff diesen Nachtrag mit PR-, CI- und Merge-Nachweis übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 ### 2026-12-18 – Ungültige JSON-Zahlen im Play-Readback
 
 - Basis `1fe228ea33841cca80104451254b14b4a77ccbfc`; SHA-256 von Readback und Tests: `3ebbad661933e9a2ca2638d0b22ba46a63955f878550364367d39ee755b420a4` und `c68b85a7e7879a28a7f7e640a6aaadb14c79a57a9714d20f6c7bdbbf90453a90`.
