@@ -1,10 +1,20 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated-section:v1:54d9638e6bae4c761fb72133d2729a9137b3330de11b04b6470a54133730f7e3 -->
+
+### 2026-12-18 – Doppelte Felder in Play-Antworten
+
+- Der Edit-Readback weist widersprüchliche JSON-Antworten zurück. Zwei Gegenproben waren vor dem Fix rot; alle 15 Readback-Tests bestanden.
+
+<!-- coderabbit-ai-generated:v1 -->
+
 ### 2026-12-18 – Doppelte JSON-Felder im Play-Readback
 
 - Archivierte Build- und Publisher-Belege mit mehrfach vergebenen JSON-Feldern werden ohne Nachweis abgewiesen. Zwei Gegenproben reproduzierten den Fehler; alle 14 gezielten Tests bestanden.
 
 <!-- coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated-section:v1:f6d012aa8f66e8b172ee9790b6bd8811563206890d508664aaa74026cbae0122 -->
 

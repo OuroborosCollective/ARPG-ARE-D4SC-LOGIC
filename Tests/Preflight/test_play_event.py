@@ -82,7 +82,7 @@ class PlayEventTests(unittest.TestCase):
                 self.assertIn(f"Duplicate JSON field {field!r}", result.stderr)
 
     def run_with_recorded_transport(self, options, *, version_codes=None, releases=None, bundles=None,
-                                    payloads=None, stderr=None):
+                                    payloads=None, raw_payloads=None, stderr=None):
         """A transport spy for method/path assertions only. No Play credentials or network."""
         from contextlib import redirect_stderr, redirect_stdout
         from io import StringIO
@@ -105,7 +105,11 @@ class PlayEventTests(unittest.TestCase):
                 data = {"track": "internal", "releases": [default] if releases is None else releases}
             else:
                 data = {"id": "fixture-edit"}
-            response.json.return_value = (payloads or {}).get(url.rsplit("/", 1)[-1], data)
+            endpoint = url.rsplit("/", 1)[-1]
+            if endpoint in (raw_payloads or {}):
+                response.json.side_effect = lambda **kwargs: json.loads(raw_payloads[endpoint], **kwargs)
+            else:
+                response.json.return_value = (payloads or {}).get(endpoint, data)
             return response
 
         transport = http.AuthorizedSession.return_value.__enter__.return_value
@@ -214,3 +218,21 @@ class PlayEventTests(unittest.TestCase):
                     self.assertEqual(output, "")
                     self.assertIn(f"Invalid Google Play {field} response", stderr.getvalue())
                     self.assertNotIn("Traceback", stderr.getvalue())
+
+    def test_edit_snapshot_rejects_conflicting_fields_in_live_responses(self):
+        from io import StringIO
+
+        options = ["--source-sha", SHA, "--build-receipt", str(self.build_file), "--edit-id", "fixture-edit"]
+        bundle = '{"bundles":[{"sha256":"%s","versionCode":8,"versionCode":7}]}' % self.digest
+        track = '{"track":"alpha","track":"internal","releases":[{"status":"completed","versionCodes":["7"]}]}'
+        for endpoint, payload, field, expected_calls in (
+            ("bundles", bundle, "versionCode", [("GET", "bundles")]),
+            ("internal", track, "track", [("GET", "bundles"), ("GET", "internal")]),
+        ):
+            with self.subTest(endpoint=endpoint):
+                stderr = StringIO()
+                code, calls, output = self.run_with_recorded_transport(
+                    options, raw_payloads={endpoint: payload}, stderr=stderr)
+                self.assertEqual((code, output), (1, ""))
+                self.assertEqual(calls, expected_calls)
+                self.assertIn(f"Duplicate JSON field {field!r}", stderr.getvalue())

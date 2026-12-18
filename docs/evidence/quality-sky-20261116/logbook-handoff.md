@@ -1,5 +1,15 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated-section:v1:25c6d9d43ec05f3951f3ecd8575bbeda2e40e11477f147159309ec49ffbabff6 -->
+
+### 2026-12-18 – Doppelte Felder in Play-Antworten
+
+- Basis `806a138a71ae1274acd016bb17c02dde62261d56`; SHA-256 von Readback und Tests: `6fbc2ff285f430dc8351e6cc777acb2af16a71194c5ca7190ce957a2d0ef6378` und `8ab5997e5d45a3492b5a97184a5edb0c129220ac125f01a5bfcff88d3b1d865c`.
+- Doppelte Angaben zur Bundle-Version oder zum Track erzeugten auf der Basis einen falschen Erfolgsnachweis. Nach dem Fix: 15 Readback-Tests bestanden; 257 Preflight-Fälle mit einem bestehenden Skip; statischer Unity-/Android-Vertrag grün.
+- Das lokale Director-Routing empfahl Fehlerdiagnose, TDD und Nachweisprüfung. Die Tests nutzten lokale Daten mit simuliertem Transport. Google Play, Unity und Geräte wurden lokal nicht ausgeführt. Das private Evidenz-Logbuch meldete HTTP 403. Bei autorisiertem Zugriff diesen Nachtrag samt CI- und Merge-Nachweis übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
 ### 2026-12-18 – Doppelte JSON-Felder im Play-Readback
 
 - Archivierte Build- und Publisher-Belege mit mehrfach vergebenen JSON-Feldern werden ohne Nachweis abgewiesen. Zwei Gegenproben reproduzierten den Fehler; alle 14 gezielten Tests bestanden.
@@ -8,6 +18,8 @@
 - Das private Evidenz-Logbuch meldet HTTP 403. Bei autorisiertem Zugriff diesen Nachtrag mit PR-, CI- und Merge-Nachweis übernehmen.
 
 <!-- coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated-section:v1:8aa97ad6d9319bc3a3497fdda449d1ec9432f89b8641dce1b04200c1b9f0b210 -->
 
