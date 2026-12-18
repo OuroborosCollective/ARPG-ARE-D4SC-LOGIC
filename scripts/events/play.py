@@ -30,7 +30,11 @@ JSON_OPTIONS = {"object_pairs_hook": unique_json_object, "parse_constant": rejec
 
 
 def read_receipt(path):
-    return json.loads(path.read_bytes(), **JSON_OPTIONS)
+    data = path.read_bytes()
+    try:
+        return json.loads(data, **JSON_OPTIONS)
+    except RecursionError:
+        raise ValueError("Receipt JSON is nested too deeply") from None
 
 
 def verified_build(path, receipt_path, source_sha):
@@ -87,7 +91,10 @@ def read_edit_response(session, url, step):
     status = response.status_code
     if not 200 <= status < 300:
         raise ValueError(f"Google Play {step} request failed (HTTP {status})")
-    return response.json(**JSON_OPTIONS)
+    try:
+        return response.json(**JSON_OPTIONS)
+    except RecursionError:
+        raise ValueError(f"Google Play {step} JSON is nested too deeply") from None
 
 
 def edit_releases(edit_id, digest, version):

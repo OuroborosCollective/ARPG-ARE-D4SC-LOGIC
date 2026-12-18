@@ -94,6 +94,15 @@ class PlayEventTests(unittest.TestCase):
                     self.assertEqual((result.returncode, result.stdout), (1, ""))
                     self.assertIn(f"Invalid JSON constant {token!r}", result.stderr)
 
+    def test_reports_excessive_nesting_in_archived_receipts(self):
+        raw = "[" * (sys.getrecursionlimit() * 2) + "0" + "]" * (sys.getrecursionlimit() * 2)
+        for receipt in ("build_json", "track_json"):
+            with self.subTest(receipt=receipt):
+                result = self.run_cli(**{receipt: raw})
+                self.assertEqual((result.returncode, result.stdout), (1, ""))
+                self.assertTrue(result.stderr.startswith("Play readback failed:"), result.stderr)
+                self.assertNotIn("Traceback", result.stderr)
+
     def run_with_recorded_transport(self, options, *, version_codes=None, releases=None, bundles=None,
                                     payloads=None, raw_payloads=None, auth_failure=None, http_errors=None,
                                     stderr=None, redirects=(), connection_failure=None):
@@ -215,6 +224,21 @@ class PlayEventTests(unittest.TestCase):
                     self.assertEqual(result, (1, calls, ""))
                     self.assertEqual(errors.getvalue(),
                                      f"Play readback failed: Google Play {step} request failed (HTTP {status})\n")
+
+    def test_reports_excessive_nesting_in_edit_responses(self):
+        from io import StringIO
+
+        options = ["--source-sha", SHA, "--build-receipt", str(self.build_file), "--edit-id", "fixture-edit"]
+        raw = "[" * (sys.getrecursionlimit() * 2) + "0" + "]" * (sys.getrecursionlimit() * 2)
+        for endpoint, calls in (
+                ("bundles", [("GET", "bundles")]),
+                ("internal", [("GET", "bundles"), ("GET", "internal")])):
+            with self.subTest(endpoint=endpoint):
+                errors = StringIO()
+                result = self.run_with_recorded_transport(options, raw_payloads={endpoint: raw}, stderr=errors)
+                self.assertEqual(result, (1, calls, ""))
+                self.assertTrue(errors.getvalue().startswith("Play readback failed:"), errors.getvalue())
+                self.assertNotIn("Traceback", errors.getvalue())
 
     def test_edit_snapshot_requires_exact_version_in_a_list(self):
         options = ["--source-sha", SHA, "--build-receipt", str(self.build_file), "--edit-id", "fixture-edit"]
