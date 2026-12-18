@@ -1,5 +1,12 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+### 2026-12-18 – Quelle ungültiger JSON-Daten im Play-Readback (#312)
+
+- Basis `998a1614e670ec4804c4ed93df990ae9f9be28e5`. Vier Gegenproben zeigten dieselbe generische Syntaxdiagnose für verschiedene Quellen. Nach dem Fix: 35 Readback-Tests und 277 Preflight-Fälle (ein bestehender Skip) unter Python 3.14.4 sowie der statische Unity-/Android-Vertrag. Kein Live-Aufruf, Editor- oder Gerätetest.
+- SHA-256: Skript `40f7c7e22c959531380f4d3ad1d103e99b3057503c0899a5dba518ca3a88eb55`, Tests `ee8870138044390db03dd16ed9ab52eb96c65fa9efcd2be695f567ac14446aaf`. Director Android & Release sowie Tests & Debugging enthielten sich; lokales Routing empfahl TDD und Nachweisprüfung. Das private Logbuch verweigert den Zugriff (HTTP 403). Bei autorisiertem Zugang den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
 ### 2026-12-18 – Ungültige Build-Prüfsummen im Play-Readback (#312)
 
 - Basis `7352cc57c39787fa2b28feb788190bebce84d587`. Sechs Gegenproben mit ungültigen Build-Prüfsummen trafen zuerst auf den Dateizugriff (Exit 1). Nach der Korrektur liefern alle sechs die Felddiagnose ohne Erfolgsnachweis; alle 33 Readback-Tests bestanden unter Python 3.14.4. SHA-256: Skript `a7386dbffd6264e56d7737db31dee86f2739d679f6444dda82bdeac7e80e358e`, Tests `ddc72cde0bcd1b895eb47330ab5f40b4958a58288441d82fc95b330459d4c011`. Kein Unity-Editor, Gerätetest oder Live-Aufruf bei Google Play.
