@@ -3240,3 +3240,11 @@ e2c4403fed7b1d3c79daf47afe902e743e5929c489e251be72ea69dd74daf274  scripts/ci/uni
 <!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Beschädigte LZMA-Daten im Android-APK-Beleg (#312)
+
+- Basis: `dbb4a7fa6ae14862a37a71a76e361a33553a2651`. Ein synthetisches ZIP mit ungültigen LZMA-Eigenschaften erzeugte unter Python 3.14.4 einen Traceback. Der Regressionstest prüft jetzt die Diagnose, Exitcode 1, leeres stdout und das Fehlen des Belegs.
+- SHA-256: Skript `7aa0c231508f2bc18f90a8a06047428ab92c9ba4896a94db19b9ea19c74f7130`, Tests `fe0b50763ec92209549b9143090aeeb0cedd79cb74a5711948a3538666c09271`. Der lokale Director ordnete den Fix Tests & Debugging und Android & Release zu.
+- Kein Unity-Build oder Geräte-Rundgang. Zugriff auf das private Evidenz-Logbuch verweigert (HTTP 403); diesen Nachtrag bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen übernehmen.

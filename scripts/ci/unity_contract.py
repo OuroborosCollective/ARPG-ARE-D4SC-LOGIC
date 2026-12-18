@@ -7,6 +7,7 @@ APK launches. They validate wiring and produce a SHA-bound artifact receipt.
 import argparse
 import hashlib
 import json
+import lzma
 import os
 from pathlib import Path
 import re
@@ -134,6 +135,8 @@ def inspect_apk(path):
                 raise ValueError('APK contains an unsupported ZIP compression method') from error
             except zlib.error as error:
                 raise ValueError('APK contains invalid DEFLATE data') from error
+            except lzma.LZMAError as error:
+                raise ValueError('APK contains invalid LZMA data') from error
             if bad is not None:
                 raise ValueError('APK corrupt ZIP entry: ' + bad)
         apk.seek(0)
