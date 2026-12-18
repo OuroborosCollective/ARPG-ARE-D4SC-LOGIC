@@ -119,6 +119,33 @@ class ApkReceiptUnitTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'arm64'):
                 inspect_apk(invalid)
 
+    def test_missing_manifest_is_rejected_before_reading_zip_payloads(self):
+        with tempfile.TemporaryDirectory() as folder:
+            invalid = Path(folder) / 'ARE-Ashen-Crypt.apk'
+            with zipfile.ZipFile(invalid, 'w', zipfile.ZIP_DEFLATED) as apk:
+                apk.writestr('classes.dex', b'fixture')
+                apk.writestr('lib/arm64-v8a/libil2cpp.so', b'fixture')
+                apk.writestr('lib/arm64-v8a/libunity.so', b'fixture')
+                apk.writestr('assets/content.bin', bytes(range(256)) * 4096)
+
+            with patch.object(zipfile.ZipFile, 'open', side_effect=AssertionError('ZIP payload read')):
+                with self.assertRaisesRegex(ValueError, 'Android manifest'):
+                    inspect_apk(invalid)
+
+    def test_complete_apk_with_corrupt_payload_is_rejected(self):
+        with tempfile.TemporaryDirectory() as folder:
+            invalid = Path(folder) / 'ARE-Ashen-Crypt.apk'
+            with zipfile.ZipFile(invalid, 'w', zipfile.ZIP_STORED) as apk:
+                apk.writestr('AndroidManifest.xml', b'fixture')
+                apk.writestr('classes.dex', b'fixture')
+                apk.writestr('lib/arm64-v8a/libil2cpp.so', b'fixture')
+                apk.writestr('lib/arm64-v8a/libunity.so', b'fixture')
+                apk.writestr('assets/content.bin', b'original payload' * 128)
+
+            invalid.write_bytes(invalid.read_bytes().replace(b'original payload', b'modified payload', 1))
+            with self.assertRaisesRegex(ValueError, 'corrupt ZIP entry: assets/content.bin'):
+                inspect_apk(invalid)
+
     def test_rejects_unbound_source_revision(self):
         with self.assertRaises(ValueError):
             create_apk_receipt(Path('missing.apk'), Path('receipt.json'), 'HEAD', '2022.3.62f1', '123')
