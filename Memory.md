@@ -1889,3 +1889,9 @@ PlayMode-Validator und Szenennachweis akzeptieren bei expliziten Assertions nur 
 ### 2026-12-18 – Größenabweichung in Android-APK-Belegen (#312)
 
 - Ein DEFLATE-Eintrag mit gültiger CRC, aber zu großer deklarierter Länge erzeugte fälschlich einen Beleg. Die Prüfung vergleicht die blockweise gelesene Bytezahl mit der deklarierten Größe. Regression rot vor dem Fix, danach grün; 314 Preflight-Tests, einer übersprungen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Unity-Paketmanifest im CI-Preflight (#312)
+
+- Der Preflight weist ein falsch strukturiertes Paketmanifest mit einer Diagnose ab. Zuvor stürzten drei der fünf CLI-Fälle ab und zwei bestanden fälschlich. Der neue Regressionstest und die 30 Tests des Vertragsmoduls sind grün.

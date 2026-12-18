@@ -3255,3 +3255,15 @@ e2c4403fed7b1d3c79daf47afe902e743e5929c489e251be72ea69dd74daf274  scripts/ci/uni
 
 - Basis: `f39811c844b97dea1b4924b9f13f999e96c12d44`. Eine synthetische `classes.dex` lieferte sieben Bytes bei deklarierten acht und gültiger CRC. Vorher entstand ein Beleg; nachher wird der Eintrag mit Namensangabe abgewiesen. 29 Vertragstests und der statische Preflight bestanden unter Python 3.14.4; die gesamte Preflight-Suite meldete 314 Tests mit einem Skip.
 - SHA-256: Skript `db6802b45c92fa0562d114ce8cc73f300ca3bd6d391d18dd5dffcfb0b166becd`, Test `5e59e9ab10a5855928359cf2d6eda0c860c516e449bfa34fb4b2c82cb5842d64`. Die lokalen Director-Fachbereiche Tests und Android & Release enthielten sich. Kein Unity-Build oder Gerätetest. Das private Logbuch verweigert den Zugriff (HTTP 403); bei autorisiertem Zugriff diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Unity-Paketmanifest im CI-Preflight (#312)
+
+- Basis: `600a03189eff87e8f74a6df31ee436079e71afd9`. Fünf rote CLI-Gegenproben wurden grün; 30 Vertragstests und der Projekt-Preflight bestanden mit Python 3.14.4. Die Fachbereiche Tests & Debugging und Android & Release enthielten sich im lokalen Director. Unity-Build und Gerätetest wurden nicht ausgeführt.
+- Das private Logbuch antwortet für die Integration mit HTTP 403. Bei autorisiertem Zugriff diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+```text
+5c62bef6aeb88d7c5bf7480607e74a6710656ed4f80a3d8239e9f60807dd34a0  scripts/ci/unity_contract.py
+81eca0a98e416a2c2b8c24a0932972d57ffcfd2a437adc6dda13e0392a33c124  Tests/Preflight/test_unity_contract.py
+```
