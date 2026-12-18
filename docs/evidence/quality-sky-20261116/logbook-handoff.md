@@ -3192,10 +3192,20 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 
 - SHA-256: Generator `21c5994c787b7e710b3e8422149ba5a433d292f433f9de35604b577df1c7b721`, Tests `df46d616e1d48aff7ab8f2c4d1fe3bd4d1d7b57f8c68ed7893c9ca1297fd28a0`. Tests & Debugging und Android & Release enthielten sich im lokalen Director. Unity-Build, Signatur und Gerät nicht geprüft. Das private Logbuch verweigert dieser Integration den Zugriff (HTTP 403); den Nachtrag nach Freigabe mit PR-, CI- und Merge-Belegen übernehmen.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:974cc0f886fc6aeaa4506e6ac7e74da667b97316e9c0f7042ba033518029ea59 -->
+
 ### 2026-12-18 – CLI-Diagnose für Android-APK-Belege (#312)
 
 - Basis: `8274a66e18c194e2a85e48410fec295db6c19339`. Ein synthetisches Nicht-ZIP mit mehr als 1 KiB reproduzierte einen Traceback im CLI-Aufruf. Der Regressionstest prüft Exit 1, eine einzelne Zeile auf stderr, leeres stdout und keinen Beleg.
 - SHA-256: Skript `380c96da3e30a56846407971fdc92a29fda69370a6dfba410517e73969b29e14`, Test `5f26f74d663a3f8c01bf44f587de320f39b726416afb5f991349efd746b3b56f`. Tests & Debugging sowie Android & Release enthielten sich im lokalen Director. Kein Unity-Build, Signatur- oder Gerätetest. Das private Logbuch verweigert dieser Integration den Zugriff (HTTP 403); den Nachtrag nach Freigabe mit PR-, CI- und Merge-Belegen übernehmen.
+
+### 2026-12-18 – Beschädigte DEFLATE-Daten im Android-APK-Beleg (#312)
+
+- Basis: `ebc8693ef1aeea226d5cffd208b53364057c3944`. Der CLI-Test mit synthetischer APK reproduzierte einen Traceback. Nach dem Fix: Exit 1, eine Fehlerzeile, kein stdout, kein neuer Beleg. 25 Vertragstests, 13 Guard-Tests und statischer Preflight bestanden unter Python 3.14.4. SHA-256: Skript `65ab8722574fc2c51026670ae8c9b273021af2149f8cdd3ff2822d4ac8c3851b`, Test `e3031bd9a7f6b1fb0f6c32bb26e12d91a3df1f08efa940c3c91b34d0225338c2`. Tests & Debugging und Android & Release enthielten sich im lokalen Director. Kein Unity-Build, keine Signatur- und keine Geräteprüfung. Das private Logbuch verweigert weiterhin den Zugriff (HTTP 403); nach Freigabe den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

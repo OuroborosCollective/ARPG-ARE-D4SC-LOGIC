@@ -1838,9 +1838,19 @@ PlayMode-Validator und Szenennachweis akzeptieren bei expliziten Assertions nur 
 
 - Die Strukturprüfung verlangt eine nichtleere `classes.dex`. Zwei zuvor rote Fälle mit bloßer `classes2.dex` bzw. leerer primärer DEX bestehen jetzt; ein reguläres Multi-DEX-Archiv erzeugt weiterhin einen Beleg. Alle 23 Vertragstests bestanden.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:340fc56877709b01d07c763794fc3590226f604adf60e03815b5e57a8de0d6ce -->
+
 ### 2026-12-18 – CLI-Diagnose für Android-APK-Belege (#312)
 
 - Eine ungültige APK führte bei der Belegerstellung zu einem Python-Traceback. Der CLI-Regressionstest reproduziert den Fehler; die CLI gibt nun eine Fehlermeldung auf stderr aus und schreibt keinen Beleg. Der Exitcode bleibt 1.
+
+### 2026-12-18 – Beschädigte DEFLATE-Daten im Android-APK-Beleg (#312)
+
+- Ein beschädigter DEFLATE-Strom führte zu einem Traceback. Der Beleggenerator meldet jetzt den Fehler auf stderr, liefert weiterhin Exit 1 und schreibt keinen Beleg. Der zuvor rote Regressionstest und alle 25 Vertragstests bestanden.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
