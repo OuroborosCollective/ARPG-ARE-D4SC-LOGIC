@@ -1,5 +1,12 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+### 2026-12-18 – Ungültige Build-Prüfsummen im Play-Readback (#312)
+
+- Basis `7352cc57c39787fa2b28feb788190bebce84d587`. Sechs Gegenproben mit ungültigen Build-Prüfsummen trafen zuerst auf den Dateizugriff (Exit 1). Nach der Korrektur liefern alle sechs die Felddiagnose ohne Erfolgsnachweis; alle 33 Readback-Tests bestanden unter Python 3.14.4. SHA-256: Skript `a7386dbffd6264e56d7737db31dee86f2739d679f6444dda82bdeac7e80e358e`, Tests `ddc72cde0bcd1b895eb47330ab5f40b4958a58288441d82fc95b330459d4c011`. Kein Unity-Editor, Gerätetest oder Live-Aufruf bei Google Play.
+- Android & Release sowie Tests & Debugging enthielten sich; das lokale Routing empfahl einen Regressionstest. GitHub verweigert der Integration Zugriff auf das private Logbuch (HTTP 403). Bei autorisiertem Zugang den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
 ### 2026-12-18 – Unvollständige Play-Build-Belege (#312)
 
 - Basis `18917884d6e2c9b7af298af0cef36e24481ba3ca`. SHA-256: Skript `8a1c43f81dea7480a0731eb79183cbda994553f05aec7ad12e29cab03a06ac72`, Tests `81cc5525b6a04cc841607fafc6f0c76f34332de5b08c76c4e0d5b98df59215c5`. 13 Gegenproben reproduzierten die unklare Diagnose; danach bestanden alle 32 Readback-Tests unter Python 3.14.4 und der statische Unity-/Android-Vertrag. Keine Ausführung von Unity, Gerätetests oder Live-Aufrufe bei Google Play.

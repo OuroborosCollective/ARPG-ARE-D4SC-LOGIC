@@ -84,6 +84,16 @@ class PlayEventTests(unittest.TestCase):
         self.assertEqual((result.returncode, result.stdout), (1, ""))
         self.assertEqual(result.stderr, "Play readback failed: Missing build receipt field build.bundle.aab_sha256\n")
 
+    def test_reports_invalid_build_digest_before_opening_bundle(self):
+        self.aab.unlink()
+        for digest in (None, {}, "", "a" * 63, "g" * 64, "A" * 64):
+            with self.subTest(digest=digest):
+                self.build["build"]["bundle"]["aab_sha256"] = digest
+                result = self.run_cli()
+                self.assertEqual((result.returncode, result.stdout), (1, ""))
+                self.assertEqual(result.stderr, "Play readback failed: Invalid build receipt field "
+                                                "build.bundle.aab_sha256: expected lowercase SHA-256 hex\n")
+
     def test_edit_readback_reports_missing_dependencies_and_offline_readback_still_works(self):
         # Disable site packages and ignore PYTHONPATH so the test needs no Google installation.
         python_options = ("-I", "-S")

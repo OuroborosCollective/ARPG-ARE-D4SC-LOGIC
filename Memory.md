@@ -1,5 +1,11 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+### 2026-12-18 – Ungültige Build-Prüfsummen im Play-Readback (#312)
+
+- Der Readback prüft das Format der Build-Prüfsumme vor dem Zugriff auf das AAB. Sechs Gegenproben meldeten zuvor einen Dateifehler; jetzt benennen sie das fehlerhafte Feld. Alle 33 Readback-Tests bestanden.
+
+<!-- coderabbit-ai-generated:v1 -->
+
 ### 2026-12-18 – Unvollständige Play-Build-Belege (#312)
 
 - Das Readback benennt fehlende Felder und nicht als Objekt gespeicherte Abschnitte im Build-Beleg. Ein fehlender Bundle-Hash wird vor dem Lesen des AAB gemeldet. 13 Gegenproben waren vor dem Fix rot; danach bestanden alle 32 Readback-Tests.
