@@ -115,15 +115,16 @@ def create_apk_receipt(apk_path, receipt_path, source_sha, unity_version, run_id
         raise ValueError('source revision must be an exact 40-digit hexadecimal commit SHA')
     if unity_version != VERSION:
         raise ValueError('Unity Editor version mismatch')
-    if not str(run_id).isdigit():
-        raise ValueError('GitHub Actions run ID must be decimal')
+    run_id = str(run_id)
+    if not re.fullmatch(r'[1-9][0-9]*', run_id):
+        raise ValueError('GitHub Actions run ID must be a positive ASCII decimal integer')
     result = inspect_apk(apk_path)
     receipt = {
         'schema': 'are.arpg.android-build-receipt.v1',
         'artifact_name': Path(apk_path).name,
         'source_commit_sha': source_sha,
         'unity_editor_version': unity_version,
-        'github_actions_run_id': str(run_id),
+        'github_actions_run_id': run_id,
         'apk_sha256': result['sha256'],
         'apk_size_bytes': result['size_bytes'],
         'signature_status': 'not-verified',

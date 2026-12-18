@@ -18,7 +18,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:31a7d3ddc7015ce56476d5d697feb632d2d59a9222b9bcd79c19b4b028628972 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b0613f3ac8a01cc447ebb5642fe2719b9f764e1120624a1b78e59b4afbb01465 -->
+
+### 2026-12-18 – Laufkennung im Android-APK-Beleg (#312)
+
+- Der APK-Beleg verlangt jetzt wie der Szenennachweis eine positive ASCII-Laufkennung. Vier zuvor akzeptierte Eingaben reproduzierten die Lücke im Regressionstest; eine gültige ID bleibt im Beleg erhalten.
+
 ### 2026-12-18 – Laufkennung im PlayMode-Szenennachweis (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - Fehlende oder ungültige GitHub-Lauf- und Versuch IDs führen zu einem Fehlerbericht. 14 zuvor rote Fälle sind grün; ein gültiger Wiederholungslauf bleibt verifiziert.
 
