@@ -437,6 +437,22 @@ class PlayEventTests(unittest.TestCase):
                 self.assertEqual(errors.getvalue(),
                                  f"Play readback failed: Google Play {step} request failed (HTTP 202)\n")
 
+    def test_edit_snapshot_requires_http_ok_for_both_reads(self):
+        from io import StringIO
+
+        options = ["--source-sha", SHA, "--build-receipt", str(self.build_file), "--edit-id", "fixture-edit"]
+        for endpoint, step, calls in (
+                ("bundles", "bundles", [("GET", "bundles")]),
+                ("internal", "internal track", [("GET", "bundles"), ("GET", "internal")])):
+            for status in (201, 203):
+                with self.subTest(endpoint=endpoint, status=status):
+                    errors = StringIO()
+                    result = self.run_with_recorded_transport(
+                        options, http_errors={endpoint: status}, stderr=errors)
+                    self.assertEqual(result, (1, calls, ""))
+                    self.assertEqual(errors.getvalue(),
+                                     f"Play readback failed: Google Play {step} request failed (HTTP {status})\n")
+
     def test_reports_excessive_nesting_in_edit_responses(self):
         from io import StringIO
 

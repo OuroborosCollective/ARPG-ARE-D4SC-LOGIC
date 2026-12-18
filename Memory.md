@@ -1683,3 +1683,13 @@ PlayMode-Validator und Szenennachweis akzeptieren bei expliziten Assertions nur 
 - HTTP 206 erzeugt weder für die Bundle-Liste noch für den Track einen Erfolgsbeleg. Beide Regressionen waren vorher rot; alle 43 Play-Readback-Tests sind grün.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8f55a8613c1f64a9196cacd382f770d275b57f42926bd30af086933d216c9dc6 -->
+
+### 2026-12-18 – Vollständiger HTTP-Abruf im Play-Readback (#312)
+
+- Bundle und interner Track benötigen HTTP 200. Vier zuvor rote Fälle mit HTTP 201 bzw. 203 liefern jetzt keinen Erfolgsbeleg; alle 45 Readback-Tests bestehen mit simuliertem Transport.
+
+<!-- /coderabbit-ai-generated:v1 -->

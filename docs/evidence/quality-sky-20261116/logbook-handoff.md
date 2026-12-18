@@ -3015,3 +3015,15 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 - Das lokale Director-Routing empfahl Regression und Nachweisprüfung; Android & Release, Tests & Debugging und Tools enthielten sich. Das private Evidenz-Logbuch meldete HTTP 403. Bei autorisiertem Zugang den Nachtrag zusammen mit PR-, CI- und Merge-Nachweisen übernehmen.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:086b63ce632346d17d1a46544bfda02aa1462f6d28e1b6f987a93450f117f92f -->
+
+### 2026-12-18 – Vollständiger HTTP-Abruf im Play-Readback (#312)
+
+- Basis: `dbc57f73e670dae5952344577c7f97c762d28a0c`. HTTP 201 und 203 lieferten vorher bei beiden GET-Endpunkten mit passendem JSON einen Erfolgsbeleg. Jetzt brechen beide Endpunkte mit Schritt und HTTP-Status ab; nach einem Fehler beim Bundle folgt keine Track-Abfrage. Der Lesepfad mit HTTP 200 und der Offline-Beleg bleiben von den bestehenden Tests abgedeckt.
+- Python 3.14.4: 45 Readback-Tests, 287 Preflight-Fälle (ein bestehender Skip) und statischer Unity-/Android-Vertrag. SHA-256: Skript `7bf18815758c635bedb918868ef86142d0bbed81812e3c734158d8cfdad01803`, Regression `195c36e0bb6c15b3da885430f08d0a9a427aaea3fd275d1f3c34707d8ed4693b`. Kein Live-Aufruf bei Play und kein Unity- oder Gerätetest.
+- Das lokale Director-Routing empfahl Regressionstest und Nachweisprüfung. Tests & Debugging, Android & Release sowie Tools enthielten sich. Das private Evidenz-Logbuch verweigerte den Zugriff (HTTP 403); bei autorisiertem Zugriff diesen Nachtrag mit PR-, CI- und Merge-Nachweisen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
