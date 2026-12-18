@@ -10,6 +10,7 @@ import json
 import os
 from pathlib import Path
 import re
+import tempfile
 import zipfile
 
 VERSION = '6000.6.8f1'
@@ -168,7 +169,18 @@ def create_apk_receipt(apk_path, receipt_path, source_sha, unity_version, run_id
         'android_runtime_status': 'not-verified',
     }
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(json.dumps(receipt, sort_keys=True, indent=2) + '\n', encoding='utf-8')
+    # Publish complete JSON without opening the destination or following its symlinks.
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode='w', encoding='utf-8', dir=target.parent, delete=False,
+        ) as output:
+            temporary = Path(output.name)
+            output.write(json.dumps(receipt, sort_keys=True, indent=2) + '\n')
+        temporary.replace(target)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
     return receipt
 
 
