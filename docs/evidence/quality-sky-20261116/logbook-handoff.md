@@ -2,7 +2,18 @@
 
 <!-- coderabbit-ai-generated-section:v1:835d0b0fdb039e890d2d33c779478d85080902e84515a157982761c9bf106073 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:52609cc8886f60c6fdbe3085a916f392171143428290b70a3ddc017dd2d4dc9e -->
+
+### 2026-12-18 – HTTP 202 im Play-Readback (#312)
+
+- Basis: `85d555ca70db10382b8899973e8a0e1984fcd51a`. Zwei Regressionen (HTTP 202 mit passenden JSON-Daten bei Bundle bzw. Track) erzeugten vor dem Fix einen Erfolgsbeleg. Danach liefern beide Exitcode 1 ohne Beleg; bei einem Fehler der Bundle-Abfrage unterbleibt auch die Track-Abfrage. Python 3.14.4, simulierte Antworten; kein Live-Aufruf, Unity- oder Gerätetest.
+- SHA-256: Skript `1addac01b790b3fb76874528c948e6872da8a27de0893fd458190bd18493da3f`, Testdatei `9c709d4325ae33755db72cb91a1ee133b8133cf3dce6f55eb1bef39bd42b483c`. Die lokalen Director-Fachbereiche Tests & Debugging und Android & Release enthielten sich. Das private Logbuch verweigerte der Integration den Zugriff (HTTP 403); bei autorisiertem Zugang diesen Eintrag mit PR-, CI- und Merge-Belegen übernehmen.
+
 ### 2026-12-18 – Ungültiger PEM-Schlüssel im Play-Readback (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - Basis: `4c6f0f0a645bef429854b825ba82b6d112fd1228`. Der Regressionstest für einen Signaturfehler war vor dem Fix rot. Mit Google Auth 2.63.7 und cryptography 51.0.1 meldet ein ungültiger synthetischer PEM-Schlüssel jetzt den vorhandenen Auth-Fehler ohne Bibliotheksdetails, Netzwerkzugriff oder Erfolgsbeleg. Ein gültiger synthetischer Schlüssel lieferte weiterhin einen Nachweis mit zwei simulierten GETs. Kein Live-Aufruf bei Play und kein Gerätetest.
 - SHA-256: Skript `b0dfa3f97c6f257227c2fc8a3fbdddf2e10cedc48a6de202e3fee5343a58667e`, Regression `9f1119d1931e4e10b5970935c1ca855798f1f92cac5542cf56bfc28047d64d2a`. Die lokalen Fachbereiche Android & Release sowie Tests & Debugging enthielten sich. Der Zugriff auf das private Evidenz-Logbuch ist für diese Integration gesperrt; diesen Nachtrag mit PR-, CI- und Merge-Belegen bei autorisiertem Zugriff übernehmen.

@@ -2,7 +2,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:5a2316750132e03154adf54c0bb622001daa01f3386d18fd67310fa5374382f6 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3a3b8737e7e794d97eeffc3e72f6cb103d266e8321ece322a5210ecaab95f041 -->
+
+### 2026-12-18 – HTTP 202 im Play-Readback (#312)
+
+- Der Play-Readback weist HTTP 202 für Bundle und internen Track ab: Eine noch nicht abgeschlossene Anfrage kann keinen Erfolgsbeleg liefern. Beide Regressionen waren vorher rot und bestehen jetzt mit simuliertem Transport.
+
 ### 2026-12-18 – Ungültiger PEM-Schlüssel im Play-Readback (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - Fehler beim Einlesen des Signaturschlüssels nutzen die vorhandene Auth-Diagnose ohne Bibliotheksdetails. Der Regressionstest sowie die Gegenprobe mit Google Auth und simuliertem Transport bestätigen den Abbruch vor dem ersten Lesezugriff; ein gültiger Schlüssel erlaubt weiterhin beide Lesezugriffe.
 
