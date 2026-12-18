@@ -108,9 +108,14 @@ def edit_releases(edit_id, digest, version):
     except ImportError:
         raise ValueError("Google Play edit readback requires google-auth and requests") from None
 
+    credentials_path = os.environ.get("GOOGLE_APPLICATION_CREDENTIALS")
+    if not credentials_path:
+        raise ValueError("Set GOOGLE_APPLICATION_CREDENTIALS to the service account JSON file "
+                         "for Google Play edit readback")
+
     try:
         credentials = service_account.Credentials.from_service_account_file(
-            os.environ["GOOGLE_APPLICATION_CREDENTIALS"], scopes=[SCOPE])
+            credentials_path, scopes=[SCOPE])
         url = f"{EDITS}/{edit_id}"
         with AuthorizedSession(credentials) as session:
             bundles = read_edit_response(session, f"{url}/bundles", "bundles")
