@@ -30,6 +30,20 @@ def reject_json_constant(token):
 JSON_OPTIONS = {"object_pairs_hook": unique_json_object, "parse_constant": reject_json_constant}
 
 
+def reject_unpaired_surrogates(payload, label):
+    # The JSON parser combines valid escaped pairs but leaves lone escaped surrogates in strings.
+    pending = [payload]
+    while pending:
+        item = pending.pop()
+        if isinstance(item, dict):
+            pending.extend(item)
+            pending.extend(item.values())
+        elif isinstance(item, list):
+            pending.extend(item)
+        elif isinstance(item, str) and UNPAIRED_SURROGATE.search(item):
+            raise ValueError(f"{label} JSON contains an unpaired Unicode surrogate")
+
+
 def read_receipt(path, label):
     try:
         data = path.read_bytes()
@@ -44,17 +58,7 @@ def read_receipt(path, label):
         raise ValueError(f"{label} JSON is nested too deeply") from None
     except ValueError as error:
         raise ValueError(f"{label} JSON is invalid: {error}") from None
-    # The JSON parser combines valid escaped pairs but leaves lone escaped surrogates in strings.
-    pending = [receipt]
-    while pending:
-        item = pending.pop()
-        if isinstance(item, dict):
-            pending.extend(item)
-            pending.extend(item.values())
-        elif isinstance(item, list):
-            pending.extend(item)
-        elif isinstance(item, str) and UNPAIRED_SURROGATE.search(item):
-            raise ValueError(f"{label} JSON contains an unpaired Unicode surrogate")
+    reject_unpaired_surrogates(receipt, label)
     return receipt
 
 
@@ -143,13 +147,15 @@ def read_edit_response(session, url, step):
         raise ValueError(f"Google Play {step} request failed (HTTP {status})")
     try:
         # Requests can replace undecodable bytes before parsing JSON.
-        return json.loads(response.content.decode("utf-8-sig"), **JSON_OPTIONS)
+        payload = json.loads(response.content.decode("utf-8-sig"), **JSON_OPTIONS)
     except UnicodeDecodeError:
         raise ValueError(f"Google Play {step} JSON is not valid UTF-8") from None
     except RecursionError:
         raise ValueError(f"Google Play {step} JSON is nested too deeply") from None
     except ValueError as error:
         raise ValueError(f"Google Play {step} JSON is invalid: {error}") from None
+    reject_unpaired_surrogates(payload, f"Google Play {step}")
+    return payload
 
 
 def edit_releases(edit_id, digest, version):

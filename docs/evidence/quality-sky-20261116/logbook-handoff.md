@@ -10,7 +10,18 @@
 
 <!-- coderabbit-ai-generated-section:v1:52609cc8886f60c6fdbe3085a916f392171143428290b70a3ddc017dd2d4dc9e -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:fbb740a2230e405f7b0ac66f22de0505f6ed64be4157e69c55e74743f014767a -->
+
+### 2026-12-18 – Ungültige Unicode-Zeichen in Play-API-Antworten (#312)
+
+- Basis: `c92d07ebfee851adef2eea047594dbb4e2822520`. Vier Gegenproben (Schlüssel und Werte in Bundle- und Track-Antworten) erzeugten vor dem Fix fälschlich einen Erfolgsbeleg. Danach liefern sie Exit 1 ohne Beleg; ein Fehler in der Bundle-Antwort unterbindet die Track-Abfrage. Eine gültige Unicode-Paarung bleibt lesbar. 52 Play-Readback-Tests und der statische Unity-/Android-Vertrag bestanden unter Python 3.14.4.
+- SHA-256: Skript `6208d0d8b07d2b02d2e47a240707c41bce6ce79ef43a46904f183dea1c5eab24`, Tests `4bc2dcdab6fce6d951d07d723dbb33902bebd092f0cba8aeefc422215db87896`. Tests & Debugging und Android & Release enthielten sich im lokalen Director. Kein Live-Aufruf, Unity- oder Gerätetest. Der private Logbuchzugriff ist für die Integration gesperrt (HTTP 403); diesen Nachtrag bei autorisiertem Zugriff zusammen mit PR, CI und Merge übernehmen.
+
 ### 2026-12-18 – Ungültige Kodierung in archivierten Play-Belegen (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - Basis: `2d1f29acd28a1d43bf74e6e3544b90a078a0bbe0`. Ein ungültig kodiertes Surrogat in den Metadaten führte sowohl im Build- als auch im Publisher-Beleg zu Exit 0 mit Erfolgsbeleg. Der CLI-Regressionstest erwartet Exit 1 mit Quellendiagnose und leerem stdout. Die Gegenprobe deckt gültige UTF-8-, UTF-16- und UTF-32-Belege mit Unicode-Metadaten ab. SHA-256: Skript `53a4d04deab7f4d03fb89fc7e9700632db73d46c7460ca7665050bdc00965d8f`, Tests `e6699ca7d1a944f10441145648fbc17da0c5391742acd5e8989f25dd234f8994`. Kein Live-Play-, Unity- oder Gerätetest.
 - Die lokalen Fachbereiche Android & Release, Tests & Debugging sowie Tools & MCP enthielten sich. Zugriff auf das private Evidenz-Logbuch ist für diese Integration gesperrt (HTTP 403). Bei autorisiertem Zugriff den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
