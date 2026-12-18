@@ -1526,3 +1526,9 @@ PlayMode-Validator und Szenennachweis akzeptieren bei expliziten Assertions nur 
 ### 2026-12-18 – HTTP-Fehler im Play-Readback (#312)
 
 - Der Play-Readback meldet den fehlgeschlagenen Schritt und den HTTP-Status ohne die Edit-URL. Zwei Gegenproben reproduzierten die Ausgabe der URL; danach waren alle 19 Readback-Tests grün.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Weiterleitungen im Play-Readback (#312)
+
+- Der Play-Readback folgt keinen Weiterleitungen und verwendet nur Antworten mit HTTP-Status 2xx. Vier Gegenproben lieferten zuvor falsche Nachweise; alle 20 Readback-Tests sind grün.

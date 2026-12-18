@@ -96,7 +96,7 @@ class PlayEventTests(unittest.TestCase):
 
     def run_with_recorded_transport(self, options, *, version_codes=None, releases=None, bundles=None,
                                     payloads=None, raw_payloads=None, auth_failure=None, http_errors=None,
-                                    stderr=None):
+                                    stderr=None, redirects=()):
         """A transport spy for method/path assertions only. No Play credentials or network."""
         from contextlib import redirect_stderr, redirect_stdout
         from io import StringIO
@@ -126,6 +126,9 @@ class PlayEventTests(unittest.TestCase):
                 data = {"id": "fixture-edit"}
             endpoint = url.rsplit("/", 1)[-1]
             response.status_code = (http_errors or {}).get(endpoint, 200)
+            if endpoint in redirects and kwargs.get("allow_redirects", True):
+                # Simulate Requests returning a successful response from the redirect target.
+                response.status_code = 200
             if response.status_code >= 400:
                 # Requests HTTPError inherits OSError and includes the request URL.
                 response.raise_for_status.side_effect = OSError(f"{response.status_code} for url: {url}")
@@ -180,6 +183,22 @@ class PlayEventTests(unittest.TestCase):
                     options, http_errors={endpoint: status}, stderr=errors), (1, calls, ""))
                 self.assertEqual(errors.getvalue(),
                                  f"Play readback failed: Google Play {step} request failed (HTTP {status})\n")
+
+    def test_edit_snapshot_rejects_unsuccessful_http_responses_with_matching_json(self):
+        from io import StringIO
+
+        options = ["--source-sha", SHA, "--build-receipt", str(self.build_file), "--edit-id", "private-edit"]
+        for endpoint, step, calls in (
+                ("bundles", "bundles", [("GET", "bundles")]),
+                ("internal", "internal track", [("GET", "bundles"), ("GET", "internal")])):
+            for status, redirects in ((302, (endpoint,)), (304, ())):
+                with self.subTest(endpoint=endpoint, status=status):
+                    errors = StringIO()
+                    result = self.run_with_recorded_transport(
+                        options, http_errors={endpoint: status}, stderr=errors, redirects=redirects)
+                    self.assertEqual(result, (1, calls, ""))
+                    self.assertEqual(errors.getvalue(),
+                                     f"Play readback failed: Google Play {step} request failed (HTTP {status})\n")
 
     def test_edit_snapshot_requires_exact_version_in_a_list(self):
         options = ["--source-sha", SHA, "--build-receipt", str(self.build_file), "--edit-id", "fixture-edit"]

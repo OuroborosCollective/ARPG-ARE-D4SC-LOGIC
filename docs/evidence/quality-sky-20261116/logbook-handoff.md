@@ -2836,3 +2836,11 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 - Basis `3075188c96a5bc1d041f067e460aebfc54be5204`; SHA-256: Readback `771ac6395058d6e19be636f8e609f237a6d2a9e36764bc2d499981bc7ba6ceb1`, Tests `768c2d661a74ee9670982c6f52122d53b525c1ae82d0e2ead67bc89a0059fc0b`.
 - HTTP 404 beim Bundle-Abruf und HTTP 503 beim Track-Abruf gaben zuvor die Edit-URL aus. Beide Gegenproben sind grün: Exitcode 1, kein Nachweis und eine Diagnose mit Schritt und Statuscode. Alle 19 Readback-Tests sowie 261 Preflight-Fälle mit einem bestehenden Skip und der statische Unity-/Android-Vertrag sind geprüft. Kein Live-Aufruf, Editor- oder Gerätetest.
 - Der lokale Director ordnete die Aufgabe Tests sowie Android & Release zu. Die lokalen Fachberater für diese Bereiche und Tools enthielten sich zu #312; externe Beratung blieb unverifiziert. Das private Logbuch verweigert den Zugriff (HTTP 403). Bei autorisiertem Zugang diesen Nachtrag mit PR-, CI- und Merge-Nachweis übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Weiterleitungen im Play-Readback (#312)
+
+- Basis `a888ac5ede835d702218aea5d38449bce50e54ea`; SHA-256: Skript `15bbd510046cab8f113af87a2c6f7e45bf3f8beb58496dd77074f5b22c2f1e60`, Regression `cd15f554023c0b7de661573aae6909c368dc47ef5340e6a10eaef79a7afee432`.
+- Vier simulierte 302-/304-Fälle gaben zuvor einen falschen Nachweis aus. Nach dem Fix: Exitcode 1 ohne Nachweis, Diagnose mit Schritt und Status; 20 Readback-Tests und 262 Preflight-Fälle (ein bestehender Skip), statischer Unity-/Android-Vertrag grün. Kein Live-Aufruf von Google Play, kein Unity-Editor- oder Gerätetest.
+- Lokales Director-Routing empfahl TDD und Nachweisprüfung. Die lokalen Fachberater für Android & Release, Tests sowie Tools enthielten sich zu #312. Das private Logbuch ist für die Integration nicht zugänglich (HTTP 403). Bei autorisiertem Zugriff diesen Nachtrag samt PR-, CI- und Merge-Nachweis übernehmen.
