@@ -49,6 +49,14 @@ def matches_bundle(row, digest, version):
     return isinstance(sha256, str) and sha256.lower() == digest and str(row.get("versionCode")) == version
 
 
+def response_rows(payload, field):
+    if isinstance(payload, dict):
+        rows = payload.get(field, [])
+        if isinstance(rows, list):
+            return rows
+    raise ValueError(f"Invalid Google Play {field} response: expected an object with an array")
+
+
 def edit_releases(edit_id, digest, version):
     if not re.fullmatch(r"[A-Za-z0-9_-]+", edit_id):
         raise ValueError("Invalid Google Play edit ID")
@@ -62,16 +70,18 @@ def edit_releases(edit_id, digest, version):
     with AuthorizedSession(credentials) as session:
         bundles = session.get(f"{url}/bundles", timeout=30)
         bundles.raise_for_status()
-        if not any(matches_bundle(row, digest, version) for row in bundles.json().get("bundles", [])):
+        bundle_rows = response_rows(bundles.json(), "bundles")
+        if not any(matches_bundle(row, digest, version) for row in bundle_rows):
             raise ValueError("Exact bundle not found in Google Play edit")
         response = session.get(f"{url}/tracks/internal", timeout=30)
         response.raise_for_status()
         track = response.json()
 
+    release_rows = response_rows(track, "releases")
     if track.get("track") != "internal":
         raise ValueError("Unexpected Google Play track")
     releases = []
-    for release in track.get("releases", []):
+    for release in release_rows:
         if not isinstance(release, dict):
             continue
         version_codes = release.get("versionCodes")
