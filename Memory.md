@@ -10,7 +10,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:3a3b8737e7e794d97eeffc3e72f6cb103d266e8321ece322a5210ecaab95f041 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:045defba4641201c648fbbfa0e761f4465a02c1aa72046e4a80da50400959826 -->
+
+### 2026-12-18 – Ungültige Unicode-Zeichen in Play-API-Antworten (#312)
+
+- Der Edit-Readback meldet einzelne Surrogatzeichen in JSON-Schlüsseln und Werten als Fehler. Vier rote Gegenproben sind grün; gültige Unicode-Paare bleiben lesbar.
+
 ### 2026-12-18 – Ungültige Kodierung in archivierten Play-Belegen (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - Build- und Publisher-Belege mit ungültigen Unicode-Bytes werden abgewiesen. Zwei Regressionen reproduzierten falsche Erfolgsbelege auf der Ausgangsrevision; die Kodierungen gültiger Belege bleiben lesbar.
 

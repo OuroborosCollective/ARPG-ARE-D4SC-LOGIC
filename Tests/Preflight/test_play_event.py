@@ -528,6 +528,34 @@ class PlayEventTests(unittest.TestCase):
                 self.assertIn("line 1", errors.getvalue())
                 self.assertNotIn("<html>", errors.getvalue())
 
+    def test_edit_snapshot_rejects_unpaired_surrogates_without_producing_evidence(self):
+        from io import StringIO
+
+        options = ["--source-sha", SHA, "--build-receipt", str(self.build_file), "--edit-id", "fixture-edit"]
+        cases = (
+            ("bundles", "bundles", {"bundles": [{"sha256": self.digest, "versionCode": 7}]},
+             [("GET", "bundles")]),
+            ("internal", "internal track",
+             {"track": "internal", "releases": [{"status": "draft", "versionCodes": ["7"]}]},
+             [("GET", "bundles"), ("GET", "internal")]),
+        )
+        for endpoint, step, valid, calls in cases:
+            for metadata in ({"metadata": ["\ud800"]}, {"metadata": {"\udfff": "value"}}):
+                with self.subTest(endpoint=endpoint, metadata=metadata):
+                    errors = StringIO()
+                    result = self.run_with_recorded_transport(
+                        options, payloads={endpoint: {**valid, **metadata}}, stderr=errors)
+                    self.assertEqual(result, (1, calls, ""))
+                    self.assertEqual(errors.getvalue(),
+                                     f"Play readback failed: Google Play {step} JSON contains "
+                                     "an unpaired Unicode surrogate\n")
+
+        payloads = {endpoint: {**valid, "metadata": ["\U0001f680"]} for endpoint, _, valid, _ in cases}
+        code, calls, output = self.run_with_recorded_transport(options, payloads=payloads)
+        self.assertEqual(code, 0)
+        self.assertEqual(calls, [("GET", "bundles"), ("GET", "internal")])
+        self.assertEqual(json.loads(output)["observation"], "edit-snapshot")
+
     def test_edit_snapshot_rejects_invalid_utf8_without_producing_evidence(self):
         from io import StringIO
 
