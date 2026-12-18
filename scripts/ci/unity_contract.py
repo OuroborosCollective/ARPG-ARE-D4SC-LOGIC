@@ -38,6 +38,10 @@ def _unique_manifest_object(pairs):
     return fields
 
 
+def _reject_manifest_constant(token):
+    raise ValueError(f'Invalid JSON constant in Unity manifest: {token}')
+
+
 def inspect_project(root):
     """Report static wiring errors; empty result does not imply successful build."""
     root = Path(root)
@@ -62,7 +66,9 @@ def inspect_project(root):
         errors.append('Pinned Unity version does not match ' + VERSION)
     try:
         manifest = json.loads(
-            files.get('Packages/manifest.json', '{}'), object_pairs_hook=_unique_manifest_object,
+            files.get('Packages/manifest.json', '{}'),
+            object_pairs_hook=_unique_manifest_object,
+            parse_constant=_reject_manifest_constant,
         )
     except ValueError:
         errors.append('Invalid Unity packages manifest')

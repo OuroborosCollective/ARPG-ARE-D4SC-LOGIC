@@ -1926,6 +1926,10 @@ PlayMode-Validator und Szenennachweis akzeptieren bei expliziten Assertions nur 
 
 - Der statische Vorabcheck verlangt genau ein aktives Versionsfeld mit dem vollständigen Pin. Drei falsche Freigaben (Versionspräfix, Kommentar, doppeltes Feld) reproduzierten den Fehler vor dem Fix. Danach bestanden alle 14 Projektvertragstests und der statische Vorabcheck. <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:dc7fa7f9353699e51f12a6a47cb188fac5b0adbd23013afb510d0331991d0475 -->
+
 <!-- coderabbit-ai-generated-section:v1:7437eb0d184921499f3301a6cec310b3e93026ede598e82b5271afe95882dc59 -->
 
 Eine Gegenprobe aus dem PR-Review bestätigt, dass ein führendes UTF-8-BOM weiterhin zulässig ist.
@@ -1935,5 +1939,12 @@ Eine Gegenprobe aus dem PR-Review bestätigt, dass ein führendes UTF-8-BOM weit
 ### 2026-12-18 – Doppelte Manifest-Schlüssel im Unity-Preflight (#312)
 
 - Der Vorabcheck weist doppelte JSON-Schlüssel im Unity-Paketmanifest ab. Zwei vorher rote Gegenproben, alle 35 Vertragsmodultests und der statische Projektcheck bestehen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Ungültige JSON-Zahlen im Unity-Preflight (#312)
+
+- Basis: `faeee6986ebd4f650f15e93c7909988530f83f83`. Drei rote Gegenproben für `NaN`, `Infinity` und `-Infinity` in Manifestmetadaten bestehen nach der Korrektur. Gültige JSON-Zahlen wurden weiterhin akzeptiert; alle 36 Vertragstests und der statische Projektcheck bestanden mit Python 3.14.4. Tests & Debugging sowie Android & Release enthielten sich im lokalen Director. Kein Unity-Build oder Gerätetest.
+
 
 <!-- /coderabbit-ai-generated:v1 -->
