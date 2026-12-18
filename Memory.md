@@ -1693,3 +1693,9 @@ PlayMode-Validator und Szenennachweis akzeptieren bei expliziten Assertions nur 
 - Bundle und interner Track benötigen HTTP 200. Vier zuvor rote Fälle mit HTTP 201 bzw. 203 liefern jetzt keinen Erfolgsbeleg; alle 45 Readback-Tests bestehen mit simuliertem Transport.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – UTF-8 im Play-Readback (#312)
+
+- Beschädigte UTF-8-Antworten können keinen Play-Nachweis mehr erzeugen. Beide Gegenproben wechselten von rot zu grün; 289 Preflight-Fälle (ein bestehender Skip) und der statische Unity-/Android-Vertrag wurden geprüft.
