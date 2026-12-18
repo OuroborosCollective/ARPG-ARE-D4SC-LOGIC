@@ -62,6 +62,8 @@ def verified_build(path, receipt_path, source_sha):
     if not VERSION_CODE.fullmatch(version):
         raise ValueError("Invalid version code in the build receipt")
     expected_digest = build_receipt_field(bundle, "aab_sha256", "build.bundle")
+    if not isinstance(expected_digest, str) or not re.fullmatch(r"[0-9a-f]{64}", expected_digest):
+        raise ValueError("Invalid build receipt field build.bundle.aab_sha256: expected lowercase SHA-256 hex")
     digest = hashlib.sha256()
     with path.open("rb") as stream:
         for block in iter(lambda: stream.read(1024 * 1024), b""):
