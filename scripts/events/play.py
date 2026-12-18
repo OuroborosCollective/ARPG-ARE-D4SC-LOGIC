@@ -77,8 +77,13 @@ def response_rows(payload, field):
     raise ValueError(f"Invalid Google Play {field} response: expected an object with an array")
 
 
-def read_edit_response(response, step):
-    # Requests includes the edit URL in its HTTP errors. Report only the step and status.
+def read_edit_response(session, url, step):
+    # Requests connection failures inherit OSError and can include the edit URL.
+    try:
+        response = session.get(url, timeout=30, allow_redirects=False)
+    except OSError:
+        raise ValueError(f"Google Play {step} request failed (network error)") from None
+    # Report only the step and status for HTTP failures.
     status = response.status_code
     if not 200 <= status < 300:
         raise ValueError(f"Google Play {step} request failed (HTTP {status})")
@@ -98,12 +103,11 @@ def edit_releases(edit_id, digest, version):
             os.environ["GOOGLE_APPLICATION_CREDENTIALS"], scopes=[SCOPE])
         url = f"{EDITS}/{edit_id}"
         with AuthorizedSession(credentials) as session:
-            bundles = session.get(f"{url}/bundles", timeout=30, allow_redirects=False)
-            bundle_rows = response_rows(read_edit_response(bundles, "bundles"), "bundles")
+            bundles = read_edit_response(session, f"{url}/bundles", "bundles")
+            bundle_rows = response_rows(bundles, "bundles")
             if not any(matches_bundle(row, digest, version) for row in bundle_rows):
                 raise ValueError("Exact bundle not found in Google Play edit")
-            response = session.get(f"{url}/tracks/internal", timeout=30, allow_redirects=False)
-            track = read_edit_response(response, "internal track")
+            track = read_edit_response(session, f"{url}/tracks/internal", "internal track")
     except GoogleAuthError:
         raise ValueError("Google Play authentication or transport failed") from None
 

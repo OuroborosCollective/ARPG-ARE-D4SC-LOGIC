@@ -1,5 +1,12 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+### 2026-12-18 – Netzwerkfehler im Play-Readback (#312)
+
+- Basis `52999709afd4749e19aa3f368dc516631f619796`. SHA-256: Readback `46527d6cfc78dc2e41c3bdfdb608291d57292a81ca24325a563cb854ff3b7aa9`, Tests `129613e4f4fdd350f969b7148c5ee17acb04c88b9ce1676bca3f12fa2f756fea`. Zwei simulierte Verbindungsfehler gaben die Edit-URL aus; nach dem Fix bleibt die Standardausgabe leer und die Diagnose nennt nur den fehlgeschlagenen Schritt. 21 Readback-Tests und 263 Preflight-Fälle (ein bestehender Skip); statischer Unity-/Android-Vertrag grün.
+- Lokales Director-Routing: Android & Release, Fehlerdiagnose und TDD. Externe Beratung blieb unverifiziert. Kein Live-Aufruf und kein Unity- oder Gerätetest. GitHub verweigerte den Zugriff auf das private Evidenz-Logbuch; bei autorisiertem Zugriff diesen Nachtrag mit CI- und Merge-Nachweis übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
 <!-- coderabbit-ai-generated-section:v1:25c6d9d43ec05f3951f3ecd8575bbeda2e40e11477f147159309ec49ffbabff6 -->
 
 <!-- coderabbit-ai-generated:v1 -->

@@ -96,7 +96,7 @@ class PlayEventTests(unittest.TestCase):
 
     def run_with_recorded_transport(self, options, *, version_codes=None, releases=None, bundles=None,
                                     payloads=None, raw_payloads=None, auth_failure=None, http_errors=None,
-                                    stderr=None, redirects=()):
+                                    stderr=None, redirects=(), connection_failure=None):
         """A transport spy for method/path assertions only. No Play credentials or network."""
         from contextlib import redirect_stderr, redirect_stdout
         from io import StringIO
@@ -115,6 +115,8 @@ class PlayEventTests(unittest.TestCase):
             calls.append((method, url.rsplit("/", 1)[-1]))
             if url.endswith(f"/{auth_failure}"):
                 raise failure
+            if url.endswith(f"/{connection_failure}"):
+                raise ConnectionError(f"Connection failed for {url}")
             response = MagicMock()
             if url.endswith("/bundles"):
                 default_bundle = {"sha256": self.digest, "versionCode": 7}
@@ -183,6 +185,20 @@ class PlayEventTests(unittest.TestCase):
                     options, http_errors={endpoint: status}, stderr=errors), (1, calls, ""))
                 self.assertEqual(errors.getvalue(),
                                  f"Play readback failed: Google Play {step} request failed (HTTP {status})\n")
+
+    def test_connection_errors_report_the_step_without_exposing_the_edit_url(self):
+        from io import StringIO
+
+        options = ["--source-sha", SHA, "--build-receipt", str(self.build_file), "--edit-id", "private-edit"]
+        for endpoint, step, calls in (
+                ("bundles", "bundles", [("GET", "bundles")]),
+                ("internal", "internal track", [("GET", "bundles"), ("GET", "internal")])):
+            with self.subTest(endpoint=endpoint):
+                errors = StringIO()
+                result = self.run_with_recorded_transport(options, connection_failure=endpoint, stderr=errors)
+                self.assertEqual(result, (1, calls, ""))
+                self.assertEqual(errors.getvalue(),
+                                 f"Play readback failed: Google Play {step} request failed (network error)\n")
 
     def test_edit_snapshot_rejects_unsuccessful_http_responses_with_matching_json(self):
         from io import StringIO

@@ -1,5 +1,11 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+### 2026-12-18 – Netzwerkfehler im Play-Readback (#312)
+
+- Der Play-Readback nennt bei Verbindungsfehlern nur den betroffenen Schritt. Zwei rote Gegenproben für offengelegte Edit-URLs sind grün; alle 21 Readback-Tests bestanden.
+
+<!-- coderabbit-ai-generated:v1 -->
+
 <!-- coderabbit-ai-generated-section:v1:54d9638e6bae4c761fb72133d2729a9137b3330de11b04b6470a54133730f7e3 -->
 
 <!-- coderabbit-ai-generated:v1 -->
