@@ -6,6 +6,7 @@ import shutil
 import tempfile
 import tracemalloc
 import unittest
+from unittest.mock import patch
 import zipfile
 
 from scripts.ci.unity_contract import inspect_project, inspect_apk, create_apk_receipt
@@ -171,6 +172,31 @@ class ApkReceiptUnitTests(unittest.TestCase):
             self.assertEqual('123456', info['github_actions_run_id'])
             self.assertEqual('not-verified', info['signature_status'])
             self.assertTrue(report.is_file())
+
+    def test_rejects_apk_replaced_after_zip_validation(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            fixture = root / 'ARE-Ashen-Crypt.apk'
+            replacement = root / 'replacement.apk'
+            report = root / 'receipt.json'
+            with zipfile.ZipFile(fixture, 'w', zipfile.ZIP_STORED) as fake:
+                fake.writestr('AndroidManifest.xml', b'fixture')
+                fake.writestr('classes.dex', b'fixture')
+                fake.writestr('lib/arm64-v8a/libil2cpp.so', b'fixture')
+                fake.writestr('lib/arm64-v8a/libunity.so', b'fixture')
+                fake.writestr('padding.bin', b'0' * 1024)
+            replacement.write_bytes(b'not a ZIP' * 1024)
+            testzip = zipfile.ZipFile.testzip
+
+            def replace_after_validation(archive):
+                result = testzip(archive)
+                replacement.replace(fixture)
+                return result
+
+            with patch.object(zipfile.ZipFile, 'testzip', replace_after_validation):
+                with self.assertRaisesRegex(ValueError, 'APK changed during inspection'):
+                    create_apk_receipt(fixture, report, 'a' * 40, '6000.6.8f1', '123456')
+            self.assertFalse(report.exists())
 
     def test_large_apk_receipt_does_not_buffer_the_entire_artifact(self):
         with tempfile.TemporaryDirectory() as folder:

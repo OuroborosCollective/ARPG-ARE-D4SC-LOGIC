@@ -30,7 +30,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:d0aa2d102153c9483878063a864208eb1498211854495aec32ce78626f6b942f -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6adf65b3378ef0a8960b44a1de526fc1430c195b982d4245553e5e028afa875c -->
+
+### 2026-12-18 – Ausgetauschte APK bei der Belegerstellung (#312)
+
+- ZIP-Prüfung und Prüfsumme lesen dieselbe APK-Datei. Ersetzt ein Build den Pfad während der Prüfung, wird kein Beleg erzeugt. Der synthetische Regressionstest war vorher rot; danach waren alle 19 Tests des statischen Vertragsmoduls grün.
+
 ### 2026-12-18 – Speicherbedarf beim Android-APK-Beleg (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - Die APK-Prüfsumme wird blockweise berechnet. Der Regressionstest mit einer synthetischen 12-MiB-Datei misst rund 12,0 MiB vor und 2,2 MiB nach der Änderung (Python-Allokationen); Prüfsumme und Größe stimmen weiterhin.
 
