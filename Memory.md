@@ -14,7 +14,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:a9eeb5aa2fa6ebda705c17fd07810158f8648bd2ba82c3717e07a6a7411997d6 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:aa0b55b706bfeee8148c95065ecbd1aa5ed8c8a2fbab7dcc3ea6eea2bca5a6be -->
+
+### 2026-12-18 – Mehrdeutiges Dienstkonto-JSON im Play-Readback (#312)
+
+- Doppelte Felder und ungültige JSON-Konstanten werden vor der ersten Play-Anfrage abgewiesen. Zwei Gegenproben gaben vorher einen Erfolgsbeleg aus; jetzt bestehen alle 41 Readback-Tests.
+
 ### 2026-12-18 – Dienstkonto-JSON mit falschem Wurzeltyp im Play-Readback (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - Der Play-Readback prüft den JSON-Wurzeltyp vor der Übergabe an Google Auth. Fünf zuvor rote Fälle liefern jetzt eine klare Diagnose ohne Traceback; ein gültiges synthetisches Dienstkonto durchläuft mit echtem Google Auth und simuliertem Transport weiterhin beide Lesezugriffe.
 

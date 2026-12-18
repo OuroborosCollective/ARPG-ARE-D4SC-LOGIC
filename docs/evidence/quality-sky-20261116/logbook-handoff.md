@@ -14,7 +14,18 @@
 
 <!-- coderabbit-ai-generated-section:v1:df43efea8759887064430a6ff1137d2f832e6f41363ad23a378c89b66d5bcdaa -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6a0d02e34bbd02e7b5eef260af01a11c97ce35a483b2c3f0109e3184590bcea1 -->
+
+### 2026-12-18 – Mehrdeutiges Dienstkonto-JSON im Play-Readback (#312)
+
+- Basis: `39b9e836afe4dd6389ff307009d2d113624c680e`. Zwei Gegenproben (doppeltes Feld und `NaN`) gaben mit simuliertem Transport einen Erfolgsbeleg aus. Nach dem Fix: Exit 1, keine Anfrage und kein Beleg. Alle 41 Readback-Tests unter Python 3.14.4 und der statische Unity-/Android-Vertrag bestanden. Skript-SHA-256: `8766d9651f326b37e3c3b69dd3e4caaeec478327afa25418b3afdb4686e9cf81`; Test-SHA-256: `3890a319acecb0a686b8f75bbdc6119d449f5ec9f90ddcca7d7ae7180a86b6a0`. Kein Live-Play-, Unity- oder Gerätetest.
+- Die lokalen Director-Fachbereiche Tests & Debugging und Android & Release enthielten sich. Das private Logbuch ist für diese Integration gesperrt (HTTP 403); bei autorisiertem Zugriff den Eintrag mit PR-, CI- und Merge-Beleg übernehmen.
+
 ### 2026-12-18 – Dienstkonto-JSON mit falschem Wurzeltyp im Play-Readback (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - Basis `853cec73c18b6c1f8faab768ee093957a8ba33c7`. Fünf Gegenproben (Nullwert, Liste, Zahl, Text und Boolean) reproduzierten mit Google Auth 2.63.7 einen AttributeError. Nach dem Fix liefern alle fünf eine Diagnose ohne Traceback; ein synthetisches Konto mit gültigem Schlüssel behält den Scope und beide Lesezugriffe mit simuliertem Transport. Python 3.14.4, Requests 2.34.2; kein Live-Aufruf bei Play und kein Gerätetest.
 - Tests & Debugging sowie Android & Release enthielten sich. Das lokale Director-Routing empfahl Regressionstest und Nachweisprüfung. Das private Evidenz-Logbuch ist für diese Integration gesperrt (HTTP 403); bei autorisiertem Zugang den Nachtrag mit PR- und CI-Beleg übernehmen.
