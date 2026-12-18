@@ -3267,3 +3267,19 @@ e2c4403fed7b1d3c79daf47afe902e743e5929c489e251be72ea69dd74daf274  scripts/ci/uni
 5c62bef6aeb88d7c5bf7480607e74a6710656ed4f80a3d8239e9f60807dd34a0  scripts/ci/unity_contract.py
 81eca0a98e416a2c2b8c24a0932972d57ffcfd2a437adc6dda13e0392a33c124  Tests/Preflight/test_unity_contract.py
 ```
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c9b284c0e684d2d4a3949608e5fa75fdfd22c5dc802e19201fd5d59db0c40bb3 -->
+
+### 2026-12-18 – Paketangaben im Unity-Preflight (#312)
+
+- Basis: `d68d794e783b83d0fd88324641b35b21c3e71a0a`. Fünf ungültige Paketangaben bestanden den statischen Vorabcheck fälschlich. Er verlangt jetzt nicht leere Zeichenketten; ein lokaler Dateiverweis besteht weiterhin. Alle 32 Tests des Vertragsmoduls und der statische Projekt-Preflight sind grün. Regelfälle: null, Zahl, leere oder weiße Zeichenkette und Objekt. Python 3.14.4. Kein Unity-Build und kein Gerätetest.
+- Tests & Debugging sowie Android & Release enthielten sich im lokalen Director. Das private Evidenz-Logbuch verweigert der Integration den Zugriff (HTTP 403); bei autorisiertem Zugriff PR-, CI- und Merge-Belege ergänzen.
+
+```text
+41affc63ee4bd653be1846aaca44a5983c00ac52ed9a7a2be7a127efaeb809a7  scripts/ci/unity_contract.py
+9e675659cb6882c4aa1a166d55d67aff99699a193c1f5a04c7a81f62e91ff185  Tests/Preflight/test_unity_contract.py
+```
+
+<!-- /coderabbit-ai-generated:v1 -->

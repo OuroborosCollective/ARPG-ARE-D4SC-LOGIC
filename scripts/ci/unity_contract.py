@@ -58,8 +58,13 @@ def inspect_project(root):
         dependencies = manifest.get('dependencies', {}) if isinstance(manifest, dict) else None
         if not isinstance(dependencies, dict):
             errors.append('Invalid Unity packages manifest')
-        elif 'com.unity.test-framework' not in dependencies:
-            errors.append('Unity Test Framework package is missing')
+        else:
+            if 'com.unity.test-framework' not in dependencies:
+                errors.append('Unity Test Framework package is missing')
+            for package, reference in dependencies.items():
+                # References can also be paths or Git URLs; do not require a registry version.
+                if not isinstance(reference, str) or not reference.strip():
+                    errors.append(f'Invalid Unity package reference: {package!r}')
     ed = files.get('Assets/Editor/ArpgBuildTools.cs', '')
     for guard in ('BuildAndroidApk', 'BuildReportGuard', 'BuildPipeline.BuildPlayer',
                   'BuildResult.Succeeded', 'BuildTarget.Android', 'AndroidArchitecture.ARM64',
