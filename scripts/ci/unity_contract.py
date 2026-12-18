@@ -29,6 +29,15 @@ REQUIRED_FILES = (
 )
 
 
+def _unique_manifest_object(pairs):
+    fields = {}
+    for key, value in pairs:
+        if key in fields:
+            raise ValueError(f'Duplicate Unity manifest key: {key!r}')
+        fields[key] = value
+    return fields
+
+
 def inspect_project(root):
     """Report static wiring errors; empty result does not imply successful build."""
     root = Path(root)
@@ -52,7 +61,9 @@ def inspect_project(root):
     if [value.strip() for value in editor_versions] != [VERSION]:
         errors.append('Pinned Unity version does not match ' + VERSION)
     try:
-        manifest = json.loads(files.get('Packages/manifest.json', '{}'))
+        manifest = json.loads(
+            files.get('Packages/manifest.json', '{}'), object_pairs_hook=_unique_manifest_object,
+        )
     except ValueError:
         errors.append('Invalid Unity packages manifest')
     else:

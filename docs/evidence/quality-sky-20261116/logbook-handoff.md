@@ -3293,6 +3293,22 @@ e2c4403fed7b1d3c79daf47afe902e743e5929c489e251be72ea69dd74daf274  scripts/ci/uni
 
 <!-- coderabbit-ai-generated-section:v1:f1569c109e935ad2e89e26d6faf83dc82c6a149bf3641cb38d1518f1bd9921ea -->
 
-- SHA-256: Skript `46c142db782cd25e63027eeded26cdcc93f11537588eeea20ab1f2d0f795f39f`, Test `1ef39c0df29858fe34b66d3e18c80287709bd75384edbdd2b736764af21ee250`. Tests & Debugging und Android & Release enthielten sich im lokalen Director. Das private Logbuch verweigert der Integration den Zugriff (HTTP 403); nach autorisiertem Zugriff PR-, CI- und Merge-Belege ergänzen. Eine Gegenprobe aus dem PR-Review bestätigt, dass ein führendes UTF-8-BOM weiterhin zulässig ist.
+- SHA-256: Skript `46c142db782cd25e63027eeded26cdcc93f11537588eeea20ab1f2d0f795f39f`, Test `1ef39c0df29858fe34b66d3e18c80287709bd75384edbdd2b736764af21ee250`. Tests & Debugging und Android & Release enthielten sich im lokalen Director. Das private Logbuch verweigert der Integration den Zugriff (HTTP 403); nach autorisiertem Zugriff PR-, CI- und Merge-Belege ergänzen. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:94c7a84214afb352d7f8a0cc04efefc914aa4b1744b6e851b47c1bc24a156b8f -->
+
+Eine Gegenprobe aus dem PR-Review bestätigt, dass ein führendes UTF-8-BOM weiterhin zulässig ist.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Doppelte Manifest-Schlüssel im Unity-Preflight (#312)
+
+- Basis: `b320ff59454d41f76f3c8070093d2229697302ca`. Zwei Gegenproben (doppeltes `dependencies`-Feld und doppelte Paketangabe) bestanden auf der Basis fälschlich. Nach dem Fix bestehen alle 35 Vertragsmodultests und der statische Projektcheck (Python 3.14.4). Keine Unity- oder Geräteausführung.
+- Die lokalen Fachbereiche Tests & Debugging und Android & Release enthielten sich. Der Zugriff auf das private Evidenz-Logbuch wurde mit HTTP 403 abgewiesen. Bei autorisiertem Zugriff diesen Eintrag samt PR, CI und Merge übernehmen.
+
+```text
+2f6f554a7e4252c123f7711f1264ee8170cdb544ec7809b05332388393e88f3b  scripts/ci/unity_contract.py
+089693bc149bd31f33207a13f3d3f3573d3a72452959c11bacfb5b2cd3d299e7  Tests/Preflight/test_unity_contract.py
+```
 
 <!-- /coderabbit-ai-generated:v1 -->
