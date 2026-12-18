@@ -3283,3 +3283,16 @@ e2c4403fed7b1d3c79daf47afe902e743e5929c489e251be72ea69dd74daf274  scripts/ci/uni
 ```
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Exakter Unity-Editor-Pin im Preflight (#312)
+
+- Basis: `b4714cb382cc5ec258bdd5c0583c24d0b2258865`. `6000.6.8f10`, die gepinnte Version im Kommentar und zwei aktive Versionsfelder bestanden zuvor fälschlich. Alle drei Gegenproben und der gültige Versionspin bestanden nach dem Fix unter Python 3.14.4. Kein Unity-Build und kein Gerätetest.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f1569c109e935ad2e89e26d6faf83dc82c6a149bf3641cb38d1518f1bd9921ea -->
+
+- SHA-256: Skript `46c142db782cd25e63027eeded26cdcc93f11537588eeea20ab1f2d0f795f39f`, Test `1ef39c0df29858fe34b66d3e18c80287709bd75384edbdd2b736764af21ee250`. Tests & Debugging und Android & Release enthielten sich im lokalen Director. Das private Logbuch verweigert der Integration den Zugriff (HTTP 403); nach autorisiertem Zugriff PR-, CI- und Merge-Belege ergänzen. Eine Gegenprobe aus dem PR-Review bestätigt, dass ein führendes UTF-8-BOM weiterhin zulässig ist.
+
+<!-- /coderabbit-ai-generated:v1 -->

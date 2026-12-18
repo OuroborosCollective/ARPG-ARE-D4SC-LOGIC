@@ -1915,3 +1915,15 @@ PlayMode-Validator und Szenennachweis akzeptieren bei expliziten Assertions nur 
 - Fünf ungültige Paketangaben bestanden den statischen Vorabcheck fälschlich. Er verlangt jetzt nicht leere Zeichenketten; ein lokaler Dateiverweis besteht weiterhin. Alle 32 Tests des Vertragsmoduls und der statische Projekt-Preflight sind grün.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Exakter Unity-Editor-Pin im Preflight (#312)
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:42658b80bee43c4a95d6e571543ce1932f37ccc24ec320ec5dbdce94ca7cbb25 -->
+
+- Der statische Vorabcheck verlangt genau ein aktives Versionsfeld mit dem vollständigen Pin. Drei falsche Freigaben (Versionspräfix, Kommentar, doppeltes Feld) reproduzierten den Fehler vor dem Fix. Danach bestanden alle 14 Projektvertragstests und der statische Vorabcheck. Eine Gegenprobe aus dem PR-Review bestätigt, dass ein führendes UTF-8-BOM weiterhin zulässig ist.
+
+<!-- /coderabbit-ai-generated:v1 -->

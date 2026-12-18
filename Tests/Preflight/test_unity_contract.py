@@ -105,6 +105,29 @@ class UnityContractTests(unittest.TestCase):
             version.write_text('m_EditorVersion: 2099.0.1f1\n', encoding='utf-8')
             self.assertTrue(any('unity version' in error.lower() for error in inspect_project(target)))
 
+    def test_preflight_requires_one_exact_editor_version_field(self):
+        for version_text in (
+            'm_EditorVersion: 6000.6.8f10\n',
+            '# m_EditorVersion: 6000.6.8f1\nm_EditorVersion: 2099.0.1f1\n',
+            'm_EditorVersion: 6000.6.8f1\nm_EditorVersion: 2099.0.1f1\n',
+        ):
+            with self.subTest(version_text=version_text), tempfile.TemporaryDirectory() as folder:
+                target = Path(folder)
+                self._copy_contract_files(target)
+                (target / 'ProjectSettings/ProjectVersion.txt').write_text(
+                    version_text, encoding='utf-8',
+                )
+                self.assertEqual(inspect_project(target),
+                                 ['Pinned Unity version does not match 6000.6.8f1'])
+
+    def test_preflight_accepts_the_pinned_editor_version_with_a_utf8_bom(self):
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder)
+            self._copy_contract_files(target)
+            version = target / 'ProjectSettings/ProjectVersion.txt'
+            version.write_text(version.read_text(encoding='utf-8'), encoding='utf-8-sig')
+            self.assertEqual([], inspect_project(target))
+
     def test_rejects_unreachable_pr_test_workflow(self):
         with tempfile.TemporaryDirectory() as folder:
             target = Path(folder)
