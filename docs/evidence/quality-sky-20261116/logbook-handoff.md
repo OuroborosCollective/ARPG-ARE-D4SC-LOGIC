@@ -1,6 +1,17 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:55a9d42448695423713cc466758d04b4953f956f3277fe5b7cab8347937164af -->
+
+### 2026-12-18 – Nicht lesbare Dienstkontodatei im Play-Readback (#312)
+
+- Basis `143e3054a98e749f101f466859a68702c8b13769`; SHA-256: Skript `c24be5904e18e9a11b422346004cf9e7b510139d29f78ab43f9052463c88ae99`, Tests `44d8d0a2f896d4ad74c6d97599113353f22f34f2031b07e73f57bf8ad30570a5`. Zwei Gegenproben gaben zuvor den lokalen Pfad aus (fehlende Datei bzw. Verzeichnis). Danach liefern beide Exit 1 ohne Pfad, Netzwerkaufruf oder Erfolgsnachweis. Unter Python 3.14.4 bestanden alle 37 Readback-Tests. Kein Live-Test bei Google Play, in Unity oder auf dem Gerät.
+- Der lokale Director empfahl TDD und Nachweisprüfung; Tests & Debugging sowie Android & Release enthielten sich. Das private Evidenz-Logbuch blieb für diese Integration gesperrt (HTTP 403). Bei autorisiertem Zugriff diesen Nachtrag zusammen mit den PR- und Merge-Belegen übernehmen.
+
 <!-- coderabbit-ai-generated-section:v1:ce378588ada760f1251300e47f8b0ee2b0f399a383eb45602606683e2b9e1656 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-18 – Nicht lesbare Eingaben im Play-Readback (#312)
 
