@@ -53,6 +53,21 @@ class UnityContractTests(unittest.TestCase):
                                      'PREFLIGHT ERROR: Invalid Unity packages manifest\n')
                     self.assertEqual(result.stderr, '')
 
+    def test_preflight_rejects_duplicate_manifest_keys(self):
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder)
+            self._copy_contract_files(target)
+            manifest = target / 'Packages/manifest.json'
+            for data in (
+                '{"dependencies": {}, "dependencies": {"com.unity.test-framework": "1.8.0"}}',
+                '{"dependencies": {"com.unity.test-framework": null, '
+                '"com.unity.test-framework": "1.8.0"}}',
+            ):
+                with self.subTest(manifest=data):
+                    manifest.write_text(data, encoding='utf-8')
+                    self.assertEqual(inspect_project(target),
+                                     ['Invalid Unity packages manifest'])
+
     def test_preflight_rejects_invalid_package_references(self):
         framework = 'com.unity.test-framework'
         with tempfile.TemporaryDirectory() as folder:
