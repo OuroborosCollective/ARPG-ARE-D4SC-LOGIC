@@ -1,6 +1,16 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9e5789d81ac5ff44fdc974522fb212219e70f115482df2a32355fae67bff605f -->
+
+### 2026-12-18 – Unicode im Unity-Paketmanifest (#312)
+
+Zwei ungültige Unicode-Escapes bestanden den statischen Vorabcheck. Der Check lehnt jetzt alleinstehende Surrogate in Schlüsseln und Werten ab; ein gültiges Paar sowie ein wörtlicher Escape bleiben zulässig.
+
 <!-- coderabbit-ai-generated-section:v1:5a2316750132e03154adf54c0bb622001daa01f3386d18fd67310fa5374382f6 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 

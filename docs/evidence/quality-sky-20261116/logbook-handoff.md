@@ -1,6 +1,21 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7f982aafcd47053b0128905adbb94046f9d03824092893caee433ee815a6d41a -->
+
+### 2026-12-18 – Unicode im Unity-Paketmanifest (#312)
+
+Basis: `973cf3431e7de208dc4c7b60e004ef6923780fb6`. Zwei Gegenproben waren unter Python 3.14.4 vor dem Fix rot (Schlüssel und Wert). Danach meldet der Projektcheck das gleiche Diagnoseformat wie für andere ungültige Manifeste. Kein Unity-Build und kein Gerätetest. Die lokalen Fachbereiche Tests & Debugging und Android & Release enthielten sich. Das private Logbuch ist für die Integration gesperrt (HTTP 403); nach autorisiertem Zugriff den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+```text
+94f9bbeee744e17748bc02957e01dcedce28e92e4f1232b44061852b87fbf843  scripts/ci/unity_contract.py
+c3c90b7a3e83cd35dbc9001d17fce8f6869d4e5a2ceece3e7530cd46ea824455  Tests/Preflight/test_unity_contract.py
+```
+
 <!-- coderabbit-ai-generated-section:v1:835d0b0fdb039e890d2d33c779478d85080902e84515a157982761c9bf106073 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 

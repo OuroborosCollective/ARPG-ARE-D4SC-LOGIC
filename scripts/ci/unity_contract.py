@@ -42,6 +42,21 @@ def _reject_manifest_constant(token):
     raise ValueError(f'Invalid JSON constant in Unity manifest: {token}')
 
 
+def _validate_manifest_unicode(manifest):
+    # json.loads combines valid escaped pairs but preserves lone surrogate code units.
+    surrogate = re.compile(r'[\ud800-\udfff]')
+    pending = [manifest]
+    while pending:
+        item = pending.pop()
+        if isinstance(item, dict):
+            pending.extend(item)
+            pending.extend(item.values())
+        elif isinstance(item, list):
+            pending.extend(item)
+        elif isinstance(item, str) and surrogate.search(item):
+            raise ValueError('Unity manifest contains an unpaired Unicode surrogate')
+
+
 def inspect_project(root):
     """Report static wiring errors; empty result does not imply successful build."""
     root = Path(root)
@@ -70,6 +85,7 @@ def inspect_project(root):
             object_pairs_hook=_unique_manifest_object,
             parse_constant=_reject_manifest_constant,
         )
+        _validate_manifest_unicode(manifest)
     except ValueError:
         errors.append('Invalid Unity packages manifest')
     else:
