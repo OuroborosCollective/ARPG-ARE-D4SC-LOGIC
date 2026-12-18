@@ -93,11 +93,18 @@ def publisher_releases(path, digest, version):
     return [{"status": status, "versionCodes": [version]}]
 
 
-def matches_bundle(row, digest, version):
-    if not isinstance(row, dict):
-        return False
-    sha256 = row.get("sha256")
-    return isinstance(sha256, str) and sha256.lower() == digest and str(row.get("versionCode")) == version
+def verify_edit_bundle(rows, digest, version):
+    digests = set()
+    for row in rows:
+        if not isinstance(row, dict) or str(row.get("versionCode")) != version:
+            continue
+        sha256 = row.get("sha256")
+        if isinstance(sha256, str) and re.fullmatch(r"[0-9a-fA-F]{64}", sha256):
+            digests.add(sha256.lower())
+    if len(digests) > 1:
+        raise ValueError("Conflicting Google Play bundle digests for the expected version")
+    if digest not in digests:
+        raise ValueError("Exact bundle not found in Google Play edit")
 
 
 def response_rows(payload, field):
@@ -156,8 +163,7 @@ def edit_releases(edit_id, digest, version):
         with AuthorizedSession(credentials) as session:
             bundles = read_edit_response(session, f"{url}/bundles", "bundles")
             bundle_rows = response_rows(bundles, "bundles")
-            if not any(matches_bundle(row, digest, version) for row in bundle_rows):
-                raise ValueError("Exact bundle not found in Google Play edit")
+            verify_edit_bundle(bundle_rows, digest, version)
             track = read_edit_response(session, f"{url}/tracks/internal", "internal track")
     except GoogleAuthError:
         raise ValueError("Google Play authentication or transport failed") from None

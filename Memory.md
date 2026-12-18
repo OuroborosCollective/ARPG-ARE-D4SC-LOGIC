@@ -6,7 +6,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:833023edff38b94e12cdf55eebb3d1ba262828811ed5330b96a9b385b518fef0 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:27b344b227e618e8b92cd222c9822e6500dfe2610e5bb1f55b0c05c42cea65de -->
+
+### 2026-12-18 – Widersprüchliche Bundle-Prüfsummen im Play-Readback (#312)
+
+- Zwei rote Gegenproben meldeten trotz widersprüchlicher Prüfsummen Erfolg. Nach dem Fix brechen beide vor der Track-Abfrage ab; identische Prüfsummen bleiben gültig. Alle 40 Readback-Tests bestanden.
+
 ### 2026-12-18 – Fehlerhaftes Dienstkonto-JSON im Play-Readback (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - Ungültiges Dienstkonto-JSON erhält eine klare Meldung zu `GOOGLE_APPLICATION_CREDENTIALS`. Drei Gegenproben waren vor dem Fix rot; danach Exit 1 ohne Pfad, Traceback oder Play-Anfrage.
 

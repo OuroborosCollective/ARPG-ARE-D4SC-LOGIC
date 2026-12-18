@@ -6,7 +6,18 @@
 
 <!-- coderabbit-ai-generated-section:v1:71048badb351be96c393d318f0fe1192313aeb19af84da0729b0d182df007244 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:fcb6eb2998c542c379ef4d4693438607aa0906345d82fb506069ae574c674de7 -->
+
+### 2026-12-18 – Widersprüchliche Bundle-Prüfsummen im Play-Readback (#312)
+
+- Basis `a4d04883e3fd48bd0c2464e97a498045eb73116a`; SHA-256 für Skript `619cc4eb4246426c50899c025e57c49f2655490ef8e0ed0fe8be3ae22ec1eadc` und Tests `a6fda4f1ea0ca4fc97b8dee7f60f87a0e11ceaf4c74f2a663513e270d960cbc5`. Zwei Reihenfolgen widersprüchlicher Bundle-Zeilen lieferten vor dem Fix einen Erfolgsnachweis; danach Exit 1 vor der Track-Abfrage. Alle 40 Readback-Tests bestanden unter Python 3.14.4. Kein Live-Aufruf bei Play, Unity- oder Gerätetest.
+- Tests & Debugging sowie Android & Release enthielten sich; die lokale Route empfahl Regressionstest und Nachweisprüfung. Das private Evidenz-Logbuch ist für diese Integration gesperrt (HTTP 403). Bei autorisiertem Zugriff diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
 ### 2026-12-18 – Fehlerhaftes Dienstkonto-JSON im Play-Readback (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - Basis `cd4f846e08dfc7462239915f176dd9cc99fb3566`; SHA-256 für Skript `a988ea4b6b6d5448a06924289a5f12c36f0d18ebbc1ae8d998eb2a08220d531b` und Tests `43c6b4a577bcab6ad94c4ace7fd1dbada624dae451c869807479bf166d48293e`. Ungültige JSON-Syntax und ungültiges UTF-8 gaben generische Meldungen aus; ein simuliertes Decoder-Rekursionslimit löste einen Traceback aus. Unter Python 3.14.4 melden alle drei Fälle jetzt Exit 1 ohne Pfad, Traceback, Anfrage oder Erfolgsnachweis. Der statische Unity-/Android-Vertrag ist grün. Kein Live-Test mit Google Play, Unity oder auf einem Gerät.
 - Tests & Debugging sowie Android & Release enthielten sich. Das lokale Director-Routing empfiehlt Regressionstest und Nachweisprüfung. Das private Evidenz-Logbuch ist für diese Integration gesperrt (HTTP 403). Bei autorisiertem Zugriff diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.

@@ -471,6 +471,27 @@ class PlayEventTests(unittest.TestCase):
                 self.assertEqual(calls, [("GET", "bundles"), ("GET", "internal")])
                 self.assertEqual(json.loads(output)["bundleSha256"], self.digest)
 
+    def test_edit_snapshot_rejects_conflicting_digests_for_the_target_version(self):
+        from io import StringIO
+
+        options = ["--source-sha", SHA, "--build-receipt", str(self.build_file), "--edit-id", "fixture-edit"]
+        good = {"sha256": self.digest, "versionCode": 7}
+        conflict = {"sha256": "f" * 64, "versionCode": "7"}
+        for rows in ([good, conflict], [conflict, good]):
+            with self.subTest(rows=rows):
+                stderr = StringIO()
+                code, calls, output = self.run_with_recorded_transport(options, bundles=rows, stderr=stderr)
+                self.assertEqual((code, calls, output), (1, [("GET", "bundles")], ""))
+                self.assertIn("Conflicting Google Play bundle digests for the expected version", stderr.getvalue())
+
+    def test_edit_snapshot_accepts_repeated_rows_with_the_same_digest(self):
+        options = ["--source-sha", SHA, "--build-receipt", str(self.build_file), "--edit-id", "fixture-edit"]
+        rows = [{"sha256": self.digest, "versionCode": 7},
+                {"sha256": self.digest.upper(), "versionCode": "7"}]
+        code, calls, output = self.run_with_recorded_transport(options, bundles=rows)
+        self.assertEqual((code, calls), (0, [("GET", "bundles"), ("GET", "internal")]))
+        self.assertEqual(json.loads(output)["bundleSha256"], self.digest)
+
     def test_edit_snapshot_requires_digest_and_version_on_the_same_bundle(self):
         options = ["--source-sha", SHA, "--build-receipt", str(self.build_file), "--edit-id", "fixture-edit"]
         rows = [{"sha256": self.digest, "versionCode": 8}, {"sha256": "f" * 64, "versionCode": 7},
