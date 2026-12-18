@@ -4,7 +4,17 @@
 
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:912b1bf0ea95bdda6087a3d0b2890d75a48413aa09cd13a7055e00d38de40f78 -->
+
 <!-- coderabbit-ai-generated-section:v1:3a3b8737e7e794d97eeffc3e72f6cb103d266e8321ece322a5210ecaab95f041 -->
+
+### 2026-12-18 – Ungültige Kodierung in archivierten Play-Belegen (#312)
+
+- Build- und Publisher-Belege mit ungültigen Unicode-Bytes werden abgewiesen. Zwei Regressionen reproduzierten falsche Erfolgsbelege auf der Ausgangsrevision; die Kodierungen gültiger Belege bleiben lesbar.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-18 – HTTP 202 im Play-Readback (#312)
 

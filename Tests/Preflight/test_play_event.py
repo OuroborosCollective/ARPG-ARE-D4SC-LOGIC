@@ -33,8 +33,12 @@ class PlayEventTests(unittest.TestCase):
                       "versionCode": "7", "sha256": self.digest}
 
     def run_cli(self, sha=SHA, observation=None, *, build_json=None, track_json=None, python_options=()):
-        self.build_file.write_text(json.dumps(self.build) if build_json is None else build_json)
-        self.track_file.write_text(json.dumps(self.track) if track_json is None else track_json)
+        for path, raw, payload in ((self.build_file, build_json, self.build),
+                                   (self.track_file, track_json, self.track)):
+            if isinstance(raw, bytes):
+                path.write_bytes(raw)
+            else:
+                path.write_text(json.dumps(payload) if raw is None else raw, encoding="utf-8")
         return subprocess.run([sys.executable, *python_options, str(SCRIPT), "--aab", str(self.aab),
                                "--source-sha", sha, "--build-receipt", str(self.build_file),
                                *(observation or ["--track-receipt", str(self.track_file)])],
@@ -214,6 +218,26 @@ class PlayEventTests(unittest.TestCase):
                 self.assertEqual((result.returncode, result.stdout), (1, ""))
                 self.assertIn(f"{label} JSON is invalid:", result.stderr)
                 self.assertIn("line 2", result.stderr)
+
+    def test_rejects_invalid_utf8_in_archived_receipt_metadata(self):
+        for argument, label, payload in (("build_json", "Build receipt", self.build),
+                                         ("track_json", "Publisher track receipt", self.track)):
+            with self.subTest(argument=argument):
+                raw = json.dumps({**payload, "note": "placeholder"}).encode("utf-8")
+                # Bytes encoding a lone surrogate used to pass Python's JSON byte decoder.
+                result = self.run_cli(**{argument: raw.replace(b"placeholder", b"\xed\xa0\x80")})
+                self.assertEqual((result.returncode, result.stdout), (1, ""))
+                self.assertEqual(result.stderr, f"Play readback failed: {label} JSON has invalid Unicode encoding\n")
+
+    def test_reads_archived_receipts_with_unicode_metadata(self):
+        build = json.dumps({**self.build, "note": "Prüfung"}, ensure_ascii=False)
+        track = json.dumps({**self.track, "note": "Prüfung"}, ensure_ascii=False)
+        for encoding in ("utf-8", "utf-8-sig", "utf-16", "utf-16-le", "utf-16-be",
+                         "utf-32", "utf-32-le", "utf-32-be"):
+            with self.subTest(encoding=encoding):
+                result = self.run_cli(build_json=build.encode(encoding), track_json=track.encode(encoding))
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(json.loads(result.stdout)["observation"], "publisher-receipt")
 
     def run_with_recorded_transport(self, options, *, version_codes=None, releases=None, bundles=None,
                                     payloads=None, raw_payloads=None, auth_failure=None, http_errors=None,
