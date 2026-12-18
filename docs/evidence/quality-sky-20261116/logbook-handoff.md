@@ -2,11 +2,23 @@
 
 <!-- coderabbit-ai-generated-section:v1:25c6d9d43ec05f3951f3ecd8575bbeda2e40e11477f147159309ec49ffbabff6 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:af82f30dae883fbd24fc4c85ba294e78100bc2d42ff8fd4981ae0aea038a559e -->
+
+### 2026-12-18 – Ungültige JSON-Zahlen im Play-Readback
+
+- Basis `1fe228ea33841cca80104451254b14b4a77ccbfc`; SHA-256 von Readback und Tests: `3ebbad661933e9a2ca2638d0b22ba46a63955f878550364367d39ee755b420a4` und `c68b85a7e7879a28a7f7e640a6aaadb14c79a57a9714d20f6c7bdbbf90453a90`.
+- Zwölf Fälle mit `NaN`, `Infinity` und `-Infinity` erzeugten auf der Basis einen Erfolgsnachweis. Nach dem Fix: 17 Readback-Tests grün. Die Edit-Tests verwenden simulierte GET-Antworten; kein Play-Aufruf oder Gerätetest.
+- Das lokale Director-Routing empfahl TDD und unabhängige Nachweisprüfung; externe Beratung blieb unverifiziert. Das private Evidenz-Logbuch meldete HTTP 403. Bei autorisiertem Zugriff den Eintrag mit PR-, CI- und Merge-Nachweis übernehmen.
+
 ### 2026-12-18 – Doppelte Felder in Play-Antworten
 
 - Basis `806a138a71ae1274acd016bb17c02dde62261d56`; SHA-256 von Readback und Tests: `6fbc2ff285f430dc8351e6cc777acb2af16a71194c5ca7190ce957a2d0ef6378` und `8ab5997e5d45a3492b5a97184a5edb0c129220ac125f01a5bfcff88d3b1d865c`.
 - Doppelte Angaben zur Bundle-Version oder zum Track erzeugten auf der Basis einen falschen Erfolgsnachweis. Nach dem Fix: 15 Readback-Tests bestanden; 257 Preflight-Fälle mit einem bestehenden Skip; statischer Unity-/Android-Vertrag grün.
 - Das lokale Director-Routing empfahl Fehlerdiagnose, TDD und Nachweisprüfung. Die Tests nutzten lokale Daten mit simuliertem Transport. Google Play, Unity und Geräte wurden lokal nicht ausgeführt. Das private Evidenz-Logbuch meldete HTTP 403. Bei autorisiertem Zugriff diesen Nachtrag samt CI- und Merge-Nachweis übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 
