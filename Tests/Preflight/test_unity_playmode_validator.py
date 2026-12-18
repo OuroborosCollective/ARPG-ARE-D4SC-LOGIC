@@ -97,6 +97,20 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
                         with self.assertRaisesRegex(ValueError, "PlayMode log is empty"):
                             validate(root, outcome)
 
+    def test_rejects_logs_containing_only_utf8_segment_boms_and_whitespace(self):
+        for log in ("\ufeff\ufeff", "\ufeff \ufeff\r\n\t", "\n \ufeff\t\n\ufeff\n"):
+            folder, root = self._fixture(GREEN_XML, log)
+            with folder:
+                for outcome in ("success", "failure"):
+                    with self.subTest(log=log, outcome=outcome):
+                        with self.assertRaisesRegex(ValueError, "PlayMode log is empty"):
+                            validate(root, outcome)
+
+    def test_blank_bom_segments_do_not_hide_a_physical_success_marker(self):
+        folder, root = self._fixture(GREEN_XML, "\ufeff\ufeff\n" + GREEN_LOG + "\t\ufeff")
+        with folder:
+            self.assertEqual(1, validate(root, "failure")["passed"])
+
     def test_rejects_invalid_utf8_playmode_logs(self):
         for log in (b"\xff\xfe", GREEN_LOG.encode("utf-8") + b"\xe2\x82"):
             folder, root = self._fixture(GREEN_XML)

@@ -154,7 +154,19 @@
 
 <!-- coderabbit-ai-generated-section:v1:9f52a9d9ba8aa283cdfeb006258a704b22e5afdb126a2c70af0ed0fe604126d7 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3fc82ecf57f1b768fcd6d418b3511b9fa22e3b54cc88dc482c2357910f7b4c05 -->
+
 # Ashen Crypt evidence logbook handoff
+
+### 2026-12-17 – Leere UTF-8-Logsegmente (#312)
+
+- Basis `92f16dd5624db9c8c3a7b7be6c38019f2c2acb18`, Validator-SHA256 vor der Änderung `908a57244115f03b1b7a223a2dedddfd3faf3c142e2a375082fac57c00cc9f74`, nachher `a2750dbb5a59438a89872c6e67a68a299044c23b621fdcf3c3f0c9d381c2744e`. Drei leere Logs mit UTF-8-Dateimarkierungen wurden auf dem GameCI-Erfolgspfad fälschlich akzeptiert. Auf dem Fehlerpfad werden sie jetzt direkt als leere Logs gemeldet. Ein eigenständiger Unity-Erfolgsmarker bleibt gültig.
+- Replay des lizenzierten [CI-Laufs 50030630328](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/50030630328) auf `a5ae27823a4ed5fb045cb5d9b89172700924c881`: in beiden GameCI-Pfaden unverändert 302 bestanden und 129 übersprungen. Log-SHA256 `b82bcdc59fdc87b03a63012e8acf9fff0e4cf76f9e6f487cf69d8fabf789ab49`, XML-SHA256 `9c0f6ea0b590df916703e0d7c6e3fc755b27b5447f07c551a8775c06a619ea23`. Kein lokaler Unity- oder Gerätelauf.
+- Der lokale Director empfahl Fehlerdiagnose, TDD und getrennte Nachweisprüfung; externe Beratung wurde nicht verifiziert. Das private Evidenz-Logbuch meldete HTTP 403. Bei autorisiertem Zugriff den Nachtrag samt PR- und CI-Nachweis übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-17 – Verkettete PlayMode-Logmeldungen (#312)
 

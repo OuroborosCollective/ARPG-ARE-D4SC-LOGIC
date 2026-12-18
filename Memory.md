@@ -202,7 +202,15 @@
 
 <!-- coderabbit-ai-generated-section:v1:ac37f836218f7d30edc5c6a646b1971a163271ed8d31fef5f4cfe050d8896157 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f1b095b9d57bb4e86147c522b4eb5be2607df52da2856b708d45bd22cbba0acc -->
+
 # ARPG-ARE-D4SC-LOGIC — Memory
+
+- 2026-12-17 [Unity-CI · #312] Der PlayMode-Validator behandelt reine UTF-8-Dateimarkierungen und Leerraum als leeres Log. Drei zuvor akzeptierte Logs werden abgelehnt; der Referenzlauf 50030630328 liefert in beiden GameCI-Pfaden unverändert 302 bestandene und 129 übersprungene Tests.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 
