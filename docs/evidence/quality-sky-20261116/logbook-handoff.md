@@ -2992,3 +2992,15 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 
 - Basis: `ead6df02c735813cbb0e01a680e1740113a148fc`. Fünf falsch typisierte Schlüssel erzeugten mit dem simulierten Auth-Adapter einen Readback; nach der Änderung brechen sie mit der etablierten Auth-Diagnose und ohne Play-Abfrage ab. Alle 42 Readback-Tests bestanden. Die Gegenprobe mit Google Auth 2.63.7 und 2.40.3 bestätigte die bereits vor dem Fix bestehende Ablehnung mit diesen Versionen; ein gültiger synthetischer PEM-Schlüssel funktionierte weiterhin mit zwei simulierten GETs. Kein Live-Aufruf und kein Gerätetest.
 - SHA-256: Skript `1e88223f5ce25712508aba7a7c9ac2755dca78c484b1d44b95891a0084502154`, Test `19b46beebb2e561a0ce58a758e50d571e0b204456d29dca8e79b0e1e24b9a8be`. Tests & Debugging, Android & Release und Tools enthielten sich lokal; das Routing empfahl Regressionstest und Nachweisprüfung. Das private Logbuch ist derzeit nicht zugänglich (HTTP 403). Diesen Nachtrag mit PR-, Prüf- und Merge-Beleg bei autorisiertem Zugriff übernehmen.
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:aeb686121643762f8d35e5dbf675f795326e0c6132a1c41f3e9681becb675f87 -->
+
+### 2026-12-18 – Teilantworten im Play-Readback (#312)
+
+- Basis: `1ac37e9cce048ddad383a7ef2356e01d2e3a2309`. Beide simulierten GETs lieferten vor dem Fix mit HTTP 206 einen Erfolgsbeleg; jetzt Exit 1 mit Schritt und Status, ohne Beleg. Alle 43 Play-Readback-Tests unter Python 3.14.4 bestanden. Script-SHA-256: `ada96ba99428e2493b8b9f5e9c0965196754f9a15266860ee2956aa16133b2ba`; Test-SHA-256: `50161c48af2d15f128d1e34b6407f0c139099d502e204d0fa1151b796e869af5`. Kein Live-Aufruf bei Play und kein Gerätetest.
+- Das lokale Director-Routing empfahl Regression und Nachweisprüfung; Android & Release, Tests & Debugging und Tools enthielten sich. Das private Evidenz-Logbuch meldete HTTP 403. Bei autorisiertem Zugang den Nachtrag zusammen mit PR-, CI- und Merge-Nachweisen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->

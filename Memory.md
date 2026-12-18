@@ -1662,3 +1662,14 @@ PlayMode-Validator und Szenennachweis akzeptieren bei expliziten Assertions nur 
 ### 2026-12-18 – Schlüsseltyp im Play-Readback (#312)
 
 - Der Play-Readback prüft, ob der Signaturschlüssel ein JSON-String ist, bevor er Google Auth aufruft. Fünf Regressionen mit simuliertem Transport waren vorher rot; alle 42 Readback-Tests sind grün.
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7a1ff5f580f4f7dcf6ab3476cb921e1054daba95a024a6219b76e807a6cc16ed -->
+
+### 2026-12-18 – Teilantworten im Play-Readback (#312)
+
+- HTTP 206 erzeugt weder für die Bundle-Liste noch für den Track einen Erfolgsbeleg. Beide Regressionen waren vorher rot; alle 43 Play-Readback-Tests sind grün.
+
+<!-- /coderabbit-ai-generated:v1 -->
