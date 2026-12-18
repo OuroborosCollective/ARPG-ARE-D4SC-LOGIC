@@ -170,6 +170,32 @@ class ApkReceiptUnitTests(unittest.TestCase):
             self.assertEqual('not-verified', info['signature_status'])
             self.assertTrue(report.is_file())
 
+    def test_rejects_receipt_path_that_points_to_input_apk(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            fixture = root / 'ARE-Ashen-Crypt.apk'
+            with zipfile.ZipFile(fixture, 'w', zipfile.ZIP_STORED) as fake:
+                fake.writestr('AndroidManifest.xml', b'fixture')
+                fake.writestr('classes.dex', b'fixture')
+                fake.writestr('lib/arm64-v8a/libil2cpp.so', b'fixture')
+                fake.writestr('lib/arm64-v8a/libunity.so', b'fixture')
+                fake.writestr('padding.bin', b'0' * 1024)
+            original = fixture.read_bytes()
+            symlink = root / 'symbolic-receipt.json'
+            symlink.symlink_to(fixture)
+            hardlink = root / 'hardlink-receipt.json'
+            os.link(fixture, hardlink)
+            for target in (fixture, symlink, hardlink):
+                with self.subTest(target=target.name):
+                    fixture.write_bytes(original)
+                    try:
+                        create_apk_receipt(fixture, target, 'a' * 40, '6000.6.8f1', '123456')
+                    except ValueError as error:
+                        self.assertIn('receipt path points to the input APK', str(error))
+                    else:
+                        self.fail(f'receipt was accepted; APK overwritten: {fixture.read_bytes() != original}')
+                    self.assertEqual(original, fixture.read_bytes())
+
     def test_rejects_duplicate_apk_entries_without_writing_receipt(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

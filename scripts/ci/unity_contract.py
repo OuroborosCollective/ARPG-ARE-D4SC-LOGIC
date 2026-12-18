@@ -125,6 +125,13 @@ def create_apk_receipt(apk_path, receipt_path, source_sha, unity_version, run_id
     run_id = str(run_id)
     if not re.fullmatch(r'[1-9][0-9]*', run_id):
         raise ValueError('GitHub Actions run ID must be a positive ASCII decimal integer')
+    target = Path(receipt_path)
+    try:
+        same_file = target.samefile(apk_path)
+    except FileNotFoundError:
+        same_file = False
+    if same_file:
+        raise ValueError('receipt path points to the input APK')
     result = inspect_apk(apk_path)
     receipt = {
         'schema': 'are.arpg.android-build-receipt.v1',
@@ -138,7 +145,6 @@ def create_apk_receipt(apk_path, receipt_path, source_sha, unity_version, run_id
         'android_install_status': 'not-verified',
         'android_runtime_status': 'not-verified',
     }
-    target = Path(receipt_path)
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(receipt, sort_keys=True, indent=2) + '\n', encoding='utf-8')
     return receipt

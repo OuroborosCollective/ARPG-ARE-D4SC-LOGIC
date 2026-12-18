@@ -1780,7 +1780,17 @@ PlayMode-Validator und Szenennachweis akzeptieren bei expliziten Assertions nur 
 
 ### 2026-12-18 – Leere Pflichtbestandteile im Android-APK-Beleg (#312)
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:713d22a99383e395d410e2dc1410a163aa667f3024655ff2b98e3339ce891ab6 -->
+
 - Der APK-Beleg verlangt ein nichtleeres Manifest, mindestens eine nichtleere DEX-Datei und beide nichtleeren arm64-Unity-Bibliotheken. Vier Fälle erzeugten zuvor einen Beleg; alle sechs Belegtests sind jetzt grün. Der lokale Director benannte Tests & Debugging sowie Android & Release. Unity, Signatur und Gerät bleiben ungeprüft.
 
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – APK-Eingabe beim Schreiben des Android-Belegs schützen (#312)
+
+- Der Beleggenerator verweigert den Ausgabepfad, wenn er auf dieselbe Datei wie die Eingabe-APK zeigt. Alle drei Regressionen (direkter Pfad, Symlink, Hardlink) überschrieben vor dem Fix das ZIP-Fixture; danach bleiben dessen Bytes unverändert. Acht Belegtests und der statische Unity-/Android-Vertrag bestanden.
 
 <!-- /coderabbit-ai-generated:v1 -->

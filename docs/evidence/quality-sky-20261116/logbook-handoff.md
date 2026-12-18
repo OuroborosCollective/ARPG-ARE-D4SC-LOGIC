@@ -3128,7 +3128,18 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 <!-- /coderabbit-ai-generated:v1 -->
 
 - Basis: `8662fb8abd277ce255b68f7b21b176c33a063c82`. Je ein leeres Manifest, DEX, `libil2cpp.so` oder `libunity.so` erzeugte zuvor einen Beleg. Die vier synthetischen Fälle werden jetzt vor dem Schreiben des Belegs abgewiesen; das bestehende nichtleere Fixture bleibt gültig. Sechs Belegtests bestanden unter Python 3.14.4. SHA-256: Skript `ad9bd08595099dd12d77b43c870531c65c1f4292e04dd86af30fe2797647ebe9`, Tests `40d267a45013a819928228cad0a60e81d0ec189e22ac3278b096ab45bac3f19a`.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0972c624c2549952277695f30b11f5c4494b5aff3079bd8762b8f994b5a23200 -->
+
 - Das lokale Director-Routing benannte Tests & Debugging und Android & Release. Das private Logbuch ist für die Integration gesperrt (HTTP 403). Bei autorisiertem Zugriff diesen Eintrag mit PR und CI nachtragen. Die Prüfung belegt weder einen Unity-Build noch Signatur, Installation oder Laufzeit.
 
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – APK-Eingabe beim Schreiben des Android-Belegs schützen (#312)
+
+- Basis: `11682014374568da1b16339694e033aa7f9d1f10`. Drei synthetische Fälle (identischer Pfad, Symlink und Hardlink) überschrieben vor dem Fix die APK. Danach liefert der Generator in allen drei Fällen eine Diagnose und lässt das Archiv unverändert. Alle acht Belegtests und der statische Unity-/Android-Vertrag bestanden unter Python 3.14.4.
+- SHA-256: Validator `e84fd180a21a83a9b4114dc2fddefcdc3d94dfd4fc411f6a25218a6d9da1fc8e`, Testdatei `002584b1c67257227063f9b66921e3356e99a4c2725a895f662397e0242bacff`. Der lokale Director enthielt sich in den Bereichen Tests, Android und Werkzeuge. Kein Nachweis für Unity-Build, Signatur, Installation oder Laufzeit. Das private Evidenz-Logbuch verweigerte den Zugriff (HTTP 403); bei Freigabe den Nachtrag mit PR, CI und Merge übernehmen.
 
 <!-- /coderabbit-ai-generated:v1 -->
