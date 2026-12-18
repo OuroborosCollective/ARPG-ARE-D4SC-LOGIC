@@ -1,6 +1,16 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:83b2d03b9a25c7fd1109e7affecc79b92d8591873ef4eedb36d26defe2a7c08a -->
+
+### 2026-12-18 – Nicht lesbare Dienstkontodatei im Play-Readback (#312)
+
+- Der Edit-Readback meldet eine nicht lesbare Datei für `GOOGLE_APPLICATION_CREDENTIALS` ohne lokalen Pfad. Beide Gegenproben schlugen vor dem Fix fehl; danach bestanden alle 37 Readback-Tests.
+
 <!-- coderabbit-ai-generated-section:v1:7729a4bb13ad9f3f28872cd06e738140ad57292f91d6d71b0cf8fbfa677e2481 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-18 – Nicht lesbare Eingaben im Play-Readback (#312)
 

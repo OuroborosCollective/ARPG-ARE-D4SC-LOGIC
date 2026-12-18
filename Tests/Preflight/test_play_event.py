@@ -227,9 +227,10 @@ class PlayEventTests(unittest.TestCase):
 
         self.build_file.write_text(json.dumps(self.build))
         auth = MagicMock()
-        if credentials_path == "":
-            auth.service_account.Credentials.from_service_account_file.side_effect = FileNotFoundError(
-                "No such file or directory: ''")
+        if credentials_path != "fixture":
+            # Only exercise file access; the fixture never loads real credentials.
+            auth.service_account.Credentials.from_service_account_file.side_effect = (
+                lambda filename, **_: Path(filename).read_bytes())
         http = MagicMock()
         calls = []
         failure = FakeGoogleAuthError("private fixture details")
@@ -312,6 +313,19 @@ class PlayEventTests(unittest.TestCase):
                 self.assertEqual(result, (1, [], ""))
                 self.assertEqual(errors.getvalue(), "Play readback failed: Set GOOGLE_APPLICATION_CREDENTIALS "
                                  "to the service account JSON file for Google Play edit readback\n")
+
+    def test_edit_readback_reports_unreadable_credentials_without_the_path(self):
+        from io import StringIO
+
+        options = ["--source-sha", SHA, "--build-receipt", str(self.build_file), "--edit-id", "fixture-edit"]
+        for path in (self.root / "missing-service-account.json", self.root):
+            with self.subTest(path=path.name):
+                errors = StringIO()
+                result = self.run_with_recorded_transport(options, credentials_path=str(path), stderr=errors)
+                self.assertEqual(result, (1, [], ""))
+                self.assertIn("Play readback failed: Could not read the service account JSON file "
+                              "set by GOOGLE_APPLICATION_CREDENTIALS", errors.getvalue())
+                self.assertNotIn(str(path), errors.getvalue())
 
     def test_http_errors_report_the_step_without_exposing_the_edit_id(self):
         from io import StringIO
