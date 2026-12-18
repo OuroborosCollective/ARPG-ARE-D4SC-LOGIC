@@ -120,6 +120,16 @@ class ApkReceiptUnitTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             create_apk_receipt(Path('missing.apk'), Path('receipt.json'), 'HEAD', '2022.3.62f1', '123')
 
+    def test_rejects_invalid_github_run_id_before_inspecting_apk(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            report = root / 'receipt.json'
+            for run_id in ('', '0', '01', '-1', '123\n', '١', '²'):
+                with self.subTest(run_id=run_id):
+                    with self.assertRaisesRegex(ValueError, 'GitHub Actions run ID'):
+                        create_apk_receipt(root / 'missing.apk', report, 'a' * 40, '6000.6.8f1', run_id)
+                    self.assertFalse(report.exists())
+
     def test_writes_digest_for_explicit_test_fixture_only(self):
         # Synthetic zip fixture exercises validator, NEVER evidence of a real Unity build.
         with tempfile.TemporaryDirectory() as folder:
@@ -135,6 +145,7 @@ class ApkReceiptUnitTests(unittest.TestCase):
             info = create_apk_receipt(fixture, report, 'a' * 40, '6000.6.8f1', '123456')
             self.assertEqual(64, len(info['apk_sha256']))
             self.assertEqual('a' * 40, info['source_commit_sha'])
+            self.assertEqual('123456', info['github_actions_run_id'])
             self.assertEqual('not-verified', info['signature_status'])
             self.assertTrue(report.is_file())
 

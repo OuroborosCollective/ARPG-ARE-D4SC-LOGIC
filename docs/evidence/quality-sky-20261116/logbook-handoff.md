@@ -3090,7 +3090,18 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 
 - SHA-256: `scripts/events/scene.py`: `c7ba6ed268c4c41879b58561f9b8b96059c0911109dea4b144122165315f2c0e`; `Tests/Preflight/test_scene_readback.py`: `59d01983c05b6efbdf021deed9172075ad1be99cb018d3567b17ac37f95712ac`.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:eb0d195aa6d1a325f3c2d04a25178bfec55b6c03485075397ce3c2bf5577bc16 -->
+
+### 2026-12-18 – Laufkennung im Android-APK-Beleg (#312)
+
+- Basis: `aaa067668311f89b5563df7c77bbb1aa04f1d11f`. Der Regressionstest war für Null, eine führende Null und zwei Unicode-Ziffern rot. Die Eingabe wird jetzt vor APK-I/O abgewiesen; das bestehende synthetische ZIP-Fixture bestätigt den Beleg mit regulärer ID. Die APK-Signatur, Installation und Laufzeit bleiben ungeprüft. SHA-256: Skript `023ff6716c9ba1bbb3ef7814da377aa3fd72912a2c24f677a067085dd4ca23bb`, Tests `b41c984134537480c738128df6f7ecdbc2fd7679456cd84c05e1a4bbf026e132`. Die lokalen Director-Fachbereiche Tests & Debugging sowie Android & Release enthielten sich; der Vertrag wurde gegen den bestehenden Szenennachweis und den Android-Workflow geprüft.
+- Das private Evidenz-Logbuch ist für diese Integration gesperrt (HTTP 403). Bei autorisiertem Zugriff diesen Nachtrag mit PR- und CI-Belegen übernehmen.
+
 ### 2026-12-18 – Laufkennung im PlayMode-Szenennachweis (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - Basis: `2631f2763647c536143365a8cb9f1d841d647c3c`. 14 synthetische Gegenproben waren vor dem Fix rot; alle 63 Szenentests und der statische Unity-/Android-Vertrag bestanden unter Python 3.14.4. Ein gültiger Wiederholungslauf behält seine Kennungen als Strings. Kein Unity- oder Gerätelauf.
 - Der lokale Director benannte Tests & Debugging, Android & Release und Tools & MCP als zuständige Fachbereiche (nur Empfehlung, kein Laufzeitbeleg). Das private Evidenz-Logbuch verweigerte den Zugriff (HTTP 403); den Nachtrag bei autorisiertem Zugriff mit PR, CI und Merge übernehmen.
