@@ -1,5 +1,11 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+### 2026-12-18 – Ungültiger Status im Play-Readback (#312)
+
+- Bei fehlendem Status, einer Liste oder einem Objekt liefert der Publisher-Beleg jetzt eine Belegdiagnose. Vier Gegenproben waren rot; nach der Korrektur bestanden alle 27 Readback-Tests.
+
+<!-- coderabbit-ai-generated:v1 -->
+
 ### 2026-12-18 – Fehlende Dienstkonto-Konfiguration im Play-Readback (#312)
 
 - Der Edit-Readback erklärt, wie `GOOGLE_APPLICATION_CREDENTIALS` gesetzt wird, wenn die Variable fehlt oder leer ist. Beide Gegenproben waren vor dem Fix rot; danach bestanden alle 25 Readback-Tests.
