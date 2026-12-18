@@ -3248,3 +3248,10 @@ e2c4403fed7b1d3c79daf47afe902e743e5929c489e251be72ea69dd74daf274  scripts/ci/uni
 - Basis: `dbb4a7fa6ae14862a37a71a76e361a33553a2651`. Ein synthetisches ZIP mit ungültigen LZMA-Eigenschaften erzeugte unter Python 3.14.4 einen Traceback. Der Regressionstest prüft jetzt die Diagnose, Exitcode 1, leeres stdout und das Fehlen des Belegs.
 - SHA-256: Skript `7aa0c231508f2bc18f90a8a06047428ab92c9ba4896a94db19b9ea19c74f7130`, Tests `fe0b50763ec92209549b9143090aeeb0cedd79cb74a5711948a3538666c09271`. Der lokale Director ordnete den Fix Tests & Debugging und Android & Release zu.
 - Kein Unity-Build oder Geräte-Rundgang. Zugriff auf das private Evidenz-Logbuch verweigert (HTTP 403); diesen Nachtrag bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Größenabweichung in Android-APK-Belegen (#312)
+
+- Basis: `f39811c844b97dea1b4924b9f13f999e96c12d44`. Eine synthetische `classes.dex` lieferte sieben Bytes bei deklarierten acht und gültiger CRC. Vorher entstand ein Beleg; nachher wird der Eintrag mit Namensangabe abgewiesen. 29 Vertragstests und der statische Preflight bestanden unter Python 3.14.4; die gesamte Preflight-Suite meldete 314 Tests mit einem Skip.
+- SHA-256: Skript `db6802b45c92fa0562d114ce8cc73f300ca3bd6d391d18dd5dffcfb0b166becd`, Test `5e59e9ab10a5855928359cf2d6eda0c860c516e449bfa34fb4b2c82cb5842d64`. Die lokalen Director-Fachbereiche Tests und Android & Release enthielten sich. Kein Unity-Build oder Gerätetest. Das private Logbuch verweigert den Zugriff (HTTP 403); bei autorisiertem Zugriff diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.

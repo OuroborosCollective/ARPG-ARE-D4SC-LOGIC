@@ -1883,3 +1883,9 @@ PlayMode-Validator und Szenennachweis akzeptieren bei expliziten Assertions nur 
 ### 2026-12-18 – Beschädigte LZMA-Daten im Android-APK-Beleg (#312)
 
 - Ein synthetisches APK mit beschädigten LZMA-Daten löste einen Python-Traceback aus. Die CLI meldet den Fehler jetzt auf stderr, behält Exitcode 1 bei und erzeugt keinen Beleg; der Regressionstest prüft alle drei Punkte.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Größenabweichung in Android-APK-Belegen (#312)
+
+- Ein DEFLATE-Eintrag mit gültiger CRC, aber zu großer deklarierter Länge erzeugte fälschlich einen Beleg. Die Prüfung vergleicht die blockweise gelesene Bytezahl mit der deklarierten Größe. Regression rot vor dem Fix, danach grün; 314 Preflight-Tests, einer übersprungen.

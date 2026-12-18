@@ -130,15 +130,23 @@ def inspect_apk(path):
                 raise ValueError('APK missing or empty arm64 Unity IL2CPP runtime')
             # Only read ZIP payloads once the required entries are present.
             try:
-                bad = zf.testzip()
+                for entry in zf.infolist():
+                    size = 0
+                    # Read through EOF to retain zipfile's CRC check; CRC alone
+                    # does not prove the expected number of bytes were returned.
+                    with zf.open(entry) as payload:
+                        for chunk in iter(lambda: payload.read(1024 * 1024), b''):
+                            size += len(chunk)
+                    if size != entry.file_size:
+                        raise ValueError('APK ZIP entry size mismatch: ' + entry.filename)
+            except zipfile.BadZipFile as error:
+                raise ValueError('APK corrupt ZIP entry: ' + entry.filename) from error
             except NotImplementedError as error:
                 raise ValueError('APK contains an unsupported ZIP compression method') from error
             except zlib.error as error:
                 raise ValueError('APK contains invalid DEFLATE data') from error
             except lzma.LZMAError as error:
                 raise ValueError('APK contains invalid LZMA data') from error
-            if bad is not None:
-                raise ValueError('APK corrupt ZIP entry: ' + bad)
         apk.seek(0)
         for chunk in iter(lambda: apk.read(1024 * 1024), b''):
             digest.update(chunk)

@@ -254,6 +254,34 @@ class ApkReceiptUnitTests(unittest.TestCase):
                              'APK RECEIPT ERROR: APK contains an encrypted ZIP entry\n')
             self.assertFalse(receipt.exists())
 
+    def test_rejects_zip_entry_shorter_than_its_declared_size(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            apk = root / 'short.apk'
+            receipt = root / 'receipt.json'
+            entry = 'classes.dex'
+            with zipfile.ZipFile(apk, 'w') as archive:
+                archive.writestr('AndroidManifest.xml', b'fixture')
+                archive.writestr('lib/arm64-v8a/libil2cpp.so', b'fixture')
+                archive.writestr('lib/arm64-v8a/libunity.so', b'fixture')
+                archive.writestr('padding.bin', bytes(1024))
+                archive.writestr(entry, b'fixture', compress_type=zipfile.ZIP_DEFLATED)
+
+            with zipfile.ZipFile(apk) as archive:
+                local_header = archive.getinfo(entry).header_offset
+                central_start = archive.start_dir
+            data = bytearray(apk.read_bytes())
+            central_header = data.rindex(b'PK\x01\x02', central_start)
+            # Advertise a longer payload in both headers; leave the valid CRC unchanged.
+            size = (8).to_bytes(4, 'little')
+            data[local_header + 22:local_header + 26] = size
+            data[central_header + 24:central_header + 28] = size
+            apk.write_bytes(data)
+
+            with self.assertRaisesRegex(ValueError, 'APK ZIP entry size mismatch: classes.dex'):
+                create_apk_receipt(apk, receipt, 'a' * 40, '6000.6.8f1', '123')
+            self.assertFalse(receipt.exists())
+
     def test_rejects_non_apk_file(self):
         with tempfile.TemporaryDirectory() as folder:
             fake = Path(folder) / 'ARE-Ashen-Crypt.apk'
@@ -391,14 +419,14 @@ class ApkReceiptUnitTests(unittest.TestCase):
                 fake.writestr('lib/arm64-v8a/libunity.so', b'fixture')
                 fake.writestr('padding.bin', b'0' * 1024)
             replacement.write_bytes(b'not a ZIP' * 1024)
-            testzip = zipfile.ZipFile.testzip
+            exit_archive = zipfile.ZipFile.__exit__
 
-            def replace_after_validation(archive):
-                result = testzip(archive)
+            def replace_after_validation(archive, *exc):
+                result = exit_archive(archive, *exc)
                 replacement.replace(fixture)
                 return result
 
-            with patch.object(zipfile.ZipFile, 'testzip', replace_after_validation):
+            with patch.object(zipfile.ZipFile, '__exit__', replace_after_validation):
                 with self.assertRaisesRegex(ValueError, 'APK changed during inspection'):
                     create_apk_receipt(fixture, report, 'a' * 40, '6000.6.8f1', '123456')
             self.assertFalse(report.exists())
