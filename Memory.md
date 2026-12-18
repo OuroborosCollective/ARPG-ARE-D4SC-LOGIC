@@ -2,9 +2,19 @@
 
 <!-- coderabbit-ai-generated-section:v1:f6d012aa8f66e8b172ee9790b6bd8811563206890d508664aaa74026cbae0122 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5931c0df7900873d15891c065ee688adf83c7e7b88bff3dc1b9ca1582d30bc33 -->
+
+### 2026-12-18 – Ungültige Release-Einträge im Play-Readback
+
+- Ein ungültiger Eintrag blockierte einen gültigen Nachweis im selben internen Track. Der Readback überspringt jetzt Einträge ohne gültigen Status oder Objektstruktur; die exakte Versionsprüfung bleibt unverändert. Vier rote Gegenproben, danach zehn Readback-Tests und 252 Preflights mit einem bestehenden Skip.
+
 ### 2026-12-18 – Vollständige Versionsliste im Play-Readback
 
 - Sechs ungültige Listen bestätigten zuvor die Zielversion; der Readback prüft jetzt jeden Versionscode. Eine gültige Liste mit beibehaltener älterer Version bleibt zulässig. Die acht Readback-Tests bestätigen auch, dass der nachgestellte Transport nur zwei GET-Aufrufe ausführt.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
