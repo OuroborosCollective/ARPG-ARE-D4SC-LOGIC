@@ -3076,3 +3076,12 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Commit-ID im PlayMode-Szenennachweis (#312)
+
+- Fehlt `SOURCE_SHA` oder ist die Commit-ID ungültig, schreibt der Szenennachweis einen Fehlerbericht statt eines Erfolgsbelegs oder Tracebacks. Alle fünf Regressionen waren vor dem Fix rot; danach bestanden alle 61 Szenenprüfungen.
+
+- Basis: `aa904f7df812bffa82654d744c04f0e436dee8c2`. Python 3.14.4; der statische Unity-/Android-Vertrag ist grün. Der lokale Director (Tests & Debugging, Android & Release und Tools) enthielt sich. Der Test verwendet synthetisches NUnit-XML; kein neuer Lauf in Unity oder auf einem Gerät. Der Zugriff auf das private Logbuch ist gesperrt (HTTP 403). Bei autorisiertem Zugriff diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+- SHA-256: `scripts/events/scene.py`: `c7ba6ed268c4c41879b58561f9b8b96059c0911109dea4b144122165315f2c0e`; `Tests/Preflight/test_scene_readback.py`: `59d01983c05b6efbdf021deed9172075ad1be99cb018d3567b17ac37f95712ac`.
