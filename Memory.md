@@ -1832,6 +1832,16 @@ PlayMode-Validator und Szenennachweis akzeptieren bei expliziten Assertions nur 
 
 ### 2026-12-18 – Primäre DEX im Android-APK-Beleg (#312)
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:fd7e81c59dca108b449b1d468726461acfcfe9d556a39d91cf17536e22033989 -->
+
 - Die Strukturprüfung verlangt eine nichtleere `classes.dex`. Zwei zuvor rote Fälle mit bloßer `classes2.dex` bzw. leerer primärer DEX bestehen jetzt; ein reguläres Multi-DEX-Archiv erzeugt weiterhin einen Beleg. Alle 23 Vertragstests bestanden.
+
+### 2026-12-18 – CLI-Diagnose für Android-APK-Belege (#312)
+
+- Eine ungültige APK führte bei der Belegerstellung zu einem Python-Traceback. Der CLI-Regressionstest reproduziert den Fehler; die CLI gibt nun eine Fehlermeldung auf stderr aus und schreibt keinen Beleg. Der Exitcode bleibt 1.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->

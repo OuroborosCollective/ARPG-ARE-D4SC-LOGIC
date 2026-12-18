@@ -4,6 +4,8 @@ import json
 import os
 from pathlib import Path
 import shutil
+import subprocess
+import sys
 import tempfile
 import tracemalloc
 import unittest
@@ -102,6 +104,26 @@ class UnityContractTests(unittest.TestCase):
 
 
 class ApkReceiptUnitTests(unittest.TestCase):
+    def test_cli_reports_invalid_apk_without_emitting_receipt(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            apk = root / 'invalid.apk'
+            apk.write_bytes(b'not a ZIP' * 128)
+            receipt = root / 'receipt.json'
+
+            result = subprocess.run(
+                [sys.executable, 'scripts/ci/unity_contract.py', 'apk-receipt',
+                 '--apk', str(apk), '--receipt', str(receipt),
+                 '--source-sha', 'a' * 40, '--run-id', '123'],
+                cwd=ROOT, capture_output=True, text=True, timeout=10,
+            )
+
+            self.assertEqual(result.returncode, 1)
+            self.assertEqual(result.stdout, '')
+            self.assertEqual(result.stderr,
+                             'APK RECEIPT ERROR: APK does not have a valid ZIP container\n')
+            self.assertFalse(receipt.exists())
+
     def test_rejects_non_apk_file(self):
         with tempfile.TemporaryDirectory() as folder:
             fake = Path(folder) / 'ARE-Ashen-Crypt.apk'

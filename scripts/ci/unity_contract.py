@@ -10,6 +10,7 @@ import json
 import os
 from pathlib import Path
 import re
+import sys
 import tempfile
 import zipfile
 
@@ -204,8 +205,13 @@ def main():
         return 0
     if not all((args.apk, args.receipt, args.source_sha, args.run_id)):
         parser.error('apk-receipt requires --apk --receipt --source-sha --run-id')
-    print(json.dumps(create_apk_receipt(args.apk, args.receipt,
-                                        args.source_sha, args.unity_version, args.run_id), indent=2))
+    try:
+        receipt = create_apk_receipt(args.apk, args.receipt,
+                                     args.source_sha, args.unity_version, args.run_id)
+    except (ValueError, OSError, zipfile.BadZipFile) as error:
+        print(f'APK RECEIPT ERROR: {error}', file=sys.stderr)
+        return 1
+    print(json.dumps(receipt, indent=2))
     return 0
 
 
