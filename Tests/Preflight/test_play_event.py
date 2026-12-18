@@ -384,6 +384,8 @@ class PlayEventTests(unittest.TestCase):
                 ("invalid UTF-8", bytes([255])),
                 ("duplicate field", b'{"fixture": "first", "fixture": "second"}'),
                 ("non-JSON constant", b'{"fixture": NaN}'),
+                ("unpaired surrogate in a value", br'{"private_key": "fixture-key", "extra": ["\ud800"]}'),
+                ("unpaired surrogate in a key", br'{"private_key": "fixture-key", "extra": {"\udfff": 1}}'),
                 ("decoder recursion limit", b"[" * (sys.getrecursionlimit() * 2))):
             with self.subTest(case=label):
                 path.write_bytes(contents)
@@ -393,6 +395,14 @@ class PlayEventTests(unittest.TestCase):
                 self.assertEqual(errors.getvalue(),
                                  "Play readback failed: Invalid service account JSON in the file set by "
                                  "GOOGLE_APPLICATION_CREDENTIALS\n")
+
+    def test_edit_readback_accepts_paired_surrogates_in_credentials(self):
+        options = ["--source-sha", SHA, "--build-receipt", str(self.build_file), "--edit-id", "fixture-edit"]
+        path = self.root / "service-account.json"
+        path.write_bytes(br'{"private_key": "fixture-key", "extra": {"\ud83d\ude80": "\ud83d\ude80"}}')
+        code, calls, output = self.run_with_recorded_transport(options, credentials_path=str(path))
+        self.assertEqual((code, calls), (0, [("GET", "bundles"), ("GET", "internal")]))
+        self.assertEqual(json.loads(output)["observation"], "edit-snapshot")
 
     def test_edit_readback_rejects_non_object_credentials_before_transport(self):
         from io import StringIO

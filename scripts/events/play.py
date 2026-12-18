@@ -177,6 +177,7 @@ def edit_releases(edit_id, digest, version):
     try:
         with open(credentials_path, encoding="utf-8") as stream:
             info = json.load(stream, **JSON_OPTIONS)
+        reject_unpaired_surrogates(info, "Service account")
     except OSError as error:
         raise ValueError("Could not read the service account JSON file set by "
                          f"GOOGLE_APPLICATION_CREDENTIALS: {error.strerror or 'I/O error'}") from None
