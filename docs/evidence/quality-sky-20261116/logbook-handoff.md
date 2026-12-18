@@ -3186,6 +3186,17 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 ### 2026-12-18 – Primäre DEX im Android-APK-Beleg (#312)
 
 - Basis: `8c2fe484150ace6a689dacd96a98c1fc3c5b5163`. Zwei synthetische APKs mit sekundärer DEX, aber ohne nichtleere primäre DEX, erhielten vor der Korrektur einen Beleg. Jetzt werden beide abgewiesen; mit beiden DEX-Dateien stimmen JSON und APK-Prüfsumme. 23 Vertragstests und statischer Preflight unter Python 3.14.4 bestanden.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:549741050c6c3983b5dfe4c570327090a352d4b78c34811ee2dce5b6d8cca7de -->
+
 - SHA-256: Generator `21c5994c787b7e710b3e8422149ba5a433d292f433f9de35604b577df1c7b721`, Tests `df46d616e1d48aff7ab8f2c4d1fe3bd4d1d7b57f8c68ed7893c9ca1297fd28a0`. Tests & Debugging und Android & Release enthielten sich im lokalen Director. Unity-Build, Signatur und Gerät nicht geprüft. Das private Logbuch verweigert dieser Integration den Zugriff (HTTP 403); den Nachtrag nach Freigabe mit PR-, CI- und Merge-Belegen übernehmen.
+
+### 2026-12-18 – CLI-Diagnose für Android-APK-Belege (#312)
+
+- Basis: `8274a66e18c194e2a85e48410fec295db6c19339`. Ein synthetisches Nicht-ZIP mit mehr als 1 KiB reproduzierte einen Traceback im CLI-Aufruf. Der Regressionstest prüft Exit 1, eine einzelne Zeile auf stderr, leeres stdout und keinen Beleg.
+- SHA-256: Skript `380c96da3e30a56846407971fdc92a29fda69370a6dfba410517e73969b29e14`, Test `5f26f74d663a3f8c01bf44f587de320f39b726416afb5f991349efd746b3b56f`. Tests & Debugging sowie Android & Release enthielten sich im lokalen Director. Kein Unity-Build, Signatur- oder Gerätetest. Das private Logbuch verweigert dieser Integration den Zugriff (HTTP 403); den Nachtrag nach Freigabe mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
