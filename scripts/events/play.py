@@ -35,7 +35,10 @@ def read_receipt(path, label):
     except OSError as error:
         raise ValueError(f"{label} could not be read: {error.strerror or 'I/O error'}") from None
     try:
-        return json.loads(data, **JSON_OPTIONS)
+        # Preserve the JSON byte decoder's encoding detection, but reject invalid code units.
+        return json.loads(data.decode(json.detect_encoding(data)), **JSON_OPTIONS)
+    except UnicodeDecodeError:
+        raise ValueError(f"{label} JSON has invalid Unicode encoding") from None
     except RecursionError:
         raise ValueError(f"{label} JSON is nested too deeply") from None
     except ValueError as error:

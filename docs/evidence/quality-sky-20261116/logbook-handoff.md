@@ -4,7 +4,18 @@
 
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4b50f121ad651c900c0df191d2ebc7d36f6ff34abeb62714d042181411186338 -->
+
 <!-- coderabbit-ai-generated-section:v1:52609cc8886f60c6fdbe3085a916f392171143428290b70a3ddc017dd2d4dc9e -->
+
+### 2026-12-18 – Ungültige Kodierung in archivierten Play-Belegen (#312)
+
+- Basis: `2d1f29acd28a1d43bf74e6e3544b90a078a0bbe0`. Ein ungültig kodiertes Surrogat in den Metadaten führte sowohl im Build- als auch im Publisher-Beleg zu Exit 0 mit Erfolgsbeleg. Der CLI-Regressionstest erwartet Exit 1 mit Quellendiagnose und leerem stdout. Die Gegenprobe deckt gültige UTF-8-, UTF-16- und UTF-32-Belege mit Unicode-Metadaten ab. SHA-256: Skript `53a4d04deab7f4d03fb89fc7e9700632db73d46c7460ca7665050bdc00965d8f`, Tests `e6699ca7d1a944f10441145648fbc17da0c5391742acd5e8989f25dd234f8994`. Kein Live-Play-, Unity- oder Gerätetest.
+- Die lokalen Fachbereiche Android & Release, Tests & Debugging sowie Tools & MCP enthielten sich. Zugriff auf das private Evidenz-Logbuch ist für diese Integration gesperrt (HTTP 403). Bei autorisiertem Zugriff den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-18 – HTTP 202 im Play-Readback (#312)
 
