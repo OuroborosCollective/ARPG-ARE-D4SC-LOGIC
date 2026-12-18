@@ -1920,4 +1920,10 @@ PlayMode-Validator und Szenennachweis akzeptieren bei expliziten Assertions nur 
 
 ### 2026-12-18 – Exakter Unity-Editor-Pin im Preflight (#312)
 
-- Der statische Vorabcheck verlangt genau ein aktives Versionsfeld mit dem vollständigen Pin. Drei falsche Freigaben (Versionspräfix, Kommentar, doppeltes Feld) reproduzierten den Fehler vor dem Fix. Danach bestanden alle 13 Projektvertragstests und der statische Vorabcheck.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:42658b80bee43c4a95d6e571543ce1932f37ccc24ec320ec5dbdce94ca7cbb25 -->
+
+- Der statische Vorabcheck verlangt genau ein aktives Versionsfeld mit dem vollständigen Pin. Drei falsche Freigaben (Versionspräfix, Kommentar, doppeltes Feld) reproduzierten den Fehler vor dem Fix. Danach bestanden alle 14 Projektvertragstests und der statische Vorabcheck. Eine Gegenprobe aus dem PR-Review bestätigt, dass ein führendes UTF-8-BOM weiterhin zulässig ist.
+
+<!-- /coderabbit-ai-generated:v1 -->

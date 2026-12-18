@@ -120,6 +120,14 @@ class UnityContractTests(unittest.TestCase):
                 self.assertEqual(inspect_project(target),
                                  ['Pinned Unity version does not match 6000.6.8f1'])
 
+    def test_preflight_accepts_the_pinned_editor_version_with_a_utf8_bom(self):
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder)
+            self._copy_contract_files(target)
+            version = target / 'ProjectSettings/ProjectVersion.txt'
+            version.write_text(version.read_text(encoding='utf-8'), encoding='utf-8-sig')
+            self.assertEqual([], inspect_project(target))
+
     def test_rejects_unreachable_pr_test_workflow(self):
         with tempfile.TemporaryDirectory() as folder:
             target = Path(folder)

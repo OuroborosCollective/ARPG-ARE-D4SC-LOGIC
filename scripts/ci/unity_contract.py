@@ -47,7 +47,7 @@ def inspect_project(root):
     if encoding_errors:
         # The wiring checks below require decoded source text.
         return errors + encoding_errors
-    ver = files.get('ProjectSettings/ProjectVersion.txt', '')
+    ver = files.get('ProjectSettings/ProjectVersion.txt', '').removeprefix('\ufeff')
     editor_versions = re.findall(r'^m_EditorVersion[ \t]*:([^\n]*)$', ver, re.MULTILINE)
     if [value.strip() for value in editor_versions] != [VERSION]:
         errors.append('Pinned Unity version does not match ' + VERSION)
