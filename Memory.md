@@ -1,5 +1,11 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+### 2026-12-18 – Fehlende Bibliotheken im Play-Readback (#312)
+
+- Der Play-Readback nennt bei fehlenden Bibliotheken für `--edit-id` die Voraussetzungen. Die Regression war mit Traceback rot; danach bestanden alle 24 Readback-Tests, einschließlich Offline-Beleg ohne Bibliotheken.
+
+<!-- coderabbit-ai-generated:v1 -->
+
 ### 2026-12-18 – Tief verschachteltes JSON im Play-Readback (#312)
 
 - Der Play-Readback meldet Rekursionsfehler des JSON-Decoders ohne Traceback oder Erfolgsnachweis. Unter Python 3.11 waren alle vier Eingabepfade vor dem Fix rot; danach bestanden alle 23 Readback-Tests.
