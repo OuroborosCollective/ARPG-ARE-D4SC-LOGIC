@@ -8,9 +8,19 @@
 
 <!-- coderabbit-ai-generated-section:v1:05d6c007465d295715a68f750e74458398a4c1f3c4c10fc22bd394c36846ebf6 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4ccf220788eb692ef4add000f4ac5916bd4836cf6e5ba6d3073794128f1e3678 -->
+
+### 2026-12-18 – Lesefehler im Unity-Vorabcheck (#312)
+
+Der Vorabcheck meldet jetzt nicht lesbare Pflichtdateien mit ihrem Projektpfad. Der Regressionstest war auf der Basis rot; danach bestanden beide Fehlerfälle, der Vorabcheck der Arbeitskopie und der CLI-Test mit entzogenen Leserechten.
+
 ### 2026-12-18 – Verschachtelung im Unity-Paketmanifest (#312)
 
 Der Preflight meldet ein überschrittenes JSON-Decoder-Limit als ungültiges Paketmanifest. Der CLI-Test auf Basis `990382d50484b9e95ebde09129904c7a8719455b` zeigte zuvor einen Traceback; danach gab der Check seine Standarddiagnose aus (Exit 1, leeres stderr). Kein Unity- oder Gerätelauf.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-18 – Unicode im Unity-Paketmanifest (#312)
 

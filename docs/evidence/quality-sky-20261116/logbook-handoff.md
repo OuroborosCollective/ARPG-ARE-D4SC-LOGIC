@@ -8,11 +8,21 @@
 
 <!-- coderabbit-ai-generated-section:v1:9c5f79df4b5f3e4447395a492be8bfcdac9d43e2bb06c581d094c3bb94bbce86 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:eef729751e883beb4cb42a64ddb893d7c6f38ff971babdbcc3ae151c4300df33 -->
+
+### 2026-12-18 – Lesefehler im Unity-Vorabcheck (#312)
+
+Basis: `1e5abb1891eff0bbb6a9f25399a5bb874918921e`. Bei verweigertem Metadatenzugriff meldete der Vorabcheck unter Python 3.14.4 die Datei als fehlend; beim Lesen brach er mit einem Traceback ab. Beide Fälle liefern nun die eigene I/O-Diagnose. Die CLI-Gegenprobe mit Lesemodus 000 bestätigte Exit 1 und leeres stderr. Der reguläre statische Preflight blieb grün. Die Fachbereiche Tests & Debugging und Android & Release enthielten sich im lokalen Director. Kein Unity- oder Gerätelauf. Das private Logbuch verweigerte der Integration den Zugriff (HTTP 403); diesen Eintrag bei autorisiertem Zugriff mit PR- und CI-Belegen übernehmen.
+
 ### 2026-12-18 – Verschachtelung im Unity-Paketmanifest (#312)
 
 Basis: `990382d50484b9e95ebde09129904c7a8719455b`. Die CLI-Gegenprobe mit 200.000 Array-Ebenen zeigte unter Python 3.14.4 zunächst einen `RecursionError` und bestand nach dem Fix. Der unveränderte Projekt-Preflight blieb grün. Tests & Debugging und Android & Release enthielten sich. Kein Unity- oder Gerätelauf. Das private Logbuch meldet HTTP 403; bei autorisiertem Zugriff diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
 
 SHA-256: Skript `282eb960ab7d9ab6f2449cb2664d8367d760156989e6679c9242b793c5b51876`, Test `c042fc4acd9719eb069dc6d9dc083d9cd1604da794f90372a19e00266cd12bc3`.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-18 – Unicode im Unity-Paketmanifest (#312)
 
