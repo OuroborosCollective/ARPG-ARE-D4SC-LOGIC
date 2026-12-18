@@ -1,8 +1,10 @@
 """Unit tests for static Unity/Android CI contracts, NOT Unity runtime tests."""
+import hashlib
 import os
 from pathlib import Path
 import shutil
 import tempfile
+import tracemalloc
 import unittest
 import zipfile
 
@@ -169,6 +171,28 @@ class ApkReceiptUnitTests(unittest.TestCase):
             self.assertEqual('123456', info['github_actions_run_id'])
             self.assertEqual('not-verified', info['signature_status'])
             self.assertTrue(report.is_file())
+
+    def test_large_apk_receipt_does_not_buffer_the_entire_artifact(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            fixture = root / 'ARE-Ashen-Crypt.apk'
+            report = root / 'receipt.json'
+            with zipfile.ZipFile(fixture, 'w', zipfile.ZIP_STORED) as fake:
+                fake.writestr('AndroidManifest.xml', b'fixture')
+                fake.writestr('classes.dex', b'fixture')
+                fake.writestr('lib/arm64-v8a/libil2cpp.so', b'fixture')
+                fake.writestr('lib/arm64-v8a/libunity.so', b'fixture')
+                fake.writestr('padding.bin', b'0' * (12 * 1024 * 1024))
+            expected_digest = hashlib.sha256(fixture.read_bytes()).hexdigest()
+            tracemalloc.start()
+            try:
+                info = create_apk_receipt(fixture, report, 'a' * 40, '6000.6.8f1', '123456')
+                _, peak = tracemalloc.get_traced_memory()
+            finally:
+                tracemalloc.stop()
+            self.assertEqual(expected_digest, info['apk_sha256'])
+            self.assertEqual(fixture.stat().st_size, info['apk_size_bytes'])
+            self.assertLess(peak, 6 * 1024 * 1024)
 
     def test_rejects_receipt_path_that_points_to_input_apk(self):
         with tempfile.TemporaryDirectory() as folder:
