@@ -54,6 +54,36 @@ class PlayEventTests(unittest.TestCase):
         self.assertIn("source revision", result.stderr)
         self.assertEqual(result.stdout, "")
 
+    def test_reports_missing_build_fields_with_their_receipt_paths(self):
+        for field in ("source", "source.commit", "build", "build.status", "build.bundle",
+                      "build.bundle.package", "build.bundle.version_code", "build.bundle.aab_sha256"):
+            with self.subTest(field=field):
+                receipt = json.loads(json.dumps(self.build))
+                parent = receipt
+                *parts, key = field.split(".")
+                for part in parts:
+                    parent = parent[part]
+                del parent[key]
+                result = self.run_cli(build_json=json.dumps(receipt))
+                self.assertEqual((result.returncode, result.stdout), (1, ""))
+                self.assertEqual(result.stderr, f"Play readback failed: Missing build receipt field {field}\n")
+
+    def test_reports_non_object_build_sections_with_their_receipt_paths(self):
+        for field, receipt in (("root", []), ("source", {**self.build, "source": None}),
+                               ("build", {**self.build, "build": "built"}),
+                               ("build.bundle", {**self.build, "build": {"status": "built", "bundle": []}})):
+            with self.subTest(field=field):
+                result = self.run_cli(build_json=json.dumps(receipt))
+                self.assertEqual((result.returncode, result.stdout), (1, ""))
+                self.assertEqual(result.stderr, f"Play readback failed: Build receipt {field} must be an object\n")
+
+    def test_reports_missing_digest_before_opening_bundle(self):
+        self.aab.unlink()
+        del self.build["build"]["bundle"]["aab_sha256"]
+        result = self.run_cli()
+        self.assertEqual((result.returncode, result.stdout), (1, ""))
+        self.assertEqual(result.stderr, "Play readback failed: Missing build receipt field build.bundle.aab_sha256\n")
+
     def test_edit_readback_reports_missing_dependencies_and_offline_readback_still_works(self):
         # Disable site packages and ignore PYTHONPATH so the test needs no Google installation.
         python_options = ("-I", "-S")

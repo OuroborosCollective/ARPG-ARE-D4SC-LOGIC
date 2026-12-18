@@ -37,24 +37,39 @@ def read_receipt(path):
         raise ValueError("Receipt JSON is nested too deeply") from None
 
 
+def build_receipt_field(parent, key, section=""):
+    if not isinstance(parent, dict):
+        raise ValueError(f"Build receipt {section or 'root'} must be an object")
+    if key not in parent:
+        field = f"{section}.{key}" if section else key
+        raise ValueError(f"Missing build receipt field {field}")
+    return parent[key]
+
+
 def verified_build(path, receipt_path, source_sha):
     receipt = read_receipt(receipt_path)
-    if not re.fullmatch(r"[0-9a-f]{40}", source_sha) or receipt["source"]["commit"] != source_sha:
+    source = build_receipt_field(receipt, "source")
+    commit = build_receipt_field(source, "commit", "source")
+    if not re.fullmatch(r"[0-9a-f]{40}", source_sha) or commit != source_sha:
         raise ValueError("Build receipt source revision does not match --source-sha")
-    build = receipt["build"]
-    bundle = build["bundle"]
-    if build["status"] != "built" or bundle["package"] != PACKAGE:
+    build = build_receipt_field(receipt, "build")
+    bundle = build_receipt_field(build, "bundle", "build")
+    status = build_receipt_field(build, "status", "build")
+    package = build_receipt_field(bundle, "package", "build.bundle")
+    if status != "built" or package != PACKAGE:
         raise ValueError("Expected a successful Ashen Crypt bundle build")
-    version = str(bundle["version_code"])
+    version = str(build_receipt_field(bundle, "version_code", "build.bundle"))
     if not VERSION_CODE.fullmatch(version):
         raise ValueError("Invalid version code in the build receipt")
+    expected_digest = build_receipt_field(bundle, "aab_sha256", "build.bundle")
     digest = hashlib.sha256()
     with path.open("rb") as stream:
         for block in iter(lambda: stream.read(1024 * 1024), b""):
             digest.update(block)
-    if digest.hexdigest() != bundle["aab_sha256"]:
+    actual_digest = digest.hexdigest()
+    if actual_digest != expected_digest:
         raise ValueError("AAB digest does not match the build receipt")
-    return digest.hexdigest(), version
+    return actual_digest, version
 
 
 def publisher_releases(path, digest, version):
