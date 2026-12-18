@@ -124,6 +124,38 @@ class ApkReceiptUnitTests(unittest.TestCase):
                              'APK RECEIPT ERROR: APK does not have a valid ZIP container\n')
             self.assertFalse(receipt.exists())
 
+    def test_cli_reports_invalid_deflate_stream_without_emitting_receipt(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            apk = root / 'invalid.apk'
+            receipt = root / 'receipt.json'
+            entry = 'classes.dex'
+            with zipfile.ZipFile(apk, 'w') as archive:
+                archive.writestr('AndroidManifest.xml', b'fixture')
+                archive.writestr(entry, b'fixture', compress_type=zipfile.ZIP_DEFLATED)
+                archive.writestr('lib/arm64-v8a/libil2cpp.so', b'fixture')
+                archive.writestr('lib/arm64-v8a/libunity.so', b'fixture')
+                archive.writestr('padding.bin', bytes(1024))
+                # The local header is 30 bytes, followed by the name and no extra fields.
+                payload_offset = archive.getinfo(entry).header_offset + 30 + len(entry)
+
+            with apk.open('r+b') as stream:
+                stream.seek(payload_offset)
+                stream.write(b'\x07')  # Final DEFLATE block with reserved block type.
+
+            result = subprocess.run(
+                [sys.executable, 'scripts/ci/unity_contract.py', 'apk-receipt',
+                 '--apk', str(apk), '--receipt', str(receipt),
+                 '--source-sha', 'a' * 40, '--run-id', '123'],
+                cwd=ROOT, capture_output=True, text=True, timeout=10,
+            )
+
+            self.assertEqual(result.returncode, 1)
+            self.assertEqual(result.stdout, '')
+            self.assertEqual(result.stderr,
+                             'APK RECEIPT ERROR: APK contains invalid DEFLATE data\n')
+            self.assertFalse(receipt.exists())
+
     def test_rejects_non_apk_file(self):
         with tempfile.TemporaryDirectory() as folder:
             fake = Path(folder) / 'ARE-Ashen-Crypt.apk'

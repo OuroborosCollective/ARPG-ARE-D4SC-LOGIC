@@ -13,6 +13,7 @@ import re
 import sys
 import tempfile
 import zipfile
+import zlib
 
 VERSION = '6000.6.8f1'
 REQUIRED_FILES = (
@@ -125,7 +126,10 @@ def inspect_apk(path):
             if not {'lib/arm64-v8a/libil2cpp.so', 'lib/arm64-v8a/libunity.so'} <= nonempty_names:
                 raise ValueError('APK missing or empty arm64 Unity IL2CPP runtime')
             # Only read ZIP payloads once the required entries are present.
-            bad = zf.testzip()
+            try:
+                bad = zf.testzip()
+            except zlib.error as error:
+                raise ValueError('APK contains invalid DEFLATE data') from error
             if bad is not None:
                 raise ValueError('APK corrupt ZIP entry: ' + bad)
         apk.seek(0)
