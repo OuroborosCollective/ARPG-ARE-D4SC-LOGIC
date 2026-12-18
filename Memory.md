@@ -1726,3 +1726,14 @@ PlayMode-Validator und Szenennachweis akzeptieren bei expliziten Assertions nur 
 
 - Basis `ec4bd2c1f3f8f0348060c35d56587572de2e660c`: Vier synthetische CLI-Fälle erzeugten zuvor trotz unpaariger Unicode-Surrogate einen Erfolgsbeleg. Jetzt werden Schlüssel und Textwerte einschließlich verschachtelter Listen geprüft. Gültige Surrogatpaare und alle bisher geprüften Dateikodierungen bleiben lesbar. 51 Play-Tests, 293 Preflight-Fälle (ein vorhandener Skip) und der statische Unity/Android-Vertrag geprüft. SHA-256: Skript `4003edc6cb17701d24b4ae8984a4e2153a6641e760467555821c5c5081dda606`, Tests `02e05205fd3355ff737d3fb7343bf168e260c6018ad2db44660bc04943133c8f`.
 - Die lokalen Fachbereiche Android & Release, Tests & Debugging und Tools enthielten sich. Das private Evidenz-Logbuch antwortete mit HTTP 403; bei Zugriff diesen Nachtrag mit PR-, CI- und Merge-Beleg übernehmen. Kein Live-Play- oder Gerätetest.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3aa4bb7cf4f2abe8410ab22d5316dbc9e1756fb3b9f6669299fd4668a4b1fa58 -->
+
+### 2026-12-18 – Ungültige Unicode-Zeichen in Play-Dienstkontodateien (#312)
+
+- Der Play-Readback prüft JSON-Schlüssel und Textwerte der Dienstkontodatei vor der Authentifizierung. Zwei fehlerhafte Dateien lieferten mit simuliertem Transport zuvor einen Erfolgsbeleg; jetzt brechen sie ohne Anfrage ab. 53 Readback-Tests bestanden, einschließlich eines gültigen Unicode-Paars.
+
+
+<!-- /coderabbit-ai-generated:v1 -->

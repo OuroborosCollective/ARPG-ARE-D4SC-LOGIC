@@ -3064,3 +3064,15 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 
 - Lokaler Nachweis: Unpaarige Unicode-Surrogate in Schlüsseln und verschachtelten Werten führen in beiden Archivbelegtypen zum Abbruch ohne Erfolgsbeleg. Gültige Paare und bisherige Dateikodierungen bleiben lesbar. Ausgangsrevision und Dateiprüfsummen stehen im zugehörigen Memory-Eintrag.
 - Nächster Schritt: PR-, CI- und Merge-Beleg mit dem privaten Logbuch nachtragen, sobald es für die Integration zugänglich ist (derzeit HTTP 403). Der Live- und Gerätenachweis für #312 bleibt offen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:460aa71fb03b669e7958e4fd8dbb5bd37d9a6029e48e8b6b0685e1115b2db33c -->
+
+### 2026-12-18 – Ungültige Unicode-Zeichen in Play-Dienstkontodateien (#312)
+
+- Basis: `d2f0becd40d474b16511dd1c44c2930e57982444`. Mit simuliertem Transport erzeugten unpaarige Surrogate in einem verschachtelten Schlüssel oder Textwert zuvor einen Erfolgsbeleg. Jetzt: Exit 1, keine Anfrage, kein Beleg; gültige Unicode-Paare bleiben lesbar. Alle 53 Play-Readback-Tests bestanden unter Python 3.14.4.
+- SHA-256: Skript `c318d4f9df31753d9b600781248c7c79ee6cd8a861c42965bd6aa8863a51e4fc`, Tests `911d52858e6f0387d2a35128b38203f54be5121970900d5a7372482993258d40`. Die lokalen Director-Fachbereiche Tests & Debugging und Android & Release enthielten sich. Kein Live-Aufruf, Unity- oder Gerätetest. Das private Logbuch ist für die Integration nicht zugänglich (HTTP 403); den Nachtrag bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen übernehmen.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
