@@ -11,6 +11,7 @@ import lzma
 import os
 from pathlib import Path
 import re
+import stat
 import sys
 import tempfile
 import zipfile
@@ -62,19 +63,24 @@ def inspect_project(root):
     root = Path(root)
     errors = []
     files = {}
-    encoding_errors = []
+    read_errors = []
     for relative in REQUIRED_FILES:
         p = root / relative
-        if not p.is_file():
+        try:
+            # Unlike is_file(), stat() distinguishes permission errors from absence.
+            if not stat.S_ISREG(p.stat().st_mode):
+                errors.append('Missing source file: ' + relative)
+                continue
+            files[relative] = p.read_text(encoding='utf-8')
+        except (FileNotFoundError, NotADirectoryError):
             errors.append('Missing source file: ' + relative)
-        else:
-            try:
-                files[relative] = p.read_text(encoding='utf-8')
-            except UnicodeDecodeError:
-                encoding_errors.append('Source file is not valid UTF-8: ' + relative)
-    if encoding_errors:
+        except UnicodeDecodeError:
+            read_errors.append('Source file is not valid UTF-8: ' + relative)
+        except OSError:
+            read_errors.append('Cannot read source file: ' + relative)
+    if read_errors:
         # The wiring checks below require decoded source text.
-        return errors + encoding_errors
+        return errors + read_errors
     ver = files.get('ProjectSettings/ProjectVersion.txt', '').removeprefix('\ufeff')
     editor_versions = re.findall(r'^m_EditorVersion[ \t]*:([^\n]*)$', ver, re.MULTILINE)
     if [value.strip() for value in editor_versions] != [VERSION]:

@@ -164,6 +164,22 @@ class UnityContractTests(unittest.TestCase):
                 for relative in invalid_files
             ])
 
+    def test_preflight_reports_required_file_io_errors(self):
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder)
+            self._copy_contract_files(target)
+            relative = 'Packages/manifest.json'
+            for operation in ('stat', 'read_text'):
+                original = getattr(Path, operation)
+
+                def fail_for_manifest(path, *args, **kwargs):
+                    if path == target / relative:
+                        raise PermissionError('permission denied')
+                    return original(path, *args, **kwargs)
+
+                with self.subTest(operation=operation), patch.object(Path, operation, fail_for_manifest):
+                    self.assertEqual(['Cannot read source file: ' + relative], inspect_project(target))
+
     def test_rejects_unpinned_unity_version(self):
         with tempfile.TemporaryDirectory() as folder:
             target = Path(folder)
