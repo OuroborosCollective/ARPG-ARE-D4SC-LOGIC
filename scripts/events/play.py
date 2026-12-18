@@ -81,21 +81,25 @@ def edit_releases(edit_id, digest, version):
     if not re.fullmatch(r"[A-Za-z0-9_-]+", edit_id):
         raise ValueError("Invalid Google Play edit ID")
 
+    from google.auth.exceptions import GoogleAuthError
     from google.auth.transport.requests import AuthorizedSession
     from google.oauth2 import service_account
 
-    credentials = service_account.Credentials.from_service_account_file(
-        os.environ["GOOGLE_APPLICATION_CREDENTIALS"], scopes=[SCOPE])
-    url = f"{EDITS}/{edit_id}"
-    with AuthorizedSession(credentials) as session:
-        bundles = session.get(f"{url}/bundles", timeout=30)
-        bundles.raise_for_status()
-        bundle_rows = response_rows(bundles.json(**JSON_OPTIONS), "bundles")
-        if not any(matches_bundle(row, digest, version) for row in bundle_rows):
-            raise ValueError("Exact bundle not found in Google Play edit")
-        response = session.get(f"{url}/tracks/internal", timeout=30)
-        response.raise_for_status()
-        track = response.json(**JSON_OPTIONS)
+    try:
+        credentials = service_account.Credentials.from_service_account_file(
+            os.environ["GOOGLE_APPLICATION_CREDENTIALS"], scopes=[SCOPE])
+        url = f"{EDITS}/{edit_id}"
+        with AuthorizedSession(credentials) as session:
+            bundles = session.get(f"{url}/bundles", timeout=30)
+            bundles.raise_for_status()
+            bundle_rows = response_rows(bundles.json(**JSON_OPTIONS), "bundles")
+            if not any(matches_bundle(row, digest, version) for row in bundle_rows):
+                raise ValueError("Exact bundle not found in Google Play edit")
+            response = session.get(f"{url}/tracks/internal", timeout=30)
+            response.raise_for_status()
+            track = response.json(**JSON_OPTIONS)
+    except GoogleAuthError:
+        raise ValueError("Google Play authentication or transport failed") from None
 
     release_rows = response_rows(track, "releases")
     if track.get("track") != "internal":

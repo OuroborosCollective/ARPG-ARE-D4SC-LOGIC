@@ -12,6 +12,10 @@ PACKAGE = "com.ouroboroscollective.areashencrypt"
 SHA = "a" * 40
 
 
+class FakeGoogleAuthError(Exception):
+    """Stand-in for the base error exported by the optional Google Auth dependency."""
+
+
 class PlayEventTests(unittest.TestCase):
     def setUp(self):
         temporary = tempfile.TemporaryDirectory()
@@ -91,7 +95,7 @@ class PlayEventTests(unittest.TestCase):
                     self.assertIn(f"Invalid JSON constant {token!r}", result.stderr)
 
     def run_with_recorded_transport(self, options, *, version_codes=None, releases=None, bundles=None,
-                                    payloads=None, raw_payloads=None, stderr=None):
+                                    payloads=None, raw_payloads=None, auth_failure=None, stderr=None):
         """A transport spy for method/path assertions only. No Play credentials or network."""
         from contextlib import redirect_stderr, redirect_stdout
         from io import StringIO
@@ -102,9 +106,14 @@ class PlayEventTests(unittest.TestCase):
         auth = MagicMock()
         http = MagicMock()
         calls = []
+        failure = FakeGoogleAuthError("private fixture details")
+        if auth_failure == "credentials":
+            auth.service_account.Credentials.from_service_account_file.side_effect = failure
 
         def respond(method, url, **kwargs):
             calls.append((method, url.rsplit("/", 1)[-1]))
+            if url.endswith(f"/{auth_failure}"):
+                raise failure
             response = MagicMock()
             if url.endswith("/bundles"):
                 default_bundle = {"sha256": self.digest, "versionCode": 7}
@@ -124,7 +133,10 @@ class PlayEventTests(unittest.TestCase):
         transport = http.AuthorizedSession.return_value.__enter__.return_value
         transport.request.side_effect = respond
         transport.get.side_effect = lambda url, **kw: respond("GET", url, **kw)
-        modules = {"google.oauth2": auth, "google.auth.transport.requests": http}
+        from types import SimpleNamespace
+
+        modules = {"google.oauth2": auth, "google.auth.transport.requests": http,
+                   "google.auth.exceptions": SimpleNamespace(GoogleAuthError=FakeGoogleAuthError)}
         stdout = StringIO()
         with patch.dict(sys.modules, modules), patch.dict("os.environ", GOOGLE_APPLICATION_CREDENTIALS="fixture"), \
              patch.object(sys, "argv", [str(SCRIPT), "--aab", str(self.aab), *options]), \
@@ -265,3 +277,18 @@ class PlayEventTests(unittest.TestCase):
                     self.assertEqual((code, output), (1, ""))
                     self.assertEqual(calls, expected_calls)
                     self.assertIn(f"Invalid JSON constant {token!r}", stderr.getvalue())
+
+    def test_edit_snapshot_reports_google_auth_failures_without_raw_details(self):
+        from io import StringIO
+
+        options = ["--source-sha", SHA, "--build-receipt", str(self.build_file), "--edit-id", "fixture-edit"]
+        for stage, expected_calls in (("credentials", []), ("bundles", [("GET", "bundles")]),
+                                      ("internal", [("GET", "bundles"), ("GET", "internal")])):
+            with self.subTest(stage=stage):
+                stderr = StringIO()
+                code, calls, output = self.run_with_recorded_transport(
+                    options, auth_failure=stage, stderr=stderr)
+                self.assertEqual((code, output), (1, ""))
+                self.assertEqual(calls, expected_calls)
+                self.assertEqual(stderr.getvalue(),
+                                 "Play readback failed: Google Play authentication or transport failed\n")

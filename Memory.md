@@ -6,6 +6,16 @@
 
 <!-- coderabbit-ai-generated-section:v1:6a35f49899f9d45a40935cc78cdd516fbdb21e33701ffe78cdb144274d00a8c9 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b1414257271e22ecfd9f02d0be332c7da9a533e24f05ad5505d466539ff5337a -->
+
+### 2026-12-18 – Authentifizierungsfehler im Play-Readback (#312)
+
+- Die CLI meldet Google-Auth-Fehler ohne Traceback und ohne Erfolgsnachweis. Drei Gegenproben reproduzierten den Fehler; alle 18 Readback-Tests bestanden.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 ### 2026-12-18 – Ungültige JSON-Zahlen im Play-Readback
 
 - Play-Readback weist ungültige JSON-Zahlen in archivierten Belegen und Edit-Antworten ab. Zwölf Gegenproben reproduzierten zuvor falsche Erfolgsnachweise; alle 17 gezielten Tests bestanden.
