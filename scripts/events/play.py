@@ -22,8 +22,15 @@ def unique_json_object(pairs):
     return fields
 
 
+def reject_json_constant(token):
+    raise ValueError(f"Invalid JSON constant {token!r}")
+
+
+JSON_OPTIONS = {"object_pairs_hook": unique_json_object, "parse_constant": reject_json_constant}
+
+
 def read_receipt(path):
-    return json.loads(path.read_bytes(), object_pairs_hook=unique_json_object)
+    return json.loads(path.read_bytes(), **JSON_OPTIONS)
 
 
 def verified_build(path, receipt_path, source_sha):
@@ -83,12 +90,12 @@ def edit_releases(edit_id, digest, version):
     with AuthorizedSession(credentials) as session:
         bundles = session.get(f"{url}/bundles", timeout=30)
         bundles.raise_for_status()
-        bundle_rows = response_rows(bundles.json(object_pairs_hook=unique_json_object), "bundles")
+        bundle_rows = response_rows(bundles.json(**JSON_OPTIONS), "bundles")
         if not any(matches_bundle(row, digest, version) for row in bundle_rows):
             raise ValueError("Exact bundle not found in Google Play edit")
         response = session.get(f"{url}/tracks/internal", timeout=30)
         response.raise_for_status()
-        track = response.json(object_pairs_hook=unique_json_object)
+        track = response.json(**JSON_OPTIONS)
 
     release_rows = response_rows(track, "releases")
     if track.get("track") != "internal":

@@ -81,6 +81,15 @@ class PlayEventTests(unittest.TestCase):
                 self.assertEqual(result.stdout, "")
                 self.assertIn(f"Duplicate JSON field {field!r}", result.stderr)
 
+    def test_rejects_non_json_numbers_in_archived_receipts(self):
+        for token in ("NaN", "Infinity", "-Infinity"):
+            for receipt, payload in (("build_json", self.build), ("track_json", self.track)):
+                with self.subTest(receipt=receipt, token=token):
+                    raw = json.dumps(payload)[:-1] + f', "extra": {token}' + "}"
+                    result = self.run_cli(**{receipt: raw})
+                    self.assertEqual((result.returncode, result.stdout), (1, ""))
+                    self.assertIn(f"Invalid JSON constant {token!r}", result.stderr)
+
     def run_with_recorded_transport(self, options, *, version_codes=None, releases=None, bundles=None,
                                     payloads=None, raw_payloads=None, stderr=None):
         """A transport spy for method/path assertions only. No Play credentials or network."""
@@ -236,3 +245,23 @@ class PlayEventTests(unittest.TestCase):
                 self.assertEqual((code, output), (1, ""))
                 self.assertEqual(calls, expected_calls)
                 self.assertIn(f"Duplicate JSON field {field!r}", stderr.getvalue())
+
+    def test_edit_snapshot_rejects_non_json_numbers_in_responses(self):
+        from io import StringIO
+
+        options = ["--source-sha", SHA, "--build-receipt", str(self.build_file), "--edit-id", "fixture-edit"]
+        bundle = {"bundles": [{"sha256": self.digest, "versionCode": 7}]}
+        track = {"track": "internal", "releases": [{"status": "draft", "versionCodes": ["7"]}]}
+        for endpoint, payload, expected_calls in (
+            ("bundles", bundle, [("GET", "bundles")]),
+            ("internal", track, [("GET", "bundles"), ("GET", "internal")]),
+        ):
+            for token in ("NaN", "Infinity", "-Infinity"):
+                with self.subTest(endpoint=endpoint, token=token):
+                    raw = json.dumps(payload)[:-1] + f', "extra": {token}' + "}"
+                    stderr = StringIO()
+                    code, calls, output = self.run_with_recorded_transport(
+                        options, raw_payloads={endpoint: raw}, stderr=stderr)
+                    self.assertEqual((code, output), (1, ""))
+                    self.assertEqual(calls, expected_calls)
+                    self.assertIn(f"Invalid JSON constant {token!r}", stderr.getvalue())

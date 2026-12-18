@@ -2,9 +2,19 @@
 
 <!-- coderabbit-ai-generated-section:v1:54d9638e6bae4c761fb72133d2729a9137b3330de11b04b6470a54133730f7e3 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6a35f49899f9d45a40935cc78cdd516fbdb21e33701ffe78cdb144274d00a8c9 -->
+
+### 2026-12-18 – Ungültige JSON-Zahlen im Play-Readback
+
+- Play-Readback weist ungültige JSON-Zahlen in archivierten Belegen und Edit-Antworten ab. Zwölf Gegenproben reproduzierten zuvor falsche Erfolgsnachweise; alle 17 gezielten Tests bestanden.
+
 ### 2026-12-18 – Doppelte Felder in Play-Antworten
 
 - Der Edit-Readback weist widersprüchliche JSON-Antworten zurück. Zwei Gegenproben waren vor dem Fix rot; alle 15 Readback-Tests bestanden.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 
