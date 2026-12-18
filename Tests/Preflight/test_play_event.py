@@ -68,7 +68,7 @@ class PlayEventTests(unittest.TestCase):
                 self.assertEqual(result.stdout, "")
                 self.track[key] = original
 
-    def run_with_recorded_transport(self, options):
+    def run_with_recorded_transport(self, options, *, version_codes=None):
         """A transport spy for method/path assertions only. No Play credentials or network."""
         from contextlib import redirect_stderr, redirect_stdout
         from io import StringIO
@@ -86,7 +86,8 @@ class PlayEventTests(unittest.TestCase):
             if url.endswith("/bundles"):
                 data = {"bundles": [{"sha256": self.digest, "versionCode": 7}]}
             elif url.endswith("/tracks/internal"):
-                data = {"track": "internal", "releases": [{"status": "draft", "versionCodes": ["7"]}]}
+                data = {"track": "internal", "releases": [
+                    {"status": "draft", "versionCodes": ["7"] if version_codes is None else version_codes}]}
             else:
                 data = {"id": "fixture-edit"}
             response.json.return_value = data
@@ -118,3 +119,12 @@ class PlayEventTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(calls, [("GET", "bundles"), ("GET", "internal")])
         self.assertEqual(json.loads(output)["observation"], "edit-snapshot")
+
+    def test_edit_snapshot_requires_exact_version_in_a_list(self):
+        options = ["--source-sha", SHA, "--build-receipt", str(self.build_file), "--edit-id", "fixture-edit"]
+        for invalid in ("17", "7", {"7": True}, ["17"]):
+            with self.subTest(version_codes=invalid):
+                code, calls, output = self.run_with_recorded_transport(options, version_codes=invalid)
+                self.assertEqual(calls, [("GET", "bundles"), ("GET", "internal")])
+                self.assertEqual(code, 1)
+                self.assertEqual(output, "")

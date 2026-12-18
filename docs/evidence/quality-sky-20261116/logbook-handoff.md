@@ -1,5 +1,13 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Exakter Versionsabgleich im Google-Play-Readback
+
+- Basis `7aae9028d5f3f0b25f23e092a04c98e48357e772`; Git-Blobs nach dem Fix: Readback `2dabf2e0ce5b8cc2be93a81423f32e71a1b6271a`, Regressionstest `c127a51f47cd926db5f3638afd7c143ad746c95f`.
+- Drei ungültige JSON-Formen bestätigten zuvor fälschlich die Version 7. Der Fix verlangt, dass die gesuchte Versionszeichenfolge als Listeneintrag vorliegt. Sieben Readback-Tests bestanden; der Preflight meldete 249 Fälle mit einem bestehenden Skip. Der statische Unity/Android-Vertrag bestand. Der nachgestellte Transport bestätigt zwei GET-Aufrufe; kein echter Play-Aufruf, Upload oder Gerätetest.
+- Lokales Director-Routing empfahl TDD und unabhängige Nachweisprüfung; externe Beratung bleibt unverifiziert. Das private Evidenz-Logbuch meldete HTTP 403. Bei autorisiertem Zugriff diesen Nachtrag samt PR- und Merge-Nachweis übernehmen.
+
 <!-- coderabbit-ai-generated-section:v1:b6d183101161af0a0254738e1941a53ce41b3405f15f8804288a97c2256eaa58 -->
 
 <!-- coderabbit-ai-generated:v1 -->
