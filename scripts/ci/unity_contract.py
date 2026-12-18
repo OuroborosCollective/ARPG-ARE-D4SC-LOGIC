@@ -113,7 +113,11 @@ def inspect_apk(path):
             raise ValueError('APK missing or empty DEX bytecode')
         if not {'lib/arm64-v8a/libil2cpp.so', 'lib/arm64-v8a/libunity.so'} <= nonempty_names:
             raise ValueError('APK missing or empty arm64 Unity IL2CPP runtime')
-    return {'size_bytes': path.stat().st_size, 'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
+    digest = hashlib.sha256()
+    with path.open('rb') as apk:
+        for chunk in iter(lambda: apk.read(1024 * 1024), b''):
+            digest.update(chunk)
+    return {'size_bytes': path.stat().st_size, 'sha256': digest.hexdigest()}
 
 
 def create_apk_receipt(apk_path, receipt_path, source_sha, unity_version, run_id):

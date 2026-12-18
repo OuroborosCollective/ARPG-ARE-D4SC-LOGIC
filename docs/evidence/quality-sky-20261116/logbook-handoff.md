@@ -14,6 +14,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:fbb740a2230e405f7b0ac66f22de0505f6ed64be4157e69c55e74743f014767a -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ca9cb7f3ba223e173d3c935990c10b7e60c2b87bc6ec5f74b648dfa9d535178b -->
+
+### 2026-12-18 – Speicherbedarf beim Android-APK-Beleg (#312)
+
+- Basis: `01e80ae32a22710748ed1fde2465882563538983`. Der APK-Beleg berechnet die unveränderte SHA-256-Prüfsumme in Blöcken. Der Regressionstest mit einem synthetischen 12-MiB-APK scheiterte vor dem Fix bei 12.628.514 Byte und bestand danach mit 2.278.868 Byte Python-Allokationen unter Python 3.14.4. Prüfsumme und Größe wurden abgeglichen; kein Unity-Build oder Gerätetest.
+- SHA-256: Skript `bf335151793367547520cbc43915a84d2e0da30c988b80795491b4a716b408db`, Test `f840c552b9bc88a744e67dad434b971c4a75a41c9a9e771d9a7da03ce9ad5679`. Die lokalen Director-Fachbereiche Android & Release und Tests & Debugging enthielten sich. Das private Logbuch meldet HTTP 403; diesen Nachtrag bei autorisiertem Zugriff zusammen mit PR, CI und Merge übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 ### 2026-12-18 – Ungültige Unicode-Zeichen in Play-API-Antworten (#312)
 
 - Basis: `c92d07ebfee851adef2eea047594dbb4e2822520`. Vier Gegenproben (Schlüssel und Werte in Bundle- und Track-Antworten) erzeugten vor dem Fix fälschlich einen Erfolgsbeleg. Danach liefern sie Exit 1 ohne Beleg; ein Fehler in der Bundle-Antwort unterbindet die Track-Abfrage. Eine gültige Unicode-Paarung bleibt lesbar. 52 Play-Readback-Tests und der statische Unity-/Android-Vertrag bestanden unter Python 3.14.4.

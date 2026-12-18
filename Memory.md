@@ -26,6 +26,16 @@
 
 <!-- coderabbit-ai-generated-section:v1:b034f2d59d1c7e92382ddc95546f0b1da2817b342061508012208c7e3f3d68d9 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d0aa2d102153c9483878063a864208eb1498211854495aec32ce78626f6b942f -->
+
+### 2026-12-18 – Speicherbedarf beim Android-APK-Beleg (#312)
+
+- Die APK-Prüfsumme wird blockweise berechnet. Der Regressionstest mit einer synthetischen 12-MiB-Datei misst rund 12,0 MiB vor und 2,2 MiB nach der Änderung (Python-Allokationen); Prüfsumme und Größe stimmen weiterhin.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 ### 2026-12-18 – Doppelte ZIP-Einträge im Android-APK-Beleg (#312)
 
 - Zwei gleichnamige Manifest-Einträge erzeugten vor dem Fix einen APK-Beleg. Die statische Prüfung weist doppelte ZIP-Pfade jetzt ab; alle sieben APK-Belegtests bestanden. Die lokalen Director-Fachbereiche Android & Release sowie Tests & Debugging enthielten sich.
