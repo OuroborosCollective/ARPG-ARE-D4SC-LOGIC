@@ -1,5 +1,11 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+### 2026-12-18 – Quelle ungültiger JSON-Daten im Play-Readback (#312)
+
+- Der Readback benennt den fehlerhaften Beleg oder Play-Abruf und erhält die JSON-Diagnose. Vier Gegenproben waren vorher rot; alle 35 Readback-Tests sind grün.
+
+<!-- coderabbit-ai-generated:v1 -->
+
 ### 2026-12-18 – Ungültige Build-Prüfsummen im Play-Readback (#312)
 
 - Der Readback prüft das Format der Build-Prüfsumme vor dem Zugriff auf das AAB. Sechs Gegenproben meldeten zuvor einen Dateifehler; jetzt benennen sie das fehlerhafte Feld. Alle 33 Readback-Tests bestanden.

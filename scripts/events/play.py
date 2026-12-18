@@ -29,12 +29,14 @@ def reject_json_constant(token):
 JSON_OPTIONS = {"object_pairs_hook": unique_json_object, "parse_constant": reject_json_constant}
 
 
-def read_receipt(path):
+def read_receipt(path, label):
     data = path.read_bytes()
     try:
         return json.loads(data, **JSON_OPTIONS)
     except RecursionError:
-        raise ValueError("Receipt JSON is nested too deeply") from None
+        raise ValueError(f"{label} JSON is nested too deeply") from None
+    except ValueError as error:
+        raise ValueError(f"{label} JSON is invalid: {error}") from None
 
 
 def build_receipt_field(parent, key, section=""):
@@ -47,7 +49,7 @@ def build_receipt_field(parent, key, section=""):
 
 
 def verified_build(path, receipt_path, source_sha):
-    receipt = read_receipt(receipt_path)
+    receipt = read_receipt(receipt_path, "Build receipt")
     source = build_receipt_field(receipt, "source")
     commit = build_receipt_field(source, "commit", "source")
     if not re.fullmatch(r"[0-9a-f]{40}", source_sha) or commit != source_sha:
@@ -75,7 +77,7 @@ def verified_build(path, receipt_path, source_sha):
 
 
 def publisher_releases(path, digest, version):
-    receipt = read_receipt(path)
+    receipt = read_receipt(path, "Publisher track receipt")
     status = receipt.get("status") if isinstance(receipt, dict) else None
     if (not isinstance(receipt, dict)
             or receipt.get("package") != PACKAGE or receipt.get("track") != "internal"
@@ -114,6 +116,8 @@ def read_edit_response(session, url, step):
         return response.json(**JSON_OPTIONS)
     except RecursionError:
         raise ValueError(f"Google Play {step} JSON is nested too deeply") from None
+    except ValueError as error:
+        raise ValueError(f"Google Play {step} JSON is invalid: {error}") from None
 
 
 def edit_releases(edit_id, digest, version):

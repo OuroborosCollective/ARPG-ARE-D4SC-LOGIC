@@ -189,6 +189,15 @@ class PlayEventTests(unittest.TestCase):
                 self.assertTrue(result.stderr.startswith("Play readback failed:"), result.stderr)
                 self.assertNotIn("Traceback", result.stderr)
 
+    def test_malformed_archived_json_identifies_the_failed_receipt(self):
+        for argument, label in (("build_json", "Build receipt"),
+                                ("track_json", "Publisher track receipt")):
+            with self.subTest(argument=argument):
+                result = self.run_cli(**{argument: '{\n  "missing-close": '})
+                self.assertEqual((result.returncode, result.stdout), (1, ""))
+                self.assertIn(f"{label} JSON is invalid:", result.stderr)
+                self.assertIn("line 2", result.stderr)
+
     def run_with_recorded_transport(self, options, *, version_codes=None, releases=None, bundles=None,
                                     payloads=None, raw_payloads=None, auth_failure=None, http_errors=None,
                                     stderr=None, redirects=(), connection_failure=None,
@@ -345,6 +354,22 @@ class PlayEventTests(unittest.TestCase):
                 self.assertEqual(result, (1, calls, ""))
                 self.assertTrue(errors.getvalue().startswith("Play readback failed:"), errors.getvalue())
                 self.assertNotIn("Traceback", errors.getvalue())
+
+    def test_malformed_edit_json_identifies_the_failed_step(self):
+        from io import StringIO
+
+        options = ["--source-sha", SHA, "--build-receipt", str(self.build_file), "--edit-id", "fixture-edit"]
+        for endpoint, step, calls in (
+                ("bundles", "bundles", [("GET", "bundles")]),
+                ("internal", "internal track", [("GET", "bundles"), ("GET", "internal")])):
+            with self.subTest(endpoint=endpoint):
+                errors = StringIO()
+                result = self.run_with_recorded_transport(
+                    options, raw_payloads={endpoint: "<html>temporarily unavailable</html>"}, stderr=errors)
+                self.assertEqual(result, (1, calls, ""))
+                self.assertIn(f"Google Play {step} JSON is invalid:", errors.getvalue())
+                self.assertIn("line 1", errors.getvalue())
+                self.assertNotIn("<html>", errors.getvalue())
 
     def test_edit_snapshot_requires_exact_version_in_a_list(self):
         options = ["--source-sha", SHA, "--build-receipt", str(self.build_file), "--edit-id", "fixture-edit"]
