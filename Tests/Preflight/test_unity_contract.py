@@ -130,6 +130,27 @@ class ApkReceiptUnitTests(unittest.TestCase):
                         create_apk_receipt(root / 'missing.apk', report, 'a' * 40, '6000.6.8f1', run_id)
                     self.assertFalse(report.exists())
 
+    def test_rejects_empty_required_apk_entries_without_writing_receipt(self):
+        required_entries = {
+            'AndroidManifest.xml': 'manifest',
+            'classes.dex': 'DEX',
+            'lib/arm64-v8a/libil2cpp.so': 'arm64',
+            'lib/arm64-v8a/libunity.so': 'arm64',
+        }
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            fixture = root / 'ARE-Ashen-Crypt.apk'
+            report = root / 'receipt.json'
+            for empty_entry, diagnostic in required_entries.items():
+                with self.subTest(empty_entry=empty_entry):
+                    with zipfile.ZipFile(fixture, 'w', zipfile.ZIP_STORED) as fake:
+                        for entry in required_entries:
+                            fake.writestr(entry, b'' if entry == empty_entry else b'fixture')
+                        fake.writestr('padding.bin', b'0' * 1024)
+                    with self.assertRaisesRegex(ValueError, diagnostic):
+                        create_apk_receipt(fixture, report, 'a' * 40, '6000.6.8f1', '123456')
+                    self.assertFalse(report.exists())
+
     def test_writes_digest_for_explicit_test_fixture_only(self):
         # Synthetic zip fixture exercises validator, NEVER evidence of a real Unity build.
         with tempfile.TemporaryDirectory() as folder:

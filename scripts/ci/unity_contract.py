@@ -99,13 +99,13 @@ def inspect_apk(path):
         bad = zf.testzip()
         if bad is not None:
             raise ValueError('APK corrupt ZIP entry: ' + bad)
-        names = set(zf.namelist())
-        if 'AndroidManifest.xml' not in names:
-            raise ValueError('APK missing Android manifest')
-        if not any(re.fullmatch(r'classes\d*\.dex', n) for n in names):
-            raise ValueError('APK missing DEX bytecode')
-        if 'lib/arm64-v8a/libil2cpp.so' not in names or 'lib/arm64-v8a/libunity.so' not in names:
-            raise ValueError('APK missing arm64 Unity IL2CPP runtime')
+        nonempty_names = {name for name in zf.namelist() if zf.getinfo(name).file_size > 0}
+        if 'AndroidManifest.xml' not in nonempty_names:
+            raise ValueError('APK missing or empty Android manifest')
+        if not any(re.fullmatch(r'classes\d*\.dex', n) for n in nonempty_names):
+            raise ValueError('APK missing or empty DEX bytecode')
+        if not {'lib/arm64-v8a/libil2cpp.so', 'lib/arm64-v8a/libunity.so'} <= nonempty_names:
+            raise ValueError('APK missing or empty arm64 Unity IL2CPP runtime')
     return {'size_bytes': path.stat().st_size, 'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
 
 

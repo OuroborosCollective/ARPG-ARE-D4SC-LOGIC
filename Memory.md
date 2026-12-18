@@ -1763,3 +1763,14 @@ PlayMode-Validator und Szenennachweis akzeptieren bei expliziten Assertions nur 
 ### 2026-12-18 – Commit-ID im PlayMode-Szenennachweis (#312)
 
 - Fehlt `SOURCE_SHA` oder ist die Commit-ID ungültig, schreibt der Szenennachweis einen Fehlerbericht statt eines Erfolgsbelegs oder Tracebacks. Alle fünf Regressionen waren vor dem Fix rot; danach bestanden alle 61 Szenenprüfungen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:91b8f9cd68dddc61c482f5041f218844e4676f8bc1d4fcdcfc9e956c72ac11f9 -->
+
+### 2026-12-18 – Leere Pflichtbestandteile im Android-APK-Beleg (#312)
+
+- Der APK-Beleg verlangt ein nichtleeres Manifest, mindestens eine nichtleere DEX-Datei und beide nichtleeren arm64-Unity-Bibliotheken. Vier Fälle erzeugten zuvor einen Beleg; alle sechs Belegtests sind jetzt grün. Der lokale Director benannte Tests & Debugging sowie Android & Release. Unity, Signatur und Gerät bleiben ungeprüft.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
