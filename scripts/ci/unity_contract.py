@@ -34,12 +34,19 @@ def inspect_project(root):
     root = Path(root)
     errors = []
     files = {}
+    encoding_errors = []
     for relative in REQUIRED_FILES:
         p = root / relative
         if not p.is_file():
             errors.append('Missing source file: ' + relative)
         else:
-            files[relative] = p.read_text(encoding='utf-8')
+            try:
+                files[relative] = p.read_text(encoding='utf-8')
+            except UnicodeDecodeError:
+                encoding_errors.append('Source file is not valid UTF-8: ' + relative)
+    if encoding_errors:
+        # The wiring checks below require decoded source text.
+        return errors + encoding_errors
     ver = files.get('ProjectSettings/ProjectVersion.txt', '')
     if 'm_EditorVersion: ' + VERSION not in ver:
         errors.append('Pinned Unity version does not match ' + VERSION)
