@@ -1,5 +1,12 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+### 2026-12-18 – Unvollständige Play-Build-Belege (#312)
+
+- Basis `18917884d6e2c9b7af298af0cef36e24481ba3ca`. SHA-256: Skript `8a1c43f81dea7480a0731eb79183cbda994553f05aec7ad12e29cab03a06ac72`, Tests `81cc5525b6a04cc841607fafc6f0c76f34332de5b08c76c4e0d5b98df59215c5`. 13 Gegenproben reproduzierten die unklare Diagnose; danach bestanden alle 32 Readback-Tests unter Python 3.14.4 und der statische Unity-/Android-Vertrag. Keine Ausführung von Unity, Gerätetests oder Live-Aufrufe bei Google Play.
+- Android & Release sowie Tests & Debugging enthielten sich; das lokale Routing empfahl TDD und Nachweisprüfung. GitHub verweigert der Integration den Zugriff auf das private Evidenz-Logbuch (HTTP 403). Bei autorisiertem Zugang den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
 ### 2026-12-18 – Unvollständige Play-Publisher-Belege (#312)
 
 - Basis `71114c863ad155b3504bf456c28bd3db8f2d3bd8`. Vier fehlende Identitätsfelder sowie null, Liste und String als Belegwurzel reproduzierten Python-Fehlermeldungen. Alle sieben liefern jetzt die bestehende Belegdiagnose mit Exitcode 1 ohne Erfolgsnachweis. SHA-256: Readback `566a6fb4808a4706b7c7bbc913ba2e5ff81a18f00f256050dfdb4499ce549d9b`, Tests `da4fde5b1a9504fc98a688779407be1fade696135181131cf0703a6f7b0bb760`.

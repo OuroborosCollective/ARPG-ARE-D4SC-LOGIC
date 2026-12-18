@@ -1,5 +1,11 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+### 2026-12-18 – Unvollständige Play-Build-Belege (#312)
+
+- Das Readback benennt fehlende Felder und nicht als Objekt gespeicherte Abschnitte im Build-Beleg. Ein fehlender Bundle-Hash wird vor dem Lesen des AAB gemeldet. 13 Gegenproben waren vor dem Fix rot; danach bestanden alle 32 Readback-Tests.
+
+<!-- coderabbit-ai-generated:v1 -->
+
 ### 2026-12-18 – Unvollständige Play-Publisher-Belege (#312)
 
 - Fehlende Identitätsfelder und JSON ohne Objekt liefern die bestehende Belegdiagnose. Sieben Gegenproben waren vor dem Fix rot; danach bestanden alle 29 Play-Readback-Tests.
