@@ -3283,3 +3283,10 @@ e2c4403fed7b1d3c79daf47afe902e743e5929c489e251be72ea69dd74daf274  scripts/ci/uni
 ```
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Exakter Unity-Editor-Pin im Preflight (#312)
+
+- Basis: `b4714cb382cc5ec258bdd5c0583c24d0b2258865`. `6000.6.8f10`, die gepinnte Version im Kommentar und zwei aktive Versionsfelder bestanden zuvor fälschlich. Alle drei Gegenproben und der gültige Versionspin bestanden nach dem Fix unter Python 3.14.4. Kein Unity-Build und kein Gerätetest.
+- SHA-256: Skript `b00ad2521fe0eed1a1414defd3d024e817d40917bd3e117b7e11c0d1dc0ad1d5`, Test `abb72ed45101d242dea2283fdda610c6cca4ac3cc17e415155d7785af5e97044`. Tests & Debugging und Android & Release enthielten sich im lokalen Director. Das private Logbuch verweigert der Integration den Zugriff (HTTP 403); nach autorisiertem Zugriff PR-, CI- und Merge-Belege ergänzen.
