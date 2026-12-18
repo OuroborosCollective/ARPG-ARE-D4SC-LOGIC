@@ -1656,3 +1656,9 @@ PlayMode-Validator und Szenennachweis akzeptieren bei expliziten Assertions nur 
 ### 2026-12-18 – Weiterleitungen im Play-Readback (#312)
 
 - Der Play-Readback folgt keinen Weiterleitungen und verwendet nur Antworten mit HTTP-Status 2xx. Vier Gegenproben lieferten zuvor falsche Nachweise; alle 20 Readback-Tests sind grün.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Schlüsseltyp im Play-Readback (#312)
+
+- Der Play-Readback prüft, ob der Signaturschlüssel ein JSON-String ist, bevor er Google Auth aufruft. Fünf Regressionen mit simuliertem Transport waren vorher rot; alle 42 Readback-Tests sind grün.

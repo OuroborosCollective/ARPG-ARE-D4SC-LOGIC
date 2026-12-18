@@ -2985,3 +2985,10 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 - Basis `a888ac5ede835d702218aea5d38449bce50e54ea`; SHA-256: Skript `15bbd510046cab8f113af87a2c6f7e45bf3f8beb58496dd77074f5b22c2f1e60`, Regression `cd15f554023c0b7de661573aae6909c368dc47ef5340e6a10eaef79a7afee432`.
 - Vier simulierte 302-/304-Fälle gaben zuvor einen falschen Nachweis aus. Nach dem Fix: Exitcode 1 ohne Nachweis, Diagnose mit Schritt und Status; 20 Readback-Tests und 262 Preflight-Fälle (ein bestehender Skip), statischer Unity-/Android-Vertrag grün. Kein Live-Aufruf von Google Play, kein Unity-Editor- oder Gerätetest.
 - Lokales Director-Routing empfahl TDD und Nachweisprüfung. Die lokalen Fachberater für Android & Release, Tests sowie Tools enthielten sich zu #312. Das private Logbuch ist für die Integration nicht zugänglich (HTTP 403). Bei autorisiertem Zugriff diesen Nachtrag samt PR-, CI- und Merge-Nachweis übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Schlüsseltyp im Play-Readback (#312)
+
+- Basis: `ead6df02c735813cbb0e01a680e1740113a148fc`. Fünf falsch typisierte Schlüssel erzeugten mit dem simulierten Auth-Adapter einen Readback; nach der Änderung brechen sie mit der etablierten Auth-Diagnose und ohne Play-Abfrage ab. Alle 42 Readback-Tests bestanden. Die Gegenprobe mit Google Auth 2.63.7 und 2.40.3 bestätigte die bereits vor dem Fix bestehende Ablehnung mit diesen Versionen; ein gültiger synthetischer PEM-Schlüssel funktionierte weiterhin mit zwei simulierten GETs. Kein Live-Aufruf und kein Gerätetest.
+- SHA-256: Skript `1e88223f5ce25712508aba7a7c9ac2755dca78c484b1d44b95891a0084502154`, Test `19b46beebb2e561a0ce58a758e50d571e0b204456d29dca8e79b0e1e24b9a8be`. Tests & Debugging, Android & Release und Tools enthielten sich lokal; das Routing empfahl Regressionstest und Nachweisprüfung. Das private Logbuch ist derzeit nicht zugänglich (HTTP 403). Diesen Nachtrag mit PR-, Prüf- und Merge-Beleg bei autorisiertem Zugriff übernehmen.

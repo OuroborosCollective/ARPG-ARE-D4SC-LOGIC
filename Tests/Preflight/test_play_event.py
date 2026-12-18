@@ -278,7 +278,7 @@ class PlayEventTests(unittest.TestCase):
         if credentials_path is not None:
             if credentials_path == "fixture":
                 default_path = self.root / "service-account-fixture.json"
-                default_path.write_text("{}", encoding="utf-8")
+                default_path.write_text(json.dumps({"private_key": "fixture-key"}), encoding="utf-8")
                 credentials_path = str(default_path)
             environment["GOOGLE_APPLICATION_CREDENTIALS"] = credentials_path
         with patch.dict(sys.modules, modules), patch.dict(os.environ, environment, clear=True), \
@@ -576,6 +576,21 @@ class PlayEventTests(unittest.TestCase):
                     self.assertEqual((code, output), (1, ""))
                     self.assertEqual(calls, expected_calls)
                     self.assertIn(f"Invalid JSON constant {token!r}", stderr.getvalue())
+
+    def test_edit_snapshot_rejects_non_string_private_keys_before_transport(self):
+        from io import StringIO
+
+        options = ["--source-sha", SHA, "--build-receipt", str(self.build_file), "--edit-id", "fixture-edit"]
+        credentials = self.root / "malformed-key.json"
+        for key in (None, 123, False, [], {"value": "private fixture details"}):
+            with self.subTest(key_type=type(key).__name__):
+                credentials.write_text(json.dumps({"private_key": key}), encoding="utf-8")
+                stderr = StringIO()
+                code, calls, output = self.run_with_recorded_transport(
+                    options, credentials_path=str(credentials), stderr=stderr)
+                self.assertEqual((code, calls, output), (1, [], ""))
+                self.assertEqual(stderr.getvalue(),
+                                 "Play readback failed: Google Play authentication or transport failed\n")
 
     def test_edit_snapshot_reports_google_auth_failures_without_raw_details(self):
         from io import StringIO

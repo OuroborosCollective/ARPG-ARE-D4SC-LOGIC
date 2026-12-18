@@ -163,6 +163,8 @@ def edit_releases(edit_id, digest, version):
                          "GOOGLE_APPLICATION_CREDENTIALS")
 
     auth_failure = "Google Play authentication or transport failed"
+    if not isinstance(info.get("private_key"), str):
+        raise ValueError(auth_failure)
     try:
         credentials = service_account.Credentials.from_service_account_info(info, scopes=[SCOPE])
     except (GoogleAuthError, ValueError):
