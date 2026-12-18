@@ -156,6 +156,38 @@ class ApkReceiptUnitTests(unittest.TestCase):
                              'APK RECEIPT ERROR: APK contains invalid DEFLATE data\n')
             self.assertFalse(receipt.exists())
 
+    def test_cli_reports_unsupported_zip_compression_without_emitting_receipt(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            apk = root / 'unsupported.apk'
+            receipt = root / 'receipt.json'
+            with zipfile.ZipFile(apk, 'w') as archive:
+                archive.writestr('AndroidManifest.xml', b'fixture')
+                archive.writestr('classes.dex', b'fixture')
+                archive.writestr('lib/arm64-v8a/libil2cpp.so', b'fixture')
+                archive.writestr('lib/arm64-v8a/libunity.so', b'fixture')
+                archive.writestr('padding.bin', bytes(1024))
+
+            # Set the compression method of the first entry in both ZIP headers
+            # to 97 (WavPack), which Python's zipfile reader does not support.
+            data = bytearray(apk.read_bytes())
+            for offset in (8, data.index(b'PK\x01\x02') + 10):
+                data[offset:offset + 2] = (97).to_bytes(2, 'little')
+            apk.write_bytes(data)
+
+            result = subprocess.run(
+                [sys.executable, 'scripts/ci/unity_contract.py', 'apk-receipt',
+                 '--apk', str(apk), '--receipt', str(receipt),
+                 '--source-sha', 'a' * 40, '--run-id', '123'],
+                cwd=ROOT, capture_output=True, text=True, timeout=10,
+            )
+
+            self.assertEqual(result.returncode, 1)
+            self.assertEqual(result.stdout, '')
+            self.assertEqual(result.stderr,
+                             'APK RECEIPT ERROR: APK contains an unsupported ZIP compression method\n')
+            self.assertFalse(receipt.exists())
+
     def test_rejects_non_apk_file(self):
         with tempfile.TemporaryDirectory() as folder:
             fake = Path(folder) / 'ARE-Ashen-Crypt.apk'
