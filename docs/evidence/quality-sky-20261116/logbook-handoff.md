@@ -42,11 +42,23 @@
 
 <!-- coderabbit-ai-generated-section:v1:61710f1c9f3f32a75358eac2fc6d19d522b816f18239680255ffbd18a00417bf -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8a991957f28868b158775fbbb0dc6d218c9969f4e6a6bd1abbfaa05b81914a04 -->
+
+### 2026-12-19 – ZIP-Eintragsnamen im Android-Prüfbeleg (#312)
+
+Basis: `784b986276e70fd3669845be1282b8b14afc14a1`. Eine synthetische APK mit einem ungültigen Originalnamen für die primäre DEX-Datei erhielt zuvor einen Prüfbeleg. Der Regressionstest bestätigt nun die Ablehnung. Die lokalen Fachbereiche Tests & Debugging und Android & Release enthielten sich. Kein Unity-Build oder Gerätetest.
+
+SHA-256: Skript `6f6a5fdefa2b52ea107e5c255edaef7209cd7b368411370814787a6871a5b25e`, Test `56efed0454f846a8c8fe6f05a5a15ac4e8ba5f6111349a035dd69a112753aea8`. Das private Evidenz-Logbuch ist für die Integration gesperrt (HTTP 403); bei autorisiertem Zugriff den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
 ### 2026-12-19 – YAML-Dokumentgrenzen im Unity-Vorabcheck (#312)
 
 Basis: `cabe37952adf1ea31df16cd337b38fd8b5ce20c2`. Drei ungültige Varianten waren auf der Basis rot und werden jetzt abgewiesen; ein explizit begrenztes Einzeldokument blieb gültig. Die lokalen Fachbereiche Tests & Debugging und Android & Release enthielten sich. Kein Unity-Build oder Gerätelauf.
 
 SHA-256: Skript `dcfacb4f24f5492e7367932c4987a96755681a1bda7ca748c71bf83d822347dc`, Test `c3d92dc6c40106a072b137a5e70375c5faba87a02921e2fb0e6c4000da2eaef4`. Das private Evidenz-Logbuch verweigert der Integration den Zugriff (HTTP 403). Bei autorisiertem Zugriff den Nachtrag mit den PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-19 – Einrückung im Unity-Vorabcheck (#312)
 
