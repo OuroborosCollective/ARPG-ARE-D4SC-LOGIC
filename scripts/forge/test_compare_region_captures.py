@@ -523,6 +523,19 @@ class RegionCaptureComparisonTests(unittest.TestCase):
             compare(**self.args)
         self.assertFalse(self.args["output"].exists())
 
+    def test_native_output_with_child_elements_has_no_receipt(self):
+        xml = self.args["before_xml"]
+        tree = ET.parse(xml)
+        output = tree.find("test-case/output")
+        ET.SubElement(output, "unexpected").tail = (
+            f"ASHEN_REGION_NOTE muehle {self.args['before_source']} {'0' * 64}\n"
+        )
+        tree.write(xml, encoding="utf8")
+
+        with self.assertRaisesRegex(ValueError, "Expected one plain-text native output"):
+            compare(**self.args)
+        self.assertFalse(self.args["output"].exists())
+
     def test_duplicate_markers_for_requested_region_have_no_receipt(self):
         xml = self.args["before_xml"]
         tree = ET.parse(xml)

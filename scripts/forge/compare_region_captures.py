@@ -46,6 +46,8 @@ def read_case(xml, area, marker):
     outputs = cases[0].findall("output")
     if len(outputs) != 1:
         raise ValueError(f"Expected one native output for {name} in {xml}")
+    if len(outputs[0]):
+        raise ValueError(f"Expected one plain-text native output for {name} in {xml}")
     # One journey test can capture several regions, but each region has one receipt.
     region_markers = [
         line for line in (outputs[0].text or "").splitlines()
