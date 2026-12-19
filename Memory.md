@@ -22,9 +22,19 @@
 
 <!-- coderabbit-ai-generated-section:v1:908e68f904334eb1bd857c336c15e3f80819145158ffa35451055a0130c122b6 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d44c65a23073c2adc2067a7bedad862ce4eccf9ecfc64e00abbe2d481ce12cd4 -->
+
+### 2026-12-19 – PR-Trigger im Unity-Vorabcheck (#312)
+
+Der statische Unity-Vorabcheck prüft den PR-Trigger im Ereignisblock. Zwei Gegenproben reproduzierten den falsch grünen Befund im Skript bzw. in den Eingaben eines anderen Events. Der vorhandene Workflow besteht den Projektcheck.
+
 ### 2026-12-19 – Editor-Revision im Unity-Vorabcheck (#312)
 
 Der statische Vorabcheck verlangt die seit der Unity-6-Migration festgelegte Editor-Revision. Fünf fehlerhafte Projektdateien ergaben zuvor PASS; danach meldet die CLI Exit 1. Alle 42 Vertragstests und der statische Projektcheck bestanden.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated-section:v1:a625dc5d44177899d9c5ffcd8593829a69459d0e1fff9885faeaf264abd4699e -->
 

@@ -59,6 +59,33 @@ def _validate_manifest_unicode(manifest):
             raise ValueError('Unity manifest contains an unpaired Unicode surrogate')
 
 
+def _has_playmode_pr_trigger(workflow):
+    # Check the repository's block-style event mapping. A matching key in a
+    # job, a script, or an event's inputs cannot enable the PR trigger.
+    lines = iter(workflow.removeprefix('\ufeff').splitlines())
+    for line in lines:
+        if re.fullmatch(r"""(?:on|'on'|"on")[ \t]*:[ \t]*(?:#.*)?""", line):
+            break
+    else:
+        return False
+
+    event_indent = None
+    for line in lines:
+        stripped = line.lstrip(' ')
+        if not stripped or stripped.startswith('#'):
+            continue
+        indent = len(line) - len(stripped)
+        if indent == 0:
+            break
+        if event_indent is None:
+            event_indent = indent
+        if indent == event_indent and re.match(
+            r"""(?:pull_request|'pull_request'|"pull_request")[ \t]*:""", stripped
+        ):
+            return True
+    return False
+
+
 def inspect_project(root):
     """Report static wiring errors; empty result does not imply successful build."""
     root = Path(root)
@@ -121,7 +148,7 @@ def inspect_project(root):
         if guard not in ed:
             errors.append('Missing Android build method requirement: ' + guard)
     play = files.get('.github/workflows/unity-playmode-smoke.yml', '')
-    if not re.search(r'^\s*pull_request\s*:', play, re.MULTILINE):
+    if not _has_playmode_pr_trigger(play):
         errors.append('Unity playmode smoke must have pull_request trigger')
     # Owner decision 2026-12-17 (option A): pull requests that cannot change the Unity project skip the licence queue,
     # but only by main's own rule, never because the classification failed, and a replaced run stops before activation.

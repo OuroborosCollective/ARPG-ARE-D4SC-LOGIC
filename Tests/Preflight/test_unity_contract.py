@@ -268,6 +268,27 @@ class UnityContractTests(unittest.TestCase):
             wf.write_text(wf.read_text(encoding='utf-8').replace('  pull_request:', '  never_pr:'), encoding='utf-8')
             self.assertTrue(any('pull_request' in error for error in inspect_project(target)))
 
+    def test_preflight_requires_pull_request_as_a_direct_workflow_event(self):
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder)
+            self._copy_contract_files(target)
+            workflow = target / '.github/workflows/unity-playmode-smoke.yml'
+            original = workflow.read_text(encoding='utf-8')
+            without_trigger = original.replace('  pull_request:\n', '', 1)
+            examples = (
+                without_trigger.replace('        run: |\n',
+                                        "        run: |\n          : <<'YAML'\n"
+                                        '          pull_request:\n          YAML\n', 1),
+                without_trigger.replace('  workflow_dispatch:\n',
+                                        '  workflow_dispatch:\n    inputs:\n      pull_request:\n'
+                                        '        type: string\n', 1),
+            )
+            for text in examples:
+                with self.subTest(workflow=text[:600]):
+                    workflow.write_text(text, encoding='utf-8')
+                    self.assertEqual(inspect_project(target),
+                                     ['Unity playmode smoke must have pull_request trigger'])
+
     def test_rejects_a_skip_decided_by_the_pull_requests_own_classifier(self):
         # Owner decision 2026-12-17 (option A): a pull request must not be able to rewrite the rule that skips its Unity run.
         with tempfile.TemporaryDirectory() as folder:

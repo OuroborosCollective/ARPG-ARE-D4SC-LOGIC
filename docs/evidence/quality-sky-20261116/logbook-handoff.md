@@ -22,9 +22,19 @@
 
 <!-- coderabbit-ai-generated-section:v1:d03f2c665664224b58127db62870e6ee94d1bb1ecfb02eb4eafc4b1b8e57a343 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:13eb9b72ff0941b15ccff1973f8a33a5d5779175fc56d4406094d86fb9a73422 -->
+
+### 2026-12-19 – PR-Trigger im Unity-Vorabcheck (#312)
+
+Basis: `4e7db9238a18fa25f3202abc3252df0a45e0d759`. Zwei synthetische Workflows ohne PR-Trigger wurden vom alten Vorabcheck akzeptiert. Der neue Check prüft direkte Einträge im `on:`-Block. Der statische Projektcheck bestand. Die lokalen Director-Fachbereiche Tests & Debugging und Android & Release enthielten sich. Kein Unity-Build oder Gerätetest. Das private Evidenz-Logbuch ist für die Integration gesperrt; bei autorisiertem Zugriff PR-, CI- und Merge-Belege ergänzen.
+
 ### 2026-12-19 – Editor-Revision im Unity-Vorabcheck (#312)
 
 Basis: `a540fbf43e15885086d3e8bfcf2eacdd1fe5cf54`. Fünf rote CLI-Gegenproben für fehlende, falsche, widersprüchliche, auskommentierte und doppelte Revisionsfelder. Alle 42 Vertragstests und der statische Projektcheck bestanden unter Python 3.14.4. Die lokalen Director-Fachbereiche Tests & Debugging sowie Android & Release enthielten sich. Kein Unity-Build oder Gerätetest. Die Integration hat keinen Zugriff auf das private Evidenz-Logbuch; bei autorisiertem Zugriff den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 SHA-256: Skript `17aafe173ba3154ac073f22fcab4b269aa81e42423df5afffa6cedbab0e778e3`, Test `448c62b47e95ed8f7c8782ada65c95a788c00d262a21391658622ff02f8419ed`.
 
