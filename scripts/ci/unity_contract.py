@@ -172,6 +172,8 @@ def inspect_project(root):
             if 'com.unity.test-framework' not in dependencies:
                 errors.append('Unity Test Framework package is missing')
             for package, reference in dependencies.items():
+                if not package.strip():
+                    errors.append(f'Invalid Unity package name: {package!r}')
                 # References can also be paths or Git URLs; do not require a registry version.
                 if not isinstance(reference, str) or not reference.strip():
                     errors.append(f'Invalid Unity package reference: {package!r}')
