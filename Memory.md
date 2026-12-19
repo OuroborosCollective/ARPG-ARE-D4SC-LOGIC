@@ -60,7 +60,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:e3d3312617674fef60d608c069570f091a93f73d2ff5d1e69d187816bb7ba68d -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4148bf4da245063fbd950e443ceba7f6042a9e115138abc32154b629a19fac4c -->
+
+### 2026-12-19 – Widersprüchliche ZIP-Kopfdaten im APK-Prüfbeleg (#312)
+
+Der APK-Prüfer weist einen falschen lokalen CRC-Wert und ein widersprüchliches Data-Descriptor-Bit ab. Drei Gegenproben waren vor dem Fix rot und sind danach grün. Gültige Archive mit und ohne Data Descriptor erhalten weiterhin einen Beleg.
+
 ### 2026-12-19 – Zeichensatz für Unity-Paketnamen (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Der statische Vorabcheck akzeptierte sechs Paketnamen mit unzulässigen Zeichen. Er prüft jetzt den von Unity dokumentierten Zeichensatz. Die Gegenprobe war vor dem Fix für alle sechs Varianten rot; gültige lokale und Git-Referenzen bleiben erlaubt.
 

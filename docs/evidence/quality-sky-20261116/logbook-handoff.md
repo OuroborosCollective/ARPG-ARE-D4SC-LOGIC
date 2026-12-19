@@ -54,7 +54,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:53fd39a65539fa87a3e14392c5b4b989aaf73385a24c25d61c6241da33ac4336 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1935853d04d36eefaa3c425c9307579188612277bb727fa6d1efb9eab8b76848 -->
+
+### 2026-12-19 – Widersprüchliche ZIP-Kopfdaten im APK-Prüfbeleg (#312)
+
+Basis: `bd82082fc1e513733392206f07005cead5fd2c42`. SHA-256: Skript `1ee4fefd49177122bb13c518b94fc8c249519504f1c9d1025fe52af9eed89668`, Regressionstest `e972b8cf565a154c563d7807cf80f2c930f2cac457f8d485d1b43edf4da8c1b6`. Drei synthetische ZIPs erhielten auf der Basis fälschlich einen Prüfbeleg; der Regressionstest bestätigt ihre Ablehnung und akzeptiert gültige Archive mit und ohne Data Descriptor. Die lokalen Director-Fachbereiche Tests & Debugging und Android & Release enthielten sich. Kein Unity-Build oder Gerätelauf. Das private Logbuch verweigert der Integration den Zugriff (HTTP 403); bei autorisiertem Zugriff den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
 ### 2026-12-19 – Zeichensatz für Unity-Paketnamen (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Basis: `dafbc03e14d38a259f0af93c2ace12ff47946f4f`. Der neue Regressionstest ließ vor dem Fix sechs ungültige Namen passieren und prüft auch zwei gültige Referenzen. Der statische Projektcheck bestand. Die lokalen Fachbereiche Tests & Debugging und Android & Release enthielten sich.
 
