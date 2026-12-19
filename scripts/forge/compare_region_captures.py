@@ -35,6 +35,14 @@ def read_case(xml, area, marker):
     cases = [case for case in run.iter("test-case") if case.get("fullname") == name]
     if len(cases) != 1 or cases[0].get("result") != "Passed":
         raise ValueError(f"Expected one passed {name} in {xml}")
+    # A result can only be a direct child of the run or descend through suites.
+    # Keep the document-wide uniqueness check above for misplaced duplicates.
+    parents = {child: parent for parent in run.iter() for child in parent}
+    ancestor = parents[cases[0]]
+    while ancestor.tag == "test-suite":
+        ancestor = parents[ancestor]
+    if ancestor is not run:
+        raise ValueError(f"Test case is outside the NUnit result hierarchy: {xml}")
     outputs = cases[0].findall("output")
     if len(outputs) != 1:
         raise ValueError(f"Expected one native output for {name} in {xml}")

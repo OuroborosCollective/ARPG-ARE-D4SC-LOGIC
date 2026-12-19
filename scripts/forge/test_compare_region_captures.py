@@ -372,6 +372,22 @@ class RegionCaptureComparisonTests(unittest.TestCase):
             compare(**self.args)
         self.assertFalse(self.args["output"].exists())
 
+    def test_case_outside_nunit_result_hierarchy_has_no_receipt(self):
+        xml = self.args["before_xml"]
+        baseline = xml.read_bytes()
+        for wrapper_tag in ("attachments", "test-run"):
+            with self.subTest(wrapper=wrapper_tag):
+                run = ET.fromstring(baseline)
+                original = run.find("test-case")
+                run.remove(original)
+                ET.SubElement(run, wrapper_tag).append(original)
+                ET.ElementTree(run).write(xml, encoding="utf8")
+                self.args["output"] = self.root / wrapper_tag
+
+                with self.assertRaisesRegex(ValueError, "outside the NUnit result hierarchy"):
+                    compare(**self.args)
+                self.assertFalse(self.args["output"].exists())
+
     def test_passed_case_in_nested_suites_of_failed_run_can_bind_capture(self):
         xml = self.args["before_xml"]
         run = ET.parse(xml).getroot()
