@@ -46,6 +46,36 @@ def difference(left, right):
     return mask, mask.histogram()[255]
 
 
+def is_finite_number(value):
+    if type(value) not in (int, float):
+        return False
+    try:
+        return math.isfinite(value)
+    except OverflowError:
+        return False
+
+
+def validate_lighting(lighting):
+    # Match RegionLighting in RegionalJourneyReview.cs, including Unity Color and Quaternion shapes.
+    groups = (
+        (("ambientMode", "fogMode"), lambda value: isinstance(value, str) and value.strip()),
+        (("fogEnabled", "sunEnabled"), lambda value: type(value) is bool),
+        (("ambientIntensity", "fogDensity", "fogStart", "fogEnd", "sunIntensity"), is_finite_number),
+    )
+    vectors = {"ambientLight": "rgba", "fogColor": "rgba", "sunColor": "rgba", "sunRotation": "xyzw"}
+    fields = set(vectors).union(*(names for names, _ in groups))
+    if not isinstance(lighting, dict) or lighting.keys() != fields:
+        raise ValueError("Missing or unexpected native lighting fields")
+    for names, valid in groups:
+        for name in names:
+            if not valid(lighting[name]):
+                raise ValueError(f"Invalid native lighting {name}")
+    for name, axes in vectors.items():
+        value = lighting[name]
+        if not isinstance(value, dict) or value.keys() != set(axes) or not all(map(is_finite_number, value.values())):
+            raise ValueError(f"Invalid native lighting {name}")
+
+
 def load_capture(directory, area, identity, xml):
     if not re.fullmatch(r"[0-9a-f]{40}:[0-9a-f]{64}", identity):
         raise ValueError("Expected a full Git SHA and source-diff SHA256, separated by ':'")
@@ -69,10 +99,9 @@ def load_capture(directory, area, identity, xml):
         raise ValueError("Invalid native camera or world identity")
     if not all(re.fullmatch(r"[0-9]+", config[k]) for k in ("simulationTick", "socialClockTick")):
         raise ValueError("Missing native clock")
-    light_fields = {"ambientMode", "fogMode", "fogEnabled", "sunEnabled", "ambientLight", "fogColor", "sunColor",
-                    "ambientIntensity", "fogDensity", "fogStart", "fogEnd", "sunIntensity", "sunRotation"}
-    if set(config["lighting"]) != light_fields or not math.isfinite(config["lodBias"]) or config["lodBias"] <= 0:
-        raise ValueError("Missing lighting or LOD readback")
+    validate_lighting(config["lighting"])
+    if not math.isfinite(config["lodBias"]) or config["lodBias"] <= 0:
+        raise ValueError("Missing LOD readback")
     if type(note["playModeFrame"]) is not int or note["playModeFrame"] < 0:
         raise ValueError("Missing native frame readback")
     images = {}

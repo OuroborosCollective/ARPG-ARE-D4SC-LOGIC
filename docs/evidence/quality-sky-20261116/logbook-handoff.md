@@ -58,7 +58,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:1935853d04d36eefaa3c425c9307579188612277bb727fa6d1efb9eab8b76848 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1b33ae89c1fb5710972e7498801352140c2636aeb9d7dfba84512ec108535223 -->
+
+### 2026-12-19 – Lichtdaten im regionalen Kameravergleich (#312)
+
+Basis: `75036913bd490572eafe28f08f4d96f2a55b3275`. SHA-256: Skript `f668be48b628e37634c2191dd0b705650a9dc49d10ca230854b233960cbc4cee`, Test `edbf1e45c13957cba7f6c02970cebbabe3061afcdfda8bf7ab4bfd8a73c9ade4`. Sechs synthetische Gegenproben wurden auf der Basis akzeptiert und nach dem Fix abgelehnt; acht Offline-Tests bestanden. Die lokalen Director-Fachbereiche Tests & Debugging, Licht und Kamera enthielten sich. Kein Unity- oder Gerätelauf. Das private Logbuch antwortete mit HTTP 403; bei autorisiertem Zugriff den Nachtrag samt PR-, CI- und Merge-Belegen übernehmen.
+
 ### 2026-12-19 – Widersprüchliche ZIP-Kopfdaten im APK-Prüfbeleg (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Basis: `bd82082fc1e513733392206f07005cead5fd2c42`. SHA-256: Skript `1ee4fefd49177122bb13c518b94fc8c249519504f1c9d1025fe52af9eed89668`, Regressionstest `e972b8cf565a154c563d7807cf80f2c930f2cac457f8d485d1b43edf4da8c1b6`. Drei synthetische ZIPs erhielten auf der Basis fälschlich einen Prüfbeleg; der Regressionstest bestätigt ihre Ablehnung und akzeptiert gültige Archive mit und ohne Data Descriptor. Die lokalen Director-Fachbereiche Tests & Debugging und Android & Release enthielten sich. Kein Unity-Build oder Gerätelauf. Das private Logbuch verweigert der Integration den Zugriff (HTTP 403); bei autorisiertem Zugriff den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
 
