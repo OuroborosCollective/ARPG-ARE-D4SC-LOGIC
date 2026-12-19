@@ -2228,3 +2228,10 @@ Ein früherer Erfolgsvermerk konnte eine spätere, abgeschnittene letzte Abschlu
 
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Zusammengefügte PlayMode-Abschlussmeldungen (#312)
+
+Der PlayMode-Prüfer weist eine abgeschnittene Abschlussmeldung auch dann ab, wenn sie am Dateiende direkt auf einen vollständigen Erfolgsvermerk folgt. Vier Gegenproben waren vor dem Fix rot und sind danach grün. Alle 79 Validator-Tests und der statische Projektcheck bestanden.

@@ -3662,3 +3662,12 @@ SHA-256: Validator `7d0633013a37713c1a9dd6108d2d9ae5bf819dbb55327146f5bb266aede7
 
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Zusammengefügte PlayMode-Abschlussmeldungen (#312)
+
+Der PlayMode-Prüfer weist eine abgeschnittene Abschlussmeldung auch dann ab, wenn sie am Dateiende direkt auf einen vollständigen Erfolgsvermerk folgt. Vier Gegenproben waren vor dem Fix rot und sind danach grün. Alle 79 Validator-Tests und der statische Projektcheck bestanden.
+
+Basis: `a7caf664c104963cecbadd7fb76dd35101e64321`. SHA-256: Validator `cc925d7d1b7218a1b95f43fd83068e91b2756b202d00ac5d850d3800b8271c7a`, Regressionstest `6023595a80626e5c739b43dadf54fe2ee44297318d3009e9c7f0c8fda67af7b5`. Der physische Erfolgsmarker bleibt Voraussetzung für die Ausnahme bei GameCI-Aufräumfehlern. Die lokalen Director-Fachbereiche Tests & Debugging und Android & Release enthielten sich. Lokal kein nativer Unity- oder Gerätelauf. Das private Evidenzlogbuch verweigert der Integration den Zugriff (HTTP 403); diesen Nachtrag bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen übernehmen.
