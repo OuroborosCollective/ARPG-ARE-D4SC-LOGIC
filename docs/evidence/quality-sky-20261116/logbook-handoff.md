@@ -637,7 +637,19 @@ c3c90b7a3e83cd35dbc9001d17fce8f6869d4e5a2ceece3e7530cd46ea824455  Tests/Prefligh
 
 <!-- coderabbit-ai-generated-section:v1:2dbf148a03857ffb197b5582ebe408410d31a0f2c02d2061c2734c2d270c640b -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c6ffc712dd565c4cce164ad652385cb77e78009690c1c32a91ac00341f9d7591 -->
+
 # Ashen Crypt evidence logbook handoff
+
+### 2026-12-19 – Doppelte Kameraaufnahme im Regionalvergleich
+
+Basis: `4d69c179c4f114653d60ddf98e8654f2fb145326`. Eine erneut gespeicherte NUnit-XML änderte die Dateibytes und ließ dieselbe Aufnahme den Duplikatcheck passieren. Die Gegenprobe reproduziert den Fehler; nach dem Fix bestanden alle fünf Vergleichstests mit synthetischen Aufnahmen und 13 Guard-Unit-Tests. Die lokale Director-Abteilung Tests & Debugging enthielt sich.
+
+SHA-256: Skript `f12c096e3304bbafe201aa8134d08e384e9990c2049c1cdd9372f07c905abc78`, Regressionstest `bda91118b4c392a604353b305e350beb573f27ea657db1d22535d4598f001733`. Kein nativer Unity- oder Gerätelauf. Das private Evidenz-Logbuch verweigert den Zugriff (HTTP 403); bei autorisiertem Zugriff diesen Eintrag mit PR- und Merge-Belegen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 

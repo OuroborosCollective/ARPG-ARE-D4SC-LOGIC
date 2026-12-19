@@ -84,6 +84,17 @@ class RegionCaptureComparisonTests(unittest.TestCase):
             compare(**self.args)
         self.assertFalse(self.args["output"].exists())
 
+    def test_same_capture_with_resaved_xml_is_rejected(self):
+        before_xml = self.args["before_xml"]
+        after_xml = self.args["after_xml"]
+        ET.parse(before_xml).write(after_xml, encoding="utf-8", xml_declaration=True)
+        self.assertNotEqual(before_xml.read_bytes(), after_xml.read_bytes())
+        self.args.update(after=self.args["before"], after_source=self.args["before_source"])
+
+        with self.assertRaisesRegex(ValueError, "same capture"):
+            compare(**self.args)
+        self.assertFalse(self.args["output"].exists())
+
     def test_failed_or_wrong_test_has_no_receipt(self):
         xml = self.args["before_xml"]
         root = ET.parse(xml)
