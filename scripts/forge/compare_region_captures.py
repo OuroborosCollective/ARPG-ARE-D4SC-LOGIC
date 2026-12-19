@@ -13,6 +13,7 @@ from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw
 
 
+MAX_CHANNEL_DELTA_THRESHOLD = 10
 LANDMARKS = "AschepassLandmarksFollowTheRealChapterJourney"
 STORE = "AschepassStoreAndCryptFollowTheSavedInvestigation"
 CASES = dict.fromkeys(("krypta", "aschengrenze", "aschestrasse", "muehle"), LANDMARKS)
@@ -66,12 +67,14 @@ def read_case(xml, area, marker):
     return {"xmlSha256": sha256(data), "case": name}
 
 
+def peak_channel_delta(left, right):
+    """Mirror the capture's maximum absolute RGB channel delta."""
+    r, g, b = ImageChops.difference(left, right).split()
+    return ImageChops.lighter(ImageChops.lighter(r, g), b)
+
+
 def difference(left, right):
-    """Mirror the capture's max absolute RGB delta > 10 test."""
-    rgb = ImageChops.difference(left, right)
-    r, g, b = rgb.split()
-    peak = ImageChops.lighter(ImageChops.lighter(r, g), b)
-    mask = peak.point(lambda v: 255 if v > 10 else 0)
+    mask = peak_channel_delta(left, right).point(lambda v: 255 if v > MAX_CHANNEL_DELTA_THRESHOLD else 0)
     return mask, mask.histogram()[255]
 
 
@@ -286,7 +289,9 @@ def load_capture(directory, area, identity, xml):
                     images[view] = image.copy()
         except OSError as exc:
             raise ValueError(f"Cannot decode Unity PNG: {path}: {exc}") from exc
-    _, count = difference(images["Detail"], images["Bestand"])
+    # The native count check does not display a mask.
+    histogram = peak_channel_delta(images["Detail"], images["Bestand"]).histogram()
+    count = sum(histogram[MAX_CHANNEL_DELTA_THRESHOLD + 1:])
     if count != note["changed"]:
         raise ValueError(f"Native detail-on/off pixel count disagrees in {directory}")
     # Match ChapterFrame's isolation check; the unpublished repeat frame cannot be recalculated.
@@ -317,7 +322,7 @@ def compare(before, after, area, before_source, after_source, before_xml, after_
     mask, changed = difference(left, right)
     panel_width = max(w, 180)
     sheet = Image.new("RGB", (panel_width * 3, h + 30))
-    labels = (f"Before {before_source[:12]}", f"After {after_source[:12]}", "Pixels with RGB delta > 10")
+    labels = (f"Before {before_source[:12]}", f"After {after_source[:12]}", f"Pixels with RGB delta > {MAX_CHANNEL_DELTA_THRESHOLD}")
     for i, (image, label) in enumerate(zip((left, right, mask), labels)):
         sheet.paste(image, (panel_width * i, 30))
         ImageDraw.Draw(sheet).text((panel_width * i + 2, 7), label, fill="white")
@@ -331,7 +336,7 @@ def compare(before, after, area, before_source, after_source, before_xml, after_
         sheet.save(picture)
         report = {"schema": "ashen.region-camera-diff.v1", "visualReview": "PENDING", "captureConfig": a,
                   "before": first, "after": second, "view": "Detail", "roiTopLeftXYWH": [x, y, w, h],
-                  "changedPixels": changed, "comparedPixels": w * h, "maxChannelDeltaThreshold": 10,
+                  "changedPixels": changed, "comparedPixels": w * h, "maxChannelDeltaThreshold": MAX_CHANNEL_DELTA_THRESHOLD,
                   "sheetSha256": sha256(picture.read_bytes())}
         (result / "comparison.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
         result.rename(output)

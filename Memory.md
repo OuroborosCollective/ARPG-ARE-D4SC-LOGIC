@@ -2694,3 +2694,9 @@ Ein übermäßig tief verschachteltes JSON-Manifest löste zuvor einen Python-Tr
 ### 2026-12-19 – Vollbildvergleich ohne zusätzliche Bildkopien (#312)
 
 Der regionale Kameravergleich spart bei der vollen Bildfläche zwei Bildkopien. Alle 45 Offline-Tests bestanden; eine Gegenprobe bestätigte identische PNG- und JSON-Dateien für zwei Vollbild- und zwei Ausschnittvarianten.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Weniger Bildmasken beim Kameravergleich (#312)
+
+Der Offline-Kameravergleich zählt die nativen Detailpixel direkt aus dem Histogramm. Vier synthetische Vergleiche erzeugten bytegleiche PNG- und JSON-Dateien und brauchten jeweils eine statt drei Masken; alle 45 Offline-Tests bestanden.
