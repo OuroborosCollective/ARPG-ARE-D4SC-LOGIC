@@ -361,6 +361,31 @@ class RegionCaptureComparisonTests(unittest.TestCase):
 
         self.assertEqual("PENDING", compare(**self.args)["visualReview"])
 
+    def test_non_nunit_document_has_no_receipt(self):
+        xml = self.args["before_xml"]
+        run = ET.parse(xml).getroot()
+        wrapper = ET.Element("archive")
+        wrapper.append(run)
+        ET.ElementTree(wrapper).write(xml, encoding="utf8")
+
+        with self.assertRaisesRegex(ValueError, "Expected NUnit test-run"):
+            compare(**self.args)
+        self.assertFalse(self.args["output"].exists())
+
+    def test_passed_case_in_nested_suites_of_failed_run_can_bind_capture(self):
+        xml = self.args["before_xml"]
+        run = ET.parse(xml).getroot()
+        case = run.find("test-case")
+        run.remove(case)
+        run.set("result", "Failed")
+        assembly = ET.SubElement(run, "test-suite", type="Assembly", result="Failed")
+        fixture = ET.SubElement(assembly, "test-suite", type="TestFixture", result="Passed")
+        fixture.append(case)
+        ET.SubElement(assembly, "test-case", fullname="UnrelatedTest", result="Failed")
+        ET.ElementTree(run).write(xml, encoding="utf8")
+
+        self.assertEqual("PENDING", compare(**self.args)["visualReview"])
+
     def test_failed_or_wrong_test_has_no_receipt(self):
         xml = self.args["before_xml"]
         root = ET.parse(xml)

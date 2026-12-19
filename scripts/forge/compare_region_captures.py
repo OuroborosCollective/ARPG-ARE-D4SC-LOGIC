@@ -29,7 +29,10 @@ def sha256(data):
 def read_case(xml, area, marker):
     data = xml.read_bytes()
     name = "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests." + CASES[area]
-    cases = [case for case in ET.fromstring(data).iter("test-case") if case.get("fullname") == name]
+    run = ET.fromstring(data)
+    if run.tag != "test-run":
+        raise ValueError(f"Expected NUnit test-run at the root of {xml}")
+    cases = [case for case in run.iter("test-case") if case.get("fullname") == name]
     if len(cases) != 1 or cases[0].get("result") != "Passed":
         raise ValueError(f"Expected one passed {name} in {xml}")
     outputs = cases[0].findall("output")

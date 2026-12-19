@@ -3938,3 +3938,9 @@ Basis: `4ebae833a6a7b0c3f9eb5bdc2194707ac1740692`. SHA-256: Vergleicher `27c3938
 
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – NUnit-Dokumentwurzel im regionalen Kameravergleich (#312)
+
+Basis: `4a4c0de68dcdf52ae07382ed906762ce47d35d52`. Der Regressionstest war vor dem Fix rot; danach bestanden alle 23 Offline-Tests mit Python 3.14.4 und Pillow 13.0.0. Alle 21 eingecheckten Ergebnisdateien haben eine `test-run`-Wurzel. SHA-256: Vergleichsskript `75f21ac7df439c6eafa41ca513848b606d91d2d6c37659003c1e125850f329e4`, Test `8224ad02e25b0cb6ed3c1abb165b1e56ee8b23baee8d5a2f4f566df0f2fe6db6`. Die lokale Director-Route schlug Tests & Debugging und Camera & Input vor; sie führte keine Werkzeuge aus. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403; bei Zugriff diesen Nachtrag um die PR-, CI- und Merge-Belege ergänzen.
