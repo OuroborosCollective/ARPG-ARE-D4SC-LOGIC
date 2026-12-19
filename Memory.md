@@ -2512,6 +2512,16 @@ Zwei XML-gebundene Gegenproben mit überlangem oder doppeltem PNG-Bildkopf erzeu
 
 ### 2026-12-19 – Reihenfolge der PNG-Bilddaten im regionalen Kameravergleich (#312)
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5fa7626600ca5258eb1b237f5d3cf8e2c5e0061db2525c195f499563b86b5cd7 -->
+
 Ein PNG mit getrennten IDAT-Blöcken erzeugte trotz ungültiger Reihenfolge einen Vergleichsbericht. Der Vergleich lehnt es jetzt ab; gültige aufeinanderfolgende Blöcke bleiben erlaubt. Alle 27 Offline-Tests bestanden.
+
+### 2026-12-19 – Unbekannte Pflichtblöcke in regionalen Kamera-PNGs (#312)
+
+Der Kameravergleich lehnt PNGs mit unbekannten Pflichtblöcken ab. Die NUnit-gebundene Gegenprobe erhielt zuvor fälschlich einen Bericht; mit dem Fix bestanden alle 28 Vergleichstests.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->

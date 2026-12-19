@@ -113,6 +113,10 @@ def validate_png_chunks(png, view):
     while offset + 12 <= len(png):
         length = int.from_bytes(png[offset:offset + 4], "big")
         kind = png[offset + 4:offset + 8]
+        # PNG marks critical chunks with a clear bit 5 in the first type byte.
+        # A decoder cannot interpret the image when a critical chunk is unknown.
+        if not kind[0] & 0x20 and kind not in (b"IHDR", b"PLTE", b"IDAT", b"IEND"):
+            raise ValueError(f"Invalid Unity PNG: {view} contains an unknown critical chunk {kind!r}")
         # Pillow accepts an oversized IHDR and ignores duplicates after IDAT.
         if kind == b"IHDR" and (offset != 8 or length != 13):
             raise ValueError(f"Invalid Unity PNG: {view} has an invalid IHDR chunk")

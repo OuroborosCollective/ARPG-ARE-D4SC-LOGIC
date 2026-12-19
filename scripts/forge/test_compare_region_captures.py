@@ -326,6 +326,23 @@ class RegionCaptureComparisonTests(unittest.TestCase):
             compare(**self.args)
         self.assertFalse(self.args["output"].exists())
 
+    def test_unknown_critical_png_chunk_has_no_receipt(self):
+        directory = self.args["before"]
+        path = directory / "muehle-Detail.png"
+        png = path.read_bytes()
+        kind = b"ABCD"
+        chunk = struct.pack(">I", 0) + kind + struct.pack(">I", zlib.crc32(kind))
+        png = png[:33] + chunk + png[33:]
+        path.write_bytes(png)
+
+        note = json.loads((directory / "muehle.json").read_text())
+        note[PNG_FIELDS["Detail"]] = hashlib.sha256(png).hexdigest()
+        self.write_receipt(directory, note)
+
+        with self.assertRaisesRegex(ValueError, "unknown critical chunk"):
+            compare(**self.args)
+        self.assertFalse(self.args["output"].exists())
+
     def test_invalid_png_end_has_no_receipt(self):
         directory = self.args["before"]
         path = directory / "muehle-Spielkamera.png"
