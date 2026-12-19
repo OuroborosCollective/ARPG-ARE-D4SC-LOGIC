@@ -2436,9 +2436,20 @@ Der Offline-Vergleich prüft beide Zeitstempel nach dem Unity-Format für `UInt6
 
 <!-- /coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a14d217e29fd459687044c140f97f8b20025b52dd89e70938ad58a8e0fba0ce9 -->
+
 ### 2026-12-19 – Ganzzahlfelder im regionalen Kameravergleich (#312)
 
 Basis: `30f847cc2abad86690a47e8ce817cbfa7bd2c7f5`. Vier XML-gebundene Testfälle mit Dezimalwerten für Bildmaße oder Pixelzahlen wurden zuvor akzeptiert; nach der Typprüfung bestanden alle 17 Vergleichstests mit Python 3.14.4 und Pillow 13.0.0. SHA-256: Vergleicher `486819dbb10dc9e4f89f0e54ddabfd94fb3711b2764ea7aa1be36e0073f2109a`, Test `d4de3cce10a5d76b32b1c7f211c6735e2e5cb61b8516400ed4fb373560b425ec`. Die lokale Director-Route schlug Tests & Debugging sowie Camera & Input vor und führte keine Werkzeuge aus. Kein nativer Unity- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403; bei Zugriff den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – PNG-Endblock im regionalen Kameravergleich (#312)
+
+Der Offline-Kameravergleich verlangt genau einen vollständigen PNG-Endblock mit korrekter Prüfsumme. Drei XML-gebundene Gegenproben erzeugten zuvor irrtümlich einen Bericht. Nach der Korrektur bestanden alle 18 Offline-Vergleichstests.
 
 
 <!-- /coderabbit-ai-generated:v1 -->

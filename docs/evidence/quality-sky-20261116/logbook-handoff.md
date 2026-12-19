@@ -3897,9 +3897,20 @@ Basis: `256b609a1dba04638ed52dbb51a94bb156674363`. SHA-256: Skript `0438a9fbb1f6
 
 <!-- /coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a23fee51b5e6fbf23e43b8348656d7f48bb6134088088ec1a0fa405742568018 -->
+
 ### 2026-12-19 – Ganzzahlfelder im regionalen Kameravergleich (#312)
 
 Basis: `30f847cc2abad86690a47e8ce817cbfa7bd2c7f5`. Vier XML-gebundene Testfälle mit Dezimalwerten für Bildmaße oder Pixelzahlen wurden zuvor akzeptiert; nach der Typprüfung bestanden alle 17 Vergleichstests mit Python 3.14.4 und Pillow 13.0.0. SHA-256: Vergleicher `486819dbb10dc9e4f89f0e54ddabfd94fb3711b2764ea7aa1be36e0073f2109a`, Test `d4de3cce10a5d76b32b1c7f211c6735e2e5cb61b8516400ed4fb373560b425ec`. Die lokale Director-Route schlug Tests & Debugging sowie Camera & Input vor und führte keine Werkzeuge aus. Kein nativer Unity- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403; bei Zugriff den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – PNG-Endblock im regionalen Kameravergleich (#312)
+
+Basis: `4fe871241a52131db602a9a5a9f8c579d36db73e`. Der Offline-Kameravergleich verlangt genau einen vollständigen PNG-Endblock mit korrekter Prüfsumme. Drei XML-gebundene Gegenproben erzeugten zuvor irrtümlich einen Bericht. Nach der Korrektur bestanden alle 18 Offline-Vergleichstests. SHA-256: Vergleicher `741bf27ade3cf3f80e6e7b618a928c2eac999eb4603a1f8847d600db13c15fb0`, Test `e906d43bd4c47adf6f46f91603221fcd47c6aa074f02b5913bb02ae3c5e631ac`. Python 3.14.4, Pillow 13.0.0. Die lokale Director-Route schlug Tests & Debugging und Camera & Input vor, ohne Werkzeuge auszuführen (Snapshot `878b1d48df1cfede90bfe4a83cfa1ca14d276509d9ce76dcd5f3c74b505e9e1a`). Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403; bei Zugriff den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
 
 
 <!-- /coderabbit-ai-generated:v1 -->

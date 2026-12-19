@@ -248,6 +248,27 @@ class RegionCaptureComparisonTests(unittest.TestCase):
             compare(**self.args)
         self.assertFalse(self.args["output"].exists())
 
+    def test_invalid_png_end_has_no_receipt(self):
+        directory = self.args["before"]
+        path = directory / "muehle-Spielkamera.png"
+        png = path.read_bytes()
+        note = json.loads((directory / "muehle.json").read_text())
+        variants = {
+            "missing checksum": png[:-4],
+            "invalid checksum": png[:-1] + bytes((png[-1] ^ 1,)),
+            "repeat end chunk": png + png[-12:],
+        }
+        for index, (problem, invalid) in enumerate(variants.items()):
+            with self.subTest(problem=problem):
+                path.write_bytes(invalid)
+                self.write_receipt(directory, {
+                    **note, PNG_FIELDS["Spielkamera"]: hashlib.sha256(invalid).hexdigest(),
+                })
+                self.args["output"] = self.root / f"invalid-end-{index}"
+                with self.assertRaisesRegex(ValueError, "Invalid Unity PNG: Spielkamera"):
+                    compare(**self.args)
+                self.assertFalse(self.args["output"].exists())
+
     def test_same_capture_with_resaved_xml_is_rejected(self):
         before_xml = self.args["before_xml"]
         after_xml = self.args["after_xml"]
