@@ -726,7 +726,17 @@ Zwei ungültige Unicode-Escapes bestanden den statischen Vorabcheck. Der Check l
 
 <!-- coderabbit-ai-generated-section:v1:25a9ae111c0d6af410e7fcaf55e8efcb0e3ccbc6ec707d2001deea975e006d16 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4337ba139d103cddf8a45c9ed681abdb4ddb1344f7b79efce899027417ec50d0 -->
+
 # ARPG-ARE-D4SC-LOGIC — Memory
+
+### 2026-12-19 – Weniger Bildkopien im regionalen Kameravergleich (#312)
+
+Der Vergleich dekodiert die Spielkamera weiterhin vollständig, erstellt aber keine unbenutzte Kopie ihrer Pixel. Alle 45 Offline-Tests bestanden, einschließlich der Ablehnung eines Spielkamerabilds mit ungültigem Zeilenfilter.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-19 – Einzelbildformat im regionalen Kameravergleich (#312)
 

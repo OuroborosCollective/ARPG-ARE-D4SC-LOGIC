@@ -279,7 +279,11 @@ def load_capture(directory, area, identity, xml):
         # Pillow requires reopening the image after verify() before reading its pixels.
         try:
             with Image.open(io.BytesIO(png)) as image:
-                images[view] = image.copy()
+                if view == "Spielkamera":
+                    # Validate its pixels too; only Detail and Bestand are measured.
+                    image.load()
+                else:
+                    images[view] = image.copy()
         except OSError as exc:
             raise ValueError(f"Cannot decode Unity PNG: {path}: {exc}") from exc
     _, count = difference(images["Detail"], images["Bestand"])
