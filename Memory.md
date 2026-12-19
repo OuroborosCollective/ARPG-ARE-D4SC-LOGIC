@@ -2252,3 +2252,9 @@ Der PlayMode-Validator erkennt nun eine direkt angehängte Fehlermeldung auch na
 
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Leerraum vor PlayMode-Erfolgsstatus kann Fehler verdecken (#312)
+
+Der PlayMode-Prüfer erkennt direkt angehängte Fehler auch bei abweichendem Leerraum vor dem Erfolgsstatus. Sechs Gegenproben waren auf der Basis rot; alle 83 Validator-Tests und der statische Projektcheck bestanden nach dem Fix. Für die GameCI-Ausnahme bleibt die exakte Erfolgszeile erforderlich.

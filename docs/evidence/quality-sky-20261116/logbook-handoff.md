@@ -3692,3 +3692,11 @@ Basis: `e5b9148f49e169dbc5367e04ab7e2a57e5b1d4fa`. SHA-256: Validator `465533be6
 
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Leerraum vor PlayMode-Erfolgsstatus kann Fehler verdecken (#312)
+
+Der PlayMode-Prüfer erkennt direkt angehängte Fehler auch bei abweichendem Leerraum vor dem Erfolgsstatus. Sechs Gegenproben waren auf der Basis rot; alle 83 Validator-Tests und der statische Projektcheck bestanden nach dem Fix. Für die GameCI-Ausnahme bleibt die exakte Erfolgszeile erforderlich.
+
+Basis: `af3fbe2f658cb671596cfcfb478375d14dd55e41`. SHA-256: Validator `c92470863832f60bbac7b03996db1900a1f92dff49c403805844d772755353f8`, Regressionstest `788d52bf6a71bca5c9b4401270b13c548e176c5a91a3836c56324fe1ac94927d`. Der lokale Director schlug Tests & Debugging und Android & Release vor, ohne Tools auszuführen. Kein nativer Unity- oder Gerätelauf. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen nachtragen.
