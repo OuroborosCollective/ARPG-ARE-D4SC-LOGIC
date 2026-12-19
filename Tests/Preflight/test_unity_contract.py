@@ -307,6 +307,40 @@ class UnityContractTests(unittest.TestCase):
                     self.assertEqual(inspect_project(target),
                                      ['Unity playmode smoke must have pull_request trigger'])
 
+    def test_preflight_rejects_filters_on_the_playmode_pull_request_event(self):
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder)
+            self._copy_contract_files(target)
+            workflow = target / '.github/workflows/unity-playmode-smoke.yml'
+            original = workflow.read_text(encoding='utf-8')
+            for options in ('\n    types: [closed]', ' {paths-ignore: ["**"]}',
+                            '\n    branches: [release]'):
+                with self.subTest(options=options):
+                    workflow.write_text(
+                        original.replace('  pull_request:\n', f'  pull_request:{options}\n', 1),
+                        encoding='utf-8',
+                    )
+                    self.assertEqual(inspect_project(target), [
+                        'Unity playmode smoke must have pull_request trigger',
+                    ])
+
+    def test_preflight_accepts_unfiltered_playmode_pull_request_event(self):
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder)
+            self._copy_contract_files(target)
+            workflow = target / '.github/workflows/unity-playmode-smoke.yml'
+            original = workflow.read_text(encoding='utf-8')
+            for event in (
+                '  pull_request: # Checked by the base classifier\n    # Details\n',
+                '  "pull_request": {} # Empty event options\n',
+            ):
+                with self.subTest(event=event):
+                    text = original.replace('  workflow_dispatch:\n  pull_request:\n',
+                                            event + '  workflow_dispatch:\n'
+                                            '    inputs:\n      example:\n        type: string\n', 1)
+                    workflow.write_text(text, encoding='utf-8')
+                    self.assertEqual(inspect_project(target), [])
+
     def test_rejects_a_skip_decided_by_the_pull_requests_own_classifier(self):
         # Owner decision 2026-12-17 (option A): a pull request must not be able to rewrite the rule that skips its Unity run.
         with tempfile.TemporaryDirectory() as folder:

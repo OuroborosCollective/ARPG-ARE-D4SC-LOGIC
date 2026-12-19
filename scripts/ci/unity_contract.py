@@ -75,6 +75,11 @@ def _has_playmode_pr_trigger(workflow):
 
     event_indent = None
     pull_request_count = 0
+    in_pull_request = False
+    pr_key = re.compile(r"""(?:pull_request|'pull_request'|"pull_request")[ \t]*:(.*)""")
+    # The workflow delegates skipping to the base branch classifier. Event
+    # options could suppress the run before that classifier gets to execute.
+    empty_event = re.compile(r"(?:[ \t]+\{[ \t]*\})?(?:[ \t]+#.*)?[ \t]*")
     for line in lines[index + 1:]:
         stripped = line.lstrip(' ')
         if not stripped or stripped.startswith('#'):
@@ -84,10 +89,15 @@ def _has_playmode_pr_trigger(workflow):
             break
         if event_indent is None:
             event_indent = indent
-        if indent == event_indent and re.match(
-            r"""(?:pull_request|'pull_request'|"pull_request")[ \t]*:""", stripped
-        ):
-            pull_request_count += 1
+        if indent == event_indent:
+            match = pr_key.fullmatch(stripped)
+            in_pull_request = match is not None
+            if in_pull_request:
+                pull_request_count += 1
+                if not empty_event.fullmatch(match[1]):
+                    return False
+        elif in_pull_request and indent > event_indent:
+            return False
     return pull_request_count == 1
 
 

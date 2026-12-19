@@ -30,9 +30,19 @@
 
 <!-- coderabbit-ai-generated-section:v1:c9d03a0505bbd89f8622438229030646822531c92847cafd0b06dec23d8f8458 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:32c43603bcdef766b6ccae0530757fd36308f1656f3779fccb31ec03cab7fafe -->
+
+### 2026-12-19 – PR-Filter im Unity-Vorabcheck (#312)
+
+Der statische Vorabcheck verlangt einen PlayMode-PR-Trigger ohne Ereignisfilter. Drei Gegenproben mit Branch-, Pfad- und Aktivitätsfiltern wurden zuvor fälschlich akzeptiert; alle 46 Vertragstests und der Projektcheck bestehen nach der Korrektur. Die erlaubte Entscheidung, Unity bei irrelevanten Änderungen zu überspringen, bleibt beim Klassifikator des Basisbranches.
+
 ### 2026-12-19 – Doppelte Trigger-Schlüssel im Unity-Vorabcheck (#312)
 
 Der statische Unity-Vorabcheck verlangt genau einen `on`-Schlüssel und darin genau einen direkten `pull_request`-Eintrag. Drei doppelte Schlüsselkonfigurationen wurden auf der Basis akzeptiert; der korrigierte Check weist sie zurück. Die unveränderte Projektkonfiguration besteht.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-19 – PR-Trigger im Unity-Vorabcheck (#312)
 

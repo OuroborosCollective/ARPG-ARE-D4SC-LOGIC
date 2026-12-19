@@ -30,9 +30,23 @@
 
 <!-- coderabbit-ai-generated-section:v1:ac6c9b9f360e3071d576e92ac6b76e1a73a5d693f9b76fbb8bed2053ce3328c9 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9626ed60eb7cfecba6a5d41e7ea02e94357b9a419a0f1081dee006dd8ee003b6 -->
+
+### 2026-12-19 – PR-Filter im Unity-Vorabcheck (#312)
+
+Der statische Vorabcheck verlangt einen PlayMode-PR-Trigger ohne Ereignisfilter. Drei Gegenproben mit Branch-, Pfad- und Aktivitätsfiltern wurden zuvor fälschlich akzeptiert; alle 46 Vertragstests und der Projektcheck bestehen nach der Korrektur. Die erlaubte Entscheidung, Unity bei irrelevanten Änderungen zu überspringen, bleibt beim Klassifikator des Basisbranches.
+
+- Basis: `396c9f49c15c715cf3ad02512597d6fde4239b58`. 331 Preflight-Tests ausgeführt, davon einer laut Suite übersprungen; kein APK- oder Gerätelauf. Die lokalen Director-Fachbereiche Tests & Debugging und Android & Release enthielten sich.
+- SHA-256: Skript `ff8e401a55d4f903d9a0710a453a8338fb13d2278a7c9364ca55892c96e5fb6a`, Test `16f5a9d9198b3dc1e93ccb21380d38d1ef1faf1ed05f91e26ed0bf3b92652720`.
+- Das private Evidenz-Logbuch ist für die Integration nicht zugänglich. Bei autorisiertem Zugriff den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
 ### 2026-12-19 – Doppelte Trigger-Schlüssel im Unity-Vorabcheck (#312)
 
 Der statische Unity-Vorabcheck verlangt genau einen `on`-Schlüssel und darin genau einen direkten `pull_request`-Eintrag. Drei doppelte Schlüsselkonfigurationen wurden auf der Basis akzeptiert; der korrigierte Check weist sie zurück. Die unveränderte Projektkonfiguration besteht.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - Basis: `b0af6f49b612a8ddd246c4fbffbec413fb448b55`. Die Gegenproben prüfen einen zweiten `on`-Schlüssel vor und nach dem Ereignisblock sowie ein zweites direktes `pull_request`. Statischer Projektcheck erfolgreich; kein lokaler Unity- oder Gerätelauf.
 - Die lokalen Fachbereiche Tests & Debugging und Android & Release enthielten sich. Das private Evidenz-Logbuch verweigert der Integration den Zugriff (HTTP 403); diesen Nachtrag bei autorisiertem Zugriff mit PR-, CI- und Merge-Nachweis übernehmen.
