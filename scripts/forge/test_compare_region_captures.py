@@ -69,6 +69,14 @@ class RegionCaptureComparisonTests(unittest.TestCase):
         sheet = self.args["output"] / "comparison.png"
         self.assertEqual(report["sheetSha256"], hashlib.sha256(sheet.read_bytes()).hexdigest())
 
+    def test_invalid_roi_is_rejected_before_reading_captures(self):
+        self.args["before"] = self.root / "missing-capture"
+        for roi in ((-1, 0, 1, 1), (0, -1, 1, 1), (0, 0, 0, 1),
+                    (0, 0, 1, 0), (959, 0, 2, 1), (0, 599, 1, 2)):
+            with self.subTest(roi=roi), self.assertRaisesRegex(ValueError, "ROI outside"):
+                compare(**self.args, roi=roi)
+        self.assertFalse(self.args["output"].exists())
+
     def test_comparison_directory_is_private_with_a_permissive_umask(self):
         previous_umask = os.umask(0o022)
         try:
