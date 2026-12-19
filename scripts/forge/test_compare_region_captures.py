@@ -148,6 +148,26 @@ class RegionCaptureComparisonTests(unittest.TestCase):
                 self.assertNotIn("Traceback", result.stderr)
                 self.assertFalse(args["output"].exists())
 
+    def test_missing_manifest_fields_name_the_capture_in_the_cli(self):
+        args = self.args
+        manifest = args["after"] / "muehle.json"
+        note = json.loads(manifest.read_text())
+        for field in ("lighting", "playModeFrame", "detailPngSha256"):
+            del note[field]
+        self.write_receipt(args["after"], note)
+        result = subprocess.run([
+            sys.executable, str(Path(__file__).with_name("compare_region_captures.py")),
+            args["area"], str(args["before"]), str(args["after"]),
+            "--before-source", args["before_source"], "--after-source", args["after_source"],
+            "--before-xml", str(args["before_xml"]), "--after-xml", str(args["after_xml"]),
+            "--output", str(args["output"]),
+        ], capture_output=True, text=True, check=False)
+        self.assertEqual(1, result.returncode, result.stderr)
+        self.assertIn(f"Missing fields in capture manifest {manifest}: detailPngSha256, lighting, playModeFrame",
+                      result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+        self.assertFalse(args["output"].exists())
+
     def test_unreadable_manifest_fails_with_a_cli_diagnostic(self):
         args = self.args
         manifest = args["before"] / "muehle.json"

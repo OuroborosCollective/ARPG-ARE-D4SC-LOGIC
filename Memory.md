@@ -2657,4 +2657,14 @@ Der Kameravergleich meldet bei einem Dekodierfehler den Pfad der betroffenen Auf
 
 ### 2026-12-19 – Dateipfad beim Öffnen von Kamera-PNGs (#312)
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0d79229e548c3dd61792089e7471e0467c8c220e7c4ccce4e5f4310fcf52a3f9 -->
+
 Der Offline-Kameravergleich nennt den Pfad, wenn Pillow ein PNG nicht öffnen kann. Die synthetische Gegenprobe mit ungültiger IHDR-Filtermethode war vor dem Fix rot; danach bestanden alle 44 Vergleichstests.
+
+### 2026-12-19 – Fehlende Pflichtfelder im regionalen Kameravergleich (#312)
+
+Der Vergleich nennt die Manifestdatei und alle fehlenden Pflichtfelder. Der CLI-Regressionstest meldete auf der Basis nur `'lighting'`; nach dem Fix bestanden 45 Offline-Tests.
+
+<!-- /coderabbit-ai-generated:v1 -->
