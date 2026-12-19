@@ -3634,6 +3634,19 @@ Basis: `2b76e2ad5a0f8eca16ce4239e2b3981b4abf75fe`. Der statische Vorabcheck lehn
 
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:500677d27ede088f36ff8285c9b79d8ac0cb4df06ac2888a92aa53f7d126c6f5 -->
+
 ### 2026-12-19 – Klammern im Host von Unity-Registry-URLs (#312)
 
 Basis: `e4833dffe1a5dd7651024c8cdc1fb878d028cfc1`. Der statische Vorabcheck erlaubt rohe eckige Klammern in der URL-Authority nur um den vollständigen IP-Literal-Host. Zwei ungültige Benutzerteile bestanden auf der Basis; nach der Korrektur bestehen alle sechs Gegenproben, einschließlich IPv6 mit Port und kodierter Klammern. SHA-256: Skript `b7e3bceed9eabb45a9511fd1120d739fa9ee8d18b5bd37c7af7da3159da3d266`, Test `3b3597e9826a41688f5fc0e34b70d282cae6e99035f48f82750d6a11d1126c45`. Die lokalen Director-Fachbereiche Tools & MCP, Tests & Debugging und Android & Release enthielten sich. Kein Unity-Build oder Gerätetest. Das private Evidenzlogbuch verweigert der Integration den Zugriff (HTTP 403); diesen Nachtrag bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen übernehmen.
+
+### 2026-12-19 – Abgeschnittene Abschlusszeile im Unity-PlayMode-Log (#312)
+
+Ein früherer Erfolgsvermerk konnte eine spätere, abgeschnittene letzte Abschlusszeile ohne Exitcode verdecken. Der Regressionstest war in sechs Varianten auf der Basis `c23c7e93ea17a9e23fd6a6250fb53812edb7b26f` rot; nach dem Fix bestehen alle 76 Validator-Tests. Die bestehende Trennung logischer Zeilen bleibt erhalten.
+
+SHA-256: Validator `7d0633013a37713c1a9dd6108d2d9ae5bf819dbb55327146f5bb266aede72432`, Test `6f4b6a3b53d8866ca23ad462f50827ebec5889ec451a1b472db9f8ece63618a2`. Die lokalen Director-Fachbereiche Tests & Debugging und Android & Release enthielten sich. Kein nativer Unity- oder Gerätelauf. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); diesen Eintrag bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen übernehmen.
+
+
+<!-- /coderabbit-ai-generated:v1 -->

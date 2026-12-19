@@ -10,7 +10,8 @@ identify a test by ID, name or full name. Cases without IDs must not repeat
 the same full name. The log
 and XML must be regular files in the same artifact directory. The attempt
 directory itself must not be a symbolic link. The log must contain
-UTF-8 text beyond whitespace and byte order marks (BOMs), with no NUL bytes or Unity failure verdict.
+UTF-8 text beyond whitespace and byte order marks (BOMs), with no NUL bytes,
+Unity failure verdict or truncated final test-run exit line.
 When the action failed, it also requires Unity's successful test-run exit marker.
 """
 from __future__ import annotations
@@ -339,6 +340,12 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
                             raise ValueError("Unity reported a batchmode failure")
                         exit_marker = UNITY_EXIT_LINE.match(part)
                         if not exit_marker:
+                            suffix = part[len(UNITY_TEST_EXIT_PREFIX):]
+                            # Only treat an unterminated physical line as truncated.
+                            # Forwarded text can split a phrase across logical lines.
+                            if (part == raw_line.lstrip(" \t")
+                                    and (not suffix or suffix[0].isspace())):
+                                raise ValueError("Unity reported a missing or invalid test-run exit code")
                             break
                         # The regex captures only an optional sign and ASCII digits.
                         if exit_marker[1].strip("+-0"):
