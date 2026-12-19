@@ -174,6 +174,7 @@ class RegionCaptureComparisonTests(unittest.TestCase):
         cases = {
             "truncated JSON": b'{"area":',
             "invalid UTF-8": b'{"area":"\xff"}',
+            "JSON nested past the decoder limit": b'{"lighting":' + b"[" * 200_000 + b"0" + b"]" * 200_000 + b"}",
         }
         for case, data in cases.items():
             with self.subTest(case=case):

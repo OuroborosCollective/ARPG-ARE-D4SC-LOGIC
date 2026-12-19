@@ -197,7 +197,7 @@ def load_capture(directory, area, identity, xml):
     data = manifest.read_bytes()
     try:
         note = json.loads(data, object_pairs_hook=unique_manifest_fields)
-    except ValueError as exc:
+    except (ValueError, RecursionError) as exc:
         raise ValueError(f"Cannot parse capture manifest {manifest}: {exc}") from exc
     if not isinstance(note, dict):
         raise ValueError(f"Expected a JSON object in capture manifest: {manifest}")
