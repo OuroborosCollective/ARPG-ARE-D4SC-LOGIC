@@ -4134,3 +4134,11 @@ Der lokale Director schlug Tests & Debugging sowie Camera & Input vor und führt
 <!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Dateipfad beim Öffnen von Kamera-PNGs (#312)
+
+Basis: `ca893f70ffd1f1ceb028dc20400b5b7c70195b28`. Eine an NUnit-XML gebundene Aufnahme mit ungültiger IHDR-Filtermethode löste vorher eine Pillow-Meldung zum Speicherobjekt aus. Der Vergleich nennt jetzt den Aufnahmepfad und schreibt keinen Beleg. Alle 44 Offline-Tests bestanden mit Python 3.14.4 und Pillow 13.0.0. SHA-256: Skript `b25ddb03e4bfab14a72584b015444718936e8aad71dbdf8012e9a42c026549d5`, Test `d51dfefca05f03ffd4a8396ed2e9e5b8b36dbfc20b578ef1c180f88008f3c63d`.
+
+Der lokale Director schlug Camera & Input und Tests & Debugging vor; keine Werkzeugausführung. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403. Bei autorisiertem Zugriff den Eintrag samt PR-, CI- und Merge-Belegen übernehmen.

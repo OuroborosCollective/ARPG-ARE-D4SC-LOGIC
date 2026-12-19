@@ -2652,3 +2652,9 @@ Der Kameravergleich meldet bei einem Dekodierfehler den Pfad der betroffenen Auf
 <!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Dateipfad beim Öffnen von Kamera-PNGs (#312)
+
+Der Offline-Kameravergleich nennt den Pfad, wenn Pillow ein PNG nicht öffnen kann. Die synthetische Gegenprobe mit ungültiger IHDR-Filtermethode war vor dem Fix rot; danach bestanden alle 44 Vergleichstests.
