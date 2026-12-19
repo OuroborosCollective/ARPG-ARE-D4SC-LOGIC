@@ -271,6 +271,22 @@ class RegionCaptureComparisonTests(unittest.TestCase):
                     compare(**self.args)
                 self.assertFalse(self.args["output"].exists())
 
+    def test_png_with_animation_control_after_image_data_has_no_receipt(self):
+        directory = self.args["before"]
+        path = directory / "muehle-Spielkamera.png"
+        png = path.read_bytes()
+        # Pillow identifies the format before reaching a misplaced animation header.
+        payload = b"acTL" + struct.pack(">II", 2, 0)
+        chunk = struct.pack(">I", 8) + payload + struct.pack(">I", zlib.crc32(payload))
+        png = png[:-12] + chunk + png[-12:]
+        path.write_bytes(png)
+        note = json.loads((directory / "muehle.json").read_text())
+        self.write_receipt(directory, {**note, PNG_FIELDS["Spielkamera"]: hashlib.sha256(png).hexdigest()})
+
+        with self.assertRaisesRegex(ValueError, "Invalid Unity PNG: Spielkamera.*animation"):
+            compare(**self.args)
+        self.assertFalse(self.args["output"].exists())
+
     def test_rgb_png_with_transparency_is_not_a_native_rgb24_capture(self):
         directory = self.args["before"]
         note = json.loads((directory / "muehle.json").read_text())

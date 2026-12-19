@@ -2612,3 +2612,13 @@ Der Kameravergleich prüft die exakte Länge der entpackten RGB24-Bildzeilen. Ei
 
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a1c193247f2e3e4e779f640cf035c0e9d35d31e23df4507274a89b0cbc7223c8 -->
+
+### 2026-12-19 – Animationsblöcke im regionalen Kameravergleich (#312)
+
+Der Offline-Vergleich lehnt PNG-Animationsblöcke auch nach den Bilddaten ab. Der gebundene Regressionstest war vor dem Fix rot; danach bestanden alle 40 Vergleichstests.
+
+<!-- /coderabbit-ai-generated:v1 -->
