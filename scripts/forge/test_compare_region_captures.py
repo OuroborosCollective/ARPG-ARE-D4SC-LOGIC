@@ -125,6 +125,20 @@ class RegionCaptureComparisonTests(unittest.TestCase):
             compare(**self.args)
         self.assertFalse(self.args["output"].exists())
 
+    def test_matching_invalid_lighting_cannot_produce_a_receipt(self):
+        dirs = (self.args["before"], self.args["after"])
+        original = [json.loads((directory / "muehle.json").read_text()) for directory in dirs]
+        for field, value in (("fogEnabled", 0), ("ambientMode", ""), ("fogDensity", float("inf")),
+                             ("ambientLight", {"r": 0, "g": 0, "b": 0}),
+                             ("sunIntensity", True), ("sunRotation", {"x": 0, "y": 0, "z": 0, "w": "1"})):
+            with self.subTest(field=field):
+                self.args["output"] = self.root / field
+                for directory, note in zip(dirs, original):
+                    self.write_receipt(directory, dict(note, lighting=dict(note["lighting"], **{field: value})))
+                with self.assertRaisesRegex(ValueError, field):
+                    compare(**self.args)
+                self.assertFalse(self.args["output"].exists())
+
     def test_failed_or_wrong_test_has_no_receipt(self):
         xml = self.args["before_xml"]
         root = ET.parse(xml)
