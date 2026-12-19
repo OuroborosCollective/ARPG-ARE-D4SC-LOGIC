@@ -663,7 +663,19 @@ c3c90b7a3e83cd35dbc9001d17fce8f6869d4e5a2ceece3e7530cd46ea824455  Tests/Prefligh
 
 <!-- coderabbit-ai-generated-section:v1:6dbf324216d8fb456ec67dfb1db8c7a9cfa8826783b1c0360d14d3cda9cb6836 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7ab994a1aed8bf0f20156fc170cce92ebb7a68bd7d1b733b56ac4d7ff3bc32c5 -->
+
 # Ashen Crypt evidence logbook handoff
+
+### 2026-12-19 – Spielkamerabild im regionalen Vergleich (#312)
+
+Basis: `1fd09d828b83d561fd516376573a19d3794b1b34`. Der Vergleich dekodiert alle drei Ansichten, behält aber nur Detail und Bestand für die Pixelmessung. Alle 45 Offline-Tests bestanden (Python 3.14.4, Pillow 13.0.0). Die lokale Director-Route wählte Kamera & Input und Tests & Debugging; es wurden keine Beratungstools ausgeführt. Kein Unity- oder Gerätelauf. Das private Evidenz-Logbuch war nicht zugänglich (HTTP 403); bei autorisiertem Zugriff diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+SHA-256: Skript `f88a1b07db1822cd9765d2cffbc97161bac8b431748ff4e1a0f764785309183e`, Test `e0645bc6bc1c887fbd25a63026fd9a00b0af916255229cfd25027fd0fb549b47`.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 
