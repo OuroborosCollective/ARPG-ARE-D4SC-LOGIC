@@ -44,7 +44,17 @@
 
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8439f0b3955e39644edab77a35ff439ed615ae580053af03eddc862056459215 -->
+
+### 2026-12-19 – YAML-Dokumentgrenzen im Unity-Vorabcheck (#312)
+
+Drei fehlerhafte Workflow-Dateien mit zusätzlichen YAML-Dokumenten oder Inhalt nach dem Dokumentende bestanden den statischen Vorabcheck auf der Basis. Der Check weist sie jetzt zurück und akzeptiert weiterhin den Projektworkflow sowie ein einzelnes Dokument mit expliziten Markern.
+
 ### 2026-12-19 – Doppelte Ereignisse im Unity-Vorabcheck (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Der statische Unity-Vorabcheck lehnt doppelte direkte Ereignisschlüssel ab. Drei Schreibweisen von `workflow_dispatch` wurden auf der Basis akzeptiert und werden jetzt erkannt. Alle 51 Vertragstests und der statische Projektcheck bestanden.
 
