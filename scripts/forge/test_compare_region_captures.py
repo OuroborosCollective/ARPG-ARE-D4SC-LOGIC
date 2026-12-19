@@ -322,6 +322,18 @@ class RegionCaptureComparisonTests(unittest.TestCase):
                     compare(**self.args)
                 self.assertFalse(self.args["output"].exists())
 
+    def test_duplicate_native_output_has_no_receipt(self):
+        xml = self.args["before_xml"]
+        tree = ET.parse(xml)
+        case = tree.find("test-case")
+        self.assertIsNotNone(case.find("output"))
+        ET.SubElement(case, "output").text = "ASHEN_REGION_NOTE muehle conflicting receipt"
+        tree.write(xml, encoding="utf8")
+
+        with self.assertRaisesRegex(ValueError, "Expected one native output"):
+            compare(**self.args)
+        self.assertFalse(self.args["output"].exists())
+
     def test_failed_or_wrong_test_has_no_receipt(self):
         xml = self.args["before_xml"]
         root = ET.parse(xml)

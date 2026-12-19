@@ -3910,7 +3910,19 @@ Basis: `30f847cc2abad86690a47e8ce817cbfa7bd2c7f5`. Vier XML-gebundene Testfälle
 
 ### 2026-12-19 – PNG-Endblock im regionalen Kameravergleich (#312)
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6da435d4ed530a36a40a3b316d4abbc4ab2bd98c5d8075d4e48f92a947188461 -->
+
 Basis: `4fe871241a52131db602a9a5a9f8c579d36db73e`. Der Offline-Kameravergleich verlangt genau einen vollständigen PNG-Endblock mit korrekter Prüfsumme. Drei XML-gebundene Gegenproben erzeugten zuvor irrtümlich einen Bericht. Nach der Korrektur bestanden alle 18 Offline-Vergleichstests. SHA-256: Vergleicher `741bf27ade3cf3f80e6e7b618a928c2eac999eb4603a1f8847d600db13c15fb0`, Test `e906d43bd4c47adf6f46f91603221fcd47c6aa074f02b5913bb02ae3c5e631ac`. Python 3.14.4, Pillow 13.0.0. Die lokale Director-Route schlug Tests & Debugging und Camera & Input vor, ohne Werkzeuge auszuführen (Snapshot `878b1d48df1cfede90bfe4a83cfa1ca14d276509d9ce76dcd5f3c74b505e9e1a`). Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403; bei Zugriff den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+### 2026-12-19 – Eindeutige NUnit-Ausgabe im regionalen Kameravergleich (#312)
+
+Basis: `1403a876decfc47d510fbded71a0a7d9bc3a175e`. Der Kameravergleich verlangt genau einen Ausgabeblock im bestandenen NUnit-Testfall. Ein widersprüchlicher zweiter Block ließ vorher einen Bericht zu; alle 19 Offline-Tests bestehen mit der Korrektur. In eingecheckten XML-Beispielen hatten alle 32 Fälle mit Ausgabe genau einen Block.
+
+Vergleicher SHA-256: `e40189d67c6083053017e02feb4818bb10c7d3c70565a0439b9cb52341e405f2`; Regressionstest SHA-256: `803c0c21facb949716ac7087ba8f570cfbb39e9cc85295f3b55f121fa0ede68a`. Python 3.14.4, Pillow 13.0.0. Der lokale Director schlug Tests & Debugging und Camera & Input vor (Katalog `742fb32cd8daf8f179be1d5d3aabd8bd5ec394fc4e48a9db1748cc00813cfb2f`); es wurden keine Director-Werkzeuge ausgeführt. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch meldet HTTP 403; bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen nachtragen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 
 <!-- /coderabbit-ai-generated:v1 -->
