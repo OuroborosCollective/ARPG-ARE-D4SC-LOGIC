@@ -327,7 +327,10 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
                     has_success_marker |= raw_line.strip(" \t\r\n") in SUCCESS_LOG_LINES
                 # Text streams split on CR/LF only. Also check for failures after
                 # Unicode line separators in text forwarded to the editor log.
-                for part in line.splitlines():
+                for part in raw_line.splitlines():
+                    # Record the boundary before removing padding, BOMs or
+                    # an earlier verdict on the same physical line.
+                    is_unterminated_physical_line = part == raw_line
                     part = part.lstrip()
                     while True:
                         # Empty concatenated UTF-8 segments can leave consecutive BOMs.
@@ -343,8 +346,7 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
                             suffix = part[len(UNITY_TEST_EXIT_PREFIX):]
                             # Only treat an unterminated physical line as truncated.
                             # Forwarded text can split a phrase across logical lines.
-                            # Concatenated log segments can start with a BOM.
-                            if (part == raw_line.lstrip(" \t\ufeff")
+                            if (is_unterminated_physical_line
                                     and (not suffix or suffix[0].isspace())):
                                 raise ValueError("Unity reported a missing or invalid test-run exit code")
                             break
