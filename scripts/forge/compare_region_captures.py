@@ -87,8 +87,14 @@ def load_capture(directory, area, identity, xml):
     _, count = difference(images["Detail"], images["Bestand"])
     if count != note["changed"]:
         raise ValueError(f"Native detail-on/off pixel count disagrees in {directory}")
+    # Match ChapterFrame's isolation check; the unpublished repeat frame cannot be recalculated.
+    repeated = note["repeated"]
+    if type(repeated) is not int or repeated < 0 or count <= 2 * repeated:
+        raise ValueError(f"Invalid native repeat pixel count in {directory}")
+    if count <= 100:
+        raise ValueError(f"Native detail isolation changed too few pixels in {directory}")
     receipt.update(sourceIdentity=identity, manifestSha256=digest, playModeFrame=note["playModeFrame"], images={k: note[v] for k, v in PNG_FIELDS.items()},
-                   detailOnOffChangedPixels=count, sameViewRepeatChangedPixels=note["repeated"])
+                   detailOnOffChangedPixels=count, sameViewRepeatChangedPixels=repeated)
     return config, receipt, images["Detail"]
 
 

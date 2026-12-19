@@ -24,7 +24,7 @@ class RegionCaptureComparisonTests(unittest.TestCase):
             note = dict(sourceIdentity=identity, area="muehle", unity="test", device="test", placement="fixture",
                         renderApi="test", renderPipeline="test", qualityLevel="test", colorSpace="test",
                         scenePath="", sceneGuid="", simulationTick="1", socialClockTick="1", core="0" * 16,
-                        width=960, height=600, pixels=576000, changed=2, repeated=0, x=1, y=2, z=3,
+                        width=960, height=600, pixels=576000, changed=102, repeated=50, x=1, y=2, z=3,
                         detailCameraPosition=dict(x=0, y=0, z=1), detailCameraRotation=dict(x=0, y=0, z=0, w=1),
                         detailCameraFov=53, playModeFrame=8, lodBias=1,
                         lighting=dict(ambientMode="Flat", fogMode="Linear", fogEnabled=False, sunEnabled=False,
@@ -34,6 +34,7 @@ class RegionCaptureComparisonTests(unittest.TestCase):
             for view, field in PNG_FIELDS.items():
                 image = Image.new("RGB", (960, 600))
                 if view == "Detail":
+                    image.paste((100, 0, 0), (0, 0, 100, 1))
                     image.putpixel((15, 10), (0, 0, value))
                     image.putpixel((16, 10), (value if name == "before" else value - 1, 0, 0))
                 png = directory / f"muehle-{view}.png"
@@ -56,6 +57,7 @@ class RegionCaptureComparisonTests(unittest.TestCase):
         report = compare(**self.args, roi=(15, 10, 2, 1))
         self.assertEqual((1, 2), (report["changedPixels"], report["comparedPixels"]))
         self.assertEqual("PENDING", report["visualReview"])
+        self.assertEqual(50, report["before"]["sameViewRepeatChangedPixels"])
         sheet = self.args["output"] / "comparison.png"
         self.assertEqual(report["sheetSha256"], hashlib.sha256(sheet.read_bytes()).hexdigest())
 
@@ -92,6 +94,34 @@ class RegionCaptureComparisonTests(unittest.TestCase):
         self.args.update(after=self.args["before"], after_source=self.args["before_source"])
 
         with self.assertRaisesRegex(ValueError, "same capture"):
+            compare(**self.args)
+        self.assertFalse(self.args["output"].exists())
+
+    def test_invalid_native_repeat_count_has_no_receipt(self):
+        directory = self.args["before"]
+        note = json.loads((directory / "muehle.json").read_text())
+        for repeated in (51, -1, False, 1.5):
+            with self.subTest(repeated=repeated):
+                self.args["output"] = self.root / f"review-{repeated}"
+                note["repeated"] = repeated
+                self.write_receipt(directory, note)
+                with self.assertRaisesRegex(ValueError, "repeat"):
+                    compare(**self.args)
+                self.assertFalse(self.args["output"].exists())
+
+    def test_native_detail_delta_must_exceed_one_hundred_pixels(self):
+        directory = self.args["before"]
+        note = json.loads((directory / "muehle.json").read_text())
+        png = directory / "muehle-Detail.png"
+        with Image.open(png) as image:
+            detail = image.copy()
+        detail.paste((0, 0, 0), (0, 0, 2, 1))
+        detail.save(png)
+        note["detailPngSha256"] = hashlib.sha256(png.read_bytes()).hexdigest()
+        note.update(changed=100, repeated=0)
+        self.write_receipt(directory, note)
+
+        with self.assertRaisesRegex(ValueError, "isolation"):
             compare(**self.args)
         self.assertFalse(self.args["output"].exists())
 

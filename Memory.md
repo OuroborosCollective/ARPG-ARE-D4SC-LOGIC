@@ -664,7 +664,17 @@ Zwei ungültige Unicode-Escapes bestanden den statischen Vorabcheck. Der Check l
 
 <!-- coderabbit-ai-generated-section:v1:f4764fdcfde291bd56efa32f2455bca6cf87436d2278297d93f0de31d546add2 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:48ffb1bf4fd5344c9feacf501773463cdfc382f958ff8746d60cfda24c1ba0df -->
+
 # ARPG-ARE-D4SC-LOGIC — Memory
+
+### 2026-12-19 – Kontrollmessung bei regionalen Kameraaufnahmen
+
+Der Offline-Vergleich prüft jetzt dieselben Mindestwerte für den Detail-Effekt wie der Unity-Test und akzeptiert nur ganzzahlige, nichtnegative Wiederholungswerte. Fünf Gegenproben waren vor dem Fix rot; alle sieben Vergleichstests sind danach grün.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-19 – Doppelte Kameraaufnahme im Regionalvergleich
 
