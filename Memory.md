@@ -2688,3 +2688,9 @@ Der Vergleich nennt die Manifestdatei und alle fehlenden Pflichtfelder. Der CLI-
 Ein übermäßig tief verschachteltes JSON-Manifest löste zuvor einen Python-Traceback aus. Der Vergleich nennt jetzt den Manifestpfad und schreibt keinen Bericht. Die CLI-Gegenprobe war vor dem Fix rot; danach bestanden alle 45 Offline-Tests.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Vollbildvergleich ohne zusätzliche Bildkopien (#312)
+
+Der regionale Kameravergleich spart bei der vollen Bildfläche zwei Bildkopien. Alle 45 Offline-Tests bestanden; eine Gegenprobe bestätigte identische PNG- und JSON-Dateien für zwei Vollbild- und zwei Ausschnittvarianten.
