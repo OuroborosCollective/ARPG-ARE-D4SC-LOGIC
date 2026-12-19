@@ -250,6 +250,23 @@ class RegionCaptureComparisonTests(unittest.TestCase):
         self.assertEqual("18446744073709551615", report["captureConfig"]["simulationTick"])
         self.assertEqual("0", report["captureConfig"]["socialClockTick"])
 
+    def test_matching_non_string_world_checksums_have_no_receipt(self):
+        originals = {side: json.loads((self.args[side] / "muehle.json").read_text())
+                     for side in ("before", "after")}
+        for index, value in enumerate((None, 0, ["0" * 16])):
+            with self.subTest(value=value):
+                for side, note in originals.items():
+                    self.write_receipt(self.args[side], {**note, "core": value})
+                self.args["output"] = self.root / f"invalid-core-{index}"
+                with self.assertRaisesRegex(ValueError, "Invalid native world identity"):
+                    compare(**self.args)
+                self.assertFalse(self.args["output"].exists())
+
+        for side, note in originals.items():
+            self.write_receipt(self.args[side], {**note, "core": "FEDCBA9876543210"})
+        self.args["output"] = self.root / "valid-core"
+        self.assertEqual("FEDCBA9876543210", compare(**self.args)["captureConfig"]["core"])
+
     def test_apng_is_not_a_native_single_frame_capture(self):
         directory = self.args["before"]
         note = json.loads((directory / "muehle.json").read_text())

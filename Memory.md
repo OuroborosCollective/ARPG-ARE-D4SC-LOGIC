@@ -2627,7 +2627,17 @@ Der Offline-Vergleich lehnt PNG-Animationsblöcke auch nach den Bilddaten ab. De
 
 ### 2026-12-19 – Prüfung der Bildmaße im regionalen Kameravergleich (#312)
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3281cc55686d033dc7b48e00af6b4cb3e1a2c68b18cd8030efb7e8024e38b9e3 -->
+
 Der Offline-Kameravergleich prüft die festen RGB24-Bildmaße vor dem Öffnen mit Pillow. Die CLI meldet abweichende Maße ohne Traceback; der Regressionstest war vorher rot, danach bestanden alle 41 Vergleichstests.
+
+### 2026-12-19 – Typ der Weltprüfsumme im regionalen Kameravergleich (#312)
+
+Der Offline-Vergleich meldet für eine Weltprüfsumme mit falschem JSON-Typ denselben Validierungsfehler wie für ein falsches Hexformat. Drei Gegenproben lösten zuvor einen TypeError aus; nach dem Fix bestanden 42 Offline-Tests.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
