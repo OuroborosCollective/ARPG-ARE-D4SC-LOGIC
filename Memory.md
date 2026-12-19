@@ -2425,9 +2425,20 @@ Der Offline-Vergleich lehnt ungültige Szenenpfade und GUID-Angaben auch dann ab
 
 <!-- /coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:bab52bdb13871359f5b81f3823cb0664cd1da21f774da0208d9e9b88309b8add -->
+
 ### 2026-12-19 – Zeitstempel im regionalen Kameravergleich (#312)
 
 Der Offline-Vergleich prüft beide Zeitstempel nach dem Unity-Format für `UInt64`. Vier ungültige Angaben erzeugten vorher einen Bericht, zwei weitere lösten einen Typfehler aus. Nach der Korrektur bestanden alle 16 Vergleichstests einschließlich der beiden gültigen Grenzwerte.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Ganzzahlfelder im regionalen Kameravergleich (#312)
+
+Basis: `30f847cc2abad86690a47e8ce817cbfa7bd2c7f5`. Vier XML-gebundene Testfälle mit Dezimalwerten für Bildmaße oder Pixelzahlen wurden zuvor akzeptiert; nach der Typprüfung bestanden alle 17 Vergleichstests mit Python 3.14.4 und Pillow 13.0.0. SHA-256: Vergleicher `486819dbb10dc9e4f89f0e54ddabfd94fb3711b2764ea7aa1be36e0073f2109a`, Test `d4de3cce10a5d76b32b1c7f211c6735e2e5cb61b8516400ed4fb373560b425ec`. Die lokale Director-Route schlug Tests & Debugging sowie Camera & Input vor und führte keine Werkzeuge aus. Kein nativer Unity- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403; bei Zugriff den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
 
 
 <!-- /coderabbit-ai-generated:v1 -->

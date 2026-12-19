@@ -142,6 +142,17 @@ class RegionCaptureComparisonTests(unittest.TestCase):
                 report = compare(**self.args)
                 self.assertEqual(guid, report["captureConfig"]["sceneGuid"])
 
+    def test_native_dimensions_and_pixel_counts_reject_json_floats(self):
+        directory = self.args["after"]
+        original = json.loads((directory / "muehle.json").read_text())
+        for field in ("width", "height", "pixels", "changed"):
+            with self.subTest(field=field):
+                self.write_receipt(directory, {**original, field: float(original[field])})
+                self.args["output"] = self.root / field
+                with self.assertRaisesRegex(ValueError, field):
+                    compare(**self.args)
+                self.assertFalse(self.args["output"].exists())
+
     def test_capture_clocks_match_native_unsigned_decimal_format(self):
         originals = {side: json.loads((self.args[side] / "muehle.json").read_text())
                      for side in ("before", "after")}

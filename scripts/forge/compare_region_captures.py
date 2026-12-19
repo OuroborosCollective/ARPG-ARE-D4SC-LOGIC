@@ -95,6 +95,10 @@ def load_capture(directory, area, identity, xml):
     digest = sha256(data)
     receipt = read_case(xml, area, f"ASHEN_REGION_NOTE {area} {identity} {digest}")
     config = {key: note[key] for key in CONFIG}
+    # FrameNote serializes these as integers; Python equality also accepts equivalent floats.
+    for field in ("width", "height", "pixels", "changed"):
+        if type(note[field]) is not int:
+            raise ValueError(f"Expected a native integer for {field}")
     if (config["width"], config["height"]) != (960, 600) or note["pixels"] != 960 * 600:
         raise ValueError("Capture dimensions differ from the native regional camera contract")
     for field in ("unity", "placement", "device", "renderApi", "renderPipeline", "qualityLevel", "colorSpace"):
