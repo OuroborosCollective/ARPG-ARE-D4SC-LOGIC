@@ -2635,7 +2635,17 @@ Der Offline-Kameravergleich prüft die festen RGB24-Bildmaße vor dem Öffnen mi
 
 ### 2026-12-19 – Typ der Weltprüfsumme im regionalen Kameravergleich (#312)
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:33e51649e4a434541bc5ee35fa4b50c19e8493bceeb07b557774b70153b5b54e -->
+
 Der Offline-Vergleich meldet für eine Weltprüfsumme mit falschem JSON-Typ denselben Validierungsfehler wie für ein falsches Hexformat. Drei Gegenproben lösten zuvor einen TypeError aus; nach dem Fix bestanden 42 Offline-Tests.
+
+### 2026-12-19 – Dateiname bei PNG-Dekodierfehlern im Kameravergleich (#312)
+
+Der Kameravergleich meldet bei einem Dekodierfehler den Pfad der betroffenen Aufnahme. Der Regressionstest mit ungültigem Zeilenfilter erhielt vorher einen kontextlosen Pillow-Fehler; danach bestanden alle 43 Offline-Tests.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

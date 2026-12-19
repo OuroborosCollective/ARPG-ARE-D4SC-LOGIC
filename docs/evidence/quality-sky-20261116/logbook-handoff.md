@@ -4115,7 +4115,19 @@ Das lokale Director-Routing gab Empfehlungen ohne Werkzeugausführung. Unity, AP
 
 ### 2026-12-19 – Typ der Weltprüfsumme im regionalen Kameravergleich (#312)
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:37ecf6a3dbac665eab7a8a4e79bdeefee6698dbbe41a24bbd4aaf99bec694fd4 -->
+
 Basis: `b81d83a0ab357b296d2df13c6878eacae97c9880`. Drei synthetische, an NUnit-XML gebundene Gegenproben (null, Zahl und Array) führten auf der Basis zu einem TypeError, danach zur gezielten Meldung „Invalid native world identity“. Alle 42 Vergleichstests bestanden mit Pillow 13.0.0, einschließlich einer gültigen Prüfsumme. SHA-256: Vergleicher `c581d2f63d064d8602bcda4e26dfda6f174b78e4496c642e6110972dd6aae539`, Test `55831c1c51a6518ebcd74cc5d90197272e889609a69724a424c5708fbf6c5970`. Die lokale Director-Route nannte Tests & Debugging und Camera & Input; sie führte keine Werkzeuge aus. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403; bei autorisiertem Zugriff den Nachtrag samt PR-, CI- und Merge-Belegen übernehmen.
+
+### 2026-12-19 – Dateiname bei PNG-Dekodierfehlern im Kameravergleich (#312)
+
+Basis: `fb370f73f74a6288159f890dcaf76bb4a6f99d8d`. Ein synthetisches PNG mit korrekter Zeilenlänge und ungültigem Zeilenfilter ergab vor dem Fix einen Pillow-Dekodierfehler ohne Dateinamen. Nach der Änderung enthält der Fehler den Pfad; es entsteht kein Vergleichsbericht. Alle 43 Offline-Tests bestanden mit Python 3.14.4 und Pillow 13.0.0. SHA-256: Vergleich `706f435c361b30b8a9f6dd34dd4ae0be9ec2c4c90b38f9498dbc9687027b876a`, Tests `3256b67769fe55c5a022b13c3fa6aaffcea2bb81b1257a6eff1058bf76b82d7b`.
+
+Der lokale Director schlug Tests & Debugging sowie Camera & Input vor und führte keine Werkzeuge aus. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch verweigerte den Zugriff (HTTP 403); bei autorisiertem Zugriff den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

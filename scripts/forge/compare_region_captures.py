@@ -244,7 +244,8 @@ def load_capture(directory, area, identity, xml):
         raise ValueError("Missing native frame readback")
     images = {}
     for view, field in PNG_FIELDS.items():
-        png = (directory / f"{area}-{view}.png").read_bytes()
+        path = directory / f"{area}-{view}.png"
+        png = path.read_bytes()
         if sha256(png) != note[field]:
             raise ValueError(f"{area}-{view}.png digest mismatch")
         # Check the fixed native dimensions before Pillow interprets the header.
@@ -265,8 +266,11 @@ def load_capture(directory, area, identity, xml):
                 raise ValueError(f"Invalid Unity PNG: {view}") from exc
             validate_png_chunks(png, view, image.width, image.height)
         # Pillow requires reopening the image after verify() before reading its pixels.
-        with Image.open(io.BytesIO(png)) as image:
-            images[view] = image.copy()
+        try:
+            with Image.open(io.BytesIO(png)) as image:
+                images[view] = image.copy()
+        except OSError as exc:
+            raise ValueError(f"Cannot decode Unity PNG: {path}: {exc}") from exc
     _, count = difference(images["Detail"], images["Bestand"])
     if count != note["changed"]:
         raise ValueError(f"Native detail-on/off pixel count disagrees in {directory}")
