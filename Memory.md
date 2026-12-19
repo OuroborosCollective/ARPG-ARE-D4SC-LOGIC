@@ -2287,4 +2287,14 @@ Der PlayMode-Prüfer erkennt direkt angehängte Fehler auch bei abweichendem ode
 
 ### 2026-12-19 – NUL-Zeichen in Unity-Pflichtdateien (#312)
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f705db6c2c7005f4ca33ef8831823c0fa80fe7ad7a2ed28d2136f0ee4fa40c4e -->
+
 Der statische Unity-Vorabcheck meldet NUL-Zeichen in Pflichtdateien. Vier Varianten wurden auf der Basis fälschlich akzeptiert und werden jetzt abgelehnt; die unveränderten Textdateien bestehen.
+
+### 2026-12-19 – Android ZIP-Kompressionsmethoden im APK-Prüfbeleg (#312)
+
+Der APK-Prüfbeleg verlangt STORE oder DEFLATE. Die Gegenprobe zeigte, dass BZIP2 und LZMA zuvor Belege erhielten; die vier Kompressionsvarianten sind jetzt im Regressionstest abgedeckt.
+
+<!-- /coderabbit-ai-generated:v1 -->

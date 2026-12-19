@@ -410,6 +410,11 @@ def inspect_apk(path):
                             size += len(chunk)
                     if size != entry.file_size:
                         raise ValueError('APK ZIP entry size mismatch: ' + entry.filename)
+                    # Preserve corruption diagnostics above. A sound ZIP payload is
+                    # still unusable in Android if its method is neither STORE nor DEFLATE.
+                    if entry.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED):
+                        raise ValueError(f'APK ZIP compression method {entry.compress_type} '
+                                         f'is not supported by Android: {entry.filename}')
             except zipfile.BadZipFile as error:
                 raise ValueError('APK corrupt ZIP entry: ' + entry.filename) from error
             except NotImplementedError as error:
