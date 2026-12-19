@@ -2551,3 +2551,9 @@ Der Kameravergleich weist einen PNG-Header mit unbekanntem Kompressionsverfahren
 Der Offline-Kameravergleich verlangt vier ASCII-Buchstaben pro PNG-Blockname. Zwei ungültige Varianten erzeugten vorher Berichte; jetzt bestehen alle 31 Vergleichstests einschließlich des gültigen Zusatzblocks.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Fehlerdiagnose für Kamera-Manifeste (#312)
+
+Der Offline-Kameravergleich meldet den Dateipfad, wenn das Manifest kein JSON-Objekt ist. Drei CLI-Gegenproben erzeugten vorher einen Traceback; nach der Korrektur bestanden alle 32 Offline-Vergleichstests.

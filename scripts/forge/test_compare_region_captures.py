@@ -2,6 +2,8 @@
 import hashlib
 import json
 import struct
+import subprocess
+import sys
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
@@ -112,6 +114,25 @@ class RegionCaptureComparisonTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, f"Duplicate manifest field: {field}"):
                     compare(**self.args)
                 self.assertFalse(self.args["output"].exists())
+
+    def test_non_object_manifest_fails_with_a_cli_diagnostic(self):
+        args = self.args
+        for data in (b"[]", b"null", b'"manifest"'):
+            with self.subTest(data=data):
+                self.write_bound_manifest(args["before"], data, args["before_source"])
+                result = subprocess.run([
+                    sys.executable, str(Path(__file__).with_name("compare_region_captures.py")),
+                    args["area"], str(args["before"]), str(args["after"]),
+                    "--before-source", args["before_source"], "--after-source", args["after_source"],
+                    "--before-xml", str(args["before_xml"]), "--after-xml", str(args["after_xml"]),
+                    "--output", str(args["output"]),
+                ], capture_output=True, text=True, check=False)
+                self.assertEqual(1, result.returncode, result.stderr)
+                self.assertIn("Region comparison failed: Expected a JSON object in capture manifest",
+                              result.stderr)
+                self.assertIn(str(args["before"] / "muehle.json"), result.stderr)
+                self.assertNotIn("Traceback", result.stderr)
+                self.assertFalse(args["output"].exists())
 
     def test_matching_invalid_scene_identity_has_no_receipt(self):
         originals = {side: json.loads((self.args[side] / "muehle.json").read_text())
