@@ -286,6 +286,19 @@ def inspect_project(root):
     return errors
 
 
+def _zip64_extra(extra):
+    offset = 0
+    while offset + 4 <= len(extra):
+        field_id, length = struct.unpack_from('<HH', extra, offset)
+        offset += 4
+        if offset + length > len(extra):
+            break
+        if field_id == 1:
+            return extra[offset:offset + length]
+        offset += length
+    return None
+
+
 def _local_zip_sizes(apk, header):
     compressed, uncompressed, name_length, extra_length = struct.unpack_from('<IIHH', header, 18)
     if 0xffffffff not in (compressed, uncompressed):
@@ -294,19 +307,29 @@ def _local_zip_sizes(apk, header):
     # ZIP64 local extra fields hold uncompressed size first, then compressed size.
     apk.seek(name_length, os.SEEK_CUR)
     extra = apk.read(extra_length)
-    if len(extra) == extra_length:
-        offset = 0
-        while offset + 4 <= len(extra):
-            field_id, length = struct.unpack_from('<HH', extra, offset)
-            offset += 4
-            if offset + length > len(extra):
-                break
-            if field_id == 1 and length >= 16:
-                uncompressed64, compressed64 = struct.unpack_from('<QQ', extra, offset)
-                return (compressed64 if compressed == 0xffffffff else compressed,
-                        uncompressed64 if uncompressed == 0xffffffff else uncompressed)
-            offset += length
-    return None
+    zip64 = _zip64_extra(extra) if len(extra) == extra_length else None
+    if zip64 is None or len(zip64) < 16:
+        return None
+    uncompressed64, compressed64 = struct.unpack_from('<QQ', zip64)
+    return (compressed64 if compressed == 0xffffffff else compressed,
+            uncompressed64 if uncompressed == 0xffffffff else uncompressed)
+
+
+def _descriptor_matches(apk, header, entry, boundary):
+    name_length, extra_length = struct.unpack_from('<HH', header, 26)
+    extra_start = entry.header_offset + len(header) + name_length
+    descriptor_start = extra_start + extra_length + entry.compress_size
+    if descriptor_start + 12 > boundary:
+        return False
+    apk.seek(extra_start)
+    zip64 = _zip64_extra(apk.read(extra_length)) is not None
+    zip64 |= max(entry.compress_size, entry.file_size) > 0xffffffff
+    expected = struct.pack('<IQQ' if zip64 else '<III',
+                           entry.CRC, entry.compress_size, entry.file_size)
+    apk.seek(descriptor_start)
+    data = apk.read(min(len(expected) + 4, boundary - descriptor_start))
+    # A signature is optional, and an unsigned descriptor's CRC can equal it.
+    return data.startswith(expected) or data.startswith(b'PK\x07\x08' + expected)
 
 
 def inspect_apk(path):
@@ -349,6 +372,8 @@ def inspect_apk(path):
             if not {'lib/arm64-v8a/libil2cpp.so', 'lib/arm64-v8a/libunity.so'} <= nonempty_names:
                 raise ValueError('APK missing or empty arm64 Unity IL2CPP runtime')
             # Only read ZIP payloads once the required entries are present.
+            offsets = sorted(entry.header_offset for entry in zf.infolist())
+            boundaries = dict(zip(offsets, offsets[1:] + [zf.start_dir]))
             try:
                 for entry in zf.infolist():
                     # zipfile validates payloads with central directory metadata.
@@ -372,6 +397,8 @@ def inspect_apk(path):
                             raise ValueError('APK ZIP local CRC mismatch: ' + entry.filename)
                         if _local_zip_sizes(apk, header) != (entry.compress_size, entry.file_size):
                             raise ValueError('APK ZIP local size mismatch: ' + entry.filename)
+                    elif not _descriptor_matches(apk, header, entry, boundaries[entry.header_offset]):
+                        raise ValueError('APK ZIP data descriptor mismatch: ' + entry.filename)
                     size = 0
                     # Read through EOF to retain zipfile's CRC check; CRC alone
                     # does not prove the expected number of bytes were returned.

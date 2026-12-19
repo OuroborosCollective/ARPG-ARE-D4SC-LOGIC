@@ -975,6 +975,63 @@ class ApkReceiptUnitTests(unittest.TestCase):
                             create_apk_receipt(*args)
                         self.assertFalse(receipt.exists())
 
+    def test_receipt_validates_streamed_zip_data_descriptors(self):
+        class NonSeekableBuffer(io.BytesIO):
+            def seek(self, *args):
+                raise io.UnsupportedOperation('stream is not seekable')
+
+        with tempfile.TemporaryDirectory() as folder:
+            apk = Path(folder) / 'game.apk'
+            receipt = Path(folder) / 'receipt.json'
+            args = (apk, receipt, 'a' * 40, '6000.6.8f1', '123456')
+            name = 'classes.dex'
+            for zip64 in (False, True):
+                buffer = NonSeekableBuffer()
+                with zipfile.ZipFile(buffer, 'w', zipfile.ZIP_DEFLATED) as archive:
+                    archive.writestr('AndroidManifest.xml', b'fixture')
+                    archive.writestr('lib/arm64-v8a/libil2cpp.so', b'fixture')
+                    archive.writestr('lib/arm64-v8a/libunity.so', b'fixture')
+                    archive.writestr('padding.bin', bytes(range(256)) * 8, zipfile.ZIP_STORED)
+                    with archive.open(name, 'w', force_zip64=zip64) as payload:
+                        payload.write(b'dex fixture data')
+                    entry = archive.getinfo(name)
+                original = buffer.getvalue()
+                with zipfile.ZipFile(io.BytesIO(original)) as archive:
+                    directory = archive.start_dir
+                size_width = 8 if zip64 else 4
+                descriptor = directory - (8 + 2 * size_width)
+                self.assertEqual(original[descriptor:descriptor + 4], b'PK\x07\x08')
+                self.assertGreater(descriptor, entry.header_offset)
+
+                # This is the final entry: omitting the signature only moves the
+                # central directory, whose offset is stored in the end record.
+                unsigned = bytearray(original[:descriptor] + original[descriptor + 4:])
+                unsigned[-6:-2] = (directory - 4).to_bytes(4, 'little')
+                for signed, valid in ((True, original), (False, unsigned)):
+                    with self.subTest(zip64=zip64, signed=signed, field='valid'):
+                        apk.write_bytes(valid)
+                        create_apk_receipt(*args)
+                        self.assertTrue(receipt.is_file())
+                        receipt.unlink()
+
+                    crc = descriptor + (4 if signed else 0)
+                    for field in (crc, crc + 4, crc + 4 + size_width):
+                        with self.subTest(zip64=zip64, signed=signed, field=field):
+                            altered = bytearray(valid)
+                            altered[field] ^= 1
+                            apk.write_bytes(altered)
+                            with self.assertRaisesRegex(ValueError, 'data descriptor mismatch: classes.dex'):
+                                create_apk_receipt(*args)
+                            self.assertFalse(receipt.exists())
+
+                with self.subTest(zip64=zip64, field='missing descriptor'):
+                    missing = bytearray(original[:descriptor] + original[directory:])
+                    missing[-6:-2] = descriptor.to_bytes(4, 'little')
+                    apk.write_bytes(missing)
+                    with self.assertRaisesRegex(ValueError, 'data descriptor mismatch: classes.dex'):
+                        create_apk_receipt(*args)
+                    self.assertFalse(receipt.exists())
+
     def test_receipt_rejects_local_zip_sizes_that_disagree_with_directory(self):
         with tempfile.TemporaryDirectory() as folder:
             apk = Path(folder) / 'game.apk'
