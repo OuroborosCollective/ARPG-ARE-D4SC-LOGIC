@@ -669,7 +669,19 @@ c3c90b7a3e83cd35dbc9001d17fce8f6869d4e5a2ceece3e7530cd46ea824455  Tests/Prefligh
 
 <!-- coderabbit-ai-generated-section:v1:e527b8aecc3fd63e84ff5b1204aa19453eee1485ffd7fcea87a9b28326f4c693 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8baebd93fedd1852c682d8f3e222762e58ef65f2e77ac02c3870c5703d9e52e3 -->
+
+### 2026-12-19 – RGB24 im regionalen Kameravergleich (#312)
+
+Basis: `06feec0f6f7c7189d0259880dd9bfb86498c307c`. Ein synthetisches 16-Bit-RGB-PNG mit konsistentem Manifest und Testmarker erzeugte vor dem Fix einen Bericht. Nach dem Fix wird es ohne Bericht abgelehnt. Alle 12 Offline-Vergleichstests bestanden mit Python 3.14.4 und Pillow 13.0.0. Die lokalen Director-Fachbereiche Kamera und Tests enthielten sich. Kein Unity- oder Gerätelauf. Das private Logbuch verweigert der Integration den Zugriff (HTTP 403); bei autorisiertem Zugriff den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+SHA-256: Skript `9658d385de0a01b2ff6f0afb55137b02bcc8c6cc6249538e5cfb8a99ad037be2`, Test `ee5418cc79fe846f1b851ce1ea0b79545356a072e136950245d67625eceb7f99`.
+
 ### 2026-12-19 – PNG-Prüfsummen im regionalen Kameravergleich (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Basis: `dff5787aed8845956cfa1fd8fd1fef57817cadcc`. Ein synthetisches PNG mit beschädigter IDAT-Prüfsumme erhielt zuvor einen Vergleichsbericht. Jetzt wird es ohne Bericht abgelehnt. Alle 11 Offline-Vergleichstests bestanden mit Python 3.14.4 und Pillow 13.0.0. Die lokalen Director-Fachbereiche Kamera & Input und Tests & Debugging enthielten sich. Kein Unity- oder Gerätelauf. Das private Logbuch verweigert den Zugriff (HTTP 403); bei autorisiertem Zugriff den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
 

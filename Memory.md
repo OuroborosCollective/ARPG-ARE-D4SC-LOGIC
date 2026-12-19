@@ -72,7 +72,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:80702c123b7bf651e15cc55a0a8bfb89dbb7501611c993e14ca8e82544d65610 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e481d08a4bd141dd98489311d36fc945c9d7a6c0c7e03a800ddce501367fd12f -->
+
+### 2026-12-19 – RGB24 im regionalen Kameravergleich (#312)
+
+Der Offline-Vergleich prüft die Farbtiefe im PNG-Header. Ein gültiges RGB-PNG mit 16 Bit pro Kanal erzeugte vorher fälschlich einen Bericht; nach dem Fix bestanden alle 12 Offline-Vergleichstests.
+
 ### 2026-12-19 – PNG-Prüfsummen im regionalen Kameravergleich (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Der Kameravergleich weist PNGs mit beschädigten Bilddaten-Prüfsummen ab. Der Regressionstest reproduzierte einen fälschlich erzeugten Bericht; alle 11 Offline-Vergleichstests bestanden nach der Korrektur.
 
