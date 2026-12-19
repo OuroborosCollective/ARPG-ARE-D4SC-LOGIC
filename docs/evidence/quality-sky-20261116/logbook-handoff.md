@@ -3735,4 +3735,14 @@ Basis: `af3fbe2f658cb671596cfcfb478375d14dd55e41`. SHA-256: Validator `af570bac9
 
 Der statische Unity-Vorabcheck meldet NUL-Zeichen in Pflichtdateien. Vier Varianten wurden auf der Basis fälschlich akzeptiert und werden jetzt abgelehnt; die unveränderten Textdateien bestehen.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a5c8ed5e7de25abb1fce9336511acd6f845285a0061af0764eb74e1cd5c0cd0e -->
+
 Basis: `0095717ffcd9bbb8734730eee3988968859c9cc6`. SHA-256: Prüfer `a6fd98d8c4400fe2d3f117547eec466dd0c670ebc248d882d4e08a813f40cee4`, Regressionstest `f81f03b62803a3e86f6e5ebba0b1dadc5fb3ca5ed416c7ab4eac0b955f600d1b`. Die lokalen Director-Fachbereiche Tests & Debugging und Android & Release enthielten sich. Kein Unity-Build oder Gerätelauf. Die Integration erhält keinen Zugriff auf das private Evidenzlogbuch; bei autorisiertem Zugriff den Nachtrag samt PR-, CI- und Merge-Belegen übernehmen.
+
+### 2026-12-19 – Android ZIP-Kompressionsmethoden im APK-Prüfbeleg (#312)
+
+Basis: `7ce250bac1061fa568342e48217e3af0d6230d76`. SHA-256: Prüfer `90b03c6b1a191aec775dcbed794a1b06e59b9163c7b6ad433de6ff0b17355209`, Regressionstest `0b888d36005e57e777d63fc6ae2e8a5e574fba1397f7b21084926411b8dea326`. Zwei synthetische APK-Archive mit BZIP2 und LZMA erhielten auf der Basis einen Beleg. STORE und DEFLATE sind die unterstützten Extraktionspfade laut AOSP libziparchive. Die lokalen Director-Fachbereiche Tests & Debugging und Android & Release enthielten sich. Kein Unity-Build oder Gerätelauf. Das private Evidenzlogbuch verweigert der Integration den Zugriff (HTTP 403); den Nachtrag bei autorisiertem Zugriff mit den PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->

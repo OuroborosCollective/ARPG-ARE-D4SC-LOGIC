@@ -791,6 +791,31 @@ class ApkReceiptUnitTests(unittest.TestCase):
                              'APK RECEIPT ERROR: APK contains invalid DEFLATE data\n')
             self.assertFalse(receipt.exists())
 
+    def test_apk_receipt_requires_android_supported_zip_compression(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            apk = root / 'build.apk'
+            receipt = root / 'receipt.json'
+            required = ('AndroidManifest.xml', 'classes.dex',
+                        'lib/arm64-v8a/libil2cpp.so', 'lib/arm64-v8a/libunity.so')
+            for method in (zipfile.ZIP_BZIP2, zipfile.ZIP_LZMA,
+                           zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED):
+                with self.subTest(method=method):
+                    receipt.unlink(missing_ok=True)
+                    with zipfile.ZipFile(apk, 'w') as archive:
+                        for entry in required:
+                            archive.writestr(entry, b'fixture')
+                        archive.writestr('padding.bin', bytes(1024))
+                        archive.writestr('assets/content.bin', b'payload', compress_type=method)
+                    args = (apk, receipt, 'a' * 40, '6000.6.8f1', '123')
+                    if method in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED):
+                        create_apk_receipt(*args)
+                        self.assertTrue(receipt.is_file())
+                    else:
+                        with self.assertRaisesRegex(ValueError, 'APK ZIP compression method .*assets/content'):
+                            create_apk_receipt(*args)
+                        self.assertFalse(receipt.exists())
+
     def test_cli_reports_invalid_lzma_stream_without_emitting_receipt(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
