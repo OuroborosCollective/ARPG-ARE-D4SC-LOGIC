@@ -145,6 +145,37 @@ class UnityContractTests(unittest.TestCase):
                     }), encoding='utf-8')
                     self.assertEqual(expected, inspect_project(target))
 
+    def test_preflight_validates_optional_scoped_registry_structure(self):
+        valid = {
+            'name': 'Example Tools',
+            'url': 'https://example.invalid/tools',
+            'scopes': ['com.example', 'com.example.tools.build'],
+        }
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder)
+            self._copy_contract_files(target)
+            manifest = target / 'Packages/manifest.json'
+            for fields, expected in (
+                ({}, []),
+                ({'scopedRegistries': []}, []),
+                ({'scopedRegistries': [valid]}, []),
+                ({'scopedRegistries': None}, ['Unity manifest scopedRegistries must be an array']),
+                ({'scopedRegistries': valid}, ['Unity manifest scopedRegistries must be an array']),
+                ({'scopedRegistries': [valid, None]}, ['Unity scoped registry at index 1 must be an object']),
+                ({'scopedRegistries': [{**valid, 'name': ' '}]}, ['Invalid Unity scoped registry name at index 0']),
+                ({'scopedRegistries': [{**valid, 'url': 123}]}, ['Invalid Unity scoped registry url at index 0']),
+                ({'scopedRegistries': [{**valid, 'scopes': 'com.example'}]},
+                 ['Invalid Unity scoped registry scopes at index 0']),
+                ({'scopedRegistries': [{**valid, 'scopes': ['com.example', False]}]},
+                 ['Invalid Unity scoped registry scopes at index 0']),
+            ):
+                with self.subTest(fields=fields):
+                    manifest.write_text(json.dumps({
+                        'dependencies': {'com.unity.test-framework': '1.8.0'},
+                        **fields,
+                    }), encoding='utf-8')
+                    self.assertEqual(expected, inspect_project(target))
+
     def test_preflight_rejects_blank_dependency_names(self):
         with tempfile.TemporaryDirectory() as folder:
             target = Path(folder)

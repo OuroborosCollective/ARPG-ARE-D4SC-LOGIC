@@ -2152,3 +2152,9 @@ Ein APK mit Verschlüsselungsflag nur im lokalen ZIP-Header erhielt zuvor einen 
 ### 2026-12-19 – Testpakete im Unity-Vorabcheck (#312)
 
 Der Vorabcheck prüft das optionale Feld `testables` auf eine Liste gültiger Paketnamen. Vier fehlerhafte Varianten wurden zuvor akzeptiert; die 59 Vertragstests und der statische Projektcheck bestehen mit der Korrektur.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Paketregistrys im Unity-Vorabcheck (#312)
+
+Der Vorabcheck meldet falsch strukturierte optionale Paketregistrys. Sieben ungültige Varianten bestanden auf der Basis; der neue Regressionstest weist sie jetzt ab und prüft drei gültige Gegenproben.
