@@ -255,7 +255,11 @@ def load_capture(directory, area, identity, xml):
                 or int.from_bytes(png[20:24], "big") != config["height"]
                 or png[24:26] != bytes((8, 2))):
             raise ValueError(f"Unexpected Unity RGB24 PNG: {view}")
-        with Image.open(io.BytesIO(png)) as image:
+        try:
+            image = Image.open(io.BytesIO(png))
+        except (OSError, SyntaxError) as exc:
+            raise ValueError(f"Cannot open Unity PNG: {path}") from exc
+        with image:
             if (image.get_format_mimetype() != "image/png" or image.mode != "RGB"
                     or image.size != (config["width"], config["height"])):
                 raise ValueError(f"Unexpected Unity RGB24 PNG: {view}")
