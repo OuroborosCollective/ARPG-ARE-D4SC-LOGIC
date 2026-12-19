@@ -12,6 +12,7 @@ import os
 from pathlib import Path
 import re
 import stat
+import struct
 import sys
 import tempfile
 from urllib.parse import urlsplit
@@ -285,6 +286,29 @@ def inspect_project(root):
     return errors
 
 
+def _local_zip_sizes(apk, header):
+    compressed, uncompressed, name_length, extra_length = struct.unpack_from('<IIHH', header, 18)
+    if 0xffffffff not in (compressed, uncompressed):
+        return compressed, uncompressed
+
+    # ZIP64 local extra fields hold uncompressed size first, then compressed size.
+    apk.seek(name_length, os.SEEK_CUR)
+    extra = apk.read(extra_length)
+    if len(extra) == extra_length:
+        offset = 0
+        while offset + 4 <= len(extra):
+            field_id, length = struct.unpack_from('<HH', extra, offset)
+            offset += 4
+            if offset + length > len(extra):
+                break
+            if field_id == 1 and length >= 16:
+                uncompressed64, compressed64 = struct.unpack_from('<QQ', extra, offset)
+                return (compressed64 if compressed == 0xffffffff else compressed,
+                        uncompressed64 if uncompressed == 0xffffffff else uncompressed)
+            offset += length
+    return None
+
+
 def inspect_apk(path):
     """Inspect an APK ZIP's minimum physical features; NOT functional verification."""
     path = Path(path)
@@ -330,8 +354,8 @@ def inspect_apk(path):
                     # zipfile validates payloads with central directory metadata.
                     # Check the corresponding local fields before reading the payload.
                     apk.seek(entry.header_offset)
-                    header = apk.read(18)
-                    if len(header) != 18 or header[:4] != b'PK\x03\x04':
+                    header = apk.read(30)
+                    if len(header) != 30 or header[:4] != b'PK\x03\x04':
                         raise ValueError('APK corrupt ZIP entry: ' + entry.filename)
                     # zipfile uses the central directory encryption flag when opening a payload.
                     local_flags = int.from_bytes(header[6:8], 'little')
@@ -342,10 +366,12 @@ def inspect_apk(path):
                     descriptor_flag = 0x08
                     if (local_flags ^ entry.flag_bits) & descriptor_flag:
                         raise ValueError('APK ZIP data descriptor flag mismatch: ' + entry.filename)
-                    # With a data descriptor, the local CRC is a placeholder.
+                    # With a data descriptor, the local CRC and sizes may be placeholders.
                     if not (local_flags & descriptor_flag):
                         if int.from_bytes(header[14:18], 'little') != entry.CRC:
                             raise ValueError('APK ZIP local CRC mismatch: ' + entry.filename)
+                        if _local_zip_sizes(apk, header) != (entry.compress_size, entry.file_size):
+                            raise ValueError('APK ZIP local size mismatch: ' + entry.filename)
                     size = 0
                     # Read through EOF to retain zipfile's CRC check; CRC alone
                     # does not prove the expected number of bytes were returned.
