@@ -18,6 +18,7 @@ import zipfile
 import zlib
 
 VERSION = '6000.6.8f1'
+VERSION_WITH_REVISION = f'{VERSION} (237b6593792b)'
 REQUIRED_FILES = (
     'ProjectSettings/ProjectVersion.txt',
     'Packages/manifest.json',
@@ -89,6 +90,10 @@ def inspect_project(root):
     editor_versions = re.findall(r'^m_EditorVersion[ \t]*:([^\n]*)$', ver, re.MULTILINE)
     if [value.strip() for value in editor_versions] != [VERSION]:
         errors.append('Pinned Unity version does not match ' + VERSION)
+    else:
+        editor_revisions = re.findall(r'^m_EditorVersionWithRevision[ \t]*:([^\n]*)$', ver, re.MULTILINE)
+        if [value.strip() for value in editor_revisions] != [VERSION_WITH_REVISION]:
+            errors.append('Pinned Unity revision does not match ' + VERSION_WITH_REVISION)
     try:
         manifest = json.loads(
             files.get('Packages/manifest.json', '{}'),
