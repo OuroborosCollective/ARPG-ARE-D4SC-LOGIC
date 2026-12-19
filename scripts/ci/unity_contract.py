@@ -264,6 +264,14 @@ def inspect_apk(path):
             # Only read ZIP payloads once the required entries are present.
             try:
                 for entry in zf.infolist():
+                    # zipfile decompresses using the central directory method.
+                    # Compare the local header field before validating the payload.
+                    apk.seek(entry.header_offset)
+                    header = apk.read(10)
+                    if len(header) != 10 or header[:4] != b'PK\x03\x04':
+                        raise ValueError('APK corrupt ZIP entry: ' + entry.filename)
+                    if int.from_bytes(header[8:10], 'little') != entry.compress_type:
+                        raise ValueError('APK ZIP compression method mismatch: ' + entry.filename)
                     size = 0
                     # Read through EOF to retain zipfile's CRC check; CRC alone
                     # does not prove the expected number of bytes were returned.

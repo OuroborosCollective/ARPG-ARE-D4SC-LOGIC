@@ -1014,6 +1014,31 @@ class ApkReceiptUnitTests(unittest.TestCase):
                 create_apk_receipt(fixture, report, 'a' * 40, '6000.6.8f1', '123456')
             self.assertFalse(report.exists())
 
+    def test_rejects_apk_with_conflicting_zip_compression_methods(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            fixture = root / 'game.apk'
+            report = root / 'receipt.json'
+            with zipfile.ZipFile(fixture, 'w', zipfile.ZIP_DEFLATED) as apk:
+                apk.writestr('AndroidManifest.xml', b'fixture')
+                apk.writestr('classes.dex', b'fixture')
+                apk.writestr('lib/arm64-v8a/libil2cpp.so', b'fixture')
+                apk.writestr('lib/arm64-v8a/libunity.so', b'fixture')
+                apk.writestr('padding.bin', b'0' * 1024, compress_type=zipfile.ZIP_STORED)
+                offset = apk.getinfo('classes.dex').header_offset
+
+            args = (fixture, report, 'a' * 40, '6000.6.8f1', '123456')
+            create_apk_receipt(*args)
+            report.unlink()
+            # The central directory and deflated payload remain unchanged.
+            with fixture.open('r+b') as apk:
+                apk.seek(offset + 8)  # Local file header compression method.
+                apk.write(zipfile.ZIP_STORED.to_bytes(2, 'little'))
+
+            with self.assertRaisesRegex(ValueError, r'ZIP compression method mismatch: classes\.dex'):
+                create_apk_receipt(*args)
+            self.assertFalse(report.exists())
+
     def test_rejects_duplicate_apk_entries_without_writing_receipt(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

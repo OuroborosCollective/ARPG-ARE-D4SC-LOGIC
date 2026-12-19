@@ -2131,3 +2131,12 @@ Der Unity-Vorabcheck akzeptierte eine Liste statt eines Ereignisschlüssels sowi
 Der statische Vorabcheck weist Paketverweise mit NUL-Zeichen ab. Der Regressionstest reproduzierte den Fehler für einen lokalen Pfad und eine Git-URL. Beide fehlerfreien Varianten bleiben erlaubt; der Projektcheck besteht.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – ZIP-Kompressionsmethode im APK-Prüfbeleg (#312)
+
+Der APK-Prüfer gleicht die Kompressionsmethode aus lokalem ZIP-Header und Inhaltsverzeichnis ab. Der Regressionstest reproduzierte den falschen Prüfbeleg; seit dem Fix wird er abgelehnt. Eine konsistente ZIP-Datei und der statische Projektcheck bestehen.
+
+<!-- /coderabbit-ai-generated:v1 -->
