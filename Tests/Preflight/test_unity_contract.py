@@ -307,6 +307,27 @@ class UnityContractTests(unittest.TestCase):
                     self.assertEqual(inspect_project(target),
                                      ['Unity playmode smoke must have pull_request trigger'])
 
+    def test_preflight_requires_a_single_workflow_document(self):
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder)
+            self._copy_contract_files(target)
+            workflow = target / '.github/workflows/unity-playmode-smoke.yml'
+            original = workflow.read_text(encoding='utf-8')
+            cases = {
+                'explicit single document': ('# workflow\n--- # start\n' + original
+                                             + '\n... # end\n# trailing comment\n', []),
+                'trigger in second document': ('name: separate\n--- # next\n' + original,
+                                                ['Unity playmode smoke must have pull_request trigger']),
+                'trigger in first document': (original + '\n---\njobs: {}\n',
+                                               ['Unity playmode smoke must have pull_request trigger']),
+                'content after document end': (original.replace('permissions:', '...\npermissions:', 1),
+                                               ['Unity playmode smoke must have pull_request trigger']),
+            }
+            for name, (workflow_text, errors) in cases.items():
+                with self.subTest(case=name):
+                    workflow.write_text(workflow_text, encoding='utf-8')
+                    self.assertEqual(inspect_project(target), errors)
+
     def test_preflight_rejects_duplicate_non_pr_workflow_events(self):
         with tempfile.TemporaryDirectory() as folder:
             target = Path(folder)

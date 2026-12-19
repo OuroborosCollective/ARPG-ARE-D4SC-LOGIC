@@ -62,7 +62,16 @@ def _validate_manifest_unicode(manifest):
 def _has_playmode_pr_trigger(workflow):
     # Check the repository's block-style event mapping. A matching key in a
     # job, a script, or an event's inputs cannot enable the PR trigger.
-    lines = workflow.removeprefix('\ufeff').splitlines()
+    lines = [line for line in workflow.removeprefix('\ufeff').splitlines()
+             if (content := line.lstrip(' \t')) and not content.startswith('#')]
+    # One workflow is one YAML document. Only outer document markers can
+    # surround its mapping; a boundary inside it must never hide other content.
+    if lines and re.fullmatch(r'---(?:[ \t]+(?:#.*)?)?', lines[0]):
+        lines = lines[1:]
+    if lines and re.fullmatch(r'\.\.\.(?:[ \t]+(?:#.*)?)?', lines[-1]):
+        lines = lines[:-1]
+    if any(re.match(r'(?:---|\.\.\.)(?=[ \t]|$)', line) for line in lines):
+        return False
     on_key = re.compile(r"""(?:on|'on'|"on")[ \t]*:(.*)""")
     # Include inline values when looking for a second top-level key.
     event_blocks = [(index, match[1]) for index, line in enumerate(lines)
@@ -82,9 +91,6 @@ def _has_playmode_pr_trigger(workflow):
     # options could suppress the run before that classifier gets to execute.
     empty_event = re.compile(r"(?:[ \t]+\{[ \t]*\})?(?:[ \t]+#.*)?[ \t]*")
     for line in lines[index + 1:]:
-        content = line.lstrip(' \t')
-        if not content or content.startswith('#'):
-            continue
         stripped = line.lstrip(' ')
         indent = len(line) - len(stripped)
         # A tab cannot indent an event key. Deeper tabs may be scalar content.

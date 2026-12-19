@@ -38,7 +38,19 @@
 
 <!-- coderabbit-ai-generated-section:v1:b49d8165bbf97b7c68a9a6a185f95a836c5723c2dccc23de72e26b6110df5f00 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:61710f1c9f3f32a75358eac2fc6d19d522b816f18239680255ffbd18a00417bf -->
+
+### 2026-12-19 – YAML-Dokumentgrenzen im Unity-Vorabcheck (#312)
+
+Basis: `cabe37952adf1ea31df16cd337b38fd8b5ce20c2`. Drei ungültige Varianten waren auf der Basis rot und werden jetzt abgewiesen; ein explizit begrenztes Einzeldokument blieb gültig. Die lokalen Fachbereiche Tests & Debugging und Android & Release enthielten sich. Kein Unity-Build oder Gerätelauf.
+
+SHA-256: Skript `dcfacb4f24f5492e7367932c4987a96755681a1bda7ca748c71bf83d822347dc`, Test `c3d92dc6c40106a072b137a5e70375c5faba87a02921e2fb0e6c4000da2eaef4`. Das private Evidenz-Logbuch verweigert der Integration den Zugriff (HTTP 403). Bei autorisiertem Zugriff den Nachtrag mit den PR-, CI- und Merge-Belegen übernehmen.
+
 ### 2026-12-19 – Einrückung im Unity-Vorabcheck (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Basis: `65bb2d6ce8516aa85a08bd56332e02bf03541871`. Zwei Gegenproben lieferten vor dem Fix fälschlich eine leere Diagnoseliste. Der statische Preflight des unveränderten Projektworkflows besteht. Die Fachbereiche Tests & Debugging und Android & Release enthielten sich im lokalen Director.
 
