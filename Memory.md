@@ -60,17 +60,7 @@
 
 <!-- coderabbit-ai-generated-section:v1:e3d3312617674fef60d608c069570f091a93f73d2ff5d1e69d187816bb7ba68d -->
 
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:ed9a66d15bfb7d8529aeaee893448bfec40fadbf99ccb55cee1645faa6f99068 -->
-
-### 2026-12-19 – Verschlüsselungsflag im APK-Prüfbeleg (#312)
-
-Ein APK mit Verschlüsselungsflag nur im lokalen ZIP-Header erhielt zuvor einen Prüfbeleg. Der Prüfer lehnt den widersprüchlichen Eintrag nun ab. Der Regressionstest bestätigte den Fehler auf der Basis und die Ablehnung nach dem Fix; die unveränderte Testdatei erhält weiterhin einen Beleg.
-
 ### 2026-12-19 – Zeichensatz für Unity-Paketnamen (#312)
-
-<!-- /coderabbit-ai-generated:v1 -->
 
 Der statische Vorabcheck akzeptierte sechs Paketnamen mit unzulässigen Zeichen. Er prüft jetzt den von Unity dokumentierten Zeichensatz. Die Gegenprobe war vor dem Fix für alle sechs Varianten rot; gültige lokale und Git-Referenzen bleiben erlaubt.
 
@@ -2150,3 +2140,9 @@ Der statische Vorabcheck weist Paketverweise mit NUL-Zeichen ab. Der Regressions
 Der APK-Prüfer gleicht die Kompressionsmethode aus lokalem ZIP-Header und Inhaltsverzeichnis ab. Der Regressionstest reproduzierte den falschen Prüfbeleg; seit dem Fix wird er abgelehnt. Eine konsistente ZIP-Datei und der statische Projektcheck bestehen.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Verschlüsselungsflag im APK-Prüfbeleg (#312)
+
+Ein APK mit Verschlüsselungsflag nur im lokalen ZIP-Header erhielt zuvor einen Prüfbeleg. Der Prüfer lehnt den widersprüchlichen Eintrag nun ab. Der Regressionstest bestätigte den Fehler auf der Basis und die Ablehnung nach dem Fix; die unveränderte Testdatei erhält weiterhin einen Beleg.
