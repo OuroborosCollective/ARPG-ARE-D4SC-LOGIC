@@ -93,6 +93,27 @@ class RegionCaptureComparisonTests(unittest.TestCase):
                     compare(**self.args)
                 self.assertFalse(self.args["output"].exists())
 
+    def test_apng_is_not_a_native_single_frame_capture(self):
+        directory = self.args["before"]
+        note = json.loads((directory / "muehle.json").read_text())
+        path = directory / "muehle-Detail.png"
+        with Image.open(path) as image:
+            first_frame = image.copy()
+        second_frame = Image.new("RGB", first_frame.size, (255, 0, 0))
+        for default_image in (False, True):
+            with self.subTest(default_image=default_image):
+                first_frame.save(path, save_all=True, append_images=[second_frame], duration=100,
+                                 default_image=default_image)
+                with Image.open(path) as image:
+                    self.assertEqual("image/apng", image.get_format_mimetype())
+                self.write_receipt(directory, {
+                    **note, PNG_FIELDS["Detail"]: hashlib.sha256(path.read_bytes()).hexdigest(),
+                })
+                self.args["output"] = self.root / f"apng-{default_image}"
+                with self.assertRaisesRegex(ValueError, "Unexpected Unity RGB24 PNG: Detail"):
+                    compare(**self.args)
+                self.assertFalse(self.args["output"].exists())
+
     def test_modified_or_unbound_picture_is_rejected(self):
         directory = self.args["before"]
         manifest = directory / "muehle.json"

@@ -116,7 +116,9 @@ def load_capture(directory, area, identity, xml):
         if sha256(png) != note[field]:
             raise ValueError(f"{area}-{view}.png digest mismatch")
         with Image.open(io.BytesIO(png)) as image:
-            if image.format != "PNG" or image.mode != "RGB" or image.size != (960, 600):
+            # Pillow reports the PNG format for APNG too, but Unity emits a still image.
+            if (image.get_format_mimetype() != "image/png"
+                    or image.mode != "RGB" or image.size != (960, 600)):
                 raise ValueError(f"Unexpected Unity RGB24 PNG: {view}")
             images[view] = image.copy()
     _, count = difference(images["Detail"], images["Bestand"])

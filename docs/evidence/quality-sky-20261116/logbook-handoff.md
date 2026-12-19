@@ -659,7 +659,19 @@ c3c90b7a3e83cd35dbc9001d17fce8f6869d4e5a2ceece3e7530cd46ea824455  Tests/Prefligh
 
 <!-- coderabbit-ai-generated-section:v1:344fb9821bda38a058a7ca8741ec6d32ccc71e9e7b9e6486eaa83287d1e2a5ab -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6dbf324216d8fb456ec67dfb1db8c7a9cfa8826783b1c0360d14d3cda9cb6836 -->
+
 # Ashen Crypt evidence logbook handoff
+
+### 2026-12-19 – Einzelbildformat im regionalen Kameravergleich (#312)
+
+Basis: `6bf44fc3ee75534f8937f6ce42dbdde74016e209`. Zwei synthetische APNGs (mit und ohne separates Standardbild) erhielten zuvor einen Vergleichsbericht; nach der Korrektur weist der Offline-Vergleicher beide ab. Alle 10 Tests bestanden mit Python 3.14.4 und Pillow 13.0.0. Kamera & Input sowie Tests & Debugging enthielten sich im lokalen Neuro Director. Kein nativer Unity- oder Gerätelauf. Das private Logbuch verweigert der Integration den Zugriff (HTTP 403); bei autorisiertem Zugriff den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+SHA-256: Skript `160be8732d851c7777dd4601378f1b4a598d11dde8e6a4abaf41ee8c1fa0a8ed`, Test `0fd1dcf66d5b10dfc50d2bf3b2da051f04cad1927249a35f83b6dafc9f6faa3c`.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-19 – Positionsdaten im regionalen Kameravergleich (#312)
 
