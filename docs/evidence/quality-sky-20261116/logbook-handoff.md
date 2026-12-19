@@ -3671,3 +3671,11 @@ SHA-256: Validator `7d0633013a37713c1a9dd6108d2d9ae5bf819dbb55327146f5bb266aede7
 Der PlayMode-Prüfer weist eine abgeschnittene Abschlussmeldung auch dann ab, wenn sie am Dateiende direkt auf einen vollständigen Erfolgsvermerk folgt. Vier Gegenproben waren vor dem Fix rot und sind danach grün. Alle 79 Validator-Tests und der statische Projektcheck bestanden.
 
 Basis: `a7caf664c104963cecbadd7fb76dd35101e64321`. SHA-256: Validator `cc925d7d1b7218a1b95f43fd83068e91b2756b202d00ac5d850d3800b8271c7a`, Regressionstest `6023595a80626e5c739b43dadf54fe2ee44297318d3009e9c7f0c8fda67af7b5`. Der physische Erfolgsmarker bleibt Voraussetzung für die Ausnahme bei GameCI-Aufräumfehlern. Die lokalen Director-Fachbereiche Tests & Debugging und Android & Release enthielten sich. Lokal kein nativer Unity- oder Gerätelauf. Das private Evidenzlogbuch verweigert der Integration den Zugriff (HTTP 403); diesen Nachtrag bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Abgeschnittener PlayMode-Fehlerstatus bei Exitcode 0 (#312)
+
+Der PlayMode-Validator weist einen am Dateiende abgeschnittenen Fehlerstatus nach Exitcode 0 ab. Zwölf Gegenproben waren auf der Basis rot und sind mit dem Fix grün. Alle 81 Validator-Tests und der statische Projektcheck bestanden.
+
+Basis: `e1184a95ce4bb82beca314acd08d120831a717ae`. SHA-256: Validator `32a0e0bf48d22c2888301c2fc790093c9a3b744905a211af815f03eeec924c34`, Regressionstest `82f7520e846dc212e71849c63aa0995e8c2f61e883062dddebe8085beac5da52`. Ein vollständiger Nullcode bleibt gültig; die physische Erfolgszeile bleibt Voraussetzung für die Ausnahme bei einem GameCI-Aufräumfehler. Die lokalen Director-Fachbereiche Tests & Debugging und Android & Release enthielten sich. Lokal kein Unity- oder Gerätelauf. Das private Evidenzlogbuch meldet HTTP 403; bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen nachtragen.

@@ -685,6 +685,25 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
                     with folder, self.assertRaisesRegex(ValueError, "missing or invalid test-run exit code"):
                         validate(root, outcome)
 
+    def test_rejects_truncated_final_failed_status_after_a_zero_exit_code(self):
+        marker = "Test run completed. Exiting with code 0"
+        for status in ("(F", "(Fail", "(Failed"):
+            for prefix in ("", GREEN_LOG.rstrip("\n") + "\ufeff "):
+                for outcome in ("success", "failure"):
+                    with self.subTest(status=status, prefix=prefix, outcome=outcome):
+                        folder, root = self._fixture(GREEN_XML, GREEN_LOG + prefix + marker + " " + status)
+                        with folder, self.assertRaisesRegex(ValueError, "truncated test-run failure verdict"):
+                            validate(root, outcome)
+
+    def test_accepts_complete_final_zero_exit_verdict_without_newline(self):
+        for suffix in ("", " (Passed).", " (Frame timing summary)"):
+            with self.subTest(suffix=suffix):
+                folder, root = self._fixture(
+                    GREEN_XML, GREEN_LOG + "Test run completed. Exiting with code 0" + suffix
+                )
+                with folder:
+                    self.assertEqual(1, validate(root, "failure")["passed"])
+
     def test_preserves_line_boundaries_for_incomplete_exit_marker_after_bom(self):
         marker = "Test run completed. Exiting with code"
         for forwarded in ("\ufeff" + marker + "\n", "\ufeff\u2028" + marker):

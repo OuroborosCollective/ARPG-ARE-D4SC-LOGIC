@@ -48,6 +48,7 @@ NUNIT_EVIDENCE_ATTRIBUTES = {
 UNITY_BATCHMODE_ABORT = "Aborting batchmode due to failure"
 UNITY_TEST_EXIT_PREFIX = "Test run completed. Exiting with code"
 UNITY_VERDICT_PREFIXES = (UNITY_BATCHMODE_ABORT, UNITY_TEST_EXIT_PREFIX)
+UNITY_FAILED_STATUS = "(Failed)"
 LOG_SEGMENT_BOMS = re.compile(r"(?:\ufeff\s*)+")
 # A later log message may begin immediately after the exit code.
 # Match whitespace only after splitting into logical lines below.
@@ -354,8 +355,14 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
                         if exit_marker[1].strip("+-0"):
                             raise ValueError(f"Unity reported a nonzero test-run exit: {exit_marker[1]}")
                         # A zero code does not override an explicit failure verdict.
-                        if part[exit_marker.end():].lstrip().startswith("(Failed)"):
+                        status = part[exit_marker.end():].lstrip()
+                        if status.startswith(UNITY_FAILED_STATUS):
                             raise ValueError("Unity reported a failed test-run verdict")
+                        # A final partial failure status is not a bare zero
+                        # exit. Require at least "(F" to identify the status.
+                        if (is_unterminated_physical_line and status.startswith("(F")
+                                and UNITY_FAILED_STATUS.startswith(status)):
+                            raise ValueError("Unity reported a truncated test-run failure verdict")
                         # A complete success message may be immediately followed by
                         # another verdict. Stop at ordinary text to avoid matching
                         # incidental mentions, and keep the physical success rule above.
