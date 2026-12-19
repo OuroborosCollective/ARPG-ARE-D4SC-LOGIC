@@ -292,6 +292,22 @@ class RegionCaptureComparisonTests(unittest.TestCase):
                     compare(**self.args)
                 self.assertFalse(self.args["output"].exists())
 
+    def test_png_with_unknown_compression_method_has_no_receipt(self):
+        directory = self.args["before"]
+        path = directory / "muehle-Spielkamera.png"
+        png = bytearray(path.read_bytes())
+        png[26] = 1  # IHDR compression method; keep the actual pixels and all chunk CRCs valid.
+        png[29:33] = struct.pack(">I", zlib.crc32(png[12:29]))
+        path.write_bytes(png)
+
+        note = json.loads((directory / "muehle.json").read_text())
+        note[PNG_FIELDS["Spielkamera"]] = hashlib.sha256(png).hexdigest()
+        self.write_receipt(directory, note)
+
+        with self.assertRaisesRegex(ValueError, "Invalid Unity PNG: Spielkamera.*compression"):
+            compare(**self.args)
+        self.assertFalse(self.args["output"].exists())
+
     def test_png_image_data_chunks_must_be_consecutive(self):
         directory = self.args["before"]
         path = directory / "muehle-Spielkamera.png"

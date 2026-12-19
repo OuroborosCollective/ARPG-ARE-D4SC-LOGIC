@@ -119,8 +119,12 @@ def validate_png_chunks(png, view):
         if not kind[0] & 0x20 and kind not in (b"IHDR", b"PLTE", b"IDAT", b"IEND"):
             raise ValueError(f"Invalid Unity PNG: {view} contains an unknown critical chunk {kind!r}")
         # Pillow accepts an oversized IHDR and ignores duplicates after IDAT.
-        if kind == b"IHDR" and (offset != 8 or length != 13):
-            raise ValueError(f"Invalid Unity PNG: {view} has an invalid IHDR chunk")
+        if kind == b"IHDR":
+            if offset != 8 or length != 13:
+                raise ValueError(f"Invalid Unity PNG: {view} has an invalid IHDR chunk")
+            # The compression method is byte 10 of IHDR's payload; Pillow can ignore it.
+            if png[offset + 18:offset + 19] != b"\x00":
+                raise ValueError(f"Invalid Unity PNG: {view} has an unknown IHDR compression method")
         if kind == b"PLTE":
             # Truecolor permits one suggested palette of 1–256 RGB triplets before IDAT.
             if seen_palette or seen_idat or not 3 <= length <= 256 * 3 or length % 3:

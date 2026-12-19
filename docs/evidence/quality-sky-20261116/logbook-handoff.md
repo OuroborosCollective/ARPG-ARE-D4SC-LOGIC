@@ -4000,3 +4000,9 @@ Basis: `94de96c6e8049d56fc1b26713d78172aa5d711ec`. Fünf synthetische, an Manife
 <!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Ungültige PNG-Kompression im regionalen Kameravergleich (#312)
+
+Basis: `0ce2ed89604e0064ba5b041834adffc3737b9d81`. Ein ans Manifest und NUnit-Ergebnis gebundenes PNG mit Kompressionsverfahren 1 erzeugte vor dem Fix fälschlich einen Vergleichsbericht. Danach bestanden alle 30 Vergleichstests mit Python 3.14.4 und Pillow 13.0.0. SHA-256: Skript `6e0b167ad0fde44f2556b8723791e4c7145abe37811e89da596fdff3de8d3f9e`, Test `eb9436af394b262356136ac48b3450e174266d6d691372d81c8f95cddf2f2eb8`. Die lokalen Director-Fachbereiche Tests & Debugging, Licht und Kamera enthielten sich. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch ist für die Integration gesperrt (HTTP 403); Eintrag mit PR-, CI- und Merge-Belegen bei autorisiertem Zugriff nachtragen.
