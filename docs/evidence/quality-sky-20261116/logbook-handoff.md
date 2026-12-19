@@ -4141,4 +4141,16 @@ Der lokale Director schlug Tests & Debugging sowie Camera & Input vor und führt
 
 Basis: `ca893f70ffd1f1ceb028dc20400b5b7c70195b28`. Eine an NUnit-XML gebundene Aufnahme mit ungültiger IHDR-Filtermethode löste vorher eine Pillow-Meldung zum Speicherobjekt aus. Der Vergleich nennt jetzt den Aufnahmepfad und schreibt keinen Beleg. Alle 44 Offline-Tests bestanden mit Python 3.14.4 und Pillow 13.0.0. SHA-256: Skript `b25ddb03e4bfab14a72584b015444718936e8aad71dbdf8012e9a42c026549d5`, Test `d51dfefca05f03ffd4a8396ed2e9e5b8b36dbfc20b578ef1c180f88008f3c63d`.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5a6abe4f2da5b4fee3f3428de85e6cb76718a1662fdac2d4616fa027176f2050 -->
+
 Der lokale Director schlug Camera & Input und Tests & Debugging vor; keine Werkzeugausführung. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403. Bei autorisiertem Zugriff den Eintrag samt PR-, CI- und Merge-Belegen übernehmen.
+
+### 2026-12-19 – Fehlende Pflichtfelder im regionalen Kameravergleich (#312)
+
+Basis: `e6cfedeaeeb53fcde9372686eb6eecb8e2457960`. Der CLI-Regressionstest bestätigte vor dem Fix die kontextlose Fehlermeldung; danach bestanden 45 Offline-Tests mit Python 3.14.4 und Pillow 13.0.0. SHA-256: Skript `2e692a5bd3c51e4674dbff485168e60b1ba34b736e00ab4b2ff35451245c8a85`, Test `e0645bc6bc1c887fbd25a63026fd9a00b0af916255229cfd25027fd0fb549b47`.
+
+Die lokalen Fachbereiche Tests & Debugging und Camera & Input enthielten sich. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch verweigert der Integration den Zugriff (HTTP 403). Bei autorisiertem Zugriff den Nachtrag samt PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->

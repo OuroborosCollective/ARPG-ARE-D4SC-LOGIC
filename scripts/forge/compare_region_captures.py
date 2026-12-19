@@ -23,6 +23,10 @@ CONFIG = ("area", "placement", "unity", "device", "renderApi", "renderPipeline",
           "detailCameraPosition", "detailCameraRotation", "detailCameraFov", "lighting", "lodBias", "x", "y", "z")
 
 
+REQUIRED_MANIFEST_FIELDS = frozenset((*CONFIG, *PNG_FIELDS.values(), "sourceIdentity",
+                                      "pixels", "changed", "repeated", "playModeFrame"))
+
+
 def sha256(data):
     return hashlib.sha256(data).hexdigest()
 
@@ -197,7 +201,10 @@ def load_capture(directory, area, identity, xml):
         raise ValueError(f"Cannot parse capture manifest {manifest}: {exc}") from exc
     if not isinstance(note, dict):
         raise ValueError(f"Expected a JSON object in capture manifest: {manifest}")
-    if note.get("sourceIdentity") != identity or note.get("area") != area:
+    missing = REQUIRED_MANIFEST_FIELDS - note.keys()
+    if missing:
+        raise ValueError(f"Missing fields in capture manifest {manifest}: {', '.join(sorted(missing))}")
+    if note["sourceIdentity"] != identity or note["area"] != area:
         raise ValueError(f"Capture does not match requested revision and area: {directory}")
     digest = sha256(data)
     receipt = read_case(xml, area, f"ASHEN_REGION_NOTE {area} {identity} {digest}")
