@@ -2414,9 +2414,20 @@ Der APK-Prüfer verlangt einen vollständigen DEFLATE-Datenstrom. Zwei Gegenprob
 <!-- coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated-section:v1:a9ea592dd229f53e97b875e6de8772bf8d618cb26a72aa1885633de8cf525d9b -->
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:db36ab63fe7895cb329864da042ec880dc43d2d9d5f9ef2ca7a7ff7a20c2beb4 -->
+
 
 ### 2026-12-19 – Szenenangaben im regionalen Kameravergleich (#312)
 
 Der Offline-Vergleich lehnt ungültige Szenenpfade und GUID-Angaben auch dann ab, wenn sie in beiden Aufnahmen gleich sind. Vier Gegenproben waren vor dem Fix rot; danach bestanden alle 15 Vergleichstests.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Zeitstempel im regionalen Kameravergleich (#312)
+
+Der Offline-Vergleich prüft beide Zeitstempel nach dem Unity-Format für `UInt64`. Vier ungültige Angaben erzeugten vorher einen Bericht, zwei weitere lösten einen Typfehler aus. Nach der Korrektur bestanden alle 16 Vergleichstests einschließlich der beiden gültigen Grenzwerte.
+
 
 <!-- /coderabbit-ai-generated:v1 -->

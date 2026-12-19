@@ -3875,9 +3875,20 @@ Basis: `6beb2e47ed459227438fda54873a5b30afc4bb36`. SHA-256: Prüfer `533758b05d6
 <!-- coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated-section:v1:7bb0cfb06774fdb2ebe5ab9267650bd3bffa15694fd55da49c8f6e645f43a3bb -->
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0fae0c986f200d865d85b75c4548ba639e203d185be757e41f175b46f6809476 -->
+
 
 ### 2026-12-19 – Szenenangaben im regionalen Kameravergleich (#312)
 
 Basis: `3ba905db6efffdb89e3a90e139e7935480b19d03`. SHA-256: Vergleicher `14d1529f7dcee7d009bf281fc997564f8e9932dfb4f58a91586a92328cce7134`, Regressionstest `523b4597c969ed59dd98d24cac38fe8718fdb9de031c5a3ed4e8b5b387990e55`. Vier XML-gebundene Gegenproben erzeugten fälschlich Berichte. Nach dem Fix bestanden 15 Offline-Tests mit Python 3.14.4 und Pillow 13.0.0, darunter benannte Szenen mit und ohne GUID. Die lokalen Fachbereiche Kamera & Input und Tests & Debugging enthielten sich (Snapshot `f685fefbb654f6cb4e93fc7321bcb37d53ec610e1da9491327dd75b169f2ab1e`). Kein nativer Unity- oder Gerätelauf. Das private Evidenzlogbuch verweigert der Integration den Zugriff (HTTP 403); diesen Nachtrag bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Zeitstempel im regionalen Kameravergleich (#312)
+
+Basis: `256b609a1dba04638ed52dbb51a94bb156674363`. SHA-256: Skript `0438a9fbb1f65eeb7c966b768fe8d854821dae81fb3ec1753adf71511fa31c70`, Test `5fca4be795da20b439373d5ee0387e8d180f50f6eeea544e596c39571100ed1e`. Die Regression zeigte vier fälschlich akzeptierte Angaben und zwei Typfehler. Nach der Korrektur bestanden alle 16 Vergleichstests mit Pillow 13.0.0. Die lokale Director-Route wählte Core, Kamera und Tests als Kandidaten. Kein Unity- oder Gerätelauf. Das private Logbuch antwortete mit HTTP 403; bei autorisiertem Zugriff diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
 
 <!-- /coderabbit-ai-generated:v1 -->

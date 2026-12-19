@@ -119,8 +119,12 @@ def load_capture(directory, area, identity, xml):
         raise ValueError("Invalid native camera detailCameraFov")
     if not re.fullmatch(r"[0-9a-fA-F]{16}", config["core"]):
         raise ValueError("Invalid native world identity")
-    if not all(re.fullmatch(r"[0-9]+", config[k]) for k in ("simulationTick", "socialClockTick")):
-        raise ValueError("Missing native clock")
+    # RegionalJourneyReview formats both UInt64 clocks with the invariant culture.
+    for field in ("simulationTick", "socialClockTick"):
+        tick = config[field]
+        if (not isinstance(tick, str) or not re.fullmatch(r"0|[1-9][0-9]{0,19}", tick)
+                or int(tick) > 2**64 - 1):
+            raise ValueError(f"Invalid native clock: {field}")
     validate_lighting(config["lighting"])
     if not is_finite_number(config["lodBias"]) or config["lodBias"] <= 0:
         raise ValueError("Invalid native lodBias readback")

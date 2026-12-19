@@ -142,6 +142,27 @@ class RegionCaptureComparisonTests(unittest.TestCase):
                 report = compare(**self.args)
                 self.assertEqual(guid, report["captureConfig"]["sceneGuid"])
 
+    def test_capture_clocks_match_native_unsigned_decimal_format(self):
+        originals = {side: json.loads((self.args[side] / "muehle.json").read_text())
+                     for side in ("before", "after")}
+        for field in ("simulationTick", "socialClockTick"):
+            for value in ("01", "18446744073709551616", 1):
+                with self.subTest(field=field, value=value):
+                    for side, note in originals.items():
+                        self.write_receipt(self.args[side], {**note, field: value})
+                    self.args["output"] = self.root / f"invalid-{field}-{type(value).__name__}-{value}"
+                    with self.assertRaisesRegex(ValueError, field):
+                        compare(**self.args)
+                    self.assertFalse(self.args["output"].exists())
+
+        for side, note in originals.items():
+            self.write_receipt(self.args[side], {**note, "simulationTick": "18446744073709551615",
+                                               "socialClockTick": "0"})
+        self.args["output"] = self.root / "valid-clock-boundaries"
+        report = compare(**self.args)
+        self.assertEqual("18446744073709551615", report["captureConfig"]["simulationTick"])
+        self.assertEqual("0", report["captureConfig"]["socialClockTick"])
+
     def test_apng_is_not_a_native_single_frame_capture(self):
         directory = self.args["before"]
         note = json.loads((directory / "muehle.json").read_text())
