@@ -3705,7 +3705,19 @@ Basis: `e5b9148f49e169dbc5367e04ab7e2a57e5b1d4fa`. SHA-256: Validator `465533be6
 
 Der APK-Prüfer gleicht bei Einträgen ohne Data Descriptor die lokalen komprimierten und unkomprimierten Größen, auch in ZIP64, mit dem Zentralverzeichnis ab. Vier synthetische APKs mit widersprüchlichen Angaben erhielten auf der Basis `2c5e00bc7585fe75090cd64e59bc3baf080bb9ac` fälschlich einen Beleg. Die lokalen Director-Fachbereiche Tests & Debugging und Android & Release enthielten sich. Kein APK-Build oder Gerätelauf.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a2c1a8ef56d27971cea8fff1540699707ccc5c2de2d37c88148bb7f9f0ed1015 -->
+
 SHA-256: Validator `79acf4c281f7f383ab3c84bb55f2b6c2fee51c1def7ac80adb8278b737d2b324`, Regressionstest `989ba71dfe12cadf2787cccdbf694a079d6c53b205e22d0039f6cb1f59abdc64`. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403). Bei autorisiertem Zugriff den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+### 2026-12-19 – ZIP-Datendeskriptoren im APK-Prüfbeleg (#312)
+
+Der APK-Prüfer gleicht CRC und Größen angekündigter ZIP-Datendeskriptoren mit dem Zentralverzeichnis ab. Auf Basis `74101a8ebbb14e2e1b69872737ecf214886a8b80` erhielten zwölf synthetische APKs mit widersprüchlichen Angaben einen Prüfbeleg. Nach dem Fix werden sie abgelehnt; gültige 32-Bit- und ZIP64-Varianten mit und ohne Signatur bestehen. Kein Unity-Build oder Gerätelauf.
+
+Validator SHA-256: `1fac5b6b91acc3008dad23f63d75bc1253c82081435a9d3b9469c30e405143d0`. Test SHA-256: `fb58b42f2eba4c442fa73420198e702b4d3340054b0b8f97f4d73bc69788a22f`. Die lokalen Director-Fachbereiche Tests & Debugging und Android & Release enthielten sich. Das private Evidenzlogbuch ist für die Integration nicht zugänglich (HTTP 403); bei autorisiertem Zugriff den Eintrag samt PR-, CI- und Merge-Belegen nachtragen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-19 – Abweichender Leerraum vor PlayMode-Erfolgsstatus (#312)
 

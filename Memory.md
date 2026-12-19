@@ -656,7 +656,17 @@ Zwei ungültige Unicode-Escapes bestanden den statischen Vorabcheck. Der Check l
 
 <!-- coderabbit-ai-generated-section:v1:0c60df9dcffca3aae8ce1d195eacaa2ce3f65192862222fe75c0f0b577eb8d05 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0464ea73e16f79504d7e755588343d93ca456d485f6f14c1dfa5a93fd2c50e0a -->
+
 # ARPG-ARE-D4SC-LOGIC — Memory
+
+### 2026-12-19 – ZIP-Datendeskriptoren im APK-Prüfbeleg (#312)
+
+Der APK-Prüfer gleicht CRC und Größen angekündigter ZIP-Datendeskriptoren mit dem Zentralverzeichnis ab. Auf Basis `74101a8ebbb14e2e1b69872737ecf214886a8b80` erhielten zwölf synthetische APKs mit widersprüchlichen Angaben einen Prüfbeleg. Nach dem Fix werden sie abgelehnt; gültige 32-Bit- und ZIP64-Varianten mit und ohne Signatur bestehen. Kein Unity-Build oder Gerätelauf.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-19 – YAML-Trennzeichen im Unity-Vorabcheck (#312)
 
