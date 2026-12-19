@@ -2164,3 +2164,9 @@ Der Vorabcheck meldet falsch strukturierte optionale Paketregistrys. Sieben ung�
 ### 2026-12-19 – Registry-URLs im Unity-Vorabcheck (#312)
 
 Der statische Vorabcheck verlangt bei Paketregistrys eine absolute HTTP(S)-URL mit Host. Acht fehlerhafte Varianten wurden zuvor akzeptiert; der Regressionstest und der statische Projektcheck bestehen mit der Korrektur.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Prozentkodierung in Registry-URLs (#312)
+
+Der statische Vorabcheck weist fehlerhafte Prozentkodierungen in Unity-Registry-URLs ab. Drei ungültige Varianten waren zuvor rot; mit dem Fix bestehen diese Fälle, korrekt kodierte URLs und der statische Projektcheck.
