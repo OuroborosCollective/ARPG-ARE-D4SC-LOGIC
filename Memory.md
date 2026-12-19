@@ -2069,3 +2069,8 @@ Eine Gegenprobe aus dem PR-Review bestätigt, dass ein führendes UTF-8-BOM weit
 
 
 <!-- /coderabbit-ai-generated:v1 -->
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Ereignisliste im statischen Unity-Vorabcheck (#312)
+
+Der Unity-Vorabcheck akzeptierte eine Liste statt eines Ereignisschlüssels sowie einen Schlüssel ohne Doppelpunkt. Beide Gegenproben werden jetzt abgewiesen; alle 50 Vertragstests und der statische Projektcheck bestanden.
