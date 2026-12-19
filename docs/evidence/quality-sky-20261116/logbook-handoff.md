@@ -581,9 +581,21 @@ c3c90b7a3e83cd35dbc9001d17fce8f6869d4e5a2ceece3e7530cd46ea824455  Tests/Prefligh
 
 # Ashen Crypt evidence logbook handoff
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c0802448a378ad856e306e233d7e7a084803a640f06ca96a4c0e3a35b067c6fd -->
+
+### 2026-12-19 – Tab-Einrückung im Unity-Vorabcheck (#312)
+
+Basis: `ba4c086c955fea1964594e4fe4dc340eb3bb268d`. Zwei Gegenproben waren ohne Fix rot und bestehen nachher. Python 3.14.4: 333 Preflight-Tests bestanden, einer übersprungen; statischer Projektcheck bestanden. Die lokalen Director-Fachbereiche Tests & Debugging und Android & Release enthielten sich. Kein Unity-, APK- oder Gerätelauf. Das private Logbuch verweigert den Zugriff (HTTP 403); bei autorisiertem Zugriff PR-, CI- und Merge-Belege übernehmen.
+
+SHA-256: Skript `66b293095b5b1e0c2c9222bc8af5a793b5c7b0205ac5d39d915560f290a6dba0`, Regressionstest `80b81ae0661aee3d8e2275a94a933b2689259d88d95c67f5e1a13270d3490006`.
+
 ### 2026-12-19 – YAML-Trennzeichen im Unity-Vorabcheck (#312)
 
 Der statische Vorabcheck erkennt einen Kommentar am Ereignisschlüssel `on` nur mit Leerraum nach dem Doppelpunkt. Drei Schreibweisen ohne Trennzeichen wurden auf Basis `ae14178e1982b4dd18f44110d09af6a7117c18d9` fälschlich akzeptiert. Die Gegenproben weisen sie nach der Korrektur zurück und prüfen dieselben Schreibweisen mit gültigem Trennzeichen. Der unveränderte Projektcheck besteht.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Die lokalen Director-Fachbereiche Tests & Debugging sowie Android & Release enthielten sich. Unity, APK und Gerät wurden nicht geprüft. Issue #312 bleibt für den Rundgang und den Gerätetest offen. Das private Evidenz-Logbuch ist für diese Integration gesperrt (HTTP 403); diesen Nachtrag bei autorisiertem Zugriff mit den PR- und Merge-Belegen übernehmen.
 

@@ -38,9 +38,19 @@
 
 <!-- coderabbit-ai-generated-section:v1:fda3ac08bc3ca55499a3a061528b33d924b3547a3297156b46194651435e99a0 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c94f3443974d30ed16c06dbc1aa0bf57361ab22f7493d9dab71d9d558ee4ba1c -->
+
+### 2026-12-19 – Tab-Einrückung im Unity-Vorabcheck (#312)
+
+Der statische Check akzeptierte zwei ungültig eingerückte PlayMode-Ereignisblöcke mit Tabs. Beide Gegenproben sind jetzt grün. Der Projektcheck und 333 Preflight-Tests bestanden; ein Test wurde übersprungen.
+
 ### 2026-12-19 – Einrückung im Unity-Vorabcheck (#312)
 
 Zwei fehlerhaft eingerückte PlayMode-Ereignisblöcke bestanden den statischen Preflight auf der Basis fälschlich. Der Check weist eine Ausrückung zwischen Ereignis- und oberster Ebene ab; der vorhandene Workflow besteht weiterhin.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-19 – PR-Filter im Unity-Vorabcheck (#312)
 
