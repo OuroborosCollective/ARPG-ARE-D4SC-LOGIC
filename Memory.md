@@ -2557,3 +2557,15 @@ Der Offline-Kameravergleich verlangt vier ASCII-Buchstaben pro PNG-Blockname. Zw
 ### 2026-12-19 – Fehlerdiagnose für Kamera-Manifeste (#312)
 
 Der Offline-Kameravergleich meldet den Dateipfad, wenn das Manifest kein JSON-Objekt ist. Drei CLI-Gegenproben erzeugten vorher einen Traceback; nach der Korrektur bestanden alle 32 Offline-Vergleichstests.
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5b93a125bfda5eef2e928d1bf6f2175f5779fc1ca6653fb693e718da369499a6 -->
+
+### 2026-12-19 – Reine Textausgabe im Kamera-Nachweis (#312)
+
+Der Offline-Kameravergleich lehnt NUnit-Ausgabeblöcke mit XML-Kindelementen ab. Die Gegenprobe erzeugte vorher einen Bericht; danach bestanden alle 33 Offline-Vergleichstests. 32 eingecheckte NUnit-Ausgabeblöcke enthielten keine Kindelemente.
+
+
+<!-- /coderabbit-ai-generated:v1 -->

@@ -4022,3 +4022,17 @@ Basis: `e307e14932065d92beb696d39b0b45ef8502dd82`. Zwei an NUnit-XML und Manifes
 ### 2026-12-19 – Fehlerdiagnose für Kamera-Manifeste (#312)
 
 Basis: `5c70372d68342fa129ff41ca1bb02ce1ee67faaf`. Drei an NUnit-XML gebundene Manifeste mit Array, `null` oder String verursachten vor der Korrektur einen Traceback. Danach meldet die CLI die betroffene Datei, gibt Exitcode 1 zurück und erzeugt keinen Bericht. Alle 32 Vergleichstests bestanden mit Python 3.12.14 und Pillow 13.0.0. SHA-256: Skript `6c3e72aa6547f01f55b8165e1803eace71c0b34a20348edb990a29f5cd4dfd36`, Test `1631f38f646f69f99804b5f7d2e9749f4717dff09dd53f95c7de18ce23ee6c3b`. Der lokale Director nannte Tests & Debugging und Camera & Input als Kandidaten und führte keine Werkzeuge aus. Kein Unity- oder Gerätelauf. Das private Logbuch meldet HTTP 403; bei autorisiertem Zugriff diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:06e16584e84989704c94a312e9ff5092f14e334efcab756a044e8c9f92c0a0ff -->
+
+### 2026-12-19 – Reine Textausgabe im Kamera-Nachweis (#312)
+
+Basis: `d0fe15d2bb47cf2145bd12a2df10faae25507db2`. Die ans Manifest gebundene XML-Gegenprobe mit einer widersprüchlichen Ausgabemarkierung erzeugte vorher einen Bericht; nach der Korrektur bestanden alle 33 Vergleichstests unter Python 3.12.14 und Pillow 13.0.0. Die lokale Director-Route nannte Tests & Debugging und Camera & Input als Kandidaten, ohne Werkzeuge auszuführen. Kein Unity- oder Gerätelauf.
+
+SHA-256: Vergleicher `12674fce13938e544115a251fc3ab56d98a27dcb8ce49a22e61c1115a856074c`, Test `7902b4d053c78f6b0a91368985648286d78e845bd18874edb83e8cfec1ee02dc`. Die Integration erhält für das private Evidenzlogbuch HTTP 403. Bei autorisiertem Zugriff den Eintrag mit PR-, CI- und Merge-Belegen nachtragen.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
