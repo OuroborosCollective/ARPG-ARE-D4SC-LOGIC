@@ -1107,6 +1107,37 @@ class ApkReceiptUnitTests(unittest.TestCase):
                         create_apk_receipt(*args)
                     self.assertFalse(receipt.exists())
 
+    def test_receipt_rejects_different_sizes_for_stored_zip_entry(self):
+        with tempfile.TemporaryDirectory() as folder:
+            apk = Path(folder) / 'game.apk'
+            report = Path(folder) / 'receipt.json'
+            with zipfile.ZipFile(apk, 'w', zipfile.ZIP_STORED) as archive:
+                archive.writestr('AndroidManifest.xml', b'fixture')
+                archive.writestr('lib/arm64-v8a/libil2cpp.so', b'fixture')
+                archive.writestr('lib/arm64-v8a/libunity.so', b'fixture')
+                archive.writestr('padding.bin', bytes(1024))
+                archive.writestr('classes.dex', b'fixture' + bytes(1))
+                offset = archive.getinfo('classes.dex').header_offset
+
+            args = (apk, report, 'a' * 40, '6000.6.8f1', '123456')
+            create_apk_receipt(*args)
+            report.unlink()
+            data = bytearray(apk.read_bytes())
+            with zipfile.ZipFile(apk) as archive:
+                central_header = data.rindex(b'PK\x01\x02', archive.start_dir)
+            # Both headers describe only the first seven bytes as uncompressed.
+            crc = zipfile.crc32(b'fixture').to_bytes(4, 'little')
+            size = len(b'fixture').to_bytes(4, 'little')
+            data[offset + 14:offset + 18] = crc
+            data[offset + 22:offset + 26] = size
+            data[central_header + 16:central_header + 20] = crc
+            data[central_header + 24:central_header + 28] = size
+            apk.write_bytes(data)
+
+            with self.assertRaisesRegex(ValueError, r'APK ZIP stored size mismatch: classes\.dex'):
+                create_apk_receipt(*args)
+            self.assertFalse(report.exists())
+
     def test_rejects_zip_entry_shorter_than_its_declared_size(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

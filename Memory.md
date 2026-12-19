@@ -2295,6 +2295,16 @@ Der statische Unity-Vorabcheck meldet NUL-Zeichen in Pflichtdateien. Vier Varian
 
 ### 2026-12-19 – Android ZIP-Kompressionsmethoden im APK-Prüfbeleg (#312)
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ed57cc43bc7c1f6e1fe4b39cfb4c5528019ef8e1e62c0de767efd55f2cee1c98 -->
+
 Der APK-Prüfbeleg verlangt STORE oder DEFLATE. Die Gegenprobe zeigte, dass BZIP2 und LZMA zuvor Belege erhielten; die vier Kompressionsvarianten sind jetzt im Regressionstest abgedeckt.
+
+### 2026-12-19 – Größen unkomprimierter APK-Einträge (#312)
+
+Der APK-Prüfer weist STORE-Einträge mit abweichenden gespeicherten und entpackten Größen ab. Der Regressionstest reproduziert den fälschlichen Prüfbeleg auf der Basis und bestätigt nach dem Fix die Ablehnung sowie den Beleg für ein gültiges Archiv.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->

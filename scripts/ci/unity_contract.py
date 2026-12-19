@@ -402,6 +402,10 @@ def inspect_apk(path):
                             raise ValueError('APK ZIP local size mismatch: ' + entry.filename)
                     elif not _descriptor_matches(apk, header, entry, boundaries[entry.header_offset]):
                         raise ValueError('APK ZIP data descriptor mismatch: ' + entry.filename)
+                    # STORE copies bytes unchanged; zipfile can stop at the declared
+                    # uncompressed size even if more stored bytes are present.
+                    if entry.compress_type == zipfile.ZIP_STORED and entry.compress_size != entry.file_size:
+                        raise ValueError('APK ZIP stored size mismatch: ' + entry.filename)
                     size = 0
                     # Read through EOF to retain zipfile's CRC check; CRC alone
                     # does not prove the expected number of bytes were returned.
