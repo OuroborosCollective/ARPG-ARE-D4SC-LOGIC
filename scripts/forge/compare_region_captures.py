@@ -29,7 +29,10 @@ def sha256(data):
 def read_case(xml, area, marker):
     data = xml.read_bytes()
     name = "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests." + CASES[area]
-    run = ET.fromstring(data)
+    try:
+        run = ET.fromstring(data)
+    except (ET.ParseError, LookupError, ValueError) as exc:
+        raise ValueError(f"Cannot parse NUnit XML {xml}: {exc}") from exc
     if run.tag != "test-run":
         raise ValueError(f"Expected NUnit test-run at the root of {xml}")
     cases = [case for case in run.iter("test-case") if case.get("fullname") == name]
@@ -287,7 +290,7 @@ def main():
     parser.add_argument("--output", type=Path, required=True, help="new directory for the private images and report")
     try:
         result = compare(**vars(parser.parse_args()))
-    except (KeyError, TypeError, ValueError, OSError, ET.ParseError) as exc:
+    except (KeyError, TypeError, ValueError, OSError) as exc:
         parser.exit(1, f"Region comparison failed: {exc}\n")
     print(f"{result['changedPixels']}/{result['comparedPixels']} pixels changed. Visual review pending.")
 

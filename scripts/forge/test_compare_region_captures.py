@@ -134,6 +134,25 @@ class RegionCaptureComparisonTests(unittest.TestCase):
                 self.assertNotIn("Traceback", result.stderr)
                 self.assertFalse(args["output"].exists())
 
+    def test_unknown_nunit_encoding_fails_with_a_cli_diagnostic(self):
+        args = self.args
+        args["before_xml"].write_bytes(
+            b'<?xml version="1.0" encoding="unknown-encoding"?>' + args["before_xml"].read_bytes()
+        )
+        result = subprocess.run([
+            sys.executable, str(Path(__file__).with_name("compare_region_captures.py")),
+            args["area"], str(args["before"]), str(args["after"]),
+            "--before-source", args["before_source"], "--after-source", args["after_source"],
+            "--before-xml", str(args["before_xml"]), "--after-xml", str(args["after_xml"]),
+            "--output", str(args["output"]),
+        ], capture_output=True, text=True, check=False)
+        self.assertEqual(1, result.returncode, result.stderr)
+        self.assertIn("Region comparison failed: Cannot parse NUnit XML", result.stderr)
+        self.assertIn(str(args["before_xml"]), result.stderr)
+        self.assertIn("unknown-encoding", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+        self.assertFalse(args["output"].exists())
+
     def test_matching_invalid_scene_identity_has_no_receipt(self):
         originals = {side: json.loads((self.args[side] / "muehle.json").read_text())
                      for side in ("before", "after")}
