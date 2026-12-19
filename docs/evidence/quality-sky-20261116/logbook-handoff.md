@@ -46,7 +46,19 @@
 
 <!-- coderabbit-ai-generated-section:v1:8a991957f28868b158775fbbb0dc6d218c9969f4e6a6bd1abbfaa05b81914a04 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b8c745be21d237af31348aa174ec7f4ecc8c86edfc886a5d1ad99d14869a4f6d -->
+
+### 2026-12-19 – Leere Paketnamen im Unity-Vorabcheck (#312)
+
+Basis: `d120e7be3cf22433064bfbd08408a69150c4b441`. Der neue Regressionstest schlug vor dem Fix in beiden Fällen fehl und bestand danach; der statische Vorabcheck der Arbeitskopie bestand. Die lokale Director-Route wählte Tests & Debugging sowie Android & Release als Kandidaten, ohne Tools auszuführen.
+
+SHA-256: Skript `d815afdcd23bd75ae47986ecb951dcef343777b52629162864134dff73422e18`, Test `4d9267ac4d728924e9655ca9090bb3c06a7b26142bc1de8a2c5d24df11d3b48d`. Die Integration kann das private Logbuch nicht lesen (HTTP 403). Bei autorisiertem Zugriff den Eintrag mit PR-, CI- und Merge-Belegen übernehmen.
+
 ### 2026-12-19 – ZIP-Eintragsnamen im Android-Prüfbeleg (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Basis: `784b986276e70fd3669845be1282b8b14afc14a1`. Eine synthetische APK mit einem ungültigen Originalnamen für die primäre DEX-Datei erhielt zuvor einen Prüfbeleg. Der Regressionstest bestätigt nun die Ablehnung. Die lokalen Fachbereiche Tests & Debugging und Android & Release enthielten sich. Kein Unity-Build oder Gerätetest.
 

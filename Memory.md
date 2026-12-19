@@ -52,7 +52,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:0ffa681df9328123673a7ca09e59c56e21e37e5d78ff37c6d3cb0efb65a36369 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c3ab25c5d0ba25872437840dfc8d8ef36f403dbacd9c66d2b66524bc14512cc7 -->
+
+### 2026-12-19 – Leere Paketnamen im Unity-Vorabcheck (#312)
+
+Zwei Gegenproben auf `d120e7be3cf22433064bfbd08408a69150c4b441` zeigten, dass leere Paketnamen und Namen nur aus Leerraum bestanden. Der statische Vorabcheck weist beide jetzt ab; das Projektmanifest besteht weiterhin.
+
 ### 2026-12-19 – ZIP-Eintragsnamen im Android-Prüfbeleg (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Der APK-Prüfer weist ZIP-Einträge mit einem NUL-Zeichen im Originalnamen ab, bevor er Pflichtdateien zählt. Die Gegenprobe erzeugte auf der Basis einen Beleg; nach dem Fix wird sie abgewiesen. Alle 53 Vertragstests und der statische Projektcheck bestanden.
 
