@@ -3557,3 +3557,12 @@ Basis: `3d841ddf0faa2620fb8034916145bb38ac0ff454`. Zwei fehlerhafte Referenzen w
 SHA-256: Skript `9e9ec122886abf93c0fdd00abd6fc2e479b085f51b344f299f51a089a180115c`, Test `fc112c86d156e6d4f90116f7a341d349a6cc47d6ed354b546ae710a49357ceb2`. Kein Unity-Build oder Gerätelauf. Das private Logbuch ist für die Integration gesperrt (HTTP 403); bei autorisiertem Zugriff den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – ZIP-Kompressionsmethode im APK-Prüfbeleg (#312)
+
+Basis: `c0f1d5a1d920e00650b23a2622ec22792ffda12b`. Der Regressionstest bestätigte zuerst, dass ein APK mit abweichender Kompressionsmethode im lokalen Header einen Prüfbeleg erhielt. Nach dem Fix erhält nur die konsistente Testdatei einen Beleg; der statische Projektcheck besteht. SHA-256: Skript `c6bb91e5bced8823de93e8510f003c275dc567b64921a0f80cfb162acc6a1f88`, Test `c0a8a210bb2f91ee97d0597f9e88f1dc470d842a55133d47d32c44f4dc0223e4`. Die lokalen Director-Fachbereiche Tests & Debugging, Android & Release und Tooling enthielten sich. Kein Unity-Build oder Gerätelauf. Das private Evidenz-Logbuch verweigert der Integration den Zugriff (HTTP 403); bei autorisiertem Zugriff diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
