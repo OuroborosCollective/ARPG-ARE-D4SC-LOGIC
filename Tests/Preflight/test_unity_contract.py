@@ -1,5 +1,6 @@
 """Unit tests for static Unity/Android CI contracts, NOT Unity runtime tests."""
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
@@ -929,6 +930,50 @@ class ApkReceiptUnitTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'APK contains an encrypted ZIP entry'):
                 create_apk_receipt(*args)
             self.assertFalse(receipt.exists())
+
+    def test_receipt_checks_local_zip_crc_and_preserves_streamed_entries(self):
+        class NonSeekableBuffer(io.BytesIO):
+            def seek(self, *args):
+                raise io.UnsupportedOperation('stream is not seekable')
+
+        with tempfile.TemporaryDirectory() as folder:
+            apk = Path(folder) / 'game.apk'
+            receipt = Path(folder) / 'receipt.json'
+            for streamed in (False, True):
+                buffer = NonSeekableBuffer() if streamed else io.BytesIO()
+                with zipfile.ZipFile(buffer, 'w') as archive:
+                    archive.writestr('AndroidManifest.xml', b'fixture')
+                    archive.writestr('classes.dex', b'fixture')
+                    archive.writestr('lib/arm64-v8a/libil2cpp.so', b'fixture')
+                    archive.writestr('lib/arm64-v8a/libunity.so', b'fixture')
+                    archive.writestr('padding.bin', bytes(1024))
+                    offset = archive.getinfo('classes.dex').header_offset
+                original = buffer.getvalue()
+                args = (apk, receipt, 'a' * 40, '6000.6.8f1', '123456')
+
+                with self.subTest(streamed=streamed, mutation='none'):
+                    apk.write_bytes(original)
+                    create_apk_receipt(*args)
+                    self.assertTrue(receipt.is_file())
+                    receipt.unlink()
+
+                with self.subTest(streamed=streamed, mutation='descriptor flag'):
+                    altered = bytearray(original)
+                    altered[offset + 6] ^= 0x08
+                    apk.write_bytes(altered)
+                    with self.assertRaisesRegex(ValueError, 'descriptor flag mismatch: classes.dex'):
+                        create_apk_receipt(*args)
+                    self.assertFalse(receipt.exists())
+
+                if not streamed:
+                    # Change only the local CRC; the central CRC still matches the payload.
+                    with self.subTest(streamed=streamed, mutation='local CRC'):
+                        altered = bytearray(original)
+                        altered[offset + 14] ^= 0x01
+                        apk.write_bytes(altered)
+                        with self.assertRaisesRegex(ValueError, 'CRC mismatch: classes.dex'):
+                            create_apk_receipt(*args)
+                        self.assertFalse(receipt.exists())
 
     def test_rejects_zip_entry_shorter_than_its_declared_size(self):
         with tempfile.TemporaryDirectory() as folder:

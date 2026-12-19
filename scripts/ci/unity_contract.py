@@ -327,17 +327,25 @@ def inspect_apk(path):
             # Only read ZIP payloads once the required entries are present.
             try:
                 for entry in zf.infolist():
-                    # zipfile decompresses using the central directory method.
-                    # Compare the local header field before validating the payload.
+                    # zipfile validates payloads with central directory metadata.
+                    # Check the corresponding local fields before reading the payload.
                     apk.seek(entry.header_offset)
-                    header = apk.read(10)
-                    if len(header) != 10 or header[:4] != b'PK\x03\x04':
+                    header = apk.read(18)
+                    if len(header) != 18 or header[:4] != b'PK\x03\x04':
                         raise ValueError('APK corrupt ZIP entry: ' + entry.filename)
                     # zipfile uses the central directory encryption flag when opening a payload.
-                    if header[6] & 0x1:
+                    local_flags = int.from_bytes(header[6:8], 'little')
+                    if local_flags & 0x1:
                         raise ValueError('APK contains an encrypted ZIP entry')
                     if int.from_bytes(header[8:10], 'little') != entry.compress_type:
                         raise ValueError('APK ZIP compression method mismatch: ' + entry.filename)
+                    descriptor_flag = 0x08
+                    if (local_flags ^ entry.flag_bits) & descriptor_flag:
+                        raise ValueError('APK ZIP data descriptor flag mismatch: ' + entry.filename)
+                    # With a data descriptor, the local CRC is a placeholder.
+                    if not (local_flags & descriptor_flag):
+                        if int.from_bytes(header[14:18], 'little') != entry.CRC:
+                            raise ValueError('APK ZIP local CRC mismatch: ' + entry.filename)
                     size = 0
                     # Read through EOF to retain zipfile's CRC check; CRC alone
                     # does not prove the expected number of bytes were returned.
