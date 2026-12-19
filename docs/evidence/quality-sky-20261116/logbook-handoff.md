@@ -3602,3 +3602,15 @@ Basis: `f9a056de3bce6a94c062cc78f26823729fc5af73`. Der Regressionstest scheitert
 ### 2026-12-19 – Sonderzeichen in Unity-Registry-URLs (#312)
 
 Basis: `f2f67d62426f3d3910814330d04faaf3171e4bd1`. Drei Regressionen waren rot (Host, Pfad, Abfrage); mit der Korrektur bestehen der statische Projektcheck und die Gegenproben einschließlich Prozentkodierung. Die lokalen Director-Fachbereiche Tooling, Tests & Debugging und Android & Release enthielten sich. SHA-256: Skript `b7161c1cc237cbd113d9dad3bddc105c3e8b9548880defee3bbf975aa5530ac5`, Test `61aff6731bde50fdcd21ab19f17b7525953e1dee654a782016215227c107b81e`. Kein Unity-Build oder Gerätetest. Das private Evidenzlogbuch verweigert der Integration den Zugriff (HTTP 403); bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen nachtragen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8086eeaee097f622e081e1281828d5b8d48ddcc55359f309aa0e0e0a892c5863 -->
+
+### 2026-12-19 – Eckige Klammern in Unity-Registry-URLs (#312)
+
+Basis: `c2a3dd94e3b893ba727032f855f6c51c2d387bbd`. Drei rote Gegenproben für Pfad, Abfrage und Fragment; danach bestehen alle drei Fälle, die kodierte IPv6-Gegenprobe und der statische Projektcheck. Die Preflight-Suite meldet 346 bestanden und einen bestehenden Skip. SHA-256: Skript `c8d20485cbff01fa8c70870ac1d62d0dc8f8f4a2f77c7929a00cc5c60c39ad6d`, Test `9069d8c0b5efa206a97c6d09478d59ed69cf8a14226eee76916dc913b29e5987`. Die lokale Director-Route wählte Tools & MCP, Tests & Debugging und Android & Release als Kandidaten; sie führte keine Tools aus. Kein Unity-Build oder Gerätetest. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); bei autorisiertem Zugriff diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
