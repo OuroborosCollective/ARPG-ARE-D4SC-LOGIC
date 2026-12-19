@@ -76,11 +76,20 @@ def validate_lighting(lighting):
             raise ValueError(f"Invalid native lighting {name}")
 
 
+def unique_manifest_fields(pairs):
+    fields = {}
+    for key, value in pairs:
+        if key in fields:
+            raise ValueError(f"Duplicate manifest field: {key}")
+        fields[key] = value
+    return fields
+
+
 def load_capture(directory, area, identity, xml):
     if not re.fullmatch(r"[0-9a-f]{40}:[0-9a-f]{64}", identity):
         raise ValueError("Expected a full Git SHA and source-diff SHA256, separated by ':'")
     data = (directory / f"{area}.json").read_bytes()
-    note = json.loads(data)
+    note = json.loads(data, object_pairs_hook=unique_manifest_fields)
     if note.get("sourceIdentity") != identity or note.get("area") != area:
         raise ValueError(f"Capture does not match requested revision and area: {directory}")
     digest = sha256(data)
