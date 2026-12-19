@@ -128,6 +128,9 @@ def _is_registry_url(value):
         c.isspace() or ord(c) < 32 or c in '\\\x7f' for c in value
     ):
         return False
+    # urlsplit does not validate percent escapes in the URL components.
+    if re.search(r'%(?![0-9A-Fa-f]{2})', value):
+        return False
     try:
         parsed = urlsplit(value)
         port = parsed.port  # Access validates the optional port.

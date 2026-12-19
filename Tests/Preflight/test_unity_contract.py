@@ -153,6 +153,10 @@ class UnityContractTests(unittest.TestCase):
             for url, valid in (
                 ('https://registry.example.invalid:8443/npm/', True),
                 ('http://[::1]:4873/', True),
+                ('https://registry.example.invalid/npm%2Ftest/?name=%40example%2ftool', True),
+                ('https://registry.example.invalid/npm/%', False),
+                ('https://registry.example.invalid/npm/%2', False),
+                ('https://registry.example.invalid/npm/?name=%GG', False),
                 ('not-a-url', False),
                 ('//registry.example.invalid/npm/', False),
                 ('https:///npm/', False),
