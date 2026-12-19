@@ -2120,3 +2120,14 @@ Eine Gegenprobe aus dem PR-Review bestätigt, dass ein führendes UTF-8-BOM weit
 ### 2026-12-19 – Ereignisliste im statischen Unity-Vorabcheck (#312)
 
 Der Unity-Vorabcheck akzeptierte eine Liste statt eines Ereignisschlüssels sowie einen Schlüssel ohne Doppelpunkt. Beide Gegenproben werden jetzt abgewiesen; alle 50 Vertragstests und der statische Projektcheck bestanden.
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a9f05b0cafbdc882b2b4ecd386af070bee6d855ebb825fb76d2417400b0a180d -->
+
+### 2026-12-19 – NUL-Zeichen in Unity-Paketverweisen (#312)
+
+Der statische Vorabcheck weist Paketverweise mit NUL-Zeichen ab. Der Regressionstest reproduzierte den Fehler für einen lokalen Pfad und eine Git-URL. Beide fehlerfreien Varianten bleiben erlaubt; der Projektcheck besteht.
+
+<!-- /coderabbit-ai-generated:v1 -->

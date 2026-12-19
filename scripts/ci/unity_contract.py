@@ -176,7 +176,7 @@ def inspect_project(root):
                 if not PACKAGE_NAME.fullmatch(package):
                     errors.append(f'Invalid Unity package name: {package!r}')
                 # References can also be paths or Git URLs; do not require a registry version.
-                if not isinstance(reference, str) or not reference.strip():
+                if not isinstance(reference, str) or not reference.strip() or '\x00' in reference:
                     errors.append(f'Invalid Unity package reference: {package!r}')
     ed = files.get('Assets/Editor/ArpgBuildTools.cs', '')
     for guard in ('BuildAndroidApk', 'BuildReportGuard', 'BuildPipeline.BuildPlayer',
