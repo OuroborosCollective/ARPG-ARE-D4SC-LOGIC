@@ -682,7 +682,17 @@ Zwei ungültige Unicode-Escapes bestanden den statischen Vorabcheck. Der Check l
 
 <!-- coderabbit-ai-generated-section:v1:c1a0e42253166e51372076a45aa059a8fcc5fc75625fdf20a1af1fd10b061793 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:25a9ae111c0d6af410e7fcaf55e8efcb0e3ccbc6ec707d2001deea975e006d16 -->
+
 # ARPG-ARE-D4SC-LOGIC — Memory
+
+### 2026-12-19 – Einzelbildformat im regionalen Kameravergleich (#312)
+
+Der Kameravergleich weist APNG-Aufnahmen ab. Zuvor genügte das erste Bild eines APNG, obwohl der Unity-Erzeuger einzelne RGB24-PNGs schreibt. Beide Gegenproben waren vor dem Fix rot; danach bestanden alle 10 Vergleichstests.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-19 – Lichtdaten im regionalen Kameravergleich
 
