@@ -307,6 +307,20 @@ class UnityContractTests(unittest.TestCase):
                     self.assertEqual(inspect_project(target),
                                      ['Unity playmode smoke must have pull_request trigger'])
 
+    def test_preflight_rejects_duplicate_non_pr_workflow_events(self):
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder)
+            self._copy_contract_files(target)
+            workflow = target / '.github/workflows/unity-playmode-smoke.yml'
+            original = workflow.read_text(encoding='utf-8')
+            for event in ('workflow_dispatch', '"workflow_dispatch"', "'workflow_dispatch'"):
+                with self.subTest(event=event):
+                    workflow.write_text(original.replace(
+                        '  pull_request:\n', f'  pull_request:\n  {event}: {{}}\n', 1,
+                    ), encoding='utf-8')
+                    self.assertEqual(inspect_project(target),
+                                     ['Unity playmode smoke must have pull_request trigger'])
+
     def test_preflight_rejects_filters_on_the_playmode_pull_request_event(self):
         with tempfile.TemporaryDirectory() as folder:
             target = Path(folder)

@@ -75,7 +75,7 @@ def _has_playmode_pr_trigger(workflow):
         return False
 
     event_indent = None
-    pull_request_count = 0
+    event_names = set()
     in_pull_request = False
     event_key = re.compile(r"""([a-z_]+|'[a-z_]+'|"[a-z_]+")[ \t]*:((?:[ \t].*)?)""")
     # The workflow delegates skipping to the base branch classifier. Event
@@ -102,14 +102,16 @@ def _has_playmode_pr_trigger(workflow):
             match = event_key.fullmatch(stripped)
             if match is None:
                 return False
-            in_pull_request = match[1].strip("'\"") == 'pull_request'
-            if in_pull_request:
-                pull_request_count += 1
-                if not empty_event.fullmatch(match[2]):
-                    return False
+            event_name = match[1][1:-1] if match[1][0] in ("'", '"') else match[1]
+            if event_name in event_names:
+                return False
+            event_names.add(event_name)
+            in_pull_request = event_name == 'pull_request'
+            if in_pull_request and not empty_event.fullmatch(match[2]):
+                return False
         elif in_pull_request and indent > event_indent:
             return False
-    return pull_request_count == 1
+    return 'pull_request' in event_names
 
 
 def inspect_project(root):
