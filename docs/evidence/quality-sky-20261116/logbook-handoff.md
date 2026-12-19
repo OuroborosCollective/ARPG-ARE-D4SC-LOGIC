@@ -3756,3 +3756,14 @@ Basis: `0fde35414666b4effb81cf473f28796b74f01c19`. SHA-256: Prüfer `9e70f16d51b
 <!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:be26c4933bd8c2fd1b8b2cb1bcd682360dc321ca9dda63117492b6e6ccf1cef6 -->
+
+### 2026-12-19 – Vollständige DEFLATE-Daten im APK-Prüfbeleg (#312)
+
+Basis: `6beb2e47ed459227438fda54873a5b30afc4bb36`. SHA-256: Prüfer `533758b05d6e108879a5ed1c3d199bc212fbc2097a2a8fe8a29dfe0c518414ab`, Regressionstest `caac5aca4ade5cf1b94b04704cb994991104294a335153d9cce440b24c9f1a29`. Die lokalen Director-Fachbereiche Tests & Debugging und Android & Release enthielten sich (Snapshot `f7e43581c324adddb41544b1ac24d7fa6ee3032f13cbed93a7499989d7b3cf04`). Die Gegenproben verwenden synthetische Archive und prüfen den statischen Prüfbeleg. Kein Unity-Build oder Gerätelauf. Das private Evidenzlogbuch verweigert der Integration den Zugriff (HTTP 403); den Nachtrag bei autorisiertem Zugriff zusammen mit den PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->

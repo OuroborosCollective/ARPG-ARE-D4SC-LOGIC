@@ -335,6 +335,37 @@ def _descriptor_matches(apk, header, entry, boundary):
     return data.startswith(expected) or data.startswith(b'PK\x07\x08' + expected)
 
 
+def _verify_deflate(apk, header, entry):
+    # ZipExtFile can stop at the declared file size without consuming the
+    # whole compressed stream. Require its end marker and exact input size.
+    name_length, extra_length = struct.unpack_from('<HH', header, 26)
+    apk.seek(entry.header_offset + len(header) + name_length + extra_length)
+    inflater = zlib.decompressobj(-zlib.MAX_WBITS)
+    remaining = entry.compress_size
+    pending = b''
+    size = crc = 0
+    while not inflater.eof:
+        if not pending and remaining:
+            pending = apk.read(min(64 * 1024, remaining))
+            if not pending:
+                break
+            remaining -= len(pending)
+        limit = min(1024 * 1024, entry.file_size - size + 1)
+        chunk = inflater.decompress(pending, limit)
+        pending = inflater.unconsumed_tail
+        size += len(chunk)
+        if size > entry.file_size:
+            raise ValueError('APK ZIP entry size mismatch: ' + entry.filename)
+        crc = zlib.crc32(chunk, crc)
+        if not remaining and not pending and len(chunk) < limit:
+            break
+    if not inflater.eof or inflater.unused_data or remaining:
+        raise ValueError('APK ZIP invalid DEFLATE stream: ' + entry.filename)
+    if crc != entry.CRC:
+        raise zipfile.BadZipFile('Bad CRC for ' + entry.filename)
+    return size
+
+
 def inspect_apk(path):
     """Inspect an APK ZIP's minimum physical features; NOT functional verification."""
     path = Path(path)
@@ -407,11 +438,13 @@ def inspect_apk(path):
                     if entry.compress_type == zipfile.ZIP_STORED and entry.compress_size != entry.file_size:
                         raise ValueError('APK ZIP stored size mismatch: ' + entry.filename)
                     size = 0
-                    # Read through EOF to retain zipfile's CRC check; CRC alone
-                    # does not prove the expected number of bytes were returned.
                     with zf.open(entry) as payload:
-                        for chunk in iter(lambda: payload.read(1024 * 1024), b''):
-                            size += len(chunk)
+                        # Opening checks the local name and prevents entry overlaps.
+                        if entry.compress_type != zipfile.ZIP_DEFLATED:
+                            for chunk in iter(lambda: payload.read(1024 * 1024), b''):
+                                size += len(chunk)
+                    if entry.compress_type == zipfile.ZIP_DEFLATED:
+                        size = _verify_deflate(apk, header, entry)
                     if size != entry.file_size:
                         raise ValueError('APK ZIP entry size mismatch: ' + entry.filename)
                     # Preserve corruption diagnostics above. A sound ZIP payload is
