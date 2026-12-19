@@ -3871,3 +3871,13 @@ Basis: `a357decc68893c3aa4d5e3faf644f4ffbc561eb8`. SHA-256: Prüfer `3eca668cd98
 Basis: `6beb2e47ed459227438fda54873a5b30afc4bb36`. SHA-256: Prüfer `533758b05d6e108879a5ed1c3d199bc212fbc2097a2a8fe8a29dfe0c518414ab`, Regressionstest `caac5aca4ade5cf1b94b04704cb994991104294a335153d9cce440b24c9f1a29`. Die lokalen Director-Fachbereiche Tests & Debugging und Android & Release enthielten sich (Snapshot `f7e43581c324adddb41544b1ac24d7fa6ee3032f13cbed93a7499989d7b3cf04`). Die Gegenproben verwenden synthetische Archive und prüfen den statischen Prüfbeleg. Kein Unity-Build oder Gerätelauf. Das private Evidenzlogbuch verweigert der Integration den Zugriff (HTTP 403); den Nachtrag bei autorisiertem Zugriff zusammen mit den PR-, CI- und Merge-Belegen übernehmen.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7bb0cfb06774fdb2ebe5ab9267650bd3bffa15694fd55da49c8f6e645f43a3bb -->
+
+### 2026-12-19 – Szenenangaben im regionalen Kameravergleich (#312)
+
+Basis: `3ba905db6efffdb89e3a90e139e7935480b19d03`. SHA-256: Vergleicher `14d1529f7dcee7d009bf281fc997564f8e9932dfb4f58a91586a92328cce7134`, Regressionstest `523b4597c969ed59dd98d24cac38fe8718fdb9de031c5a3ed4e8b5b387990e55`. Vier XML-gebundene Gegenproben erzeugten fälschlich Berichte. Nach dem Fix bestanden 15 Offline-Tests mit Python 3.14.4 und Pillow 13.0.0, darunter benannte Szenen mit und ohne GUID. Die lokalen Fachbereiche Kamera & Input und Tests & Debugging enthielten sich (Snapshot `f685fefbb654f6cb4e93fc7321bcb37d53ec610e1da9491327dd75b169f2ab1e`). Kein nativer Unity- oder Gerätelauf. Das private Evidenzlogbuch verweigert der Integration den Zugriff (HTTP 403); diesen Nachtrag bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
