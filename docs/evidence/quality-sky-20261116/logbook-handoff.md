@@ -4159,10 +4159,22 @@ Basis: `ca893f70ffd1f1ceb028dc20400b5b7c70195b28`. Eine an NUnit-XML gebundene A
 
 Der lokale Director schlug Camera & Input und Tests & Debugging vor; keine Werkzeugausführung. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403. Bei autorisiertem Zugriff den Eintrag samt PR-, CI- und Merge-Belegen übernehmen.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:76574e94da802c4e40e1abaf8202c53154bdb8f2840699f26d2fd2011c77781d -->
+
 ### 2026-12-19 – Fehlende Pflichtfelder im regionalen Kameravergleich (#312)
 
 Basis: `e6cfedeaeeb53fcde9372686eb6eecb8e2457960`. Der CLI-Regressionstest bestätigte vor dem Fix die kontextlose Fehlermeldung; danach bestanden 45 Offline-Tests mit Python 3.14.4 und Pillow 13.0.0. SHA-256: Skript `2e692a5bd3c51e4674dbff485168e60b1ba34b736e00ab4b2ff35451245c8a85`, Test `e0645bc6bc1c887fbd25a63026fd9a00b0af916255229cfd25027fd0fb549b47`.
 
 Die lokalen Fachbereiche Tests & Debugging und Camera & Input enthielten sich. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch verweigert der Integration den Zugriff (HTTP 403). Bei autorisiertem Zugriff den Nachtrag samt PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Zu tief verschachtelte Kameramanifeste (#312)
+
+Basis: `30975bf421e907c89e97b1f4f1b48a2b813ecfc1`. Ein synthetisches Manifest mit 200.000 Array-Ebenen löste vor dem Fix einen RecursionError aus. Danach meldete die CLI den Manifestpfad ohne Traceback und ohne Bericht. Alle 45 Vergleichstests bestanden unter Python 3.14.4 mit Pillow 13.0.0. SHA-256: Vergleich `8053891536ec3c53d698f1bde903b5271c49688081479b94db5344d8109f5fb9`, Test `92f655792a23b8970012bd1d6f739ec6f2814ecb65f6cd9936cc983441bc01ad`.
+
+Die lokalen Director-Fachbereiche Camera & Input und Tests & Debugging enthielten sich. Unity, APK und Gerät wurden nicht geprüft. Der Zugriff auf das private Evidenzlogbuch wurde mit HTTP 403 verweigert; den Nachtrag bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen übernehmen.
 
 <!-- /coderabbit-ai-generated:v1 -->
