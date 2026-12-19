@@ -3578,3 +3578,9 @@ Basis: `d0d410b161aee8ff952660f9373637e3f218dc36`. Der Regressionstest zeigte au
 ### 2026-12-19 – Testpakete im Unity-Vorabcheck (#312)
 
 Basis: `b9051fffbf62118923f0a6f07cec56f84da5785f`. Vier fehlerhafte Manifestvarianten waren vor dem Fix rot; mit dem Fix bestehen diese Fälle, drei gültige Gegenproben, die 59 Vertragstests und der statische Projektcheck. Die lokale Director-Route lieferte Android & Release und Tests & Debugging als Kandidaten und führte keine Tools aus. SHA-256: Skript `fd25360d7e558175117208f6510cd70093268c2a08af6384ae1391ecadc5930f`, Test `f21ec073e35c7b04c50d71f8c080bdd72d77ee31da1e697e18eea649a01f28a5`. Kein Unity- oder Gerätelauf. Das private Evidenz-Logbuch verweigert der Integration den Zugriff (HTTP 403); bei autorisiertem Zugriff den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Paketregistrys im Unity-Vorabcheck (#312)
+
+Basis: `cd73cb6ba0345d95dbfba9e42ed331a6633ad95a`. Der Regressionstest war für sieben fehlerhafte Strukturen rot; danach bestanden die ungültigen und gültigen Gegenproben sowie der statische Projektcheck. Die lokalen Director-Fachbereiche Tests & Debugging und Android & Release enthielten sich. SHA-256: Skript `8c258b95f8e287bf626335cba8f95d121cf2066e82b1e5bb982c090fc027d8d5`, Test `61ac2d6ae2b9ca47767e0313b4a4737379c4d42bcf90799ed8816396385e690e`. Die Prüfung verbindet sich mit keiner Registry. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch verweigert der Integration den Zugriff (HTTP 403); bei autorisiertem Zugriff den Nachtrag mit PR- und CI-Belegen übernehmen.

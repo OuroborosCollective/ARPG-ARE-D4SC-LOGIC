@@ -121,6 +121,27 @@ def _has_playmode_pr_trigger(workflow):
     return 'pull_request' in event_names
 
 
+def _scoped_registry_errors(registries):
+    if not isinstance(registries, list):
+        return ['Unity manifest scopedRegistries must be an array']
+
+    def nonblank_string(value):
+        return isinstance(value, str) and bool(value.strip())
+
+    errors = []
+    for index, registry in enumerate(registries):
+        if not isinstance(registry, dict):
+            errors.append(f'Unity scoped registry at index {index} must be an object')
+            continue
+        for field in ('name', 'url'):
+            if not nonblank_string(registry.get(field)):
+                errors.append(f'Invalid Unity scoped registry {field} at index {index}')
+        scopes = registry.get('scopes')
+        if not isinstance(scopes, list) or any(not nonblank_string(scope) for scope in scopes):
+            errors.append(f'Invalid Unity scoped registry scopes at index {index}')
+    return errors
+
+
 def inspect_project(root):
     """Report static wiring errors; empty result does not imply successful build."""
     root = Path(root)
@@ -178,6 +199,8 @@ def inspect_project(root):
                 # References can also be paths or Git URLs; do not require a registry version.
                 if not isinstance(reference, str) or not reference.strip() or '\x00' in reference:
                     errors.append(f'Invalid Unity package reference: {package!r}')
+        if isinstance(manifest, dict) and 'scopedRegistries' in manifest:
+            errors.extend(_scoped_registry_errors(manifest['scopedRegistries']))
         if isinstance(manifest, dict) and 'testables' in manifest:
             testables = manifest['testables']
             if not isinstance(testables, list):
