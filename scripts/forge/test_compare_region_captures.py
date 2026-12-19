@@ -376,6 +376,29 @@ class RegionCaptureComparisonTests(unittest.TestCase):
                     compare(**self.args)
                 self.assertFalse(self.args["output"].exists())
 
+    def test_png_chunk_types_require_four_ascii_letters(self):
+        directory = self.args["before"]
+        path = directory / "muehle-Spielkamera.png"
+        original = path.read_bytes()
+        note = json.loads((directory / "muehle.json").read_text())
+
+        for kind in (b"vp1g", b"vp_g", b"vpAg"):
+            with self.subTest(kind=kind):
+                chunk = struct.pack(">I", 0) + kind + struct.pack(">I", zlib.crc32(kind))
+                png = original[:33] + chunk + original[33:]
+                path.write_bytes(png)
+                self.write_receipt(directory, {
+                    **note, PNG_FIELDS["Spielkamera"]: hashlib.sha256(png).hexdigest(),
+                })
+                self.args["output"] = self.root / kind.decode("ascii")
+                if kind == b"vpAg":
+                    compare(**self.args)
+                    self.assertTrue((self.args["output"] / "comparison.png").is_file())
+                else:
+                    with self.assertRaisesRegex(ValueError, "Invalid Unity PNG: Spielkamera.*chunk type"):
+                        compare(**self.args)
+                    self.assertFalse(self.args["output"].exists())
+
     def test_unknown_critical_png_chunk_has_no_receipt(self):
         directory = self.args["before"]
         path = directory / "muehle-Detail.png"

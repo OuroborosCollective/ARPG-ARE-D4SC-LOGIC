@@ -114,6 +114,9 @@ def validate_png_chunks(png, view):
     while offset + 12 <= len(png):
         length = int.from_bytes(png[offset:offset + 4], "big")
         kind = png[offset + 4:offset + 8]
+        # Chunk types consist of four ASCII letters; the decoder can ignore other names.
+        if not kind.isalpha():
+            raise ValueError(f"Invalid Unity PNG: {view} has an invalid chunk type {kind!r}")
         # PNG marks critical chunks with a clear bit 5 in the first type byte.
         # A decoder cannot interpret the image when a critical chunk is unknown.
         if not kind[0] & 0x20 and kind not in (b"IHDR", b"PLTE", b"IDAT", b"IEND"):
