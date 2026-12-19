@@ -16,7 +16,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:52a21207ce8ba4008a947d40f075d9ddf54e09b39abc05059eba623de7565fa1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a625dc5d44177899d9c5ffcd8593829a69459d0e1fff9885faeaf264abd4699e -->
+
+### 2026-12-19 – Leere Unity-Pflichtdateien im Vorabcheck (#312)
+
+Basis: `8d08db0b9d288145be09a4d598245cf1362e1432`. Ein synthetisches Unity-Projekt mit leerer Simulation, Runtime-Datei aus Leerraum und Boot-Testdatei mit nur BOM und Zeilenumbruch meldete fälschlich PASS. Der CLI-Regressionstest bestätigt jetzt Exit 1 mit allen drei Pfaden; alle 41 Vertragstests bestanden unter Python 3.14.4. Die Director-Fachbereiche Tests & Debugging sowie Android & Release enthielten sich. Kein Unity-Build oder Gerätetest. Das private Evidenz-Logbuch verweigert den Zugriff (HTTP 403); diesen Nachtrag bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen übernehmen.
+
 ### 2026-12-19 – ZIP-Lesefehler im APK-Beleg (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Der statische APK-Beleg nennt bei ZIP-Lesefehlern jetzt den betroffenen Eintrag. Eine beschädigte Testdatei lieferte zuvor nur „Invalid data stream“; die Gegenprobe liefert Exit 1 mit ZIP-Pfad und ohne Beleg.
 
