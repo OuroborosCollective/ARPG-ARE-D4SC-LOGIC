@@ -2240,4 +2240,15 @@ Der PlayMode-Prüfer weist eine abgeschnittene Abschlussmeldung auch dann ab, we
 
 ### 2026-12-19 – Abgeschnittener PlayMode-Fehlerstatus bei Exitcode 0 (#312)
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3fdd4faad3cbe961da4b471830f8f184f3a96efc01bd198da9d88bcdd3840396 -->
+
 Der PlayMode-Validator weist einen am Dateiende abgeschnittenen Fehlerstatus nach Exitcode 0 ab. Zwölf Gegenproben waren auf der Basis rot und sind mit dem Fix grün. Alle 81 Validator-Tests und der statische Projektcheck bestanden.
+
+### 2026-12-19 – Unity-Fehlermeldung nach abweichend geschriebenem Exitcode 0 (#312)
+
+Der PlayMode-Validator erkennt nun eine direkt angehängte Fehlermeldung auch nach einem Nullcode mit Pluszeichen, Minuszeichen, führender Null oder Tabulator. Auf der Basis waren 24 Gegenproben rot; danach bestanden alle 82 Validator-Tests. Die exakte Erfolgszeile bleibt Voraussetzung, um einen GameCI-Aufräumfehler zu tolerieren.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
