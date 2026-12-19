@@ -160,7 +160,10 @@ def load_capture(directory, area, identity, xml):
         raise ValueError("Expected a full Git SHA and source-diff SHA256, separated by ':'")
     manifest = directory / f"{area}.json"
     data = manifest.read_bytes()
-    note = json.loads(data, object_pairs_hook=unique_manifest_fields)
+    try:
+        note = json.loads(data, object_pairs_hook=unique_manifest_fields)
+    except ValueError as exc:
+        raise ValueError(f"Cannot parse capture manifest {manifest}: {exc}") from exc
     if not isinstance(note, dict):
         raise ValueError(f"Expected a JSON object in capture manifest: {manifest}")
     if note.get("sourceIdentity") != identity or note.get("area") != area:

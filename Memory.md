@@ -2575,3 +2575,13 @@ Der Offline-Kameravergleich lehnt NUnit-Ausgabeblöcke mit XML-Kindelementen ab.
 ### 2026-12-19 – Diagnose für unlesbares NUnit-XML im Kameravergleich (#312)
 
 Eine unbekannte XML-Zeichenkodierung führte zuvor zu einem Traceback. Der Vergleich meldet jetzt die betroffene NUnit-Datei und den Parserfehler; alle 34 Offline-Tests bestanden.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:84374441990700c8773189f90a62981fa12095eeca3f23b6121288879d7c4186 -->
+
+### 2026-12-19 – Dateipfad bei beschädigten Kamera-Manifesten (#312)
+
+Der Offline-Kameravergleich nennt bei abgeschnittenem JSON und ungültiger Zeichenkodierung die Manifestdatei und den Parserfehler. Beide Gegenproben scheiterten vor dem Fix an der fehlenden Pfadangabe; alle 35 Offline-Tests bestanden danach.
+
+<!-- /coderabbit-ai-generated:v1 -->
