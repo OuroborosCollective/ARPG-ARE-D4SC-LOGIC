@@ -3964,3 +3964,9 @@ Basis: `8ec27a501bfb5df5d58fbd223dd5e579871a3deb`. Zwei synthetische Ergebnisse 
 Basis: `a754212b6b8c7a90b3feeca1e7c929fc74ec94ee`. Die drei XML-gebundenen Gegenproben waren vor der Korrektur rot; danach bestanden alle 25 Offline-Tests (Python 3.14.4, Pillow 13.0.0). SHA-256: Vergleicher `e85363c6b10ca75c00428b63fc3140af95c7d40aac166e14464964f0fa45b13f`, Test `c6cc531122c94262c4a72152b4a775627a0544c229ecbe93bcc3a1e411afbd61`. Der lokale Director nannte Tests & Debugging und Camera & Input als Kandidaten; er führte keine Werkzeuge aus. Kein Unity- oder Gerätelauf. Das private Logbuch antwortete mit HTTP 403; bei autorisiertem Zugriff diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – PNG-Bildkopf im regionalen Kameravergleich (#312)
+
+Basis: `294dcbcf912820c01906ffca9e58cd9cfcb9dd3c`. Zwei synthetische, XML-gebundene Gegenproben waren vor dem Fix rot. Danach bestanden alle 26 Vergleichstests mit Python 3.14.4 und Pillow 13.0.0. SHA-256: Vergleichsskript `ef42ee23b9ecec2301bfd0047d19f7e06228bdb07a8cafb30f9f5d82559582d1`, Regressionstest `d92ce5ee5cf6f632ca15ee1d2d2cd71dd08f209fa3a72b227857688ba3cf3b29`. Der lokale Director nannte Tests & Debugging und Camera & Input als Kandidaten. Unity und Gerät wurden nicht geprüft; der Rundgang aus #312 bleibt offen. Das private Logbuch antwortete mit HTTP 403; bei Zugriff diesen Nachtrag um die PR-, CI- und Merge-Belege ergänzen.
