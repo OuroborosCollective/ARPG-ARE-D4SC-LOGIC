@@ -228,7 +228,8 @@ def load_capture(directory, area, identity, xml):
     fov = config["detailCameraFov"]
     if not is_finite_number(fov) or not 0 < fov < 180:
         raise ValueError("Invalid native camera detailCameraFov")
-    if not re.fullmatch(r"[0-9a-fA-F]{16}", config["core"]):
+    core = config["core"]
+    if not isinstance(core, str) or not re.fullmatch(r"[0-9a-fA-F]{16}", core):
         raise ValueError("Invalid native world identity")
     # RegionalJourneyReview formats both UInt64 clocks with the invariant culture.
     for field in ("simulationTick", "socialClockTick"):
