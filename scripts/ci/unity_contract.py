@@ -178,6 +178,15 @@ def inspect_project(root):
                 # References can also be paths or Git URLs; do not require a registry version.
                 if not isinstance(reference, str) or not reference.strip() or '\x00' in reference:
                     errors.append(f'Invalid Unity package reference: {package!r}')
+        if isinstance(manifest, dict) and 'testables' in manifest:
+            testables = manifest['testables']
+            if not isinstance(testables, list):
+                errors.append('Unity manifest testables must be an array')
+            else:
+                # Packages listed here need not be direct dependencies (e.g. embedded packages).
+                for index, package in enumerate(testables):
+                    if not isinstance(package, str) or not PACKAGE_NAME.fullmatch(package):
+                        errors.append(f'Invalid Unity testables package name at index {index}: {package!r}')
     ed = files.get('Assets/Editor/ArpgBuildTools.cs', '')
     for guard in ('BuildAndroidApk', 'BuildReportGuard', 'BuildPipeline.BuildPlayer',
                   'BuildResult.Succeeded', 'BuildTarget.Android', 'AndroidArchitecture.ARM64',
