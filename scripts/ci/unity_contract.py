@@ -63,7 +63,7 @@ def inspect_project(root):
     root = Path(root)
     errors = []
     files = {}
-    read_errors = []
+    source_errors = []
     for relative in REQUIRED_FILES:
         p = root / relative
         try:
@@ -71,16 +71,20 @@ def inspect_project(root):
             if not stat.S_ISREG(p.stat().st_mode):
                 errors.append('Missing source file: ' + relative)
                 continue
-            files[relative] = p.read_text(encoding='utf-8')
+            text = p.read_text(encoding='utf-8')
+            if not text.removeprefix('\ufeff').strip():
+                source_errors.append('Source file is blank: ' + relative)
+                continue
+            files[relative] = text
         except (FileNotFoundError, NotADirectoryError):
             errors.append('Missing source file: ' + relative)
         except UnicodeDecodeError:
-            read_errors.append('Source file is not valid UTF-8: ' + relative)
+            source_errors.append('Source file is not valid UTF-8: ' + relative)
         except OSError:
-            read_errors.append('Cannot read source file: ' + relative)
-    if read_errors:
-        # The wiring checks below require decoded source text.
-        return errors + read_errors
+            source_errors.append('Cannot read source file: ' + relative)
+    if source_errors:
+        # The wiring checks below require nonblank, decoded source text.
+        return errors + source_errors
     ver = files.get('ProjectSettings/ProjectVersion.txt', '').removeprefix('\ufeff')
     editor_versions = re.findall(r'^m_EditorVersion[ \t]*:([^\n]*)$', ver, re.MULTILINE)
     if [value.strip() for value in editor_versions] != [VERSION]:

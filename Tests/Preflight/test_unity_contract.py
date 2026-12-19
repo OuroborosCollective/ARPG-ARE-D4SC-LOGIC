@@ -164,6 +164,30 @@ class UnityContractTests(unittest.TestCase):
                 for relative in invalid_files
             ])
 
+    def test_preflight_rejects_blank_required_sources(self):
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder)
+            self._copy_contract_files(target)
+            blank_files = {
+                'Assets/Scripts/Core/ArpgSimulation.cs': '',
+                'Assets/Scripts/Runtime/ArenaRuntime.cs': ' \t\n',
+                'Assets/Tests/PlayMode/ArenaBootSmokeTests.cs': '\ufeff\n',
+            }
+            for relative, content in blank_files.items():
+                (target / relative).write_text(content, encoding='utf-8')
+
+            result = subprocess.run(
+                [sys.executable, 'scripts/ci/unity_contract.py', 'preflight',
+                 '--project', str(target)],
+                cwd=ROOT, capture_output=True, text=True, timeout=10,
+            )
+            self.assertEqual(result.returncode, 1)
+            self.assertCountEqual(result.stdout.splitlines(), [
+                f'PREFLIGHT ERROR: Source file is blank: {relative}'
+                for relative in blank_files
+            ])
+            self.assertEqual(result.stderr, '')
+
     def test_preflight_reports_required_file_io_errors(self):
         with tempfile.TemporaryDirectory() as folder:
             target = Path(folder)

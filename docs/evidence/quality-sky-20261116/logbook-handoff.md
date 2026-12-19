@@ -16,7 +16,19 @@
 
 <!-- coderabbit-ai-generated-section:v1:9c98998393c5fa037ab2dff334619015686dec77fe43cf0fea0914bf4cc53c28 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b58e22ec5f7b0b773bc1a779ddde66b01eecfd61b9dae20a43dc0f50deaf96ca -->
+
+### 2026-12-19 – Leere Unity-Pflichtdateien im Vorabcheck (#312)
+
+Basis: `8d08db0b9d288145be09a4d598245cf1362e1432`. Ein synthetisches Unity-Projekt mit leerer Simulation, Runtime-Datei aus Leerraum und Boot-Testdatei mit nur BOM und Zeilenumbruch meldete fälschlich PASS. Der CLI-Regressionstest bestätigt jetzt Exit 1 mit allen drei Pfaden; alle 41 Vertragstests bestanden unter Python 3.14.4. Die Director-Fachbereiche Tests & Debugging sowie Android & Release enthielten sich. Kein Unity-Build oder Gerätetest. Das private Evidenz-Logbuch verweigert den Zugriff (HTTP 403); diesen Nachtrag bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen übernehmen.
+
+SHA-256: Skript `0e6dfcff585c4a6804a8b30b2c409c219c570b55a36173c2940c941d893949a2`, Test `ff050ae90edd3b7abf7c4239ddac9813f021bf0854933f076a9cfeef294790db`.
+
 ### 2026-12-19 – ZIP-Lesefehler im APK-Beleg (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Basis: `7f357b56e5bfd20d89eb58e0b48d020d57b839c3`. Ein beschädigter BZIP2-Eintrag in einer synthetischen APK lieferte zunächst nur „Invalid data stream“. Die CLI-Gegenprobe meldet nun den ZIP-Pfad und erzeugt weiterhin keinen Beleg. Der statische Unity-Projektcheck bestand. Die Director-Fachbereiche Tests und Android & Release enthielten sich. Kein Unity-Build oder Gerätetest. Das private Evidenz-Logbuch ist für die Integration gesperrt (HTTP 403); den Nachtrag bei autorisiertem Zugriff mit den PR-, CI- und Merge-Belegen übernehmen.
 
