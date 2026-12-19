@@ -3743,6 +3743,16 @@ Basis: `0095717ffcd9bbb8734730eee3988968859c9cc6`. SHA-256: Prüfer `a6fd98d8c44
 
 ### 2026-12-19 – Android ZIP-Kompressionsmethoden im APK-Prüfbeleg (#312)
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4437adeaa77460b499fd543a8b9fe38bd6a4d6ad0d7f3dc380902aa5537d5bd3 -->
+
 Basis: `7ce250bac1061fa568342e48217e3af0d6230d76`. SHA-256: Prüfer `90b03c6b1a191aec775dcbed794a1b06e59b9163c7b6ad433de6ff0b17355209`, Regressionstest `0b888d36005e57e777d63fc6ae2e8a5e574fba1397f7b21084926411b8dea326`. Zwei synthetische APK-Archive mit BZIP2 und LZMA erhielten auf der Basis einen Beleg. STORE und DEFLATE sind die unterstützten Extraktionspfade laut AOSP libziparchive. Die lokalen Director-Fachbereiche Tests & Debugging und Android & Release enthielten sich. Kein Unity-Build oder Gerätelauf. Das private Evidenzlogbuch verweigert der Integration den Zugriff (HTTP 403); den Nachtrag bei autorisiertem Zugriff mit den PR-, CI- und Merge-Belegen übernehmen.
+
+### 2026-12-19 – Größen unkomprimierter APK-Einträge (#312)
+
+Basis: `0fde35414666b4effb81cf473f28796b74f01c19`. SHA-256: Prüfer `9e70f16d51b786693e01c4c02f30841e1688ed6015fa86b8730ecb85011abcee`, Regressionstest `c2446e9dde9277ad46efd7869282f7209ff0aa21a5c3ce90de196c33c1588bd7`. Der Regressionstest wurde auf der Basis rot und mit Fix grün; ein gültiger STORE-Eintrag erhält weiterhin einen Beleg. Tests & Debugging und Android & Release enthielten sich im lokalen Director (Snapshot `78179cea689eb54ce3d0bd6d9425ce4a10e1a9de30954f2e7f7734c821a6e0e0`). Kein Unity-Build und kein Gerätelauf. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); diesen Nachtrag bei autorisiertem Zugriff zusammen mit den PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
