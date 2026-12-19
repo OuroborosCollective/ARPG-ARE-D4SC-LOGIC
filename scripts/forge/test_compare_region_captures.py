@@ -366,6 +366,39 @@ class RegionCaptureComparisonTests(unittest.TestCase):
             compare(**self.args)
         self.assertFalse(self.args["output"].exists())
 
+    def write_game_camera_rows(self, rows, interlace=0):
+        directory = self.args["before"]
+        path = directory / "muehle-Spielkamera.png"
+        png = path.read_bytes()
+
+        def chunk(name, data):
+            return struct.pack(">I", len(data)) + name + data + struct.pack(">I", zlib.crc32(name + data))
+
+        header = png[16:28] + bytes((interlace,))
+        compressed = zlib.compress(rows)
+        halfway = len(compressed) // 2
+        png = (png[:8] + chunk(b"IHDR", header) + chunk(b"IDAT", compressed[:halfway])
+               + chunk(b"IDAT", compressed[halfway:]) + png[-12:])
+        path.write_bytes(png)
+        note = json.loads((directory / "muehle.json").read_text())
+        note[PNG_FIELDS["Spielkamera"]] = hashlib.sha256(png).hexdigest()
+        self.write_receipt(directory, note)
+
+    def test_png_requires_exact_decompressed_scanline_data(self):
+        # Both streams have valid checksums and keep the declared height of 600.
+        for height in (599, 601):
+            with self.subTest(height=height):
+                self.write_game_camera_rows(bytes(height * (1 + 960 * 3)))
+                with self.assertRaisesRegex(ValueError, "Invalid Unity PNG: Spielkamera.*scanline"):
+                    compare(**self.args)
+                self.assertFalse(self.args["output"].exists())
+
+    def test_interlaced_png_with_complete_scanlines_has_receipt(self):
+        # Adam7 pass widths and heights for the 960 by 600 fixture.
+        sizes = ((120, 75), (120, 75), (240, 75), (240, 150), (480, 150), (480, 300), (960, 300))
+        self.write_game_camera_rows(bytes(sum(h * (1 + 3 * w) for w, h in sizes)), interlace=1)
+        self.assertEqual("PENDING", compare(**self.args)["visualReview"])
+
     def test_invalid_png_header_has_no_receipt(self):
         directory = self.args["before"]
         path = directory / "muehle-Spielkamera.png"

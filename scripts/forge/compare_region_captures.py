@@ -110,7 +110,19 @@ def unique_manifest_fields(pairs):
     return fields
 
 
-def validate_png_chunks(png, view, pixel_count):
+def rgb24_scanline_size(width, height, interlace, view):
+    if interlace == 0:
+        return height * (1 + 3 * width)
+    if interlace != 1:
+        raise ValueError(f"Invalid Unity PNG: {view} has an unknown interlace method")
+    # Adam7 stores seven reduced images. Each nonempty row has its own filter byte.
+    passes = ((0, 0, 8, 8), (4, 0, 8, 8), (0, 4, 4, 8), (2, 0, 4, 4),
+              (0, 2, 2, 4), (1, 0, 2, 2), (0, 1, 1, 2))
+    return sum(((height - y + dy - 1) // dy) * (1 + 3 * ((width - x + dx - 1) // dx))
+               for x, y, dx, dy in passes if x < width and y < height)
+
+
+def validate_png_chunks(png, view, width, height):
     # Pillow's verify() stops at the IEND header without reading its CRC.
     # Walk chunk boundaries so a second IEND cannot hide an earlier one.
     offset = 8  # PNG signature
@@ -118,9 +130,7 @@ def validate_png_chunks(png, view, pixel_count):
     seen_palette = False
     previous_kind = None
     image_data = zlib.decompressobj()
-    # RGB24 needs three bytes per pixel and at most one filter byte per pixel,
-    # even when an interlace pass has only one pixel in a row.
-    remaining = 4 * pixel_count
+    remaining = rgb24_scanline_size(width, height, png[28], view)
     while offset + 12 <= len(png):
         length = int.from_bytes(png[offset:offset + 4], "big")
         kind = png[offset + 4:offset + 8]
@@ -154,7 +164,7 @@ def validate_png_chunks(png, view, pixel_count):
                 except zlib.error as exc:
                     raise ValueError(f"Invalid Unity PNG: {view} has invalid Zlib image data") from exc
                 if remaining < 0:
-                    raise ValueError(f"Invalid Unity PNG: {view} has excess Zlib image data")
+                    raise ValueError(f"Invalid Unity PNG: {view} has excess scanline data")
         if kind == b"tRNS":
             # Truecolor PNG can mark an RGB color as transparent without an alpha channel.
             raise ValueError(f"Invalid Unity PNG: {view} contains transparency (tRNS)")
@@ -164,6 +174,8 @@ def validate_png_chunks(png, view, pixel_count):
                 # Pillow can read the pixels without reaching the Zlib checksum.
                 if not image_data.eof:
                     raise ValueError(f"Invalid Unity PNG: {view} has incomplete Zlib image data")
+                if remaining:
+                    raise ValueError(f"Invalid Unity PNG: {view} has incomplete scanline data")
                 return
             break
         previous_kind = kind
@@ -243,7 +255,7 @@ def load_capture(directory, area, identity, xml):
                 image.verify()
             except (SyntaxError, OSError) as exc:
                 raise ValueError(f"Invalid Unity PNG: {view}") from exc
-            validate_png_chunks(png, view, image.width * image.height)
+            validate_png_chunks(png, view, image.width, image.height)
         # Pillow requires reopening the image after verify() before reading its pixels.
         with Image.open(io.BytesIO(png)) as image:
             images[view] = image.copy()
