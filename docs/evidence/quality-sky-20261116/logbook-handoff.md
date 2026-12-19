@@ -3920,7 +3920,19 @@ Basis: `4fe871241a52131db602a9a5a9f8c579d36db73e`. Der Offline-Kameravergleich v
 
 Basis: `1403a876decfc47d510fbded71a0a7d9bc3a175e`. Der Kameravergleich verlangt genau einen Ausgabeblock im bestandenen NUnit-Testfall. Ein widersprüchlicher zweiter Block ließ vorher einen Bericht zu; alle 19 Offline-Tests bestehen mit der Korrektur. In eingecheckten XML-Beispielen hatten alle 32 Fälle mit Ausgabe genau einen Block.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:734cbb8e9520ccbe18d319ac0f3d7d7c6c7f4f291c0bb59adaa643872b1b6a65 -->
+
 Vergleicher SHA-256: `e40189d67c6083053017e02feb4818bb10c7d3c70565a0439b9cb52341e405f2`; Regressionstest SHA-256: `803c0c21facb949716ac7087ba8f570cfbb39e9cc85295f3b55f121fa0ede68a`. Python 3.14.4, Pillow 13.0.0. Der lokale Director schlug Tests & Debugging und Camera & Input vor (Katalog `742fb32cd8daf8f179be1d5d3aabd8bd5ec394fc4e48a9db1748cc00813cfb2f`); es wurden keine Director-Werkzeuge ausgeführt. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch meldet HTTP 403; bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen nachtragen.
+
+### 2026-12-19 – Eindeutige Belegzeile pro Kameraregion (#312)
+
+Zwei Gegenproben für wiederholte oder widersprüchliche Belegzeilen derselben Region erzeugten bisher einen Bericht. Der Offline-Vergleich verlangt jetzt genau eine passende Zeile pro Region. Alle 21 Offline-Tests bestanden, einschließlich eines Testfalls mit Belegen für mehrere Regionen und Diagnoseausgabe.
+
+Basis: `4ebae833a6a7b0c3f9eb5bdc2194707ac1740692`. SHA-256: Vergleicher `27c39382d068dc1393e0f1ffe42b29babb123a769733fc0bb68fcd3a55ed6617`, Tests `849383f83e4781f43abe10b6f2a412396055728ccab75e2d88cfb7d563c84420`. Python 3.14.4, Pillow 13.0.0. Die lokale Director-Route schlug Tests & Debugging und Camera & Input vor. Kein nativer Unity- oder Gerätelauf. Das private Evidenzlogbuch meldet HTTP 403; bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen nachtragen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

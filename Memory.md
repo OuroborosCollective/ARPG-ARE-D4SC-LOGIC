@@ -82,7 +82,17 @@
 
 ### 2026-12-19 – Doppelte Manifestfelder im regionalen Kameravergleich (#312)
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c3d1831e132b702257125c9472fab5111718cadcc58f5f56f183b63490552afa -->
+
 Der Offline-Kameravergleich lehnt doppelte JSON-Felder auf allen Ebenen ab. Zwei widersprüchliche, ans Test-XML gebundene Gegenproben erzeugten vorher einen Bericht; jetzt bestehen alle 13 Offline-Vergleichstests.
+
+### 2026-12-19 – Eindeutige Belegzeile pro Kameraregion (#312)
+
+Zwei Gegenproben für wiederholte oder widersprüchliche Belegzeilen derselben Region erzeugten bisher einen Bericht. Der Offline-Vergleich verlangt jetzt genau eine passende Zeile pro Region. Alle 21 Offline-Tests bestanden, einschließlich eines Testfalls mit Belegen für mehrere Regionen und Diagnoseausgabe.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-19 – RGB24 im regionalen Kameravergleich (#312)
 
