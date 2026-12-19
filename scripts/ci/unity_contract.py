@@ -19,6 +19,7 @@ import zlib
 
 VERSION = '6000.6.8f1'
 VERSION_WITH_REVISION = f'{VERSION} (237b6593792b)'
+PACKAGE_NAME = re.compile(r'[a-z0-9._-]+')
 REQUIRED_FILES = (
     'ProjectSettings/ProjectVersion.txt',
     'Packages/manifest.json',
@@ -172,7 +173,7 @@ def inspect_project(root):
             if 'com.unity.test-framework' not in dependencies:
                 errors.append('Unity Test Framework package is missing')
             for package, reference in dependencies.items():
-                if not package.strip():
+                if not PACKAGE_NAME.fullmatch(package):
                     errors.append(f'Invalid Unity package name: {package!r}')
                 # References can also be paths or Git URLs; do not require a registry version.
                 if not isinstance(reference, str) or not reference.strip():

@@ -50,6 +50,18 @@
 
 <!-- coderabbit-ai-generated-section:v1:b8c745be21d237af31348aa174ec7f4ecc8c86edfc886a5d1ad99d14869a4f6d -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:53fd39a65539fa87a3e14392c5b4b989aaf73385a24c25d61c6241da33ac4336 -->
+
+### 2026-12-19 – Zeichensatz für Unity-Paketnamen (#312)
+
+Basis: `dafbc03e14d38a259f0af93c2ace12ff47946f4f`. Der neue Regressionstest ließ vor dem Fix sechs ungültige Namen passieren und prüft auch zwei gültige Referenzen. Der statische Projektcheck bestand. Die lokalen Fachbereiche Tests & Debugging und Android & Release enthielten sich.
+
+SHA-256: Skript `1c156cbf5780cde5f7bf9332c53a1376606448f3b503234a65d0d54f16849190`, Test `7d5823de3c2ea7c1256c9675269860f9aed878589859f82d6268ac44ff70ac55`. Kein Unity-Build oder Gerätelauf. Die Integration kann das private Logbuch nicht lesen (HTTP 403). Bei autorisiertem Zugriff den Eintrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 ### 2026-12-19 – Leere Paketnamen im Unity-Vorabcheck (#312)
 
 Basis: `d120e7be3cf22433064bfbd08408a69150c4b441`. Der neue Regressionstest schlug vor dem Fix in beiden Fällen fehl und bestand danach; der statische Vorabcheck der Arbeitskopie bestand. Die lokale Director-Route wählte Tests & Debugging sowie Android & Release als Kandidaten, ohne Tools auszuführen.

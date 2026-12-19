@@ -138,6 +138,28 @@ class UnityContractTests(unittest.TestCase):
                         inspect_project(target),
                     )
 
+    def test_preflight_validates_package_name_characters_without_restricting_references(self):
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder)
+            self._copy_contract_files(target)
+            manifest = target / 'Packages/manifest.json'
+            for package, reference, valid in (
+                (' com.example.local', 'file:../example', False),
+                ('com.example.local ', 'file:../example', False),
+                ('com.example.local\ttool', 'file:../example', False),
+                ('com.example.Local', 'file:../example', False),
+                ('com.example.café', 'file:../example', False),
+                ('com.example/local', 'file:../example', False),
+                ('com.example.local_tool-2', 'file:../example', True),
+                ('com.example.git-tool', 'https://example.org/repo.git#v1.0.0', True),
+            ):
+                with self.subTest(package=package):
+                    manifest.write_text(json.dumps({
+                        'dependencies': {'com.unity.test-framework': '1.8.0', package: reference},
+                    }), encoding='utf-8')
+                    self.assertEqual(inspect_project(target),
+                                     [] if valid else [f'Invalid Unity package name: {package!r}'])
+
     def test_preflight_rejects_invalid_package_references(self):
         framework = 'com.unity.test-framework'
         with tempfile.TemporaryDirectory() as folder:
