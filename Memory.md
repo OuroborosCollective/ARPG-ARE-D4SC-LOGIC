@@ -2146,3 +2146,9 @@ Der APK-Prüfer gleicht die Kompressionsmethode aus lokalem ZIP-Header und Inhal
 ### 2026-12-19 – Verschlüsselungsflag im APK-Prüfbeleg (#312)
 
 Ein APK mit Verschlüsselungsflag nur im lokalen ZIP-Header erhielt zuvor einen Prüfbeleg. Der Prüfer lehnt den widersprüchlichen Eintrag nun ab. Der Regressionstest bestätigte den Fehler auf der Basis und die Ablehnung nach dem Fix; die unveränderte Testdatei erhält weiterhin einen Beleg.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Testpakete im Unity-Vorabcheck (#312)
+
+Der Vorabcheck prüft das optionale Feld `testables` auf eine Liste gültiger Paketnamen. Vier fehlerhafte Varianten wurden zuvor akzeptiert; die 59 Vertragstests und der statische Projektcheck bestehen mit der Korrektur.

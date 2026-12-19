@@ -3572,3 +3572,9 @@ Basis: `c0f1d5a1d920e00650b23a2622ec22792ffda12b`. Der Regressionstest bestätig
 ### 2026-12-19 – Verschlüsselungsflag im APK-Prüfbeleg (#312)
 
 Basis: `d0d410b161aee8ff952660f9373637e3f218dc36`. Der Regressionstest zeigte auf der Basis, dass ein APK trotz Verschlüsselungsflag im lokalen Header einen Prüfbeleg erhielt. Mit dem Fix wird es abgewiesen, während die unveränderte Testdatei einen Beleg erhält. SHA-256: Skript `3fc4fa61fef537d9247cabeb2484bce10dc492772a6a9c9c88bbb1c8311b42dd`, Test `784e3f7ce0579c793f05e30460fefd0b717195878053b6b50fe27e6c8ca8d000`. Die lokalen Director-Fachbereiche Tests, Android & Release und Tooling enthielten sich. Kein Unity-Build oder Gerätelauf. Das private Evidenz-Logbuch verweigert der Integration den Zugriff (HTTP 403); bei autorisiertem Zugriff den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Testpakete im Unity-Vorabcheck (#312)
+
+Basis: `b9051fffbf62118923f0a6f07cec56f84da5785f`. Vier fehlerhafte Manifestvarianten waren vor dem Fix rot; mit dem Fix bestehen diese Fälle, drei gültige Gegenproben, die 59 Vertragstests und der statische Projektcheck. Die lokale Director-Route lieferte Android & Release und Tests & Debugging als Kandidaten und führte keine Tools aus. SHA-256: Skript `fd25360d7e558175117208f6510cd70093268c2a08af6384ae1391ecadc5930f`, Test `f21ec073e35c7b04c50d71f8c080bdd72d77ee31da1e697e18eea649a01f28a5`. Kein Unity- oder Gerätelauf. Das private Evidenz-Logbuch verweigert der Integration den Zugriff (HTTP 403); bei autorisiertem Zugriff den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.

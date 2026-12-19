@@ -120,6 +120,31 @@ class UnityContractTests(unittest.TestCase):
                     )
                     self.assertEqual(inspect_project(target), expected)
 
+    def test_preflight_validates_optional_testables_package_list(self):
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder)
+            self._copy_contract_files(target)
+            manifest = target / 'Packages/manifest.json'
+            for fields, expected in (
+                ({}, []),
+                ({'testables': []}, []),
+                ({'testables': ['com.ouroboros.fadenwerk', 'com.example.some_package-2']}, []),
+                ({'testables': None}, ['Unity manifest testables must be an array']),
+                ({'testables': 'com.ouroboros.fadenwerk'}, ['Unity manifest testables must be an array']),
+                ({'testables': {}}, ['Unity manifest testables must be an array']),
+                ({'testables': ['com.ouroboros.fadenwerk', 3, 'com.example/typo', '']}, [
+                    'Invalid Unity testables package name at index 1: 3',
+                    "Invalid Unity testables package name at index 2: 'com.example/typo'",
+                    "Invalid Unity testables package name at index 3: ''",
+                ]),
+            ):
+                with self.subTest(fields=fields):
+                    manifest.write_text(json.dumps({
+                        'dependencies': {'com.unity.test-framework': '1.8.0'},
+                        **fields,
+                    }), encoding='utf-8')
+                    self.assertEqual(expected, inspect_project(target))
+
     def test_preflight_rejects_blank_dependency_names(self):
         with tempfile.TemporaryDirectory() as folder:
             target = Path(folder)
