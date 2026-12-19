@@ -372,7 +372,7 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
                         # incidental mentions, and keep the physical success rule above.
                         # Normalize padding before a status for failure scanning
                         # only; this cannot supply the physical success marker.
-                        if status.startswith("(") and remainder != status:
+                        if status.startswith("("):
                             remainder = " " + status
                         for suffix in SUCCESS_LOG_SUFFIXES:
                             if remainder.startswith(suffix):

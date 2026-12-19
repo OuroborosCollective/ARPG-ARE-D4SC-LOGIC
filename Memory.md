@@ -2255,6 +2255,11 @@ Der PlayMode-Validator erkennt nun eine direkt angehängte Fehlermeldung auch na
 
 <!-- coderabbit-ai-generated:v1 -->
 
-### 2026-12-19 – Leerraum vor PlayMode-Erfolgsstatus kann Fehler verdecken (#312)
+<!-- coderabbit-ai-generated-section:v1:c98b00d21f066cda6d8274d4274b1052b9c3d8c3a4e044efc061a71e084676c2 -->
 
-Der PlayMode-Prüfer erkennt direkt angehängte Fehler auch bei abweichendem Leerraum vor dem Erfolgsstatus. Sechs Gegenproben waren auf der Basis rot; alle 83 Validator-Tests und der statische Projektcheck bestanden nach dem Fix. Für die GameCI-Ausnahme bleibt die exakte Erfolgszeile erforderlich.
+### 2026-12-19 – Abweichender Leerraum vor PlayMode-Erfolgsstatus (#312)
+
+Der PlayMode-Prüfer erkennt direkt angehängte Fehler auch bei abweichendem oder fehlendem Leerraum vor dem Erfolgsstatus. Sechs Gegenproben waren auf der Basis rot; die PR-Prüfung fand zwei weitere Fälle ohne Leerraum. Alle 83 Validator-Tests und der statische Projektcheck bestanden nach der Korrektur. Für die GameCI-Ausnahme bleibt die exakte Erfolgszeile erforderlich.
+
+
+<!-- /coderabbit-ai-generated:v1 -->

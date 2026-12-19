@@ -762,7 +762,7 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
                             validate(root, outcome)
 
     def test_checks_joined_failure_after_noncanonical_status_spacing(self):
-        for spacing in ("\t", "  ", "\u00a0"):
+        for spacing in ("", "\t", "  ", "\u00a0"):
             verdict = f"Test run completed. Exiting with code 0{spacing}(Passed)."
             folder, root = self._fixture(GREEN_XML, verdict + "\n")
             with folder:

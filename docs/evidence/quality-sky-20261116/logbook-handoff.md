@@ -3695,8 +3695,13 @@ Basis: `e5b9148f49e169dbc5367e04ab7e2a57e5b1d4fa`. SHA-256: Validator `465533be6
 
 <!-- coderabbit-ai-generated:v1 -->
 
-### 2026-12-19 – Leerraum vor PlayMode-Erfolgsstatus kann Fehler verdecken (#312)
+<!-- coderabbit-ai-generated-section:v1:0ee4ce4a854197f861d0be992fecbc3bf2c8c6f0e816f6dba9138d448f5f4890 -->
 
-Der PlayMode-Prüfer erkennt direkt angehängte Fehler auch bei abweichendem Leerraum vor dem Erfolgsstatus. Sechs Gegenproben waren auf der Basis rot; alle 83 Validator-Tests und der statische Projektcheck bestanden nach dem Fix. Für die GameCI-Ausnahme bleibt die exakte Erfolgszeile erforderlich.
+### 2026-12-19 – Abweichender Leerraum vor PlayMode-Erfolgsstatus (#312)
 
-Basis: `af3fbe2f658cb671596cfcfb478375d14dd55e41`. SHA-256: Validator `c92470863832f60bbac7b03996db1900a1f92dff49c403805844d772755353f8`, Regressionstest `788d52bf6a71bca5c9b4401270b13c548e176c5a91a3836c56324fe1ac94927d`. Der lokale Director schlug Tests & Debugging und Android & Release vor, ohne Tools auszuführen. Kein nativer Unity- oder Gerätelauf. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen nachtragen.
+Der PlayMode-Prüfer erkennt direkt angehängte Fehler auch bei abweichendem oder fehlendem Leerraum vor dem Erfolgsstatus. Sechs Gegenproben waren auf der Basis rot; die PR-Prüfung fand zwei weitere Fälle ohne Leerraum. Alle 83 Validator-Tests und der statische Projektcheck bestanden nach der Korrektur. Für die GameCI-Ausnahme bleibt die exakte Erfolgszeile erforderlich.
+
+Basis: `af3fbe2f658cb671596cfcfb478375d14dd55e41`. SHA-256: Validator `af570bac9f16c405854facf8405ab35dd9130b0c1aa23552330fc197bf1a787b`, Regressionstest `c570f59b0c705e1ee810f8da3e9349f6d8af8431753731e114deb87e4cad9645`. Der lokale Director schlug Tests & Debugging und Android & Release vor, ohne Tools auszuführen. Kein lokaler Unity- oder Gerätelauf. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen nachtragen.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
