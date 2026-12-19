@@ -641,7 +641,19 @@ c3c90b7a3e83cd35dbc9001d17fce8f6869d4e5a2ceece3e7530cd46ea824455  Tests/Prefligh
 
 <!-- coderabbit-ai-generated-section:v1:c6ffc712dd565c4cce164ad652385cb77e78009690c1c32a91ac00341f9d7591 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b4c58a16d5907ac10a29af7953053d4462c83f4bb585ec47e00f0a68d4b8fa27 -->
+
 # Ashen Crypt evidence logbook handoff
+
+### 2026-12-19 – Kontrollmessung bei regionalen Kameraaufnahmen
+
+Basis: `98ed288d0302f2b95010cd4b36bc4ae3d923fe95`. Fünf synthetische Gegenproben wiesen fehlende Prüfungen auf; nach dem Fix bestanden alle sieben Vergleichstests und 13 Guard-Unit-Tests. Der lokale Neuro Director wählte Kamera & Input sowie Tests & Debugging als Kandidaten aus; er führte keine Tools aus.
+
+SHA-256: Skript `97202f33abff97055eb138d0a3a5e2247af8baa4259d9a39016cea35053dd0cb`, Vergleichstests `a4f5b0fb3f957d219a69a8fcb3930dc43d3681a7a4931afe1388ce2fb4af8be8`. Die Kontrollaufnahme wird im Unity-Test gemessen; der Offline-Check bewertet nur ihren protokollierten Zählwert. Kein nativer Unity- oder Gerätelauf. Das private Evidenz-Logbuch ist für die Integration nicht zugänglich (HTTP 403); bei autorisiertem Zugriff den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-19 – Doppelte Kameraaufnahme im Regionalvergleich
 
