@@ -2590,4 +2590,15 @@ Der Offline-Kameravergleich nennt bei abgeschnittenem JSON und ungültiger Zeich
 
 ### 2026-12-19 – Private Ausgaberechte für den Kameravergleich (#312)
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2449c064355750b31c6c16f7ccca833d010adcaf265ae16f656ed9716c235a74 -->
+
 Der regionale Kameravergleich erstellt den Ausgabeordner auf POSIX mit Modus `0700`. Der Regressionstest sah vorher `0755`; danach bestanden alle 36 Offline-Vergleichstests.
+
+### 2026-12-19 – Vollständige Zlib-Bilddaten im regionalen Kameravergleich (#312)
+
+Der Offline-Kameravergleich verlangt einen vollständigen Zlib-Datenstrom. Ein PNG mit gültiger Chunk-Prüfsumme, aber fehlender Zlib-Prüfsumme erzeugte zuvor einen Bericht; nach der Korrektur bestanden alle 37 Offline-Tests.
+
+
+<!-- /coderabbit-ai-generated:v1 -->

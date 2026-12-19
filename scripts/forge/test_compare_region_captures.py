@@ -346,6 +346,26 @@ class RegionCaptureComparisonTests(unittest.TestCase):
             compare(**self.args)
         self.assertFalse(self.args["output"].exists())
 
+    def test_png_image_data_requires_complete_zlib_stream(self):
+        directory = self.args["before"]
+        path = directory / "muehle-Spielkamera.png"
+        png = path.read_bytes()
+        size = int.from_bytes(png[33:37], "big")
+        self.assertEqual(b"IDAT", png[37:41])
+        self.assertEqual(b"IEND", png[49 + size:53 + size])
+        # Remove the Zlib checksum, then write a matching PNG chunk CRC.
+        payload = b"IDAT" + png[41:41 + size - 4]
+        truncated = (png[:33] + struct.pack(">I", len(payload) - 4) + payload
+                     + struct.pack(">I", zlib.crc32(payload)) + png[45 + size:])
+        path.write_bytes(truncated)
+        note = json.loads((directory / "muehle.json").read_text())
+        note[PNG_FIELDS["Spielkamera"]] = hashlib.sha256(truncated).hexdigest()
+        self.write_receipt(directory, note)
+
+        with self.assertRaisesRegex(ValueError, "Invalid Unity PNG: Spielkamera.*Zlib"):
+            compare(**self.args)
+        self.assertFalse(self.args["output"].exists())
+
     def test_invalid_png_header_has_no_receipt(self):
         directory = self.args["before"]
         path = directory / "muehle-Spielkamera.png"
