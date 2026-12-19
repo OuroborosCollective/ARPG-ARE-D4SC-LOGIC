@@ -585,6 +585,14 @@ c3c90b7a3e83cd35dbc9001d17fce8f6869d4e5a2ceece3e7530cd46ea824455  Tests/Prefligh
 
 <!-- coderabbit-ai-generated-section:v1:c0802448a378ad856e306e233d7e7a084803a640f06ca96a4c0e3a35b067c6fd -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Doppelte Ereignisse im Unity-Vorabcheck (#312)
+
+Basis: `721edad01ee528428923fa3db84212d8214bd087`. Drei Gegenproben wurden auf der Basis fälschlich akzeptiert und bestehen nach dem Fix. 51 Vertragstests und statischer Projektcheck grün. Tests & Debugging, Android & Release sowie Tooling enthielten sich im lokalen Director. Kein APK- oder Gerätelauf. Das private Evidenz-Logbuch verweigert den Zugriff (HTTP 403); bei autorisiertem Zugriff diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+SHA-256: Skript `9db423fb1aa8c9da62846fe327445f986c4812098e4f40ace1da24f7daf22d3d`, Regressionstest `d16e121faad4acef382762b9ec0f5f8090cfdd0fc586b5b38a9341a7bbbd0409`.
+
 ### 2026-12-19 – Tab-Einrückung im Unity-Vorabcheck (#312)
 
 Basis: `ba4c086c955fea1964594e4fe4dc340eb3bb268d`. Zwei Gegenproben waren ohne Fix rot und bestehen nachher. Python 3.14.4: 333 Preflight-Tests bestanden, einer übersprungen; statischer Projektcheck bestanden. Die lokalen Director-Fachbereiche Tests & Debugging und Android & Release enthielten sich. Kein Unity-, APK- oder Gerätelauf. Das private Logbuch verweigert den Zugriff (HTTP 403); bei autorisiertem Zugriff PR-, CI- und Merge-Belege übernehmen.
