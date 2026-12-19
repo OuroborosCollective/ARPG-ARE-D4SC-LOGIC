@@ -90,6 +90,9 @@ def _has_playmode_pr_trigger(workflow):
             break
         if event_indent is None:
             event_indent = indent
+        elif indent < event_indent:
+            # Only a top-level line can close the event mapping.
+            return False
         if indent == event_indent:
             match = pr_key.fullmatch(stripped)
             in_pull_request = match is not None
