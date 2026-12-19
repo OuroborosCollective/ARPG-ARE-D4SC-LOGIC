@@ -975,6 +975,40 @@ class ApkReceiptUnitTests(unittest.TestCase):
                             create_apk_receipt(*args)
                         self.assertFalse(receipt.exists())
 
+    def test_receipt_rejects_local_zip_sizes_that_disagree_with_directory(self):
+        with tempfile.TemporaryDirectory() as folder:
+            apk = Path(folder) / 'game.apk'
+            receipt = Path(folder) / 'receipt.json'
+            with zipfile.ZipFile(apk, 'w', zipfile.ZIP_DEFLATED) as archive:
+                archive.writestr('AndroidManifest.xml', b'fixture')
+                archive.writestr('classes.dex', b'fixture')
+                archive.writestr('lib/arm64-v8a/libil2cpp.so', b'fixture')
+                archive.writestr('lib/arm64-v8a/libunity.so', b'fixture')
+                archive.writestr('padding.bin', bytes(range(256)) * 8, zipfile.ZIP_STORED)
+                with archive.open('zip64.bin', 'w', force_zip64=True) as payload:
+                    payload.write(b'ZIP64 extra field holds the real sizes')
+                offset = archive.getinfo('classes.dex').header_offset
+                zip64_offset = archive.getinfo('zip64.bin').header_offset
+                zip64_extra = zip64_offset + 30 + len('zip64.bin')
+
+            args = (apk, receipt, 'a' * 40, '6000.6.8f1', '123456')
+            original = apk.read_bytes()
+            create_apk_receipt(*args)
+            self.assertTrue(receipt.is_file())
+            receipt.unlink()
+
+            for name, field_offset in (
+                ('classes.dex', offset + 18), ('classes.dex', offset + 22),
+                ('zip64.bin', zip64_extra + 4), ('zip64.bin', zip64_extra + 12),
+            ):
+                with self.subTest(name=name, field_offset=field_offset):
+                    altered = bytearray(original)
+                    altered[field_offset] ^= 0x01
+                    apk.write_bytes(altered)
+                    with self.assertRaisesRegex(ValueError, f'local size mismatch: {name}'):
+                        create_apk_receipt(*args)
+                    self.assertFalse(receipt.exists())
+
     def test_rejects_zip_entry_shorter_than_its_declared_size(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

@@ -2257,7 +2257,17 @@ Der PlayMode-Validator erkennt nun eine direkt angehängte Fehlermeldung auch na
 
 <!-- coderabbit-ai-generated-section:v1:c98b00d21f066cda6d8274d4274b1052b9c3d8c3a4e044efc061a71e084676c2 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4fdd546db20850899b8cba9a8c3043f5c480f54a7e19f165b0a1bb52616b4e98 -->
+
+### 2026-12-19 – Lokale ZIP-Größen im APK-Prüfbeleg (#312)
+
+Der APK-Prüfer gleicht bei Einträgen ohne Data Descriptor die lokalen komprimierten und unkomprimierten Größen, auch in ZIP64, mit dem Zentralverzeichnis ab. Vier synthetische APKs mit widersprüchlichen Angaben erhielten auf der Basis `2c5e00bc7585fe75090cd64e59bc3baf080bb9ac` fälschlich einen Beleg. Die lokalen Director-Fachbereiche Tests & Debugging und Android & Release enthielten sich. Kein APK-Build oder Gerätelauf.
+
 ### 2026-12-19 – Abweichender Leerraum vor PlayMode-Erfolgsstatus (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Der PlayMode-Prüfer erkennt direkt angehängte Fehler auch bei abweichendem oder fehlendem Leerraum vor dem Erfolgsstatus. Sechs Gegenproben waren auf der Basis rot; die PR-Prüfung fand zwei weitere Fälle ohne Leerraum. Alle 83 Validator-Tests und der statische Projektcheck bestanden nach der Korrektur. Für die GameCI-Ausnahme bleibt die exakte Erfolgszeile erforderlich.
 

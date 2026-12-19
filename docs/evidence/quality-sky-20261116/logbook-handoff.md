@@ -3697,7 +3697,19 @@ Basis: `e5b9148f49e169dbc5367e04ab7e2a57e5b1d4fa`. SHA-256: Validator `465533be6
 
 <!-- coderabbit-ai-generated-section:v1:0ee4ce4a854197f861d0be992fecbc3bf2c8c6f0e816f6dba9138d448f5f4890 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:01bc468fb65de4e53438567d416a6f761cab3346974b517143fe3f92ae2c1a2e -->
+
+### 2026-12-19 – Lokale ZIP-Größen im APK-Prüfbeleg (#312)
+
+Der APK-Prüfer gleicht bei Einträgen ohne Data Descriptor die lokalen komprimierten und unkomprimierten Größen, auch in ZIP64, mit dem Zentralverzeichnis ab. Vier synthetische APKs mit widersprüchlichen Angaben erhielten auf der Basis `2c5e00bc7585fe75090cd64e59bc3baf080bb9ac` fälschlich einen Beleg. Die lokalen Director-Fachbereiche Tests & Debugging und Android & Release enthielten sich. Kein APK-Build oder Gerätelauf.
+
+SHA-256: Validator `79acf4c281f7f383ab3c84bb55f2b6c2fee51c1def7ac80adb8278b737d2b324`, Regressionstest `989ba71dfe12cadf2787cccdbf694a079d6c53b205e22d0039f6cb1f59abdc64`. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403). Bei autorisiertem Zugriff den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
 ### 2026-12-19 – Abweichender Leerraum vor PlayMode-Erfolgsstatus (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Der PlayMode-Prüfer erkennt direkt angehängte Fehler auch bei abweichendem oder fehlendem Leerraum vor dem Erfolgsstatus. Sechs Gegenproben waren auf der Basis rot; die PR-Prüfung fand zwei weitere Fälle ohne Leerraum. Alle 83 Validator-Tests und der statische Projektcheck bestanden nach der Korrektur. Für die GameCI-Ausnahme bleibt die exakte Erfolgszeile erforderlich.
 
