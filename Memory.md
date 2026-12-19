@@ -2478,4 +2478,14 @@ Der Offline-Kameravergleich verlangt genau einen vollständigen PNG-Endblock mit
 
 ### 2026-12-19 – NUnit-Dokumentwurzel im regionalen Kameravergleich (#312)
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1e2767bd20060f6d5eac303eea0af43e3a9b79d1ff7e8ef079a50edf51afa2c5 -->
+
 Der Offline-Vergleich erwartet `test-run` als XML-Wurzel. Ein eingepacktes Ergebnis wurde zuvor akzeptiert; nach dem Fix bestanden 23 Offline-Tests, einschließlich eines bestandenen Zieltests in einem ansonsten fehlgeschlagenen Lauf. Alle 21 eingecheckten XML-Belege verwenden diese Wurzel.
+
+### 2026-12-19 – NUnit-Ergebnishierarchie im regionalen Kameravergleich (#312)
+
+Der Offline-Kameravergleich akzeptiert Testfälle nur direkt unter dem NUnit-Hauptlauf oder unter dessen Testsuiten. Zwei falsch platzierte Testfälle erzeugten zuvor einen Bericht. Danach bestanden alle 24 Vergleichstests; alle 182 Testfälle aus 29 eingecheckten NUnit-Ergebnissen behalten ihren gültigen Ergebnispfad.
+
+<!-- /coderabbit-ai-generated:v1 -->
