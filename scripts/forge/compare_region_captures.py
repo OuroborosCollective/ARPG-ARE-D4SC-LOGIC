@@ -100,6 +100,13 @@ def load_capture(directory, area, identity, xml):
     for field in ("unity", "placement", "device", "renderApi", "renderPipeline", "qualityLevel", "colorSpace"):
         if not isinstance(config[field], str) or not config[field].strip():
             raise ValueError(f"Missing native capture condition: {field}")
+    scene_path, scene_guid = config["scenePath"], config["sceneGuid"]
+    if not isinstance(scene_path, str):
+        raise ValueError("Invalid native scenePath")
+    # The producer only looks up a GUID in the Editor and only for a scene with a path.
+    if not isinstance(scene_guid, str) or (scene_guid and (
+            not scene_path or not re.fullmatch(r"[0-9a-fA-F]{32}", scene_guid))):
+        raise ValueError("Invalid native sceneGuid")
     for field, axes in (("detailCameraPosition", "xyz"), ("detailCameraRotation", "xyzw")):
         coords = config[field]
         if not isinstance(coords, dict) or coords.keys() != set(axes) or not all(map(is_finite_number, coords.values())):

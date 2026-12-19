@@ -2410,3 +2410,13 @@ Der APK-Prüfer weist als komprimierte Patchdaten markierte ZIP-Einträge in bei
 Der APK-Prüfer verlangt einen vollständigen DEFLATE-Datenstrom. Zwei Gegenproben erhielten auf der Basis fälschlich Belege: ein fehlender Endblock und zusätzliche Bytes nach dem DEFLATE-Ende. Der Regressionstest prüft beide Fehler sowie einen gültigen Datenstrom mit mehreren Lese- und Ausgabeblöcken.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a9ea592dd229f53e97b875e6de8772bf8d618cb26a72aa1885633de8cf525d9b -->
+
+### 2026-12-19 – Szenenangaben im regionalen Kameravergleich (#312)
+
+Der Offline-Vergleich lehnt ungültige Szenenpfade und GUID-Angaben auch dann ab, wenn sie in beiden Aufnahmen gleich sind. Vier Gegenproben waren vor dem Fix rot; danach bestanden alle 15 Vergleichstests.
+
+<!-- /coderabbit-ai-generated:v1 -->

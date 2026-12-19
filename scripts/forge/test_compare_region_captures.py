@@ -113,6 +113,35 @@ class RegionCaptureComparisonTests(unittest.TestCase):
                     compare(**self.args)
                 self.assertFalse(self.args["output"].exists())
 
+    def test_matching_invalid_scene_identity_has_no_receipt(self):
+        originals = {side: json.loads((self.args[side] / "muehle.json").read_text())
+                     for side in ("before", "after")}
+        for index, (field, values) in enumerate((
+            ("scenePath", {"scenePath": None}),
+            ("sceneGuid", {"sceneGuid": 123}),
+            ("sceneGuid", {"scenePath": "Assets/Scenes/Journey.unity", "sceneGuid": "not-a-guid"}),
+            ("sceneGuid", {"sceneGuid": "a" * 32}),
+        )):
+            with self.subTest(values=values):
+                for side, note in originals.items():
+                    self.write_receipt(self.args[side], {**note, **values})
+                self.args["output"] = self.root / f"review-{index}"
+                with self.assertRaisesRegex(ValueError, field):
+                    compare(**self.args)
+                self.assertFalse(self.args["output"].exists())
+
+    def test_named_scene_with_and_without_editor_guid(self):
+        originals = {side: json.loads((self.args[side] / "muehle.json").read_text())
+                     for side in ("before", "after")}
+        for index, guid in enumerate(("", "a" * 32)):
+            with self.subTest(guid=guid):
+                for side, note in originals.items():
+                    self.write_receipt(self.args[side], {**note, "scenePath": "Assets/Scenes/Journey.unity",
+                                                        "sceneGuid": guid})
+                self.args["output"] = self.root / f"review-{index}"
+                report = compare(**self.args)
+                self.assertEqual(guid, report["captureConfig"]["sceneGuid"])
+
     def test_apng_is_not_a_native_single_frame_capture(self):
         directory = self.args["before"]
         note = json.loads((directory / "muehle.json").read_text())
