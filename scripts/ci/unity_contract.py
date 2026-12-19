@@ -203,6 +203,9 @@ def inspect_apk(path):
                 raise ValueError('APK contains invalid DEFLATE data') from error
             except lzma.LZMAError as error:
                 raise ValueError('APK contains invalid LZMA data') from error
+            except OSError as error:
+                # ZIP payload reads (including BZIP2 decoding) may raise OSError.
+                raise ValueError(f'Cannot read APK ZIP entry: {entry.filename}: {error}') from error
         apk.seek(0)
         for chunk in iter(lambda: apk.read(1024 * 1024), b''):
             digest.update(chunk)

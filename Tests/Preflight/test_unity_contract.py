@@ -363,6 +363,38 @@ class ApkReceiptUnitTests(unittest.TestCase):
                              'APK RECEIPT ERROR: APK contains invalid LZMA data\n')
             self.assertFalse(receipt.exists())
 
+    def test_cli_identifies_the_entry_when_apk_payload_cannot_be_read(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            apk = root / 'invalid.apk'
+            receipt = root / 'receipt.json'
+            entry = 'assets/content.bin'
+            with zipfile.ZipFile(apk, 'w') as archive:
+                archive.writestr('AndroidManifest.xml', b'fixture')
+                archive.writestr('classes.dex', b'fixture')
+                archive.writestr('lib/arm64-v8a/libil2cpp.so', b'fixture')
+                archive.writestr('lib/arm64-v8a/libunity.so', b'fixture')
+                archive.writestr('padding.bin', bytes(1024))
+                archive.writestr(entry, b'fixture', compress_type=zipfile.ZIP_BZIP2)
+                payload_offset = archive.getinfo(entry).header_offset + 30 + len(entry)
+
+            with apk.open('r+b') as stream:
+                stream.seek(payload_offset)
+                stream.write(b'\0')  # Damage the BZIP2 stream signature.
+
+            result = subprocess.run(
+                [sys.executable, 'scripts/ci/unity_contract.py', 'apk-receipt',
+                 '--apk', str(apk), '--receipt', str(receipt),
+                 '--source-sha', 'a' * 40, '--run-id', '123'],
+                cwd=ROOT, capture_output=True, text=True, timeout=10,
+            )
+
+            self.assertEqual(result.returncode, 1)
+            self.assertEqual(result.stdout, '')
+            self.assertIn(f'APK RECEIPT ERROR: Cannot read APK ZIP entry: {entry}', result.stderr)
+            self.assertNotIn('Traceback', result.stderr)
+            self.assertFalse(receipt.exists())
+
     def test_cli_reports_unsupported_zip_compression_without_emitting_receipt(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

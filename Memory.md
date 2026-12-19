@@ -12,8 +12,18 @@
 
 <!-- coderabbit-ai-generated-section:v1:4ccf220788eb692ef4add000f4ac5916bd4836cf6e5ba6d3073794128f1e3678 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:52a21207ce8ba4008a947d40f075d9ddf54e09b39abc05059eba623de7565fa1 -->
+
+### 2026-12-19 – ZIP-Lesefehler im APK-Beleg (#312)
+
+Der statische APK-Beleg nennt bei ZIP-Lesefehlern jetzt den betroffenen Eintrag. Eine beschädigte Testdatei lieferte zuvor nur „Invalid data stream“; die Gegenprobe liefert Exit 1 mit ZIP-Pfad und ohne Beleg.
+
 ### 2026-12-18 – Lesefehler im Unity-Vorabcheck (#312)
 
+
+<!-- /coderabbit-ai-generated:v1 -->
 Der Vorabcheck meldet jetzt nicht lesbare Pflichtdateien mit ihrem Projektpfad. Der Regressionstest war auf der Basis rot; danach bestanden beide Fehlerfälle, der Vorabcheck der Arbeitskopie und der CLI-Test mit entzogenen Leserechten.
 
 ### 2026-12-18 – Verschachtelung im Unity-Paketmanifest (#312)

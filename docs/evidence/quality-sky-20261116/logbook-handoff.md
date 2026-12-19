@@ -12,8 +12,20 @@
 
 <!-- coderabbit-ai-generated-section:v1:eef729751e883beb4cb42a64ddb893d7c6f38ff971babdbcc3ae151c4300df33 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9c98998393c5fa037ab2dff334619015686dec77fe43cf0fea0914bf4cc53c28 -->
+
+### 2026-12-19 – ZIP-Lesefehler im APK-Beleg (#312)
+
+Basis: `7f357b56e5bfd20d89eb58e0b48d020d57b839c3`. Ein beschädigter BZIP2-Eintrag in einer synthetischen APK lieferte zunächst nur „Invalid data stream“. Die CLI-Gegenprobe meldet nun den ZIP-Pfad und erzeugt weiterhin keinen Beleg. Der statische Unity-Projektcheck bestand. Die Director-Fachbereiche Tests und Android & Release enthielten sich. Kein Unity-Build oder Gerätetest. Das private Evidenz-Logbuch ist für die Integration gesperrt (HTTP 403); den Nachtrag bei autorisiertem Zugriff mit den PR-, CI- und Merge-Belegen übernehmen.
+
+SHA-256: Skript `6d537093799bd1593463599c1a431ae84c50ae08124d23c7266a93cb091a96d5`, Test `639643bee8ea520ae9696851b0937805d92460c2103c39d41557a59d44c54da1`.
+
 ### 2026-12-18 – Lesefehler im Unity-Vorabcheck (#312)
 
+
+<!-- /coderabbit-ai-generated:v1 -->
 Basis: `1e5abb1891eff0bbb6a9f25399a5bb874918921e`. Bei verweigertem Metadatenzugriff meldete der Vorabcheck unter Python 3.14.4 die Datei als fehlend; beim Lesen brach er mit einem Traceback ab. Beide Fälle liefern nun die eigene I/O-Diagnose. Die CLI-Gegenprobe mit Lesemodus 000 bestätigte Exit 1 und leeres stderr. Der reguläre statische Preflight blieb grün. Die Fachbereiche Tests & Debugging und Android & Release enthielten sich im lokalen Director. Kein Unity- oder Gerätelauf. Das private Logbuch verweigerte der Integration den Zugriff (HTTP 403); diesen Eintrag bei autorisiertem Zugriff mit PR- und CI-Belegen übernehmen.
 
 ### 2026-12-18 – Verschachtelung im Unity-Paketmanifest (#312)
