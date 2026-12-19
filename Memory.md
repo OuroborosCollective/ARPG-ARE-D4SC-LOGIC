@@ -576,7 +576,18 @@ Zwei ungültige Unicode-Escapes bestanden den statischen Vorabcheck. Der Check l
 
 <!-- coderabbit-ai-generated-section:v1:f1b095b9d57bb4e86147c522b4eb5be2607df52da2856b708d45bd22cbba0acc -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0c60df9dcffca3aae8ce1d195eacaa2ce3f65192862222fe75c0f0b577eb8d05 -->
+
 # ARPG-ARE-D4SC-LOGIC — Memory
+
+### 2026-12-19 – YAML-Trennzeichen im Unity-Vorabcheck (#312)
+
+Der statische Vorabcheck erkennt einen Kommentar am Ereignisschlüssel `on` nur mit Leerraum nach dem Doppelpunkt. Drei Schreibweisen ohne Trennzeichen wurden auf Basis `ae14178e1982b4dd18f44110d09af6a7117c18d9` fälschlich akzeptiert. Die Gegenproben weisen sie nach der Korrektur zurück und prüfen dieselben Schreibweisen mit gültigem Trennzeichen. Der unveränderte Projektcheck besteht.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - 2026-12-17 [Unity-CI · #312] Der PlayMode-Validator behandelt reine UTF-8-Dateimarkierungen und Leerraum als leeres Log. Drei zuvor akzeptierte Logs werden abgelehnt; der Referenzlauf 50030630328 liefert in beiden GameCI-Pfaden unverändert 302 bestandene und 129 übersprungene Tests.
 

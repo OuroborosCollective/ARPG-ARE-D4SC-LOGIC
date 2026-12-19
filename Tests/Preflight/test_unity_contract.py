@@ -324,6 +324,28 @@ class UnityContractTests(unittest.TestCase):
                         'Unity playmode smoke must have pull_request trigger',
                     ])
 
+    def test_preflight_rejects_a_trigger_mapping_without_yaml_separator(self):
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder)
+            self._copy_contract_files(target)
+            workflow = target / '.github/workflows/unity-playmode-smoke.yml'
+            original = workflow.read_text(encoding='utf-8')
+            for event_key in ('on', "'on'", '"on"'):
+                with self.subTest(event_key=event_key, separated=True):
+                    workflow.write_text(
+                        original.replace('on:\n', f'{event_key}: # trigger mapping\n', 1),
+                        encoding='utf-8',
+                    )
+                    self.assertEqual(inspect_project(target), [])
+                with self.subTest(event_key=event_key):
+                    workflow.write_text(
+                        original.replace('on:\n', f'{event_key}:# missing separation\n', 1),
+                        encoding='utf-8',
+                    )
+                    self.assertEqual(inspect_project(target), [
+                        'Unity playmode smoke must have pull_request trigger',
+                    ])
+
     def test_preflight_accepts_unfiltered_playmode_pull_request_event(self):
         with tempfile.TemporaryDirectory() as folder:
             target = Path(folder)

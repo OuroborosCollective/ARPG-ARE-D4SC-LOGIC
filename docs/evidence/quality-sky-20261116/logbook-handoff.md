@@ -563,7 +563,25 @@ c3c90b7a3e83cd35dbc9001d17fce8f6869d4e5a2ceece3e7530cd46ea824455  Tests/Prefligh
 
 <!-- coderabbit-ai-generated-section:v1:3fc82ecf57f1b768fcd6d418b3511b9fa22e3b54cc88dc482c2357910f7b4c05 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2dbf148a03857ffb197b5582ebe408410d31a0f2c02d2061c2734c2d270c640b -->
+
 # Ashen Crypt evidence logbook handoff
+
+### 2026-12-19 – YAML-Trennzeichen im Unity-Vorabcheck (#312)
+
+Der statische Vorabcheck erkennt einen Kommentar am Ereignisschlüssel `on` nur mit Leerraum nach dem Doppelpunkt. Drei Schreibweisen ohne Trennzeichen wurden auf Basis `ae14178e1982b4dd18f44110d09af6a7117c18d9` fälschlich akzeptiert. Die Gegenproben weisen sie nach der Korrektur zurück und prüfen dieselben Schreibweisen mit gültigem Trennzeichen. Der unveränderte Projektcheck besteht.
+
+Die lokalen Director-Fachbereiche Tests & Debugging sowie Android & Release enthielten sich. Unity, APK und Gerät wurden nicht geprüft. Issue #312 bleibt für den Rundgang und den Gerätetest offen. Das private Evidenz-Logbuch ist für diese Integration gesperrt (HTTP 403); diesen Nachtrag bei autorisiertem Zugriff mit den PR- und Merge-Belegen übernehmen.
+
+```text
+147f98a08345ef27a5626a1443997142ce537a0b9ab767d6ee901ee499c8c387  scripts/ci/unity_contract.py
+b8d09bfbb82a20bfa598f40413ece809ae23a55f6b925adfab5cf8255707b539  Tests/Preflight/test_unity_contract.py
+```
+
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-17 – Leere UTF-8-Logsegmente (#312)
 

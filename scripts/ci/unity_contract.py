@@ -63,14 +63,15 @@ def _has_playmode_pr_trigger(workflow):
     # Check the repository's block-style event mapping. A matching key in a
     # job, a script, or an event's inputs cannot enable the PR trigger.
     lines = workflow.removeprefix('\ufeff').splitlines()
-    on_key = re.compile(r"""(?:on|'on'|"on")[ \t]*:[ \t]*(.*)""")
+    on_key = re.compile(r"""(?:on|'on'|"on")[ \t]*:(.*)""")
     # Include inline values when looking for a second top-level key.
     event_blocks = [(index, match[1]) for index, line in enumerate(lines)
                     if (match := on_key.fullmatch(line))]
     if len(event_blocks) != 1:
         return False
     (index, value), = event_blocks
-    if value and not value.startswith('#'):
+    # A comment immediately after the colon is not a YAML mapping value.
+    if not re.fullmatch(r"(?:[ \t]+(?:#.*)?)?", value):
         return False
 
     event_indent = None
