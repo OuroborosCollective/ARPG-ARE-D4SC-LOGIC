@@ -183,6 +183,25 @@ class UnityContractTests(unittest.TestCase):
                         else [f'Invalid Unity package reference: {package!r}'],
                     )
 
+    def test_preflight_rejects_nul_in_package_references(self):
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder)
+            self._copy_contract_files(target)
+            manifest = target / 'Packages/manifest.json'
+            package = 'com.example.tool'
+            for reference, valid in (
+                ('file:../Shared Packages/tool\x00suffix', False),
+                ('https://example.org/tool.git#v1.0.0\x00', False),
+                ('file:../Shared Packages/tool', True),
+                ('https://example.org/tool.git#v1.0.0', True),
+            ):
+                with self.subTest(reference=reference):
+                    manifest.write_text(json.dumps({
+                        'dependencies': {'com.unity.test-framework': '1.8.0', package: reference},
+                    }), encoding='utf-8')
+                    self.assertEqual(inspect_project(target),
+                                     [] if valid else [f'Invalid Unity package reference: {package!r}'])
+
     def test_preflight_reports_required_files_with_invalid_utf8(self):
         with tempfile.TemporaryDirectory() as folder:
             target = Path(folder)

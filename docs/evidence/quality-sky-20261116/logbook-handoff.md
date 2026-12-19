@@ -3544,3 +3544,16 @@ fc5b28336d2a787c548d106b857ed81771f51731b833f5f93e0d5b26f9c5660b  scripts/ci/uni
 Der Unity-Vorabcheck akzeptierte eine Liste statt eines Ereignisschlüssels sowie einen Schlüssel ohne Doppelpunkt. Beide Gegenproben werden jetzt abgewiesen; alle 50 Vertragstests und der statische Projektcheck bestanden.
 
 Basis: `7b21a508ac50fe556f0ea4b0810e261f61a98812`. SHA-256: Skript `07d3688ea1cfe853a69d680ca859319b261c6df958b19165284bd08b2d3b0fd3`, Regressionstest `d23268cab99dfced039fc9ec96009b2cba75f1c4a879cacf20be9e86f8ffb8c3`. Die lokalen Director-Fachbereiche Tests & Debugging und Android & Release enthielten sich. Kein Unity-Build oder Gerätelauf. Das private Evidenz-Logbuch verweigert der Integration den Zugriff; diesen Nachtrag bei autorisiertem Zugriff mit PR-, CI- und Merge-Beleg übernehmen.
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e9b418c31f5d7ec671672086d3ed55df3fd909f7a1ff25f894a89384dd4fd8a3 -->
+
+### 2026-12-19 – NUL-Zeichen in Unity-Paketverweisen (#312)
+
+Basis: `3d841ddf0faa2620fb8034916145bb38ac0ff454`. Zwei fehlerhafte Referenzen waren vor dem Fix rot; danach bestanden die Preflight-Suite (341 Tests, davon einer übersprungen) und der statische Projektcheck. Die lokalen Fachbereiche Tests & Debugging und Android & Release enthielten sich.
+
+SHA-256: Skript `9e9ec122886abf93c0fdd00abd6fc2e479b085f51b344f299f51a089a180115c`, Test `fc112c86d156e6d4f90116f7a341d349a6cc47d6ed354b546ae710a49357ceb2`. Kein Unity-Build oder Gerätelauf. Das private Logbuch ist für die Integration gesperrt (HTTP 403); bei autorisiertem Zugriff den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
