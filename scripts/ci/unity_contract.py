@@ -270,6 +270,9 @@ def inspect_apk(path):
                     header = apk.read(10)
                     if len(header) != 10 or header[:4] != b'PK\x03\x04':
                         raise ValueError('APK corrupt ZIP entry: ' + entry.filename)
+                    # zipfile uses the central directory encryption flag when opening a payload.
+                    if header[6] & 0x1:
+                        raise ValueError('APK contains an encrypted ZIP entry')
                     if int.from_bytes(header[8:10], 'little') != entry.compress_type:
                         raise ValueError('APK ZIP compression method mismatch: ' + entry.filename)
                     size = 0
