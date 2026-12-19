@@ -82,10 +82,14 @@ def _has_playmode_pr_trigger(workflow):
     # options could suppress the run before that classifier gets to execute.
     empty_event = re.compile(r"(?:[ \t]+\{[ \t]*\})?(?:[ \t]+#.*)?[ \t]*")
     for line in lines[index + 1:]:
-        stripped = line.lstrip(' ')
-        if not stripped or stripped.startswith('#'):
+        content = line.lstrip(' \t')
+        if not content or content.startswith('#'):
             continue
+        stripped = line.lstrip(' ')
         indent = len(line) - len(stripped)
+        # A tab cannot indent an event key. Deeper tabs may be scalar content.
+        if stripped.startswith('\t') and (event_indent is None or indent <= event_indent):
+            return False
         if indent == 0:
             break
         if event_indent is None:
