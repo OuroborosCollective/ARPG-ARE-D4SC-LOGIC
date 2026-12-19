@@ -4056,3 +4056,11 @@ Basis: `50fa82aa12704a60d5086be1eb2211c6d291af71`. Zwei CLI-Gegenproben zeigten 
 SHA-256: Skript `8234271d9f2ca5d5becb21baa62a9f56ce3a652c3c4d52fb5117ff9c920dccf6`, Test `5e5e73005b6164c775647e92f62696eadf03b4ca523590e24f395b0e0476e9a7`. Die lokale Director-Route gab Empfehlungen ohne Werkzeugausführung. Kein Unity- oder Gerätelauf. Das private Logbuch verweigert der Integration den Zugriff (HTTP 403); den Eintrag mit PR-, CI- und Merge-Belegen bei autorisiertem Zugriff nachtragen.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Private Ausgaberechte für den Kameravergleich (#312)
+
+Basis: `b1aa9fbcdf31c936ee6a73ba9ec0c56a183c507d`. Mit Standard-Umask `022` erzeugte der synthetische Regressionstest einen Ordner mit `0755`; nach der Korrektur enthält der Ordner weiterhin PNG und JSON und hat Modus `0700`. Alle 36 Offline-Vergleichstests bestanden unter Python 3.14.4 und Pillow 13.0.0. SHA-256: Skript `580feb5069b1fce3fa27d3d86de2e328a296851e0d1d943c7618dbadd603cc18`, Test `506f6d482a71759323a011ba7bc98c781665b3dec54491e400682d60727ae988`.
+
+Tests & Debugging und Camera & Input enthielten sich. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch verweigert der Integration den Zugriff (HTTP 403); bei autorisiertem Zugriff den Eintrag mit PR-, CI- und Merge-Belegen nachtragen.

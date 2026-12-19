@@ -2585,3 +2585,9 @@ Eine unbekannte XML-Zeichenkodierung führte zuvor zu einem Traceback. Der Vergl
 Der Offline-Kameravergleich nennt bei abgeschnittenem JSON und ungültiger Zeichenkodierung die Manifestdatei und den Parserfehler. Beide Gegenproben scheiterten vor dem Fix an der fehlenden Pfadangabe; alle 35 Offline-Tests bestanden danach.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Private Ausgaberechte für den Kameravergleich (#312)
+
+Der regionale Kameravergleich erstellt den Ausgabeordner auf POSIX mit Modus `0700`. Der Regressionstest sah vorher `0755`; danach bestanden alle 36 Offline-Vergleichstests.

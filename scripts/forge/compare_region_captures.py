@@ -269,7 +269,8 @@ def compare(before, after, area, before_source, after_source, before_xml, after_
         raise ValueError(f"Choose a new output directory: {output}")
     with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
         result = Path(tmp) / "comparison"
-        result.mkdir()
+        # This directory retains its mode after moving out of the private staging directory.
+        result.mkdir(mode=0o700)
         picture = result / "comparison.png"
         sheet.save(picture)
         report = {"schema": "ashen.region-camera-diff.v1", "visualReview": "PENDING", "captureConfig": a,

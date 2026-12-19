@@ -1,6 +1,8 @@
 """Parser/measurement fixtures only. None of these records is Unity run evidence."""
 import hashlib
 import json
+import os
+import stat
 import struct
 import subprocess
 import sys
@@ -66,6 +68,18 @@ class RegionCaptureComparisonTests(unittest.TestCase):
         self.assertEqual(50, report["before"]["sameViewRepeatChangedPixels"])
         sheet = self.args["output"] / "comparison.png"
         self.assertEqual(report["sheetSha256"], hashlib.sha256(sheet.read_bytes()).hexdigest())
+
+    def test_comparison_directory_is_private_with_a_permissive_umask(self):
+        previous_umask = os.umask(0o022)
+        try:
+            compare(**self.args)
+        finally:
+            os.umask(previous_umask)
+
+        output = self.args["output"]
+        self.assertEqual({"comparison.png", "comparison.json"}, {p.name for p in output.iterdir()})
+        if os.name == "posix":
+            self.assertEqual(0o700, stat.S_IMODE(output.stat().st_mode))
 
     def test_changed_conditions_and_swapped_revisions(self):
         directory = self.args["after"]
