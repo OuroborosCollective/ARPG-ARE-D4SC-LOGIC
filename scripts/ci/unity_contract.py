@@ -125,7 +125,7 @@ def _has_playmode_pr_trigger(workflow):
 def _is_registry_url(value):
     # urlsplit tolerates or strips some malformed characters; reject them first.
     if not isinstance(value, str) or any(
-        c.isspace() or ord(c) < 32 or c in '\\\x7f' for c in value
+        c.isspace() or ord(c) < 32 or c in '\\\x7f<>"{}|^`' for c in value
     ):
         return False
     # urlsplit does not validate percent escapes in the URL components.

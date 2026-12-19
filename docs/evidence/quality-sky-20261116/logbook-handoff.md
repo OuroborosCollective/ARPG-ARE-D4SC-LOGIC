@@ -3596,3 +3596,9 @@ Basis: `610f754af26891351984a1504b87f1b8e5325214`. Der Regressionstest schlug f�
 ### 2026-12-19 – Prozentkodierung in Registry-URLs (#312)
 
 Basis: `f9a056de3bce6a94c062cc78f26823729fc5af73`. Der Regressionstest scheiterte vor dem Fix bei drei ungültigen Prozentkodierungen; danach bestanden diese Fälle, eine korrekt kodierte URL und der statische Projektcheck. SHA-256: Skript `82e25a64bb519ca408404f498dd3293e53eb0b3f4dca18bab6ddb3747d5ca113`, Test `f0c8a6d8fcf5aa0279429f8319aefd2b2c905d9c4d492e6af5755a3eb133bb16`. Die Director-Fachbereiche Tooling, Tests & Debugging und Android & Release enthielten sich. Keine Registry-Verbindung, kein Unity-Build oder Gerätetest. Das private Evidenzlogbuch verweigert der Integration den Zugriff; diesen Nachtrag bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Sonderzeichen in Unity-Registry-URLs (#312)
+
+Basis: `f2f67d62426f3d3910814330d04faaf3171e4bd1`. Drei Regressionen waren rot (Host, Pfad, Abfrage); mit der Korrektur bestehen der statische Projektcheck und die Gegenproben einschließlich Prozentkodierung. Die lokalen Director-Fachbereiche Tooling, Tests & Debugging und Android & Release enthielten sich. SHA-256: Skript `b7161c1cc237cbd113d9dad3bddc105c3e8b9548880defee3bbf975aa5530ac5`, Test `61aff6731bde50fdcd21ab19f17b7525953e1dee654a782016215227c107b81e`. Kein Unity-Build oder Gerätetest. Das private Evidenzlogbuch verweigert der Integration den Zugriff (HTTP 403); bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen nachtragen.
