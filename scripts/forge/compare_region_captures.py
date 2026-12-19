@@ -141,6 +141,9 @@ def validate_png_chunks(png, view, width, height):
         # A decoder cannot interpret the image when a critical chunk is unknown.
         if not kind[0] & 0x20 and kind not in (b"IHDR", b"PLTE", b"IDAT", b"IEND"):
             raise ValueError(f"Invalid Unity PNG: {view} contains an unknown critical chunk {kind!r}")
+        # Pillow identifies APNG before IDAT; misplaced animation chunks may go unnoticed.
+        if kind in (b"acTL", b"fcTL", b"fdAT"):
+            raise ValueError(f"Invalid Unity PNG: {view} contains animation chunk {kind!r}")
         # Pillow accepts an oversized IHDR and ignores duplicates after IDAT.
         if kind == b"IHDR":
             if offset != 8 or length != 13:
