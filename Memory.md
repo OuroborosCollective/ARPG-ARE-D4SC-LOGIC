@@ -2540,4 +2540,14 @@ Der Kameravergleich lehnt ungültige optionale PNG-Paletten ab. Fünf Gegenprobe
 
 ### 2026-12-19 – Ungültige PNG-Kompression im regionalen Kameravergleich (#312)
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d6f1be60dc2cee8ee33a0e68506794755d91d3b47c4f79f833f44e5b2584abb7 -->
+
 Der Kameravergleich weist einen PNG-Header mit unbekanntem Kompressionsverfahren ab. Der neue Regressionstest erzeugte vor dem Fix einen Bericht; danach bestanden alle 30 Vergleichstests.
+
+### 2026-12-19 – PNG-Blocknamen im regionalen Kameravergleich (#312)
+
+Der Offline-Kameravergleich verlangt vier ASCII-Buchstaben pro PNG-Blockname. Zwei ungültige Varianten erzeugten vorher Berichte; jetzt bestehen alle 31 Vergleichstests einschließlich des gültigen Zusatzblocks.
+
+<!-- /coderabbit-ai-generated:v1 -->

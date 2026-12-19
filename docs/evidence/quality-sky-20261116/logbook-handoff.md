@@ -4005,4 +4005,14 @@ Basis: `94de96c6e8049d56fc1b26713d78172aa5d711ec`. Fünf synthetische, an Manife
 
 ### 2026-12-19 – Ungültige PNG-Kompression im regionalen Kameravergleich (#312)
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:64f4c428d4599490efc4455ea18efe39cc4847dbb83d240794d32bde7f41cfd3 -->
+
 Basis: `0ce2ed89604e0064ba5b041834adffc3737b9d81`. Ein ans Manifest und NUnit-Ergebnis gebundenes PNG mit Kompressionsverfahren 1 erzeugte vor dem Fix fälschlich einen Vergleichsbericht. Danach bestanden alle 30 Vergleichstests mit Python 3.14.4 und Pillow 13.0.0. SHA-256: Skript `6e0b167ad0fde44f2556b8723791e4c7145abe37811e89da596fdff3de8d3f9e`, Test `eb9436af394b262356136ac48b3450e174266d6d691372d81c8f95cddf2f2eb8`. Die lokalen Director-Fachbereiche Tests & Debugging, Licht und Kamera enthielten sich. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch ist für die Integration gesperrt (HTTP 403); Eintrag mit PR-, CI- und Merge-Belegen bei autorisiertem Zugriff nachtragen.
+
+### 2026-12-19 – PNG-Blocknamen im regionalen Kameravergleich (#312)
+
+Basis: `e307e14932065d92beb696d39b0b45ef8502dd82`. Zwei an NUnit-XML und Manifest gebundene PNGs mit Ziffer bzw. Unterstrich im Blocknamen erzeugten vor dem Fix Berichte. Alle 31 Vergleichstests bestanden unter Python 3.14.4 und Pillow 13.0.0. SHA-256: Skript `9dd2f15518f4d3b679e4506b4d13cbeb31f9a99f52641dc411ad06705e712f71`, Test `687bc0eba2895663462544a160df09dd5c8c883469c02d0f35adc47904c12b0a`. Die lokalen Director-Fachbereiche Tests & Debugging und Camera & Input enthielten sich. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch verweigert der Integration den Zugriff (HTTP 403); bei autorisiertem Zugriff den Eintrag mit PR-, CI- und Merge-Belegen nachtragen.
+
+<!-- /coderabbit-ai-generated:v1 -->
