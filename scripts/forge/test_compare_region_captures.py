@@ -195,6 +195,28 @@ class RegionCaptureComparisonTests(unittest.TestCase):
                     compare(**self.args)
                 self.assertFalse(self.args["output"].exists())
 
+    def test_rgb_png_with_transparency_is_not_a_native_rgb24_capture(self):
+        directory = self.args["before"]
+        note = json.loads((directory / "muehle.json").read_text())
+        for view, field in PNG_FIELDS.items():
+            with self.subTest(view=view):
+                path = directory / f"muehle-{view}.png"
+                original = path.read_bytes()
+                with Image.open(path) as image:
+                    rgb = image.copy()
+                rgb.save(path, transparency=rgb.getpixel((0, 0)))
+                with Image.open(path) as image:
+                    self.assertEqual("RGB", image.mode)
+                    self.assertEqual(0, image.convert("RGBA").getpixel((0, 0))[3])
+                self.write_receipt(directory, {**note, field: hashlib.sha256(path.read_bytes()).hexdigest()})
+                self.args["output"] = self.root / view
+                try:
+                    with self.assertRaisesRegex(ValueError, f"Invalid Unity PNG: {view}.*transparency"):
+                        compare(**self.args)
+                    self.assertFalse(self.args["output"].exists())
+                finally:
+                    path.write_bytes(original)
+
     def test_modified_or_unbound_picture_is_rejected(self):
         directory = self.args["before"]
         manifest = directory / "muehle.json"

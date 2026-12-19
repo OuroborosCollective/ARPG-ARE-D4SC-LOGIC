@@ -3949,8 +3949,18 @@ Basis: `4ebae833a6a7b0c3f9eb5bdc2194707ac1740692`. SHA-256: Vergleicher `27c3938
 
 Basis: `4a4c0de68dcdf52ae07382ed906762ce47d35d52`. Der Regressionstest war vor dem Fix rot; danach bestanden alle 23 Offline-Tests mit Python 3.14.4 und Pillow 13.0.0. Alle 21 eingecheckten Ergebnisdateien haben eine `test-run`-Wurzel. SHA-256: Vergleichsskript `75f21ac7df439c6eafa41ca513848b606d91d2d6c37659003c1e125850f329e4`, Test `8224ad02e25b0cb6ed3c1abb165b1e56ee8b23baee8d5a2f4f566df0f2fe6db6`. Die lokale Director-Route schlug Tests & Debugging und Camera & Input vor; sie führte keine Werkzeuge aus. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403; bei Zugriff diesen Nachtrag um die PR-, CI- und Merge-Belege ergänzen.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5479fa32da25677d30f3bfec01804e5b374549303565e4c55d71b4bbddfc242c -->
+
 ### 2026-12-19 – NUnit-Ergebnishierarchie im regionalen Kameravergleich (#312)
 
 Basis: `8ec27a501bfb5df5d58fbd223dd5e579871a3deb`. Zwei synthetische Ergebnisse erzeugten vor dem Fix irrtümlich einen Bericht. Nach dem Fix bestanden 24 Offline-Tests mit Python 3.14.4 und Pillow 13.0.0. Die Strukturprüfung fand 182 korrekt platzierte Testfälle in 29 eingecheckten NUnit-Dateien. SHA-256: Vergleicher `8ecc3c117d0f33e0dabfb58efe3040a8f96203f13f9b0db7fa09959f5a5c8afe`, Regressionstest `d59d3a6adb4e099d86928514d8be2ff506553dc8fa9a842919ba84d3e853050c`. Der lokale Director nannte Tests & Debugging und Camera & Input als Kandidaten und führte keine Werkzeuge aus. Kein Unity- oder Gerätelauf. Das private Logbuch meldete HTTP 403; bei Zugriff diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Transparenz im regionalen Kameravergleich (#312)
+
+Basis: `a754212b6b8c7a90b3feeca1e7c929fc74ec94ee`. Die drei XML-gebundenen Gegenproben waren vor der Korrektur rot; danach bestanden alle 25 Offline-Tests (Python 3.14.4, Pillow 13.0.0). SHA-256: Vergleicher `e85363c6b10ca75c00428b63fc3140af95c7d40aac166e14464964f0fa45b13f`, Test `c6cc531122c94262c4a72152b4a775627a0544c229ecbe93bcc3a1e411afbd61`. Der lokale Director nannte Tests & Debugging und Camera & Input als Kandidaten; er führte keine Werkzeuge aus. Kein Unity- oder Gerätelauf. Das private Logbuch antwortete mit HTTP 403; bei autorisiertem Zugriff diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
 
 <!-- /coderabbit-ai-generated:v1 -->

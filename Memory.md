@@ -2484,8 +2484,18 @@ Der Offline-Kameravergleich verlangt genau einen vollständigen PNG-Endblock mit
 
 Der Offline-Vergleich erwartet `test-run` als XML-Wurzel. Ein eingepacktes Ergebnis wurde zuvor akzeptiert; nach dem Fix bestanden 23 Offline-Tests, einschließlich eines bestandenen Zieltests in einem ansonsten fehlgeschlagenen Lauf. Alle 21 eingecheckten XML-Belege verwenden diese Wurzel.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:14cee6ad01930ada25e141aadff14bdc780d42ed6a1a69c7170605f44eb73515 -->
+
 ### 2026-12-19 – NUnit-Ergebnishierarchie im regionalen Kameravergleich (#312)
 
 Der Offline-Kameravergleich akzeptiert Testfälle nur direkt unter dem NUnit-Hauptlauf oder unter dessen Testsuiten. Zwei falsch platzierte Testfälle erzeugten zuvor einen Bericht. Danach bestanden alle 24 Vergleichstests; alle 182 Testfälle aus 29 eingecheckten NUnit-Ergebnissen behalten ihren gültigen Ergebnispfad.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Transparenz im regionalen Kameravergleich (#312)
+
+Der Offline-Vergleich lehnt RGB-PNGs mit Transparenz ab. Die Gegenprobe erzeugte vorher für Spielkamera und Bestand einen Bericht und für Detail einen Typfehler. Danach bestanden alle 25 Vergleichstests.
 
 <!-- /coderabbit-ai-generated:v1 -->

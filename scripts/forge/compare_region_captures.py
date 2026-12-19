@@ -104,16 +104,22 @@ def unique_manifest_fields(pairs):
     return fields
 
 
-def has_complete_png_end(png):
+def validate_png_chunks(png, view):
     # Pillow's verify() stops at the IEND header without reading its CRC.
     # Walk chunk boundaries so a second IEND cannot hide an earlier one.
     offset = 8  # PNG signature
     while offset + 12 <= len(png):
-        if png[offset + 4:offset + 8] == b"IEND":
+        kind = png[offset + 4:offset + 8]
+        if kind == b"tRNS":
+            # Truecolor PNG can mark an RGB color as transparent without an alpha channel.
+            raise ValueError(f"Invalid Unity PNG: {view} contains transparency (tRNS)")
+        if kind == b"IEND":
             # IEND has no payload and has a fixed CRC.
-            return png[offset:] == b"\x00\x00\x00\x00IEND\xae\x42\x60\x82"
+            if png[offset:] == b"\x00\x00\x00\x00IEND\xae\x42\x60\x82":
+                return
+            break
         offset += 12 + int.from_bytes(png[offset:offset + 4], "big")
-    return False
+    raise ValueError(f"Invalid Unity PNG: {view} has an invalid IEND chunk")
 
 
 def load_capture(directory, area, identity, xml):
@@ -182,8 +188,7 @@ def load_capture(directory, area, identity, xml):
                 image.verify()
             except (SyntaxError, OSError) as exc:
                 raise ValueError(f"Invalid Unity PNG: {view}") from exc
-            if not has_complete_png_end(png):
-                raise ValueError(f"Invalid Unity PNG: {view} has an invalid IEND chunk")
+            validate_png_chunks(png, view)
         # Pillow requires reopening the image after verify() before reading its pixels.
         with Image.open(io.BytesIO(png)) as image:
             images[view] = image.copy()
