@@ -326,6 +326,40 @@ class RegionCaptureComparisonTests(unittest.TestCase):
             compare(**self.args)
         self.assertFalse(self.args["output"].exists())
 
+    def test_png_suggested_palette_is_valid_and_precedes_image_data(self):
+        directory = self.args["after"]
+        path = directory / "muehle-Detail.png"
+        png = path.read_bytes()
+        note = json.loads((directory / "muehle.json").read_text())
+
+        def palette(payload):
+            chunk = b"PLTE" + payload
+            return struct.pack(">I", len(payload)) + chunk + struct.pack(">I", zlib.crc32(chunk))
+
+        def write_png(data):
+            path.write_bytes(data)
+            self.write_receipt(directory, {
+                **note, PNG_FIELDS["Detail"]: hashlib.sha256(data).hexdigest(),
+            })
+
+        valid = palette(b"\0\x64\xff")
+        write_png(png[:33] + valid + png[33:])
+        self.assertEqual("PENDING", compare(**self.args)["visualReview"])
+        invalid = {
+            "duplicate": png[:33] + valid * 2 + png[33:],
+            "after IDAT": png[:-12] + valid + png[-12:],
+            "empty": png[:33] + palette(b"") + png[33:],
+            "incomplete RGB": png[:33] + palette(b"\0\x64") + png[33:],
+            "more than 256 entries": png[:33] + palette(b"\0" * (257 * 3)) + png[33:],
+        }
+        for index, (label, data) in enumerate(invalid.items()):
+            with self.subTest(label=label):
+                write_png(data)
+                self.args["output"] = self.root / f"invalid-palette-{index}"
+                with self.assertRaisesRegex(ValueError, "Invalid Unity PNG: Detail.*PLTE"):
+                    compare(**self.args)
+                self.assertFalse(self.args["output"].exists())
+
     def test_unknown_critical_png_chunk_has_no_receipt(self):
         directory = self.args["before"]
         path = directory / "muehle-Detail.png"
