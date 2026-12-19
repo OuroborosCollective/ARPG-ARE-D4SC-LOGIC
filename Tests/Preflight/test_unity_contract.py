@@ -145,6 +145,33 @@ class UnityContractTests(unittest.TestCase):
                     }), encoding='utf-8')
                     self.assertEqual(expected, inspect_project(target))
 
+    def test_preflight_requires_an_absolute_http_scoped_registry_url(self):
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder)
+            self._copy_contract_files(target)
+            manifest = target / 'Packages/manifest.json'
+            for url, valid in (
+                ('https://registry.example.invalid:8443/npm/', True),
+                ('http://[::1]:4873/', True),
+                ('not-a-url', False),
+                ('//registry.example.invalid/npm/', False),
+                ('https:///npm/', False),
+                ('file:///tmp/registry', False),
+                ('https://registry.example.invalid:bad/', False),
+                ('https://[::1/npm/', False),
+                ('https://registry.example.invalid/\nregistry', False),
+                ('https://registry.example.invalid/\x00', False),
+            ):
+                with self.subTest(url=url):
+                    manifest.write_text(json.dumps({
+                        'dependencies': {'com.unity.test-framework': '1.8.0'},
+                        'scopedRegistries': [{
+                            'name': 'Example Tools', 'url': url, 'scopes': ['com.example'],
+                        }],
+                    }), encoding='utf-8')
+                    expected = [] if valid else ['Invalid Unity scoped registry url at index 0']
+                    self.assertEqual(inspect_project(target), expected)
+
     def test_preflight_validates_optional_scoped_registry_structure(self):
         valid = {
             'name': 'Example Tools',

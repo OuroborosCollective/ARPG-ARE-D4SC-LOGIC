@@ -2158,3 +2158,9 @@ Der Vorabcheck prüft das optionale Feld `testables` auf eine Liste gültiger Pa
 ### 2026-12-19 – Paketregistrys im Unity-Vorabcheck (#312)
 
 Der Vorabcheck meldet falsch strukturierte optionale Paketregistrys. Sieben ungültige Varianten bestanden auf der Basis; der neue Regressionstest weist sie jetzt ab und prüft drei gültige Gegenproben.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Registry-URLs im Unity-Vorabcheck (#312)
+
+Der statische Vorabcheck verlangt bei Paketregistrys eine absolute HTTP(S)-URL mit Host. Acht fehlerhafte Varianten wurden zuvor akzeptiert; der Regressionstest und der statische Projektcheck bestehen mit der Korrektur.

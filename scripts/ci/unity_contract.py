@@ -14,6 +14,7 @@ import re
 import stat
 import sys
 import tempfile
+from urllib.parse import urlsplit
 import zipfile
 import zlib
 
@@ -121,6 +122,20 @@ def _has_playmode_pr_trigger(workflow):
     return 'pull_request' in event_names
 
 
+def _is_registry_url(value):
+    # urlsplit tolerates or strips some malformed characters; reject them first.
+    if not isinstance(value, str) or any(
+        c.isspace() or ord(c) < 32 or c in '\\\x7f' for c in value
+    ):
+        return False
+    try:
+        parsed = urlsplit(value)
+        port = parsed.port  # Access validates the optional port.
+    except ValueError:
+        return False
+    return parsed.scheme in ('http', 'https') and bool(parsed.hostname) and port != 0
+
+
 def _scoped_registry_errors(registries):
     if not isinstance(registries, list):
         return ['Unity manifest scopedRegistries must be an array']
@@ -133,9 +148,10 @@ def _scoped_registry_errors(registries):
         if not isinstance(registry, dict):
             errors.append(f'Unity scoped registry at index {index} must be an object')
             continue
-        for field in ('name', 'url'):
-            if not nonblank_string(registry.get(field)):
-                errors.append(f'Invalid Unity scoped registry {field} at index {index}')
+        if not nonblank_string(registry.get('name')):
+            errors.append(f'Invalid Unity scoped registry name at index {index}')
+        if not _is_registry_url(registry.get('url')):
+            errors.append(f'Invalid Unity scoped registry url at index {index}')
         scopes = registry.get('scopes')
         if not isinstance(scopes, list) or any(not nonblank_string(scope) for scope in scopes):
             errors.append(f'Invalid Unity scoped registry scopes at index {index}')
