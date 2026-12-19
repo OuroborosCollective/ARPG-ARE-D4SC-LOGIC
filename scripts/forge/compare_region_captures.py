@@ -98,7 +98,7 @@ def compare(before, after, area, before_source, after_source, before_xml, after_
     mismatch = [field for field in CONFIG if a[field] != b[field]]
     if mismatch:
         raise ValueError("Capture conditions differ: " + ", ".join(mismatch))
-    if first["manifestSha256"] == second["manifestSha256"] and first["xmlSha256"] == second["xmlSha256"]:
+    if first["manifestSha256"] == second["manifestSha256"]:
         raise ValueError("Both arguments refer to the same capture")
     x, y, w, h = roi or (0, 0, left.width, left.height)
     if x < 0 or y < 0 or w < 1 or h < 1 or x + w > left.width or y + h > left.height:

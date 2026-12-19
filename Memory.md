@@ -660,7 +660,17 @@ Zwei ungültige Unicode-Escapes bestanden den statischen Vorabcheck. Der Check l
 
 <!-- coderabbit-ai-generated-section:v1:0464ea73e16f79504d7e755588343d93ca456d485f6f14c1dfa5a93fd2c50e0a -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f4764fdcfde291bd56efa32f2455bca6cf87436d2278297d93f0de31d546add2 -->
+
 # ARPG-ARE-D4SC-LOGIC — Memory
+
+### 2026-12-19 – Doppelte Kameraaufnahme im Regionalvergleich
+
+Eine neu gespeicherte NUnit-XML konnte dieselbe Kameraaufnahme als zweiten Eingang erscheinen lassen. Der Vergleich erkennt das Duplikat am Aufnahmemanifest. Die Gegenprobe war vor dem Fix rot; danach bestanden alle fünf lokalen Vergleichstests.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-19 – ZIP-Datendeskriptoren im APK-Prüfbeleg (#312)
 
