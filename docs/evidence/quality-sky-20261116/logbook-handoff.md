@@ -4044,3 +4044,15 @@ SHA-256: Vergleicher `12674fce13938e544115a251fc3ab56d98a27dcb8ce49a22e61c1115a8
 Basis: `05f1cea05dd08a68a7a62f04303253741bdcab17`. Der CLI-Regressionstest zeigte vor der Korrektur einen Traceback für eine unbekannte Zeichenkodierung. Danach meldet das Programm den Dateipfad und die Ursache, endet mit Status 1 und erstellt keinen Bericht. Alle 34 Offline-Tests bestanden mit Python 3.14.4 und Pillow 13.0.0.
 
 SHA-256: Skript `f829b7be86eda23d5af2becd6204e8d9bacaf0e52f6392f5c2c50544864f6075`, Test `a4330e3b978f2fbbd6bc5a236c751e5057e8ba7011eba8ec52b26df457201709`. Die lokale Director-Route nannte Camera & Input und Tests & Debugging als Kandidaten, ohne Werkzeuge auszuführen. Kein Unity- oder Gerätelauf. Das private Logbuch meldete HTTP 403; bei autorisiertem Zugriff diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e5e5b6c01bc9e9e2ade99ad0636f08f8d7db1c54447fd738d313870e5a1e3699 -->
+
+### 2026-12-19 – Dateipfad bei beschädigten Kamera-Manifesten (#312)
+
+Basis: `50fa82aa12704a60d5086be1eb2211c6d291af71`. Zwei CLI-Gegenproben zeigten vor dem Fix keinen Pfad. Danach meldet die CLI Pfad und Ursache, endet mit Status 1 und erzeugt keinen Bericht. Alle 35 Offline-Tests bestanden mit Python 3.14.4 und Pillow 13.0.0.
+
+SHA-256: Skript `8234271d9f2ca5d5becb21baa62a9f56ce3a652c3c4d52fb5117ff9c920dccf6`, Test `5e5e73005b6164c775647e92f62696eadf03b4ca523590e24f395b0e0476e9a7`. Die lokale Director-Route gab Empfehlungen ohne Werkzeugausführung. Kein Unity- oder Gerätelauf. Das private Logbuch verweigert der Integration den Zugriff (HTTP 403); den Eintrag mit PR-, CI- und Merge-Belegen bei autorisiertem Zugriff nachtragen.
+
+<!-- /coderabbit-ai-generated:v1 -->

@@ -134,6 +134,28 @@ class RegionCaptureComparisonTests(unittest.TestCase):
                 self.assertNotIn("Traceback", result.stderr)
                 self.assertFalse(args["output"].exists())
 
+    def test_unreadable_manifest_fails_with_a_cli_diagnostic(self):
+        args = self.args
+        manifest = args["before"] / "muehle.json"
+        cases = {
+            "truncated JSON": b'{"area":',
+            "invalid UTF-8": b'{"area":"\xff"}',
+        }
+        for case, data in cases.items():
+            with self.subTest(case=case):
+                self.write_bound_manifest(args["before"], data, args["before_source"])
+                result = subprocess.run([
+                    sys.executable, str(Path(__file__).with_name("compare_region_captures.py")),
+                    args["area"], str(args["before"]), str(args["after"]),
+                    "--before-source", args["before_source"], "--after-source", args["after_source"],
+                    "--before-xml", str(args["before_xml"]), "--after-xml", str(args["after_xml"]),
+                    "--output", str(args["output"]),
+                ], capture_output=True, text=True, check=False)
+                self.assertEqual(1, result.returncode, result.stderr)
+                self.assertIn(f"Region comparison failed: Cannot parse capture manifest {manifest}:", result.stderr)
+                self.assertNotIn("Traceback", result.stderr)
+                self.assertFalse(args["output"].exists())
+
     def test_unknown_nunit_encoding_fails_with_a_cli_diagnostic(self):
         args = self.args
         args["before_xml"].write_bytes(
