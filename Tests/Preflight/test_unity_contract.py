@@ -346,6 +346,24 @@ class UnityContractTests(unittest.TestCase):
                         'Unity playmode smoke must have pull_request trigger',
                     ])
 
+    def test_preflight_rejects_inconsistent_workflow_event_indentation(self):
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder)
+            self._copy_contract_files(target)
+            workflow = target / '.github/workflows/unity-playmode-smoke.yml'
+            original = workflow.read_text(encoding='utf-8')
+            for events in (
+                '    pull_request:\n  workflow_dispatch:\n',
+                '  workflow_dispatch:\n  pull_request:\n push:\n',
+            ):
+                with self.subTest(events=events):
+                    workflow.write_text(original.replace(
+                        '  workflow_dispatch:\n  pull_request:\n', events, 1,
+                    ), encoding='utf-8')
+                    self.assertEqual(inspect_project(target), [
+                        'Unity playmode smoke must have pull_request trigger',
+                    ])
+
     def test_preflight_accepts_unfiltered_playmode_pull_request_event(self):
         with tempfile.TemporaryDirectory() as folder:
             target = Path(folder)

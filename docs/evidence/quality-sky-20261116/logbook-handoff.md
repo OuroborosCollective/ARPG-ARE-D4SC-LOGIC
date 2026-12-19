@@ -34,7 +34,19 @@
 
 <!-- coderabbit-ai-generated-section:v1:9626ed60eb7cfecba6a5d41e7ea02e94357b9a419a0f1081dee006dd8ee003b6 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b49d8165bbf97b7c68a9a6a185f95a836c5723c2dccc23de72e26b6110df5f00 -->
+
+### 2026-12-19 – Einrückung im Unity-Vorabcheck (#312)
+
+Basis: `65bb2d6ce8516aa85a08bd56332e02bf03541871`. Zwei Gegenproben lieferten vor dem Fix fälschlich eine leere Diagnoseliste. Der statische Preflight des unveränderten Projektworkflows besteht. Die Fachbereiche Tests & Debugging und Android & Release enthielten sich im lokalen Director.
+
+SHA-256: Skript `08f2161d2e1529496dfa3113ae71e28cd897cdd329c87aaf872d37dcb08ab665`, Test `4c24fd8966b709361da4accae1e9d12f9dd04154accf0a83dec3d3755b112c12`. Kein Unity-Build und kein Gerätelauf. Das private Evidenz-Logbuch verweigert den Zugriff (HTTP 403); diesen Nachtrag bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen übernehmen.
+
 ### 2026-12-19 – PR-Filter im Unity-Vorabcheck (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Der statische Vorabcheck verlangt einen PlayMode-PR-Trigger ohne Ereignisfilter. Drei Gegenproben mit Branch-, Pfad- und Aktivitätsfiltern wurden zuvor fälschlich akzeptiert; alle 46 Vertragstests und der Projektcheck bestehen nach der Korrektur. Die erlaubte Entscheidung, Unity bei irrelevanten Änderungen zu überspringen, bleibt beim Klassifikator des Basisbranches.
 

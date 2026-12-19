@@ -34,7 +34,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:32c43603bcdef766b6ccae0530757fd36308f1656f3779fccb31ec03cab7fafe -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:fda3ac08bc3ca55499a3a061528b33d924b3547a3297156b46194651435e99a0 -->
+
+### 2026-12-19 – Einrückung im Unity-Vorabcheck (#312)
+
+Zwei fehlerhaft eingerückte PlayMode-Ereignisblöcke bestanden den statischen Preflight auf der Basis fälschlich. Der Check weist eine Ausrückung zwischen Ereignis- und oberster Ebene ab; der vorhandene Workflow besteht weiterhin.
+
 ### 2026-12-19 – PR-Filter im Unity-Vorabcheck (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Der statische Vorabcheck verlangt einen PlayMode-PR-Trigger ohne Ereignisfilter. Drei Gegenproben mit Branch-, Pfad- und Aktivitätsfiltern wurden zuvor fälschlich akzeptiert; alle 46 Vertragstests und der Projektcheck bestehen nach der Korrektur. Die erlaubte Entscheidung, Unity bei irrelevanten Änderungen zu überspringen, bleibt beim Klassifikator des Basisbranches.
 
