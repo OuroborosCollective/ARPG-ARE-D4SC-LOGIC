@@ -35,8 +35,13 @@ def read_case(xml, area, marker):
     outputs = cases[0].findall("output")
     if len(outputs) != 1:
         raise ValueError(f"Expected one native output for {name} in {xml}")
-    if marker not in (outputs[0].text or "").splitlines():
-        raise ValueError(f"Native test output does not bind this manifest: {xml}")
+    # One journey test can capture several regions, but each region has one receipt.
+    region_markers = [
+        line for line in (outputs[0].text or "").splitlines()
+        if line.split(maxsplit=2)[:2] == ["ASHEN_REGION_NOTE", area]
+    ]
+    if region_markers != [marker]:
+        raise ValueError(f"Native test output does not bind this manifest unambiguously: {xml}")
     return {"xmlSha256": sha256(data), "case": name}
 
 

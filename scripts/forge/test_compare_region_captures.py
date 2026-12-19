@@ -334,6 +334,33 @@ class RegionCaptureComparisonTests(unittest.TestCase):
             compare(**self.args)
         self.assertFalse(self.args["output"].exists())
 
+    def test_duplicate_markers_for_requested_region_have_no_receipt(self):
+        xml = self.args["before_xml"]
+        tree = ET.parse(xml)
+        output = tree.find("test-case/output")
+        original = output.text
+        for label, extra in (
+            ("repeated", original),
+            ("conflicting", f"ASHEN_REGION_NOTE muehle {self.args['before_source']} {'0' * 64}\n"),
+        ):
+            with self.subTest(label=label):
+                output.text = original + extra
+                tree.write(xml, encoding="utf8")
+                self.args["output"] = self.root / label
+                with self.assertRaisesRegex(ValueError, "does not bind"):
+                    compare(**self.args)
+                self.assertFalse(self.args["output"].exists())
+
+    def test_output_can_include_other_regions_and_diagnostics(self):
+        xml = self.args["before_xml"]
+        tree = ET.parse(xml)
+        output = tree.find("test-case/output")
+        other_marker = output.text.replace(" muehle ", " aschestrasse ")
+        output.text = other_marker + "Unity diagnostic\n" + output.text
+        tree.write(xml, encoding="utf8")
+
+        self.assertEqual("PENDING", compare(**self.args)["visualReview"])
+
     def test_failed_or_wrong_test_has_no_receipt(self):
         xml = self.args["before_xml"]
         root = ET.parse(xml)
