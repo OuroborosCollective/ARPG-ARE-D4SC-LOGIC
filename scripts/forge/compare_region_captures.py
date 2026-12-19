@@ -109,6 +109,7 @@ def validate_png_chunks(png, view):
     # Walk chunk boundaries so a second IEND cannot hide an earlier one.
     offset = 8  # PNG signature
     seen_idat = False
+    seen_palette = False
     previous_kind = None
     while offset + 12 <= len(png):
         length = int.from_bytes(png[offset:offset + 4], "big")
@@ -120,6 +121,11 @@ def validate_png_chunks(png, view):
         # Pillow accepts an oversized IHDR and ignores duplicates after IDAT.
         if kind == b"IHDR" and (offset != 8 or length != 13):
             raise ValueError(f"Invalid Unity PNG: {view} has an invalid IHDR chunk")
+        if kind == b"PLTE":
+            # Truecolor permits one suggested palette of 1–256 RGB triplets before IDAT.
+            if seen_palette or seen_idat or not 3 <= length <= 256 * 3 or length % 3:
+                raise ValueError(f"Invalid Unity PNG: {view} has an invalid PLTE chunk")
+            seen_palette = True
         if kind == b"IDAT":
             if seen_idat and previous_kind != b"IDAT":
                 raise ValueError(f"Invalid Unity PNG: {view} contains nonconsecutive IDAT chunks")

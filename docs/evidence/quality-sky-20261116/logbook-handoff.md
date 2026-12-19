@@ -3983,9 +3983,19 @@ Basis: `294dcbcf912820c01906ffca9e58cd9cfcb9dd3c`. Zwei synthetische, XML-gebund
 
 Basis: `dc523e86cb4c3f924526fad40e4b2ac9a816c752`. Das synthetische, an NUnit-XML und Manifest gebundene PNG erhielt vor dem Fix fälschlich einen Bericht. Nach dem Fix bestanden 27 Tests mit Python 3.14.4, NumPy 2.3.5 und Pillow 13.0.0. SHA-256: Vergleicher `beb40a331dc6540ffd7f1afa6f6eaf427184678a4a47733d92ec2fe84c005a7a`, Test `b69c779faf9fd81e6e93fe63f6ce98ba5798a87f1600f313d6ccc46c0a9b68e8`. Der lokale Director schlug Tests & Debugging und Camera & Input vor (nur Beratung; keine Werkzeugausführung). Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch war für die Integration nicht zugänglich (HTTP 403); bei Zugriff diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4dc2c8a1aee39790099cfc8d5807a761c0698addebaf88959a3ebecb12ec806f -->
+
 ### 2026-12-19 – Unbekannte Pflichtblöcke in regionalen Kamera-PNGs (#312)
 
 Basis: `9a55200aa2f42ad91479cce6b255a669a563250f`. Die NUnit-gebundene PNG-Gegenprobe erzeugte zuvor einen Bericht; nach dem Fix bestanden alle 28 Vergleichstests unter Python 3.14.4 und Pillow 13.0.0. SHA-256: Skript `5adc59e1a31172e4b074e894fcb75adbc76457f2ba2de8eb467a07f7db2b3838`, Regressionstest `4ccd37249882bd2607e53629d7b6eb905056adb299a418370a6a30535541cebb`. Der lokale Director empfahl Camera & Input und Tests & Debugging zur Beratung. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403; bei Zugriff diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+### 2026-12-19 – Ungültige PNG-Paletten im regionalen Kameravergleich (#312)
+
+Basis: `94de96c6e8049d56fc1b26713d78172aa5d711ec`. Fünf synthetische, an Manifest und NUnit-Ausgabe gebundene PNGs mit ungültigen Paletten erzeugten vor dem Fix einen Vergleichsbericht. Danach bestanden alle 29 Vergleichstests mit Python 3.14.4, Pillow 13.0.0 und NumPy 2.3.5; ein gültiger PLTE-Block bleibt erlaubt. SHA-256: Skript `a8f391544e227ba5ec2c58264928fe8cdc40ba938d3ecc884f4d9014d58ded7d`, Test `321dc2421ee0c455d07f0232b9a45eeecfe0c67c43117177d1d297dbe29a66c5`. Die lokalen Director-Fachbereiche Tests & Debugging und Camera & Input enthielten sich. Kein Unity- oder Gerätelauf. Privates Evidenzlogbuch: HTTP 403; bei autorisiertem Zugriff den Eintrag mit PR-, CI- und Merge-Belegen nachtragen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
