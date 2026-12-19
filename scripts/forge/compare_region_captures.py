@@ -32,7 +32,10 @@ def read_case(xml, area, marker):
     cases = [case for case in ET.fromstring(data).iter("test-case") if case.get("fullname") == name]
     if len(cases) != 1 or cases[0].get("result") != "Passed":
         raise ValueError(f"Expected one passed {name} in {xml}")
-    if marker not in (cases[0].findtext("output") or "").splitlines():
+    outputs = cases[0].findall("output")
+    if len(outputs) != 1:
+        raise ValueError(f"Expected one native output for {name} in {xml}")
+    if marker not in (outputs[0].text or "").splitlines():
         raise ValueError(f"Native test output does not bind this manifest: {xml}")
     return {"xmlSha256": sha256(data), "case": name}
 

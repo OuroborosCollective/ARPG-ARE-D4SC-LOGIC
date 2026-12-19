@@ -2442,7 +2442,17 @@ Der Offline-Vergleich prüft beide Zeitstempel nach dem Unity-Format für `UInt6
 
 ### 2026-12-19 – Ganzzahlfelder im regionalen Kameravergleich (#312)
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:775c32b654bcf3f1df9ebe252a362a296b732550505b93874e027ef2d6d4125f -->
+
 Basis: `30f847cc2abad86690a47e8ce817cbfa7bd2c7f5`. Vier XML-gebundene Testfälle mit Dezimalwerten für Bildmaße oder Pixelzahlen wurden zuvor akzeptiert; nach der Typprüfung bestanden alle 17 Vergleichstests mit Python 3.14.4 und Pillow 13.0.0. SHA-256: Vergleicher `486819dbb10dc9e4f89f0e54ddabfd94fb3711b2764ea7aa1be36e0073f2109a`, Test `d4de3cce10a5d76b32b1c7f211c6735e2e5cb61b8516400ed4fb373560b425ec`. Die lokale Director-Route schlug Tests & Debugging sowie Camera & Input vor und führte keine Werkzeuge aus. Kein nativer Unity- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403; bei Zugriff den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+### 2026-12-19 – Eindeutige NUnit-Ausgabe im regionalen Kameravergleich (#312)
+
+Basis: `1403a876decfc47d510fbded71a0a7d9bc3a175e`. Der Kameravergleich verlangt genau einen Ausgabeblock im bestandenen NUnit-Testfall. Ein widersprüchlicher zweiter Block ließ vorher einen Bericht zu; alle 19 Offline-Tests bestehen mit der Korrektur. In eingecheckten XML-Beispielen hatten alle 32 Fälle mit Ausgabe genau einen Block.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 
 <!-- /coderabbit-ai-generated:v1 -->
