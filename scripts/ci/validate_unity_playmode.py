@@ -343,7 +343,8 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
                             suffix = part[len(UNITY_TEST_EXIT_PREFIX):]
                             # Only treat an unterminated physical line as truncated.
                             # Forwarded text can split a phrase across logical lines.
-                            if (part == raw_line.lstrip(" \t")
+                            # Concatenated log segments can start with a BOM.
+                            if (part == raw_line.lstrip(" \t\ufeff")
                                     and (not suffix or suffix[0].isspace())):
                                 raise ValueError("Unity reported a missing or invalid test-run exit code")
                             break
