@@ -2235,3 +2235,9 @@ Ein früherer Erfolgsvermerk konnte eine spätere, abgeschnittene letzte Abschlu
 ### 2026-12-19 – Zusammengefügte PlayMode-Abschlussmeldungen (#312)
 
 Der PlayMode-Prüfer weist eine abgeschnittene Abschlussmeldung auch dann ab, wenn sie am Dateiende direkt auf einen vollständigen Erfolgsvermerk folgt. Vier Gegenproben waren vor dem Fix rot und sind danach grün. Alle 79 Validator-Tests und der statische Projektcheck bestanden.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Abgeschnittener PlayMode-Fehlerstatus bei Exitcode 0 (#312)
+
+Der PlayMode-Validator weist einen am Dateiende abgeschnittenen Fehlerstatus nach Exitcode 0 ab. Zwölf Gegenproben waren auf der Basis rot und sind mit dem Fix grün. Alle 81 Validator-Tests und der statische Projektcheck bestanden.
