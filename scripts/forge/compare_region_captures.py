@@ -305,6 +305,8 @@ def load_capture(directory, area, identity, xml):
 
 
 def compare(before, after, area, before_source, after_source, before_xml, after_xml, output, roi=None):
+    if output.exists():
+        raise ValueError(f"Choose a new output directory: {output}")
     a, first, left = load_capture(before, area, before_source, before_xml)
     b, second, right = load_capture(after, area, after_source, after_xml)
     mismatch = [field for field in CONFIG if a[field] != b[field]]
