@@ -56,6 +56,16 @@
 
 <!-- coderabbit-ai-generated-section:v1:c3ab25c5d0ba25872437840dfc8d8ef36f403dbacd9c66d2b66524bc14512cc7 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e3d3312617674fef60d608c069570f091a93f73d2ff5d1e69d187816bb7ba68d -->
+
+### 2026-12-19 – Zeichensatz für Unity-Paketnamen (#312)
+
+Der statische Vorabcheck akzeptierte sechs Paketnamen mit unzulässigen Zeichen. Er prüft jetzt den von Unity dokumentierten Zeichensatz. Die Gegenprobe war vor dem Fix für alle sechs Varianten rot; gültige lokale und Git-Referenzen bleiben erlaubt.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 ### 2026-12-19 – Leere Paketnamen im Unity-Vorabcheck (#312)
 
 Zwei Gegenproben auf `d120e7be3cf22433064bfbd08408a69150c4b441` zeigten, dass leere Paketnamen und Namen nur aus Leerraum bestanden. Der statische Vorabcheck weist beide jetzt ab; das Projektmanifest besteht weiterhin.
