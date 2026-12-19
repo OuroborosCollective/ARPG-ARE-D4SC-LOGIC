@@ -2721,3 +2721,9 @@ Der regionale Kameravergleich lehnt belegte Ausgabeziele vor dem Laden der Aufna
 
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### Regionaler Kameravergleich: Bildausschnitt früh prüfen (#312)
+
+Ungültige Ausschnitte werden vor dem Lesen der Aufnahmen abgelehnt. Sechs rote Gegenproben wurden grün; alle 46 Offline-Tests bestanden.

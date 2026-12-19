@@ -13,6 +13,7 @@ from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw
 
 
+CAPTURE_WIDTH, CAPTURE_HEIGHT = 960, 600
 MAX_CHANNEL_DELTA_THRESHOLD = 10
 LANDMARKS = "AschepassLandmarksFollowTheRealChapterJourney"
 STORE = "AschepassStoreAndCryptFollowTheSavedInvestigation"
@@ -216,7 +217,8 @@ def load_capture(directory, area, identity, xml):
     for field in ("width", "height", "pixels", "changed"):
         if type(note[field]) is not int:
             raise ValueError(f"Expected a native integer for {field}")
-    if (config["width"], config["height"]) != (960, 600) or note["pixels"] != 960 * 600:
+    if ((config["width"], config["height"]) != (CAPTURE_WIDTH, CAPTURE_HEIGHT)
+            or note["pixels"] != CAPTURE_WIDTH * CAPTURE_HEIGHT):
         raise ValueError("Capture dimensions differ from the native regional camera contract")
     for field in ("unity", "placement", "device", "renderApi", "renderPipeline", "qualityLevel", "colorSpace"):
         if not isinstance(config[field], str) or not config[field].strip():
@@ -307,6 +309,10 @@ def load_capture(directory, area, identity, xml):
 def compare(before, after, area, before_source, after_source, before_xml, after_xml, output, roi=None):
     if output.exists():
         raise ValueError(f"Choose a new output directory: {output}")
+    full_frame = (0, 0, CAPTURE_WIDTH, CAPTURE_HEIGHT)
+    x, y, w, h = roi or full_frame
+    if x < 0 or y < 0 or w < 1 or h < 1 or x + w > CAPTURE_WIDTH or y + h > CAPTURE_HEIGHT:
+        raise ValueError("ROI outside the captured image")
     a, first, left = load_capture(before, area, before_source, before_xml)
     b, second, right = load_capture(after, area, after_source, after_xml)
     mismatch = [field for field in CONFIG if a[field] != b[field]]
@@ -314,10 +320,7 @@ def compare(before, after, area, before_source, after_source, before_xml, after_
         raise ValueError("Capture conditions differ: " + ", ".join(mismatch))
     if first["manifestSha256"] == second["manifestSha256"]:
         raise ValueError("Both arguments refer to the same capture")
-    x, y, w, h = roi or (0, 0, left.width, left.height)
-    if x < 0 or y < 0 or w < 1 or h < 1 or x + w > left.width or y + h > left.height:
-        raise ValueError("ROI outside the captured image")
-    if (x, y, w, h) != (0, 0, left.width, left.height):
+    if (x, y, w, h) != full_frame:
         box = (x, y, x + w, y + h)
         left, right = left.crop(box), right.crop(box)
     mask, changed = difference(left, right)
