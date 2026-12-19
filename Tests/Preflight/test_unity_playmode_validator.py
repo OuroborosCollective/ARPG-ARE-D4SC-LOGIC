@@ -740,6 +740,27 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
                             with self.assertRaisesRegex(ValueError, diagnostic):
                                 validate(root, outcome)
 
+    def test_checks_joined_failure_after_noncanonical_zero_without_accepting_it_for_cleanup(self):
+        prefix = "Test run completed. Exiting with code"
+        for zero in ("\t0", " +0", " 00", " -0"):
+            verdict = prefix + zero + " (Passed)."
+            folder, root = self._fixture(GREEN_XML, verdict + "\n")
+            with folder:
+                self.assertEqual(1, validate(root, "success")["passed"])
+                with self.assertRaisesRegex(ValueError, "completion marker"):
+                    validate(root, "failure")
+
+            for marker, diagnostic in (
+                ("Aborting batchmode due to failure", "batchmode failure"),
+                (prefix + " 2 (Failed).", "nonzero test-run exit"),
+                (prefix, "missing or invalid test-run exit code"),
+            ):
+                for outcome in ("success", "failure"):
+                    with self.subTest(zero=zero, marker=marker, outcome=outcome):
+                        folder, root = self._fixture(GREEN_XML, GREEN_LOG + verdict + "\ufeff " + marker)
+                        with folder, self.assertRaisesRegex(ValueError, diagnostic):
+                            validate(root, outcome)
+
     def test_rejects_failure_in_a_joined_bom_prefixed_log_segment(self):
         success = "Test run completed. Exiting with code 0 (Passed)."
         for failure, diagnostic in (

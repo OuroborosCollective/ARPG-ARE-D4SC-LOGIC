@@ -3678,4 +3678,17 @@ Basis: `a7caf664c104963cecbadd7fb76dd35101e64321`. SHA-256: Validator `cc925d7d1
 
 Der PlayMode-Validator weist einen am Dateiende abgeschnittenen Fehlerstatus nach Exitcode 0 ab. Zwölf Gegenproben waren auf der Basis rot und sind mit dem Fix grün. Alle 81 Validator-Tests und der statische Projektcheck bestanden.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e59721d0020295d3045408c9479170bb1854774cfb279eb042b90e3841c904f5 -->
+
 Basis: `e1184a95ce4bb82beca314acd08d120831a717ae`. SHA-256: Validator `32a0e0bf48d22c2888301c2fc790093c9a3b744905a211af815f03eeec924c34`, Regressionstest `82f7520e846dc212e71849c63aa0995e8c2f61e883062dddebe8085beac5da52`. Ein vollständiger Nullcode bleibt gültig; die physische Erfolgszeile bleibt Voraussetzung für die Ausnahme bei einem GameCI-Aufräumfehler. Die lokalen Director-Fachbereiche Tests & Debugging und Android & Release enthielten sich. Lokal kein Unity- oder Gerätelauf. Das private Evidenzlogbuch meldet HTTP 403; bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen nachtragen.
+
+### 2026-12-19 – Unity-Fehlermeldung nach abweichend geschriebenem Exitcode 0 (#312)
+
+Der PlayMode-Validator erkennt nun eine direkt angehängte Fehlermeldung auch nach einem Nullcode mit Pluszeichen, Minuszeichen, führender Null oder Tabulator. Auf der Basis waren 24 Gegenproben rot; danach bestanden alle 82 Validator-Tests. Die exakte Erfolgszeile bleibt Voraussetzung, um einen GameCI-Aufräumfehler zu tolerieren.
+
+Basis: `e5b9148f49e169dbc5367e04ab7e2a57e5b1d4fa`. SHA-256: Validator `465533be622370a831446012ad2d3c64fe4907517a71303baf5d3004fc6514c6`, Regressionstest `89badbc9e312cc01b91fe61f0c1da342038f96b0178c24d7e1175c19d32570be`. Der statische Projektcheck bestand. Die Director-Fachbereiche Tests & Debugging sowie Android & Release enthielten sich. Unity- und Gerätelauf wurden für diese Änderung am CI-Validator lokal nicht ausgeführt. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen nachtragen.
+
+
+<!-- /coderabbit-ai-generated:v1 -->

@@ -34,8 +34,6 @@ SUCCESS_LOG_LINES = {
     "Test run completed. Exiting with code 0 (Passed).",
     "Test run completed. Exiting with code 0 (Ok). Run completed.",
 }
-# Several markers are prefixes of longer spellings. Consume the longest first.
-SUCCESS_LOG_PREFIXES = tuple(sorted(SUCCESS_LOG_LINES, key=len, reverse=True))
 NON_EXECUTABLE_RUNSTATES = {"Ignored", "NotRunnable", "Skipped"}
 NUNIT_SKIP_LABELS = {"Ignored", "Explicit"}
 NUNIT_ACCEPTABLE_ASSERTION_RESULTS = {"Passed", "Warning"}
@@ -47,6 +45,11 @@ NUNIT_EVIDENCE_ATTRIBUTES = {
 }
 UNITY_BATCHMODE_ABORT = "Aborting batchmode due to failure"
 UNITY_TEST_EXIT_PREFIX = "Test run completed. Exiting with code"
+# Match the longest known suffix after the parsed zero code first.
+SUCCESS_LOG_SUFFIXES = tuple(
+    line.removeprefix(UNITY_TEST_EXIT_PREFIX + " 0")
+    for line in sorted(SUCCESS_LOG_LINES, key=len, reverse=True)
+)
 UNITY_VERDICT_PREFIXES = (UNITY_BATCHMODE_ABORT, UNITY_TEST_EXIT_PREFIX)
 UNITY_FAILED_STATUS = "(Failed)"
 LOG_SEGMENT_BOMS = re.compile(r"(?:\ufeff\s*)+")
@@ -366,10 +369,10 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
                         # A complete success message may be immediately followed by
                         # another verdict. Stop at ordinary text to avoid matching
                         # incidental mentions, and keep the physical success rule above.
-                        success = next((prefix for prefix in SUCCESS_LOG_PREFIXES if part.startswith(prefix)), None)
-                        if success is None:
-                            break
-                        part = part[len(success):].lstrip()
+                        for suffix in SUCCESS_LOG_SUFFIXES:
+                            if part.startswith(suffix, exit_marker.end()):
+                                part = part[exit_marker.end() + len(suffix):].lstrip()
+                                break
     except UnicodeDecodeError as error:
         raise ValueError("PlayMode log contains invalid UTF-8") from error
     if not has_log_content:
