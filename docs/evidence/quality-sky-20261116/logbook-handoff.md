@@ -4178,3 +4178,11 @@ Basis: `30975bf421e907c89e97b1f4f1b48a2b813ecfc1`. Ein synthetisches Manifest mi
 Die lokalen Director-Fachbereiche Camera & Input und Tests & Debugging enthielten sich. Unity, APK und Gerät wurden nicht geprüft. Der Zugriff auf das private Evidenzlogbuch wurde mit HTTP 403 verweigert; den Nachtrag bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen übernehmen.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Vollbildvergleich ohne zusätzliche Bildkopien (#312)
+
+Der regionale Kameravergleich spart bei der vollen Bildfläche zwei Bildkopien. Alle 45 Offline-Tests bestanden; eine Gegenprobe bestätigte identische PNG- und JSON-Dateien für zwei Vollbild- und zwei Ausschnittvarianten.
+
+Basis: `6f8fd35bcfc66e19a7642ee4d8d06cd491f34802`. SHA-256 des Vergleichsskripts: `967e0af17c7a684a888048a57481f89d2b8b42d6e4f24ca7cb38fdfb85f21cc7`. Python 3.14.4 / Pillow 13.0.0. Die lokalen Fachbereiche Camera & Input, Tests & Debugging und Performance enthielten sich. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch verweigerte den Zugriff (HTTP 403); den Nachtrag bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen übernehmen.

@@ -311,8 +311,9 @@ def compare(before, after, area, before_source, after_source, before_xml, after_
     x, y, w, h = roi or (0, 0, left.width, left.height)
     if x < 0 or y < 0 or w < 1 or h < 1 or x + w > left.width or y + h > left.height:
         raise ValueError("ROI outside the captured image")
-    box = (x, y, x + w, y + h)
-    left, right = left.crop(box), right.crop(box)
+    if (x, y, w, h) != (0, 0, left.width, left.height):
+        box = (x, y, x + w, y + h)
+        left, right = left.crop(box), right.crop(box)
     mask, changed = difference(left, right)
     panel_width = max(w, 180)
     sheet = Image.new("RGB", (panel_width * 3, h + 30))
