@@ -77,7 +77,7 @@ def _has_playmode_pr_trigger(workflow):
     event_indent = None
     pull_request_count = 0
     in_pull_request = False
-    pr_key = re.compile(r"""(?:pull_request|'pull_request'|"pull_request")[ \t]*:(.*)""")
+    event_key = re.compile(r"""([a-z_]+|'[a-z_]+'|"[a-z_]+")[ \t]*:((?:[ \t].*)?)""")
     # The workflow delegates skipping to the base branch classifier. Event
     # options could suppress the run before that classifier gets to execute.
     empty_event = re.compile(r"(?:[ \t]+\{[ \t]*\})?(?:[ \t]+#.*)?[ \t]*")
@@ -98,11 +98,14 @@ def _has_playmode_pr_trigger(workflow):
             # Only a top-level line can close the event mapping.
             return False
         if indent == event_indent:
-            match = pr_key.fullmatch(stripped)
-            in_pull_request = match is not None
+            # Every direct entry must be a key in the block event mapping.
+            match = event_key.fullmatch(stripped)
+            if match is None:
+                return False
+            in_pull_request = match[1].strip("'\"") == 'pull_request'
             if in_pull_request:
                 pull_request_count += 1
-                if not empty_event.fullmatch(match[1]):
+                if not empty_event.fullmatch(match[2]):
                     return False
         elif in_pull_request and indent > event_indent:
             return False

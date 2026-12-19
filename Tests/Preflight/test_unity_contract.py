@@ -379,6 +379,19 @@ class UnityContractTests(unittest.TestCase):
                         'Unity playmode smoke must have pull_request trigger',
                     ])
 
+    def test_preflight_rejects_non_mapping_workflow_event_entries(self):
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder)
+            self._copy_contract_files(target)
+            workflow = target / '.github/workflows/unity-playmode-smoke.yml'
+            original = workflow.read_text(encoding='utf-8')
+            for entry in ('  - push\n', '  workflow_dispatch\n'):
+                with self.subTest(entry=entry):
+                    workflow.write_text(original.replace('  workflow_dispatch:\n', entry, 1),
+                                        encoding='utf-8')
+                    self.assertIn('Unity playmode smoke must have pull_request trigger',
+                                  inspect_project(target))
+
     def test_preflight_accepts_unfiltered_playmode_pull_request_event(self):
         with tempfile.TemporaryDirectory() as folder:
             target = Path(folder)
