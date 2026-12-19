@@ -3729,3 +3729,10 @@ Basis: `af3fbe2f658cb671596cfcfb478375d14dd55e41`. SHA-256: Validator `af570bac9
 
 
 <!-- /coderabbit-ai-generated:v1 -->
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – NUL-Zeichen in Unity-Pflichtdateien (#312)
+
+Der statische Unity-Vorabcheck meldet NUL-Zeichen in Pflichtdateien. Vier Varianten wurden auf der Basis fälschlich akzeptiert und werden jetzt abgelehnt; die unveränderten Textdateien bestehen.
+
+Basis: `0095717ffcd9bbb8734730eee3988968859c9cc6`. SHA-256: Prüfer `a6fd98d8c4400fe2d3f117547eec466dd0c670ebc248d882d4e08a813f40cee4`, Regressionstest `f81f03b62803a3e86f6e5ebba0b1dadc5fb3ca5ed416c7ab4eac0b955f600d1b`. Die lokalen Director-Fachbereiche Tests & Debugging und Android & Release enthielten sich. Kein Unity-Build oder Gerätelauf. Die Integration erhält keinen Zugriff auf das private Evidenzlogbuch; bei autorisiertem Zugriff den Nachtrag samt PR-, CI- und Merge-Belegen übernehmen.

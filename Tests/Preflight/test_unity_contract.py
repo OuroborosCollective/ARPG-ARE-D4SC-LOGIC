@@ -383,6 +383,22 @@ class UnityContractTests(unittest.TestCase):
                 for relative in invalid_files
             ])
 
+    def test_preflight_rejects_nul_bytes_in_required_sources(self):
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder)
+            self._copy_contract_files(target)
+            for relative in ('Assets/Scripts/Core/ArpgSimulation.cs',
+                             'Assets/Tests/PlayMode/ArenaBootSmokeTests.cs'):
+                path = target / relative
+                original = path.read_bytes()
+                for contents in (b'\x00', original + b'\x00'):
+                    with self.subTest(relative=relative, size=len(contents)):
+                        path.write_bytes(contents)
+                        self.assertEqual(inspect_project(target),
+                                         [f'Source file contains a NUL byte: {relative}'])
+                path.write_bytes(original)
+            self.assertEqual(inspect_project(target), [])
+
     def test_preflight_rejects_blank_required_sources(self):
         with tempfile.TemporaryDirectory() as folder:
             target = Path(folder)

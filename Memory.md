@@ -2283,3 +2283,8 @@ Der PlayMode-Prüfer erkennt direkt angehängte Fehler auch bei abweichendem ode
 
 
 <!-- /coderabbit-ai-generated:v1 -->
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – NUL-Zeichen in Unity-Pflichtdateien (#312)
+
+Der statische Unity-Vorabcheck meldet NUL-Zeichen in Pflichtdateien. Vier Varianten wurden auf der Basis fälschlich akzeptiert und werden jetzt abgelehnt; die unveränderten Textdateien bestehen.

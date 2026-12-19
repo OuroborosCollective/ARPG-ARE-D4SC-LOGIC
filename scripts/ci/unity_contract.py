@@ -188,6 +188,9 @@ def inspect_project(root):
                 errors.append('Missing source file: ' + relative)
                 continue
             text = p.read_text(encoding='utf-8')
+            if '\x00' in text:
+                source_errors.append('Source file contains a NUL byte: ' + relative)
+                continue
             if not text.removeprefix('\ufeff').strip():
                 source_errors.append('Source file is blank: ' + relative)
                 continue
