@@ -26,7 +26,20 @@
 
 <!-- coderabbit-ai-generated-section:v1:13eb9b72ff0941b15ccff1973f8a33a5d5779175fc56d4406094d86fb9a73422 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ac6c9b9f360e3071d576e92ac6b76e1a73a5d693f9b76fbb8bed2053ce3328c9 -->
+
+### 2026-12-19 – Doppelte Trigger-Schlüssel im Unity-Vorabcheck (#312)
+
+Der statische Unity-Vorabcheck verlangt genau einen `on`-Schlüssel und darin genau einen direkten `pull_request`-Eintrag. Drei doppelte Schlüsselkonfigurationen wurden auf der Basis akzeptiert; der korrigierte Check weist sie zurück. Die unveränderte Projektkonfiguration besteht.
+
+- Basis: `b0af6f49b612a8ddd246c4fbffbec413fb448b55`. Die Gegenproben prüfen einen zweiten `on`-Schlüssel vor und nach dem Ereignisblock sowie ein zweites direktes `pull_request`. Statischer Projektcheck erfolgreich; kein lokaler Unity- oder Gerätelauf.
+- Die lokalen Fachbereiche Tests & Debugging und Android & Release enthielten sich. Das private Evidenz-Logbuch verweigert der Integration den Zugriff (HTTP 403); diesen Nachtrag bei autorisiertem Zugriff mit PR-, CI- und Merge-Nachweis übernehmen.
+
 ### 2026-12-19 – PR-Trigger im Unity-Vorabcheck (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Basis: `4e7db9238a18fa25f3202abc3252df0a45e0d759`. Zwei synthetische Workflows ohne PR-Trigger wurden vom alten Vorabcheck akzeptiert. Der neue Check prüft direkte Einträge im `on:`-Block. Der statische Projektcheck bestand. Die lokalen Director-Fachbereiche Tests & Debugging und Android & Release enthielten sich. Kein Unity-Build oder Gerätetest. Das private Evidenz-Logbuch ist für die Integration gesperrt; bei autorisiertem Zugriff PR-, CI- und Merge-Belege ergänzen.
 

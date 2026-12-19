@@ -26,7 +26,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:d44c65a23073c2adc2067a7bedad862ce4eccf9ecfc64e00abbe2d481ce12cd4 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c9d03a0505bbd89f8622438229030646822531c92847cafd0b06dec23d8f8458 -->
+
+### 2026-12-19 – Doppelte Trigger-Schlüssel im Unity-Vorabcheck (#312)
+
+Der statische Unity-Vorabcheck verlangt genau einen `on`-Schlüssel und darin genau einen direkten `pull_request`-Eintrag. Drei doppelte Schlüsselkonfigurationen wurden auf der Basis akzeptiert; der korrigierte Check weist sie zurück. Die unveränderte Projektkonfiguration besteht.
+
 ### 2026-12-19 – PR-Trigger im Unity-Vorabcheck (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Der statische Unity-Vorabcheck prüft den PR-Trigger im Ereignisblock. Zwei Gegenproben reproduzierten den falsch grünen Befund im Skript bzw. in den Eingaben eines anderen Events. Der vorhandene Workflow besteht den Projektcheck.
 
