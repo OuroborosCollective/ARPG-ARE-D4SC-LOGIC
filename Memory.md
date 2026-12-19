@@ -76,7 +76,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:e481d08a4bd141dd98489311d36fc945c9d7a6c0c7e03a800ddce501367fd12f -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f92f3affb9556e000d5fca6690e9d1c22d98155a676a1e54c71de8bc10cbde61 -->
+
+### 2026-12-19 – Doppelte Manifestfelder im regionalen Kameravergleich (#312)
+
+Der Offline-Kameravergleich lehnt doppelte JSON-Felder auf allen Ebenen ab. Zwei widersprüchliche, ans Test-XML gebundene Gegenproben erzeugten vorher einen Bericht; jetzt bestehen alle 13 Offline-Vergleichstests.
+
 ### 2026-12-19 – RGB24 im regionalen Kameravergleich (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Der Offline-Vergleich prüft die Farbtiefe im PNG-Header. Ein gültiges RGB-PNG mit 16 Bit pro Kanal erzeugte vorher fälschlich einen Bericht; nach dem Fix bestanden alle 12 Offline-Vergleichstests.
 

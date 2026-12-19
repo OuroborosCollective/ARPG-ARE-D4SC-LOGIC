@@ -46,13 +46,15 @@ class RegionCaptureComparisonTests(unittest.TestCase):
             self.args.update({name: directory, name + "_source": identity, name + "_xml": directory / "results.xml"})
 
     def write_receipt(self, directory, note):
-        data = json.dumps(note).encode("utf8")
+        self.write_bound_manifest(directory, json.dumps(note).encode("utf8"), note["sourceIdentity"])
+
+    def write_bound_manifest(self, directory, data, identity):
         (directory / "muehle.json").write_bytes(data)
         root = ET.Element("test-run")
         case = ET.SubElement(root, "test-case", result="Passed",
                              fullname="AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests." + CASES["muehle"])
         digest = hashlib.sha256(data).hexdigest()
-        ET.SubElement(case, "output").text = f"ASHEN_REGION_NOTE muehle {note['sourceIdentity']} {digest}\n"
+        ET.SubElement(case, "output").text = f"ASHEN_REGION_NOTE muehle {identity} {digest}\n"
         ET.ElementTree(root).write(directory / "results.xml", encoding="utf8")
 
     def test_roi_threshold_and_private_sheet(self):
@@ -92,6 +94,22 @@ class RegionCaptureComparisonTests(unittest.TestCase):
                     self.write_receipt(self.args[side], {**note, field: value})
                 self.args["output"] = self.root / field
                 with self.assertRaisesRegex(ValueError, field):
+                    compare(**self.args)
+                self.assertFalse(self.args["output"].exists())
+
+    def test_duplicate_manifest_fields_have_no_receipt(self):
+        directory = self.args["before"]
+        original = (directory / "muehle.json").read_bytes()
+        for field, prefix, replacement in (
+            ("sourceIdentity", b'{', b'{"sourceIdentity":"different revision",'),
+            ("sunEnabled", b'"sunEnabled": false', b'"sunEnabled": true, "sunEnabled": false'),
+        ):
+            with self.subTest(field=field):
+                self.assertIn(prefix, original)
+                self.write_bound_manifest(directory, original.replace(prefix, replacement, 1),
+                                          self.args["before_source"])
+                self.args["output"] = self.root / field
+                with self.assertRaisesRegex(ValueError, f"Duplicate manifest field: {field}"):
                     compare(**self.args)
                 self.assertFalse(self.args["output"].exists())
 

@@ -673,7 +673,19 @@ c3c90b7a3e83cd35dbc9001d17fce8f6869d4e5a2ceece3e7530cd46ea824455  Tests/Prefligh
 
 <!-- coderabbit-ai-generated-section:v1:8baebd93fedd1852c682d8f3e222762e58ef65f2e77ac02c3870c5703d9e52e3 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:51091b22d53c00825a8330718c1e586a5296cf7ed50e7b59279f6ba870bb6301 -->
+
+### 2026-12-19 – Doppelte Manifestfelder im regionalen Kameravergleich (#312)
+
+Basis: `18b94c283476f7374bbc4f6c14099bf1bd2939fa`. Gegenproben mit doppeltem `sourceIdentity` bzw. verschachteltem `sunEnabled` erzeugten vorher trotz widersprüchlicher Werte einen Bericht. Nach dem Fix werden beide abgelehnt; 13 Offline-Tests bestanden (Python 3.14.4, Pillow 13.0.0). Der lokale Director wählte Kamera & Input und Tests & Debugging als Kandidaten aus und führte keine Beratungstools aus. Kein nativer Unity- oder Gerätelauf. Logbuchzugriff per Integration: HTTP 403; bei autorisiertem Zugriff den Nachtrag samt PR-, CI- und Merge-Belegen übernehmen.
+
+SHA-256: Skript `ba2ca9dcde537144b5ca0aedd3e68c28a54a16587756fc972b1b271ec1dce155`, Test `9d16be990918d2f061dae4a5d5704eaf728247b14840cd5f268680f880d4df26`.
+
 ### 2026-12-19 – RGB24 im regionalen Kameravergleich (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Basis: `06feec0f6f7c7189d0259880dd9bfb86498c307c`. Ein synthetisches 16-Bit-RGB-PNG mit konsistentem Manifest und Testmarker erzeugte vor dem Fix einen Bericht. Nach dem Fix wird es ohne Bericht abgelehnt. Alle 12 Offline-Vergleichstests bestanden mit Python 3.14.4 und Pillow 13.0.0. Die lokalen Director-Fachbereiche Kamera und Tests enthielten sich. Kein Unity- oder Gerätelauf. Das private Logbuch verweigert der Integration den Zugriff (HTTP 403); bei autorisiertem Zugriff den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
 
