@@ -4199,10 +4199,21 @@ Der Offline-Kameravergleich zählt die nativen Detailpixel direkt aus dem Histog
 
 Basis: `a48cf158543004e39012d68f8015d870a7bba991`. SHA-256 des Vergleichsskripts: `46429100e3ca6a173b256e4d37d9d428563bc1607a79a151e88291987a4b9d41`. Python 3.14.4 / Pillow 13.0.0. Der lokale Director wählte Camera & Input, Tests & Debugging sowie Accelerator & Cache als Kandidaten aus und führte keine Tools aus. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch verweigerte den Zugriff (HTTP 403); bei autorisiertem Zugriff den Nachtrag samt PR-, CI- und Merge-Belegen übernehmen.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3d7cfcdafc89e8693d51b4b3a5bb113431c0bec300ed3969dd629190ef83816e -->
+
 ### 2026-12-19 – Dekodierte Kamerabilder ohne Kopien weiterverwenden (#312)
 
 Der Offline-Kameravergleich lädt die Pixel vollständig und gibt die Eingabestreams frei. Vier synthetische Vergleiche (zweimal Vollbild, zweimal Ausschnitt) erzeugten bytegleiche PNG- und JSON-Dateien und brauchten keine der zuvor vier Pixelkopien. Alle 45 Offline-Tests bestanden.
 
 Basis: `959170fde17bdc9bab99609bfc3aa864ad00ff5e`. Quell-SHA-256: `532065906158275cd20d10900926c0f6f25e0caf59cbf6fed992f5d0e48b508a`. Python 3.14.4 / Pillow 13.0.0. Der lokale Director wählte Camera & Input, Tests & Debugging und Accelerator & Cache als Kandidaten ohne Toolausführung. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); bei autorisiertem Zugriff den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### Belegte Ausgabeziele im regionalen Kameravergleich (#312)
+
+Basis: `409a8d3ca60de1802fb61f2afd8829a9fce2865b`. Quell-SHA-256: `abf386f6a49d12795eefad6ead04a4bdc70cf5b82eeaaca223ca15c09904d740`. Die synthetische Gegenprobe ergab zwei Aufnahmeladevorgänge auf der Basis und null nach der Änderung. Die vorhandene Datei blieb unverändert. PNG und JSON waren bei Vollbild und Ausschnitt bytegleich. Alle 45 Offline-Tests bestanden (Python 3.14.4, Pillow 13.0.0). Der lokale Director wählte Accelerator & Cache, Camera & Input und Tests & Debugging als Kandidaten ohne Werkzeugausführung. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403; bei autorisiertem Zugriff diesen Nachtrag samt PR-, CI- und Merge-Belegen übernehmen.
+
 
 <!-- /coderabbit-ai-generated:v1 -->

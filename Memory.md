@@ -2705,8 +2705,19 @@ Der regionale Kameravergleich spart bei der vollen Bildfläche zwei Bildkopien. 
 
 Der Offline-Kameravergleich zählt die nativen Detailpixel direkt aus dem Histogramm. Vier synthetische Vergleiche erzeugten bytegleiche PNG- und JSON-Dateien und brauchten jeweils eine statt drei Masken; alle 45 Offline-Tests bestanden.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:012150ffec167558cedc5c16d7ed595a8ae19ea7d0544cceb86c6a5d3c0c4c17 -->
+
 ### 2026-12-19 – Dekodierte Kamerabilder ohne Kopien weiterverwenden (#312)
 
 Der Offline-Kameravergleich lädt die Pixel vollständig und gibt die Eingabestreams frei. Vier synthetische Vergleiche (zweimal Vollbild, zweimal Ausschnitt) erzeugten bytegleiche PNG- und JSON-Dateien und brauchten keine der zuvor vier Pixelkopien. Alle 45 Offline-Tests bestanden.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### Belegte Ausgabeziele im regionalen Kameravergleich (#312)
+
+Der regionale Kameravergleich lehnt belegte Ausgabeziele vor dem Laden der Aufnahmen ab. Bei einem belegten Ziel entfielen beide Aufnahmeladevorgänge, und die vorhandene Datei blieb unverändert. Bei freien Zielen waren Vollbild- und Ausschnittberichte bytegleich zur Basis; alle 45 Offline-Tests bestanden.
+
 
 <!-- /coderabbit-ai-generated:v1 -->
