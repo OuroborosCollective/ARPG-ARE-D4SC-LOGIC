@@ -68,7 +68,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:4c2e2f83d81fd2a7c8311518086fef54e7181a8e190dbf59506c0e7923857b8f -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:80702c123b7bf651e15cc55a0a8bfb89dbb7501611c993e14ca8e82544d65610 -->
+
+### 2026-12-19 – PNG-Prüfsummen im regionalen Kameravergleich (#312)
+
+Der Kameravergleich weist PNGs mit beschädigten Bilddaten-Prüfsummen ab. Der Regressionstest reproduzierte einen fälschlich erzeugten Bericht; alle 11 Offline-Vergleichstests bestanden nach der Korrektur.
+
 ### 2026-12-19 – Positionsdaten im regionalen Kameravergleich (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Der Offline-Vergleich akzeptierte ungültige Fokus- und Kamerawerte, wenn beide Aufnahmen dieselben Werte hatten. Jetzt verlangt er endliche Zahlen. Sechs Gegenproben waren vor dem Fix rot; danach bestanden alle neun Vergleichstests mit synthetischen Aufnahmen.
 

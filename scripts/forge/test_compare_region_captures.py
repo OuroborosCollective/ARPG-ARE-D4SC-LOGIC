@@ -127,6 +127,22 @@ class RegionCaptureComparisonTests(unittest.TestCase):
             compare(**self.args)
         self.assertFalse(self.args["output"].exists())
 
+    def test_corrupt_image_data_checksum_has_no_receipt(self):
+        directory = self.args["before"]
+        path = directory / "muehle-Spielkamera.png"
+        png = bytearray(path.read_bytes())
+        chunk_type = png.index(b"IDAT")
+        length = int.from_bytes(png[chunk_type - 4:chunk_type], "big")
+        png[chunk_type + 4 + length] ^= 1  # Change the chunk CRC, leaving the pixels intact.
+        path.write_bytes(png)
+        note = json.loads((directory / "muehle.json").read_text())
+        note[PNG_FIELDS["Spielkamera"]] = hashlib.sha256(png).hexdigest()
+        self.write_receipt(directory, note)
+
+        with self.assertRaisesRegex(ValueError, "Invalid Unity PNG: Spielkamera"):
+            compare(**self.args)
+        self.assertFalse(self.args["output"].exists())
+
     def test_same_capture_with_resaved_xml_is_rejected(self):
         before_xml = self.args["before_xml"]
         after_xml = self.args["after_xml"]
