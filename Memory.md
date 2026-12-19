@@ -48,9 +48,19 @@
 
 <!-- coderabbit-ai-generated-section:v1:8439f0b3955e39644edab77a35ff439ed615ae580053af03eddc862056459215 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0ffa681df9328123673a7ca09e59c56e21e37e5d78ff37c6d3cb0efb65a36369 -->
+
+### 2026-12-19 – ZIP-Eintragsnamen im Android-Prüfbeleg (#312)
+
+Der APK-Prüfer weist ZIP-Einträge mit einem NUL-Zeichen im Originalnamen ab, bevor er Pflichtdateien zählt. Die Gegenprobe erzeugte auf der Basis einen Beleg; nach dem Fix wird sie abgewiesen. Alle 53 Vertragstests und der statische Projektcheck bestanden.
+
 ### 2026-12-19 – YAML-Dokumentgrenzen im Unity-Vorabcheck (#312)
 
 Drei fehlerhafte Workflow-Dateien mit zusätzlichen YAML-Dokumenten oder Inhalt nach dem Dokumentende bestanden den statischen Vorabcheck auf der Basis. Der Check weist sie jetzt zurück und akzeptiert weiterhin den Projektworkflow sowie ein einzelnes Dokument mit expliziten Markern.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-19 – Doppelte Ereignisse im Unity-Vorabcheck (#312)
 

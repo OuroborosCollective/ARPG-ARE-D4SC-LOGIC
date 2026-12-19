@@ -241,6 +241,10 @@ def inspect_apk(path):
             names = set()
             nonempty_names = set()
             for entry in zf.infolist():
+                # zipfile truncates filename at NUL; use the original name to
+                # ensure a malformed entry cannot count as a required APK file.
+                if '\x00' in entry.orig_filename:
+                    raise ValueError(f'APK ZIP entry name contains a NUL byte: {entry.orig_filename!r}')
                 if entry.flag_bits & 0x1:  # ZIP general-purpose encryption flag.
                     raise ValueError('APK contains an encrypted ZIP entry')
                 if entry.filename in names:

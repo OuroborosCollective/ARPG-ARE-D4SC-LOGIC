@@ -937,6 +937,24 @@ class ApkReceiptUnitTests(unittest.TestCase):
             self.assertEqual(receipt, json.loads(report.read_text(encoding='utf-8')))
             self.assertEqual(hashlib.sha256(original).hexdigest(), receipt['apk_sha256'])
 
+    def test_rejects_nul_in_zip_entry_name_without_writing_receipt(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            fixture = root / 'invalid.apk'
+            report = root / 'receipt.json'
+            with zipfile.ZipFile(fixture, 'w') as apk:
+                apk.writestr('AndroidManifest.xml', b'fixture')
+                apk.writestr('classes.dex-hidden', b'fixture')
+                apk.writestr('lib/arm64-v8a/libil2cpp.so', b'fixture')
+                apk.writestr('lib/arm64-v8a/libunity.so', b'fixture')
+                apk.writestr('padding.bin', b'0' * 1024)
+            # Keep ZIP header lengths intact; zipfile's writer normalizes NULs.
+            fixture.write_bytes(fixture.read_bytes().replace(b'classes.dex-hidden', b'classes.dex\x00hidden'))
+
+            with self.assertRaisesRegex(ValueError, 'APK ZIP entry name contains a NUL byte'):
+                create_apk_receipt(fixture, report, 'a' * 40, '6000.6.8f1', '123456')
+            self.assertFalse(report.exists())
+
     def test_rejects_duplicate_apk_entries_without_writing_receipt(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
