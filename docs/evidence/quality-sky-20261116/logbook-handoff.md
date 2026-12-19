@@ -665,7 +665,19 @@ c3c90b7a3e83cd35dbc9001d17fce8f6869d4e5a2ceece3e7530cd46ea824455  Tests/Prefligh
 
 # Ashen Crypt evidence logbook handoff
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e527b8aecc3fd63e84ff5b1204aa19453eee1485ffd7fcea87a9b28326f4c693 -->
+
+### 2026-12-19 – PNG-Prüfsummen im regionalen Kameravergleich (#312)
+
+Basis: `dff5787aed8845956cfa1fd8fd1fef57817cadcc`. Ein synthetisches PNG mit beschädigter IDAT-Prüfsumme erhielt zuvor einen Vergleichsbericht. Jetzt wird es ohne Bericht abgelehnt. Alle 11 Offline-Vergleichstests bestanden mit Python 3.14.4 und Pillow 13.0.0. Die lokalen Director-Fachbereiche Kamera & Input und Tests & Debugging enthielten sich. Kein Unity- oder Gerätelauf. Das private Logbuch verweigert den Zugriff (HTTP 403); bei autorisiertem Zugriff den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+SHA-256: Skript `863e5c1547d2ab7713767f8d11f59461cd645c1d653d26924f53ac1add28ac9d`, Test `7554e07d3993daff9e288013443b32c947146153182cedc4e8a9830930100d90`.
+
 ### 2026-12-19 – Einzelbildformat im regionalen Kameravergleich (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Basis: `6bf44fc3ee75534f8937f6ce42dbdde74016e209`. Zwei synthetische APNGs (mit und ohne separates Standardbild) erhielten zuvor einen Vergleichsbericht; nach der Korrektur weist der Offline-Vergleicher beide ab. Alle 10 Tests bestanden mit Python 3.14.4 und Pillow 13.0.0. Kamera & Input sowie Tests & Debugging enthielten sich im lokalen Neuro Director. Kein nativer Unity- oder Gerätelauf. Das private Logbuch verweigert der Integration den Zugriff (HTTP 403); bei autorisiertem Zugriff den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
 

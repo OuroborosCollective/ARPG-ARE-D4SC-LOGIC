@@ -120,6 +120,13 @@ def load_capture(directory, area, identity, xml):
             if (image.get_format_mimetype() != "image/png"
                     or image.mode != "RGB" or image.size != (960, 600)):
                 raise ValueError(f"Unexpected Unity RGB24 PNG: {view}")
+            # Decoding pixels alone does not check the PNG image-data chunk CRCs.
+            try:
+                image.verify()
+            except (SyntaxError, OSError) as exc:
+                raise ValueError(f"Invalid Unity PNG: {view}") from exc
+        # Pillow requires reopening the image after verify() before reading its pixels.
+        with Image.open(io.BytesIO(png)) as image:
             images[view] = image.copy()
     _, count = difference(images["Detail"], images["Bestand"])
     if count != note["changed"]:
