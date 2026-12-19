@@ -2569,3 +2569,9 @@ Der Offline-Kameravergleich lehnt NUnit-Ausgabeblöcke mit XML-Kindelementen ab.
 
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Diagnose für unlesbares NUnit-XML im Kameravergleich (#312)
+
+Eine unbekannte XML-Zeichenkodierung führte zuvor zu einem Traceback. Der Vergleich meldet jetzt die betroffene NUnit-Datei und den Parserfehler; alle 34 Offline-Tests bestanden.

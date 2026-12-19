@@ -4036,3 +4036,11 @@ SHA-256: Vergleicher `12674fce13938e544115a251fc3ab56d98a27dcb8ce49a22e61c1115a8
 
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Diagnose für unlesbares NUnit-XML im Kameravergleich (#312)
+
+Basis: `05f1cea05dd08a68a7a62f04303253741bdcab17`. Der CLI-Regressionstest zeigte vor der Korrektur einen Traceback für eine unbekannte Zeichenkodierung. Danach meldet das Programm den Dateipfad und die Ursache, endet mit Status 1 und erstellt keinen Bericht. Alle 34 Offline-Tests bestanden mit Python 3.14.4 und Pillow 13.0.0.
+
+SHA-256: Skript `f829b7be86eda23d5af2becd6204e8d9bacaf0e52f6392f5c2c50544864f6075`, Test `a4330e3b978f2fbbd6bc5a236c751e5057e8ba7011eba8ec52b26df457201709`. Die lokale Director-Route nannte Camera & Input und Tests & Debugging als Kandidaten, ohne Werkzeuge auszuführen. Kein Unity- oder Gerätelauf. Das private Logbuch meldete HTTP 403; bei autorisiertem Zugriff diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
