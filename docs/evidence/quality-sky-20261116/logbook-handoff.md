@@ -4069,10 +4069,22 @@ Basis: `b1aa9fbcdf31c936ee6a73ba9ec0c56a183c507d`. Mit Standard-Umask `022` erze
 
 Tests & Debugging und Camera & Input enthielten sich. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch verweigert der Integration den Zugriff (HTTP 403); bei autorisiertem Zugriff den Eintrag mit PR-, CI- und Merge-Belegen nachtragen.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1f4202f065341874e4ced5fc362a990edf060e4da023e4fc01665af9874f629b -->
+
 ### 2026-12-19 – Vollständige Zlib-Bilddaten im regionalen Kameravergleich (#312)
 
 Basis: `170a4dc197419bb47a770851b67d789aab5d88f5`. Der synthetische Regressionstest war vor dem Fix rot und danach bestanden alle 37 Offline-Vergleichstests mit Python 3.14.4 und Pillow 13.0.0. SHA-256: Vergleichsskript `0b5a98863d16e5b748cc0c06132f8f50d4d856c9b472fbc9eefbd878f3a72840`, Test `58c2e811074d1f1796a06a661ed3f379f3542cd9af1909bd97b11c7b8dddb845`.
 
 Die lokalen Director-Fachbereiche Tests & Debugging und Camera & Input enthielten sich. Kein Unity-, APK- oder Gerätelauf. Die Integration hat keinen Zugriff auf das private Logbuch; bei autorisiertem Zugriff diesen Eintrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+### 2026-12-19 – Exakte PNG-Bildzeilen im regionalen Kameravergleich (#312)
+
+Basis: `d5968092493ce4d0a58abbe31b5073f94b21fc92`. Die synthetische, an NUnit-XML und Manifest gebundene Gegenprobe mit zusätzlicher Bildzeile war vor dem Fix rot. Alle 39 Offline-Tests bestanden unter Python 3.12.14 und Pillow 13.0.0, einschließlich zu kurzer Bilddaten und gültigem Adam7 mit geteilten IDAT-Blöcken. SHA-256: Vergleicher `4e790d5cef093b60d4d0932ca506aeae0987f1b82ab4ab7d6f2bf9e9bd4ae534`, Tests `f9e06cdd2eabf0b1c967cc51effc921838728f0838278d960c4a5e0dc3834044`.
+
+Tests & Debugging und Camera & Input enthielten sich; kein Director-Werkzeug führte Projektarbeit aus. Unity, APK und Gerät wurden nicht geprüft. Das private Evidenzlogbuch antwortete mit HTTP 403; Eintrag bei autorisiertem Zugriff mit PR, CI und Merge nachtragen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->

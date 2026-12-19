@@ -2596,9 +2596,19 @@ Der Offline-Kameravergleich nennt bei abgeschnittenem JSON und ungültiger Zeich
 
 Der regionale Kameravergleich erstellt den Ausgabeordner auf POSIX mit Modus `0700`. Der Regressionstest sah vorher `0755`; danach bestanden alle 36 Offline-Vergleichstests.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1348043b0922699258ea9bd6725e3e64dd95bc2f654a59a1e0f04831d6daae34 -->
+
 ### 2026-12-19 – Vollständige Zlib-Bilddaten im regionalen Kameravergleich (#312)
 
 Der Offline-Kameravergleich verlangt einen vollständigen Zlib-Datenstrom. Ein PNG mit gültiger Chunk-Prüfsumme, aber fehlender Zlib-Prüfsumme erzeugte zuvor einen Bericht; nach der Korrektur bestanden alle 37 Offline-Tests.
+
+### 2026-12-19 – Exakte PNG-Bildzeilen im regionalen Kameravergleich (#312)
+
+Der Kameravergleich prüft die exakte Länge der entpackten RGB24-Bildzeilen. Ein zusätzliches Raster wurde vorher akzeptiert; danach bestanden 39 Offline-Tests, darunter gültiges Adam7.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 
 <!-- /coderabbit-ai-generated:v1 -->
