@@ -420,6 +420,9 @@ def inspect_apk(path):
                     local_flags = int.from_bytes(header[6:8], 'little')
                     if local_flags & 0x1:
                         raise ValueError('APK contains an encrypted ZIP entry')
+                    # zipfile checks this flag only in the central directory.
+                    if (local_flags | entry.flag_bits) & (1 << 5):
+                        raise ValueError('APK ZIP unsupported compressed patch data: ' + entry.filename)
                     if int.from_bytes(header[8:10], 'little') != entry.compress_type:
                         raise ValueError('APK ZIP compression method mismatch: ' + entry.filename)
                     descriptor_flag = 0x08

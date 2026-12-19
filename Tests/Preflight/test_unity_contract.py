@@ -974,6 +974,35 @@ class ApkReceiptUnitTests(unittest.TestCase):
                 create_apk_receipt(*args)
             self.assertFalse(receipt.exists())
 
+    def test_rejects_zip_entry_marked_as_compressed_patch_data(self):
+        with tempfile.TemporaryDirectory() as folder:
+            apk = Path(folder) / 'game.apk'
+            receipt = Path(folder) / 'receipt.json'
+            with zipfile.ZipFile(apk, 'w') as archive:
+                archive.writestr('AndroidManifest.xml', b'fixture')
+                archive.writestr('classes.dex', b'fixture')
+                archive.writestr('lib/arm64-v8a/libil2cpp.so', b'fixture')
+                archive.writestr('lib/arm64-v8a/libunity.so', b'fixture')
+                archive.writestr('padding.bin', bytes(1024))
+                local_flags = archive.getinfo('AndroidManifest.xml').header_offset + 6
+                central_flags = archive.start_dir + 8
+
+            args = (apk, receipt, 'a' * 40, '6000.6.8f1', '123456')
+            create_apk_receipt(*args)
+            receipt.unlink()
+            original = apk.read_bytes()
+            for offsets in ((local_flags,), (central_flags,), (local_flags, central_flags)):
+                with self.subTest(offsets=offsets):
+                    data = bytearray(original)
+                    for offset in offsets:
+                        data[offset] |= 1 << 5  # Compressed patch data.
+                    apk.write_bytes(data)
+
+                    with self.assertRaisesRegex(ValueError, 'compressed patch data: AndroidManifest.xml'):
+                        create_apk_receipt(*args)
+                    self.assertFalse(receipt.exists())
+                    receipt.unlink(missing_ok=True)
+
     def test_receipt_checks_local_zip_crc_and_preserves_streamed_entries(self):
         class NonSeekableBuffer(io.BytesIO):
             def seek(self, *args):
