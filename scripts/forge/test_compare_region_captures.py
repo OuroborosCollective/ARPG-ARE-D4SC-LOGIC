@@ -270,6 +270,28 @@ class RegionCaptureComparisonTests(unittest.TestCase):
             compare(**self.args)
         self.assertFalse(self.args["output"].exists())
 
+    def test_invalid_png_header_has_no_receipt(self):
+        directory = self.args["before"]
+        path = directory / "muehle-Spielkamera.png"
+        png = path.read_bytes()
+        note = json.loads((directory / "muehle.json").read_text())
+        header = png[12:29] + b"\0"  # IHDR identifier plus a 14-byte payload.
+        variants = {
+            "oversized header": png[:8] + struct.pack(">I", 14) + header
+            + struct.pack(">I", zlib.crc32(header)) + png[33:],
+            "duplicate header": png[:-12] + png[8:33] + png[-12:],
+        }
+        for problem, invalid in variants.items():
+            with self.subTest(problem=problem):
+                path.write_bytes(invalid)
+                self.write_receipt(directory, {
+                    **note, PNG_FIELDS["Spielkamera"]: hashlib.sha256(invalid).hexdigest(),
+                })
+                self.args["output"] = self.root / problem
+                with self.assertRaisesRegex(ValueError, "Invalid Unity PNG: Spielkamera"):
+                    compare(**self.args)
+                self.assertFalse(self.args["output"].exists())
+
     def test_invalid_png_end_has_no_receipt(self):
         directory = self.args["before"]
         path = directory / "muehle-Spielkamera.png"

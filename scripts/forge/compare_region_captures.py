@@ -109,7 +109,11 @@ def validate_png_chunks(png, view):
     # Walk chunk boundaries so a second IEND cannot hide an earlier one.
     offset = 8  # PNG signature
     while offset + 12 <= len(png):
+        length = int.from_bytes(png[offset:offset + 4], "big")
         kind = png[offset + 4:offset + 8]
+        # Pillow accepts an oversized IHDR and ignores duplicates after IDAT.
+        if kind == b"IHDR" and (offset != 8 or length != 13):
+            raise ValueError(f"Invalid Unity PNG: {view} has an invalid IHDR chunk")
         if kind == b"tRNS":
             # Truecolor PNG can mark an RGB color as transparent without an alpha channel.
             raise ValueError(f"Invalid Unity PNG: {view} contains transparency (tRNS)")
@@ -118,7 +122,7 @@ def validate_png_chunks(png, view):
             if png[offset:] == b"\x00\x00\x00\x00IEND\xae\x42\x60\x82":
                 return
             break
-        offset += 12 + int.from_bytes(png[offset:offset + 4], "big")
+        offset += 12 + length
     raise ValueError(f"Invalid Unity PNG: {view} has an invalid IEND chunk")
 
 

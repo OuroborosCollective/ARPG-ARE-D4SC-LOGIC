@@ -2499,3 +2499,9 @@ Der Offline-Kameravergleich akzeptiert Testfälle nur direkt unter dem NUnit-Hau
 Der Offline-Vergleich lehnt RGB-PNGs mit Transparenz ab. Die Gegenprobe erzeugte vorher für Spielkamera und Bestand einen Bericht und für Detail einen Typfehler. Danach bestanden alle 25 Vergleichstests.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – PNG-Bildkopf im regionalen Kameravergleich (#312)
+
+Zwei XML-gebundene Gegenproben mit überlangem oder doppeltem PNG-Bildkopf erzeugten einen Bericht. Der Vergleich lehnt beide jetzt ab; alle 26 Offline-Tests bestanden.
