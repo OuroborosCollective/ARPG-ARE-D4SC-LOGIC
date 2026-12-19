@@ -2314,6 +2314,16 @@ Der APK-Prüfer weist STORE-Einträge mit abweichenden gespeicherten und entpack
 
 <!-- coderabbit-ai-generated-section:v1:8e31edfc3741fb26b23a800c12a8355ad167647f5a931ae7a296f31eba8f57a3 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7721795973f800335aadac1c64e62d92f4fe511a9588e93971cbf3b24b2ed8c3 -->
+
+### 2026-12-19 – ZIP-Patchdaten im APK-Prüfbeleg (#312)
+
+Der APK-Prüfer weist als komprimierte Patchdaten markierte ZIP-Einträge in beiden Kopfarten ab. Die Gegenprobe zeigte, dass die Markierung allein im lokalen Kopf zuvor einen Prüfbeleg zuließ.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 ### 2026-12-19 – Vollständige DEFLATE-Daten im APK-Prüfbeleg (#312)
 
 Der APK-Prüfer verlangt einen vollständigen DEFLATE-Datenstrom. Zwei Gegenproben erhielten auf der Basis fälschlich Belege: ein fehlender Endblock und zusätzliche Bytes nach dem DEFLATE-Ende. Der Regressionstest prüft beide Fehler sowie einen gültigen Datenstrom mit mehreren Lese- und Ausgabeblöcken.
