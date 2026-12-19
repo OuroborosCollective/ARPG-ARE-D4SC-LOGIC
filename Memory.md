@@ -2140,3 +2140,9 @@ Der statische Vorabcheck weist Paketverweise mit NUL-Zeichen ab. Der Regressions
 Der APK-Prüfer gleicht die Kompressionsmethode aus lokalem ZIP-Header und Inhaltsverzeichnis ab. Der Regressionstest reproduzierte den falschen Prüfbeleg; seit dem Fix wird er abgelehnt. Eine konsistente ZIP-Datei und der statische Projektcheck bestehen.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Verschlüsselungsflag im APK-Prüfbeleg (#312)
+
+Ein APK mit Verschlüsselungsflag nur im lokalen ZIP-Header erhielt zuvor einen Prüfbeleg. Der Prüfer lehnt den widersprüchlichen Eintrag nun ab. Der Regressionstest bestätigte den Fehler auf der Basis und die Ablehnung nach dem Fix; die unveränderte Testdatei erhält weiterhin einen Beleg.

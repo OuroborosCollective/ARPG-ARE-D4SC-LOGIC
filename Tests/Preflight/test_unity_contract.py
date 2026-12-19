@@ -745,6 +745,32 @@ class ApkReceiptUnitTests(unittest.TestCase):
                              'APK RECEIPT ERROR: APK contains an encrypted ZIP entry\n')
             self.assertFalse(receipt.exists())
 
+    def test_rejects_zip_entry_marked_encrypted_only_in_local_header(self):
+        with tempfile.TemporaryDirectory() as folder:
+            apk = Path(folder) / 'game.apk'
+            receipt = Path(folder) / 'receipt.json'
+            with zipfile.ZipFile(apk, 'w') as archive:
+                archive.writestr('AndroidManifest.xml', b'fixture')
+                archive.writestr('classes.dex', b'fixture')
+                archive.writestr('lib/arm64-v8a/libil2cpp.so', b'fixture')
+                archive.writestr('lib/arm64-v8a/libunity.so', b'fixture')
+                archive.writestr('padding.bin', bytes(1024))
+                offset = archive.getinfo('classes.dex').header_offset
+
+            args = (apk, receipt, 'a' * 40, '6000.6.8f1', '123456')
+            create_apk_receipt(*args)
+            self.assertTrue(receipt.is_file())
+            receipt.unlink()
+            with apk.open('r+b') as stream:
+                stream.seek(offset + 6)
+                flag = stream.read(1)[0]
+                stream.seek(offset + 6)
+                stream.write(bytes([flag | 1]))
+
+            with self.assertRaisesRegex(ValueError, 'APK contains an encrypted ZIP entry'):
+                create_apk_receipt(*args)
+            self.assertFalse(receipt.exists())
+
     def test_rejects_zip_entry_shorter_than_its_declared_size(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
