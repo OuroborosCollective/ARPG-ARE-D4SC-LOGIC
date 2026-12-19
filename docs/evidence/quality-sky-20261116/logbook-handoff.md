@@ -4016,3 +4016,9 @@ Basis: `0ce2ed89604e0064ba5b041834adffc3737b9d81`. Ein ans Manifest und NUnit-Er
 Basis: `e307e14932065d92beb696d39b0b45ef8502dd82`. Zwei an NUnit-XML und Manifest gebundene PNGs mit Ziffer bzw. Unterstrich im Blocknamen erzeugten vor dem Fix Berichte. Alle 31 Vergleichstests bestanden unter Python 3.14.4 und Pillow 13.0.0. SHA-256: Skript `9dd2f15518f4d3b679e4506b4d13cbeb31f9a99f52641dc411ad06705e712f71`, Test `687bc0eba2895663462544a160df09dd5c8c883469c02d0f35adc47904c12b0a`. Die lokalen Director-Fachbereiche Tests & Debugging und Camera & Input enthielten sich. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch verweigert der Integration den Zugriff (HTTP 403); bei autorisiertem Zugriff den Eintrag mit PR-, CI- und Merge-Belegen nachtragen.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Fehlerdiagnose für Kamera-Manifeste (#312)
+
+Basis: `5c70372d68342fa129ff41ca1bb02ce1ee67faaf`. Drei an NUnit-XML gebundene Manifeste mit Array, `null` oder String verursachten vor der Korrektur einen Traceback. Danach meldet die CLI die betroffene Datei, gibt Exitcode 1 zurück und erzeugt keinen Bericht. Alle 32 Vergleichstests bestanden mit Python 3.12.14 und Pillow 13.0.0. SHA-256: Skript `6c3e72aa6547f01f55b8165e1803eace71c0b34a20348edb990a29f5cd4dfd36`, Test `1631f38f646f69f99804b5f7d2e9749f4717dff09dd53f95c7de18ce23ee6c3b`. Der lokale Director nannte Tests & Debugging und Camera & Input als Kandidaten und führte keine Werkzeuge aus. Kein Unity- oder Gerätelauf. Das private Logbuch meldet HTTP 403; bei autorisiertem Zugriff diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
