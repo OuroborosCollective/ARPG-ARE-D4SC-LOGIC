@@ -73,6 +73,26 @@ class RegionCaptureComparisonTests(unittest.TestCase):
             compare(**self.args)
         self.assertFalse(self.args["output"].exists())
 
+    def test_invalid_native_pose_or_projection_has_no_receipt(self):
+        invalid = (
+            ("x", float("inf")),
+            ("z", "3"),
+            ("detailCameraPosition", dict(x=False, y=0, z=1)),
+            ("detailCameraRotation", dict(x=0, y=0, z=0, w=True)),
+            ("detailCameraFov", True),
+            ("lodBias", True),
+        )
+        originals = {side: json.loads((self.args[side] / "muehle.json").read_text())
+                     for side in ("before", "after")}
+        for field, value in invalid:
+            with self.subTest(field=field):
+                for side, note in originals.items():
+                    self.write_receipt(self.args[side], {**note, field: value})
+                self.args["output"] = self.root / field
+                with self.assertRaisesRegex(ValueError, field):
+                    compare(**self.args)
+                self.assertFalse(self.args["output"].exists())
+
     def test_modified_or_unbound_picture_is_rejected(self):
         directory = self.args["before"]
         manifest = directory / "muehle.json"

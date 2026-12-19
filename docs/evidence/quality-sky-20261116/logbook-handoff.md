@@ -655,7 +655,19 @@ c3c90b7a3e83cd35dbc9001d17fce8f6869d4e5a2ceece3e7530cd46ea824455  Tests/Prefligh
 
 <!-- coderabbit-ai-generated-section:v1:b4c58a16d5907ac10a29af7953053d4462c83f4bb585ec47e00f0a68d4b8fa27 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:344fb9821bda38a058a7ca8741ec6d32ccc71e9e7b9e6486eaa83287d1e2a5ab -->
+
 # Ashen Crypt evidence logbook handoff
+
+### 2026-12-19 – Positionsdaten im regionalen Kameravergleich (#312)
+
+Basis: `008e1360571d95cc777f3cb71af1869ca1ddf597`. Sechs synthetische Gegenproben blieben auf der Basis ohne erwarteten Fehler. Nach der Korrektur waren alle neun Vergleichstests grün (Python 3.14.4, Pillow 13.0.0). Kamera & Input sowie Tests & Debugging enthielten sich im lokalen Neuro Director. Die Feldtypen sind im Unity-Erzeuger `RegionalJourneyReview.cs` deklariert. Kein nativer Unity- oder Gerätelauf. Das private Evidenz-Logbuch ist für die Integration nicht zugänglich (HTTP 403); bei autorisiertem Zugriff diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+SHA-256: `compare_region_captures.py` `29717dcc8c60bef17065dc4c8f38fc66cf86b9c05d4aa4737d4d30c9a1bbda4f`, `test_compare_region_captures.py` `eef93fee66f7fdff51a4b4c8e8f674e557bb7216bde2510a96b1e7a4f0856cee`.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-19 – Kontrollmessung bei regionalen Kameraaufnahmen
 

@@ -64,7 +64,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:4148bf4da245063fbd950e443ceba7f6042a9e115138abc32154b629a19fac4c -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4c2e2f83d81fd2a7c8311518086fef54e7181a8e190dbf59506c0e7923857b8f -->
+
+### 2026-12-19 – Positionsdaten im regionalen Kameravergleich (#312)
+
+Der Offline-Vergleich akzeptierte ungültige Fokus- und Kamerawerte, wenn beide Aufnahmen dieselben Werte hatten. Jetzt verlangt er endliche Zahlen. Sechs Gegenproben waren vor dem Fix rot; danach bestanden alle neun Vergleichstests mit synthetischen Aufnahmen.
+
 ### 2026-12-19 – Widersprüchliche ZIP-Kopfdaten im APK-Prüfbeleg (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Der APK-Prüfer weist einen falschen lokalen CRC-Wert und ein widersprüchliches Data-Descriptor-Bit ab. Drei Gegenproben waren vor dem Fix rot und sind danach grün. Gültige Archive mit und ohne Data Descriptor erhalten weiterhin einen Beleg.
 

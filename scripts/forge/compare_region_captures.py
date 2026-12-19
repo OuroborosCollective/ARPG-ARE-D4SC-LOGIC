@@ -93,15 +93,21 @@ def load_capture(directory, area, identity, xml):
             raise ValueError(f"Missing native capture condition: {field}")
     for field, axes in (("detailCameraPosition", "xyz"), ("detailCameraRotation", "xyzw")):
         coords = config[field]
-        if set(coords) != set(axes) or not all(math.isfinite(coords[a]) for a in axes):
+        if not isinstance(coords, dict) or coords.keys() != set(axes) or not all(map(is_finite_number, coords.values())):
             raise ValueError(f"Invalid native camera {field}")
-    if not 0 < config["detailCameraFov"] < 180 or not re.fullmatch(r"[0-9a-fA-F]{16}", config["core"]):
-        raise ValueError("Invalid native camera or world identity")
+    for axis in "xyz":
+        if not is_finite_number(config[axis]):
+            raise ValueError(f"Invalid native focus coordinate {axis}")
+    fov = config["detailCameraFov"]
+    if not is_finite_number(fov) or not 0 < fov < 180:
+        raise ValueError("Invalid native camera detailCameraFov")
+    if not re.fullmatch(r"[0-9a-fA-F]{16}", config["core"]):
+        raise ValueError("Invalid native world identity")
     if not all(re.fullmatch(r"[0-9]+", config[k]) for k in ("simulationTick", "socialClockTick")):
         raise ValueError("Missing native clock")
     validate_lighting(config["lighting"])
-    if not math.isfinite(config["lodBias"]) or config["lodBias"] <= 0:
-        raise ValueError("Missing LOD readback")
+    if not is_finite_number(config["lodBias"]) or config["lodBias"] <= 0:
+        raise ValueError("Invalid native lodBias readback")
     if type(note["playModeFrame"]) is not int or note["playModeFrame"] < 0:
         raise ValueError("Missing native frame readback")
     images = {}
