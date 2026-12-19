@@ -136,6 +136,10 @@ def _is_registry_url(value):
         port = parsed.port  # Access validates the optional port.
     except ValueError:
         return False
+    # RFC 3986 allows brackets around IP literals, but not in these components.
+    if any('[' in component or ']' in component
+           for component in (parsed.path, parsed.query, parsed.fragment)):
+        return False
     return parsed.scheme in ('http', 'https') and bool(parsed.hostname) and port != 0
 
 

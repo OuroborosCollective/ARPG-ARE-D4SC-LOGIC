@@ -180,6 +180,29 @@ class UnityContractTests(unittest.TestCase):
                     expected = [] if valid else ['Invalid Unity scoped registry url at index 0']
                     self.assertEqual(inspect_project(target), expected)
 
+    def test_preflight_rejects_raw_brackets_outside_registry_url_authority(self):
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder)
+            self._copy_contract_files(target)
+            manifest = target / 'Packages/manifest.json'
+            for suffix, valid in (
+                ('/npm/[tools]', False),
+                ('/npm/?scope=[tools]', False),
+                ('/npm/#section]', False),
+                ('/npm/%5Btools%5D?scope=%5btools%5d#section%5D', True),
+            ):
+                with self.subTest(suffix=suffix):
+                    manifest.write_text(json.dumps({
+                        'dependencies': {'com.unity.test-framework': '1.8.0'},
+                        'scopedRegistries': [{
+                            'name': 'Example Tools',
+                            'url': 'https://[::1]:4873' + suffix,
+                            'scopes': ['com.example'],
+                        }],
+                    }), encoding='utf-8')
+                    expected = [] if valid else ['Invalid Unity scoped registry url at index 0']
+                    self.assertEqual(inspect_project(target), expected)
+
     def test_preflight_validates_optional_scoped_registry_structure(self):
         valid = {
             'name': 'Example Tools',

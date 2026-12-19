@@ -2176,3 +2176,9 @@ Der statische Vorabcheck weist fehlerhafte Prozentkodierungen in Unity-Registry-
 ### 2026-12-19 – Sonderzeichen in Unity-Registry-URLs (#312)
 
 Der statische Vorabcheck meldet jetzt rohe Sonderzeichen in Registry-URLs. Drei ungültige Varianten wurden vorher akzeptiert; der Regressionstest und der statische Projektcheck bestehen mit der Korrektur. Prozentkodierte Varianten bleiben gültig.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Eckige Klammern in Unity-Registry-URLs (#312)
+
+Der statische Vorabcheck weist rohe eckige Klammern in Pfad, Abfrage und Fragment zurück. Drei Gegenproben waren auf der Basis rot; nach dem Fix bestehen sie zusammen mit der kodierten Gegenprobe und dem statischen Projektcheck. IPv6-Hosts bleiben zulässig.
