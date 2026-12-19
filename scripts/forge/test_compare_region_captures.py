@@ -426,6 +426,14 @@ class RegionCaptureComparisonTests(unittest.TestCase):
                     compare(**self.args)
                 self.assertFalse(self.args["output"].exists())
 
+    def test_png_pixel_decode_failure_identifies_the_capture_image(self):
+        # Keep the scanline length and both checksums valid, but use an invalid row filter.
+        self.write_game_camera_rows(b"\x05" + bytes(600 * (1 + 960 * 3) - 1))
+
+        with self.assertRaisesRegex(ValueError, r"Cannot decode Unity PNG: .*before[/\\]muehle-Spielkamera\.png"):
+            compare(**self.args)
+        self.assertFalse(self.args["output"].exists())
+
     def test_interlaced_png_with_complete_scanlines_has_receipt(self):
         # Adam7 pass widths and heights for the 960 by 600 fixture.
         sizes = ((120, 75), (120, 75), (240, 75), (240, 150), (480, 150), (480, 300), (960, 300))
