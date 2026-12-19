@@ -7,6 +7,7 @@ import math
 import re
 import tempfile
 import xml.etree.ElementTree as ET
+import zlib
 from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw
@@ -109,13 +110,17 @@ def unique_manifest_fields(pairs):
     return fields
 
 
-def validate_png_chunks(png, view):
+def validate_png_chunks(png, view, pixel_count):
     # Pillow's verify() stops at the IEND header without reading its CRC.
     # Walk chunk boundaries so a second IEND cannot hide an earlier one.
     offset = 8  # PNG signature
     seen_idat = False
     seen_palette = False
     previous_kind = None
+    image_data = zlib.decompressobj()
+    # RGB24 needs three bytes per pixel and at most one filter byte per pixel,
+    # even when an interlace pass has only one pixel in a row.
+    remaining = 4 * pixel_count
     while offset + 12 <= len(png):
         length = int.from_bytes(png[offset:offset + 4], "big")
         kind = png[offset + 4:offset + 8]
@@ -142,12 +147,23 @@ def validate_png_chunks(png, view):
             if seen_idat and previous_kind != b"IDAT":
                 raise ValueError(f"Invalid Unity PNG: {view} contains nonconsecutive IDAT chunks")
             seen_idat = True
+            if not image_data.eof:
+                try:
+                    remaining -= len(image_data.decompress(
+                        memoryview(png)[offset + 8:offset + 8 + length], remaining + 1))
+                except zlib.error as exc:
+                    raise ValueError(f"Invalid Unity PNG: {view} has invalid Zlib image data") from exc
+                if remaining < 0:
+                    raise ValueError(f"Invalid Unity PNG: {view} has excess Zlib image data")
         if kind == b"tRNS":
             # Truecolor PNG can mark an RGB color as transparent without an alpha channel.
             raise ValueError(f"Invalid Unity PNG: {view} contains transparency (tRNS)")
         if kind == b"IEND":
             # IEND has no payload and has a fixed CRC.
             if png[offset:] == b"\x00\x00\x00\x00IEND\xae\x42\x60\x82":
+                # Pillow can read the pixels without reaching the Zlib checksum.
+                if not image_data.eof:
+                    raise ValueError(f"Invalid Unity PNG: {view} has incomplete Zlib image data")
                 return
             break
         previous_kind = kind
@@ -227,7 +243,7 @@ def load_capture(directory, area, identity, xml):
                 image.verify()
             except (SyntaxError, OSError) as exc:
                 raise ValueError(f"Invalid Unity PNG: {view}") from exc
-            validate_png_chunks(png, view)
+            validate_png_chunks(png, view, image.width * image.height)
         # Pillow requires reopening the image after verify() before reading its pixels.
         with Image.open(io.BytesIO(png)) as image:
             images[view] = image.copy()
