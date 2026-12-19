@@ -3969,4 +3969,14 @@ Basis: `a754212b6b8c7a90b3feeca1e7c929fc74ec94ee`. Die drei XML-gebundenen Gegen
 
 ### 2026-12-19 – PNG-Bildkopf im regionalen Kameravergleich (#312)
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2a97df2978aacccc946904a48f4e853bab8c7906615c13b21eab388186204a98 -->
+
 Basis: `294dcbcf912820c01906ffca9e58cd9cfcb9dd3c`. Zwei synthetische, XML-gebundene Gegenproben waren vor dem Fix rot. Danach bestanden alle 26 Vergleichstests mit Python 3.14.4 und Pillow 13.0.0. SHA-256: Vergleichsskript `ef42ee23b9ecec2301bfd0047d19f7e06228bdb07a8cafb30f9f5d82559582d1`, Regressionstest `d92ce5ee5cf6f632ca15ee1d2d2cd71dd08f209fa3a72b227857688ba3cf3b29`. Der lokale Director nannte Tests & Debugging und Camera & Input als Kandidaten. Unity und Gerät wurden nicht geprüft; der Rundgang aus #312 bleibt offen. Das private Logbuch antwortete mit HTTP 403; bei Zugriff diesen Nachtrag um die PR-, CI- und Merge-Belege ergänzen.
+
+### 2026-12-19 – Reihenfolge der PNG-Bilddaten im regionalen Kameravergleich (#312)
+
+Basis: `dc523e86cb4c3f924526fad40e4b2ac9a816c752`. Das synthetische, an NUnit-XML und Manifest gebundene PNG erhielt vor dem Fix fälschlich einen Bericht. Nach dem Fix bestanden 27 Tests mit Python 3.14.4, NumPy 2.3.5 und Pillow 13.0.0. SHA-256: Vergleicher `beb40a331dc6540ffd7f1afa6f6eaf427184678a4a47733d92ec2fe84c005a7a`, Test `b69c779faf9fd81e6e93fe63f6ce98ba5798a87f1600f313d6ccc46c0a9b68e8`. Der lokale Director schlug Tests & Debugging und Camera & Input vor (nur Beratung; keine Werkzeugausführung). Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch war für die Integration nicht zugänglich (HTTP 403); bei Zugriff diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->

@@ -292,6 +292,40 @@ class RegionCaptureComparisonTests(unittest.TestCase):
                     compare(**self.args)
                 self.assertFalse(self.args["output"].exists())
 
+    def test_png_image_data_chunks_must_be_consecutive(self):
+        directory = self.args["before"]
+        path = directory / "muehle-Spielkamera.png"
+        png = path.read_bytes()
+        note = json.loads((directory / "muehle.json").read_text())
+
+        def chunk(kind, data):
+            return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+
+        size = int.from_bytes(png[33:37], "big")
+        self.assertEqual(b"IDAT", png[37:41])
+        payload = png[41:41 + size]
+        split = len(payload) // 2
+        first = chunk(b"IDAT", payload[:split])
+        second = chunk(b"IDAT", payload[split:])
+        text = chunk(b"tEXt", b"Comment\x00comparison fixture")
+        ending = png[45 + size:]
+
+        def write_png(chunks):
+            data = png[:33] + chunks + ending
+            path.write_bytes(data)
+            self.write_receipt(directory, {
+                **note, PNG_FIELDS["Spielkamera"]: hashlib.sha256(data).hexdigest(),
+            })
+
+        write_png(first + second + text)
+        self.assertEqual(1, compare(**self.args)["changedPixels"])
+
+        write_png(chunk(b"IDAT", payload) + text + chunk(b"IDAT", b""))
+        self.args["output"] = self.root / "nonconsecutive-idat"
+        with self.assertRaisesRegex(ValueError, "nonconsecutive IDAT"):
+            compare(**self.args)
+        self.assertFalse(self.args["output"].exists())
+
     def test_invalid_png_end_has_no_receipt(self):
         directory = self.args["before"]
         path = directory / "muehle-Spielkamera.png"

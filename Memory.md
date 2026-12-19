@@ -2504,4 +2504,14 @@ Der Offline-Vergleich lehnt RGB-PNGs mit Transparenz ab. Die Gegenprobe erzeugte
 
 ### 2026-12-19 – PNG-Bildkopf im regionalen Kameravergleich (#312)
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:66a66d5702a7aa7e5f12a10510b32709b634259b0cb5eae9c214f903961d4c46 -->
+
 Zwei XML-gebundene Gegenproben mit überlangem oder doppeltem PNG-Bildkopf erzeugten einen Bericht. Der Vergleich lehnt beide jetzt ab; alle 26 Offline-Tests bestanden.
+
+### 2026-12-19 – Reihenfolge der PNG-Bilddaten im regionalen Kameravergleich (#312)
+
+Ein PNG mit getrennten IDAT-Blöcken erzeugte trotz ungültiger Reihenfolge einen Vergleichsbericht. Der Vergleich lehnt es jetzt ab; gültige aufeinanderfolgende Blöcke bleiben erlaubt. Alle 27 Offline-Tests bestanden.
+
+<!-- /coderabbit-ai-generated:v1 -->
