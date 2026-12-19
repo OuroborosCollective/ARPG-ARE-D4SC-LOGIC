@@ -3642,7 +3642,19 @@ Basis: `2b76e2ad5a0f8eca16ce4239e2b3981b4abf75fe`. Der statische Vorabcheck lehn
 
 Basis: `e4833dffe1a5dd7651024c8cdc1fb878d028cfc1`. Der statische Vorabcheck erlaubt rohe eckige Klammern in der URL-Authority nur um den vollständigen IP-Literal-Host. Zwei ungültige Benutzerteile bestanden auf der Basis; nach der Korrektur bestehen alle sechs Gegenproben, einschließlich IPv6 mit Port und kodierter Klammern. SHA-256: Skript `b7e3bceed9eabb45a9511fd1120d739fa9ee8d18b5bd37c7af7da3159da3d266`, Test `3b3597e9826a41688f5fc0e34b70d282cae6e99035f48f82750d6a11d1126c45`. Die lokalen Director-Fachbereiche Tools & MCP, Tests & Debugging und Android & Release enthielten sich. Kein Unity-Build oder Gerätetest. Das private Evidenzlogbuch verweigert der Integration den Zugriff (HTTP 403); diesen Nachtrag bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen übernehmen.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:931b84049793dc3d8ad95fa9b0e1eeb4e07c43aa74c9fb664f44c71f2f52517f -->
+
+### 2026-12-19 – UTF-8-Markierungen vor abgeschnittener PlayMode-Abschlusszeile (#312)
+
+Auf Basis `bb08376122012159809c2a903bc6f4dc35cb6f15` akzeptierte der PlayMode-Validator acht Varianten einer abgeschnittenen Abschlusszeile nach einem früheren Erfolg. Er berücksichtigt nun UTF-8-Markierungen am Anfang der letzten physischen Zeile. Alle 78 Validator-Tests bestehen; weitergeleitete logische Zeilen und die Erkennung eines gültigen Erfolgs behalten ihre bisherigen Regeln.
+
+SHA-256: Validator `b4b5abec5d2ed60688f8537aebe3f7b99af95b1c5ee0fad21a63a4018d8c46ba`, Test `4fe18928eed0506b76f76ce5b64ce9159c0e511fc4bed8966fc7475cf246ebdb`. Die lokalen Director-Fachbereiche Tests & Debugging und Android & Release enthielten sich. Kein nativer Unity-, APK- oder Gerätelauf. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen übernehmen.
+
 ### 2026-12-19 – Abgeschnittene Abschlusszeile im Unity-PlayMode-Log (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Ein früherer Erfolgsvermerk konnte eine spätere, abgeschnittene letzte Abschlusszeile ohne Exitcode verdecken. Der Regressionstest war in sechs Varianten auf der Basis `c23c7e93ea17a9e23fd6a6250fb53812edb7b26f` rot; nach dem Fix bestehen alle 76 Validator-Tests. Die bestehende Trennung logischer Zeilen bleibt erhalten.
 
