@@ -116,8 +116,10 @@ def load_capture(directory, area, identity, xml):
         if sha256(png) != note[field]:
             raise ValueError(f"{area}-{view}.png digest mismatch")
         with Image.open(io.BytesIO(png)) as image:
-            # Pillow reports the PNG format for APNG too, but Unity emits a still image.
+            # The first PNG chunk (IHDR) starts at byte 12, with bit depth and color
+            # type at bytes 24 and 25. Pillow also decodes 16-bit truecolor as RGB.
             if (image.get_format_mimetype() != "image/png"
+                    or png[12:16] != b"IHDR" or png[24:26] != bytes((8, 2))
                     or image.mode != "RGB" or image.size != (960, 600)):
                 raise ValueError(f"Unexpected Unity RGB24 PNG: {view}")
             # Decoding pixels alone does not check the PNG image-data chunk CRCs.

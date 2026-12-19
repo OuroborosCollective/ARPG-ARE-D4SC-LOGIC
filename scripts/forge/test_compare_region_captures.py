@@ -1,9 +1,11 @@
 """Parser/measurement fixtures only. None of these records is Unity run evidence."""
 import hashlib
 import json
+import struct
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
+import zlib
 from pathlib import Path
 
 from PIL import Image
@@ -124,6 +126,30 @@ class RegionCaptureComparisonTests(unittest.TestCase):
         manifest.write_bytes(original)
         (directory / "muehle-Bestand.png").write_bytes(b"replaced")
         with self.assertRaisesRegex(ValueError, "digest mismatch"):
+            compare(**self.args)
+        self.assertFalse(self.args["output"].exists())
+
+    def test_sixteen_bit_rgb_is_not_a_native_rgb24_capture(self):
+        def chunk(kind, payload):
+            return (struct.pack(">I", len(payload)) + kind + payload
+                    + struct.pack(">I", zlib.crc32(kind + payload)))
+
+        directory = self.args["before"]
+        path = directory / "muehle-Spielkamera.png"
+        # A valid truecolor PNG with 16 bits per channel. Pillow exposes it as RGB.
+        ihdr = struct.pack(">IIBBBBB", 960, 600, 16, 2, 0, 0, 0)
+        rows = (b"\0" + b"\x12\x34" * (960 * 3)) * 600
+        png = (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr)
+               + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b""))
+        path.write_bytes(png)
+        with Image.open(path) as image:
+            self.assertEqual("RGB", image.mode)
+            self.assertEqual((18, 18, 18), image.getpixel((0, 0)))
+        note = json.loads((directory / "muehle.json").read_text())
+        note[PNG_FIELDS["Spielkamera"]] = hashlib.sha256(png).hexdigest()
+        self.write_receipt(directory, note)
+
+        with self.assertRaisesRegex(ValueError, "Unexpected Unity RGB24 PNG: Spielkamera"):
             compare(**self.args)
         self.assertFalse(self.args["output"].exists())
 
