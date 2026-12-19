@@ -3620,3 +3620,10 @@ Basis: `c2a3dd94e3b893ba727032f855f6c51c2d387bbd`. Drei rote Gegenproben für Pf
 ### 2026-12-19 – Trennzeichen in Unity-Registry-URLs (#312)
 
 Basis: `2b76e2ad5a0f8eca16ce4239e2b3981b4abf75fe`. Der statische Vorabcheck lehnt Registry-Adressen mit mehr als einem unkodierten `@` in der Authority ab. Der Regressionstest war auf der Basis rot und ist mit der Korrektur grün; kodierte Varianten und IPv6 bleiben zulässig. Der statische Projektcheck besteht. SHA-256: Skript `63d0c093d5195756083e85104095d106624c5330c1419f3c8695ee5135cfc410`, Test `fa527ea03d60bb98c50cdf51207c50a927c6235e8016afb9011bb8225a690507`. Die lokalen Director-Fachbereiche Tools & MCP, Tests & Debugging sowie Android & Release enthielten sich. Kein Unity-Build oder Gerätetest. Das private Evidenzlogbuch ist für die Integration nicht erreichbar (HTTP 403); diesen Nachtrag bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen übernehmen.
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Klammern im Host von Unity-Registry-URLs (#312)
+
+Basis: `e4833dffe1a5dd7651024c8cdc1fb878d028cfc1`. Der statische Vorabcheck erlaubt rohe eckige Klammern in der URL-Authority nur um den vollständigen IP-Literal-Host. Zwei ungültige Benutzerteile bestanden auf der Basis; nach der Korrektur bestehen alle sechs Gegenproben, einschließlich IPv6 mit Port und kodierter Klammern. SHA-256: Skript `b7e3bceed9eabb45a9511fd1120d739fa9ee8d18b5bd37c7af7da3159da3d266`, Test `3b3597e9826a41688f5fc0e34b70d282cae6e99035f48f82750d6a11d1126c45`. Die lokalen Director-Fachbereiche Tools & MCP, Tests & Debugging und Android & Release enthielten sich. Kein Unity-Build oder Gerätetest. Das private Evidenzlogbuch verweigert der Integration den Zugriff (HTTP 403); diesen Nachtrag bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen übernehmen.

@@ -201,6 +201,30 @@ class UnityContractTests(unittest.TestCase):
                     }), encoding='utf-8')
                     self.assertEqual(inspect_project(target), expected)
 
+    def test_preflight_reserves_authority_brackets_for_registry_ip_literals(self):
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder)
+            self._copy_contract_files(target)
+            manifest = target / 'Packages/manifest.json'
+            for authority, valid in (
+                ('team[tools]@[::1]', False),
+                ('team:pass]@[::1]', False),
+                ('[::1]extra:4873', False),
+                ('prefix[::1]', False),
+                ('team%5Btools%5D@[::1]:4873', True),
+                ('[::1]', True),
+            ):
+                with self.subTest(authority=authority):
+                    manifest.write_text(json.dumps({
+                        'dependencies': {'com.unity.test-framework': '1.8.0'},
+                        'scopedRegistries': [{
+                            'name': 'Example Tools', 'url': f'https://{authority}/npm/',
+                            'scopes': ['com.example'],
+                        }],
+                    }), encoding='utf-8')
+                    expected = [] if valid else ['Invalid Unity scoped registry url at index 0']
+                    self.assertEqual(inspect_project(target), expected)
+
     def test_preflight_rejects_raw_brackets_outside_registry_url_authority(self):
         with tempfile.TemporaryDirectory() as folder:
             target = Path(folder)
