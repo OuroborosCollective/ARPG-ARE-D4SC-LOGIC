@@ -583,7 +583,7 @@ c3c90b7a3e83cd35dbc9001d17fce8f6869d4e5a2ceece3e7530cd46ea824455  Tests/Prefligh
 
 <!-- coderabbit-ai-generated:v1 -->
 
-<!-- coderabbit-ai-generated-section:v1:c716116a353cf58ac1a5f968ca14af4ca9b2eab40e64752cb9f881723140adcd -->
+<!-- coderabbit-ai-generated-section:v1:c0802448a378ad856e306e233d7e7a084803a640f06ca96a4c0e3a35b067c6fd -->
 
 ### 2026-12-19 – Tab-Einrückung im Unity-Vorabcheck (#312)
 
@@ -593,9 +593,9 @@ SHA-256: Skript `66b293095b5b1e0c2c9222bc8af5a793b5c7b0205ac5d39d915560f290a6dba
 
 ### 2026-12-19 – YAML-Trennzeichen im Unity-Vorabcheck (#312)
 
-Der statische Vorabcheck erkennt einen Kommentar am Ereignisschlüssel
+Der statische Vorabcheck erkennt einen Kommentar am Ereignisschlüssel `on` nur mit Leerraum nach dem Doppelpunkt. Drei Schreibweisen ohne Trennzeichen wurden auf Basis `ae14178e1982b4dd18f44110d09af6a7117c18d9` fälschlich akzeptiert. Die Gegenproben weisen sie nach der Korrektur zurück und prüfen dieselben Schreibweisen mit gültigem Trennzeichen. Der unveränderte Projektcheck besteht.
 
-<!-- /coderabbit-ai-generated:v1 --> `on` nur mit Leerraum nach dem Doppelpunkt. Drei Schreibweisen ohne Trennzeichen wurden auf Basis `ae14178e1982b4dd18f44110d09af6a7117c18d9` fälschlich akzeptiert. Die Gegenproben weisen sie nach der Korrektur zurück und prüfen dieselben Schreibweisen mit gültigem Trennzeichen. Der unveränderte Projektcheck besteht.
+<!-- /coderabbit-ai-generated:v1 -->
 
 Die lokalen Director-Fachbereiche Tests & Debugging sowie Android & Release enthielten sich. Unity, APK und Gerät wurden nicht geprüft. Issue #312 bleibt für den Rundgang und den Gerätetest offen. Das private Evidenz-Logbuch ist für diese Integration gesperrt (HTTP 403); diesen Nachtrag bei autorisiertem Zugriff mit den PR- und Merge-Belegen übernehmen.
 
