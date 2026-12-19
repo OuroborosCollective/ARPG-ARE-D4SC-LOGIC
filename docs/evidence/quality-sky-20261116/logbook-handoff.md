@@ -3886,9 +3886,20 @@ Basis: `3ba905db6efffdb89e3a90e139e7935480b19d03`. SHA-256: Vergleicher `14d1529
 
 <!-- /coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:acbc6695bce02229c2e572af5172c2c1749a86d01ec0f6a698bd1abd36a88f68 -->
+
 ### 2026-12-19 – Zeitstempel im regionalen Kameravergleich (#312)
 
 Basis: `256b609a1dba04638ed52dbb51a94bb156674363`. SHA-256: Skript `0438a9fbb1f65eeb7c966b768fe8d854821dae81fb3ec1753adf71511fa31c70`, Test `5fca4be795da20b439373d5ee0387e8d180f50f6eeea544e596c39571100ed1e`. Die Regression zeigte vier fälschlich akzeptierte Angaben und zwei Typfehler. Nach der Korrektur bestanden alle 16 Vergleichstests mit Pillow 13.0.0. Die lokale Director-Route wählte Core, Kamera und Tests als Kandidaten. Kein Unity- oder Gerätelauf. Das private Logbuch antwortete mit HTTP 403; bei autorisiertem Zugriff diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Ganzzahlfelder im regionalen Kameravergleich (#312)
+
+Basis: `30f847cc2abad86690a47e8ce817cbfa7bd2c7f5`. Vier XML-gebundene Testfälle mit Dezimalwerten für Bildmaße oder Pixelzahlen wurden zuvor akzeptiert; nach der Typprüfung bestanden alle 17 Vergleichstests mit Python 3.14.4 und Pillow 13.0.0. SHA-256: Vergleicher `486819dbb10dc9e4f89f0e54ddabfd94fb3711b2764ea7aa1be36e0073f2109a`, Test `d4de3cce10a5d76b32b1c7f211c6735e2e5cb61b8516400ed4fb373560b425ec`. Die lokale Director-Route schlug Tests & Debugging sowie Camera & Input vor und führte keine Werkzeuge aus. Kein nativer Unity- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403; bei Zugriff den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
 
 
 <!-- /coderabbit-ai-generated:v1 -->
