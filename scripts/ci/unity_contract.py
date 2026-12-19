@@ -62,15 +62,20 @@ def _validate_manifest_unicode(manifest):
 def _has_playmode_pr_trigger(workflow):
     # Check the repository's block-style event mapping. A matching key in a
     # job, a script, or an event's inputs cannot enable the PR trigger.
-    lines = iter(workflow.removeprefix('\ufeff').splitlines())
-    for line in lines:
-        if re.fullmatch(r"""(?:on|'on'|"on")[ \t]*:[ \t]*(?:#.*)?""", line):
-            break
-    else:
+    lines = workflow.removeprefix('\ufeff').splitlines()
+    on_key = re.compile(r"""(?:on|'on'|"on")[ \t]*:[ \t]*(.*)""")
+    # Include inline values when looking for a second top-level key.
+    event_blocks = [(index, match[1]) for index, line in enumerate(lines)
+                    if (match := on_key.fullmatch(line))]
+    if len(event_blocks) != 1:
+        return False
+    (index, value), = event_blocks
+    if value and not value.startswith('#'):
         return False
 
     event_indent = None
-    for line in lines:
+    pull_request_count = 0
+    for line in lines[index + 1:]:
         stripped = line.lstrip(' ')
         if not stripped or stripped.startswith('#'):
             continue
@@ -82,8 +87,8 @@ def _has_playmode_pr_trigger(workflow):
         if indent == event_indent and re.match(
             r"""(?:pull_request|'pull_request'|"pull_request")[ \t]*:""", stripped
         ):
-            return True
-    return False
+            pull_request_count += 1
+    return pull_request_count == 1
 
 
 def inspect_project(root):

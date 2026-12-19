@@ -289,6 +289,24 @@ class UnityContractTests(unittest.TestCase):
                     self.assertEqual(inspect_project(target),
                                      ['Unity playmode smoke must have pull_request trigger'])
 
+    def test_preflight_rejects_duplicate_workflow_trigger_keys(self):
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder)
+            self._copy_contract_files(target)
+            workflow = target / '.github/workflows/unity-playmode-smoke.yml'
+            original = workflow.read_text(encoding='utf-8')
+            examples = (
+                original + "\n'on': workflow_dispatch\n",
+                original.replace('on:\n', '"on": [workflow_dispatch]\non:\n', 1),
+                original.replace('  pull_request:\n',
+                                 '  pull_request:\n  "pull_request":\n', 1),
+            )
+            for index, workflow_text in enumerate(examples):
+                with self.subTest(example=index):
+                    workflow.write_text(workflow_text, encoding='utf-8')
+                    self.assertEqual(inspect_project(target),
+                                     ['Unity playmode smoke must have pull_request trigger'])
+
     def test_rejects_a_skip_decided_by_the_pull_requests_own_classifier(self):
         # Owner decision 2026-12-17 (option A): a pull request must not be able to rewrite the rule that skips its Unity run.
         with tempfile.TemporaryDirectory() as folder:
