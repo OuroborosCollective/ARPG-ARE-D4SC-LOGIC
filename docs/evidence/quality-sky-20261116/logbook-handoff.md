@@ -4186,3 +4186,11 @@ Die lokalen Director-Fachbereiche Camera & Input und Tests & Debugging enthielte
 Der regionale Kameravergleich spart bei der vollen Bildfläche zwei Bildkopien. Alle 45 Offline-Tests bestanden; eine Gegenprobe bestätigte identische PNG- und JSON-Dateien für zwei Vollbild- und zwei Ausschnittvarianten.
 
 Basis: `6f8fd35bcfc66e19a7642ee4d8d06cd491f34802`. SHA-256 des Vergleichsskripts: `967e0af17c7a684a888048a57481f89d2b8b42d6e4f24ca7cb38fdfb85f21cc7`. Python 3.14.4 / Pillow 13.0.0. Die lokalen Fachbereiche Camera & Input, Tests & Debugging und Performance enthielten sich. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch verweigerte den Zugriff (HTTP 403); den Nachtrag bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Weniger Bildmasken beim Kameravergleich (#312)
+
+Der Offline-Kameravergleich zählt die nativen Detailpixel direkt aus dem Histogramm. Vier synthetische Vergleiche erzeugten bytegleiche PNG- und JSON-Dateien und brauchten jeweils eine statt drei Masken; alle 45 Offline-Tests bestanden.
+
+Basis: `a48cf158543004e39012d68f8015d870a7bba991`. SHA-256 des Vergleichsskripts: `46429100e3ca6a173b256e4d37d9d428563bc1607a79a151e88291987a4b9d41`. Python 3.14.4 / Pillow 13.0.0. Der lokale Director wählte Camera & Input, Tests & Debugging sowie Accelerator & Cache als Kandidaten aus und führte keine Tools aus. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch verweigerte den Zugriff (HTTP 403); bei autorisiertem Zugriff den Nachtrag samt PR-, CI- und Merge-Belegen übernehmen.
