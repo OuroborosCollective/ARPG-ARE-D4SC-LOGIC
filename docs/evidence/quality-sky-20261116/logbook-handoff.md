@@ -3614,3 +3614,9 @@ Basis: `f2f67d62426f3d3910814330d04faaf3171e4bd1`. Drei Regressionen waren rot (
 Basis: `c2a3dd94e3b893ba727032f855f6c51c2d387bbd`. Drei rote Gegenproben für Pfad, Abfrage und Fragment; danach bestehen alle drei Fälle, die kodierte IPv6-Gegenprobe und der statische Projektcheck. Die Preflight-Suite meldet 346 bestanden und einen bestehenden Skip. SHA-256: Skript `c8d20485cbff01fa8c70870ac1d62d0dc8f8f4a2f77c7929a00cc5c60c39ad6d`, Test `9069d8c0b5efa206a97c6d09478d59ed69cf8a14226eee76916dc913b29e5987`. Die lokale Director-Route wählte Tools & MCP, Tests & Debugging und Android & Release als Kandidaten; sie führte keine Tools aus. Kein Unity-Build oder Gerätetest. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); bei autorisiertem Zugriff diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Trennzeichen in Unity-Registry-URLs (#312)
+
+Basis: `2b76e2ad5a0f8eca16ce4239e2b3981b4abf75fe`. Der statische Vorabcheck lehnt Registry-Adressen mit mehr als einem unkodierten `@` in der Authority ab. Der Regressionstest war auf der Basis rot und ist mit der Korrektur grün; kodierte Varianten und IPv6 bleiben zulässig. Der statische Projektcheck besteht. SHA-256: Skript `63d0c093d5195756083e85104095d106624c5330c1419f3c8695ee5135cfc410`, Test `fa527ea03d60bb98c50cdf51207c50a927c6235e8016afb9011bb8225a690507`. Die lokalen Director-Fachbereiche Tools & MCP, Tests & Debugging sowie Android & Release enthielten sich. Kein Unity-Build oder Gerätetest. Das private Evidenzlogbuch ist für die Integration nicht erreichbar (HTTP 403); diesen Nachtrag bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen übernehmen.

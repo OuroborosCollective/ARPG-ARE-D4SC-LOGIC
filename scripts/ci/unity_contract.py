@@ -134,6 +134,9 @@ def _is_registry_url(value):
     try:
         parsed = urlsplit(value)
         port = parsed.port  # Access validates the optional port.
+        # urlsplit uses the last @ and permits earlier raw delimiters in userinfo.
+        if parsed.netloc.count('@') > 1:
+            return False
     except ValueError:
         return False
     # RFC 3986 allows brackets around IP literals, but not in these components.
