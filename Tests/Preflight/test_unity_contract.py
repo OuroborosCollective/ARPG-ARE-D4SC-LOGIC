@@ -227,6 +227,31 @@ class UnityContractTests(unittest.TestCase):
                 self.assertEqual(inspect_project(target),
                                  ['Pinned Unity version does not match 6000.6.8f1'])
 
+    def test_preflight_requires_one_exact_editor_revision_field(self):
+        for revision_fields in (
+            '',
+            'm_EditorVersionWithRevision: 6000.6.8f1 (000000000000)\n',
+            'm_EditorVersionWithRevision: 6000.6.8f10 (237b6593792b)\n',
+            '# m_EditorVersionWithRevision: 6000.6.8f1 (237b6593792b)\n',
+            'm_EditorVersionWithRevision: 6000.6.8f1 (237b6593792b)\n' * 2,
+        ):
+            with self.subTest(revision_fields=revision_fields), tempfile.TemporaryDirectory() as folder:
+                target = Path(folder)
+                self._copy_contract_files(target)
+                (target / 'ProjectSettings/ProjectVersion.txt').write_text(
+                    'm_EditorVersion: 6000.6.8f1\n' + revision_fields, encoding='utf-8',
+                )
+                result = subprocess.run(
+                    [sys.executable, 'scripts/ci/unity_contract.py', 'preflight',
+                     '--project', str(target)],
+                    cwd=ROOT, capture_output=True, text=True, timeout=10,
+                )
+                self.assertEqual(result.returncode, 1, result.stdout)
+                self.assertEqual(result.stdout.strip(),
+                                 'PREFLIGHT ERROR: Pinned Unity revision does not match '
+                                 '6000.6.8f1 (237b6593792b)')
+                self.assertEqual(result.stderr, '')
+
     def test_preflight_accepts_the_pinned_editor_version_with_a_utf8_bom(self):
         with tempfile.TemporaryDirectory() as folder:
             target = Path(folder)

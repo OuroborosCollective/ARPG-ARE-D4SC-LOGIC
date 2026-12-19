@@ -18,7 +18,19 @@
 
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d03f2c665664224b58127db62870e6ee94d1bb1ecfb02eb4eafc4b1b8e57a343 -->
+
+### 2026-12-19 – Editor-Revision im Unity-Vorabcheck (#312)
+
+Basis: `a540fbf43e15885086d3e8bfcf2eacdd1fe5cf54`. Fünf rote CLI-Gegenproben für fehlende, falsche, widersprüchliche, auskommentierte und doppelte Revisionsfelder. Alle 42 Vertragstests und der statische Projektcheck bestanden unter Python 3.14.4. Die lokalen Director-Fachbereiche Tests & Debugging sowie Android & Release enthielten sich. Kein Unity-Build oder Gerätetest. Die Integration hat keinen Zugriff auf das private Evidenz-Logbuch; bei autorisiertem Zugriff den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+SHA-256: Skript `17aafe173ba3154ac073f22fcab4b269aa81e42423df5afffa6cedbab0e778e3`, Test `448c62b47e95ed8f7c8782ada65c95a788c00d262a21391658622ff02f8419ed`.
+
 <!-- coderabbit-ai-generated-section:v1:b58e22ec5f7b0b773bc1a779ddde66b01eecfd61b9dae20a43dc0f50deaf96ca -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-19 – Leere Unity-Pflichtdateien im Vorabcheck (#312)
 
