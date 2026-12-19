@@ -281,12 +281,11 @@ def load_capture(directory, area, identity, xml):
             validate_png_chunks(png, view, image.width, image.height)
         # Pillow requires reopening the image after verify() before reading its pixels.
         try:
-            with Image.open(io.BytesIO(png)) as image:
-                if view == "Spielkamera":
-                    # Validate its pixels too; only Detail and Bestand are measured.
-                    image.load()
-                else:
-                    images[view] = image.copy()
+            with io.BytesIO(png) as stream, Image.open(stream) as image:
+                image.load()
+            # Leaving Pillow's context releases the file, keeping the decoded pixels.
+            if view != "Spielkamera":
+                images[view] = image
         except OSError as exc:
             raise ValueError(f"Cannot decode Unity PNG: {path}: {exc}") from exc
     # The native count check does not display a mask.

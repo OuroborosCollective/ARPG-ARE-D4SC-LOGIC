@@ -4193,4 +4193,16 @@ Basis: `6f8fd35bcfc66e19a7642ee4d8d06cd491f34802`. SHA-256 des Vergleichsskripts
 
 Der Offline-Kameravergleich zählt die nativen Detailpixel direkt aus dem Histogramm. Vier synthetische Vergleiche erzeugten bytegleiche PNG- und JSON-Dateien und brauchten jeweils eine statt drei Masken; alle 45 Offline-Tests bestanden.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:11c5194db68336b65b8f27ed800ea936642ec9a0837158017041f8f230f705fc -->
+
 Basis: `a48cf158543004e39012d68f8015d870a7bba991`. SHA-256 des Vergleichsskripts: `46429100e3ca6a173b256e4d37d9d428563bc1607a79a151e88291987a4b9d41`. Python 3.14.4 / Pillow 13.0.0. Der lokale Director wählte Camera & Input, Tests & Debugging sowie Accelerator & Cache als Kandidaten aus und führte keine Tools aus. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch verweigerte den Zugriff (HTTP 403); bei autorisiertem Zugriff den Nachtrag samt PR-, CI- und Merge-Belegen übernehmen.
+
+### 2026-12-19 – Dekodierte Kamerabilder ohne Kopien weiterverwenden (#312)
+
+Der Offline-Kameravergleich lädt die Pixel vollständig und gibt die Eingabestreams frei. Vier synthetische Vergleiche (zweimal Vollbild, zweimal Ausschnitt) erzeugten bytegleiche PNG- und JSON-Dateien und brauchten keine der zuvor vier Pixelkopien. Alle 45 Offline-Tests bestanden.
+
+Basis: `959170fde17bdc9bab99609bfc3aa864ad00ff5e`. Quell-SHA-256: `532065906158275cd20d10900926c0f6f25e0caf59cbf6fed992f5d0e48b508a`. Python 3.14.4 / Pillow 13.0.0. Der lokale Director wählte Camera & Input, Tests & Debugging und Accelerator & Cache als Kandidaten ohne Toolausführung. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); bei autorisiertem Zugriff den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
