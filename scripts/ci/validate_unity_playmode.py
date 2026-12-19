@@ -358,7 +358,8 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
                         if exit_marker[1].strip("+-0"):
                             raise ValueError(f"Unity reported a nonzero test-run exit: {exit_marker[1]}")
                         # A zero code does not override an explicit failure verdict.
-                        status = part[exit_marker.end():].lstrip()
+                        remainder = part[exit_marker.end():]
+                        status = remainder.lstrip()
                         if status.startswith(UNITY_FAILED_STATUS):
                             raise ValueError("Unity reported a failed test-run verdict")
                         # A final partial failure status is not a bare zero
@@ -369,9 +370,13 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
                         # A complete success message may be immediately followed by
                         # another verdict. Stop at ordinary text to avoid matching
                         # incidental mentions, and keep the physical success rule above.
+                        # Normalize padding before a status for failure scanning
+                        # only; this cannot supply the physical success marker.
+                        if status.startswith("("):
+                            remainder = " " + status
                         for suffix in SUCCESS_LOG_SUFFIXES:
-                            if part.startswith(suffix, exit_marker.end()):
-                                part = part[exit_marker.end() + len(suffix):].lstrip()
+                            if remainder.startswith(suffix):
+                                part = remainder[len(suffix):].lstrip()
                                 break
     except UnicodeDecodeError as error:
         raise ValueError("PlayMode log contains invalid UTF-8") from error

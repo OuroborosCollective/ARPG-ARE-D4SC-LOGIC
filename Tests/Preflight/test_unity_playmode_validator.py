@@ -761,6 +761,22 @@ class UnityPlayModeValidatorTests(unittest.TestCase):
                         with folder, self.assertRaisesRegex(ValueError, diagnostic):
                             validate(root, outcome)
 
+    def test_checks_joined_failure_after_noncanonical_status_spacing(self):
+        for spacing in ("", "\t", "  ", "\u00a0"):
+            verdict = f"Test run completed. Exiting with code 0{spacing}(Passed)."
+            folder, root = self._fixture(GREEN_XML, verdict + "\n")
+            with folder:
+                self.assertEqual(1, validate(root, "success")["passed"])
+                with self.assertRaisesRegex(ValueError, "completion marker"):
+                    validate(root, "failure")
+
+            for outcome in ("success", "failure"):
+                with self.subTest(spacing=spacing, outcome=outcome):
+                    log = GREEN_LOG + verdict + "Aborting batchmode due to failure\n"
+                    folder, root = self._fixture(GREEN_XML, log)
+                    with folder, self.assertRaisesRegex(ValueError, "batchmode failure"):
+                        validate(root, outcome)
+
     def test_rejects_failure_in_a_joined_bom_prefixed_log_segment(self):
         success = "Test run completed. Exiting with code 0 (Passed)."
         for failure, diagnostic in (
