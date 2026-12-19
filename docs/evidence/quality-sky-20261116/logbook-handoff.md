@@ -4093,10 +4093,22 @@ Tests & Debugging und Camera & Input enthielten sich; kein Director-Werkzeug fü
 
 <!-- coderabbit-ai-generated-section:v1:ce108ee921406d8d1a5b5a86f8fb6822e0f8ab99ee665fcd73a5954d1d1230b4 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:76953dccf342a215085addcb9cb4f793cc2138413be68e4f1005de07a50d5002 -->
+
 ### 2026-12-19 – Animationsblöcke im regionalen Kameravergleich (#312)
 
 Basis: `c9eb4ec0b5a00d7769a5e90cc7a1ca7acecc968a`. Ein PNG mit Animationskopf nach IDAT erzeugte zuvor einen Bericht. Nach der Korrektur bestanden alle 40 Offline-Vergleichstests mit Python 3.14.4 und Pillow 13.0.0. SHA-256: Skript `598c270004fc820c095c7a2e74b2790a0feb27547281ecc7b9a6a83aff3a7e4e`, Test `82c716d0a7d4c0492240cbfcbd8d990ca04dc680fd8e74c1776a078bd0a46919`.
 
 Das lokale Director-Routing lieferte Prüfvorschläge ohne Werkzeugausführung. Unity, APK und Gerät wurden nicht geprüft. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); bei autorisiertem Zugriff den Eintrag mit PR, CI und Merge übernehmen.
+
+### 2026-12-19 – Prüfung der Bildmaße im regionalen Kameravergleich (#312)
+
+Basis: `18964e403f29c943b6463a095a2fcbf23cf68e0e`. Der an Manifest und NUnit-XML gebundene CLI-Regressionstest zeigte mit abweichenden PNG-Bildmaßen vor dem Fix einen Traceback. Danach meldet die CLI die betroffene Ansicht und schreibt keinen Bericht. Alle 41 Offline-Tests bestanden unter Python 3.14.4 und Pillow 13.0.0. SHA-256: Skript `a32c46d42e6369f112c8eabd1e8e92cd56dc2cc9ebeb6c31c3c829d7235ddd45`, Test `4fa09d0711e94ad08daba7a107aa82893b619f2557addf6b2b1389d81ecafb97`.
+
+Das lokale Director-Routing gab Empfehlungen ohne Werkzeugausführung. Unity, APK und Gerät wurden nicht geprüft. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); den Eintrag mit PR-, CI- und Merge-Belegen bei autorisiertem Zugriff übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->

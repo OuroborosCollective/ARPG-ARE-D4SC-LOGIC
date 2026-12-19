@@ -246,12 +246,16 @@ def load_capture(directory, area, identity, xml):
         png = (directory / f"{area}-{view}.png").read_bytes()
         if sha256(png) != note[field]:
             raise ValueError(f"{area}-{view}.png digest mismatch")
+        # Check the fixed native dimensions before Pillow interprets the header.
+        # The first PNG chunk (IHDR) contains width, height, bit depth and color type.
+        if (png[:8] != b"\x89PNG\r\n\x1a\n" or png[12:16] != b"IHDR"
+                or int.from_bytes(png[16:20], "big") != config["width"]
+                or int.from_bytes(png[20:24], "big") != config["height"]
+                or png[24:26] != bytes((8, 2))):
+            raise ValueError(f"Unexpected Unity RGB24 PNG: {view}")
         with Image.open(io.BytesIO(png)) as image:
-            # The first PNG chunk (IHDR) starts at byte 12, with bit depth and color
-            # type at bytes 24 and 25. Pillow also decodes 16-bit truecolor as RGB.
-            if (image.get_format_mimetype() != "image/png"
-                    or png[12:16] != b"IHDR" or png[24:26] != bytes((8, 2))
-                    or image.mode != "RGB" or image.size != (960, 600)):
+            if (image.get_format_mimetype() != "image/png" or image.mode != "RGB"
+                    or image.size != (config["width"], config["height"])):
                 raise ValueError(f"Unexpected Unity RGB24 PNG: {view}")
             # Decoding pixels alone does not check the PNG image-data chunk CRCs.
             try:

@@ -415,6 +415,31 @@ class RegionCaptureComparisonTests(unittest.TestCase):
         self.write_game_camera_rows(bytes(sum(h * (1 + 3 * w) for w, h in sizes)), interlace=1)
         self.assertEqual("PENDING", compare(**self.args)["visualReview"])
 
+    def test_invalid_png_dimensions_have_a_cli_diagnostic(self):
+        args = self.args
+        directory = args["before"]
+        path = directory / "muehle-Spielkamera.png"
+        png = path.read_bytes()
+        # Change only IHDR; no large bitmap needs to be allocated.
+        header = png[12:16] + struct.pack(">II", 20000, 20000) + png[24:29]
+        invalid = png[:12] + header + struct.pack(">I", zlib.crc32(header)) + png[33:]
+        path.write_bytes(invalid)
+        note = json.loads((directory / "muehle.json").read_text())
+        note[PNG_FIELDS["Spielkamera"]] = hashlib.sha256(invalid).hexdigest()
+        self.write_receipt(directory, note)
+
+        result = subprocess.run([
+            sys.executable, str(Path(__file__).with_name("compare_region_captures.py")),
+            args["area"], str(args["before"]), str(args["after"]),
+            "--before-source", args["before_source"], "--after-source", args["after_source"],
+            "--before-xml", str(args["before_xml"]), "--after-xml", str(args["after_xml"]),
+            "--output", str(args["output"]),
+        ], capture_output=True, text=True, check=False)
+        self.assertEqual(1, result.returncode, result.stderr)
+        self.assertIn("Region comparison failed: Unexpected Unity RGB24 PNG: Spielkamera", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+        self.assertFalse(args["output"].exists())
+
     def test_invalid_png_header_has_no_receipt(self):
         directory = self.args["before"]
         path = directory / "muehle-Spielkamera.png"
