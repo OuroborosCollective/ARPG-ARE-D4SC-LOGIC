@@ -2308,3 +2308,14 @@ Der APK-Prüfer weist STORE-Einträge mit abweichenden gespeicherten und entpack
 <!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8e31edfc3741fb26b23a800c12a8355ad167647f5a931ae7a296f31eba8f57a3 -->
+
+### 2026-12-19 – Vollständige DEFLATE-Daten im APK-Prüfbeleg (#312)
+
+Der APK-Prüfer verlangt einen vollständigen DEFLATE-Datenstrom. Zwei Gegenproben erhielten auf der Basis fälschlich Belege: ein fehlender Endblock und zusätzliche Bytes nach dem DEFLATE-Ende. Der Regressionstest prüft beide Fehler sowie einen gültigen Datenstrom mit mehreren Lese- und Ausgabeblöcken.
+
+<!-- /coderabbit-ai-generated:v1 -->

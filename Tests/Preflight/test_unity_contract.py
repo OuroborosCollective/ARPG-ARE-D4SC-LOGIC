@@ -4,6 +4,7 @@ import io
 import json
 import os
 from pathlib import Path
+import random
 import shutil
 import subprocess
 import sys
@@ -12,6 +13,7 @@ import tracemalloc
 import unittest
 from unittest.mock import patch
 import zipfile
+import zlib
 
 from scripts.ci.unity_contract import inspect_project, inspect_apk, create_apk_receipt
 
@@ -1137,6 +1139,48 @@ class ApkReceiptUnitTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, r'APK ZIP stored size mismatch: classes\.dex'):
                 create_apk_receipt(*args)
             self.assertFalse(report.exists())
+
+    def test_receipt_requires_a_complete_deflate_stream(self):
+        with tempfile.TemporaryDirectory() as folder:
+            apk = Path(folder) / 'game.apk'
+            receipt = Path(folder) / 'receipt.json'
+            name = 'classes.dex'
+            # Exercise both multiple compressed reads and bounded inflate output.
+            dex = random.Random(0).randbytes(128 * 1024) + b'dex fixture data' * (256 * 1024)
+            with zipfile.ZipFile(apk, 'w') as archive:
+                archive.writestr('AndroidManifest.xml', b'fixture')
+                archive.writestr('lib/arm64-v8a/libil2cpp.so', b'fixture')
+                archive.writestr('lib/arm64-v8a/libunity.so', b'fixture')
+                archive.writestr('padding.bin', bytes(1024))
+                archive.writestr(name, dex, compress_type=zipfile.ZIP_DEFLATED)
+                local = archive.getinfo(name).header_offset
+            original = apk.read_bytes()
+            with zipfile.ZipFile(apk) as archive:
+                directory = archive.start_dir
+            data_start = local + 30 + len(name)
+
+            compressor = zlib.compressobj(wbits=-zlib.MAX_WBITS)
+            partial = compressor.compress(dex) + compressor.flush(zlib.Z_SYNC_FLUSH)
+            complete = partial + compressor.flush(zlib.Z_FINISH)
+            args = (apk, receipt, 'a' * 40, '6000.6.8f1', '123')
+            for stream, valid in ((complete, True), (partial, False), (complete + b'extra', False)):
+                with self.subTest(compressed_size=len(stream)):
+                    data = bytearray(original[:data_start] + stream + original[directory:])
+                    new_directory = data_start + len(stream)
+                    central = data.rindex(b'PK\x01\x02', new_directory)
+                    data[local + 18:local + 22] = len(stream).to_bytes(4, 'little')
+                    data[central + 20:central + 24] = len(stream).to_bytes(4, 'little')
+                    data[-6:-2] = new_directory.to_bytes(4, 'little')
+                    apk.write_bytes(data)
+
+                    if valid:
+                        create_apk_receipt(*args)
+                        self.assertTrue(receipt.is_file())
+                        receipt.unlink()
+                    else:
+                        with self.assertRaisesRegex(ValueError, 'invalid DEFLATE stream: classes.dex'):
+                            create_apk_receipt(*args)
+                        self.assertFalse(receipt.exists())
 
     def test_rejects_zip_entry_shorter_than_its_declared_size(self):
         with tempfile.TemporaryDirectory() as folder:
