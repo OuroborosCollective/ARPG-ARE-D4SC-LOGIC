@@ -2535,3 +2535,9 @@ Der Kameravergleich lehnt ungültige optionale PNG-Paletten ab. Fünf Gegenprobe
 <!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Ungültige PNG-Kompression im regionalen Kameravergleich (#312)
+
+Der Kameravergleich weist einen PNG-Header mit unbekanntem Kompressionsverfahren ab. Der neue Regressionstest erzeugte vor dem Fix einen Bericht; danach bestanden alle 30 Vergleichstests.
