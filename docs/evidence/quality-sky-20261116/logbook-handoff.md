@@ -4666,7 +4666,17 @@ Review-Nachtrag zu PR #703: Vier alternative GUID-Schreibweisen wurden vor der N
 
 Privates Evidenzlogbuch: HTTP 403; PR-, CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:cdff913579d325b3996ceba988bd7ee3b9c7197a141f0f58d677ac29543c8953 -->
+
+### 2026-12-20 – Verlinkte Prüfpfade in Spielkopien (#339)
+
+Basis: `e6dae4cb452ef248769bcb169ba7c50c41b3164e`. SHA-256: Skript `67ac11228e09cd2c3dee727184ce884533541a92eae773c81fed2791fae23346`, Test `210979d150200ddaacebd0325e9addc9b9d40abfd1b368960348c0c1ec713dfa`. Python 3.14.4 auf tmpfs: Regression vorher rot, danach 404 Preflight-Tests ohne Fehler, einer übersprungen. Der lokale Director schlug Android & Release vor und führte keine Werkzeuge aus. Kein Unity-Build, Zeitvergleich oder Gerätetest. Das private Evidenzlogbuch antwortete mit HTTP 403; PR-, CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.
+
 ### 2026-12-20 – Verschachtelte Release-Prüfprojekte (#339)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Basis: `ecdfa76f33fa6a165cb0fa4804b7474b1d91fa15`. SHA-256: Skript `1111531dbf181e3b7cd07a6def4f7a92ebc87a7bcff4e5aefc2c46900ce205f5`, Test `e6b05ec4dd43ed26aa02f855ec6220f844c357c4faf9554150700bde33034dd2`. Die CLI der Basis lieferte für ein Prüfprojekt unter Assets einer Spielkopie einen Beleg; nach dem Fix verweigert sie das Staging. Python 3.14.4 auf tmpfs: 38 Staging-Tests bestanden. Die lokale Director-Route nannte Android & Release und Tests & Debugging und führte keine Werkzeuge aus. Unity, AAB und Gerät wurden nicht geprüft. Das private Evidenzlogbuch antwortete mit HTTP 403; diese Evidenz mit PR-, CI- und Merge-Belegen bei autorisiertem Zugriff nachtragen.
 

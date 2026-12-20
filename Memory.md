@@ -3148,7 +3148,17 @@ Die Release-Vorbereitung vergleicht jetzt die lokalen Memory-Forge-Assembly-Name
 
 Die Vorbereitung erkennt weitere Kopien des Spiels an der Unity-`productGUID` und stoppt vor dem Staging. Die CLI erzeugte vorher einen Prüfbeleg für die Spielkopie. Der Review ergänzte Normalisierung für alternative Schreibweisen; alle 37 Staging-Tests bestehen.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:dd6562e4ad6131be3a5dd27b6f8952f0ab19fb2cb89cbc7a91990af014e79c4c -->
+
+### 2026-12-20 – Verlinkte Prüfpfade in Spielkopien (#339)
+
+Die Release-Vorbereitung prüft auch die Eltern des angegebenen Pfads. Ein Link unter den Assets einer Spielkopie darf kein Staging auslösen. Die neue Gegenprobe lieferte zuvor einen Prüfbeleg; nach der Änderung waren 404 Preflight-Tests ohne Fehler (ein bestehender Skip).
+
 ### 2026-12-20 – Verschachtelte Release-Prüfprojekte (#339)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Der Release-Prüftreiber lehnt nun Ziele innerhalb einer Spielkopie ab, auch wenn das verschachtelte Prüfprojekt eine eigene Unity-GUID besitzt. Die CLI-Gegenprobe war vor dem Fix rot; alle 38 Staging-Tests und der statische Projektcheck bestanden danach.
 

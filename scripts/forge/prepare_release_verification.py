@@ -134,9 +134,10 @@ def is_game_project(target):
 
 def prepare(project):
     repository = Path(__file__).resolve().parents[2]
+    supplied = Path(os.path.abspath(project))
     target = Path(project).resolve()
-    # A nested project can have its own GUID and still sit inside a game copy's Assets.
-    project_path = (target, *target.parents)
+    # A link inside the game's Assets can point to a project with a different GUID.
+    project_path = dict.fromkeys((supplied, *supplied.parents, target, *target.parents))
     if repository in project_path or any(is_game_project(directory) for directory in project_path):
         raise ValueError("Use an isolated verification project outside the game checkout")
     assets = target / "Assets"
