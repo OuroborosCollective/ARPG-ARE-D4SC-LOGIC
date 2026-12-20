@@ -2979,3 +2979,9 @@ Ein verlinkter Quellordner konnte ohne Fehlermeldung aus dem JSON-Beleg fehlen. 
 ### 2026-12-20 – Verlinkte Zielordner im Release-Staging
 
 Die Bestandsprüfung lehnt verlinkte Ordner im isolierten Prüfprojekt vor dem Kopieren ab. Auf der Basis meldete die CLI Erfolg; mit der Korrektur bestehen alle 15 Staging-Tests.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Lesbare Quellen vor dem Release-Staging
+
+Die isolierte Release-Vorbereitung liest alle Compile-Quellen vor dem ersten Kopiervorgang. Die Gegenprobe ließ auf der Basis ein Teilprojekt zurück. Mit der Korrektur bestehen alle 18 Staging-Tests.

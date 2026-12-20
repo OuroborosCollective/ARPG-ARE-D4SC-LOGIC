@@ -4495,3 +4495,9 @@ Basis: `429a9fe9e33c086c5189998a4f5ba22f93ccb05f`. SHA-256 Skript: `659eece78b55
 ### 2026-12-20 – Verlinkte Zielordner im Release-Staging
 
 Basis: `264668a9c091eba7d2cfbc4541f5a321bb18e9cb`. SHA-256 Skript: `6d57fce97c28e4e50def8c2bc2741fedd05d8de52b94d5d06697b6651feb70e4`; Test: `069235bbf25f52f3d82a7765f2c300c8643853e6e95c915fcef9ae319fa9e0bd`. Python 3.14.4: Die CLI akzeptierte den Link auf der Basis mit Status 0; mit dem Fix bestehen alle 15 Staging-Tests. Android & Release, Tests und Tooling enthielten sich im lokalen Neuro Director und führten keine Werkzeuge aus. Kein Unity-, APK- oder Gerätelauf. Das private Evidenzlogbuch ist für diese Integration nicht zugänglich; PR-, CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Lesbare Quellen vor dem Release-Staging
+
+Basis: `58664bcb68005ef95bf5990de44c15364c65448c`. SHA-256: Skript `81186160697b46472186467c8a30fcfaef007e8bd8267f6d781e62e3166b535b`; Test `206f620fdec9a7bac9b986e1644d3ac762fa5d4da6b423b7528b2265114c36f6`. Der CLI-Test mit einer simulierten Lesestörung zeigte auf der Basis ein teilweise angelegtes Projekt; danach bestanden 18 Staging-Tests unter Python 3.14.4. Android & Release, Tests & Debugging und Tooling enthielten sich im lokalen Neuro Director; keine Unity-Ausführung. Das private Evidenzlogbuch antwortet mit HTTP 403. Bei vorhandenem Zugriff den Eintrag mit PR- und CI-Belegen nachtragen.

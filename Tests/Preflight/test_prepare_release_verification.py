@@ -114,6 +114,44 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
         self.assertIn(str(unavailable), result.stderr)
         self.assertFalse(self.destination.exists())
 
+    def test_unreadable_compile_file_stops_preparation_before_copying(self):
+        with tempfile.TemporaryDirectory() as directory:
+            checkout = Path(directory)
+            script_relative = Path("scripts/forge/prepare_release_verification.py")
+            script = checkout / script_relative
+            script.parent.mkdir(parents=True)
+            shutil.copyfile(Path(__file__).resolve().parents[2] / script_relative, script)
+            source = checkout / "Tools/ForgeReleaseVerification"
+            source.mkdir(parents=True)
+            (source / "A.cs").write_text("class A {}", encoding="utf-8")
+            unreadable = source / "Z.cs"
+            unreadable.write_text("class Z {}", encoding="utf-8")
+
+            # Inject an open failure regardless of the test runner's permissions.
+            bootstrap = """
+import runpy
+import sys
+
+unreadable = sys.argv[1]
+
+def deny_open(event, args):
+    if event in {"open", "shutil.copyfile"} and str(args[0]) == unreadable:
+        raise PermissionError("Cannot read " + unreadable)
+
+sys.addaudithook(deny_open)
+sys.argv = sys.argv[2:]
+runpy.run_path(sys.argv[0], run_name="__main__")
+"""
+            result = subprocess.run(
+                [sys.executable, "-c", bootstrap, str(unreadable), str(script), str(self.project)],
+                capture_output=True, text=True, check=False,
+            )
+
+            self.assertEqual(1, result.returncode)
+            self.assertEqual("", result.stdout)
+            self.assertIn(str(unreadable), result.stderr)
+            self.assertFalse(self.destination.exists())
+
     def test_linked_checkout_compile_input_is_not_staged(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

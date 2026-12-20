@@ -42,6 +42,10 @@ def source_files(source):
     return sorted(files)
 
 
+def content_digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
 def prepare(project):
     repository = Path(__file__).resolve().parents[2]
     target = Path(project).resolve()
@@ -76,6 +80,9 @@ def prepare(project):
     if stale:
         raise ValueError("Unexpected verification sources; use a clean verification project "
                          "or remove these stale files: " + ", ".join(map(str, stale)))
+    # Read every checkout input before the first write. A regular file can
+    # still be unreadable, even when the directory scan and stat succeed.
+    source_digests = {path: content_digest(source / path) for path in files}
     missing = set()
     for path in files:
         copy = destination / path
@@ -84,7 +91,7 @@ def prepare(project):
             missing.add(path)
         elif not copy.is_file():
             raise ValueError("Expected a file for the verification source: " + str(copy))
-        elif copy.read_bytes() != (source / path).read_bytes():
+        elif content_digest(copy) != source_digests[path]:
             raise ValueError("Existing verification source differs: " + str(copy))
     receipt = []
     for path in files:
@@ -92,7 +99,9 @@ def prepare(project):
         if path in missing:
             copy.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(source / path, copy)
-        receipt.append({"path": str(copy.relative_to(target)), "sha256": hashlib.sha256(copy.read_bytes()).hexdigest()})
+            if content_digest(copy) != source_digests[path]:
+                raise ValueError("Verification source changed during staging: " + str(copy))
+        receipt.append({"path": str(copy.relative_to(target)), "sha256": source_digests[path]})
     return {"destination": str(destination), "files": receipt}
 
 
