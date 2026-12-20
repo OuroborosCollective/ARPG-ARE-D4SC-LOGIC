@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import shutil
 
@@ -12,6 +13,10 @@ COMPILE_INPUT_SUFFIXES = {".cs", ".asmdef", ".asmref"}
 def require_unlinked(path):
     if path.is_symlink():
         raise ValueError("Symbolic links are not supported for verification staging: " + str(path))
+
+
+def raise_scan_error(error):
+    raise error
 
 
 def prepare(project):
@@ -34,8 +39,14 @@ def prepare(project):
         require_unlinked(directory)
         if directory.exists() and not directory.is_dir():
             raise ValueError("Expected a directory for verification sources: " + str(directory))
-    existing = {p.relative_to(destination) for p in destination.rglob("*")
-                if p.is_file() and p.suffix.lower() in COMPILE_INPUT_SUFFIXES}
+    existing = set()
+    if destination.exists():
+        # A partial scan cannot establish that the staged tree has no stale sources.
+        for directory, _, names in os.walk(destination, onerror=raise_scan_error):
+            for name in names:
+                path = Path(directory) / name
+                if path.suffix.lower() in COMPILE_INPUT_SUFFIXES and path.is_file():
+                    existing.add(path.relative_to(destination))
     stale = sorted(existing.difference(files))
     if stale:
         raise ValueError("Unexpected verification sources; use a clean verification project "
