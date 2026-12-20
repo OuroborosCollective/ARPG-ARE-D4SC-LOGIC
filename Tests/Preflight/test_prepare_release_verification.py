@@ -160,6 +160,23 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
         self.assertEqual(str(self.destination), receipt["destination"])
         self.assertTrue(receipt["files"])
 
+    def test_stages_in_a_sibling_project_when_called_from_a_game_checkout(self):
+        checkout = Path(__file__).resolve().parents[2]
+        game_copy = self.project / "copied-game"
+        settings = Path("ProjectSettings/ProjectSettings.asset")
+        (game_copy / settings).parent.mkdir(parents=True)
+        shutil.copyfile(checkout / settings, game_copy / settings)
+        target = self.project / "verification"
+        self.install_package_fixture(target)
+
+        result = subprocess.run(
+            [sys.executable, str(checkout / "scripts/forge/prepare_release_verification.py"),
+             "../verification"], cwd=game_copy, capture_output=True, text=True, check=False,
+        )
+
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertTrue((target / "Assets/ForgeReleaseVerification").is_dir())
+
     def test_stages_in_a_separate_project_with_its_own_product_guid(self):
         settings = self.project / "ProjectSettings/ProjectSettings.asset"
         settings.parent.mkdir()

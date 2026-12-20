@@ -137,15 +137,15 @@ def isolated_project_path(project, repository):
     resolving = set()
 
     def check(directory):
-        if directory not in checked:
-            if directory == repository or is_game_project(directory):
-                raise ValueError("Use an isolated verification project outside the game checkout")
-            checked.add(directory)
+        for candidate in (directory, *directory.parents):
+            if candidate not in checked:
+                if candidate == repository or is_game_project(candidate):
+                    raise ValueError("Use an isolated verification project outside the game checkout")
+                checked.add(candidate)
 
     def walk(path, current):
         if path.is_absolute():
             current = Path(path.anchor)
-            check(current)
             parts = path.parts[1:]
         else:
             parts = path.parts
@@ -155,18 +155,20 @@ def isolated_project_path(project, repository):
             else:
                 child = current / part
                 if child.is_symlink():
+                    # Check where the link lives before following it out of the tree.
+                    check(current)
                     if child in resolving:
                         raise ValueError("Symbolic link loop in verification project path: " + str(child))
                     resolving.add(child)
-                    # Inspect the link target before any later link can leave the game tree.
                     current = walk(child.readlink(), current)
                     resolving.remove(child)
                 else:
                     current = child
-            check(current)
         return current
 
-    return walk(Path.cwd() / project, Path.cwd())
+    target = walk(Path(project), Path.cwd())
+    check(target)
+    return target
 
 
 def prepare(project):

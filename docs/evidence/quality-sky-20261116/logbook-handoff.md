@@ -4688,10 +4688,12 @@ Basis: `ecdfa76f33fa6a165cb0fa4804b7474b1d91fa15`. SHA-256: Skript `1111531dbf18
 
 <!-- coderabbit-ai-generated:v1 -->
 
-<!-- coderabbit-ai-generated-section:v1:9f70168bfe69aeea0b7a0e637510376386958a42f02b0fba8beb090a984e664b -->
+<!-- coderabbit-ai-generated-section:v1:0d41dc3a114881a0d4242964c26be4afa5e44b1c37e0a693388aa0c90f984ca8 -->
 
 ### 2026-12-20 – Verkettete Alias-Pfade beim Release-Staging (#339)
 
-Basis: `7f208e90cf239f0572f79575bba129f87dcaff8d`. SHA-256: `scripts/forge/prepare_release_verification.py`: `3bc4d49d6172e3dfbe6bfa6e7a9f1652baed0fe11b8f2a7d0eb6b79ed8bd86e2`, `Tests/Preflight/test_prepare_release_verification.py`: `11453c51f881e2f01089e3fafcf20b0de9338910ea519bb95a087dc1dbbd1a31`. Python 3.14.4 auf tmpfs: Beide Alias-Gegenproben erzeugten vor dem Fix einen Beleg. Danach: 41 Staging-Tests, vollständiger Preflight mit 406 Tests (ein bestehender Skip) und statischer Unity-Vertragscheck bestanden. Der lokale Neuro Director schlug Android & Release und Tools & MCP vor und führte keine Werkzeuge aus. Kein Unity-Build, Zeitvergleich oder Gerätetest. Das private Evidenzlogbuch verweigerte den Zugriff; PR-, CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.
+Die Pfadprüfung kontrolliert die Orte symbolischer Links und das endgültige Ziel. Zwei CLI-Gegenproben waren vorher rot. Nach einem Review-Hinweis bleibt auch ein relativer Pfad zu einem Nachbarprojekt vom Spiel-Checkout aus nutzbar. Alle 42 Staging-Tests und der statische Unity-Vertragscheck bestehen.
+
+Basis: `7f208e90cf239f0572f79575bba129f87dcaff8d`. SHA-256: `scripts/forge/prepare_release_verification.py`: `c8c24f48b909f9ff4f64349a980f616498381a9a1ecea2cbba87ff278e7f2afe`, `Tests/Preflight/test_prepare_release_verification.py`: `832ffec49d14322060729a9c791c14a67ee532e3ee7208f44cbf336aa1cf614d`. Die zusätzliche Gegenprobe für den relativen Aufruf war auf dem ersten PR-Stand rot. Python 3.14.4 auf tmpfs. Der lokale Neuro Director schlug Android & Release und Tools & MCP vor und führte keine Werkzeuge aus. Kein Unity-Build, Zeitvergleich oder Gerätetest. Das private Evidenzlogbuch verweigerte den Zugriff; PR-, CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.
 
 <!-- /coderabbit-ai-generated:v1 -->
