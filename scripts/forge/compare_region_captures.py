@@ -276,7 +276,8 @@ def read_capture_metadata(directory, area, identity, xml):
     receipt.update(sourceIdentity=identity, manifestSha256=digest, playModeFrame=note["playModeFrame"],
                    images={k: note[v] for k, v in PNG_FIELDS.items()},
                    detailOnOffChangedPixels=note["changed"], sameViewRepeatChangedPixels=note["repeated"])
-    return config, receipt, note
+    capture_fields = {field: note[field] for field in REQUIRED_MANIFEST_FIELDS}
+    return config, receipt, capture_fields
 
 
 def load_detail_image(directory, area, config, receipt):
@@ -338,7 +339,7 @@ def compare(before, after, area, before_source, after_source, before_xml, after_
     mismatch = [field for field in CONFIG if a[field] != b[field]]
     if mismatch:
         raise ValueError("Capture conditions differ: " + ", ".join(mismatch))
-    # Keep binding the exact manifest bytes to NUnit while ignoring JSON formatting here.
+    # Bind the exact manifest bytes to NUnit, but ignore formatting and extra fields for duplicate detection.
     if before_note == after_note:
         raise ValueError("Both arguments refer to the same capture")
     left = load_detail_image(before, area, a, first)

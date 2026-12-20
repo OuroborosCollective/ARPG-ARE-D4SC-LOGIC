@@ -778,6 +778,20 @@ class RegionCaptureComparisonTests(unittest.TestCase):
             compare(**self.args)
         self.assertFalse(self.args["output"].exists())
 
+    def test_same_capture_with_extra_manifest_metadata_is_rejected(self):
+        before, after = self.args["before"], self.args["after"]
+        for view in PNG_FIELDS:
+            filename = f"muehle-{view}.png"
+            shutil.copyfile(before / filename, after / filename)
+        note = json.loads((before / "muehle.json").read_bytes())
+        note["annotation"] = "copied capture"
+        self.write_receipt(after, note)
+        self.args["after_source"] = note["sourceIdentity"]
+
+        with self.assertRaisesRegex(ValueError, "same capture"):
+            compare(**self.args)
+        self.assertFalse(self.args["output"].exists())
+
     def test_impossible_pixel_counts_are_rejected_before_reading_either_capture_image(self):
         before = self.args["before"]
         (before / "muehle-Spielkamera.png").unlink()

@@ -84,7 +84,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:85884d3509f10cf0678abb59c5a52f48ded905355de60b357296942936fbc733 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ff837d2e4088701669f9843518414ca816c5463b94aa17cc514a19f503f6cb43 -->
+
+### 2026-12-20 – Zusätzliche Metadaten im regionalen Kameravergleich (#312)
+
+Zwei Kopien derselben Aufnahme konnten trotz identischer Pflichtfelder einen Bericht erzeugen, wenn ein Manifest ein Zusatzfeld enthielt. Die Duplikaterkennung verwendet jetzt nur die Pflichtfelder; NUnit bindet weiterhin die vollständigen Manifestbytes. Die neue Gegenprobe war vor dem Fix rot; danach bestanden 56 Offline-Tests.
+
 ### 2026-12-20 – Umformatierte Duplikate im regionalen Kameravergleich (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Zwei Kopien derselben Aufnahme konnten mit unterschiedlich formatiertem Manifest einen Bericht erzeugen. Der Vergleich erkennt jetzt identischen JSON-Inhalt und bindet die ursprünglichen Manifestbytes weiterhin an das NUnit-Ergebnis. Die synthetische Gegenprobe war vor dem Fix rot; danach bestanden alle 55 Offline-Tests.
 

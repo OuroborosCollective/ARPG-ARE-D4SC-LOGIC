@@ -66,7 +66,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:fea8a8a7ac30e91b061691e04d64d26e7dd3b780f24ba49ae482e93edda1fba0 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:664a8ff8c84a1d47813061e1c85d23bbc9d6be70bb10ccd52b7459d3688410ea -->
+
+### 2026-12-20 – Zusätzliche Metadaten im regionalen Kameravergleich (#312)
+
+Basis: `c3078af1d37025a67e81d0850061914a5e54d167`. SHA-256: Vergleich `93ed88384abd1b9bb0903a3cf395c425b2d013f63401cbf95d11153d35bd88d2`; Regressionstest `c612f04e8b920a621c8d7bc6430612cf18d0de28a8bde5dcb0a3909e728ba1ef`. Der neue Duplikattest war auf der Basis rot und danach bestanden 56 Offline-Tests (Python 3.14.4, Pillow 13.0.0). Das lokale Director-Routing schlug Kamera sowie Tests & Debugging vor, ohne Tools auszuführen. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403; bei autorisiertem Zugriff diesen Nachtrag mit den PR-, CI- und Merge-Belegen übernehmen.
+
 ### 2026-12-20 – Umformatierte Duplikate im regionalen Kameravergleich (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Basis: `594199d6fefe3b554463e2b16abc8412d66b78fd`. SHA-256: Vergleich `d0fa4836ce82ce600ce9eb39cafce483a926386e1490780a84decf33164f89cc`; Regressionstest `d49eace4fc577d35249da0bb27a497b4ae3f30488abb5c1eccac05c49eb60e48`. Synthetische Gegenprobe vor der Korrektur rot; danach 55 Offline-Tests grün (Python 3.14.4, Pillow 13.0.0). Der lokale Director schlug Tests & Debugging sowie Kamera vor, ohne Tools auszuführen. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403; bei autorisiertem Zugriff diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
 
