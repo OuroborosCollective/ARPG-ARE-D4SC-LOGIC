@@ -1,5 +1,6 @@
 """Stage release-only Unity verification sources in an isolated imported Assets tree."""
 import argparse
+from contextlib import ExitStack
 import hashlib
 import json
 import os
@@ -94,23 +95,30 @@ def prepare(project):
             raise ValueError("Expected a file for the verification source: " + str(copy))
         elif content_digest(copy) != source_digests[path]:
             raise ValueError("Existing verification source differs: " + str(copy))
-    receipt = []
-    for path in files:
-        copy = destination / path
-        if path in missing:
+    with ExitStack() as cleanup:
+        staged_files = {}
+        # Copy and verify the whole batch before exposing any new compile input.
+        for path in sorted(missing):
+            copy = destination / path
             copy.parent.mkdir(parents=True, exist_ok=True)
-            # Keep incomplete data away from the final compile path. The
-            # temporary file lives on the same filesystem for the final rename.
-            with tempfile.TemporaryDirectory(prefix=".staging-", dir=copy.parent) as staging:
-                staged = Path(staging) / "source.tmp"
-                shutil.copy2(source / path, staged)
-                if content_digest(staged) != source_digests[path]:
-                    raise ValueError("Verification source changed during staging: " + str(copy))
-                require_unlinked(copy)
-                if copy.exists():
-                    raise ValueError("Verification destination appeared during staging: " + str(copy))
-                staged.replace(copy)
-        receipt.append({"path": str(copy.relative_to(target)), "sha256": source_digests[path]})
+            staging = cleanup.enter_context(
+                tempfile.TemporaryDirectory(prefix=".staging-", dir=copy.parent)
+            )
+            staged = Path(staging) / "source.tmp"
+            shutil.copy2(source / path, staged)
+            if content_digest(staged) != source_digests[path]:
+                raise ValueError("Verification source changed during staging: " + str(copy))
+            staged_files[copy] = staged
+        for copy, staged in staged_files.items():
+            require_unlinked(copy)
+            if copy.exists():
+                raise ValueError("Verification destination appeared during staging: " + str(copy))
+            staged.replace(copy)
+
+    receipt = [
+        {"path": str((destination / path).relative_to(target)), "sha256": source_digests[path]}
+        for path in files
+    ]
     return {"destination": str(destination), "files": receipt}
 
 

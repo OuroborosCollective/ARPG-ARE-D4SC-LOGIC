@@ -80,6 +80,25 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
         receipt = prepare(self.project)
         self.assertTrue(receipt["files"])
 
+    def test_later_copy_failure_keeps_all_new_compile_files_out_of_assets(self):
+        real_copy = shutil.copy2
+        copied = []
+
+        def fail_second_copy(source, target):
+            copied.append(source)
+            if len(copied) == 2:
+                target.write_bytes(b"partial")
+                raise OSError("simulated failure on the second source")
+            return real_copy(source, target)
+
+        with patch("shutil.copy2", side_effect=fail_second_copy):
+            with self.assertRaisesRegex(OSError, "failure on the second source"):
+                prepare(self.project)
+
+        self.assertEqual(2, len(copied))
+        self.assertEqual([], [path for path in self.destination.rglob("*") if path.is_file()])
+        self.assertGreaterEqual(len(prepare(self.project)["files"]), 2)
+
     def test_no_compile_sources_fails_without_emitting_a_receipt(self):
         with tempfile.TemporaryDirectory() as checkout:
             checkout = Path(checkout)
