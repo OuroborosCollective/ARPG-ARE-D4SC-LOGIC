@@ -19,6 +19,19 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
         (self.project / "Assets/AshenCrypt/MemoryForge").mkdir(parents=True)
         self.destination = self.project / "Assets/ForgeReleaseVerification"
 
+    def test_cli_rejects_missing_or_extra_project_paths_before_staging(self):
+        script = Path(__file__).resolve().parents[2] / "scripts/forge/prepare_release_verification.py"
+        for paths in ([], [str(self.project), str(self.project / "other")]):
+            with self.subTest(paths=paths):
+                result = subprocess.run(
+                    [sys.executable, str(script), *paths],
+                    capture_output=True, text=True, check=False,
+                )
+                self.assertFalse(self.destination.exists())
+                self.assertEqual(2, result.returncode)
+                self.assertEqual("", result.stdout)
+                self.assertIn("usage:", result.stderr)
+
     def test_no_compile_sources_fails_without_emitting_a_receipt(self):
         with tempfile.TemporaryDirectory() as checkout:
             checkout = Path(checkout)

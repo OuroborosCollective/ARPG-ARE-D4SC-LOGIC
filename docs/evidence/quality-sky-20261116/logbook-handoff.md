@@ -4392,8 +4392,19 @@ Basis: 54b25e271c6d9bf57d9d63aeeacba49df4f34193. Vergleich: 951646562cef9f5bfea1
 
 <!-- /coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:66280d067d8844673a46e05895855e568528a93db8a0ebba507c7236bf554043 -->
+
 ### 2026-12-20 – Quellenkennungen im regionalen Kameravergleich (#312)
 
 Basis: `17750b06d66a0f8dd0d27f323013181d7d9fe30c`. Vergleich und Regressionstest (SHA-256): `4dd45a0e8d101b8279c07ae052b82dda1c4c8619477168be5abc9656eb2e5430`, `4e302b49e3ace2482a3f1e1f1d52b77609bd992d0d2b82fb8ab89d5afabe04dd`. Die synthetische Gegenprobe war auf der Basis rot und danach grün; alle 54 Fälle bestanden unter Python 3.14.4 und Pillow 13.0.0. Kamera sowie Tests & Debugging enthielten sich im lokalen Director. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403; bei autorisiertem Zugriff den Nachtrag mit PR- und Merge-Belegen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Genau ein Projektpfad für die Release-Verifikation
+
+Basis: `80d7521ee1e66bc5ced8c5fbf6090db7cfd8bd64`. SHA-256 Skript: `28b186a6725ef0698b976b514c3a305598c9f7a5d1011e0fae984e9f3f648823`; Test: `8f1ced07197d7f6cb040ab6a57fd2b5378a739032026fc34e277b5d0764d01fb`. Der CLI-Gegentest war rot (Traceback ohne Pfad, Schreibzugriff mit zwei Pfaden); alle acht Staging-Tests bestanden anschließend unter Python 3.14.4. Tooling, Testing und Android Release enthielten sich im lokalen Director. Kein Unity-, APK- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403; bei autorisiertem Zugriff den Eintrag mit PR-, CI- und Merge-Belegen nachtragen.
+
 
 <!-- /coderabbit-ai-generated:v1 -->

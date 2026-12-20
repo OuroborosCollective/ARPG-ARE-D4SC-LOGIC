@@ -1,9 +1,9 @@
 """Stage release-only Unity verification sources in an isolated imported Assets tree."""
+import argparse
 import hashlib
 import json
 from pathlib import Path
 import shutil
-import sys
 
 
 COMPILE_INPUT_SUFFIXES = {".cs", ".asmdef", ".asmref"}
@@ -61,4 +61,6 @@ def prepare(project):
 
 
 if __name__ == "__main__":
-    print(json.dumps(prepare(sys.argv[1]), indent=2))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("project", type=Path, help="Isolated Unity verification project")
+    print(json.dumps(prepare(parser.parse_args().project), indent=2))

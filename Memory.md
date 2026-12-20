@@ -2878,8 +2878,19 @@ Der Offline-Vergleich prüft beide gemeldeten Pixelzahlen nach dem Abgleich mit 
 
 Der Offline-Vergleich weist Nullquaternionen für Detailkamera und Sonne vor der Bildprüfung ab. Beide Gegenproben erzeugten auf der Basis fälschlich einen Bericht; alle 53 Offline-Tests bestanden nach dem Fix.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8a68b72c04e64bdcf0871c5397be757896efeb814d5030b33fcb3084d25ebe4d -->
+
 ### 2026-12-20 – Quellenkennungen im regionalen Kameravergleich (#312)
 
 Die Bildbeschriftung unterscheidet Arbeitsstände desselben Git-Commits anhand ihres Diff-Hashes und zeigt bei kollidierenden Kürzeln die vollständigen Kennungen. Die Gegenprobe ergab zuvor dieselbe Beschriftung; alle 54 Offline-Tests bestanden.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Genau ein Projektpfad für die Release-Verifikation
+
+Das Staging verlangt genau einen Projektpfad. Vorher erzeugten fehlende Argumente einen Traceback, und zwei Pfade legten Dateien im ersten Projekt an. Beide CLI-Gegenproben scheiterten auf der Basis und bestehen nach dem Fix; alle acht Staging-Tests sind grün.
+
 
 <!-- /coderabbit-ai-generated:v1 -->
