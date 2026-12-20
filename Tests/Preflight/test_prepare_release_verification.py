@@ -99,6 +99,30 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
         self.assertEqual([], [path for path in self.destination.rglob("*") if path.is_file()])
         self.assertGreaterEqual(len(prepare(self.project)["files"]), 2)
 
+    def test_later_publish_failure_removes_only_new_compile_inputs(self):
+        receipt = prepare(self.project)
+        inputs = sorted(self.project / entry["path"] for entry in receipt["files"])
+        existing, *missing = inputs
+        self.assertGreaterEqual(len(missing), 2)
+        existing_bytes = existing.read_bytes()
+        for path in missing:
+            path.unlink()
+
+        real_replace = Path.replace
+
+        def fail_second_publish(staged, target):
+            if target == missing[1]:
+                raise PermissionError("simulated publish failure")
+            return real_replace(staged, target)
+
+        with patch.object(Path, "replace", fail_second_publish):
+            with self.assertRaisesRegex(PermissionError, "simulated publish failure"):
+                prepare(self.project)
+
+        self.assertEqual(existing_bytes, existing.read_bytes())
+        self.assertEqual([], [path for path in missing if path.exists()])
+        self.assertEqual(receipt, prepare(self.project))
+
     def test_no_compile_sources_fails_without_emitting_a_receipt(self):
         with tempfile.TemporaryDirectory() as checkout:
             checkout = Path(checkout)

@@ -3005,3 +3005,9 @@ Scheitert eine spätere Kopie, veröffentlicht die Release-Vorbereitung keine de
 <!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Fehler beim Veröffentlichen der Release-Prüfdateien
+
+Scheitert eine spätere Umbenennung, entfernt die Release-Vorbereitung bereits veröffentlichte Dateien desselben Laufs. Der Regressionstest ließ vor dem Fix eine C#-Datei zurück. Mit der Korrektur bestehen alle 21 Staging-Tests; vorhandene Dateien bleiben erhalten und die Wiederholung liefert denselben Beleg.

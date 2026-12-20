@@ -109,11 +109,15 @@ def prepare(project):
             if content_digest(staged) != source_digests[path]:
                 raise ValueError("Verification source changed during staging: " + str(copy))
             staged_files[copy] = staged
-        for copy, staged in staged_files.items():
-            require_unlinked(copy)
-            if copy.exists():
-                raise ValueError("Verification destination appeared during staging: " + str(copy))
-            staged.replace(copy)
+        # Roll back only files published by this call if a later rename fails.
+        with ExitStack() as rollback:
+            for copy, staged in staged_files.items():
+                require_unlinked(copy)
+                if copy.exists():
+                    raise ValueError("Verification destination appeared during staging: " + str(copy))
+                staged.replace(copy)
+                rollback.callback(copy.unlink, missing_ok=True)
+            rollback.pop_all()
 
     receipt = [
         {"path": str((destination / path).relative_to(target)), "sha256": source_digests[path]}

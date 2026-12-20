@@ -4521,3 +4521,9 @@ Basis: `edc1e28c7a70b423b02ce6907dbd1420d320d7ee`. Skript-SHA-256: `0bc7e75e1da7
 <!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Fehler beim Veröffentlichen der Release-Prüfdateien
+
+Basis: `071f916f0ec13e0ac0136ef099af8e9c49273b4a`. SHA-256 Skript: `ad11550dcb0cd19064a9cabfccedeead6babffa63173d012ada635fcf3cda46c`; Regressionstest: `0d36689fc871a7ae81a873b8aed52dc7498b92c6b9cd652434003b65042c702f`. Unter Python 3.14.4 schlug die Gegenprobe auf der Basis fehl: Nach der zweiten Umbenennung blieb eine neue C#-Datei liegen. Nach der Korrektur bestanden alle 21 Staging-Tests. Der lokale Neuro Director nannte Tests & Debugging und Android & Release; keine Werkzeugausführung durch den Director. Keine Unity-, APK- oder Geräteprüfung. Das private Evidenzlogbuch antwortete mit HTTP 403; den Eintrag bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen nachtragen.
