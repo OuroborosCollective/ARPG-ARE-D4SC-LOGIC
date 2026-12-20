@@ -5049,3 +5049,11 @@ SHA-256: Skript `5ce94aee998a395a9f334eb815b8cc15582364187844a74d4781bf8f2f77383
 
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – C#-Ordner in der Release-Vorprüfung (#339)
+
+Basis: `7116678956139d929d998a837268913a95d94b81`. Die CLI meldete für `Extra.CS` im Checkout (mit verschachteltem C#-Skript) und für `Retired.cs` im Ziel fälschlich Erfolg. Beide Fälle erwarten jetzt Exitcode 1 mit Pfad und ohne JSON-Beleg oder neue Dateien. Alle 74 Release-Staging-Tests und der statische Unity/Android-Vertragscheck bestanden.
+
+SHA-256: Skript `ac041ddd30e3ae654affd467d3cb2e1094be772866d22eecdd52cafbc807d699`, Regressionstest `ebfdcc974b2a43e5955cf36b36475d7e70e5d918fe3bd3c67428268abed89ba5`. Der lokale Neuro Director verwies auf Android & Release, Tools & MCP und Tests & Debugging; er führte keine Werkzeuge aus. Kein Unity-Build, Gerätetest oder Importzeitvergleich. Die GitHub-Integration hat keinen Zugriff auf das private Evidenzlogbuch (HTTP 403); CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.

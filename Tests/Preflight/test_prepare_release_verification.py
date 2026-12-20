@@ -1567,11 +1567,11 @@ runpy.run_path(sys.argv[0], run_name="__main__")
             self.assertIn(str(linked), result.stderr)
             self.assertFalse(self.destination.exists())
 
-    def test_checkout_assembly_directories_stop_preparation_before_copying(self):
+    def test_checkout_compile_directories_stop_preparation_before_copying(self):
         original = Path(__file__).resolve().parents[2]
         script_path = Path("scripts/forge/prepare_release_verification.py")
         driver = Path("Tools/ForgeReleaseVerification")
-        for filename in ("Extra.asmdef", "Extra.ASMREF"):
+        for filename in ("Extra.asmdef", "Extra.ASMREF", "Extra.CS"):
             with self.subTest(filename=filename), tempfile.TemporaryDirectory() as directory:
                 checkout = Path(directory) / "checkout"
                 target = Path(directory) / "verification"
@@ -1592,7 +1592,7 @@ runpy.run_path(sys.argv[0], run_name="__main__")
                 self.assertEqual(1, result.returncode, result.stdout)
                 self.assertEqual("", result.stdout)
                 self.assertFalse((target / "Assets/ForgeReleaseVerification").exists(), result.stderr)
-                self.assertIn("Expected a regular verification assembly file", result.stderr)
+                self.assertIn("Expected a regular verification compile source", result.stderr)
                 self.assertIn(str(invalid), result.stderr)
 
     def test_stale_compile_inputs_stop_preparation_before_copying(self):
@@ -1610,9 +1610,9 @@ runpy.run_path(sys.argv[0], run_name="__main__")
                 finally:
                     stale.unlink()
 
-    def test_staged_assembly_directories_stop_preparation_without_a_receipt(self):
+    def test_staged_compile_directories_stop_preparation_without_a_receipt(self):
         script = Path(__file__).resolve().parents[2] / "scripts/forge/prepare_release_verification.py"
-        for filename in ("Retired.asmdef", "Retired.ASMREF"):
+        for filename in ("Retired.asmdef", "Retired.ASMREF", "Retired.cs"):
             with self.subTest(filename=filename):
                 retired = self.destination / "Editor" / filename
                 retired.mkdir(parents=True)

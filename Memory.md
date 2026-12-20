@@ -3465,3 +3465,9 @@ SHA-256: Skript `5ce94aee998a395a9f334eb815b8cc15582364187844a74d4781bf8f2f77383
 
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – C#-Ordner in der Release-Vorprüfung (#339)
+
+Die Vorprüfung lehnt nun auch Ordner mit C#-Endung in Quelle und Ziel ab. Beide CLI-Gegenproben meldeten auf dem alten Skript fälschlich Erfolg. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--c-ordner-in-der-release-vorprüfung-339).

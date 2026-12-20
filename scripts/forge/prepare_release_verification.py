@@ -109,8 +109,8 @@ def source_files(source):
         for subdirectory in subdirectories:
             path = Path(directory) / subdirectory
             require_unlinked(path)
-            if path.suffix.lower() in {".asmdef", ".asmref"}:
-                raise ValueError("Expected a regular verification assembly file: " + str(path))
+            if path.suffix.lower() in COMPILE_INPUT_SUFFIXES:
+                raise ValueError("Expected a regular verification compile source: " + str(path))
         for name in names:
             path = Path(directory) / name
             if path.suffix.lower() not in COMPILE_INPUT_SUFFIXES:
@@ -139,9 +139,8 @@ def reject_stale_inputs(destination, files):
             for subdirectory in subdirectories:
                 path = Path(directory) / subdirectory
                 require_unlinked(path)
-                # Treat assembly-shaped directories like invalid imported assembly entries.
-                if path.suffix.lower() in {".asmdef", ".asmref"}:
-                    raise ValueError("Expected a regular staged assembly file: " + str(path))
+                if path.suffix.lower() in COMPILE_INPUT_SUFFIXES:
+                    raise ValueError("Expected a file for the verification source: " + str(path))
             for name in names:
                 path = Path(directory) / name
                 if path.suffix.lower() in COMPILE_INPUT_SUFFIXES:
