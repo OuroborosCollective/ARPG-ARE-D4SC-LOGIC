@@ -12,8 +12,16 @@ python3 scripts/forge/prepare_release_verification.py /absolute/path/to/verifica
 Import the Memory Forge package into that project first and install the matching
 Unity 6 URP package. The script copies this tree to
 `Assets/ForgeReleaseVerification`, where Unity imports the runtime, editor and test assemblies.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c6aeeffb0deeb16a0dc295ffdf19a228433d447229528dd0991cc8b2c1b7e6e5 -->
+
 It refuses the game checkout, a missing package, and overwriting existing files
-with different contents. Its JSON receipt fingerprints each copied source.
+with different contents. It also reports stale C# scripts, assembly definitions and assembly references
+before copying. Use a clean verification project or remove the listed files, then rerun.
+Unity-generated metadata can stay. The JSON receipt fingerprints each copied source.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 After Unity has compiled, the actual build entry points are
 `AshenCrypt.ForgeVerification.Editor.ReleaseBuilder.BuildLinuxEvidence` and

@@ -6,6 +6,9 @@ import shutil
 import sys
 
 
+COMPILE_INPUT_SUFFIXES = {".cs", ".asmdef", ".asmref"}
+
+
 def prepare(project):
     repository = Path(__file__).resolve().parents[2]
     target = Path(project).resolve()
@@ -15,16 +18,23 @@ def prepare(project):
         raise ValueError("Import the Memory Forge package into the verification project first")
     source = repository / "Tools/ForgeReleaseVerification"
     destination = target / "Assets/ForgeReleaseVerification"
-    files = sorted(p for p in source.rglob("*") if p.is_file() and p.suffix in (".cs", ".asmdef"))
+    files = sorted(p.relative_to(source) for p in source.rglob("*")
+                   if p.is_file() and p.suffix.lower() in COMPILE_INPUT_SUFFIXES)
+    existing = {p.relative_to(destination) for p in destination.rglob("*")
+                if p.is_file() and p.suffix.lower() in COMPILE_INPUT_SUFFIXES}
+    stale = sorted(existing.difference(files))
+    if stale:
+        raise ValueError("Unexpected verification sources; use a clean verification project "
+                         "or remove these stale files: " + ", ".join(map(str, stale)))
     for path in files:
-        copy = destination / path.relative_to(source)
-        if copy.exists() and copy.read_bytes() != path.read_bytes():
+        copy = destination / path
+        if copy.exists() and copy.read_bytes() != (source / path).read_bytes():
             raise ValueError("Existing verification source differs: " + str(copy))
     receipt = []
     for path in files:
-        copy = destination / path.relative_to(source)
+        copy = destination / path
         copy.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(path, copy)
+        shutil.copy2(source / path, copy)
         receipt.append({"path": str(copy.relative_to(target)), "sha256": hashlib.sha256(copy.read_bytes()).hexdigest()})
     return {"destination": str(destination), "files": receipt}
 
