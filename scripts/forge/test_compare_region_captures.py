@@ -141,6 +141,18 @@ class RegionCaptureComparisonTests(unittest.TestCase):
             compare(**self.args)
         self.assertEqual(str(missing_png), error.exception.filename)
 
+    def test_malformed_png_digests_are_reported_before_png_reads(self):
+        directory = self.args["after"]
+        note = json.loads((directory / "muehle.json").read_text())
+        (self.args["before"] / "muehle-Spielkamera.png").unlink()
+
+        for field, invalid in zip(PNG_FIELDS.values(), (None, "a" * 63, "g" * 64)):
+            with self.subTest(field=field):
+                self.write_receipt(directory, {**note, field: invalid})
+                with self.assertRaisesRegex(ValueError, f"Invalid PNG digest for {field}"):
+                    compare(**self.args)
+                self.assertFalse(self.args["output"].exists())
+
     def test_invalid_native_pose_or_projection_has_no_receipt(self):
         invalid = (
             ("x", float("inf")),
