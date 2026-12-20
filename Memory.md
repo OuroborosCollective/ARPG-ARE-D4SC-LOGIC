@@ -3393,3 +3393,14 @@ Die Memory-Forge-Release-Vorbereitung lehnt eine zweite Assembly-Datei im selben
 ### 2026-12-20 – Assembly-Dateien im importierten Memory-Forge-Paket (#339)
 
 Die Release-Vorbereitung weist eine zweite Assembly-Datei im selben importierten Ordner ab. Beide CLI-Gegenproben meldeten zuvor Erfolg und bestehen jetzt. [Belege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--assembly-dateien-im-importierten-memory-forge-paket-339).
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5ff31b4410eec6df45d7415a2f92dacc70f8a53e88e104ef4f4e0fd8a7508921 -->
+
+### 2026-12-20 – Dateitypen importierter Assembly-Referenzen (#339)
+
+Die Release-Vorprüfung lehnt importierte `.asmref`-Links und Spezialdateien vor dem Kopieren ab. Beide Gegenproben meldeten vorher Erfolg. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--dateitypen-importierter-assembly-referenzen-339).
+
+<!-- /coderabbit-ai-generated:v1 -->

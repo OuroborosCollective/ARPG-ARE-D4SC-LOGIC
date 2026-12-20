@@ -225,17 +225,18 @@ def imported_assembly_names(package, destination):
     assembly_files_by_folder = {}
     for directory, subdirectories, files in os.walk(package, onerror=raise_scan_error):
         subdirectories.sort()
-        for filename in sorted(files):
+        # os.walk lists links to directories in subdirectories, not in files.
+        for filename in sorted(files + subdirectories):
             assembly = Path(directory) / filename
             suffix = assembly.suffix.lower()
             if suffix not in {".asmdef", ".asmref"}:
                 continue
+            require_unlinked(assembly)
+            if not assembly.is_file():
+                raise ValueError("Expected a regular Memory Forge assembly file: " + str(assembly))
             register_assembly_file(assembly_files_by_folder, assembly, "Memory Forge package")
             if suffix == ".asmref" or assembly in required_assemblies:
                 continue
-            require_unlinked(assembly)
-            if not assembly.is_file():
-                raise ValueError("Expected a regular Memory Forge assembly definition: " + str(assembly))
             _, definition = read_assembly_definition(assembly, "Memory Forge")
             register_assembly_name(names, definition["name"], assembly)
     return names
