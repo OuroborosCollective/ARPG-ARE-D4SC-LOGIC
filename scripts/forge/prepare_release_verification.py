@@ -19,6 +19,19 @@ def raise_scan_error(error):
     raise error
 
 
+def source_files(source):
+    try:
+        source.stat()
+    except FileNotFoundError:
+        return []
+    # The receipt must cover the whole checkout tree, so a partial scan is an error.
+    return sorted(path.relative_to(source)
+                  for directory, _, names in os.walk(source, onerror=raise_scan_error)
+                  for name in names
+                  if (path := Path(directory) / name).suffix.lower() in COMPILE_INPUT_SUFFIXES
+                  and path.is_file())
+
+
 def prepare(project):
     repository = Path(__file__).resolve().parents[2]
     target = Path(project).resolve()
@@ -30,8 +43,7 @@ def prepare(project):
         raise ValueError("Import the Memory Forge package into the verification project first")
     source = repository / "Tools/ForgeReleaseVerification"
     destination = assets / "ForgeReleaseVerification"
-    files = sorted(p.relative_to(source) for p in source.rglob("*")
-                   if p.is_file() and p.suffix.lower() in COMPILE_INPUT_SUFFIXES)
+    files = source_files(source)
     if not files:
         raise ValueError("No verification compile sources found in: " + str(source))
     required_dirs = {destination / parent for path in files for parent in path.parents}

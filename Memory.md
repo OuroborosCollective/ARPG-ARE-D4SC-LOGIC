@@ -2916,8 +2916,19 @@ Die Staging-CLI meldet fehlende Dateirechte und andere Dateisystemfehler mit Sta
 
 <!-- /coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7656c046093ded6034810eead61b814524c5b9bc93f339d2b5dc4c3705a79c50 -->
+
 ### 2026-12-20 – Unlesbare Ordner in der Release-Verifikation
 
 Die Suche nach veralteten Prüfquellen bricht bei einem unlesbaren Ordner vor dem Kopieren ab. Der Regressionstest schlug auf der Basis fehl; alle elf Staging-Tests und die Gegenprobe mit fehlenden Leserechten bestanden nach dem Fix.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Vollständige Quellensuche bei der Release-Verifikation
+
+Das Release-Staging bricht ab, wenn ein Quellordner im Checkout nicht lesbar ist. Auf der Basis unterblieb dieser Abbruch; nach dem Fix bestanden alle zwölf Staging-Tests.
+
 
 <!-- /coderabbit-ai-generated:v1 -->

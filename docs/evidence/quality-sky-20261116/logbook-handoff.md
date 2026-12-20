@@ -4430,8 +4430,19 @@ Basis: `3acd9a264b8072a48df3c865d931f11291825c28`. SHA-256: Skript `9d0497fbd67f
 
 <!-- /coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ebc6ff127a27900a2e67ecd7ca286b8ea791ff9604fb58a989d7edbbd91c5b3f -->
+
 ### 2026-12-20 – Unlesbare Ordner in der Release-Verifikation
 
 Basis: `a863f4d553e5cc5f5a8b497d286ce8555a858b7f`. Die Gegenprobe war auf der Basis rot und mit dem Fix grün. Die CLI brach auch mit echten fehlenden Leserechten vor dem Kopieren ab und gab keinen JSON-Beleg aus. SHA-256 Skript: `3d5f3dd8399d080539648cc7a3c725769c2e9ea7ed4e4a61b02e72321a75845a`; Test: `f3a2299c4e69da4bffc2bfb666b489cd1d82f35042ccea10ef00cdda8d78a843`. Der lokale Director wählte Android & Release und Tests & Debugging als Kandidaten und führte keine Werkzeuge aus. Kein Unity- oder Gerätelauf. Zugriff auf das private Logbuch: HTTP 403. Bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen nachtragen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Vollständige Quellensuche bei der Release-Verifikation
+
+Basis: `a4355cde34c38a5f1687e295ef1dfcd5d7ef4535`. SHA-256 Skript: `9470ff617af2f127fb30ec83ff2475bc32031feb2e1151627888bac3a9e1c359`; Regressionstest: `313231ae3d5f20aedca6603f1c52eddf0838cd58de06c9b97ccfb14294ca2d77`. Die Gegenprobe scheiterte auf der Basis; nach der Reparatur bestanden alle zwölf Staging-Tests unter Python 3.14.4. Android & Release, Tests & Debugging und Tooling enthielten sich im lokalen Director. Kein Unity-, APK- oder Gerätelauf. Das private Evidenzlogbuch ist für diese Integration nicht zugänglich (HTTP 403). Bei autorisiertem Zugriff PR-, CI- und Merge-Belege nachtragen.
+
 
 <!-- /coderabbit-ai-generated:v1 -->
