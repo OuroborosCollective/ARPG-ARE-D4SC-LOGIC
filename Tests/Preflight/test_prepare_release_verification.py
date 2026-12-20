@@ -31,6 +31,16 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
                 finally:
                     stale.unlink()
 
+    def test_blocked_compile_paths_stop_preparation_before_copying(self):
+        self.destination.mkdir()
+        blocked = self.destination / "Tests"
+        blocked.write_text("existing file", encoding="utf-8")
+
+        with self.assertRaisesRegex(ValueError, r"Expected a directory.*Tests"):
+            prepare(self.project)
+        self.assertEqual([blocked], list(self.destination.iterdir()))
+        self.assertEqual("existing file", blocked.read_text(encoding="utf-8"))
+
     def test_rerun_preserves_unity_metadata_and_receipt(self):
         first = prepare(self.project)
         meta = self.destination / "PlayerEvidence.cs.meta"
