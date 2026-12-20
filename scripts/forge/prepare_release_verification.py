@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import stat
 
 
 COMPILE_INPUT_SUFFIXES = {".cs", ".asmdef", ".asmref"}
@@ -25,11 +26,16 @@ def source_files(source):
     except FileNotFoundError:
         return []
     # The receipt must cover the whole checkout tree, so a partial scan is an error.
-    return sorted(path.relative_to(source)
-                  for directory, _, names in os.walk(source, onerror=raise_scan_error)
-                  for name in names
-                  if (path := Path(directory) / name).suffix.lower() in COMPILE_INPUT_SUFFIXES
-                  and path.is_file())
+    files = []
+    for directory, _, names in os.walk(source, onerror=raise_scan_error):
+        for name in names:
+            path = Path(directory) / name
+            if path.suffix.lower() not in COMPILE_INPUT_SUFFIXES:
+                continue
+            if not stat.S_ISREG(path.stat().st_mode):
+                raise ValueError("Expected a regular verification compile source: " + str(path))
+            files.append(path.relative_to(source))
+    return sorted(files)
 
 
 def prepare(project):

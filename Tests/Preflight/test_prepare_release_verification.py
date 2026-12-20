@@ -91,6 +91,29 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
                     self.assertEqual("", result.stdout)
                     self.assertFalse(self.destination.exists())
 
+    def test_missing_compile_input_with_other_sources_fails_without_a_receipt(self):
+        with tempfile.TemporaryDirectory() as checkout:
+            checkout = Path(checkout)
+            script_path = Path("scripts/forge/prepare_release_verification.py")
+            script = checkout / script_path
+            script.parent.mkdir(parents=True)
+            shutil.copyfile(Path(__file__).resolve().parents[2] / script_path, script)
+            source = checkout / "Tools/ForgeReleaseVerification"
+            source.mkdir(parents=True)
+            (source / "Valid.cs").write_text("class Valid {}", encoding="utf-8")
+            unavailable = source / "Missing.asmref"
+            unavailable.symlink_to("does-not-exist")
+
+            result = subprocess.run(
+                [sys.executable, str(script), str(self.project)],
+                capture_output=True, text=True, check=False,
+            )
+
+        self.assertEqual(1, result.returncode)
+        self.assertEqual("", result.stdout)
+        self.assertIn(str(unavailable), result.stderr)
+        self.assertFalse(self.destination.exists())
+
     def test_stale_compile_inputs_stop_preparation_before_copying(self):
         stale_dir = self.destination / "Removed"
         stale_dir.mkdir(parents=True)
