@@ -3471,3 +3471,9 @@ SHA-256: Skript `5ce94aee998a395a9f334eb815b8cc15582364187844a74d4781bf8f2f77383
 ### 2026-12-20 – C#-Ordner in der Release-Vorprüfung (#339)
 
 Die Vorprüfung lehnt nun auch Ordner mit C#-Endung in Quelle und Ziel ab. Beide CLI-Gegenproben meldeten auf dem alten Skript fälschlich Erfolg. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--c-ordner-in-der-release-vorprüfung-339).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Verlinkte Unterordner im Memory-Forge-Import (#339)
+
+Die Release-Vorprüfung lehnt verlinkte Unterordner im importierten Paket mit Pfadangabe ab. Die CLI-Gegenprobe meldete vorher fälschlich Erfolg; ein lokal kopierter Unterordner bleibt zulässig. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--verlinkte-unterordner-im-memory-forge-import-339).
