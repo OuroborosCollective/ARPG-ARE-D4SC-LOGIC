@@ -284,6 +284,34 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
                 self.assertNotIn("Traceback", result.stderr)
                 self.assertFalse(self.destination.exists())
 
+    def test_cli_rejects_disabled_engine_references_on_imported_unity_assemblies(self):
+        package = self.project / "Assets/AshenCrypt/MemoryForge"
+        script = Path(__file__).resolve().parents[2] / "scripts/forge/prepare_release_verification.py"
+        for relative in (
+            "Unity/AshenCrypt.MemoryForge.Integration.asmdef",
+            "Samples/RememberingVillage/AshenCrypt.MemoryForge.Samples.asmdef",
+            "Editor/AshenCrypt.MemoryForge.Editor.asmdef",
+        ):
+            with self.subTest(assembly=relative), tempfile.TemporaryDirectory() as project:
+                project = Path(project)
+                import_path = project / package.relative_to(self.project)
+                shutil.copytree(package, import_path)
+                assembly = import_path / relative
+                definition = json.loads(assembly.read_text(encoding="utf-8"))
+                definition["noEngineReferences"] = True
+                assembly.write_text(json.dumps(definition), encoding="utf-8")
+
+                result = subprocess.run(
+                    [sys.executable, str(script), str(project)],
+                    capture_output=True, text=True, check=False,
+                )
+
+                self.assertEqual(1, result.returncode, result.stderr)
+                self.assertEqual("", result.stdout)
+                self.assertIn("noEngineReferences", result.stderr)
+                self.assertIn(str(assembly), result.stderr)
+                self.assertFalse((project / "Assets/ForgeReleaseVerification").exists())
+
     def test_linked_package_paths_are_rejected_before_staging(self):
         package = self.project / "Assets/AshenCrypt/MemoryForge"
         with tempfile.TemporaryDirectory() as outside:

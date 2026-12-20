@@ -4835,3 +4835,16 @@ Der lokale Neuro Director enthielt sich für Tools, Tests und Android/Release. K
 
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7be5c6e157dd1f54915606b625f3aa7301d80b46bf78ea1904282865c6e92301 -->
+
+### 2026-12-20 – Unity-Referenzen beim Memory-Forge-Import (#339)
+
+Basis: `4fa43093aa4480e1bd52a4a3c49c90f91fe6d30b`. Drei CLI-Gegenproben für fehlerhafte Memory-Forge-Importe meldeten vorher fälschlich Erfolg. Der Fix gibt vor dem Kopieren Exitcode 1 und nennt Pfad und Feld; der paketierte enginefreie Core bleibt gültig. Alle 56 Staging-Tests sowie der statische Unity/Android-Vertragscheck bestanden mit Python 3.14.4. SHA-256: Skript `c90bb33e368150ca27caa6d1a27110a00bf1a029dc824cda7aa3ca9f27421b9a`, Test `5845888dc2e5a73306666ed6cb01e111bacaedd53b73ac31bebbb0668c3b6b2a`.
+
+Die lokalen Neuro-Director-Berater für Android/Release, Testing und Tooling enthielten sich. Kein nativer Unity-Build, Geräte- oder Importzeitvergleich. Das private Evidenzlogbuch war aus dieser Aufgabe nicht erreichbar (HTTP 403); nach Freigabe CI- und Merge-Nachweise übernehmen.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
