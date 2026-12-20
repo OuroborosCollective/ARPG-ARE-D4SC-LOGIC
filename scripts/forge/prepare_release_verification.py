@@ -11,6 +11,13 @@ import tempfile
 
 
 COMPILE_INPUT_SUFFIXES = {".cs", ".asmdef", ".asmref"}
+# Assemblies referenced by the release verification runtime and editor drivers.
+PACKAGE_ASSEMBLY_PATHS = (
+    Path("Core/AshenCrypt.MemoryForge.asmdef"),
+    Path("Unity/AshenCrypt.MemoryForge.Integration.asmdef"),
+    Path("Samples/RememberingVillage/AshenCrypt.MemoryForge.Samples.asmdef"),
+    Path("Editor/AshenCrypt.MemoryForge.Editor.asmdef"),
+)
 
 
 def require_unlinked(path):
@@ -88,6 +95,15 @@ def require_imported_package(assets):
         require_unlinked(directory)
     if not package.is_dir():
         raise ValueError("Import the Memory Forge package into the verification project first")
+    for relative in PACKAGE_ASSEMBLY_PATHS:
+        assembly = package / relative
+        for parent in reversed(relative.parents):
+            if parent != Path("."):
+                require_unlinked(package / parent)
+        require_unlinked(assembly)
+        if not assembly.is_file():
+            raise ValueError("Import the Memory Forge package into the verification project first; "
+                             "missing regular assembly definition: " + str(assembly))
 
 
 def prepare(project):

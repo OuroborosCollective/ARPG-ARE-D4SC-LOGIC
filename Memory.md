@@ -3115,3 +3115,9 @@ Basis: `a997575772fdfb977fe8acf9542c9260daf63d30`. Python 3.14.4. SHA-256: Skrip
 Die isolierte Memory-Forge-Prüfung lehnt symbolische Links im Pfad zum importierten Paket auch beim Erstellen des Belegs ab. Drei Gegenproben waren vorher rot; alle 31 Staging-Tests bestehen auf tmpfs. Bei einem erst während des Stagings ausgetauschten Paket nimmt das Skript seine neuen Compile-Dateien zurück.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Fehlende Assemblies im Release-Prüfprojekt (#339)
+
+Ein leerer Memory-Forge-Ordner erzeugte auf Basis `056c974f461c41eacc5f697b232ed1f8ef19bab7` einen Prüfbeleg. Das Skript verlangt jetzt die vier lokalen Assembly-Definitionen des Prüftreibers und prüft sie erneut vor dem Beleg. Die Gegenprobe war zuvor rot; alle 33 Staging-Tests bestehen danach, einschließlich Rückbau bei Verlust der Sample-Assembly. Kein Unity-Build oder Gerätetest.
