@@ -70,11 +70,19 @@ GAME_PRODUCT_GUID = "2794d92efbfd9710793d8d076ea0eaa1"
 # The core is engine-free. The Editor assembly is only needed in the Editor;
 # Core, Integration and Samples are also required by the Linux and Android builds.
 PACKAGE_PLAYER_PLATFORMS = ("Editor", "LinuxStandalone64", "Android")
+# Match the named dependencies used by the exported Memory Forge assemblies.
 PACKAGE_ASSEMBLY_REQUIREMENTS = {
-    Path("Core/AshenCrypt.MemoryForge.asmdef"): (False, PACKAGE_PLAYER_PLATFORMS),
-    Path("Unity/AshenCrypt.MemoryForge.Integration.asmdef"): (True, PACKAGE_PLAYER_PLATFORMS),
-    Path("Samples/RememberingVillage/AshenCrypt.MemoryForge.Samples.asmdef"): (True, PACKAGE_PLAYER_PLATFORMS),
-    Path("Editor/AshenCrypt.MemoryForge.Editor.asmdef"): (True, ("Editor",)),
+    Path("Core/AshenCrypt.MemoryForge.asmdef"): (False, PACKAGE_PLAYER_PLATFORMS, ()),
+    Path("Unity/AshenCrypt.MemoryForge.Integration.asmdef"): (
+        True, PACKAGE_PLAYER_PLATFORMS, ("AshenCrypt.MemoryForge",),
+    ),
+    Path("Samples/RememberingVillage/AshenCrypt.MemoryForge.Samples.asmdef"): (
+        True, PACKAGE_PLAYER_PLATFORMS, ("AshenCrypt.MemoryForge", "AshenCrypt.MemoryForge.Integration"),
+    ),
+    Path("Editor/AshenCrypt.MemoryForge.Editor.asmdef"): (
+        True, ("Editor",),
+        ("AshenCrypt.MemoryForge", "AshenCrypt.MemoryForge.Integration", "AshenCrypt.MemoryForge.Samples"),
+    ),
 }
 
 
@@ -193,7 +201,7 @@ def require_imported_package(assets):
         require_unlinked(directory)
     if not package.is_dir():
         raise ValueError("Import the Memory Forge package into the verification project first")
-    for relative, (needs_engine, platforms) in PACKAGE_ASSEMBLY_REQUIREMENTS.items():
+    for relative, (needs_engine, platforms, references) in PACKAGE_ASSEMBLY_REQUIREMENTS.items():
         assembly = package / relative
         for parent in reversed(relative.parents):
             if parent != Path("."):
@@ -205,6 +213,7 @@ def require_imported_package(assets):
         read_named_assembly(
             assembly, relative.stem, "Memory Forge",
             require_engine_references=needs_engine, required_platforms=platforms,
+            required_references=references,
         )
 
 
