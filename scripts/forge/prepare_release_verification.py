@@ -127,6 +127,13 @@ def prepare(project):
             if staged_files:
                 # An unrelated compile input may appear after the initial scan.
                 reject_stale_inputs(destination, files)
+                # Reused inputs were last checked before copying and publishing.
+                for path in files:
+                    if path in missing:
+                        continue
+                    copy = destination / path
+                    if not copy.is_file() or content_digest(copy) != source_digests[path]:
+                        raise ValueError("Verification destination changed during staging: " + str(copy))
             rollback.pop_all()
 
     receipt = [

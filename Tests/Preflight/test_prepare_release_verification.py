@@ -159,6 +159,27 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
         stale.unlink()
         self.assertEqual(receipt, prepare(self.project))
 
+    def test_preparation_rejects_a_reused_input_changed_during_publish(self):
+        receipt = prepare(self.project)
+        reused, restored = sorted(self.project / entry["path"] for entry in receipt["files"])[:2]
+        original = reused.read_bytes()
+        restored.unlink()
+        real_link = os.link
+        changed = b"// changed verification input"
+
+        def publish_with_changed_input(staged, target):
+            real_link(staged, target)
+            reused.write_bytes(changed)
+
+        with patch("os.link", publish_with_changed_input):
+            with self.assertRaisesRegex(ValueError, "Verification destination changed"):
+                prepare(self.project)
+
+        self.assertEqual(changed, reused.read_bytes())
+        self.assertFalse(restored.exists())
+        reused.write_bytes(original)
+        self.assertEqual(receipt, prepare(self.project))
+
     def test_publish_preserves_a_destination_created_after_validation(self):
         inputs = sorted(self.project / entry["path"] for entry in prepare(self.project)["files"])
         for path in inputs:

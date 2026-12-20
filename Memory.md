@@ -3026,7 +3026,17 @@ Eine zwischen Prüfung und Veröffentlichung angelegte Zieldatei bleibt erhalten
 
 ### 2026-12-20 – Spät hinzugekommene Compile-Dateien im Release-Staging
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:62f52ca6de7fcbe1a343947e29b797818f6a6008e9e4b604b473b8acf8ba0a39 -->
+
 Der Release-Beleg wird zurückgehalten, wenn nach der Veröffentlichung eine unerwartete Compile-Datei sichtbar ist. Die Gegenprobe war auf der Basis rot; alle 23 Staging-Tests bestanden auf tmpfs, einschließlich Rücknahme neuer Prüfdateien und erfolgreicher Wiederholung.
+
+### 2026-12-20 – Geänderte vorhandene Compile-Dateien im Release-Staging
+
+Nach dem Veröffentlichen neuer Prüfdateien prüft das Skript wiederverwendete Dateien erneut. Der Regressionstest war auf der Basis rot; danach bestanden alle 24 Staging-Tests. Bei einer Änderung nimmt das Skript die von ihm neu veröffentlichten Dateien zurück.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
