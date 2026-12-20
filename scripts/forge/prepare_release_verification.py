@@ -138,23 +138,23 @@ def prepare(project):
                 except FileExistsError as error:
                     raise ValueError("Verification destination appeared during staging: " + str(copy)) from error
                 rollback.callback(remove_published_link, copy, staged)
-            if staged_files:
-                current_sources = source_files(source)
-                if current_sources != files:
-                    changed = sorted(set(files).symmetric_difference(current_sources))
-                    raise ValueError("Checkout verification source list changed during staging: "
-                                     + ", ".join(str(source / path) for path in changed))
-                for path in files:
-                    if content_digest(source / path) != source_digests[path]:
-                        raise ValueError("Checkout verification source changed during staging: "
-                                         + str(source / path))
-                # An unrelated compile input may appear after the initial scan.
-                reject_stale_inputs(destination, files)
-                # Confirm that the receipt still describes all destination files.
-                for path in files:
-                    copy = destination / path
-                    if not copy.is_file() or content_digest(copy) != source_digests[path]:
-                        raise ValueError("Verification destination changed during staging: " + str(copy))
+            # Revalidate before issuing a receipt, even when every file was reused.
+            current_sources = source_files(source)
+            if current_sources != files:
+                changed = sorted(set(files).symmetric_difference(current_sources))
+                raise ValueError("Checkout verification source list changed during staging: "
+                                 + ", ".join(str(source / path) for path in changed))
+            for path in files:
+                if content_digest(source / path) != source_digests[path]:
+                    raise ValueError("Checkout verification source changed during staging: "
+                                     + str(source / path))
+            # An unrelated compile input may appear after the initial scan.
+            reject_stale_inputs(destination, files)
+            # Confirm that the receipt still describes all destination files.
+            for path in files:
+                copy = destination / path
+                if not copy.is_file() or content_digest(copy) != source_digests[path]:
+                    raise ValueError("Verification destination changed during staging: " + str(copy))
             rollback.pop_all()
 
     receipt = [

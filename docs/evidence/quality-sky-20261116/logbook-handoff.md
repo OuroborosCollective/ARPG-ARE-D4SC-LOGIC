@@ -4564,7 +4564,17 @@ Basis: `c9148685562d22fa5bb67b96610387aa6f180375`. SHA-256: Skript `32bd3943c407
 
 <!-- coderabbit-ai-generated-section:v1:950dae86f510a8899c8e716ca37bbeb6bbffa1a60b770478fe2cdcc85eaec570 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8ded074ad5e9d4dceb8016fd02749aa69cd610caa927d625225897c350424a0a -->
+
+### 2026-12-20 – Belegprüfung bei unveränderten Release-Prüfdateien
+
+Basis: `b29c6cfb9fb3e567ada25ddbc7e75dd223f8b72f`. SHA-256: Skript `265caee32be47554649a6f79ac3f07ca39fb081417c24fb937243c60590f767a`, Regressionstest `771297d9f17af219a0d7d9cd2881f6984a281af63e3dbc46f6be0a81c4d317af`. Python 3.14.4 auf tmpfs: Änderungen an Quelle und Ziel sowie eine zusätzliche Compile-Datei führten auf der Basis fälschlich zu einem Beleg. Mit dem Fix bestanden alle 27 Staging-Tests; die stabile Wiederholung lieferte denselben Beleg ohne Dateiänderung. Die lokalen Neuro-Director-Berater für Tests, Release und Tooling enthielten sich bei #339 und führten keine Werkzeuge aus. Die Prüfung sperrt keine Verzeichnisse; Unity, APK und Gerät wurden nicht ausgeführt. Das private Evidenzlogbuch verweigerte den Zugriff (HTTP 403); diesen Nachtrag samt PR- und CI-Belegen bei autorisiertem Zugriff übernehmen.
+
 ### 2026-12-20 – Checkout-Änderungen während der Release-Prüfung
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Basis: `09233af205b51688d8de713a1da6f887f40fc12f`. SHA-256: Skript `1278da797f7da160bfb4881d94afa475867864d069ae920cc96bd0d232d39635`, Regressionstest `e8735ebdc6cb3e5d427578c058e24d1f3c367e448e6feaad3761f1129caf8888`. Python 3.14.4 auf tmpfs: Hinzufügen, Entfernen und Ändern der Checkout-Quellen während der Veröffentlichung wurden vor dem Fix akzeptiert. Danach bestanden alle 26 Staging-Tests. Eine saubere Wiederholung erzeugt denselben Beleg. Die lokalen Director-Berater für Tests, Android & Release und Tooling enthielten sich zu #339 und führten keine Werkzeuge aus. Die Prüfung sperrt weder Checkout noch Ziel. Kein Unity-, APK- oder Gerätelauf. Das private Evidenzlogbuch verweigerte dieser Integration den Zugriff (HTTP 403); diesen Nachtrag samt PR- und CI-Belegen bei autorisiertem Zugriff übernehmen.
 
