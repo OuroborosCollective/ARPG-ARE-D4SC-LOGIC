@@ -107,6 +107,9 @@ def validate_lighting(lighting):
         value = lighting[name]
         if not isinstance(value, dict) or value.keys() != set(axes) or not all(map(is_finite_number, value.values())):
             raise ValueError(f"Invalid native lighting {name}")
+    # The producer records a Transform rotation or Quaternion.identity.
+    if not any(lighting["sunRotation"].values()):
+        raise ValueError("Invalid native lighting sunRotation: zero quaternion")
 
 
 def unique_manifest_fields(pairs):
@@ -234,6 +237,9 @@ def read_capture_metadata(directory, area, identity, xml):
         coords = config[field]
         if not isinstance(coords, dict) or coords.keys() != set(axes) or not all(map(is_finite_number, coords.values())):
             raise ValueError(f"Invalid native camera {field}")
+    # Unity records a Transform rotation; a zero quaternion cannot represent one.
+    if not any(config["detailCameraRotation"].values()):
+        raise ValueError("Invalid native camera detailCameraRotation: zero quaternion")
     for axis in "xyz":
         if not is_finite_number(config[axis]):
             raise ValueError(f"Invalid native focus coordinate {axis}")
