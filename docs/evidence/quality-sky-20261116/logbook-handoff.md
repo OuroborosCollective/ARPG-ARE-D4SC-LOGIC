@@ -4250,7 +4250,19 @@ Basis: `8c9881526ba07ffe4449db97dcb7d0af498a113d`. SHA-256: Skript `3d07c17fdb44
 
 Der Offline-Vergleich meldet abweichende Aufnahmebedingungen vor dem Lesen der PNGs. Der neue Test scheiterte zuerst an der fehlenden PNG; danach bestanden alle 49 Offline-Tests. Bei übereinstimmenden Bedingungen bleibt die PNG erforderlich.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:40300c3c3aa7957e60c713e63f01c08073d21b2f756274847e75577e2609ed62 -->
+
 Basis: `91100f2d5564f5bf561e2e606445b275a317e12f`. SHA-256: Skript `919ba312f9f6b1a6358d325b4a4bddee7ab288fc48ee9e0462ba63f6e7d1231a`, Test `0fbea29931ed0ea14c6df07f245364359522340f20b3262e6e27aaa15d8abb52`. Python 3.14.4 / Pillow 13.0.0. Camera & Input, Tests & Debugging und Accelerator & Cache enthielten sich. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403; bei autorisiertem Zugriff diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+### Regionaler Kameravergleich: Ungültige Pixelzahlen vor PNGs melden (#312)
+
+Der Offline-Vergleich prüft beide gemeldeten Pixelzahlen nach dem Abgleich mit dem NUnit-Beleg und vor dem Lesen der PNGs. Die Neuberechnung anhand der Bilder bleibt für gültige Belege Pflicht. Zwei Gegenproben scheiterten vorher beim Lesen einer PNG und liefern jetzt die passende Diagnose; alle 50 synthetischen Tests bestanden.
+
+Basis: `aab33a2d5041415e3ba07282a3d189ddd6ba84e6`. SHA-256: Skript `968e34779692afc0e2dc790c9007d60eeb0b7e4d1d70cd3f6d9e1d4aabf50279`, Test `0f6f859c0c003561e40e20f27e065cb04f5722b9bfaf7f7b83d1f4c32e16142f`. Python 3.14.4 / Pillow 13.0.0. Der lokale Director wählte Tests & Debugging, Camera & Input und Accelerator & Cache aus und führte keine Werkzeuge aus. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403; bei autorisiertem Zugriff diesen Nachtrag samt PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
