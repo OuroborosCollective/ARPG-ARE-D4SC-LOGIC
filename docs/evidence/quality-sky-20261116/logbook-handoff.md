@@ -4291,3 +4291,11 @@ Basis: `aab33a2d5041415e3ba07282a3d189ddd6ba84e6`. SHA-256: Skript `968e34779692
 <!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Nullrotationen im regionalen Kameravergleich (#312)
+
+Der Offline-Vergleich weist Nullquaternionen für Detailkamera und Sonne vor der Bildprüfung ab. Beide Gegenproben erzeugten auf der Basis fälschlich einen Bericht; alle 53 Offline-Tests bestanden nach dem Fix.
+
+Basis: . Vergleich: ; Regressionstest:  (SHA-256). Die lokalen Director-Fachbereiche Licht, Kamera sowie Tests & Debugging enthielten sich. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403; bei autorisiertem Zugriff diesen Nachtrag zusammen mit PR-, CI- und Merge-Belegen übernehmen.

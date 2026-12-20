@@ -808,6 +808,21 @@ class RegionCaptureComparisonTests(unittest.TestCase):
                     compare(**self.args)
                 self.assertFalse(self.args["output"].exists())
 
+    def test_zero_camera_or_sun_rotation_cannot_produce_a_receipt(self):
+        directories = (self.args["before"], self.args["after"])
+        originals = [json.loads((directory / "muehle.json").read_text()) for directory in directories]
+        zero = dict(x=0, y=0, z=0, w=0)
+        for field in ("detailCameraRotation", "sunRotation"):
+            with self.subTest(field=field):
+                self.args["output"] = self.root / field
+                for directory, note in zip(directories, originals):
+                    invalid = (dict(note, detailCameraRotation=zero) if field == "detailCameraRotation"
+                               else dict(note, lighting=dict(note["lighting"], sunRotation=zero)))
+                    self.write_receipt(directory, invalid)
+                with self.assertRaisesRegex(ValueError, field):
+                    compare(**self.args)
+                self.assertFalse(self.args["output"].exists())
+
     def test_duplicate_native_output_has_no_receipt(self):
         xml = self.args["before_xml"]
         tree = ET.parse(xml)
