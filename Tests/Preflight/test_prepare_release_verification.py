@@ -180,6 +180,27 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
         stale.unlink()
         self.assertEqual(receipt, prepare(self.project))
 
+    def test_package_removed_during_publish_prevents_receipt_and_rolls_back(self):
+        receipt = prepare(self.project)
+        reused, restored = sorted(self.project / entry["path"] for entry in receipt["files"])[:2]
+        reused_identity = reused.stat()
+        restored.unlink()
+        package = self.project / "Assets/AshenCrypt/MemoryForge"
+        real_link = os.link
+
+        def publish_without_package(staged, target):
+            real_link(staged, target)
+            package.rmdir()
+
+        with patch("os.link", publish_without_package):
+            with self.assertRaisesRegex(ValueError, "Import the Memory Forge package"):
+                prepare(self.project)
+
+        self.assertFalse(restored.exists())
+        self.assertTrue(os.path.samestat(reused_identity, reused.stat()))
+        package.mkdir()
+        self.assertEqual(receipt, prepare(self.project))
+
     def test_preparation_rejects_a_reused_input_changed_during_publish(self):
         receipt = prepare(self.project)
         reused, restored = sorted(self.project / entry["path"] for entry in receipt["files"])[:2]

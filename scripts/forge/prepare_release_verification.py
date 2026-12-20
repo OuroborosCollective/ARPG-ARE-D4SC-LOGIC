@@ -81,6 +81,11 @@ def remove_published_link(copy, staged_identity):
         copy.unlink(missing_ok=True)
 
 
+def require_imported_package(assets):
+    if not (assets / "AshenCrypt/MemoryForge").is_dir():
+        raise ValueError("Import the Memory Forge package into the verification project first")
+
+
 def prepare(project):
     repository = Path(__file__).resolve().parents[2]
     target = Path(project).resolve()
@@ -88,8 +93,7 @@ def prepare(project):
         raise ValueError("Use an isolated verification project outside the game checkout")
     assets = target / "Assets"
     require_unlinked(assets)
-    if not (assets / "AshenCrypt/MemoryForge").is_dir():
-        raise ValueError("Import the Memory Forge package into the verification project first")
+    require_imported_package(assets)
     source = repository / "Tools/ForgeReleaseVerification"
     destination = assets / "ForgeReleaseVerification"
     files = source_files(source)
@@ -159,6 +163,7 @@ def prepare(project):
                 copy = destination / path
                 if not copy.is_file() or content_digest(copy) != source_digests[path]:
                     raise ValueError("Verification destination changed during staging: " + str(copy))
+            require_imported_package(assets)
             rollback.pop_all()
 
     receipt = [

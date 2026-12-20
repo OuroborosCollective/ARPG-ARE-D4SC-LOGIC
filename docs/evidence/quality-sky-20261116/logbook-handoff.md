@@ -4598,7 +4598,19 @@ Basis: `9ec91f3a1295201db18180779afbc5b0897760a6`. SHA-256: Skript `3436d3815857
 
 Die Release-Verifikation nimmt neu bereitgestellte Compile-Dateien auch dann zurück, wenn das Löschen temporärer Dateien scheitert. Auf der Basis blieben fünf Dateien zurück. Danach bestanden die 393 Preflight-Fälle (392 bestanden, ein vorhandener Skip) und der statische Unity-/Android-Vertrag.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:df1c2e728758d76ccb96ac2b43d18097bb68851d47ae201e0a549df17e1a6da9 -->
+
 Basis: `f48158f53d2e0fdba85a7654c3e5365ab2cb5b5e`. SHA-256: Skript `2b8afa10ecb8acda7c710f8399911b0abbbbfda8e3ced2629be8580593034401`, Test `47fd9811bef546bce7377536b9aa391e48ded79bd92e74fe3a059e1984fc04da`. Der lokale Android-&-Release-Berater enthielt sich und führte keine Werkzeuge aus. Kein Unity-Build oder Gerätelauf. GitHub verweigert den Zugriff auf das private Evidenzlogbuch (HTTP 403); PR-, CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.
+
+### 2026-12-20 – Paketprüfung vor dem Release-Beleg (#339)
+
+Verschwindet der importierte Memory-Forge-Ordner beim Bereitstellen, verweigert das Skript den Beleg und nimmt seine neuen Compile-Dateien zurück. Der Regressionstest war auf der Basis rot und danach grün; eine wiederverwendete Datei bleibt erhalten und nach erneutem Import liefert die Wiederholung denselben Beleg.
+
+Basis: `a997575772fdfb977fe8acf9542c9260daf63d30`. Python 3.14.4. SHA-256: Skript `953bf7b8798e2741d2ffd08e6c7c6c2e322f5090067eb2a38bded68b61914ce5`, Test `9cbcf8dbc9b13f782f38918277435f200d2075be59f47a821fb7c0e3582fb047`. Der lokale Neuro Director nannte Tools & MCP sowie Android & Release und führte keine Werkzeuge aus. Kein Unity-, APK- oder Gerätelauf. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); PR-, CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
