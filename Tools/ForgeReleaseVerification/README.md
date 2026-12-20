@@ -24,7 +24,13 @@ before copying. Use a clean verification project or remove the listed files, the
 <!-- coderabbit-ai-generated-section:v1:5b25ee7be4ee7e3c5ba0d3e12f74f5121e860d5b10f17351a6ffa60300a5e7ea -->
 
 Unity-generated metadata can stay. On repeat runs, identical staged sources stay untouched.
-The JSON receipt fingerprints every staged source.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c6fee1e67b1d68d6d7f9706cd61e27f02336327a4cb16a2a6da533949effa58a -->
+
+The JSON receipt fingerprints every staged source. The verification project must be on a filesystem that supports hard links: the script uses them to publish complete files without overwriting a destination that appears during staging.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

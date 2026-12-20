@@ -109,13 +109,15 @@ def prepare(project):
             if content_digest(staged) != source_digests[path]:
                 raise ValueError("Verification source changed during staging: " + str(copy))
             staged_files[copy] = staged
-        # Roll back only files published by this call if a later rename fails.
+        # Roll back only files published by this call if a later publish fails.
         with ExitStack() as rollback:
             for copy, staged in staged_files.items():
-                require_unlinked(copy)
-                if copy.exists():
-                    raise ValueError("Verification destination appeared during staging: " + str(copy))
-                staged.replace(copy)
+                # A hard link publishes the complete staged file without replacing
+                # a name created since validation. Staging is on the same filesystem.
+                try:
+                    os.link(staged, copy)
+                except FileExistsError as error:
+                    raise ValueError("Verification destination appeared during staging: " + str(copy)) from error
                 rollback.callback(copy.unlink, missing_ok=True)
             rollback.pop_all()
 
