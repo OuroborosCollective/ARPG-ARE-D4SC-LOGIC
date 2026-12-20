@@ -4748,7 +4748,17 @@ SHA-256: Skript `5725fb79b645dd2e78075e444335c11c98575339a2813f8aca455e4dad8bc46
 
 ### 2026-12-20 – Assembly-Definitionen beim Release-Staging (#339)
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:fa326f1cf8cd0296077471e150095710056f0d3a4b843a7bacd037e7ba1941e3 -->
+
 Auf Basis `173a8dcc3a8bfa75d7baec8912ba9c4fa277b84b` meldete die CLI für ungültiges JSON, ein JSON-Array und einen falschen Assembly-Namen jeweils Erfolg. Mit dem Fix lehnt die CLI alle drei Fälle vor dem Kopieren ab und gibt keinen Staging-Beleg aus. SHA-256: Staging-Skript `e6368066ebbb315587c24e1a423c1e76bd2b718c3873d4d56e41d1ef16245a54`; Regressionstest `cd7d5594d0876e4fb20f734f0ba92e42d9ce1b45cd7a8d01559f4edf5123819e`. Der statische Unity/Android-Vertragscheck war grün. Der Neuro Director schlug Tests & Debugging, Android & Release und Tools & MCP vor und führte keine Werkzeuge aus. Unity, AAB, Gerät und Importdauer wurden nicht geprüft. Das private Evidenzlogbuch war über die GitHub-Integration nicht zugänglich (HTTP 403).
+
+### 2026-12-20 – PlayMode-Konfiguration beim Release-Staging
+
+Basis `8bb3505243b506630900d5cf3cd6e320dab34aa1`. Beide Gegenproben meldeten ohne die jeweilige PlayMode-Einstellung fälschlich Erfolg. Nach dem Fix: 47 Staging-Tests mit Python 3.14.4 und `TMPDIR=/dev/shm` bestanden. SHA-256: Skript `eb069b7bea529c73c7cb28a0db82681f005b06c6f9be179a9815476072d82163`, Test `4e57bbaa241b8e556490b929df786d748d202b1efce38dfb5881fb03dba49b6b`. Der lokale Neuro Director schlug Tests & Debugging und Android & Release vor; keine Werkzeugausführung durch den Director. Unity und Geräte wurden nicht geprüft. Das private Logbuch ist über diese Integration nicht zugänglich (HTTP 403).
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 
 <!-- /coderabbit-ai-generated:v1 -->
