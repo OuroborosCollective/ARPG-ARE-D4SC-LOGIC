@@ -123,6 +123,42 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
         self.assertEqual([], [path for path in missing if path.exists()])
         self.assertEqual(receipt, prepare(self.project))
 
+    def test_cli_rejects_a_stale_compile_input_added_during_publish(self):
+        receipt = prepare(self.project)
+        existing, *missing = sorted(self.project / item["path"] for item in receipt["files"])
+        existing_bytes = existing.read_bytes()
+        self.assertTrue(missing)
+        for path in missing:
+            path.unlink()
+
+        stale = self.destination / "Retired.asmref"
+        real_link = os.link
+
+        def publish_with_stale_input(staged, target):
+            real_link(staged, target)
+            stale.write_bytes(b"retired assembly reference")
+
+        script = Path(__file__).resolve().parents[2] / "scripts/forge/prepare_release_verification.py"
+        stdout, stderr = io.StringIO(), io.StringIO()
+        with (
+            patch.object(sys, "argv", [str(script), str(self.project)]),
+            patch("os.link", publish_with_stale_input),
+            redirect_stdout(stdout),
+            redirect_stderr(stderr),
+            self.assertRaises(SystemExit) as exit_status,
+        ):
+            runpy.run_path(str(script), run_name="__main__")
+
+        self.assertEqual(1, exit_status.exception.code)
+        self.assertEqual("", stdout.getvalue())
+        self.assertIn("Unexpected verification sources", stderr.getvalue())
+        self.assertIn("Retired.asmref", stderr.getvalue())
+        self.assertEqual(b"retired assembly reference", stale.read_bytes())
+        self.assertEqual(existing_bytes, existing.read_bytes())
+        self.assertFalse(any(path.exists() for path in missing))
+        stale.unlink()
+        self.assertEqual(receipt, prepare(self.project))
+
     def test_publish_preserves_a_destination_created_after_validation(self):
         inputs = sorted(self.project / entry["path"] for entry in prepare(self.project)["files"])
         for path in inputs:
