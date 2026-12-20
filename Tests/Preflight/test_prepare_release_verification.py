@@ -156,6 +156,23 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
                 finally:
                     stale.unlink()
 
+    def test_broken_staged_compile_link_stops_preparation_without_a_receipt(self):
+        retired = self.destination / "Removed/Retired.asmref"
+        retired.parent.mkdir(parents=True)
+        retired.symlink_to("no-longer-present")
+        script = Path(__file__).resolve().parents[2] / "scripts/forge/prepare_release_verification.py"
+
+        result = subprocess.run(
+            [sys.executable, str(script), str(self.project)],
+            capture_output=True, text=True, check=False,
+        )
+
+        self.assertEqual(1, result.returncode)
+        self.assertEqual("", result.stdout)
+        self.assertIn(str(retired), result.stderr)
+        self.assertTrue(retired.is_symlink())
+        self.assertEqual({retired, retired.parent}, set(self.destination.rglob("*")))
+
     def test_linked_checkout_directory_stops_preparation_before_copying(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

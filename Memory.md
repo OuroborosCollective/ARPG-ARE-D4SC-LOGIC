@@ -820,7 +820,17 @@ Zwei ungültige Unicode-Escapes bestanden den statischen Vorabcheck. Der Check l
 
 <!-- coderabbit-ai-generated-section:v1:4337ba139d103cddf8a45c9ed681abdb4ddb1344f7b79efce899027417ec50d0 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f26b439710309da05cf21afceacb3e7b73929789a857b29497046c6a36d2421c -->
+
 # ARPG-ARE-D4SC-LOGIC — Memory
+
+### 2026-12-20 – Verwaiste Assembly-Verweise im Release-Prüfprojekt
+
+Die Vorbereitung weist einen verwaisten symbolischen Link auf eine Compile-Eingabe vor dem Kopieren ab. Die CLI-Gegenprobe meldete auf der Basis fälschlich Erfolg; nach der Korrektur bestanden alle 17 Vorbereitungstests.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 
