@@ -116,7 +116,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:2964fc9c9b1cd16aecdab4e9ac235e79e4ac71e87e6cda76ad0ea1e7f2591f1a -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3a3b8d07a83ac6c99b45574a575913dff1f313997663356563e971d7f5379366 -->
+
+### 2026-12-20 – Speicherbedarf beim Hashen der Release-Prüfdateien
+
+Die Release-Verifikation berechnet SHA-256 jetzt aus 256-KiB-Blöcken. Eine synthetische 64-MiB-Datei ergab unter Python 3.14.4 vor und nach der Änderung dieselbe Prüfsumme; der mit tracemalloc gemessene Spitzenwert sank von 67.109.106 auf 656.434 Bytes.
+
 ### 2026-12-20 – Verlinkte Quelldateien bei der Release-Prüfung
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Die Release-Vorbereitung bricht mit Pfadangabe ab, wenn eine Compile-Quelldatei im Checkout ein symbolischer Link ist. Die Gegenprobe akzeptierte den Link vorher; nach der Korrektur bestanden alle 16 Vorbereitungstests.
 
