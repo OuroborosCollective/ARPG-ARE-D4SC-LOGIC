@@ -233,6 +233,45 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
         self.assertEqual(competing_bytes, conflict.read_bytes())
         self.assertFalse(first.exists())
 
+    def test_checkout_changes_during_publish_roll_back_only_new_inputs(self):
+        real_link = os.link
+        with tempfile.TemporaryDirectory() as checkout:
+            script = Path(checkout) / "scripts/forge/prepare_release_verification.py"
+            source = Path(checkout) / "Tools/ForgeReleaseVerification"
+            source.mkdir(parents=True)
+            for name in ("Reused.cs", "New.cs"):
+                (source / name).write_bytes(b"// original checkout input")
+            with patch.dict(prepare.__globals__, {"__file__": str(script)}):
+                initial = prepare(self.project)
+                published = self.destination / "New.cs"
+                reused = self.destination / "Reused.cs"
+                for mutation in ("added", "removed", "modified"):
+                    with self.subTest(mutation=mutation):
+                        published.unlink()
+
+                        def publish_and_change_checkout(staged, target):
+                            real_link(staged, target)
+                            if mutation == "added":
+                                (source / "Added.asmref").write_bytes(b"{}")
+                            elif mutation == "removed":
+                                (source / "Reused.cs").unlink()
+                            else:
+                                (source / "New.cs").write_bytes(b"// changed checkout input")
+
+                        try:
+                            with patch("os.link", publish_and_change_checkout):
+                                with self.assertRaisesRegex(ValueError, "Checkout verification source"):
+                                    prepare(self.project)
+                            self.assertFalse(published.exists())
+                            self.assertEqual(b"// original checkout input", reused.read_bytes())
+                        finally:
+                            (source / "Added.asmref").unlink(missing_ok=True)
+                            for name in ("Reused.cs", "New.cs"):
+                                (source / name).write_bytes(b"// original checkout input")
+                            published.unlink(missing_ok=True)
+                            retried = prepare(self.project)
+                        self.assertEqual(initial, retried)
+
     def test_no_compile_sources_fails_without_emitting_a_receipt(self):
         with tempfile.TemporaryDirectory() as checkout:
             checkout = Path(checkout)

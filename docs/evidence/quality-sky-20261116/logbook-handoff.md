@@ -4560,7 +4560,17 @@ Basis: `c9148685562d22fa5bb67b96610387aa6f180375`. SHA-256: Skript `32bd3943c407
 
 <!-- coderabbit-ai-generated-section:v1:222d97962aeb4e90730cd9c8b98f2623fa88d9e57f139c6689ff1bb9bae0d965 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:950dae86f510a8899c8e716ca37bbeb6bbffa1a60b770478fe2cdcc85eaec570 -->
+
+### 2026-12-20 – Checkout-Änderungen während der Release-Prüfung
+
+Basis: `09233af205b51688d8de713a1da6f887f40fc12f`. SHA-256: Skript `1278da797f7da160bfb4881d94afa475867864d069ae920cc96bd0d232d39635`, Regressionstest `e8735ebdc6cb3e5d427578c058e24d1f3c367e448e6feaad3761f1129caf8888`. Python 3.14.4 auf tmpfs: Hinzufügen, Entfernen und Ändern der Checkout-Quellen während der Veröffentlichung wurden vor dem Fix akzeptiert. Danach bestanden alle 26 Staging-Tests. Eine saubere Wiederholung erzeugt denselben Beleg. Die lokalen Director-Berater für Tests, Android & Release und Tooling enthielten sich zu #339 und führten keine Werkzeuge aus. Die Prüfung sperrt weder Checkout noch Ziel. Kein Unity-, APK- oder Gerätelauf. Das private Evidenzlogbuch verweigerte dieser Integration den Zugriff (HTTP 403); diesen Nachtrag samt PR- und CI-Belegen bei autorisiertem Zugriff übernehmen.
+
 ### 2026-12-20 – Speicherbedarf beim Hashen der Release-Prüfdateien
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Die Release-Verifikation berechnet SHA-256 jetzt aus 256-KiB-Blöcken. Eine synthetische 64-MiB-Datei ergab unter Python 3.14.4 vor und nach der Änderung dieselbe Prüfsumme; der mit tracemalloc gemessene Spitzenwert sank von 67.109.106 auf 656.434 Bytes. Basis: `46ef202011591b20242a5f71808fbafe2b701743`. Skript-SHA-256: `e7b067933c2216be9f41a489611c9573dbf2041fe18b7b3b59c946e23a69b022`. Der lokale Neuro Director schlug Android & Release vor; keine Werkzeugausführung. Kein Unity-, APK- oder Gerätelauf. Das private Evidenzlogbuch ist für diese Integration nicht zugänglich; CI- und Merge-Belege bei vorhandenem Zugriff nachtragen.
 

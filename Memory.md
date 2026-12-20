@@ -120,7 +120,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:3a3b8d07a83ac6c99b45574a575913dff1f313997663356563e971d7f5379366 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ca65825e20d3633913af8e6d0875139477167f17b27da0edc4edcf05826d82b0 -->
+
+### 2026-12-20 – Checkout-Änderungen während der Release-Prüfung
+
+Die Release-Vorbereitung überprüft die Checkout-Quellen nach dem Kopieren erneut. Bei Abweichungen gibt sie keinen Beleg aus und nimmt nur ihre neuen Dateien zurück. Alle drei Gegenproben waren auf der Basis rot; nach dem Fix bestanden 26 Staging-Tests.
+
 ### 2026-12-20 – Speicherbedarf beim Hashen der Release-Prüfdateien
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Die Release-Verifikation berechnet SHA-256 jetzt aus 256-KiB-Blöcken. Eine synthetische 64-MiB-Datei ergab unter Python 3.14.4 vor und nach der Änderung dieselbe Prüfsumme; der mit tracemalloc gemessene Spitzenwert sank von 67.109.106 auf 656.434 Bytes.
 
