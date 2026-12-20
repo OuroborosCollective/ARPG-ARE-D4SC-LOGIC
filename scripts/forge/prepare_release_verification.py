@@ -144,7 +144,7 @@ def remove_published_link(copy, staged_identity):
 
 
 def read_named_assembly(assembly, expected_name, label, *, required_settings=None,
-                        required_references=(), required_platforms=()):
+                        required_references=(), required_platforms=(), require_engine_references=False):
     contents = assembly.read_bytes()
     try:
         definition = json.loads(contents.decode("utf-8-sig"))
@@ -152,6 +152,8 @@ def read_named_assembly(assembly, expected_name, label, *, required_settings=Non
         raise ValueError(f"Invalid {label} assembly definition: {assembly}") from error
     if not isinstance(definition, dict) or definition.get("name") != expected_name:
         raise ValueError(f"Expected {label} assembly name {expected_name} in: {assembly}")
+    if require_engine_references and definition.get("noEngineReferences", False) is not False:
+        raise ValueError(f"Expected noEngineReferences = false in {label} assembly: {assembly}")
     if required_settings:
         for field, expected in required_settings.items():
             # Omitted list settings have the same meaning as an empty list.
@@ -296,6 +298,7 @@ def prepare(project):
                 required_settings=DRIVER_ASSEMBLY_SETTINGS.get(path),
                 required_references=DRIVER_ASSEMBLY_REFERENCES[path],
                 required_platforms=DRIVER_REQUIRED_PLATFORMS.get(path, ()),
+                require_engine_references=True,  # All staged assemblies use UnityEngine types.
             )
             source_digests[path] = hashlib.sha256(contents).hexdigest()
         else:

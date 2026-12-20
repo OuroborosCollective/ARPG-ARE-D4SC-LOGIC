@@ -3276,3 +3276,14 @@ Die Release-Vorbereitung lehnt Symbolbedingungen am Editor- und Laufzeittreiber 
 ### 2026-12-20 – Testkennzeichen an Release-Treibern (#339)
 
 Das Release-Staging weist als Test-Assembly markierte Editor- und Laufzeittreiber vor dem Kopieren zurück. Beide zuvor roten CLI-Gegenproben bestehen; 418 Preflight-Tests bestanden bei einem bestehenden Skip. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--testkennzeichen-an-release-treibern-339).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4554d2c879d61be5affa1419a72e785f9e43c236f0c4b972a6e0bd1db61bc04b -->
+
+### 2026-12-20 – Unity-Referenzen beim Release-Staging (#339)
+
+Das Release-Staging weist Editor-, Laufzeit- und PlayMode-Assemblies mit abgeschalteten Unity-Referenzen vor dem Kopieren ab. Drei zuvor rote CLI-Gegenproben bestehen; alle 55 Staging-Tests sind grün. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--unity-referenzen-beim-release-staging-339).
+
+
+<!-- /coderabbit-ai-generated:v1 -->
