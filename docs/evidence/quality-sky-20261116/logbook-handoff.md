@@ -4636,4 +4636,14 @@ Basis: `8df28a828fdc380eda7aa058b76d16940018c30c`. SHA-256: Skript `f9ed77d50e77
 
 ### 2026-12-20 – Assembly-Dateien für die isolierte Release-Prüfung (#339)
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2ad92691b9304ed68d4b90f4a0be3c3b47b53b76d431d9ca085758521972308e -->
+
 Basis: `056c974f461c41eacc5f697b232ed1f8ef19bab7`. Python 3.14.4 auf tmpfs: Die CLI akzeptierte auf der Basis einen leeren Import, danach bestanden 33 Staging-Tests einschließlich Rückbau beim Entfernen einer erforderlichen Assembly-Datei. SHA-256: Skript `e09d9b3c32b2a9b48914039bf6fab05e40b2c7cd29ca1307dfa0f8cce60ec5d1`, Tests `f2e39746775828898f5f9f99d6fd22282d4337bf3aa871306b49df53a1247254`. Die lokalen Neuro-Director-Fachbereiche Android & Release, Testing und Tooling enthielten sich und führten keine Werkzeuge aus. Kein Unity-, APK- oder Gerätelauf. Der private Logbuchzugriff ergab HTTP 403; PR-, CI- und Merge-Belege bei autorisiertem Zugriff dort nachtragen.
+
+### 2026-12-20 – Assembly-Namen im Release-Prüfprojekt (#339)
+
+Basis: `362a572f47675cd4dfca3a187191b0b88115bd14`. SHA-256: Skript `d49a7aa6b52567502a22a04e20df9e09ced3a95599c7fd3d40e08d52e87d8f9d`, Tests `897806fa3850dc2b75935f0c7e863a8c6d2e88bafcef8e8a448850cb03195234`. Python 3.14.4: drei fehlerhafte Definitionen erzeugten zuvor einen Beleg; der neue Regressionstest besteht. Die lokalen Director-Fachbereiche Testing, Android & Release und Tooling enthielten sich. Kein Unity-, APK- oder Gerätelauf. Privates Logbuch: HTTP 403; Belege bei autorisiertem Zugriff nachtragen.
+
+<!-- /coderabbit-ai-generated:v1 -->

@@ -78,6 +78,23 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
         self.assertIn("AshenCrypt.MemoryForge.asmdef", result.stderr)
         self.assertFalse(self.destination.exists())
 
+    def test_cli_rejects_invalid_or_misnamed_package_assembly(self):
+        assembly = (self.project / "Assets/AshenCrypt/MemoryForge/Unity"
+                    / "AshenCrypt.MemoryForge.Integration.asmdef")
+        script = Path(__file__).resolve().parents[2] / "scripts/forge/prepare_release_verification.py"
+        for contents in ("{", "[]", '{"name":"Other.Integration"}'):
+            with self.subTest(contents=contents):
+                assembly.write_text(contents, encoding="utf-8")
+                result = subprocess.run(
+                    [sys.executable, str(script), str(self.project)],
+                    capture_output=True, text=True, check=False,
+                )
+                self.assertEqual(1, result.returncode)
+                self.assertEqual("", result.stdout)
+                self.assertIn(str(assembly), result.stderr)
+                self.assertNotIn("Traceback", result.stderr)
+                self.assertFalse(self.destination.exists())
+
     def test_linked_package_paths_are_rejected_before_staging(self):
         package = self.project / "Assets/AshenCrypt/MemoryForge"
         with tempfile.TemporaryDirectory() as outside:

@@ -3120,4 +3120,14 @@ Die isolierte Memory-Forge-Prüfung lehnt symbolische Links im Pfad zum importie
 
 ### 2026-12-20 – Fehlende Assemblies im Release-Prüfprojekt (#339)
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1d6ace2780e6eb7459b37ef5cd7c34b32bd7362d7bc9cd0aa4b44f34c2cc005e -->
+
 Ein leerer Memory-Forge-Ordner erzeugte auf Basis `056c974f461c41eacc5f697b232ed1f8ef19bab7` einen Prüfbeleg. Das Skript verlangt jetzt die vier lokalen Assembly-Definitionen des Prüftreibers und prüft sie erneut vor dem Beleg. Die Gegenprobe war zuvor rot; alle 33 Staging-Tests bestehen danach, einschließlich Rückbau bei Verlust der Sample-Assembly. Kein Unity-Build oder Gerätetest.
+
+### 2026-12-20 – Assembly-Namen im Release-Prüfprojekt (#339)
+
+Die Release-Vorbereitung vergleicht jetzt die lokalen Memory-Forge-Assembly-Namen mit den Referenzen des Treibers. Auf Basis `362a572f47675cd4dfca3a187191b0b88115bd14` lieferte die CLI bei ungültigem JSON, einer Liste und einem falschen Namen jeweils noch einen Beleg; der Regressionstest verwirft jetzt alle drei Fälle. Kein Unity-Build oder Gerätetest.
+
+<!-- /coderabbit-ai-generated:v1 -->
