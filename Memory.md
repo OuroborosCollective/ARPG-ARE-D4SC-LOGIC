@@ -3320,3 +3320,9 @@ Der lokale Neuro Director schlug Android & Release vor und führte keine Werkzeu
 
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Testbedingungen in importierten Release-Assemblies (#339)
+
+Die Release-Vorprüfung lehnt jetzt Pflicht-Assemblies des Memory-Forge-Imports mit Symbolbedingungen oder Testkennzeichen ab. Vier CLI-Regressionen waren vor dem Fix rot; alle 59 Staging-Tests sind grün. [Belege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--testbedingungen-in-importierten-release-assemblies-339).

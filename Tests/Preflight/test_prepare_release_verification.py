@@ -284,6 +284,32 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
                 self.assertNotIn("Traceback", result.stderr)
                 self.assertFalse(self.destination.exists())
 
+    def test_cli_rejects_test_only_or_constrained_package_assemblies(self):
+        script = Path(__file__).resolve().parents[2] / "scripts/forge/prepare_release_verification.py"
+        for relative, field, value in (
+            ("Core/AshenCrypt.MemoryForge.asmdef", "defineConstraints", ["UNITY_INCLUDE_TESTS"]),
+            ("Unity/AshenCrypt.MemoryForge.Integration.asmdef", "optionalUnityReferences", ["TestAssemblies"]),
+            ("Samples/RememberingVillage/AshenCrypt.MemoryForge.Samples.asmdef", "defineConstraints", None),
+            ("Editor/AshenCrypt.MemoryForge.Editor.asmdef", "defineConstraints", ["MEMORY_FORGE_EXPERIMENTAL"]),
+        ):
+            with self.subTest(assembly=relative, field=field), tempfile.TemporaryDirectory() as project:
+                target = Path(project)
+                assembly = self.install_package_fixture(target) / relative
+                definition = json.loads(assembly.read_text(encoding="utf-8"))
+                definition[field] = value
+                assembly.write_text(json.dumps(definition), encoding="utf-8")
+
+                result = subprocess.run(
+                    [sys.executable, str(script), str(target)],
+                    capture_output=True, text=True, check=False,
+                )
+
+                self.assertEqual(1, result.returncode, result.stdout)
+                self.assertEqual("", result.stdout)
+                self.assertIn(str(assembly), result.stderr)
+                self.assertIn(field, result.stderr)
+                self.assertFalse((target / "Assets/ForgeReleaseVerification").exists())
+
     def test_cli_rejects_missing_references_in_imported_assemblies(self):
         script = Path(__file__).resolve().parents[2] / "scripts/forge/prepare_release_verification.py"
         for relative, missing in (
