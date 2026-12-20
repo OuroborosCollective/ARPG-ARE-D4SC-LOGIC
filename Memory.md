@@ -100,10 +100,20 @@
 
 <!-- coderabbit-ai-generated-section:v1:ece8e63c97cb4e43acc60f5737eeef94fceb7af7f83c01fd86dc17fd500864a3 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a0f7da3aa35d1f4588981288574ecf949d8063b8e7bd9552b2687ebed10ff605 -->
+
+### 2026-12-20 – Ordner anstelle einer Release-Prüfquelle
+
+Ein Ordner anstelle einer erwarteten Prüfquelle wird vor dem Kopieren mit Pfadangabe gemeldet. Der Regressionstest deckt den Fehler und die unveränderten Inhalte des Ordners ab.
+
 ### 2026-12-20 – Blockierte Ordner im Release-Prüfprojekt
 
 Eine Datei anstelle eines Zielordners ließ vier Prüfquellen zurück, bevor die Vorbereitung abbrach. Die Vorabprüfung meldet den blockierten Ordner, bevor sie etwas kopiert. Regression in einem temporären Projekt.
 
+
+<!-- /coderabbit-ai-generated:v1 -->
 ### 2026-12-20 – Unveränderte Quellen im Release-Prüfprojekt
 
 <!-- /coderabbit-ai-generated:v1 -->
