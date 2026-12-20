@@ -11,6 +11,14 @@ import tempfile
 
 
 COMPILE_INPUT_SUFFIXES = {".cs", ".asmdef", ".asmref"}
+# The documented build entry points, player evidence, and their assembly boundaries.
+REQUIRED_DRIVER_INPUTS = {
+    Path("Editor/Forge.ReleaseVerification.Editor.asmdef"),
+    Path("Editor/ReleaseBuilder.cs"),
+    Path("Forge.ReleaseVerification.asmdef"),
+    Path("PlayerEvidence.cs"),
+    Path("Tests/Runtime/Forge.ReleaseVerification.Tests.asmdef"),
+}
 # ProjectSettings/ProjectSettings.asset keeps this identity across checkout copies.
 GAME_PRODUCT_GUID = "2794d92efbfd9710793d8d076ea0eaa1"
 # Assemblies referenced by the release verification runtime and editor drivers.
@@ -191,6 +199,10 @@ def prepare(project):
     files = source_files(source)
     if not files:
         raise ValueError("No verification compile sources found in: " + str(source))
+    missing_driver_inputs = sorted(REQUIRED_DRIVER_INPUTS.difference(files))
+    if missing_driver_inputs:
+        raise ValueError("Missing required verification driver inputs: "
+                         + ", ".join(str(source / path) for path in missing_driver_inputs))
     required_dirs = {destination / parent for path in files for parent in path.parents}
     for directory in sorted(required_dirs):
         require_unlinked(directory)
