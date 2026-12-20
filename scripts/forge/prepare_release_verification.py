@@ -9,21 +9,29 @@ import sys
 COMPILE_INPUT_SUFFIXES = {".cs", ".asmdef", ".asmref"}
 
 
+def require_unlinked(path):
+    if path.is_symlink():
+        raise ValueError("Symbolic links are not supported for verification staging: " + str(path))
+
+
 def prepare(project):
     repository = Path(__file__).resolve().parents[2]
     target = Path(project).resolve()
     if target == repository or repository in target.parents:
         raise ValueError("Use an isolated verification project outside the game checkout")
-    if not (target / "Assets/AshenCrypt/MemoryForge").is_dir():
+    assets = target / "Assets"
+    require_unlinked(assets)
+    if not (assets / "AshenCrypt/MemoryForge").is_dir():
         raise ValueError("Import the Memory Forge package into the verification project first")
     source = repository / "Tools/ForgeReleaseVerification"
-    destination = target / "Assets/ForgeReleaseVerification"
+    destination = assets / "ForgeReleaseVerification"
     files = sorted(p.relative_to(source) for p in source.rglob("*")
                    if p.is_file() and p.suffix.lower() in COMPILE_INPUT_SUFFIXES)
     if not files:
         raise ValueError("No verification compile sources found in: " + str(source))
     required_dirs = {destination / parent for path in files for parent in path.parents}
     for directory in sorted(required_dirs):
+        require_unlinked(directory)
         if directory.exists() and not directory.is_dir():
             raise ValueError("Expected a directory for verification sources: " + str(directory))
     existing = {p.relative_to(destination) for p in destination.rglob("*")
@@ -35,6 +43,7 @@ def prepare(project):
     missing = set()
     for path in files:
         copy = destination / path
+        require_unlinked(copy)
         if not copy.exists():
             missing.add(path)
         elif not copy.is_file():

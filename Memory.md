@@ -108,6 +108,16 @@
 
 <!-- coderabbit-ai-generated-section:v1:e1aeed439b03d5137545faa01d4a918cce770747e3d95e48042cc3ceb25a102f -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1af2279fa365a66fece186bf67db0a0a2e7a8d7036788ac21788df86b636b67f -->
+
+### 2026-12-20 – Verlinkte Pfade bei der Release-Prüfung
+
+Die Vorbereitung der isolierten Unity-Prüfung weist symbolische Links auf ihren Zielpfaden vor dem Kopieren zurück. Der Regressionstest zeigte vier Fälle, in denen die Basis den Link akzeptierte.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 ### 2026-12-20 – Fehlende Quellen für die Release-Prüfung
 
 Die Vorbereitung meldete bei fehlenden Prüfquellen Erfolg mit leerem JSON-Beleg. Sie bricht jetzt vor dem Kopieren mit Pfadangabe ab. Der CLI-Regressionstest deckt einen fehlenden und einen nur mit Dokumentation gefüllten Quellordner ab.
