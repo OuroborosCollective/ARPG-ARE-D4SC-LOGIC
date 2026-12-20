@@ -2953,3 +2953,9 @@ Das Release-Staging brach bei einer verwaisten Assembly-Referenz fälschlich mit
 Ein verlinkter Quellordner konnte ohne Fehlermeldung aus dem JSON-Beleg fehlen. Das Staging bricht jetzt vor dem Kopieren ab. Der Reproduktionstest war auf der Basis rot; nach dem Fix bestanden alle 14 Staging-Tests.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Verlinkte Zielordner im Release-Staging
+
+Die Bestandsprüfung lehnt verlinkte Ordner im isolierten Prüfprojekt vor dem Kopieren ab. Auf der Basis meldete die CLI Erfolg; mit der Korrektur bestehen alle 15 Staging-Tests.

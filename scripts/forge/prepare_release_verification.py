@@ -63,7 +63,9 @@ def prepare(project):
     existing = set()
     if destination.exists():
         # A partial scan cannot establish that the staged tree has no stale sources.
-        for directory, _, names in os.walk(destination, onerror=raise_scan_error):
+        for directory, subdirectories, names in os.walk(destination, onerror=raise_scan_error):
+            for subdirectory in subdirectories:
+                require_unlinked(Path(directory) / subdirectory)
             for name in names:
                 path = Path(directory) / name
                 if path.suffix.lower() in COMPILE_INPUT_SUFFIXES and path.is_file():
