@@ -16,8 +16,12 @@ EDITOR_ASSEMBLY = Path("Editor/Forge.ReleaseVerification.Editor.asmdef")
 PLAYMODE_ASSEMBLY = Path("Tests/Runtime/Forge.ReleaseVerification.Tests.asmdef")
 DRIVER_ASSEMBLY_SETTINGS = {
     # Both drivers are required outside Unity Test Framework runs.
-    EDITOR_ASSEMBLY: {"includePlatforms": ["Editor"], "defineConstraints": []},
-    RUNTIME_ASSEMBLY: {"defineConstraints": []},
+    EDITOR_ASSEMBLY: {
+        "includePlatforms": ["Editor"],
+        "defineConstraints": [],
+        "optionalUnityReferences": [],
+    },
+    RUNTIME_ASSEMBLY: {"defineConstraints": [], "optionalUnityReferences": []},
     PLAYMODE_ASSEMBLY: {
         "optionalUnityReferences": ["TestAssemblies"],
         "defineConstraints": ["UNITY_INCLUDE_TESTS"],

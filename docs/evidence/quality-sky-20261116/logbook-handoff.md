@@ -4814,3 +4814,11 @@ Der lokale Neuro Director schlug Android & Release vor und führte keine Werkzeu
 Basis: `e0cd24885b0dfb43d21aaf158ab630aa7ccdc79c`. Je zwei CLI-Gegenproben für Editor und Runtime (eine zusätzliche Symbolbedingung bzw. ein ungültiger Nullwert) meldeten vorher fälschlich Erfolg. Mit dem Fix liefern sie Exitcode 1, eine Meldung mit Assembly-Pfad und `defineConstraints`, keinen Beleg und kein Staging-Verzeichnis. Ein explizit leeres Feld bleibt wie ein fehlendes Feld zulässig. SHA-256: Skript `cf4d406d7492fa954bb20ae06886e9f87aa15272bb2b60368439021c1e36105c`; Test `36fb2310e43574c144657d1b60b8df145008295693d8a196d5663a6739ceaa02`.
 
 Der lokale Neuro Director schlug Tools & MCP sowie Android & Release vor und führte keine Werkzeuge aus. Der statische Unity/Android-Vertragscheck bestand; kein nativer Unity-Build, Gerätetest oder Importzeitvergleich. Das private Evidenzlogbuch verweigerte den Zugriff (HTTP 403); CI- und Merge-Belege bei autorisiertem Zugriff übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Testkennzeichen an Release-Treibern (#339)
+
+Basis: `fe14be598173311fdd777ae2ea2002b024d7e4d5`. Beide CLI-Gegenproben meldeten fälschlich Erfolg und stellten die Treiber bereit. Nach dem Fix meldet die CLI das Feld `optionalUnityReferences` und den Assembly-Pfad, bevor sie Dateien kopiert. Python 3.14.4 mit `TMPDIR=/dev/shm`: 419 Preflight-Tests, davon 418 bestanden, einer übersprungen. Der statische Unity/Android-Vertragscheck bestand. SHA-256: Skript `2f679765a67f1dbde585148966cf1bed32841a87d725229809894d6b934ae502`, Test `775657870a08eafce5d6060664872c793ed706762acf27602ce1c8ad0e5d4d05`.
+
+Der lokale Neuro Director schlug Tests & Debugging sowie Android & Release vor und führte keine Werkzeuge aus. Kein Unity-Build, Gerätetest oder Importzeitvergleich. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); bei autorisiertem Zugriff die PR-, CI- und Merge-Belege nachtragen.

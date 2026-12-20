@@ -3270,3 +3270,9 @@ Die Release-Vorbereitung wendet die vorhandene Plattformprüfung auch auf den Ed
 ### 2026-12-20 – Symbolbedingungen beim Release-Staging (#339)
 
 Die Release-Vorbereitung lehnt Symbolbedingungen am Editor- und Laufzeittreiber vor dem Kopieren ab. Vier vorher rote CLI-Gegenproben bestehen. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--symbolbedingungen-beim-release-staging-339).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Testkennzeichen an Release-Treibern (#339)
+
+Das Release-Staging weist als Test-Assembly markierte Editor- und Laufzeittreiber vor dem Kopieren zurück. Beide zuvor roten CLI-Gegenproben bestehen; 418 Preflight-Tests bestanden bei einem bestehenden Skip. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--testkennzeichen-an-release-treibern-339).
