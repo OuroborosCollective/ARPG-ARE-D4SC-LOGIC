@@ -805,6 +805,35 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
                 self.assertEqual("", result.stdout)
                 self.assertFalse((target / "Assets/ForgeReleaseVerification").exists())
 
+    def test_cli_rejects_conflicting_or_invalid_editor_platform_exclusions(self):
+        original = Path(__file__).resolve().parents[2]
+        script_path = Path("scripts/forge/prepare_release_verification.py")
+        driver = Path("Tools/ForgeReleaseVerification")
+        for platforms in (["Editor"], ["Android"], "Editor"):
+            with self.subTest(platforms=platforms), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                checkout = root / "checkout"
+                target = root / "verification"
+                script = checkout / script_path
+                script.parent.mkdir(parents=True)
+                shutil.copyfile(original / script_path, script)
+                shutil.copytree(original / driver, checkout / driver)
+                assembly = checkout / driver / "Editor/Forge.ReleaseVerification.Editor.asmdef"
+                definition = json.loads(assembly.read_text(encoding="utf-8"))
+                definition["excludePlatforms"] = platforms
+                assembly.write_text(json.dumps(definition), encoding="utf-8")
+                self.install_package_fixture(target)
+
+                result = subprocess.run(
+                    [sys.executable, str(script), str(target)],
+                    capture_output=True, text=True, check=False,
+                )
+                self.assertEqual(1, result.returncode)
+                self.assertIn(str(assembly), result.stderr)
+                self.assertIn("excludePlatforms", result.stderr)
+                self.assertEqual("", result.stdout)
+                self.assertFalse((target / "Assets/ForgeReleaseVerification").exists())
+
     def test_cli_rejects_playmode_platform_filters_that_hide_editor_tests(self):
         original = Path(__file__).resolve().parents[2]
         script_path = Path("scripts/forge/prepare_release_verification.py")
