@@ -78,7 +78,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:7d78eabf4ea7f4430e3062680b56bd17024847515b16785971c2ee421168d425 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ffc705b60b0256aa59c41c2bf40c16fbf88be88fe61b5d717149228d2f6e06e3 -->
+
+### 2026-12-20 – Blockierte Ordner im Release-Prüfprojekt
+
+Basis: `10da6005f6ef7cdd8e45de66b04a615b78f74cd3`. SHA-256: Skript `97d89549e28df98d9ffee3298383afcd0178df09a1701c54dfb1a923210c53c0`, Test `b17d95029114524091ef38557d39f113426584465c0e45faa0b94088c78fed65`. Python 3.14.4: Die Gegenprobe hinterließ auf der Basis vier Prüfquellen, bevor sie mit `NotADirectoryError` abbrach. Der neue Test verlangt einen Abbruch mit Pfadangabe vor dem Kopieren. Das Director-Routing schlug Tooling und Android & Release vor, ohne Tools auszuführen. Kein Unity-Build oder Gerätetest. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); bei autorisiertem Zugriff PR-, CI- und Merge-Belege nachtragen.
+
 ### 2026-12-20 – Unveränderte Quellen im Release-Prüfprojekt
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Basis: `7bc684d71546f412aee8fc3394d14a93ac9121c3`. SHA-256: Vorbereitung `9076ee740a0ed229c244f1a02e4394f9b0b7336ed28733a445ce0958334b1a86`, Regressionstest `aa671dda487994670490141f78e13bf8ebe0d19e1fe5c33d9d44e85d1ade1dd2`. Python 3.14.4: Der neue Test zeigte vor der Änderung abweichende Zeitstempel. Der lokale Director schlug Tooling und Android & Release vor, ohne Tools auszuführen. Kein Unity- oder Gerätelauf, keine Importzeit gemessen. Die GitHub-Integration hat keinen Zugriff auf das private Evidenzlogbuch; bei autorisiertem Zugriff den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
 

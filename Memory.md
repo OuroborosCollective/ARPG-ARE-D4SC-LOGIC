@@ -96,7 +96,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:6b9bd884197a2a774acf497258336e5c85247c9b68e6d699c45a2287d64e5c75 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ece8e63c97cb4e43acc60f5737eeef94fceb7af7f83c01fd86dc17fd500864a3 -->
+
+### 2026-12-20 – Blockierte Ordner im Release-Prüfprojekt
+
+Eine Datei anstelle eines Zielordners ließ vier Prüfquellen zurück, bevor die Vorbereitung abbrach. Die Vorabprüfung meldet den blockierten Ordner, bevor sie etwas kopiert. Regression in einem temporären Projekt.
+
 ### 2026-12-20 – Unveränderte Quellen im Release-Prüfprojekt
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Wiederholte Vorbereitung lässt bereits identische Quelldateien unangetastet und meldet dieselben Prüfsummen. Der Regressionstest zeigte vorher geänderte Zeitstempel.
 
