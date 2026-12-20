@@ -20,6 +20,8 @@ def prepare(project):
     destination = target / "Assets/ForgeReleaseVerification"
     files = sorted(p.relative_to(source) for p in source.rglob("*")
                    if p.is_file() and p.suffix.lower() in COMPILE_INPUT_SUFFIXES)
+    if not files:
+        raise ValueError("No verification compile sources found in: " + str(source))
     required_dirs = {destination / parent for path in files for parent in path.parents}
     for directory in sorted(required_dirs):
         if directory.exists() and not directory.is_dir():

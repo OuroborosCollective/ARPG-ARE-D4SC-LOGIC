@@ -1,6 +1,9 @@
 import hashlib
 import os
 import re
+import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -15,6 +18,30 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
         self.project = Path(temporary.name)
         (self.project / "Assets/AshenCrypt/MemoryForge").mkdir(parents=True)
         self.destination = self.project / "Assets/ForgeReleaseVerification"
+
+    def test_no_compile_sources_fails_without_emitting_a_receipt(self):
+        with tempfile.TemporaryDirectory() as checkout:
+            checkout = Path(checkout)
+            script_path = Path("scripts/forge/prepare_release_verification.py")
+            script = checkout / script_path
+            script.parent.mkdir(parents=True)
+            shutil.copyfile(Path(__file__).resolve().parents[2] / script_path, script)
+            source = checkout / "Tools/ForgeReleaseVerification"
+
+            for has_source_directory in (False, True):
+                with self.subTest(has_source_directory=has_source_directory):
+                    if has_source_directory:
+                        source.mkdir(parents=True)
+                        (source / "README.md").write_text("No code present", encoding="utf-8")
+                    result = subprocess.run(
+                        [sys.executable, str(script), str(self.project)],
+                        capture_output=True, text=True, check=False,
+                    )
+                    self.assertNotEqual(0, result.returncode)
+                    self.assertIn("No verification compile sources found", result.stderr)
+                    self.assertIn(str(source), result.stderr)
+                    self.assertEqual("", result.stdout)
+                    self.assertFalse(self.destination.exists())
 
     def test_stale_compile_inputs_stop_preparation_before_copying(self):
         stale_dir = self.destination / "Removed"
