@@ -11,6 +11,7 @@ import tempfile
 
 
 COMPILE_INPUT_SUFFIXES = {".cs", ".asmdef", ".asmref"}
+RUNTIME_ASSEMBLY = Path("Forge.ReleaseVerification.asmdef")
 EDITOR_ASSEMBLY = Path("Editor/Forge.ReleaseVerification.Editor.asmdef")
 PLAYMODE_ASSEMBLY = Path("Tests/Runtime/Forge.ReleaseVerification.Tests.asmdef")
 DRIVER_ASSEMBLY_SETTINGS = {
@@ -23,7 +24,7 @@ DRIVER_ASSEMBLY_SETTINGS = {
 # Names used by the driver assemblies and their Unity references.
 DRIVER_ASSEMBLY_NAMES = {
     EDITOR_ASSEMBLY: "AshenCrypt.ForgeVerification.Editor",
-    Path("Forge.ReleaseVerification.asmdef"): "AshenCrypt.ForgeVerification",
+    RUNTIME_ASSEMBLY: "AshenCrypt.ForgeVerification",
     PLAYMODE_ASSEMBLY: "AshenCrypt.ForgeVerification.Tests",
 }
 # Dependencies used by the checked-in verification driver sources.
@@ -34,7 +35,7 @@ DRIVER_ASSEMBLY_REFERENCES = {
         "AshenCrypt.MemoryForge.Editor",
         "Unity.RenderPipelines.Universal.Runtime",
     ),
-    Path("Forge.ReleaseVerification.asmdef"): (
+    RUNTIME_ASSEMBLY: (
         "AshenCrypt.MemoryForge",
         "AshenCrypt.MemoryForge.Integration",
         "AshenCrypt.MemoryForge.Samples",
@@ -43,6 +44,11 @@ DRIVER_ASSEMBLY_REFERENCES = {
         "AshenCrypt.ForgeVerification",
         "AshenCrypt.MemoryForge.Samples",
     ),
+}
+# The editor builder adds PlayerEvidence to the Linux verification scene.
+DRIVER_REQUIRED_PLATFORMS = {
+    RUNTIME_ASSEMBLY: ("Editor", "LinuxStandalone64"),
+    PLAYMODE_ASSEMBLY: ("Editor",),
 }
 # The documented build entry points, player evidence, and PlayMode tests.
 REQUIRED_DRIVER_INPUTS = {
@@ -131,7 +137,7 @@ def remove_published_link(copy, staged_identity):
 
 
 def read_named_assembly(assembly, expected_name, label, *, required_settings=None,
-                        required_references=(), required_platform=None):
+                        required_references=(), required_platforms=()):
     contents = assembly.read_bytes()
     try:
         definition = json.loads(contents.decode("utf-8-sig"))
@@ -150,19 +156,20 @@ def read_named_assembly(assembly, expected_name, label, *, required_settings=Non
         missing = sorted(set(required_references).difference(references))
         if missing:
             raise ValueError(f"Missing references in {label} assembly {assembly}: {', '.join(missing)}")
-    if required_platform:
+    if required_platforms:
         for field in ("includePlatforms", "excludePlatforms"):
             platforms = definition.get(field, [])
             if not isinstance(platforms, list) or any(not isinstance(name, str) for name in platforms):
                 raise ValueError(f"Expected {field} to be a list of platform names in {label} assembly: {assembly}")
-        included = definition.get("includePlatforms", [])
-        excluded = definition.get("excludePlatforms", [])
+        included = {name.lower() for name in definition.get("includePlatforms", [])}
+        excluded = {name.lower() for name in definition.get("excludePlatforms", [])}
         if included and excluded:
             raise ValueError(f"Cannot combine includePlatforms and excludePlatforms in {label} assembly: {assembly}")
-        if included and required_platform not in included:
-            raise ValueError(f"Expected includePlatforms to allow {required_platform} in {label} assembly: {assembly}")
-        if required_platform in excluded:
-            raise ValueError(f"Expected excludePlatforms to allow {required_platform} in {label} assembly: {assembly}")
+        for platform in required_platforms:
+            if included and platform.lower() not in included:
+                raise ValueError(f"Expected includePlatforms to allow {platform} in {label} assembly: {assembly}")
+            if platform.lower() in excluded:
+                raise ValueError(f"Expected excludePlatforms to allow {platform} in {label} assembly: {assembly}")
     return contents
 
 
@@ -280,7 +287,7 @@ def prepare(project):
                 source / path, DRIVER_ASSEMBLY_NAMES[path], "verification driver",
                 required_settings=DRIVER_ASSEMBLY_SETTINGS.get(path),
                 required_references=DRIVER_ASSEMBLY_REFERENCES[path],
-                required_platform="Editor" if path == PLAYMODE_ASSEMBLY else None,
+                required_platforms=DRIVER_REQUIRED_PLATFORMS.get(path, ()),
             )
             source_digests[path] = hashlib.sha256(contents).hexdigest()
         else:

@@ -4786,3 +4786,11 @@ Der lokale Neuro Director schlug Android & Release sowie Tests & Debugging vor u
 Basis `daae54a288b65569c69e1cdff12f8015cf88b892`. Android als einzige erlaubte Plattform, ein expliziter Editor-Ausschluss und zwei fehlerhafte Feldtypen ergaben vorher fälschlich Exitcode 0. Nach der Korrektur endet die CLI vor dem Kopieren ohne Beleg. Alle 50 Staging-Tests bestanden mit Python 3.14.4 und `TMPDIR=/dev/shm`. SHA-256: `scripts/forge/prepare_release_verification.py`: `a90d29260f9a73b55499a71afa41ef8241fdeb0240c1b0f9db5f13bd32b91a6e`; `Tests/Preflight/test_prepare_release_verification.py`: `61faf54ec39de46385c25f43a82c23f1380cfd0a99dbad1476cae4ecb9199688`.
 
 Der lokale Neuro Director nannte Android & Release sowie Tests & Debugging; keine Werkzeugausführung durch den Director. Kein nativer Unity-Lauf, AAB, Gerätetest oder Importzeitvergleich. Das private Evidenzlogbuch antwortete auf die Zugriffsprüfung mit HTTP 403. Bei autorisiertem Zugriff diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Laufzeitplattformen beim Release-Staging (#339)
+
+Basis: `2c1607bfcc02a9848a02666de2ded9b88cc1aae5`. Drei CLI-Gegenproben lieferten vor dem Fix fälschlich Exitcode 0: nur Editor, nur Linux und ein Linux-Ausschluss in Kleinschreibung. Jetzt endet die CLI vor dem Kopieren ohne Beleg. Python 3.14.4 mit `TMPDIR=/dev/shm`: 416 Preflight-Tests, 415 bestanden, 1 übersprungen. Der statische Unity/Android-Vertragscheck bestand. SHA-256: Skript `85e47dce61ccb6ffb76e7261bf8f2368f9a7bf0fb4d75aa77b6280467fad7aa3`; Regressionstest `f767257ebba22e943e01e2632eb1476b1d24b68cfcf533b57968a130b3450e13`.
+
+Der lokale Neuro Director schlug Tools & MCP, Tests & Debugging und Android & Release vor und führte keine Werkzeuge aus. Kein nativer Unity- oder Player-Build, kein Gerätetest und keine Importzeitmessung. Das private Evidenzlogbuch verweigerte den Zugriff (HTTP 403); Belege bei autorisiertem Zugriff nachtragen.

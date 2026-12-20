@@ -3248,3 +3248,9 @@ Die CLI prüft vor dem Kopieren, ob der Unity-Editor-Treiber ausschließlich fü
 ### 2026-12-20 – PlayMode-Plattformfilter beim Release-Staging (#339)
 
 Die Release-Vorbereitung weist Plattformfilter ab, die die PlayMode-Tests im Editor ausblenden oder ungültig konfigurieren. Vier CLI-Gegenproben waren auf der Basis rot; danach bestanden alle 50 Staging-Tests. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--playmode-plattformfilter-beim-release-staging-339).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Laufzeitplattformen beim Release-Staging (#339)
+
+Die CLI lehnt Plattformfilter ab, die die Laufzeit-Assembly im Editor oder für den Linux-Prüfbuild ausblenden. Drei Gegenproben waren vor dem Fix rot; danach bestanden 415 Preflight-Tests bei einem bestehenden Skip. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--laufzeitplattformen-beim-release-staging-339).
