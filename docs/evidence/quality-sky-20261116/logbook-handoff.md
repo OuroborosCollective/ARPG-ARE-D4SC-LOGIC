@@ -82,10 +82,20 @@
 
 <!-- coderabbit-ai-generated-section:v1:ffc705b60b0256aa59c41c2bf40c16fbf88be88fe61b5d717149228d2f6e06e3 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b06b2b2530cc9ae4c15af2b4f6a130d67dbe0d1a64a30ad786a4c6ce1ff0fcdd -->
+
+### 2026-12-20 – Ordner anstelle einer Release-Prüfquelle
+
+Basis: `fc9369bc4b5ac7a3893201f3a74f336253978be5`. SHA-256: Skript `90f8063c9791ffdcffad0e6053ec1b707585b55962cd0ae55c650a1e8900b956`, Test `6129b0eaa7dc69f1158cb455c3550fcdefc786bcc53dc95f08273128d54d3ed8`. Die Gegenprobe unter Python 3.14.4 löste auf der Basis einen `IsADirectoryError` aus. Der lokale Director schlug Android & Release vor und führte keine Werkzeuge aus. Kein Unity- oder Gerätetest. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); bei autorisiertem Zugriff PR-, CI- und Merge-Belege nachtragen.
+
 ### 2026-12-20 – Blockierte Ordner im Release-Prüfprojekt
 
 Basis: `10da6005f6ef7cdd8e45de66b04a615b78f74cd3`. SHA-256: Skript `97d89549e28df98d9ffee3298383afcd0178df09a1701c54dfb1a923210c53c0`, Test `b17d95029114524091ef38557d39f113426584465c0e45faa0b94088c78fed65`. Python 3.14.4: Die Gegenprobe hinterließ auf der Basis vier Prüfquellen, bevor sie mit `NotADirectoryError` abbrach. Der neue Test verlangt einen Abbruch mit Pfadangabe vor dem Kopieren. Das Director-Routing schlug Tooling und Android & Release vor, ohne Tools auszuführen. Kein Unity-Build oder Gerätetest. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); bei autorisiertem Zugriff PR-, CI- und Merge-Belege nachtragen.
 
+
+<!-- /coderabbit-ai-generated:v1 -->
 ### 2026-12-20 – Unveränderte Quellen im Release-Prüfprojekt
 
 <!-- /coderabbit-ai-generated:v1 -->

@@ -41,6 +41,18 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
         self.assertEqual([blocked], list(self.destination.iterdir()))
         self.assertEqual("existing file", blocked.read_text(encoding="utf-8"))
 
+    def test_directory_at_compile_file_path_stops_preparation_before_copying(self):
+        blocked = self.destination / "PlayerEvidence.cs"
+        blocked.mkdir(parents=True)
+        sentinel = blocked / "keep.txt"
+        sentinel.write_text("existing content", encoding="utf-8")
+
+        with self.assertRaisesRegex(ValueError, r"Expected a file.*PlayerEvidence\.cs"):
+            prepare(self.project)
+
+        self.assertEqual([blocked], list(self.destination.iterdir()))
+        self.assertEqual("existing content", sentinel.read_text(encoding="utf-8"))
+
     def test_rerun_preserves_unity_metadata_and_receipt(self):
         first = prepare(self.project)
         meta = self.destination / "PlayerEvidence.cs.meta"

@@ -35,6 +35,8 @@ def prepare(project):
         copy = destination / path
         if not copy.exists():
             missing.add(path)
+        elif not copy.is_file():
+            raise ValueError("Expected a file for the verification source: " + str(copy))
         elif copy.read_bytes() != (source / path).read_bytes():
             raise ValueError("Existing verification source differs: " + str(copy))
     receipt = []
