@@ -11,13 +11,14 @@ import tempfile
 
 
 COMPILE_INPUT_SUFFIXES = {".cs", ".asmdef", ".asmref"}
-# The documented build entry points, player evidence, and their assembly boundaries.
+# The documented build entry points, player evidence, and PlayMode tests.
 REQUIRED_DRIVER_INPUTS = {
     Path("Editor/Forge.ReleaseVerification.Editor.asmdef"),
     Path("Editor/ReleaseBuilder.cs"),
     Path("Forge.ReleaseVerification.asmdef"),
     Path("PlayerEvidence.cs"),
     Path("Tests/Runtime/Forge.ReleaseVerification.Tests.asmdef"),
+    Path("Tests/Runtime/PlayerEvidenceCleanupTests.cs"),
 }
 # ProjectSettings/ProjectSettings.asset keeps this identity across checkout copies.
 GAME_PRODUCT_GUID = "2794d92efbfd9710793d8d076ea0eaa1"

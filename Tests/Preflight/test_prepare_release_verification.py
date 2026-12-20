@@ -689,6 +689,7 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
             "PlayerEvidence.cs",
             "Editor/ReleaseBuilder.cs",
             "Tests/Runtime/Forge.ReleaseVerification.Tests.asmdef",
+            "Tests/Runtime/PlayerEvidenceCleanupTests.cs",
         ):
             with self.subTest(missing=missing), tempfile.TemporaryDirectory() as directory:
                 root = Path(directory)
