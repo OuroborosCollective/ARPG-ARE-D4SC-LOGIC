@@ -4770,3 +4770,11 @@ Basis `8bb3505243b506630900d5cf3cd6e320dab34aa1`. Beide Gegenproben meldeten ohn
 Basis `bf62002bf3b4c299830167282d346845ff8d9d9e`. Je eine fehlende Referenz in Runtime, Editor und PlayMode führte vorher fälschlich zu Exitcode 0. Nach dem Fix brechen alle drei Fälle vor dem Kopieren ab. Python 3.14.4 und `TMPDIR=/dev/shm`: 412 Preflight-Tests bestanden, 1 übersprungen. Der statische Unity/Android-Vertragscheck bestand. SHA-256: Skript `4d3b4571d7337215d42380f72bfe27f5859b54441fc3e09a269709d21804224d`, Test `ee245ab2adde15f4bd02910630d3a08fd8f9ed8f136388f6abeb11964651232c`.
 
 Der lokale Neuro Director empfahl Tests & Debugging sowie Android & Release; er führte keine Werkzeuge aus. Unity-Kompilierung, AAB, Gerät und Importzeit bleiben ungemessen. Das private Logbuch antwortete mit HTTP 403; Eintrag mit PR- und Merge-Belegen bei autorisiertem Zugriff nachtragen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Editor-Plattform beim Release-Staging (#339)
+
+Basis `f4333ebb69777e63d49adb6786cf292a94a39028`. Fehlendes oder leeres `includePlatforms` sowie `["Editor", "Android"]` ergaben vor dem Fix fälschlich Exitcode 0. Jetzt meldet die CLI den Pfad und die erwartete Einstellung, bevor sie kopiert oder einen Beleg ausgibt. Python 3.14.4 auf tmpfs: 414 Preflight-Tests, davon 413 bestanden und 1 übersprungen. Der statische Unity/Android-Vertragscheck bestand. SHA-256: Skript `b5bc51e8b4a84082fcd0a5a028df9e52a834318247c1973aa39dcdd89e9f77fe`, Test `d5e224fbe0d33b88a4d453bb4788fcbe1a705d3c31cc58812fa1c65c033168d8`.
+
+Der lokale Neuro Director schlug Android & Release sowie Tests & Debugging vor und führte keine Werkzeuge aus. Unity-Kompilierung, Builds, Gerät und Importzeit bleiben ungemessen. Die GitHub-Integration erhält beim privaten Evidenzlogbuch HTTP 403; PR-, CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.

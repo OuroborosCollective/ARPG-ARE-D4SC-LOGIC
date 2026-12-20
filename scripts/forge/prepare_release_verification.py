@@ -11,20 +11,24 @@ import tempfile
 
 
 COMPILE_INPUT_SUFFIXES = {".cs", ".asmdef", ".asmref"}
+EDITOR_ASSEMBLY = Path("Editor/Forge.ReleaseVerification.Editor.asmdef")
 PLAYMODE_ASSEMBLY = Path("Tests/Runtime/Forge.ReleaseVerification.Tests.asmdef")
-PLAYMODE_SETTINGS = {
-    "optionalUnityReferences": ["TestAssemblies"],
-    "defineConstraints": ["UNITY_INCLUDE_TESTS"],
+DRIVER_ASSEMBLY_SETTINGS = {
+    EDITOR_ASSEMBLY: {"includePlatforms": ["Editor"]},
+    PLAYMODE_ASSEMBLY: {
+        "optionalUnityReferences": ["TestAssemblies"],
+        "defineConstraints": ["UNITY_INCLUDE_TESTS"],
+    },
 }
 # Names used by the driver assemblies and their Unity references.
 DRIVER_ASSEMBLY_NAMES = {
-    Path("Editor/Forge.ReleaseVerification.Editor.asmdef"): "AshenCrypt.ForgeVerification.Editor",
+    EDITOR_ASSEMBLY: "AshenCrypt.ForgeVerification.Editor",
     Path("Forge.ReleaseVerification.asmdef"): "AshenCrypt.ForgeVerification",
     PLAYMODE_ASSEMBLY: "AshenCrypt.ForgeVerification.Tests",
 }
 # Dependencies used by the checked-in verification driver sources.
 DRIVER_ASSEMBLY_REFERENCES = {
-    Path("Editor/Forge.ReleaseVerification.Editor.asmdef"): (
+    EDITOR_ASSEMBLY: (
         "AshenCrypt.ForgeVerification",
         "AshenCrypt.MemoryForge.Samples",
         "AshenCrypt.MemoryForge.Editor",
@@ -260,7 +264,7 @@ def prepare(project):
         if path in DRIVER_ASSEMBLY_NAMES:
             contents = read_named_assembly(
                 source / path, DRIVER_ASSEMBLY_NAMES[path], "verification driver",
-                required_settings=PLAYMODE_SETTINGS if path == PLAYMODE_ASSEMBLY else None,
+                required_settings=DRIVER_ASSEMBLY_SETTINGS.get(path),
                 required_references=DRIVER_ASSEMBLY_REFERENCES[path],
             )
             source_digests[path] = hashlib.sha256(contents).hexdigest()

@@ -773,6 +773,38 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
                 self.assertEqual("", result.stdout)
                 self.assertFalse((target / "Assets/ForgeReleaseVerification").exists())
 
+    def test_cli_rejects_editor_driver_without_editor_only_platform(self):
+        original = Path(__file__).resolve().parents[2]
+        script_path = Path("scripts/forge/prepare_release_verification.py")
+        driver = Path("Tools/ForgeReleaseVerification")
+        for platforms in (None, [], ["Editor", "Android"]):
+            with self.subTest(platforms=platforms), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                checkout = root / "checkout"
+                target = root / "verification"
+                script = checkout / script_path
+                script.parent.mkdir(parents=True)
+                shutil.copyfile(original / script_path, script)
+                shutil.copytree(original / driver, checkout / driver)
+                assembly = checkout / driver / "Editor/Forge.ReleaseVerification.Editor.asmdef"
+                definition = json.loads(assembly.read_text(encoding="utf-8"))
+                if platforms is None:
+                    del definition["includePlatforms"]
+                else:
+                    definition["includePlatforms"] = platforms
+                assembly.write_text(json.dumps(definition), encoding="utf-8")
+                self.install_package_fixture(target)
+
+                result = subprocess.run(
+                    [sys.executable, str(script), str(target)],
+                    capture_output=True, text=True, check=False,
+                )
+                self.assertEqual(1, result.returncode)
+                self.assertIn(str(assembly), result.stderr)
+                self.assertIn("includePlatforms", result.stderr)
+                self.assertEqual("", result.stdout)
+                self.assertFalse((target / "Assets/ForgeReleaseVerification").exists())
+
     def test_cli_rejects_missing_release_driver_dependencies(self):
         original = Path(__file__).resolve().parents[2]
         script_path = Path("scripts/forge/prepare_release_verification.py")
