@@ -414,6 +414,24 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
                 self.assertIn(str(reference), result.stderr)
                 self.assertFalse(self.destination.exists())
 
+    def test_cli_rejects_duplicate_fields_in_required_assembly_definition(self):
+        script = Path(__file__).resolve().parents[2] / "scripts/forge/prepare_release_verification.py"
+        assembly = self.project / "Assets/AshenCrypt/MemoryForge/Core/AshenCrypt.MemoryForge.asmdef"
+        valid = assembly.read_text(encoding="utf-8")
+        # The last name is valid, so a parser that silently takes it issues a receipt.
+        assembly.write_text(valid.replace("{", '{"name":"Other.Assembly",', 1), encoding="utf-8")
+
+        result = subprocess.run(
+            [sys.executable, str(script), str(self.project)],
+            capture_output=True, text=True, check=False,
+        )
+
+        self.assertEqual(1, result.returncode, result.stdout)
+        self.assertEqual("", result.stdout)
+        self.assertIn("Duplicate JSON field 'name'", result.stderr)
+        self.assertIn(str(assembly), result.stderr)
+        self.assertFalse(self.destination.exists())
+
     def test_cli_rejects_imported_assembly_colliding_with_verification_driver(self):
         script = Path(__file__).resolve().parents[2] / "scripts/forge/prepare_release_verification.py"
         imported = self.project / "Assets/AshenCrypt/MemoryForge/ConflictingDriver.asmdef"
@@ -1054,7 +1072,10 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
             ):
                 reference = root / "Extras/Extra.asmref"
                 reference.parent.mkdir()
-                for contents in (b"{", b"[]", b"{}", b'{"reference":42}', b'{"reference":" "}'):
+                for contents in (
+                    b"{", b"[]", b"{}", b'{"reference":42}', b'{"reference":" "}',
+                    b'{"reference":"Other.Assembly","reference":"AshenCrypt.MemoryForge"}',
+                ):
                     with self.subTest(root=root, contents=contents):
                         reference.write_bytes(contents)
                         result = subprocess.run(command, capture_output=True, text=True, check=False)

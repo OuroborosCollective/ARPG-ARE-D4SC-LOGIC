@@ -3411,3 +3411,9 @@ Die Release-Vorprüfung lehnt importierte `.asmref`-Links und Spezialdateien vor
 ### 2026-12-20 – Format von Memory-Forge-Assembly-Referenzen (#339)
 
 Die Release-Vorprüfung bricht bei fehlerhaften `.asmref`-Dateien im Import und in den Prüftreibern ohne Beleg ab. Zehn CLI-Gegenproben waren vor dem Fix rot und bestehen jetzt. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--format-von-memory-forge-assembly-referenzen-339).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Eindeutige Assembly-Felder bei der Release-Vorprüfung (#339)
+
+Die Memory-Forge-Release-Vorprüfung lehnt doppelte JSON-Felder in Assembly-Definitionen und Assembly-Referenzen ohne Prüfbeleg ab. Drei zuvor rote CLI-Gegenproben bestehen. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--eindeutige-assembly-felder-bei-der-release-vorprüfung-339).
