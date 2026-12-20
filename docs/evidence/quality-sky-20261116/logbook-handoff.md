@@ -4870,3 +4870,11 @@ Der lokale Neuro Director schlug Android & Release vor und führte keine Werkzeu
 
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Testbedingungen in importierten Release-Assemblies (#339)
+
+Basis: `2ad7b82259798dba94f3445215243350823fce4c`. Vier CLI-Gegenproben meldeten vorher Exitcode 0 und einen Beleg. Jetzt melden sie Exitcode 1 mit Assembly-Pfad und Feld, ohne Dateien zu kopieren oder einen Beleg auszugeben. Fehlende oder leere Felder entsprechen weiterhin den exportierten Assemblies. Alle 59 Staging-Tests und der statische Unity/Android-Vertragscheck bestanden unter Python 3.14.4. SHA-256: Skript `ad22d9da73d75345f0c9cf30675606b04187510c0699103e2bf9bf8a5b41f1d0`, Test `66804027042832c7900cf554b4dbeaf40197f23ad09260a492f0e7fc4eb151be`.
+
+Der lokale Neuro Director verwies auf Android & Release und Tools & MCP; er führte keine Werkzeuge aus. Kein nativer Unity-Build, Gerätetest oder Importzeitvergleich. Das private Evidenzlogbuch ist nicht zugänglich (HTTP 403); nach Freigabe PR-, CI- und Merge-Belege übernehmen.

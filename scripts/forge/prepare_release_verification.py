@@ -212,6 +212,8 @@ def require_imported_package(assets):
                              "missing regular assembly definition: " + str(assembly))
         read_named_assembly(
             assembly, relative.stem, "Memory Forge",
+            # Release dependencies must compile without custom symbols or test runs.
+            required_settings={"defineConstraints": [], "optionalUnityReferences": []},
             require_engine_references=needs_engine, required_platforms=platforms,
             required_references=references,
         )
