@@ -395,13 +395,18 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
 
         for create, diagnostic in (
             (lambda: reference.symlink_to(original), "Symbolic links"),
-            (lambda: os.mkfifo(reference), "Expected a regular"),
+            (lambda: reference.symlink_to(original.parent, target_is_directory=True), "Symbolic links"),
+            (reference.mkdir, "Expected a regular"),
         ):
             with self.subTest(diagnostic=diagnostic):
                 create()
-                self.addCleanup(reference.unlink, missing_ok=True)
-                result = subprocess.run(command, capture_output=True, text=True, check=False, timeout=10)
-                reference.unlink()
+                try:
+                    result = subprocess.run(command, capture_output=True, text=True, check=False, timeout=10)
+                finally:
+                    if not reference.is_symlink() and reference.is_dir():
+                        reference.rmdir()
+                    else:
+                        reference.unlink()
 
                 self.assertEqual(1, result.returncode, result.stdout)
                 self.assertEqual("", result.stdout)

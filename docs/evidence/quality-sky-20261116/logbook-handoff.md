@@ -4961,12 +4961,15 @@ Die lokalen Neuro-Director-Berater für Android & Release, Tests und Tooling ent
 
 <!-- coderabbit-ai-generated:v1 -->
 
-<!-- coderabbit-ai-generated-section:v1:f5c699cd2582aca845a47d72aa82a63b5093c87163d2a8511427f8a3bd80e832 -->
+<!-- coderabbit-ai-generated-section:v1:22c379dde7e17970890fd75a33cb846312edc4c2a51d40f4558b469c432e1e07 -->
 
 ### 2026-12-20 – Dateitypen importierter Assembly-Referenzen (#339)
 
-Basis: `988b9074ff84a3686cb1ce0e67c5df0a25ddb503`. SHA-256 der geprüften Eingaben: `scripts/forge/prepare_release_verification.py`: `f95770ae42a6585857cb842f4397b87a307344c4293c1183d531f837cd2a7707`, `Tests/Preflight/test_prepare_release_verification.py`: `8bbdad6f6fa25cc208033bafe2717581fafb90adaaceff83e78b0db14c8196da`. Vor dem Fix meldete die CLI für eine verlinkte Assembly-Referenz und eine benannte Pipe jeweils Exitcode 0. Jetzt meldet sie Exitcode 1 und den betroffenen Pfad, ohne Prüftreiber zu kopieren oder einen Beleg auszugeben. Python 3.14.4: 432 Preflight-Tests, davon einer übersprungen; der statische Unity/Android-Vertragscheck war grün.
+Basis: `988b9074ff84a3686cb1ce0e67c5df0a25ddb503`. SHA-256 der geprüften Eingaben: `scripts/forge/prepare_release_verification.py`: `352410286919f13b97444700afab4f1b1bde4924dab1b37a2d832f5e4dd76a29`, `Tests/Preflight/test_prepare_release_verification.py`: `25058bfd521da1343dfdf92e0dcf77705006b5f8630279e8fcdd239f1ebac870`. Vor dem Fix meldete die CLI für eine verlinkte Assembly-Referenz und eine benannte Pipe jeweils Exitcode 0. Jetzt meldet sie Exitcode 1 und den betroffenen Pfad, ohne Prüftreiber zu kopieren oder einen Beleg auszugeben. Die PR-Review ergänzte Gegenproben für ein Verzeichnis mit Assembly-Endung und einen Link darauf: Beide meldeten auf dem ersten PR-Stand Erfolg und werden jetzt abgelehnt. Die dauerhafte Testsuite braucht keine FIFO-Erstellung. Python 3.14.4: Die gezielte CLI-Regression bestand; die Core-Simulation bestand lokal mit 33.678 Prüfungen.
 
 Die lokalen Neuro-Director-Berater für Android & Release, Tests und Tooling enthielten sich und führten keine Werkzeuge aus. Kein nativer Unity-Build, Gerätetest oder Vergleich der Importzeit. Das private Evidenzlogbuch antwortete mit HTTP 403; PR-, CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 
 <!-- /coderabbit-ai-generated:v1 -->

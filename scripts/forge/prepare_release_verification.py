@@ -225,7 +225,8 @@ def imported_assembly_names(package, destination):
     assembly_files_by_folder = {}
     for directory, subdirectories, files in os.walk(package, onerror=raise_scan_error):
         subdirectories.sort()
-        for filename in sorted(files):
+        # os.walk lists links to directories in subdirectories, not in files.
+        for filename in sorted(files + subdirectories):
             assembly = Path(directory) / filename
             suffix = assembly.suffix.lower()
             if suffix not in {".asmdef", ".asmref"}:
