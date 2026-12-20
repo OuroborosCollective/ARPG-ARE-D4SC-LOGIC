@@ -107,7 +107,10 @@ def source_files(source):
     files = []
     for directory, subdirectories, names in os.walk(source, onerror=raise_scan_error):
         for subdirectory in subdirectories:
-            require_unlinked(Path(directory) / subdirectory)
+            path = Path(directory) / subdirectory
+            require_unlinked(path)
+            if path.suffix.lower() in {".asmdef", ".asmref"}:
+                raise ValueError("Expected a regular verification assembly file: " + str(path))
         for name in names:
             path = Path(directory) / name
             if path.suffix.lower() not in COMPILE_INPUT_SUFFIXES:
