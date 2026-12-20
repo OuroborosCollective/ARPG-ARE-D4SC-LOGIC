@@ -4467,3 +4467,9 @@ Basis: `bf5cbfce96e5d2692603f0628ee34f10c48eb78e`. SHA-256: Skript `23bf8303273d
 Basis: `429a9fe9e33c086c5189998a4f5ba22f93ccb05f`. SHA-256 Skript: `659eece78b5571e46ea91a241da9c4546d7a433fda4c270b250ea6c750589020`; Test: `6ebda09caac6626f43a707b29a81f0ccc3db2b9f054fa05465223bf154e09c0a`. Die unveränderte CLI meldete bei einem verlinkten Ordner mit zusätzlicher C#-Quelle Erfolg. Korrigiert meldet sie den Pfad auf stderr, gibt keinen JSON-Beleg aus und legt das Ziel nicht an. Alle 14 Staging-Tests bestanden unter Python 3.14.4. Der lokale Director enthielt sich in Android & Release, Tests & Debugging und Tooling. Kein Unity-, APK- oder Gerätelauf. Das private Logbuch antwortete mit HTTP 403; bei autorisiertem Zugriff den Eintrag mit PR- und CI-Belegen nachtragen.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Verlinkte Zielordner im Release-Staging
+
+Basis: `264668a9c091eba7d2cfbc4541f5a321bb18e9cb`. SHA-256 Skript: `6d57fce97c28e4e50def8c2bc2741fedd05d8de52b94d5d06697b6651feb70e4`; Test: `069235bbf25f52f3d82a7765f2c300c8643853e6e95c915fcef9ae319fa9e0bd`. Python 3.14.4: Die CLI akzeptierte den Link auf der Basis mit Status 0; mit dem Fix bestehen alle 15 Staging-Tests. Android & Release, Tests und Tooling enthielten sich im lokalen Neuro Director und führten keine Werkzeuge aus. Kein Unity-, APK- oder Gerätelauf. Das private Evidenzlogbuch ist für diese Integration nicht zugänglich; PR-, CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.

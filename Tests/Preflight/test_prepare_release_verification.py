@@ -173,6 +173,27 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
 
         self.assertFalse(self.destination.exists())
 
+    def test_linked_staged_directory_stops_preparation_without_a_receipt(self):
+        self.destination.mkdir()
+        external = self.project / "external"
+        external.mkdir()
+        stale = external / "Retired.cs"
+        stale.write_text("class Retired {}", encoding="utf-8")
+        link = self.destination / "Retired"
+        link.symlink_to(external, target_is_directory=True)
+        script = Path(__file__).resolve().parents[2] / "scripts/forge/prepare_release_verification.py"
+
+        result = subprocess.run(
+            [sys.executable, str(script), str(self.project)],
+            capture_output=True, text=True, check=False,
+        )
+
+        self.assertEqual(1, result.returncode)
+        self.assertEqual("", result.stdout)
+        self.assertIn(str(link), result.stderr)
+        self.assertEqual([link], list(self.destination.iterdir()))
+        self.assertEqual("class Retired {}", stale.read_text(encoding="utf-8"))
+
     def test_unreadable_staged_directory_stops_preparation_before_copying(self):
         unavailable = self.destination / "Unverified"
         unavailable.mkdir(parents=True)
