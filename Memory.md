@@ -80,7 +80,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:f92f3affb9556e000d5fca6690e9d1c22d98155a676a1e54c71de8bc10cbde61 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:85884d3509f10cf0678abb59c5a52f48ded905355de60b357296942936fbc733 -->
+
+### 2026-12-20 – Umformatierte Duplikate im regionalen Kameravergleich (#312)
+
+Zwei Kopien derselben Aufnahme konnten mit unterschiedlich formatiertem Manifest einen Bericht erzeugen. Der Vergleich erkennt jetzt identischen JSON-Inhalt und bindet die ursprünglichen Manifestbytes weiterhin an das NUnit-Ergebnis. Die synthetische Gegenprobe war vor dem Fix rot; danach bestanden alle 55 Offline-Tests.
+
 ### 2026-12-19 – Doppelte Manifestfelder im regionalen Kameravergleich (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 
