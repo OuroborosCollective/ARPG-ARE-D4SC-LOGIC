@@ -79,6 +79,30 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
         self.assertIn("outside the game checkout", result.stderr)
         self.assertFalse(self.destination.exists())
 
+    def test_cli_refuses_project_nested_under_a_game_copy(self):
+        checkout = Path(__file__).resolve().parents[2]
+        settings = Path("ProjectSettings/ProjectSettings.asset")
+        game_copy = self.project / "copied-game"
+        (game_copy / settings).parent.mkdir(parents=True)
+        shutil.copyfile(checkout / settings, game_copy / settings)
+        target = game_copy / "Assets/Fixtures/Verification"
+        self.install_package_fixture(target)
+        # Even a nested project with its own identity is inside the game's Assets.
+        (target / settings).parent.mkdir()
+        (target / settings).write_text(
+            "PlayerSettings:\n  productGUID: 0123456789abcdef0123456789abcdef\n", encoding="utf-8",
+        )
+        script = checkout / "scripts/forge/prepare_release_verification.py"
+
+        result = subprocess.run(
+            [sys.executable, str(script), str(target)], capture_output=True, text=True, check=False,
+        )
+
+        self.assertEqual(1, result.returncode)
+        self.assertEqual("", result.stdout)
+        self.assertIn("outside the game checkout", result.stderr)
+        self.assertFalse((target / "Assets/ForgeReleaseVerification").exists())
+
     def test_stages_in_a_separate_project_with_its_own_product_guid(self):
         settings = self.project / "ProjectSettings/ProjectSettings.asset"
         settings.parent.mkdir()

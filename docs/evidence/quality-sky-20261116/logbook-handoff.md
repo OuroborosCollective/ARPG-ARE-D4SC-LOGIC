@@ -4660,7 +4660,17 @@ Basis: `41884967cef60bb831910ee77a6ce35956f87dc7`. SHA-256: Skript `40cd03e9f596
 
 Review-Nachtrag zu PR #703: Vier alternative GUID-Schreibweisen wurden vor der Normalisierung akzeptiert. Danach bestanden alle 37 Staging-Tests. SHA-256: Skript `2664398595c1102616051d06ef93ba79ee4db3bfc9e6754c331b8ecb2bb7910`, Tests `740f96d1066c9af844e8631e8bd4636e1cd4b40ea1ce0dac349346d137e47200`.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8528e50a2a99dd8dd920e0fa2821da6416696bea7d31de85628246aab494966d -->
+
 Privates Evidenzlogbuch: HTTP 403; PR-, CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.
+
+### 2026-12-20 – Verschachtelte Release-Prüfprojekte (#339)
+
+Basis: `ecdfa76f33fa6a165cb0fa4804b7474b1d91fa15`. SHA-256: Skript `1111531dbf181e3b7cd07a6def4f7a92ebc87a7bcff4e5aefc2c46900ce205f5`, Test `e6b05ec4dd43ed26aa02f855ec6220f844c357c4faf9554150700bde33034dd2`. Die CLI der Basis lieferte für ein Prüfprojekt unter Assets einer Spielkopie einen Beleg; nach dem Fix verweigert sie das Staging. Python 3.14.4 auf tmpfs: 38 Staging-Tests bestanden. Die lokale Director-Route nannte Android & Release und Tests & Debugging und führte keine Werkzeuge aus. Unity, AAB und Gerät wurden nicht geprüft. Das private Evidenzlogbuch antwortete mit HTTP 403; diese Evidenz mit PR-, CI- und Merge-Belegen bei autorisiertem Zugriff nachtragen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
