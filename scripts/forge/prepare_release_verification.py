@@ -161,12 +161,12 @@ def read_assembly_json(assembly, label, kind):
         fields = {}
         for key, value in pairs:
             if key in fields:
-                raise ValueError(f"Duplicate JSON field {key!r} in {label} assembly {kind}: {assembly}")
+                raise ValueError(f"Duplicate JSON field {key!r}")
             fields[key] = value
         return fields
 
     def reject_non_json_number(token):
-        raise ValueError(f"Invalid JSON number {token} in {label} assembly {kind}: {assembly}")
+        raise ValueError(f"Invalid JSON number {token}")
 
     contents = assembly.read_bytes()
     try:
@@ -177,6 +177,9 @@ def read_assembly_json(assembly, label, kind):
         )
     except (UnicodeDecodeError, json.JSONDecodeError) as error:
         raise ValueError(f"Invalid {label} assembly {kind}: {assembly}") from error
+    except ValueError as error:
+        # Decoder limits and validation hooks do not raise JSONDecodeError.
+        raise ValueError(f"{error} in {label} assembly {kind}: {assembly}") from error
 
 
 def read_assembly_definition(assembly, label):

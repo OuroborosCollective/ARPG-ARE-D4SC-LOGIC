@@ -449,6 +449,23 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
         self.assertIn(str(assembly), result.stderr)
         self.assertFalse(self.destination.exists())
 
+    def test_cli_reports_assembly_json_integer_limit_with_the_input_path(self):
+        script = Path(__file__).resolve().parents[2] / "scripts/forge/prepare_release_verification.py"
+        assembly = self.project / "Assets/AshenCrypt/MemoryForge/Core/AshenCrypt.MemoryForge.asmdef"
+        valid = assembly.read_text(encoding="utf-8")
+        assembly.write_text(valid.replace("{", '{"extra":' + "9" * 5000 + ",", 1), encoding="utf-8")
+
+        result = subprocess.run(
+            [sys.executable, "-X", "int_max_str_digits=4300", str(script), str(self.project)],
+            capture_output=True, text=True, check=False, timeout=10,
+        )
+
+        self.assertEqual(1, result.returncode, result.stdout)
+        self.assertEqual("", result.stdout)
+        self.assertNotIn("Traceback", result.stderr)
+        self.assertIn(str(assembly), result.stderr)
+        self.assertFalse(self.destination.exists())
+
     def test_cli_rejects_imported_assembly_colliding_with_verification_driver(self):
         script = Path(__file__).resolve().parents[2] / "scripts/forge/prepare_release_verification.py"
         imported = self.project / "Assets/AshenCrypt/MemoryForge/ConflictingDriver.asmdef"

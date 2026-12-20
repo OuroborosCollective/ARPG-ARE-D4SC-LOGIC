@@ -4996,4 +4996,17 @@ SHA-256 der geprüften Dateien: Skript `928b3fbf40525fc6374ce19780352f0bc0c003b5
 
 Basis: `3aefdce6c8659912df152adb77e11f9b73664321`. Python 3.14.4: Die CLI gab für eine importierte Assembly-Definition mit verschachteltem `NaN` einen Beleg aus. Nach dem Fix meldet sie den Wert und Dateipfad, bricht vor dem Kopieren ab und gibt keinen Beleg aus. Definitionen und Referenzen verwenden denselben Parser.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:fc09a41038a9f7134c68b5e22205287bdc4243da191337d8f0efb700957de500 -->
+
 SHA-256: Skript `2bd26ff27e5b013f23ff01d28889a39c504616cf0aa779555e8c727e9b8e2167`, Regressionstest `5497d21bbcfde914226d9a8b8e0ede7a1cf7e6c4ad1743ccbcedb181b1929ab5`. Die lokalen Neuro-Director-Berater für Android & Release, Tests und Tooling enthielten sich. Kein Unity-Build, Gerätetest oder Importzeitvergleich. Das private Evidenzlogbuch war über die GitHub-Integration nicht erreichbar (HTTP 403); PR-, CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.
+
+### 2026-12-20 – Dateipfad bei JSON-Decoderfehlern im Release-Staging (#339)
+
+Basis: `f66811d0f1848b371bb9c69b42129aa1a620ff78`. Python 3.14.4: Eine zu große Ganzzahl in einer Assembly-Definition führte auf der Basis zu Exitcode 1 ohne Eingabepfad. Die Gegenprobe bestätigt jetzt Pfad und Exitcode 1 ohne Traceback, Kopien oder Beleg. Der statische Unity/Android-Vertragscheck bestand.
+
+SHA-256: Skript `0d6cb85a26e438fbc2ff805c7ccade3512a9e3693cdcfc2285a8d39a41a46628`, Regressionstest `ec8651e07d04a1ad0f638df041bf3d985db5b12596eb09338d866073609e9008`. Der lokale Neuro Director schlug Tests & Debugging und Android & Release vor; keine Werkzeugausführung. Kein Unity-Build, Gerätetest oder Vergleich der Importzeit. Das private Evidenzlogbuch antwortete mit HTTP 403; Merge- und CI-Belege bei autorisiertem Zugriff dort nachtragen.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
