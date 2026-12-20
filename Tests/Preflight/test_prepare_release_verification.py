@@ -574,7 +574,7 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as checkout:
             script = Path(checkout) / "scripts/forge/prepare_release_verification.py"
             source = Path(checkout) / "Tools/ForgeReleaseVerification"
-            source.mkdir(parents=True)
+            shutil.copytree(Path(__file__).resolve().parents[2] / "Tools/ForgeReleaseVerification", source)
             for name in ("Reused.cs", "New.cs"):
                 (source / name).write_bytes(b"// original checkout input")
             with patch.dict(prepare.__globals__, {"__file__": str(script)}):
@@ -613,7 +613,7 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
             checkout = Path(checkout)
             script = checkout / "scripts/forge/prepare_release_verification.py"
             source = checkout / "Tools/ForgeReleaseVerification/Existing.cs"
-            source.parent.mkdir(parents=True)
+            shutil.copytree(Path(__file__).resolve().parents[2] / "Tools/ForgeReleaseVerification", source.parent)
             original = b"// original"
             changed = b"// changed"
             source.write_bytes(original)
@@ -742,7 +742,7 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
             script.parent.mkdir(parents=True)
             shutil.copyfile(Path(__file__).resolve().parents[2] / script_relative, script)
             source = checkout / "Tools/ForgeReleaseVerification"
-            source.mkdir(parents=True)
+            shutil.copytree(Path(__file__).resolve().parents[2] / "Tools/ForgeReleaseVerification", source)
             (source / "A.cs").write_text("class A {}", encoding="utf-8")
             unreadable = source / "Z.cs"
             unreadable.write_text("class Z {}", encoding="utf-8")
