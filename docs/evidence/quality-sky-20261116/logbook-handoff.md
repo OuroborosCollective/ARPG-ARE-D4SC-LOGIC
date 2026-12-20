@@ -4720,6 +4720,12 @@ Basis: `ff057ae6f177a487c8579ad8f99342ebcea5e09b`. SHA-256: Staging-Skript `dc88
 
 ### 2026-12-20 – Unvollständiger Release-Prüftreiber (#339)
 
-Basis: `5f037420d579bf48c8a4b85af8d03239d31829ae`. SHA-256: `scripts/forge/prepare_release_verification.py`: `b2060585d5b2507f3a2e0ff8f46518301516ece1871b71eb34fa13b8460a2c4e`, `Tests/Preflight/test_prepare_release_verification.py`: `aa389443e9e37d13bbfaee3e230ee68127709bdb5b8c660501d58b02169ff4a4`. Python 3.14.4 auf tmpfs: Drei CLI-Gegenproben (fehlender Build-Einstieg, Player-Evidence oder Test-Assembly) waren auf der Basis rot und sind mit dem Fix grün. Die lokale Neuro-Director-Route nannte Tools & MCP, Tests & Debugging und Android & Release und führte keine Werkzeuge aus. Kein Unity-Build, Zeitvergleich oder Gerätetest. Das private Evidenzlogbuch war per GitHub-Integration nicht zugänglich (HTTP 403).
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0b2f9a38e95c311d7da4745abb4274a3c18c407e6e8fc49e0a7d2a283b7daccc -->
+
+Basis: `5f037420d579bf48c8a4b85af8d03239d31829ae`. SHA-256: `scripts/forge/prepare_release_verification.py`: `b2060585d5b2507f3a2e0ff8f46518301516ece1871b71eb34fa13b8460a2c4e`, `Tests/Preflight/test_prepare_release_verification.py`: `13e9294ba0c39d6ecf18617c0ba4ec1a69df5d363363b0009280461cf481deef`. Python 3.14.4 auf tmpfs: Drei CLI-Gegenproben (fehlender Build-Einstieg, Player-Evidence oder Test-Assembly) waren auf der Basis rot und sind mit dem Fix grün. Die lokale Neuro-Director-Route nannte Tools & MCP, Tests & Debugging und Android & Release und führte keine Werkzeuge aus. Kein Unity-Build, Zeitvergleich oder Gerätetest. Das private Evidenzlogbuch war per GitHub-Integration nicht zugänglich (HTTP 403).
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
