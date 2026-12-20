@@ -1582,6 +1582,25 @@ runpy.run_path(sys.argv[0], run_name="__main__")
                 finally:
                     stale.unlink()
 
+    def test_staged_assembly_directories_stop_preparation_without_a_receipt(self):
+        script = Path(__file__).resolve().parents[2] / "scripts/forge/prepare_release_verification.py"
+        for filename in ("Retired.asmdef", "Retired.ASMREF"):
+            with self.subTest(filename=filename):
+                retired = self.destination / "Editor" / filename
+                retired.mkdir(parents=True)
+                try:
+                    result = subprocess.run(
+                        [sys.executable, str(script), str(self.project)],
+                        capture_output=True, text=True, check=False, timeout=10,
+                    )
+
+                    self.assertEqual(1, result.returncode, result.stdout)
+                    self.assertEqual("", result.stdout)
+                    self.assertIn(str(retired), result.stderr)
+                    self.assertEqual({retired, retired.parent}, set(self.destination.rglob("*")))
+                finally:
+                    retired.rmdir()
+
     def test_broken_staged_compile_link_stops_preparation_without_a_receipt(self):
         retired = self.destination / "Removed/Retired.asmref"
         retired.parent.mkdir(parents=True)

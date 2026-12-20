@@ -3446,3 +3446,9 @@ Die Release-Vorprüfung meldet bei überschrittener JSON-Rekursionstiefe die bet
 
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Assembly-Ordner im Release-Prüfprojekt (#339)
+
+Die Vorprüfung lehnt Ordner mit Assembly-Endung im Ziel ab. Beide CLI-Gegenproben lieferten zuvor fälschlich einen Erfolgsbeleg und bestehen jetzt. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--assembly-ordner-im-release-prüfprojekt-339).

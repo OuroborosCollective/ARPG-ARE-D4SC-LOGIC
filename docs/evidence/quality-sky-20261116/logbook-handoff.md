@@ -5028,3 +5028,11 @@ SHA-256: Skript `be4be7826892ee0188a826aaa4ce517c838299bcd54382493b7d1472624edc8
 
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Assembly-Ordner im Release-Prüfprojekt (#339)
+
+Basis: `43c9144cabcd44402bd04f2e052c09741aa665dc`. Die CLI lieferte zuvor mit einem Ordner `Retired.asmdef` oder `Retired.ASMREF` einen Erfolgsbeleg. Nach dem Fix bricht sie mit Exitcode 1 und dem betroffenen Pfad ab. Sie schreibt keinen Beleg und kopiert keine neuen Dateien. Beide Gegenproben bestanden unter Python 3.14.4; der statische Unity/Android-Vertragscheck war grün.
+
+SHA-256: Skript `288e7129ccc91c33c7849784f96b586dfa814a2f35005e2647479cc1ccf84945`, Regressionstest `41611cef3f2517173e46ac9068118bdd2e122ad6476ce0f3cc0b4161a9da21ac`. Für #339 enthielten sich alle 28 lokalen Neuro-Director-Berater (Snapshot `1150547b8291004bd2e40ab034ea44147ca1c75969f5c12610ed45fcdfc0799a`); keine Werkzeugausführung. Kein Unity-Build, Gerätetest oder Importzeitvergleich. Das private Evidenzlogbuch ist für die GitHub-Integration nicht erreichbar (HTTP 403); CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.
