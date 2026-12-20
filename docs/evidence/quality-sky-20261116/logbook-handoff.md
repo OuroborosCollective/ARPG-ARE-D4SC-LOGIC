@@ -4413,4 +4413,15 @@ Basis: `80d7521ee1e66bc5ced8c5fbf6090db7cfd8bd64`. SHA-256 Skript: `28b186a6725e
 
 ### 2026-12-20 – Klare CLI-Fehler bei der Release-Verifikation
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:82fe0e62c14fa19d18fc6a0a18fdc31ee4dc61693799af6a999f6332fc6c9a92 -->
+
 Basis: `113c6c971c88c3a9308e8b9d20deb7819f0dac39`. SHA-256 Skript: `ee3a4eebbf3fe49dd2e76101889079464f02d2370ff953f8c44fa9c6cd061d4a`; Test: `16f5543a43230645035a459e43742a869b6c2affddb7cf478fd0a13ae8b838b8`. Python 3.14.4: 374 Preflight-Tests liefen, einer wurde übersprungen. Das lokale Director-Routing schlug Android & Release vor und führte keine Werkzeuge aus. Kein Unity-, APK- oder Gerätelauf. Das private Evidenzlogbuch ist für diese Integration nicht zugänglich. Bei autorisiertem Zugriff PR-, CI- und Merge-Belege nachtragen.
+
+### 2026-12-20 – Dateisystemfehler bei der Release-Verifikation
+
+Basis: `3acd9a264b8072a48df3c865d931f11291825c28`. SHA-256: Skript `9d0497fbd67f813c33b9c96394aa9dbbd5c175ced62473a7fcc039a7afd173bc`, Test `b073f7004c40c7c68ee478fd1cdd7c5141eb56b3101fa67e570549c61fe7e157`. Der Dateirechte-Fehler wurde unter Python 3.14.4 im Regressionstest und mit einem schreibgeschützten Assets-Ordner geprüft. Das lokale Director-Routing schlug Android & Release vor und führte keine Werkzeuge aus. Kein Unity-, APK- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403; bei autorisiertem Zugriff den Eintrag mit PR-, CI- und Merge-Belegen nachtragen.
+
+
+<!-- /coderabbit-ai-generated:v1 -->

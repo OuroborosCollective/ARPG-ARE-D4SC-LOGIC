@@ -2899,4 +2899,15 @@ Das Staging verlangt genau einen Projektpfad. Vorher erzeugten fehlende Argument
 
 ### 2026-12-20 – Klare CLI-Fehler bei der Release-Verifikation
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a25ba69952c350a12a1222a44cc27a8fee356f88e6e67c1a062bb9fced6bb9c8 -->
+
 Der neue Regressionstest reproduzierte den Traceback bei einem fehlenden Memory-Forge-Paket. Nach dem Fix meldet die CLI die Ursache auf stderr mit Status 1, ohne Dateien zu kopieren oder einen JSON-Beleg auszugeben. Neun Staging-Tests und die statische Unity-/Android-Prüfung bestanden.
+
+### 2026-12-20 – Dateisystemfehler bei der Release-Verifikation
+
+Die Staging-CLI meldet fehlende Dateirechte und andere Dateisystemfehler mit Status 1 auf stderr. Der Regressionstest reproduzierte vorher eine ungefangene PermissionError; die Gegenprobe mit einem schreibgeschützten Assets-Ordner ergab nach dem Fix keinen Traceback und keinen JSON-Beleg.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
