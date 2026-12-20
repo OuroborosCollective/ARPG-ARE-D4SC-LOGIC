@@ -70,7 +70,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:664a8ff8c84a1d47813061e1c85d23bbc9d6be70bb10ccd52b7459d3688410ea -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f1b7338901a19f98b86443b9607516c0234077ecdbcb8dad0cbf2635b34809a2 -->
+
+### 2026-12-20 – Saubere Quellen im isolierten Release-Prüfprojekt
+
+Basis: `bf32a0a560a88b8eedcbd4fc1cadcc0f5f016104`. SHA-256: Vorbereitung `402449f1d2153b896e8fbbf8a818a88a62c29caa842ae7452e65576c6c5ce697`, Regressionstest `cebe3a3a6bb129c88e97f72422c93ffa8d015a7bc576e4c5f460a5f5d7257b92`. Unter Python 3.14.4 wurden drei veraltete Dateien auf der Basis akzeptiert und nach dem Fix abgewiesen. Die saubere Wiederholung erhält Metadaten und meldet dieselben Quelldateien. Tooling und Android & Release enthielten sich im lokalen Director. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403; bei autorisiertem Zugriff den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
 ### 2026-12-20 – Zusätzliche Metadaten im regionalen Kameravergleich (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Basis: `c3078af1d37025a67e81d0850061914a5e54d167`. SHA-256: Vergleich `93ed88384abd1b9bb0903a3cf395c425b2d013f63401cbf95d11153d35bd88d2`; Regressionstest `c612f04e8b920a621c8d7bc6430612cf18d0de28a8bde5dcb0a3909e728ba1ef`. Der neue Duplikattest war auf der Basis rot und danach bestanden 56 Offline-Tests (Python 3.14.4, Pillow 13.0.0). Das lokale Director-Routing schlug Kamera sowie Tests & Debugging vor, ohne Tools auszuführen. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403; bei autorisiertem Zugriff diesen Nachtrag mit den PR-, CI- und Merge-Belegen übernehmen.
 

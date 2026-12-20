@@ -1,0 +1,46 @@
+import hashlib
+import re
+import tempfile
+import unittest
+from pathlib import Path
+
+from scripts.forge.prepare_release_verification import prepare
+
+
+class ReleaseVerificationPreparationTests(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.project = Path(temporary.name)
+        (self.project / "Assets/AshenCrypt/MemoryForge").mkdir(parents=True)
+        self.destination = self.project / "Assets/ForgeReleaseVerification"
+
+    def test_stale_compile_inputs_stop_preparation_before_copying(self):
+        stale_dir = self.destination / "Removed"
+        stale_dir.mkdir(parents=True)
+        for filename in ("Retired.cs", "Retired.asmdef", "Retired.asmref"):
+            with self.subTest(filename=filename):
+                stale = stale_dir / filename
+                stale.write_text("stale", encoding="utf-8")
+                try:
+                    with self.assertRaisesRegex(ValueError, re.escape(filename)):
+                        prepare(self.project)
+                    self.assertEqual("stale", stale.read_text(encoding="utf-8"))
+                    self.assertFalse((self.destination / "PlayerEvidence.cs").exists())
+                finally:
+                    stale.unlink()
+
+    def test_rerun_preserves_unity_metadata_and_receipt(self):
+        first = prepare(self.project)
+        meta = self.destination / "PlayerEvidence.cs.meta"
+        meta.write_text("guid: fixture\n", encoding="utf-8")
+        self.assertEqual(first, prepare(self.project))
+        self.assertEqual("guid: fixture\n", meta.read_text(encoding="utf-8"))
+        self.assertEqual(
+            {item["path"]: item["sha256"] for item in first["files"]},
+            {
+                str(path.relative_to(self.project)): hashlib.sha256(path.read_bytes()).hexdigest()
+                for path in self.destination.rglob("*")
+                if path.suffix in (".cs", ".asmdef")
+            },
+        )

@@ -88,7 +88,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:ff837d2e4088701669f9843518414ca816c5463b94aa17cc514a19f503f6cb43 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c96ace69a58e87e6604bbbad4e0fe3b7a8710fd9c07297dadee89bdf4e7bf96a -->
+
+### 2026-12-20 – Saubere Quellen im isolierten Release-Prüfprojekt
+
+Die Vorbereitung meldet veraltete C#-Dateien und Assembly-Definitionen oder -Verweise vor dem Kopieren. Drei Regressionen waren vorher rot und sind jetzt grün; ein erneuter Lauf erhält Unity-Metadaten und Prüfbeleg.
+
 ### 2026-12-20 – Zusätzliche Metadaten im regionalen Kameravergleich (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Zwei Kopien derselben Aufnahme konnten trotz identischer Pflichtfelder einen Bericht erzeugen, wenn ein Manifest ein Zusatzfeld enthielt. Die Duplikaterkennung verwendet jetzt nur die Pflichtfelder; NUnit bindet weiterhin die vollständigen Manifestbytes. Die neue Gegenprobe war vor dem Fix rot; danach bestanden 56 Offline-Tests.
 
