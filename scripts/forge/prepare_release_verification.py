@@ -132,14 +132,48 @@ def is_game_project(target):
     return False
 
 
+def isolated_project_path(project, repository):
+    checked = set()
+    resolving = set()
+
+    def check(directory):
+        for candidate in (directory, *directory.parents):
+            if candidate not in checked:
+                if candidate == repository or is_game_project(candidate):
+                    raise ValueError("Use an isolated verification project outside the game checkout")
+                checked.add(candidate)
+
+    def walk(path, current):
+        if path.is_absolute():
+            current = Path(path.anchor)
+            parts = path.parts[1:]
+        else:
+            parts = path.parts
+        for part in parts:
+            if part == "..":
+                current = current.parent
+            else:
+                child = current / part
+                if child.is_symlink():
+                    # Check where the link lives before following it out of the tree.
+                    check(current)
+                    if child in resolving:
+                        raise ValueError("Symbolic link loop in verification project path: " + str(child))
+                    resolving.add(child)
+                    current = walk(child.readlink(), current)
+                    resolving.remove(child)
+                else:
+                    current = child
+        return current
+
+    target = walk(Path(project), Path.cwd())
+    check(target)
+    return target
+
+
 def prepare(project):
     repository = Path(__file__).resolve().parents[2]
-    supplied = Path(os.path.abspath(project))
-    target = Path(project).resolve()
-    # A link inside the game's Assets can point to a project with a different GUID.
-    project_path = dict.fromkeys((supplied, *supplied.parents, target, *target.parents))
-    if repository in project_path or any(is_game_project(directory) for directory in project_path):
-        raise ValueError("Use an isolated verification project outside the game checkout")
+    target = isolated_project_path(project, repository)
     assets = target / "Assets"
     require_imported_package(assets)
     source = repository / "Tools/ForgeReleaseVerification"
