@@ -4856,4 +4856,17 @@ Die lokalen Neuro-Director-Berater für Android/Release, Testing und Tooling ent
 
 Basis: `4698c7acb52d451727dac649bda36fac92e915e5`. Der CLI-Test zeigte vier Fälle, in denen die Vorbereitung trotz ausgeschlossener Zielplattform fälschlich Erfolg meldete. Jetzt prüft sie Editor, Linux und Android für Core, Integration und Samples sowie den Editor für die Editor-Assembly, bevor sie Dateien kopiert und bevor sie den Beleg ausgibt. Der statische Unity/Android-Vertragscheck war grün. SHA-256: Skript `874a96669b54672dd3c30b0528f823c8c7e6bdbeaa769b0be8e8199386e30aaf`, Test `7fa8afa8d37d8268a8ccee0dc6e922274c3b8b76d59558a17a4aeb2874aeb8e7`.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1a979166821b6e9b54eae90e0adc313cc248a1e9be04134613ff6e581610446e -->
+
 Die lokalen Neuro-Director-Berater für Android/Release, Testing und Tooling enthielten sich. Kein nativer Unity-Build, Geräte- oder Importzeitvergleich. Das private Evidenzlogbuch ist nicht zugänglich (HTTP 403); bei autorisiertem Zugriff CI- und Merge-Nachweise übernehmen.
+
+### 2026-12-20 – Abhängigkeiten importierter Release-Assemblies (#339)
+
+Basis: `23363b473a0efdf5048af949104d6816b2096f10`. Die CLI meldete bei drei aus dem Memory-Forge-Import entfernten Assembly-Referenzen fälschlich Erfolg. Jetzt prüft sie die benannten Abhängigkeiten des exportierten Pakets vor dem Kopieren und bei der Abschlussprüfung. Alle 58 Staging-Tests bestanden unter Python 3.14.4 mit `TMPDIR=/dev/shm`. SHA-256: Skript `642e158a47a1b25318b7aefdec34b65266ede3ff71b62c87a417bc67c0465564`; Test `7d7739072c5ff5174c03f39717c1c3ebb56bf8400d4073618e37a62bd6438825`.
+
+Der lokale Neuro Director schlug Android & Release vor und führte keine Werkzeuge aus. Kein nativer Unity-Build, Gerätetest oder Importzeitvergleich. Das private Evidenzlogbuch ist nicht zugänglich (HTTP 403); bei autorisiertem Zugriff PR-, CI- und Merge-Belege nachtragen.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
