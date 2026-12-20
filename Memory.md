@@ -3417,3 +3417,9 @@ Die Release-Vorprüfung bricht bei fehlerhaften `.asmref`-Dateien im Import und 
 ### 2026-12-20 – Eindeutige Assembly-Felder bei der Release-Vorprüfung (#339)
 
 Die Memory-Forge-Release-Vorprüfung lehnt doppelte JSON-Felder in Assembly-Definitionen und Assembly-Referenzen ohne Prüfbeleg ab. Drei zuvor rote CLI-Gegenproben bestehen. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--eindeutige-assembly-felder-bei-der-release-vorprüfung-339).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Ungültige JSON-Zahlen in Memory-Forge-Assemblies (#339)
+
+Die Release-Vorbereitung lehnt `NaN`, `Infinity` und `-Infinity` in Assembly-JSON ab. Die CLI-Gegenprobe meldete zuvor fälschlich Erfolg und besteht jetzt. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--ungültige-json-zahlen-in-memory-forge-assemblies-339).

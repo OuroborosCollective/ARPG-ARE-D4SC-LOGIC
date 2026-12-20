@@ -4989,3 +4989,11 @@ Die lokalen Neuro-Director-Berater für Android & Release, Testing und Tooling e
 Basis: `41a87b488916bcdd3c78ef3b38f0ed09c4fd13cd`. Python 3.14.4: Doppelte Felder in der importierten Core-Definition sowie in importierten und mitgelieferten Assembly-Referenzen lieferten zuvor fälschlich einen Beleg. Alle drei Gegenproben erwarten jetzt erfolgreich Exitcode 1, einen Dateipfad und keinen Prüfbeleg. Referenzen per Name und GUID mit eindeutigen Feldern bleiben möglich. Der statische Unity/Android-Vertragscheck bestand.
 
 SHA-256 der geprüften Dateien: Skript `928b3fbf40525fc6374ce19780352f0bc0c003b587a97d874a929db57a767664`; Regressionen `986e693141dfacac0747d0931307658532eb4e47164b8a423541cdc7faec4cfb`. Die lokalen Berater für Android/Release, Tests und Tooling enthielten sich. Kein Unity-Build, Gerätetest oder Importzeitvergleich. Das private Evidenzlogbuch war mit der GitHub-Integration nicht erreichbar (HTTP 403).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Ungültige JSON-Zahlen in Memory-Forge-Assemblies (#339)
+
+Basis: `3aefdce6c8659912df152adb77e11f9b73664321`. Python 3.14.4: Die CLI gab für eine importierte Assembly-Definition mit verschachteltem `NaN` einen Beleg aus. Nach dem Fix meldet sie den Wert und Dateipfad, bricht vor dem Kopieren ab und gibt keinen Beleg aus. Definitionen und Referenzen verwenden denselben Parser.
+
+SHA-256: Skript `2bd26ff27e5b013f23ff01d28889a39c504616cf0aa779555e8c727e9b8e2167`, Regressionstest `5497d21bbcfde914226d9a8b8e0ede7a1cf7e6c4ad1743ccbcedb181b1929ab5`. Die lokalen Neuro-Director-Berater für Android & Release, Tests und Tooling enthielten sich. Kein Unity-Build, Gerätetest oder Importzeitvergleich. Das private Evidenzlogbuch war über die GitHub-Integration nicht erreichbar (HTTP 403); PR-, CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.

@@ -165,9 +165,16 @@ def read_assembly_json(assembly, label, kind):
             fields[key] = value
         return fields
 
+    def reject_non_json_number(token):
+        raise ValueError(f"Invalid JSON number {token} in {label} assembly {kind}: {assembly}")
+
     contents = assembly.read_bytes()
     try:
-        return contents, json.loads(contents.decode("utf-8-sig"), object_pairs_hook=unique_fields)
+        return contents, json.loads(
+            contents.decode("utf-8-sig"),
+            object_pairs_hook=unique_fields,
+            parse_constant=reject_non_json_number,
+        )
     except (UnicodeDecodeError, json.JSONDecodeError) as error:
         raise ValueError(f"Invalid {label} assembly {kind}: {assembly}") from error
 
