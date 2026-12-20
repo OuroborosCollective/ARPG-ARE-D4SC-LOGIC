@@ -4915,3 +4915,12 @@ Basis: `bb7fb1af0bbde0485301822f09e80d8cfca536f2`. SHA-256: Skript `abdf1b39dc99
 Die lokalen Director-Berater für Android & Release, Tests und Tooling enthielten sich und führten keine Werkzeuge aus. Kein nativer Unity-Build, Gerätetest oder Importzeitvergleich. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); bei autorisiertem Zugriff die PR-, CI- und Merge-Belege nachtragen.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Doppelte Assembly-Namen bei zusätzlichen Prüftreibern (#339)
+
+Die Staging-CLI prüft jetzt auch zusätzliche Assembly-Definitionen aus dem Prüftreiber-Verzeichnis. Zwei Gegenproben gaben zuvor trotz einer Namenskollision mit einem Standardtreiber beziehungsweise mit der importierten Core-Assembly einen Beleg aus. Jetzt bricht die CLI vor dem Kopieren ab und nennt beide Pfade.
+
+Basis: `35940488b97a68166fdd815c6982820e071b076a`. SHA-256: Skript `019c6088333778895c7ce777c14b47a4e5daf4d3ac1742b3f0985d61aeee5810`, Regressionstest `02386c04c57fdc0418a519837e6ab83db57996677429edad6b272ea698185aee`. Die lokalen Neuro-Director-Berater für Testing, Android & Release und Tooling enthielten sich; sie führten keine Werkzeuge aus. Kein nativer Unity-Build, Gerätetest oder Importzeitvergleich. Die GitHub-Integration hat keinen Zugriff auf das private Evidenzlogbuch; PR-, CI- und Merge-Belege dort nachtragen, sobald autorisierter Zugriff besteht.

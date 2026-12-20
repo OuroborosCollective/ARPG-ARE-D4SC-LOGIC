@@ -203,7 +203,13 @@ def read_named_assembly(assembly, expected_name, label, *, required_settings=Non
     return contents
 
 
-def reject_duplicate_imported_assemblies(package, destination):
+def register_assembly_name(names, name, assembly):
+    if name in names:
+        raise ValueError(f"Duplicate assembly name {name}: {names[name]} and {assembly}")
+    names[name] = assembly
+
+
+def imported_assembly_names(package, destination):
     names = {relative.stem: package / relative for relative in PACKAGE_ASSEMBLY_REQUIREMENTS}
     required_assemblies = set(names.values())
     names.update({name: destination / relative for relative, name in DRIVER_ASSEMBLY_NAMES.items()})
@@ -217,10 +223,8 @@ def reject_duplicate_imported_assemblies(package, destination):
             if not assembly.is_file():
                 raise ValueError("Expected a regular Memory Forge assembly definition: " + str(assembly))
             _, definition = read_assembly_definition(assembly, "Memory Forge")
-            name = definition["name"]
-            if name in names:
-                raise ValueError(f"Duplicate assembly name {name}: {names[name]} and {assembly}")
-            names[name] = assembly
+            register_assembly_name(names, definition["name"], assembly)
+    return names
 
 
 def require_imported_package(assets):
@@ -250,7 +254,7 @@ def require_imported_package(assets):
             require_engine_references=needs_engine, required_platforms=platforms,
             required_references=references,
         )
-    reject_duplicate_imported_assemblies(package, assets / DRIVER_DESTINATION)
+    return imported_assembly_names(package, assets / DRIVER_DESTINATION)
 
 
 def is_game_project(target):
@@ -323,7 +327,7 @@ def prepare(project):
     repository = Path(__file__).resolve().parents[2]
     target = isolated_project_path(project, repository)
     assets = target / "Assets"
-    require_imported_package(assets)
+    assembly_names = require_imported_package(assets)
     source = repository / "Tools/ForgeReleaseVerification"
     destination = assets / DRIVER_DESTINATION
     files = source_files(source)
@@ -342,6 +346,8 @@ def prepare(project):
     # Read every checkout input before the first write. A regular file can
     # still be unreadable, even when the directory scan and stat succeed.
     source_digests = {}
+    extra_driver_names = {}
+    assembly_names.update({name: source / path for path, name in DRIVER_ASSEMBLY_NAMES.items()})
     for path in files:
         if path in DRIVER_ASSEMBLY_NAMES:
             contents = read_named_assembly(
@@ -351,6 +357,13 @@ def prepare(project):
                 required_platforms=DRIVER_REQUIRED_PLATFORMS.get(path, ()),
                 require_engine_references=True,  # All staged assemblies use UnityEngine types.
             )
+            source_digests[path] = hashlib.sha256(contents).hexdigest()
+        elif path.suffix.lower() == ".asmdef":
+            assembly = source / path
+            contents, definition = read_assembly_definition(assembly, "verification driver")
+            name = definition["name"]
+            register_assembly_name(assembly_names, name, assembly)
+            extra_driver_names[name] = assembly
             source_digests[path] = hashlib.sha256(contents).hexdigest()
         else:
             source_digests[path] = content_digest(source / path)
@@ -409,7 +422,9 @@ def prepare(project):
                 copy = destination / path
                 if not copy.is_file() or content_digest(copy) != source_digests[path]:
                     raise ValueError("Verification destination changed during staging: " + str(copy))
-            require_imported_package(assets)
+            assembly_names = require_imported_package(assets)
+            for name, assembly in extra_driver_names.items():
+                register_assembly_name(assembly_names, name, assembly)
             rollback.pop_all()
 
     receipt = [
