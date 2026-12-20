@@ -4302,6 +4302,16 @@ Der Offline-Vergleich weist Nullquaternionen für Detailkamera und Sonne vor der
 
 <!-- coderabbit-ai-generated-section:v1:b2a6ddccc4bade424bc0333d60b47ead25ef05af586d3eef83bc748a60ef7d71 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ed9451360cd98af6b4e0b87d93307ef7ed606b72fbbfe34752648a08ca707712 -->
+
 Basis: 54b25e271c6d9bf57d9d63aeeacba49df4f34193. Vergleich: 951646562cef9f5bfea177a2672bc10abfb92afa91222c9cc4fcad576b289c14; Regressionstest: 39f89f9f4c6a7672c02db5aa84adcf24f1db682bdff324144e3073362f294569  (SHA-256). Die lokalen Director-Fachbereiche Licht, Kamera sowie Tests & Debugging enthielten sich. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403; bei autorisiertem Zugriff diesen Nachtrag zusammen mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Quellenkennungen im regionalen Kameravergleich (#312)
+
+Basis: `17750b06d66a0f8dd0d27f323013181d7d9fe30c`. Vergleich und Regressionstest (SHA-256): `4dd45a0e8d101b8279c07ae052b82dda1c4c8619477168be5abc9656eb2e5430`, `4e302b49e3ace2482a3f1e1f1d52b77609bd992d0d2b82fb8ab89d5afabe04dd`. Die synthetische Gegenprobe war auf der Basis rot und danach grün; alle 54 Fälle bestanden unter Python 3.14.4 und Pillow 13.0.0. Kamera sowie Tests & Debugging enthielten sich im lokalen Director. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403; bei autorisiertem Zugriff den Nachtrag mit PR- und Merge-Belegen übernehmen.
 
 <!-- /coderabbit-ai-generated:v1 -->
