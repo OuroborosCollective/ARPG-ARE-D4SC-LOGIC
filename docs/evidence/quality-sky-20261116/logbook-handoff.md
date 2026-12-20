@@ -4778,3 +4778,11 @@ Der lokale Neuro Director empfahl Tests & Debugging sowie Android & Release; er 
 Basis `f4333ebb69777e63d49adb6786cf292a94a39028`. Fehlendes oder leeres `includePlatforms` sowie `["Editor", "Android"]` ergaben vor dem Fix fälschlich Exitcode 0. Jetzt meldet die CLI den Pfad und die erwartete Einstellung, bevor sie kopiert oder einen Beleg ausgibt. Python 3.14.4 auf tmpfs: 414 Preflight-Tests, davon 413 bestanden und 1 übersprungen. Der statische Unity/Android-Vertragscheck bestand. SHA-256: Skript `b5bc51e8b4a84082fcd0a5a028df9e52a834318247c1973aa39dcdd89e9f77fe`, Test `d5e224fbe0d33b88a4d453bb4788fcbe1a705d3c31cc58812fa1c65c033168d8`.
 
 Der lokale Neuro Director schlug Android & Release sowie Tests & Debugging vor und führte keine Werkzeuge aus. Unity-Kompilierung, Builds, Gerät und Importzeit bleiben ungemessen. Die GitHub-Integration erhält beim privaten Evidenzlogbuch HTTP 403; PR-, CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – PlayMode-Plattformfilter beim Release-Staging (#339)
+
+Basis `daae54a288b65569c69e1cdff12f8015cf88b892`. Android als einzige erlaubte Plattform, ein expliziter Editor-Ausschluss und zwei fehlerhafte Feldtypen ergaben vorher fälschlich Exitcode 0. Nach der Korrektur endet die CLI vor dem Kopieren ohne Beleg. Alle 50 Staging-Tests bestanden mit Python 3.14.4 und `TMPDIR=/dev/shm`. SHA-256: `scripts/forge/prepare_release_verification.py`: `a90d29260f9a73b55499a71afa41ef8241fdeb0240c1b0f9db5f13bd32b91a6e`; `Tests/Preflight/test_prepare_release_verification.py`: `61faf54ec39de46385c25f43a82c23f1380cfd0a99dbad1476cae4ecb9199688`.
+
+Der lokale Neuro Director nannte Android & Release sowie Tests & Debugging; keine Werkzeugausführung durch den Director. Kein nativer Unity-Lauf, AAB, Gerätetest oder Importzeitvergleich. Das private Evidenzlogbuch antwortete auf die Zugriffsprüfung mit HTTP 403. Bei autorisiertem Zugriff diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.

@@ -130,7 +130,8 @@ def remove_published_link(copy, staged_identity):
         copy.unlink(missing_ok=True)
 
 
-def read_named_assembly(assembly, expected_name, label, *, required_settings=None, required_references=()):
+def read_named_assembly(assembly, expected_name, label, *, required_settings=None,
+                        required_references=(), required_platform=None):
     contents = assembly.read_bytes()
     try:
         definition = json.loads(contents.decode("utf-8-sig"))
@@ -149,6 +150,19 @@ def read_named_assembly(assembly, expected_name, label, *, required_settings=Non
         missing = sorted(set(required_references).difference(references))
         if missing:
             raise ValueError(f"Missing references in {label} assembly {assembly}: {', '.join(missing)}")
+    if required_platform:
+        for field in ("includePlatforms", "excludePlatforms"):
+            platforms = definition.get(field, [])
+            if not isinstance(platforms, list) or any(not isinstance(name, str) for name in platforms):
+                raise ValueError(f"Expected {field} to be a list of platform names in {label} assembly: {assembly}")
+        included = definition.get("includePlatforms", [])
+        excluded = definition.get("excludePlatforms", [])
+        if included and excluded:
+            raise ValueError(f"Cannot combine includePlatforms and excludePlatforms in {label} assembly: {assembly}")
+        if included and required_platform not in included:
+            raise ValueError(f"Expected includePlatforms to allow {required_platform} in {label} assembly: {assembly}")
+        if required_platform in excluded:
+            raise ValueError(f"Expected excludePlatforms to allow {required_platform} in {label} assembly: {assembly}")
     return contents
 
 
@@ -266,6 +280,7 @@ def prepare(project):
                 source / path, DRIVER_ASSEMBLY_NAMES[path], "verification driver",
                 required_settings=DRIVER_ASSEMBLY_SETTINGS.get(path),
                 required_references=DRIVER_ASSEMBLY_REFERENCES[path],
+                required_platform="Editor" if path == PLAYMODE_ASSEMBLY else None,
             )
             source_digests[path] = hashlib.sha256(contents).hexdigest()
         else:
