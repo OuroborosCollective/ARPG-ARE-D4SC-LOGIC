@@ -77,6 +77,17 @@ class RegionCaptureComparisonTests(unittest.TestCase):
                 compare(**self.args, roi=roi)
         self.assertFalse(self.args["output"].exists())
 
+    def test_output_symlink_is_rejected_before_reading_captures(self):
+        self.args["before"] = self.root / "missing-capture"
+        output = self.args["output"]
+        target = self.root / "missing-target"
+        output.symlink_to(target, target_is_directory=True)
+
+        with self.assertRaisesRegex(ValueError, "Choose a new output directory"):
+            compare(**self.args)
+        self.assertEqual(target, output.readlink())
+        self.assertFalse(target.exists())
+
     def test_comparison_directory_is_private_with_a_permissive_umask(self):
         previous_umask = os.umask(0o022)
         try:
