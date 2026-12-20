@@ -4457,3 +4457,13 @@ Basis: `bf5cbfce96e5d2692603f0628ee34f10c48eb78e`. SHA-256: Skript `23bf8303273d
 
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f094861a741d436b52ffe5d08f2adbd4aa70cb2f437fd27103bb94b1de165205 -->
+
+### 2026-12-20 – Verlinkte Quellordner im Release-Staging
+
+Basis: `429a9fe9e33c086c5189998a4f5ba22f93ccb05f`. SHA-256 Skript: `659eece78b5571e46ea91a241da9c4546d7a433fda4c270b250ea6c750589020`; Test: `6ebda09caac6626f43a707b29a81f0ccc3db2b9f054fa05465223bf154e09c0a`. Die unveränderte CLI meldete bei einem verlinkten Ordner mit zusätzlicher C#-Quelle Erfolg. Korrigiert meldet sie den Pfad auf stderr, gibt keinen JSON-Beleg aus und legt das Ziel nicht an. Alle 14 Staging-Tests bestanden unter Python 3.14.4. Der lokale Director enthielt sich in Android & Release, Tests & Debugging und Tooling. Kein Unity-, APK- oder Gerätelauf. Das private Logbuch antwortete mit HTTP 403; bei autorisiertem Zugriff den Eintrag mit PR- und CI-Belegen nachtragen.
+
+<!-- /coderabbit-ai-generated:v1 -->

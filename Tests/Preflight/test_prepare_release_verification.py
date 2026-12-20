@@ -129,6 +129,34 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
                 finally:
                     stale.unlink()
 
+    def test_linked_checkout_directory_stops_preparation_before_copying(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            checkout = root / "checkout"
+            script_path = Path("scripts/forge/prepare_release_verification.py")
+            script = checkout / script_path
+            script.parent.mkdir(parents=True)
+            shutil.copyfile(Path(__file__).resolve().parents[2] / script_path, script)
+            source = checkout / "Tools/ForgeReleaseVerification"
+            source.mkdir(parents=True)
+            (source / "Valid.cs").write_text("class Valid {}", encoding="utf-8")
+            external = root / "external"
+            external.mkdir()
+            (external / "Omitted.cs").write_text("class Omitted {}", encoding="utf-8")
+            linked = source / "Linked"
+            linked.symlink_to(external, target_is_directory=True)
+
+            result = subprocess.run(
+                [sys.executable, str(script), str(self.project)],
+                capture_output=True, text=True, check=False,
+            )
+
+            self.assertEqual(1, result.returncode)
+            self.assertEqual("", result.stdout)
+            self.assertIn("Symbolic links", result.stderr)
+            self.assertIn(str(linked), result.stderr)
+            self.assertFalse(self.destination.exists())
+
     def test_unreadable_checkout_sources_stop_preparation_before_copying(self):
         checkout = Path(__file__).resolve().parents[2]
         unavailable = checkout / "Tools/ForgeReleaseVerification/Tests"
