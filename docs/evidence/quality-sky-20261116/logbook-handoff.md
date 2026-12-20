@@ -4822,3 +4822,16 @@ Der lokale Neuro Director schlug Tools & MCP sowie Android & Release vor und fü
 Basis: `fe14be598173311fdd777ae2ea2002b024d7e4d5`. Beide CLI-Gegenproben meldeten fälschlich Erfolg und stellten die Treiber bereit. Nach dem Fix meldet die CLI das Feld `optionalUnityReferences` und den Assembly-Pfad, bevor sie Dateien kopiert. Python 3.14.4 mit `TMPDIR=/dev/shm`: 419 Preflight-Tests, davon 418 bestanden, einer übersprungen. Der statische Unity/Android-Vertragscheck bestand. SHA-256: Skript `2f679765a67f1dbde585148966cf1bed32841a87d725229809894d6b934ae502`, Test `775657870a08eafce5d6060664872c793ed706762acf27602ce1c8ad0e5d4d05`.
 
 Der lokale Neuro Director schlug Tests & Debugging sowie Android & Release vor und führte keine Werkzeuge aus. Kein Unity-Build, Gerätetest oder Importzeitvergleich. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); bei autorisiertem Zugriff die PR-, CI- und Merge-Belege nachtragen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:325cd3d0d88659dde4d29cb4219d89db796635aa44b36178d3a440955760d699 -->
+
+### 2026-12-20 – Unity-Referenzen beim Release-Staging (#339)
+
+Basis: `11ef809ba622786f3bda81a507ad0c3f68520654`. Die drei Release-Prüfassemblies verwenden Unity-Typen. Mit `noEngineReferences: true` meldete die CLI für jede Assembly zuvor fälschlich Erfolg. Jetzt beendet sie sich vor dem Kopieren mit Exitcode 1 und nennt Pfad und Feld, ohne einen Beleg auszugeben. 55 Staging-Tests und der statische Unity/Android-Vertragscheck bestanden. SHA-256: Skript `9f588dbea266a93d4668ba1c8c8e42e3ccdf0e084f83002165dbeb78b6bfbb93`; Test `72ec738a8e680c4744369df3c7332513596580225d502fbbea6f7cbe1c5750fe`.
+
+Der lokale Neuro Director enthielt sich für Tools, Tests und Android/Release. Kein nativer Unity-Build, Gerätetest oder Importzeitvergleich. Das private Evidenzlogbuch antwortete mit HTTP 403; bei autorisiertem Zugriff den Eintrag mit CI- und Merge-Belegen nachtragen.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
