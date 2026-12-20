@@ -466,6 +466,24 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
         self.assertIn(str(assembly), result.stderr)
         self.assertFalse(self.destination.exists())
 
+    def test_cli_reports_deeply_nested_assembly_json_with_the_input_path(self):
+        script = Path(__file__).resolve().parents[2] / "scripts/forge/prepare_release_verification.py"
+        assembly = self.project / "Assets/AshenCrypt/MemoryForge/Core/AshenCrypt.MemoryForge.asmdef"
+        valid = assembly.read_text(encoding="utf-8")
+        nested = "[" * 100_000 + "0" + "]" * 100_000
+        assembly.write_text(valid.replace("{", '{"extra":' + nested + ",", 1), encoding="utf-8")
+
+        result = subprocess.run(
+            [sys.executable, str(script), str(self.project)],
+            capture_output=True, text=True, check=False, timeout=10,
+        )
+
+        self.assertEqual(1, result.returncode, result.stdout)
+        self.assertEqual("", result.stdout)
+        self.assertIn(str(assembly), result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+        self.assertFalse(self.destination.exists())
+
     def test_cli_rejects_imported_assembly_colliding_with_verification_driver(self):
         script = Path(__file__).resolve().parents[2] / "scripts/forge/prepare_release_verification.py"
         imported = self.project / "Assets/AshenCrypt/MemoryForge/ConflictingDriver.asmdef"
