@@ -3336,3 +3336,16 @@ Der lokale Neuro Director schlug Android & Release vor und führte keine Werkzeu
 ### 2026-12-20 – Testbedingungen in importierten Release-Assemblies (#339)
 
 Die Release-Vorprüfung lehnt jetzt Pflicht-Assemblies des Memory-Forge-Imports mit Symbolbedingungen oder Testkennzeichen ab. Vier CLI-Regressionen waren vor dem Fix rot; alle 59 Staging-Tests sind grün. [Belege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--testbedingungen-in-importierten-release-assemblies-339).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5479fe1f50e4ac5ec840574c3273008ef269be8246d3d6548599e6b05775f6bc -->
+
+### 2026-12-20 – Doppelte Assembly-Namen im Memory-Forge-Import (#339)
+
+Basis: `5853d1836eceb60d0c8e7cc4684d4b8f0e43d8d2`. SHA-256: Skript `142740ee9e54f1ee11ff903b479c4e89889247437de55ee6a3eb8d8060832c65`, Regressionstest `66a23c7a94f8be53a0daebf744f18fc3bc045e6921ee1c70726549e2ac7184f6`. Python 3.14.4: Die CLI meldete mit einer zweiten Core-Assembly vorher fälschlich Erfolg. Jetzt meldet sie Exitcode 1 und nennt beide Dateien, bevor sie Treiber kopiert oder einen Beleg ausgibt. Python-Preflight: 426 Tests, einer übersprungen; der statische Unity/Android-Vertragscheck bestand.
+
+Die lokalen Neuro-Director-Berater für Android/Release, Testing und Tooling enthielten sich und führten keine Werkzeuge aus. Kein nativer Unity-Build, Geräte- oder Importzeitvergleich. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); bei autorisiertem Zugriff den Eintrag mit PR-, CI- und Merge-Belegen nachtragen.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
