@@ -5014,9 +5014,15 @@ SHA-256: Skript `0d6cb85a26e438fbc2ff805c7ccade3512a9e3693cdcfc2285a8d39a41a4662
 
 ### 2026-12-20 – Rekursionstiefe beim Lesen von Memory-Forge-Assemblies (#339)
 
-Basis: `f6171423ba5a548ad31fcd655a8bbd457cd9eae7`. Python 3.14.4: Eine Assembly-Definition mit 100.000 verschachtelten Arrays löste vorher einen Traceback ohne Eingabepfad aus. Die CLI-Gegenprobe bestätigt jetzt Exitcode 1 mit Eingabepfad, ohne Traceback, Kopien oder Prüfbeleg. Die Fehlerbehandlung gilt für Assembly-Definitionen und Assembly-Referenzen.
+<!-- coderabbit-ai-generated:v1 -->
 
-SHA-256: Skript `be4be7826892ee0188a826aaa4ce517c838299bcd54382493b7d1472624edc8e`, Regressionstest `42877a49dfc78ec753d8f0c9ba374de7922345c37736b3176dddf1d612051d49`. Der lokale Neuro Director schlug Tools & MCP, Tests & Debugging und Android & Release vor; keine Werkzeugausführung. Kein Unity-Build, Gerätetest oder Vergleich der Importzeit. Das private Evidenzlogbuch ist für die GitHub-Integration gesperrt (HTTP 403). Bei autorisiertem Zugriff diese Runde mit CI- und Merge-Belegen nachtragen.
+<!-- coderabbit-ai-generated-section:v1:af4809a601c3ee73df91bfed6dd90bbedd4a1adf3595bb9df6e5518ec35d6bca -->
+
+Basis: `f6171423ba5a548ad31fcd655a8bbd457cd9eae7`. Die CLI-Gegenprobe verwendet den Python-Decoder der Standardbibliothek mit fester Rekursionsgrenze: Vor dem Fix brach die CLI mit einem Traceback ohne Eingabepfad ab. Ein erster Test mit dem nativen Decoder war von der Stackgröße abhängig und erreichte das Limit auf dem GitHub-Runner nicht. Die CLI-Gegenprobe bestätigt jetzt Exitcode 1 mit Eingabepfad, ohne Traceback, Kopien oder Prüfbeleg. Die Fehlerbehandlung gilt für Assembly-Definitionen und Assembly-Referenzen.
+
+SHA-256: Skript `be4be7826892ee0188a826aaa4ce517c838299bcd54382493b7d1472624edc8e`, Regressionstest `4481bafebb698bd95185450c0225adddcd9f451ccf56b72726b49b368d327191`. Der lokale Neuro Director schlug Tools & MCP, Tests & Debugging und Android & Release vor; keine Werkzeugausführung. Kein Unity-Build, Gerätetest oder Vergleich der Importzeit. Das private Evidenzlogbuch ist für die GitHub-Integration gesperrt (HTTP 403). Bei autorisiertem Zugriff diese Runde mit CI- und Merge-Belegen nachtragen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

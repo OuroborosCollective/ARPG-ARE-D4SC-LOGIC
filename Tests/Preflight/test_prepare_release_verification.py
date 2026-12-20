@@ -470,11 +470,20 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
         script = Path(__file__).resolve().parents[2] / "scripts/forge/prepare_release_verification.py"
         assembly = self.project / "Assets/AshenCrypt/MemoryForge/Core/AshenCrypt.MemoryForge.asmdef"
         valid = assembly.read_text(encoding="utf-8")
-        nested = "[" * 100_000 + "0" + "]" * 100_000
+        nested = "[" * 2000 + "0" + "]" * 2000
         assembly.write_text(valid.replace("{", '{"extra":' + nested + ",", 1), encoding="utf-8")
 
+        # Use the standard library's Python decoder so the test does not depend
+        # on the native decoder's platform-specific stack limit.
+        launcher = (
+            "import runpy, sys; "
+            "sys.modules['_json'] = None; "
+            "sys.setrecursionlimit(1000); "
+            "script = sys.argv.pop(1); "
+            "runpy.run_path(script, run_name='__main__')"
+        )
         result = subprocess.run(
-            [sys.executable, str(script), str(self.project)],
+            [sys.executable, "-c", launcher, str(script), str(self.project)],
             capture_output=True, text=True, check=False, timeout=10,
         )
 
