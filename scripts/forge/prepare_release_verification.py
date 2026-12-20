@@ -134,7 +134,11 @@ def reject_stale_inputs(destination, files):
         # A partial scan cannot establish that the staged tree has no stale sources.
         for directory, subdirectories, names in os.walk(destination, onerror=raise_scan_error):
             for subdirectory in subdirectories:
-                require_unlinked(Path(directory) / subdirectory)
+                path = Path(directory) / subdirectory
+                require_unlinked(path)
+                # Treat assembly-shaped directories like invalid imported assembly entries.
+                if path.suffix.lower() in {".asmdef", ".asmref"}:
+                    raise ValueError("Expected a regular staged assembly file: " + str(path))
             for name in names:
                 path = Path(directory) / name
                 if path.suffix.lower() in COMPILE_INPUT_SUFFIXES:
