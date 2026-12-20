@@ -21,13 +21,16 @@ def raise_scan_error(error):
 
 
 def source_files(source):
+    require_unlinked(source)
     try:
         source.stat()
     except FileNotFoundError:
         return []
     # The receipt must cover the whole checkout tree, so a partial scan is an error.
     files = []
-    for directory, _, names in os.walk(source, onerror=raise_scan_error):
+    for directory, subdirectories, names in os.walk(source, onerror=raise_scan_error):
+        for subdirectory in subdirectories:
+            require_unlinked(Path(directory) / subdirectory)
         for name in names:
             path = Path(directory) / name
             if path.suffix.lower() not in COMPILE_INPUT_SUFFIXES:

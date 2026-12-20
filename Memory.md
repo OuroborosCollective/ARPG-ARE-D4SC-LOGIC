@@ -2943,3 +2943,13 @@ Das Release-Staging brach bei einer verwaisten Assembly-Referenz fälschlich mit
 
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7f659fa4ab8c17a25c07ecd1be3d48106bcc2d5d80fe8af0f15291d4b899002b -->
+
+### 2026-12-20 – Verlinkte Quellordner im Release-Staging
+
+Ein verlinkter Quellordner konnte ohne Fehlermeldung aus dem JSON-Beleg fehlen. Das Staging bricht jetzt vor dem Kopieren ab. Der Reproduktionstest war auf der Basis rot; nach dem Fix bestanden alle 14 Staging-Tests.
+
+<!-- /coderabbit-ai-generated:v1 -->
