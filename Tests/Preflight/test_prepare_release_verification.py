@@ -384,6 +384,31 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
                 result = subprocess.run(command, capture_output=True, text=True, check=False)
                 self.assertEqual(0, result.returncode, result.stderr)
 
+    def test_cli_rejects_linked_or_nonregular_imported_assembly_references(self):
+        script = Path(__file__).resolve().parents[2] / "scripts/forge/prepare_release_verification.py"
+        extras = self.project / "Assets/AshenCrypt/MemoryForge/Extras"
+        extras.mkdir()
+        original = self.project / "Valid.asmref"
+        original.write_text('{"reference": "AshenCrypt.MemoryForge"}', encoding="utf-8")
+        reference = extras / "Extra.asmref"
+        command = [sys.executable, str(script), str(self.project)]
+
+        for create, diagnostic in (
+            (lambda: reference.symlink_to(original), "Symbolic links"),
+            (lambda: os.mkfifo(reference), "Expected a regular"),
+        ):
+            with self.subTest(diagnostic=diagnostic):
+                create()
+                self.addCleanup(reference.unlink, missing_ok=True)
+                result = subprocess.run(command, capture_output=True, text=True, check=False, timeout=10)
+                reference.unlink()
+
+                self.assertEqual(1, result.returncode, result.stdout)
+                self.assertEqual("", result.stdout)
+                self.assertIn(diagnostic, result.stderr)
+                self.assertIn(str(reference), result.stderr)
+                self.assertFalse(self.destination.exists())
+
     def test_cli_rejects_imported_assembly_colliding_with_verification_driver(self):
         script = Path(__file__).resolve().parents[2] / "scripts/forge/prepare_release_verification.py"
         imported = self.project / "Assets/AshenCrypt/MemoryForge/ConflictingDriver.asmdef"
