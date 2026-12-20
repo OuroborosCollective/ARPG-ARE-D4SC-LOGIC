@@ -194,7 +194,7 @@ def validate_png_chunks(png, view, width, height):
     raise ValueError(f"Invalid Unity PNG: {view} has an invalid IEND chunk")
 
 
-def load_capture(directory, area, identity, xml):
+def read_capture_metadata(directory, area, identity, xml):
     if not re.fullmatch(r"[0-9a-f]{40}:[0-9a-f]{64}", identity):
         raise ValueError("Expected a full Git SHA and source-diff SHA256, separated by ':'")
     manifest = directory / f"{area}.json"
@@ -254,11 +254,18 @@ def load_capture(directory, area, identity, xml):
         raise ValueError("Invalid native lodBias readback")
     if type(note["playModeFrame"]) is not int or note["playModeFrame"] < 0:
         raise ValueError("Missing native frame readback")
+    receipt.update(sourceIdentity=identity, manifestSha256=digest, playModeFrame=note["playModeFrame"],
+                   images={k: note[v] for k, v in PNG_FIELDS.items()},
+                   detailOnOffChangedPixels=note["changed"], sameViewRepeatChangedPixels=note["repeated"])
+    return config, receipt
+
+
+def load_detail_image(directory, area, config, receipt):
     images = {}
-    for view, field in PNG_FIELDS.items():
+    for view, digest in receipt["images"].items():
         path = directory / f"{area}-{view}.png"
         png = path.read_bytes()
-        if sha256(png) != note[field]:
+        if sha256(png) != digest:
             raise ValueError(f"{area}-{view}.png digest mismatch")
         # Check the fixed native dimensions before Pillow interprets the header.
         # The first PNG chunk (IHDR) contains width, height, bit depth and color type.
@@ -293,17 +300,15 @@ def load_capture(directory, area, identity, xml):
     # The native count check does not display a mask.
     histogram = peak_channel_delta(images["Detail"], images["Bestand"]).histogram()
     count = sum(histogram[MAX_CHANNEL_DELTA_THRESHOLD + 1:])
-    if count != note["changed"]:
+    if count != receipt["detailOnOffChangedPixels"]:
         raise ValueError(f"Native detail-on/off pixel count disagrees in {directory}")
     # Match ChapterFrame's isolation check; the unpublished repeat frame cannot be recalculated.
-    repeated = note["repeated"]
+    repeated = receipt["sameViewRepeatChangedPixels"]
     if type(repeated) is not int or repeated < 0 or count <= 2 * repeated:
         raise ValueError(f"Invalid native repeat pixel count in {directory}")
     if count <= 100:
         raise ValueError(f"Native detail isolation changed too few pixels in {directory}")
-    receipt.update(sourceIdentity=identity, manifestSha256=digest, playModeFrame=note["playModeFrame"], images={k: note[v] for k, v in PNG_FIELDS.items()},
-                   detailOnOffChangedPixels=count, sameViewRepeatChangedPixels=repeated)
-    return config, receipt, images["Detail"]
+    return images["Detail"]
 
 
 def compare(before, after, area, before_source, after_source, before_xml, after_xml, output, roi=None):
@@ -315,13 +320,15 @@ def compare(before, after, area, before_source, after_source, before_xml, after_
     x, y, w, h = roi or full_frame
     if x < 0 or y < 0 or w < 1 or h < 1 or x + w > CAPTURE_WIDTH or y + h > CAPTURE_HEIGHT:
         raise ValueError("ROI outside the captured image")
-    a, first, left = load_capture(before, area, before_source, before_xml)
-    b, second, right = load_capture(after, area, after_source, after_xml)
+    a, first = read_capture_metadata(before, area, before_source, before_xml)
+    b, second = read_capture_metadata(after, area, after_source, after_xml)
     mismatch = [field for field in CONFIG if a[field] != b[field]]
     if mismatch:
         raise ValueError("Capture conditions differ: " + ", ".join(mismatch))
     if first["manifestSha256"] == second["manifestSha256"]:
         raise ValueError("Both arguments refer to the same capture")
+    left = load_detail_image(before, area, a, first)
+    right = load_detail_image(after, area, b, second)
     if (x, y, w, h) != full_frame:
         box = (x, y, x + w, y + h)
         left, right = left.crop(box), right.crop(box)
