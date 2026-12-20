@@ -52,7 +52,13 @@ Keep Unity and other writers out of the verification project while staging. Afte
 
 <!-- coderabbit-ai-generated-section:v1:087b94bcdd6c27dc6486a6cd3ee84d7e0b36f28dd7602f24eb68cd56131ce275 -->
 
-Import the package into the verification project's own `Assets/AshenCrypt/MemoryForge` directory. Before staging and again before issuing the receipt, preparation checks for the local Core, Integration, Samples and Editor assembly definition files used by the driver. An empty or partial import, or a symbolic link along any of these paths, fails the check. This check verifies file presence; Unity still needs to compile the package.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:408df98fd35e77d0ef8be84c10ee12708004db6067c25fb3e486b4716fee6a18 -->
+
+Import the package into the verification project's own `Assets/AshenCrypt/MemoryForge` directory. Before staging and again before issuing the receipt, preparation checks the four local assembly definitions for Core, Integration, Samples and Editor. It rejects missing definitions and symbolic links along their paths. Each definition must be a JSON object whose `name` matches the name used by the driver. Unity still needs to compile the package.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

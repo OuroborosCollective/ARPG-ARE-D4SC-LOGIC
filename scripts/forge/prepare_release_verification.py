@@ -104,6 +104,13 @@ def require_imported_package(assets):
         if not assembly.is_file():
             raise ValueError("Import the Memory Forge package into the verification project first; "
                              "missing regular assembly definition: " + str(assembly))
+        try:
+            definition = json.loads(assembly.read_text(encoding="utf-8-sig"))
+        except (UnicodeDecodeError, json.JSONDecodeError) as error:
+            raise ValueError("Invalid Memory Forge assembly definition: " + str(assembly)) from error
+        if not isinstance(definition, dict) or definition.get("name") != relative.stem:
+            raise ValueError("Expected Memory Forge assembly name " + relative.stem
+                             + " in: " + str(assembly))
 
 
 def prepare(project):
