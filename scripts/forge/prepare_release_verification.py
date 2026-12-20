@@ -71,13 +71,13 @@ def reject_stale_inputs(destination, files):
                          "or remove these stale files: " + ", ".join(map(str, stale)))
 
 
-def remove_published_link(copy, staged):
+def remove_published_link(copy, staged_identity):
     try:
         current = copy.lstat()
     except FileNotFoundError:
         return
     # Leave a replacement at this path alone; we only published the staged inode.
-    if os.path.samestat(current, staged.stat()):
+    if os.path.samestat(current, staged_identity):
         copy.unlink(missing_ok=True)
 
 
@@ -128,16 +128,20 @@ def prepare(project):
             if content_digest(staged) != source_digests[path]:
                 raise ValueError("Verification source changed during staging: " + str(copy))
             staged_files[copy] = staged
-        # Roll back only files published by this call if a later publish fails.
+        # Roll back only files published by this call if a later step fails.
         with ExitStack() as rollback:
             for copy, staged in staged_files.items():
                 # A hard link publishes the complete staged file without replacing
                 # a name created since validation. Staging is on the same filesystem.
+                staged_identity = staged.stat()
                 try:
                     os.link(staged, copy)
                 except FileExistsError as error:
                     raise ValueError("Verification destination appeared during staging: " + str(copy)) from error
-                rollback.callback(remove_published_link, copy, staged)
+                rollback.callback(remove_published_link, copy, staged_identity)
+            # Cleanup can fail after publishing. Keep rollback armed and use the
+            # saved inode identities because the temporary paths may be gone.
+            cleanup.close()
             # Revalidate before issuing a receipt, even when every file was reused.
             current_sources = source_files(source)
             if current_sources != files:

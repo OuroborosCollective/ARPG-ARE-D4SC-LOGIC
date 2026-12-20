@@ -3072,7 +3072,19 @@ Nach dem Veröffentlichen neuer Prüfdateien prüft das Skript wiederverwendete 
 
 ### 2026-12-20 – Fehlende oder ersetzte Compile-Dateien nach dem Staging
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:60d9225c49cd180cf97249a0c34273778b0df766d27f98ce77af66c7e6460fdd -->
+
 Der Release-Beleg setzt voraus, dass auch gerade veröffentlichte Compile-Dateien beim abschließenden Vergleich vorhanden und unverändert sind. Beide Gegenproben waren auf der Basis rot; danach bestanden 25 Staging-Tests. Eine Ersatzdatei eines anderen Schreibers bleibt bei der Rücknahme erhalten.
+
+### 2026-12-20 – Aufräumfehler in der Release-Verifikation (#339)
+
+Die Release-Verifikation nimmt neu bereitgestellte Compile-Dateien auch dann zurück, wenn das Löschen temporärer Dateien scheitert. Auf der Basis blieben fünf Dateien zurück. Danach bestanden die 393 Preflight-Fälle (392 bestanden, ein vorhandener Skip) und der statische Unity-/Android-Vertrag.
+
+Basis: `f48158f53d2e0fdba85a7654c3e5365ab2cb5b5e`. SHA-256: Skript `2b8afa10ecb8acda7c710f8399911b0abbbbfda8e3ced2629be8580593034401`, Test `47fd9811bef546bce7377536b9aa391e48ded79bd92e74fe3a059e1984fc04da`. Der lokale Android-&-Release-Berater enthielt sich und führte keine Werkzeuge aus. Kein Unity-Build oder Gerätelauf. GitHub verweigert den Zugriff auf das private Evidenzlogbuch (HTTP 403); PR-, CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
