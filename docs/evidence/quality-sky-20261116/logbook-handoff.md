@@ -4981,3 +4981,11 @@ Die lokalen Neuro-Director-Berater für Android & Release, Tests und Tooling ent
 Basis: `00fbb73e92153c8708c52e9e8a62ff7cad3c4b50`. Python 3.14.4: Zehn CLI-Gegenproben meldeten vor der Korrektur fälschlich Erfolg. Jetzt werden ungültiges JSON, falsche JSON-Strukturen und fehlende, leere oder nicht als Zeichenkette gesetzte Referenzen vor dem Staging abgelehnt. Referenzen per Name und GUID bleiben möglich. Die Auflösung der Ziel-Assembly liegt bei Unity. SHA-256: Skript `2aa6064db40314cf187c7c6c131226ed3a1c2bd0d1197cdad56976427686bd0e`, Regressionstest `05736ba1e0e6ab666edd6de5703f13a29c9a383022c00cf42d90261b4c5057ab`.
 
 Die lokalen Neuro-Director-Berater für Android & Release, Testing und Tooling enthielten sich. Kein Unity-Build, Gerätetest oder Vergleich der Importzeit. Die GitHub-Integration hat keinen Zugriff auf das private Evidenzlogbuch; PR-, CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Eindeutige Assembly-Felder bei der Release-Vorprüfung (#339)
+
+Basis: `41a87b488916bcdd3c78ef3b38f0ed09c4fd13cd`. Python 3.14.4: Doppelte Felder in der importierten Core-Definition sowie in importierten und mitgelieferten Assembly-Referenzen lieferten zuvor fälschlich einen Beleg. Alle drei Gegenproben erwarten jetzt erfolgreich Exitcode 1, einen Dateipfad und keinen Prüfbeleg. Referenzen per Name und GUID mit eindeutigen Feldern bleiben möglich. Der statische Unity/Android-Vertragscheck bestand.
+
+SHA-256 der geprüften Dateien: Skript `928b3fbf40525fc6374ce19780352f0bc0c003b587a97d874a929db57a767664`; Regressionen `986e693141dfacac0747d0931307658532eb4e47164b8a423541cdc7faec4cfb`. Die lokalen Berater für Android/Release, Tests und Tooling enthielten sich. Kein Unity-Build, Gerätetest oder Importzeitvergleich. Das private Evidenzlogbuch war mit der GitHub-Integration nicht erreichbar (HTTP 403).

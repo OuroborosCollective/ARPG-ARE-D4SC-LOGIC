@@ -157,9 +157,17 @@ def remove_published_link(copy, staged_identity):
 
 
 def read_assembly_json(assembly, label, kind):
+    def unique_fields(pairs):
+        fields = {}
+        for key, value in pairs:
+            if key in fields:
+                raise ValueError(f"Duplicate JSON field {key!r} in {label} assembly {kind}: {assembly}")
+            fields[key] = value
+        return fields
+
     contents = assembly.read_bytes()
     try:
-        return contents, json.loads(contents.decode("utf-8-sig"))
+        return contents, json.loads(contents.decode("utf-8-sig"), object_pairs_hook=unique_fields)
     except (UnicodeDecodeError, json.JSONDecodeError) as error:
         raise ValueError(f"Invalid {label} assembly {kind}: {assembly}") from error
 
