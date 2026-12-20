@@ -151,6 +151,9 @@ def isolated_project_path(project, repository):
             parts = path.parts
         for part in parts:
             if part == "..":
+                # A parent step still traverses the preceding directory on disk.
+                if not current.is_dir():
+                    raise ValueError("Expected a directory before '..': " + str(current))
                 current = current.parent
             else:
                 child = current / part
