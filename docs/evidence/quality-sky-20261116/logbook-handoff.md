@@ -94,7 +94,19 @@
 
 <!-- coderabbit-ai-generated-section:v1:34ea3c43b4113fc1f9efde8c21ab65ba449a27c51f011033c3498e86972d8d90 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ec717994d99f73c2cf09d1a0b01ab598d197b2ee681a6df052fefb99bee07a34 -->
+
+### 2026-12-20 – Verlinkte Quelldateien bei der Release-Prüfung
+
+Die Release-Vorbereitung bricht mit Pfadangabe ab, wenn eine Compile-Quelldatei im Checkout ein symbolischer Link ist. Die Gegenprobe akzeptierte den Link vorher; nach der Korrektur bestanden alle 16 Vorbereitungstests.
+
+Basis: `2e7f09f774607445f468bb49774568182dc64dc5`. SHA-256: Skript `21eaef9ccba8ddd68ac2ac400d51ec5fd25590a451138e049043caf4fd9c884f`, Test `33e2090aaaf2c476c5ee1a6a4dc9d220768feeb068ba7d3769ca0ba6180962f7`. Python 3.14.4. Die lokalen Director-Berater für Tests, Android & Release sowie Tooling enthielten sich; keine Werkzeugausführung. Kein Unity- oder Gerätetest. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); bei autorisiertem Zugriff PR-, CI- und Merge-Belege nachtragen.
+
 ### 2026-12-20 – Verlinkte Pfade bei der Release-Prüfung
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Die Vorbereitung der isolierten Unity-Prüfung weist symbolische Links auf ihren Zielpfaden vor dem Kopieren zurück. Der Regressionstest zeigte vier Fälle, in denen die Basis den Link akzeptierte.
 
