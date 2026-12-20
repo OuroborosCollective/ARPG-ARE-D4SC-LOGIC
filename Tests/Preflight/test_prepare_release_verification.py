@@ -123,6 +123,27 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
         self.assertEqual([], [path for path in missing if path.exists()])
         self.assertEqual(receipt, prepare(self.project))
 
+    def test_cleanup_failure_removes_new_compile_inputs_and_keeps_reused_inputs(self):
+        receipt = prepare(self.project)
+        existing, *missing = [self.project / entry["path"] for entry in receipt["files"]]
+        existing_stat = existing.stat()
+        for path in missing:
+            path.unlink()
+
+        class InterruptedCleanup(tempfile.TemporaryDirectory):
+            def cleanup(self):
+                super().cleanup()
+                if all(path.is_file() for path in missing):
+                    raise OSError("simulated staging cleanup failure")
+
+        with patch("tempfile.TemporaryDirectory", InterruptedCleanup):
+            with self.assertRaisesRegex(OSError, "simulated staging cleanup failure"):
+                prepare(self.project)
+
+        self.assertTrue(os.path.samestat(existing_stat, existing.stat()))
+        self.assertEqual([], [path for path in missing if path.exists()])
+        self.assertEqual(receipt, prepare(self.project))
+
     def test_cli_rejects_a_stale_compile_input_added_during_publish(self):
         receipt = prepare(self.project)
         existing, *missing = sorted(self.project / item["path"] for item in receipt["files"])

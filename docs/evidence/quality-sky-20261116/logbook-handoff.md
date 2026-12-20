@@ -4588,7 +4588,19 @@ Die Release-Verifikation berechnet SHA-256 jetzt aus 256-KiB-Blöcken. Eine synt
 
 <!-- /coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d2c141a8c600751b7995e11243a51764f889d346070abce3e5681522892db4fb -->
+
 Basis: `9ec91f3a1295201db18180779afbc5b0897760a6`. SHA-256: Skript `3436d381585712c536b69ed47db1a73508162cac946d4bd7cc525773aadf999b`; Test `346fe2c84b5dc130aed8f008b4897b94b4242b48647f33e9ea436dc74fbf56fc`. Python 3.14.4: beide Gegenproben auf der Basis rot, danach 25 Staging-Tests auf tmpfs bestanden. Der lokale Neuro Director nannte Tools & MCP, Tests & Debugging und Android & Release; keine Werkzeugausführung durch den Director. Exklusive Nutzung des Prüfprojekts bleibt erforderlich. Kein Unity-, APK- oder Gerätelauf. Das private Evidenzlogbuch verweigerte den Zugriff mit HTTP 403; den Eintrag bei autorisiertem Zugriff mit CI- und Merge-Belegen nachtragen.
+
+### 2026-12-20 – Aufräumfehler in der Release-Verifikation (#339)
+
+Die Release-Verifikation nimmt neu bereitgestellte Compile-Dateien auch dann zurück, wenn das Löschen temporärer Dateien scheitert. Auf der Basis blieben fünf Dateien zurück. Danach bestanden die 393 Preflight-Fälle (392 bestanden, ein vorhandener Skip) und der statische Unity-/Android-Vertrag.
+
+Basis: `f48158f53d2e0fdba85a7654c3e5365ab2cb5b5e`. SHA-256: Skript `2b8afa10ecb8acda7c710f8399911b0abbbbfda8e3ced2629be8580593034401`, Test `47fd9811bef546bce7377536b9aa391e48ded79bd92e74fe3a059e1984fc04da`. Der lokale Android-&-Release-Berater enthielt sich und führte keine Werkzeuge aus. Kein Unity-Build oder Gerätelauf. GitHub verweigert den Zugriff auf das private Evidenzlogbuch (HTTP 403); PR-, CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
