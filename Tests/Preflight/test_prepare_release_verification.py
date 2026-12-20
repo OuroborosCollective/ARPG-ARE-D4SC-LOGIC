@@ -310,6 +310,31 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
                 self.assertIn(field, result.stderr)
                 self.assertFalse((target / "Assets/ForgeReleaseVerification").exists())
 
+    def test_cli_rejects_imported_editor_assembly_enabled_for_players(self):
+        script = Path(__file__).resolve().parents[2] / "scripts/forge/prepare_release_verification.py"
+        assembly = (
+            self.project / "Assets/AshenCrypt/MemoryForge/Editor/AshenCrypt.MemoryForge.Editor.asmdef"
+        )
+        definition = json.loads(assembly.read_text(encoding="utf-8"))
+        for platforms in (None, [], ["Editor", "Android"]):
+            with self.subTest(platforms=platforms):
+                if platforms is None:
+                    definition.pop("includePlatforms", None)
+                else:
+                    definition["includePlatforms"] = platforms
+                assembly.write_text(json.dumps(definition), encoding="utf-8")
+
+                result = subprocess.run(
+                    [sys.executable, str(script), str(self.project)],
+                    capture_output=True, text=True, check=False,
+                )
+
+                self.assertEqual(1, result.returncode, result.stdout)
+                self.assertEqual("", result.stdout)
+                self.assertIn(str(assembly), result.stderr)
+                self.assertIn("includePlatforms", result.stderr)
+                self.assertFalse(self.destination.exists())
+
     def test_cli_rejects_missing_references_in_imported_assemblies(self):
         script = Path(__file__).resolve().parents[2] / "scripts/forge/prepare_release_verification.py"
         for relative, missing in (

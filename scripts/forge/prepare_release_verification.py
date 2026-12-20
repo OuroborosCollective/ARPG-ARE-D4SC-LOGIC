@@ -71,6 +71,7 @@ GAME_PRODUCT_GUID = "2794d92efbfd9710793d8d076ea0eaa1"
 # Core, Integration and Samples are also required by the Linux and Android builds.
 PACKAGE_PLAYER_PLATFORMS = ("Editor", "LinuxStandalone64", "Android")
 # Match the named dependencies used by the exported Memory Forge assemblies.
+PACKAGE_EDITOR_ASSEMBLY = Path("Editor/AshenCrypt.MemoryForge.Editor.asmdef")
 PACKAGE_ASSEMBLY_REQUIREMENTS = {
     Path("Core/AshenCrypt.MemoryForge.asmdef"): (False, PACKAGE_PLAYER_PLATFORMS, ()),
     Path("Unity/AshenCrypt.MemoryForge.Integration.asmdef"): (
@@ -79,7 +80,7 @@ PACKAGE_ASSEMBLY_REQUIREMENTS = {
     Path("Samples/RememberingVillage/AshenCrypt.MemoryForge.Samples.asmdef"): (
         True, PACKAGE_PLAYER_PLATFORMS, ("AshenCrypt.MemoryForge", "AshenCrypt.MemoryForge.Integration"),
     ),
-    Path("Editor/AshenCrypt.MemoryForge.Editor.asmdef"): (
+    PACKAGE_EDITOR_ASSEMBLY: (
         True, ("Editor",),
         ("AshenCrypt.MemoryForge", "AshenCrypt.MemoryForge.Integration", "AshenCrypt.MemoryForge.Samples"),
     ),
@@ -210,10 +211,14 @@ def require_imported_package(assets):
         if not assembly.is_file():
             raise ValueError("Import the Memory Forge package into the verification project first; "
                              "missing regular assembly definition: " + str(assembly))
+        # Release dependencies must compile without custom symbols or test runs.
+        settings = {"defineConstraints": [], "optionalUnityReferences": []}
+        if relative == PACKAGE_EDITOR_ASSEMBLY:
+            # The exported Editor assembly uses UnityEditor APIs.
+            settings["includePlatforms"] = ["Editor"]
         read_named_assembly(
             assembly, relative.stem, "Memory Forge",
-            # Release dependencies must compile without custom symbols or test runs.
-            required_settings={"defineConstraints": [], "optionalUnityReferences": []},
+            required_settings=settings,
             require_engine_references=needs_engine, required_platforms=platforms,
             required_references=references,
         )

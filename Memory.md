@@ -128,7 +128,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:f0ec7f865505bf7c1e966812330b051a43607a48a346637ab347291173b194fd -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a75b4fd749e310c32195a4d268b4575339a81a4b940427082a3f62274935726c -->
+
+### 2026-12-20 – Editor-Assembly im Memory-Forge-Release-Import (#339)
+
+Die Release-Vorbereitung lässt die importierte Editor-Assembly nur mit der Plattformliste `["Editor"]` zu. Drei CLI-Gegenproben (fehlende oder leere Liste, Editor plus Android) meldeten auf der Basis fälschlich Erfolg; der Fix verweigert Staging und Beleg. Der statische Unity/Android-Vertragscheck bestand.
+
 ### 2026-12-20 – Belegprüfung bei unveränderten Release-Prüfdateien
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Beim Wiederverwenden aller Release-Prüfdateien läuft jetzt dieselbe Abschlussprüfung wie beim Kopieren. Drei Gegenproben scheiterten auf der Basis; danach bestanden alle 27 Staging-Tests. Unveränderte Dateien behalten Inode und Änderungszeit.
 

@@ -4877,4 +4877,16 @@ Der lokale Neuro Director schlug Android & Release vor und führte keine Werkzeu
 
 Basis: `2ad7b82259798dba94f3445215243350823fce4c`. Vier CLI-Gegenproben meldeten vorher Exitcode 0 und einen Beleg. Jetzt melden sie Exitcode 1 mit Assembly-Pfad und Feld, ohne Dateien zu kopieren oder einen Beleg auszugeben. Fehlende oder leere Felder entsprechen weiterhin den exportierten Assemblies. Alle 59 Staging-Tests und der statische Unity/Android-Vertragscheck bestanden unter Python 3.14.4. SHA-256: Skript `ad22d9da73d75345f0c9cf30675606b04187510c0699103e2bf9bf8a5b41f1d0`, Test `66804027042832c7900cf554b4dbeaf40197f23ad09260a492f0e7fc4eb151be`.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:236e704f2d44a6151ddc8e26bd7f87f7d82b180c3e262cbd69b5de266dd6163f -->
+
 Der lokale Neuro Director verwies auf Android & Release und Tools & MCP; er führte keine Werkzeuge aus. Kein nativer Unity-Build, Gerätetest oder Importzeitvergleich. Das private Evidenzlogbuch ist nicht zugänglich (HTTP 403); nach Freigabe PR-, CI- und Merge-Belege übernehmen.
+
+### 2026-12-20 – Editor-Assembly im Memory-Forge-Release-Import (#339)
+
+Basis: `c7f853ed0a593fe7ec30cfe6dcc8a4d12a440a28`. Drei CLI-Gegenproben gaben vorher einen Staging-Beleg aus. Der Fix verlangt die Editor-Plattformliste des exportierten Pakets. SHA-256: Skript `c446ad38ac1bc4ada64ca722a231f54ec78a5e0b03a49fe158c73f0619f7854a`, Test `13a8c65bf56a9e1b2575d2960be542c11f39bef8ed1b9f37554adb2813e62186`.
+
+Die lokalen Neuro-Director-Berater für Android/Release, Testing und Tooling enthielten sich. Der statische Unity/Android-Vertragscheck war grün. Kein nativer Unity-Build, Gerätetest oder Importzeitvergleich. Das private Evidenzlogbuch ist nicht zugänglich (HTTP 403); bei autorisiertem Zugriff CI- und Merge-Nachweise übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
