@@ -210,15 +210,28 @@ def register_assembly_name(names, name, assembly):
     names[name] = assembly
 
 
+def register_assembly_file(folders, path, label):
+    # Unity assigns scripts by folder and rejects a second asmdef or asmref there.
+    folder = str(path.parent).lower()
+    if folder in folders:
+        raise ValueError(f"Multiple assembly files in one {label} folder: {folders[folder]} and {path}")
+    folders[folder] = path
+
+
 def imported_assembly_names(package, destination):
     names = {relative.stem: package / relative for relative in PACKAGE_ASSEMBLY_REQUIREMENTS}
     required_assemblies = set(names.values())
     names.update({name: destination / relative for relative, name in DRIVER_ASSEMBLY_NAMES.items()})
+    assembly_files_by_folder = {}
     for directory, subdirectories, files in os.walk(package, onerror=raise_scan_error):
         subdirectories.sort()
         for filename in sorted(files):
             assembly = Path(directory) / filename
-            if assembly.suffix.lower() != ".asmdef" or assembly in required_assemblies:
+            suffix = assembly.suffix.lower()
+            if suffix not in {".asmdef", ".asmref"}:
+                continue
+            register_assembly_file(assembly_files_by_folder, assembly, "Memory Forge package")
+            if suffix == ".asmref" or assembly in required_assemblies:
                 continue
             require_unlinked(assembly)
             if not assembly.is_file():
@@ -368,17 +381,10 @@ def prepare(project):
             source_digests[path] = hashlib.sha256(contents).hexdigest()
         else:
             source_digests[path] = content_digest(source / path)
-    # Unity assigns scripts by folder and rejects a second asmdef or asmref there.
     assembly_files_by_folder = {}
     for path in files:
-        if path.suffix.lower() not in {".asmdef", ".asmref"}:
-            continue
-        folder = str(path.parent).lower()
-        if folder in assembly_files_by_folder:
-            other = assembly_files_by_folder[folder]
-            raise ValueError(f"Multiple assembly files in one verification driver folder: "
-                             f"{source / other} and {source / path}")
-        assembly_files_by_folder[folder] = path
+        if path.suffix.lower() in {".asmdef", ".asmref"}:
+            register_assembly_file(assembly_files_by_folder, source / path, "verification driver")
     missing = set()
     for path in files:
         copy = destination / path
