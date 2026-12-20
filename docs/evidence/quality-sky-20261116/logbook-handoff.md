@@ -4631,3 +4631,9 @@ Basis: `a997575772fdfb977fe8acf9542c9260daf63d30`. Python 3.14.4. SHA-256: Skrip
 Basis: `8df28a828fdc380eda7aa058b76d16940018c30c`. SHA-256: Skript `f9ed77d50e77d216d7403b3ec269898b83d9a4527083952cbf4afdb24453c75c`, Test `bb1dffbb14915368ac32da52aef64becc3c1caad212f7e1fe0c1d734b00aed27`. Python 3.14.4: Die Basis akzeptierte zwei verlinkte Paketpfade zu Beginn und einen beim Abschluss; mit dem Fix bestanden alle 31 Staging-Tests auf tmpfs. Das lokale Director-Routing empfahl Diagnose und Test vor Reparatur, ohne Werkzeuge auszuführen. Kein Unity-, APK- oder Gerätelauf. Die GitHub-Integration erhielt HTTP 403 beim privaten Evidenzlogbuch; PR-, CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Assembly-Dateien für die isolierte Release-Prüfung (#339)
+
+Basis: `056c974f461c41eacc5f697b232ed1f8ef19bab7`. Python 3.14.4 auf tmpfs: Die CLI akzeptierte auf der Basis einen leeren Import, danach bestanden 33 Staging-Tests einschließlich Rückbau beim Entfernen einer erforderlichen Assembly-Datei. SHA-256: Skript `e09d9b3c32b2a9b48914039bf6fab05e40b2c7cd29ca1307dfa0f8cce60ec5d1`, Tests `f2e39746775828898f5f9f99d6fd22282d4337bf3aa871306b49df53a1247254`. Die lokalen Neuro-Director-Fachbereiche Android & Release, Testing und Tooling enthielten sich und führten keine Werkzeuge aus. Kein Unity-, APK- oder Gerätelauf. Der private Logbuchzugriff ergab HTTP 403; PR-, CI- und Merge-Belege bei autorisiertem Zugriff dort nachtragen.

@@ -20,8 +20,19 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.project = Path(temporary.name)
-        (self.project / "Assets/AshenCrypt/MemoryForge").mkdir(parents=True)
+        self.install_package_fixture(self.project)
         self.destination = self.project / "Assets/ForgeReleaseVerification"
+
+    @staticmethod
+    def install_package_fixture(project):
+        relative = Path("Assets/AshenCrypt/MemoryForge")
+        source = Path(__file__).resolve().parents[2] / relative
+        package = project / relative
+        for assembly in source.rglob("*.asmdef"):
+            copy = package / assembly.relative_to(source)
+            copy.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(assembly, copy)
+        return package
 
     def test_cli_rejects_missing_or_extra_project_paths_before_staging(self):
         script = Path(__file__).resolve().parents[2] / "scripts/forge/prepare_release_verification.py"
@@ -37,7 +48,7 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
                 self.assertIn("usage:", result.stderr)
 
     def test_cli_reports_a_missing_package_without_a_traceback(self):
-        (self.project / "Assets/AshenCrypt/MemoryForge").rmdir()
+        shutil.rmtree(self.project / "Assets/AshenCrypt/MemoryForge")
         script = Path(__file__).resolve().parents[2] / "scripts/forge/prepare_release_verification.py"
 
         result = subprocess.run(
@@ -49,6 +60,22 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
         self.assertEqual("", result.stdout)
         self.assertIn("Import the Memory Forge package", result.stderr)
         self.assertNotIn("Traceback", result.stderr)
+        self.assertFalse(self.destination.exists())
+
+    def test_cli_rejects_an_empty_memory_forge_import(self):
+        package = self.project / "Assets/AshenCrypt/MemoryForge"
+        shutil.rmtree(package)
+        package.mkdir()
+        script = Path(__file__).resolve().parents[2] / "scripts/forge/prepare_release_verification.py"
+
+        result = subprocess.run(
+            [sys.executable, str(script), str(self.project)],
+            capture_output=True, text=True, check=False,
+        )
+
+        self.assertEqual(1, result.returncode)
+        self.assertEqual("", result.stdout)
+        self.assertIn("AshenCrypt.MemoryForge.asmdef", result.stderr)
         self.assertFalse(self.destination.exists())
 
     def test_linked_package_paths_are_rejected_before_staging(self):
@@ -230,7 +257,7 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
 
         def publish_without_package(staged, target):
             real_link(staged, target)
-            package.rmdir()
+            shutil.rmtree(package)
 
         with patch("os.link", publish_without_package):
             with self.assertRaisesRegex(ValueError, "Import the Memory Forge package"):
@@ -238,7 +265,29 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
 
         self.assertFalse(restored.exists())
         self.assertTrue(os.path.samestat(reused_identity, reused.stat()))
-        package.mkdir()
+        self.install_package_fixture(self.project)
+        self.assertEqual(receipt, prepare(self.project))
+
+    def test_missing_package_assembly_during_publish_rolls_back(self):
+        receipt = prepare(self.project)
+        reused, restored = sorted(self.project / entry["path"] for entry in receipt["files"])[:2]
+        reused_identity = reused.stat()
+        restored.unlink()
+        assembly = (self.project / "Assets/AshenCrypt/MemoryForge/Samples/RememberingVillage"
+                    / "AshenCrypt.MemoryForge.Samples.asmdef")
+        real_link = os.link
+
+        def publish_without_sample_assembly(staged, target):
+            real_link(staged, target)
+            assembly.unlink()
+
+        with patch("os.link", publish_without_sample_assembly):
+            with self.assertRaisesRegex(ValueError, re.escape(str(assembly))):
+                prepare(self.project)
+
+        self.assertFalse(restored.exists())
+        self.assertTrue(os.path.samestat(reused_identity, reused.stat()))
+        self.install_package_fixture(self.project)
         self.assertEqual(receipt, prepare(self.project))
 
     def test_preparation_rejects_a_reused_input_changed_during_publish(self):
@@ -667,7 +716,7 @@ runpy.run_path(sys.argv[0], run_name="__main__")
                 is_directory = link.suffix != ".cs"
                 target = external if is_directory else external / "PlayerEvidence.cs"
                 link.symlink_to(target, target_is_directory=is_directory)
-                (project / "Assets/AshenCrypt/MemoryForge").mkdir(parents=True)
+                self.install_package_fixture(project)
 
                 with self.assertRaisesRegex(ValueError, r"Symbolic links.*" + re.escape(str(link))):
                     prepare(project)
