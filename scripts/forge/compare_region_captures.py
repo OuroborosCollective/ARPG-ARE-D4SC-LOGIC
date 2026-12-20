@@ -256,6 +256,8 @@ def read_capture_metadata(directory, area, identity, xml):
         raise ValueError("Missing native frame readback")
     # Match ChapterFrame's isolation check; the unpublished repeat frame cannot be recalculated.
     count = note["changed"]
+    if count > note["pixels"]:
+        raise ValueError(f"Changed pixel count exceeds frame size in {directory}")
     repeated = note["repeated"]
     if type(repeated) is not int or repeated < 0 or count <= 2 * repeated:
         raise ValueError(f"Invalid native repeat pixel count in {directory}")
