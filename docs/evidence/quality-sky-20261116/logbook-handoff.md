@@ -86,7 +86,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:b06b2b2530cc9ae4c15af2b4f6a130d67dbe0d1a64a30ad786a4c6ce1ff0fcdd -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:434979ca73c5cd3b073f8a3c542878be4fb7278a78b63868725cc29801a285a7 -->
+
+### 2026-12-20 – Fehlende Quellen für die Release-Prüfung
+
+Basis: `2293e7b65d478679774adcf392691da8cf9655d7`. SHA-256: Skript `da62fefed410e4ec0f28406214344c8df91b612e4d2bf7b40c911f0fe2ab34ba`, Test `5d1f465e7d33eb4648f751c91c25ee2ca511c3e64d195e3ec36503f7c6abbb23`. Python 3.14.4: Auf der Basis meldete die CLI in beiden synthetischen Fällen fälschlich Erfolg. Der Director schlug Tools & MCP sowie Android & Release vor; keine Werkzeugausführung durch den Director. Kein Unity-Build und kein Gerätetest. Das private Evidenzlogbuch war für diese Integration nicht zugänglich; bei autorisiertem Zugriff PR-, CI- und Merge-Belege nachtragen.
+
 ### 2026-12-20 – Ordner anstelle einer Release-Prüfquelle
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Basis: `fc9369bc4b5ac7a3893201f3a74f336253978be5`. SHA-256: Skript `90f8063c9791ffdcffad0e6053ec1b707585b55962cd0ae55c650a1e8900b956`, Test `6129b0eaa7dc69f1158cb455c3550fcdefc786bcc53dc95f08273128d54d3ed8`. Die Gegenprobe unter Python 3.14.4 löste auf der Basis einen `IsADirectoryError` aus. Der lokale Director schlug Android & Release vor und führte keine Werkzeuge aus. Kein Unity- oder Gerätetest. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); bei autorisiertem Zugriff PR-, CI- und Merge-Belege nachtragen.
 

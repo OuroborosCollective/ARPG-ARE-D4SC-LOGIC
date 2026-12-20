@@ -104,7 +104,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:a0f7da3aa35d1f4588981288574ecf949d8063b8e7bd9552b2687ebed10ff605 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e1aeed439b03d5137545faa01d4a918cce770747e3d95e48042cc3ceb25a102f -->
+
+### 2026-12-20 – Fehlende Quellen für die Release-Prüfung
+
+Die Vorbereitung meldete bei fehlenden Prüfquellen Erfolg mit leerem JSON-Beleg. Sie bricht jetzt vor dem Kopieren mit Pfadangabe ab. Der CLI-Regressionstest deckt einen fehlenden und einen nur mit Dokumentation gefüllten Quellordner ab.
+
 ### 2026-12-20 – Ordner anstelle einer Release-Prüfquelle
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Ein Ordner anstelle einer erwarteten Prüfquelle wird vor dem Kopieren mit Pfadangabe gemeldet. Der Regressionstest deckt den Fehler und die unveränderten Inhalte des Ordners ab.
 
