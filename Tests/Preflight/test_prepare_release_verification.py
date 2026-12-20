@@ -108,20 +108,45 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
         for path in missing:
             path.unlink()
 
-        real_replace = Path.replace
+        real_link = os.link
 
         def fail_second_publish(staged, target):
             if target == missing[1]:
                 raise PermissionError("simulated publish failure")
-            return real_replace(staged, target)
+            return real_link(staged, target)
 
-        with patch.object(Path, "replace", fail_second_publish):
+        with patch("os.link", fail_second_publish):
             with self.assertRaisesRegex(PermissionError, "simulated publish failure"):
                 prepare(self.project)
 
         self.assertEqual(existing_bytes, existing.read_bytes())
         self.assertEqual([], [path for path in missing if path.exists()])
         self.assertEqual(receipt, prepare(self.project))
+
+    def test_publish_preserves_a_destination_created_after_validation(self):
+        inputs = sorted(self.project / entry["path"] for entry in prepare(self.project)["files"])
+        for path in inputs:
+            path.unlink()
+        first, conflict, *_ = inputs
+        competing_bytes = b"new contents from another writer"
+        real_replace, real_link = os.replace, os.link
+
+        def create_conflict_before(publish):
+            def run(source, target, *args, **kwargs):
+                if Path(target) == conflict:
+                    conflict.write_bytes(competing_bytes)
+                return publish(source, target, *args, **kwargs)
+            return run
+
+        with (
+            patch("os.replace", create_conflict_before(real_replace)),
+            patch("os.link", create_conflict_before(real_link)),
+        ):
+            with self.assertRaisesRegex(ValueError, "destination appeared"):
+                prepare(self.project)
+
+        self.assertEqual(competing_bytes, conflict.read_bytes())
+        self.assertFalse(first.exists())
 
     def test_no_compile_sources_fails_without_emitting_a_receipt(self):
         with tempfile.TemporaryDirectory() as checkout:

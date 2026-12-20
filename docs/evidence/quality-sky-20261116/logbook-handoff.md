@@ -4526,4 +4526,14 @@ Basis: `edc1e28c7a70b423b02ce6907dbd1420d320d7ee`. Skript-SHA-256: `0bc7e75e1da7
 
 ### 2026-12-20 – Fehler beim Veröffentlichen der Release-Prüfdateien
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6cb15610d049f9edf0b13de3ab1110553351cc604ed97167bb6302d57a258d67 -->
+
 Basis: `071f916f0ec13e0ac0136ef099af8e9c49273b4a`. SHA-256 Skript: `ad11550dcb0cd19064a9cabfccedeead6babffa63173d012ada635fcf3cda46c`; Regressionstest: `0d36689fc871a7ae81a873b8aed52dc7498b92c6b9cd652434003b65042c702f`. Unter Python 3.14.4 schlug die Gegenprobe auf der Basis fehl: Nach der zweiten Umbenennung blieb eine neue C#-Datei liegen. Nach der Korrektur bestanden alle 21 Staging-Tests. Der lokale Neuro Director nannte Tests & Debugging und Android & Release; keine Werkzeugausführung durch den Director. Keine Unity-, APK- oder Geräteprüfung. Das private Evidenzlogbuch antwortete mit HTTP 403; den Eintrag bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen nachtragen.
+
+### 2026-12-20 – Zielkonflikt bei Release-Prüfdateien
+
+Basis: `3c26985ad7441a2d213dc275b9a2f3e222595087`. SHA-256: Skript `e6dbdbbb41b53b3b29b890c85cbc82bf171f88f96b475273f066e3d1ec94dc46`; Test `42da4eb324268a67a9e836dc503da117c1aa66958eee89cbe14195afa02ff1bd`. Auf der Basis erkannte das Skript den Zielkonflikt nicht. Unter Python 3.14.4 bestanden danach alle 22 Staging-Tests; die Zieldatei des anderen Schreibers blieb erhalten und die zuvor veröffentlichte Prüfdatei wurde zurückgenommen. Der Neuro Director nannte Tooling, Android & Release und Tests & Debugging; keine Werkzeugausführung. Das Dateisystem des isolierten Prüfprojekts muss Hardlinks unterstützen. Kein Unity-, APK- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403; Belege bei autorisiertem Zugriff nachtragen.
+
+<!-- /coderabbit-ai-generated:v1 -->

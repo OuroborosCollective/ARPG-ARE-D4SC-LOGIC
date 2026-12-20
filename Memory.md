@@ -3010,4 +3010,14 @@ Scheitert eine spätere Kopie, veröffentlicht die Release-Vorbereitung keine de
 
 ### 2026-12-20 – Fehler beim Veröffentlichen der Release-Prüfdateien
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b8b03f6712b48cb77b9c18dbbbe4e08b2c8a382249a3df6fbd66e737b15d766e -->
+
 Scheitert eine spätere Umbenennung, entfernt die Release-Vorbereitung bereits veröffentlichte Dateien desselben Laufs. Der Regressionstest ließ vor dem Fix eine C#-Datei zurück. Mit der Korrektur bestehen alle 21 Staging-Tests; vorhandene Dateien bleiben erhalten und die Wiederholung liefert denselben Beleg.
+
+### 2026-12-20 – Zielkonflikt bei Release-Prüfdateien
+
+Eine zwischen Prüfung und Veröffentlichung angelegte Zieldatei bleibt erhalten. Die Release-Vorbereitung bricht ab und entfernt ihre zuvor veröffentlichten Dateien. Der neue Test war auf der Basis rot; mit dem Fix bestehen 22 Staging-Tests.
+
+<!-- /coderabbit-ai-generated:v1 -->
