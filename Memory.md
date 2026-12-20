@@ -124,7 +124,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:ca65825e20d3633913af8e6d0875139477167f17b27da0edc4edcf05826d82b0 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f0ec7f865505bf7c1e966812330b051a43607a48a346637ab347291173b194fd -->
+
+### 2026-12-20 – Belegprüfung bei unveränderten Release-Prüfdateien
+
+Beim Wiederverwenden aller Release-Prüfdateien läuft jetzt dieselbe Abschlussprüfung wie beim Kopieren. Drei Gegenproben scheiterten auf der Basis; danach bestanden alle 27 Staging-Tests. Unveränderte Dateien behalten Inode und Änderungszeit.
+
 ### 2026-12-20 – Checkout-Änderungen während der Release-Prüfung
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Die Release-Vorbereitung überprüft die Checkout-Quellen nach dem Kopieren erneut. Bei Abweichungen gibt sie keinen Beleg aus und nimmt nur ihre neuen Dateien zurück. Alle drei Gegenproben waren auf der Basis rot; nach dem Fix bestanden 26 Staging-Tests.
 

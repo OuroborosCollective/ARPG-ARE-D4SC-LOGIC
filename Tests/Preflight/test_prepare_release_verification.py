@@ -272,6 +272,55 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
                             retried = prepare(self.project)
                         self.assertEqual(initial, retried)
 
+    def test_reuse_rejects_changes_detected_after_initial_destination_read(self):
+        with tempfile.TemporaryDirectory() as checkout:
+            checkout = Path(checkout)
+            script = checkout / "scripts/forge/prepare_release_verification.py"
+            source = checkout / "Tools/ForgeReleaseVerification/Existing.cs"
+            source.parent.mkdir(parents=True)
+            original = b"// original"
+            changed = b"// changed"
+            source.write_bytes(original)
+            with patch.dict(prepare.__globals__, {"__file__": str(script)}):
+                initial = prepare(self.project)
+                existing = self.destination / "Existing.cs"
+                stale = self.destination / "Unexpected.asmref"
+                real_digest = prepare.__globals__["content_digest"]
+
+                for mutation, expected in (
+                    (source, "Checkout verification source changed"),
+                    (existing, "Verification destination changed"),
+                    (stale, "Unexpected verification sources"),
+                ):
+                    with self.subTest(path=mutation):
+                        mutated = False
+
+                        def mutate_after_read(path):
+                            nonlocal mutated
+                            digest = real_digest(path)
+                            if path == existing and not mutated:
+                                mutation.write_bytes(changed)
+                                mutated = True
+                            return digest
+
+                        try:
+                            with patch.dict(prepare.__globals__, {"content_digest": mutate_after_read}):
+                                with self.assertRaisesRegex(ValueError, expected):
+                                    prepare(self.project)
+                            self.assertEqual(changed, mutation.read_bytes())
+                            if mutation != existing:
+                                self.assertEqual(original, existing.read_bytes())
+                        finally:
+                            source.write_bytes(original)
+                            existing.write_bytes(original)
+                            stale.unlink(missing_ok=True)
+
+                before = existing.stat()
+                self.assertEqual(initial, prepare(self.project))
+                after = existing.stat()
+                self.assertEqual(before.st_ino, after.st_ino)
+                self.assertEqual(before.st_mtime_ns, after.st_mtime_ns)
+
     def test_no_compile_sources_fails_without_emitting_a_receipt(self):
         with tempfile.TemporaryDirectory() as checkout:
             checkout = Path(checkout)
