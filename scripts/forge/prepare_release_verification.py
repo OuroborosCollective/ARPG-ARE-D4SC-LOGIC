@@ -63,4 +63,9 @@ def prepare(project):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("project", type=Path, help="Isolated Unity verification project")
-    print(json.dumps(prepare(parser.parse_args().project), indent=2))
+    project = parser.parse_args().project
+    try:
+        receipt = prepare(project)
+    except ValueError as error:
+        parser.exit(1, f"{parser.prog}: {error}\n")
+    print(json.dumps(receipt, indent=2))

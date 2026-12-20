@@ -4408,3 +4408,9 @@ Basis: `80d7521ee1e66bc5ced8c5fbf6090db7cfd8bd64`. SHA-256 Skript: `28b186a6725e
 
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Klare CLI-Fehler bei der Release-Verifikation
+
+Basis: `113c6c971c88c3a9308e8b9d20deb7819f0dac39`. SHA-256 Skript: `ee3a4eebbf3fe49dd2e76101889079464f02d2370ff953f8c44fa9c6cd061d4a`; Test: `16f5543a43230645035a459e43742a869b6c2affddb7cf478fd0a13ae8b838b8`. Python 3.14.4: 374 Preflight-Tests liefen, einer wurde übersprungen. Das lokale Director-Routing schlug Android & Release vor und führte keine Werkzeuge aus. Kein Unity-, APK- oder Gerätelauf. Das private Evidenzlogbuch ist für diese Integration nicht zugänglich. Bei autorisiertem Zugriff PR-, CI- und Merge-Belege nachtragen.

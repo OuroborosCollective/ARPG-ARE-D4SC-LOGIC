@@ -32,6 +32,21 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
                 self.assertEqual("", result.stdout)
                 self.assertIn("usage:", result.stderr)
 
+    def test_cli_reports_a_missing_package_without_a_traceback(self):
+        (self.project / "Assets/AshenCrypt/MemoryForge").rmdir()
+        script = Path(__file__).resolve().parents[2] / "scripts/forge/prepare_release_verification.py"
+
+        result = subprocess.run(
+            [sys.executable, str(script), str(self.project)],
+            capture_output=True, text=True, check=False,
+        )
+
+        self.assertEqual(1, result.returncode)
+        self.assertEqual("", result.stdout)
+        self.assertIn("Import the Memory Forge package", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+        self.assertFalse(self.destination.exists())
+
     def test_no_compile_sources_fails_without_emitting_a_receipt(self):
         with tempfile.TemporaryDirectory() as checkout:
             checkout = Path(checkout)

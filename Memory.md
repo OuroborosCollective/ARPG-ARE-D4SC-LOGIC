@@ -2894,3 +2894,9 @@ Das Staging verlangt genau einen Projektpfad. Vorher erzeugten fehlende Argument
 
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Klare CLI-Fehler bei der Release-Verifikation
+
+Der neue Regressionstest reproduzierte den Traceback bei einem fehlenden Memory-Forge-Paket. Nach dem Fix meldet die CLI die Ursache auf stderr mit Status 1, ohne Dateien zu kopieren oder einen JSON-Beleg auszugeben. Neun Staging-Tests und die statische Unity-/Android-Prüfung bestanden.
