@@ -4534,6 +4534,16 @@ Basis: `071f916f0ec13e0ac0136ef099af8e9c49273b4a`. SHA-256 Skript: `ad11550dcb0c
 
 ### 2026-12-20 – Zielkonflikt bei Release-Prüfdateien
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:48acd6da5987cbc958d60ead05a77917a01bfc361c411987c8455c9796a71ddd -->
+
 Basis: `3c26985ad7441a2d213dc275b9a2f3e222595087`. SHA-256: Skript `e6dbdbbb41b53b3b29b890c85cbc82bf171f88f96b475273f066e3d1ec94dc46`; Test `42da4eb324268a67a9e836dc503da117c1aa66958eee89cbe14195afa02ff1bd`. Auf der Basis erkannte das Skript den Zielkonflikt nicht. Unter Python 3.14.4 bestanden danach alle 22 Staging-Tests; die Zieldatei des anderen Schreibers blieb erhalten und die zuvor veröffentlichte Prüfdatei wurde zurückgenommen. Der Neuro Director nannte Tooling, Android & Release und Tests & Debugging; keine Werkzeugausführung. Das Dateisystem des isolierten Prüfprojekts muss Hardlinks unterstützen. Kein Unity-, APK- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403; Belege bei autorisiertem Zugriff nachtragen.
+
+### 2026-12-20 – Spät hinzugekommene Compile-Dateien im Release-Staging
+
+Basis: `6e0dcacce774e0a0eddc247b8ae4d776b31cac61`. SHA-256: Skript `015f20450b817c1a8cc9a3e3f15dce909ad29aa61ebb21932d4c29901c6fa438`; Regressionstest `a26e910f7187074b4440b467f355c888015d722c28d29ed61f1b16b389b95213`. Python 3.14.4: Der neue CLI-Test schlug auf der Basis fehl; auf tmpfs bestanden alle 23 Staging-Tests. Die zusätzliche Assembly-Referenz bleibt erhalten, der Lauf gibt keinen JSON-Beleg aus und eine Wiederholung nach Entfernen der Referenz gelingt. Der lokale Director schlug Tools & MCP, Tests & Debugging und Android & Release vor; keine Ausführung durch den Director. Kein Unity-, APK- oder Gerätelauf. Das private Evidenzlogbuch war nicht zugänglich (HTTP 403); diesen Eintrag bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->

@@ -48,6 +48,25 @@ def content_digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def reject_stale_inputs(destination, files):
+    require_unlinked(destination)
+    existing = set()
+    if destination.exists():
+        # A partial scan cannot establish that the staged tree has no stale sources.
+        for directory, subdirectories, names in os.walk(destination, onerror=raise_scan_error):
+            for subdirectory in subdirectories:
+                require_unlinked(Path(directory) / subdirectory)
+            for name in names:
+                path = Path(directory) / name
+                if path.suffix.lower() in COMPILE_INPUT_SUFFIXES:
+                    require_unlinked(path)
+                    existing.add(path.relative_to(destination))
+    stale = sorted(existing.difference(files))
+    if stale:
+        raise ValueError("Unexpected verification sources; use a clean verification project "
+                         "or remove these stale files: " + ", ".join(map(str, stale)))
+
+
 def prepare(project):
     repository = Path(__file__).resolve().parents[2]
     target = Path(project).resolve()
@@ -67,21 +86,7 @@ def prepare(project):
         require_unlinked(directory)
         if directory.exists() and not directory.is_dir():
             raise ValueError("Expected a directory for verification sources: " + str(directory))
-    existing = set()
-    if destination.exists():
-        # A partial scan cannot establish that the staged tree has no stale sources.
-        for directory, subdirectories, names in os.walk(destination, onerror=raise_scan_error):
-            for subdirectory in subdirectories:
-                require_unlinked(Path(directory) / subdirectory)
-            for name in names:
-                path = Path(directory) / name
-                if path.suffix.lower() in COMPILE_INPUT_SUFFIXES:
-                    require_unlinked(path)
-                    existing.add(path.relative_to(destination))
-    stale = sorted(existing.difference(files))
-    if stale:
-        raise ValueError("Unexpected verification sources; use a clean verification project "
-                         "or remove these stale files: " + ", ".join(map(str, stale)))
+    reject_stale_inputs(destination, files)
     # Read every checkout input before the first write. A regular file can
     # still be unreadable, even when the directory scan and stat succeed.
     source_digests = {path: content_digest(source / path) for path in files}
@@ -119,6 +124,9 @@ def prepare(project):
                 except FileExistsError as error:
                     raise ValueError("Verification destination appeared during staging: " + str(copy)) from error
                 rollback.callback(copy.unlink, missing_ok=True)
+            if staged_files:
+                # An unrelated compile input may appear after the initial scan.
+                reject_stale_inputs(destination, files)
             rollback.pop_all()
 
     receipt = [

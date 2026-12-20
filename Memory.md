@@ -3018,6 +3018,16 @@ Scheitert eine spätere Umbenennung, entfernt die Release-Vorbereitung bereits v
 
 ### 2026-12-20 – Zielkonflikt bei Release-Prüfdateien
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:09e982092e0ab4a331261c0150b2bb2d357b2d09c95d42b5698ca533b0ff8cbe -->
+
 Eine zwischen Prüfung und Veröffentlichung angelegte Zieldatei bleibt erhalten. Die Release-Vorbereitung bricht ab und entfernt ihre zuvor veröffentlichten Dateien. Der neue Test war auf der Basis rot; mit dem Fix bestehen 22 Staging-Tests.
+
+### 2026-12-20 – Spät hinzugekommene Compile-Dateien im Release-Staging
+
+Der Release-Beleg wird zurückgehalten, wenn nach der Veröffentlichung eine unerwartete Compile-Datei sichtbar ist. Die Gegenprobe war auf der Basis rot; alle 23 Staging-Tests bestanden auf tmpfs, einschließlich Rücknahme neuer Prüfdateien und erfolgreicher Wiederholung.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
