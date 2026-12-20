@@ -155,14 +155,21 @@ def remove_published_link(copy, staged_identity):
         copy.unlink(missing_ok=True)
 
 
-def read_named_assembly(assembly, expected_name, label, *, required_settings=None,
-                        required_references=(), required_platforms=(), require_engine_references=False):
+def read_assembly_definition(assembly, label):
     contents = assembly.read_bytes()
     try:
         definition = json.loads(contents.decode("utf-8-sig"))
     except (UnicodeDecodeError, json.JSONDecodeError) as error:
         raise ValueError(f"Invalid {label} assembly definition: {assembly}") from error
-    if not isinstance(definition, dict) or definition.get("name") != expected_name:
+    if not isinstance(definition, dict) or not isinstance(definition.get("name"), str) or not definition["name"]:
+        raise ValueError(f"Expected an assembly name in {label} assembly: {assembly}")
+    return contents, definition
+
+
+def read_named_assembly(assembly, expected_name, label, *, required_settings=None,
+                        required_references=(), required_platforms=(), require_engine_references=False):
+    contents, definition = read_assembly_definition(assembly, label)
+    if definition["name"] != expected_name:
         raise ValueError(f"Expected {label} assembly name {expected_name} in: {assembly}")
     if require_engine_references and definition.get("noEngineReferences", False) is not False:
         raise ValueError(f"Expected noEngineReferences = false in {label} assembly: {assembly}")
@@ -195,6 +202,24 @@ def read_named_assembly(assembly, expected_name, label, *, required_settings=Non
     return contents
 
 
+def reject_duplicate_imported_assemblies(package):
+    names = {relative.stem: package / relative for relative in PACKAGE_ASSEMBLY_REQUIREMENTS}
+    for directory, subdirectories, files in os.walk(package, onerror=raise_scan_error):
+        subdirectories.sort()
+        for filename in sorted(files):
+            assembly = Path(directory) / filename
+            if assembly.suffix.lower() != ".asmdef" or assembly in names.values():
+                continue
+            require_unlinked(assembly)
+            if not assembly.is_file():
+                raise ValueError("Expected a regular Memory Forge assembly definition: " + str(assembly))
+            _, definition = read_assembly_definition(assembly, "Memory Forge")
+            name = definition["name"]
+            if name in names:
+                raise ValueError(f"Duplicate assembly name {name}: {names[name]} and {assembly}")
+            names[name] = assembly
+
+
 def require_imported_package(assets):
     namespace = assets / "AshenCrypt"
     package = namespace / "MemoryForge"
@@ -222,6 +247,7 @@ def require_imported_package(assets):
             require_engine_references=needs_engine, required_platforms=platforms,
             required_references=references,
         )
+    reject_duplicate_imported_assemblies(package)
 
 
 def is_game_project(target):

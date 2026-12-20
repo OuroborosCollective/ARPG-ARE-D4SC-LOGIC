@@ -335,6 +335,26 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
                 self.assertIn("includePlatforms", result.stderr)
                 self.assertFalse(self.destination.exists())
 
+    def test_cli_rejects_duplicate_assembly_name_in_imported_package(self):
+        script = Path(__file__).resolve().parents[2] / "scripts/forge/prepare_release_verification.py"
+        package = self.project / "Assets/AshenCrypt/MemoryForge"
+        original = package / "Core/AshenCrypt.MemoryForge.asmdef"
+        duplicate = package / "OldCore/Backup.asmdef"
+        duplicate.parent.mkdir()
+        shutil.copyfile(original, duplicate)
+
+        result = subprocess.run(
+            [sys.executable, str(script), str(self.project)],
+            capture_output=True, text=True, check=False,
+        )
+
+        self.assertEqual(1, result.returncode, result.stdout)
+        self.assertEqual("", result.stdout)
+        self.assertIn("Duplicate assembly name AshenCrypt.MemoryForge", result.stderr)
+        self.assertIn(str(original), result.stderr)
+        self.assertIn(str(duplicate), result.stderr)
+        self.assertFalse(self.destination.exists())
+
     def test_cli_rejects_missing_references_in_imported_assemblies(self):
         script = Path(__file__).resolve().parents[2] / "scripts/forge/prepare_release_verification.py"
         for relative, missing in (
