@@ -669,7 +669,19 @@ c3c90b7a3e83cd35dbc9001d17fce8f6869d4e5a2ceece3e7530cd46ea824455  Tests/Prefligh
 
 # Ashen Crypt evidence logbook handoff
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4962e9644b0d804a9db76764e25010d88f137ec1c1ef1b6140dd46b49af807ce -->
+
+### 2026-12-20 – Obergrenze im regionalen Kameravergleich (#312)
+
+Basis: `b2ec1ee818e95ca1e0452ce8fccb2ac1be984369`. Die neue Gegenprobe erreichte vorher den PNG-Zugriff; alle 51 Offline-Tests bestanden nach der Änderung. Tests & Debugging, Licht und Kamera enthielten sich im lokalen Director. Kein Unity- oder Gerätelauf. Das private Evidenz-Logbuch antwortete mit HTTP 403; diesen Nachtrag bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen übernehmen.
+
+SHA-256: Vergleich `ecb074b5fa3f25f1133f14a33ba541c4c889d619ef6cf1a674905823607e9369`, Test `9bb5c4aa0856de04a7f9fbc2c9d25de9cad58c7549eaeb20511e2aff4d6fda7d`.
+
 ### 2026-12-19 – Spielkamerabild im regionalen Vergleich (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Basis: `1fd09d828b83d561fd516376573a19d3794b1b34`. Der Vergleich dekodiert alle drei Ansichten, behält aber nur Detail und Bestand für die Pixelmessung. Alle 45 Offline-Tests bestanden (Python 3.14.4, Pillow 13.0.0). Die lokale Director-Route wählte Kamera & Input und Tests & Debugging; es wurden keine Beratungstools ausgeführt. Kein Unity- oder Gerätelauf. Das private Evidenz-Logbuch war nicht zugänglich (HTTP 403); bei autorisiertem Zugriff diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
 

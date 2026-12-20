@@ -732,7 +732,17 @@ Zwei ungültige Unicode-Escapes bestanden den statischen Vorabcheck. Der Check l
 
 # ARPG-ARE-D4SC-LOGIC — Memory
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:796bc481ce9e019e2cc5f3acd15ac946ee90ef5ed615381640a91145166f1cf0 -->
+
+### 2026-12-20 – Obergrenze im regionalen Kameravergleich (#312)
+
+Der regionale Kameravergleich weist Manifeste mit mehr geänderten Pixeln als Bildpunkten vor dem PNG-Laden ab. Die neue Gegenprobe scheiterte zuvor am Bildzugriff; nach der Änderung bestanden alle 51 Offline-Tests. Keine Aussage über Unity oder Geräte.
+
 ### 2026-12-19 – Weniger Bildkopien im regionalen Kameravergleich (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Der Vergleich dekodiert die Spielkamera weiterhin vollständig, erstellt aber keine unbenutzte Kopie ihrer Pixel. Alle 45 Offline-Tests bestanden, einschließlich der Ablehnung eines Spielkamerabilds mit ungültigem Zeilenfilter.
 

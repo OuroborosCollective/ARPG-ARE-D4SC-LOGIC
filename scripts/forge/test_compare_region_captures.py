@@ -755,6 +755,17 @@ class RegionCaptureComparisonTests(unittest.TestCase):
                     compare(**self.args)
                 self.assertFalse(self.args["output"].exists())
 
+    def test_changed_count_cannot_exceed_frame_pixels(self):
+        before = self.args["before"]
+        after = self.args["after"]
+        note = json.loads((after / "muehle.json").read_text())
+        self.write_receipt(after, dict(note, changed=note["pixels"] + 1))
+        (before / "muehle-Spielkamera.png").unlink()
+
+        with self.assertRaisesRegex(ValueError, "Changed pixel count exceeds"):
+            compare(**self.args)
+        self.assertFalse(self.args["output"].exists())
+
     def test_native_detail_delta_must_exceed_one_hundred_pixels(self):
         directory = self.args["before"]
         note = json.loads((directory / "muehle.json").read_text())
