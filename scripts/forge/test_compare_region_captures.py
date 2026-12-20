@@ -69,6 +69,27 @@ class RegionCaptureComparisonTests(unittest.TestCase):
         sheet = self.args["output"] / "comparison.png"
         self.assertEqual(report["sheetSha256"], hashlib.sha256(sheet.read_bytes()).hexdigest())
 
+    def test_sheet_identifies_different_dirty_sources_from_the_same_commit(self):
+        directory = self.args["after"]
+        note = json.loads((directory / "muehle.json").read_text())
+        roi = (15, 10, 2, 1)
+        commit = self.args["before_source"].split(":")[0]
+        sheets = []
+        for last_digit in "23":
+            # The Git SHA and even the 12-character diff prefixes collide.
+            identity = commit + ":" + "1" * 63 + last_digit
+            note["sourceIdentity"] = self.args["after_source"] = identity
+            self.write_receipt(directory, note)
+            self.args["output"] = self.root / f"review-{last_digit}"
+            report = compare(**self.args, roi=roi)
+            self.assertEqual(identity, report["after"]["sourceIdentity"])
+            self.assertEqual(1, report["changedPixels"])
+            with Image.open(self.args["output"] / "comparison.png") as sheet:
+                panel_width = sheet.width // 3
+                header = sheet.crop((panel_width, 0, panel_width * 2, 30))
+                sheets.append(hashlib.sha256(header.tobytes()).hexdigest())
+        self.assertNotEqual(*sheets)
+
     def test_invalid_roi_is_rejected_before_reading_captures(self):
         self.args["before"] = self.root / "missing-capture"
         for roi in ((-1, 0, 1, 1), (0, -1, 1, 1), (0, 0, 0, 1),

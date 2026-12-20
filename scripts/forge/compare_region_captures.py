@@ -10,7 +10,7 @@ import xml.etree.ElementTree as ET
 import zlib
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageDraw
+from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 
 CAPTURE_WIDTH, CAPTURE_HEIGHT = 960, 600
@@ -346,12 +346,22 @@ def compare(before, after, area, before_source, after_source, before_xml, after_
         box = (x, y, x + w, y + h)
         left, right = left.crop(box), right.crop(box)
     mask, changed = difference(left, right)
-    panel_width = max(w, 180)
+    sources = (before_source, after_source)
+    source_labels = tuple(source[:12] for source in sources)
+    if source_labels[0] == source_labels[1]:
+        # Distinguish captures made from different working trees at the same commit.
+        source_labels = tuple(f"{source[:12]}:{source[41:53]}" for source in sources)
+        if source_labels[0] == source_labels[1] and before_source != after_source:
+            source_labels = sources
+    labels = (f"Before {source_labels[0]}", f"After {source_labels[1]}",
+              f"Pixels with RGB delta > {MAX_CHANNEL_DELTA_THRESHOLD}")
+    font = ImageFont.load_default()
+    panel_width = max(w, 180, max(font.getbbox(label)[2] for label in labels) + 4)
     sheet = Image.new("RGB", (panel_width * 3, h + 30))
-    labels = (f"Before {before_source[:12]}", f"After {after_source[:12]}", f"Pixels with RGB delta > {MAX_CHANNEL_DELTA_THRESHOLD}")
+    draw = ImageDraw.Draw(sheet)
     for i, (image, label) in enumerate(zip((left, right, mask), labels)):
         sheet.paste(image, (panel_width * i, 30))
-        ImageDraw.Draw(sheet).text((panel_width * i + 2, 7), label, fill="white")
+        draw.text((panel_width * i + 2, 7), label, fill="white", font=font)
     if output.is_symlink() or output.exists():
         raise ValueError(f"Choose a new output directory: {output}")
     with tempfile.TemporaryDirectory(dir=output.parent) as tmp:

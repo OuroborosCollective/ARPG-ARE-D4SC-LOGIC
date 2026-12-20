@@ -2792,4 +2792,14 @@ Der Offline-Vergleich prüft beide gemeldeten Pixelzahlen nach dem Abgleich mit 
 
 ### 2026-12-20 – Nullrotationen im regionalen Kameravergleich (#312)
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9202741c3305d7df70e06e1118ab2f4be261d23a3321dfed44ab4a65be25dc89 -->
+
 Der Offline-Vergleich weist Nullquaternionen für Detailkamera und Sonne vor der Bildprüfung ab. Beide Gegenproben erzeugten auf der Basis fälschlich einen Bericht; alle 53 Offline-Tests bestanden nach dem Fix.
+
+### 2026-12-20 – Quellenkennungen im regionalen Kameravergleich (#312)
+
+Die Bildbeschriftung unterscheidet Arbeitsstände desselben Git-Commits anhand ihres Diff-Hashes und zeigt bei kollidierenden Kürzeln die vollständigen Kennungen. Die Gegenprobe ergab zuvor dieselbe Beschriftung; alle 54 Offline-Tests bestanden.
+
+<!-- /coderabbit-ai-generated:v1 -->
