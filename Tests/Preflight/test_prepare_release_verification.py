@@ -180,6 +180,34 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
         reused.write_bytes(original)
         self.assertEqual(receipt, prepare(self.project))
 
+    def test_preparation_rejects_a_published_input_removed_or_replaced_during_publish(self):
+        real_link = os.link
+        for replacement in (None, b"replacement from another writer"):
+            with self.subTest(replacement=replacement):
+                receipt = prepare(self.project)
+                first, second, *_ = sorted(self.project / item["path"] for item in receipt["files"])
+                first.unlink()
+                second.unlink()
+
+                def publish_with_lost_input(staged, target):
+                    real_link(staged, target)
+                    if target == second:
+                        first.unlink()
+                        if replacement is not None:
+                            first.write_bytes(replacement)
+
+                with patch("os.link", publish_with_lost_input):
+                    with self.assertRaisesRegex(ValueError, "Verification destination changed"):
+                        prepare(self.project)
+
+                self.assertFalse(second.exists())
+                if replacement is None:
+                    self.assertFalse(first.exists())
+                else:
+                    self.assertEqual(replacement, first.read_bytes())
+                    first.unlink()
+                self.assertEqual(receipt, prepare(self.project))
+
     def test_publish_preserves_a_destination_created_after_validation(self):
         inputs = sorted(self.project / entry["path"] for entry in prepare(self.project)["files"])
         for path in inputs:
