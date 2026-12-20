@@ -69,7 +69,8 @@ def prepare(project):
                 require_unlinked(Path(directory) / subdirectory)
             for name in names:
                 path = Path(directory) / name
-                if path.suffix.lower() in COMPILE_INPUT_SUFFIXES and path.is_file():
+                if path.suffix.lower() in COMPILE_INPUT_SUFFIXES:
+                    require_unlinked(path)
                     existing.add(path.relative_to(destination))
     stale = sorted(existing.difference(files))
     if stale:

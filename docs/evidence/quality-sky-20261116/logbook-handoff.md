@@ -761,7 +761,17 @@ c3c90b7a3e83cd35dbc9001d17fce8f6869d4e5a2ceece3e7530cd46ea824455  Tests/Prefligh
 
 <!-- coderabbit-ai-generated-section:v1:7ab994a1aed8bf0f20156fc170cce92ebb7a68bd7d1b733b56ac4d7ff3bc32c5 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7bb1dfda7c6686ac64491a50092235e74159a90fb8e7b0f8c8b9b3fbad17cdb7 -->
+
 # Ashen Crypt evidence logbook handoff
+
+### 2026-12-20 – Verwaiste Assembly-Verweise im Release-Prüfprojekt
+
+Basis: `b291d0583743caa7457f3f3204ec2ffe2dbb5259`. SHA-256: Skript `8dab6789687cd0c06fb88f2888a4f466698bb3a5e930be3829d3dbbe11139ebf`, Regressionstest `c629596bbcfcab00b715b46e1a59518aef0bb6c79c781932364163d12e17acfc`. Unter Python 3.14.4 meldete die unveränderte CLI bei einem verwaisten Assembly-Verweis fälschlich Erfolg. Mit der Änderung bestehen alle 17 Vorbereitungstests. Tests & Debugging, Android & Release und Tooling enthielten sich im lokalen Director; keine Werkzeugausführung. Kein Unity-, APK- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403; bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen nachtragen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 
