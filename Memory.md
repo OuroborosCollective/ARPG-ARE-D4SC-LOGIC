@@ -3287,3 +3287,14 @@ Das Release-Staging weist Editor-, Laufzeit- und PlayMode-Assemblies mit abgesch
 
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:51bf9aec14435b96b77531b5faf044d18a071686e889d28491dd61a91e80225a -->
+
+### 2026-12-20 – Unity-Referenzen beim Memory-Forge-Import (#339)
+
+Das Release-Staging lehnt importierte Integration-, Samples- und Editor-Assemblies mit abgeschalteten Unity-Referenzen vor dem Kopieren ab. Drei zuvor rote CLI-Gegenproben und alle 56 Staging-Tests sind grün. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--unity-referenzen-beim-memory-forge-import-339).
+
+
+<!-- /coderabbit-ai-generated:v1 -->

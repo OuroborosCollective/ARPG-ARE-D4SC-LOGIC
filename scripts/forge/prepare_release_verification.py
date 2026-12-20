@@ -67,12 +67,13 @@ REQUIRED_DRIVER_INPUTS = {
 # ProjectSettings/ProjectSettings.asset keeps this identity across checkout copies.
 GAME_PRODUCT_GUID = "2794d92efbfd9710793d8d076ea0eaa1"
 # Assemblies referenced by the release verification runtime and editor drivers.
-PACKAGE_ASSEMBLY_PATHS = (
-    Path("Core/AshenCrypt.MemoryForge.asmdef"),
-    Path("Unity/AshenCrypt.MemoryForge.Integration.asmdef"),
-    Path("Samples/RememberingVillage/AshenCrypt.MemoryForge.Samples.asmdef"),
-    Path("Editor/AshenCrypt.MemoryForge.Editor.asmdef"),
-)
+# The package core is engine-free; the other three assemblies use Unity types.
+PACKAGE_ASSEMBLY_ENGINE_REFERENCES = {
+    Path("Core/AshenCrypt.MemoryForge.asmdef"): False,
+    Path("Unity/AshenCrypt.MemoryForge.Integration.asmdef"): True,
+    Path("Samples/RememberingVillage/AshenCrypt.MemoryForge.Samples.asmdef"): True,
+    Path("Editor/AshenCrypt.MemoryForge.Editor.asmdef"): True,
+}
 
 
 def require_unlinked(path):
@@ -190,7 +191,7 @@ def require_imported_package(assets):
         require_unlinked(directory)
     if not package.is_dir():
         raise ValueError("Import the Memory Forge package into the verification project first")
-    for relative in PACKAGE_ASSEMBLY_PATHS:
+    for relative, needs_engine in PACKAGE_ASSEMBLY_ENGINE_REFERENCES.items():
         assembly = package / relative
         for parent in reversed(relative.parents):
             if parent != Path("."):
@@ -199,7 +200,9 @@ def require_imported_package(assets):
         if not assembly.is_file():
             raise ValueError("Import the Memory Forge package into the verification project first; "
                              "missing regular assembly definition: " + str(assembly))
-        read_named_assembly(assembly, relative.stem, "Memory Forge")
+        read_named_assembly(
+            assembly, relative.stem, "Memory Forge", require_engine_references=needs_engine,
+        )
 
 
 def is_game_project(target):
