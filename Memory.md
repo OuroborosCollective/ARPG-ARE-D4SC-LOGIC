@@ -3034,7 +3034,17 @@ Der Release-Beleg wird zurückgehalten, wenn nach der Veröffentlichung eine une
 
 ### 2026-12-20 – Geänderte vorhandene Compile-Dateien im Release-Staging
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4e9f579e86d56e7755cb7893f583585d3ecf30b484f68ff1ddab70f16f4dba86 -->
+
 Nach dem Veröffentlichen neuer Prüfdateien prüft das Skript wiederverwendete Dateien erneut. Der Regressionstest war auf der Basis rot; danach bestanden alle 24 Staging-Tests. Bei einer Änderung nimmt das Skript die von ihm neu veröffentlichten Dateien zurück.
+
+### 2026-12-20 – Fehlende oder ersetzte Compile-Dateien nach dem Staging
+
+Der Release-Beleg setzt voraus, dass auch gerade veröffentlichte Compile-Dateien beim abschließenden Vergleich vorhanden und unverändert sind. Beide Gegenproben waren auf der Basis rot; danach bestanden 25 Staging-Tests. Eine Ersatzdatei eines anderen Schreibers bleibt bei der Rücknahme erhalten.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

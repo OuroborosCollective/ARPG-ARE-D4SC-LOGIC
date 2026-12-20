@@ -67,6 +67,16 @@ def reject_stale_inputs(destination, files):
                          "or remove these stale files: " + ", ".join(map(str, stale)))
 
 
+def remove_published_link(copy, staged):
+    try:
+        current = copy.lstat()
+    except FileNotFoundError:
+        return
+    # Leave a replacement at this path alone; we only published the staged inode.
+    if os.path.samestat(current, staged.stat()):
+        copy.unlink(missing_ok=True)
+
+
 def prepare(project):
     repository = Path(__file__).resolve().parents[2]
     target = Path(project).resolve()
@@ -123,14 +133,12 @@ def prepare(project):
                     os.link(staged, copy)
                 except FileExistsError as error:
                     raise ValueError("Verification destination appeared during staging: " + str(copy)) from error
-                rollback.callback(copy.unlink, missing_ok=True)
+                rollback.callback(remove_published_link, copy, staged)
             if staged_files:
                 # An unrelated compile input may appear after the initial scan.
                 reject_stale_inputs(destination, files)
-                # Reused inputs were last checked before copying and publishing.
+                # Confirm that the receipt still describes all destination files.
                 for path in files:
-                    if path in missing:
-                        continue
                     copy = destination / path
                     if not copy.is_file() or content_digest(copy) != source_digests[path]:
                         raise ValueError("Verification destination changed during staging: " + str(copy))

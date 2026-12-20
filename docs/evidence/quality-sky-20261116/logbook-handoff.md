@@ -4550,7 +4550,17 @@ Basis: `6e0dcacce774e0a0eddc247b8ae4d776b31cac61`. SHA-256: Skript `015f20450b81
 
 ### 2026-12-20 – Geänderte vorhandene Compile-Dateien im Release-Staging
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:284c6f331810b3ca0bfdcf91dd3fcc9423d25fc312f435f34af47df492dc52c0 -->
+
 Basis: `c9148685562d22fa5bb67b96610387aa6f180375`. SHA-256: Skript `32bd3943c407c644ee5652b422a23e3ad39c432995617a42e3bc0cfe4baed97a`; Test `fcfb25906d0e5bd0360b43f0b23644aaa6d33dbfe06d8ce9168deced2336a42a`. Python 3.14.4: Regressionstest auf der Basis rot, danach 24 Staging-Tests auf tmpfs bestanden. Die geänderte vorhandene Datei blieb erhalten; nach Wiederherstellung war eine Wiederholung erfolgreich. Der lokale Neuro Director schlug Tools & MCP und Android & Release vor; keine Werkzeugausführung durch den Director. Kein Unity-, APK- oder Gerätelauf. Zugriff auf das private Evidenzlogbuch mit HTTP 403 abgelehnt; Belege bei autorisiertem Zugriff nachtragen.
+
+### 2026-12-20 – Fehlende oder ersetzte Compile-Dateien nach dem Staging
+
+Basis: `9ec91f3a1295201db18180779afbc5b0897760a6`. SHA-256: Skript `3436d381585712c536b69ed47db1a73508162cac946d4bd7cc525773aadf999b`; Test `346fe2c84b5dc130aed8f008b4897b94b4242b48647f33e9ea436dc74fbf56fc`. Python 3.14.4: beide Gegenproben auf der Basis rot, danach 25 Staging-Tests auf tmpfs bestanden. Der lokale Neuro Director nannte Tools & MCP, Tests & Debugging und Android & Release; keine Werkzeugausführung durch den Director. Exklusive Nutzung des Prüfprojekts bleibt erforderlich. Kein Unity-, APK- oder Gerätelauf. Das private Evidenzlogbuch verweigerte den Zugriff mit HTTP 403; den Eintrag bei autorisiertem Zugriff mit CI- und Merge-Belegen nachtragen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
