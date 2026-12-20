@@ -51,6 +51,46 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
         self.assertNotIn("Traceback", result.stderr)
         self.assertFalse(self.destination.exists())
 
+    def test_linked_package_paths_are_rejected_before_staging(self):
+        package = self.project / "Assets/AshenCrypt/MemoryForge"
+        with tempfile.TemporaryDirectory() as outside:
+            for link in (package, package.parent):
+                with self.subTest(link=link):
+                    moved = Path(outside) / link.name
+                    link.rename(moved)
+                    try:
+                        link.symlink_to(moved, target_is_directory=True)
+                        with self.assertRaisesRegex(ValueError, re.escape(str(link))):
+                            prepare(self.project)
+                        self.assertFalse(self.destination.exists())
+                    finally:
+                        link.unlink()
+                        moved.rename(link)
+                        # Isolate the subtests even when the old code stages files.
+                        if self.destination.exists():
+                            shutil.rmtree(self.destination)
+
+    def test_package_replaced_with_link_during_cleanup_rolls_back(self):
+        package = self.project / "Assets/AshenCrypt/MemoryForge"
+        original_cleanup = tempfile.TemporaryDirectory.cleanup
+        with tempfile.TemporaryDirectory() as outside:
+            moved = Path(outside) / package.name
+
+            def cleanup_with_link(staging):
+                original_cleanup(staging)
+                if not package.is_symlink():
+                    package.rename(moved)
+                    package.symlink_to(moved, target_is_directory=True)
+
+            with patch.object(tempfile.TemporaryDirectory, "cleanup", cleanup_with_link):
+                with self.assertRaisesRegex(ValueError, re.escape(str(package))):
+                    prepare(self.project)
+
+            self.assertTrue(package.is_symlink())
+            self.assertTrue(moved.is_dir())
+            self.assertFalse(any(self.destination.rglob("*.cs")))
+            self.assertFalse(any(self.destination.rglob("*.asmdef")))
+
     def test_cli_reports_a_copy_error_without_emitting_a_receipt(self):
         script = Path(__file__).resolve().parents[2] / "scripts/forge/prepare_release_verification.py"
         stdout, stderr = io.StringIO(), io.StringIO()

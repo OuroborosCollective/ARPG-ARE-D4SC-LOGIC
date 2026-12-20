@@ -82,7 +82,11 @@ def remove_published_link(copy, staged_identity):
 
 
 def require_imported_package(assets):
-    if not (assets / "AshenCrypt/MemoryForge").is_dir():
+    namespace = assets / "AshenCrypt"
+    package = namespace / "MemoryForge"
+    for directory in (assets, namespace, package):
+        require_unlinked(directory)
+    if not package.is_dir():
         raise ValueError("Import the Memory Forge package into the verification project first")
 
 
@@ -92,7 +96,6 @@ def prepare(project):
     if target == repository or repository in target.parents:
         raise ValueError("Use an isolated verification project outside the game checkout")
     assets = target / "Assets"
-    require_unlinked(assets)
     require_imported_package(assets)
     source = repository / "Tools/ForgeReleaseVerification"
     destination = assets / "ForgeReleaseVerification"

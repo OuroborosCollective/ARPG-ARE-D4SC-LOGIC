@@ -3105,3 +3105,13 @@ Basis: `a997575772fdfb977fe8acf9542c9260daf63d30`. Python 3.14.4. SHA-256: Skrip
 <!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:eb930c349c6647de9e919a3c08f90ab51aa0a31a9e34490cff7900e1ca836542 -->
+
+### 2026-12-20 – Lokaler Paketimport für Release-Prüfungen
+
+Die isolierte Memory-Forge-Prüfung lehnt symbolische Links im Pfad zum importierten Paket auch beim Erstellen des Belegs ab. Drei Gegenproben waren vorher rot; alle 31 Staging-Tests bestehen auf tmpfs. Bei einem erst während des Stagings ausgetauschten Paket nimmt das Skript seine neuen Compile-Dateien zurück.
+
+<!-- /coderabbit-ai-generated:v1 -->

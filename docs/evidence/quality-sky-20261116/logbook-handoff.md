@@ -4621,3 +4621,13 @@ Basis: `a997575772fdfb977fe8acf9542c9260daf63d30`. Python 3.14.4. SHA-256: Skrip
 <!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:199e50457a99a44029774e2c76813e6d59e5dd71b6a0087d878ecd6ee44c0b60 -->
+
+### 2026-12-20 – Verlinkter Paketpfad in der isolierten Memory-Forge-Prüfung
+
+Basis: `8df28a828fdc380eda7aa058b76d16940018c30c`. SHA-256: Skript `f9ed77d50e77d216d7403b3ec269898b83d9a4527083952cbf4afdb24453c75c`, Test `bb1dffbb14915368ac32da52aef64becc3c1caad212f7e1fe0c1d734b00aed27`. Python 3.14.4: Die Basis akzeptierte zwei verlinkte Paketpfade zu Beginn und einen beim Abschluss; mit dem Fix bestanden alle 31 Staging-Tests auf tmpfs. Das lokale Director-Routing empfahl Diagnose und Test vor Reparatur, ohne Werkzeuge auszuführen. Kein Unity-, APK- oder Gerätelauf. Die GitHub-Integration erhielt HTTP 403 beim privaten Evidenzlogbuch; PR-, CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.
+
+<!-- /coderabbit-ai-generated:v1 -->

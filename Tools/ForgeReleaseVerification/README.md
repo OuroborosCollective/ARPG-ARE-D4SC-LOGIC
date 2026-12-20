@@ -44,6 +44,14 @@ Keep Unity and other writers out of the verification project while staging. Afte
 
 <!-- /coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2f75b0906ff94d0913521f912ba1c4f1482cb1e37e1c2b9cb6ba6539868c798d -->
+
+Import the package into the verification project's own `Assets/AshenCrypt/MemoryForge` directory. Preparation rejects symbolic links at `Assets`, `AshenCrypt` or `MemoryForge` both before staging and before issuing the receipt. Replace a linked package folder with a local import before rerunning.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 After Unity has compiled, the actual build entry points are
 `AshenCrypt.ForgeVerification.Editor.ReleaseBuilder.BuildLinuxEvidence` and
 `AshenCrypt.ForgeVerification.Editor.ReleaseBuilder.BuildAndroidExample`.
