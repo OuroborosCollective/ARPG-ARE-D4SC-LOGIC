@@ -882,6 +882,39 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
                 self.assertEqual("", result.stdout)
                 self.assertFalse((project / "Assets/ForgeReleaseVerification").exists())
 
+    def test_cli_rejects_extra_driver_assembly_with_an_existing_name(self):
+        original = Path(__file__).resolve().parents[2]
+        script_path = Path("scripts/forge/prepare_release_verification.py")
+        driver = Path("Tools/ForgeReleaseVerification")
+        for name, original_path in (
+            ("AshenCrypt.ForgeVerification", driver / "Forge.ReleaseVerification.asmdef"),
+            ("AshenCrypt.MemoryForge", Path("Assets/AshenCrypt/MemoryForge/Core/AshenCrypt.MemoryForge.asmdef")),
+        ):
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as directory:
+                checkout = Path(directory)
+                script = checkout / script_path
+                script.parent.mkdir(parents=True)
+                shutil.copyfile(original / script_path, script)
+                shutil.copytree(original / driver, checkout / driver)
+                extra = checkout / driver / "Extra.asmdef"
+                extra.write_text(json.dumps({"name": name}), encoding="utf-8")
+                with tempfile.TemporaryDirectory() as target_dir:
+                    target = Path(target_dir)
+                    self.install_package_fixture(target)
+                    conflicting = (target if original_path.parts[0] == "Assets" else checkout) / original_path
+
+                    result = subprocess.run(
+                        [sys.executable, str(script), str(target)],
+                        capture_output=True, text=True, check=False,
+                    )
+
+                    self.assertEqual(1, result.returncode, result.stdout)
+                    self.assertIn(f"Duplicate assembly name {name}", result.stderr)
+                    self.assertIn(str(extra), result.stderr)
+                    self.assertIn(str(conflicting), result.stderr)
+                    self.assertEqual("", result.stdout)
+                    self.assertFalse((target / "Assets/ForgeReleaseVerification").exists())
+
     def test_cli_rejects_invalid_driver_assembly_definitions(self):
         original = Path(__file__).resolve().parents[2]
         script_path = Path("scripts/forge/prepare_release_verification.py")

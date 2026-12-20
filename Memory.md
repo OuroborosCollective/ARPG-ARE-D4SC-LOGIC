@@ -3359,3 +3359,10 @@ Die lokalen Neuro-Director-Berater für Android/Release, Testing und Tooling ent
 Die Release-Vorbereitung weist importierte Assembly-Namen ab, die bereits einem Prüftreiber gehören. Die CLI-Gegenprobe meldete zuvor Erfolg und gibt jetzt beide Pfade an. [Belege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--namenskollision-mit-memory-forge-prüftreibern-339).
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Doppelte Assembly-Namen bei zusätzlichen Prüftreibern (#339)
+
+Die Release-Vorbereitung weist zusätzliche Prüftreiber mit einem bereits vergebenen Assembly-Namen ab. Zwei CLI-Gegenproben zeigten zuvor fälschlich Erfolg. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--doppelte-assembly-namen-bei-zusätzlichen-prüftreibern-339).
