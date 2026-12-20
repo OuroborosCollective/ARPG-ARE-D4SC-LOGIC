@@ -177,7 +177,7 @@ def read_assembly_json(assembly, label, kind):
         )
     except (UnicodeDecodeError, json.JSONDecodeError) as error:
         raise ValueError(f"Invalid {label} assembly {kind}: {assembly}") from error
-    except ValueError as error:
+    except (ValueError, RecursionError) as error:
         # Decoder limits and validation hooks do not raise JSONDecodeError.
         raise ValueError(f"{error} in {label} assembly {kind}: {assembly}") from error
 

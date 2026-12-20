@@ -3428,11 +3428,21 @@ Die Memory-Forge-Release-Vorprüfung lehnt doppelte JSON-Felder in Assembly-Defi
 
 Die Release-Vorbereitung lehnt `NaN`, `Infinity` und `-Infinity` in Assembly-JSON ab. Die CLI-Gegenprobe meldete zuvor fälschlich Erfolg und besteht jetzt. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--ungültige-json-zahlen-in-memory-forge-assemblies-339).
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d3b7b7f8ec34e0296b2e78fb0143cc6cecdae6942fe6459b21d96aa52b61fea2 -->
+
 ### 2026-12-20 – Dateipfad bei JSON-Decoderfehlern im Release-Staging (#339)
 
 Basis: `f66811d0f1848b371bb9c69b42129aa1a620ff78`. Python 3.14.4: Eine zu große Ganzzahl in einer Assembly-Definition führte auf der Basis zu Exitcode 1 ohne Eingabepfad. Die Gegenprobe bestätigt jetzt Pfad und Exitcode 1 ohne Traceback, Kopien oder Beleg. Der statische Unity/Android-Vertragscheck bestand.
 
 SHA-256: Skript `0d6cb85a26e438fbc2ff805c7ccade3512a9e3693cdcfc2285a8d39a41a46628`, Regressionstest `ec8651e07d04a1ad0f638df041bf3d985db5b12596eb09338d866073609e9008`. Der lokale Neuro Director schlug Tests & Debugging und Android & Release vor; keine Werkzeugausführung. Kein Unity-Build, Gerätetest oder Vergleich der Importzeit. Das private Evidenzlogbuch antwortete mit HTTP 403; Merge- und CI-Belege bei autorisiertem Zugriff dort nachtragen.
+
+### 2026-12-20 – Rekursionstiefe beim Lesen von Memory-Forge-Assemblies (#339)
+
+Die Release-Vorprüfung meldet bei überschrittener JSON-Rekursionstiefe die betroffene Assembly-Datei. Die zuvor rote CLI-Gegenprobe besteht. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--rekursionstiefe-beim-lesen-von-memory-forge-assemblies-339).
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 
 <!-- /coderabbit-ai-generated:v1 -->
