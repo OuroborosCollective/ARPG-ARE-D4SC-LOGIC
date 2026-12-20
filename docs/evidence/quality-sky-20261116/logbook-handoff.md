@@ -4903,3 +4903,15 @@ Die lokalen Neuro-Director-Berater für Android/Release, Testing und Tooling ent
 
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8135dbda8cf4b959ef11be5a1037d5d458e687a2491433e6075c61cc378a58d2 -->
+
+### 2026-12-20 – Namenskollision mit Memory-Forge-Prüftreibern (#339)
+
+Basis: `bb7fb1af0bbde0485301822f09e80d8cfca536f2`. SHA-256: Skript `abdf1b39dc99aa9c2aae2a51e2d97115f3eb8debe931fd7b063306c8edb32ff3`, Regressionstest `33198a32b85ad3c8850a210a01b2ce1caa5c8d94844596aa18314ee6679d8a01`. Die synthetische CLI-Gegenprobe gab unter Python 3.14.4 auf der Basis einen Staging-Beleg aus; nach dem Fix bricht sie mit beiden Assembly-Pfaden vor dem Kopieren ab.
+
+Die lokalen Director-Berater für Android & Release, Tests und Tooling enthielten sich und führten keine Werkzeuge aus. Kein nativer Unity-Build, Gerätetest oder Importzeitvergleich. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); bei autorisiertem Zugriff die PR-, CI- und Merge-Belege nachtragen.
+
+<!-- /coderabbit-ai-generated:v1 -->

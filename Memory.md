@@ -3349,3 +3349,13 @@ Die lokalen Neuro-Director-Berater für Android/Release, Testing und Tooling ent
 
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6074d34773f7abe1b6330ed6bb266d7e481ca87fd76587cfd6d5b09caa1318bd -->
+
+### 2026-12-20 – Namenskollision mit Memory-Forge-Prüftreibern (#339)
+
+Die Release-Vorbereitung weist importierte Assembly-Namen ab, die bereits einem Prüftreiber gehören. Die CLI-Gegenprobe meldete zuvor Erfolg und gibt jetzt beide Pfade an. [Belege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--namenskollision-mit-memory-forge-prüftreibern-339).
+
+<!-- /coderabbit-ai-generated:v1 -->
