@@ -125,6 +125,22 @@ class RegionCaptureComparisonTests(unittest.TestCase):
             compare(**self.args)
         self.assertFalse(self.args["output"].exists())
 
+    def test_mismatched_capture_conditions_are_reported_before_png_reads(self):
+        directory = self.args["after"]
+        note = json.loads((directory / "muehle.json").read_text())
+        self.write_receipt(directory, {**note, "detailCameraFov": 52})
+        missing_png = self.args["before"] / "muehle-Spielkamera.png"
+        missing_png.unlink()
+
+        with self.assertRaisesRegex(ValueError, "Capture conditions differ: detailCameraFov"):
+            compare(**self.args)
+        self.assertFalse(self.args["output"].exists())
+
+        self.write_receipt(directory, note)
+        with self.assertRaises(FileNotFoundError) as error:
+            compare(**self.args)
+        self.assertEqual(str(missing_png), error.exception.filename)
+
     def test_invalid_native_pose_or_projection_has_no_receipt(self):
         invalid = (
             ("x", float("inf")),

@@ -4240,6 +4240,18 @@ Basis: `5de1b80dc0f02f20546613165c1aae240d3d0e39`. SHA-256: Skript `cbf257e14a03
 
 Der Vergleich meldet ein fehlendes übergeordnetes Verzeichnis oder eine Datei an dessen Stelle, bevor er Aufnahmen lädt. Beide Gegenproben scheiterten auf der Basis beim Lesen des Kameramanifests und bestanden nach dem Fix. Alle 48 synthetischen Vergleichstests bestanden (Python 3.14.4/Pillow 13.0.0).
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:30fd4444f593905decefa07ca8b43a0d831a47cb5ec0a05e458b5b68a42f2707 -->
+
 Basis: `8c9881526ba07ffe4449db97dcb7d0af498a113d`. SHA-256: Skript `3d07c17fdb4425f40f6533d2eed35c8b91fbe79ddaadb3240c6476c6b90a7005`, Test `e5661a729dba128783a8dff0b2b8b5915c8ef1ceb1621a58748d628ad733b139`. Camera & Input, Tests & Debugging und Accelerator & Cache enthielten sich. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch ist für die Integration nicht zugänglich; bei autorisiertem Zugriff den Eintrag mit CI- und Merge-Belegen übernehmen.
+
+### Regionaler Kameravergleich: Aufnahmebedingungen vor PNGs prüfen (#312)
+
+Der Offline-Vergleich meldet abweichende Aufnahmebedingungen vor dem Lesen der PNGs. Der neue Test scheiterte zuerst an der fehlenden PNG; danach bestanden alle 49 Offline-Tests. Bei übereinstimmenden Bedingungen bleibt die PNG erforderlich.
+
+Basis: `91100f2d5564f5bf561e2e606445b275a317e12f`. SHA-256: Skript `919ba312f9f6b1a6358d325b4a4bddee7ab288fc48ee9e0462ba63f6e7d1231a`, Test `0fbea29931ed0ea14c6df07f245364359522340f20b3262e6e27aaa15d8abb52`. Python 3.14.4 / Pillow 13.0.0. Camera & Input, Tests & Debugging und Accelerator & Cache enthielten sich. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403; bei autorisiertem Zugriff diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
