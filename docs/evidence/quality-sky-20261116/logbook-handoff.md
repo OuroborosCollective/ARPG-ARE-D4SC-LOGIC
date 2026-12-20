@@ -4923,4 +4923,16 @@ Die lokalen Director-Berater für Android & Release, Tests und Tooling enthielte
 
 Die Staging-CLI prüft jetzt auch zusätzliche Assembly-Definitionen aus dem Prüftreiber-Verzeichnis. Zwei Gegenproben gaben zuvor trotz einer Namenskollision mit einem Standardtreiber beziehungsweise mit der importierten Core-Assembly einen Beleg aus. Jetzt bricht die CLI vor dem Kopieren ab und nennt beide Pfade.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:cc166f27c67af84507c76ade6ff7d65d7392b8c6708160af678c22d6d2fef56e -->
+
 Basis: `35940488b97a68166fdd815c6982820e071b076a`. SHA-256: Skript `019c6088333778895c7ce777c14b47a4e5daf4d3ac1742b3f0985d61aeee5810`, Regressionstest `02386c04c57fdc0418a519837e6ab83db57996677429edad6b272ea698185aee`. Die lokalen Neuro-Director-Berater für Testing, Android & Release und Tooling enthielten sich; sie führten keine Werkzeuge aus. Kein nativer Unity-Build, Gerätetest oder Importzeitvergleich. Die GitHub-Integration hat keinen Zugriff auf das private Evidenzlogbuch; PR-, CI- und Merge-Belege dort nachtragen, sobald autorisierter Zugriff besteht.
+
+### 2026-12-20 – Engine-freie Core-Assembly beim Release-Staging (#339)
+
+Basis: `c1a757a3fa630dc0d619b7710587eaf84b965beb`. Die Regression reproduzierte unter Python 3.14.4 mit `TMPDIR=/dev/shm` drei Fälle (fehlendes Feld, `false`, Zeichenkette `"true"`), in denen die CLI trotz fehlerhafter Core-Assembly einen Staging-Beleg ausgab. Die Prüfung verlangt jetzt den booleschen Wert `true` vor dem Kopieren und vor der Ausgabe des Belegs. SHA-256: Skript `8bb924cc439e4cb430e31b45871bf660161a5c10a7cad399a22b8de0603ed0a9`, Regressionstest `a8995700c66cbf293befd03a19cc292dd91d1ee4e85bb3cd28f61cfbfe6b8ca7`.
+
+Die lokalen Neuro-Director-Berater für Android & Release, Testing und Tooling enthielten sich und führten keine Werkzeuge aus. Nativer Unity-Build, Gerätetest und Vergleich der Importzeit wurden nicht durchgeführt. Die GitHub-Integration hat keinen Zugriff auf das private Evidenzlogbuch; PR-, CI- und Merge-Belege dort bei autorisiertem Zugriff nachtragen.
+
+<!-- /coderabbit-ai-generated:v1 -->

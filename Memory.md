@@ -3365,4 +3365,14 @@ Die Release-Vorbereitung weist importierte Assembly-Namen ab, die bereits einem 
 
 ### 2026-12-20 – Doppelte Assembly-Namen bei zusätzlichen Prüftreibern (#339)
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:889725df00bebd6d9f129296c638ac11ef24e6f4d854b5a319f2260c9cb5c45d -->
+
 Die Release-Vorbereitung weist zusätzliche Prüftreiber mit einem bereits vergebenen Assembly-Namen ab. Zwei CLI-Gegenproben zeigten zuvor fälschlich Erfolg. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--doppelte-assembly-namen-bei-zusätzlichen-prüftreibern-339).
+
+### 2026-12-20 – Engine-freie Core-Assembly beim Release-Staging (#339)
+
+Die Release-Vorbereitung verlangt für die importierte Memory-Forge-Core-Assembly explizit `noEngineReferences: true`. Drei CLI-Gegenproben meldeten zuvor fälschlich Erfolg. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--engine-freie-core-assembly-beim-release-staging-339).
+
+<!-- /coderabbit-ai-generated:v1 -->
