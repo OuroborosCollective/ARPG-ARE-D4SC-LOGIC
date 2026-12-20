@@ -4654,6 +4654,14 @@ Basis: `362a572f47675cd4dfca3a187191b0b88115bd14`. SHA-256: Skript `d49a7aa6b525
 
 ### 2026-12-20 – Projektidentität beim Release-Staging (#339)
 
-Basis: `41884967cef60bb831910ee77a6ce35956f87dc7`. SHA-256: Skript `40cd03e9f59638457b3c5964db9768fe47eaa12ee3ff42cec59e0d1d8a2ada34`, Tests `194b97ff45cce1ec741deb124e9c2a26bcc7ac67ab7dd11807e852c9014c1132`. Python 3.14.4 auf tmpfs: neue Gegenprobe vor dem Fix rot, danach 36 Staging-Tests grün. Android & Release, Testing und Tooling enthielten sich im lokalen Director. Kein Unity-, APK- oder Gerätelauf; getrennten Release-Import und Build-Zeiten weiterhin im Rahmen von #339 prüfen. Privates Evidenzlogbuch: HTTP 403; PR-, CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.
+Basis: `41884967cef60bb831910ee77a6ce35956f87dc7`. SHA-256: Skript `40cd03e9f59638457b3c5964db9768fe47eaa12ee3ff42cec59e0d1d8a2ada34`, Tests `194b97ff45cce1ec741deb124e9c2a26bcc7ac67ab7dd11807e852c9014c1132`. Python 3.14.4 auf tmpfs: neue Gegenprobe vor dem Fix rot, danach 36 Staging-Tests grün. Android & Release, Testing und Tooling enthielten sich im lokalen Director. Kein Unity-, APK- oder Gerätelauf; getrennten Release-Import und Build-Zeiten weiterhin im Rahmen von #339 prüfen. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:63778c374ca9da97fb08d9bfd7aac98fd610865e0b73ad943e73c86ce95ba696 -->
+
+Review-Nachtrag zu PR #703: Vier alternative GUID-Schreibweisen wurden vor der Normalisierung akzeptiert. Danach bestanden alle 37 Staging-Tests. SHA-256: Skript `2664398595c1102616051d06ef93ba79ee4db3bfc9e6754c331b8ecb2bb7910`, Tests `740f96d1066c9af844e8631e8bd4636e1cd4b40ea1ce0dac349346d137e47200`.
+
+Privates Evidenzlogbuch: HTTP 403; PR-, CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->

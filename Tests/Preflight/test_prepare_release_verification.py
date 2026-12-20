@@ -90,6 +90,29 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
         self.assertEqual(str(self.destination), receipt["destination"])
         self.assertTrue(receipt["files"])
 
+    def test_cli_refuses_equivalent_spellings_of_the_game_product_guid(self):
+        checkout = Path(__file__).resolve().parents[2]
+        settings = Path("ProjectSettings/ProjectSettings.asset")
+        original = (checkout / settings).read_text(encoding="utf-8")
+        guid = re.search(r"^\s*productGUID:\s*([0-9a-f]+)$", original, re.MULTILINE)[1]
+        script = checkout / "scripts/forge/prepare_release_verification.py"
+
+        for value in (guid.upper(), f'"{guid}"', f"'{guid}' # same GUID", f"{guid} # same GUID"):
+            with self.subTest(value=value), tempfile.TemporaryDirectory() as project:
+                target = Path(project)
+                self.install_package_fixture(target)
+                edited = target / settings
+                edited.parent.mkdir()
+                edited.write_text(original.replace(f"productGUID: {guid}", f"productGUID: {value}"),
+                                  encoding="utf-8")
+                result = subprocess.run(
+                    [sys.executable, str(script), project], capture_output=True, text=True, check=False,
+                )
+                self.assertEqual(1, result.returncode)
+                self.assertEqual("", result.stdout)
+                self.assertIn("outside the game checkout", result.stderr)
+                self.assertFalse((target / "Assets/ForgeReleaseVerification").exists())
+
     def test_cli_rejects_an_empty_memory_forge_import(self):
         package = self.project / "Assets/AshenCrypt/MemoryForge"
         shutil.rmtree(package)

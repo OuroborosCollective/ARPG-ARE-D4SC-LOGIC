@@ -3138,6 +3138,12 @@ Die Release-Vorbereitung vergleicht jetzt die lokalen Memory-Forge-Assembly-Name
 
 ### 2026-12-20 – Release-Prüftreiber aus Spielkopien fernhalten (#339)
 
-Die Vorbereitung erkennt weitere Kopien des Spiels an der Unity-`productGUID` und stoppt vor dem Staging. Auf der Basis erzeugte die CLI dafür noch einen Prüfbeleg; danach bestanden alle 36 Staging-Tests, einschließlich eines separaten Projekts mit eigener GUID.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ba4a13069d7eec6a73904ab177cc83d757df548b4a9ef93c01b4aa5622c7b063 -->
+
+Die Vorbereitung erkennt weitere Kopien des Spiels an der Unity-`productGUID` und stoppt vor dem Staging. Die CLI erzeugte vorher einen Prüfbeleg für die Spielkopie. Der Review ergänzte Normalisierung für alternative Schreibweisen; alle 37 Staging-Tests bestehen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->

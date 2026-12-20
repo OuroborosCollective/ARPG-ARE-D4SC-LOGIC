@@ -122,7 +122,12 @@ def is_game_project(target):
     with settings.open(encoding="utf-8-sig") as source:
         for line in source:
             key, _, value = line.partition(":")
-            if key.strip() == "productGUID" and value.strip() == GAME_PRODUCT_GUID:
+            if key.strip() != "productGUID":
+                continue
+            guid = value.partition("#")[0].strip()
+            if len(guid) >= 2 and guid[0] in ("'", '"') and guid[-1] == guid[0]:
+                guid = guid[1:-1]
+            if guid.lower() == GAME_PRODUCT_GUID:
                 return True
     return False
 
