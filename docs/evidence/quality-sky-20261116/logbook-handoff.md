@@ -62,7 +62,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:1b33ae89c1fb5710972e7498801352140c2636aeb9d7dfba84512ec108535223 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:fea8a8a7ac30e91b061691e04d64d26e7dd3b780f24ba49ae482e93edda1fba0 -->
+
+### 2026-12-20 – Umformatierte Duplikate im regionalen Kameravergleich (#312)
+
+Basis: `594199d6fefe3b554463e2b16abc8412d66b78fd`. SHA-256: Vergleich `d0fa4836ce82ce600ce9eb39cafce483a926386e1490780a84decf33164f89cc`; Regressionstest `d49eace4fc577d35249da0bb27a497b4ae3f30488abb5c1eccac05c49eb60e48`. Synthetische Gegenprobe vor der Korrektur rot; danach 55 Offline-Tests grün (Python 3.14.4, Pillow 13.0.0). Der lokale Director schlug Tests & Debugging sowie Kamera vor, ohne Tools auszuführen. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403; bei autorisiertem Zugriff diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
 ### 2026-12-19 – Lichtdaten im regionalen Kameravergleich (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Basis: `75036913bd490572eafe28f08f4d96f2a55b3275`. SHA-256: Skript `f668be48b628e37634c2191dd0b705650a9dc49d10ca230854b233960cbc4cee`, Test `edbf1e45c13957cba7f6c02970cebbabe3061afcdfda8bf7ab4bfd8a73c9ade4`. Sechs synthetische Gegenproben wurden auf der Basis akzeptiert und nach dem Fix abgelehnt; acht Offline-Tests bestanden. Die lokalen Director-Fachbereiche Tests & Debugging, Licht und Kamera enthielten sich. Kein Unity- oder Gerätelauf. Das private Logbuch antwortete mit HTTP 403; bei autorisiertem Zugriff den Nachtrag samt PR-, CI- und Merge-Belegen übernehmen.
 

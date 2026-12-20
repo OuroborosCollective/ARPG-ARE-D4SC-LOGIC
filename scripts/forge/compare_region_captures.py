@@ -276,7 +276,7 @@ def read_capture_metadata(directory, area, identity, xml):
     receipt.update(sourceIdentity=identity, manifestSha256=digest, playModeFrame=note["playModeFrame"],
                    images={k: note[v] for k, v in PNG_FIELDS.items()},
                    detailOnOffChangedPixels=note["changed"], sameViewRepeatChangedPixels=note["repeated"])
-    return config, receipt
+    return config, receipt, note
 
 
 def load_detail_image(directory, area, config, receipt):
@@ -333,12 +333,13 @@ def compare(before, after, area, before_source, after_source, before_xml, after_
     x, y, w, h = roi or full_frame
     if x < 0 or y < 0 or w < 1 or h < 1 or x + w > CAPTURE_WIDTH or y + h > CAPTURE_HEIGHT:
         raise ValueError("ROI outside the captured image")
-    a, first = read_capture_metadata(before, area, before_source, before_xml)
-    b, second = read_capture_metadata(after, area, after_source, after_xml)
+    a, first, before_note = read_capture_metadata(before, area, before_source, before_xml)
+    b, second, after_note = read_capture_metadata(after, area, after_source, after_xml)
     mismatch = [field for field in CONFIG if a[field] != b[field]]
     if mismatch:
         raise ValueError("Capture conditions differ: " + ", ".join(mismatch))
-    if first["manifestSha256"] == second["manifestSha256"]:
+    # Keep binding the exact manifest bytes to NUnit while ignoring JSON formatting here.
+    if before_note == after_note:
         raise ValueError("Both arguments refer to the same capture")
     left = load_detail_image(before, area, a, first)
     right = load_detail_image(after, area, b, second)

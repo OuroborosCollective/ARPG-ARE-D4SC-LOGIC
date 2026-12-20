@@ -2,6 +2,7 @@
 import hashlib
 import json
 import os
+import shutil
 import stat
 import struct
 import subprocess
@@ -756,6 +757,22 @@ class RegionCaptureComparisonTests(unittest.TestCase):
         ET.parse(before_xml).write(after_xml, encoding="utf-8", xml_declaration=True)
         self.assertNotEqual(before_xml.read_bytes(), after_xml.read_bytes())
         self.args.update(after=self.args["before"], after_source=self.args["before_source"])
+
+        with self.assertRaisesRegex(ValueError, "same capture"):
+            compare(**self.args)
+        self.assertFalse(self.args["output"].exists())
+
+    def test_same_capture_with_reformatted_manifest_is_rejected(self):
+        before, after = self.args["before"], self.args["after"]
+        for view in PNG_FIELDS:
+            filename = f"muehle-{view}.png"
+            shutil.copyfile(before / filename, after / filename)
+        original = (before / "muehle.json").read_bytes()
+        note = json.loads(original)
+        reformatted = json.dumps(note, indent=2, sort_keys=True).encode("utf-8")
+        self.assertNotEqual(original, reformatted)
+        self.write_bound_manifest(after, reformatted, note["sourceIdentity"])
+        self.args["after_source"] = note["sourceIdentity"]
 
         with self.assertRaisesRegex(ValueError, "same capture"):
             compare(**self.args)
