@@ -168,12 +168,13 @@ def read_assembly_definition(assembly, label):
 
 
 def read_named_assembly(assembly, expected_name, label, *, required_settings=None,
-                        required_references=(), required_platforms=(), require_engine_references=False):
+                        required_references=(), required_platforms=(), no_engine_references):
     contents, definition = read_assembly_definition(assembly, label)
     if definition["name"] != expected_name:
         raise ValueError(f"Expected {label} assembly name {expected_name} in: {assembly}")
-    if require_engine_references and definition.get("noEngineReferences", False) is not False:
-        raise ValueError(f"Expected noEngineReferences = false in {label} assembly: {assembly}")
+    if definition.get("noEngineReferences", False) is not no_engine_references:
+        expected = "true" if no_engine_references else "false"
+        raise ValueError(f"Expected noEngineReferences = {expected} in {label} assembly: {assembly}")
     if required_settings:
         for field, expected in required_settings.items():
             # Omitted list settings have the same meaning as an empty list.
@@ -251,7 +252,7 @@ def require_imported_package(assets):
         read_named_assembly(
             assembly, relative.stem, "Memory Forge",
             required_settings=settings,
-            require_engine_references=needs_engine, required_platforms=platforms,
+            no_engine_references=not needs_engine, required_platforms=platforms,
             required_references=references,
         )
     return imported_assembly_names(package, assets / DRIVER_DESTINATION)
@@ -355,7 +356,7 @@ def prepare(project):
                 required_settings=DRIVER_ASSEMBLY_SETTINGS.get(path),
                 required_references=DRIVER_ASSEMBLY_REFERENCES[path],
                 required_platforms=DRIVER_REQUIRED_PLATFORMS.get(path, ()),
-                require_engine_references=True,  # All staged assemblies use UnityEngine types.
+                no_engine_references=False,  # All staged assemblies use UnityEngine types.
             )
             source_digests[path] = hashlib.sha256(contents).hexdigest()
         elif path.suffix.lower() == ".asmdef":

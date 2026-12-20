@@ -453,6 +453,27 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
                 self.assertIn(str(assembly), result.stderr)
                 self.assertFalse((project / "Assets/ForgeReleaseVerification").exists())
 
+    def test_cli_requires_engine_free_imported_core_assembly(self):
+        assembly = self.project / "Assets/AshenCrypt/MemoryForge/Core/AshenCrypt.MemoryForge.asmdef"
+        script = Path(__file__).resolve().parents[2] / "scripts/forge/prepare_release_verification.py"
+        exported = json.loads(assembly.read_text(encoding="utf-8"))
+        for fields in ({}, {"noEngineReferences": False}, {"noEngineReferences": "true"}):
+            with self.subTest(fields=fields):
+                definition = exported.copy()
+                definition.pop("noEngineReferences")
+                definition.update(fields)
+                assembly.write_text(json.dumps(definition), encoding="utf-8")
+                result = subprocess.run(
+                    [sys.executable, str(script), str(self.project)],
+                    capture_output=True, text=True, check=False,
+                )
+
+                self.assertEqual(1, result.returncode, result.stderr)
+                self.assertEqual("", result.stdout)
+                self.assertIn("noEngineReferences = true", result.stderr)
+                self.assertIn(str(assembly), result.stderr)
+                self.assertFalse(self.destination.exists())
+
     def test_linked_package_paths_are_rejected_before_staging(self):
         package = self.project / "Assets/AshenCrypt/MemoryForge"
         with tempfile.TemporaryDirectory() as outside:
