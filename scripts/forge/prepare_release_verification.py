@@ -11,11 +11,16 @@ import tempfile
 
 
 COMPILE_INPUT_SUFFIXES = {".cs", ".asmdef", ".asmref"}
+PLAYMODE_ASSEMBLY = Path("Tests/Runtime/Forge.ReleaseVerification.Tests.asmdef")
+PLAYMODE_SETTINGS = {
+    "optionalUnityReferences": ["TestAssemblies"],
+    "defineConstraints": ["UNITY_INCLUDE_TESTS"],
+}
 # Names used by the driver assemblies and their Unity references.
 DRIVER_ASSEMBLY_NAMES = {
     Path("Editor/Forge.ReleaseVerification.Editor.asmdef"): "AshenCrypt.ForgeVerification.Editor",
     Path("Forge.ReleaseVerification.asmdef"): "AshenCrypt.ForgeVerification",
-    Path("Tests/Runtime/Forge.ReleaseVerification.Tests.asmdef"): "AshenCrypt.ForgeVerification.Tests",
+    PLAYMODE_ASSEMBLY: "AshenCrypt.ForgeVerification.Tests",
 }
 # The documented build entry points, player evidence, and PlayMode tests.
 REQUIRED_DRIVER_INPUTS = {
@@ -103,7 +108,7 @@ def remove_published_link(copy, staged_identity):
         copy.unlink(missing_ok=True)
 
 
-def read_named_assembly(assembly, expected_name, label):
+def read_named_assembly(assembly, expected_name, label, required_settings=None):
     contents = assembly.read_bytes()
     try:
         definition = json.loads(contents.decode("utf-8-sig"))
@@ -111,6 +116,10 @@ def read_named_assembly(assembly, expected_name, label):
         raise ValueError(f"Invalid {label} assembly definition: {assembly}") from error
     if not isinstance(definition, dict) or definition.get("name") != expected_name:
         raise ValueError(f"Expected {label} assembly name {expected_name} in: {assembly}")
+    if required_settings:
+        for field, expected in required_settings.items():
+            if definition.get(field) != expected:
+                raise ValueError(f"Expected {field} = {expected} in {label} assembly: {assembly}")
     return contents
 
 
@@ -225,7 +234,8 @@ def prepare(project):
     for path in files:
         if path in DRIVER_ASSEMBLY_NAMES:
             contents = read_named_assembly(
-                source / path, DRIVER_ASSEMBLY_NAMES[path], "verification driver"
+                source / path, DRIVER_ASSEMBLY_NAMES[path], "verification driver",
+                required_settings=PLAYMODE_SETTINGS if path == PLAYMODE_ASSEMBLY else None,
             )
             source_digests[path] = hashlib.sha256(contents).hexdigest()
         else:

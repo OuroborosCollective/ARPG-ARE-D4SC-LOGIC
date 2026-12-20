@@ -3216,7 +3216,17 @@ Ohne `PlayerEvidenceCleanupTests.cs` meldete die CLI auf Basis `d90a3681bfeb1d47
 
 ### 2026-12-20 – Assembly-Definitionen beim Release-Staging (#339)
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3b844e99634278cca9a90963e3d864f2e7acad6deeb2c0f832e730e0d9bf29de -->
+
 Die Vorbereitung lehnt fehlerhafte oder falsch benannte Definitionen der drei Prüftreiber-Assemblies vor dem Kopieren ab. Alle drei Gegenproben lieferten vorher fälschlich Erfolg und bestehen mit dem Fix. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--assembly-definitionen-beim-release-staging-339).
+
+### 2026-12-20 – PlayMode-Konfiguration beim Release-Staging
+
+Die Release-Vorbereitung prüft die beiden festgelegten PlayMode-Einstellungen vor dem Kopieren. Beide Gegenproben meldeten vorher fälschlich Erfolg; danach bestanden alle 47 Staging-Tests. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md).
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 
 <!-- /coderabbit-ai-generated:v1 -->

@@ -1,6 +1,7 @@
 import errno
 import hashlib
 import io
+import json
 import os
 import re
 import runpy
@@ -741,6 +742,36 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
                     self.assertIn(str(assembly), result.stderr)
                     self.assertNotIn("Traceback", result.stderr)
                     self.assertFalse((target / "Assets/ForgeReleaseVerification").exists())
+
+    def test_cli_rejects_unconfigured_release_playmode_assembly(self):
+        original = Path(__file__).resolve().parents[2]
+        script_path = Path("scripts/forge/prepare_release_verification.py")
+        driver = Path("Tools/ForgeReleaseVerification")
+        test_assembly = driver / "Tests/Runtime/Forge.ReleaseVerification.Tests.asmdef"
+        for field in ("optionalUnityReferences", "defineConstraints"):
+            with self.subTest(field=field), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                checkout = root / "checkout"
+                target = root / "verification"
+                script = checkout / script_path
+                script.parent.mkdir(parents=True)
+                shutil.copyfile(original / script_path, script)
+                shutil.copytree(original / driver, checkout / driver)
+                assembly = checkout / test_assembly
+                definition = json.loads(assembly.read_text(encoding="utf-8"))
+                del definition[field]
+                assembly.write_text(json.dumps(definition), encoding="utf-8")
+                self.install_package_fixture(target)
+
+                result = subprocess.run(
+                    [sys.executable, str(script), str(target)],
+                    capture_output=True, text=True, check=False,
+                )
+                self.assertEqual(1, result.returncode)
+                self.assertIn(str(assembly), result.stderr)
+                self.assertIn(field, result.stderr)
+                self.assertEqual("", result.stdout)
+                self.assertFalse((target / "Assets/ForgeReleaseVerification").exists())
 
     def test_missing_compile_input_with_other_sources_fails_without_a_receipt(self):
         with tempfile.TemporaryDirectory() as checkout:
