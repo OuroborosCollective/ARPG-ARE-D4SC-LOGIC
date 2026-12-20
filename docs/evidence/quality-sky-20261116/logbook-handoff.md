@@ -4705,3 +4705,11 @@ Basis: `7f208e90cf239f0572f79575bba129f87dcaff8d`. SHA-256: `scripts/forge/prepa
 Das Release-Prüfskript lehnt `..` nach einem fehlenden Verzeichnis, einer Datei oder einem verwaisten Link ab, bevor es Dateien kopiert. Drei CLI-Gegenproben waren vorher rot. Danach bestanden 43 Staging-Tests und die Preflight-Suite (408 Tests, einer übersprungen). Der Aufruf von einer Spielkopie aus zu einem benachbarten Prüfprojekt funktioniert weiterhin.
 
 Basis: `85d81dc8bbece8e182012f063be87e79e9e868dd`. SHA-256: Skript `3ecdddc737db74ca630cb7db452a12aa671a74eac31b9d97658af1dbb8cf572d`, Test `035313705cf87b4dc640ad31703c13cbe6435c84f74f4bf6984350ebbe2bfaba`. Python 3.14.4 auf tmpfs; der statische Unity/Android-Vertragscheck war grün. Der lokale Neuro Director schlug Tests & Debugging und Android & Release vor; keine Werkzeugausführung. Kein Unity-, AAB- oder Gerätelauf. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); bei autorisiertem Zugriff die PR-, CI- und Merge-Belege nachtragen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Zu lange Linkketten beim Release-Staging (#339)
+
+Eine Linkkette, die das Betriebssystem mit `ELOOP` ablehnt, lieferte bisher trotzdem einen Staging-Beleg. Die CLI prüft jetzt zuerst den Originalpfad. Die Gegenprobe war auf der Basis rot; danach bestanden alle 44 Staging-Tests auf tmpfs. Gewöhnliche Aliase bleiben benutzbar.
+
+Basis: `ff057ae6f177a487c8579ad8f99342ebcea5e09b`. SHA-256: Staging-Skript `dc883a538bd9ef80ce9a0c7d7e926525689bf3e98f9719f1ad009a8d3f9f5ebd`; Test `bd346051e50c4cafc894a97f7fedfdc7e76fc9f62bf458197fec12ced6f10f42`. Python 3.14.4. Lokaler Neuro Director: Tests & Debugging, Android & Release sowie Tools & MCP als Vorschläge, keine Werkzeugausführung. Kein Unity-, AAB- oder Gerätelauf. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); PR-, CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.

@@ -3183,3 +3183,9 @@ Die Pfadprüfung kontrolliert die Orte symbolischer Links und das endgültige Zi
 ### 2026-12-20 – Ungültige Elternpfade beim Release-Staging (#339)
 
 Das Release-Prüfskript lehnt `..` nach einem fehlenden Verzeichnis, einer Datei oder einem verwaisten Link ab, bevor es Dateien kopiert. Drei CLI-Gegenproben waren vorher rot. Danach bestanden 43 Staging-Tests und die Preflight-Suite (408 Tests, einer übersprungen). Der Aufruf von einer Spielkopie aus zu einem benachbarten Prüfprojekt funktioniert weiterhin.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Zu lange Linkketten beim Release-Staging (#339)
+
+Eine Linkkette, die das Betriebssystem mit `ELOOP` ablehnt, lieferte bisher trotzdem einen Staging-Beleg. Die CLI prüft jetzt zuerst den Originalpfad. Die Gegenprobe war auf der Basis rot; danach bestanden alle 44 Staging-Tests auf tmpfs. Gewöhnliche Aliase bleiben benutzbar.

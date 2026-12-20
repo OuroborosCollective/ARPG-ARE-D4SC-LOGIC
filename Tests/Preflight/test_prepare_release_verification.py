@@ -1,3 +1,4 @@
+import errno
 import hashlib
 import io
 import os
@@ -159,6 +160,27 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
 
         self.assertEqual(str(self.destination), receipt["destination"])
         self.assertTrue(receipt["files"])
+
+    def test_cli_rejects_an_alias_chain_the_filesystem_cannot_traverse(self):
+        script = Path(__file__).resolve().parents[2] / "scripts/forge/prepare_release_verification.py"
+        alias = self.project
+        for index in range(64):
+            link = self.project / f"alias-{index}"
+            link.symlink_to(alias, target_is_directory=True)
+            alias = link
+
+        with self.assertRaises(OSError) as error:
+            alias.stat()
+        self.assertEqual(errno.ELOOP, error.exception.errno)
+        result = subprocess.run(
+            [sys.executable, str(script), str(alias)], capture_output=True, text=True, check=False,
+        )
+
+        self.assertEqual(1, result.returncode)
+        self.assertEqual("", result.stdout)
+        self.assertIn(str(alias), result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+        self.assertFalse(self.destination.exists())
 
     def test_stages_in_a_sibling_project_when_called_from_a_game_checkout(self):
         checkout = Path(__file__).resolve().parents[2]
