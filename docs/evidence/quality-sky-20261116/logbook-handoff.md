@@ -5065,3 +5065,12 @@ SHA-256: Skript `ac041ddd30e3ae654affd467d3cb2e1094be772866d22eecdd52cafbc807d69
 Basis: `59acd765e6d623ec2fa8a2404e31f305a0afa011`. Ein Paketunterordner, der auf einen externen Ordner mit Assembly-Definition zeigte, ergab vorher Exitcode 0 und einen JSON-Beleg. Die Gegenprobe unter Python 3.14.4 bestätigt jetzt Exitcode 1 mit Pfad, ohne Kopien oder Beleg; der entsprechende lokal kopierte Ordner bleibt gültig. Der statische Unity/Android-Vertragscheck bestand.
 
 SHA-256: Skript `ff2bcf2df984c7cee054ad46d4c7cefc0aad605705a1c85fd4121273c2f37b7b`, Test `20257722613d4201cc9d85a3170841c3de3aa08df326e895ec2982ba74a6a604`. Die lokalen Berater für Tests, Android/Release und Tooling enthielten sich (Snapshot `844e7006f866865bb0886411a7a404de8a360bf00872495a3e22ff6fe5ad693a`); sie führten keine Werkzeuge aus. Kein Unity-Build, Gerätetest oder Importzeitvergleich. Das private Evidenzlogbuch verweigert der Integration den Zugriff (HTTP 403); CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Verlinkte C#-Dateien im Memory-Forge-Import (#339)
+
+Basis: `89bd1e575c48265492dd9c3a1a7bef892580aef4`. Eine C#-Datei im Paket mit Verweis auf eine Datei außerhalb des Prüfprojekts lieferte mit Python 3.14.4 fälschlich Exitcode 0. Dieselbe CLI-Gegenprobe bestätigt nach der Änderung Exitcode 1 mit Pfad, ohne Kopien und ohne Prüfbeleg. Die lokal kopierte Datei wird akzeptiert.
+
+SHA-256: Skript `0fc5e8e5d0b48430980efc2ebd6df29d1d4f554e421caeb81ff9f0a9ad16c2da`, Regressionstest `cb6274cf12d06bb95f1df0ec83a99eb0dff1ce5a8ca41b0b7834b7f8d24d14bb`. Die lokalen Berater für Tests, Tooling und Android/Release enthielten sich (Snapshot `41762be750f420d248e42ab6fa7d0eeb425ac356032b1f6908c54380deb87045`) und führten keine Werkzeuge aus. Kein Unity-Build, Gerätetest oder Importzeitvergleich. Der Zugriff auf das private Evidenzlogbuch scheiterte mit HTTP 403; bei autorisiertem Zugriff PR-, CI- und Merge-Belege nachtragen.
