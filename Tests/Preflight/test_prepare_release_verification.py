@@ -936,6 +936,48 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
                     self.assertEqual("", result.stdout)
                     self.assertFalse((target / "Assets/ForgeReleaseVerification").exists())
 
+    def test_cli_rejects_conflicting_assembly_files_in_one_driver_folder(self):
+        original = Path(__file__).resolve().parents[2]
+        script_path = Path("scripts/forge/prepare_release_verification.py")
+        driver = Path("Tools/ForgeReleaseVerification")
+        for filename, definition in (
+            ("Extra.asmdef", {"name": "Fixture.Extra"}),
+            ("Extra.asmref", {"reference": "AshenCrypt.ForgeVerification"}),
+        ):
+            with self.subTest(filename=filename), tempfile.TemporaryDirectory() as directory:
+                checkout = Path(directory) / "checkout"
+                target = Path(directory) / "verification"
+                script = checkout / script_path
+                script.parent.mkdir(parents=True)
+                shutil.copyfile(original / script_path, script)
+                shutil.copytree(original / driver, checkout / driver)
+                self.install_package_fixture(target)
+                editor = checkout / driver / "Editor"
+                extra = editor / filename
+                extra.write_text(json.dumps(definition), encoding="utf-8")
+
+                result = subprocess.run(
+                    [sys.executable, str(script), str(target)],
+                    capture_output=True, text=True, check=False,
+                )
+
+                self.assertEqual(1, result.returncode, result.stdout)
+                self.assertIn("Multiple assembly files in one verification driver folder", result.stderr)
+                self.assertIn(str(editor / "Forge.ReleaseVerification.Editor.asmdef"), result.stderr)
+                self.assertIn(str(extra), result.stderr)
+                self.assertEqual("", result.stdout)
+                self.assertFalse((target / "Assets/ForgeReleaseVerification").exists())
+
+                separate = editor / "Extras"
+                separate.mkdir()
+                extra.rename(separate / filename)
+                result = subprocess.run(
+                    [sys.executable, str(script), str(target)],
+                    capture_output=True, text=True, check=False,
+                )
+                self.assertEqual(0, result.returncode, result.stderr)
+                self.assertTrue((target / "Assets/ForgeReleaseVerification/Editor/Extras" / filename).is_file())
+
     def test_cli_rejects_invalid_driver_assembly_definitions(self):
         original = Path(__file__).resolve().parents[2]
         script_path = Path("scripts/forge/prepare_release_verification.py")

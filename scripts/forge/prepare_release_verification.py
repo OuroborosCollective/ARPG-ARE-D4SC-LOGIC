@@ -368,6 +368,17 @@ def prepare(project):
             source_digests[path] = hashlib.sha256(contents).hexdigest()
         else:
             source_digests[path] = content_digest(source / path)
+    # Unity assigns scripts by folder and rejects a second asmdef or asmref there.
+    assembly_files_by_folder = {}
+    for path in files:
+        if path.suffix.lower() not in {".asmdef", ".asmref"}:
+            continue
+        folder = str(path.parent).lower()
+        if folder in assembly_files_by_folder:
+            other = assembly_files_by_folder[folder]
+            raise ValueError(f"Multiple assembly files in one verification driver folder: "
+                             f"{source / other} and {source / path}")
+        assembly_files_by_folder[folder] = path
     missing = set()
     for path in files:
         copy = destination / path
