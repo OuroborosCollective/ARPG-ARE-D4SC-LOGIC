@@ -4230,4 +4230,16 @@ Basis: `c2aaf9bf6996fcb4df82153c7fde89b87d89a80c`. Skript-SHA-256: `4600c149e5ec
 
 Der Vergleich erkennt belegte Ausgabeziele auch dann vor dem Lesen der Aufnahmen, wenn der symbolische Link ins Leere zeigt. Der Regressionstest reproduzierte zunächst den falschen Lesefehler. Danach bestanden alle 47 synthetischen Vergleichstests (Python 3.14.4/Pillow 13.0.0); der vorhandene Link blieb unverändert.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:eb0ad53c33021a7f31be18200101ddd73ab35de894d985a5eaf3b784540319aa -->
+
 Basis: `5de1b80dc0f02f20546613165c1aae240d3d0e39`. SHA-256: Skript `cbf257e14a038e93bf6d0463a59a01ac7081f0c16bfc85d06b5e9f6b13303ebd`, Test `c8652aa51d7c6657284f7124f966c2f28f9a0b4ad9b4a0e9e585393bc8959f6c`. Die lokalen Director-Fachbereiche Camera & Input und Tests & Debugging enthielten sich. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); bei autorisiertem Zugriff den Eintrag samt PR-, CI- und Merge-Belegen übernehmen.
+
+### Regionaler Kameravergleich: Übergeordnetes Ausgabeverzeichnis früh prüfen (#312)
+
+Der Vergleich meldet ein fehlendes übergeordnetes Verzeichnis oder eine Datei an dessen Stelle, bevor er Aufnahmen lädt. Beide Gegenproben scheiterten auf der Basis beim Lesen des Kameramanifests und bestanden nach dem Fix. Alle 48 synthetischen Vergleichstests bestanden (Python 3.14.4/Pillow 13.0.0).
+
+Basis: `8c9881526ba07ffe4449db97dcb7d0af498a113d`. SHA-256: Skript `3d07c17fdb4425f40f6533d2eed35c8b91fbe79ddaadb3240c6476c6b90a7005`, Test `e5661a729dba128783a8dff0b2b8b5915c8ef1ceb1621a58748d628ad733b139`. Camera & Input, Tests & Debugging und Accelerator & Cache enthielten sich. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch ist für die Integration nicht zugänglich; bei autorisiertem Zugriff den Eintrag mit CI- und Merge-Belegen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->

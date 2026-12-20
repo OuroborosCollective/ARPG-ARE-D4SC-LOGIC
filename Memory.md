@@ -2734,4 +2734,14 @@ Ungültige Ausschnitte werden vor dem Lesen der Aufnahmen abgelehnt. Sechs rote 
 
 Der Vergleich erkennt belegte Ausgabeziele auch dann vor dem Lesen der Aufnahmen, wenn der symbolische Link ins Leere zeigt. Der Regressionstest reproduzierte zunächst den falschen Lesefehler. Danach bestanden alle 47 synthetischen Vergleichstests (Python 3.14.4/Pillow 13.0.0); der vorhandene Link blieb unverändert.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1216411cb1a5ad919bb8a121a92ab4d567bcb379153a1b08abd61c3d5d612110 -->
+
 Basis: `5de1b80dc0f02f20546613165c1aae240d3d0e39`. SHA-256: Skript `cbf257e14a038e93bf6d0463a59a01ac7081f0c16bfc85d06b5e9f6b13303ebd`, Test `c8652aa51d7c6657284f7124f966c2f28f9a0b4ad9b4a0e9e585393bc8959f6c`. Die lokalen Director-Fachbereiche Camera & Input und Tests & Debugging enthielten sich. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); bei autorisiertem Zugriff den Eintrag samt PR-, CI- und Merge-Belegen übernehmen.
+
+### Regionaler Kameravergleich: Übergeordnetes Ausgabeverzeichnis früh prüfen (#312)
+
+Der Vergleich meldet ein fehlendes übergeordnetes Verzeichnis oder eine Datei an dessen Stelle, bevor er Aufnahmen lädt. Beide Gegenproben scheiterten auf der Basis beim Lesen des Kameramanifests und bestanden nach dem Fix. Alle 48 synthetischen Vergleichstests bestanden (Python 3.14.4/Pillow 13.0.0).
+
+<!-- /coderabbit-ai-generated:v1 -->

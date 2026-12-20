@@ -88,6 +88,19 @@ class RegionCaptureComparisonTests(unittest.TestCase):
         self.assertEqual(target, output.readlink())
         self.assertFalse(target.exists())
 
+    def test_invalid_output_parent_is_rejected_before_reading_captures(self):
+        self.args["before"] = self.root / "missing-capture"
+        missing_parent = self.root / "missing-parent"
+        file_parent = self.root / "file-parent"
+        file_parent.write_text("keep", encoding="utf-8")
+        for parent in (missing_parent, file_parent):
+            with self.subTest(parent=parent):
+                self.args["output"] = parent / "review"
+                with self.assertRaisesRegex(ValueError, "Output parent must be an existing directory"):
+                    compare(**self.args)
+        self.assertFalse(missing_parent.exists())
+        self.assertEqual("keep", file_parent.read_text(encoding="utf-8"))
+
     def test_comparison_directory_is_private_with_a_permissive_umask(self):
         previous_umask = os.umask(0o022)
         try:
