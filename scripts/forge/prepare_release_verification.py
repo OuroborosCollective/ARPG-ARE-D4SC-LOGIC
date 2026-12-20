@@ -262,7 +262,10 @@ def imported_assembly_names(package, destination):
     assembly_files_by_folder = {}
     for directory, subdirectories, files in os.walk(package, onerror=raise_scan_error):
         subdirectories.sort()
-        # os.walk lists links to directories in subdirectories, not in files.
+        # os.walk does not descend into directory links; reject them instead
+        # of reporting a successful scan of an incomplete package tree.
+        for subdirectory in subdirectories:
+            require_unlinked(Path(directory) / subdirectory)
         for filename in sorted(files + subdirectories):
             assembly = Path(directory) / filename
             suffix = assembly.suffix.lower()

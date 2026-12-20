@@ -5057,3 +5057,11 @@ SHA-256: Skript `5ce94aee998a395a9f334eb815b8cc15582364187844a74d4781bf8f2f77383
 Basis: `7116678956139d929d998a837268913a95d94b81`. Die CLI meldete für `Extra.CS` im Checkout (mit verschachteltem C#-Skript) und für `Retired.cs` im Ziel fälschlich Erfolg. Beide Fälle erwarten jetzt Exitcode 1 mit Pfad und ohne JSON-Beleg oder neue Dateien. Alle 74 Release-Staging-Tests und der statische Unity/Android-Vertragscheck bestanden.
 
 SHA-256: Skript `ac041ddd30e3ae654affd467d3cb2e1094be772866d22eecdd52cafbc807d699`, Regressionstest `ebfdcc974b2a43e5955cf36b36475d7e70e5d918fe3bd3c67428268abed89ba5`. Der lokale Neuro Director verwies auf Android & Release, Tools & MCP und Tests & Debugging; er führte keine Werkzeuge aus. Kein Unity-Build, Gerätetest oder Importzeitvergleich. Die GitHub-Integration hat keinen Zugriff auf das private Evidenzlogbuch (HTTP 403); CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Verlinkte Unterordner im Memory-Forge-Import (#339)
+
+Basis: `59acd765e6d623ec2fa8a2404e31f305a0afa011`. Ein Paketunterordner, der auf einen externen Ordner mit Assembly-Definition zeigte, ergab vorher Exitcode 0 und einen JSON-Beleg. Die Gegenprobe unter Python 3.14.4 bestätigt jetzt Exitcode 1 mit Pfad, ohne Kopien oder Beleg; der entsprechende lokal kopierte Ordner bleibt gültig. Der statische Unity/Android-Vertragscheck bestand.
+
+SHA-256: Skript `ff2bcf2df984c7cee054ad46d4c7cefc0aad605705a1c85fd4121273c2f37b7b`, Test `20257722613d4201cc9d85a3170841c3de3aa08df326e895ec2982ba74a6a604`. Die lokalen Berater für Tests, Android/Release und Tooling enthielten sich (Snapshot `844e7006f866865bb0886411a7a404de8a360bf00872495a3e22ff6fe5ad693a`); sie führten keine Werkzeuge aus. Kein Unity-Build, Gerätetest oder Importzeitvergleich. Das private Evidenzlogbuch verweigert der Integration den Zugriff (HTTP 403); CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.

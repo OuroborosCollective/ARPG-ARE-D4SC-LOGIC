@@ -631,6 +631,31 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
                         if self.destination.exists():
                             shutil.rmtree(self.destination)
 
+    def test_cli_rejects_linked_directory_inside_imported_package(self):
+        script = Path(__file__).resolve().parents[2] / "scripts/forge/prepare_release_verification.py"
+        extras = self.project / "Assets/AshenCrypt/MemoryForge/Extras"
+        extras.mkdir()
+        link = extras / "Shared"
+        command = [sys.executable, str(script), str(self.project)]
+
+        with tempfile.TemporaryDirectory() as outside:
+            external_assembly = Path(outside) / "Shared.asmdef"
+            external_assembly.write_text('{"name": "MemoryForge.Shared"}', encoding="utf-8")
+            link.symlink_to(outside, target_is_directory=True)
+            result = subprocess.run(command, capture_output=True, text=True, check=False, timeout=10)
+
+            self.assertEqual(1, result.returncode, result.stdout)
+            self.assertEqual("", result.stdout)
+            self.assertIn("Symbolic links", result.stderr)
+            self.assertIn(str(link), result.stderr)
+            self.assertFalse(self.destination.exists())
+
+            link.unlink()
+            link.mkdir()
+            shutil.copyfile(external_assembly, link / external_assembly.name)
+            result = subprocess.run(command, capture_output=True, text=True, check=False, timeout=10)
+            self.assertEqual(0, result.returncode, result.stderr)
+
     def test_package_replaced_with_link_during_cleanup_rolls_back(self):
         package = self.project / "Assets/AshenCrypt/MemoryForge"
         original_cleanup = tempfile.TemporaryDirectory.cleanup
