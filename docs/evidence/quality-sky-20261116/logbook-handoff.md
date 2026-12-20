@@ -4542,7 +4542,17 @@ Basis: `3c26985ad7441a2d213dc275b9a2f3e222595087`. SHA-256: Skript `e6dbdbbb41b5
 
 ### 2026-12-20 – Spät hinzugekommene Compile-Dateien im Release-Staging
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:658c0a4bc102c55057f93587e325320735fa1c8d8102c6dc28e00afbde63c900 -->
+
 Basis: `6e0dcacce774e0a0eddc247b8ae4d776b31cac61`. SHA-256: Skript `015f20450b817c1a8cc9a3e3f15dce909ad29aa61ebb21932d4c29901c6fa438`; Regressionstest `a26e910f7187074b4440b467f355c888015d722c28d29ed61f1b16b389b95213`. Python 3.14.4: Der neue CLI-Test schlug auf der Basis fehl; auf tmpfs bestanden alle 23 Staging-Tests. Die zusätzliche Assembly-Referenz bleibt erhalten, der Lauf gibt keinen JSON-Beleg aus und eine Wiederholung nach Entfernen der Referenz gelingt. Der lokale Director schlug Tools & MCP, Tests & Debugging und Android & Release vor; keine Ausführung durch den Director. Kein Unity-, APK- oder Gerätelauf. Das private Evidenzlogbuch war nicht zugänglich (HTTP 403); diesen Eintrag bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen übernehmen.
+
+### 2026-12-20 – Geänderte vorhandene Compile-Dateien im Release-Staging
+
+Basis: `c9148685562d22fa5bb67b96610387aa6f180375`. SHA-256: Skript `32bd3943c407c644ee5652b422a23e3ad39c432995617a42e3bc0cfe4baed97a`; Test `fcfb25906d0e5bd0360b43f0b23644aaa6d33dbfe06d8ce9168deced2336a42a`. Python 3.14.4: Regressionstest auf der Basis rot, danach 24 Staging-Tests auf tmpfs bestanden. Die geänderte vorhandene Datei blieb erhalten; nach Wiederherstellung war eine Wiederholung erfolgreich. Der lokale Neuro Director schlug Tools & MCP und Android & Release vor; keine Werkzeugausführung durch den Director. Kein Unity-, APK- oder Gerätelauf. Zugriff auf das private Evidenzlogbuch mit HTTP 403 abgelehnt; Belege bei autorisiertem Zugriff nachtragen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
