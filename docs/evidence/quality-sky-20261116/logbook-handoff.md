@@ -4508,6 +4508,16 @@ Basis: `58664bcb68005ef95bf5990de44c15364c65448c`. SHA-256: Skript `81186160697b
 
 ### 2026-12-20 – Unvollständige Release-Prüfdateien
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3cd8c973538437223f3b06045ff2e34cd282467ce0f844af5575da425e23acca -->
+
 Basis: `b6b015ef78565d666b55529a34ca891396200d4c`. SHA-256 Skript `40fdb3322f0d79a324583636764488b970dffb37202f0ea1081efb72ef4ef21f`, Test `9279d2598a926e404418e9098783717857e238c06a643424bf5e2c8e66df3438`. Python 3.14.4: Die Gegenprobe ließ auf der Basis eine unvollständige Assembly-Datei zurück; alle 19 Staging-Tests bestehen mit der Korrektur. Android & Release, Tests & Debugging und Tooling enthielten sich; keine Werkzeugausführung durch den Neuro Director. Kein Unity-, APK- oder Gerätelauf. Das private Logbuch verweigert den Zugriff; den Eintrag mit PR-, CI- und Merge-Belegen bei autorisiertem Zugriff nachtragen.
+
+### 2026-12-20 – Kopierphase der Release-Verifikation
+
+Basis: `edc1e28c7a70b423b02ce6907dbd1420d320d7ee`. Skript-SHA-256: `0bc7e75e1da786f34a68c79e010cea28c5d1728fe65f1c16b7583dd1f74454a1`; Test-SHA-256: `754fb326288e9852ff3c9dbec6673bcd235321a888dafdffdc556e59a28c431d`. Python 3.14.4: Der erzwungene Abbruch der zweiten Kopie ließ auf der Basis eine Assembly-Datei zurück. Mit der Korrektur bestehen alle 20 Staging-Tests, einschließlich Wiederholung nach dem Fehler. Der lokale Neuro Director schlug Android & Release und Tests & Debugging vor; keine Werkzeugausführung. Kein Unity-, APK- oder Gerätelauf. Das private Evidenzlogbuch antwortet mit HTTP 403; PR-, CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->

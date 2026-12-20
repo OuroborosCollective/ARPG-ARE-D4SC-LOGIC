@@ -2992,6 +2992,16 @@ Die isolierte Release-Vorbereitung liest alle Compile-Quellen vor dem ersten Kop
 
 ### 2026-12-20 – Unvollständige Release-Prüfdateien
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:88180fa2564d77d3ffab0b1d9e657d43c113604d02943b922d8687ed3fe25810 -->
+
 Eine abgebrochene Kopie hinterließ eine unvollständige Assembly-Datei. Die Release-Vorbereitung prüft neue Dateien jetzt vor der Umbenennung in ihren endgültigen Importpfad. Die Gegenprobe war auf der Basis rot; alle 19 Staging-Tests bestanden nach der Änderung.
+
+### 2026-12-20 – Vollständige Kopien vor dem Unity-Import
+
+Scheitert eine spätere Kopie, veröffentlicht die Release-Vorbereitung keine der neuen Compile-Dateien. Die Gegenprobe ließ auf der Basis eine Assembly-Datei zurück; mit dem Fix bestehen alle 20 Staging-Tests.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
