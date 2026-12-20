@@ -284,6 +284,32 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
                 self.assertNotIn("Traceback", result.stderr)
                 self.assertFalse(self.destination.exists())
 
+    def test_cli_rejects_imported_assemblies_that_exclude_required_platforms(self):
+        script = Path(__file__).resolve().parents[2] / "scripts/forge/prepare_release_verification.py"
+        for relative, field, platforms in (
+            ("Core/AshenCrypt.MemoryForge.asmdef", "excludePlatforms", ["LinuxStandalone64"]),
+            ("Unity/AshenCrypt.MemoryForge.Integration.asmdef", "includePlatforms", ["Editor", "LinuxStandalone64"]),
+            ("Samples/RememberingVillage/AshenCrypt.MemoryForge.Samples.asmdef", "excludePlatforms", ["Editor"]),
+            ("Editor/AshenCrypt.MemoryForge.Editor.asmdef", "includePlatforms", ["Android"]),
+        ):
+            with self.subTest(assembly=relative, field=field), tempfile.TemporaryDirectory() as project:
+                target = Path(project)
+                assembly = self.install_package_fixture(target) / relative
+                definition = json.loads(assembly.read_text(encoding="utf-8"))
+                definition[field] = platforms
+                assembly.write_text(json.dumps(definition), encoding="utf-8")
+
+                result = subprocess.run(
+                    [sys.executable, str(script), str(target)],
+                    capture_output=True, text=True, check=False,
+                )
+
+                self.assertEqual(1, result.returncode)
+                self.assertEqual("", result.stdout)
+                self.assertIn(str(assembly), result.stderr)
+                self.assertIn(field, result.stderr)
+                self.assertFalse((target / self.destination.relative_to(self.project)).exists())
+
     def test_cli_rejects_disabled_engine_references_on_imported_unity_assemblies(self):
         package = self.project / "Assets/AshenCrypt/MemoryForge"
         script = Path(__file__).resolve().parents[2] / "scripts/forge/prepare_release_verification.py"
