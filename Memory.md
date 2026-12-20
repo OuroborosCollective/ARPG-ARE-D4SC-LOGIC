@@ -3253,4 +3253,14 @@ Die Release-Vorbereitung weist Plattformfilter ab, die die PlayMode-Tests im Edi
 
 ### 2026-12-20 – Laufzeitplattformen beim Release-Staging (#339)
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4d64e379bd55197cd53cd3f8d8f78349386db5609540e761a8421c72b785ac35 -->
+
 Die CLI lehnt Plattformfilter ab, die die Laufzeit-Assembly im Editor oder für den Linux-Prüfbuild ausblenden. Drei Gegenproben waren vor dem Fix rot; danach bestanden 415 Preflight-Tests bei einem bestehenden Skip. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--laufzeitplattformen-beim-release-staging-339).
+
+### 2026-12-20 – Editor-Ausschlüsse beim Release-Staging (#339)
+
+Die Release-Vorbereitung wendet die vorhandene Plattformprüfung auch auf den Editor-Treiber an. Drei vorher rote CLI-Gegenproben bestehen: widersprüchliche Filter für Editor oder Android und ein ungültiger Ausschlusswert. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--editor-ausschlüsse-beim-release-staging-339).
+
+<!-- /coderabbit-ai-generated:v1 -->

@@ -47,6 +47,7 @@ DRIVER_ASSEMBLY_REFERENCES = {
 }
 # The editor builder adds PlayerEvidence to the Linux verification scene.
 DRIVER_REQUIRED_PLATFORMS = {
+    EDITOR_ASSEMBLY: ("Editor",),
     RUNTIME_ASSEMBLY: ("Editor", "LinuxStandalone64"),
     PLAYMODE_ASSEMBLY: ("Editor",),
 }
