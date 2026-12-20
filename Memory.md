@@ -3242,3 +3242,9 @@ Drei Gegenproben zeigten, dass die Release-Vorbereitung bei fehlenden Treiberref
 ### 2026-12-20 – Editor-Plattform beim Release-Staging (#339)
 
 Die CLI prüft vor dem Kopieren, ob der Unity-Editor-Treiber ausschließlich für den Editor konfiguriert ist. Drei Gegenproben waren vorher rot; danach liefen 414 Preflight-Tests mit einem bestehenden Skip. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--editor-plattform-beim-release-staging-339).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – PlayMode-Plattformfilter beim Release-Staging (#339)
+
+Die Release-Vorbereitung weist Plattformfilter ab, die die PlayMode-Tests im Editor ausblenden oder ungültig konfigurieren. Vier CLI-Gegenproben waren auf der Basis rot; danach bestanden alle 50 Staging-Tests. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--playmode-plattformfilter-beim-release-staging-339).
