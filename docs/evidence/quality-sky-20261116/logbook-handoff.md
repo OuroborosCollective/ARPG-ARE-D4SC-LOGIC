@@ -5079,7 +5079,19 @@ Basis: `89bd1e575c48265492dd9c3a1a7bef892580aef4`. Eine C#-Datei im Paket mit Ve
 
 SHA-256: Skript `0fc5e8e5d0b48430980efc2ebd6df29d1d4f554e421caeb81ff9f0a9ad16c2da`, Regressionstest `cb6274cf12d06bb95f1df0ec83a99eb0dff1ce5a8ca41b0b7834b7f8d24d14bb`. Die lokalen Berater für Tests, Tooling und Android/Release enthielten sich (Snapshot `41762be750f420d248e42ab6fa7d0eeb425ac356032b1f6908c54380deb87045`) und führten keine Werkzeuge aus. Kein Unity-Build, Gerätetest oder Importzeitvergleich. Der Zugriff auf das private Evidenzlogbuch scheiterte mit HTTP 403; bei autorisiertem Zugriff PR-, CI- und Merge-Belege nachtragen.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:63dc566c98a2e5c9cdffa1f42f71d26d8b7b98686e54a91f09cb76aad32c54fd -->
+
+### 2026-12-20 – Leere C#-Treiber in der Release-Vorprüfung
+
+Basis: `c69053c23e384e2629febdde571526f8e39deac5`. Python 3.14.4: Die CLI akzeptierte zuvor drei leere Pflichtdateien (leer, Leerraum, UTF-8-BOM mit Zeilenumbruch). Nach dem Fix meldet sie die betroffene Datei und schreibt weder Treiber noch Prüfbeleg. Eine zusätzliche leere optionale Datei bleibt zulässig.
+
+SHA-256: Skript `5b5d180231ce567bb1f22d5d3b71742b05c86880bba925d15e04999980f1fbc7`, Test `673f52b872506740380a697704097a56e8fd9885fc136ada3ca57dccfc9240c1`. Der lokale Director schlug Android & Release vor, ohne Werkzeuge auszuführen. Kein Unity-Build, Gerätetest oder Importzeitvergleich. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); PR-, CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.
+
 ### 2026-12-20 – C#-Ordner im Memory-Forge-Import (#339)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Basis: `f0a70fb53d38a198729eac0479fb5fb89e1774ca`. Die neue CLI-Gegenprobe war auf der Basis rot (Exitcode 0 für `Core/Shared.CS` als Ordner). Sie erwartet Exitcode 1 mit Pfad, ohne Prüfbeleg oder Staging, und bestätigt, dass eine reguläre Datei am selben Pfad zulässig bleibt.
 

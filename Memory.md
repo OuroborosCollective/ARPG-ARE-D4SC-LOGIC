@@ -3489,7 +3489,17 @@ Die Release-Vorprüfung lehnt verlinkte Unterordner im importierten Paket mit Pf
 
 Die Release-Vorprüfung meldet verlinkte C#-Quellen im importierten Paket mit Pfad und bricht vor dem Staging ab. Die CLI-Gegenprobe war auf der Basis rot und akzeptiert mit dem Fix weiterhin die lokal kopierte Datei. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--verlinkte-c-dateien-im-memory-forge-import-339).
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:147ffb9f520482f960723682a14f597051f4a6253e1e739835df683d1b5b974b -->
+
+### 2026-12-20 – Leere C#-Treiber in der Release-Vorprüfung
+
+Die CLI bricht vor dem Kopieren ab, wenn ein vorgeschriebener C#-Treiber leer ist. Drei leere Pflichtdateien führten auf der Basis zu Erfolg und werden jetzt mit Pfad gemeldet. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--leere-c-treiber-in-der-release-vorprüfung).
+
 ### 2026-12-20 – C#-Ordner im Memory-Forge-Import (#339)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Die Release-Vorprüfung lehnt Ordner mit C#-Endung im Paket ab. Die CLI-Gegenprobe meldete zuvor fälschlich Erfolg; eine reguläre C#-Datei am selben Pfad bleibt zulässig. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--c-ordner-im-memory-forge-import-339).
 

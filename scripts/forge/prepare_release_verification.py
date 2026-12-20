@@ -1,5 +1,6 @@
 """Stage release-only Unity verification sources in an isolated imported Assets tree."""
 import argparse
+from codecs import BOM_UTF8
 from contextlib import ExitStack
 import hashlib
 import json
@@ -429,6 +430,13 @@ def prepare(project):
             source_digests[path] = hashlib.sha256(contents).hexdigest()
         elif path.suffix.lower() == ".asmref":
             contents = read_assembly_reference(source / path, "verification driver")
+            source_digests[path] = hashlib.sha256(contents).hexdigest()
+        elif path in REQUIRED_DRIVER_INPUTS:
+            # Required C# drivers must at least contain code input; Unity checks its validity.
+            driver = source / path
+            contents = driver.read_bytes()
+            if not contents.removeprefix(BOM_UTF8).strip():
+                raise ValueError("Required verification C# source is blank: " + str(driver))
             source_digests[path] = hashlib.sha256(contents).hexdigest()
         else:
             source_digests[path] = content_digest(source / path)
