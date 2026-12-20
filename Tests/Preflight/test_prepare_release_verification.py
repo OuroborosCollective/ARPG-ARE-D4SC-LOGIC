@@ -574,7 +574,7 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as checkout:
             script = Path(checkout) / "scripts/forge/prepare_release_verification.py"
             source = Path(checkout) / "Tools/ForgeReleaseVerification"
-            source.mkdir(parents=True)
+            shutil.copytree(Path(__file__).resolve().parents[2] / "Tools/ForgeReleaseVerification", source)
             for name in ("Reused.cs", "New.cs"):
                 (source / name).write_bytes(b"// original checkout input")
             with patch.dict(prepare.__globals__, {"__file__": str(script)}):
@@ -613,7 +613,7 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
             checkout = Path(checkout)
             script = checkout / "scripts/forge/prepare_release_verification.py"
             source = checkout / "Tools/ForgeReleaseVerification/Existing.cs"
-            source.parent.mkdir(parents=True)
+            shutil.copytree(Path(__file__).resolve().parents[2] / "Tools/ForgeReleaseVerification", source.parent)
             original = b"// original"
             changed = b"// changed"
             source.write_bytes(original)
@@ -681,6 +681,36 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
                     self.assertEqual("", result.stdout)
                     self.assertFalse(self.destination.exists())
 
+    def test_cli_rejects_incomplete_checkout_verification_driver(self):
+        original = Path(__file__).resolve().parents[2]
+        script_path = Path("scripts/forge/prepare_release_verification.py")
+        source_path = Path("Tools/ForgeReleaseVerification")
+        for missing in (
+            "PlayerEvidence.cs",
+            "Editor/ReleaseBuilder.cs",
+            "Tests/Runtime/Forge.ReleaseVerification.Tests.asmdef",
+        ):
+            with self.subTest(missing=missing), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                checkout = root / "checkout"
+                project = root / "verification"
+                script = checkout / script_path
+                script.parent.mkdir(parents=True)
+                shutil.copyfile(original / script_path, script)
+                shutil.copytree(original / source_path, checkout / source_path)
+                (checkout / source_path / missing).unlink()
+                self.install_package_fixture(project)
+
+                result = subprocess.run(
+                    [sys.executable, str(script), str(project)],
+                    capture_output=True, text=True, check=False,
+                )
+
+                self.assertEqual(1, result.returncode)
+                self.assertIn(missing, result.stderr)
+                self.assertEqual("", result.stdout)
+                self.assertFalse((project / "Assets/ForgeReleaseVerification").exists())
+
     def test_missing_compile_input_with_other_sources_fails_without_a_receipt(self):
         with tempfile.TemporaryDirectory() as checkout:
             checkout = Path(checkout)
@@ -712,7 +742,7 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
             script.parent.mkdir(parents=True)
             shutil.copyfile(Path(__file__).resolve().parents[2] / script_relative, script)
             source = checkout / "Tools/ForgeReleaseVerification"
-            source.mkdir(parents=True)
+            shutil.copytree(Path(__file__).resolve().parents[2] / "Tools/ForgeReleaseVerification", source)
             (source / "A.cs").write_text("class A {}", encoding="utf-8")
             unreadable = source / "Z.cs"
             unreadable.write_text("class Z {}", encoding="utf-8")

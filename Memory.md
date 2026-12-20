@@ -3188,4 +3188,14 @@ Das Release-Prüfskript lehnt `..` nach einem fehlenden Verzeichnis, einer Datei
 
 ### 2026-12-20 – Zu lange Linkketten beim Release-Staging (#339)
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:753be8e4e39feb11983f6d8dab19cedfdc55dc40ef6254fdfec7436b3815509a -->
+
 Eine Linkkette, die das Betriebssystem mit `ELOOP` ablehnt, lieferte bisher trotzdem einen Staging-Beleg. Die CLI prüft jetzt zuerst den Originalpfad. Die Gegenprobe war auf der Basis rot; danach bestanden alle 44 Staging-Tests auf tmpfs. Gewöhnliche Aliase bleiben benutzbar.
+
+### 2026-12-20 – Unvollständiger Release-Prüftreiber (#339)
+
+Fehlen Bestandteile des Release-Prüftreibers, endet die Vorbereitung vor dem Kopieren und ohne Prüfbeleg. Drei CLI-Fälle ergaben vorher fälschlich Erfolg und bestehen jetzt.
+
+<!-- /coderabbit-ai-generated:v1 -->

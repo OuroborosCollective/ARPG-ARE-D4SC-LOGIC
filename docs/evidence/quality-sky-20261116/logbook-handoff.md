@@ -4712,4 +4712,20 @@ Basis: `85d81dc8bbece8e182012f063be87e79e9e868dd`. SHA-256: Skript `3ecdddc737db
 
 Eine Linkkette, die das Betriebssystem mit `ELOOP` ablehnt, lieferte bisher trotzdem einen Staging-Beleg. Die CLI prüft jetzt zuerst den Originalpfad. Die Gegenprobe war auf der Basis rot; danach bestanden alle 44 Staging-Tests auf tmpfs. Gewöhnliche Aliase bleiben benutzbar.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a6185625bb18934c3c89efd9677c719f0165cfaa16d04414d96d22355591d3be -->
+
 Basis: `ff057ae6f177a487c8579ad8f99342ebcea5e09b`. SHA-256: Staging-Skript `dc883a538bd9ef80ce9a0c7d7e926525689bf3e98f9719f1ad009a8d3f9f5ebd`; Test `bd346051e50c4cafc894a97f7fedfdc7e76fc9f62bf458197fec12ced6f10f42`. Python 3.14.4. Lokaler Neuro Director: Tests & Debugging, Android & Release sowie Tools & MCP als Vorschläge, keine Werkzeugausführung. Kein Unity-, AAB- oder Gerätelauf. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); PR-, CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.
+
+### 2026-12-20 – Unvollständiger Release-Prüftreiber (#339)
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0b2f9a38e95c311d7da4745abb4274a3c18c407e6e8fc49e0a7d2a283b7daccc -->
+
+Basis: `5f037420d579bf48c8a4b85af8d03239d31829ae`. SHA-256: `scripts/forge/prepare_release_verification.py`: `b2060585d5b2507f3a2e0ff8f46518301516ece1871b71eb34fa13b8460a2c4e`, `Tests/Preflight/test_prepare_release_verification.py`: `13e9294ba0c39d6ecf18617c0ba4ec1a69df5d363363b0009280461cf481deef`. Python 3.14.4 auf tmpfs: Drei CLI-Gegenproben (fehlender Build-Einstieg, Player-Evidence oder Test-Assembly) waren auf der Basis rot und sind mit dem Fix grün. Die lokale Neuro-Director-Route nannte Tools & MCP, Tests & Debugging und Android & Release und führte keine Werkzeuge aus. Kein Unity-Build, Zeitvergleich oder Gerätetest. Das private Evidenzlogbuch war per GitHub-Integration nicht zugänglich (HTTP 403).
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
