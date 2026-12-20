@@ -1,12 +1,16 @@
 import hashlib
+import io
 import os
 import re
+import runpy
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
+from unittest.mock import patch
 
 from scripts.forge.prepare_release_verification import prepare
 
@@ -46,6 +50,22 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
         self.assertIn("Import the Memory Forge package", result.stderr)
         self.assertNotIn("Traceback", result.stderr)
         self.assertFalse(self.destination.exists())
+
+    def test_cli_reports_a_copy_error_without_emitting_a_receipt(self):
+        script = Path(__file__).resolve().parents[2] / "scripts/forge/prepare_release_verification.py"
+        stdout, stderr = io.StringIO(), io.StringIO()
+        with (
+            patch.object(sys, "argv", [str(script), str(self.project)]),
+            patch("shutil.copy2", side_effect=PermissionError("verification storage is read-only")),
+            redirect_stdout(stdout),
+            redirect_stderr(stderr),
+            self.assertRaises(SystemExit) as exit_status,
+        ):
+            runpy.run_path(str(script), run_name="__main__")
+
+        self.assertEqual(1, exit_status.exception.code)
+        self.assertEqual("", stdout.getvalue())
+        self.assertIn("verification storage is read-only", stderr.getvalue())
 
     def test_no_compile_sources_fails_without_emitting_a_receipt(self):
         with tempfile.TemporaryDirectory() as checkout:

@@ -66,6 +66,6 @@ if __name__ == "__main__":
     project = parser.parse_args().project
     try:
         receipt = prepare(project)
-    except ValueError as error:
+    except (OSError, ValueError) as error:
         parser.exit(1, f"{parser.prog}: {error}\n")
     print(json.dumps(receipt, indent=2))
