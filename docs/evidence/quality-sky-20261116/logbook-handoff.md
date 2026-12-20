@@ -4724,8 +4724,20 @@ Basis: `ff057ae6f177a487c8579ad8f99342ebcea5e09b`. SHA-256: Staging-Skript `dc88
 
 <!-- coderabbit-ai-generated-section:v1:0b2f9a38e95c311d7da4745abb4274a3c18c407e6e8fc49e0a7d2a283b7daccc -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5eaf0179487c0bcfad4554767d6beced90cc4489dd9f386b6ec569e5ec8c55a7 -->
+
 Basis: `5f037420d579bf48c8a4b85af8d03239d31829ae`. SHA-256: `scripts/forge/prepare_release_verification.py`: `b2060585d5b2507f3a2e0ff8f46518301516ece1871b71eb34fa13b8460a2c4e`, `Tests/Preflight/test_prepare_release_verification.py`: `13e9294ba0c39d6ecf18617c0ba4ec1a69df5d363363b0009280461cf481deef`. Python 3.14.4 auf tmpfs: Drei CLI-Gegenproben (fehlender Build-Einstieg, Player-Evidence oder Test-Assembly) waren auf der Basis rot und sind mit dem Fix grün. Die lokale Neuro-Director-Route nannte Tools & MCP, Tests & Debugging und Android & Release und führte keine Werkzeuge aus. Kein Unity-Build, Zeitvergleich oder Gerätetest. Das private Evidenzlogbuch war per GitHub-Integration nicht zugänglich (HTTP 403).
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Fehlende PlayMode-Tests beim Release-Staging (#339)
+
+Auf Basis `d90a3681bfeb1d47312ff1bfbdf31bd2dd54eeb9` meldete die CLI bei fehlender PlayMode-Testquelle trotz vorhandener Test-Assembly Exitcode 0. Die Gegenprobe verlangt Exitcode 1, den Pfad in der Fehlermeldung, keinen Beleg und kein Staging-Ziel. Nach dem Fix bestanden alle 45 Staging-Tests unter Python 3.14.4 auf tmpfs; der statische Unity/Android-Vertragscheck war grün.
+
+SHA-256: Skript `5725fb79b645dd2e78075e444335c11c98575339a2813f8aca455e4dad8bc46a`; Regressionstest `09c4a2571cf05794a5195d48fa61752b2a14945b43eeacfdcb4965a9082e9d36`. Der Neuro Director schlug Tools & MCP, Tests & Debugging und Android & Release vor und führte keine Werkzeuge aus. Unity, AAB, Gerät und Importdauer wurden nicht geprüft. Das private Evidenzlogbuch verweigert der Integration den Zugriff (HTTP 403); bei Zugang diesen Eintrag samt PR-, CI- und Merge-Belegen übernehmen.
 
 <!-- /coderabbit-ai-generated:v1 -->

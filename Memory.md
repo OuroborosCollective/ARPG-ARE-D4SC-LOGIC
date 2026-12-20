@@ -3196,6 +3196,16 @@ Eine Linkkette, die das Betriebssystem mit `ELOOP` ablehnt, lieferte bisher trot
 
 ### 2026-12-20 – Unvollständiger Release-Prüftreiber (#339)
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0cd3e320063410e18e3a75c9ccefe10ec921dc45c605de340ec94dc0bb98e79e -->
+
 Fehlen Bestandteile des Release-Prüftreibers, endet die Vorbereitung vor dem Kopieren und ohne Prüfbeleg. Drei CLI-Fälle ergaben vorher fälschlich Erfolg und bestehen jetzt.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Fehlende PlayMode-Tests beim Release-Staging (#339)
+
+Ohne `PlayerEvidenceCleanupTests.cs` meldete die CLI auf Basis `d90a3681bfeb1d47312ff1bfbdf31bd2dd54eeb9` fälschlich Erfolg. Die Vollständigkeitsprüfung bricht jetzt vor dem Kopieren ab. Die Gegenprobe war vorher rot; danach bestanden alle 45 Staging-Tests. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--fehlende-playmode-tests-beim-release-staging-339).
 
 <!-- /coderabbit-ai-generated:v1 -->
