@@ -19,7 +19,14 @@ Unity 6 URP package. The script copies this tree to
 It refuses the game checkout, a missing package, and overwriting existing files
 with different contents. It also reports stale C# scripts, assembly definitions and assembly references
 before copying. Use a clean verification project or remove the listed files, then rerun.
-Unity-generated metadata can stay. The JSON receipt fingerprints each copied source.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5b25ee7be4ee7e3c5ba0d3e12f74f5121e860d5b10f17351a6ffa60300a5e7ea -->
+
+Unity-generated metadata can stay. On repeat runs, identical staged sources stay untouched.
+The JSON receipt fingerprints every staged source.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
