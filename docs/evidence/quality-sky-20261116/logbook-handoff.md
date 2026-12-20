@@ -673,7 +673,19 @@ c3c90b7a3e83cd35dbc9001d17fce8f6869d4e5a2ceece3e7530cd46ea824455  Tests/Prefligh
 
 <!-- coderabbit-ai-generated-section:v1:4962e9644b0d804a9db76764e25010d88f137ec1c1ef1b6140dd46b49af807ce -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9c22504ae9dcfa1c9974c770515cb8021c560f43badac5d92835b904e893e9df -->
+
+### 2026-12-20 – PNG-Prüfsummen im regionalen Kameravergleich (#312)
+
+Der Offline-Vergleich meldet fehlerhafte Prüfsummenfelder im gebundenen Manifest vor dem ersten PNG-Zugriff. Die drei Testfälle lieferten auf der Basis einen Dateifehler; alle 52 Offline-Tests bestanden nach der Änderung. Der Vergleich der tatsächlichen Bildprüfsummen bleibt Pflicht.
+
+Basis: `4eabeefe6ddcce4c676d66d0619271e84c21176e`. SHA-256: Vergleich `28055e1c8759cbfa843734bf86592c6d7c846157853e883a3f5724e9107525ca`, Test `8abdf29cc960dd263ef85fa1b8cbe752ec02f7980c08b391ebb1928878079383`. Der lokale Director wählte Tests & Debugging, Lighting & Atmosphere und Camera & Input als Beratungskandidaten ohne Toolausführung. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch verweigerte den Zugriff (HTTP 403); diesen Nachtrag bei autorisiertem Zugriff mit CI- und Merge-Belegen übernehmen.
+
 ### 2026-12-20 – Obergrenze im regionalen Kameravergleich (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Basis: `b2ec1ee818e95ca1e0452ce8fccb2ac1be984369`. Die neue Gegenprobe erreichte vorher den PNG-Zugriff; alle 51 Offline-Tests bestanden nach der Änderung. Tests & Debugging, Licht und Kamera enthielten sich im lokalen Director. Kein Unity- oder Gerätelauf. Das private Evidenz-Logbuch antwortete mit HTTP 403; diesen Nachtrag bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen übernehmen.
 

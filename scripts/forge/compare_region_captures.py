@@ -263,6 +263,10 @@ def read_capture_metadata(directory, area, identity, xml):
         raise ValueError(f"Invalid native repeat pixel count in {directory}")
     if count <= 100:
         raise ValueError(f"Native detail isolation changed too few pixels in {directory}")
+    for field in PNG_FIELDS.values():
+        value = note[field]
+        if not isinstance(value, str) or not re.fullmatch(r"[0-9a-f]{64}", value):
+            raise ValueError(f"Invalid PNG digest for {field} in {manifest}")
     receipt.update(sourceIdentity=identity, manifestSha256=digest, playModeFrame=note["playModeFrame"],
                    images={k: note[v] for k, v in PNG_FIELDS.items()},
                    detailOnOffChangedPixels=note["changed"], sameViewRepeatChangedPixels=note["repeated"])

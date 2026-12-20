@@ -2719,7 +2719,19 @@ Der Offline-Kameravergleich zählt die nativen Detailpixel direkt aus dem Histog
 
 <!-- coderabbit-ai-generated-section:v1:012150ffec167558cedc5c16d7ed595a8ae19ea7d0544cceb86c6a5d3c0c4c17 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2a0abb76f9b8c9f64f3e791f4835f8dc6e191044862d77750dd10f39317321a2 -->
+
+### 2026-12-20 – PNG-Prüfsummen im regionalen Kameravergleich (#312)
+
+Der Offline-Vergleich meldet fehlerhafte Prüfsummenfelder im gebundenen Manifest vor dem ersten PNG-Zugriff. Die drei Testfälle lieferten auf der Basis einen Dateifehler; alle 52 Offline-Tests bestanden nach der Änderung. Der Vergleich der tatsächlichen Bildprüfsummen bleibt Pflicht.
+
+Basis: `4eabeefe6ddcce4c676d66d0619271e84c21176e`. SHA-256: Vergleich `28055e1c8759cbfa843734bf86592c6d7c846157853e883a3f5724e9107525ca`, Test `8abdf29cc960dd263ef85fa1b8cbe752ec02f7980c08b391ebb1928878079383`. Der lokale Director wählte Tests & Debugging, Lighting & Atmosphere und Camera & Input als Beratungskandidaten ohne Toolausführung. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch verweigerte den Zugriff (HTTP 403); diesen Nachtrag bei autorisiertem Zugriff mit CI- und Merge-Belegen übernehmen.
+
 ### 2026-12-19 – Dekodierte Kamerabilder ohne Kopien weiterverwenden (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Der Offline-Kameravergleich lädt die Pixel vollständig und gibt die Eingabestreams frei. Vier synthetische Vergleiche (zweimal Vollbild, zweimal Ausschnitt) erzeugten bytegleiche PNG- und JSON-Dateien und brauchten keine der zuvor vier Pixelkopien. Alle 45 Offline-Tests bestanden.
 
