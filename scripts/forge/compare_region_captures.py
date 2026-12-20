@@ -307,6 +307,8 @@ def load_capture(directory, area, identity, xml):
 
 
 def compare(before, after, area, before_source, after_source, before_xml, after_xml, output, roi=None):
+    if not output.parent.is_dir():
+        raise ValueError(f"Output parent must be an existing directory: {output.parent}")
     if output.is_symlink() or output.exists():
         raise ValueError(f"Choose a new output directory: {output}")
     full_frame = (0, 0, CAPTURE_WIDTH, CAPTURE_HEIGHT)
