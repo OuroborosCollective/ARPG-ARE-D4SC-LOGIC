@@ -4498,6 +4498,16 @@ Basis: `264668a9c091eba7d2cfbc4541f5a321bb18e9cb`. SHA-256 Skript: `6d57fce97c28
 
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ee224c6cd2f3122c872cf56ab4124f41a5bf71b4b15e2682bdac4248ad5fc116 -->
+
 ### 2026-12-20 – Lesbare Quellen vor dem Release-Staging
 
 Basis: `58664bcb68005ef95bf5990de44c15364c65448c`. SHA-256: Skript `81186160697b46472186467c8a30fcfaef007e8bd8267f6d781e62e3166b535b`; Test `206f620fdec9a7bac9b986e1644d3ac762fa5d4da6b423b7528b2265114c36f6`. Der CLI-Test mit einer simulierten Lesestörung zeigte auf der Basis ein teilweise angelegtes Projekt; danach bestanden 18 Staging-Tests unter Python 3.14.4. Android & Release, Tests & Debugging und Tooling enthielten sich im lokalen Neuro Director; keine Unity-Ausführung. Das private Evidenzlogbuch antwortet mit HTTP 403. Bei vorhandenem Zugriff den Eintrag mit PR- und CI-Belegen nachtragen.
+
+### 2026-12-20 – Unvollständige Release-Prüfdateien
+
+Basis: `b6b015ef78565d666b55529a34ca891396200d4c`. SHA-256 Skript `40fdb3322f0d79a324583636764488b970dffb37202f0ea1081efb72ef4ef21f`, Test `9279d2598a926e404418e9098783717857e238c06a643424bf5e2c8e66df3438`. Python 3.14.4: Die Gegenprobe ließ auf der Basis eine unvollständige Assembly-Datei zurück; alle 19 Staging-Tests bestehen mit der Korrektur. Android & Release, Tests & Debugging und Tooling enthielten sich; keine Werkzeugausführung durch den Neuro Director. Kein Unity-, APK- oder Gerätelauf. Das private Logbuch verweigert den Zugriff; den Eintrag mit PR-, CI- und Merge-Belegen bei autorisiertem Zugriff nachtragen.
+
+<!-- /coderabbit-ai-generated:v1 -->
