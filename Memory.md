@@ -3452,3 +3452,16 @@ Die Release-Vorprüfung meldet bei überschrittener JSON-Rekursionstiefe die bet
 ### 2026-12-20 – Assembly-Ordner im Release-Prüfprojekt (#339)
 
 Die Vorprüfung lehnt Ordner mit Assembly-Endung im Ziel ab. Beide CLI-Gegenproben lieferten zuvor fälschlich einen Erfolgsbeleg und bestehen jetzt. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--assembly-ordner-im-release-prüfprojekt-339).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:78bb03613b0f90f5d4eaebe35233033ed51ce3c4a901af95048b08534bef27a7 -->
+
+### 2026-12-20 – Assembly-Ordner in den Release-Prüfquellen (#339)
+
+Basis: `a911036fbfb47b930939c97c776103789d396a7d`. Mit `Extra.asmdef` bzw. `Extra.ASMREF` als Quellordner brach die CLI erst nach dem Anlegen der Zielordner ab. Die Gegenprobe war für beide Varianten rot; jetzt meldet die CLI den Quellpfad und beendet sich mit Exitcode 1, bevor Zielordner oder Prüfbeleg entstehen. Die Gegenprobe in Python 3.14.4 und der statische Unity/Android-Vertragscheck bestanden.
+
+SHA-256: Skript `5ce94aee998a395a9f334eb815b8cc15582364187844a74d4781bf8f2f773834`, Regressionstest `fd3be9b75fe0e2922a7f1869d7a02b75f875bfd1d6243577605a51f01f1dda0c`. Die lokalen Neuro-Director-Berater für Testing, Tooling und Android/Release enthielten sich (Snapshot `250158a80e6b78e39875fbfc4d06a57b8119508998506540ad961da87dfc368c`); sie führten keine Werkzeuge aus. Das private Evidenzlogbuch ist für diese Integration gesperrt (HTTP 403); bei autorisiertem Zugriff die PR-, CI- und Merge-Belege nachtragen. Kein Unity-Build, Gerätetest oder Importzeitvergleich.
+
+
+<!-- /coderabbit-ai-generated:v1 -->

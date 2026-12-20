@@ -1567,6 +1567,34 @@ runpy.run_path(sys.argv[0], run_name="__main__")
             self.assertIn(str(linked), result.stderr)
             self.assertFalse(self.destination.exists())
 
+    def test_checkout_assembly_directories_stop_preparation_before_copying(self):
+        original = Path(__file__).resolve().parents[2]
+        script_path = Path("scripts/forge/prepare_release_verification.py")
+        driver = Path("Tools/ForgeReleaseVerification")
+        for filename in ("Extra.asmdef", "Extra.ASMREF"):
+            with self.subTest(filename=filename), tempfile.TemporaryDirectory() as directory:
+                checkout = Path(directory) / "checkout"
+                target = Path(directory) / "verification"
+                self.install_package_fixture(target)
+                script = checkout / script_path
+                script.parent.mkdir(parents=True)
+                shutil.copyfile(original / script_path, script)
+                shutil.copytree(original / driver, checkout / driver)
+                invalid = checkout / driver / filename
+                invalid.mkdir()
+                (invalid / "Probe.cs").write_text("class Probe {}", encoding="utf-8")
+
+                result = subprocess.run(
+                    [sys.executable, str(script), str(target)],
+                    capture_output=True, text=True, check=False,
+                )
+
+                self.assertEqual(1, result.returncode, result.stdout)
+                self.assertEqual("", result.stdout)
+                self.assertFalse((target / "Assets/ForgeReleaseVerification").exists(), result.stderr)
+                self.assertIn("Expected a regular verification assembly file", result.stderr)
+                self.assertIn(str(invalid), result.stderr)
+
     def test_stale_compile_inputs_stop_preparation_before_copying(self):
         stale_dir = self.destination / "Removed"
         stale_dir.mkdir(parents=True)
