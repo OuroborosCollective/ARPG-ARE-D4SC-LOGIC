@@ -4223,3 +4223,11 @@ Basis: `409a8d3ca60de1802fb61f2afd8829a9fce2865b`. Quell-SHA-256: `abf386f6a49d1
 ### Regionaler Kameravergleich: Bildausschnitt früh prüfen (#312)
 
 Basis: `c2aaf9bf6996fcb4df82153c7fde89b87d89a80c`. Skript-SHA-256: `4600c149e5eca0e3fd6aa00627f8c0d57f00ac0eeca2a8d4b20934d7e8547e82`. Test-SHA-256: `eb9a4b389ebc973ba873b612533b758106e5653c0779850417048379d40ab940`. Sechs ungültige Ausschnitte versuchten auf der Basis, eine fehlende Aufnahme zu lesen. Nach der Änderung werden sie vorher abgelehnt. Alle 46 synthetischen Offline-Tests bestanden (Python 3.14.4/Pillow 13.0.0). Der lokale Director wählte Camera & Input, Tests & Debugging und Accelerator & Cache als Kandidaten ohne Toolausführung. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch ist für diese Integration nicht zugänglich (HTTP 403); den Nachtrag mit PR-, CI- und Merge-Belegen bei autorisiertem Zugriff übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### Regionaler Kameravergleich: Ausgabeziel mit fehlendem Linkziel (#312)
+
+Der Vergleich erkennt belegte Ausgabeziele auch dann vor dem Lesen der Aufnahmen, wenn der symbolische Link ins Leere zeigt. Der Regressionstest reproduzierte zunächst den falschen Lesefehler. Danach bestanden alle 47 synthetischen Vergleichstests (Python 3.14.4/Pillow 13.0.0); der vorhandene Link blieb unverändert.
+
+Basis: `5de1b80dc0f02f20546613165c1aae240d3d0e39`. SHA-256: Skript `cbf257e14a038e93bf6d0463a59a01ac7081f0c16bfc85d06b5e9f6b13303ebd`, Test `c8652aa51d7c6657284f7124f966c2f28f9a0b4ad9b4a0e9e585393bc8959f6c`. Die lokalen Director-Fachbereiche Camera & Input und Tests & Debugging enthielten sich. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); bei autorisiertem Zugriff den Eintrag samt PR-, CI- und Merge-Belegen übernehmen.

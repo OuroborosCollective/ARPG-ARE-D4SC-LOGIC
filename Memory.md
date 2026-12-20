@@ -2727,3 +2727,11 @@ Der regionale Kameravergleich lehnt belegte Ausgabeziele vor dem Laden der Aufna
 ### Regionaler Kameravergleich: Bildausschnitt früh prüfen (#312)
 
 Ungültige Ausschnitte werden vor dem Lesen der Aufnahmen abgelehnt. Sechs rote Gegenproben wurden grün; alle 46 Offline-Tests bestanden.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### Regionaler Kameravergleich: Ausgabeziel mit fehlendem Linkziel (#312)
+
+Der Vergleich erkennt belegte Ausgabeziele auch dann vor dem Lesen der Aufnahmen, wenn der symbolische Link ins Leere zeigt. Der Regressionstest reproduzierte zunächst den falschen Lesefehler. Danach bestanden alle 47 synthetischen Vergleichstests (Python 3.14.4/Pillow 13.0.0); der vorhandene Link blieb unverändert.
+
+Basis: `5de1b80dc0f02f20546613165c1aae240d3d0e39`. SHA-256: Skript `cbf257e14a038e93bf6d0463a59a01ac7081f0c16bfc85d06b5e9f6b13303ebd`, Test `c8652aa51d7c6657284f7124f966c2f28f9a0b4ad9b4a0e9e585393bc8959f6c`. Die lokalen Director-Fachbereiche Camera & Input und Tests & Debugging enthielten sich. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); bei autorisiertem Zugriff den Eintrag samt PR-, CI- und Merge-Belegen übernehmen.

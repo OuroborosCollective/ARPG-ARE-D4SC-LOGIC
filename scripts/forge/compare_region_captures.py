@@ -307,7 +307,7 @@ def load_capture(directory, area, identity, xml):
 
 
 def compare(before, after, area, before_source, after_source, before_xml, after_xml, output, roi=None):
-    if output.exists():
+    if output.is_symlink() or output.exists():
         raise ValueError(f"Choose a new output directory: {output}")
     full_frame = (0, 0, CAPTURE_WIDTH, CAPTURE_HEIGHT)
     x, y, w, h = roi or full_frame
@@ -330,7 +330,7 @@ def compare(before, after, area, before_source, after_source, before_xml, after_
     for i, (image, label) in enumerate(zip((left, right, mask), labels)):
         sheet.paste(image, (panel_width * i, 30))
         ImageDraw.Draw(sheet).text((panel_width * i + 2, 7), label, fill="white")
-    if output.exists():
+    if output.is_symlink() or output.exists():
         raise ValueError(f"Choose a new output directory: {output}")
     with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
         result = Path(tmp) / "comparison"
