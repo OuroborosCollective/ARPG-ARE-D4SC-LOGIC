@@ -4806,3 +4806,11 @@ Basis: `010b0ae4c611bf25eba5c6ad794687247f97083c`. Drei CLI-Gegenproben lieferte
 Der lokale Neuro Director schlug Android & Release vor und führte keine Werkzeuge aus. Unity-Build, Gerät und Importdauer sind nicht geprüft. Das private Evidenzlogbuch antwortete mit HTTP 403. Bei autorisiertem Zugriff diesen Eintrag mit den CI- und Merge-Belegen übernehmen.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Symbolbedingungen beim Release-Staging (#339)
+
+Basis: `e0cd24885b0dfb43d21aaf158ab630aa7ccdc79c`. Je zwei CLI-Gegenproben für Editor und Runtime (eine zusätzliche Symbolbedingung bzw. ein ungültiger Nullwert) meldeten vorher fälschlich Erfolg. Mit dem Fix liefern sie Exitcode 1, eine Meldung mit Assembly-Pfad und `defineConstraints`, keinen Beleg und kein Staging-Verzeichnis. Ein explizit leeres Feld bleibt wie ein fehlendes Feld zulässig. SHA-256: Skript `cf4d406d7492fa954bb20ae06886e9f87aa15272bb2b60368439021c1e36105c`; Test `36fb2310e43574c144657d1b60b8df145008295693d8a196d5663a6739ceaa02`.
+
+Der lokale Neuro Director schlug Tools & MCP sowie Android & Release vor und führte keine Werkzeuge aus. Der statische Unity/Android-Vertragscheck bestand; kein nativer Unity-Build, Gerätetest oder Importzeitvergleich. Das private Evidenzlogbuch verweigerte den Zugriff (HTTP 403); CI- und Merge-Belege bei autorisiertem Zugriff übernehmen.
