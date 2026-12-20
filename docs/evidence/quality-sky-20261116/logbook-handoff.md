@@ -4928,11 +4928,24 @@ Die Staging-CLI prüft jetzt auch zusätzliche Assembly-Definitionen aus dem Pr�
 <!-- coderabbit-ai-generated-section:v1:cc166f27c67af84507c76ade6ff7d65d7392b8c6708160af678c22d6d2fef56e -->
 
 Basis: `35940488b97a68166fdd815c6982820e071b076a`. SHA-256: Skript `019c6088333778895c7ce777c14b47a4e5daf4d3ac1742b3f0985d61aeee5810`, Regressionstest `02386c04c57fdc0418a519837e6ab83db57996677429edad6b272ea698185aee`. Die lokalen Neuro-Director-Berater für Testing, Android & Release und Tooling enthielten sich; sie führten keine Werkzeuge aus. Kein nativer Unity-Build, Gerätetest oder Importzeitvergleich. Die GitHub-Integration hat keinen Zugriff auf das private Evidenzlogbuch; PR-, CI- und Merge-Belege dort nachtragen, sobald autorisierter Zugriff besteht.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:62ce0f3496833f924a8b6aa9a56a0c2842a631609437babf94526399be5c0c3f -->
+
 
 ### 2026-12-20 – Engine-freie Core-Assembly beim Release-Staging (#339)
 
 Basis: `c1a757a3fa630dc0d619b7710587eaf84b965beb`. Die Regression reproduzierte unter Python 3.14.4 mit `TMPDIR=/dev/shm` drei Fälle (fehlendes Feld, `false`, Zeichenkette `"true"`), in denen die CLI trotz fehlerhafter Core-Assembly einen Staging-Beleg ausgab. Die Prüfung verlangt jetzt den booleschen Wert `true` vor dem Kopieren und vor der Ausgabe des Belegs. SHA-256: Skript `8bb924cc439e4cb430e31b45871bf660161a5c10a7cad399a22b8de0603ed0a9`, Regressionstest `a8995700c66cbf293befd03a19cc292dd91d1ee4e85bb3cd28f61cfbfe6b8ca7`.
 
 Die lokalen Neuro-Director-Berater für Android & Release, Testing und Tooling enthielten sich und führten keine Werkzeuge aus. Nativer Unity-Build, Gerätetest und Vergleich der Importzeit wurden nicht durchgeführt. Die GitHub-Integration hat keinen Zugriff auf das private Evidenzlogbuch; PR-, CI- und Merge-Belege dort bei autorisiertem Zugriff nachtragen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Assembly-Dateien in Prüftreiber-Ordnern (#339)
+
+Basis: `99d6e68610a247ca6dda98ec8144aad495d394bc`. Python 3.14.4: Die CLI akzeptierte auf der Basis eine zweite `.asmdef` oder eine `.asmref` neben der Editor-Assembly. Der Regressionstest prüft den Abbruch vor dem Kopieren, beide Dateipfade in der Diagnose und die Annahme derselben Dateien in einem eigenen Unterordner. SHA-256: Skript `c425df9cfe583c46756e6741916bb302b7850996fdab6aac7cf0211881fa34ff`, Test `86105904723f7233fd0b84daa728acd37b344907b77b4e2a25a19759c556dcad`.
+
+Das lokale Director-Routing schlug Tests & Debugging und Android & Release vor und führte keine Werkzeuge aus. Kein Unity-Build, Gerätetest oder Vergleich der Importzeit. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); PR-, CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.
+
 
 <!-- /coderabbit-ai-generated:v1 -->

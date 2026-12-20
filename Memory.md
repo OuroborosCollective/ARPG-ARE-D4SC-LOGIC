@@ -3370,9 +3370,20 @@ Die Release-Vorbereitung weist importierte Assembly-Namen ab, die bereits einem 
 <!-- coderabbit-ai-generated-section:v1:889725df00bebd6d9f129296c638ac11ef24e6f4d854b5a319f2260c9cb5c45d -->
 
 Die Release-Vorbereitung weist zusätzliche Prüftreiber mit einem bereits vergebenen Assembly-Namen ab. Zwei CLI-Gegenproben zeigten zuvor fälschlich Erfolg. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--doppelte-assembly-namen-bei-zusätzlichen-prüftreibern-339).
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c5dc02377786002bae3b172120af0d334ef3316a1078a634e505367b5bc6494a -->
+
 
 ### 2026-12-20 – Engine-freie Core-Assembly beim Release-Staging (#339)
 
 Die Release-Vorbereitung verlangt für die importierte Memory-Forge-Core-Assembly explizit `noEngineReferences: true`. Drei CLI-Gegenproben meldeten zuvor fälschlich Erfolg. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--engine-freie-core-assembly-beim-release-staging-339).
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Assembly-Dateien in Prüftreiber-Ordnern (#339)
+
+Die Memory-Forge-Release-Vorbereitung lehnt eine zweite Assembly-Datei im selben Prüftreiber-Ordner vor dem Kopieren ab. Die CLI-Gegenprobe zeigte vorher für `.asmdef` und `.asmref` fälschlich Erfolg. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--assembly-dateien-in-prüftreiber-ordnern-339).
+
 
 <!-- /coderabbit-ai-generated:v1 -->
