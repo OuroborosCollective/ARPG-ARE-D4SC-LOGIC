@@ -4973,3 +4973,11 @@ Die lokalen Neuro-Director-Berater für Android & Release, Tests und Tooling ent
 
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Format von Memory-Forge-Assembly-Referenzen (#339)
+
+Basis: `00fbb73e92153c8708c52e9e8a62ff7cad3c4b50`. Python 3.14.4: Zehn CLI-Gegenproben meldeten vor der Korrektur fälschlich Erfolg. Jetzt werden ungültiges JSON, falsche JSON-Strukturen und fehlende, leere oder nicht als Zeichenkette gesetzte Referenzen vor dem Staging abgelehnt. Referenzen per Name und GUID bleiben möglich. Die Auflösung der Ziel-Assembly liegt bei Unity. SHA-256: Skript `2aa6064db40314cf187c7c6c131226ed3a1c2bd0d1197cdad56976427686bd0e`, Regressionstest `05736ba1e0e6ab666edd6de5703f13a29c9a383022c00cf42d90261b4c5057ab`.
+
+Die lokalen Neuro-Director-Berater für Android & Release, Testing und Tooling enthielten sich. Kein Unity-Build, Gerätetest oder Vergleich der Importzeit. Die GitHub-Integration hat keinen Zugriff auf das private Evidenzlogbuch; PR-, CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.

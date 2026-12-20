@@ -156,15 +156,28 @@ def remove_published_link(copy, staged_identity):
         copy.unlink(missing_ok=True)
 
 
-def read_assembly_definition(assembly, label):
+def read_assembly_json(assembly, label, kind):
     contents = assembly.read_bytes()
     try:
-        definition = json.loads(contents.decode("utf-8-sig"))
+        return contents, json.loads(contents.decode("utf-8-sig"))
     except (UnicodeDecodeError, json.JSONDecodeError) as error:
-        raise ValueError(f"Invalid {label} assembly definition: {assembly}") from error
+        raise ValueError(f"Invalid {label} assembly {kind}: {assembly}") from error
+
+
+def read_assembly_definition(assembly, label):
+    contents, definition = read_assembly_json(assembly, label, "definition")
     if not isinstance(definition, dict) or not isinstance(definition.get("name"), str) or not definition["name"]:
         raise ValueError(f"Expected an assembly name in {label} assembly: {assembly}")
     return contents, definition
+
+
+def read_assembly_reference(assembly, label):
+    contents, definition = read_assembly_json(assembly, label, "reference")
+    reference = definition.get("reference") if isinstance(definition, dict) else None
+    if not isinstance(reference, str) or not reference.strip():
+        raise ValueError(f"Expected a nonempty reference in {label} assembly reference: {assembly}")
+    # Unity resolves names and GUIDs against the full verification project.
+    return contents
 
 
 def read_named_assembly(assembly, expected_name, label, *, required_settings=None,
@@ -235,7 +248,10 @@ def imported_assembly_names(package, destination):
             if not assembly.is_file():
                 raise ValueError("Expected a regular Memory Forge assembly file: " + str(assembly))
             register_assembly_file(assembly_files_by_folder, assembly, "Memory Forge package")
-            if suffix == ".asmref" or assembly in required_assemblies:
+            if suffix == ".asmref":
+                read_assembly_reference(assembly, "Memory Forge")
+                continue
+            if assembly in required_assemblies:
                 continue
             _, definition = read_assembly_definition(assembly, "Memory Forge")
             register_assembly_name(names, definition["name"], assembly)
@@ -379,6 +395,9 @@ def prepare(project):
             name = definition["name"]
             register_assembly_name(assembly_names, name, assembly)
             extra_driver_names[name] = assembly
+            source_digests[path] = hashlib.sha256(contents).hexdigest()
+        elif path.suffix.lower() == ".asmref":
+            contents = read_assembly_reference(source / path, "verification driver")
             source_digests[path] = hashlib.sha256(contents).hexdigest()
         else:
             source_digests[path] = content_digest(source / path)

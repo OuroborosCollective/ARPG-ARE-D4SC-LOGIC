@@ -1037,6 +1037,44 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
                 self.assertEqual(0, result.returncode, result.stderr)
                 self.assertTrue((target / "Assets/ForgeReleaseVerification/Editor/Extras" / filename).is_file())
 
+    def test_cli_checks_assembly_reference_format_in_import_and_driver(self):
+        original = Path(__file__).resolve().parents[2]
+        script_path = Path("scripts/forge/prepare_release_verification.py")
+        driver = Path("Tools/ForgeReleaseVerification")
+        with tempfile.TemporaryDirectory() as directory:
+            checkout = Path(directory)
+            script = checkout / script_path
+            script.parent.mkdir(parents=True)
+            shutil.copyfile(original / script_path, script)
+            shutil.copytree(original / driver, checkout / driver)
+            command = [sys.executable, str(script), str(self.project)]
+            for root in (
+                self.project / "Assets/AshenCrypt/MemoryForge",
+                checkout / driver,
+            ):
+                reference = root / "Extras/Extra.asmref"
+                reference.parent.mkdir()
+                for contents in (b"{", b"[]", b"{}", b'{"reference":42}', b'{"reference":" "}'):
+                    with self.subTest(root=root, contents=contents):
+                        reference.write_bytes(contents)
+                        result = subprocess.run(command, capture_output=True, text=True, check=False)
+                        self.assertEqual(1, result.returncode, result.stdout)
+                        self.assertEqual("", result.stdout)
+                        self.assertIn(str(reference), result.stderr)
+                        self.assertFalse(self.destination.exists())
+                        # Keep the next case independent even when testing the unfixed CLI.
+                    if self.destination.exists():
+                        shutil.rmtree(self.destination)
+                reference.unlink()
+
+            driver_reference = checkout / driver / "Extras/Extra.asmref"
+            driver_reference.write_text('{"reference":"AshenCrypt.ForgeVerification"}', encoding="utf-8-sig")
+            imported_reference = self.project / "Assets/AshenCrypt/MemoryForge/Extras/Extra.asmref"
+            imported_reference.write_text('{"reference":"GUID:f4de40948f4904ecb94b59dd38aab8a1"}', encoding="utf-8")
+            result = subprocess.run(command, capture_output=True, text=True, check=False)
+            self.assertEqual(0, result.returncode, result.stderr)
+            self.assertEqual(driver_reference.read_bytes(), (self.destination / "Extras/Extra.asmref").read_bytes())
+
     def test_cli_rejects_invalid_driver_assembly_definitions(self):
         original = Path(__file__).resolve().parents[2]
         script_path = Path("scripts/forge/prepare_release_verification.py")
