@@ -4685,3 +4685,13 @@ Basis: `ecdfa76f33fa6a165cb0fa4804b7474b1d91fa15`. SHA-256: Skript `1111531dbf18
 <!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9f70168bfe69aeea0b7a0e637510376386958a42f02b0fba8beb090a984e664b -->
+
+### 2026-12-20 – Verkettete Alias-Pfade beim Release-Staging (#339)
+
+Basis: `7f208e90cf239f0572f79575bba129f87dcaff8d`. SHA-256: `scripts/forge/prepare_release_verification.py`: `3bc4d49d6172e3dfbe6bfa6e7a9f1652baed0fe11b8f2a7d0eb6b79ed8bd86e2`, `Tests/Preflight/test_prepare_release_verification.py`: `11453c51f881e2f01089e3fafcf20b0de9338910ea519bb95a087dc1dbbd1a31`. Python 3.14.4 auf tmpfs: Beide Alias-Gegenproben erzeugten vor dem Fix einen Beleg. Danach: 41 Staging-Tests, vollständiger Preflight mit 406 Tests (ein bestehender Skip) und statischer Unity-Vertragscheck bestanden. Der lokale Neuro Director schlug Android & Release und Tools & MCP vor und führte keine Werkzeuge aus. Kein Unity-Build, Zeitvergleich oder Gerätetest. Das private Evidenzlogbuch verweigerte den Zugriff; PR-, CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.
+
+<!-- /coderabbit-ai-generated:v1 -->

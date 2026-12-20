@@ -124,6 +124,42 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
         self.assertIn("outside the game checkout", result.stderr)
         self.assertFalse(self.destination.exists())
 
+    def test_cli_refuses_an_alias_through_a_game_copy(self):
+        checkout = Path(__file__).resolve().parents[2]
+        settings = Path("ProjectSettings/ProjectSettings.asset")
+        game_copy = self.project / "copied-game"
+        (game_copy / settings).parent.mkdir(parents=True)
+        shutil.copyfile(checkout / settings, game_copy / settings)
+        game_assets = game_copy / "Assets"
+        game_assets.mkdir()
+        portal = game_assets / "Verification"
+        portal.symlink_to(self.project, target_is_directory=True)
+        alias = self.project / "shortcut"
+        alias.symlink_to(game_assets, target_is_directory=True)
+        # Both the typed path and its final resolved path are outside the game.
+        direct_alias = self.project / "direct-shortcut"
+        direct_alias.symlink_to(portal, target_is_directory=True)
+        for target in (alias / "Verification", direct_alias):
+            with self.subTest(target=target):
+                result = subprocess.run(
+                    [sys.executable, str(checkout / "scripts/forge/prepare_release_verification.py"),
+                     str(target)], capture_output=True, text=True, check=False,
+                )
+
+                self.assertEqual(1, result.returncode)
+                self.assertEqual("", result.stdout)
+                self.assertIn("outside the game checkout", result.stderr)
+                self.assertFalse(self.destination.exists())
+
+    def test_stages_through_an_alias_outside_the_game(self):
+        alias = self.project / "shortcut"
+        alias.symlink_to(".", target_is_directory=True)
+
+        receipt = prepare(alias)
+
+        self.assertEqual(str(self.destination), receipt["destination"])
+        self.assertTrue(receipt["files"])
+
     def test_stages_in_a_separate_project_with_its_own_product_guid(self):
         settings = self.project / "ProjectSettings/ProjectSettings.asset"
         settings.parent.mkdir()

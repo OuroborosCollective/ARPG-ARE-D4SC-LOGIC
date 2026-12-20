@@ -3167,3 +3167,13 @@ Der Release-Prüftreiber lehnt nun Ziele innerhalb einer Spielkopie ab, auch wen
 <!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9fe9f04c7f20487f1eadff28b48899a3ae5eae373d82e52545dbbb7dcd1018b8 -->
+
+### 2026-12-20 – Verkettete Alias-Pfade beim Release-Staging (#339)
+
+Die Pfadprüfung kontrolliert die Zwischenziele symbolischer Links, damit der Release-Prüftreiber außerhalb der Spielkopie bleibt. Zwei CLI-Gegenproben waren vorher rot; danach bestanden 41 Staging-Tests und der statische Unity-Vertragscheck. Ein Alias außerhalb der Spielkopie bleibt nutzbar.
+
+<!-- /coderabbit-ai-generated:v1 -->
