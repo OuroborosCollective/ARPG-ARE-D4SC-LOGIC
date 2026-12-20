@@ -4949,3 +4949,11 @@ Das lokale Director-Routing schlug Tests & Debugging und Android & Release vor u
 
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Assembly-Dateien im importierten Memory-Forge-Paket (#339)
+
+Basis: `c583d6596ed87689414ac3e0a8f29fdef575eeb3`. Unter Python 3.14.4 gab die CLI mit einer zusätzlichen `.asmdef` oder `.asmref` neben der importierten Core-Assembly irrtümlich einen Prüfbeleg aus. Die Regression bestätigt Exitcode 1, beide Dateipfade und den Abbruch vor dem Kopieren. Dieselben Dateien bleiben in einem separaten Ordner zulässig. Die Regel läuft vor und nach dem Staging. Der statische Unity/Android-Vertragscheck bestand.
+
+Die lokalen Neuro-Director-Berater für Android & Release, Tests und Tooling enthielten sich. Kein nativer Unity-Build, Gerätetest oder Vergleich der Importzeit. Das private Evidenzlogbuch antwortete mit HTTP 403; CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.

@@ -3387,3 +3387,9 @@ Die Memory-Forge-Release-Vorbereitung lehnt eine zweite Assembly-Datei im selben
 
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Assembly-Dateien im importierten Memory-Forge-Paket (#339)
+
+Die Release-Vorbereitung weist eine zweite Assembly-Datei im selben importierten Ordner ab. Beide CLI-Gegenproben meldeten zuvor Erfolg und bestehen jetzt. [Belege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--assembly-dateien-im-importierten-memory-forge-paket-339).

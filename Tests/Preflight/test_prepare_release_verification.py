@@ -355,6 +355,35 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
         self.assertIn(str(duplicate), result.stderr)
         self.assertFalse(self.destination.exists())
 
+    def test_cli_rejects_conflicting_assembly_files_in_one_imported_folder(self):
+        script = Path(__file__).resolve().parents[2] / "scripts/forge/prepare_release_verification.py"
+        for filename, definition in (
+            ("Extra.asmdef", {"name": "Fixture.Extra"}),
+            ("Extra.asmref", {"reference": "AshenCrypt.MemoryForge"}),
+        ):
+            with self.subTest(filename=filename), tempfile.TemporaryDirectory() as directory:
+                project = Path(directory)
+                package = self.install_package_fixture(project)
+                core = package / "Core/AshenCrypt.MemoryForge.asmdef"
+                extra = core.with_name(filename)
+                extra.write_text(json.dumps(definition), encoding="utf-8")
+                command = [sys.executable, str(script), str(project)]
+
+                result = subprocess.run(command, capture_output=True, text=True, check=False)
+
+                self.assertEqual(1, result.returncode, result.stdout)
+                self.assertEqual("", result.stdout)
+                self.assertIn("Multiple assembly files in one Memory Forge package folder", result.stderr)
+                self.assertIn(str(core), result.stderr)
+                self.assertIn(str(extra), result.stderr)
+                self.assertFalse((project / "Assets/ForgeReleaseVerification").exists())
+
+                separate = package / "Extras"
+                separate.mkdir()
+                extra.rename(separate / filename)
+                result = subprocess.run(command, capture_output=True, text=True, check=False)
+                self.assertEqual(0, result.returncode, result.stderr)
+
     def test_cli_rejects_imported_assembly_colliding_with_verification_driver(self):
         script = Path(__file__).resolve().parents[2] / "scripts/forge/prepare_release_verification.py"
         imported = self.project / "Assets/AshenCrypt/MemoryForge/ConflictingDriver.asmdef"
