@@ -3142,7 +3142,17 @@ Die Release-Vorbereitung vergleicht jetzt die lokalen Memory-Forge-Assembly-Name
 
 <!-- coderabbit-ai-generated-section:v1:ba4a13069d7eec6a73904ab177cc83d757df548b4a9ef93c01b4aa5622c7b063 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:83281d1446e01bf3342f30aeea74cff3b66240661cb21ef106dce144ee763d8d -->
+
 Die Vorbereitung erkennt weitere Kopien des Spiels an der Unity-`productGUID` und stoppt vor dem Staging. Die CLI erzeugte vorher einen Prüfbeleg für die Spielkopie. Der Review ergänzte Normalisierung für alternative Schreibweisen; alle 37 Staging-Tests bestehen.
+
+### 2026-12-20 – Verschachtelte Release-Prüfprojekte (#339)
+
+Der Release-Prüftreiber lehnt nun Ziele innerhalb einer Spielkopie ab, auch wenn das verschachtelte Prüfprojekt eine eigene Unity-GUID besitzt. Die CLI-Gegenprobe war vor dem Fix rot; alle 38 Staging-Tests und der statische Projektcheck bestanden danach.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

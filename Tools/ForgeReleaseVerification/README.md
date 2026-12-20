@@ -20,7 +20,13 @@ Unity 6 URP package. The script copies this tree to
 
 <!-- coderabbit-ai-generated-section:v1:62e2e0b61866728a76836e7ab3e835494a674ade60262ce2acec7d1033f2afdd -->
 
-It refuses the game checkout and other copies that retain its Unity product GUID.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:be6e849f46f27ce976bff7d80b39dcf572e4bb4636b40cd95f668e672b5df6fa -->
+
+It refuses the game checkout and other copies that retain its Unity product GUID. The verification project must also be outside those checkouts, including their Assets subdirectories.
+
+<!-- /coderabbit-ai-generated:v1 -->
 It refuses a missing package or overwriting existing files with different contents.
 It also reports stale C# scripts, assembly definitions and assembly references
 before copying. Use a clean verification project or remove the listed files, then rerun.
