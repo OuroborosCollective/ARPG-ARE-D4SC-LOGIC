@@ -106,6 +106,25 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
                 finally:
                     stale.unlink()
 
+    def test_unreadable_staged_directory_stops_preparation_before_copying(self):
+        unavailable = self.destination / "Unverified"
+        unavailable.mkdir(parents=True)
+        stale = unavailable / "Retired.cs"
+        stale.write_text("stale", encoding="utf-8")
+        scan = os.scandir
+
+        def scandir(path):
+            if Path(path) == unavailable:
+                raise PermissionError(13, "Permission denied", str(unavailable))
+            return scan(path)
+
+        with patch("os.scandir", side_effect=scandir):
+            with self.assertRaisesRegex(PermissionError, "Unverified"):
+                prepare(self.project)
+
+        self.assertEqual([unavailable], list(self.destination.iterdir()))
+        self.assertEqual("stale", stale.read_text(encoding="utf-8"))
+
     def test_blocked_compile_paths_stop_preparation_before_copying(self):
         self.destination.mkdir()
         blocked = self.destination / "Tests"

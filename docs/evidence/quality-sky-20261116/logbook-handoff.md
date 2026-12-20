@@ -4419,9 +4419,19 @@ Basis: `80d7521ee1e66bc5ced8c5fbf6090db7cfd8bd64`. SHA-256 Skript: `28b186a6725e
 
 Basis: `113c6c971c88c3a9308e8b9d20deb7819f0dac39`. SHA-256 Skript: `ee3a4eebbf3fe49dd2e76101889079464f02d2370ff953f8c44fa9c6cd061d4a`; Test: `16f5543a43230645035a459e43742a869b6c2affddb7cf478fd0a13ae8b838b8`. Python 3.14.4: 374 Preflight-Tests liefen, einer wurde übersprungen. Das lokale Director-Routing schlug Android & Release vor und führte keine Werkzeuge aus. Kein Unity-, APK- oder Gerätelauf. Das private Evidenzlogbuch ist für diese Integration nicht zugänglich. Bei autorisiertem Zugriff PR-, CI- und Merge-Belege nachtragen.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:975dec51898dc06caa49b0116d0ef7c8bf366fd80d244ebd56e4d5cacb0896e0 -->
+
 ### 2026-12-20 – Dateisystemfehler bei der Release-Verifikation
 
 Basis: `3acd9a264b8072a48df3c865d931f11291825c28`. SHA-256: Skript `9d0497fbd67f813c33b9c96394aa9dbbd5c175ced62473a7fcc039a7afd173bc`, Test `b073f7004c40c7c68ee478fd1cdd7c5141eb56b3101fa67e570549c61fe7e157`. Der Dateirechte-Fehler wurde unter Python 3.14.4 im Regressionstest und mit einem schreibgeschützten Assets-Ordner geprüft. Das lokale Director-Routing schlug Android & Release vor und führte keine Werkzeuge aus. Kein Unity-, APK- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403; bei autorisiertem Zugriff den Eintrag mit PR-, CI- und Merge-Belegen nachtragen.
 
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Unlesbare Ordner in der Release-Verifikation
+
+Basis: `a863f4d553e5cc5f5a8b497d286ce8555a858b7f`. Die Gegenprobe war auf der Basis rot und mit dem Fix grün. Die CLI brach auch mit echten fehlenden Leserechten vor dem Kopieren ab und gab keinen JSON-Beleg aus. SHA-256 Skript: `3d5f3dd8399d080539648cc7a3c725769c2e9ea7ed4e4a61b02e72321a75845a`; Test: `f3a2299c4e69da4bffc2bfb666b489cd1d82f35042ccea10ef00cdda8d78a843`. Der lokale Director wählte Android & Release und Tests & Debugging als Kandidaten und führte keine Werkzeuge aus. Kein Unity- oder Gerätelauf. Zugriff auf das private Logbuch: HTTP 403. Bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen nachtragen.
 
 <!-- /coderabbit-ai-generated:v1 -->
