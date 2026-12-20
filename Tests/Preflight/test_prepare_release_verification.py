@@ -1107,6 +1107,45 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
                 self.assertEqual("", result.stdout)
                 self.assertFalse((project / "Assets/ForgeReleaseVerification").exists())
 
+    def test_cli_rejects_blank_required_driver_before_staging(self):
+        original = Path(__file__).resolve().parents[2]
+        script_path = Path("scripts/forge/prepare_release_verification.py")
+        source_path = Path("Tools/ForgeReleaseVerification")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            checkout = root / "checkout"
+            script = checkout / script_path
+            script.parent.mkdir(parents=True)
+            shutil.copyfile(original / script_path, script)
+            source = checkout / source_path
+            shutil.copytree(original / source_path, source)
+            command = [sys.executable, str(script)]
+            for name, blank in (
+                ("Editor/ReleaseBuilder.cs", b""),
+                ("PlayerEvidence.cs", b" \r\n\t"),
+                ("Tests/Runtime/PlayerEvidenceCleanupTests.cs", bytes.fromhex("efbbbf") + b"\n"),
+            ):
+                with self.subTest(name=name):
+                    project = root / Path(name).stem
+                    self.install_package_fixture(project)
+                    driver = source / name
+                    contents = driver.read_bytes()
+                    driver.write_bytes(blank)
+                    try:
+                        result = subprocess.run([*command, str(project)], capture_output=True, text=True, check=False, timeout=10)
+                    finally:
+                        driver.write_bytes(contents)
+                    self.assertEqual(1, result.returncode, result.stdout)
+                    self.assertIn(str(driver), result.stderr)
+                    self.assertEqual("", result.stdout)
+                    self.assertFalse((project / "Assets" / self.destination.name).exists())
+
+            # Optional source files are not required to provide driver code.
+            (source / "Optional.cs").touch()
+            result = subprocess.run([*command, str(self.project)], capture_output=True, text=True, check=False, timeout=10)
+            self.assertEqual(0, result.returncode, result.stderr)
+            self.assertTrue((self.destination / "Optional.cs").is_file())
+
     def test_cli_rejects_extra_driver_assembly_with_an_existing_name(self):
         original = Path(__file__).resolve().parents[2]
         script_path = Path("scripts/forge/prepare_release_verification.py")
