@@ -3230,3 +3230,9 @@ Die Release-Vorbereitung prüft die beiden festgelegten PlayMode-Einstellungen v
 
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Assembly-Referenzen beim Release-Staging (#339)
+
+Drei Gegenproben zeigten, dass die Release-Vorbereitung bei fehlenden Treiberreferenzen Erfolg meldete. Die CLI bricht jetzt vor dem Kopieren und ohne Beleg ab. Preflight: 412 bestanden, 1 übersprungen. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--assembly-referenzen-beim-release-staging-339).
