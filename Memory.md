@@ -3203,9 +3203,20 @@ Eine Linkkette, die das Betriebssystem mit `ELOOP` ablehnt, lieferte bisher trot
 Fehlen Bestandteile des Release-Prüftreibers, endet die Vorbereitung vor dem Kopieren und ohne Prüfbeleg. Drei CLI-Fälle ergaben vorher fälschlich Erfolg und bestehen jetzt.
 
 <!-- /coderabbit-ai-generated:v1 -->
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4ea140e378d576fd6bf3392573b20ad0bf6ef41b3e45aa46ed5c686465fa67d3 -->
+
 
 ### 2026-12-20 – Fehlende PlayMode-Tests beim Release-Staging (#339)
 
 Ohne `PlayerEvidenceCleanupTests.cs` meldete die CLI auf Basis `d90a3681bfeb1d47312ff1bfbdf31bd2dd54eeb9` fälschlich Erfolg. Die Vollständigkeitsprüfung bricht jetzt vor dem Kopieren ab. Die Gegenprobe war vorher rot; danach bestanden alle 45 Staging-Tests. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--fehlende-playmode-tests-beim-release-staging-339).
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Assembly-Definitionen beim Release-Staging (#339)
+
+Die Vorbereitung lehnt fehlerhafte oder falsch benannte Definitionen der drei Prüftreiber-Assemblies vor dem Kopieren ab. Alle drei Gegenproben lieferten vorher fälschlich Erfolg und bestehen mit dem Fix. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--assembly-definitionen-beim-release-staging-339).
+
 
 <!-- /coderabbit-ai-generated:v1 -->

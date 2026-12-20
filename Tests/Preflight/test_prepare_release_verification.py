@@ -712,6 +712,36 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
                 self.assertEqual("", result.stdout)
                 self.assertFalse((project / "Assets/ForgeReleaseVerification").exists())
 
+    def test_cli_rejects_invalid_driver_assembly_definitions(self):
+        original = Path(__file__).resolve().parents[2]
+        script_path = Path("scripts/forge/prepare_release_verification.py")
+        source_path = Path("Tools/ForgeReleaseVerification")
+        for relative, contents in (
+            ("Forge.ReleaseVerification.asmdef", "{"),
+            ("Editor/Forge.ReleaseVerification.Editor.asmdef", "[]"),
+            ("Tests/Runtime/Forge.ReleaseVerification.Tests.asmdef", '{"name":"Other.Tests"}'),
+        ):
+            with self.subTest(relative=relative), tempfile.TemporaryDirectory() as checkout_dir:
+                checkout = Path(checkout_dir)
+                script = checkout / script_path
+                script.parent.mkdir(parents=True)
+                shutil.copyfile(original / script_path, script)
+                shutil.copytree(original / source_path, checkout / source_path)
+                assembly = checkout / source_path / relative
+                assembly.write_text(contents, encoding="utf-8")
+                with tempfile.TemporaryDirectory() as directory:
+                    target = Path(directory)
+                    self.install_package_fixture(target)
+                    result = subprocess.run(
+                        [sys.executable, str(script), str(target)],
+                        capture_output=True, text=True, check=False,
+                    )
+                    self.assertEqual(1, result.returncode)
+                    self.assertEqual("", result.stdout)
+                    self.assertIn(str(assembly), result.stderr)
+                    self.assertNotIn("Traceback", result.stderr)
+                    self.assertFalse((target / "Assets/ForgeReleaseVerification").exists())
+
     def test_missing_compile_input_with_other_sources_fails_without_a_receipt(self):
         with tempfile.TemporaryDirectory() as checkout:
             checkout = Path(checkout)

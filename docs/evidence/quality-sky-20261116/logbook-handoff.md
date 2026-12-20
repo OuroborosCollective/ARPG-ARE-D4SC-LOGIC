@@ -4733,11 +4733,22 @@ Basis: `5f037420d579bf48c8a4b85af8d03239d31829ae`. SHA-256: `scripts/forge/prepa
 <!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8303cc96c1bff9516313f83e8dc4e4c1c9b6ddf9e0f9c082df09adfed38a72b6 -->
+
 
 ### 2026-12-20 – Fehlende PlayMode-Tests beim Release-Staging (#339)
 
 Auf Basis `d90a3681bfeb1d47312ff1bfbdf31bd2dd54eeb9` meldete die CLI bei fehlender PlayMode-Testquelle trotz vorhandener Test-Assembly Exitcode 0. Die Gegenprobe verlangt Exitcode 1, den Pfad in der Fehlermeldung, keinen Beleg und kein Staging-Ziel. Nach dem Fix bestanden alle 45 Staging-Tests unter Python 3.14.4 auf tmpfs; der statische Unity/Android-Vertragscheck war grün.
 
 SHA-256: Skript `5725fb79b645dd2e78075e444335c11c98575339a2813f8aca455e4dad8bc46a`; Regressionstest `09c4a2571cf05794a5195d48fa61752b2a14945b43eeacfdcb4965a9082e9d36`. Der Neuro Director schlug Tools & MCP, Tests & Debugging und Android & Release vor und führte keine Werkzeuge aus. Unity, AAB, Gerät und Importdauer wurden nicht geprüft. Das private Evidenzlogbuch verweigert der Integration den Zugriff (HTTP 403); bei Zugang diesen Eintrag samt PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Assembly-Definitionen beim Release-Staging (#339)
+
+Auf Basis `173a8dcc3a8bfa75d7baec8912ba9c4fa277b84b` meldete die CLI für ungültiges JSON, ein JSON-Array und einen falschen Assembly-Namen jeweils Erfolg. Mit dem Fix lehnt die CLI alle drei Fälle vor dem Kopieren ab und gibt keinen Staging-Beleg aus. SHA-256: Staging-Skript `e6368066ebbb315587c24e1a423c1e76bd2b718c3873d4d56e41d1ef16245a54`; Regressionstest `cd7d5594d0876e4fb20f734f0ba92e42d9ce1b45cd7a8d01559f4edf5123819e`. Der statische Unity/Android-Vertragscheck war grün. Der Neuro Director schlug Tests & Debugging, Android & Release und Tools & MCP vor und führte keine Werkzeuge aus. Unity, AAB, Gerät und Importdauer wurden nicht geprüft. Das private Evidenzlogbuch war über die GitHub-Integration nicht zugänglich (HTTP 403).
+
 
 <!-- /coderabbit-ai-generated:v1 -->
