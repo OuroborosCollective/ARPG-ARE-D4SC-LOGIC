@@ -11,13 +11,17 @@ import tempfile
 
 
 COMPILE_INPUT_SUFFIXES = {".cs", ".asmdef", ".asmref"}
+# Names used by the driver assemblies and their Unity references.
+DRIVER_ASSEMBLY_NAMES = {
+    Path("Editor/Forge.ReleaseVerification.Editor.asmdef"): "AshenCrypt.ForgeVerification.Editor",
+    Path("Forge.ReleaseVerification.asmdef"): "AshenCrypt.ForgeVerification",
+    Path("Tests/Runtime/Forge.ReleaseVerification.Tests.asmdef"): "AshenCrypt.ForgeVerification.Tests",
+}
 # The documented build entry points, player evidence, and PlayMode tests.
 REQUIRED_DRIVER_INPUTS = {
-    Path("Editor/Forge.ReleaseVerification.Editor.asmdef"),
+    *DRIVER_ASSEMBLY_NAMES,
     Path("Editor/ReleaseBuilder.cs"),
-    Path("Forge.ReleaseVerification.asmdef"),
     Path("PlayerEvidence.cs"),
-    Path("Tests/Runtime/Forge.ReleaseVerification.Tests.asmdef"),
     Path("Tests/Runtime/PlayerEvidenceCleanupTests.cs"),
 }
 # ProjectSettings/ProjectSettings.asset keeps this identity across checkout copies.
@@ -99,6 +103,17 @@ def remove_published_link(copy, staged_identity):
         copy.unlink(missing_ok=True)
 
 
+def read_named_assembly(assembly, expected_name, label):
+    contents = assembly.read_bytes()
+    try:
+        definition = json.loads(contents.decode("utf-8-sig"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as error:
+        raise ValueError(f"Invalid {label} assembly definition: {assembly}") from error
+    if not isinstance(definition, dict) or definition.get("name") != expected_name:
+        raise ValueError(f"Expected {label} assembly name {expected_name} in: {assembly}")
+    return contents
+
+
 def require_imported_package(assets):
     namespace = assets / "AshenCrypt"
     package = namespace / "MemoryForge"
@@ -115,13 +130,7 @@ def require_imported_package(assets):
         if not assembly.is_file():
             raise ValueError("Import the Memory Forge package into the verification project first; "
                              "missing regular assembly definition: " + str(assembly))
-        try:
-            definition = json.loads(assembly.read_text(encoding="utf-8-sig"))
-        except (UnicodeDecodeError, json.JSONDecodeError) as error:
-            raise ValueError("Invalid Memory Forge assembly definition: " + str(assembly)) from error
-        if not isinstance(definition, dict) or definition.get("name") != relative.stem:
-            raise ValueError("Expected Memory Forge assembly name " + relative.stem
-                             + " in: " + str(assembly))
+        read_named_assembly(assembly, relative.stem, "Memory Forge")
 
 
 def is_game_project(target):
@@ -212,7 +221,15 @@ def prepare(project):
     reject_stale_inputs(destination, files)
     # Read every checkout input before the first write. A regular file can
     # still be unreadable, even when the directory scan and stat succeed.
-    source_digests = {path: content_digest(source / path) for path in files}
+    source_digests = {}
+    for path in files:
+        if path in DRIVER_ASSEMBLY_NAMES:
+            contents = read_named_assembly(
+                source / path, DRIVER_ASSEMBLY_NAMES[path], "verification driver"
+            )
+            source_digests[path] = hashlib.sha256(contents).hexdigest()
+        else:
+            source_digests[path] = content_digest(source / path)
     missing = set()
     for path in files:
         copy = destination / path
