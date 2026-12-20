@@ -35,6 +35,7 @@ def source_files(source):
             path = Path(directory) / name
             if path.suffix.lower() not in COMPILE_INPUT_SUFFIXES:
                 continue
+            require_unlinked(path)
             if not stat.S_ISREG(path.stat().st_mode):
                 raise ValueError("Expected a regular verification compile source: " + str(path))
             files.append(path.relative_to(source))

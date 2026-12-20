@@ -112,7 +112,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:1af2279fa365a66fece186bf67db0a0a2e7a8d7036788ac21788df86b636b67f -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2964fc9c9b1cd16aecdab4e9ac235e79e4ac71e87e6cda76ad0ea1e7f2591f1a -->
+
+### 2026-12-20 – Verlinkte Quelldateien bei der Release-Prüfung
+
+Die Release-Vorbereitung bricht mit Pfadangabe ab, wenn eine Compile-Quelldatei im Checkout ein symbolischer Link ist. Die Gegenprobe akzeptierte den Link vorher; nach der Korrektur bestanden alle 16 Vorbereitungstests.
+
 ### 2026-12-20 – Verlinkte Pfade bei der Release-Prüfung
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Die Vorbereitung der isolierten Unity-Prüfung weist symbolische Links auf ihren Zielpfaden vor dem Kopieren zurück. Der Regressionstest zeigte vier Fälle, in denen die Basis den Link akzeptierte.
 
