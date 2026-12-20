@@ -2750,7 +2750,17 @@ Der Vergleich meldet ein fehlendes übergeordnetes Verzeichnis oder eine Datei a
 
 ### Regionaler Kameravergleich: Aufnahmebedingungen vor PNGs prüfen (#312)
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e1a3514139480f683d33d4315e4824a3ca33d496b1950c3b0885e8319cd12811 -->
+
 Der Offline-Vergleich meldet abweichende Aufnahmebedingungen vor dem Lesen der PNGs. Der neue Test scheiterte zuerst an der fehlenden PNG; danach bestanden alle 49 Offline-Tests. Bei übereinstimmenden Bedingungen bleibt die PNG erforderlich.
+
+### Regionaler Kameravergleich: Ungültige Pixelzahlen vor PNGs melden (#312)
+
+Der Offline-Vergleich prüft beide gemeldeten Pixelzahlen nach dem Abgleich mit dem NUnit-Beleg und vor dem Lesen der PNGs. Die Neuberechnung anhand der Bilder bleibt für gültige Belege Pflicht. Zwei Gegenproben scheiterten vorher beim Lesen einer PNG und liefern jetzt die passende Diagnose; alle 50 synthetischen Tests bestanden.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

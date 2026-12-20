@@ -254,6 +254,13 @@ def read_capture_metadata(directory, area, identity, xml):
         raise ValueError("Invalid native lodBias readback")
     if type(note["playModeFrame"]) is not int or note["playModeFrame"] < 0:
         raise ValueError("Missing native frame readback")
+    # Match ChapterFrame's isolation check; the unpublished repeat frame cannot be recalculated.
+    count = note["changed"]
+    repeated = note["repeated"]
+    if type(repeated) is not int or repeated < 0 or count <= 2 * repeated:
+        raise ValueError(f"Invalid native repeat pixel count in {directory}")
+    if count <= 100:
+        raise ValueError(f"Native detail isolation changed too few pixels in {directory}")
     receipt.update(sourceIdentity=identity, manifestSha256=digest, playModeFrame=note["playModeFrame"],
                    images={k: note[v] for k, v in PNG_FIELDS.items()},
                    detailOnOffChangedPixels=note["changed"], sameViewRepeatChangedPixels=note["repeated"])
@@ -302,12 +309,6 @@ def load_detail_image(directory, area, config, receipt):
     count = sum(histogram[MAX_CHANNEL_DELTA_THRESHOLD + 1:])
     if count != receipt["detailOnOffChangedPixels"]:
         raise ValueError(f"Native detail-on/off pixel count disagrees in {directory}")
-    # Match ChapterFrame's isolation check; the unpublished repeat frame cannot be recalculated.
-    repeated = receipt["sameViewRepeatChangedPixels"]
-    if type(repeated) is not int or repeated < 0 or count <= 2 * repeated:
-        raise ValueError(f"Invalid native repeat pixel count in {directory}")
-    if count <= 100:
-        raise ValueError(f"Native detail isolation changed too few pixels in {directory}")
     return images["Detail"]
 
 

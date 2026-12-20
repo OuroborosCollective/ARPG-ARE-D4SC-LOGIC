@@ -728,6 +728,21 @@ class RegionCaptureComparisonTests(unittest.TestCase):
             compare(**self.args)
         self.assertFalse(self.args["output"].exists())
 
+    def test_impossible_pixel_counts_are_rejected_before_reading_either_capture_image(self):
+        before = self.args["before"]
+        (before / "muehle-Spielkamera.png").unlink()
+        after = self.args["after"]
+        valid = json.loads((after / "muehle.json").read_text())
+        for changed, repeated, reason in (
+            (100, 0, "isolation"),
+            (102, 51, "repeat"),
+        ):
+            with self.subTest(changed=changed, repeated=repeated):
+                self.write_receipt(after, dict(valid, changed=changed, repeated=repeated))
+                with self.assertRaisesRegex(ValueError, reason):
+                    compare(**self.args)
+                self.assertFalse(self.args["output"].exists())
+
     def test_invalid_native_repeat_count_has_no_receipt(self):
         directory = self.args["before"]
         note = json.loads((directory / "muehle.json").read_text())
