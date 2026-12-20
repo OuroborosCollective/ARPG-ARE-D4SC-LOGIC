@@ -3483,4 +3483,15 @@ Die Release-Vorprüfung lehnt verlinkte Unterordner im importierten Paket mit Pf
 
 ### 2026-12-20 – Verlinkte C#-Dateien im Memory-Forge-Import (#339)
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1afc48da80345ffa5eff96a2b141c5a0ee7df5382b3a058a9d44f5bc89102c31 -->
+
 Die Release-Vorprüfung meldet verlinkte C#-Quellen im importierten Paket mit Pfad und bricht vor dem Staging ab. Die CLI-Gegenprobe war auf der Basis rot und akzeptiert mit dem Fix weiterhin die lokal kopierte Datei. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--verlinkte-c-dateien-im-memory-forge-import-339).
+
+### 2026-12-20 – C#-Ordner im Memory-Forge-Import (#339)
+
+Die Release-Vorprüfung lehnt Ordner mit C#-Endung im Paket ab. Die CLI-Gegenprobe meldete zuvor fälschlich Erfolg; eine reguläre C#-Datei am selben Pfad bleibt zulässig. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--c-ordner-im-memory-forge-import-339).
+
+
+<!-- /coderabbit-ai-generated:v1 -->
