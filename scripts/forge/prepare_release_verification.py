@@ -26,15 +26,19 @@ def prepare(project):
     if stale:
         raise ValueError("Unexpected verification sources; use a clean verification project "
                          "or remove these stale files: " + ", ".join(map(str, stale)))
+    missing = set()
     for path in files:
         copy = destination / path
-        if copy.exists() and copy.read_bytes() != (source / path).read_bytes():
+        if not copy.exists():
+            missing.add(path)
+        elif copy.read_bytes() != (source / path).read_bytes():
             raise ValueError("Existing verification source differs: " + str(copy))
     receipt = []
     for path in files:
         copy = destination / path
-        copy.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(source / path, copy)
+        if path in missing:
+            copy.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source / path, copy)
         receipt.append({"path": str(copy.relative_to(target)), "sha256": hashlib.sha256(copy.read_bytes()).hexdigest()})
     return {"destination": str(destination), "files": receipt}
 

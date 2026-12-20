@@ -1,4 +1,5 @@
 import hashlib
+import os
 import re
 import tempfile
 import unittest
@@ -44,3 +45,15 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
                 if path.suffix in (".cs", ".asmdef")
             },
         )
+
+    def test_rerun_leaves_identical_compile_inputs_untouched(self):
+        first = prepare(self.project)
+        staged = [self.project / item["path"] for item in first["files"]]
+        self.assertTrue(staged)
+        for path in staged:
+            stamp = path.stat().st_mtime_ns - 10_000_000_000
+            os.utime(path, ns=(stamp, stamp))
+        timestamps = {path: path.stat().st_mtime_ns for path in staged}
+
+        self.assertEqual(first, prepare(self.project))
+        self.assertEqual(timestamps, {path: path.stat().st_mtime_ns for path in staged})

@@ -92,7 +92,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:c96ace69a58e87e6604bbbad4e0fe3b7a8710fd9c07297dadee89bdf4e7bf96a -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6b9bd884197a2a774acf497258336e5c85247c9b68e6d699c45a2287d64e5c75 -->
+
+### 2026-12-20 – Unveränderte Quellen im Release-Prüfprojekt
+
+Wiederholte Vorbereitung lässt bereits identische Quelldateien unangetastet und meldet dieselben Prüfsummen. Der Regressionstest zeigte vorher geänderte Zeitstempel.
+
 ### 2026-12-20 – Saubere Quellen im isolierten Release-Prüfprojekt
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Die Vorbereitung meldet veraltete C#-Dateien und Assembly-Definitionen oder -Verweise vor dem Kopieren. Drei Regressionen waren vorher rot und sind jetzt grün; ein erneuter Lauf erhält Unity-Metadaten und Prüfbeleg.
 

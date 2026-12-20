@@ -74,7 +74,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:f1b7338901a19f98b86443b9607516c0234077ecdbcb8dad0cbf2635b34809a2 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7d78eabf4ea7f4430e3062680b56bd17024847515b16785971c2ee421168d425 -->
+
+### 2026-12-20 – Unveränderte Quellen im Release-Prüfprojekt
+
+Basis: `7bc684d71546f412aee8fc3394d14a93ac9121c3`. SHA-256: Vorbereitung `9076ee740a0ed229c244f1a02e4394f9b0b7336ed28733a445ce0958334b1a86`, Regressionstest `aa671dda487994670490141f78e13bf8ebe0d19e1fe5c33d9d44e85d1ade1dd2`. Python 3.14.4: Der neue Test zeigte vor der Änderung abweichende Zeitstempel. Der lokale Director schlug Tooling und Android & Release vor, ohne Tools auszuführen. Kein Unity- oder Gerätelauf, keine Importzeit gemessen. Die GitHub-Integration hat keinen Zugriff auf das private Evidenzlogbuch; bei autorisiertem Zugriff den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
 ### 2026-12-20 – Saubere Quellen im isolierten Release-Prüfprojekt
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Basis: `bf32a0a560a88b8eedcbd4fc1cadcc0f5f016104`. SHA-256: Vorbereitung `402449f1d2153b896e8fbbf8a818a88a62c29caa842ae7452e65576c6c5ce697`, Regressionstest `cebe3a3a6bb129c88e97f72422c93ffa8d015a7bc576e4c5f460a5f5d7257b92`. Unter Python 3.14.4 wurden drei veraltete Dateien auf der Basis akzeptiert und nach dem Fix abgewiesen. Die saubere Wiederholung erhält Metadaten und meldet dieselben Quelldateien. Tooling und Android & Release enthielten sich im lokalen Director. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403; bei autorisiertem Zugriff den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
 
