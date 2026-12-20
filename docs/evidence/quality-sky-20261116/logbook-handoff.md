@@ -4440,9 +4440,20 @@ Basis: `a863f4d553e5cc5f5a8b497d286ce8555a858b7f`. Die Gegenprobe war auf der Ba
 
 <!-- /coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:91247a05d8d94ca68d36d16608ef646f19554c7e46c48273809aab1502ebeac6 -->
+
 ### 2026-12-20 – Vollständige Quellensuche bei der Release-Verifikation
 
 Basis: `a4355cde34c38a5f1687e295ef1dfcd5d7ef4535`. SHA-256 Skript: `9470ff617af2f127fb30ec83ff2475bc32031feb2e1151627888bac3a9e1c359`; Regressionstest: `313231ae3d5f20aedca6603f1c52eddf0838cd58de06c9b97ccfb14294ca2d77`. Die Gegenprobe scheiterte auf der Basis; nach der Reparatur bestanden alle zwölf Staging-Tests unter Python 3.14.4. Android & Release, Tests & Debugging und Tooling enthielten sich im lokalen Director. Kein Unity-, APK- oder Gerätelauf. Das private Evidenzlogbuch ist für diese Integration nicht zugänglich (HTTP 403). Bei autorisiertem Zugriff PR-, CI- und Merge-Belege nachtragen.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Fehlender Dateieintrag im Release-Staging
+
+Basis: `bf5cbfce96e5d2692603f0628ee34f10c48eb78e`. SHA-256: Skript `23bf8303273db20dc0e03eafc063eb77ade33fa30e8376e365d12a74a80e11e4`, Test `77c39231ae4b7da342fdc518a48d7ed273054817a1cfebdf681c7e00adfa6b9f`. Der CLI-Regressionstest mit einer gültigen C#-Datei und einer verwaisten Assembly-Referenz erwartete Status 1 und erhielt auf der Basis Status 0. Mit dem Fix bestehen alle 13 Staging-Tests (Python 3.14.4). Der lokale Director wählte Android & Release sowie Tests & Debugging und empfahl revisionsgebundene Prüfung; keine externe Beratung oder Unity-Ausführung. Das private Evidenz-Logbuch verweigert den Zugriff (HTTP 403); bei autorisiertem Zugriff den Eintrag samt PR- und CI-Nachweis nachtragen.
 
 
 <!-- /coderabbit-ai-generated:v1 -->

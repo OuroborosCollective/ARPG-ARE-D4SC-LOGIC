@@ -2926,9 +2926,20 @@ Die Suche nach veralteten Prüfquellen bricht bei einem unlesbaren Ordner vor de
 
 <!-- /coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:566a555bcc53ec57a99faca1cfcba851e5cb7a9bf9de1b0e4ee366f94887ca0e -->
+
 ### 2026-12-20 – Vollständige Quellensuche bei der Release-Verifikation
 
 Das Release-Staging bricht ab, wenn ein Quellordner im Checkout nicht lesbar ist. Auf der Basis unterblieb dieser Abbruch; nach dem Fix bestanden alle zwölf Staging-Tests.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Fehlender Dateieintrag im Release-Staging
+
+Das Release-Staging brach bei einer verwaisten Assembly-Referenz fälschlich mit Erfolg ab. Es meldet die fehlende Prüfquelle jetzt vor dem Kopieren. Der Regressionstest war auf der Basis rot; alle 13 Staging-Tests sind grün.
 
 
 <!-- /coderabbit-ai-generated:v1 -->
