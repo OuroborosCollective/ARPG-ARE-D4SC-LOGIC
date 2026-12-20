@@ -11,6 +11,8 @@ import tempfile
 
 
 COMPILE_INPUT_SUFFIXES = {".cs", ".asmdef", ".asmref"}
+# ProjectSettings/ProjectSettings.asset keeps this identity across checkout copies.
+GAME_PRODUCT_GUID = "2794d92efbfd9710793d8d076ea0eaa1"
 # Assemblies referenced by the release verification runtime and editor drivers.
 PACKAGE_ASSEMBLY_PATHS = (
     Path("Core/AshenCrypt.MemoryForge.asmdef"),
@@ -113,10 +115,22 @@ def require_imported_package(assets):
                              + " in: " + str(assembly))
 
 
+def is_game_project(target):
+    settings = target / "ProjectSettings/ProjectSettings.asset"
+    if not settings.is_file():
+        return False
+    with settings.open(encoding="utf-8-sig") as source:
+        for line in source:
+            key, _, value = line.partition(":")
+            if key.strip() == "productGUID" and value.strip() == GAME_PRODUCT_GUID:
+                return True
+    return False
+
+
 def prepare(project):
     repository = Path(__file__).resolve().parents[2]
     target = Path(project).resolve()
-    if target == repository or repository in target.parents:
+    if target == repository or repository in target.parents or is_game_project(target):
         raise ValueError("Use an isolated verification project outside the game checkout")
     assets = target / "Assets"
     require_imported_package(assets)

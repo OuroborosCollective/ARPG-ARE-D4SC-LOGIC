@@ -3131,3 +3131,13 @@ Ein leerer Memory-Forge-Ordner erzeugte auf Basis `056c974f461c41eacc5f697b232ed
 Die Release-Vorbereitung vergleicht jetzt die lokalen Memory-Forge-Assembly-Namen mit den Referenzen des Treibers. Auf Basis `362a572f47675cd4dfca3a187191b0b88115bd14` lieferte die CLI bei ungültigem JSON, einer Liste und einem falschen Namen jeweils noch einen Beleg; der Regressionstest verwirft jetzt alle drei Fälle. Kein Unity-Build oder Gerätetest.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5d55d4eeac85dc1342cfaf5339dd61875bfeac5190e62060e85d31d2124cd36e -->
+
+### 2026-12-20 – Release-Prüftreiber aus Spielkopien fernhalten (#339)
+
+Die Vorbereitung erkennt weitere Kopien des Spiels an der Unity-`productGUID` und stoppt vor dem Staging. Auf der Basis erzeugte die CLI dafür noch einen Prüfbeleg; danach bestanden alle 36 Staging-Tests, einschließlich eines separaten Projekts mit eigener GUID.
+
+<!-- /coderabbit-ai-generated:v1 -->

@@ -62,6 +62,34 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
         self.assertNotIn("Traceback", result.stderr)
         self.assertFalse(self.destination.exists())
 
+    def test_cli_refuses_a_second_copy_of_the_game_project(self):
+        checkout = Path(__file__).resolve().parents[2]
+        settings = self.project / "ProjectSettings/ProjectSettings.asset"
+        settings.parent.mkdir()
+        shutil.copyfile(checkout / "ProjectSettings/ProjectSettings.asset", settings)
+        script = checkout / "scripts/forge/prepare_release_verification.py"
+
+        result = subprocess.run(
+            [sys.executable, str(script), str(self.project)],
+            capture_output=True, text=True, check=False,
+        )
+
+        self.assertEqual(1, result.returncode)
+        self.assertEqual("", result.stdout)
+        self.assertIn("outside the game checkout", result.stderr)
+        self.assertFalse(self.destination.exists())
+
+    def test_stages_in_a_separate_project_with_its_own_product_guid(self):
+        settings = self.project / "ProjectSettings/ProjectSettings.asset"
+        settings.parent.mkdir()
+        settings.write_text("PlayerSettings:\n  productGUID: 0123456789abcdef0123456789abcdef\n",
+                            encoding="utf-8")
+
+        receipt = prepare(self.project)
+
+        self.assertEqual(str(self.destination), receipt["destination"])
+        self.assertTrue(receipt["files"])
+
     def test_cli_rejects_an_empty_memory_forge_import(self):
         package = self.project / "Assets/AshenCrypt/MemoryForge"
         shutil.rmtree(package)
