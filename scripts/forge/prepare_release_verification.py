@@ -11,6 +11,7 @@ import tempfile
 
 
 COMPILE_INPUT_SUFFIXES = {".cs", ".asmdef", ".asmref"}
+DRIVER_DESTINATION = "ForgeReleaseVerification"
 RUNTIME_ASSEMBLY = Path("Forge.ReleaseVerification.asmdef")
 EDITOR_ASSEMBLY = Path("Editor/Forge.ReleaseVerification.Editor.asmdef")
 PLAYMODE_ASSEMBLY = Path("Tests/Runtime/Forge.ReleaseVerification.Tests.asmdef")
@@ -202,13 +203,15 @@ def read_named_assembly(assembly, expected_name, label, *, required_settings=Non
     return contents
 
 
-def reject_duplicate_imported_assemblies(package):
+def reject_duplicate_imported_assemblies(package, destination):
     names = {relative.stem: package / relative for relative in PACKAGE_ASSEMBLY_REQUIREMENTS}
+    required_assemblies = set(names.values())
+    names.update({name: destination / relative for relative, name in DRIVER_ASSEMBLY_NAMES.items()})
     for directory, subdirectories, files in os.walk(package, onerror=raise_scan_error):
         subdirectories.sort()
         for filename in sorted(files):
             assembly = Path(directory) / filename
-            if assembly.suffix.lower() != ".asmdef" or assembly in names.values():
+            if assembly.suffix.lower() != ".asmdef" or assembly in required_assemblies:
                 continue
             require_unlinked(assembly)
             if not assembly.is_file():
@@ -247,7 +250,7 @@ def require_imported_package(assets):
             require_engine_references=needs_engine, required_platforms=platforms,
             required_references=references,
         )
-    reject_duplicate_imported_assemblies(package)
+    reject_duplicate_imported_assemblies(package, assets / DRIVER_DESTINATION)
 
 
 def is_game_project(target):
@@ -322,7 +325,7 @@ def prepare(project):
     assets = target / "Assets"
     require_imported_package(assets)
     source = repository / "Tools/ForgeReleaseVerification"
-    destination = assets / "ForgeReleaseVerification"
+    destination = assets / DRIVER_DESTINATION
     files = source_files(source)
     if not files:
         raise ValueError("No verification compile sources found in: " + str(source))
