@@ -2982,6 +2982,16 @@ Die Bestandsprüfung lehnt verlinkte Ordner im isolierten Prüfprojekt vor dem K
 
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:51240047ab7b2d92f58bd039fcd6e57881168036d1d63df2d5c6f7a8ac491232 -->
+
 ### 2026-12-20 – Lesbare Quellen vor dem Release-Staging
 
 Die isolierte Release-Vorbereitung liest alle Compile-Quellen vor dem ersten Kopiervorgang. Die Gegenprobe ließ auf der Basis ein Teilprojekt zurück. Mit der Korrektur bestehen alle 18 Staging-Tests.
+
+### 2026-12-20 – Unvollständige Release-Prüfdateien
+
+Eine abgebrochene Kopie hinterließ eine unvollständige Assembly-Datei. Die Release-Vorbereitung prüft neue Dateien jetzt vor der Umbenennung in ihren endgültigen Importpfad. Die Gegenprobe war auf der Basis rot; alle 19 Staging-Tests bestanden nach der Änderung.
+
+<!-- /coderabbit-ai-generated:v1 -->

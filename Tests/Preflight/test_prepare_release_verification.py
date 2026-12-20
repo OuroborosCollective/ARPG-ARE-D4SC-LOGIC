@@ -67,6 +67,19 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
         self.assertEqual("", stdout.getvalue())
         self.assertIn("verification storage is read-only", stderr.getvalue())
 
+    def test_incomplete_copy_leaves_no_compile_file_and_allows_a_retry(self):
+        def interrupted_copy(source, target):
+            target.write_bytes(b"partial")
+            raise OSError("simulated interrupted copy")
+
+        with patch("shutil.copy2", side_effect=interrupted_copy):
+            with self.assertRaisesRegex(OSError, "simulated interrupted copy"):
+                prepare(self.project)
+
+        self.assertEqual([], [path for path in self.destination.rglob("*") if not path.is_dir()])
+        receipt = prepare(self.project)
+        self.assertTrue(receipt["files"])
+
     def test_no_compile_sources_fails_without_emitting_a_receipt(self):
         with tempfile.TemporaryDirectory() as checkout:
             checkout = Path(checkout)

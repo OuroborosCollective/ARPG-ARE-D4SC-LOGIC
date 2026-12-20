@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import shutil
 import stat
+import tempfile
 
 
 COMPILE_INPUT_SUFFIXES = {".cs", ".asmdef", ".asmref"}
@@ -98,9 +99,17 @@ def prepare(project):
         copy = destination / path
         if path in missing:
             copy.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(source / path, copy)
-            if content_digest(copy) != source_digests[path]:
-                raise ValueError("Verification source changed during staging: " + str(copy))
+            # Keep incomplete data away from the final compile path. The
+            # temporary file lives on the same filesystem for the final rename.
+            with tempfile.TemporaryDirectory(prefix=".staging-", dir=copy.parent) as staging:
+                staged = Path(staging) / "source.tmp"
+                shutil.copy2(source / path, staged)
+                if content_digest(staged) != source_digests[path]:
+                    raise ValueError("Verification source changed during staging: " + str(copy))
+                require_unlinked(copy)
+                if copy.exists():
+                    raise ValueError("Verification destination appeared during staging: " + str(copy))
+                staged.replace(copy)
         receipt.append({"path": str(copy.relative_to(target)), "sha256": source_digests[path]})
     return {"destination": str(destination), "files": receipt}
 
