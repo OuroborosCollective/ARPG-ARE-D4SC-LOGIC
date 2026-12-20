@@ -679,6 +679,24 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
             self.assertEqual(0, result.returncode, result.stderr)
             self.assertTrue(self.destination.is_dir())
 
+    def test_cli_rejects_csharp_directory_inside_imported_package(self):
+        script = Path(__file__).resolve().parents[2] / "scripts/forge/prepare_release_verification.py"
+        imported = self.project / "Assets/AshenCrypt/MemoryForge/Core/Shared.CS"
+        imported.mkdir()
+        command = [sys.executable, str(script), str(self.project)]
+
+        result = subprocess.run(command, capture_output=True, text=True, check=False, timeout=10)
+        self.assertEqual(1, result.returncode)
+        self.assertEqual("", result.stdout)
+        self.assertIn(str(imported), result.stderr)
+        self.assertFalse(self.destination.exists())
+
+        imported.rmdir()
+        imported.write_text("internal class Shared {}", encoding="utf-8")
+        result = subprocess.run(command, capture_output=True, text=True, check=False, timeout=10)
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertTrue(self.destination.is_dir())
+
     def test_package_replaced_with_link_during_cleanup_rolls_back(self):
         package = self.project / "Assets/AshenCrypt/MemoryForge"
         original_cleanup = tempfile.TemporaryDirectory.cleanup

@@ -273,6 +273,8 @@ def imported_assembly_names(package, destination):
                 continue
             require_unlinked(assembly)
             if suffix == ".cs":
+                if not assembly.is_file():
+                    raise ValueError("Expected a regular Memory Forge C# source: " + str(assembly))
                 continue  # Unity compiles it, but it has no assembly declaration to inspect.
             if not assembly.is_file():
                 raise ValueError("Expected a regular Memory Forge assembly file: " + str(assembly))

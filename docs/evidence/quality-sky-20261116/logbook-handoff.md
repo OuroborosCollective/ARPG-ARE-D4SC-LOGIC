@@ -5073,4 +5073,17 @@ SHA-256: Skript `ff2bcf2df984c7cee054ad46d4c7cefc0aad605705a1c85fd4121273c2f37b7
 
 Basis: `89bd1e575c48265492dd9c3a1a7bef892580aef4`. Eine C#-Datei im Paket mit Verweis auf eine Datei außerhalb des Prüfprojekts lieferte mit Python 3.14.4 fälschlich Exitcode 0. Dieselbe CLI-Gegenprobe bestätigt nach der Änderung Exitcode 1 mit Pfad, ohne Kopien und ohne Prüfbeleg. Die lokal kopierte Datei wird akzeptiert.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b0f48883411b177d957c61fc796b4c763a082717c7fe8fd008e8e604c5706b84 -->
+
 SHA-256: Skript `0fc5e8e5d0b48430980efc2ebd6df29d1d4f554e421caeb81ff9f0a9ad16c2da`, Regressionstest `cb6274cf12d06bb95f1df0ec83a99eb0dff1ce5a8ca41b0b7834b7f8d24d14bb`. Die lokalen Berater für Tests, Tooling und Android/Release enthielten sich (Snapshot `41762be750f420d248e42ab6fa7d0eeb425ac356032b1f6908c54380deb87045`) und führten keine Werkzeuge aus. Kein Unity-Build, Gerätetest oder Importzeitvergleich. Der Zugriff auf das private Evidenzlogbuch scheiterte mit HTTP 403; bei autorisiertem Zugriff PR-, CI- und Merge-Belege nachtragen.
+
+### 2026-12-20 – C#-Ordner im Memory-Forge-Import (#339)
+
+Basis: `f0a70fb53d38a198729eac0479fb5fb89e1774ca`. Die neue CLI-Gegenprobe war auf der Basis rot (Exitcode 0 für `Core/Shared.CS` als Ordner). Sie erwartet Exitcode 1 mit Pfad, ohne Prüfbeleg oder Staging, und bestätigt, dass eine reguläre Datei am selben Pfad zulässig bleibt.
+
+SHA-256: Skript `6f51b674c220376c26bad3e47ba9992028875add6baa633153ecd96063a2cbdb`, Test `1fa090920a61b0516234cbeae7829261cc5a338345dad4823edd715dd519d794`. Alle 28 lokal konsultierten Neuro-Director-Berater enthielten sich (Snapshot `07c445c4b8647e5338701963761ba1741cd1a3b3ed174cb64ae39a6c34f6e64d`); keine Werkzeugausführung. Kein Unity-Build, Gerätetest oder Importzeitvergleich. Das private Evidenzlogbuch ist für die GitHub-Integration gesperrt (HTTP 403); CI- und Merge-Belege dort bei autorisiertem Zugriff nachtragen.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
