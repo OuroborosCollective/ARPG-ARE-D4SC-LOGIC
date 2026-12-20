@@ -90,6 +90,18 @@
 
 <!-- coderabbit-ai-generated-section:v1:434979ca73c5cd3b073f8a3c542878be4fb7278a78b63868725cc29801a285a7 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:34ea3c43b4113fc1f9efde8c21ab65ba449a27c51f011033c3498e86972d8d90 -->
+
+### 2026-12-20 – Verlinkte Pfade bei der Release-Prüfung
+
+Die Vorbereitung der isolierten Unity-Prüfung weist symbolische Links auf ihren Zielpfaden vor dem Kopieren zurück. Der Regressionstest zeigte vier Fälle, in denen die Basis den Link akzeptierte.
+
+Basis: `cddea4451bc8e680c168ca2661e1eb7b8c938526`; SHA-256: Skript `458aee763cf5e998ad24af12986e68cb2dfac1afee4c4e049de42cc94a709d12`, Test `0aca3ce894f75f7ea5c5496aee8effe19263e9d8e3ec0284acd28c0ed1e2ddb6`. Python 3.14.4. Der lokale Director schlug Tests & Debugging und Android & Release vor, ohne Werkzeuge auszuführen. Kein Unity-Build und kein Gerätetest. Das private Logbuch war für die Integration nicht zugänglich; bei autorisiertem Zugriff PR-, CI- und Merge-Belege nachtragen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 ### 2026-12-20 – Fehlende Quellen für die Release-Prüfung
 
 Basis: `2293e7b65d478679774adcf392691da8cf9655d7`. SHA-256: Skript `da62fefed410e4ec0f28406214344c8df91b612e4d2bf7b40c911f0fe2ab34ba`, Test `5d1f465e7d33eb4648f751c91c25ee2ca511c3e64d195e3ec36503f7c6abbb23`. Python 3.14.4: Auf der Basis meldete die CLI in beiden synthetischen Fällen fälschlich Erfolg. Der Director schlug Tools & MCP sowie Android & Release vor; keine Werkzeugausführung durch den Director. Kein Unity-Build und kein Gerätetest. Das private Evidenzlogbuch war für diese Integration nicht zugänglich; bei autorisiertem Zugriff PR-, CI- und Merge-Belege nachtragen.

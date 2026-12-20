@@ -80,6 +80,29 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
         self.assertEqual([blocked], list(self.destination.iterdir()))
         self.assertEqual("existing content", sentinel.read_text(encoding="utf-8"))
 
+    def test_linked_staging_paths_stop_preparation_before_copying(self):
+        for relative in ("Assets", "Assets/ForgeReleaseVerification",
+                         "Assets/ForgeReleaseVerification/Tests",
+                         "Assets/ForgeReleaseVerification/PlayerEvidence.cs"):
+            with self.subTest(path=relative), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                project = root / "verification"
+                external = root / "external"
+                external.mkdir()
+                link = project / relative
+                link.parent.mkdir(parents=True)
+                is_directory = link.suffix != ".cs"
+                target = external if is_directory else external / "PlayerEvidence.cs"
+                link.symlink_to(target, target_is_directory=is_directory)
+                (project / "Assets/AshenCrypt/MemoryForge").mkdir(parents=True)
+
+                with self.assertRaisesRegex(ValueError, r"Symbolic links.*" + re.escape(str(link))):
+                    prepare(project)
+
+                self.assertTrue(link.is_symlink())
+                self.assertEqual([], [p for p in project.rglob("*.cs") if p.is_file()])
+                self.assertEqual([], list(external.rglob("*.cs")))
+
     def test_rerun_preserves_unity_metadata_and_receipt(self):
         first = prepare(self.project)
         meta = self.destination / "PlayerEvidence.cs.meta"
