@@ -269,9 +269,11 @@ def imported_assembly_names(package, destination):
         for filename in sorted(files + subdirectories):
             assembly = Path(directory) / filename
             suffix = assembly.suffix.lower()
-            if suffix not in {".asmdef", ".asmref"}:
+            if suffix not in COMPILE_INPUT_SUFFIXES:
                 continue
             require_unlinked(assembly)
+            if suffix == ".cs":
+                continue  # Unity compiles it, but it has no assembly declaration to inspect.
             if not assembly.is_file():
                 raise ValueError("Expected a regular Memory Forge assembly file: " + str(assembly))
             register_assembly_file(assembly_files_by_folder, assembly, "Memory Forge package")

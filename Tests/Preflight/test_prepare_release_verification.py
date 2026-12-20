@@ -656,6 +656,29 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
             result = subprocess.run(command, capture_output=True, text=True, check=False, timeout=10)
             self.assertEqual(0, result.returncode, result.stderr)
 
+    def test_cli_rejects_linked_csharp_source_inside_imported_package(self):
+        script = Path(__file__).resolve().parents[2] / "scripts/forge/prepare_release_verification.py"
+        imported = self.project / "Assets/AshenCrypt/MemoryForge/Core/Shared.CS"
+        command = [sys.executable, str(script), str(self.project)]
+
+        with tempfile.TemporaryDirectory() as outside:
+            external = Path(outside) / "Shared.cs"
+            external.write_text("internal class Shared {}", encoding="utf-8")
+            imported.symlink_to(external)
+
+            result = subprocess.run(command, capture_output=True, text=True, check=False, timeout=10)
+            self.assertEqual(1, result.returncode)
+            self.assertEqual("", result.stdout)
+            self.assertIn("Symbolic links", result.stderr)
+            self.assertIn(str(imported), result.stderr)
+            self.assertFalse(self.destination.exists())
+
+            imported.unlink()
+            shutil.copyfile(external, imported)
+            result = subprocess.run(command, capture_output=True, text=True, check=False, timeout=10)
+            self.assertEqual(0, result.returncode, result.stderr)
+            self.assertTrue(self.destination.is_dir())
+
     def test_package_replaced_with_link_during_cleanup_rolls_back(self):
         package = self.project / "Assets/AshenCrypt/MemoryForge"
         original_cleanup = tempfile.TemporaryDirectory.cleanup
