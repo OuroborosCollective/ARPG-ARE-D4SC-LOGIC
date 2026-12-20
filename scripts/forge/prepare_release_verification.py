@@ -67,12 +67,14 @@ REQUIRED_DRIVER_INPUTS = {
 # ProjectSettings/ProjectSettings.asset keeps this identity across checkout copies.
 GAME_PRODUCT_GUID = "2794d92efbfd9710793d8d076ea0eaa1"
 # Assemblies referenced by the release verification runtime and editor drivers.
-# The package core is engine-free; the other three assemblies use Unity types.
-PACKAGE_ASSEMBLY_ENGINE_REFERENCES = {
-    Path("Core/AshenCrypt.MemoryForge.asmdef"): False,
-    Path("Unity/AshenCrypt.MemoryForge.Integration.asmdef"): True,
-    Path("Samples/RememberingVillage/AshenCrypt.MemoryForge.Samples.asmdef"): True,
-    Path("Editor/AshenCrypt.MemoryForge.Editor.asmdef"): True,
+# The core is engine-free. The Editor assembly is only needed in the Editor;
+# Core, Integration and Samples are also required by the Linux and Android builds.
+PACKAGE_PLAYER_PLATFORMS = ("Editor", "LinuxStandalone64", "Android")
+PACKAGE_ASSEMBLY_REQUIREMENTS = {
+    Path("Core/AshenCrypt.MemoryForge.asmdef"): (False, PACKAGE_PLAYER_PLATFORMS),
+    Path("Unity/AshenCrypt.MemoryForge.Integration.asmdef"): (True, PACKAGE_PLAYER_PLATFORMS),
+    Path("Samples/RememberingVillage/AshenCrypt.MemoryForge.Samples.asmdef"): (True, PACKAGE_PLAYER_PLATFORMS),
+    Path("Editor/AshenCrypt.MemoryForge.Editor.asmdef"): (True, ("Editor",)),
 }
 
 
@@ -191,7 +193,7 @@ def require_imported_package(assets):
         require_unlinked(directory)
     if not package.is_dir():
         raise ValueError("Import the Memory Forge package into the verification project first")
-    for relative, needs_engine in PACKAGE_ASSEMBLY_ENGINE_REFERENCES.items():
+    for relative, (needs_engine, platforms) in PACKAGE_ASSEMBLY_REQUIREMENTS.items():
         assembly = package / relative
         for parent in reversed(relative.parents):
             if parent != Path("."):
@@ -201,7 +203,8 @@ def require_imported_package(assets):
             raise ValueError("Import the Memory Forge package into the verification project first; "
                              "missing regular assembly definition: " + str(assembly))
         read_named_assembly(
-            assembly, relative.stem, "Memory Forge", require_engine_references=needs_engine,
+            assembly, relative.stem, "Memory Forge",
+            require_engine_references=needs_engine, required_platforms=platforms,
         )
 
 

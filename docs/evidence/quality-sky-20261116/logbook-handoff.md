@@ -4848,3 +4848,12 @@ Die lokalen Neuro-Director-Berater für Android/Release, Testing und Tooling ent
 
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Zielplattformen importierter Release-Assemblies (#339)
+
+Basis: `4698c7acb52d451727dac649bda36fac92e915e5`. Der CLI-Test zeigte vier Fälle, in denen die Vorbereitung trotz ausgeschlossener Zielplattform fälschlich Erfolg meldete. Jetzt prüft sie Editor, Linux und Android für Core, Integration und Samples sowie den Editor für die Editor-Assembly, bevor sie Dateien kopiert und bevor sie den Beleg ausgibt. Der statische Unity/Android-Vertragscheck war grün. SHA-256: Skript `874a96669b54672dd3c30b0528f823c8c7e6bdbeaa769b0be8e8199386e30aaf`, Test `7fa8afa8d37d8268a8ccee0dc6e922274c3b8b76d59558a17a4aeb2874aeb8e7`.
+
+Die lokalen Neuro-Director-Berater für Android/Release, Testing und Tooling enthielten sich. Kein nativer Unity-Build, Geräte- oder Importzeitvergleich. Das private Evidenzlogbuch ist nicht zugänglich (HTTP 403); bei autorisiertem Zugriff CI- und Merge-Nachweise übernehmen.
