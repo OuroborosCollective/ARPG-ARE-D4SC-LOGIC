@@ -3264,3 +3264,9 @@ Die CLI lehnt Plattformfilter ab, die die Laufzeit-Assembly im Editor oder für 
 Die Release-Vorbereitung wendet die vorhandene Plattformprüfung auch auf den Editor-Treiber an. Drei vorher rote CLI-Gegenproben bestehen: widersprüchliche Filter für Editor oder Android und ein ungültiger Ausschlusswert. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--editor-ausschlüsse-beim-release-staging-339).
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Symbolbedingungen beim Release-Staging (#339)
+
+Die Release-Vorbereitung lehnt Symbolbedingungen am Editor- und Laufzeittreiber vor dem Kopieren ab. Vier vorher rote CLI-Gegenproben bestehen. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--symbolbedingungen-beim-release-staging-339).

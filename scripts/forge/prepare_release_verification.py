@@ -15,7 +15,9 @@ RUNTIME_ASSEMBLY = Path("Forge.ReleaseVerification.asmdef")
 EDITOR_ASSEMBLY = Path("Editor/Forge.ReleaseVerification.Editor.asmdef")
 PLAYMODE_ASSEMBLY = Path("Tests/Runtime/Forge.ReleaseVerification.Tests.asmdef")
 DRIVER_ASSEMBLY_SETTINGS = {
-    EDITOR_ASSEMBLY: {"includePlatforms": ["Editor"]},
+    # Both drivers are required outside Unity Test Framework runs.
+    EDITOR_ASSEMBLY: {"includePlatforms": ["Editor"], "defineConstraints": []},
+    RUNTIME_ASSEMBLY: {"defineConstraints": []},
     PLAYMODE_ASSEMBLY: {
         "optionalUnityReferences": ["TestAssemblies"],
         "defineConstraints": ["UNITY_INCLUDE_TESTS"],
@@ -148,7 +150,8 @@ def read_named_assembly(assembly, expected_name, label, *, required_settings=Non
         raise ValueError(f"Expected {label} assembly name {expected_name} in: {assembly}")
     if required_settings:
         for field, expected in required_settings.items():
-            if definition.get(field) != expected:
+            # Omitted list settings have the same meaning as an empty list.
+            if definition.get(field, []) != expected:
                 raise ValueError(f"Expected {field} = {expected} in {label} assembly: {assembly}")
     if required_references:
         references = definition.get("references")
