@@ -133,6 +133,13 @@ def is_game_project(target):
 
 
 def isolated_project_path(project, repository):
+    # Validate the caller's path with the filesystem before expanding links
+    # ourselves: valid targets can still have an untraversable alias chain.
+    try:
+        Path(project).stat()
+    except (FileNotFoundError, NotADirectoryError):
+        # Keep the existing diagnostics for missing imports and invalid '..' steps.
+        pass
     checked = set()
     resolving = set()
 
