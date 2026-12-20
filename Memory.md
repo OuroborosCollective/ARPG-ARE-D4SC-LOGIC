@@ -3177,3 +3177,9 @@ Der Release-Prüftreiber lehnt nun Ziele innerhalb einer Spielkopie ab, auch wen
 Die Pfadprüfung kontrolliert die Orte symbolischer Links und das endgültige Ziel. Zwei CLI-Gegenproben waren vorher rot. Nach einem Review-Hinweis bleibt auch ein relativer Pfad zu einem Nachbarprojekt vom Spiel-Checkout aus nutzbar. Alle 42 Staging-Tests und der statische Unity-Vertragscheck bestehen.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Ungültige Elternpfade beim Release-Staging (#339)
+
+Das Release-Prüfskript lehnt `..` nach einem fehlenden Verzeichnis, einer Datei oder einem verwaisten Link ab, bevor es Dateien kopiert. Drei CLI-Gegenproben waren vorher rot. Danach bestanden 43 Staging-Tests und die Preflight-Suite (408 Tests, einer übersprungen). Der Aufruf von einer Spielkopie aus zu einem benachbarten Prüfprojekt funktioniert weiterhin.

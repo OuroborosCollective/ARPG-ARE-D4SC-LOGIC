@@ -177,6 +177,23 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
         self.assertEqual(0, result.returncode, result.stderr)
         self.assertTrue((target / "Assets/ForgeReleaseVerification").is_dir())
 
+    def test_cli_rejects_parent_steps_through_non_directories(self):
+        script = Path(__file__).resolve().parents[2] / "scripts/forge/prepare_release_verification.py"
+        (self.project / "file").write_text("not a directory", encoding="utf-8")
+        (self.project / "dangling").symlink_to("missing", target_is_directory=True)
+
+        for component in ("missing", "file", "dangling"):
+            with self.subTest(component=component):
+                result = subprocess.run(
+                    [sys.executable, str(script), f"{component}/.."],
+                    cwd=self.project, capture_output=True, text=True, check=False,
+                )
+
+                self.assertEqual(1, result.returncode)
+                self.assertEqual("", result.stdout)
+                self.assertIn("Expected a directory before '..'", result.stderr)
+                self.assertFalse(self.destination.exists())
+
     def test_stages_in_a_separate_project_with_its_own_product_guid(self):
         settings = self.project / "ProjectSettings/ProjectSettings.asset"
         settings.parent.mkdir()
