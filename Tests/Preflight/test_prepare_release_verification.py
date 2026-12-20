@@ -106,6 +106,22 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
                 finally:
                     stale.unlink()
 
+    def test_unreadable_checkout_sources_stop_preparation_before_copying(self):
+        checkout = Path(__file__).resolve().parents[2]
+        unavailable = checkout / "Tools/ForgeReleaseVerification/Tests"
+        scan = os.scandir
+
+        def scandir(path):
+            if Path(path) == unavailable:
+                raise PermissionError(13, "Permission denied", str(unavailable))
+            return scan(path)
+
+        with patch("os.scandir", side_effect=scandir):
+            with self.assertRaisesRegex(PermissionError, re.escape(str(unavailable))):
+                prepare(self.project)
+
+        self.assertFalse(self.destination.exists())
+
     def test_unreadable_staged_directory_stops_preparation_before_copying(self):
         unavailable = self.destination / "Unverified"
         unavailable.mkdir(parents=True)
