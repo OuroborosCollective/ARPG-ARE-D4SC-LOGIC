@@ -4556,7 +4556,17 @@ Basis: `6e0dcacce774e0a0eddc247b8ae4d776b31cac61`. SHA-256: Skript `015f20450b81
 
 Basis: `c9148685562d22fa5bb67b96610387aa6f180375`. SHA-256: Skript `32bd3943c407c644ee5652b422a23e3ad39c432995617a42e3bc0cfe4baed97a`; Test `fcfb25906d0e5bd0360b43f0b23644aaa6d33dbfe06d8ce9168deced2336a42a`. Python 3.14.4: Regressionstest auf der Basis rot, danach 24 Staging-Tests auf tmpfs bestanden. Die geänderte vorhandene Datei blieb erhalten; nach Wiederherstellung war eine Wiederholung erfolgreich. Der lokale Neuro Director schlug Tools & MCP und Android & Release vor; keine Werkzeugausführung durch den Director. Kein Unity-, APK- oder Gerätelauf. Zugriff auf das private Evidenzlogbuch mit HTTP 403 abgelehnt; Belege bei autorisiertem Zugriff nachtragen.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:222d97962aeb4e90730cd9c8b98f2623fa88d9e57f139c6689ff1bb9bae0d965 -->
+
+### 2026-12-20 – Speicherbedarf beim Hashen der Release-Prüfdateien
+
+Die Release-Verifikation berechnet SHA-256 jetzt aus 256-KiB-Blöcken. Eine synthetische 64-MiB-Datei ergab unter Python 3.14.4 vor und nach der Änderung dieselbe Prüfsumme; der mit tracemalloc gemessene Spitzenwert sank von 67.109.106 auf 656.434 Bytes. Basis: `46ef202011591b20242a5f71808fbafe2b701743`. Skript-SHA-256: `e7b067933c2216be9f41a489611c9573dbf2041fe18b7b3b59c946e23a69b022`. Der lokale Neuro Director schlug Android & Release vor; keine Werkzeugausführung. Kein Unity-, APK- oder Gerätelauf. Das private Evidenzlogbuch ist für diese Integration nicht zugänglich; CI- und Merge-Belege bei vorhandenem Zugriff nachtragen.
+
 ### 2026-12-20 – Fehlende oder ersetzte Compile-Dateien nach dem Staging
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Basis: `9ec91f3a1295201db18180779afbc5b0897760a6`. SHA-256: Skript `3436d381585712c536b69ed47db1a73508162cac946d4bd7cc525773aadf999b`; Test `346fe2c84b5dc130aed8f008b4897b94b4242b48647f33e9ea436dc74fbf56fc`. Python 3.14.4: beide Gegenproben auf der Basis rot, danach 25 Staging-Tests auf tmpfs bestanden. Der lokale Neuro Director nannte Tools & MCP, Tests & Debugging und Android & Release; keine Werkzeugausführung durch den Director. Exklusive Nutzung des Prüfprojekts bleibt erforderlich. Kein Unity-, APK- oder Gerätelauf. Das private Evidenzlogbuch verweigerte den Zugriff mit HTTP 403; den Eintrag bei autorisiertem Zugriff mit CI- und Merge-Belegen nachtragen.
 
