@@ -22,6 +22,24 @@ DRIVER_ASSEMBLY_NAMES = {
     Path("Forge.ReleaseVerification.asmdef"): "AshenCrypt.ForgeVerification",
     PLAYMODE_ASSEMBLY: "AshenCrypt.ForgeVerification.Tests",
 }
+# Dependencies used by the checked-in verification driver sources.
+DRIVER_ASSEMBLY_REFERENCES = {
+    Path("Editor/Forge.ReleaseVerification.Editor.asmdef"): (
+        "AshenCrypt.ForgeVerification",
+        "AshenCrypt.MemoryForge.Samples",
+        "AshenCrypt.MemoryForge.Editor",
+        "Unity.RenderPipelines.Universal.Runtime",
+    ),
+    Path("Forge.ReleaseVerification.asmdef"): (
+        "AshenCrypt.MemoryForge",
+        "AshenCrypt.MemoryForge.Integration",
+        "AshenCrypt.MemoryForge.Samples",
+    ),
+    PLAYMODE_ASSEMBLY: (
+        "AshenCrypt.ForgeVerification",
+        "AshenCrypt.MemoryForge.Samples",
+    ),
+}
 # The documented build entry points, player evidence, and PlayMode tests.
 REQUIRED_DRIVER_INPUTS = {
     *DRIVER_ASSEMBLY_NAMES,
@@ -108,7 +126,7 @@ def remove_published_link(copy, staged_identity):
         copy.unlink(missing_ok=True)
 
 
-def read_named_assembly(assembly, expected_name, label, required_settings=None):
+def read_named_assembly(assembly, expected_name, label, *, required_settings=None, required_references=()):
     contents = assembly.read_bytes()
     try:
         definition = json.loads(contents.decode("utf-8-sig"))
@@ -120,6 +138,13 @@ def read_named_assembly(assembly, expected_name, label, required_settings=None):
         for field, expected in required_settings.items():
             if definition.get(field) != expected:
                 raise ValueError(f"Expected {field} = {expected} in {label} assembly: {assembly}")
+    if required_references:
+        references = definition.get("references")
+        if not isinstance(references, list) or any(not isinstance(reference, str) for reference in references):
+            raise ValueError(f"Expected a list of references in {label} assembly: {assembly}")
+        missing = sorted(set(required_references).difference(references))
+        if missing:
+            raise ValueError(f"Missing references in {label} assembly {assembly}: {', '.join(missing)}")
     return contents
 
 
@@ -236,6 +261,7 @@ def prepare(project):
             contents = read_named_assembly(
                 source / path, DRIVER_ASSEMBLY_NAMES[path], "verification driver",
                 required_settings=PLAYMODE_SETTINGS if path == PLAYMODE_ASSEMBLY else None,
+                required_references=DRIVER_ASSEMBLY_REFERENCES[path],
             )
             source_digests[path] = hashlib.sha256(contents).hexdigest()
         else:

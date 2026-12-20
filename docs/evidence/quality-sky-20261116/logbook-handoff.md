@@ -4762,3 +4762,11 @@ Basis `8bb3505243b506630900d5cf3cd6e320dab34aa1`. Beide Gegenproben meldeten ohn
 
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Assembly-Referenzen beim Release-Staging (#339)
+
+Basis `bf62002bf3b4c299830167282d346845ff8d9d9e`. Je eine fehlende Referenz in Runtime, Editor und PlayMode führte vorher fälschlich zu Exitcode 0. Nach dem Fix brechen alle drei Fälle vor dem Kopieren ab. Python 3.14.4 und `TMPDIR=/dev/shm`: 412 Preflight-Tests bestanden, 1 übersprungen. Der statische Unity/Android-Vertragscheck bestand. SHA-256: Skript `4d3b4571d7337215d42380f72bfe27f5859b54441fc3e09a269709d21804224d`, Test `ee245ab2adde15f4bd02910630d3a08fd8f9ed8f136388f6abeb11964651232c`.
+
+Der lokale Neuro Director empfahl Tests & Debugging sowie Android & Release; er führte keine Werkzeuge aus. Unity-Kompilierung, AAB, Gerät und Importzeit bleiben ungemessen. Das private Logbuch antwortete mit HTTP 403; Eintrag mit PR- und Merge-Belegen bei autorisiertem Zugriff nachtragen.
