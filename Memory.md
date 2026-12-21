@@ -1,6 +1,16 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3941550b61f9ac4a5ca230bba2bc4ce938cbec385f91b82dd2755d601a7f97b2 -->
+
+### 2026-12-21 – Forge-Zielordner aus vorhandenem Index (#339)
+
+Der Release-Vorabcheck verwendet den vorhandenen Namensindex auch für die Pflichtordner. Fünf Gegenproben lieferten dieselbe Prüfreihenfolge. Bei 5.000 synthetischen Eingaben sank der Median für die Ermittlung der 401 Ordner von 91,562 auf 0,710 ms.
+
 ### 2026-12-21 – Namensindex für beide Forge-Zielscans (#339)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Der Release-Vorabcheck berechnet erwartete Schreibweisen einmal. Beide Zielscans prüfen weiterhin das Dateisystem live. Bei 5.000 synthetischen Compile-Eingaben sank der Median für die beiden Scans von 314,97 auf 307,40 ms; drei Konfliktdiagnosen blieben identisch.
 

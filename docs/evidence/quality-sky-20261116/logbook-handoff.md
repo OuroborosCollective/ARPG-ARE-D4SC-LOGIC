@@ -874,7 +874,17 @@ c3c90b7a3e83cd35dbc9001d17fce8f6869d4e5a2ceece3e7530cd46ea824455  Tests/Prefligh
 
 <!-- coderabbit-ai-generated-section:v1:7bb1dfda7c6686ac64491a50092235e74159a90fb8e7b0f8c8b9b3fbad17cdb7 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:cb352c731d8fae1dabfdb8d9ffc9ceb8fd84ef0367056f6c31b445a94bf668bf -->
+
 # Ashen Crypt evidence logbook handoff
+
+### 2026-12-21 – Forge-Zielordner aus vorhandenem Index (#339)
+
+Basis: `a5f8bdd8a8ce12e27d272d39476f2a02654d7f38`. Skript-SHA-256: `b83e413614bf6e7f772ef1467f7ecb334bfba78b987671c8c81dfec4a45c892c`. Python 3.14.4: Dieselbe sortierte Prüfliste in fünf Fällen (Checkout, leerer Plan, nur Wurzel, verschachtelte Ordner, 5.000 synthetische Eingaben); Median über 24 Messungen je Variante: 91,562 → 0,710 ms nur für die Erstellung der Ordnerliste. Statischer Unity/Android-Vertrag bestanden. Der lokale Director enthielt sich in Android & Release, Accelerator & Cache und Tooling. Kein Unity-, APK- oder Gerätelauf; der getrennte Unity-Importordner aus #339 bleibt offen. Das private Evidenzlogbuch antwortete mit HTTP 403.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-20 – Verwaiste Assembly-Verweise im Release-Prüfprojekt
 
