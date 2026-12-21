@@ -248,7 +248,17 @@ Die Release-Vorbereitung lässt die importierte Editor-Assembly nur mit der Plat
 
 Beim Wiederverwenden aller Release-Prüfdateien läuft jetzt dieselbe Abschlussprüfung wie beim Kopieren. Drei Gegenproben scheiterten auf der Basis; danach bestanden alle 27 Staging-Tests. Unveränderte Dateien behalten Inode und Änderungszeit.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:82de14bb078255244d9cada872d8aa71f77f558f0ec844e71a3eec022b045c46 -->
+
+### 2026-12-21 – Tastaturfokus in der Filmchronik (#776)
+
+Der Film sperrt die Bedienelemente des Questmenüs und stellt nach dem Schließen die vorherige Auswahl wieder her. Der PlayMode-Test in [#782](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/pull/782) deckt Submit, Navigation und Fokusrückgabe ab. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#film-keyboard-focus-20261221).
+
 ### 2026-12-20 – Checkout-Änderungen während der Release-Prüfung
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
