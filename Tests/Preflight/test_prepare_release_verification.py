@@ -64,6 +64,23 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
         self.assertNotIn("Traceback", result.stderr)
         self.assertFalse(self.destination.exists())
 
+    def test_cli_rejects_a_blank_imported_assembly_name(self):
+        script = Path(__file__).resolve().parents[2] / "scripts/forge/prepare_release_verification.py"
+        assembly = self.project / "Assets/AshenCrypt/MemoryForge/Extra/Extra.asmdef"
+        assembly.parent.mkdir()
+        assembly.write_text(json.dumps({"name": " \t "}), encoding="utf-8")
+
+        result = subprocess.run(
+            [sys.executable, str(script), str(self.project)],
+            capture_output=True, text=True, check=False, timeout=10,
+        )
+
+        self.assertEqual(1, result.returncode, result.stdout)
+        self.assertEqual("", result.stdout)
+        self.assertIn("Expected an assembly name in Memory Forge assembly", result.stderr)
+        self.assertIn(str(assembly), result.stderr)
+        self.assertFalse(self.destination.exists())
+
     def test_cli_rejects_a_case_alias_of_the_verification_assets_root(self):
         script = Path(__file__).resolve().parents[2] / "scripts/forge/prepare_release_verification.py"
         assets = self.project / "Assets"

@@ -5891,3 +5891,17 @@ Der lokale Neuro Director empfahl Accelerator & Cache, Tests & Debugging und And
 Basis: `7d0180549db7e86b9b08aeef01dd11639d082efd`; Skript-SHA-256: `a465cb19a231caffa99c1ea4903d4db10ca024d937005efef3f4e99f80eabac5`. Unter Python 3.14.4 ergaben 24 alternierende Messpaare nach zwei Aufwärmrunden für 10.000 synthetische Einträge einen Median von 72,078 → 10,662 ms. Die Belege waren gleich, einschließlich Reihenfolge, Prüfsummen sowie separater POSIX- und Windows-Pfadbeispiele. Benchmark-SHA-256: `e6b1fbdc71812d1a7920f6accf3b96d9808b555b1662204706fb7a6d4a8d40b5`.
 
 Der lokale Neuro Director empfahl Android & Release sowie Accelerator & Cache ohne Werkzeugausführung (Snapshot `b8018c590491ded9da0d88e367ea35d99f1348572533c46c47ba275f5f5ea2b4`). Der Zugriff auf das private Evidenzlogbuch wurde mit HTTP 403 verweigert. PR- und CI-Belege bei autorisiertem Zugriff nachtragen. Für #339 stehen Unity-Import, Release-Dauer und AAB-Vergleich aus.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2b2e44b7b50d43ae975145651ce0a642e592d464a13d4dcd3ccd0d236a025fad -->
+
+<a id="forge-blank-assembly-name-20261221"></a>
+
+### 2026-12-21 – Forge weist leere Assembly-Namen ab (#339)
+
+Basis: `08bf4b46bd7adf28aea5734436fe53b918a28820`. Die CLI-Gegenprobe erhielt mit einer zusätzlichen importierten Assembly, deren Name nur Leerraum enthielt, einen Erfolgsbeleg (Python 3.14.4). Der Fix prüft, ob nach Entfernen von Leerraum ein Name vorhanden ist; vorhandene Namen werden nicht umgeschrieben.
+
+SHA-256: Skript `0d1f5967dbaf91aaa98af8cfab79808971850e63420cbd968e6ca5780770f0a4`, Regressionstest `6cd4270180d2107b2f45a8d74f18afd70db13a44a3629c62f19c7a24d86ca162`. Der statische Unity/Android-Vertragscheck bestand. Der lokale Neuro Director enthielt sich für Android & Release, Accelerator & Cache, Tests & Debugging und Tooling (Snapshot `0b4552728f4b6ead18bea9b2e5b98e142f5cdc7ef7f9e80053e9a8fa93b405bb`). Das private Evidenzlogbuch verweigerte den Zugriff (HTTP 403). Unity-Import, Release-Dauer und AAB-Vergleich bleiben für #339 offen.
+
+<!-- /coderabbit-ai-generated:v1 -->
