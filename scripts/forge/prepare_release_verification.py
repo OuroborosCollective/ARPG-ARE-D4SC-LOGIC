@@ -577,11 +577,11 @@ def prepare(project):
     if missing_driver_inputs:
         raise ValueError("Missing required verification driver inputs: "
                          + ", ".join(str(source / path) for path in missing_driver_inputs))
-    # Both destination scans use the same checkout file list.
+    # The spelling index already contains every required parent, including the root.
     planned_by_parent = destination_spellings(files)
     reject_stale_inputs(destination, files, planned_by_parent)
-    required_dirs = {destination / parent for path in files for parent in path.parents}
-    for directory in sorted(required_dirs):
+    for parent in sorted(planned_by_parent):
+        directory = destination / parent
         require_unlinked(directory)
         if directory.exists() and not directory.is_dir():
             raise ValueError("Expected a directory for verification sources: " + str(directory))
