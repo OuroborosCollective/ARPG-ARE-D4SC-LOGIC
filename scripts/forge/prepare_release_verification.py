@@ -169,7 +169,12 @@ def source_files(source):
             if relative_parent is None:
                 relative_parent = parent.relative_to(source)
             files.append(relative_parent / name)
-    files.sort()
+    if os.name == "nt":
+        files.sort()
+    else:
+        # Compute the POSIX component order once per path, rather than
+        # invoking Path comparisons throughout the sort.
+        files.sort(key=lambda path: path.parts)
     spellings = {}
     for path in files:
         register_compile_path(source, path.as_posix(), spellings, "verification source")

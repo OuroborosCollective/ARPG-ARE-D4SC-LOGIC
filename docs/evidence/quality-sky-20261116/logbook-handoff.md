@@ -5987,3 +5987,17 @@ Skript-SHA-256: `852eb76ac63329233adfc3c928daa706910414f5e5c2a57c7b67210312f8f00
 Basis: `f4daaeeac4ef1812532a000fb1ad5ef5b8e13766`. Vier Export-Fixtures mit fehlendem, leerem oder falsch typisiertem `mimeType` meldeten zuvor `ready`. Die Warteschlange meldet nun `failed` und veröffentlicht kein Ergebnis. Das [glTF-Bildschema](https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/schema/image.schema.json) verlangt für eingebettete Bilder einen MIME-Typ; externe Bild-URIs bleiben unverändert. 19 Python-Tests für Warteschlange und Asset-Intake sowie der statische Unity/Android-Vertrag bestanden.
 
 SHA-256: Worker `fc0b60ac49c99fc132fb612b48621ac4a2e7e7b4d9a753fbb25b0734a7c5f2a0`, Test `03e9741b84753d0877d9755050348d152624190f079bdb8289237faf915e85c8`. Der lokale Neuro Director enthielt sich für Assets, Tests und Tooling (Snapshot `025e735653a6a401a083bf0fad09631345f75e244c7a68b1497bf133b805cd1d`). Kein nativer Blender-, Unity- oder Gerätetest. Das private Evidenzlogbuch ist für diese Integration gesperrt (HTTP 403).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8dc084060e36a5d9b3cdf46422e83d36b4a6558b69397fe4857ad81e65295c05 -->
+
+<a id="forge-checkout-sort-20261221"></a>
+
+### 2026-12-21 – Forge beschleunigt die Sortierung der Checkout-Pfade (#339)
+
+Basis: `99759f6d2b8cd754138a0e0d64554a358eb763f8`. Der Scan sortiert POSIX-Pfade nach Komponenten; Windows verwendet weiterhin die bisherige Pfadsortierung. Python 3.14.4, tmpfs, 24 abwechselnde Messpaare nach vier Aufwärmrunden: Median 118,540 → 98,263 ms für 9.007 Compile-Pfade. Reihenfolge und Diagnosen für Datei- und Ordneralias stimmten mit der Basis überein.
+
+Skript-SHA-256: `be318724c0ecb56ae950b5ce915c48ce6a9f64ba242764ade6e511e2457e1f86`; Benchmark-SHA-256: `ddc678a8badd18908ad2defd01052ffc50bd8f143a881634958fe0cceb6503ae`. Der lokale Neuro Director schlug Android & Release, Accelerator & Cache und Tests & Debugging vor, ohne Werkzeuge auszuführen (Snapshot-SHA-256: `0618934ceb243722139f51710febfa0c421bd78c1595b00f8a4d5cd0c`). Unity-Import, AAB-Vergleich und vollständige Release-Dauer bleiben offen. Das private Evidenzlogbuch antwortete mit HTTP 403.
+
+<!-- /coderabbit-ai-generated:v1 -->
