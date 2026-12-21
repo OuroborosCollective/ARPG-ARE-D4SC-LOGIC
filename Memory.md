@@ -1,5 +1,10 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+### 2026-12-21 – WorldForge prüft glTF-Pufferbereiche für Geometrie
+
+Vier fehlerhafte Exporte wurden vorher als fertig gemeldet. Jetzt prüft der Worker alle Pufferbereiche vor der Veröffentlichung; 19 WorldForge-Tests bestanden. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-buffer-views-20261221).
+<!-- coderabbit-ai-generated:v1 -->
+
 ### 2026-12-21 – WorldForge verlangt genau eine glTF-Bildquelle
 
 Der Export-Worker lehnt Bilddefinitionen mit zwei oder ohne Quellen ab. Drei fehlerhafte Ausgaben wurden vorher als fertig veröffentlicht; nach dem Fix bestanden 19 gezielte Tests. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-exactly-one-image-source-20261221).

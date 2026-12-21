@@ -6011,3 +6011,13 @@ Skript-SHA-256: `be318724c0ecb56ae950b5ce915c48ce6a9f64ba242764ade6e511e2457e1f8
 Basis: `3359a9af6764255641e928f5dd879a4283706526`. Das [glTF-Bildschema](https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/schema/image.schema.json) verlangt genau eines der Felder `uri` oder `bufferView`. Vor dem Fix meldete ein synthetischer Export mit beiden Feldern in drei Varianten `ready`, auch wenn eines der Felder explizit `null` war. Jetzt meldet der Worker `failed` und veröffentlicht kein Ergebnis. Gültige externe und eingebettete Bilder bleiben abgedeckt.
 
 Python 3.14.4: 19 WorldForge-Tests und der statische Unity/Android-Vertrag bestanden. SHA-256: Worker `da9a5cb19d8cca9faef836a98be5f317ab7cedb4acb5dd7f55d26e84e29be8c8`, Tests `889caa23f3602afca7b2b30d3599262eb571025c31af7e9821ddb01998d9393c`. Die lokalen Neuro-Director-Berater für Assets, Tests und Tooling enthielten sich (Snapshot `d0d6a1c44dc0cbe38090ebfe3d9feb937934705f69d3ecbfd9d3a061fdfa5e1d`). Kein nativer Blender-, Unity- oder Gerätelauf. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<a id="worldforge-buffer-views-20261221"></a>
+
+### 2026-12-21 – WorldForge prüft glTF-Pufferbereiche auch für Geometrie
+
+Basis: `bcd09bc6d22de7bd12ebfa877204156a2e965d87`. Vier synthetische Exporte mit fehlerhaften Pufferbereichen meldeten vorher `ready`. Der Worker meldet sie jetzt als `failed` und veröffentlicht kein Ergebnis. Ein gültiger Export mit getrennten Pufferbereichen für Geometrie und ein eingebettetes Bild bleibt abgedeckt. Grundlage ist das [glTF-Schema für bufferView](https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/schema/bufferView.schema.json).
+
+Mit Python 3.14.4 bestanden 19 WorldForge-Tests und der statische Unity/Android-Vertrag. SHA-256: Worker `de6fcc32bf344bba4ef242ff6afd58fa1c39b3cba630138e124c3fac87a06a30`, Tests `03aecf2849703ad2000625e43ed38bd335619b2e9db0e99df90e59465b1aff61`. Die lokalen Neuro-Director-Berater für Assets, Tests und Tooling enthielten sich (Snapshot `e14a0fd72638b148d59aaff75d8d386d00e9041bbfc6bd6e7573aca181b99815`). Kein nativer Blender-, Unity- oder Gerätelauf. Zugriff auf das private Evidenzlogbuch: HTTP 403.

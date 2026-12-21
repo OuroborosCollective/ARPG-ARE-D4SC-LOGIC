@@ -161,7 +161,9 @@ class BlenderQueueTests(unittest.TestCase):
     def test_separate_gltf_requires_every_buffer_and_texture_inside_the_result(self):
         gltf = self.work / "model.gltf"
         doc = {"asset": {"version": "2.0"}, "buffers": [{"uri": "model.bin", "byteLength": 14}],
-               "bufferViews": [{"buffer": 0, "byteOffset": 2, "byteLength": 12}],
+               "bufferViews": [{"buffer": 0, "byteOffset": 2, "byteLength": 12},
+                               {"buffer": 0, "byteLength": 2}],
+               "accessors": [{"bufferView": 1, "componentType": 5121, "count": 2, "type": "SCALAR"}],
                "images": [{"uri": "textures/stone%20moss.png"}, {"bufferView": 0, "mimeType": "image/png"}]}
         gltf.write_text(json.dumps(doc))
         (self.work / "model.bin").write_bytes(b"buffer fixture")
@@ -186,6 +188,13 @@ class BlenderQueueTests(unittest.TestCase):
         valid_view = {"buffer": 0, "byteLength": 1}
         embedded_image = {"bufferView": 0, "mimeType": "image/png"}
         cases = {
+            "geometry views with invalid container": {**valid_doc, "bufferViews": None},
+            "geometry view with invalid object": {**valid_doc, "bufferViews": [None]},
+            "geometry view with missing buffer": {**valid_doc, "bufferViews": [{"byteLength": 1}]},
+            "geometry view past sidecar": {
+                **valid_doc, "bufferViews": [{**valid_view, "byteOffset": 1}],
+                "accessors": [{"bufferView": 0, "componentType": 5121, "count": 1, "type": "SCALAR"}],
+            },
             "image with two valid sources": {**valid_doc, "bufferViews": [valid_view],
                                              "images": [{**embedded_image, "uri": "texture.png"}]},
             "embedded image with null URI": {**valid_doc, "bufferViews": [valid_view],
