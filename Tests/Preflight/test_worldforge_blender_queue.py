@@ -191,6 +191,7 @@ class BlenderQueueTests(unittest.TestCase):
             "null buffer URI": {**valid_doc, "buffers": [{"uri": None, "bufferView": 0, "byteLength": 1}]},
             "images array": {**valid_doc, "images": None},
             "image": {**valid_doc, "images": [None]},
+            "deep JSON": '{"extras":' + "[" * 2000 + "0" + "]" * 2000 + "," + json.dumps(valid_doc)[1:],
         }
         for name, doc in cases.items():
             with self.subTest(entry=name):
@@ -203,10 +204,15 @@ class BlenderQueueTests(unittest.TestCase):
                     (output / "model.fbx").write_bytes(b"Kaydara FBX Binary  \x00\x1a\x00")
                     (output / "model.glb").write_bytes(b"glTF\x02\x00\x00\x00\x0c\x00\x00\x00")
                     (output / "model.bin").write_bytes(b"x")
-                    (output / "model.gltf").write_text(json.dumps(doc), encoding="utf-8")
+                    (output / "model.gltf").write_text(doc if isinstance(doc, str) else json.dumps(doc), encoding="utf-8")
                     return ["blender-fixture"]
 
-                with patch.object(intake, "sandbox", side_effect=exporter), patch.object(intake.subprocess, "run"):
+                # The pure Python scanner uses the interpreter recursion limit consistently.
+                decoder = json.JSONDecoder()
+                decoder.scan_once = json.scanner.py_make_scanner(decoder)
+                with (patch.object(json, "_default_decoder", decoder),
+                      patch.object(intake, "sandbox", side_effect=exporter),
+                      patch.object(intake.subprocess, "run")):
                     intake.process(self.root, queued)
 
                 status = intake.status(self.root, key)
