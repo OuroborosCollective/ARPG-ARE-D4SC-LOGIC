@@ -42,7 +42,15 @@ before copying. Use a clean verification project or remove the listed files, the
 
 Unity-generated metadata can stay. On repeat runs, identical staged sources stay untouched.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5edcc33da5ac08afa07561a4ce7f17d212b0d639f4d679ac40b2734aba611e4b -->
+
 The checkout’s compile inputs must have distinct paths when compared without regard to case. Preparation also checks their parent directories so two differently spelled folders cannot merge into one on the verification filesystem.
+
+Within the staging destination, existing files and folders must use the exact spelling of any matching source path or parent directory. For example, rename an existing `editor` folder to `Editor` before staging the driver.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 <!-- coderabbit-ai-generated:v1 -->

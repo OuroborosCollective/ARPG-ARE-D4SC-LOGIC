@@ -5388,4 +5388,16 @@ Vor dem Tester-Release die aktuelle Hauptrevision abgleichen, die privaten Spiel
 
 Basis: `2d2ad69176f61e554a724c792c1127b3ef8b6c91`. Der CLI-Test reproduzierte Exitcode 0 mit Erfolgsbeleg für zwei kollidierende Dateinamen und für zwei kollidierende Ordnernamen. Jetzt brechen beide Fälle vor dem Kopieren ab und nennen beide Pfade. Die Prüfung gilt auch beim erneuten Quellscan.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2bd3642d427e2b0e460ce37436dfe50cf963a42cef3973254dad5538f2a54129 -->
+
 SHA-256: Skript `044de50dcae48a097e8ab554c2498a4a3df2357ca7797a24d75e071b38863cf4`, Test `19ab760252f0ef8ac99abd43ca51c261df89d8136c99d14ea8d87d135f87436f`. Die lokalen Director-Berater für Tooling, Tests und Android/Release enthielten sich (Snapshot `53bd799616ade5a7f764d7515afc440767f0b72094276f2818707a033c1e580c`). Das private Evidenzlogbuch verweigerte den Zugriff (HTTP 403); Merge- und CI-Belege dort bei autorisiertem Zugriff nachtragen. Unity-Import, AAB-Vergleich und Importzeitmessung bleiben offen.
+
+### 2026-12-21 – Pfadkollisionen im Release-Ziel (#339)
+
+Basis: `81cca90fbd53c67b4b6ec80b742e38f9d606c090`. Eine vorhandene Datei bzw. ein Ordner mit Unity-Metadaten namens `editor` ließen die CLI zuvor erfolgreich neben dem geplanten `Editor` stagen. Beide Gegenproben schlagen jetzt vor der ersten Änderung fehl und geben keinen JSON-Beleg aus. Ein Wiederholungslauf mit zulässigen Metadaten und die statische Unity/Android-Prüfung bestanden (Python 3.14.4; temporäre Testprojekte auf tmpfs). Die Zielprüfung läuft auch vor der Ausgabe des Belegs.
+
+SHA-256: Skript `a08b6c9a91ad11b671e5dd1574f3bcbc5cf4a2ffd312a1fa3cec3cd5d0e663e2`, Test `933ea8b702b689f6ff15bdd2acd1167d264ee762b957228b77869e19ba1ae8a6`. Die lokale Director-Route empfahl Android & Release und Tools & MCP; sie führte keine Werkzeuge aus. Das private Logbuch ist für diese Integration gesperrt (HTTP 403); PR- und CI-Belege bei autorisiertem Zugriff übernehmen. Unity-Import, AAB-Vergleich und Zeitmessung für #339 stehen aus.
+
+<!-- /coderabbit-ai-generated:v1 -->
