@@ -167,6 +167,9 @@ def check_gltf(output):
             raise ValueError("Expected a glTF image object")
         uri = image.get("uri")
         if uri is None and "bufferView" in image:
+            mime_type = image.get("mimeType")
+            if not isinstance(mime_type, str) or not mime_type.strip():
+                raise ValueError("glTF embedded image requires a nonempty mimeType")
             index = image["bufferView"]
             if (not isinstance(views, list) or type(index) is not int
                     or not 0 <= index < len(views) or not isinstance(views[index], dict)):

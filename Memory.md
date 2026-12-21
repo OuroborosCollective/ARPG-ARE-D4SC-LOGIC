@@ -4146,3 +4146,8 @@ Der Release-Vorabcheck lehnt Assembly-Definitionen mit reinen Leerzeichen im Nam
 ### 2026-12-21 – Forge überspringt Pfadpräfixe in reinen Asset-Ordnern (#339)
 
 Der Importscan berechnet den Pfadpräfix erst bei einem Compile-Kandidaten oder einem Namenskonflikt. Im synthetischen Lauf mit wenigen Compile-Dateien sank der Median von 67,329 auf 36,241 ms. Alle 100 Forge-Vorabtests bestanden. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#forge-sparse-import-prefix-20261221).
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – WorldForge verlangt einen MIME-Typ für eingebettete glTF-Bilder
+
+Vier unvollständige Bilddefinitionen wurden vor der Korrektur als fertige Exporte gemeldet. Der Worker lehnt sie jetzt ab. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-embedded-image-mime-20261221).

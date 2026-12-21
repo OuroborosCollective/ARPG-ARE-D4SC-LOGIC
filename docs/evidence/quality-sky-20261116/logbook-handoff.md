@@ -5977,3 +5977,13 @@ Der lokale Neuro Director benannte Accelerator & Cache sowie Android & Release (
 Basis: `49c9c047dc1918cdb6fdbb92d51ccccc1491bdce`. Python 3.14.4, 32 abwechselnde Messpaare mit je 10 Läufen und 10.000 synthetischen Skriptpfaden: Median pro Index 9,473 → 8,976 ms. Elf Vergleiche prüften identische Inhalte und Reihenfolge, darunter POSIX- und Windows-Pfadobjekte, doppelte Eingaben und abweichende Großschreibung. Der Index bleibt ein gewöhnliches Wörterbuch.
 
 Skript-SHA-256: `852eb76ac63329233adfc3c928daa706910414f5e5c2a57c7b67210312f8f004`; Benchmark-SHA-256: `ec75a5dc7308f0baae56e55a365c8b73f239a6af3e8d9a0eaed1fd1e04fb60a3`. Der lokale Neuro Director schlug Android & Release sowie Accelerator & Cache vor, ohne Werkzeuge auszuführen (Ausgabe-SHA-256 `c29ac60f25d69bc5f32b207eb84574be51dfb456c5cb8f3b497efcb3abb54bc2`). Das private Evidenzlogbuch verweigerte der Integration den Zugriff (HTTP 403). Die Messung deckt den Index ab; Unity-Import, kompletter Release-Build und AAB-Vergleich bleiben offen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<a id="worldforge-embedded-image-mime-20261221"></a>
+
+### 2026-12-21 – WorldForge verlangt einen MIME-Typ für eingebettete glTF-Bilder
+
+Basis: `f4daaeeac4ef1812532a000fb1ad5ef5b8e13766`. Vier Export-Fixtures mit fehlendem, leerem oder falsch typisiertem `mimeType` meldeten zuvor `ready`. Die Warteschlange meldet nun `failed` und veröffentlicht kein Ergebnis. Das [glTF-Bildschema](https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/schema/image.schema.json) verlangt für eingebettete Bilder einen MIME-Typ; externe Bild-URIs bleiben unverändert. 19 Python-Tests für Warteschlange und Asset-Intake sowie der statische Unity/Android-Vertrag bestanden.
+
+SHA-256: Worker `fc0b60ac49c99fc132fb612b48621ac4a2e7e7b4d9a753fbb25b0734a7c5f2a0`, Test `03e9741b84753d0877d9755050348d152624190f079bdb8289237faf915e85c8`. Der lokale Neuro Director enthielt sich für Assets, Tests und Tooling (Snapshot `025e735653a6a401a083bf0fad09631345f75e244c7a68b1497bf133b805cd1d`). Kein nativer Blender-, Unity- oder Gerätetest. Das private Evidenzlogbuch ist für diese Integration gesperrt (HTTP 403).
