@@ -3594,3 +3594,9 @@ Die Vorprüfung lehnt fehlerhafte Referenzlisten in der importierten Memory-Forg
 ### 2026-12-21 – Referenzlisten zusätzlicher Release-Assemblies (#339)
 
 Die Release-Vorprüfung validiert Referenzlisten jetzt auch bei zusätzlichen Assembly-Definitionen im Memory-Forge-Import und in der Treiberquelle. Sechs Gegenproben aus beiden Verzeichnissen lieferten vorher Exitcode 0; nach der Korrektur liefern sie Exitcode 1 mit Dateipfad, ohne Dateien zu kopieren oder einen Erfolgsbeleg auszugeben.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – Plattformfilter zusätzlicher Release-Assemblies (#339)
+
+Die Release-Vorprüfung prüft Plattformfilter jetzt auch in zusätzlichen Assembly-Definitionen. Sechs ungültige Fälle lieferten vorher Exitcode 0 und werden nun vor dem Kopieren mit Dateipfad abgewiesen. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#release-extra-platform-filters-20261221).
