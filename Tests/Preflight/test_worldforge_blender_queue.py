@@ -204,6 +204,17 @@ class BlenderQueueTests(unittest.TestCase):
             "image": {**valid_doc, "images": [None]},
             "deep JSON": '{"extras":' + "[" * 2000 + "0" + "]" * 2000 + "," + json.dumps(valid_doc)[1:],
         }
+        cases.update({
+            f"embedded image with {label} media type": {
+                **valid_doc, "bufferViews": [valid_view], "images": [{"bufferView": 0, **fields}],
+            }
+            for label, fields in (
+                ("missing", {}),
+                ("null", {"mimeType": None}),
+                ("non-string", {"mimeType": 1}),
+                ("blank", {"mimeType": " "}),
+            )
+        })
         invalid_views = {
             "missing buffer index": {"byteLength": 1},
             "invalid buffer index": {**valid_view, "buffer": 1},
