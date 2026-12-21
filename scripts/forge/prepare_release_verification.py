@@ -198,10 +198,10 @@ def reject_case_aliases(parent, names, label):
     # Inspect directory entries even if the filesystem resolves a differently
     # spelled entry through the expected path.
     expected_names = {name.casefold(): name for name in names}
-    for sibling in parent.iterdir():
-        expected = expected_names.get(sibling.name.casefold())
-        if expected is not None and sibling.name != expected:
-            raise ValueError(f"Conflicting {label} paths: {sibling} and {parent / expected}")
+    for sibling in os.listdir(parent):
+        expected = expected_names.get(sibling.casefold())
+        if expected is not None and sibling != expected:
+            raise ValueError(f"Conflicting {label} paths: {parent / sibling} and {parent / expected}")
 
 
 def reject_stale_inputs(destination, files):

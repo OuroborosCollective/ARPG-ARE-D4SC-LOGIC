@@ -1,5 +1,10 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+### 2026-12-21 – Namensprüfung im Forge-Vorabcheck (#339)
+
+Der Vorabcheck baut Pfade erst bei einem Namenskonflikt. Bei 10.000 synthetischen Begleitdateien sank der Median von 24,953 auf 2,386 ms. Die Meldungen für Datei-, Ordner- und Link-Aliasse blieben gleich; 184 gezielte Python-Tests und der statische Unity/Android-Vertragscheck bestanden.
+<!-- coderabbit-ai-generated:v1 -->
+
 <!-- coderabbit-ai-generated-section:v1:85486faafcbcfcc5bb0b29674713c25325400fe76f5a30bb3673dcdcff963e48 -->
 
 ### 2026-12-21 – Gezielte Aliasprüfung im Forge-Quellscan (#339)
@@ -3862,3 +3867,7 @@ Die Aliasprüfung vergleicht Dateinamen je Ordner. Mit 10.000 synthetischen Meta
 ### 2026-12-21 – Gemeinsame Elternpfade im Forge-Zielscan (#339)
 
 Der Zielscan erfasst bereits bekannte Elternpfade nicht erneut. Bei 5.000 synthetischen Dateien sank der Median von 265,86 auf 147,17 ms; Alias- und Altdateimeldungen blieben gleich. Alle 99 gezielten Vorabtests und der statische Unity/Android-Vertragscheck bestanden.
+
+### 2026-12-21 – Krypta, Beute und Jäger (#532)
+
+Monster verfolgen den Helden auch verwundet. Kampfregel 9 dämpft hohe Treffer, gewichtet Beute nach Herkunft und berechnet den Jäger separat. Ein Zielwechsel bei Wucht ließ sich reproduzieren, ein Pfeil mit mehreren Opfern nicht. Auf 24620ff4 bestanden zweimal 34.775 Core-Prüfungen. In Pallisade bestanden die drei Krypta-Fälle mit den aktualisierten Skripten.
