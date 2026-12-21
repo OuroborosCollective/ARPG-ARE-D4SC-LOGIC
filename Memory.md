@@ -3971,4 +3971,14 @@ Der Forge-Vorabcheck ermittelt Links und reguläre C#-Quelldateien mit einer Met
 
 ### 2026-12-21 – Forge-Staging in vorhandener Quellreihenfolge (#339)
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ecea9ae64476352566fbb976abb808ea56c260e393594f52229752686fb62c65 -->
+
 Der Release-Vorabcheck behält für fehlende Dateien die sortierte Quellreihenfolge bei. In 24 synthetischen Messpaaren mit 10.000 Pfaden (5.000 fehlend) sank der Median für Auswahl und Nummerierung von 33,185 auf 3,883 ms. Reihenfolge und Nummern blieben gleich.
+
+### 2026-12-21 – Eine Dateitypabfrage pro Forge-Zielordner (#339)
+
+Die Vorabprüfung liest den Dateityp je geplantem Zielordner einmal. Bei 3.000 vorhandenen Ordnern sank der Median von 22,887 auf 14,223 ms. Fehlende Ordner bleiben zulässig; Dateien und Symlinks lösen dieselben Fehler aus.
+
+<!-- /coderabbit-ai-generated:v1 -->
