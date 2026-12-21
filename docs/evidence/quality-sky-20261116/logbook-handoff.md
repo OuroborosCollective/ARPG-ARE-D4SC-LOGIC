@@ -5807,7 +5807,21 @@ Python 3.14.4 auf tmpfs. Skript-SHA-256: `cb36231179bc4342df6fdb663c61e5a56d2c8a
 
 Beim Forge-Vorabcheck werden Quell- und Zielpfade einmal gebildet. Bei 5.006 wiederverwendeten Compile-Eingaben sank der Median in 16 synthetischen Messpaaren auf tmpfs von 1.047,320 auf 965,152 ms. Reihenfolge und Prüfsummen blieben in allen Durchläufen gleich. Der Code verwendet dieselben Pfadobjekte für Lese-, Kopier- und Abschlussprüfungen; Dateisystemprüfungen laufen weiterhin live.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e2bb91af9f4e91ee24a1a53f3bf9a87f88a82db21dd0826c390f6f58c80dac43 -->
+
 Basis: `40f455809d6b641b28b3bf28e92bdb4057a74849`. Skript-SHA-256: `81c178fadb7feeb44565cac2785e5aafbc275a19ad6af36922ff751ea9a2e954`. Python 3.14.4. Statischer Unity/Android-Vertragscheck bestanden. Die lokalen Neuro-Director-Berater für Tooling, Tests, Android & Release sowie Accelerator & Cache enthielten sich (Snapshot `5fcff656a000bbca5f1d8a3a4c5b753bd69403aa1dd523e32fff834551ca0dc4`). Unity, AAB, Gerät und gesamte Importzeit wurden nicht geprüft. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); PR-, CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.
+
+### 2026-12-21 – ASCII-Assembly-Namen im Forge-Vorabcheck (#339)
+
+Basis: `531624756db24a6d700a791020e7065bb09a6e2f`. Python 3.14.4, 20 abwechselnde Messpaare mit 20.000 synthetischen ASCII-Namen: Median 153,626 auf 2,667 ms. Gegenprobe: identische Schlüssel für alle 1.114.112 Unicode-Codepunkte sowie 20.050 zusätzliche Zeichenketten. Skript-SHA-256: `709694a7fc8a8e43ff35d8ab11f38ea39edb89931adf828534fe899ba44077e6`. Der statische Unity/Android-Vertragscheck bestand. Die Messung umfasst nur die Namensnormalisierung.
+
+Der lokale Neuro Director schlug Accelerator & Cache, Tests & Debugging sowie Android & Release vor (Snapshot `91a972d1f0e0834497f7f09c3c2af7a799aadf372c397c5c724ab0a99403afb1`); er führte keine Werkzeuge aus. Das private Evidenzlogbuch war der Integration nicht zugänglich (HTTP 403). Vollständiger Unity-Import, Release-Build und AAB-Vergleich bleiben offen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

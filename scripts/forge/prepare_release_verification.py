@@ -413,6 +413,9 @@ def read_named_assembly(assembly, expected_name, label, *, required_settings=Non
 
 
 def assembly_name_key(name):
+    # ASCII characters map one-to-one under both lowercase operations.
+    if name.isascii():
+        return name.lower()
     # Unity's loader lowercases individual UTF-16 code units without expanding them.
     def lower_code_unit(character):
         lowered = character.lower()
