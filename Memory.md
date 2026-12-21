@@ -22,7 +22,20 @@
 
 ### 2026-12-21 – Forge normalisiert ASCII-Assembly-Namen schneller (#339)
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:62577a9d2ffd60aa29a0eaf51529c7ef87dec551e7d5f64115250072922268b8 -->
+
 Der Forge-Vorabcheck verwendet für ASCII-Assembly-Namen die eingebaute Kleinschreibung. Bei 20.000 synthetischen Namen sank der Median dieses Schritts von 153,626 auf 2,667 ms. Alle Unicode-Codepunkte und gemischten Testnamen lieferten dieselben Schlüssel; der statische Unity/Android-Vertragscheck bestand.
+
+### 2026-12-21 – Forge indexiert Zielordner mit Pfadbestandteilen (#339)
+
+Basis: `c2e82f1c90fbf7ce33509bece052d536d2bec1eb`; Skript-SHA-256: `4ef92d44522ee76b576f9a38bcdc7e1a121d2f37e031e328596bb6135da9048b`.
+Bei 10.000 synthetischen Compile-Pfaden sank die Medianzeit für den Aufbau des Zielindex von 60,025 auf 7,865 ms (Python 3.14.4, 24 abwechselnde Messpaare). Beide Stände lieferten denselben Index und dieselben Ergebnisse für sechs Dateisystemfälle, darunter Datei- und Ordneraliase sowie Altdateien. Benchmark-SHA-256: `436d3f850eb083dd7d092d6b7b29d2697f425ae7e6d65810d812eaa3821cb39c`. Der statische Unity/Android-Vertragscheck bestand.
+
+Der lokale Neuro Director empfahl Android & Release, Accelerator & Cache sowie Tests & Debugging (Snapshot `b49f4c5061ee6f9b82747f0ab480351fc2d7ba388a59d2be5882422f8d311ffd`), ohne Werkzeuge auszuführen. Das private Evidenzlogbuch verweigerte den Zugriff (HTTP 403); PR- und CI-Belege bei autorisiertem Zugriff nachtragen. Unity-Import, vollständige Release-Dauer und AAB-Vergleich stehen aus.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-21 – Forge überspringt fehlende Zielunterbäume (#339)
 
