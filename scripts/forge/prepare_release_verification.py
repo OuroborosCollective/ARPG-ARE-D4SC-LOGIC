@@ -285,12 +285,14 @@ def reject_stale_inputs(destination, planned_by_parent):
                 if not name.lower().endswith(COMPILE_INPUT_SUFFIXES):
                     continue
                 path = parent / name
-                if path.suffix.lower() in COMPILE_INPUT_SUFFIXES:
-                    require_unlinked(path)
-                    # A planned directory cannot have a compile input suffix.
-                    # Only stale files need a relative path for the diagnostic.
-                    if expected_names.get(name.casefold()) != name:
-                        stale.append(relative_parent / name)
+                # Match the checkout scan: only dotfiles need pathlib's suffix rules.
+                if name.startswith(".") and path.suffix.lower() not in COMPILE_INPUT_SUFFIXES:
+                    continue
+                require_unlinked(path)
+                # A planned directory cannot have a compile input suffix.
+                # Only stale files need a relative path for the diagnostic.
+                if expected_names.get(name.casefold()) != name:
+                    stale.append(relative_parent / name)
     if stale:
         raise ValueError("Unexpected verification sources; use a clean verification project "
                          "or remove these stale files: " + ", ".join(map(str, sorted(stale))))
