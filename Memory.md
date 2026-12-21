@@ -1,5 +1,15 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated-section:v1:c4cff9b70a18402f5099daf3cab3d4d64ab5c09e54092713d856c1cbbebdabc8 -->
+
+### 2026-12-21 – Forge verwendet normalisierte Dateinamen im Importscan (#339)
+
+Der Importscan nutzt den bereits kleingeschriebenen Namen auch zur Einordnung gewöhnlicher Compile-Dateien. Auf einem synthetischen Baum mit 12.000 Einträgen sank der Median von 55,713 auf 53,608 ms; der Scan und acht Gegenproben lieferten dieselben Ergebnisse. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#forge-import-suffix-20261221).
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
 <!-- coderabbit-ai-generated-section:v1:1aea3c2d737deeab7de3fc0b6e9a3fdad353f81f2ccbd064b70ccfac8c561d9b -->
 
 ### 2026-12-21 – Forge indexiert Compile-Pfade als Zeichenketten (#339)

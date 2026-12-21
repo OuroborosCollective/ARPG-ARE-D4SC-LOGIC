@@ -5916,3 +5916,17 @@ SHA-256: Skript `0d1f5967dbaf91aaa98af8cfab79808971850e63420cbd968e6ca5780770f0a
 Basis: `7a64f292fa87f7eb2d7b33f96fd3df82d617cae6`. Skript-SHA-256: `87ff7da76d6b2280d204ff2826709a2ecf3043315fa70365f675969849a81187`. Python 3.14.4, tmpfs, 2.500 Ordner mit 7.500 Asset-Dateien, 20 alternierende Messpaare nach zwei Aufwärmrunden: bei 50 Compile-Dateien 67,329 → 36,241 ms; bei 2.500 Compile-Dateien 98,157 → 98,948 ms. In beiden Fällen stimmten der Index sowie die Diagnosen für Dateialias, Ordneralias und Symlink mit der Basis überein. Benchmark-SHA-256: `554f7824cc3a5d7200e4efe9979d147d283679cf5bae854342ab5a534a0727c3`. 100 Forge-Vorabtests und der statische Unity/Android-Vertragscheck bestanden.
 
 Der lokale Director empfahl Tooling, Tests & Debugging sowie Android & Release (Snapshot-SHA-256 `59c51a39c35335391f0f97e946e4be67fae2ee161cdb705f630d47a963fbbc9f`), ohne externe Toolausführung. Das private Evidenzlogbuch ist für diese Integration nicht zugänglich (HTTP 403). Nativer Unity-Import, Release-Dauer und AAB-Vergleich stehen für #339 aus.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9868a83df6ab946f71d1bc9fd8f029102424fe8ba8742b102d4a45768fb7d023 -->
+
+<a id="forge-import-suffix-20261221"></a>
+
+### 2026-12-21 – Dateitypprüfung im Forge-Importscan (#339)
+
+Basis: `e842acce303facf7c326ddf967473fc7315a6118`; Skript-SHA-256: `10a2cf925c943ceb0da0a6e03659a106284c48c7a5a0e57c95ec37d004b0d74c`. Python 3.14.4, tmpfs, 24 abwechselnde Messpaare nach zwei Aufwärmrunden: Median 55,713 → 53,608 ms für 5.000 C#-Dateien, 5.000 Metadateien und 2.000 Texturdateien. Assembly-Index und acht Gegenproben zu Endungen und Punktdateien stimmten mit der Basis überein. Benchmark-SHA-256: `93490989bd1815eade1c7868cc1ca36f7dc35c2b681483dd778f17e485ff80da`.
+
+Der lokale Neuro Director schlug Tests & Debugging, Android & Release sowie Accelerator & Cache vor (Snapshot-SHA-256 `22bade90d0a0a707cf0b89ec31dbf795d35d09a288f7ce57ba42d42ce740b058`), ohne Werkzeuge auszuführen. Das private Evidenzlogbuch verweigerte den Zugriff (HTTP 403). Unity-Import, Release-Dauer und AAB-Vergleich bleiben für #339 offen.
+
+<!-- /coderabbit-ai-generated:v1 -->
