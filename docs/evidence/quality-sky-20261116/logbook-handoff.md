@@ -5713,3 +5713,11 @@ Das lokale Neuro-Director-Routing verwies auf Accelerator & Cache sowie Android 
 Basis: `7c5cf4815e6ec62e41816c898d9e2c6e0705d4de`. Skript-SHA-256: `0f0a29f391c402d4a022afc635fe186b8a7d92972ecff1d8b2ae5ac386d48af3`. Bei 5.000 synthetischen Compile-Eingaben lagen die Mediane für zwei Zielscans bei 314,97 ms (Basis) und 307,40 ms (Änderung), gemessen mit Python 3.14.4 auf tmpfs in 20 abwechselnden Messpaaren. Beide Stände akzeptierten den sauberen Bestand und meldeten identische Diagnosen für Altdateien sowie Datei- und Ordneraliase. Der statische Unity/Android-Vertragscheck bestand.
 
 Die lokalen Neuro-Director-Berater für Cache, Android/Release und Tests enthielten sich (Snapshot `a748d6e7a38bd5a4ae5ee2cc92e241d52167c3ab08482adf53a33e8b2a543254`). Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403). Dauer des vollständigen Release-Builds, Unity-Import und AAB-Vergleich stehen weiter aus.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – Forge-Staging in vorhandener Quellreihenfolge (#339)
+
+Basis: `204b27377449623cd338c05c72b9b27ce49c4aa5`; Skript-SHA-256: `cb9ff2d856819dfc1ec09c82e8430b6fa4167fd1a4683db226d5db6bffd73be3`. Python 3.14.4, 24 abwechselnde Messpaare mit 10.000 synthetischen Pfaden (5.000 fehlend): 33,185 auf 3,883 ms für Auswahl und Nummerierung im Speicher. Reihenfolge und Nummern blieben bei leeren, teilweise vorhandenen und vollständigen Zielen gleich. Die Messung schließt Dateisystemzugriffe und Unity aus.
+
+Der lokale Neuro Director schlug Accelerator & Cache sowie Android & Release vor (Snapshot-SHA-256: `3215529bb749bdc640ee2c4e5dcd8df19907ff8e8c25f3b40f7c7f38a3364875`); er führte keine Werkzeuge aus. Das private Evidenzlogbuch war nicht zugänglich (HTTP 403). Unity-Import, vollständiger Release-Build und AAB-Vergleich für #339 stehen aus.
