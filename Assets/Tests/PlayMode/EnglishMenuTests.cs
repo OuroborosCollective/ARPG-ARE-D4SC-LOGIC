@@ -138,32 +138,44 @@ namespace AreArpg.PlayMode.Tests
                     Assert.LessOrEqual(line.rectTransform.anchoredPosition.x + line.rectTransform.rect.width, frame.rect.width - 98f);
                     Assert.LessOrEqual(-objective.rectTransform.anchoredPosition.y + objective.rectTransform.rect.height, -line.rectTransform.anchoredPosition.y);
 
-                    string report = string.Join("\n", Enumerable.Repeat(hint, 24));
-                    message.SetValue(_runtime, report);
-                    _runtime.OpenMenu(ArenaRuntime.MenuQuests);
-                    yield return null;
-                    Canvas.ForceUpdateCanvases();
-                    var details = MenuText("Where");
-                    StringAssert.EndsWith(report, details.text);
-                    var scroll = details.GetComponentInParent<ScrollRect>();
-                    Assert.IsNotNull(scroll, "All lines must remain reachable");
-                    Assert.IsNotNull(scroll.viewport.GetComponent<RectMask2D>());
-                    Assert.Greater(scroll.content.rect.height, scroll.viewport.rect.height);
-                    scroll.verticalNormalizedPosition = 0f;
-                    Canvas.ForceUpdateCanvases();
-                    var end = scroll.viewport.InverseTransformPoint(details.rectTransform.TransformPoint(details.rectTransform.rect.min));
-                    Assert.That(end.y, Is.InRange(scroll.viewport.rect.yMin - 1f, scroll.viewport.rect.yMax));
-                    CheckQuestGlyphs(details);
-                    var entries = _runtime.GetComponentsInChildren<Text>().Where(t => t.name == "Entry" && t.transform.parent.name == "Log").ToArray();
-                    Assert.AreEqual(ArenaRuntime.QuestMilestones(Game.Progression).Count, entries.Length);
-                    foreach (var entry in entries) CheckQuestGlyphs(entry);
-                    var marks = _runtime.GetComponentsInChildren<Text>().Where(t => t.name == "QuestMark" && t.transform.parent.name == "Log").ToArray();
-                    Assert.AreEqual(entries.Length, marks.Length);
-                    foreach (var mark in marks) CheckQuestGlyphs(mark);
-                    _runtime.CloseMenu();
-                    yield return null;
-                    Assert.AreEqual(save, Game.Progression.SaveString());
-                    Assert.AreEqual(hash, Game.ComputeWorldHash());
+                    int overflowLines = Mathf.Max(64, Mathf.CeilToInt(layout.Height / 10f) + 4);
+                    foreach (int lines in new[] { 24, overflowLines })
+                    {
+                        string report = string.Join("\n", Enumerable.Repeat(hint, lines));
+                        message.SetValue(_runtime, report);
+                        _runtime.OpenMenu(ArenaRuntime.MenuQuests);
+                        yield return null;
+                        Canvas.ForceUpdateCanvases();
+                        var details = MenuText("Where");
+                        StringAssert.EndsWith(report, details.text);
+                        var scroll = details.GetComponentInParent<ScrollRect>();
+                        var view = (RectTransform)details.transform.parent.parent;
+                        Assert.AreEqual("QuestViewport", view.name);
+                        if (lines == overflowLines || details.rectTransform.rect.height - details.rectTransform.anchoredPosition.y > view.rect.height)
+                            Assert.IsNotNull(scroll, "All lines must remain reachable");
+                        if (scroll != null)
+                        {
+                            Assert.AreSame(view, scroll.viewport);
+                            Assert.IsNotNull(scroll.viewport.GetComponent<RectMask2D>());
+                            Assert.Greater(scroll.content.rect.height, scroll.viewport.rect.height);
+                            scroll.verticalNormalizedPosition = 0f;
+                            Canvas.ForceUpdateCanvases();
+                        }
+                        var end = view.InverseTransformPoint(details.rectTransform.TransformPoint(details.rectTransform.rect.min));
+                        Assert.That(end.y, Is.InRange(view.rect.yMin - 1f, view.rect.yMax));
+                        Assert.GreaterOrEqual(details.cachedTextGenerator.lineCount, lines + 1, "The journal must render the full report");
+                        CheckQuestGlyphs(details);
+                        var entries = _runtime.GetComponentsInChildren<Text>().Where(t => t.name == "Entry" && t.transform.parent.name == "Log").ToArray();
+                        Assert.AreEqual(ArenaRuntime.QuestMilestones(Game.Progression).Count, entries.Length);
+                        foreach (var entry in entries) CheckQuestGlyphs(entry);
+                        var marks = _runtime.GetComponentsInChildren<Text>().Where(t => t.name == "QuestMark" && t.transform.parent.name == "Log").ToArray();
+                        Assert.AreEqual(entries.Length, marks.Length);
+                        foreach (var mark in marks) CheckQuestGlyphs(mark);
+                        _runtime.CloseMenu();
+                        yield return null;
+                        Assert.AreEqual(save, Game.Progression.SaveString());
+                        Assert.AreEqual(hash, Game.ComputeWorldHash());
+                    }
                 }
             }
             finally
