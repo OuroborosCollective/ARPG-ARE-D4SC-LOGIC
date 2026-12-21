@@ -156,8 +156,11 @@ def source_files(source):
             path = parent / name
             if path.suffix.lower() not in COMPILE_INPUT_SUFFIXES:
                 continue
-            require_unlinked(path)
-            if not stat.S_ISREG(path.stat().st_mode):
+            # One non-following lookup establishes both the link and file type.
+            mode = path.lstat().st_mode
+            if stat.S_ISLNK(mode):
+                raise ValueError("Symbolic links are not supported for verification staging: " + str(path))
+            if not stat.S_ISREG(mode):
                 raise ValueError("Expected a regular verification compile source: " + str(path))
             files.append(path.relative_to(source))
     files.sort()

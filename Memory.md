@@ -3866,4 +3866,14 @@ Die Aliasprüfung vergleicht Dateinamen je Ordner. Mit 10.000 synthetischen Meta
 
 ### 2026-12-21 – Gemeinsame Elternpfade im Forge-Zielscan (#339)
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e8c88146d8525ab6d8266105c41c38b143c5cae0a1754dbf015828e93f5d12f9 -->
+
 Der Zielscan erfasst bereits bekannte Elternpfade nicht erneut. Bei 5.000 synthetischen Dateien sank der Median von 265,86 auf 147,17 ms; Alias- und Altdateimeldungen blieben gleich. Alle 99 gezielten Vorabtests und der statische Unity/Android-Vertragscheck bestanden.
+
+### 2026-12-21 – Eine Metadatenabfrage pro Forge-Quelldatei (#339)
+
+Der Forge-Vorabcheck ermittelt Links und reguläre C#-Quelldateien mit einer Metadatenabfrage pro Datei. Bei 5.000 synthetischen Dateien sank der Median von 110,741 auf 103,064 ms; Dateilisten und Fehlermeldungen blieben gleich.
+
+<!-- /coderabbit-ai-generated:v1 -->
