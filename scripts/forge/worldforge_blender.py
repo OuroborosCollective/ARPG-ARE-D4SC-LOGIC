@@ -165,8 +165,10 @@ def check_gltf(output):
     for image in images:
         if not isinstance(image, dict):
             raise ValueError("Expected a glTF image object")
-        uri = image.get("uri")
-        if uri is None and "bufferView" in image:
+        embedded = "bufferView" in image
+        if embedded == ("uri" in image):
+            raise ValueError("glTF image requires exactly one of uri or bufferView")
+        if embedded:
             mime_type = image.get("mimeType")
             if not isinstance(mime_type, str) or not mime_type.strip():
                 raise ValueError("glTF embedded image requires a nonempty mimeType")
@@ -184,7 +186,7 @@ def check_gltf(output):
                     or offset + length > buffers[buffer_index]["byteLength"]):
                 raise ValueError("glTF embedded image bufferView has an invalid buffer or byte range")
             continue
-        gltf_sidecar(output, uri)
+        gltf_sidecar(output, image["uri"])
 
 
 def gltf_sidecar(output, uri):

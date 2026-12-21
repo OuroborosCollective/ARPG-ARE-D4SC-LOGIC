@@ -186,6 +186,13 @@ class BlenderQueueTests(unittest.TestCase):
         valid_view = {"buffer": 0, "byteLength": 1}
         embedded_image = {"bufferView": 0, "mimeType": "image/png"}
         cases = {
+            "image with two valid sources": {**valid_doc, "bufferViews": [valid_view],
+                                             "images": [{**embedded_image, "uri": "texture.png"}]},
+            "embedded image with null URI": {**valid_doc, "bufferViews": [valid_view],
+                                              "images": [{**embedded_image, "uri": None}]},
+            "external image with null view": {**valid_doc,
+                                               "images": [{"uri": "texture.png", "bufferView": None}]},
+            "image with neither source": {**valid_doc, "images": [{}]},
             "embedded image without views": {**valid_doc, "images": [embedded_image]},
             "embedded image outside views": {**valid_doc, "bufferViews": [valid_view],
                                              "images": [{**embedded_image, "bufferView": 1}]},
@@ -239,6 +246,7 @@ class BlenderQueueTests(unittest.TestCase):
                     (output / "model.fbx").write_bytes(b"Kaydara FBX Binary  \x00\x1a\x00")
                     (output / "model.glb").write_bytes(b"glTF\x02\x00\x00\x00\x0c\x00\x00\x00")
                     (output / "model.bin").write_bytes(b"x")
+                    (output / "texture.png").write_bytes(b"image fixture")
                     (output / "model.gltf").write_text(doc if isinstance(doc, str) else json.dumps(doc), encoding="utf-8")
                     return ["blender-fixture"]
 

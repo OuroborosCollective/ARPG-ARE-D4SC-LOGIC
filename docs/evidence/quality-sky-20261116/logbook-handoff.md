@@ -6001,3 +6001,13 @@ Basis: `99759f6d2b8cd754138a0e0d64554a358eb763f8`. Der Scan sortiert POSIX-Pfade
 Skript-SHA-256: `be318724c0ecb56ae950b5ce915c48ce6a9f64ba242764ade6e511e2457e1f86`; Benchmark-SHA-256: `ddc678a8badd18908ad2defd01052ffc50bd8f143a881634958fe0cceb6503ae`. Der lokale Neuro Director schlug Android & Release, Accelerator & Cache und Tests & Debugging vor, ohne Werkzeuge auszuführen (Snapshot-SHA-256: `0618934ceb243722139f51710febfa0c421bd78c1595b00f8a4d5cd0c`). Unity-Import, AAB-Vergleich und vollständige Release-Dauer bleiben offen. Das private Evidenzlogbuch antwortete mit HTTP 403.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<a id="worldforge-exactly-one-image-source-20261221"></a>
+
+### 2026-12-21 – WorldForge prüft die Quellfelder von glTF-Bildern
+
+Basis: `3359a9af6764255641e928f5dd879a4283706526`. Das [glTF-Bildschema](https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/schema/image.schema.json) verlangt genau eines der Felder `uri` oder `bufferView`. Vor dem Fix meldete ein synthetischer Export mit beiden Feldern in drei Varianten `ready`, auch wenn eines der Felder explizit `null` war. Jetzt meldet der Worker `failed` und veröffentlicht kein Ergebnis. Gültige externe und eingebettete Bilder bleiben abgedeckt.
+
+Python 3.14.4: 19 WorldForge-Tests und der statische Unity/Android-Vertrag bestanden. SHA-256: Worker `da9a5cb19d8cca9faef836a98be5f317ab7cedb4acb5dd7f55d26e84e29be8c8`, Tests `889caa23f3602afca7b2b30d3599262eb571025c31af7e9821ddb01998d9393c`. Die lokalen Neuro-Director-Berater für Assets, Tests und Tooling enthielten sich (Snapshot `d0d6a1c44dc0cbe38090ebfe3d9feb937934705f69d3ecbfd9d3a061fdfa5e1d`). Kein nativer Blender-, Unity- oder Gerätelauf. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403).
