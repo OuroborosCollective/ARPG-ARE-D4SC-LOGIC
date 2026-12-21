@@ -5930,3 +5930,14 @@ Basis: `e842acce303facf7c326ddf967473fc7315a6118`; Skript-SHA-256: `10a2cf925c94
 Der lokale Neuro Director schlug Tests & Debugging, Android & Release sowie Accelerator & Cache vor (Snapshot-SHA-256 `22bade90d0a0a707cf0b89ec31dbf795d35d09a288f7ce57ba42d42ce740b058`), ohne Werkzeuge auszuführen. Das private Evidenzlogbuch verweigerte den Zugriff (HTTP 403). Unity-Import, Release-Dauer und AAB-Vergleich bleiben für #339 offen.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<a id="forge-checkout-suffix-20261221"></a>
+
+### 2026-12-21 – Endungsprüfung der Forge-Checkout-Quellen (#339)
+
+Basis: `b5818b12afdf7725f01bb9959a56898a48532f55`; Skript-SHA-256: `2952a7879c278fea8ad746582926f957e8cc965cf1e5062d699b0738baf11664`. Python 3.14.4 auf tmpfs: Median 99,744 → 97,525 ms in 24 abwechselnden Messpaaren nach zwei Aufwärmrunden. Die Ausgabe für 8.000 C#-Dateien und 2.000 Metadateien sowie neun separate Randfälle zu Endungen, Punktdateien und Unicode war identisch. Benchmark-SHA-256: `ab9ad588dd1b0fc2e28b8a17bfb9a34aea62ef4c65542370c3028db2c722a03c`.
+
+Der lokale Neuro Director schlug Accelerator & Cache sowie Android & Release vor und führte keine Werkzeuge aus (Snapshot-SHA-256 `df65406f39cb6740fc7ff71be1539358eeff20e376e2e6202daea799135d2ef4`). Das private Evidenzlogbuch verweigerte der Integration den Zugriff (HTTP 403). Unity-Import, Release-Dauer und AAB-Vergleich für #339 stehen aus.

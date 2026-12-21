@@ -1,5 +1,11 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+### 2026-12-21 – Forge vereinfacht die Endungsprüfung im Checkout (#339)
+
+Beim Scan der Checkout-Quellen reicht bei gewöhnlichen Dateinamen die vorhandene Endungsprüfung. Mit 8.000 synthetischen C#-Dateien sank der Median von 99,744 auf 97,525 ms; Dateiliste und neun Randfälle blieben identisch. [Belege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#forge-checkout-suffix-20261221).
+
+<!-- coderabbit-ai-generated:v1 -->
+
 <!-- coderabbit-ai-generated-section:v1:c4cff9b70a18402f5099daf3cab3d4d64ab5c09e54092713d856c1cbbebdabc8 -->
 
 ### 2026-12-21 – Forge verwendet normalisierte Dateinamen im Importscan (#339)

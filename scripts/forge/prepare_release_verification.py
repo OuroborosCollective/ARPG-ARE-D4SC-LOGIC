@@ -157,7 +157,8 @@ def source_files(source):
             if not name.lower().endswith(COMPILE_INPUT_SUFFIXES):
                 continue
             path = parent / name
-            if path.suffix.lower() not in COMPILE_INPUT_SUFFIXES:
+            # Only dotfiles need pathlib's version-specific suffix check.
+            if name.startswith(".") and path.suffix.lower() not in COMPILE_INPUT_SUFFIXES:
                 continue
             # One non-following lookup establishes both the link and file type.
             mode = path.lstat().st_mode
