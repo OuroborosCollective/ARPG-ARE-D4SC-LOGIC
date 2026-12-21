@@ -1,5 +1,11 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+### 2026-12-21 – Schnellerer Scan des importierten Forge-Pakets (#339)
+
+Der Release-Vorabcheck prüft Namen von Begleitdateien weiter auf Pfadkonflikte, ohne für jeden Eintrag einen vollständigen Pfad zu erzeugen. Bei 10.000 synthetischen Metadateien sank der Median von 55,73 auf 5,98 ms; Assembly-Liste und Konfliktmeldung waren gleich. Der statische Unity/Android-Vertragscheck bestand.
+
+<!-- coderabbit-ai-generated:v1 -->
+
 <!-- coderabbit-ai-generated-section:v1:45b6c25e44996a8a175d371243ca926751d95eaee8f21f72d3ae668c546ce4a1 -->
 
 ### 2026-12-21 – Weniger Verzeichniszugriffe im Release-Vorabcheck (#339)
