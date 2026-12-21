@@ -5214,3 +5214,11 @@ SHA-256: Skript `fe77306a7215a4c7f8a84e2526f65cc6b21ee91d5029a3ceda974e541afab91
 Basis: `495ac49677c6b51be092ab51389d419d3227a57f`. Die CLI akzeptierte `null`, einen String und eine Liste mit einem booleschen Wert als `references` der Core-Assembly und gab einen Erfolgsbeleg aus. Der Regressionstest verlangt Exitcode 1, den Pfad der Assembly und weder Beleg noch gestagte Dateien. Bestehende Anforderungen an abhängige Assemblies bleiben gleich; eine Core-Assembly ohne Referenzen bleibt zulässig.
 
 SHA-256: Skript `2d595413409f00fcac883d87548a2f25aae74a9b28b746c6886dd17c0e8ea48d`, Test `9a858eeb97baaeade0f739bd8d1bcd9d0cf770592858d708cba8bd60f9740593`. Der statische Unity/Android-Vertragscheck war grün. Der lokale Neuro Director enthielt sich für Tests, Tooling und Android/Release (Snapshot `add88d971654e98ae7aa9067d23be845db340fd011c2c82c18bf2c94a5f07dd3`). Kein Unity-Import, AAB-Vergleich oder Zeitmessung für #339. Das private Evidenzlogbuch ist für diese Integration gesperrt (HTTP 403).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – Referenzlisten zusätzlicher Release-Assemblies (#339)
+
+Die Release-Vorprüfung validiert Referenzlisten jetzt auch bei zusätzlichen Assembly-Definitionen im Memory-Forge-Import und in der Treiberquelle. Sechs Gegenproben aus beiden Verzeichnissen lieferten vorher Exitcode 0; nach der Korrektur liefern sie Exitcode 1 mit Dateipfad, ohne Dateien zu kopieren oder einen Erfolgsbeleg auszugeben.
+
+Basis: `26383c9d862ae8982bacc5b007558b903d8e7562`. Python 3.14.4: gezielter Regressionstest und statischer Unity/Android-Vertragscheck bestanden. SHA-256: Skript `c58e71936ef6f7eacffe39b518458ea74c3331e44cb195d5bdec764379497bda`, Test `cfde9138d98610988cccac7b21826a8d619de915f276a1a786ff5b709175ec6f`. Der lokale Neuro Director enthielt sich für Tests, Tooling und Android/Release (Snapshot `79d6404c006751e90ab883e323c55051e607339b964f1ea2486f6ef688ba4596`). Kein Unity-Import und kein AAB-Vergleich. Das private Evidenzlogbuch verweigert dieser Integration den Zugriff (HTTP 403); bei autorisiertem Zugriff inklusive PR- und Merge-Belegen nachtragen.
