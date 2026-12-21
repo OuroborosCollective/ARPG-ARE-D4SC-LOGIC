@@ -210,6 +210,7 @@ namespace AreArpg.UnityClient
                     float x = Mathf.Clamp(point.x - 55f + dx, 4f, layout.Width - 114f);
                     float y = Mathf.Clamp(point.y + dy, 4f, layout.Height - 52f);
                     var label = new Rect(x, y, 110f, 48f);
+                    if (speaker && layout.OverlapsCombatControl(label)) continue;
                     if (Blocks(label.center) || Blocks(label.min) || Blocks(label.max) ||
                         Blocks(new Vector2(label.xMin, label.yMax)) || Blocks(new Vector2(label.xMax, label.yMin))) continue;
                     bool occupied = false;
