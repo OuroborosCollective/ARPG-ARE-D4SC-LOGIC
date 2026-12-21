@@ -189,6 +189,11 @@ def check_gltf(output):
             sparse = accessor["sparse"]
             if not isinstance(sparse, dict):
                 raise ValueError("Expected a glTF sparse accessor object")
+            sparse_count = sparse.get("count")
+            accessor_count = accessor.get("count")
+            if (type(sparse_count) is not int or type(accessor_count) is not int
+                    or not 1 <= sparse_count <= accessor_count):
+                raise ValueError("glTF sparse accessor count must be a positive integer within the accessor count")
             for name in ("indices", "values"):
                 source = sparse.get(name)
                 index = source.get("bufferView") if isinstance(source, dict) else None

@@ -6049,3 +6049,12 @@ Basis: `bdbce86738182cfe662e6ca67025085dde5e2e08`. Drei synthetische Exporte mit
 Python 3.14.4: 32 Warteschlangen-, Intake- und Testschutzprüfungen bestanden mit `TMPDIR=/dev/shm`. SHA-256: Worker `6316e1fd6fdd4f3d9f45bc8cca7db72fcb2b683a7850643c7bcea746d13d7e21`, Tests `d0657401075357da5cf79b2efdaf02e42267736d2bfd59d858d02425dc0b2445`. Die lokalen Neuro-Director-Berater für Assets, Tests und Tooling enthielten sich (Snapshot `d6a965be38ce4c8cb7e4d7f115f898e9e9bb25e79a6dfab57de4973b2406edc1`), ohne Werkzeuge auszuführen. Kein nativer Blender-, Unity- oder Gerätelauf. Zugriff auf das private Evidenzlogbuch: HTTP 403.
 
 <!-- /coderabbit-ai-generated:v1 -->
+<!-- coderabbit-ai-generated:v1 -->
+
+<a id="worldforge-sparse-count-20261221"></a>
+
+### 2026-12-21 – WorldForge prüft die Anzahl der Sparse-Einträge
+
+Basis: `5c59e66aab8d356355c9a9ca6667d048bc104671`. Sechs synthetische Exporte mit fehlender, nicht positiver, boolescher, gebrochener oder zu großer Anzahl meldeten vorher `ready`. Der Worker meldet sie jetzt als `failed` und veröffentlicht keine Ausgabe. Der gültige Fall mit genauso vielen Sparse-Einträgen wie Accessor-Elementen bleibt abgedeckt. Grundlage: [Khronos-Schema für Sparse Accessors](https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/schema/accessor.sparse.schema.json).
+
+32 Warteschlangen-, Intake- und Testschutzprüfungen bestanden mit Python 3.14.4 und `TMPDIR=/dev/shm`; der statische Unity/Android-Vertragscheck bestand. SHA-256: Worker `8cd9ee999c2d0660736a1b0d378042deaef19c80a5f0320a6dd434ef8891f0f3`, Tests `58e6bb79a63d383251cd0bd69f8833146130a2a75c462a632274c4b8123838e0`. Der lokale Neuro Director schlug Tests & Debugging, Assets & Import und Tools & MCP vor (Snapshot `32c74246ff55a480da25a5774f601ca71bc65fff282decf00a90813cb909f762`); keine Werkzeugausführung. Kein nativer Blender-, Unity- oder Gerätelauf. Das private Evidenzlogbuch antwortete für diese Integration mit HTTP 403.

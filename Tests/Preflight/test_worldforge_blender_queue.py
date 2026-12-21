@@ -274,6 +274,19 @@ class BlenderQueueTests(unittest.TestCase):
                 ("boolean values view", {**sparse, "values": {"bufferView": False}}),
             )
         })
+        for label, fields in (
+            ("missing", {}),
+            ("zero", {"count": 0}),
+            ("negative", {"count": -1}),
+            ("boolean", {"count": True}),
+            ("fractional", {"count": 0.5}),
+            ("larger than accessor count", {"count": 2}),
+        ):
+            cases[f"sparse accessor with {label} count"] = {
+                **valid_doc, "bufferViews": [valid_view], "accessors": [{
+                    **accessor, "sparse": {"indices": sparse_indices, "values": sparse_values, **fields},
+                }],
+            }
         for name, doc in cases.items():
             with self.subTest(entry=name):
                 source = self.work / "input.glb"
