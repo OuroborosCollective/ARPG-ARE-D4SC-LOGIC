@@ -453,8 +453,7 @@ def imported_assembly_names(package, destination):
     assembly_files_by_folder = {}
     for directory, subdirectories, files in os.walk(package, onerror=raise_scan_error):
         parent = Path(directory)
-        relative_parent = parent.relative_to(package).as_posix()
-        prefix = "" if relative_parent == "." else relative_parent + "/"
+        prefix = None
         subdirectories.sort()
         # os.walk does not descend into directory links; reject them instead
         # of reporting a successful scan of an incomplete package tree.
@@ -463,15 +462,21 @@ def imported_assembly_names(package, destination):
         sibling_spellings = {}
         for filename in sorted(files + subdirectories):
             previous = sibling_spellings.setdefault(filename.casefold(), filename)
-            if previous != filename:
-                assembly = parent / filename
-                key = (prefix + filename).casefold()
-                sibling_aliases.setdefault(key, (parent / previous, assembly))
+            is_alias = previous != filename
+            is_compile_candidate = filename.lower().endswith(COMPILE_INPUT_SUFFIXES)
             # Metadata and other assets still participate in alias detection.
-            # Only possible compile inputs need a path for suffix and file checks.
-            if not filename.lower().endswith(COMPILE_INPUT_SUFFIXES):
+            if not is_alias and not is_compile_candidate:
                 continue
             assembly = parent / filename
+            if prefix is None:
+                # Asset-only directories without aliases never enter the compile index.
+                relative_parent = parent.relative_to(package).as_posix()
+                prefix = "" if relative_parent == "." else relative_parent + "/"
+            if is_alias:
+                key = (prefix + filename).casefold()
+                sibling_aliases.setdefault(key, (parent / previous, assembly))
+            if not is_compile_candidate:
+                continue
             suffix = assembly.suffix.lower()
             if suffix not in COMPILE_INPUT_SUFFIXES:
                 continue
