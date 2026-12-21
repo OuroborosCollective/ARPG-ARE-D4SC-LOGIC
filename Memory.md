@@ -3582,3 +3582,9 @@ Die Release-Vorprüfung lehnt Ordner mit C#-Endung im Paket ab. Die CLI-Gegenpro
 ### 2026-12-21 – WorldForge prüft Verweise eingebetteter glTF-Bilder
 
 Der Export-Worker lehnt eingebettete Bilder ohne gültigen Verweis auf einen Pufferausschnitt ab. Fünf ungültige Varianten meldeten vorher `ready`; jetzt werden sie als Auftragsfehler aufgezeichnet. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-embedded-image-view-20261221).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – Referenzlisten in der Release-Vorprüfung (#339)
+
+Die Vorprüfung lehnt fehlerhafte Referenzlisten in der importierten Memory-Forge-Core-Assembly ab. Drei vorher fälschlich erfolgreiche Varianten werden vor dem Kopieren mit Dateipfad abgewiesen. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#release-core-reference-list-20261221).

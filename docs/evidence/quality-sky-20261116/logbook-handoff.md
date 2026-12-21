@@ -5204,3 +5204,13 @@ SHA-256: Skript `6f51b674c220376c26bad3e47ba9992028875add6baa633153ecd96063a2cbd
 Basis: `ed70c57bd7928577d37e2be4d4c49c71821ce2ac`. Mit Python 3.14.4 meldete der Worker für fünf ungültige Bildverweise vor dem Fix fälschlich `ready`. Seit dem Fix meldet er `failed`, schreibt einen glTF-Auftragsfehler und veröffentlicht keinen Export. Alle 11 Warteschlangentests einschließlich gültiger eingebetteter und dateibasierter Bilder sowie der statische Unity/Android-Vertragscheck bestanden.
 
 SHA-256: Skript `fe77306a7215a4c7f8a84e2526f65cc6b21ee91d5029a3ceda974e541afab918`, Test `5a4347c14e6a37734a652381bf5f7f92886a65c4f2bf2365ae8a573e188e686c`. Director-Beratung für Asset-Pipeline, Tests und Tooling: keine Empfehlung und keine Werkzeugausführung (Snapshot `4965c14b7df79218738a16279c63afbb8f73ec3c9c29980f2ef6edc170c33492`). Die Prüfung betrifft die Referenz auf den Ausschnitt. Keine vollständige glTF-Validierung, kein nativer Blender- oder Unity-Lauf. Das private Evidenzlogbuch ist für die Integration gesperrt (HTTP 403).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<a id="release-core-reference-list-20261221"></a>
+
+### 2026-12-21 – Referenzlisten in der Release-Vorprüfung (#339)
+
+Basis: `495ac49677c6b51be092ab51389d419d3227a57f`. Die CLI akzeptierte `null`, einen String und eine Liste mit einem booleschen Wert als `references` der Core-Assembly und gab einen Erfolgsbeleg aus. Der Regressionstest verlangt Exitcode 1, den Pfad der Assembly und weder Beleg noch gestagte Dateien. Bestehende Anforderungen an abhängige Assemblies bleiben gleich; eine Core-Assembly ohne Referenzen bleibt zulässig.
+
+SHA-256: Skript `2d595413409f00fcac883d87548a2f25aae74a9b28b746c6886dd17c0e8ea48d`, Test `9a858eeb97baaeade0f739bd8d1bcd9d0cf770592858d708cba8bd60f9740593`. Der statische Unity/Android-Vertragscheck war grün. Der lokale Neuro Director enthielt sich für Tests, Tooling und Android/Release (Snapshot `add88d971654e98ae7aa9067d23be845db340fd011c2c82c18bf2c94a5f07dd3`). Kein Unity-Import, AAB-Vergleich oder Zeitmessung für #339. Das private Evidenzlogbuch ist für diese Integration gesperrt (HTTP 403).
