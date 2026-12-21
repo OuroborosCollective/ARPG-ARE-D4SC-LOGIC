@@ -199,6 +199,8 @@ def check_gltf(output):
                 index = source.get("bufferView") if isinstance(source, dict) else None
                 if type(index) is not int or not 0 <= index < len(views):
                     raise ValueError(f"glTF sparse accessor {name} references a missing or invalid bufferView")
+                if "byteStride" in views[index] or "target" in views[index]:
+                    raise ValueError(f"glTF sparse accessor {name} bufferView must omit byteStride and target")
             indices = sparse["indices"]
             component_type = indices.get("componentType")
             index_sizes = {5121: 1, 5123: 2, 5125: 4}

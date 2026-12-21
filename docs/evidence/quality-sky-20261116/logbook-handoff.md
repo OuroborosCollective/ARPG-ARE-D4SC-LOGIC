@@ -6069,6 +6069,20 @@ Basis: `5c59e66aab8d356355c9a9ca6667d048bc104671`. Sechs synthetische Exporte mi
 
 Basis: `1b0cfec0119242ace676f30900407cc70a6a48c0`. Neun synthetische Exporte mit ungültigem Indexdatentyp, Offset, Ausrichtung oder Bytebereich meldeten vorher `ready`. Jetzt meldet der Worker `failed` und veröffentlicht keine Ausgabe. Alle drei zulässigen vorzeichenlosen Typen sind mit einem gültigen Bereich bis zur Puffergrenze abgedeckt. Grundlage: [Khronos glTF 2.0](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html#sparse-accessor-indices).
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3dc0c348f3d012eb24077cbb87f22f70853f111a957dde0d0640dd0f12bd7669 -->
+
 Python 3.14.4: 33 Warteschlangen-, Intake- und Testschutzprüfungen mit `TMPDIR=/dev/shm`; statischer Unity/Android-Vertrag bestanden. SHA-256: Worker `5240f3f318be5d098a4171d04f35306b57a4e363a8a97c0e8f2d514d763ee1dc`, Tests `0f805458b10f49445ddb952afd9880283de57b53179fa49fce63e440901c6eec`. Der lokale Neuro Director schlug Tests & Debugging sowie Assets & Import vor (Snapshot `df807f587c622e6ceea21057c338f466985784e557193a82aac05f5a15fb7880`); keine Werkzeugausführung. Indexwerte und native Blender-, Unity- oder Geräteläufe wurden nicht geprüft. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); PR-, CI- und Merge-Belege bei autorisiertem Zugriff übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<a id="worldforge-sparse-view-properties-20261221"></a>
+
+### 2026-12-21 – WorldForge prüft Eigenschaften von Sparse-Pufferansichten
+
+Basis: `ccf976b96df106cb5fe4fc0e4b952c681bb7dd34`. Vier synthetische Exporte mit `byteStride` oder `target` in der Pufferansicht der Indizes oder Werte meldeten zuvor `ready`. Jetzt melden sie `failed` und veröffentlichen kein Ergebnis. Die gültigen Sparse-Exporte bleiben abgedeckt. Grundlage: [Khronos glTF 2.0, Sparse Accessors](https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/Specification.adoc#sparse-accessors).
+
+Die gezielten Python-Tests und der statische Unity/Android-Vertragscheck bestanden. SHA-256: Worker `50c1b39c535d62352202cd2d685385e48778e4cee1db96e3fbc2b5da8f1af55f`, Test `9841c11651aae6529c35fab87c150c2a6ec9836b13195118fb556619ea3fc5fa`. Der lokale Neuro Director schlug Tests & Debugging und Assets & Import vor (Snapshot `85e9403be9c36f6f4af9833f55c2349b054fe193329e14bfc439b2cede06506e`); keine Werkzeugausführung. Kein nativer Blender-, Unity- oder Gerätelauf. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); PR-, CI- und Merge-Belege bei autorisiertem Zugriff übernehmen.
 
 <!-- /coderabbit-ai-generated:v1 -->
