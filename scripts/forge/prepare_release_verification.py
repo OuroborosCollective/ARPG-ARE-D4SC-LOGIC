@@ -189,10 +189,16 @@ def read_assembly_json(assembly, label, kind):
         raise ValueError(f"{error} in {label} assembly {kind}: {assembly}") from error
 
 
-def read_assembly_definition(assembly, label):
+def read_assembly_definition(assembly, label, *, no_engine_references=None):
     contents, definition = read_assembly_json(assembly, label, "definition")
     if not isinstance(definition, dict) or not isinstance(definition.get("name"), str) or not definition["name"]:
         raise ValueError(f"Expected an assembly name in {label} assembly: {assembly}")
+    if no_engine_references is not None and definition.get("noEngineReferences", False) is not no_engine_references:
+        expected = "true" if no_engine_references else "false"
+        raise ValueError(f"Expected noEngineReferences = {expected} in {label} assembly: {assembly}")
+    for field in ("allowUnsafeCode", "autoReferenced", "noEngineReferences", "overrideReferences"):
+        if field in definition and not isinstance(definition[field], bool):
+            raise ValueError(f"Expected {field} to be a boolean in {label} assembly: {assembly}")
     references = definition.get("references", [])
     if not isinstance(references, list) or any(not isinstance(reference, str) for reference in references):
         raise ValueError(f"Expected a list of references in {label} assembly: {assembly}")
@@ -220,12 +226,11 @@ def read_assembly_reference(assembly, label):
 
 def read_named_assembly(assembly, expected_name, label, *, required_settings=None,
                         required_references=(), required_platforms=(), no_engine_references):
-    contents, definition = read_assembly_definition(assembly, label)
+    contents, definition = read_assembly_definition(
+        assembly, label, no_engine_references=no_engine_references,
+    )
     if definition["name"] != expected_name:
         raise ValueError(f"Expected {label} assembly name {expected_name} in: {assembly}")
-    if definition.get("noEngineReferences", False) is not no_engine_references:
-        expected = "true" if no_engine_references else "false"
-        raise ValueError(f"Expected noEngineReferences = {expected} in {label} assembly: {assembly}")
     if required_settings:
         for field, expected in required_settings.items():
             # Omitted list settings have the same meaning as an empty list.

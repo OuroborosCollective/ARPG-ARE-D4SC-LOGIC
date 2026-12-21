@@ -3617,7 +3617,17 @@ SHA-256: Skript `f8b4d36ea002f8229b00a6718bdaab85bdf7df8aa0e2728aca2fd032f66606b
 
 ### 2026-12-21 – Optionale Unity-Referenzen im Release-Vorabcheck (#339)
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:99b0dee267db18e2d5c112cab839ca447daa60b02f62bf4820e6f44d1ea41b14 -->
+
 Der Release-Vorabcheck weist falsch typisierte `optionalUnityReferences` in zusätzlichen Paket- und Treiber-Assemblies vor dem Kopieren ab. Der CLI-Regressionstest wechselte von sechs Fehlfällen auf grün. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#release-optional-unity-references-20261221).
+
+### 2026-12-21 – Boolesche Schalter im Release-Vorabcheck (#339)
+
+Die Vorprüfung akzeptierte acht fehlerhafte Assembly-Definitionen im importierten Paket und in der Treiberquelle. Sie weist falsch typisierte Schalter jetzt vor dem Kopieren zurück. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#release-assembly-boolean-flags-20261221).
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
