@@ -3679,4 +3679,14 @@ Der Release-Vorabcheck weist Assembly-Definitionen mit gemischten Namens- und GU
 
 ### 2026-12-21 – GUID-Format im Release-Vorabcheck (#339)
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3d550f0cc912328f27304a86d25c78c3b3bf04774242e46642f213aeac9a2b18 -->
+
 Der Vorabcheck lehnt ungültige GUID-Verweise in `.asmdef` und `.asmref` vor dem Kopieren ab. Zwölf zuvor als erfolgreich gemeldete CLI-Fälle werden jetzt mit Dateipfad abgewiesen. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#release-assembly-guid-format-20261221).
+
+### 2026-12-21 – Doppelte Assembly-Namen im Release-Vorabcheck (#339)
+
+Der Vorabcheck erkennt Assembly-Namen auch bei unterschiedlicher Groß- und Kleinschreibung als Duplikate. Drei CLI-Fälle meldeten vorher Erfolg; jetzt nennen sie beide Dateien und brechen vor dem Kopieren ab. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#release-assembly-name-case-20261221).
+
+<!-- /coderabbit-ai-generated:v1 -->

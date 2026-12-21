@@ -5339,4 +5339,18 @@ SHA-256: Skript `95cb9aa27f58842219809181cc6c1d2297e88accd287b27795637ce806c090e
 
 Basis: `a8ac88a4b41a8606c04dcec471d18b05a0474897`. Der CLI-Test zeigte zwölf falsche Erfolgsmeldungen für leere, zu kurze oder nicht hexadezimale GUIDs in importierten Paket- bzw. Treiberdateien. Der korrigierte Vorabcheck weist alle Fälle vor dem Kopieren mit Dateipfad und ohne Quittung ab. Die bestehenden CLI-Gegenproben für gültige Namens- und GUID-Verweise bestehen. Unity löst die Verweise weiterhin auf; siehe [Unity-Dateiformat](https://docs.unity3d.com/6000.0/Documentation/Manual/assembly-definition-file-format.html).
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0e58eead9b2ed541e482688fdf7ac7c4cd8953d8b75d4b6a2ee4333ae3fb6b06 -->
+
 SHA-256: Skript `248725305919eb233ddd91d42eecf56d161a03fb6e6c65b15c6ff2fe0894708b`, Test `1eead20bc1df730ab775227fa95451562ed16fa85e2e37c40af549bd4503da96`. Lokale Director-Route: Tests & Debugging und Android & Release; keine externe Beratung oder Werkzeugausführung (Routing-Nachweis `0ef30765d4d34071b0feee2973d5dac59e073b913868bb85e487918e11e4c8ad`). Das private Evidenzlogbuch verweigerte den Zugriff (HTTP 403). Unity-Import, AAB-Vergleich und Importzeitmessung bleiben offen.
+
+<a id="release-assembly-name-case-20261221"></a>
+
+### 2026-12-21 – Doppelte Assembly-Namen im Release-Vorabcheck (#339)
+
+Basis: `13555d821e294eca16966f8138d902a64b2e161b`. Der [Unity-Loader](https://github.com/Unity-Technologies/UnityCsReference/blob/46facbc0f07fac302eeeb4a798829087fde2e0ee/Editor/Mono/Scripting/ScriptCompilation/LoadingAssemblyDefinition.cs#L89) erfasst Assembly-Namen in Kleinschreibung. Drei CLI-Fälle meldeten vor der Korrektur fälschlich Erfolg. Der korrigierte Vorabcheck wies sie mit beiden Dateipfaden ab, ohne Dateien zu kopieren oder einen Erfolgsbeleg auszugeben. Der statische Unity/Android-Vertragscheck bestand unter Python 3.14.4.
+
+SHA-256: Skript `5cba90502e1a7a83418989742147c358e07d9e69751255b2459c54e9b38ea217`, Test `e66031b17152a89dc945be7df665f9ae10e2cece9067a9b1912096599fc69c27`. Lokale Director-Route für Tooling, Tests und Android/Release: nur Kandidaten, keine externe Beratung oder Werkzeugausführung (Snapshot `1cdee940422af5e96367835c8ca566588de696afb55ad3aa06dad8b3f565ac46`). Das private Evidenzlogbuch ist für die Integration gesperrt (HTTP 403); PR-, CI- und Merge-Belege bei autorisiertem Zugriff nachtragen. Unity-Import, AAB-Vergleich und Importzeitmessung bleiben offen.
+
+<!-- /coderabbit-ai-generated:v1 -->
