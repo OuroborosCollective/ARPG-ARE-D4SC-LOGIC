@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using AreArpg.Core;
 
 namespace AreArpg.UnityClient
 {
@@ -101,10 +102,10 @@ namespace AreArpg.UnityClient
                     var arm = skin.transform.TransformVector(Pivot(b) - Pivot(a)).magnitude;
                     if (front.sqrMagnitude < .8f || up.sqrMagnitude < .8f || arm < .01f) continue;
                     RegionalBodyFit fit = null;
-                    foreach (var key in new[]{"EntryHero","EntryNpc1"})
+                    foreach (var key in new[]{"EntryHero","EntryNpc1","EntryWatchman"})
                     {
                         var candidate=Resources.Load<RegionalBodyFit>("ARE/Visuals/RegionalFit_"+key);
-                        if(candidate && (candidate.Original==skin.sharedMesh || candidate.OriginalShoulder==skin.sharedMesh))
+                        if (candidate && candidate.Owns(skin.sharedMesh))
                         {fit=candidate;break;}
                     }
                     return new RegionalWearableRig(avatar, skin, joints, bind, front, up, arm / .30f, shoulder, fit);
@@ -113,9 +114,31 @@ namespace AreArpg.UnityClient
             return null;
         }
 
+        // The shoulder cloth and left sleeve share a joint but occupy different equipment slots.
+        // Suppress a layer only after its replacement actually bound to the player's skeleton.
+        private static bool Replaced(Part part, ISet<RegionalRelicSlot> fitted)
+        {
+            if (part.MeshName == "Glocke_Schultertuch") return fitted.Contains(RegionalRelicSlot.Shoulders);
+            switch (part.Joint)
+            {
+                case HumanBodyBones.Hips:
+                    return fitted.Contains(RegionalRelicSlot.Waist);
+                case HumanBodyBones.LeftUpperArm:
+                case HumanBodyBones.RightUpperArm:
+                case HumanBodyBones.LeftLowerArm:
+                case HumanBodyBones.RightLowerArm:
+                    return fitted.Contains(RegionalRelicSlot.Arms) || fitted.Contains(RegionalRelicSlot.Limbs);
+                case HumanBodyBones.LeftLowerLeg:
+                case HumanBodyBones.RightLowerLeg:
+                    return fitted.Contains(RegionalRelicSlot.Legs) || fitted.Contains(RegionalRelicSlot.Limbs);
+                default:
+                    return false;
+            }
+        }
+
         // Records one real mesh socket for this body. Hands on an equipped hero are reserved
         // for the actual combat loadout. The guards at the work stations also carry their tools.
-        internal bool Dress(AreArpg.Core.RegionalRelic outfit, bool hands, bool hideHead)
+        internal bool Dress(RegionalRelic outfit, bool hands, bool hideHead, ISet<RegionalRelicSlot> fitted = null)
         {
             using (var stage = new MountStage(this))
             {
@@ -124,6 +147,7 @@ namespace AreArpg.UnityClient
                     outfit == AreArpg.Core.RegionalRelic.Glockentraegerin ? Bell : Burrower;
                 foreach (var piece in pattern)
                 {
+                    if (!hands && fitted != null && Replaced(piece, fitted)) continue;
                     if (hideHead && piece.Joint == HumanBodyBones.Head) continue;
                     if (!hands && (piece.Joint == HumanBodyBones.LeftHand || piece.Joint == HumanBodyBones.RightHand)) continue;
                     GameObject model = pattern == Burrower ?

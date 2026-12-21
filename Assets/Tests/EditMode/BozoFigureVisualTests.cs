@@ -9,8 +9,8 @@ using UnityEngine;
 namespace AreArpg.EditMode.Tests
 {
     /// <summary>
-    /// Owner rule 2026-11-19: every human figure the game shows is built from the unified BoZo figures. The purchased
-    /// pack and the baked figures are private; without them these checks are reported as ignored, never as passed.
+    /// The villagers and patients keep their BoZo bodies. The private hero can use the owner's Sculptiq
+    /// source (2026-12-20). Both entry prefabs must match the selected body and run the game's controller.
     /// </summary>
     public sealed class BozoFigureVisualTests
     {
@@ -367,12 +367,112 @@ namespace AreArpg.EditMode.Tests
             }
         }
 
+        const string AdventurerFolder = "Assets/PrivateArt/AshenAdventurer/";
+
+        static void AssertAdventurer(string key, GameObject source, SkinnedMeshRenderer skin, Animator animator)
+        {
+            var sourceSkin = source.GetComponentInChildren<SkinnedMeshRenderer>(true);
+            Assert.IsNotNull(sourceSkin, key);
+            Assert.AreSame(sourceSkin.sharedMesh, skin.sharedMesh, key + ": configured body");
+            Assert.AreEqual("AshenAdventurer_GameMesh", skin.sharedMesh.name, key);
+            Assert.AreSame(source.GetComponentInChildren<Animator>(true).avatar, animator.avatar, key + ": source avatar");
+            Assert.Greater(skin.sharedMesh.subMeshCount, 1, key + ": body and outfit surfaces");
+            Assert.AreEqual(skin.sharedMesh.subMeshCount, skin.sharedMaterials.Length, key);
+            CollectionAssert.AreEqual(sourceSkin.sharedMaterials, skin.sharedMaterials, key + ": own URP materials");
+            int normalMaps = 0;
+            foreach (var material in skin.sharedMaterials)
+            {
+                Assert.IsNotNull(material, key);
+                Assert.AreEqual("Universal Render Pipeline/Lit", material.shader.name, key);
+                StringAssert.StartsWith(AdventurerFolder, AssetDatabase.GetAssetPath(material), key);
+                Assert.IsNotNull(material.GetTexture("_BaseMap"), key + ": base texture of " + material.name);
+                if (material.name == "Ashen_MS_Eyelashes" || material.name == "Ashen_MS_EyebrowsBeard")
+                {
+                    Assert.IsTrue(material.IsKeywordEnabled("_ALPHATEST_ON"), material.name);
+                    Assert.Less(material.GetColor("_BaseColor").maxColorComponent, .35f,
+                        "Monochrome opacity masks must not draw as white hair");
+                    if (material.name == "Ashen_MS_Eyelashes")
+                    {
+                        var opacity = (TextureImporter)AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(material.GetTexture("_BaseMap")));
+                        Assert.AreEqual(TextureImporterAlphaSource.FromGrayScale, opacity.alphaSource,
+                            "The source eyelash mask has a solid alpha channel");
+                    }
+                }
+                var normal = material.GetTexture("_BumpMap");
+                if (!normal) continue;
+                var importer = AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(normal)) as TextureImporter;
+                Assert.IsTrue(importer && importer.textureType == TextureImporterType.NormalMap, key + ": normal import");
+                Assert.IsTrue(material.IsKeywordEnabled("_NORMALMAP"), key + ": normal shader variant");
+                normalMaps++;
+            }
+            Assert.Greater(normalMaps, 0, key + ": textured normal detail");
+            Assert.IsFalse(animator.applyRootMotion, key);
+            Assert.IsTrue(EntryWeaponGrip.TryAttach(animator), key + ": ready grip and elbow");
+            var controller = animator.runtimeAnimatorController as UnityEditor.Animations.AnimatorController;
+            Assert.IsNotNull(controller, key);
+            const string sharedFolder = "Assets/Resources/ARE/Visuals/";
+            var shared = AssetDatabase.LoadAssetAtPath<UnityEditor.Animations.AnimatorController>(sharedFolder + "EntryMelee.controller");
+            Assert.IsNotNull(shared, "The followers and villagers still need the original controller");
+            Assert.AreNotSame(shared, controller, key);
+            Assert.AreEqual(AdventurerFolder + "EntryMelee.controller", AssetDatabase.GetAssetPath(controller), key);
+            Assert.AreNotSame(shared.layers[0].stateMachine, controller.layers[0].stateMachine, key);
+            Assert.IsTrue(controller.layers[0].iKPass, key);
+            foreach (var (state, clip, take, loop, weight) in new[] {
+                ("Idle", "EntryIdle", "A_Idle01", true, 0f), ("Move", "EntryMove", "A_Walk01", true, 1f),
+                ("Melee", "EntryStrike", "A_Attack01", false, 0f) })
+            {
+                var original = AssetDatabase.LoadAssetAtPath<AnimationClip>(AdventurerFolder + "Source/Animations/" + take + ".anim");
+                Assert.IsNotNull(original, take);
+                var child = Array.Find(controller.layers[0].stateMachine.states, item => item.state.name == state);
+                Assert.IsNotNull(child.state, state);
+                var motion = child.state.motion as AnimationClip;
+                Assert.IsNotNull(motion, clip);
+                var npc = Array.Find(shared.layers[0].stateMachine.states, item => item.state.name == state);
+                Assert.IsNotNull(npc.state, state);
+                Assert.AreNotSame(child.state, npc.state, state);
+                Assert.AreEqual(sharedFolder + clip + ".anim", AssetDatabase.GetAssetPath(npc.state.motion), state);
+                Assert.AreEqual(AdventurerFolder + clip + ".anim", AssetDatabase.GetAssetPath(motion), state);
+                Assert.AreNotSame(npc.state.motion, motion, clip);
+                Assert.IsFalse(Array.Exists(shared.animationClips, c => c == motion), clip + ": player only");
+                Assert.AreEqual(clip, motion.name);
+                Assert.IsTrue(motion.humanMotion && !motion.legacy && motion.length > 0f, clip);
+                Assert.AreEqual(original.length, motion.length, .001f, clip);
+                Assert.AreEqual(loop, motion.isLooping, clip);
+                Assert.IsEmpty(AnimationUtility.GetAnimationEvents(motion), clip);
+                // Equal duration alone cannot distinguish two takes. Compare an actual moving muscle curve.
+                bool moved = false;
+                foreach (var binding in AnimationUtility.GetCurveBindings(original))
+                {
+                    if (binding.type != typeof(Animator) || Array.IndexOf(HumanTrait.MuscleName, binding.propertyName) < 0) continue;
+                    var input = AnimationUtility.GetEditorCurve(original, binding);
+                    if (input == null || input.length < 2 || !Array.Exists(input.keys, k => Mathf.Abs(k.value - input[0].value) > .0001f)) continue;
+                    var output = AnimationUtility.GetEditorCurve(motion, binding);
+                    Assert.IsNotNull(output, clip + ": " + binding.propertyName);
+                    foreach (var k in input.keys) Assert.AreEqual(k.value, output.Evaluate(k.time), .001f, clip + ": " + binding.propertyName);
+                    moved = true;
+                    break;
+                }
+                Assert.IsTrue(moved, take + ": expected an animated humanoid pose");
+                var grip = AnimationUtility.GetEditorCurve(motion, EditorCurveBinding.FloatCurve("",
+                    typeof(Animator), EntryWeaponGrip.WeightParameter));
+                Assert.IsNotNull(grip, clip);
+                Assert.AreEqual(weight, grip.Evaluate(motion.length * .5f), clip);
+            }
+        }
+
         [Test]
         public void HeroAndMillPatientsComeFromTheUnifiedFigures()
         {
+            const string privateHero = AdventurerFolder + "AdventurerHero.prefab";
+            var adventurer = AssetDatabase.LoadAssetAtPath<GameObject>(privateHero);
+            const string catalog = "Assets/PrivateArt/entry-combat-art.json";
+            if (System.IO.File.Exists(catalog) && System.IO.File.ReadAllText(catalog).Contains(privateHero))
+                Assert.IsNotNull(adventurer, "Configured Adventurer source is missing");
             foreach (string id in new[] { "hero", "patient_a", "patient_b", "patient_c" })
             {
+                if (id == "hero" && adventurer) continue;
                 string path = (string)Recipes().GetMethod("BakedPath").Invoke(null, new object[] { id });
+                if (adventurer) Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<GameObject>(path), id + ": preserve the patients");
                 if (AssetDatabase.LoadAssetAtPath<GameObject>(path) == null) Assert.Ignore(NotInstalled);
             }
             foreach (string key in new[] { "EntryCombatHero", "EntryHero" })
@@ -384,14 +484,18 @@ namespace AreArpg.EditMode.Tests
                 {
                     SkinnedMeshRenderer[] skins = hero.GetComponentsInChildren<SkinnedMeshRenderer>(true);
                     Assert.AreEqual(1, skins.Length, key + ": one merged mesh");
-                    StringAssert.StartsWith(Baked, AssetDatabase.GetAssetPath(skins[0].sharedMesh), key + " must be the unified hero figure");
-                    foreach (Material material in skins[0].sharedMaterials)
-                    {
-                        StringAssert.StartsWith(Baked, AssetDatabase.GetAssetPath(material), key + " keeps the figure's own material");
-                        AssertReadableNormalMap(key, material);
-                    }
                     Animator animator = hero.GetComponentInChildren<Animator>(true);
-                    Assert.IsTrue(animator != null && animator.avatar != null && animator.avatar.isHuman, key + ": humanoid rig");
+                    Assert.IsTrue(animator != null && animator.avatar != null && animator.avatar.isHuman && animator.avatar.isValid, key + ": humanoid rig");
+                    if (adventurer) AssertAdventurer(key, adventurer, skins[0], animator);
+                    else
+                    {
+                        StringAssert.StartsWith(Baked, AssetDatabase.GetAssetPath(skins[0].sharedMesh), key + " must be the unified hero figure");
+                        foreach (Material material in skins[0].sharedMaterials)
+                        {
+                            StringAssert.StartsWith(Baked, AssetDatabase.GetAssetPath(material), key + " keeps the figure's own material");
+                            AssertReadableNormalMap(key, material);
+                        }
+                    }
                     AssertAvatarKnowsTheReshapedBones(key, animator);
                     Assert.IsTrue(PassiveArtVisuals.HasPlayableClip(animator.runtimeAnimatorController), key + ": combat animations");
                     Transform hand = animator.GetBoneTransform(HumanBodyBones.RightHand), socket = null;

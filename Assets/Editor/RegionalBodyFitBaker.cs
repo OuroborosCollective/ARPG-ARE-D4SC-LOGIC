@@ -29,10 +29,13 @@ namespace AreArpg.Editor
         // asset references survive a round trip between old and new equipment.
         public static void BakeRegionalFits()
         {
+            var player = AssetDatabase.LoadAssetAtPath<GameObject>(HeroPath);
+            bool adventurer = IsAdventurer(player);
+            if (adventurer) BakeAdventurer(player);
             if (!AssetDatabase.IsValidFolder(ClothesRoot.TrimEnd('/'))) return;
             // The wardrobes of 2026-11-24 (Dark-Souls looks): the hero's coat with pauldrons and hooded cape; Mara's blouse
             // with nothing over it, so only the covered front and back of her top give way to the work outfit.
-            RegionalVariant(new WardrobeSource { id = "hero", top="Top/Top_VanguardCoat", uniform = new[] {
+            if (!adventurer) RegionalVariant(new WardrobeSource { id = "hero", top="Top/Top_VanguardCoat", uniform = new[] {
                 "Shoulders/Shoulders_SoldiersPauldrons", "Neck/Neck_HoodedCape" },
                 hair = new[] {"HairFront/HairFront_FreeTussle","HairBack/HairBack_ShortChoppy"} }, "EntryHero");
             RegionalVariant(new WardrobeSource { id = "mara", top="Top/Top_WitchBlouse", uniform = Array.Empty<string>(),
@@ -84,6 +87,7 @@ namespace AreArpg.Editor
                 var profilePath = "Assets/Resources/ARE/Visuals/RegionalFit_"+role+".asset";
                 var fit = AssetDatabase.LoadAssetAtPath<RegionalBodyFit>(profilePath);
                 if (!fit) {fit=ScriptableObject.CreateInstance<RegionalBodyFit>(); AssetDatabase.CreateAsset(fit,profilePath);}
+                fit.Adventurer=false;
                 fit.Original=skin.sharedMesh;
                 fit.Uniform=Filtered(shaped,indices,uniform,prefix+"_RegionalBody.asset");
                 // The mill worker wears an open brow band. Her braid is part of the approved silhouette.
