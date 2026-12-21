@@ -247,13 +247,15 @@ def validate_destination_directories(destination, planned_by_parent):
         return
     # Visit parents first so a file blocking a subtree is reported at its own path.
     missing_prefix = ()
-    # Materialize each distinct directory only once and retain Path ordering.
-    for parent in sorted(Path(*parts) for parts in planned_by_parent if parts):
-        parts = parent.parts
-        # Descendants of an absent directory are contiguous in Path order.
+    # POSIX Path order is component order. Keep Windows Path comparison for
+    # its case-insensitive ordering, but avoid allocating paths to sort on POSIX.
+    order = (lambda parts: Path(*parts)) if os.name == "nt" else None
+    for parts in sorted((parts for parts in planned_by_parent if parts), key=order):
+        # Descendants of an absent directory are contiguous in component order.
         if missing_prefix and parts[:len(missing_prefix)] == missing_prefix:
             continue
-        missing_prefix = () if validate_destination_directory(destination / parent) else parts
+        directory = destination.joinpath(*parts)
+        missing_prefix = () if validate_destination_directory(directory) else parts
 
 
 def reject_stale_inputs(destination, planned_by_parent):

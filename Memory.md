@@ -4067,3 +4067,14 @@ Beim Forge-Vorabcheck werden Quell- und Zielpfade einmal gebildet. Bei 5.006 wie
 
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:72a296c88e963b22829f0c26e4d0dcb76e76ee7eaff6863d4206c7f0ed7edd27 -->
+
+### 2026-12-21 – Forge prüft Zielordner direkt nach Pfadteilen (#339)
+
+Der Forge-Vorabcheck sortiert vorhandene Pfadteile, bevor er Zielpfade erzeugt. Bei 2.020 geplanten Ordnern sank der Median für einen teilweise vorhandenen Baum von 14,585 auf 2,848 ms; fünf Vergleiche mit der Basis lieferten dieselben Ergebnisse oder Diagnosen.
+
+<!-- /coderabbit-ai-generated:v1 -->
