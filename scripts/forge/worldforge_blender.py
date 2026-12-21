@@ -216,6 +216,7 @@ def check_gltf(output):
                     or view.get("byteOffset", 0) % width
                     or offset + sparse_count * width > view["byteLength"]):
                 raise ValueError("glTF sparse indices have an invalid byte offset or range")
+            check_sparse_values(accessor, sparse["values"], views, sparse_count)
     for image in images:
         if not isinstance(image, dict):
             raise ValueError("Expected a glTF image object")
@@ -231,6 +232,32 @@ def check_gltf(output):
                 raise ValueError("glTF embedded image references a missing or invalid bufferView")
             continue
         gltf_sidecar(output, image["uri"])
+
+
+def check_sparse_values(accessor, values, views, count):
+    component_sizes = {5120: 1, 5121: 1, 5122: 2, 5123: 2, 5125: 4, 5126: 4}
+    dimensions = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT2": 2, "MAT3": 3, "MAT4": 4}
+    component_type = accessor.get("componentType")
+    shape = accessor.get("type")
+    if (not isinstance(component_type, (int, float)) or component_type not in component_sizes
+            or not isinstance(shape, str) or shape not in dimensions):
+        raise ValueError("glTF sparse values require a valid accessor type and componentType")
+    width = component_sizes[component_type]
+    dimension = dimensions[shape]
+    offset = values.get("byteOffset", 0)
+    if isinstance(offset, float) and offset.is_integer():
+        offset = int(offset)
+    view = views[values["bufferView"]]
+    last_element_size = stride = dimension * width
+    if shape.startswith("MAT"):
+        column_stride = (last_element_size + 3) // 4 * 4
+        stride = dimension * column_stride
+        # Only padding between columns is needed to read the final element.
+        last_element_size += (dimension - 1) * column_stride
+    if (type(offset) is not int or offset < 0 or offset % width
+            or view.get("byteOffset", 0) % width
+            or offset + (count - 1) * stride + last_element_size > view["byteLength"]):
+        raise ValueError("glTF sparse values have an invalid byte offset or range")
 
 
 def gltf_sidecar(output, uri):

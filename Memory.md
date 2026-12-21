@@ -4218,3 +4218,9 @@ Der Worker fängt neun zuvor als fertig gemeldete glTF-Fehlerfälle bei Typ, Off
 Vier fehlerhafte Exporte wurden zuvor als fertig veröffentlicht. Der Worker weist `byteStride` und `target` in den Pufferansichten der Sparse-Indizes und -Werte ab. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-sparse-view-properties-20261221).
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – WorldForge prüft Bytebereiche von Sparse-Werten
+
+Acht ungültige glTF-Exporte wurden zuvor als fertig gemeldet. Der Worker prüft jetzt Offsets und die Länge der Ersatzwerte. 13 Tests der Blender-Warteschlange bestanden. [Belege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-sparse-values-range).
