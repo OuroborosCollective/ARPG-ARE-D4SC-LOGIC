@@ -5646,3 +5646,17 @@ Basis: `777c8e49ac6db57c2099d95e1234e4c144868659`. Python 3.14.4, tmpfs, 20 abwe
 Die lokalen Neuro-Director-Berater für Cache, Tests, Tooling und Android/Release enthielten sich (Snapshot `a7953ab2a53814c091fba4058d1ff38a25d73e6bc354e215c72c3db81c896b9d`). Das private Evidenzlogbuch verweigert der Integration den Zugriff (HTTP 403). Unity-Import, Dauer des vollständigen Release-Builds und AAB-Vergleich für #339 stehen aus.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:06e2b7cbc05cfbf2a9a742c7830087f11dc474f37815efc4a354f6f462f2278e -->
+
+### 2026-12-21 – Weniger Dateitypabfragen im Forge-Importscan (#339)
+
+Der Forge-Importscan prüft reguläre Compile-Eingaben mit einem Metadatenzugriff pro Datei. Bei 5.000 synthetischen C#-Dateien sank der Median von 80,229 auf 71,167 ms. Der Assembly-Index und sechs Fehlerdiagnosen blieben gleich.
+
+Basis: `6f75722442f870415fd5d7d74acb44c17c8beb92`. Python 3.14.4, tmpfs, 20 abwechselnde Messpaare, zusätzlich 5.000 Metadateien und 25 Assembly-Definitionen. Skript-SHA-256: `93c2615dbb6922132df4a8f69c4b0c4c8aa3ce40c41af48e50e1a7a18aaa69b9`; Benchmark-SHA-256: `add652de562aeb90253cefe39599b7b0a98368d6975db233504d0322321b4313`. Alle 101 Forge-Tests und der statische Unity/Android-Vertragscheck bestanden.
+
+Der lokale Neuro Director nannte Accelerator & Cache, Tests & Debugging sowie Android & Release, ohne Werkzeuge auszuführen (Snapshot-SHA-256: `f85b6902a1ddf308fbef911a7668cef27245f4592ac5cd5ba1a8dd63ef7d70d2`). Das private Evidenzlogbuch verweigert der GitHub-Integration den Zugriff (HTTP 403). Unity-Import, vollständiger Release-Build und AAB-Vergleich für #339 stehen aus.
+
+<!-- /coderabbit-ai-generated:v1 -->

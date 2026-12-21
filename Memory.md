@@ -4,6 +4,16 @@
 
 <!-- coderabbit-ai-generated-section:v1:8b615de1df082665d79070069b8b3a802fe627fa0cefdbc7c06d95ec89dc6bc6 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a0c4089b7570a9e62b624542d4f08aeb393f1727b300333af23e45c50678e174 -->
+
+### 2026-12-21 – Weniger Dateitypabfragen im Forge-Importscan (#339)
+
+Der Forge-Importscan prüft reguläre Compile-Eingaben mit einem Metadatenzugriff pro Datei. Bei 5.000 synthetischen C#-Dateien sank der Median von 80,229 auf 71,167 ms. Der Assembly-Index und sechs Fehlerdiagnosen blieben gleich.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 ### 2026-12-21 – Relative Ordnerpfade im Forge-Importscan (#339)
 
 Der Forge-Importscan berechnet den relativen Pfad einmal pro Ordner. Bei 5.000 synthetischen C#-Dateien sank der Median von 136,289 auf 82,069 ms. Assembly-Index und Diagnosen für Datei- und Ordneraliase sowie defekte Symlinks blieben gleich.
