@@ -3790,3 +3790,13 @@ Der Vorabcheck meldet zwei nur in der Schreibung verschiedene Pfade auch dann, w
 ### 2026-12-21 – Compilerordner im Release-Quellbaum (#339)
 
 Die Release-Vorabprüfung weist abweichend geschriebene Ordner neben einem Compilerordner zurück. Der CLI-Test reproduzierte zuvor einen falschen Erfolgsbeleg; mit der Korrektur meldet er beide Pfade und bestätigt, dass kein Staging-Ordner angelegt wird.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:271c746d2e46f333c40557369da7b9ceb138e839b520d3643f3b6b14ed217815 -->
+
+### 2026-12-21 – Weniger Ordnerauflistungen im Release-Vorabcheck (#339)
+
+Die Aliasprüfung verwendet die Einträge des bestehenden Quellscans. Bei 128 Treiberordnern wird der gemeinsame Elternordner einmal statt zweimal aufgelistet. Die 184 gezielten Vorabtests und der statische Unity/Android-Vertragscheck bestanden.
+
+<!-- /coderabbit-ai-generated:v1 -->

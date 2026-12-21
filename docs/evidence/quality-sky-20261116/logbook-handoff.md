@@ -5495,3 +5495,16 @@ Der lokale Neuro Director schlug Android & Release und Tools & MCP vor (Snapshot
 
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c6c21e65c69afc71762a89ee837261ed58f76b01063ce9d2446710521c92635f -->
+
+### 2026-12-21 – Aliasprüfung direkt im Quellscan (#339)
+
+Basis: `b7f4aedfce75d6aab1bda029c217a4a2c9b39e83`. Python 3.14.4: Bei 128 Geschwisterordnern mit C#-Treibern sank die Zahl der Auflistungen des gemeinsamen Ordners pro Quellscan von zwei auf eine. Die Quellliste ist unverändert; gleichnamige Dateien und Ordner mit abweichender Schreibweise werden weiterhin erkannt, wenn sie einen Compilerordner überlagern. 184 gezielte Vorabtests und der statische Unity/Android-Vertragscheck bestanden. Skript-SHA-256: `ccd833c2bca5119815e407a5970ee36f173616f0be9c375b6316eee98603f2de`.
+
+Die lokalen Neuro-Director-Berater für Android/Release, Tests, Tooling und Performance enthielten sich (Snapshot `7fc4de2eff1b02bb9cdce9f7200ef95fb896bc7339cd5eb3a52cc75866716b14`). Das private Logbuch verweigert den Zugriff (HTTP 403). Ein echter Release-Build, AAB-Vergleich und Messung der Unity-Importzeit stehen aus.
+
+<!-- /coderabbit-ai-generated:v1 -->

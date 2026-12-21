@@ -123,14 +123,29 @@ def source_files(source):
     reject_case_alias(source, "verification source")
     # The receipt must cover the whole checkout tree, so a partial scan is an error.
     files = []
+    aliases_by_directory = {}
     for directory, subdirectories, names in os.walk(source, onerror=raise_scan_error):
+        parent = Path(directory)
+        # Reuse the walk's entries, saving only collisions involving directories.
+        # An ordinary file can also alias a directory containing compile inputs.
+        directory_keys = {name.casefold() for name in subdirectories}
+        if directory_keys:
+            siblings = {}
+            for name in (*subdirectories, *names):
+                key = name.casefold()
+                if key in directory_keys:
+                    siblings.setdefault(key, []).append(name)
+            for entries in siblings.values():
+                if len(entries) > 1:
+                    for name in entries:
+                        aliases_by_directory[parent / name] = entries
         for subdirectory in subdirectories:
-            path = Path(directory) / subdirectory
+            path = parent / subdirectory
             require_unlinked(path)
             if path.suffix.lower() in COMPILE_INPUT_SUFFIXES:
                 raise ValueError("Expected a regular verification compile source: " + str(path))
         for name in names:
-            path = Path(directory) / name
+            path = parent / name
             if path.suffix.lower() not in COMPILE_INPUT_SUFFIXES:
                 continue
             require_unlinked(path)
@@ -143,11 +158,12 @@ def source_files(source):
         register_compile_path(source, source / path, spellings, "verification source")
     # A sibling without compile inputs can still alias a compile directory.
     compile_dirs = {parent for path in files for parent in path.parents if parent != Path(".")}
-    names_by_parent = {}
     for directory in sorted(compile_dirs):
-        names_by_parent.setdefault(directory.parent, []).append(directory.name)
-    for parent, names in names_by_parent.items():
-        reject_case_aliases(source / parent, names, "verification source")
+        path = source / directory
+        aliases = aliases_by_directory.get(path)
+        if aliases:
+            alias = min(name for name in aliases if name != path.name)
+            raise ValueError(f"Conflicting verification source paths: {path.with_name(alias)} and {path}")
     return files
 
 
