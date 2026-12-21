@@ -70,6 +70,27 @@ class BlenderQueueTests(unittest.TestCase):
         self.assertTrue((queued / "source.glb").exists())
         self.assertEqual(len(list((self.root / "damaged").glob("*/previous/receipt.json"))), 1)
 
+    def test_dangling_result_link_is_damaged_and_preserved_on_resubmission(self):
+        source = self.work / "input.glb"
+        source.write_bytes(b"queue transport fixture")
+        key = intake.submit(self.root, source)
+        queued = self.root / "queue" / key
+        (queued / "source.glb").unlink()
+        queued.rmdir()
+        result = self.root / "results" / key
+        target = self.work / "missing-export"
+        result.symlink_to(target, target_is_directory=True)
+
+        with self.subTest(phase="status"):
+            self.assertEqual(intake.status(self.root, key)["state"], "damaged")
+        with self.subTest(phase="resubmission"):
+            self.assertEqual(intake.submit(self.root, source), key)
+            self.assertFalse(result.is_symlink())
+            previous, = (self.root / "damaged").glob("*/previous")
+            self.assertEqual(previous.readlink(), target)
+            self.assertEqual(intake.status(self.root, key)["state"], "queued")
+            self.assertEqual((queued / "source.glb").read_bytes(), source.read_bytes())
+
     def test_result_with_unrecorded_nonregular_entry_is_damaged(self):
         key = "a" * 64
         result = self.root / "results" / key

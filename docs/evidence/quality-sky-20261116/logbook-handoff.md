@@ -102,11 +102,23 @@
 
 <!-- coderabbit-ai-generated-section:v1:f2c9cab4f0a691c33083ba3849a07fe222e6760f7ae976bb1c33b01cbb4f0fd5 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:fc800bbe0a92f901e4bdebd72328b376b52e69d716169a2f3470c6bfa0ec1799 -->
+
+### 2026-12-21 – WorldForge erkennt verwaiste Exportpfade
+
+Basis: `76e67664e3aab735527e08bd37ef5a78d19b63ff`. Der Regressionstest meldete vorher `Unknown job ID` und einen stehengebliebenen Link. Nach der Korrektur: Status `damaged`, Link unter `damaged/`, unveränderte Quelle erneut in der Warteschlange. Python 3.14.4: 9/9 Warteschlangentests bestanden.
+
+SHA-256: Skript `0c59ef6b4db33a1d782f2129ff6ce28e3f6d41aa8a4cb0a8ec4044cca46256dc`, Test `9350a9fb6e642f31a8973fc46224cbe051b564216c5c0ab6f5ce0155bc939cfd`. Das lokale Director-Routing schlug Tests & Debugging und Tooling vor; es führte keine Werkzeuge aus. Kein nativer Blender- oder Unity-Lauf. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); bei autorisiertem Zugriff PR-, CI- und Merge-Belege nachtragen.
+
 ### 2026-12-21 – WorldForge meldet ungültige Exportverzeichnisse
 
 Basis: `8a9b37bf84de14ca6a3a0bec543d4ac3079e5c42`. Die Gegenprobe erzeugt einen gültigen synthetischen Exportbeleg und fügt dann nacheinander drei unzulässige Einträge hinzu. Alle drei ergaben auf der Basis `ready`, nach der Korrektur `damaged`. Nach dem Entfernen der Einträge meldet derselbe Export wieder `ready`. Python 3.14.4: 8/8 Warteschlangentests bestanden.
 
 SHA-256: Skript `da89a19a9ff07afcea805cabd55fc47b23ca0471c97df0fa50f084ad310c962d`, Regressionstest `81f9320b0c608a5503f78ea1124293fb2f0d0f0fd361af1dd60e6aaeaa555686`. Die lokalen Neuro-Director-Berater für Assets & Import, Tests und Tooling enthielten sich (Snapshot `586562b7458a33d6a55f2b93d5c2e6f959f486f719f4f4a9167428ca65d50345`). Kein nativer Blender- oder Unity-Lauf. Das private Evidenzlogbuch verweigert der GitHub-Integration den Zugriff (HTTP 403); bei autorisiertem Zugriff PR-, CI- und Merge-Belege nachtragen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-20 – Verlinkte Quelldateien bei der Release-Prüfung
 
