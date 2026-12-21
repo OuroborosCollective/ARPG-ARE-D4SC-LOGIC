@@ -12,7 +12,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:43c66059e0842fad0b7c7897ce409311e4a9aea0b96ba3d4cc69bb7f354087ef -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:33fd2703dcabf47d7b5061ac65fcfb302f099708372e692468be541b4927a2e4 -->
+
+### 2026-12-21 – Forge überspringt fehlende Zielunterbäume (#339)
+
+Der Forge-Vorabcheck überspringt Nachfahren bereits fehlender Zielordner. Im Vergleich mit 2.021 geplanten Ordnern sank der Median für einen teilweise vorhandenen Baum von 13,309 auf 4,797 ms; bei vollständigem Baum blieb er bei rund 12,3 ms. Dateikonflikt und defekter Symlink lieferten dieselben Diagnosen.
+
 ### 2026-12-21 – Forge-Zielscan sammelt nur unerwartete Compile-Dateien (#339)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Der Release-Vorabcheck nutzt den vorhandenen Namensindex, um nur unerwartete Pfade zu sammeln und zu sortieren. Bei 5.000 synthetischen Compile-Dateien und 5.000 Metadateien sank der Median eines sauberen Zielscans von 64,747 auf 36,021 ms. Fünf Fehlerdiagnosen blieben identisch.
 
