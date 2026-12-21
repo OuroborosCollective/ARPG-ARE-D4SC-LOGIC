@@ -1,5 +1,11 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+### 2026-12-21 – Forge vereinfacht das Lesen für Prüfsummen (#339)
+
+Die Forge-Vorprüfung liest dieselben Blöcke ohne Funktionsaufruf über einen Callback. Bei 3.000 Prüfsummen für eine synthetische 2-KiB-Datei sank der Median von 36,778 auf 34,639 ms; acht Prüfsummen blieben unverändert. [Belege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#forge-digest-read-loop-20261221).
+
+<!-- coderabbit-ai-generated:v1 -->
+
 ### 2026-12-21 – Forge vereinfacht den Scan des Staging-Ziels (#339)
 
 Die Suche nach veralteten Compile-Dateien spart bei gewöhnlichen Namen eine doppelte Endungsprüfung. Im synthetischen Scan von 8.000 Dateien sank der Median von 57,419 auf 53,457 ms; neun Gegenproben und 100 Forge-Vorabtests bestätigten das Verhalten. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#forge-destination-suffix-20261221).
