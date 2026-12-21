@@ -1,6 +1,26 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3941550b61f9ac4a5ca230bba2bc4ce938cbec385f91b82dd2755d601a7f97b2 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c13a1ef0bf284a8889d58c79f2006a90744145c69053d11d277b191659a639b3 -->
+
+### 2026-12-21 – Gemeinsamer Pfad für Forge-Belege (#339)
+
+Der Release-Vorabcheck berechnet den relativen Zielordner einmal pro Beleg. In 20 Messpaaren mit 5.000 synthetischen Einträgen blieben Pfade, Reihenfolge und Prüfsummen gleich; der Median der Belegerstellung sank von 88,679 auf 18,012 ms.
+
+### 2026-12-21 – Forge-Zielordner aus vorhandenem Index (#339)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Der Release-Vorabcheck verwendet den vorhandenen Namensindex auch für die Pflichtordner. Fünf Gegenproben lieferten dieselbe Prüfreihenfolge. Bei 5.000 synthetischen Eingaben sank der Median für die Ermittlung der 401 Ordner von 91,562 auf 0,710 ms.
+
 ### 2026-12-21 – Namensindex für beide Forge-Zielscans (#339)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Der Release-Vorabcheck berechnet erwartete Schreibweisen einmal. Beide Zielscans prüfen weiterhin das Dateisystem live. Bei 5.000 synthetischen Compile-Eingaben sank der Median für die beiden Scans von 314,97 auf 307,40 ms; drei Konfliktdiagnosen blieben identisch.
 
@@ -3932,6 +3952,13 @@ Der Forge-Vorabcheck ermittelt Existenz und Dateityp vorhandener Zielquellen in 
 Der Forge-Vorabcheck ermittelt Links und reguläre C#-Quelldateien mit einer Metadatenabfrage pro Datei. Bei 5.000 synthetischen Dateien sank der Median von 110,741 auf 103,064 ms; Dateilisten und Fehlermeldungen blieben gleich.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
 ### 2026-12-21 · Questanzeige und Menütexte auf kleinen Bildschirmen (layout-96c9d547)
 
 Quest- und Lagertexte teilen sich den Platz mit festen Bedienflächen. Die Standardschrifthöhe konnte im englischen Ziel eine Zeile verschlucken. Nach Messung der tatsächlichen Zeichen bestanden in Pallisade drei Layout-Tests für DE/EN, sechs Ansichtsgrößen und sieben Reiter. Kein Gerätetest.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – Forge-Staging in vorhandener Quellreihenfolge (#339)
+
+Der Release-Vorabcheck behält für fehlende Dateien die sortierte Quellreihenfolge bei. In 24 synthetischen Messpaaren mit 10.000 Pfaden (5.000 fehlend) sank der Median für Auswahl und Nummerierung von 33,185 auf 3,883 ms. Reihenfolge und Nummern blieben gleich.

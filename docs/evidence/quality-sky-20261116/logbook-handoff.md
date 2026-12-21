@@ -874,7 +874,17 @@ c3c90b7a3e83cd35dbc9001d17fce8f6869d4e5a2ceece3e7530cd46ea824455  Tests/Prefligh
 
 <!-- coderabbit-ai-generated-section:v1:7bb1dfda7c6686ac64491a50092235e74159a90fb8e7b0f8c8b9b3fbad17cdb7 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:cb352c731d8fae1dabfdb8d9ffc9ceb8fd84ef0367056f6c31b445a94bf668bf -->
+
 # Ashen Crypt evidence logbook handoff
+
+### 2026-12-21 – Forge-Zielordner aus vorhandenem Index (#339)
+
+Basis: `a5f8bdd8a8ce12e27d272d39476f2a02654d7f38`. Skript-SHA-256: `b83e413614bf6e7f772ef1467f7ecb334bfba78b987671c8c81dfec4a45c892c`. Python 3.14.4: Dieselbe sortierte Prüfliste in fünf Fällen (Checkout, leerer Plan, nur Wurzel, verschachtelte Ordner, 5.000 synthetische Eingaben); Median über 24 Messungen je Variante: 91,562 → 0,710 ms nur für die Erstellung der Ordnerliste. Statischer Unity/Android-Vertrag bestanden. Der lokale Director enthielt sich in Android & Release, Accelerator & Cache und Tooling. Kein Unity-, APK- oder Gerätelauf; der getrennte Unity-Importordner aus #339 bleibt offen. Das private Evidenzlogbuch antwortete mit HTTP 403.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-20 – Verwaiste Assembly-Verweise im Release-Prüfprojekt
 
@@ -5686,7 +5696,19 @@ Das lokale Neuro-Director-Routing verwies auf Tools & MCP, Android & Release und
 
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9c829d1f7530f02cc03e61143fb38f9b0ae3414d63b4c345d6309f6833fc739c -->
+
+### 2026-12-21 – Gemeinsamer Pfad für Forge-Belege (#339)
+
+Basis: `5b4dd7b3ee825f95da2da6c4b91268c779ccdb98`. Skript-SHA-256: `dc86b4009a8e1c820f93f63de3ae70be257ef94e3217b8c2f30d4e152b9aceae`. Python 3.14.4: 20 abwechselnde Messpaare nach Aufwärmen für 5.000 identische Belegeinträge, einschließlich verschachtelter Pfade und Unicode (Median 88,679 auf 18,012 ms). Die Messung erfasst ausschließlich die Belegerstellung.
+
+Das lokale Neuro-Director-Routing verwies auf Accelerator & Cache sowie Android & Release (Snapshot `bfc8edf0c9d73106e068381e8bafe87f833f3df806ff68fcc4e4fb87a50dbc8c`); es führte keine Werkzeuge aus. GitHub verweigerte der Integration den Zugriff auf das private Evidenzlogbuch (HTTP 403). Ein vollständiger Release-Build und der AAB-Vergleich für #339 stehen aus.
+
 ### 2026-12-21 – Gemeinsamer Namensindex für die Forge-Zielscans (#339)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Basis: `7c5cf4815e6ec62e41816c898d9e2c6e0705d4de`. Skript-SHA-256: `0f0a29f391c402d4a022afc635fe186b8a7d92972ecff1d8b2ae5ac386d48af3`. Bei 5.000 synthetischen Compile-Eingaben lagen die Mediane für zwei Zielscans bei 314,97 ms (Basis) und 307,40 ms (Änderung), gemessen mit Python 3.14.4 auf tmpfs in 20 abwechselnden Messpaaren. Beide Stände akzeptierten den sauberen Bestand und meldeten identische Diagnosen für Altdateien sowie Datei- und Ordneraliase. Der statische Unity/Android-Vertragscheck bestand.
 
@@ -5697,3 +5719,11 @@ Die lokalen Neuro-Director-Berater für Cache, Android/Release und Tests enthiel
 Zum Befund aus #486. Das Journal beansprucht schon vor Akt II Platz. Hinweise, Lagerstatus und Meilensteine haben getrennte Bereiche. Lange Questdetails, Hilfe und Credits lassen sich bei Bedarf bis zum Ende scrollen. Die UI-Übersetzung umfasst Maras Vorratsanzeige und Aktionen. Die Simulation ist unverändert.
 
 Der erste Pallisade-Lauf verfehlte beim Questziel die letzte Zeile und bei einem langen Text die rechte Kante. Mit derselben Prüfung bestanden danach 3/3 PlayMode-Tests in Unity 6000.6.8f1. Die Bildschirmgrößen sind Editorprofile. Die private Immergrün-Karte bleibt als getrennter Core-Befund offen. Keine APK- oder Hardwarefreigabe. Die revisionsgebundene Evidenz liegt nach Abschluss unter der Kennung layout-96c9d547 im privaten Logbuch.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – Forge-Staging in vorhandener Quellreihenfolge (#339)
+
+Basis: `204b27377449623cd338c05c72b9b27ce49c4aa5`; Skript-SHA-256: `cb9ff2d856819dfc1ec09c82e8430b6fa4167fd1a4683db226d5db6bffd73be3`. Python 3.14.4, 24 abwechselnde Messpaare mit 10.000 synthetischen Pfaden (5.000 fehlend): 33,185 auf 3,883 ms für Auswahl und Nummerierung im Speicher. Reihenfolge und Nummern blieben bei leeren, teilweise vorhandenen und vollständigen Zielen gleich. Die Messung schließt Dateisystemzugriffe und Unity aus.
+
+Der lokale Neuro Director schlug Accelerator & Cache sowie Android & Release vor (Snapshot-SHA-256: `3215529bb749bdc640ee2c4e5dcd8df19907ff8e8c25f3b40f7c7f38a3364875`); er führte keine Werkzeuge aus. Das private Evidenzlogbuch war nicht zugänglich (HTTP 403). Unity-Import, vollständiger Release-Build und AAB-Vergleich für #339 stehen aus.

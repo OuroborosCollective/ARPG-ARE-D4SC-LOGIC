@@ -577,11 +577,11 @@ def prepare(project):
     if missing_driver_inputs:
         raise ValueError("Missing required verification driver inputs: "
                          + ", ".join(str(source / path) for path in missing_driver_inputs))
-    # Both destination scans use the same checkout file list.
+    # The spelling index already contains every required parent, including the root.
     planned_by_parent = destination_spellings(files)
     reject_stale_inputs(destination, files, planned_by_parent)
-    required_dirs = {destination / parent for path in files for parent in path.parents}
-    for directory in sorted(required_dirs):
+    for parent in sorted(planned_by_parent):
+        directory = destination / parent
         require_unlinked(directory)
         if directory.exists() and not directory.is_dir():
             raise ValueError("Expected a directory for verification sources: " + str(directory))
@@ -624,14 +624,15 @@ def prepare(project):
     for path in files:
         if path.suffix.lower() in {".asmdef", ".asmref"}:
             register_assembly_file(assembly_files_by_folder, source / path, "verification driver")
-    missing = set()
+    # Filtering the sorted source list preserves the staging order.
+    missing = []
     for path in files:
         copy = destination / path
         # Check existence and type without following links or repeating a lookup.
         try:
             mode = copy.lstat().st_mode
         except FileNotFoundError:
-            missing.add(path)
+            missing.append(path)
             continue
         if stat.S_ISLNK(mode):
             raise ValueError("Symbolic links are not supported for verification staging: " + str(copy))
@@ -643,7 +644,7 @@ def prepare(project):
         staged_files = {}
         staging_by_parent = {}
         # Copy and verify the whole batch before exposing any new compile input.
-        for index, path in enumerate(sorted(missing)):
+        for index, path in enumerate(missing):
             copy = destination / path
             staging = staging_by_parent.get(copy.parent)
             if staging is None:
@@ -693,8 +694,9 @@ def prepare(project):
                 register_assembly_name(assembly_names, name, assembly)
             rollback.pop_all()
 
+    relative_destination = destination.relative_to(target)
     receipt = [
-        {"path": str((destination / path).relative_to(target)), "sha256": source_digests[path]}
+        {"path": str(relative_destination / path), "sha256": source_digests[path]}
         for path in files
     ]
     return {"destination": str(destination), "files": receipt}
