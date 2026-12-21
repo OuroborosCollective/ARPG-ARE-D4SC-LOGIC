@@ -3609,6 +3609,16 @@ Die Release-Vorprüfung prüft Plattformfilter jetzt auch in zusätzlichen Assem
 
 Basis: `0d3050f231fcec44cb4aa9013dfb03796aff5faa`. Die CLI akzeptierte `null`, einen einzelnen String und eine Liste mit booleschem Element als `defineConstraints` im Memory-Forge-Import und in der Treiberquelle. Der Regressionstest zeigte sechs falsche Erfolgsmeldungen. Die Vorprüfung erwartet jetzt eine Liste von Strings und weist die sechs Fälle mit Dateipfad zurück, bevor Dateien gestagt werden oder ein Erfolgsbeleg ausgegeben wird. Eine gültige Bedingung mit Negation und Oder bleibt erlaubt. Python 3.14.4: gezielter Regressionstest und statischer Unity/Android-Vertragscheck bestanden.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9a8ca566ca40c3c89f14041bcb8a0522592def0f9571cd1f3f2eb91820473817 -->
+
 SHA-256: Skript `f8b4d36ea002f8229b00a6718bdaab85bdf7df8aa0e2728aca2fd032f66606b4`, Regressionstest `bbfbb03ff817b6c420f8bceb7618d147e992b93052991880a4b39b81dc01cd97`. Die lokalen Neuro-Director-Berater für Tests, Tooling und Android/Release enthielten sich (Snapshot `7616a66dec8520cc89cc69de82d712cc75caf3e3d84e2fb99184b9bf380104ab`); keine Werkzeugausführung. Das private Evidenzlogbuch verweigert der Integration den Zugriff (HTTP 403); PR-, CI- und Merge-Belege dort bei autorisiertem Zugriff nachtragen. Kein Unity-Import, AAB-Vergleich oder Importzeitvergleich.
+
+### 2026-12-21 – Optionale Unity-Referenzen im Release-Vorabcheck (#339)
+
+Der Release-Vorabcheck weist falsch typisierte `optionalUnityReferences` in zusätzlichen Paket- und Treiber-Assemblies vor dem Kopieren ab. Der CLI-Regressionstest wechselte von sechs Fehlfällen auf grün. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#release-optional-unity-references-20261221).
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
