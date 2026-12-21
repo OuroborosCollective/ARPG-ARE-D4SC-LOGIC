@@ -99,7 +99,7 @@ def submit(root, source, ash_license=None):
             (job / "ash-license.sha256").write_text(ash_license, encoding="ascii")
         with lock(root, "publish.lock"):
             result = root / "results" / key
-            if result.exists() and not result_intact(result):
+            if os.path.lexists(result) and not result_intact(result):
                 preserved = Path(tempfile.mkdtemp(prefix=key + "-", dir=root / "damaged"))
                 result.rename(preserved / "previous")
             if not any((root / name / key).exists() for name in ("queue", "results", "failed")):
@@ -110,7 +110,7 @@ def submit(root, source, ash_license=None):
 def status(root, key):
     valid_id(key)
     result = root / "results" / key
-    if result.exists():
+    if os.path.lexists(result):
         return {"state": "ready" if result_intact(result) else "damaged", "directory": str(result)}
     error = root / "failed" / key / "error.txt"
     if error.is_file():

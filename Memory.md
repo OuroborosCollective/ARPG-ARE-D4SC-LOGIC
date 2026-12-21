@@ -136,9 +136,19 @@
 
 <!-- coderabbit-ai-generated-section:v1:8de21ba42590dd0fa9783200e6f93b113d1e9eecf4f57a1b2d3060fc7de233dc -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4a0c52e7b037806d79f3a046fb38b14ef83761efe3e4e9a4b896c1f08e88f4d3 -->
+
+### 2026-12-21 – WorldForge erkennt verwaiste Exportpfade
+
+Ein verwaister Link am Ergebnispfad wird als `damaged` gemeldet und bei erneuter Einreichung unter `damaged/` aufbewahrt. Der neue Regressionstest zeigte vorher beide Fehler; danach bestanden alle neun Warteschlangentests. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-21--worldforge-erkennt-verwaiste-exportpfade).
+
 ### 2026-12-21 – WorldForge meldet ungültige Exportverzeichnisse
 
 WorldForge meldet Exporte mit einem verlinkten Ordner, einem defekten Link oder einer benannten Pipe als `damaged`. Auf der Basis meldeten alle drei Gegenproben fälschlich `ready`; mit dem Fix bestehen alle acht Warteschlangentests. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-21--worldforge-meldet-ungültige-exportverzeichnisse).
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-20 – Editor-Assembly im Memory-Forge-Release-Import (#339)
 
