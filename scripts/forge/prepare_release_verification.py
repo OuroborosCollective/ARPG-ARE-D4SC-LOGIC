@@ -250,7 +250,7 @@ def reject_stale_inputs(destination, files):
                 path = parent / name
                 if path.suffix.lower() in COMPILE_INPUT_SUFFIXES:
                     require_unlinked(path)
-                    existing.add(path.relative_to(destination))
+                    existing.add(relative_parent / name)
     stale = sorted(existing.difference(files))
     if stale:
         raise ValueError("Unexpected verification sources; use a clean verification project "

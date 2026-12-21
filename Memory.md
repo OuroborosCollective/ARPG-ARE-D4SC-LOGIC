@@ -1,5 +1,11 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+### 2026-12-21 – Relative Ordnerpfade im Forge-Zielscan (#339)
+
+Der Forge-Zielscan verwendet den relativen Ordnerpfad für alle Compile-Eingaben im selben Ordner. Im synthetischen Vergleich mit 5.000 Dateien sank der Median von 222,708 auf 132,072 ms. Die Ergebnisse für saubere Ziele, Altdateien, Namensaliase und defekte Symlinks blieben gleich.
+
+<!-- coderabbit-ai-generated:v1 -->
+
 ### 2026-12-21 – Relative Ordnerpfade im Forge-Quellscan (#339)
 
 Der Release-Vorabcheck berechnet den relativen Elternpfad einmal pro Ordner mit Compile-Eingaben. Bei 5.001 synthetischen Dateien sank der Median von 114,606 auf 71,839 ms. Dateiliste und Aliasdiagnose waren im Vergleich identisch.
