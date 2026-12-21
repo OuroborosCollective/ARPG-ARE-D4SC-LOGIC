@@ -1,3 +1,7 @@
+### 2026-12-20 – Spielerfigur und Ausrüstung im privaten Unity-Profil
+
+Der Adventurer trägt die Ausrüstung am neuen Skelett. Beim Zuschlagen drang Haut durch den Kragen, nach der Anpassung verschwanden die sechs getrennten Stellen im Vergleichsbild. Lokaler Stand `8229c2fe` mit 33.863 Core-Prüfungen und 25 bestandenen PlayMode-Tests. Android und Google Play stehen aus.
+
 <!-- coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->

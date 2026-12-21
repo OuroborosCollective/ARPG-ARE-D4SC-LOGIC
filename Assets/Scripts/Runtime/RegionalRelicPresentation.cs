@@ -39,7 +39,7 @@ namespace AreArpg.UnityClient
             var actor = new GameObject(guard ? "ARE_Schlackengarde" : "ARE_Glockentraegerin").transform;
             actor.position = new Vector3(x, GroundHeight(x,z), z);
             actor.rotation = Quaternion.Euler(0f, guard ? -100f : 144f, 0f);
-            string character = guard ? "EntryHero" : "EntryNpc1";
+            string character = guard ? (Resources.Load<GameObject>("ARE/Visuals/EntryWatchman") ? "EntryWatchman" : "EntryHero") : "EntryNpc1";
             if (PassiveArtVisuals.TryBindGrounded(actor, character, actor.position.y))
             {
                 // The worker borrows a story figure's body, not its staff, pouches or jewellery.
@@ -128,7 +128,8 @@ namespace AreArpg.UnityClient
 
         private bool RefreshRegionalWear(WeaponEquipment gear)
         {
-            bool changed = _regionalWornOwner != gear || gear.RegionalWearBits != _regionalWearMask;
+            bool changed = _regionalWornOwner != gear || gear.RegionalWearBits != _regionalWearMask ||
+                _fieldPauldronRequested != gear.FieldPauldronEquipped;
             if (!changed) return false;
             if (_regionalWornRig != null) _regionalWornRig.Clear();
             _regionalWornRig = null;
@@ -147,10 +148,18 @@ namespace AreArpg.UnityClient
             var utility = gear.WornRegionalRelic(RegionalRelicSlot.Utility);
             var shoulders = gear.WornRegionalRelic(RegionalRelicSlot.Shoulders);
             var limbs = gear.WornRegionalRelic(RegionalRelicSlot.Limbs);
+            var fitted = new HashSet<RegionalRelicSlot>();
             // Aschenwacht's armour and the Nachtvesper are skinned to the hero's own bones (AschenwachtGearBuilder), not hung on sockets.
             foreach (var piece in new[] { outfit, head, shoulders, limbs, gear.WornRegionalRelic(RegionalRelicSlot.Arms), gear.WornRegionalRelic(RegionalRelicSlot.Hands),
                 gear.WornRegionalRelic(RegionalRelicSlot.Waist), gear.WornRegionalRelic(RegionalRelicSlot.Legs), gear.WornRegionalRelic(RegionalRelicSlot.Feet) })
-                if (IsBakedArmor(piece) && !MountBakedArmor(piece)) Debug.LogWarning("Ashen Crypt: Rüstung konnte nicht angelegt werden: " + piece);
+            {
+                if (!IsBakedArmor(piece)) continue;
+                if (!MountBakedArmor(piece)) { Debug.LogWarning("Ashen Crypt: Rüstung konnte nicht angelegt werden: " + piece); continue; }
+                fitted.Add(RegionalRelics.Slot(piece));
+            }
+            bool fittedBody = fitted.Contains(RegionalRelicSlot.Body);
+            bool fittedHead = fitted.Contains(RegionalRelicSlot.Head);
+            if (fittedBody || fittedHead) CoverAdventurer(fittedBody, fittedHead);
             if (gear.WornRegionalRelic(RegionalRelicSlot.Weapon) == RegionalRelic.F_Langbogen &&
                 !MountBakedPrefab(Resources.Load<GameObject>("ARE/Visuals/" + HunterQuiver), "F_Koecher", HeadWear.None))
                 Debug.LogWarning("Ashen Crypt: Köcher konnte nicht angelegt werden");
@@ -159,7 +168,7 @@ namespace AreArpg.UnityClient
             if (outfit == RegionalRelic.None && head == RegionalRelic.None && belt == RegionalRelic.None && utility == RegionalRelic.None) return;
             _regionalWornRig = RegionalWearableRig.Find(_hero);
             if (_regionalWornRig == null) return;
-            if (outfit != RegionalRelic.None && !_regionalWornRig.Dress(outfit, false, head != RegionalRelic.None))
+            if (outfit != RegionalRelic.None && !_regionalWornRig.Dress(outfit, false, fittedHead || head != RegionalRelic.None, fitted))
                 Debug.LogWarning("Ashen Crypt: unvollständige Montur für " + outfit);
             if (head == RegionalRelic.Brandreif && !_regionalWornRig.Headpiece())
                 Debug.LogWarning("Ashen Crypt: Brandreif konnte nicht gebunden werden");

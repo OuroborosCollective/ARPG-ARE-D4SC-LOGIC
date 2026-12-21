@@ -21,7 +21,13 @@ namespace AreArpg.PlayMode.Tests
         private void CheckOccupationalFit(Transform actor,bool guard)
         {
             var avatar=actor.GetComponentsInChildren<Animator>(true).Single(a=>a.avatar&&a.avatar.isHuman&&a.runtimeAnimatorController);
-            var fit=Resources.Load<RegionalBodyFit>("ARE/Visuals/RegionalFit_"+(guard?"EntryHero":"EntryNpc1"));
+            var player=Resources.Load<RegionalBodyFit>("ARE/Visuals/RegionalFit_EntryHero");
+            var fit=guard ? (player && player.Adventurer
+                ? Resources.Load<RegionalBodyFit>("ARE/Visuals/RegionalFit_EntryWatchman") : player)
+                : Resources.Load<RegionalBodyFit>("ARE/Visuals/RegionalFit_EntryNpc1");
+            if (guard && player && player.Adventurer)
+                Assert.IsTrue(fit && !fit.Adventurer && fit.Original && fit.Original != player.Original,
+                    "The watchman keeps his own appearance when the player changes.");
             Assert.IsTrue(fit && fit.Original,"Private body fitting "+actor.name);
             var mesh=guard?fit.HoodedUniform:fit.Uniform;
             var skin=avatar.GetComponentsInChildren<SkinnedMeshRenderer>(true).SingleOrDefault(s=>s.sharedMesh==mesh&&s.enabled);
@@ -34,8 +40,11 @@ namespace AreArpg.PlayMode.Tests
             var up=(shoulder-hips.position).normalized;var side=(right.position-left.position).normalized;
             var front=Vector3.Cross(side,up).normalized;
             var all=avatar.GetComponentsInChildren<Transform>(true);
-            var leftEye=all.Single(t=>string.Equals(t.name,"eyeRoot_l",StringComparison.OrdinalIgnoreCase));
-            var rightEye=all.Single(t=>string.Equals(t.name,"eyeRoot_r",StringComparison.OrdinalIgnoreCase));
+            var leftEye=avatar.GetBoneTransform(HumanBodyBones.LeftEye) ??
+                all.Single(t=>string.Equals(t.name,"eyeRoot_l",StringComparison.OrdinalIgnoreCase));
+            var rightEye=avatar.GetBoneTransform(HumanBodyBones.RightEye) ??
+                all.Single(t=>string.Equals(t.name,"eyeRoot_r",StringComparison.OrdinalIgnoreCase));
+            Assert.IsTrue(leftEye && rightEye && leftEye != rightEye && leftEye.IsChildOf(head) && rightEye.IsChildOf(head));
             var eye=(leftEye.position+rightEye.position)/2;
             var item=guard?"Garde_Ofenhaube":"Glocke_Stirnreif";
             var headMount=all.Single(t=>t.name==item);

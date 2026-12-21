@@ -153,14 +153,20 @@ namespace AreArpg.EditorTools
                 var animator = heroInstance.GetComponentsInChildren<Animator>(true).First(a => a.isHuman);
                 var fit = new HeroFit { Skin = heroInstance.GetComponentsInChildren<SkinnedMeshRenderer>(true).OrderByDescending(s => s.sharedMesh ? s.sharedMesh.vertexCount : 0).First() };
                 fit.Body = HeroBody(animator, fit.Skin, out fit.Index);
-                fit.Body.HeadWidth = HeadWidth(fit.Skin.sharedMesh, fit.Index[HumanBodyBones.Head], fit.Body);
-                fit.Body.HeadPoints = HeadPoints(fit.Skin, animator.GetBoneTransform(HumanBodyBones.Head));
+                bool adventurer = fit.Skin.sharedMesh.name == AdventurerGearBaker.BodyName;
+                var hair = adventurer ? AdventurerGearBaker.HairVertices(fit.Skin) : null;
+                fit.Body.HeadPoints = HeadPoints(fit.Skin, animator.GetBoneTransform(HumanBodyBones.Head), hair);
+                var across = Vector3.Cross(fit.Body.Up, fit.Body.Front).normalized;
+                fit.Body.HeadWidth = adventurer
+                    ? fit.Body.HeadPoints.Max(v => Vector3.Dot(v, across)) - fit.Body.HeadPoints.Min(v => Vector3.Dot(v, across))
+                    : HeadWidth(fit.Skin.sharedMesh, fit.Index[HumanBodyBones.Head], fit.Body);
                 fit.Body.HeadBox = new Bounds(fit.Body.HeadPoints[0], Vector3.zero);
                 foreach (var p in fit.Body.HeadPoints) fit.Body.HeadBox.Encapsulate(p);
                 fit.GuardHead = GuardHeadWidth();
-                fit.Surface = Surface(fit.Skin);
+                fit.Surface = Surface(fit.Skin, hair);
                 foreach (var piece in pieces) BuildArmour(piece, meshFolder, fit);
-                BuildHairlessHero(fit.Skin);
+                // The Adventurer uses its own material masks in RegionalFit_EntryHero.
+                if (!adventurer) BuildHairlessHero(fit.Skin);
             }
             finally { UnityEngine.Object.DestroyImmediate(heroInstance); }
             AssetDatabase.SaveAssets();
@@ -274,7 +280,7 @@ namespace AreArpg.EditorTools
         /// The points of the hero's head and face: weighted mostly to the head bone or a bone below it (jaw, brows, eyes,
         /// nose, ears), but not to his hair, which a worn helm hides (AschenwachtGearPresentation).
         /// </summary>
-        private static Vector3[] HeadPoints(SkinnedMeshRenderer skin, Transform head)
+        private static Vector3[] HeadPoints(SkinnedMeshRenderer skin, Transform head, HashSet<int> excluded)
         {
             var bones = skin.bones;
             var face = new bool[bones.Length];
@@ -288,7 +294,7 @@ namespace AreArpg.EditorTools
             }
             var vertices = skin.sharedMesh.vertices; var weights = skin.sharedMesh.boneWeights;
             var points = new List<Vector3>();
-            for (int v = 0; v < vertices.Length; v++) if (face[weights[v].boneIndex0]) points.Add(vertices[v]);
+            for (int v = 0; v < vertices.Length; v++) if (face[weights[v].boneIndex0] && (excluded == null || !excluded.Contains(v))) points.Add(vertices[v]);
             if (points.Count == 0) throw new InvalidOperationException("No head points to measure");
             return points.ToArray();
         }
@@ -395,7 +401,7 @@ namespace AreArpg.EditorTools
         }
 
         /// <summary>The hero's points in bind space, without those of his hair (a worn head piece hides it).</summary>
-        private static Vector3[] Surface(SkinnedMeshRenderer skin)
+        private static Vector3[] Surface(SkinnedMeshRenderer skin, HashSet<int> excluded)
         {
             var bones = skin.bones;
             var hair = new bool[bones.Length];
@@ -403,7 +409,7 @@ namespace AreArpg.EditorTools
                 for (var t = bones[b]; t; t = t.parent) if (t.name.IndexOf("Hair", StringComparison.OrdinalIgnoreCase) >= 0) { hair[b] = true; break; }
             var vertices = skin.sharedMesh.vertices; var weights = skin.sharedMesh.boneWeights;
             var surface = new List<Vector3>(vertices.Length);
-            for (int v = 0; v < vertices.Length; v++) if (!hair[weights[v].boneIndex0]) surface.Add(vertices[v]);
+            for (int v = 0; v < vertices.Length; v++) if (!hair[weights[v].boneIndex0] && (excluded == null || !excluded.Contains(v))) surface.Add(vertices[v]);
             return surface.ToArray();
         }
 
@@ -616,7 +622,21 @@ namespace AreArpg.EditorTools
                 }
             }
             var points = outVertices.ToArray();
-            if (piece.Head == HeadFit.WedgeHelm || piece.Head == HeadFit.BrimmedHat || piece.Head == HeadFit.ConventHood)
+            // A ray from the new face centre can meet the visor's interior near the neck opening.
+            // Scaling the entire helmet by that shortest hit produced a four-metre helmet.
+            // Fit its rigid envelope around the hairless head, preserving the original proportions.
+            if (piece.Head == HeadFit.Closed && fit.Skin.sharedMesh.name == AdventurerGearBaker.BodyName
+                && piece.Name == nameof(RegionalRelic.A_Visierhelm))
+            {
+                var box = new Bounds(points[0], Vector3.zero);
+                foreach (var vertex in points) box.Encapsulate(vertex);
+                var face = hero.HeadBox;
+                float scale = Mathf.Max(1.30f * face.size.x / box.size.x,
+                    1.18f * face.size.y / box.size.y, 1.24f * face.size.z / box.size.z);
+                for (int i = 0; i < points.Length; i++)
+                    points[i] = face.center + hero.Front * .008f + (points[i] - box.center) * scale;
+            }
+            else if (piece.Head == HeadFit.WedgeHelm || piece.Head == HeadFit.BrimmedHat || piece.Head == HeadFit.ConventHood)
                 FitOrderHead(points, outNormals, hero, piece.Head);
             else if (piece.Head != HeadFit.None) FitOverHead(points, groups.SelectMany(g => g.triangles).ToArray(), hero, piece.Head == HeadFit.Open);
             else if (piece.LayOver) LayOverHero(points, outWeights.Select(w => used[w.boneIndex0]).ToArray(), groups.SelectMany(g => g.triangles).ToArray(), fit);

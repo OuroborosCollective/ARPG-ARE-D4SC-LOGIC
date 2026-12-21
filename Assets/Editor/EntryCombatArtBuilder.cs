@@ -13,6 +13,9 @@ namespace AreArpg.EditorTools
     {
         private const string Catalog = "Assets/PrivateArt/entry-combat-art.json";
         private const string Output = "Assets/Resources/ARE/Visuals/";
+        private const string AdventurerFolder = "Assets/PrivateArt/AshenAdventurer/";
+        private const string AdventurerPrefab = AdventurerFolder + "AdventurerHero.prefab";
+        private static string MotionFolder(Inputs input) => input.hero == AdventurerPrefab ? AdventurerFolder : Output;
         [Serializable] private sealed class Inputs
         {
             public string floor, wall, pillar, arch, palette, melee, hero, idle, move, weapon;
@@ -22,7 +25,7 @@ namespace AreArpg.EditorTools
             public Vector3 weaponModelEuler;
             public float weaponLength, weaponGripFromBase;
             public bool stabilizeWeaponGrip;
-            /// <summary>Keep the source figure's own materials (unified BoZo character system) instead of URP/Lit copies.</summary>
+            /// <summary>Keep the avatar's reviewed materials, including its normal maps and alpha cutouts.</summary>
             public bool keepHeroMaterials;
         }
         private static bool _enabled;
@@ -71,9 +74,10 @@ namespace AreArpg.EditorTools
             var input = JsonUtility.FromJson<Inputs>(File.ReadAllText(Catalog));
             if (input == null) throw new InvalidOperationException("Missing combat art inputs");
             ValidatePath(input.hero);
-            _controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(Output + "EntryMelee.controller");
+            string folder = MotionFolder(input);
+            _controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(folder + "EntryMelee.controller");
             if (_controller == null) throw new InvalidOperationException("Missing the existing hero controller");
-            if (input.stabilizeWeaponGrip && AssetDatabase.LoadAssetAtPath<AnimationClip>(Output + "EntryIdle.anim") == null)
+            if (input.stabilizeWeaponGrip && AssetDatabase.LoadAssetAtPath<AnimationClip>(folder + "EntryIdle.anim") == null)
                 throw new InvalidOperationException("EntryIdle.anim fehlt für die Griffstabilisierung; zuerst den vollständigen Build ausführen.");
             BuildHero(input);
             _enabled = true;
@@ -86,7 +90,7 @@ namespace AreArpg.EditorTools
         public static int RemoveUnusedHeroMaterials()
         {
             var used = new HashSet<string>();
-            foreach (string key in new[] { "EntryCombatHero", "EntryHero" })
+            foreach (string key in new[] { "EntryCombatHero", "EntryHero", "EntryWatchman" })
                 if (File.Exists(Output + key + ".prefab"))
                     foreach (string dependency in AssetDatabase.GetDependencies(Output + key + ".prefab", true)) used.Add(dependency);
             int removed = 0;
@@ -169,6 +173,80 @@ namespace AreArpg.EditorTools
             finally { UnityEngine.Object.DestroyImmediate(root); }
         }
 
+        internal static void SelectAdventurer()
+        {
+            const string clips = AdventurerFolder + "Source/Animations/";
+            var input = JsonUtility.FromJson<Inputs>(File.ReadAllText(Catalog));
+            if (input == null || string.IsNullOrEmpty(input.weapon))
+                throw new InvalidOperationException("Missing the approved private weapon configuration");
+            input.hero = AdventurerPrefab;
+            input.idleClip = "A_Idle01";
+            input.moveClip = "A_Walk01";
+            input.meleeClip = "A_Attack01";
+            input.idle = clips + input.idleClip + ".anim";
+            input.move = clips + input.moveClip + ".anim";
+            input.melee = clips + input.meleeClip + ".anim";
+            input.keepHeroMaterials = true;
+            input.stabilizeWeaponGrip = true;
+            File.WriteAllText(Catalog, JsonUtility.ToJson(input, true) + "\n");
+            AssetDatabase.ImportAsset(Catalog);
+        }
+
+        /// <summary>
+        /// The villagers, companion and road hunter still load ARE/Visuals/EntryMelee. Copy its state machine
+        /// for the player, keep the other combat takes, and preserve the EntryStrike name for the bow override.
+        /// </summary>
+        internal static void PrepareAdventurerClips()
+        {
+            const string animations = AdventurerFolder + "Source/Animations/";
+            var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(Output + "EntryMelee.controller");
+            if (!controller || controller.layers.Length == 0 || !controller.layers[0].iKPass ||
+                !controller.parameters.Any(p => p.name == AreArpg.UnityClient.EntryWeaponGrip.WeightParameter &&
+                                                p.type == AnimatorControllerParameterType.Float))
+                throw new InvalidOperationException("The private EntryMelee controller with weapon IK is required");
+
+            var bindings = new[] {
+                (state: "Idle", take: "A_Idle01", key: "EntryIdle", loop: true, grip: 0f),
+                (state: "Move", take: "A_Walk01", key: "EntryMove", loop: true, grip: 1f),
+                (state: "Melee", take: "A_Attack01", key: "EntryStrike", loop: false, grip: 0f)
+            };
+            // Validate every incoming take and live state before changing any asset referenced by the controller.
+            var states = controller.layers[0].stateMachine.states;
+            var sources = new AnimationClip[bindings.Length];
+            for (int i = 0; i < bindings.Length; i++)
+            {
+                var b = bindings[i];
+                var clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(animations + b.take + ".anim");
+                if (!clip || !clip.humanMotion || clip.legacy || clip.frameRate <= 0f || clip.length * clip.frameRate <= 1.5f)
+                    throw new InvalidOperationException("Missing or invalid Adventurer humanoid animation: " + b.take);
+                var shared = AssetDatabase.LoadAssetAtPath<AnimationClip>(Output + b.key + ".anim");
+                if (!shared || shared == clip || !states.Any(s => s.state.name == b.state && s.state.motion == shared))
+                    throw new InvalidOperationException("Unbound shared clip: " + b.key);
+                sources[i] = clip;
+            }
+            const string path = AdventurerFolder + "EntryMelee.controller";
+            // CopyAsset duplicates the nested states, unlike a shallow copy of the controller's references.
+            if (!File.Exists(path) && !AssetDatabase.CopyAsset(Output + "EntryMelee.controller", path))
+                throw new IOException("Cannot copy the hero controller");
+            var hero = AssetDatabase.LoadAssetAtPath<AnimatorController>(path);
+            if (!hero || hero == controller || hero.layers.Length == 0 || !hero.layers[0].iKPass ||
+                hero.layers[0].stateMachine == controller.layers[0].stateMachine)
+                throw new InvalidOperationException("The hero requires an independent animator state machine");
+            var targets = bindings.Select(b => hero.layers[0].stateMachine.states.Single(s => s.state.name == b.state).state).ToArray();
+            if (targets.Any(state => AssetDatabase.GetAssetPath(state) != path))
+                throw new InvalidOperationException("Refusing to edit a shared animator state");
+            for (int i = 0; i < bindings.Length; i++)
+            {
+                var b = bindings[i];
+                var clip = WriteClip(sources[i], b.key, b.loop, AdventurerFolder);
+                GripCurve(clip, b.grip);
+                targets[i].motion = clip;
+                EditorUtility.SetDirty(targets[i]);
+            }
+            EditorUtility.SetDirty(hero);
+            _controller = hero;
+        }
+
         /// <summary>Keep the existing movement parameter contract, with the selected rig's own clips.</summary>
         private static void BuildController(Inputs input)
         {
@@ -176,6 +254,12 @@ namespace AreArpg.EditorTools
             var idleSource = SourceClip(input.idle, input.idleClip, "EntryIdle");
             var moveSource = SourceClip(input.move, input.moveClip, "EntryMove");
             var attackSource = SourceClip(input.melee, input.meleeClip, "EntryStrike");
+            if (input.hero == AdventurerPrefab)
+            {
+                // A full world rebuild must respect the same isolation as the hero-only bake.
+                PrepareAdventurerClips();
+                return;
+            }
             // Every licensed combat take is found before anything is written: a missing take stops the build while the
             // previous clips and controller are still whole (review on #135).
             AnimationClip[] combatTakes = CombatClipsAvailable() ? ResolveCombatTakes() : null;
@@ -468,8 +552,11 @@ namespace AreArpg.EditorTools
 
         /// <summary>Preserve private clip identities and strip events that could execute vendor gameplay.</summary>
         internal static AnimationClip Clip(AnimationClip source, string key, bool loop)
+            => WriteClip(source, key, loop, Output);
+
+        private static AnimationClip WriteClip(AnimationClip source, string key, bool loop, string folder)
         {
-            string path = Output + key + ".anim";
+            string path = folder + key + ".anim";
             var clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(path);
             if (clip == null) { clip = new AnimationClip(); AssetDatabase.CreateAsset(clip, path); }
             EditorUtility.CopySerialized(source, clip);
@@ -541,7 +628,7 @@ namespace AreArpg.EditorTools
                 var socket = new GameObject("EntryWeaponSocket").transform;
                 socket.SetParent(hand, false); socket.localPosition = input.weaponPosition;
                 socket.localRotation = Quaternion.Euler(input.weaponEuler);
-                if (input.stabilizeWeaponGrip) BuildReadyGrip(root, animator);
+                if (input.stabilizeWeaponGrip) BuildReadyGrip(root, animator, MotionFolder(input));
                 if (PrefabUtility.SaveAsPrefabAsset(root, Output + "EntryCombatHero.prefab") == null)
                     throw new IOException("Could not save configured hero");
             }
@@ -549,7 +636,7 @@ namespace AreArpg.EditorTools
         }
 
         /// <summary>Author torso-relative targets from the reviewed humanoid idle, then restore the source pose.</summary>
-        private static void BuildReadyGrip(GameObject root, Animator animator)
+        private static void BuildReadyGrip(GameObject root, Animator animator, string folder)
         {
             var chest = animator.GetBoneTransform(HumanBodyBones.UpperChest) ?? animator.GetBoneTransform(HumanBodyBones.Chest);
             var hand = animator.GetBoneTransform(HumanBodyBones.RightHand);
@@ -563,7 +650,7 @@ namespace AreArpg.EditorTools
             try
             {
                 // A humanoid clip poses the object that carries the Animator; that may be a child of the prefab root.
-                AssetDatabase.LoadAssetAtPath<AnimationClip>(Output + "EntryIdle.anim").SampleAnimation(animator.gameObject, 0f);
+                AssetDatabase.LoadAssetAtPath<AnimationClip>(folder + "EntryIdle.anim").SampleAnimation(animator.gameObject, 0f);
                 var grip = new GameObject("EntryReadyGrip").transform;
                 grip.SetParent(chest, false); grip.SetPositionAndRotation(hand.position, hand.rotation);
                 var hint = new GameObject("EntryReadyElbow").transform;

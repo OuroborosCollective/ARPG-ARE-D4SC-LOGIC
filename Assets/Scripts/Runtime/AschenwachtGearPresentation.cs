@@ -84,6 +84,24 @@ namespace AreArpg.UnityClient
             return true;
         }
 
+        // A combined Sculptiq skin has no BoZo hair bones. An exact mesh reference selects
+        // the reversible fitted variant, including headgear worn with the field pauldron.
+        private void CoverAdventurer(bool torso, bool head)
+        {
+            var profile = Resources.Load<RegionalBodyFit>("ARE/Visuals/RegionalFit_EntryHero");
+            if (!profile || !profile.Adventurer) return;
+            foreach (var skin in _hero.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                if (!profile.Owns(skin.sharedMesh)) continue;
+                var replacement = profile.Select(skin.sharedMesh, torso, head);
+                if (!replacement) throw new InvalidOperationException("Missing fitted Adventurer body mask.");
+                _hairSkin = skin;
+                _hairOriginal = skin.sharedMesh;
+                skin.sharedMesh = replacement;
+                return;
+            }
+        }
+
         /// <summary>
         /// A worn helm hides the hero's hair: his stylized hair stands far out from his head, and a helm large enough to
         /// cover it would sit on him like a bucket. An open hood hides the hair at the back and keeps the front hair, drawn
@@ -93,6 +111,11 @@ namespace AreArpg.UnityClient
         private void HideHair(Transform head, bool hood)
         {
             if (!head) return;
+            var profile = Resources.Load<RegionalBodyFit>("ARE/Visuals/RegionalFit_EntryHero");
+            // Combined Adventurer head/body masks are selected once all pieces have been attached.
+            if (profile && profile.Adventurer)
+                foreach (var skin in _hero.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                    if (profile.Owns(skin.sharedMesh)) return;
             // The hair is taken off like a model: the figure without hair triangles is swapped in (built in the editor;
             // the mesh is not readable on the device). Without it, the hair bones are shrunk instead.
             SkinnedMeshRenderer figure = null;

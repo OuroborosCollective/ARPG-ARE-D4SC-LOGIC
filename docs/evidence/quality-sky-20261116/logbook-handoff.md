@@ -5354,3 +5354,11 @@ Basis: `13555d821e294eca16966f8138d902a64b2e161b`. Der [Unity-Loader](https://gi
 SHA-256: Skript `5cba90502e1a7a83418989742147c358e07d9e69751255b2459c54e9b38ea217`, Test `e66031b17152a89dc945be7df665f9ae10e2cece9067a9b1912096599fc69c27`. Lokale Director-Route für Tooling, Tests und Android/Release: nur Kandidaten, keine externe Beratung oder Werkzeugausführung (Snapshot `1cdee940422af5e96367835c8ca566588de696afb55ad3aa06dad8b3f565ac46`). Das private Evidenzlogbuch ist für die Integration gesperrt (HTTP 403); PR-, CI- und Merge-Belege bei autorisiertem Zugriff nachtragen. Unity-Import, AAB-Vergleich und Importzeitmessung bleiben offen.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Spielerfigur und Ausrüstung im privaten Unity-Profil
+
+Basis `09233af205b51688d8de713a1da6f887f40fc12f`, lokal geprüfter Code `8229c2fe5ced43c39caec280a879603ef57ee76a`. Die neue Spielerfigur nutzt eine eigene Bewegungssteuerung für Stand, Lauf und Schlag. Das Kampfmodell berücksichtigt den Wechsel von Bogen zu Schwert. Schulterteile, Bärenfell und gemischte Kleidungsstücke folgen dem neuen Skelett. Der Wachmann behält seinen bisherigen Körper. Die gemeinsam genutzten Animationen und der Simulationskern bleiben unverändert.
+
+Unity 6000.6.8f1 in separater Projektkopie mit privaten Ressourcen. 9 Grafiktests und 16 weitere PlayMode-Tests bestanden. Geprüft wurden 78 Waffen, 48 Teile in sieben Sets, 27 weitere regionale Gegenstände, Mischkleidung und Speicherstand. Die Anprobe setzt den Besitz gezielt voraus. Sie belegt keine vollständige Questdurchquerung. Im EditMode bestanden 8 Prüfungen. Die Prüfung für ein fehlendes Wachmodell wurde bei vorhandener Quelle übersprungen und zuvor getrennt ohne das Modell bestanden. Lokaler Test Guard und 33.863 Core-Prüfungen bestanden. Das Schlagbild zeigt nach der Korrektur nur die offene Halsmitte. Die Prüfungen und privaten Ressourcen sind im privaten Logbuch revisionsgebunden beschrieben.
+
+Vor dem Tester-Release die aktuelle Hauptrevision abgleichen, die privaten Spieldaten zur geprüften Fassung übernehmen und die geschützten Prüfungen abwarten. Der Prüflauf umfasst keinen Android-Build, keine Geräteprüfung und keine Veröffentlichung.
