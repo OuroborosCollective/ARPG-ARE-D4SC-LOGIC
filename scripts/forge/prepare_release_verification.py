@@ -213,16 +213,17 @@ def reject_case_aliases(parent, names, label):
 
 def destination_spellings(files):
     planned_by_parent = {}
-    for entry in files:
-        while entry.parts:
-            parent = entry.parent
+    for path in files:
+        parts = path.parts
+        while parts:
+            parent, name = parts[:-1], parts[-1]
             expected_names = planned_by_parent.setdefault(parent, {})
-            key = entry.name.casefold()
-            if expected_names.get(key) == entry.name:
+            key = name.casefold()
+            if expected_names.get(key) == name:
                 # This exact path and its ancestors are already indexed.
                 break
-            expected_names[key] = entry.name
-            entry = parent
+            expected_names[key] = name
+            parts = parent
     return planned_by_parent
 
 
@@ -244,10 +245,9 @@ def validate_destination_directories(destination, planned_by_parent):
         return
     # Visit parents first so a file blocking a subtree is reported at its own path.
     missing_prefix = ()
-    for parent in sorted(planned_by_parent):
+    # Materialize each distinct directory only once and retain Path ordering.
+    for parent in sorted(Path(*parts) for parts in planned_by_parent if parts):
         parts = parent.parts
-        if not parts:
-            continue
         # Descendants of an absent directory are contiguous in Path order.
         if missing_prefix and parts[:len(missing_prefix)] == missing_prefix:
             continue
@@ -266,7 +266,7 @@ def reject_stale_inputs(destination, planned_by_parent):
             parent = Path(directory)
             # A differently spelled parent is rejected in its own parent scan.
             relative_parent = parent.relative_to(destination)
-            expected_names = planned_by_parent.get(relative_parent, {})
+            expected_names = planned_by_parent.get(relative_parent.parts, {})
             if expected_names:
                 for name in subdirectories + names:
                     expected = expected_names.get(name.casefold())

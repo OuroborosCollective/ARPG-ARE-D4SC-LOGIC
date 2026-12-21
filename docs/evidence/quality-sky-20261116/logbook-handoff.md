@@ -5817,7 +5817,20 @@ Basis: `40f455809d6b641b28b3bf28e92bdb4057a74849`. Skript-SHA-256: `81c178fadb7f
 
 Basis: `531624756db24a6d700a791020e7065bb09a6e2f`. Python 3.14.4, 20 abwechselnde Messpaare mit 20.000 synthetischen ASCII-Namen: Median 153,626 auf 2,667 ms. Gegenprobe: identische Schlüssel für alle 1.114.112 Unicode-Codepunkte sowie 20.050 zusätzliche Zeichenketten. Skript-SHA-256: `709694a7fc8a8e43ff35d8ab11f38ea39edb89931adf828534fe899ba44077e6`. Der statische Unity/Android-Vertragscheck bestand. Die Messung umfasst nur die Namensnormalisierung.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d74c3162377fdbff4779319d9854e8ffb4b542a641180ca68ebb10d18ba503b4 -->
+
 Der lokale Neuro Director schlug Accelerator & Cache, Tests & Debugging sowie Android & Release vor (Snapshot `91a972d1f0e0834497f7f09c3c2af7a799aadf372c397c5c724ab0a99403afb1`); er führte keine Werkzeuge aus. Das private Evidenzlogbuch war der Integration nicht zugänglich (HTTP 403). Vollständiger Unity-Import, Release-Build und AAB-Vergleich bleiben offen.
+
+### 2026-12-21 – Forge indexiert Zielordner mit Pfadbestandteilen (#339)
+
+Basis: `c2e82f1c90fbf7ce33509bece052d536d2bec1eb`; Skript-SHA-256: `4ef92d44522ee76b576f9a38bcdc7e1a121d2f37e031e328596bb6135da9048b`.
+Bei 10.000 synthetischen Compile-Pfaden sank die Medianzeit für den Aufbau des Zielindex von 60,025 auf 7,865 ms (Python 3.14.4, 24 abwechselnde Messpaare). Beide Stände lieferten denselben Index und dieselben Ergebnisse für sechs Dateisystemfälle, darunter Datei- und Ordneraliase sowie Altdateien. Benchmark-SHA-256: `436d3f850eb083dd7d092d6b7b29d2697f425ae7e6d65810d812eaa3821cb39c`. Der statische Unity/Android-Vertragscheck bestand.
+
+Der lokale Neuro Director empfahl Android & Release, Accelerator & Cache sowie Tests & Debugging (Snapshot `b49f4c5061ee6f9b82747f0ab480351fc2d7ba388a59d2be5882422f8d311ffd`), ohne Werkzeuge auszuführen. Das private Evidenzlogbuch verweigerte den Zugriff (HTTP 403); PR- und CI-Belege bei autorisiertem Zugriff nachtragen. Unity-Import, vollständige Release-Dauer und AAB-Vergleich stehen aus.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
