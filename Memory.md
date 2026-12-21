@@ -3685,7 +3685,17 @@ Der Release-Vorabcheck weist Assembly-Definitionen mit gemischten Namens- und GU
 
 Der Vorabcheck lehnt ungültige GUID-Verweise in `.asmdef` und `.asmref` vor dem Kopieren ab. Zwölf zuvor als erfolgreich gemeldete CLI-Fälle werden jetzt mit Dateipfad abgewiesen. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#release-assembly-guid-format-20261221).
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:85302878298a368fdb9b7c28fe367845fde04b07423c665154be6e9c6b227c02 -->
+
+### Release-Vorabcheck: Verlinkter Tools-Ordner (#339)
+
+Die CLI akzeptierte einen verlinkten Checkout-Ordner `Tools` und kopierte dadurch externe Treiberquellen. Sie prüft den Ordner jetzt vor dem Kopieren und beim erneuten Quellscan. Der zuvor rote Regressionstest und 175 gezielte Tests bestanden. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#release-linked-tools-20261221).
+
 ### 2026-12-21 – Doppelte Assembly-Namen im Release-Vorabcheck (#339)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Der Vorabcheck erkennt Assembly-Namen auch bei unterschiedlicher Groß- und Kleinschreibung als Duplikate. Drei CLI-Fälle meldeten vorher Erfolg; jetzt nennen sie beide Dateien und brechen vor dem Kopieren ab. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#release-assembly-name-case-20261221).
 
