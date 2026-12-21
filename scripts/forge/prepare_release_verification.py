@@ -242,9 +242,15 @@ def validate_destination_directories(destination, planned_by_parent):
         # There can be no existing descendants; staging creates the root as needed.
         return
     # Visit parents first so a file blocking a subtree is reported at its own path.
+    missing_prefix = ()
     for parent in sorted(planned_by_parent):
-        if parent.parts:
-            validate_destination_directory(destination / parent)
+        parts = parent.parts
+        if not parts:
+            continue
+        # Descendants of an absent directory are contiguous in Path order.
+        if missing_prefix and parts[:len(missing_prefix)] == missing_prefix:
+            continue
+        missing_prefix = () if validate_destination_directory(destination / parent) else parts
 
 
 def reject_stale_inputs(destination, planned_by_parent):

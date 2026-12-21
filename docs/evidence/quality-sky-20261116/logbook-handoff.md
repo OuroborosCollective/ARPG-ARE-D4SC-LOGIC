@@ -5777,4 +5777,16 @@ Der lokale Neuro Director empfahl Accelerator & Cache sowie Android & Release; e
 
 Der Forge-Vorabcheck sammelt Assembly-Dateien beim Lesen der Quellen und prüft danach deren Ordner in derselben Reihenfolge. Bei 10.006 synthetischen Eingaben sank der Median des Prüfabschnitts von 132,676 auf 124,844 ms; Prüfsummen, Assembly-Zuordnung und die Konfliktdiagnose blieben gleich.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:01b4246ab34acf1fcda0bb81d568e71d42f5b05199bab20f1624cd01f423b27e -->
+
 Basis: `df544bca9c607b254a9ff002dbed6e5457256914`. Python 3.14.4, tmpfs, 24 abwechselnde Messpaare. Skript-SHA-256: `76565a7bbdd6737f2b604e3fab25b815c30ef7a091222666c02e43786ef563fc`; Benchmark-SHA-256: `2cf0362e904c0b3297c290ee06875bd7bdbb5132ca358b3aa7439c49f8477a61`. Der lokale Neuro Director schlug Tools & MCP, Tests & Debugging und Android & Release vor (Snapshot `306931f287ebaad95c5d07bde29ad2e422944a532c08caa699638bcb8b2bf6fa`); er führte keine Werkzeuge aus. Das private Evidenzlogbuch war nicht zugänglich (HTTP 403). Ein vollständiger Unity-Release-Build und der AAB-Vergleich sind weiter offen.
+
+### 2026-12-21 – Forge überspringt fehlende Zielunterbäume (#339)
+
+Der Forge-Vorabcheck überspringt Nachfahren bereits fehlender Zielordner. Im Vergleich mit 2.021 geplanten Ordnern sank der Median für einen teilweise vorhandenen Baum von 13,309 auf 4,797 ms; bei vollständigem Baum blieb er bei rund 12,3 ms. Dateikonflikt und defekter Symlink lieferten dieselben Diagnosen.
+
+Basis: `91f9115795595f6feb1b4ad4fee01c629db78b64`. Python 3.14.4, tmpfs, 24 abwechselnde Messpaare. Skript-SHA-256: `8731d0c0fd041d58d10a04ed72fc716ae0673f61d8ec9cb97e31b421a2cbd02e`; Benchmark-SHA-256: `4ef1cdb346e4a6cea54d6940f23a71b80c6133af6abf6186588b77e0c2ae848b`. Der lokale Neuro Director schlug Android & Release sowie Accelerator & Cache vor (Snapshot `f707d45bbbfdfce7b82b74b8d83a537cc917548961a4c0c1a0dea90a87378fbf`), ohne Werkzeuge auszuführen. Das private Evidenzlogbuch war nicht zugänglich (HTTP 403). Unity-Importzeit, Release-Build und AAB-Vergleich bleiben offen.
+
+<!-- /coderabbit-ai-generated:v1 -->
