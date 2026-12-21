@@ -208,7 +208,7 @@ namespace AreArpg.Core
             result.HasTarget = true; result.TargetXmm = w.Xmm; result.TargetZmm = w.Zmm;
             int accuracy = slot <= 1 ? Progression.WeaponAccuracyBp : 10000;
             if (accuracy < 10000 && _rng.NextBasisPoints() >= accuracy) { result.Misses++; return; }
-            long damage = CombatRules.Damage(new CombatStats(Progression, slot), powerBp, w.Kind, _rng, out _);
+            long damage = CombatRules.Damage(new CombatStats(Progression, slot, _primaryBaseTicks), powerBp, w.Kind, _rng, out _, w.MaxHealth);
             int applied = (int)System.Math.Min(w.Health, damage);
             w.Health -= applied;
             w.Engaged = true;

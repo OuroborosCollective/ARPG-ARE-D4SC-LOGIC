@@ -90,6 +90,7 @@ AUSRAUBEN	ROB
  · Erfahrung 	 · experience
  · Hunger 	 · Hunger
  · Keine Kampfboni\nGeborgen beim 	 · No combat bonuses\nRecovered at victory
+ · Ausrüstung	 · gear
  · Macht 	 · Might
  · Magiefokus 	 · magic focus
  · Rüstung 	 · armor

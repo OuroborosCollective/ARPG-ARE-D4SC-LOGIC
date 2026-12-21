@@ -207,6 +207,16 @@ namespace AreArpg.UnityClient
         /// the stick, the skill buttons, the NPC choices and the camera controls on phone and tablet canvases.</summary>
         /// <summary>The ring takes touches only while it is shown (combat v2); hidden, it neither swallows taps nor blocks camera gestures.</summary>
         public bool CombatRingShown { get; }
+
+        // A button can intersect the edge of a speaker label without containing its centre or any corner.
+        public bool OverlapsCombatControl(Rect label)
+        {
+            for (int i = 0; i < 4; i++)
+                if (label.Overlaps(SkillRect(i))) return true;
+            return (CombatRingShown && (label.Overlaps(DodgeRect) || label.Overlaps(FlaskRect))) ||
+                (HealShown && label.Overlaps(HealRect));
+        }
+
         /// <summary>WUNDSCHLUSS takes touches only once Orsel has taught it.</summary>
         public bool HealShown { get; }
         public Rect DodgeRect { get { return OuterRing(160f); } }

@@ -193,7 +193,7 @@ public static class CombatV2Tests
             check(world.ActivateSkill(slot).Activated && world.CurrentTick == ended && world.ActionSequence == 2,
                 "haste-next-real-action-at-effective-end-" + sample.Item1 + "-" + slot);
         }
-        check(CombatV2Rules.Revision == 8, "haste-action-rule-revision-is-explicit"); // 6 the bear's longer committed recovery, 7 stance, stagger and knockdown, 8 the slow, heavy tempo
+        check(CombatV2Rules.Revision == 9, "haste-action-rule-revision-is-explicit");
     }
 
     private static void HasteKeepsTwoTickRecoveryInputs(Action<bool, string> check)
@@ -321,13 +321,16 @@ public static class CombatV2Tests
         const int impactTick = 8;
         ulong seed = 907;
         LootItem expectedDrop;
-        while ((expectedDrop = LootCatalog.Version3.Generate(seed, 1, impactTick, 1, 0, p.LootOrdinal + 1)) == null && seed < 1907) seed++;
-        check(expectedDrop != null, "haste-checkpoint-has-canonical-drop-origin");
+        while (((expectedDrop = LootCatalog.Version3.Generate(seed, 1, impactTick, 1, 0, p.LootOrdinal + 1)) == null ||
+            !LootCatalog.KeepCombatDrop(expectedDrop)) && seed < 1907) seed++;
+        check(expectedDrop != null && LootCatalog.KeepCombatDrop(expectedDrop), "haste-checkpoint-has-canonical-drop-origin");
         Console.WriteLine("HASTE_CHECKPOINT_ORIGIN seed=" + seed + " catalog=3 depth=1 tick=" + impactTick + " enemy=1 kind=0 ordinal=" + (p.LootOrdinal + 1));
         var world = new ArenaSimulation(seed, p, 1, LootCatalog.Version3);
         check(world.TryEquipWeapon(receipt.KillOrdinal), "haste-checkpoint-equips-real-receipt");
         QuietHasteEncounter(world);
         var target = world.Monsters[0]; target.Xmm = 650; target.Zmm = 0;
+        // Test the killing blow, not a one-shot from full health. OpeningDamage covers the full-health limit.
+        target.Health = 30;
         world.ApplyEnvironmentalDamage(70);
         int player = world.PlayerHealth, enemy = target.Health;
         var kills = p.LifetimeKills;
@@ -1269,6 +1272,27 @@ public static class CombatV2Tests
             before.ActionKind == CombatActionKind.None && before.CurrentTick == 0, "health-checkpoint-windup-reopens-wounded-and-idle");
         for (int i = 0; i <= world.CurrentActionTiming.Startup; i++) world.Step();
         check(knight.IsDead && world.GroundLoot.Count == 1 && world.GroundLoot[0].HasFieldPauldron, "health-checkpoint-real-knight-drop");
+        // A pursuing knight can die below the nave. The same signed drop must survive the stairs
+        // and both floors, while the stair wall and the area beyond the last room stay invalid.
+        var drop = world.GroundLoot[0];
+        long savedX = drop.Xmm, savedZ = drop.Zmm;
+        foreach (var point in new[] { (1793, -32666), (1915, -51908), (0, -120000), (3500, -36000), (0, -137001) })
+        {
+            drop.Xmm = point.Item1;
+            drop.Zmm = point.Item2;
+            bool walkable = world.CanStand(drop.Xmm, drop.Zmm);
+            string deep = world.SaveHealthCheckpoint();
+            bool accepted = CharacterProgression.TryLoad(deep, out var restored);
+            check(accepted == walkable, "health-checkpoint-ossuary-drop-" + point.Item1 + "-" + point.Item2);
+            if (!walkable) continue;
+            var back = Load(deep);
+            check(back.GroundLoot.Count == 1 && back.GroundLoot[0].Item.InstanceId == drop.Item.InstanceId &&
+                back.GroundLoot[0].Xmm == drop.Xmm && back.GroundLoot[0].Zmm == drop.Zmm &&
+                back.Monsters[1].IsDead && restored.StableHash == profile.StableHash && back.SaveHealthCheckpoint() == deep,
+                "health-checkpoint-ossuary-restores-identical-drop-" + point.Item2);
+        }
+        drop.Xmm = savedX;
+        drop.Zmm = savedZ;
         string token = world.SaveHealthCheckpoint();
         var after = Load(token);
         check(after.SaveHealthCheckpoint() == token && after.Monsters[1].IsDead && after.Monsters[1].LootGranted &&

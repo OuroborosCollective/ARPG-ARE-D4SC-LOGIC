@@ -166,7 +166,7 @@ namespace AreArpg.UnityClient
                 EquipmentSlot(body, new Rect(colX0, slotsTop + i * (slot + gap + 14f), slot, slot), UiText.T(ArmorSlots[i]), i==1&&p.Woodland.ArmorCrafted?UiText.T("FELL\n10 %"):null, Color.white);
                 bool weapon = i == 0;
                 EquipmentSlot(body, new Rect(colX1, slotsTop + i * (slot + gap + 14f), slot, slot), UiText.T(TrinketSlots[i]),
-                    weapon ? (p.Equipment.Weapon==null?"⚔\n+"+_game.WeaponBonus:"⚔\n"+p.Equipment.Weapon.Definition.BasePower) : i==1 ? (p.Equipment.Shield!=null ? UiText.T("SCHILD") : null) : i==2 ? p.EquippedNecklace?.Name : p.EquippedRing?.Name, weapon ? AshenUiTheme.Ember : Color.white);
+                    weapon ? (p.Equipment.Weapon==null?"⚔\n+"+CombatRules.UpgradePoints(p):"⚔\n"+CombatRules.WeaponPower(p, p.Equipment.Weapon)) : i==1 ? (p.Equipment.Shield!=null ? UiText.T("SCHILD") : null) : i==2 ? p.EquippedNecklace?.Name : p.EquippedRing?.Name, weapon ? AshenUiTheme.Ember : Color.white);
             }
 
             Rect stage = new Rect(slot + 14f, 0f, slotsW - 2f * slot - 28f, size.y - 40f);
@@ -199,7 +199,7 @@ namespace AreArpg.UnityClient
             };
             row("Leben", _game.PlayerHealth + " / " + _game.MaxPlayerHealth);
             row(UiText.T("Fokus"), _game.Resource + " / 100");
-            row(UiText.T("Waffe / Verstärkung"), (_game.Progression.Equipment.Weapon?.Definition.BasePower??95)+" / +"+_game.WeaponBonus);
+            row(UiText.T("Waffe / Verstärkung"), CombatRules.WeaponPower(p, p.Equipment.Weapon) + " / +" + CombatRules.UpgradePoints(p));
             row(UiText.T("Erfahrung bis Stufe ") + (p.Level + BigInteger.One), p.ExperienceToNextLevel.ToString());
             row(UiText.T("Besiegte Gegner"), p.LifetimeKills.ToString());
             row(UiText.T("Gesammelte Beute"), p.LootCollected.ToString());
@@ -488,7 +488,7 @@ namespace AreArpg.UnityClient
                     bool equipped=p.Equipment.Weapon?.Ordinal==gear.Ordinal||p.Equipment.Shield?.Ordinal==gear.Ordinal;
                     var def=gear.Definition;
                     text.text="<size=18><b><color=#"+hex+">"+gear.DisplayName+"</color></b></size>\n"+RarityName(gear.Rarity)+" · "+def.FamilyName+(def.TwoHanded?UiText.T(" · Zweihand"):"")+"\n\n"+
-                        (def.Family==WeaponFamily.Shield?UiText.T("Schild: ")+(def.BasePower/100f).ToString("0.#")+UiText.T(" % Schadensminderung"): UiText.T("Grundschaden ")+def.BasePower+UiText.T("\nReichweite ")+(def.RangeMm/1000f).ToString("0.0")+UiText.T(" m · Tempo ")+(def.StrikeCooldown/10f).ToString("0.0")+" s")+"\n\n"+gear.AffixDescription+"\n\n"+(equipped?"Angelegt":UiText.T("Im Inventar"))+UiText.T("\nErbeutet beim ")+gear.Ordinal+UiText.T(". Sieg.");
+                        (def.Family==WeaponFamily.Shield?UiText.T("Schild: ")+(def.BasePower/100f).ToString("0.#")+UiText.T(" % Schadensminderung"): UiText.T("Grundschaden ")+CombatRules.WeaponPower(p, gear)+UiText.T("\nReichweite ")+(def.RangeMm/1000f).ToString("0.0")+UiText.T(" m · Tempo ")+(def.StrikeCooldown/10f).ToString("0.0")+" s")+"\n\n"+gear.AffixDescription+"\n\n"+(equipped?"Angelegt":UiText.T("Im Inventar"))+UiText.T("\nErbeutet beim ")+gear.Ordinal+UiText.T(". Sieg.");
                     bool companion=p.Companion.WeaponOrdinal==gear.Ordinal||p.Companion.ShieldOrdinal==gear.Ordinal;
                     if(companion)text.text+=UiText.T("\nBeim Jäger angelegt");
                     bool manage=_game.CanManageCompanionEquipment;
@@ -501,7 +501,7 @@ namespace AreArpg.UnityClient
         }
 
         // A text viewport never covers adjacent actions. Short text needs no scroll handler.
-        private static void FitMenuText(Rect area, float gap, params Text[] labels)
+        private static void FitMenuText(string viewportName, Rect area, float gap, params Text[] labels)
         {
             if (labels.Length == 0) return;
             float y = 0f;
@@ -512,7 +512,7 @@ namespace AreArpg.UnityClient
                 rect.sizeDelta = MeasureMenuText(label, area.width);
                 y += rect.sizeDelta.y + gap;
             }
-            ScrollMenuRows(area, y - gap, labels);
+            ScrollMenuRows(area, y - gap, labels, viewportName);
         }
 
         // The signed left bearing and the advance of a glyph are different. On a
@@ -553,14 +553,14 @@ namespace AreArpg.UnityClient
         }
 
         // Keep each milestone and its separate checkmark in the same scrolling content.
-        private static void ScrollMenuRows(Rect area, float total, Text[] labels)
+        private static void ScrollMenuRows(Rect area, float total, Text[] labels, string viewportName = null)
         {
-            if (labels.Length == 0 || total <= area.height) return;
+            // The quest report keeps its viewport even when every line fits on a tall screen.
+            if (labels.Length == 0 || (viewportName == null && total <= area.height)) return;
 
-            var view = AshenUiTheme.Image(labels[0].name + "Viewport", labels[0].transform.parent, null, Color.clear, false);
+            var view = AshenUiTheme.Image(viewportName ?? labels[0].name + "Viewport", labels[0].transform.parent, null, Color.clear, false);
             AshenUiTheme.Place(view.rectTransform, area);
-            view.raycastTarget = true;
-            view.gameObject.AddComponent<RectMask2D>();
+            view.raycastTarget = total > area.height;
             var content = AshenUiTheme.Node("Content", view.transform);
             content.sizeDelta = new Vector2(area.width, total);
             foreach (var label in labels)
@@ -569,6 +569,8 @@ namespace AreArpg.UnityClient
                 rect.SetParent(content, false);
                 rect.anchoredPosition -= new Vector2(area.x, -area.y);
             }
+            if (total <= area.height) return;
+            view.gameObject.AddComponent<RectMask2D>();
             var scroll = view.gameObject.AddComponent<ScrollRect>();
             scroll.horizontal = false;
             scroll.movementType = ScrollRect.MovementType.Clamped;
@@ -594,7 +596,7 @@ namespace AreArpg.UnityClient
             where.text = UiText.T("Gebiet: ") + DisplayChapterName(_game) + UiText.T("\nLetzte Nachricht: ") + last;
             const float top = 47f;
             float visible = size.y - top - (StoryJournalAvailable ? 72f : 18f);
-            FitMenuText(new Rect(18f, top, leftW - 36f, visible), 12f, objective, where);
+            FitMenuText("QuestViewport", new Rect(18f, top, leftW - 36f, visible), 12f, objective, where);
             if (StoryJournalAvailable)
                 AshenUiTheme.MenuButton("Journal", active.transform, new Rect(18f, size.y - 60f, leftW - 36f, 42f),
                     UiText.T("SPUREN UND ENTSCHEIDUNGEN ÖFFNEN"), () => { CloseMenu(); OpenStoryJournal(); },
@@ -663,7 +665,7 @@ namespace AreArpg.UnityClient
                 if (_audioCredits == null) _audioCredits = Resources.Load<TextAsset>("AshenAudioCredits");
                 var credits = AshenUiTheme.Label("Credits", audio.transform, 11, AshenUiTheme.Muted, TextAnchor.UpperLeft);
                 credits.text = _audioCredits != null ? _audioCredits.text : UiText.T("Credits fehlen.");
-                FitMenuText(new Rect(16f, 36f, colW - 32f, size.y - 96f), 0f, credits);
+                FitMenuText("CreditsViewport", new Rect(16f, 36f, colW - 32f, size.y - 96f), 0f, credits);
                 AshenUiTheme.MenuButton("Back", audio.transform, new Rect(16f, size.y - 54f, colW - 32f, 40f), UiText.T("ZURÜCK"),
                     () => { _menuCredits = false; BuildMenu(); });
             }
@@ -703,7 +705,7 @@ namespace AreArpg.UnityClient
             help.text = Application.isMobilePlatform
                 ? UiText.T("<b><color=#F3E5C8>Touch</color></b>\nLinks unten ziehen: bewegen\nRechts unten: Klinge und Fertigkeiten\nFreie Fläche ziehen: Kamera drehen\nZwei Finger: Kamera zoomen\nOben rechts: Held, Tasche, Quests, Optionen")
                 : UiText.T("<b><color=#F3E5C8>Tastatur und Maus</color></b>\nWASD: bewegen    1–4: Fertigkeiten    E: aufheben\nF / V / B / H: grüßen, versorgen, angreifen, ausrauben\nK: Held    I: Tasche    L: Quests    O: Begleiter\nF8: Optionen    J: Spuren\nRechte Maustaste ziehen: Kamera drehen    Mausrad: Zoom\nEsc: Menü schließen");
-            FitMenuText(new Rect(16f, 140f, colW - 32f, size.y - 244f), 0f, help);
+            FitMenuText("HelpViewport", new Rect(16f, 140f, colW - 32f, size.y - 244f), 0f, help);
         }
 
         /// <summary>Switches menus, buttons and hints between German and English; the HUD rebuilds on its next update.</summary>

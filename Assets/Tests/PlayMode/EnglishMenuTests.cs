@@ -157,20 +157,29 @@ namespace AreArpg.PlayMode.Tests
                         var details = MenuText("Where");
                         StringAssert.EndsWith(report, details.text);
                         var scroll = details.GetComponentInParent<ScrollRect>();
-                        var journal = FindButton("Journal");
-                        if (lines == overflowLines)
+                        var view = (RectTransform)details.transform.parent.parent;
+                        Assert.AreEqual("QuestViewport", view.name);
+                        if (lines == overflowLines || details.rectTransform.rect.height - details.rectTransform.anchoredPosition.y > view.rect.height)
                             Assert.IsNotNull(scroll, "All lines must remain reachable");
                         if (scroll != null)
                         {
-                            CheckScrollableEnd(details, journal);
+                            Assert.AreSame(view, scroll.viewport);
+                            Assert.IsNotNull(scroll.viewport.GetComponent<RectMask2D>());
+                            Assert.Greater(scroll.content.rect.height, scroll.viewport.rect.height);
+                            CheckScrollableEnd(details, FindButton("Journal"));
+                            scroll.verticalNormalizedPosition = 0f;
+                            Canvas.ForceUpdateCanvases();
                         }
                         else
                         {
+                            var journal = FindButton("Journal");
                             var button = (RectTransform)journal.transform;
                             Assert.Greater(details.rectTransform.TransformPoint(details.rectTransform.rect.min).y,
                                 button.TransformPoint(button.rect.max).y, "Keep every line above the journal button");
                             Assert.IsTrue(journal.IsInteractable());
                         }
+                        var end = view.InverseTransformPoint(details.rectTransform.TransformPoint(details.rectTransform.rect.min));
+                        Assert.That(end.y, Is.InRange(view.rect.yMin - 1f, view.rect.yMax));
                         Assert.GreaterOrEqual(details.cachedTextGenerator.lineCount, lines + 1, "The journal must render the full report");
                         Assert.AreEqual(details.text.Length, details.cachedTextGenerator.characterCountVisible);
                         CheckQuestGlyphs(details);

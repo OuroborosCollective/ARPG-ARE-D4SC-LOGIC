@@ -162,6 +162,11 @@ namespace AreArpg.PlayMode.Tests
             CallWorldInteraction("AdvanceCrypt");
             CrossCourt();
             Assert.IsTrue(Game.CompleteArrivalScene());
+            var compact = new ArenaHudLayout(960f, 540f, new Rect(0f, 0f, 960f, 540f));
+            var edge = new Rect(671f, 476f, 110f, 48f);
+            Assert.IsFalse(compact.SkillRect(1).Contains(edge.center));
+            Assert.IsTrue(compact.OverlapsCombatControl(edge), "Skill 1 covers only the upper right of the speaker label");
+            Assert.IsFalse(compact.OverlapsCombatControl(new Rect(544f, 476f, 110f, 48f)));
             var mara = Game.Npcs.Find(n => n.Id == SocialLedger.MaraNpcId);
             // Put the player on the village side of the conversation after the real region transition.
             StandNearWorldNpc(mara);

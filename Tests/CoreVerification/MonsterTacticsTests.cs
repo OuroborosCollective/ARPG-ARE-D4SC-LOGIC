@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using AreArpg.Core;
+using AshenCrypt.MemoryForge;
 
 /// <summary>
 /// Role tactics under combat v2 (owner decision of 4 December 2026): archers keep their distance, shield bearers
@@ -34,8 +35,90 @@ internal static class MonsterTacticsTests
     private static long Distance(long ax, long az, long bx, long bz)
     { return FixedMath.IntegerSqrt(FixedMath.Square(ax - bx) + FixedMath.Square(az - bz)); }
 
+    private static ArenaSimulation BowEncounter(ulong seed, bool equipped)
+    {
+        var p = new CharacterProgression();
+        p.UseCombatV2();
+        p.Social.EnableForge();
+        p.Equipment.Enable(p);
+        var bow = WeaponMasteryTests.Give(p, WeaponFamily.Bow);
+        var w = new ArenaSimulation(seed, p, 1, LootCatalog.Version1);
+        if (equipped && !w.TryEquipWeapon(bow.KillOrdinal)) throw new Exception("Bow not equipped");
+        return w;
+    }
+
+    private static void BowAndMonsterIntent(Action<bool, string> require)
+    {
+        // Compare decisions and movement, not world hashes: inventory deliberately differs.
+        var unarmed = BowEncounter(73, false);
+        var armed = BowEncounter(73, true);
+        for (int tick = 1; tick <= 8; tick++)
+        {
+            unarmed.Step();
+            armed.Step();
+            require(armed.Monsters.Zip(unarmed.Monsters, (a, b) =>
+                a.Id == b.Id && a.Health == b.Health && a.Xmm == b.Xmm && a.Zmm == b.Zmm &&
+                a.Mind.DecisionState.Action == b.Mind.DecisionState.Action &&
+                a.Mind.DecisionState.Action == ForgeAction.Attack).All(same => same),
+                "bow-equip-preserves-monster-decisions-tick-" + tick);
+        }
+
+        // Every shot is resolved by the actual windup and PRNG. A miss may not generate a victim.
+        for (int slot = 0; slot <= 1; slot++)
+        {
+            int hits = 0, misses = 0;
+            for (ulong seed = 1; seed <= 16; seed++)
+            {
+                var w = BowEncounter(seed, true);
+                var target = w.Monsters[0];
+                target.Xmm = 1100;
+                target.Zmm = 0;
+                target.Health = 1;
+                var others = w.Monsters.Skip(1).ToArray();
+                var health = others.Select(m => m.Health).ToArray();
+                var key = slot + "-" + seed;
+                require(w.ActivateSkill(slot).Activated, "bow-shot-started-" + key);
+                int resolved = 0;
+                for (int tick = 0; tick < 20; tick++)
+                {
+                    w.Step();
+                    foreach (var impact in w.Impacts)
+                    {
+                        resolved++;
+                        bool hit = impact.Misses == 0;
+                        if (hit) hits++; else misses++;
+                        require(impact.Slot == slot && (hit
+                            ? impact.Hits == 1 && impact.Kills == 1 && impact.HitMonsterIds.SequenceEqual(new[] { target.Id })
+                            : impact.Misses == 1 && impact.Hits == 0 && impact.Kills == 0 && impact.HitMonsterIds.Count == 0) &&
+                            target.IsDead == hit, "bow-arrow-one-target-or-clean-miss-" + key);
+                    }
+                }
+                require(resolved == 1 && others.Select(m => m.Health).SequenceEqual(health) &&
+                    w.Kills == (target.IsDead ? 1 : 0), "bow-one-impact-no-collateral-" + key);
+            }
+            require(hits > 0 && misses > 0, "bow-both-outcomes-" + slot + "-hits-" + hits + "-misses-" + misses);
+        }
+
+        foreach (bool equipped in new[] { false, true })
+        foreach (int kind in new[] { 0, 1 })
+        foreach (int percent in new[] { 26, 25, 20, 1 })
+        {
+            var w = BowEncounter(73, equipped);
+            var m = w.Monsters.Single(x => x.Kind == kind);
+            m.Health = m.MaxHealth * percent / 100;
+            var key = kind + "-hp-" + percent + "-bow-" + equipped;
+            long before = Distance(m.Xmm, m.Zmm, w.PlayerXmm, w.PlayerZmm);
+            w.Step();
+            var decision = m.Mind.DecisionState;
+            require(!ActionSet.Contains(decision.LastObservations.LegalActions, ForgeAction.Flee) &&
+                decision.Action == ForgeAction.Attack && Distance(m.Xmm, m.Zmm, w.PlayerXmm, w.PlayerZmm) < before,
+                "monster-pursues-never-flees-" + key + "-action-" + decision.Action);
+        }
+    }
+
     public static void Run(Action<bool, string> require)
     {
+        BowAndMonsterIntent(require);
         require(CombatV2Rules.Revision >= 4, "tactics-rule-revision-is-at-least-4");
 
         // An archer closer than the retreat distance backs off instead of shooting at point-blank range.
@@ -152,22 +235,29 @@ internal static class MonsterTacticsTests
         require(pace.Progression.Dungeon.Current.Layout.CanStand(10130, -16370) && pace.Progression.Dungeon.Current.Layout.CanStand(10630, -13870),
             "tactics-review-archer-fixture-on-the-floor");
         require(StrikesWithin(pace, pacer, 10630, -13870, 150), "tactics-review-archer-does-not-pace-at-a-wall-corner");
-        // A wounded creature whose mind chose to flee is not dragged back after the player once it is out of sight.
-        var flee = CryptDungeonTests.EnterFixed(123); flee.Progression.UseCombatV2(); flee.Progression.Social.EnableForge(); flee.Monsters.Clear();
-        var coward = new MonsterState { Id = 102, Kind = 0, Family = MonsterFamily.Undead, Role = MonsterRole.Melee,
+        // #532 supersedes the old wounded escape rule. A monster pursues through the crypt and commits a blow.
+        var dungeon = CryptDungeonTests.EnterFixed(123);
+        dungeon.Progression.UseCombatV2();
+        dungeon.Progression.Social.EnableForge();
+        dungeon.Monsters.Clear();
+        var wounded = new MonsterState { Id = 102, Kind = 0, Family = MonsterFamily.Undead, Role = MonsterRole.Melee,
             Xmm = -4700, Zmm = 2300, PreviousXmm = -4700, PreviousZmm = 2300, Health = 300, MaxHealth = 5000 };
-        flee.Monsters.Add(coward);
-        SetPlayer(flee, -11700, 1300);
-        var fleeMap = flee.Progression.Dungeon.Current.Layout;
-        int backTowards = 0;
-        for (int i = 0; i < 150 && !flee.GameOver; i++)
+        dungeon.Monsters.Add(wounded);
+        // The original wall fixture starts out of sight. Preserve the no-tracking check until contact.
+        SetPlayer(dungeon, -11700, 1300);
+        require(!dungeon.Progression.Dungeon.Current.Layout.HasSight(wounded.Xmm, wounded.Zmm, dungeon.PlayerXmm, dungeon.PlayerZmm),
+            "tactics-wounded-fixture-behind-wall");
+        for (int tick = 0; tick < 150; tick++)
         {
-            bool seen = fleeMap.HasSight(coward.Xmm, coward.Zmm, flee.PlayerXmm, flee.PlayerZmm);
-            long d0 = Distance(coward.Xmm, coward.Zmm, flee.PlayerXmm, flee.PlayerZmm);
-            flee.SetMoveInput(0, 0); flee.Step();
-            if (!seen && Distance(coward.Xmm, coward.Zmm, flee.PlayerXmm, flee.PlayerZmm) < d0) backTowards++;
+            dungeon.Step();
+            require(wounded.Xmm == -4700 && wounded.Zmm == 2300 && wounded.BossWindupTicks == 0,
+                "tactics-no-tracking-before-contact-" + tick);
         }
-        require(backTowards == 0, "tactics-review-fleeing-creature-is-not-pulled-back-out-of-sight");
+        // The same wounded creature now sees the player across the open stretch used by the archer above.
+        wounded.Xmm = wounded.PreviousXmm = 10130;
+        wounded.Zmm = wounded.PreviousZmm = -16370;
+        require(StrikesWithin(dungeon, wounded, 10630, -13870, 150) && wounded.Mind.DecisionState.Action == ForgeAction.Attack,
+            "tactics-wounded-monster-pursues-and-attacks-in-dungeon");
         // A creature in the player's own cell but behind a wall corner closes in instead of idling.
         var corner = CryptDungeonTests.EnterFixed(5); corner.Progression.UseCombatV2(); corner.Monsters.Clear();
         var bearer = new MonsterState { Id = 103, Kind = 1, Family = MonsterFamily.Undead, Role = MonsterRole.Shield,

@@ -361,6 +361,9 @@ internal static class CourtTests
             court.Step();
             var expected = LootCatalog.Version2.Generate(seed, BigInteger.One, court.CurrentTick,
                 ArenaSimulation.AschbeterLootId, 0, court.Progression.LootOrdinal);
+            // Ordinary white gear now uses the same deterministic second roll as a roaming ghoul.
+            if (expected?.Rarity == ItemRarity.Normal && (new DeterministicRng(expected.StableHash ^ 0x44524F5032UL).Next64() & 1UL) != 0)
+                expected = null;
             if (expected != null) drops++;
             check(court.GroundLoot.SingleOrDefault()?.Item?.Token() == expected?.Token() &&
                 court.Progression.TotalExperience == 160, "court-aschbeter-revisit-is-ordinary-loot");
