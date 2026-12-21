@@ -1249,6 +1249,43 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
                         else:
                             self.assertTrue(destination.is_dir())
 
+    def test_cli_rejects_malformed_guid_references_before_staging(self):
+        original = Path(__file__).resolve().parents[2]
+        script_path = Path("scripts/forge/prepare_release_verification.py")
+        driver = Path("Tools/ForgeReleaseVerification")
+        with tempfile.TemporaryDirectory() as directory:
+            checkout = Path(directory)
+            script = checkout / script_path
+            script.parent.mkdir(parents=True)
+            shutil.copyfile(original / script_path, script)
+            shutil.copytree(original / driver, checkout / driver)
+            for location in ("package", "driver"):
+                for suffix in ("asmdef", "asmref"):
+                    for value in ("GUID:", "guid:1234", "GUID:" + "z" * 32):
+                        with self.subTest(location=location, suffix=suffix, value=value):
+                            with tempfile.TemporaryDirectory() as target_dir:
+                                target = Path(target_dir)
+                                package = self.install_package_fixture(target)
+                                root = package if location == "package" else checkout / driver
+                                reference = root / f"Extras/Extra.{suffix}"
+                                reference.parent.mkdir(exist_ok=True)
+                                payload = ({"name": "Fixture.Extra", "references": [value]}
+                                           if suffix == "asmdef" else {"reference": value})
+                                reference.write_text(json.dumps(payload), encoding="utf-8")
+                                try:
+                                    result = subprocess.run(
+                                        [sys.executable, str(script), str(target)],
+                                        capture_output=True, text=True, check=False,
+                                    )
+                                finally:
+                                    reference.unlink()
+
+                                self.assertEqual(1, result.returncode, result.stdout + result.stderr)
+                                self.assertEqual("", result.stdout)
+                                self.assertIn("Invalid assembly GUID reference", result.stderr)
+                                self.assertIn(str(reference), result.stderr)
+                                self.assertFalse((target / "Assets/ForgeReleaseVerification").exists())
+
     def test_cli_checks_platform_filters_in_extra_assemblies(self):
         original = Path(__file__).resolve().parents[2]
         script_path = Path("scripts/forge/prepare_release_verification.py")

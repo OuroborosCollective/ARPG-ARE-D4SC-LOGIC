@@ -3674,3 +3674,9 @@ Der Release-Vorabcheck weist Assembly-Definitionen mit gemischten Namens- und GU
 
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – GUID-Format im Release-Vorabcheck (#339)
+
+Der Vorabcheck lehnt ungültige GUID-Verweise in `.asmdef` und `.asmref` vor dem Kopieren ab. Zwölf zuvor als erfolgreich gemeldete CLI-Fälle werden jetzt mit Dateipfad abgewiesen. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#release-assembly-guid-format-20261221).
