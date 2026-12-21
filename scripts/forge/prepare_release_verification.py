@@ -196,6 +196,12 @@ def read_assembly_definition(assembly, label):
     references = definition.get("references", [])
     if not isinstance(references, list) or any(not isinstance(reference, str) for reference in references):
         raise ValueError(f"Expected a list of references in {label} assembly: {assembly}")
+    for field in ("includePlatforms", "excludePlatforms"):
+        platforms = definition.get(field, [])
+        if not isinstance(platforms, list) or any(not isinstance(name, str) for name in platforms):
+            raise ValueError(f"Expected {field} to be a list of platform names in {label} assembly: {assembly}")
+    if definition.get("includePlatforms") and definition.get("excludePlatforms"):
+        raise ValueError(f"Cannot combine includePlatforms and excludePlatforms in {label} assembly: {assembly}")
     return contents, definition
 
 
@@ -225,14 +231,8 @@ def read_named_assembly(assembly, expected_name, label, *, required_settings=Non
     if missing:
         raise ValueError(f"Missing references in {label} assembly {assembly}: {', '.join(missing)}")
     if required_platforms:
-        for field in ("includePlatforms", "excludePlatforms"):
-            platforms = definition.get(field, [])
-            if not isinstance(platforms, list) or any(not isinstance(name, str) for name in platforms):
-                raise ValueError(f"Expected {field} to be a list of platform names in {label} assembly: {assembly}")
         included = {name.lower() for name in definition.get("includePlatforms", [])}
         excluded = {name.lower() for name in definition.get("excludePlatforms", [])}
-        if included and excluded:
-            raise ValueError(f"Cannot combine includePlatforms and excludePlatforms in {label} assembly: {assembly}")
         for platform in required_platforms:
             if included and platform.lower() not in included:
                 raise ValueError(f"Expected includePlatforms to allow {platform} in {label} assembly: {assembly}")
