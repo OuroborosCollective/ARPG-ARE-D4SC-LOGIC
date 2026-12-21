@@ -1,5 +1,11 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+### 2026-12-21 – Gemeinsame temporäre Ordner beim Forge-Staging (#339)
+
+Der Release-Vorabcheck nutzt pro Zielordner einen temporären Ordner. Im synthetischen Vergleich mit 1.006 Compile-Eingaben sank die Zahl temporärer Ordner von 1.006 auf 13 (Median 269,7 auf 223,5 ms). Die Belege waren identisch; alle 99 Vorbereitungstests bestanden.
+
+<!-- coderabbit-ai-generated:v1 -->
+
 <!-- coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated-section:v1:8b615de1df082665d79070069b8b3a802fe627fa0cefdbc7c06d95ec89dc6bc6 -->
