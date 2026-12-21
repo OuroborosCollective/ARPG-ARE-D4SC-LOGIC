@@ -5180,3 +5180,13 @@ SHA-256: Skript `6f51b674c220376c26bad3e47ba9992028875add6baa633153ecd96063a2cbd
 
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<a id="worldforge-embedded-image-view-20261221"></a>
+
+### 2026-12-21 – WorldForge prüft Verweise eingebetteter glTF-Bilder
+
+Basis: `ed70c57bd7928577d37e2be4d4c49c71821ce2ac`. Mit Python 3.14.4 meldete der Worker für fünf ungültige Bildverweise vor dem Fix fälschlich `ready`. Seit dem Fix meldet er `failed`, schreibt einen glTF-Auftragsfehler und veröffentlicht keinen Export. Alle 11 Warteschlangentests einschließlich gültiger eingebetteter und dateibasierter Bilder sowie der statische Unity/Android-Vertragscheck bestanden.
+
+SHA-256: Skript `fe77306a7215a4c7f8a84e2526f65cc6b21ee91d5029a3ceda974e541afab918`, Test `5a4347c14e6a37734a652381bf5f7f92886a65c4f2bf2365ae8a573e188e686c`. Director-Beratung für Asset-Pipeline, Tests und Tooling: keine Empfehlung und keine Werkzeugausführung (Snapshot `4965c14b7df79218738a16279c63afbb8f73ec3c9c29980f2ef6edc170c33492`). Die Prüfung betrifft die Referenz auf den Ausschnitt. Keine vollständige glTF-Validierung, kein nativer Blender- oder Unity-Lauf. Das private Evidenzlogbuch ist für die Integration gesperrt (HTTP 403).

@@ -3566,3 +3566,9 @@ Die Release-Vorprüfung lehnt Ordner mit C#-Endung im Paket ab. Die CLI-Gegenpro
 
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – WorldForge prüft Verweise eingebetteter glTF-Bilder
+
+Der Export-Worker lehnt eingebettete Bilder ohne gültigen Verweis auf einen Pufferausschnitt ab. Fünf ungültige Varianten meldeten vorher `ready`; jetzt werden sie als Auftragsfehler aufgezeichnet. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-embedded-image-view-20261221).
