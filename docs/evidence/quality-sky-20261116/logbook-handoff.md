@@ -5347,7 +5347,23 @@ SHA-256: Skript `248725305919eb233ddd91d42eecf56d161a03fb6e6c65b15c6ff2fe0894708
 
 <a id="release-assembly-name-case-20261221"></a>
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:63c38d8f5ae607c6e90dea203ddd9547a59c0715481d60dd7d6cb43b1018c954 -->
+
+<a id="release-linked-tools-20261221"></a>
+
+### Release-Vorabcheck: Verlinkter Tools-Ordner (#339)
+
+Basis: `a171346fa53832c95e1efc5c023b20b0d87f0d5e`. Der CLI-Test mit einem verlinkten Checkout-Ordner `Tools` reproduzierte Exitcode 0 und einen Erfolgsbeleg für externe Quellen. Mit der bestehenden Symlink-Prüfung auf beiden Pfadkomponenten meldet die CLI den Link und bricht vor dem Staging ab. Die Prüfung gilt auch für den erneuten Quellscan vor dem Erfolgsbeleg.
+
+Python 3.14.4: 175 gezielte Tests bestanden mit `TMPDIR=/dev/shm`, nachdem das Standard-Temp-Verzeichnis Fehler mit veralteten Dateireferenzen gemeldet hatte. Der statische Unity/Android-Vertragscheck und 33.678 deterministische Core-Prüfungen (.NET 8.0.428) bestanden.
+
+SHA-256: Skript `d23bca77611f9308ce63341e440486a383e4c1b005616c331fcb3a71e3b63cf4`, Regressionstest `27137a751a27aa3d6492d0537e9350f49527d17c44bdb033ef1cb4286912ef9f`. Der lokale Director ermittelte Tooling, Tests und Android/Release als Kandidaten (Snapshot `3e54bcfd76689ffec45c1e081ef785715b546b4270d2020eff2ed868facdf897`); kein Berater führte Werkzeuge aus. Das private Evidenzlogbuch verweigerte den Zugriff (HTTP 403). Unity-Import, AAB-Vergleich und Importzeitmessung bleiben offen.
+
 ### 2026-12-21 – Doppelte Assembly-Namen im Release-Vorabcheck (#339)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Basis: `13555d821e294eca16966f8138d902a64b2e161b`. Der [Unity-Loader](https://github.com/Unity-Technologies/UnityCsReference/blob/46facbc0f07fac302eeeb4a798829087fde2e0ee/Editor/Mono/Scripting/ScriptCompilation/LoadingAssemblyDefinition.cs#L89) erfasst Assembly-Namen in Kleinschreibung. Drei CLI-Fälle meldeten vor der Korrektur fälschlich Erfolg. Der korrigierte Vorabcheck wies sie mit beiden Dateipfaden ab, ohne Dateien zu kopieren oder einen Erfolgsbeleg auszugeben. Der statische Unity/Android-Vertragscheck bestand unter Python 3.14.4.
 

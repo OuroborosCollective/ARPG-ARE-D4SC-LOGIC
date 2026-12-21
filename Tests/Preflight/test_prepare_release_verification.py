@@ -2126,6 +2126,31 @@ runpy.run_path(sys.argv[0], run_name="__main__")
             self.assertIn(str(linked), result.stderr)
             self.assertFalse(self.destination.exists())
 
+    def test_cli_rejects_linked_checkout_tools_directory_before_staging(self):
+        original = Path(__file__).resolve().parents[2]
+        script_path = Path("scripts/forge/prepare_release_verification.py")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            checkout = root / "checkout"
+            script = checkout / script_path
+            script.parent.mkdir(parents=True)
+            shutil.copyfile(original / script_path, script)
+            external = root / "external-tools"
+            shutil.copytree(original / "Tools/ForgeReleaseVerification", external / "ForgeReleaseVerification")
+            linked = checkout / "Tools"
+            linked.symlink_to(external, target_is_directory=True)
+
+            result = subprocess.run(
+                [sys.executable, str(script), str(self.project)],
+                capture_output=True, text=True, check=False,
+            )
+
+            self.assertEqual(1, result.returncode, result.stdout)
+            self.assertEqual("", result.stdout)
+            self.assertIn("Symbolic links", result.stderr)
+            self.assertIn(str(linked), result.stderr)
+            self.assertFalse(self.destination.exists())
+
     def test_checkout_compile_directories_stop_preparation_before_copying(self):
         original = Path(__file__).resolve().parents[2]
         script_path = Path("scripts/forge/prepare_release_verification.py")

@@ -100,6 +100,9 @@ def raise_scan_error(error):
 
 
 def source_files(source):
+    # The resolved checkout owns Tools/ForgeReleaseVerification; neither
+    # component may redirect the scan outside that checkout.
+    require_unlinked(source.parent)
     require_unlinked(source)
     try:
         source.stat()
