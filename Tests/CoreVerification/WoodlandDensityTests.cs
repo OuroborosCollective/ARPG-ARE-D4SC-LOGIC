@@ -349,6 +349,45 @@ internal static class WoodlandDensityTests
         check(Reload(next).Progression.Woodland.Run==run+1,label+"-subsequent-load-does-not-advance-again");
     }
 
+    // Independent wire values for the two forest kinds. Compare the real woodland parser
+    // with the rev. 7 and rev. 8 warning bands, including the gap at 18 for knights.
+    private static void SavedCooldownBands(Action<bool,string> check, CharacterProgression owner)
+    {
+        var forest = owner.Woodland;
+        string token = forest.Token();
+        string[] rows = token.Split(';')[13].Split('/');
+        foreach (int kind in new[] { 0, 1 })
+        {
+            int index = Array.FindIndex(forest.Monsters, m => m.Role == MonsterRole.None && m.Kind == kind && !m.IsDead);
+            string label = "woodland-cooldown-band-" + rows.Length + "-" + kind;
+            check(index >= 0, label + "-has-live-control");
+            int longest = kind == 0 ? 24 : 26;
+            int firstOldWarning = kind == 0 ? 13 : 12;
+            int firstWarning = kind == 0 ? 18 : 19;
+            var fields = rows[index].Split(',');
+            for (int encoded = -1; encoded <= 63; encoded++)
+            {
+                bool marked = encoded >= 32;
+                int ticks = marked ? encoded - 32 : encoded;
+                bool warning = (ticks >= firstOldWarning && ticks <= 17) || ticks >= firstWarning;
+                bool valid = ticks >= 0 && ticks <= longest && (!marked || warning);
+                fields[3] = encoded.ToString(Inv);
+                var changed = (string[])rows.Clone();
+                changed[index] = string.Join(",", fields);
+                string candidate = Field(token, 13, string.Join("/", changed));
+                bool accepted = WoodlandState.TryRead(candidate, owner.EntryAct, owner.LootOrdinal,
+                    owner.Items, Array.Empty<LootState>(), out var parsed);
+                check(accepted == valid, label + "-encoded-" + encoded);
+                if (accepted)
+                {
+                    var restored = parsed.Monsters[index];
+                    check(restored.AttackCooldownTicks == ticks && restored.WindupAtCompanion == marked &&
+                        parsed.Token() == candidate, label + "-roundtrip-" + encoded);
+                }
+            }
+        }
+    }
+
     private static void CooldownsAndReplay(Action<bool,string> check,bool legacy)
     {
         var world=Start(legacy);int count=world.Monsters.Count;
@@ -367,6 +406,7 @@ internal static class WoodlandDensityTests
             var cells=rows[0].Split(',');cells[3]=bad.ToString(Inv);var forged=(string[])rows.Clone();forged[0]=string.Join(",",cells);
             check(!AcceptsToken(Field(token,13,string.Join("/",forged)),loaded),"woodland-density-main-cooldown-rejects-invalid-"+count+"-"+bad);
         }
+        SavedCooldownBands(check, loaded);
         var a=Start(legacy);var b=Reload(a);
         check(ArenaSimulation.TickMs==100,"woodland-density-authoritative-100ms-contract-"+count);
         for(int tick=0;tick<120;tick++)
