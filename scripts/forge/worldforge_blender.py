@@ -185,6 +185,15 @@ def check_gltf(output):
             index = accessor["bufferView"]
             if type(index) is not int or not 0 <= index < len(views):
                 raise ValueError("glTF accessor references a missing or invalid bufferView")
+        if "sparse" in accessor:
+            sparse = accessor["sparse"]
+            if not isinstance(sparse, dict):
+                raise ValueError("Expected a glTF sparse accessor object")
+            for name in ("indices", "values"):
+                source = sparse.get(name)
+                index = source.get("bufferView") if isinstance(source, dict) else None
+                if type(index) is not int or not 0 <= index < len(views):
+                    raise ValueError(f"glTF sparse accessor {name} references a missing or invalid bufferView")
     for image in images:
         if not isinstance(image, dict):
             raise ValueError("Expected a glTF image object")

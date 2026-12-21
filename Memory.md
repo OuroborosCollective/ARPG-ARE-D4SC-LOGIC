@@ -4,7 +4,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:130b9c863c4360a4cde1b8274ee56c4b1a7dfa0015cbf06241a69e1cb44c2dea -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e82865f255e8626f6f0a854f370d57594bf1f1a8b970548f9c5ce583f32e2a21 -->
+
+### 2026-12-21 – WorldForge prüft Pufferverweise von Sparse Accessors
+
+Fünf fehlerhafte glTF-Exporte wurden vorher als fertig gemeldet. Der Worker lehnt fehlende oder ungültige Pufferverweise für Sparse Accessors ab; 19 WorldForge-Tests bestanden. [Belege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-sparse-accessor-views-20261221).
+
 ### 2026-12-21 – WorldForge prüft Pufferverweise von glTF-Accessors
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Drei fehlerhafte Exporte wurden fälschlich als fertig veröffentlicht. Der Worker lehnt ungültige Accessor-Verweise vor der Veröffentlichung ab; 32 gezielte Tests bestanden. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-accessor-views-20261221).
 
