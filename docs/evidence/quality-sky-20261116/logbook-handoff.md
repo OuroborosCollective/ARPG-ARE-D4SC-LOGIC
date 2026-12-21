@@ -5734,9 +5734,21 @@ Basis: `204b27377449623cd338c05c72b9b27ce49c4aa5`; Skript-SHA-256: `cb9ff2d85681
 
 Der lokale Neuro Director schlug Accelerator & Cache sowie Android & Release vor (Snapshot-SHA-256: `3215529bb749bdc640ee2c4e5dcd8df19907ff8e8c25f3b40f7c7f38a3364875`); er führte keine Werkzeuge aus. Das private Evidenzlogbuch war nicht zugänglich (HTTP 403). Unity-Import, vollständiger Release-Build und AAB-Vergleich für #339 stehen aus.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:db467053e14cf254a59f4e8c2c3f512c261c371eb6a2d8d7aca9daeeb5f637a1 -->
+
 ### 2026-12-21 – Forge-Zielscan sammelt nur unerwartete Compile-Dateien (#339)
 
 Basis: `e47ed28c0f3ba6254ebf8bf8c91e589f8d9d2fbf`; Skript-SHA-256: `a4dee2c137d1bebb6eadc1ca8b4ad91f4b6f09f70cf6d59009b5822df672d8f6`; Benchmark-SHA-256: `bf386e955a39c04b95feae627a9dfb206ccf775fe10b507b02cb1a1b1889cac0`. Synthetischer Zielscan unter Python 3.14.4 auf tmpfs, 20 abwechselnde Messpaare mit 5.000 Compile-Dateien und 5.000 Metadateien: Median 64,747 auf 36,021 ms. Die Meldungen für mehrere Altdateien, Datei- und Ordneralias, Ordner mit Compile-Endung sowie defekten Symlink blieben identisch.
+
+### 2026-12-21 – Eine Dateitypabfrage pro Forge-Zielordner (#339)
+
+Die Vorabprüfung liest den Dateityp je geplantem Zielordner einmal. Bei 3.000 vorhandenen Ordnern sank der Median von 22,887 auf 14,223 ms. Fehlende Ordner bleiben zulässig; Dateien und Symlinks lösen dieselben Fehler aus.
+
+Basis: `28ea1e9bdb032138f2c88e027f12202752367776`. Python 3.14.4, tmpfs, 20 abwechselnde Messpaare nach zwei Aufwärmrunden. Skript-SHA-256: `c34c288bac217d4f673adabdaa69df6208f46335db3a1fd5a55b100c91b9b6ce`; Benchmark-SHA-256: `6ceea10e50b040276bb84466e48e9b07b4306df110170114866fd31e73aa59d7`. Der lokale Neuro Director enthielt sich für Cache, Tests und Android/Release (Snapshot `2abf5cf5d967d26d889d59dbfc7612aa63b33c3919814e366bf097fdd0b6884f`). Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403). Unity-Importdauer, vollständiger Release-Build und AAB-Vergleich für #339 stehen aus.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Der lokale Neuro Director empfahl Accelerator & Cache sowie Android & Release; er führte keine Werkzeuge aus. Das private Evidenzlogbuch war der Integration nicht zugänglich (HTTP 403). Der vollständige Unity-Release-Build und der AAB-Vergleich für die separate Importbibliothek bleiben offen.
 

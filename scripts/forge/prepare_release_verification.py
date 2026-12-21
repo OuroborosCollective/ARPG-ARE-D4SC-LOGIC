@@ -225,6 +225,20 @@ def destination_spellings(files):
     return planned_by_parent
 
 
+def validate_destination_directories(destination, planned_by_parent):
+    # Visit parents first so a file blocking a subtree is reported at its own path.
+    for parent in sorted(planned_by_parent):
+        directory = destination / parent
+        try:
+            mode = directory.lstat().st_mode
+        except FileNotFoundError:
+            continue
+        if stat.S_ISLNK(mode):
+            raise ValueError("Symbolic links are not supported for verification staging: " + str(directory))
+        if not stat.S_ISDIR(mode):
+            raise ValueError("Expected a directory for verification sources: " + str(directory))
+
+
 def reject_stale_inputs(destination, planned_by_parent):
     require_unlinked(destination)
     reject_case_alias(destination, "verification destination")
@@ -582,11 +596,7 @@ def prepare(project):
     # The spelling index already contains every required parent, including the root.
     planned_by_parent = destination_spellings(files)
     reject_stale_inputs(destination, planned_by_parent)
-    for parent in sorted(planned_by_parent):
-        directory = destination / parent
-        require_unlinked(directory)
-        if directory.exists() and not directory.is_dir():
-            raise ValueError("Expected a directory for verification sources: " + str(directory))
+    validate_destination_directories(destination, planned_by_parent)
     # Read every checkout input before the first write. A regular file can
     # still be unreadable, even when the directory scan and stat succeed.
     source_digests = {}
