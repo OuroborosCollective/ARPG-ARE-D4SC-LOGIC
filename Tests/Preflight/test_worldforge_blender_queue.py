@@ -1,6 +1,7 @@
 """Private file-queue and export packaging contracts. Native Blender is verified separately."""
 import importlib.util
 import json
+import os
 import tempfile
 import unittest
 from concurrent.futures import ThreadPoolExecutor
@@ -68,6 +69,35 @@ class BlenderQueueTests(unittest.TestCase):
         self.assertEqual(intake.submit(self.root, source), key)
         self.assertTrue((queued / "source.glb").exists())
         self.assertEqual(len(list((self.root / "damaged").glob("*/previous/receipt.json"))), 1)
+
+    def test_result_with_unrecorded_nonregular_entry_is_damaged(self):
+        key = "a" * 64
+        result = self.root / "results" / key
+        result.mkdir()
+        (result / "model.fbx").write_bytes(b"Kaydara FBX Binary  \x00\x1a\x00")
+        (result / "model.glb").write_bytes(b"glTF\x02\x00\x00\x00\x0c\x00\x00\x00")
+        (result / "model.gltf").write_text(json.dumps({
+            "asset": {"version": "2.0"}, "buffers": [{"uri": "model.bin", "byteLength": 1}],
+        }), encoding="utf-8")
+        (result / "model.bin").write_bytes(b"x")
+        (result / "textures").mkdir()
+        intake.receipt(result, key, "b" * 64, intake.VERSION, intake.EXPORTER)
+        self.assertEqual(intake.status(self.root, key)["state"], "ready")
+
+        unexpected = result / "textures" / "unexpected"
+        cases = {
+            "directory symlink": lambda: unexpected.symlink_to(self.work, target_is_directory=True),
+            "dangling symlink": lambda: unexpected.symlink_to(self.work / "missing"),
+            "named pipe": lambda: os.mkfifo(unexpected),
+        }
+        for description, create in cases.items():
+            with self.subTest(entry=description):
+                create()
+                try:
+                    self.assertEqual(intake.status(self.root, key)["state"], "damaged")
+                finally:
+                    unexpected.unlink()
+        self.assertEqual(intake.status(self.root, key)["state"], "ready")
 
     def test_separate_gltf_requires_every_buffer_and_texture_inside_the_result(self):
         gltf = self.work / "model.gltf"

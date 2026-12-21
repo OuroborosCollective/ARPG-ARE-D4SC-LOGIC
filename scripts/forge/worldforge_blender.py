@@ -154,6 +154,19 @@ def check_gltf(output):
             raise ValueError("glTF buffer length does not match its sidecar")
 
 
+def export_files(output):
+    directories = [output]
+    while directories:
+        for path in directories.pop().iterdir():
+            mode = path.lstat().st_mode
+            if stat.S_ISDIR(mode):
+                directories.append(path)
+            elif stat.S_ISREG(mode):
+                yield path
+            else:
+                raise ValueError(f"Unexpected output type: {path.name}")
+
+
 def result_intact(output):
     try:
         if output.is_symlink() or not stat.S_ISREG((output / "receipt.json").lstat().st_mode):
@@ -175,7 +188,7 @@ def result_intact(output):
                     or fingerprint(file) != (item["sha256"], item["size"])):
                 return False
             files.add(path)
-        expected = {p.relative_to(output) for p in output.rglob("*") if p.is_file() and p != output / "receipt.json"}
+        expected = {p.relative_to(output) for p in export_files(output) if p != output / "receipt.json"}
         if files != expected or not all(PurePosixPath(n) in files for n in ("model.fbx", "model.glb", "model.gltf")):
             return False
         check_gltf(output)
@@ -186,12 +199,7 @@ def result_intact(output):
 
 def receipt(output, key, source_hash, version, recipe, ash_license=None, source_ext=None):
     files = []
-    for path in sorted(output.rglob("*")):
-        mode = path.lstat().st_mode
-        if stat.S_ISDIR(mode):
-            continue
-        if not stat.S_ISREG(mode):
-            raise ValueError(f"Unexpected output type: {path.name}")
+    for path in sorted(export_files(output)):
         digest, size = fingerprint(path)
         if not size:
             raise ValueError(f"Empty output: {path.name}")
