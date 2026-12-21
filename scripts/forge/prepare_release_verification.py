@@ -12,7 +12,7 @@ import stat
 import tempfile
 
 
-COMPILE_INPUT_SUFFIXES = {".cs", ".asmdef", ".asmref"}
+COMPILE_INPUT_SUFFIXES = (".cs", ".asmdef", ".asmref")
 DRIVER_DESTINATION = "ForgeReleaseVerification"
 RUNTIME_ASSEMBLY = Path("Forge.ReleaseVerification.asmdef")
 EDITOR_ASSEMBLY = Path("Editor/Forge.ReleaseVerification.Editor.asmdef")
@@ -380,18 +380,24 @@ def imported_assembly_names(package, destination):
     sibling_aliases = {}
     assembly_files_by_folder = {}
     for directory, subdirectories, files in os.walk(package, onerror=raise_scan_error):
+        parent = Path(directory)
         subdirectories.sort()
         # os.walk does not descend into directory links; reject them instead
         # of reporting a successful scan of an incomplete package tree.
         for subdirectory in subdirectories:
-            require_unlinked(Path(directory) / subdirectory)
+            require_unlinked(parent / subdirectory)
         sibling_spellings = {}
         for filename in sorted(files + subdirectories):
-            assembly = Path(directory) / filename
-            previous = sibling_spellings.setdefault(filename.casefold(), assembly)
-            if previous != assembly:
+            previous = sibling_spellings.setdefault(filename.casefold(), filename)
+            if previous != filename:
+                assembly = parent / filename
                 key = assembly.relative_to(package).as_posix().casefold()
-                sibling_aliases.setdefault(key, (previous, assembly))
+                sibling_aliases.setdefault(key, (parent / previous, assembly))
+            # Metadata and other assets still participate in alias detection.
+            # Only possible compile inputs need a path for suffix and file checks.
+            if not filename.lower().endswith(COMPILE_INPUT_SUFFIXES):
+                continue
+            assembly = parent / filename
             suffix = assembly.suffix.lower()
             if suffix not in COMPILE_INPUT_SUFFIXES:
                 continue

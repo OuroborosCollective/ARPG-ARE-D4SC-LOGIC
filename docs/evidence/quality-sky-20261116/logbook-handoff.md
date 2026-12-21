@@ -5520,3 +5520,11 @@ Basis: `a8e64bd56eafd6dd931645cd70c3ebef7a30eeec`. Bei 10.000 synthetischen Meta
 Der lokale Neuro Director schlug Accelerator & Cache und Android & Release vor; er führte keine Werkzeuge aus (Snapshot-SHA-256: `3ebb092ad5f8935947fbf1e96eb607dde30e366f3ca714fb7773047865ae1a9a`). Das private Logbuch ist mit dieser Integration nicht zugänglich (HTTP 403). Ein Unity-Import, der AAB-Vergleich und die Zeitmessung eines vollständigen Release-Builds stehen aus.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – Begleitdateien im importierten Forge-Paket (#339)
+
+Basis: `207448e5a39b3471b64b99a37899ac93f149152b`. Auf tmpfs sank für 10.000 synthetische Metadateien der Median von `imported_assembly_names` von 55,73 auf 5,98 ms (Python 3.14.4, je 12 Läufe in wechselnder Reihenfolge nach Aufwärmlauf). Beide Fassungen lieferten dieselben Assembly-Namen und meldeten denselben Konflikt für einen anders geschriebenen Dateinamen neben einem Compilerordner. Der statische Unity/Android-Vertragscheck bestand.
+
+Skript-SHA-256: `5a143f522103622681a2015c000dbedddcae7b084ee3c03d606deedc7206e1ec`. Die lokalen Neuro-Director-Berater für Performance, Tests, Android/Release und Tooling enthielten sich, ohne Werkzeuge auszuführen (Snapshot `e35706d386d5867edaec823a1e737b825415d2ab2bb63737e7afb77a642c03fd`). Das private Logbuch antwortete mit HTTP 403. Unity-Import, AAB-Vergleich und die Zeitmessung eines vollständigen Release-Builds stehen aus.
