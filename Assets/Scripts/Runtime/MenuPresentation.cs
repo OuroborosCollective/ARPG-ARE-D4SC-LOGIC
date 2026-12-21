@@ -504,7 +504,7 @@ namespace AreArpg.UnityClient
             label.alignByGeometry = true;
             var rect = label.rectTransform;
             AshenUiTheme.Place(rect, new Rect(0f, top, width, 1f));
-            float height = Mathf.Ceil(label.preferredHeight) + 3f;
+            float height = Mathf.Ceil(label.preferredHeight) + 8f;
             rect.sizeDelta = new Vector2(width, height);
             return height;
         }
@@ -555,10 +555,16 @@ namespace AreArpg.UnityClient
             {
                 var t = AshenUiTheme.Label("Entry", log.transform, 13, entry.Value ? AshenUiTheme.Parchment : AshenUiTheme.Muted, TextAnchor.UpperLeft, entry.Value ? FontStyle.Bold : FontStyle.Normal);
                 t.alignByGeometry = true;
-                AshenUiTheme.Place(t.rectTransform, new Rect(16f, y, logWidth - 32f, 22f));
-                t.text = (entry.Value ? "<color=#8FD16A>✔</color>  " : "<color=#6E6355>○</color>  ") + entry.Key;
-                float rowHeight = Mathf.Max(22f, Mathf.Ceil(t.preferredHeight) + 3f);
-                t.rectTransform.sizeDelta = new Vector2(logWidth - 32f, rowHeight);
+                // The fallback checkmark has a negative bearing at the start of a line.
+                // Keep it centered in a separate gutter, also when a milestone wraps.
+                var mark = AshenUiTheme.Label("QuestMark", log.transform, 13, AshenUiTheme.Muted, TextAnchor.MiddleCenter);
+                AshenUiTheme.Place(mark.rectTransform, new Rect(12f, y, 24f, 22f));
+                mark.text = entry.Value ? "<color=#8FD16A>✔</color>" : "<color=#6E6355>○</color>";
+                float column = logWidth - 54f;
+                AshenUiTheme.Place(t.rectTransform, new Rect(38f, y, column, 22f));
+                t.text = entry.Key;
+                float rowHeight = Mathf.Max(22f, Mathf.Ceil(t.preferredHeight) + 5f);
+                t.rectTransform.sizeDelta = new Vector2(column, rowHeight);
                 y += rowHeight + 3f;
             }
             if (StoryJournalAvailable)

@@ -151,6 +151,9 @@ namespace AreArpg.PlayMode.Tests
                     var entries = _runtime.GetComponentsInChildren<Text>().Where(t => t.name == "Entry" && t.transform.parent.name == "Log").ToArray();
                     Assert.AreEqual(ArenaRuntime.QuestMilestones(Game.Progression).Count, entries.Length);
                     foreach (var entry in entries) CheckQuestGlyphs(entry);
+                    var marks = _runtime.GetComponentsInChildren<Text>().Where(t => t.name == "QuestMark" && t.transform.parent.name == "Log").ToArray();
+                    Assert.AreEqual(entries.Length, marks.Length);
+                    foreach (var mark in marks) CheckQuestGlyphs(mark);
                     _runtime.CloseMenu();
                     yield return null;
                     Assert.AreEqual(save, Game.Progression.SaveString());
