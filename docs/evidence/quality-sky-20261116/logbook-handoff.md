@@ -5569,4 +5569,16 @@ Die vier lokalen Neuro-Director-Berater für Performance, Tests, Tooling und And
 
 Basis: `e72c0d12651ea6d71ec3901cb5e9b3f088d246ec`, Skript-SHA-256: `fa141c7c5d764048dffd552cfb5b9af8f6a776294b76c28b6f0ee0869fe3c2f4`. Bei 5.000 synthetischen C#-Dateien auf tmpfs (Python 3.14.4, 15 alternierende Paare) sank der Median für den Zielscan von 265,86 auf 147,17 ms. Beide Fassungen akzeptierten das saubere Ziel und meldeten dieselben drei Aliasfälle und dieselbe Altdatei. 99 gezielte Vorabtests und der statische Unity/Android-Vertragscheck bestanden.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:42df34274f7df4b650cdc683a637dff3b0a71faa15451151b14c078f7dfb4045 -->
+
 Die lokalen Director-Berater für Performance, Tests, Tooling und Android/Release enthielten sich (Snapshot `80ee67617ad0f9cf440343f4836788b1cef80e3223bfa53106dabdb51dce2b8f`). Das private Evidenzlogbuch verweigert der Integration Zugriff (HTTP 403). Unity-Import, AAB-Vergleich und Messung eines vollständigen Release-Builds stehen aus.
+
+### 2026-12-21 – Forge-Quellscan ohne zweiten Pfaddurchlauf (#339)
+
+Basis: `2a368197a3a98a19db8855be1780558cfa1b144d`; Skript-SHA-256: `ae9a527c0f25e79f37615a7d042a731514c0415197a98327fab99fd706ef7414`. Bei 5.000 synthetischen C#-Dateien in vier Ebenen auf tmpfs fiel der Median von 354,28 auf 179,33 ms (Python 3.14.4, 15 alternierende Paare nach Aufwärmlauf). Dateilisten und Fehlermeldungen stimmten im Vergleich für Datei- und Ordneraliase, unbeteiligte Aliasnamen und eine Kollision von C#-Dateinamen überein.
+
+Der lokale Neuro Director wählte Accelerator & Cache, Tests & Debugging und Android & Release (Snapshot-SHA-256 `6198fb4b58c0e72aa9444c428902835db80f2514f913055384239d0cf83080d9`); er führte keine Werkzeuge aus. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403). Unity-Import, AAB-Vergleich und Zeitmessung des vollständigen Release-Builds stehen aus.
+
+<!-- /coderabbit-ai-generated:v1 -->
