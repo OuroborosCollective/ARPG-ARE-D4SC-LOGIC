@@ -1593,6 +1593,40 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
                     self.assertEqual("", result.stdout)
                     self.assertFalse((target / "Assets/ForgeReleaseVerification").exists())
 
+    def test_cli_rejects_driver_paths_that_collide_ignoring_case(self):
+        original = Path(__file__).resolve().parents[2]
+        script_path = Path("scripts/forge/prepare_release_verification.py")
+        driver = Path("Tools/ForgeReleaseVerification")
+        for first, second, conflicts in (
+            ("Extras/Probe.cs", "Extras/probe.cs", ("Extras/Probe.cs", "Extras/probe.cs")),
+            ("Extras/One.cs", "extras/Two.cs", ("Extras", "extras")),
+        ):
+            with self.subTest(paths=(first, second)), tempfile.TemporaryDirectory() as directory:
+                checkout = Path(directory) / "checkout"
+                target = Path(directory) / "verification"
+                script = checkout / script_path
+                script.parent.mkdir(parents=True)
+                shutil.copyfile(original / script_path, script)
+                source = checkout / driver
+                shutil.copytree(original / driver, source)
+                self.install_package_fixture(target)
+                for relative in (first, second):
+                    path = source / relative
+                    path.parent.mkdir(exist_ok=True)
+                    path.write_text("// Verification fixture\n", encoding="utf-8")
+
+                result = subprocess.run(
+                    [sys.executable, str(script), str(target)],
+                    capture_output=True, text=True, check=False,
+                )
+
+                self.assertEqual(1, result.returncode, result.stdout)
+                self.assertIn("Conflicting verification source paths", result.stderr)
+                for relative in conflicts:
+                    self.assertIn(str(source / relative), result.stderr)
+                self.assertEqual("", result.stdout)
+                self.assertFalse((target / "Assets/ForgeReleaseVerification").exists())
+
     def test_cli_rejects_assembly_names_differing_only_by_case(self):
         original = Path(__file__).resolve().parents[2]
         script_path = Path("scripts/forge/prepare_release_verification.py")

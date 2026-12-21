@@ -36,7 +36,15 @@ before copying. Use a clean verification project or remove the listed files, the
 
 <!-- coderabbit-ai-generated-section:v1:5b25ee7be4ee7e3c5ba0d3e12f74f5121e860d5b10f17351a6ffa60300a5e7ea -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:76897fef4cf1c58007e06368615da0c359876111676c4f381c5f5db8c7dc7090 -->
+
 Unity-generated metadata can stay. On repeat runs, identical staged sources stay untouched.
+
+The checkout’s compile inputs must have distinct paths when compared without regard to case. Preparation also checks their parent directories so two differently spelled folders cannot merge into one on the verification filesystem.
+
+<!-- /coderabbit-ai-generated:v1 -->
 <!-- coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated-section:v1:c6fee1e67b1d68d6d7f9706cd61e27f02336327a4cb16a2a6da533949effa58a -->

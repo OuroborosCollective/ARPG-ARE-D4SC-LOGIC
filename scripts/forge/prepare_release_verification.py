@@ -124,7 +124,17 @@ def source_files(source):
             if not stat.S_ISREG(path.stat().st_mode):
                 raise ValueError("Expected a regular verification compile source: " + str(path))
             files.append(path.relative_to(source))
-    return sorted(files)
+    files.sort()
+    # Distinct checkout paths must stay distinct on case-insensitive filesystems.
+    # Check parent paths too: merging folders can change Unity assembly boundaries.
+    spellings = {}
+    for path in files:
+        for entry in (path, *path.parents):
+            key = entry.as_posix().casefold()
+            previous = spellings.setdefault(key, entry)
+            if previous != entry:
+                raise ValueError(f"Conflicting verification source paths: {source / previous} and {source / entry}")
+    return files
 
 
 def content_digest(path):

@@ -5378,3 +5378,14 @@ Basis `09233af205b51688d8de713a1da6f887f40fc12f`, lokal geprüfter Code `8229c2f
 Unity 6000.6.8f1 in separater Projektkopie mit privaten Ressourcen. 9 Grafiktests und 16 weitere PlayMode-Tests bestanden. Geprüft wurden 78 Waffen, 48 Teile in sieben Sets, 27 weitere regionale Gegenstände, Mischkleidung und Speicherstand. Die Anprobe setzt den Besitz gezielt voraus. Sie belegt keine vollständige Questdurchquerung. Im EditMode bestanden 8 Prüfungen. Die Prüfung für ein fehlendes Wachmodell wurde bei vorhandener Quelle übersprungen und zuvor getrennt ohne das Modell bestanden. Lokaler Test Guard und 33.863 Core-Prüfungen bestanden. Das Schlagbild zeigt nach der Korrektur nur die offene Halsmitte. Die Prüfungen und privaten Ressourcen sind im privaten Logbuch revisionsgebunden beschrieben.
 
 Vor dem Tester-Release die aktuelle Hauptrevision abgleichen, die privaten Spieldaten zur geprüften Fassung übernehmen und die geschützten Prüfungen abwarten. Der Prüflauf umfasst keinen Android-Build, keine Geräteprüfung und keine Veröffentlichung.
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<a id="release-driver-path-case-20261221"></a>
+
+### Release-Vorabcheck: kollidierende Treiberpfade (#339)
+
+Basis: `2d2ad69176f61e554a724c792c1127b3ef8b6c91`. Der CLI-Test reproduzierte Exitcode 0 mit Erfolgsbeleg für zwei kollidierende Dateinamen und für zwei kollidierende Ordnernamen. Jetzt brechen beide Fälle vor dem Kopieren ab und nennen beide Pfade. Die Prüfung gilt auch beim erneuten Quellscan.
+
+SHA-256: Skript `044de50dcae48a097e8ab554c2498a4a3df2357ca7797a24d75e071b38863cf4`, Test `19ab760252f0ef8ac99abd43ca51c261df89d8136c99d14ea8d87d135f87436f`. Die lokalen Director-Berater für Tooling, Tests und Android/Release enthielten sich (Snapshot `53bd799616ade5a7f764d7515afc440767f0b72094276f2818707a033c1e580c`). Das private Evidenzlogbuch verweigerte den Zugriff (HTTP 403); Merge- und CI-Belege dort bei autorisiertem Zugriff nachtragen. Unity-Import, AAB-Vergleich und Importzeitmessung bleiben offen.
