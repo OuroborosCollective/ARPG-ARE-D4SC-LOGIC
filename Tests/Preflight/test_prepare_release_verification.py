@@ -2153,7 +2153,7 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
         driver_path = Path("Tools/ForgeReleaseVerification")
         for relative in (driver_path.parent, driver_path):
             with self.subTest(relative=relative), tempfile.TemporaryDirectory() as directory:
-                checkout = Path(directory)
+                checkout = Path(directory).resolve()
                 script = checkout / script_path
                 script.parent.mkdir(parents=True)
                 shutil.copyfile(original / script_path, script)
