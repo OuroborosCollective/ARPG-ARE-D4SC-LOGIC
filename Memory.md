@@ -132,7 +132,18 @@
 
 <!-- coderabbit-ai-generated-section:v1:a75b4fd749e310c32195a4d268b4575339a81a4b940427082a3f62274935726c -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8de21ba42590dd0fa9783200e6f93b113d1e9eecf4f57a1b2d3060fc7de233dc -->
+
+### 2026-12-21 – WorldForge meldet ungültige Exportverzeichnisse
+
+WorldForge meldet Exporte mit einem verlinkten Ordner, einem defekten Link oder einer benannten Pipe als `damaged`. Auf der Basis meldeten alle drei Gegenproben fälschlich `ready`; mit dem Fix bestehen alle acht Warteschlangentests. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-21--worldforge-meldet-ungültige-exportverzeichnisse).
+
 ### 2026-12-20 – Editor-Assembly im Memory-Forge-Release-Import (#339)
+
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Die Release-Vorbereitung lässt die importierte Editor-Assembly nur mit der Plattformliste `["Editor"]` zu. Drei CLI-Gegenproben (fehlende oder leere Liste, Editor plus Android) meldeten auf der Basis fälschlich Erfolg; der Fix verweigert Staging und Beleg. Der statische Unity/Android-Vertragscheck bestand.
 

@@ -98,7 +98,20 @@
 
 <!-- coderabbit-ai-generated-section:v1:ec717994d99f73c2cf09d1a0b01ab598d197b2ee681a6df052fefb99bee07a34 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f2c9cab4f0a691c33083ba3849a07fe222e6760f7ae976bb1c33b01cbb4f0fd5 -->
+
+### 2026-12-21 – WorldForge meldet ungültige Exportverzeichnisse
+
+Basis: `8a9b37bf84de14ca6a3a0bec543d4ac3079e5c42`. Die Gegenprobe erzeugt einen gültigen synthetischen Exportbeleg und fügt dann nacheinander drei unzulässige Einträge hinzu. Alle drei ergaben auf der Basis `ready`, nach der Korrektur `damaged`. Nach dem Entfernen der Einträge meldet derselbe Export wieder `ready`. Python 3.14.4: 8/8 Warteschlangentests bestanden.
+
+SHA-256: Skript `da89a19a9ff07afcea805cabd55fc47b23ca0471c97df0fa50f084ad310c962d`, Regressionstest `81f9320b0c608a5503f78ea1124293fb2f0d0f0fd361af1dd60e6aaeaa555686`. Die lokalen Neuro-Director-Berater für Assets & Import, Tests und Tooling enthielten sich (Snapshot `586562b7458a33d6a55f2b93d5c2e6f959f486f719f4f4a9167428ca65d50345`). Kein nativer Blender- oder Unity-Lauf. Das private Evidenzlogbuch verweigert der GitHub-Integration den Zugriff (HTTP 403); bei autorisiertem Zugriff PR-, CI- und Merge-Belege nachtragen.
+
 ### 2026-12-20 – Verlinkte Quelldateien bei der Release-Prüfung
+
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Die Release-Vorbereitung bricht mit Pfadangabe ab, wenn eine Compile-Quelldatei im Checkout ein symbolischer Link ist. Die Gegenprobe akzeptierte den Link vorher; nach der Korrektur bestanden alle 16 Vorbereitungstests.
 
