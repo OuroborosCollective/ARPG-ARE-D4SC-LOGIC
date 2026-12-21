@@ -501,6 +501,7 @@ namespace AreArpg.UnityClient
         // ------------------------------------------------------------------ QUESTS
         private static float PlaceQuestText(Text label, float top, float width)
         {
+            label.alignByGeometry = true;
             var rect = label.rectTransform;
             AshenUiTheme.Place(rect, new Rect(0f, top, width, 1f));
             float height = Mathf.Ceil(label.preferredHeight) + 3f;
@@ -553,6 +554,7 @@ namespace AreArpg.UnityClient
             foreach (var entry in QuestMilestones(p))
             {
                 var t = AshenUiTheme.Label("Entry", log.transform, 13, entry.Value ? AshenUiTheme.Parchment : AshenUiTheme.Muted, TextAnchor.UpperLeft, entry.Value ? FontStyle.Bold : FontStyle.Normal);
+                t.alignByGeometry = true;
                 AshenUiTheme.Place(t.rectTransform, new Rect(16f, y, logWidth - 32f, 22f));
                 t.text = (entry.Value ? "<color=#8FD16A>✔</color>  " : "<color=#6E6355>○</color>  ") + entry.Key;
                 float rowHeight = Mathf.Max(22f, Mathf.Ceil(t.preferredHeight) + 3f);

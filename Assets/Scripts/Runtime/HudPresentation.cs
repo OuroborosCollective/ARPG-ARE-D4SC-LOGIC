@@ -163,10 +163,13 @@ namespace AreArpg.UnityClient
             float textWidth = (_game != null && StoryJournalAvailable ? HungerToggleRect(l).xMin - q.x - 4f : q.width - 10f) - 22f;
             _hudObjective = AshenUiTheme.Label("Objective", frame.transform, 13, AshenUiTheme.Parchment, TextAnchor.UpperLeft, FontStyle.Bold);
             AshenUiTheme.Place(_hudObjective.rectTransform, new Rect(22f, 3f, textWidth, q.height - 6f));
+            // The font has negative side bearings. Align the actual glyphs with the quest column.
+            _hudObjective.alignByGeometry = true;
             _hudObjective.lineSpacing = 0.94f;
             _hudObjective.resizeTextForBestFit = true; _hudObjective.resizeTextMinSize = 10; _hudObjective.resizeTextMaxSize = 13;
             _hudMessage = AshenUiTheme.Label("Message", frame.transform, 11, AshenUiTheme.Muted, TextAnchor.UpperLeft);
             AshenUiTheme.Place(_hudMessage.rectTransform, new Rect(12f, 35f, textWidth + 10f, 30f));
+            _hudMessage.alignByGeometry = true;
             _hudMessage.resizeTextForBestFit = true;
             _hudMessage.resizeTextMinSize = 10;
             _hudMessage.resizeTextMaxSize = 11;
