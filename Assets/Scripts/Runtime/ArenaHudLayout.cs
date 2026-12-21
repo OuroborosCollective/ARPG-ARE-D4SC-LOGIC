@@ -155,7 +155,7 @@ namespace AreArpg.UnityClient
         public Rect PortraitRect { get { return new Rect(18f, 18f, 84f, 84f); } }
         public Rect HealthBarRect { get { return new Rect(112f, 50f, LeftColumnWidth - 112f, 18f); } }
         public Rect FocusBarRect { get { return new Rect(112f, 74f, LeftColumnWidth - 112f, 12f); } }
-        public Rect QuestTrackerRect { get { return new Rect(12f, 116f, LeftColumnWidth, 60f); } }
+        public Rect QuestTrackerRect { get { return new Rect(12f, 112f, LeftColumnWidth, 68f); } }
         public Rect CampPanelRect { get { return new Rect(12f, 184f, LeftColumnWidth, 140f); } }
         public Rect DonationRect { get { return new Rect(16f, 248f, LeftColumnWidth - 8f, 34f); } }
         /// <summary>Theft sits apart from the donation: right half, below a clear gap, and needs a second tap.</summary>

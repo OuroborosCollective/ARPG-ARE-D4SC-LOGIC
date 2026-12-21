@@ -162,10 +162,11 @@ namespace AreArpg.UnityClient
             // Use the journal's own visibility rule and leave four units before its touch target.
             float textWidth = (_game != null && StoryJournalAvailable ? HungerToggleRect(l).xMin - q.x - 4f : q.width - 10f) - 26f;
             _hudObjective = AshenUiTheme.Label("Objective", frame.transform, 13, AshenUiTheme.Parchment, TextAnchor.UpperLeft, FontStyle.Bold);
-            AshenUiTheme.Place(_hudObjective.rectTransform, new Rect(26f, 3f, textWidth, 54f));
+            AshenUiTheme.Place(_hudObjective.rectTransform, new Rect(26f, 3f, textWidth, q.height - 6f));
+            _hudObjective.lineSpacing = 0.94f;
             _hudObjective.resizeTextForBestFit = true; _hudObjective.resizeTextMinSize = 10; _hudObjective.resizeTextMaxSize = 13;
             _hudMessage = AshenUiTheme.Label("Message", frame.transform, 11, AshenUiTheme.Muted, TextAnchor.UpperLeft);
-            AshenUiTheme.Place(_hudMessage.rectTransform, new Rect(12f, 31f, textWidth + 14f, 26f));
+            AshenUiTheme.Place(_hudMessage.rectTransform, new Rect(12f, 35f, textWidth + 14f, 30f));
             _hudMessage.resizeTextForBestFit = true;
             _hudMessage.resizeTextMinSize = 10;
             _hudMessage.resizeTextMaxSize = 11;
@@ -463,7 +464,7 @@ namespace AreArpg.UnityClient
             if (_hudMessage.text != clue)
             {
                 _hudMessage.text = clue;
-                _hudObjective.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, clue.Length == 0 ? 54f : 27f);
+                _hudObjective.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, clue.Length == 0 ? l.QuestTrackerRect.height - 6f : 31f);
             }
             _hudMenuBadge.SetActive(p.UnspentMasteryPoints > BigInteger.Zero);
 

@@ -5597,16 +5597,30 @@ Der lokale Neuro Director empfahl Accelerator & Cache, Android & Release und Tes
 
 <!-- /coderabbit-ai-generated:v1 -->
 
+### 2026-12-21 – Krypta, Beute und Questanzeige (#532)
+
+Code 24620ff410fc486d0efeaa01637fee8dd0cc9229. Bei 320 LP gelten im aktuellen Kampfmodus für Wucht höchstens 53 Schaden und kritisch 80. Die Jägeraktion wird getrennt ausgewertet. Das Speicherformat bleibt erhalten. Der Wechsel des nächsten Ziels während der Schlagvorbereitung erklärt den beobachteten Treffer am Ritter. Kein Mehrfachtreffer desselben Pfeils in den geprüften Abläufen.
+
+Zwei vollständige Core-Läufe mit je 34.775 erfolgreichen Prüfungen und identischem Protokoll. In 102 Stufe-1-Konfigurationen mit Basisangriff stieg der Median beim Ghul von zwei auf acht Treffer. Pallisade mit lokalem Vorbestand bestand alle drei CryptBow-Fälle im Lauf 244f385fcc074f3d91b466c3d6ea1266. Der fehlende englische Ausrüstungsschlüssel wurde ergänzt, alle fünf Tabellenprüfungen bestanden. Kein APK- oder Gerätetest.
+
+Nachtrag zur Darstellung auf f586ad738f1138f4a859883a75227118a99a2301. Die Arena zeigte bei niedrigen Beutegraden einen zu kleinen Waffenwert. Die Ansichten benutzen jetzt die Kampfversion des Helden. Der englische Mühlenhinweis ragte im Dorf 68 UI-Einheiten über den Rand. Ziel und Meldung teilen den Platz neben dem Journal, längere Texte lassen sich im Questmenü scrollen. Die Nachprüfung umfasst beide Sprachen, das Ende einer 24-zeiligen Meldung und unveränderte Spielstände. Der lokale Director enthielt sich bei den betroffenen Ressorts. Die geprüften Dateistände und Ergebnisse werden im privaten Logbuch getrennt festgehalten.
+
 <!-- coderabbit-ai-generated:v1 -->
 
 ### 2026-12-21 – Namensprüfung im Forge-Vorabcheck (#339)
 
 Basis: `ffc2b273b581bf4385cdc56701654f1859533c22`; Skript-SHA-256: `850d165267b373a3ebb67a6cc04dac9b9d6ca325c2da9b1fce8bb850a1f968fd`. Python 3.14.4 auf tmpfs: Bei 10.000 Begleitdateien sank der Median von 24,953 auf 2,386 ms (20 alternierende Messpaare nach dem Aufwärmen). Beide Fassungen lieferten dieselben Meldungen bei Aliasen durch Datei, Ordner und defekten Link und erkannten einen fehlenden Elternordner. 184 Python-Tests und der statische Unity/Android-Vertragscheck bestanden.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d25d59273ec1e3ee46c2539109ae0a3bb5d3af50a8b011682bebb52aa6ac95fd -->
+
 Der lokale Neuro Director schlug Accelerator & Cache, Android & Release und Tests & Debugging vor (Snapshot `91ebc965794c8d1b4199b0ab94fedcd9ba43097656f28c1f3ea1db39073e201a`); er führte keine Werkzeuge aus. Das private Evidenzlogbuch verweigerte den Zugriff (HTTP 403); PR- und CI-Belege bei autorisiertem Zugriff nachtragen. Unity-Import, AAB-Vergleich und Dauer eines vollständigen Release-Builds stehen aus.
 
-### 2026-12-21 – Krypta, Beute und Jäger (#532)
+### 2026-12-21 – Eine Metadatenabfrage pro Forge-Quelldatei (#339)
 
-Code 24620ff410fc486d0efeaa01637fee8dd0cc9229. Bei 320 LP gelten im aktuellen Kampfmodus für Wucht höchstens 53 Schaden und kritisch 80. Die Jägeraktion wird getrennt ausgewertet. Das Speicherformat bleibt erhalten. Der Wechsel des nächsten Ziels während der Schlagvorbereitung erklärt den beobachteten Treffer am Ritter. Kein Mehrfachtreffer desselben Pfeils in den geprüften Abläufen.
+Basis: `ea0a0be8050771c8d75901edb95b8097bea63d93`; Skript-SHA-256: `ad5247ed4832d62c0194b3476fecc0009407c9d1493f225b03418bd2377ab060`. Python 3.14.4 auf tmpfs: 5.000 synthetische C#-Dateien, 20 alternierende Messpaare. Der Median für den Quellscan sank von 110,741 auf 103,064 ms. Dateiliste und Diagnosen für gültige und defekte symbolische Links sowie eine FIFO stimmten überein.
 
-Zwei vollständige Core-Läufe mit je 34.775 erfolgreichen Prüfungen und identischem Protokoll. In 102 Stufe-1-Konfigurationen mit Basisangriff stieg der Median beim Ghul von zwei auf acht Treffer. Pallisade mit lokalem Vorbestand bestand alle drei CryptBow-Fälle im Lauf 244f385fcc074f3d91b466c3d6ea1266. Der fehlende englische Ausrüstungsschlüssel wurde ergänzt, alle fünf Tabellenprüfungen bestanden. Kein APK- oder Gerätetest.
+Der lokale Director lieferte Empfehlungen zu Cache, Release und Tests; er führte keine Werkzeuge aus. Das private Evidenzlogbuch verweigerte der Integration den Zugriff (HTTP 403). Unity-Import, AAB-Vergleich und Release-Build-Dauer stehen weiter aus.
+
+<!-- /coderabbit-ai-generated:v1 -->

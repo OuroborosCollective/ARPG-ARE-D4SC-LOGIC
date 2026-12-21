@@ -3856,6 +3856,10 @@ Die Aliasprüfung verwendet die Einträge des bestehenden Quellscans. Bei 128 Tr
 
 <!-- /coderabbit-ai-generated:v1 -->
 
+### 2026-12-21 – Krypta, Beute und Questanzeige (#532)
+
+Verwundete Monster bleiben im Kampf. Regel 9 berücksichtigt Herkunft, Angriffstempo und Jäger. In der Krypta wechselte das Ziel während der Wuchtvorbereitung. Ein Mehrfachtreffer desselben Pfeils ließ sich nicht belegen. Die Questmeldung brauchte 280 statt 212 Einheiten und bricht jetzt um. Zweimal 34.775 Core-Prüfungen und drei Krypta-Fälle in Pallisade bestanden.
+
 <!-- coderabbit-ai-generated:v1 -->
 
 ### 2026-12-21 – Schnellere Zielprüfung im Release-Vorabcheck (#339)
@@ -3866,8 +3870,14 @@ Die Aliasprüfung vergleicht Dateinamen je Ordner. Mit 10.000 synthetischen Meta
 
 ### 2026-12-21 – Gemeinsame Elternpfade im Forge-Zielscan (#339)
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e8c88146d8525ab6d8266105c41c38b143c5cae0a1754dbf015828e93f5d12f9 -->
+
 Der Zielscan erfasst bereits bekannte Elternpfade nicht erneut. Bei 5.000 synthetischen Dateien sank der Median von 265,86 auf 147,17 ms; Alias- und Altdateimeldungen blieben gleich. Alle 99 gezielten Vorabtests und der statische Unity/Android-Vertragscheck bestanden.
 
-### 2026-12-21 – Krypta, Beute und Jäger (#532)
+### 2026-12-21 – Eine Metadatenabfrage pro Forge-Quelldatei (#339)
 
-Monster verfolgen den Helden auch verwundet. Kampfregel 9 dämpft hohe Treffer, gewichtet Beute nach Herkunft und berechnet den Jäger separat. Ein Zielwechsel bei Wucht ließ sich reproduzieren, ein Pfeil mit mehreren Opfern nicht. Auf 24620ff4 bestanden zweimal 34.775 Core-Prüfungen. In Pallisade bestanden die drei Krypta-Fälle mit den aktualisierten Skripten.
+Der Forge-Vorabcheck ermittelt Links und reguläre C#-Quelldateien mit einer Metadatenabfrage pro Datei. Bei 5.000 synthetischen Dateien sank der Median von 110,741 auf 103,064 ms; Dateilisten und Fehlermeldungen blieben gleich.
+
+<!-- /coderabbit-ai-generated:v1 -->
