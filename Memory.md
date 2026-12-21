@@ -3588,3 +3588,9 @@ Der Export-Worker lehnt eingebettete Bilder ohne gültigen Verweis auf einen Puf
 ### 2026-12-21 – Referenzlisten in der Release-Vorprüfung (#339)
 
 Die Vorprüfung lehnt fehlerhafte Referenzlisten in der importierten Memory-Forge-Core-Assembly ab. Drei vorher fälschlich erfolgreiche Varianten werden vor dem Kopieren mit Dateipfad abgewiesen. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#release-core-reference-list-20261221).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – Referenzlisten zusätzlicher Release-Assemblies (#339)
+
+Die Release-Vorprüfung validiert Referenzlisten jetzt auch bei zusätzlichen Assembly-Definitionen im Memory-Forge-Import und in der Treiberquelle. Sechs Gegenproben aus beiden Verzeichnissen lieferten vorher Exitcode 0; nach der Korrektur liefern sie Exitcode 1 mit Dateipfad, ohne Dateien zu kopieren oder einen Erfolgsbeleg auszugeben.
