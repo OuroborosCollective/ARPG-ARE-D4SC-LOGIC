@@ -151,24 +151,33 @@ def check_gltf(output):
         raise ValueError("Missing glTF 2.0 geometry buffer")
     if not isinstance(images, list):
         raise ValueError("Expected a glTF images array")
-    for item in [*buffers, *images]:
-        if not isinstance(item, dict):
-            raise ValueError("Expected a glTF buffer or image object")
-        uri = item.get("uri")
-        if uri is None and "bufferView" in item:
-            continue
-        if not isinstance(uri, str):
-            raise ValueError("Missing glTF resource URI")
-        location = urlsplit(uri)
-        path = PurePosixPath(unquote(location.path))
-        if (location.scheme or location.netloc or location.query or location.fragment
-                or path.is_absolute() or ".." in path.parts or "\\" in str(path)
-                or not (output / path).is_file()):
-            raise ValueError(f"Missing or non-local glTF resource: {uri}")
     for buffer in buffers:
+        if not isinstance(buffer, dict):
+            raise ValueError("Expected a glTF buffer object")
+        sidecar = gltf_sidecar(output, buffer.get("uri"))
         size = buffer.get("byteLength")
-        if type(size) is not int or size <= 0 or (output / unquote(buffer["uri"])).stat().st_size != size:
+        if type(size) is not int or size <= 0 or sidecar.stat().st_size != size:
             raise ValueError("glTF buffer length does not match its sidecar")
+    for image in images:
+        if not isinstance(image, dict):
+            raise ValueError("Expected a glTF image object")
+        uri = image.get("uri")
+        if uri is None and "bufferView" in image:
+            continue
+        gltf_sidecar(output, uri)
+
+
+def gltf_sidecar(output, uri):
+    if not isinstance(uri, str):
+        raise ValueError("Missing glTF resource URI")
+    location = urlsplit(uri)
+    path = PurePosixPath(unquote(location.path))
+    sidecar = output / path
+    if (location.scheme or location.netloc or location.query or location.fragment
+            or path.is_absolute() or ".." in path.parts or "\\" in str(path)
+            or not sidecar.is_file()):
+        raise ValueError(f"Missing or non-local glTF resource: {uri}")
+    return sidecar
 
 
 def export_files(output):

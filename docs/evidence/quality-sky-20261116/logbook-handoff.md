@@ -114,7 +114,21 @@
 
 <!-- coderabbit-ai-generated-section:v1:fdc7c4c6c0bcd89747fcedf1ad3d8ef3d39bc03b9e3fb8df75ece495a8f307cd -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:48d13661ccecce29560dbc6912807487f5089b5e9fbc8325ebee6537ca92695d -->
+
+<a id="worldforge-gltf-buffer-uri-20261221"></a>
+
+### 2026-12-21 – WorldForge meldet fehlende glTF-Pufferdateien
+
+Basis: `bf7bd146687ee5096956f4c7d585423bc9c55d45`. Python 3.14.4: Ein Puffer mit `bufferView` und fehlendem URI lieferte nur eine interne Schlüsselmeldung; mit explizitem `null` brach die Verarbeitung mit `TypeError` ab. Beide Fälle liefern jetzt einen glTF-Auftragsfehler ohne Veröffentlichung. 11/11 Warteschlangentests bestanden; eingebettete Bilder und dateibasierte Bilder bleiben zulässig.
+
+SHA-256: Skript `ad404968bc502ea08b21052337ee0d7a7a9d198bb330c97e2434fa9ff22aa91a`, Test `520d61259c60507a7c3629948510c3b5e6848b8fa7baa0115b5955675bed978e`. Die lokalen Director-Berater für Assets und Tests enthielten sich (Snapshot `26e34103579aa53ed8d69e3b38b399ed61cdb674bd3b18c0b31a31a0c26ba6f1`); keine Werkzeugausführung. Kein nativer Blender- oder Unity-Lauf. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); PR-, CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.
+
 <a id="worldforge-gltf-structure-20261221"></a>
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-21 – WorldForge isoliert Exporte mit ungültiger glTF-Struktur
 

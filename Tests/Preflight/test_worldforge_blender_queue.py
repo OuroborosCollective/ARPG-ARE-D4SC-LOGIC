@@ -161,7 +161,8 @@ class BlenderQueueTests(unittest.TestCase):
     def test_separate_gltf_requires_every_buffer_and_texture_inside_the_result(self):
         gltf = self.work / "model.gltf"
         doc = {"asset": {"version": "2.0"}, "buffers": [{"uri": "model.bin", "byteLength": 14}],
-               "images": [{"uri": "textures/stone%20moss.png"}]}
+               "bufferViews": [{"buffer": 0, "byteLength": 14}],
+               "images": [{"uri": "textures/stone%20moss.png"}, {"bufferView": 0, "mimeType": "image/png"}]}
         gltf.write_text(json.dumps(doc))
         (self.work / "model.bin").write_bytes(b"buffer fixture")
         with self.assertRaises(ValueError):
@@ -186,6 +187,8 @@ class BlenderQueueTests(unittest.TestCase):
             "root": [],
             "asset": {**valid_doc, "asset": None},
             "buffers": {**valid_doc, "buffers": [None]},
+            "missing buffer URI": {**valid_doc, "buffers": [{"bufferView": 0, "byteLength": 1}]},
+            "null buffer URI": {**valid_doc, "buffers": [{"uri": None, "bufferView": 0, "byteLength": 1}]},
             "images array": {**valid_doc, "images": None},
             "image": {**valid_doc, "images": [None]},
         }
