@@ -5797,7 +5797,19 @@ Basis: `91f9115795595f6feb1b4ad4fee01c629db78b64`. Python 3.14.4, tmpfs, 24 abwe
 
 Basis: `984a2ea044a173836fde9589d091edd93ed1d434`. Der Forge-Vorabcheck berechnet die Schreibweise jedes Eintrags für den Vergleich einmal. In 40 Messpaaren mit 3.500 Quellordnern sank der Median des Quellscans von 50,532 auf 49,461 ms. Die 350 Compile-Pfade und vier Fälle mit abweichender Schreibweise lieferten dieselben Ergebnisse; 99 Staging-Tests und der statische Unity/Android-Vertragscheck bestanden.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:20cb603fe3adc0e19bf694f133b290e4cfa1b349385d23728a0040152da0e49b -->
+
 Python 3.14.4 auf tmpfs. Skript-SHA-256: `cb36231179bc4342df6fdb663c61e5a56d2c8af80d4fedc40ad352f8c9852696`. Der lokale Neuro Director empfahl Accelerator & Cache sowie Android & Release; er führte keine Werkzeuge aus. Unity, AAB, Gerät und gesamte Importzeit wurden nicht geprüft. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); PR-, CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.
+
+### 2026-12-21 – Forge verwendet Quell- und Zielpfade erneut (#339)
+
+Beim Forge-Vorabcheck werden Quell- und Zielpfade einmal gebildet. Bei 5.006 wiederverwendeten Compile-Eingaben sank der Median in 16 synthetischen Messpaaren auf tmpfs von 1.047,320 auf 965,152 ms. Reihenfolge und Prüfsummen blieben in allen Durchläufen gleich. Der Code verwendet dieselben Pfadobjekte für Lese-, Kopier- und Abschlussprüfungen; Dateisystemprüfungen laufen weiterhin live.
+
+Basis: `40f455809d6b641b28b3bf28e92bdb4057a74849`. Skript-SHA-256: `81c178fadb7feeb44565cac2785e5aafbc275a19ad6af36922ff751ea9a2e954`. Python 3.14.4. Statischer Unity/Android-Vertragscheck bestanden. Die lokalen Neuro-Director-Berater für Tooling, Tests, Android & Release sowie Accelerator & Cache enthielten sich (Snapshot `5fcff656a000bbca5f1d8a3a4c5b753bd69403aa1dd523e32fff834551ca0dc4`). Unity, AAB, Gerät und gesamte Importzeit wurden nicht geprüft. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); PR-, CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 
 <!-- /coderabbit-ai-generated:v1 -->

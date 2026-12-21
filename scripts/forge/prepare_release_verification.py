@@ -612,6 +612,8 @@ def prepare(project):
     planned_by_parent = destination_spellings(files)
     reject_stale_inputs(destination, planned_by_parent)
     validate_destination_directories(destination, planned_by_parent)
+    # Reuse the paths across staging phases; all filesystem checks remain live.
+    inputs = [(path, source / path, destination / path) for path in files]
     # Read every checkout input before the first write. A regular file can
     # still be unreadable, even when the directory scan and stat succeed.
     source_digests = {}
@@ -619,12 +621,12 @@ def prepare(project):
     assembly_files = []
     assembly_names.update({assembly_name_key(name): source / path
                            for path, name in DRIVER_ASSEMBLY_NAMES.items()})
-    for path in files:
+    for path, original, _ in inputs:
         suffix = path.suffix.lower()
         if path in DRIVER_ASSEMBLY_NAMES:
-            assembly_files.append(source / path)
+            assembly_files.append(original)
             contents = read_named_assembly(
-                source / path, DRIVER_ASSEMBLY_NAMES[path], "verification driver",
+                original, DRIVER_ASSEMBLY_NAMES[path], "verification driver",
                 required_settings=DRIVER_ASSEMBLY_SETTINGS.get(path),
                 required_references=DRIVER_ASSEMBLY_REFERENCES[path],
                 required_platforms=DRIVER_REQUIRED_PLATFORMS.get(path, ()),
@@ -632,40 +634,36 @@ def prepare(project):
             )
             source_digests[path] = hashlib.sha256(contents).hexdigest()
         elif suffix == ".asmdef":
-            assembly = source / path
-            assembly_files.append(assembly)
-            contents, definition = read_assembly_definition(assembly, "verification driver")
+            assembly_files.append(original)
+            contents, definition = read_assembly_definition(original, "verification driver")
             name = definition["name"]
-            register_assembly_name(assembly_names, name, assembly)
-            extra_driver_names[name] = assembly
+            register_assembly_name(assembly_names, name, original)
+            extra_driver_names[name] = original
             source_digests[path] = hashlib.sha256(contents).hexdigest()
         elif suffix == ".asmref":
-            assembly = source / path
-            assembly_files.append(assembly)
-            contents = read_assembly_reference(assembly, "verification driver")
+            assembly_files.append(original)
+            contents = read_assembly_reference(original, "verification driver")
             source_digests[path] = hashlib.sha256(contents).hexdigest()
         elif path in REQUIRED_DRIVER_INPUTS:
             # Required C# drivers must at least contain code input; Unity checks its validity.
-            driver = source / path
-            contents = driver.read_bytes()
+            contents = original.read_bytes()
             if not contents.removeprefix(BOM_UTF8).strip():
-                raise ValueError("Required verification C# source is blank: " + str(driver))
+                raise ValueError("Required verification C# source is blank: " + str(original))
             source_digests[path] = hashlib.sha256(contents).hexdigest()
         else:
-            source_digests[path] = content_digest(source / path)
+            source_digests[path] = content_digest(original)
     # Check folder conflicts after validating file contents, in source order.
     assembly_files_by_folder = {}
     for assembly in assembly_files:
         register_assembly_file(assembly_files_by_folder, assembly, "verification driver")
     # Filtering the sorted source list preserves the staging order.
     missing = []
-    for path in files:
-        copy = destination / path
+    for path, original, copy in inputs:
         # Check existence and type without following links or repeating a lookup.
         try:
             mode = copy.lstat().st_mode
         except FileNotFoundError:
-            missing.append(path)
+            missing.append((path, original, copy))
             continue
         if stat.S_ISLNK(mode):
             raise ValueError("Symbolic links are not supported for verification staging: " + str(copy))
@@ -677,8 +675,7 @@ def prepare(project):
         staged_files = {}
         staging_by_parent = {}
         # Copy and verify the whole batch before exposing any new compile input.
-        for index, path in enumerate(missing):
-            copy = destination / path
+        for index, (path, original, copy) in enumerate(missing):
             staging = staging_by_parent.get(copy.parent)
             if staging is None:
                 copy.parent.mkdir(parents=True, exist_ok=True)
@@ -687,7 +684,7 @@ def prepare(project):
                 ))
                 staging_by_parent[copy.parent] = staging
             staged = staging / f"{index}.tmp"
-            shutil.copy2(source / path, staged)
+            shutil.copy2(original, staged)
             if content_digest(staged) != source_digests[path]:
                 raise ValueError("Verification source changed during staging: " + str(copy))
             staged_files[copy] = staged
@@ -711,15 +708,14 @@ def prepare(project):
                 changed = sorted(set(files).symmetric_difference(current_sources))
                 raise ValueError("Checkout verification source list changed during staging: "
                                  + ", ".join(str(source / path) for path in changed))
-            for path in files:
-                if content_digest(source / path) != source_digests[path]:
+            for path, original, _ in inputs:
+                if content_digest(original) != source_digests[path]:
                     raise ValueError("Checkout verification source changed during staging: "
-                                     + str(source / path))
+                                     + str(original))
             # An unrelated compile input may appear after the initial scan.
             reject_stale_inputs(destination, planned_by_parent)
             # Confirm that the receipt still describes all destination files.
-            for path in files:
-                copy = destination / path
+            for path, _, copy in inputs:
                 if not copy.is_file() or content_digest(copy) != source_digests[path]:
                     raise ValueError("Verification destination changed during staging: " + str(copy))
             assembly_names = require_imported_package(assets)
