@@ -64,6 +64,31 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
         self.assertNotIn("Traceback", result.stderr)
         self.assertFalse(self.destination.exists())
 
+    def test_cli_rejects_a_case_alias_of_the_verification_assets_root(self):
+        script = Path(__file__).resolve().parents[2] / "scripts/forge/prepare_release_verification.py"
+        assets = self.project / "Assets"
+        alias = self.project / "assets"
+        # On a case-insensitive volume, use only the incorrectly spelled entry.
+        if alias.exists():
+            intermediate = assets.with_name("RenameAssets")
+            assets.rename(intermediate)
+            intermediate.rename(alias)
+        else:
+            alias.mkdir()
+        marker = alias / "README.txt"
+        marker.write_text("unrelated to staging", encoding="utf-8")
+        command = [sys.executable, str(script), str(self.project)]
+
+        result = subprocess.run(command, capture_output=True, text=True, check=False, timeout=10)
+
+        self.assertEqual(1, result.returncode, result.stdout)
+        self.assertEqual("", result.stdout)
+        self.assertIn("Conflicting verification Assets paths", result.stderr)
+        self.assertIn(str(assets), result.stderr)
+        self.assertIn(str(alias), result.stderr)
+        self.assertEqual("unrelated to staging", marker.read_text(encoding="utf-8"))
+        self.assertFalse(self.destination.exists())
+
     def test_cli_refuses_a_second_copy_of_the_game_project(self):
         checkout = Path(__file__).resolve().parents[2]
         settings = self.project / "ProjectSettings/ProjectSettings.asset"

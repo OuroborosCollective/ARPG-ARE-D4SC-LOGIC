@@ -393,6 +393,7 @@ def require_imported_package(assets):
     package = namespace / "MemoryForge"
     for directory in (assets, namespace, package):
         require_unlinked(directory)
+    reject_case_alias(assets, "verification Assets")
     if not package.is_dir():
         raise ValueError("Import the Memory Forge package into the verification project first")
     reject_case_alias(namespace, "Memory Forge import")

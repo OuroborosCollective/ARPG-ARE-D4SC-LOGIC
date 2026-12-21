@@ -5456,4 +5456,17 @@ SHA-256: Skript `c135684f7a55c89d67517de515c2350b31f90b352b08536b440b59302385860
 
 Basis: `6ae92286e10ef51e317b66f1aab3dfec3934211f`. Der CLI-Test fügt einer isolierten Kopie des Treibers `editor/README.txt` neben `Editor` hinzu. Auf der Basis lieferte die CLI Exitcode 0 und JSON. Mit der Korrektur liefert sie Exitcode 1, nennt beide Ordner und erzeugt weder einen JSON-Beleg noch einen Staging-Ordner. Die Quellenprüfung läuft vor der ersten und vor der abschließenden Validierung des Stagings.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b56840d993d734e4e4de3b0c9fe5a532cd7d172d413e5a87da4882319bb43903 -->
+
 SHA-256: Skript `d0cffdc1b13c533e9702e7762317b7ce70f3d82287ba8d1b6a2c9bd155cf86d4`, Test `a07a94e4a3b7335c4f33f2c0d4832adc48fcc03a9b0788a440262b49b834fc85`. Der lokale Neuro Director schlug Android & Release sowie Tests & Debugging vor; er führte keine Werkzeuge aus (Snapshot `aaccf240bb7e7ede89ec7322d6950e00fe2f8cb26275fa5f2d61642da8ace9e6`). Die GitHub-Integration hat keinen Zugriff auf das private Evidenzlogbuch. Unity-Import, AAB-Vergleich und Zeitmessung für #339 stehen aus.
+
+### 2026-12-21 – Assets-Pfad im separaten Release-Prüfprojekt (#339)
+
+Basis: `2e136a258803c73f3587371634f7ad6612aa787b`. Die neue CLI-Gegenprobe mit `Assets` plus `assets` erhielt vorher Exitcode 0 und einen Staging-Beleg. Jetzt erhält sie Exitcode 1 mit beiden Pfaden, ohne Standardausgabe und ohne Staging; die vorhandene Datei bleibt erhalten. 98 Tests der Release-Vorabprüfung und der statische Unity/Android-Vertragscheck bestanden unter Python 3.14.4.
+
+SHA-256: Skript `869ad31a83461b05587e9a445cbf61806757d48561051182a889510deceb0a56`, Test `77b2ab8307987673d80f4686f548c5f278ede345816570b5d207fcd4a14cd11a`. Die lokalen Director-Berater für Tests, Tooling und Android/Release enthielten sich (Snapshot `1552f4c5620411ebd7ca6c48c61845a18d878bb35fcbefc749441176973c3ea9`). Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403). Unity-Import, AAB-Vergleich und Zeitmessung stehen aus.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
