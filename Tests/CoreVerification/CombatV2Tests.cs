@@ -1272,6 +1272,27 @@ public static class CombatV2Tests
             before.ActionKind == CombatActionKind.None && before.CurrentTick == 0, "health-checkpoint-windup-reopens-wounded-and-idle");
         for (int i = 0; i <= world.CurrentActionTiming.Startup; i++) world.Step();
         check(knight.IsDead && world.GroundLoot.Count == 1 && world.GroundLoot[0].HasFieldPauldron, "health-checkpoint-real-knight-drop");
+        // A pursuing knight can die below the nave. The same signed drop must survive the stairs
+        // and both floors, while the stair wall and the area beyond the last room stay invalid.
+        var drop = world.GroundLoot[0];
+        long savedX = drop.Xmm, savedZ = drop.Zmm;
+        foreach (var point in new[] { (1793, -32666), (1915, -51908), (0, -120000), (3500, -36000), (0, -137001) })
+        {
+            drop.Xmm = point.Item1;
+            drop.Zmm = point.Item2;
+            bool walkable = world.CanStand(drop.Xmm, drop.Zmm);
+            string deep = world.SaveHealthCheckpoint();
+            bool accepted = CharacterProgression.TryLoad(deep, out var restored);
+            check(accepted == walkable, "health-checkpoint-ossuary-drop-" + point.Item1 + "-" + point.Item2);
+            if (!walkable) continue;
+            var back = Load(deep);
+            check(back.GroundLoot.Count == 1 && back.GroundLoot[0].Item.InstanceId == drop.Item.InstanceId &&
+                back.GroundLoot[0].Xmm == drop.Xmm && back.GroundLoot[0].Zmm == drop.Zmm &&
+                back.Monsters[1].IsDead && restored.StableHash == profile.StableHash && back.SaveHealthCheckpoint() == deep,
+                "health-checkpoint-ossuary-restores-identical-drop-" + point.Item2);
+        }
+        drop.Xmm = savedX;
+        drop.Zmm = savedZ;
         string token = world.SaveHealthCheckpoint();
         var after = Load(token);
         check(after.SaveHealthCheckpoint() == token && after.Monsters[1].IsDead && after.Monsters[1].LootGranted &&

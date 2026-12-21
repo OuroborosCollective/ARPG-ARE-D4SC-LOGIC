@@ -201,9 +201,11 @@ namespace AreArpg.UnityClient
             bool takeRation = _game.Progression.EntryAct == 2 && camp;
             bool donate = _game.CanDonateCampRation;
             bool Blocks(Vector2 p) => layout.BlocksCameraGesture(p, false, nearNpc, camp, mastery, takeRation, donate);
-            var rows = _worldTargets[index].Kind == WorldTargetKind.Npc ? SpeakerLabelRows : WorldLabelRows;
+            bool speaker = _worldTargets[index].Kind == WorldTargetKind.Npc;
+            var rows = speaker ? SpeakerLabelRows : WorldLabelRows;
+            var columns = speaker ? SpeakerLabelColumns : WorldLabelColumns;
             foreach (int dy in rows)
-                foreach (int dx in WorldLabelColumns)
+                foreach (int dx in columns)
                 {
                     float x = Mathf.Clamp(point.x - 55f + dx, 4f, layout.Width - 114f);
                     float y = Mathf.Clamp(point.y + dy, 4f, layout.Height - 52f);
@@ -221,6 +223,8 @@ namespace AreArpg.UnityClient
         private static readonly int[] WorldLabelRows = { -74, 26, -124, 76, -174, 126 };
         // At the edge of a phone screen the HUD can occupy every nearby row.
         private static readonly int[] SpeakerLabelRows = { -74, 26, -124, 76, -174, 126, -224, 176, -274, 226, -324, 276 };
+        // A speaker near the left edge may need to clear the entire 326-unit camp panel.
+        private static readonly int[] SpeakerLabelColumns = { 0, -114, 114, -228, 228, -342, 342, -456, 456 };
         private static readonly int[] WorldLabelColumns = { 0, -114, 114, -228, 228 };
 
         private bool TryTapWorldTarget(Vector2 screen, Vector2 point)

@@ -380,6 +380,8 @@ namespace AreArpg.PlayMode.Tests
             private ArenaSimulation _world;
             private VillagePlace _place;
             private bool[] _open;
+            private long _south;
+            private int _rows;
             private bool _court, _avoid;
             private long _avoidX, _avoidZ;
             private const long AvoidMm = 2400;
@@ -387,13 +389,23 @@ namespace AreArpg.PlayMode.Tests
             private static long Coord(int i) { return -Limit + i * Cell; }
             private static int Index(long v) { return (int)Math.Max(0, Math.Min(Size - 1, (v + Limit + Cell / 2) / Cell)); }
 
+            private long RowZ(int j) => _south + j * Cell;
+            private int Row(long z) => (int)Math.Max(0, Math.Min(_rows - 1, (z - _south + Cell / 2) / Cell));
+
             private void Prepare(ArenaSimulation g)
             {
                 if (ReferenceEquals(g, _world) && g.InsidePlace == _place) return;
-                _world = g; _place = g.InsidePlace; _open = new bool[Size * Size];
-                for (int j = 0; j < Size; j++)
+                _world = g; _place = g.InsidePlace;
+                // Enemies can pursue a retreating player into the ossuary and leave loot there.
+                // Its central aisle runs uninterrupted to the south wall. Query that same floor.
+                _south = -Limit;
+                if (g.ChapterId == 1 && g.Progression.EntryAct == 1 && !g.InCourt)
+                    while (g.CanStand(0, _south - Cell)) _south -= Cell;
+                _rows = (int)((Limit - _south) / Cell) + 1;
+                _open = new bool[Size * _rows];
+                for (int j = 0; j < _rows; j++)
                     for (int i = 0; i < Size; i++)
-                        _open[j * Size + i] = g.CanStand(Coord(i), Coord(j)) && !DoorNear(g, Coord(i), Coord(j));
+                        _open[j * Size + i] = g.CanStand(Coord(i), RowZ(j)) && !DoorNear(g, Coord(i), RowZ(j));
             }
 
             /// <summary>A built house's doorway pulls the player inside; the route keeps clear of it.</summary>
@@ -409,7 +421,7 @@ namespace AreArpg.PlayMode.Tests
                 return false;
             }
 
-            private bool Open(int i, int j) { return i >= 0 && j >= 0 && i < Size && j < Size && _open[j * Size + i]; }
+            private bool Open(int i, int j) { return i >= 0 && j >= 0 && i < Size && j < _rows && _open[j * Size + i]; }
 
             private int Nearest(int i, int j)
             {
@@ -437,9 +449,9 @@ namespace AreArpg.PlayMode.Tests
                     return way;
                 }
                 Prepare(g);
-                int start = Nearest(Index(fromX), Index(fromZ)), goal = Nearest(Index(toX), Index(toZ));
+                int start = Nearest(Index(fromX), Row(fromZ)), goal = Nearest(Index(toX), Row(toZ));
                 if (start < 0 || goal < 0) return null;
-                var cost = new int[Size * Size]; var from = new int[Size * Size];
+                var cost = new int[_open.Length]; var from = new int[_open.Length];
                 for (int k = 0; k < cost.Length; k++) cost[k] = int.MaxValue;
                 var heap = new List<KeyValuePair<int, int>>();
                 cost[start] = 0; from[start] = -1; Push(heap, Heuristic(start, goal), start);
@@ -461,7 +473,7 @@ namespace AreArpg.PlayMode.Tests
                 }
                 if (cost[goal] == int.MaxValue) return null;
                 var path = new List<Vector2Int>();
-                for (int node = goal; node >= 0; node = from[node]) path.Add(new Vector2Int((int)Coord(node % Size), (int)Coord(node / Size)));
+                for (int node = goal; node >= 0; node = from[node]) path.Add(new Vector2Int((int)Coord(node % Size), (int)RowZ(node / Size)));
                 path.Reverse();
                 return path;
             }
@@ -482,7 +494,7 @@ namespace AreArpg.PlayMode.Tests
                 for (long s = 0; s <= length; s += 250)
                 {
                     long x = ax + (bx - ax) * s / Math.Max(1, length), z = az + (bz - az) * s / Math.Max(1, length);
-                    if (_court ? !CourtLayout.CanStand(x, z) || (_avoid && Distance2(x, z, _avoidX, _avoidZ) <= AvoidMm * AvoidMm) : !Open(Index(x), Index(z))) return false;
+                    if (_court ? !CourtLayout.CanStand(x, z) || (_avoid && Distance2(x, z, _avoidX, _avoidZ) <= AvoidMm * AvoidMm) : !Open(Index(x), Row(z))) return false;
                 }
                 return true;
             }
