@@ -5470,3 +5470,16 @@ SHA-256: Skript `869ad31a83461b05587e9a445cbf61806757d48561051182a889510deceb0a5
 
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:fef8b38b9207fbb721e3bc96f73ab3e6e00296dad732c0ac2fa0a0ef3ead4d88 -->
+
+### 2026-12-21 – Quellordner im Release-Vorabcheck (#339)
+
+Basis: `921b5f2ab5d73553050b436c43e9e2a5c4850ee4`. Die CLI akzeptierte auf der Basis sowohl `Tools` neben `tools` als auch `ForgeReleaseVerification` neben `forgereleaseverification` (Exit 0 und JSON). Jetzt liefert sie Exit 1, nennt beide Pfade und erzeugt weder Beleg noch Staging. Beide Prüfungen werden auch vor der Belegausgabe wiederholt.
+
+99 Release-Vorabtests auf tmpfs und der statische Unity/Android-Vertragscheck bestanden (Python 3.14.4). SHA-256: Skript `7a515f1eecd59ad98dd1d34db3bb3a4ded4feab9f40c48af4edfad0ddb9192c3`, Test `fbf5d01b4521f379018cdde2d79b0f9620ef10ea569f42a991680bb1f5f7164e`. Der lokale Neuro Director schlug Tests & Debugging, Android & Release und Tools & MCP vor; er führte keine Werkzeuge aus. Das private Evidenzlogbuch ist für diese Integration gesperrt (HTTP 403). Unity-Import, AAB-Vergleich und Zeitmessung bleiben offen.
+
+
+<!-- /coderabbit-ai-generated:v1 -->

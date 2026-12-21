@@ -1,5 +1,16 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated-section:v1:1fd3dbd6fb26e4d84e854f3f0ec7380fe652f139ad6fefacffc96aa6546e5083 -->
+
+### 2026-12-21 – Quellordner im Release-Vorabcheck (#339)
+
+Der Vorabcheck meldet jetzt abweichende Schreibweisen von `Tools` und `ForgeReleaseVerification` als Konflikt. Beide CLI-Gegenproben quittierten den Konflikt zuvor mit Erfolg; nach dem Fix brechen sie vor dem Staging ab. Alle 99 Tests der Release-Vorabprüfung bestanden auf tmpfs.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
 <!-- coderabbit-ai-generated-section:v1:04c715cde35ff38e9dfce4a09d102bb535a7a820041043010bb50789a2011f2f -->
 
 <!-- coderabbit-ai-generated:v1 -->
