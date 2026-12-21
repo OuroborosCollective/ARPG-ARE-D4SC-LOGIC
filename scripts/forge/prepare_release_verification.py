@@ -205,9 +205,16 @@ def reject_stale_inputs(destination, files):
         if not destination.is_dir():
             raise ValueError("Expected a directory for verification sources: " + str(destination))
         planned_by_parent = {}
-        for path in files:
-            for entry in (path, *path.parents):
-                planned_by_parent.setdefault(entry.parent, {})[entry.name.casefold()] = entry.name
+        for entry in files:
+            while entry.parts:
+                parent = entry.parent
+                expected_names = planned_by_parent.setdefault(parent, {})
+                key = entry.name.casefold()
+                if expected_names.get(key) == entry.name:
+                    # This exact path and its ancestors are already indexed.
+                    break
+                expected_names[key] = entry.name
+                entry = parent
         # A partial scan cannot establish that the staged tree has no stale sources.
         for directory, subdirectories, names in os.walk(destination, onerror=raise_scan_error):
             parent = Path(directory)
