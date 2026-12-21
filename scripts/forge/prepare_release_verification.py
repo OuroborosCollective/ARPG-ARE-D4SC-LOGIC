@@ -411,6 +411,7 @@ def imported_assembly_names(package, destination):
     assembly_files_by_folder = {}
     for directory, subdirectories, files in os.walk(package, onerror=raise_scan_error):
         parent = Path(directory)
+        relative_parent = parent.relative_to(package)
         subdirectories.sort()
         # os.walk does not descend into directory links; reject them instead
         # of reporting a successful scan of an incomplete package tree.
@@ -421,7 +422,7 @@ def imported_assembly_names(package, destination):
             previous = sibling_spellings.setdefault(filename.casefold(), filename)
             if previous != filename:
                 assembly = parent / filename
-                key = assembly.relative_to(package).as_posix().casefold()
+                key = (relative_parent / filename).as_posix().casefold()
                 sibling_aliases.setdefault(key, (parent / previous, assembly))
             # Metadata and other assets still participate in alias detection.
             # Only possible compile inputs need a path for suffix and file checks.
@@ -431,7 +432,7 @@ def imported_assembly_names(package, destination):
             suffix = assembly.suffix.lower()
             if suffix not in COMPILE_INPUT_SUFFIXES:
                 continue
-            register_compile_path(package, assembly.relative_to(package), compile_path_spellings,
+            register_compile_path(package, relative_parent / filename, compile_path_spellings,
                                   "Memory Forge compile")
             require_unlinked(assembly)
             if suffix == ".cs":
