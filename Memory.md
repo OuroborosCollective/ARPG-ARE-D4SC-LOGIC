@@ -1,5 +1,11 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+### 2026-12-21 – Weniger wiederholte Pfadprüfungen vor dem Forge-Release (#339)
+
+Quell- und Paketscan besuchen bereits geprüfte Elternordner nicht erneut. Bei 5.000 synthetischen C#-Dateien sanken die Mediane von 580 auf 382 ms und von 263 auf 185 ms. Ergebnisse und Fehlermeldungen für Datei- und Ordnerkollisionen waren unverändert. Der statische Unity/Android-Vertragscheck bestand.
+
+<!-- coderabbit-ai-generated:v1 -->
+
 <!-- coderabbit-ai-generated-section:v1:0fac54a3172e5934cdd12abf7f00d95c05572319e72fd637f89a14efb194a9e7 -->
 
 ### 2026-12-21 – Schnellere Datei-Auswahl im Release-Vorabcheck (#339)

@@ -5540,3 +5540,11 @@ Basis: `150bbbb1a740b114b145f26f059c614530d550e7`. Mit Python 3.14.4 auf tmpfs (
 Skript-SHA-256: `4f2f3e44ecb45e607bef2f5dedd36c5912c54c10386fde19bdb6df4e1d56c38d`. Die lokalen Neuro-Director-Berater für Assets, Tools, Tests und Android/Release enthielten sich (Snapshot `8e1d51958d652bbe0a23b52ddf3864120bfea3ddb3f1ce4af14fbaebeb7f365a`). Das private Logbuch antwortete mit HTTP 403. Unity-Import, Release-Build und AAB-Vergleich stehen aus.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – Registrierung gemeinsamer Compile-Pfade (#339)
+
+Basis: `891e7063a2f1d6a51fedd08b1ce84fcd92cf5dac`. Skript-SHA-256: `6593d3244488955d70cad19b3b67cf2b4591fb212327257564dd96cdadac2686`. Mit Python 3.14.4 und 5.000 synthetischen C#-Dateien in einem vier Ebenen tiefen Ordner auf tmpfs sanken die Mediane von 580,17 auf 382,47 ms für `source_files` und von 263,37 auf 184,66 ms für `imported_assembly_names` (13 gepaarte, alternierende Läufe). Die Gegenprobe ergab identische Scanergebnisse und Fehlertexte für Datei- und Ordnerkollisionen. Benchmark-SHA-256: `2c6b82d4393bb7b70244a2f3d160d78cbeba88064bdde95292c8dad79e8d38f2`. Der statische Unity/Android-Vertragscheck bestand.
+
+Die vier lokalen Neuro-Director-Berater für Performance, Tests, Tooling und Android/Release enthielten sich (Snapshot `4f7df23be2aee33772dae28d04ce00716b9632fee21587225fc17f12bc62c65d`). Das private Logbuch ist für diese Integration nicht zugänglich. Der vollständige Unity-Release-Import und der AAB-Vergleich bleiben offen.
