@@ -3826,3 +3826,9 @@ Die Aliasprüfung verwendet die Einträge des bestehenden Quellscans. Bei 128 Tr
 ### 2026-12-21 – Schnellere Zielprüfung im Release-Vorabcheck (#339)
 
 Die Aliasprüfung vergleicht Dateinamen je Ordner. Mit 10.000 synthetischen Metadateien sank die mediane Laufzeit des Zielscans von 168,90 auf 31,28 ms. Die Aliasdiagnosen blieben identisch, 99 Vorabtests und der statische Unity/Android-Vertragscheck bestanden. [Prüfprotokoll](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-21--schnellere-zielprüfung-im-release-vorabcheck-339).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – Gemeinsame Elternpfade im Forge-Zielscan (#339)
+
+Der Zielscan erfasst bereits bekannte Elternpfade nicht erneut. Bei 5.000 synthetischen Dateien sank der Median von 265,86 auf 147,17 ms; Alias- und Altdateimeldungen blieben gleich. Alle 99 gezielten Vorabtests und der statische Unity/Android-Vertragscheck bestanden.
