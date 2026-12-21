@@ -161,11 +161,16 @@ def check_gltf(output):
         size = buffer.get("byteLength")
         if type(size) is not int or size <= 0 or sidecar.stat().st_size != size:
             raise ValueError("glTF buffer length does not match its sidecar")
+    views = doc.get("bufferViews")
     for image in images:
         if not isinstance(image, dict):
             raise ValueError("Expected a glTF image object")
         uri = image.get("uri")
         if uri is None and "bufferView" in image:
+            index = image["bufferView"]
+            if (not isinstance(views, list) or type(index) is not int
+                    or not 0 <= index < len(views) or not isinstance(views[index], dict)):
+                raise ValueError("glTF embedded image references a missing or invalid bufferView")
             continue
         gltf_sidecar(output, uri)
 

@@ -183,7 +183,18 @@ class BlenderQueueTests(unittest.TestCase):
     def test_worker_marks_malformed_gltf_as_failed_without_publishing(self):
         valid_doc = {"asset": {"version": "2.0"},
                      "buffers": [{"uri": "model.bin", "byteLength": 1}]}
+        valid_view = {"buffer": 0, "byteLength": 1}
+        embedded_image = {"bufferView": 0, "mimeType": "image/png"}
         cases = {
+            "embedded image without views": {**valid_doc, "images": [embedded_image]},
+            "embedded image outside views": {**valid_doc, "bufferViews": [valid_view],
+                                             "images": [{**embedded_image, "bufferView": 1}]},
+            "embedded image with negative index": {**valid_doc, "bufferViews": [valid_view],
+                                                    "images": [{**embedded_image, "bufferView": -1}]},
+            "embedded image with boolean index": {**valid_doc, "bufferViews": [valid_view],
+                                                   "images": [{**embedded_image, "bufferView": False}]},
+            "embedded image with invalid view": {**valid_doc, "bufferViews": [None],
+                                                 "images": [embedded_image]},
             "root": [],
             "asset": {**valid_doc, "asset": None},
             "buffers": {**valid_doc, "buffers": [None]},
