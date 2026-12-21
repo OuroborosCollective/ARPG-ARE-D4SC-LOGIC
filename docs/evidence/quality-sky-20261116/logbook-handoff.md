@@ -5683,3 +5683,11 @@ Der lokale Neuro Director nannte Accelerator & Cache, Tests & Debugging sowie An
 Basis: `5d57604bfa730fe0fa0340ae1bffb0e812053173`. Skript-SHA-256: `550ccce64cf40924ec642abcfac45fdffbbe41b79b5d23ba38768d4a72b7e2e3`; Benchmark-SHA-256: `1ce3e2db81776aac48c4c4d5b1a9d2cab4feab262c1ac8d17edd85f73f75c3a7`. Fünf Messpaare mit Python 3.14.4 auf tmpfs, je 1.006 Belegeinträge und keine zurückgebliebenen temporären Ordner. Die 99 Vorbereitungstests prüfen unter anderem Kopierabbruch, Aufräumfehler und Rollback. Der statische Unity/Android-Vertragscheck bestand.
 
 Das lokale Neuro-Director-Routing verwies auf Tools & MCP, Android & Release und Tests & Debugging; es führte keine Werkzeuge aus. Das private Evidenzlogbuch war für diese Integration nicht zugänglich (HTTP 403). Unity-Import, Release-Build und AAB-Vergleich für #339 stehen aus.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – Gemeinsamer Namensindex für die Forge-Zielscans (#339)
+
+Basis: `7c5cf4815e6ec62e41816c898d9e2c6e0705d4de`. Skript-SHA-256: `0f0a29f391c402d4a022afc635fe186b8a7d92972ecff1d8b2ae5ac386d48af3`. Bei 5.000 synthetischen Compile-Eingaben lagen die Mediane für zwei Zielscans bei 314,97 ms (Basis) und 307,40 ms (Änderung), gemessen mit Python 3.14.4 auf tmpfs in 20 abwechselnden Messpaaren. Beide Stände akzeptierten den sauberen Bestand und meldeten identische Diagnosen für Altdateien sowie Datei- und Ordneraliase. Der statische Unity/Android-Vertragscheck bestand.
+
+Die lokalen Neuro-Director-Berater für Cache, Android/Release und Tests enthielten sich (Snapshot `a748d6e7a38bd5a4ae5ee2cc92e241d52167c3ab08482adf53a33e8b2a543254`). Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403). Dauer des vollständigen Release-Builds, Unity-Import und AAB-Vergleich stehen weiter aus.

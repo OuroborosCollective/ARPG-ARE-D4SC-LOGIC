@@ -1,5 +1,11 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+### 2026-12-21 – Namensindex für beide Forge-Zielscans (#339)
+
+Der Release-Vorabcheck berechnet erwartete Schreibweisen einmal. Beide Zielscans prüfen weiterhin das Dateisystem live. Bei 5.000 synthetischen Compile-Eingaben sank der Median für die beiden Scans von 314,97 auf 307,40 ms; drei Konfliktdiagnosen blieben identisch.
+
+<!-- coderabbit-ai-generated:v1 -->
+
 ### 2026-12-21 – Gemeinsame temporäre Ordner beim Forge-Staging (#339)
 
 Der Release-Vorabcheck nutzt pro Zielordner einen temporären Ordner. Im synthetischen Vergleich mit 1.006 Compile-Eingaben sank die Zahl temporärer Ordner von 1.006 auf 13 (Median 269,7 auf 223,5 ms). Die Belege waren identisch; alle 99 Vorbereitungstests bestanden.
