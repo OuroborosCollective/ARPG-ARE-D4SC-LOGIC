@@ -8,7 +8,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:c13a1ef0bf284a8889d58c79f2006a90744145c69053d11d277b191659a639b3 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:43c66059e0842fad0b7c7897ce409311e4a9aea0b96ba3d4cc69bb7f354087ef -->
+
+### 2026-12-21 – Forge-Zielscan sammelt nur unerwartete Compile-Dateien (#339)
+
+Der Release-Vorabcheck nutzt den vorhandenen Namensindex, um nur unerwartete Pfade zu sammeln und zu sortieren. Bei 5.000 synthetischen Compile-Dateien und 5.000 Metadateien sank der Median eines sauberen Zielscans von 64,747 auf 36,021 ms. Fünf Fehlerdiagnosen blieben identisch.
+
 ### 2026-12-21 – Gemeinsamer Pfad für Forge-Belege (#339)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Der Release-Vorabcheck berechnet den relativen Zielordner einmal pro Beleg. In 20 Messpaaren mit 5.000 synthetischen Einträgen blieben Pfade, Reihenfolge und Prüfsummen gleich; der Median der Belegerstellung sank von 88,679 auf 18,012 ms.
 

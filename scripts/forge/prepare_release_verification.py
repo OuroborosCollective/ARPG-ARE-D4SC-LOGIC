@@ -225,10 +225,10 @@ def destination_spellings(files):
     return planned_by_parent
 
 
-def reject_stale_inputs(destination, files, planned_by_parent):
+def reject_stale_inputs(destination, planned_by_parent):
     require_unlinked(destination)
     reject_case_alias(destination, "verification destination")
-    existing = set()
+    stale = []
     if destination.exists():
         if not destination.is_dir():
             raise ValueError("Expected a directory for verification sources: " + str(destination))
@@ -237,7 +237,7 @@ def reject_stale_inputs(destination, files, planned_by_parent):
             parent = Path(directory)
             # A differently spelled parent is rejected in its own parent scan.
             relative_parent = parent.relative_to(destination)
-            expected_names = planned_by_parent.get(relative_parent)
+            expected_names = planned_by_parent.get(relative_parent, {})
             if expected_names:
                 for name in subdirectories + names:
                     expected = expected_names.get(name.casefold())
@@ -254,11 +254,13 @@ def reject_stale_inputs(destination, files, planned_by_parent):
                 path = parent / name
                 if path.suffix.lower() in COMPILE_INPUT_SUFFIXES:
                     require_unlinked(path)
-                    existing.add(relative_parent / name)
-    stale = sorted(existing.difference(files))
+                    # A planned directory cannot have a compile input suffix.
+                    # Only stale files need a relative path for the diagnostic.
+                    if expected_names.get(name.casefold()) != name:
+                        stale.append(relative_parent / name)
     if stale:
         raise ValueError("Unexpected verification sources; use a clean verification project "
-                         "or remove these stale files: " + ", ".join(map(str, stale)))
+                         "or remove these stale files: " + ", ".join(map(str, sorted(stale))))
 
 
 def remove_published_link(copy, staged_identity):
@@ -579,7 +581,7 @@ def prepare(project):
                          + ", ".join(str(source / path) for path in missing_driver_inputs))
     # The spelling index already contains every required parent, including the root.
     planned_by_parent = destination_spellings(files)
-    reject_stale_inputs(destination, files, planned_by_parent)
+    reject_stale_inputs(destination, planned_by_parent)
     for parent in sorted(planned_by_parent):
         directory = destination / parent
         require_unlinked(directory)
@@ -683,7 +685,7 @@ def prepare(project):
                     raise ValueError("Checkout verification source changed during staging: "
                                      + str(source / path))
             # An unrelated compile input may appear after the initial scan.
-            reject_stale_inputs(destination, files, planned_by_parent)
+            reject_stale_inputs(destination, planned_by_parent)
             # Confirm that the receipt still describes all destination files.
             for path in files:
                 copy = destination / path
