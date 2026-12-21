@@ -2,7 +2,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:04c715cde35ff38e9dfce4a09d102bb535a7a820041043010bb50789a2011f2f -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9c8fe442adbbf90f84d0d0d83c95588c9a8b0ab8b3677cd5104399f339ed76a0 -->
+
+### 2026-12-21 – Assets-Pfad im Release-Prüfprojekt (#339)
+
+Die Vorabprüfung weist jetzt `assets` als Alias von `Assets` zurück. Der CLI-Test erhielt vorher einen Erfolgsbeleg; jetzt meldet er beide Pfade ohne Staging. 98 Tests der Vorabprüfung und der statische Unity/Android-Vertragscheck bestanden.
+
 ### 2026-12-21 – Pfadkollisionen im Release-Ziel (#339)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Der Release-Vorabcheck weist anders geschriebene Datei- und Ordnerpfade im Staging-Ziel vor dem Kopieren ab. Zwei CLI-Gegenproben mit `editor` lieferten vorher einen Erfolgsbeleg; jetzt nennen sie beide Pfade und lassen das Ziel unverändert. Der Metadaten-Wiederholungstest und die statische Unity/Android-Prüfung bestanden.
 
