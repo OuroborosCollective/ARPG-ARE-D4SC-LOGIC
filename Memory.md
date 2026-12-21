@@ -1,5 +1,15 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated-section:v1:1aea3c2d737deeab7de3fc0b6e9a3fdad353f81f2ccbd064b70ccfac8c561d9b -->
+
+### 2026-12-21 – Forge indexiert Compile-Pfade als Zeichenketten (#339)
+
+Checkout und Import verwenden für den Aliasindex normalisierte relative Pfade und leiten Elternordner ohne weitere `Path`-Objekte ab. Auf 10.000 synthetischen Pfaden sank der Median von 60,222 auf 10,098 ms; fünf Vergleichsfälle lieferten denselben Index oder dieselbe Diagnose, und 99 Forge-Vorabtests bestanden.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
 <!-- coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated-section:v1:3941550b61f9ac4a5ca230bba2bc4ce938cbec385f91b82dd2755d601a7f97b2 -->
