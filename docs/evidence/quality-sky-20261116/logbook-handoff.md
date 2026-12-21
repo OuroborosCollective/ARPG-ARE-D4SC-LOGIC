@@ -118,7 +118,21 @@
 
 <!-- coderabbit-ai-generated-section:v1:48d13661ccecce29560dbc6912807487f5089b5e9fbc8325ebee6537ca92695d -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e76b4fc4c2cb30d1082b7019b0865074145dba15ffbc473127513f18a3f271e9 -->
+
+<a id="worldforge-gltf-json-depth-20261221"></a>
+
+### 2026-12-21 – WorldForge meldet die JSON-Tiefengrenze bei glTF
+
+Basis: `55d7caeceb578aea807ff638186d191584a83878`. Unter Python 3.14.4 brach die Gegenprobe mit dem Python-Scanner der Standardbibliothek vor dem Fix mit `RecursionError` ab. Danach meldet der Worker `model.gltf` im Auftragsfehler und veröffentlicht keinen Export. 11 Warteschlangentests und der statische Unity/Android-Vertragscheck bestanden.
+
+SHA-256: Skript `1a32480a9e80e543139dc5e4ab3386419915bae03a4c043ae3588ac490358e0c`, Test `abaa92b5eb66a546aca7c83c055055693b1ae9fda23a5eff1f781cd101072258`. Der lokale Neuro Director enthielt sich für Assets, Tests und Tooling (Snapshot `20ef5d8c95c0d9b07c07945896c5fc9ae6e41546545f302fc3a852c4fb90e881`); er führte keine Werkzeuge aus. Kein nativer Blender- oder Unity-Lauf. Das private Evidenzlogbuch ist für diese Integration gesperrt (HTTP 403); PR-, CI- und Merge-Belege dort bei autorisiertem Zugriff nachtragen.
+
 <a id="worldforge-gltf-buffer-uri-20261221"></a>
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-21 – WorldForge meldet fehlende glTF-Pufferdateien
 

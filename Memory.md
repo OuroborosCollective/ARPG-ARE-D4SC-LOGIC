@@ -152,7 +152,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:af6f69e4095aa17cf0b56b2846309a2aad4452f5716f9b873271e9d586d25982 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:38c58bc6c9ced87ded1805ba5a356ae4309b8e3022b1e4f96a5f866589f13d06 -->
+
+### 2026-12-21 – WorldForge meldet die JSON-Tiefengrenze bei glTF
+
+WorldForge behandelt einen zu tief verschachtelten glTF-Export als Auftragsfehler. Die Gegenprobe brach vorher mit `RecursionError` ab; alle 11 Warteschlangentests bestehen. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-gltf-json-depth-20261221).
+
 ### 2026-12-21 – WorldForge meldet fehlende glTF-Pufferdateien
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Ein fehlender oder auf null gesetzter Puffer-URI führt jetzt zu einem klaren Auftragsfehler. Beide Gegenproben waren vorher rot; danach bestanden alle elf Warteschlangentests. Eingebettete Bilder bleiben zulässig. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-gltf-buffer-uri-20261221).
 

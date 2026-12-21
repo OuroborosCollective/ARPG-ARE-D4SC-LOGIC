@@ -141,7 +141,10 @@ def retry(root, key):
 
 
 def check_gltf(output):
-    doc = json.loads((output / "model.gltf").read_text(encoding="utf-8"))
+    try:
+        doc = json.loads((output / "model.gltf").read_text(encoding="utf-8"))
+    except RecursionError as error:
+        raise ValueError("glTF model.gltf exceeds the JSON nesting limit") from error
     if not isinstance(doc, dict):
         raise ValueError("Expected a glTF document object")
     asset = doc.get("asset")
