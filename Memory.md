@@ -4192,3 +4192,9 @@ Der Importscan berechnet den Pfadpräfix erst bei einem Compile-Kandidaten oder 
 ### 2026-12-21 – WorldForge verlangt einen MIME-Typ für eingebettete glTF-Bilder
 
 Vier unvollständige Bilddefinitionen wurden vor der Korrektur als fertige Exporte gemeldet. Der Worker lehnt sie jetzt ab. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-embedded-image-mime-20261221).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – WorldForge prüft die Anzahl der Sparse-Einträge
+
+Sechs ungültige glTF-Exporte wurden zuvor als fertig veröffentlicht. Der Worker lehnt ungültige Anzahlen für Sparse Accessors jetzt ab; 32 gezielte Prüfungen bestanden. [Belege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-sparse-count-20261221).
