@@ -621,12 +621,17 @@ def prepare(project):
     missing = set()
     for path in files:
         copy = destination / path
-        require_unlinked(copy)
-        if not copy.exists():
+        # Check existence and type without following links or repeating a lookup.
+        try:
+            mode = copy.lstat().st_mode
+        except FileNotFoundError:
             missing.add(path)
-        elif not copy.is_file():
+            continue
+        if stat.S_ISLNK(mode):
+            raise ValueError("Symbolic links are not supported for verification staging: " + str(copy))
+        if not stat.S_ISREG(mode):
             raise ValueError("Expected a file for the verification source: " + str(copy))
-        elif content_digest(copy) != source_digests[path]:
+        if content_digest(copy) != source_digests[path]:
             raise ValueError("Existing verification source differs: " + str(copy))
     with ExitStack() as cleanup:
         staged_files = {}
