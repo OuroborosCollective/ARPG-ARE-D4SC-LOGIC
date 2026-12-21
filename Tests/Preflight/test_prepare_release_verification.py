@@ -2160,7 +2160,12 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
                 shutil.copytree(original / driver_path, checkout / driver_path)
                 expected = checkout / relative
                 alias = expected.with_name(expected.name.lower())
-                alias.mkdir()
+                if alias.exists():
+                    intermediate = expected.with_name("RenameSourceRoot")
+                    expected.rename(intermediate)
+                    intermediate.rename(alias)
+                else:
+                    alias.mkdir()
                 (alias / "Retired.cs").write_text("class Retired {}", encoding="utf-8")
 
                 result = subprocess.run(
