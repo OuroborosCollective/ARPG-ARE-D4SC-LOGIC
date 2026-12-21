@@ -4197,4 +4197,14 @@ Vier unvollständige Bilddefinitionen wurden vor der Korrektur als fertige Expor
 
 ### 2026-12-21 – WorldForge prüft die Anzahl der Sparse-Einträge
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:643930dee189b4bbdc2b092f53231df8c28d0855702e740e886b7ee2f39775ec -->
+
 Sechs ungültige glTF-Exporte wurden zuvor als fertig veröffentlicht. Der Worker lehnt ungültige Anzahlen für Sparse Accessors jetzt ab; 32 gezielte Prüfungen bestanden. [Belege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-sparse-count-20261221).
+
+### 2026-12-21 – WorldForge validiert Sparse-Indizes vor der Veröffentlichung
+
+Der Worker fängt neun zuvor als fertig gemeldete glTF-Fehlerfälle bei Typ, Offset oder Bytebereich ab. 33 gezielte Tests bestanden. [Belege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-sparse-indices-20261221).
+
+<!-- /coderabbit-ai-generated:v1 -->

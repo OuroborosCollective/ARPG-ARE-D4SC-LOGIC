@@ -187,9 +187,27 @@ class BlenderQueueTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 intake.check_gltf(self.work)
 
+    def test_sparse_indices_accept_unsigned_types_and_exact_view_boundaries(self):
+        (self.work / "model.bin").write_bytes(bytes(16))
+        for component_type, width in ((5121, 1), (5123, 2), (5125.0, 4)):
+            with self.subTest(component_type=component_type):
+                doc = {
+                    "asset": {"version": "2.0"},
+                    "buffers": [{"uri": "model.bin", "byteLength": 16}],
+                    "bufferViews": [{"buffer": 0, "byteOffset": width, "byteLength": 2 * width},
+                                    {"buffer": 0, "byteOffset": 12, "byteLength": 1}],
+                    "accessors": [{"componentType": 5121, "count": 1, "type": "SCALAR", "sparse": {
+                        "count": 1,
+                        "indices": {"bufferView": 0, "byteOffset": float(width), "componentType": component_type},
+                        "values": {"bufferView": 1},
+                    }}],
+                }
+                (self.work / "model.gltf").write_text(json.dumps(doc), encoding="utf-8")
+                intake.check_gltf(self.work)
+
     def test_worker_marks_malformed_gltf_as_failed_without_publishing(self):
         valid_doc = {"asset": {"version": "2.0"},
-                     "buffers": [{"uri": "model.bin", "byteLength": 1}]}
+                     "buffers": [{"uri": "model.bin", "byteLength": 4}]}
         valid_view = {"buffer": 0, "byteLength": 1}
         embedded_image = {"bufferView": 0, "mimeType": "image/png"}
         accessor = {"componentType": 5121, "count": 1, "type": "SCALAR"}
@@ -207,7 +225,7 @@ class BlenderQueueTests(unittest.TestCase):
             "geometry view with invalid object": {**valid_doc, "bufferViews": [None]},
             "geometry view with missing buffer": {**valid_doc, "bufferViews": [{"byteLength": 1}]},
             "geometry view past sidecar": {
-                **valid_doc, "bufferViews": [{**valid_view, "byteOffset": 1}],
+                **valid_doc, "bufferViews": [{**valid_view, "byteOffset": 4}],
                 "accessors": [{"bufferView": 0, "componentType": 5121, "count": 1, "type": "SCALAR"}],
             },
             "image with two valid sources": {**valid_doc, "bufferViews": [valid_view],
@@ -229,8 +247,8 @@ class BlenderQueueTests(unittest.TestCase):
             "root": [],
             "asset": {**valid_doc, "asset": None},
             "buffers": {**valid_doc, "buffers": [None]},
-            "missing buffer URI": {**valid_doc, "buffers": [{"bufferView": 0, "byteLength": 1}]},
-            "null buffer URI": {**valid_doc, "buffers": [{"uri": None, "bufferView": 0, "byteLength": 1}]},
+            "missing buffer URI": {**valid_doc, "buffers": [{"bufferView": 0, "byteLength": 4}]},
+            "null buffer URI": {**valid_doc, "buffers": [{"uri": None, "bufferView": 0, "byteLength": 4}]},
             "images array": {**valid_doc, "images": None},
             "image": {**valid_doc, "images": [None]},
             "deep JSON": '{"extras":' + "[" * 2000 + "0" + "]" * 2000 + "," + json.dumps(valid_doc)[1:],
@@ -253,7 +271,7 @@ class BlenderQueueTests(unittest.TestCase):
             "boolean offset": {**valid_view, "byteOffset": False},
             "empty byte range": {**valid_view, "byteLength": 0},
             "boolean length": {**valid_view, "byteLength": True},
-            "byte range beyond buffer": {**valid_view, "byteOffset": 1},
+            "byte range beyond buffer": {**valid_view, "byteOffset": 4},
         }
         cases.update({
             name: {**valid_doc, "bufferViews": [view], "images": [embedded_image]}
@@ -287,6 +305,24 @@ class BlenderQueueTests(unittest.TestCase):
                     **accessor, "sparse": {"indices": sparse_indices, "values": sparse_values, **fields},
                 }],
             }
+        for label, view, fields in (
+            ("missing component type", valid_view, {}),
+            ("signed component type", valid_view, {"componentType": 5120}),
+            ("fractional component type", valid_view, {"componentType": 5121.5}),
+            ("truncated index", valid_view, {"componentType": 5123}),
+            ("offset beyond view", valid_view, {"componentType": 5121, "byteOffset": 1}),
+            ("negative offset", valid_view, {"componentType": 5121, "byteOffset": -1}),
+            ("boolean offset", valid_view, {"componentType": 5121, "byteOffset": False}),
+            ("unaligned index offset", {"buffer": 0, "byteLength": 4},
+             {"componentType": 5123, "byteOffset": 1}),
+            ("unaligned view offset", {"buffer": 0, "byteOffset": 1, "byteLength": 2},
+             {"componentType": 5123}),
+        ):
+            cases[f"sparse indices with {label}"] = {
+                **valid_doc, "bufferViews": [view], "accessors": [{
+                    **accessor, "sparse": {**sparse, "indices": {"bufferView": 0, **fields}},
+                }],
+            }
         for name, doc in cases.items():
             with self.subTest(entry=name):
                 source = self.work / "input.glb"
@@ -297,7 +333,7 @@ class BlenderQueueTests(unittest.TestCase):
                 def exporter(_source, output, _version, _recipe):
                     (output / "model.fbx").write_bytes(b"Kaydara FBX Binary  \x00\x1a\x00")
                     (output / "model.glb").write_bytes(b"glTF\x02\x00\x00\x00\x0c\x00\x00\x00")
-                    (output / "model.bin").write_bytes(b"x")
+                    (output / "model.bin").write_bytes(bytes(4))
                     (output / "texture.png").write_bytes(b"image fixture")
                     (output / "model.gltf").write_text(doc if isinstance(doc, str) else json.dumps(doc), encoding="utf-8")
                     return ["blender-fixture"]

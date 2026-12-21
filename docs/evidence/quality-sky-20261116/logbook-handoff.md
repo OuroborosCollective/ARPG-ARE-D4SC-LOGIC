@@ -6057,4 +6057,18 @@ Python 3.14.4: 32 Warteschlangen-, Intake- und Testschutzprüfungen bestanden mi
 
 Basis: `5c59e66aab8d356355c9a9ca6667d048bc104671`. Sechs synthetische Exporte mit fehlender, nicht positiver, boolescher, gebrochener oder zu großer Anzahl meldeten vorher `ready`. Der Worker meldet sie jetzt als `failed` und veröffentlicht keine Ausgabe. Der gültige Fall mit genauso vielen Sparse-Einträgen wie Accessor-Elementen bleibt abgedeckt. Grundlage: [Khronos-Schema für Sparse Accessors](https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/schema/accessor.sparse.schema.json).
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a3e0dcd71bf11c5f0a814b6a45514f1117267b4e5177b2fda6b9525cf3ea486f -->
+
 32 Warteschlangen-, Intake- und Testschutzprüfungen bestanden mit Python 3.14.4 und `TMPDIR=/dev/shm`; der statische Unity/Android-Vertragscheck bestand. SHA-256: Worker `8cd9ee999c2d0660736a1b0d378042deaef19c80a5f0320a6dd434ef8891f0f3`, Tests `58e6bb79a63d383251cd0bd69f8833146130a2a75c462a632274c4b8123838e0`. Der lokale Neuro Director schlug Tests & Debugging, Assets & Import und Tools & MCP vor (Snapshot `32c74246ff55a480da25a5774f601ca71bc65fff282decf00a90813cb909f762`); keine Werkzeugausführung. Kein nativer Blender-, Unity- oder Gerätelauf. Das private Evidenzlogbuch antwortete für diese Integration mit HTTP 403.
+
+<a id="worldforge-sparse-indices-20261221"></a>
+
+### 2026-12-21 – WorldForge prüft Typ und Bytebereich von Sparse-Indizes
+
+Basis: `1b0cfec0119242ace676f30900407cc70a6a48c0`. Neun synthetische Exporte mit ungültigem Indexdatentyp, Offset, Ausrichtung oder Bytebereich meldeten vorher `ready`. Jetzt meldet der Worker `failed` und veröffentlicht keine Ausgabe. Alle drei zulässigen vorzeichenlosen Typen sind mit einem gültigen Bereich bis zur Puffergrenze abgedeckt. Grundlage: [Khronos glTF 2.0](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html#sparse-accessor-indices).
+
+Python 3.14.4: 33 Warteschlangen-, Intake- und Testschutzprüfungen mit `TMPDIR=/dev/shm`; statischer Unity/Android-Vertrag bestanden. SHA-256: Worker `5240f3f318be5d098a4171d04f35306b57a4e363a8a97c0e8f2d514d763ee1dc`, Tests `0f805458b10f49445ddb952afd9880283de57b53179fa49fce63e440901c6eec`. Der lokale Neuro Director schlug Tests & Debugging sowie Assets & Import vor (Snapshot `df807f587c622e6ceea21057c338f466985784e557193a82aac05f5a15fb7880`); keine Werkzeugausführung. Indexwerte und native Blender-, Unity- oder Geräteläufe wurden nicht geprüft. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); PR-, CI- und Merge-Belege bei autorisiertem Zugriff übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
