@@ -341,7 +341,8 @@ def is_guid_reference(reference, label, assembly):
 
 def read_assembly_definition(assembly, label, *, no_engine_references=None):
     contents, definition = read_assembly_json(assembly, label, "definition")
-    if not isinstance(definition, dict) or not isinstance(definition.get("name"), str) or not definition["name"]:
+    name = definition.get("name") if isinstance(definition, dict) else None
+    if not isinstance(name, str) or not name.strip():
         raise ValueError(f"Expected an assembly name in {label} assembly: {assembly}")
     if no_engine_references is not None and definition.get("noEngineReferences", False) is not no_engine_references:
         expected = "true" if no_engine_references else "false"

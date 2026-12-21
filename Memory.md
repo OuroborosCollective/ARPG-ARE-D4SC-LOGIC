@@ -4096,3 +4096,13 @@ Der Vorabcheck baut relative Namen für den Compile-Index und die Aliasprüfung 
 ### 2026-12-21 – Forge-Beleg verwendet einen festen Pfadpräfix (#339)
 
 Der Forge-Vorabcheck serialisiert bereits geprüfte relative Eingabepfade mit einem gemeinsamen Zielpräfix. Die Belege blieben im Vergleich für POSIX- und Windows-Pfadformate identisch; bei 10.000 synthetischen Einträgen sank der Median der Belegerstellung von 72,078 auf 10,662 ms.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1f38fe1b99bc01529d9a140b828ff587b35642ca8edceb3a9d71816edc131793 -->
+
+### 2026-12-21 – Forge weist leere Assembly-Namen ab (#339)
+
+Der Release-Vorabcheck lehnt Assembly-Definitionen mit reinen Leerzeichen im Namen ab. Die CLI-Gegenprobe erhielt vor der Korrektur einen Erfolgsbeleg. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#forge-blank-assembly-name-20261221).
+
+<!-- /coderabbit-ai-generated:v1 -->
