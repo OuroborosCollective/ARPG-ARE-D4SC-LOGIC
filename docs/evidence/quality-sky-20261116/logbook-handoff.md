@@ -5867,3 +5867,18 @@ Basis: `dec9bdafad196d360d3d2ad02667498a3755bce2`; Skript-SHA-256: `6ed24fafcdc9
 Der lokale Director empfahl Android & Release und Accelerator & Cache ohne Toolausführung (SHA-256 `36ec3182e5145345edb1218b331a2f06b0323578e5c664945a415d51c55c6f17`). Der Zugriff auf das private Evidenzlogbuch wurde mit HTTP 403 verweigert. PR- und CI-Belege bei autorisiertem Zugriff nachtragen. Unity-Import, Release-Dauer und AAB-Vergleich bleiben für #339 offen.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:69cbb202ea425ceef6002dae3f7310097dfcf01c4a81d44e54f2158b7f52e3b6 -->
+
+<a id="forge-import-scan-prefix-20261221"></a>
+
+### 2026-12-21 – Ein Pfadpräfix pro Ordner im Forge-Importscan (#339)
+
+Basis: `1fd44fc619be43cd4a8ec3bd8542941d25bcbeba`. Skript-SHA-256: `43da61995070a6549ccb206e70c7381eb1d3623064ccdac0b95bc442b6ccb07b`. Python 3.14.4 auf tmpfs: Median 118,369 → 81,871 ms in 24 alternierenden Messpaaren nach zwei Aufwärmrunden. Die synthetische Eingabe enthielt 10.001 Compile-Dateien und 10.000 Metadateien. Ergebnis und sechs Diagnosen für Datei-, Verzeichnis- und Unicode-Aliase stimmten mit der Basis überein. Benchmark-SHA-256: `657be90e6426c7d4eed04bb7410c6729e9a063a1c53eb9e69e2fd30e4126a92f`.
+
+Der lokale Neuro Director empfahl Accelerator & Cache, Tests & Debugging und Android & Release ohne Werkzeugausführung (Snapshot `d8a52b9593be44e8bc83baeb4d3b86d3d799c75415c06268eea3780fde306486`). Die Integration erhielt HTTP 403 beim Zugriff auf das private Evidenzlogbuch. Unity-Importdauer, Release-Build und AAB-Vergleich bleiben für #339 offen.
+
+
+<!-- /coderabbit-ai-generated:v1 -->

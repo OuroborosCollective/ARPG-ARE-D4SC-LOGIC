@@ -99,10 +99,9 @@ def raise_scan_error(error):
     raise error
 
 
-def register_compile_path(root, entry, spellings, label):
+def register_compile_path(root, spelling, spellings, label):
     # Distinct paths and their parent folders must stay distinct when moved
     # to a case-insensitive filesystem, including at assembly boundaries.
-    spelling = entry.as_posix()
     while True:
         key = spelling.casefold()
         previous = spellings.get(key)
@@ -172,7 +171,7 @@ def source_files(source):
     files.sort()
     spellings = {}
     for path in files:
-        register_compile_path(source, path, spellings, "verification source")
+        register_compile_path(source, path.as_posix(), spellings, "verification source")
     # Only look up compile directories if the walk found a sibling collision.
     if not aliases_by_directory:
         return files
@@ -453,7 +452,8 @@ def imported_assembly_names(package, destination):
     assembly_files_by_folder = {}
     for directory, subdirectories, files in os.walk(package, onerror=raise_scan_error):
         parent = Path(directory)
-        relative_parent = parent.relative_to(package)
+        relative_parent = parent.relative_to(package).as_posix()
+        prefix = "" if relative_parent == "." else relative_parent + "/"
         subdirectories.sort()
         # os.walk does not descend into directory links; reject them instead
         # of reporting a successful scan of an incomplete package tree.
@@ -464,7 +464,7 @@ def imported_assembly_names(package, destination):
             previous = sibling_spellings.setdefault(filename.casefold(), filename)
             if previous != filename:
                 assembly = parent / filename
-                key = (relative_parent / filename).as_posix().casefold()
+                key = (prefix + filename).casefold()
                 sibling_aliases.setdefault(key, (parent / previous, assembly))
             # Metadata and other assets still participate in alias detection.
             # Only possible compile inputs need a path for suffix and file checks.
@@ -474,7 +474,7 @@ def imported_assembly_names(package, destination):
             suffix = assembly.suffix.lower()
             if suffix not in COMPILE_INPUT_SUFFIXES:
                 continue
-            register_compile_path(package, relative_parent / filename, compile_path_spellings,
+            register_compile_path(package, prefix + filename, compile_path_spellings,
                                   "Memory Forge compile")
             # Inspect the entry itself once: compile inputs must be regular files, not links.
             mode = assembly.lstat().st_mode

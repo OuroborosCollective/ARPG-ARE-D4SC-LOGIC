@@ -4078,3 +4078,14 @@ Beim Forge-Vorabcheck werden Quell- und Zielpfade einmal gebildet. Bei 5.006 wie
 Der Forge-Vorabcheck sortiert vorhandene Pfadteile, bevor er Zielpfade erzeugt. Bei 2.020 geplanten Ordnern sank der Median für einen teilweise vorhandenen Baum von 14,585 auf 2,848 ms; fünf Vergleiche mit der Basis lieferten dieselben Ergebnisse oder Diagnosen.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c82d77d1dadc7479c1a72368ecd61de724caf9a5e6edb627102ac4536702c213 -->
+
+### 2026-12-21 – Forge-Importscan verwendet einen Pfadpräfix pro Ordner (#339)
+
+Der Vorabcheck baut relative Namen für den Compile-Index und die Aliasprüfung aus demselben Ordnerpräfix. Der Median im synthetischen Importscan sank von 118,369 auf 81,871 ms; das Ergebnis und sechs Konfliktdiagnosen blieben gleich. [Messung und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#forge-import-scan-prefix-20261221).
+
+
+<!-- /coderabbit-ai-generated:v1 -->
