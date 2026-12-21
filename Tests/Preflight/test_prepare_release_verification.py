@@ -2257,6 +2257,33 @@ runpy.run_path(sys.argv[0], run_name="__main__")
                 self.assertEqual(before, set(destination.rglob("*")))
                 self.assertEqual("existing asset", original.read_text(encoding="utf-8"))
 
+    def test_cli_rejects_imported_compile_paths_that_collide_ignoring_case(self):
+        script = Path(__file__).resolve().parents[2] / "scripts/forge/prepare_release_verification.py"
+        cases = (
+            ("Probe/Example.cs", "Probe/example.CS", "Probe/Example.cs", "Probe/example.CS"),
+            ("Probe/First.cs", "probe/Second.cs", "Probe", "probe"),
+        )
+        for first, second, first_conflict, second_conflict in cases:
+            with self.subTest(first=first, second=second), tempfile.TemporaryDirectory() as temporary:
+                project = Path(temporary)
+                package = self.install_package_fixture(project)
+                for relative in (first, second):
+                    source = package / relative
+                    source.parent.mkdir(parents=True, exist_ok=True)
+                    source.write_text("// compile input", encoding="utf-8")
+
+                result = subprocess.run(
+                    [sys.executable, str(script), str(project)],
+                    capture_output=True, text=True, check=False, timeout=10,
+                )
+
+                self.assertEqual(1, result.returncode, result.stdout)
+                self.assertEqual("", result.stdout)
+                self.assertIn("Conflicting Memory Forge compile paths", result.stderr)
+                for conflict in (first_conflict, second_conflict):
+                    self.assertIn(str(package / conflict), result.stderr)
+                self.assertFalse((project / "Assets/ForgeReleaseVerification").exists())
+
     def test_cli_rejects_case_alias_of_staging_root(self):
         script = Path(__file__).resolve().parents[2] / "scripts/forge/prepare_release_verification.py"
         for is_directory in (True, False):

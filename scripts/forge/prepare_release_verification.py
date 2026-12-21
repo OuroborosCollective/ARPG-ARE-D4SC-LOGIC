@@ -99,6 +99,17 @@ def raise_scan_error(error):
     raise error
 
 
+def register_compile_path(root, path, spellings, label):
+    relative = path.relative_to(root)
+    # Distinct paths and their parent folders must stay distinct when moved
+    # to a case-insensitive filesystem, including at assembly boundaries.
+    for entry in (relative, *relative.parents):
+        key = entry.as_posix().casefold()
+        previous = spellings.setdefault(key, entry)
+        if previous != entry:
+            raise ValueError(f"Conflicting {label} paths: {root / previous} and {root / entry}")
+
+
 def source_files(source):
     # The resolved checkout owns Tools/ForgeReleaseVerification; neither
     # component may redirect the scan outside that checkout.
@@ -125,15 +136,9 @@ def source_files(source):
                 raise ValueError("Expected a regular verification compile source: " + str(path))
             files.append(path.relative_to(source))
     files.sort()
-    # Distinct checkout paths must stay distinct on case-insensitive filesystems.
-    # Check parent paths too: merging folders can change Unity assembly boundaries.
     spellings = {}
     for path in files:
-        for entry in (path, *path.parents):
-            key = entry.as_posix().casefold()
-            previous = spellings.setdefault(key, entry)
-            if previous != entry:
-                raise ValueError(f"Conflicting verification source paths: {source / previous} and {source / entry}")
+        register_compile_path(source, source / path, spellings, "verification source")
     return files
 
 
@@ -331,6 +336,7 @@ def imported_assembly_names(package, destination):
     names = {assembly_name_key(path.stem): path for path in required_assemblies}
     names.update({assembly_name_key(name): destination / relative
                   for relative, name in DRIVER_ASSEMBLY_NAMES.items()})
+    compile_path_spellings = {}
     assembly_files_by_folder = {}
     for directory, subdirectories, files in os.walk(package, onerror=raise_scan_error):
         subdirectories.sort()
@@ -343,6 +349,7 @@ def imported_assembly_names(package, destination):
             suffix = assembly.suffix.lower()
             if suffix not in COMPILE_INPUT_SUFFIXES:
                 continue
+            register_compile_path(package, assembly, compile_path_spellings, "Memory Forge compile")
             require_unlinked(assembly)
             if suffix == ".cs":
                 if not assembly.is_file():

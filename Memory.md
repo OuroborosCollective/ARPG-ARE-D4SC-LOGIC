@@ -3726,4 +3726,14 @@ Der Vorabcheck weist Dateien und Ordner mit kollidierender Groß- und Kleinschre
 
 ### 2026-12-21 – Schreibweise des Release-Staging-Ordners (#339)
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:cc9fb2ca50b6479c7b350cca3539e3ddff8def8abc941e392a7a7772bc2d5f6b -->
+
 Der Vorabcheck weist Dateien und Ordner mit abweichender Schreibweise von `Assets/ForgeReleaseVerification` ab. Beide CLI-Gegenproben lieferten vorher einen Erfolgsbeleg und bestehen nach der Korrektur. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#release-staging-root-case-20261221).
+
+### 2026-12-21 – Pfadkollisionen im importierten Release-Paket (#339)
+
+Der Release-Vorabcheck erkennt kollidierende Schreibweisen von Quelldateien und Ordnern im importierten Memory-Forge-Paket. Beide zuvor fälschlich erfolgreichen CLI-Tests brechen vor dem Kopieren ab. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#release-imported-compile-path-case-20261221).
+
+<!-- /coderabbit-ai-generated:v1 -->
