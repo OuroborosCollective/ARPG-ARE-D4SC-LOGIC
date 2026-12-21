@@ -1,5 +1,10 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+### 2026-12-21 – Namensprüfung im Forge-Vorabcheck (#339)
+
+Der Vorabcheck baut Pfade erst bei einem Namenskonflikt. Bei 10.000 synthetischen Begleitdateien sank der Median von 24,953 auf 2,386 ms. Die Meldungen für Datei-, Ordner- und Link-Aliasse blieben gleich; 184 gezielte Python-Tests und der statische Unity/Android-Vertragscheck bestanden.
+<!-- coderabbit-ai-generated:v1 -->
+
 <!-- coderabbit-ai-generated-section:v1:85486faafcbcfcc5bb0b29674713c25325400fe76f5a30bb3673dcdcff963e48 -->
 
 ### 2026-12-21 – Gezielte Aliasprüfung im Forge-Quellscan (#339)

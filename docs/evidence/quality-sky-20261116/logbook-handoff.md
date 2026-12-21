@@ -5596,3 +5596,11 @@ Basis: `da68b37eae505cbb4917a2c88a3ff35749d94ccc`; Skript-SHA-256: `d1467c2a6d2b
 Der lokale Neuro Director empfahl Accelerator & Cache, Android & Release und Tests & Debugging (Snapshot-SHA-256 `df9e15c7f78bcea34ef541ff64552c310caeac847e59b95e5efc071d80e81a88`); er führte keine Werkzeuge aus. Die GitHub-Integration hat keinen Zugriff auf das private Evidenzlogbuch. Unity-Import, Laufzeit des vollständigen Builds und AAB-Vergleich bleiben offen.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – Namensprüfung im Forge-Vorabcheck (#339)
+
+Basis: `ffc2b273b581bf4385cdc56701654f1859533c22`; Skript-SHA-256: `850d165267b373a3ebb67a6cc04dac9b9d6ca325c2da9b1fce8bb850a1f968fd`. Python 3.14.4 auf tmpfs: Bei 10.000 Begleitdateien sank der Median von 24,953 auf 2,386 ms (20 alternierende Messpaare nach dem Aufwärmen). Beide Fassungen lieferten dieselben Meldungen bei Aliasen durch Datei, Ordner und defekten Link und erkannten einen fehlenden Elternordner. 184 Python-Tests und der statische Unity/Android-Vertragscheck bestanden.
+
+Der lokale Neuro Director schlug Accelerator & Cache, Android & Release und Tests & Debugging vor (Snapshot `91ebc965794c8d1b4199b0ab94fedcd9ba43097656f28c1f3ea1db39073e201a`); er führte keine Werkzeuge aus. Das private Evidenzlogbuch verweigerte den Zugriff (HTTP 403); PR- und CI-Belege bei autorisiertem Zugriff nachtragen. Unity-Import, AAB-Vergleich und Dauer eines vollständigen Release-Builds stehen aus.
