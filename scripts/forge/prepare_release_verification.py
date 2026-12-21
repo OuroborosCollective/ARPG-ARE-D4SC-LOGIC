@@ -463,7 +463,8 @@ def imported_assembly_names(package, destination):
         for filename in sorted(files + subdirectories):
             previous = sibling_spellings.setdefault(filename.casefold(), filename)
             is_alias = previous != filename
-            is_compile_candidate = filename.lower().endswith(COMPILE_INPUT_SUFFIXES)
+            lowercase_name = filename.lower()
+            is_compile_candidate = lowercase_name.endswith(COMPILE_INPUT_SUFFIXES)
             # Metadata and other assets still participate in alias detection.
             if not is_alias and not is_compile_candidate:
                 continue
@@ -477,9 +478,10 @@ def imported_assembly_names(package, destination):
                 sibling_aliases.setdefault(key, (parent / previous, assembly))
             if not is_compile_candidate:
                 continue
-            suffix = assembly.suffix.lower()
-            if suffix not in COMPILE_INPUT_SUFFIXES:
+            # Only dotfiles need pathlib's version-specific suffix check.
+            if filename.startswith(".") and assembly.suffix.lower() not in COMPILE_INPUT_SUFFIXES:
                 continue
+            is_script = lowercase_name.endswith(".cs")
             register_compile_path(package, prefix + filename, compile_path_spellings,
                                   "Memory Forge compile")
             # Inspect the entry itself once: compile inputs must be regular files, not links.
@@ -487,12 +489,12 @@ def imported_assembly_names(package, destination):
             if stat.S_ISLNK(mode):
                 raise ValueError("Symbolic links are not supported for verification staging: " + str(assembly))
             if not stat.S_ISREG(mode):
-                kind = "C# source" if suffix == ".cs" else "assembly file"
+                kind = "C# source" if is_script else "assembly file"
                 raise ValueError(f"Expected a regular Memory Forge {kind}: {assembly}")
-            if suffix == ".cs":
+            if is_script:
                 continue  # Unity compiles it, but it has no assembly declaration to inspect.
             register_assembly_file(assembly_files_by_folder, assembly, "Memory Forge package")
-            if suffix == ".asmref":
+            if lowercase_name.endswith(".asmref"):
                 read_assembly_reference(assembly, "Memory Forge")
                 continue
             if assembly in required_assemblies:
