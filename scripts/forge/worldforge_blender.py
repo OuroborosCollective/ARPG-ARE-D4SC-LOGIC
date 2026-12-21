@@ -199,6 +199,21 @@ def check_gltf(output):
                 index = source.get("bufferView") if isinstance(source, dict) else None
                 if type(index) is not int or not 0 <= index < len(views):
                     raise ValueError(f"glTF sparse accessor {name} references a missing or invalid bufferView")
+            indices = sparse["indices"]
+            component_type = indices.get("componentType")
+            index_sizes = {5121: 1, 5123: 2, 5125: 4}
+            if not isinstance(component_type, (int, float)) or component_type not in index_sizes:
+                raise ValueError("glTF sparse indices require an unsigned integer componentType")
+            width = index_sizes[component_type]
+            offset = indices.get("byteOffset", 0)
+            # glTF integer properties may use JSON decimals with a zero fractional part.
+            if isinstance(offset, float) and offset.is_integer():
+                offset = int(offset)
+            view = views[indices["bufferView"]]
+            if (type(offset) is not int or offset < 0 or offset % width
+                    or view.get("byteOffset", 0) % width
+                    or offset + sparse_count * width > view["byteLength"]):
+                raise ValueError("glTF sparse indices have an invalid byte offset or range")
     for image in images:
         if not isinstance(image, dict):
             raise ValueError("Expected a glTF image object")
