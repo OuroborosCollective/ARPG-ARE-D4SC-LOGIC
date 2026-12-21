@@ -1,5 +1,15 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5eb93b5668b99328884caf8d393ac849b4140b40d9b328c19e805f70c4ba757a -->
+
+### 2026-12-21 – Forge berechnet Sortierschlüssel für Checkout-Pfade einmal (#339)
+
+Im synthetischen Forge-Checkout-Scan mit 9.007 Compile-Pfaden sank der Median von 118,540 auf 98,263 ms. Reihenfolge und Konfliktdiagnosen blieben gleich. [Messung und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#forge-checkout-sort-20261221).
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 ### 2026-12-21 – Forge verwendet vorhandene Ordnerindizes weiter (#339)
 
 Die Vorabprüfung legt ein Namenswörterbuch nur beim ersten Zugriff auf einen Zielordner an. Mit 10.000 synthetischen Skriptpfaden sank der Median für den Index von 9,473 auf 8,976 ms. [Messung und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#forge-parent-index-reuse-20261221).
