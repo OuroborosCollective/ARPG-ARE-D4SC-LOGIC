@@ -693,8 +693,9 @@ def prepare(project):
                 register_assembly_name(assembly_names, name, assembly)
             rollback.pop_all()
 
+    relative_destination = destination.relative_to(target)
     receipt = [
-        {"path": str((destination / path).relative_to(target)), "sha256": source_digests[path]}
+        {"path": str(relative_destination / path), "sha256": source_digests[path]}
         for path in files
     ]
     return {"destination": str(destination), "files": receipt}
