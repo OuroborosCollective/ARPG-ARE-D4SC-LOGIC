@@ -5882,3 +5882,12 @@ Der lokale Neuro Director empfahl Accelerator & Cache, Tests & Debugging und And
 
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – Forge-Beleg verwendet einen festen Pfadpräfix (#339)
+
+Basis: `7d0180549db7e86b9b08aeef01dd11639d082efd`; Skript-SHA-256: `a465cb19a231caffa99c1ea4903d4db10ca024d937005efef3f4e99f80eabac5`. Unter Python 3.14.4 ergaben 24 alternierende Messpaare nach zwei Aufwärmrunden für 10.000 synthetische Einträge einen Median von 72,078 → 10,662 ms. Die Belege waren gleich, einschließlich Reihenfolge, Prüfsummen sowie separater POSIX- und Windows-Pfadbeispiele. Benchmark-SHA-256: `e6b1fbdc71812d1a7920f6accf3b96d9808b555b1662204706fb7a6d4a8d40b5`.
+
+Der lokale Neuro Director empfahl Android & Release sowie Accelerator & Cache ohne Werkzeugausführung (Snapshot `b8018c590491ded9da0d88e367ea35d99f1348572533c46c47ba275f5f5ea2b4`). Der Zugriff auf das private Evidenzlogbuch wurde mit HTTP 403 verweigert. PR- und CI-Belege bei autorisiertem Zugriff nachtragen. Für #339 stehen Unity-Import, Release-Dauer und AAB-Vergleich aus.
