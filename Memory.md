@@ -16,7 +16,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:33fd2703dcabf47d7b5061ac65fcfb302f099708372e692468be541b4927a2e4 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:dd8bbf5b134105ce3c19659226755ac85a2ea7f044a709d5424c289d3c96c9bd -->
+
+### 2026-12-21 – Forge normalisiert ASCII-Assembly-Namen schneller (#339)
+
+Der Forge-Vorabcheck verwendet für ASCII-Assembly-Namen die eingebaute Kleinschreibung. Bei 20.000 synthetischen Namen sank der Median dieses Schritts von 153,626 auf 2,667 ms. Alle Unicode-Codepunkte und gemischten Testnamen lieferten dieselben Schlüssel; der statische Unity/Android-Vertragscheck bestand.
+
 ### 2026-12-21 – Forge überspringt fehlende Zielunterbäume (#339)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Der Forge-Vorabcheck überspringt Nachfahren bereits fehlender Zielordner. Im Vergleich mit 2.021 geplanten Ordnern sank der Median für einen teilweise vorhandenen Baum von 13,309 auf 4,797 ms; bei vollständigem Baum blieb er bei rund 12,3 ms. Dateikonflikt und defekter Symlink lieferten dieselben Diagnosen.
 
