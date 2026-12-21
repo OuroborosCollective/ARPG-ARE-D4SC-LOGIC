@@ -1,5 +1,11 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+### 2026-12-21 – WorldForge verlangt genau eine glTF-Bildquelle
+
+Der Export-Worker lehnt Bilddefinitionen mit zwei oder ohne Quellen ab. Drei fehlerhafte Ausgaben wurden vorher als fertig veröffentlicht; nach dem Fix bestanden 19 gezielte Tests. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-exactly-one-image-source-20261221).
+
+<!-- coderabbit-ai-generated:v1 -->
+
 <!-- coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated-section:v1:5eb93b5668b99328884caf8d393ac849b4140b40d9b328c19e805f70c4ba757a -->
