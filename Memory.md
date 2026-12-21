@@ -3747,3 +3747,9 @@ Der Vorabcheck weist abweichende Schreibweisen von `AshenCrypt` und `MemoryForge
 <!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – Alias eines Compiler-Ordners im Release-Import (#339)
+
+Der Vorabcheck meldet zwei nur in der Schreibung verschiedene Pfade auch dann, wenn nur einer Kompilierungsquellen enthält. Der CLI-Regressionstest reproduzierte vor dem Fix einen falschen Erfolgsbeleg; danach bricht die Vorbereitung vor dem Kopieren mit beiden Pfaden ab. [Belege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#release-import-compile-folder-alias-20261221).

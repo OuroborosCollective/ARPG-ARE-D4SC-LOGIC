@@ -2284,6 +2284,28 @@ runpy.run_path(sys.argv[0], run_name="__main__")
                     self.assertIn(str(package / conflict), result.stderr)
                 self.assertFalse((project / "Assets/ForgeReleaseVerification").exists())
 
+    def test_cli_rejects_non_compile_alias_of_imported_compile_folder(self):
+        script = Path(__file__).resolve().parents[2] / "scripts/forge/prepare_release_verification.py"
+        package = self.project / "Assets/AshenCrypt/MemoryForge"
+        compile_folder = package / "Probe"
+        compile_folder.mkdir()
+        (compile_folder / "Example.cs").write_text("// compile input", encoding="utf-8")
+        alias = package / "probe"
+        alias.mkdir()
+        (alias / "README.txt").write_text("no compile inputs", encoding="utf-8")
+
+        result = subprocess.run(
+            [sys.executable, str(script), str(self.project)],
+            capture_output=True, text=True, check=False, timeout=10,
+        )
+
+        self.assertEqual(1, result.returncode, result.stdout)
+        self.assertEqual("", result.stdout)
+        self.assertIn("Conflicting Memory Forge compile paths", result.stderr)
+        self.assertIn(str(compile_folder), result.stderr)
+        self.assertIn(str(alias), result.stderr)
+        self.assertFalse(self.destination.exists())
+
     def test_cli_rejects_case_aliases_of_import_roots(self):
         script = Path(__file__).resolve().parents[2] / "scripts/forge/prepare_release_verification.py"
         for relative in ("AshenCrypt", "AshenCrypt/MemoryForge"):
