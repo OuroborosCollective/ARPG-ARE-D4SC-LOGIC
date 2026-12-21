@@ -143,8 +143,11 @@ def source_files(source):
         register_compile_path(source, source / path, spellings, "verification source")
     # A sibling without compile inputs can still alias a compile directory.
     compile_dirs = {parent for path in files for parent in path.parents if parent != Path(".")}
+    names_by_parent = {}
     for directory in sorted(compile_dirs):
-        reject_case_alias(source / directory, "verification source")
+        names_by_parent.setdefault(directory.parent, []).append(directory.name)
+    for parent, names in names_by_parent.items():
+        reject_case_aliases(source / parent, names, "verification source")
     return files
 
 
@@ -157,11 +160,17 @@ def content_digest(path):
 
 
 def reject_case_alias(path, label):
+    reject_case_aliases(path.parent, (path.name,), label)
+
+
+def reject_case_aliases(parent, names, label):
     # Inspect directory entries even if the filesystem resolves a differently
     # spelled entry through the expected path.
-    for sibling in path.parent.iterdir():
-        if sibling.name != path.name and sibling.name.casefold() == path.name.casefold():
-            raise ValueError(f"Conflicting {label} paths: {sibling} and {path}")
+    expected_names = {name.casefold(): name for name in names}
+    for sibling in parent.iterdir():
+        expected = expected_names.get(sibling.name.casefold())
+        if expected is not None and sibling.name != expected:
+            raise ValueError(f"Conflicting {label} paths: {sibling} and {parent / expected}")
 
 
 def reject_stale_inputs(destination, files):

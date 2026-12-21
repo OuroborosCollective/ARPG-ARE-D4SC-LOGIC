@@ -1,10 +1,20 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated-section:v1:45b6c25e44996a8a175d371243ca926751d95eaee8f21f72d3ae668c546ce4a1 -->
+
+### 2026-12-21 – Weniger Verzeichniszugriffe im Release-Vorabcheck (#339)
+
+Die Prüfung bündelt die Suche nach abweichend geschriebenen Treiberordnern je Elternordner. Bei 128 synthetischen Geschwisterordnern liest ein Quellscan den gemeinsamen Ordner zweimal statt 129-mal. Alle 99 Release-Vorabtests und der statische Unity/Android-Vertragscheck bestanden.
+
+<!-- coderabbit-ai-generated:v1 -->
+
 <!-- coderabbit-ai-generated-section:v1:1fd3dbd6fb26e4d84e854f3f0ec7380fe652f139ad6fefacffc96aa6546e5083 -->
 
 ### 2026-12-21 – Quellordner im Release-Vorabcheck (#339)
 
 Der Vorabcheck meldet jetzt abweichende Schreibweisen von `Tools` und `ForgeReleaseVerification` als Konflikt. Beide CLI-Gegenproben quittierten den Konflikt zuvor mit Erfolg; nach dem Fix brechen sie vor dem Staging ab. Alle 99 Tests der Release-Vorabprüfung bestanden auf tmpfs.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 
 <!-- /coderabbit-ai-generated:v1 -->
