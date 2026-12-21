@@ -1247,6 +1247,49 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
                             self.assertEqual("", result.stdout)
                             self.assertFalse(destination.exists())
 
+    def test_cli_checks_define_constraints_in_extra_assemblies(self):
+        original = Path(__file__).resolve().parents[2]
+        script_path = Path("scripts/forge/prepare_release_verification.py")
+        driver = Path("Tools/ForgeReleaseVerification")
+        cases = (
+            (None, "defineConstraints"),
+            ("ENABLE_EXTRA", "defineConstraints"),
+            (["ENABLE_EXTRA", False], "defineConstraints"),
+            (["ENABLE_EXTRA || !UNITY_EDITOR"], None),
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            checkout = Path(directory)
+            script = checkout / script_path
+            script.parent.mkdir(parents=True)
+            shutil.copyfile(original / script_path, script)
+            shutil.copytree(original / driver, checkout / driver)
+            for location in ("package", "driver"):
+                for constraints, error in cases:
+                    with self.subTest(location=location, constraints=constraints), tempfile.TemporaryDirectory() as target_dir:
+                        target = Path(target_dir)
+                        package = self.install_package_fixture(target)
+                        parent = package if location == "package" else checkout / driver
+                        extra = parent / "Extras/Extra.asmdef"
+                        extra.parent.mkdir(exist_ok=True)
+                        extra.write_text(json.dumps({"name": "Fixture.Extra", "defineConstraints": constraints}), encoding="utf-8")
+
+                        result = subprocess.run(
+                            [sys.executable, str(script), str(target)],
+                            capture_output=True, text=True, check=False,
+                        )
+                        extra.unlink()
+
+                        destination = target / "Assets/ForgeReleaseVerification"
+                        if error is None:
+                            self.assertEqual(0, result.returncode, result.stderr)
+                            self.assertEqual(str(destination), json.loads(result.stdout)["destination"])
+                        else:
+                            self.assertEqual(1, result.returncode, result.stdout)
+                            self.assertIn(error, result.stderr)
+                            self.assertIn(str(extra), result.stderr)
+                            self.assertEqual("", result.stdout)
+                            self.assertFalse(destination.exists())
+
     def test_cli_rejects_extra_driver_assembly_with_an_existing_name(self):
         original = Path(__file__).resolve().parents[2]
         script_path = Path("scripts/forge/prepare_release_verification.py")

@@ -3600,3 +3600,15 @@ Die Release-Vorprüfung validiert Referenzlisten jetzt auch bei zusätzlichen As
 ### 2026-12-21 – Plattformfilter zusätzlicher Release-Assemblies (#339)
 
 Die Release-Vorprüfung prüft Plattformfilter jetzt auch in zusätzlichen Assembly-Definitionen. Sechs ungültige Fälle lieferten vorher Exitcode 0 und werden nun vor dem Kopieren mit Dateipfad abgewiesen. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#release-extra-platform-filters-20261221).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<a id="release-define-constraints-20261221"></a>
+
+### 2026-12-21 – Define Constraints in zusätzlichen Release-Assemblies (#339)
+
+Basis: `0d3050f231fcec44cb4aa9013dfb03796aff5faa`. Die CLI akzeptierte `null`, einen einzelnen String und eine Liste mit booleschem Element als `defineConstraints` im Memory-Forge-Import und in der Treiberquelle. Der Regressionstest zeigte sechs falsche Erfolgsmeldungen. Die Vorprüfung erwartet jetzt eine Liste von Strings und weist die sechs Fälle mit Dateipfad zurück, bevor Dateien gestagt werden oder ein Erfolgsbeleg ausgegeben wird. Eine gültige Bedingung mit Negation und Oder bleibt erlaubt. Python 3.14.4: gezielter Regressionstest und statischer Unity/Android-Vertragscheck bestanden.
+
+SHA-256: Skript `f8b4d36ea002f8229b00a6718bdaab85bdf7df8aa0e2728aca2fd032f66606b4`, Regressionstest `bbfbb03ff817b6c420f8bceb7618d147e992b93052991880a4b39b81dc01cd97`. Die lokalen Neuro-Director-Berater für Tests, Tooling und Android/Release enthielten sich (Snapshot `7616a66dec8520cc89cc69de82d712cc75caf3e3d84e2fb99184b9bf380104ab`); keine Werkzeugausführung. Das private Evidenzlogbuch verweigert der Integration den Zugriff (HTTP 403); PR-, CI- und Merge-Belege dort bei autorisiertem Zugriff nachtragen. Kein Unity-Import, AAB-Vergleich oder Importzeitvergleich.
+
+<!-- /coderabbit-ai-generated:v1 -->

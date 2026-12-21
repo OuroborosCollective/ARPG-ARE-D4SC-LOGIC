@@ -5232,3 +5232,15 @@ Basis: `26383c9d862ae8982bacc5b007558b903d8e7562`. Python 3.14.4: gezielter Regr
 Basis: `6963f4425566a4171e50e6253bf72c1783d4a802`. Die Release-Vorprüfung akzeptierte zuvor in zusätzlichen Assembly-Definitionen einen String statt einer Include-Liste, einen booleschen Eintrag in der Exclude-Liste und zwei gleichzeitig befüllte Filter. Der CLI-Regressionstest reproduzierte dies im importierten Memory-Forge-Paket und in der Treiberquelle. Mit der Korrektur geben alle sechs Gegenproben Exitcode 1 mit Dateipfad zurück, ohne Dateien oder einen Prüfbeleg zu schreiben. Jeweils ein gültiger Include- oder Exclude-Filter bleibt erlaubt. Der statische Unity/Android-Vertragscheck bestand.
 
 SHA-256: Skript `f2d35a0f775cbec515a5693cc0766abd8c1fed2de7bc45859188f22689c2fd64`, Regressionstest `79d4c697afa6241512f8377a57142458fbe24c1b6f7aa254d3a60ef30ca80a7a`. Die Neuro-Director-Berater für Tests, Tooling und Android/Release enthielten sich (Snapshot `b2efecf207caee3269dc613d9611bed602cec1def58afb53e6e7c937b03a76cb`). Das private Evidenzlogbuch verweigert der Integration den Zugriff (HTTP 403). Unity-Import, AAB-Vergleich und Importzeitmessung bleiben offen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<a id="release-define-constraints-20261221"></a>
+
+### 2026-12-21 – Define Constraints in zusätzlichen Release-Assemblies (#339)
+
+Basis: `0d3050f231fcec44cb4aa9013dfb03796aff5faa`. Die CLI akzeptierte `null`, einen einzelnen String und eine Liste mit booleschem Element als `defineConstraints` im Memory-Forge-Import und in der Treiberquelle. Der Regressionstest zeigte sechs falsche Erfolgsmeldungen. Die Vorprüfung erwartet jetzt eine Liste von Strings und weist die sechs Fälle mit Dateipfad zurück, bevor Dateien gestagt werden oder ein Erfolgsbeleg ausgegeben wird. Eine gültige Bedingung mit Negation und Oder bleibt erlaubt. Python 3.14.4: gezielter Regressionstest und statischer Unity/Android-Vertragscheck bestanden.
+
+SHA-256: Skript `f8b4d36ea002f8229b00a6718bdaab85bdf7df8aa0e2728aca2fd032f66606b4`, Regressionstest `bbfbb03ff817b6c420f8bceb7618d147e992b93052991880a4b39b81dc01cd97`. Die lokalen Neuro-Director-Berater für Tests, Tooling und Android/Release enthielten sich (Snapshot `7616a66dec8520cc89cc69de82d712cc75caf3e3d84e2fb99184b9bf380104ab`); keine Werkzeugausführung. Das private Evidenzlogbuch verweigert der Integration den Zugriff (HTTP 403); PR-, CI- und Merge-Belege dort bei autorisiertem Zugriff nachtragen. Kein Unity-Import, AAB-Vergleich oder Importzeitvergleich.
+
+<!-- /coderabbit-ai-generated:v1 -->
