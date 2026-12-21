@@ -102,18 +102,20 @@ def raise_scan_error(error):
 def register_compile_path(root, entry, spellings, label):
     # Distinct paths and their parent folders must stay distinct when moved
     # to a case-insensitive filesystem, including at assembly boundaries.
+    spelling = entry.as_posix()
     while True:
-        key = entry.as_posix().casefold()
+        key = spelling.casefold()
         previous = spellings.get(key)
         if previous is not None:
-            if previous != entry:
-                raise ValueError(f"Conflicting {label} paths: {root / previous} and {root / entry}")
+            if previous != spelling and Path(previous) != Path(spelling):
+                raise ValueError(f"Conflicting {label} paths: {root / previous} and {root / spelling}")
             # This exact path's ancestors were checked when it was first seen.
             return
-        spellings[key] = entry
-        if not entry.parts:
+        spellings[key] = spelling
+        if spelling == ".":
             return
-        entry = entry.parent
+        # Walk the already normalized relative path without making a Path per folder.
+        spelling = spelling.rpartition("/")[0] or "."
 
 
 def source_files(source):
@@ -180,7 +182,7 @@ def source_files(source):
     for path in aliases_by_directory:
         relative = path.relative_to(source)
         registered = spellings.get(relative.as_posix().casefold())
-        if registered is not None and registered == relative:
+        if registered is not None and Path(registered) == relative:
             conflicting.append(source / registered)
     if conflicting:
         path = min(conflicting)

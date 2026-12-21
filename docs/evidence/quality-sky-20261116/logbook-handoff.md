@@ -5842,3 +5842,15 @@ Der lokale Neuro Director empfahl Android & Release, Accelerator & Cache sowie T
 <!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:957ad7444aa4fa90689d3caaddbac6bea7c44786da2c853459e11aa33d453936 -->
+
+### 2026-12-21 – Compile-Pfadindex für den Forge-Vorabcheck (#339)
+
+Basis: `48157f74c9a0f6b8f64567fa36001a6de5a5adf8`; Skript-SHA-256: `a2622c0e186273c76f06772b3160ba06ee9b9c9b7190ceec4824dee6e1f15aac`. In Python 3.14.4 lieferten Basis und Änderung dieselben Indizes oder Diagnosen für fünf Fälle, darunter Datei-, Verzeichnis- und Unicode-Aliase. Mit 10.000 synthetischen Pfaden und 24 abwechselnden Messpaaren sank der Median für den Index von 60,222 auf 10,098 ms. Benchmark-SHA-256: `e9e0107a0deb8a5059c822108f5f813c75117761ddf6b908117623ffbae26ee0`. 99 Forge-Vorabtests auf tmpfs und der statische Unity/Android-Vertragscheck bestanden.
+
+Der lokale Director schlug Accelerator & Cache und Android & Release vor und führte keine Werkzeuge aus. Der Neural Hub fand für Issue #339 keine passende Beratungsregel (Snapshot `94f88cbdffe01721f57e34c3d14a26c5d2dc1a4827d0e6c89c625b6a0aedaf2c`). Das private Evidenzlogbuch bleibt wegen HTTP 403 offen; PR- und CI-Belege bei autorisiertem Zugriff nachtragen. Unity-Import, Release-Dauer und AAB-Vergleich stehen für #339 aus.
+
+<!-- /coderabbit-ai-generated:v1 -->
