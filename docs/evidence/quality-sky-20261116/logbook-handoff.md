@@ -5449,3 +5449,11 @@ SHA-256: Skript `53f17a3de805afd5daa6d58363e86b89eda9645c1a819c8c385d9c9717a7616
 Basis: `c37d2a55d2b331350bdbf42facded8042d8078de`. Auf der Basis akzeptierte die CLI `Probe/Example.cs` neben `probe/README.txt`, schrieb die Treiber und lieferte Exitcode 0 samt JSON-Beleg. Mit der Korrektur meldet die CLI beide Pfade, liefert Exitcode 1 und schreibt weder Beleg noch Staging-Ordner. Derselbe Paketscan läuft vor dem Staging und vor der Ausgabe des Belegs.
 
 SHA-256: Skript `c135684f7a55c89d67517de515c2350b31f90b352b08536b440b59302385860e`, Test `000fd467b7bdca55dd75f0153e23adba1b4432bcfc7a9577f27aa2d1212016a4`. Python 3.14.4, temporäre Projekte auf tmpfs. Der lokale Neuro Director schlug Android & Release und Tools & MCP vor; das Routing führte keine Werkzeuge aus. Das private Logbuch ist über diese Integration nicht erreichbar (HTTP 403). PR- und CI-Belege können bei vorhandenem Zugriff nachgetragen werden. Unity-Import, AAB-Vergleich und Zeitmessung bleiben offen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – Ordneralias im Release-Quellbaum (#339)
+
+Basis: `6ae92286e10ef51e317b66f1aab3dfec3934211f`. Der CLI-Test fügt einer isolierten Kopie des Treibers `editor/README.txt` neben `Editor` hinzu. Auf der Basis lieferte die CLI Exitcode 0 und JSON. Mit der Korrektur liefert sie Exitcode 1, nennt beide Ordner und erzeugt weder einen JSON-Beleg noch einen Staging-Ordner. Die Quellenprüfung läuft vor der ersten und vor der abschließenden Validierung des Stagings.
+
+SHA-256: Skript `d0cffdc1b13c533e9702e7762317b7ce70f3d82287ba8d1b6a2c9bd155cf86d4`, Test `a07a94e4a3b7335c4f33f2c0d4832adc48fcc03a9b0788a440262b49b834fc85`. Der lokale Neuro Director schlug Android & Release sowie Tests & Debugging vor; er führte keine Werkzeuge aus (Snapshot `aaccf240bb7e7ede89ec7322d6950e00fe2f8cb26275fa5f2d61642da8ace9e6`). Die GitHub-Integration hat keinen Zugriff auf das private Evidenzlogbuch. Unity-Import, AAB-Vergleich und Zeitmessung für #339 stehen aus.

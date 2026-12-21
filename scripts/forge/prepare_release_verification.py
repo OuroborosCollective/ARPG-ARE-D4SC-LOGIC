@@ -139,6 +139,10 @@ def source_files(source):
     spellings = {}
     for path in files:
         register_compile_path(source, source / path, spellings, "verification source")
+    # A sibling without compile inputs can still alias a compile directory.
+    compile_dirs = {parent for path in files for parent in path.parents if parent != Path(".")}
+    for directory in sorted(compile_dirs):
+        reject_case_alias(source / directory, "verification source")
     return files
 
 

@@ -2095,6 +2095,33 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
         self.assertIn(str(unavailable), result.stderr)
         self.assertFalse(self.destination.exists())
 
+    def test_cli_rejects_non_compile_alias_of_checkout_compile_folder(self):
+        with tempfile.TemporaryDirectory() as directory:
+            checkout = Path(directory)
+            original = Path(__file__).resolve().parents[2]
+            script_path = Path("scripts/forge/prepare_release_verification.py")
+            script = checkout / script_path
+            script.parent.mkdir(parents=True)
+            shutil.copyfile(original / script_path, script)
+            driver_path = Path("Tools/ForgeReleaseVerification")
+            source = checkout / driver_path
+            shutil.copytree(original / driver_path, source)
+            alias = source / "editor"
+            alias.mkdir()
+            (alias / "README.txt").write_text("no compile inputs", encoding="utf-8")
+
+            result = subprocess.run(
+                [sys.executable, str(script), str(self.project)],
+                capture_output=True, text=True, check=False, timeout=10,
+            )
+
+            self.assertEqual(1, result.returncode, result.stdout)
+            self.assertEqual("", result.stdout)
+            self.assertIn("Conflicting verification source paths", result.stderr)
+            self.assertIn(str(source / "Editor"), result.stderr)
+            self.assertIn(str(alias), result.stderr)
+            self.assertFalse(self.destination.exists())
+
     def test_unreadable_compile_file_stops_preparation_before_copying(self):
         with tempfile.TemporaryDirectory() as directory:
             checkout = Path(directory)
