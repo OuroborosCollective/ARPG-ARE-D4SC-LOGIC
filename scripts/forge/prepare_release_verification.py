@@ -635,14 +635,18 @@ def prepare(project):
             raise ValueError("Existing verification source differs: " + str(copy))
     with ExitStack() as cleanup:
         staged_files = {}
+        staging_by_parent = {}
         # Copy and verify the whole batch before exposing any new compile input.
-        for path in sorted(missing):
+        for index, path in enumerate(sorted(missing)):
             copy = destination / path
-            copy.parent.mkdir(parents=True, exist_ok=True)
-            staging = cleanup.enter_context(
-                tempfile.TemporaryDirectory(prefix=".staging-", dir=copy.parent)
-            )
-            staged = Path(staging) / "source.tmp"
+            staging = staging_by_parent.get(copy.parent)
+            if staging is None:
+                copy.parent.mkdir(parents=True, exist_ok=True)
+                staging = Path(cleanup.enter_context(
+                    tempfile.TemporaryDirectory(prefix=".staging-", dir=copy.parent)
+                ))
+                staging_by_parent[copy.parent] = staging
+            staged = staging / f"{index}.tmp"
             shutil.copy2(source / path, staged)
             if content_digest(staged) != source_digests[path]:
                 raise ValueError("Verification source changed during staging: " + str(copy))

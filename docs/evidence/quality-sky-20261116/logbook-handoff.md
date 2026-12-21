@@ -5675,3 +5675,11 @@ Basis: `6f75722442f870415fd5d7d74acb44c17c8beb92`. Python 3.14.4, tmpfs, 20 abwe
 Der lokale Neuro Director nannte Accelerator & Cache, Tests & Debugging sowie Android & Release, ohne Werkzeuge auszuführen (Snapshot-SHA-256: `f85b6902a1ddf308fbef911a7668cef27245f4592ac5cd5ba1a8dd63ef7d70d2`). Das private Evidenzlogbuch verweigert der GitHub-Integration den Zugriff (HTTP 403). Unity-Import, vollständiger Release-Build und AAB-Vergleich für #339 stehen aus.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – Gemeinsame temporäre Ordner beim Forge-Staging (#339)
+
+Basis: `5d57604bfa730fe0fa0340ae1bffb0e812053173`. Skript-SHA-256: `550ccce64cf40924ec642abcfac45fdffbbe41b79b5d23ba38768d4a72b7e2e3`; Benchmark-SHA-256: `1ce3e2db81776aac48c4c4d5b1a9d2cab4feab262c1ac8d17edd85f73f75c3a7`. Fünf Messpaare mit Python 3.14.4 auf tmpfs, je 1.006 Belegeinträge und keine zurückgebliebenen temporären Ordner. Die 99 Vorbereitungstests prüfen unter anderem Kopierabbruch, Aufräumfehler und Rollback. Der statische Unity/Android-Vertragscheck bestand.
+
+Das lokale Neuro-Director-Routing verwies auf Tools & MCP, Android & Release und Tests & Debugging; es führte keine Werkzeuge aus. Das private Evidenzlogbuch war für diese Integration nicht zugänglich (HTTP 403). Unity-Import, Release-Build und AAB-Vergleich für #339 stehen aus.
