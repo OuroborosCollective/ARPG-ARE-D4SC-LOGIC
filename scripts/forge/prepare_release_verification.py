@@ -204,6 +204,10 @@ def read_assembly_definition(assembly, label, *, no_engine_references=None):
         not isinstance(reference, str) or not reference.strip() for reference in references
     ):
         raise ValueError(f"Expected a list of references with nonempty entries in {label} assembly: {assembly}")
+    # Unity permits either names or GUIDs, but requires one form per list.
+    reference_forms = {reference[:5].lower() == "guid:" for reference in references}
+    if len(reference_forms) > 1:
+        raise ValueError(f"Cannot mix assembly names and GUIDs in references in {label} assembly: {assembly}")
     for field in ("defineConstraints", "optionalUnityReferences", "precompiledReferences"):
         values = definition.get(field, [])
         if not isinstance(values, list) or any(not isinstance(value, str) for value in values):

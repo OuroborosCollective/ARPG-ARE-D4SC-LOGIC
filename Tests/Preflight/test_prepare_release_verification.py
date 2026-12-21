@@ -1202,6 +1202,53 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
                         self.assertEqual("", result.stdout)
                         self.assertFalse((target / "Assets/ForgeReleaseVerification").exists())
 
+    def test_cli_requires_one_reference_form_per_assembly(self):
+        original = Path(__file__).resolve().parents[2]
+        script_path = Path("scripts/forge/prepare_release_verification.py")
+        driver = Path("Tools/ForgeReleaseVerification")
+        names = ["AshenCrypt.MemoryForge", "AshenCrypt.MemoryForge.Integration"]
+        guids = ["GUID:1234567890abcdef1234567890abcdef", "gUiD:abcdef1234567890abcdef1234567890"]
+        cases = (
+            ([names[0], guids[0]], 1),
+            ([guids[1], names[0]], 1),
+            (names, 0),
+            (guids, 0),
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            checkout = Path(directory)
+            script = checkout / script_path
+            script.parent.mkdir(parents=True)
+            shutil.copyfile(original / script_path, script)
+            shutil.copytree(original / driver, checkout / driver)
+            for location in ("package", "driver"):
+                for references, expected_exit in cases:
+                    with self.subTest(location=location, references=references), tempfile.TemporaryDirectory() as target_dir:
+                        target = Path(target_dir)
+                        package = self.install_package_fixture(target)
+                        parent = package if location == "package" else checkout / driver
+                        extra = parent / "Extras/Extra.asmdef"
+                        extra.parent.mkdir(exist_ok=True)
+                        extra.write_text(json.dumps({
+                            "name": "Fixture.Extra", "references": references,
+                        }), encoding="utf-8")
+                        try:
+                            result = subprocess.run(
+                                [sys.executable, str(script), str(target)],
+                                capture_output=True, text=True, check=False,
+                            )
+                        finally:
+                            extra.unlink()
+
+                        self.assertEqual(expected_exit, result.returncode, result.stdout + result.stderr)
+                        destination = target / "Assets/ForgeReleaseVerification"
+                        if expected_exit:
+                            self.assertIn("Cannot mix assembly names and GUIDs", result.stderr)
+                            self.assertIn(str(extra), result.stderr)
+                            self.assertEqual("", result.stdout)
+                            self.assertFalse(destination.exists())
+                        else:
+                            self.assertTrue(destination.is_dir())
+
     def test_cli_checks_platform_filters_in_extra_assemblies(self):
         original = Path(__file__).resolve().parents[2]
         script_path = Path("scripts/forge/prepare_release_verification.py")

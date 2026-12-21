@@ -3657,7 +3657,17 @@ Der Vorabcheck lehnt falsch strukturierte `versionDefines` in Paket und Treiberq
 
 ### 2026-12-21 – Leere Assembly-Verweise im Release-Vorabcheck
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:849ed5bf3aadb45077c4189591716eb82025067bf056ae309f201e930c841873 -->
+
 Der CLI-Regressionstest zeigte vier falsche Erfolgsfälle im importierten Paket und in der Treiberquelle. Der Vorabcheck lehnt leere Einträge in `references` jetzt vor dem Kopieren ab. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#release-empty-assembly-references-20261221).
+
+### 2026-12-21 – Einheitliche Referenzform im Release-Vorabcheck (#339)
+
+Der Release-Vorabcheck weist Assembly-Definitionen mit gemischten Namens- und GUID-Referenzen vor dem Kopieren ab. Vier zuvor akzeptierte Fälle werden jetzt abgewiesen; beide einheitlichen Formen bleiben erlaubt. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#release-reference-forms-20261221).
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 
 <!-- /coderabbit-ai-generated:v1 -->
