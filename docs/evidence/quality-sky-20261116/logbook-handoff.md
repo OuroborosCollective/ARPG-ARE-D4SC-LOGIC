@@ -5253,7 +5253,21 @@ SHA-256: Skript `f8b4d36ea002f8229b00a6718bdaab85bdf7df8aa0e2728aca2fd032f66606b
 
 Basis: `c1903d80af895c2ff80aefa30fc59cc362562f00`. Die CLI akzeptierte `null`, einen einzelnen String und eine Liste mit booleschem Element als `optionalUnityReferences` im importierten Paket und in der Treiberquelle. Der Vorabcheck erwartet jetzt eine Liste von Strings. Python 3.14.4: Der Regressionstest weist alle sechs Fehler vor dem Kopieren mit Dateipfad und ohne Ausgabe eines Erfolgsbelegs ab; eine gültige Liste bleibt in beiden Verzeichnissen erlaubt. Der statische Unity/Android-Vertragscheck bestand.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7562da48fbc80d11d83d0bfd48e73f7976a31a6aba6c3a73dbfbddb3c0f62a71 -->
+
 SHA-256: Skript `01100237abc119cf6c87a91b601be329431f481b5da3f9f91105d7ef00784086`, Regressionstest `6cad044ac0941e5dcf5d8d5d7333a52845cfb86f1685d22e660ccf20fb3c498f`. Die lokalen Neuro-Director-Berater für Tests, Tooling und Android/Release enthielten sich (Snapshot `88e0d4340f1e1ac4a4ace9e88e5e70ff86b0b64313a550fd0e9d8fa6d4864d1e`). Das private Evidenzlogbuch ist über die GitHub-Integration gesperrt (HTTP 403). Unity-Import, AAB-Vergleich und Messung der Importzeit bleiben offen.
+
+<a id="release-assembly-boolean-flags-20261221"></a>
+
+### 2026-12-21 – Boolesche Schalter im Release-Vorabcheck (#339)
+
+Basis: `b647526bb828ee400b1dd7c24ba5dd56fada8899`. Der CLI-Regressionstest reproduzierte acht falsche Erfolgsmeldungen für `allowUnsafeCode`, `autoReferenced`, `noEngineReferences` und `overrideReferences` in Paket und Treiberquelle. Die Vorprüfung weist die Fälle mit Feld und Dateipfad zurück, bevor Dateien kopiert werden oder ein Erfolgsbeleg ausgegeben wird; gültige boolesche Werte bleiben zulässig. Die bestehende Vorgabe für Unity-Engine-Referenzen bei Pflicht-Assemblies bleibt erhalten.
+
+SHA-256: Skript `d5f3c824ad677e97c99677fda50042dc73939a457be35e325d7716f951861963`, Regressionstest `c2a8f99110d7b7f4c83526476236c6cec4c982028a6788fff939deb8f73364d5`. Die lokalen Neuro-Director-Berater für Tests, Tooling und Android/Release enthielten sich (Snapshot `9d2013b151d61e630f51b12f69df45ac3cdf707cd601f4a51d48ba59ca1238c5`); keine Werkzeugausführung durch die Berater. Das private Evidenzlogbuch war für die Integration gesperrt (HTTP 403). Unity-Import, AAB-Vergleich und Importzeitmessung bleiben offen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
