@@ -134,7 +134,21 @@ Basis: `9b5b2c8e485cbc29b2401da2ce3ca3c617caab89`. Sieben synthetische Exporte m
 
 SHA-256: Skript `fab393d712ebe5aaa29df83bbc33c7fabbd531d64a5698172cdd08062d3c1916`, Test `03f1d18209a9462bb9558c26fa3de6101394023cd311c6c81fe84077577c8574`. Der lokale Neuro Director enthielt sich für Assets, Tests und Tooling (Snapshot `d0b3a3658c52ffa1a53e412d6e03580f5808cde807177b73c6051f288dbe9055`). Kein nativer Blender-, Unity- oder Gerätelauf. Das private Evidenzlogbuch ist für diese Integration gesperrt (HTTP 403); PR-, CI- und Merge-Belege dort bei autorisiertem Zugriff nachtragen.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b574780dc047c02e6bdcb12a33caae945859022d9dff3a2cb6b6fab139a4bb75 -->
+
+<a id="film-keyboard-focus-20261221"></a>
+
+### 2026-12-21 – Tastaturfokus der Filmchronik
+
+Basis: `32b5a1ad814510a09c2ed4a5b3f53360cb84e38f` (PR #776). Der Teststand `ad952c1d05200cf276f5c925e78f6f76d205cd00` prüft Submit, blockierte Hintergrundnavigation und die Wiederherstellung der Auswahl. [Unity-Gegenprobe ohne Fix](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/50777546202); [Prüfungen mit Fix](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/pull/782/checks). Die Sandbox hat den gepinnten Unity Editor nicht; der Gerätetest ist offen.
+
+SHA-256: `AshenFilmView.cs`: `c6f4def97d5b66542967e93b16ed865326e81d0fc487c6526be7c1e20fe9f760`; `FilmChronicle.cs`: `66f076013c60ddf13b05ac40fd93ff956b2b6cd92063a1c13d405d05d745c1f8`; `MenuPresentation.cs`: `d3849d454048bd1ee4192fda42532bdacb504b915930fa585191c9b8b8434cbf`; `AshenFilmChronicleTests.cs`: `f026403164bc863e451fb3d5a40432af0e418831653a9899e8bd06209877847a`. Die lokalen Neuro-Director-Berater für UI und Tests enthielten sich (Snapshot `1303a49d81639dbbb583c23fb7d5832f602335876bf0359599d02c189f844bd5`). Der Zugriff auf das private Evidenzlogbuch wurde mit HTTP 403 abgelehnt. PR-, CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.
+
 <a id="worldforge-gltf-json-depth-20261221"></a>
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

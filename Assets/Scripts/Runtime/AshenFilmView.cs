@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using UnityEngine.Video;
 
@@ -15,6 +16,20 @@ namespace AreArpg.UnityClient
         private double _deadline;
         private double _lastFrameDeadline;
         private bool _closing;
+        private Button _closeButton;
+        private CanvasGroup _backgroundMenu;
+        private EventSystem _events;
+        private GameObject _previousSelection;
+
+        internal void CaptureMenuInput(CanvasGroup backgroundMenu)
+        {
+            _events = EventSystem.current;
+            if (_events != null) _previousSelection = _events.currentSelectedGameObject;
+            _backgroundMenu = backgroundMenu;
+            _backgroundMenu.interactable = false;
+            _backgroundMenu.blocksRaycasts = false;
+            if (_events != null) _events.SetSelectedGameObject(_closeButton.gameObject);
+        }
 
         internal void Open(string code, float volume)
         {
@@ -30,9 +45,10 @@ namespace AreArpg.UnityClient
             _status = AshenUiTheme.Label("FilmStatus", panel, 17, AshenUiTheme.Parchment, TextAnchor.MiddleCenter);
             AshenUiTheme.Stretch(_status.rectTransform);
             _status.text = UiText.English ? "Loading film…" : "Film wird geladen …";
-            var back = AshenUiTheme.MenuButton("FilmClose", panel, new Rect(0, 0, 144, 44),
+            _closeButton = AshenUiTheme.MenuButton("FilmClose", panel, new Rect(0, 0, 144, 44),
                 UiText.English ? "CLOSE" : "SCHLIESSEN", Close, fontSize: 14);
-            var rect = (RectTransform)back.transform;
+            _closeButton.navigation = new Navigation { mode = Navigation.Mode.None };
+            var rect = (RectTransform)_closeButton.transform;
             rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one;
             rect.anchoredPosition = new Vector2(-14, -12);
             _player = gameObject.AddComponent<VideoPlayer>();
@@ -96,7 +112,21 @@ namespace AreArpg.UnityClient
 
         private void Complete(VideoPlayer source) { if (source == _player) Close(); }
         private void OnApplicationPause(bool paused) { if (paused) Close(); }
-        private void OnDisable() { Release(); }
+        private void OnDisable()
+        {
+            Release();
+            if (_backgroundMenu == null) return;
+            _backgroundMenu.interactable = true;
+            _backgroundMenu.blocksRaycasts = true;
+            if (_events != null)
+            {
+                var selected = _events.currentSelectedGameObject;
+                if (selected == null || selected == _closeButton.gameObject)
+                    _events.SetSelectedGameObject(_previousSelection != null && _previousSelection.activeInHierarchy
+                        ? _previousSelection : null);
+            }
+            _backgroundMenu = null;
+        }
 
         internal void Close()
         {

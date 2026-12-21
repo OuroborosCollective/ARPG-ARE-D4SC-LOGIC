@@ -117,6 +117,7 @@ namespace AreArpg.UnityClient
             Rect win = new Rect(Mathf.Round(l.Width * 0.04f), 14f, Mathf.Round(l.Width * 0.92f), l.Height - 28f);
             var window = AshenUiTheme.Frame("Window", _menuRoot, win);
             Transform w = window.transform;
+            _filmBackground = window.gameObject.AddComponent<CanvasGroup>();
 
             float tabW = Mathf.Min(170f, (win.width - 120f) / MenuTitles.Length);
             int tabFont = tabW >= 125f ? 15 : 13; // the longest title (FÄHIGKEITEN) stays on one line on a 960-wide canvas
