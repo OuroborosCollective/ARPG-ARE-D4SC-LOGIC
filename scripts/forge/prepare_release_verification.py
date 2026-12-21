@@ -196,23 +196,28 @@ def reject_stale_inputs(destination, files):
     if destination.exists():
         if not destination.is_dir():
             raise ValueError("Expected a directory for verification sources: " + str(destination))
-        planned = {entry.as_posix().casefold(): entry.as_posix()
-                   for path in files for entry in (path, *path.parents)}
+        planned_by_parent = {}
+        for path in files:
+            for entry in (path, *path.parents):
+                planned_by_parent.setdefault(entry.parent, {})[entry.name.casefold()] = entry.name
         # A partial scan cannot establish that the staged tree has no stale sources.
         for directory, subdirectories, names in os.walk(destination, onerror=raise_scan_error):
-            for name in subdirectories + names:
-                path = Path(directory) / name
-                relative = path.relative_to(destination).as_posix()
-                expected = planned.get(relative.casefold())
-                if expected is not None and relative != expected:
-                    raise ValueError(f"Conflicting verification destination paths: {path} and {destination / expected}")
+            parent = Path(directory)
+            # A differently spelled parent is rejected in its own parent scan.
+            relative_parent = parent.relative_to(destination)
+            expected_names = planned_by_parent.get(relative_parent)
+            if expected_names:
+                for name in subdirectories + names:
+                    expected = expected_names.get(name.casefold())
+                    if expected is not None and name != expected:
+                        raise ValueError(f"Conflicting verification destination paths: {parent / name} and {parent / expected}")
             for subdirectory in subdirectories:
-                path = Path(directory) / subdirectory
+                path = parent / subdirectory
                 require_unlinked(path)
                 if path.suffix.lower() in COMPILE_INPUT_SUFFIXES:
                     raise ValueError("Expected a file for the verification source: " + str(path))
             for name in names:
-                path = Path(directory) / name
+                path = parent / name
                 if path.suffix.lower() in COMPILE_INPUT_SUFFIXES:
                     require_unlinked(path)
                     existing.add(path.relative_to(destination))

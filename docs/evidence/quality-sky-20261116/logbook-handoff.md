@@ -5508,3 +5508,15 @@ Basis: `b7f4aedfce75d6aab1bda029c217a4a2c9b39e83`. Python 3.14.4: Bei 128 Geschw
 Die lokalen Neuro-Director-Berater für Android/Release, Tests, Tooling und Performance enthielten sich (Snapshot `7fc4de2eff1b02bb9cdce9f7200ef95fb896bc7339cd5eb3a52cc75866716b14`). Das private Logbuch verweigert den Zugriff (HTTP 403). Ein echter Release-Build, AAB-Vergleich und Messung der Unity-Importzeit stehen aus.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6588d6bb17f8f3d2959681e6b5aacf23009682aae04352df9fbd5dc33362bb3c -->
+
+### 2026-12-21 – Schnellere Zielprüfung im Release-Vorabcheck (#339)
+
+Basis: `a8e64bd56eafd6dd931645cd70c3ebef7a30eeec`. Bei 10.000 synthetischen Metadateien auf tmpfs sank die mediane Dauer von `reject_stale_inputs` von 168,90 auf 31,28 ms (Python 3.14.4, je 12 Durchläufe in wechselnder Reihenfolge). Die Gegenprobe lieferte in drei Verzeichnisebenen identische Fehlermeldungen für Aliasse. Alle 99 gezielten Vorabtests und der statische Unity/Android-Vertragscheck bestanden. Skript-SHA-256: `7c855693a81fecbafe81387f8323bbfd88f446978419203d9957783b6fed8d07`.
+
+Der lokale Neuro Director schlug Accelerator & Cache und Android & Release vor; er führte keine Werkzeuge aus (Snapshot-SHA-256: `3ebb092ad5f8935947fbf1e96eb607dde30e366f3ca714fb7773047865ae1a9a`). Das private Logbuch ist mit dieser Integration nicht zugänglich (HTTP 403). Ein Unity-Import, der AAB-Vergleich und die Zeitmessung eines vollständigen Release-Builds stehen aus.
+
+<!-- /coderabbit-ai-generated:v1 -->
