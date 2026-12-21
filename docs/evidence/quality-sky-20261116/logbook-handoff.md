@@ -122,7 +122,21 @@
 
 <!-- coderabbit-ai-generated-section:v1:e76b4fc4c2cb30d1082b7019b0865074145dba15ffbc473127513f18a3f271e9 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ddfcce2247b5098ad6c8066ae11ee14fdb2fdfcc63990f116fc4b6afb08cdd91 -->
+
+<a id="worldforge-embedded-image-bytes-20261221"></a>
+
+### 2026-12-21 – WorldForge prüft Bytebereiche eingebetteter glTF-Bilder
+
+Basis: `9b5b2c8e485cbc29b2401da2ce3ca3c617caab89`. Sieben synthetische Exporte mit ungültigem Pufferindex oder Bytebereich wurden vorher als `ready` gemeldet. Mit der Korrektur meldet der Worker sie als `failed` und veröffentlicht nichts. Ein gültiger, versetzter Bereich bis zum Pufferende bleibt zulässig. 11 Warteschlangentests und der statische Unity/Android-Vertragscheck bestanden unter Python 3.14.4.
+
+SHA-256: Skript `fab393d712ebe5aaa29df83bbc33c7fabbd531d64a5698172cdd08062d3c1916`, Test `03f1d18209a9462bb9558c26fa3de6101394023cd311c6c81fe84077577c8574`. Der lokale Neuro Director enthielt sich für Assets, Tests und Tooling (Snapshot `d0b3a3658c52ffa1a53e412d6e03580f5808cde807177b73c6051f288dbe9055`). Kein nativer Blender-, Unity- oder Gerätelauf. Das private Evidenzlogbuch ist für diese Integration gesperrt (HTTP 403); PR-, CI- und Merge-Belege dort bei autorisiertem Zugriff nachtragen.
+
 <a id="worldforge-gltf-json-depth-20261221"></a>
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-21 – WorldForge meldet die JSON-Tiefengrenze bei glTF
 

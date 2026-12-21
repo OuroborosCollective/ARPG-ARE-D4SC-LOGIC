@@ -161,7 +161,7 @@ class BlenderQueueTests(unittest.TestCase):
     def test_separate_gltf_requires_every_buffer_and_texture_inside_the_result(self):
         gltf = self.work / "model.gltf"
         doc = {"asset": {"version": "2.0"}, "buffers": [{"uri": "model.bin", "byteLength": 14}],
-               "bufferViews": [{"buffer": 0, "byteLength": 14}],
+               "bufferViews": [{"buffer": 0, "byteOffset": 2, "byteLength": 12}],
                "images": [{"uri": "textures/stone%20moss.png"}, {"bufferView": 0, "mimeType": "image/png"}]}
         gltf.write_text(json.dumps(doc))
         (self.work / "model.bin").write_bytes(b"buffer fixture")
@@ -204,6 +204,19 @@ class BlenderQueueTests(unittest.TestCase):
             "image": {**valid_doc, "images": [None]},
             "deep JSON": '{"extras":' + "[" * 2000 + "0" + "]" * 2000 + "," + json.dumps(valid_doc)[1:],
         }
+        invalid_views = {
+            "missing buffer index": {"byteLength": 1},
+            "invalid buffer index": {**valid_view, "buffer": 1},
+            "negative offset": {**valid_view, "byteOffset": -1},
+            "boolean offset": {**valid_view, "byteOffset": False},
+            "empty byte range": {**valid_view, "byteLength": 0},
+            "boolean length": {**valid_view, "byteLength": True},
+            "byte range beyond buffer": {**valid_view, "byteOffset": 1},
+        }
+        cases.update({
+            name: {**valid_doc, "bufferViews": [view], "images": [embedded_image]}
+            for name, view in invalid_views.items()
+        })
         for name, doc in cases.items():
             with self.subTest(entry=name):
                 source = self.work / "input.glb"
