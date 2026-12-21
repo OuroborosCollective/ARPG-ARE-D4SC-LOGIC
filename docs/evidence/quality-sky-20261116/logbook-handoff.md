@@ -5265,7 +5265,21 @@ SHA-256: Skript `01100237abc119cf6c87a91b601be329431f481b5da3f9f91105d7ef0078408
 
 Basis: `b647526bb828ee400b1dd7c24ba5dd56fada8899`. Der CLI-Regressionstest reproduzierte acht falsche Erfolgsmeldungen für `allowUnsafeCode`, `autoReferenced`, `noEngineReferences` und `overrideReferences` in Paket und Treiberquelle. Die Vorprüfung weist die Fälle mit Feld und Dateipfad zurück, bevor Dateien kopiert werden oder ein Erfolgsbeleg ausgegeben wird; gültige boolesche Werte bleiben zulässig. Die bestehende Vorgabe für Unity-Engine-Referenzen bei Pflicht-Assemblies bleibt erhalten.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4770eb0aae9a42fe76e11b52c7e6ba8af953cd7c4a16d595939f677d1a89f731 -->
+
 SHA-256: Skript `d5f3c824ad677e97c99677fda50042dc73939a457be35e325d7716f951861963`, Regressionstest `c2a8f99110d7b7f4c83526476236c6cec4c982028a6788fff939deb8f73364d5`. Die lokalen Neuro-Director-Berater für Tests, Tooling und Android/Release enthielten sich (Snapshot `9d2013b151d61e630f51b12f69df45ac3cdf707cd601f4a51d48ba59ca1238c5`); keine Werkzeugausführung durch die Berater. Das private Evidenzlogbuch war für die Integration gesperrt (HTTP 403). Unity-Import, AAB-Vergleich und Importzeitmessung bleiben offen.
+
+<a id="release-precompiled-references-20261221"></a>
+
+### 2026-12-21 – DLL-Referenzen im Release-Vorabcheck (#339)
+
+Basis: `c8ee0cd24b98aebfbdd686770dd2a25de765396c`. Der CLI-Regressionstest reproduzierte sechs falsche Erfolgsmeldungen für `null`, einen einzelnen String und eine Liste mit booleschem Eintrag. Der Vorabcheck erwartet gemäß [Unity-Dateiformat](https://docs.unity3d.com/6000.0/Documentation/Manual/assembly-definition-file-format.html) eine Liste von Strings und meldet Feld und Dateipfad, bevor Dateien kopiert werden oder ein Erfolgsbeleg ausgegeben wird. Eine gültig typisierte Liste bleibt erlaubt. Der statische Unity/Android-Vertragscheck bestand.
+
+SHA-256: Skript `47a44eef2a001d8649ffe2239ebfae4f2e296095c2f3fee15d00f68465212acb`, Regressionstest `05eb4324b7cbeb51990daf067c34d3501b0325f1cff43e59cf2671d0297807a0`. Die lokalen Neuro-Director-Berater für Tests, Tooling und Android/Release enthielten sich (Snapshot `4919baed086ef520823d19e76001aff32c55ca8249f9f0abb32bca5b02b778ee`); keine Werkzeugausführung. Das private Evidenzlogbuch verweigert der Integration den Zugriff (HTTP 403). Unity-Import, AAB-Vergleich und Messung der Importzeit bleiben offen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

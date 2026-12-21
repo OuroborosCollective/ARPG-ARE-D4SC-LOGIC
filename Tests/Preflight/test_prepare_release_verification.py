@@ -1378,6 +1378,53 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
                             self.assertEqual("", result.stdout)
                             self.assertFalse(destination.exists())
 
+    def test_cli_requires_precompiled_reference_lists_before_staging(self):
+        original = Path(__file__).resolve().parents[2]
+        script_path = Path("scripts/forge/prepare_release_verification.py")
+        driver = Path("Tools/ForgeReleaseVerification")
+        cases = (
+            (None, False),
+            ("Example.dll", False),
+            (["Example.dll", False], False),
+            (["Example.dll"], True),
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            checkout = Path(directory)
+            script = checkout / script_path
+            script.parent.mkdir(parents=True)
+            shutil.copyfile(original / script_path, script)
+            shutil.copytree(original / driver, checkout / driver)
+            for location in ("package", "driver"):
+                for references, valid in cases:
+                    with self.subTest(location=location, references=references), tempfile.TemporaryDirectory() as target_dir:
+                        target = Path(target_dir)
+                        package = self.install_package_fixture(target)
+                        parent = package if location == "package" else checkout / driver
+                        extra = parent / "Extras/Plugins.asmdef"
+                        extra.parent.mkdir(exist_ok=True)
+                        extra.write_text(json.dumps({
+                            "name": "Fixture.Plugins",
+                            "overrideReferences": True,
+                            "precompiledReferences": references,
+                        }), encoding="utf-8")
+                        try:
+                            result = subprocess.run(
+                                [sys.executable, str(script), str(target)],
+                                capture_output=True, text=True, check=False,
+                            )
+                        finally:
+                            extra.unlink()
+                        destination = target / "Assets/ForgeReleaseVerification"
+                        if valid:
+                            self.assertEqual(0, result.returncode, result.stderr)
+                            self.assertEqual(str(destination), json.loads(result.stdout)["destination"])
+                        else:
+                            self.assertEqual(1, result.returncode, result.stdout)
+                            self.assertIn("precompiledReferences", result.stderr)
+                            self.assertIn(str(extra), result.stderr)
+                            self.assertEqual("", result.stdout)
+                            self.assertFalse(destination.exists())
+
     def test_cli_rejects_extra_driver_assembly_with_an_existing_name(self):
         original = Path(__file__).resolve().parents[2]
         script_path = Path("scripts/forge/prepare_release_verification.py")
