@@ -99,15 +99,21 @@ def raise_scan_error(error):
     raise error
 
 
-def register_compile_path(root, path, spellings, label):
-    relative = path.relative_to(root)
+def register_compile_path(root, entry, spellings, label):
     # Distinct paths and their parent folders must stay distinct when moved
     # to a case-insensitive filesystem, including at assembly boundaries.
-    for entry in (relative, *relative.parents):
+    while True:
         key = entry.as_posix().casefold()
-        previous = spellings.setdefault(key, entry)
-        if previous != entry:
-            raise ValueError(f"Conflicting {label} paths: {root / previous} and {root / entry}")
+        previous = spellings.get(key)
+        if previous is not None:
+            if previous != entry:
+                raise ValueError(f"Conflicting {label} paths: {root / previous} and {root / entry}")
+            # This exact path's ancestors were checked when it was first seen.
+            return
+        spellings[key] = entry
+        if not entry.parts:
+            return
+        entry = entry.parent
 
 
 def source_files(source):
@@ -157,7 +163,7 @@ def source_files(source):
     files.sort()
     spellings = {}
     for path in files:
-        register_compile_path(source, source / path, spellings, "verification source")
+        register_compile_path(source, path, spellings, "verification source")
     # A sibling without compile inputs can still alias a compile directory.
     compile_dirs = {parent for path in files for parent in path.parents if parent != Path(".")}
     for directory in sorted(compile_dirs):
@@ -405,7 +411,8 @@ def imported_assembly_names(package, destination):
             suffix = assembly.suffix.lower()
             if suffix not in COMPILE_INPUT_SUFFIXES:
                 continue
-            register_compile_path(package, assembly, compile_path_spellings, "Memory Forge compile")
+            register_compile_path(package, assembly.relative_to(package), compile_path_spellings,
+                                  "Memory Forge compile")
             require_unlinked(assembly)
             if suffix == ".cs":
                 if not assembly.is_file():
