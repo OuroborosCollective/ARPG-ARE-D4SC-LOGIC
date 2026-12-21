@@ -90,7 +90,10 @@ namespace AreArpg.UnityClient
         private void PresentDodge(bool backstep)
         {
             if (!_entryProfile || _hero == null) return;
-            foreach (var rig in _heroMeleeAnimations) HcapHeroProjection.Bind(rig)?.AcceptDodge(_game.ActionSequence, backstep);
+            // Latch the accepted world direction before steering can change on a later tick.
+            string direction = backstep ? "backstep" :
+                HcapHeroProjection.RelativeDodge(_moveWorldX, _moveWorldZ, _game.FacingXbp, _game.FacingZbp);
+            foreach (var rig in _heroMeleeAnimations) HcapHeroProjection.Bind(rig)?.AcceptDodge(_game.ActionSequence, direction);
             EnsureCombatEffects();
             if (_shockwave != null)
             {

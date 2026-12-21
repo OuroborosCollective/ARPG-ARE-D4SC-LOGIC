@@ -227,6 +227,7 @@ namespace AreArpg.EditorTools
         public static void BuildAndroidAppBundle()
         {
             if (EditorApplication.isPlaying) throw new InvalidOperationException("Exit Play Mode before building.");
+            Hcap.Editor.HcapGripBaker.Validate();
             SigningFile signing = ReadSigning();
             PrepareEntryScene();
             ApplyAndroidPlayerSettings();

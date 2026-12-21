@@ -77,6 +77,13 @@ namespace AreArpg.UnityClient
         private bool _actionPose, _shieldFacesBack;
         private static readonly int MoveMagnitude = Animator.StringToHash("MoveMagnitude");
 
+        internal bool ActionPose => _actionPose && _weight > 0;
+        internal Quaternion ShieldFacing(float forward)
+        {
+            var shield = _rig.transform.rotation * Quaternion.Euler(-6f, Mathf.Lerp(-52f, -10f, forward), 5f);
+            return _shieldFacesBack ? shield * Quaternion.Euler(0f, 180f, 0f) : shield;
+        }
+
         internal void FitShield(Transform model)
         {
             // Regional shields are upright in their authored frame. The boss projects away from the handle.
@@ -181,8 +188,7 @@ namespace AreArpg.UnityClient
             if (_form == MeleeForm.SwordShield)
             {
                 float forward = Mathf.InverseLerp(.1f, .5f, _pose.Left.z);
-                Quaternion shield = facing * Quaternion.Euler(-6f, Mathf.Lerp(-52f, -10f, forward), 5f);
-                if (_shieldFacesBack) shield *= Quaternion.Euler(0f, 180f, 0f);
+                Quaternion shield = ShieldFacing(forward);
                 _rig.SetIKRotationWeight(AvatarIKGoal.LeftHand, _weight);
                 _rig.SetIKRotation(AvatarIKGoal.LeftHand, shield * leftBoneToGoal);
             }
