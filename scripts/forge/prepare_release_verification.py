@@ -12,7 +12,7 @@ import stat
 import tempfile
 
 
-COMPILE_INPUT_SUFFIXES = {".cs", ".asmdef", ".asmref"}
+COMPILE_INPUT_SUFFIXES = (".cs", ".asmdef", ".asmref")
 DRIVER_DESTINATION = "ForgeReleaseVerification"
 RUNTIME_ASSEMBLY = Path("Forge.ReleaseVerification.asmdef")
 EDITOR_ASSEMBLY = Path("Editor/Forge.ReleaseVerification.Editor.asmdef")
@@ -99,15 +99,21 @@ def raise_scan_error(error):
     raise error
 
 
-def register_compile_path(root, path, spellings, label):
-    relative = path.relative_to(root)
+def register_compile_path(root, entry, spellings, label):
     # Distinct paths and their parent folders must stay distinct when moved
     # to a case-insensitive filesystem, including at assembly boundaries.
-    for entry in (relative, *relative.parents):
+    while True:
         key = entry.as_posix().casefold()
-        previous = spellings.setdefault(key, entry)
-        if previous != entry:
-            raise ValueError(f"Conflicting {label} paths: {root / previous} and {root / entry}")
+        previous = spellings.get(key)
+        if previous is not None:
+            if previous != entry:
+                raise ValueError(f"Conflicting {label} paths: {root / previous} and {root / entry}")
+            # This exact path's ancestors were checked when it was first seen.
+            return
+        spellings[key] = entry
+        if not entry.parts:
+            return
+        entry = entry.parent
 
 
 def source_files(source):
@@ -123,14 +129,31 @@ def source_files(source):
     reject_case_alias(source, "verification source")
     # The receipt must cover the whole checkout tree, so a partial scan is an error.
     files = []
+    aliases_by_directory = {}
     for directory, subdirectories, names in os.walk(source, onerror=raise_scan_error):
+        parent = Path(directory)
+        # Reuse the walk's entries, saving only collisions involving directories.
+        # An ordinary file can also alias a directory containing compile inputs.
+        directory_keys = {name.casefold() for name in subdirectories}
+        if directory_keys:
+            siblings = {}
+            for name in (*subdirectories, *names):
+                key = name.casefold()
+                if key in directory_keys:
+                    siblings.setdefault(key, []).append(name)
+            for entries in siblings.values():
+                if len(entries) > 1:
+                    for name in entries:
+                        aliases_by_directory[parent / name] = entries
         for subdirectory in subdirectories:
-            path = Path(directory) / subdirectory
+            path = parent / subdirectory
             require_unlinked(path)
             if path.suffix.lower() in COMPILE_INPUT_SUFFIXES:
                 raise ValueError("Expected a regular verification compile source: " + str(path))
         for name in names:
-            path = Path(directory) / name
+            if not name.lower().endswith(COMPILE_INPUT_SUFFIXES):
+                continue
+            path = parent / name
             if path.suffix.lower() not in COMPILE_INPUT_SUFFIXES:
                 continue
             require_unlinked(path)
@@ -140,11 +163,15 @@ def source_files(source):
     files.sort()
     spellings = {}
     for path in files:
-        register_compile_path(source, source / path, spellings, "verification source")
+        register_compile_path(source, path, spellings, "verification source")
     # A sibling without compile inputs can still alias a compile directory.
     compile_dirs = {parent for path in files for parent in path.parents if parent != Path(".")}
     for directory in sorted(compile_dirs):
-        reject_case_alias(source / directory, "verification source")
+        path = source / directory
+        aliases = aliases_by_directory.get(path)
+        if aliases:
+            alias = min(name for name in aliases if name != path.name)
+            raise ValueError(f"Conflicting verification source paths: {path.with_name(alias)} and {path}")
     return files
 
 
@@ -157,11 +184,17 @@ def content_digest(path):
 
 
 def reject_case_alias(path, label):
+    reject_case_aliases(path.parent, (path.name,), label)
+
+
+def reject_case_aliases(parent, names, label):
     # Inspect directory entries even if the filesystem resolves a differently
     # spelled entry through the expected path.
-    for sibling in path.parent.iterdir():
-        if sibling.name != path.name and sibling.name.casefold() == path.name.casefold():
-            raise ValueError(f"Conflicting {label} paths: {sibling} and {path}")
+    expected_names = {name.casefold(): name for name in names}
+    for sibling in parent.iterdir():
+        expected = expected_names.get(sibling.name.casefold())
+        if expected is not None and sibling.name != expected:
+            raise ValueError(f"Conflicting {label} paths: {sibling} and {parent / expected}")
 
 
 def reject_stale_inputs(destination, files):
@@ -171,23 +204,37 @@ def reject_stale_inputs(destination, files):
     if destination.exists():
         if not destination.is_dir():
             raise ValueError("Expected a directory for verification sources: " + str(destination))
-        planned = {entry.as_posix().casefold(): entry.as_posix()
-                   for path in files for entry in (path, *path.parents)}
+        planned_by_parent = {}
+        for entry in files:
+            while entry.parts:
+                parent = entry.parent
+                expected_names = planned_by_parent.setdefault(parent, {})
+                key = entry.name.casefold()
+                if expected_names.get(key) == entry.name:
+                    # This exact path and its ancestors are already indexed.
+                    break
+                expected_names[key] = entry.name
+                entry = parent
         # A partial scan cannot establish that the staged tree has no stale sources.
         for directory, subdirectories, names in os.walk(destination, onerror=raise_scan_error):
-            for name in subdirectories + names:
-                path = Path(directory) / name
-                relative = path.relative_to(destination).as_posix()
-                expected = planned.get(relative.casefold())
-                if expected is not None and relative != expected:
-                    raise ValueError(f"Conflicting verification destination paths: {path} and {destination / expected}")
+            parent = Path(directory)
+            # A differently spelled parent is rejected in its own parent scan.
+            relative_parent = parent.relative_to(destination)
+            expected_names = planned_by_parent.get(relative_parent)
+            if expected_names:
+                for name in subdirectories + names:
+                    expected = expected_names.get(name.casefold())
+                    if expected is not None and name != expected:
+                        raise ValueError(f"Conflicting verification destination paths: {parent / name} and {parent / expected}")
             for subdirectory in subdirectories:
-                path = Path(directory) / subdirectory
+                path = parent / subdirectory
                 require_unlinked(path)
                 if path.suffix.lower() in COMPILE_INPUT_SUFFIXES:
                     raise ValueError("Expected a file for the verification source: " + str(path))
             for name in names:
-                path = Path(directory) / name
+                if not name.lower().endswith(COMPILE_INPUT_SUFFIXES):
+                    continue
+                path = parent / name
                 if path.suffix.lower() in COMPILE_INPUT_SUFFIXES:
                     require_unlinked(path)
                     existing.add(path.relative_to(destination))
@@ -350,22 +397,29 @@ def imported_assembly_names(package, destination):
     sibling_aliases = {}
     assembly_files_by_folder = {}
     for directory, subdirectories, files in os.walk(package, onerror=raise_scan_error):
+        parent = Path(directory)
         subdirectories.sort()
         # os.walk does not descend into directory links; reject them instead
         # of reporting a successful scan of an incomplete package tree.
         for subdirectory in subdirectories:
-            require_unlinked(Path(directory) / subdirectory)
+            require_unlinked(parent / subdirectory)
         sibling_spellings = {}
         for filename in sorted(files + subdirectories):
-            assembly = Path(directory) / filename
-            previous = sibling_spellings.setdefault(filename.casefold(), assembly)
-            if previous != assembly:
+            previous = sibling_spellings.setdefault(filename.casefold(), filename)
+            if previous != filename:
+                assembly = parent / filename
                 key = assembly.relative_to(package).as_posix().casefold()
-                sibling_aliases.setdefault(key, (previous, assembly))
+                sibling_aliases.setdefault(key, (parent / previous, assembly))
+            # Metadata and other assets still participate in alias detection.
+            # Only possible compile inputs need a path for suffix and file checks.
+            if not filename.lower().endswith(COMPILE_INPUT_SUFFIXES):
+                continue
+            assembly = parent / filename
             suffix = assembly.suffix.lower()
             if suffix not in COMPILE_INPUT_SUFFIXES:
                 continue
-            register_compile_path(package, assembly, compile_path_spellings, "Memory Forge compile")
+            register_compile_path(package, assembly.relative_to(package), compile_path_spellings,
+                                  "Memory Forge compile")
             require_unlinked(assembly)
             if suffix == ".cs":
                 if not assembly.is_file():

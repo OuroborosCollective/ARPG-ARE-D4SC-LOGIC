@@ -5493,7 +5493,80 @@ SHA-256: Skript `869ad31a83461b05587e9a445cbf61806757d48561051182a889510deceb0a5
 
 Basis: `921b5f2ab5d73553050b436c43e9e2a5c4850ee4`. Die CLI akzeptierte auf der Basis sowohl `Tools` neben `tools` als auch `ForgeReleaseVerification` neben `forgereleaseverification` (Exit 0 und JSON). Jetzt liefert sie Exit 1, nennt beide Pfade und erzeugt weder Beleg noch Staging. Beide Prüfungen werden auch vor der Belegausgabe wiederholt.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9de7618689110d29cd0bfe773f9c1e15dfa129b1f47bd032d0023b57554403af -->
+
 99 Release-Vorabtests auf tmpfs und der statische Unity/Android-Vertragscheck bestanden (Python 3.14.4). SHA-256: Skript `7a515f1eecd59ad98dd1d34db3bb3a4ded4feab9f40c48af4edfad0ddb9192c3`, Test `fbf5d01b4521f379018cdde2d79b0f9620ef10ea569f42a991680bb1f5f7164e`. Der lokale Neuro Director schlug Tests & Debugging, Android & Release und Tools & MCP vor; er führte keine Werkzeuge aus. Das private Evidenzlogbuch ist für diese Integration gesperrt (HTTP 403). Unity-Import, AAB-Vergleich und Zeitmessung bleiben offen.
+
+### Release-Vorabcheck: Verzeichnissuche je Elternordner gebündelt (#339)
+
+Basis: `d9f15a48afdb500e4eb6b4c2f642d7dd8829a04c`. Bei 128 synthetischen Treiberordnern sank die Zahl der Auflistungen des gemeinsamen Elternordners pro Quellscan von 129 auf 2 (Python 3.14.4, tmpfs). Die 99 vorhandenen Vorabtests und der statische Unity/Android-Vertragscheck bestanden. Skript-SHA-256: `15b508c4491ff54019238e42342a7175fd48ad9108501b6314b4a13da4006ed9`.
+
+Der lokale Neuro Director schlug Android & Release und Tools & MCP vor (Snapshot `9d3f212249ae75d6c1fe35da70dc81df79a03c728a2c050e89bb9c0275627659`); er führte keine Werkzeuge aus. Das private Evidenzlogbuch meldete HTTP 403. PR- und CI-Belege dort nachtragen, sobald autorisierter Zugriff vorliegt. Unity-Import, AAB-Vergleich und Zeitmessung des Release-Builds stehen aus.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c6c21e65c69afc71762a89ee837261ed58f76b01063ce9d2446710521c92635f -->
+
+### 2026-12-21 – Aliasprüfung direkt im Quellscan (#339)
+
+Basis: `b7f4aedfce75d6aab1bda029c217a4a2c9b39e83`. Python 3.14.4: Bei 128 Geschwisterordnern mit C#-Treibern sank die Zahl der Auflistungen des gemeinsamen Ordners pro Quellscan von zwei auf eine. Die Quellliste ist unverändert; gleichnamige Dateien und Ordner mit abweichender Schreibweise werden weiterhin erkannt, wenn sie einen Compilerordner überlagern. 184 gezielte Vorabtests und der statische Unity/Android-Vertragscheck bestanden. Skript-SHA-256: `ccd833c2bca5119815e407a5970ee36f173616f0be9c375b6316eee98603f2de`.
+
+Die lokalen Neuro-Director-Berater für Android/Release, Tests, Tooling und Performance enthielten sich (Snapshot `7fc4de2eff1b02bb9cdce9f7200ef95fb896bc7339cd5eb3a52cc75866716b14`). Das private Logbuch verweigert den Zugriff (HTTP 403). Ein echter Release-Build, AAB-Vergleich und Messung der Unity-Importzeit stehen aus.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6588d6bb17f8f3d2959681e6b5aacf23009682aae04352df9fbd5dc33362bb3c -->
+
+### 2026-12-21 – Schnellere Zielprüfung im Release-Vorabcheck (#339)
+
+Basis: `a8e64bd56eafd6dd931645cd70c3ebef7a30eeec`. Bei 10.000 synthetischen Metadateien auf tmpfs sank die mediane Dauer von `reject_stale_inputs` von 168,90 auf 31,28 ms (Python 3.14.4, je 12 Durchläufe in wechselnder Reihenfolge). Die Gegenprobe lieferte in drei Verzeichnisebenen identische Fehlermeldungen für Aliasse. Alle 99 gezielten Vorabtests und der statische Unity/Android-Vertragscheck bestanden. Skript-SHA-256: `7c855693a81fecbafe81387f8323bbfd88f446978419203d9957783b6fed8d07`.
+
+Der lokale Neuro Director schlug Accelerator & Cache und Android & Release vor; er führte keine Werkzeuge aus (Snapshot-SHA-256: `3ebb092ad5f8935947fbf1e96eb607dde30e366f3ca714fb7773047865ae1a9a`). Das private Logbuch ist mit dieser Integration nicht zugänglich (HTTP 403). Ein Unity-Import, der AAB-Vergleich und die Zeitmessung eines vollständigen Release-Builds stehen aus.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – Begleitdateien im importierten Forge-Paket (#339)
+
+Basis: `207448e5a39b3471b64b99a37899ac93f149152b`. Auf tmpfs sank für 10.000 synthetische Metadateien der Median von `imported_assembly_names` von 55,73 auf 5,98 ms (Python 3.14.4, je 12 Läufe in wechselnder Reihenfolge nach Aufwärmlauf). Beide Fassungen lieferten dieselben Assembly-Namen und meldeten denselben Konflikt für einen anders geschriebenen Dateinamen neben einem Compilerordner. Der statische Unity/Android-Vertragscheck bestand.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4878585652cffc3658c20dc28bab7b6d63bb05f51f10f4ec91507747ee0995d9 -->
+
+Skript-SHA-256: `5a143f522103622681a2015c000dbedddcae7b084ee3c03d606deedc7206e1ec`. Die lokalen Neuro-Director-Berater für Performance, Tests, Android/Release und Tooling enthielten sich, ohne Werkzeuge auszuführen (Snapshot `e35706d386d5867edaec823a1e737b825415d2ab2bb63737e7afb77a642c03fd`). Das private Logbuch antwortete mit HTTP 403. Unity-Import, AAB-Vergleich und die Zeitmessung eines vollständigen Release-Builds stehen aus.
+
+### 2026-12-21 – Datei-Auswahl in Quell- und Zielscan (#339)
+
+Basis: `150bbbb1a740b114b145f26f059c614530d550e7`. Mit Python 3.14.4 auf tmpfs (17 gepaarte Läufe, 10.000 Metadateien) sank der Median von `source_files` von 30,50 auf 3,92 ms und von `reject_stale_inputs` von 30,92 auf 4,61 ms. Die Gegenprobe bestätigte dieselbe Liste mit gemischt geschriebenen Endungen, dasselbe Ignorieren von Metadateien und dieselben Meldungen bei einem Alias und einer veralteten Compile-Datei. Der statische Unity/Android-Vertragscheck bestand.
+
+Skript-SHA-256: `4f2f3e44ecb45e607bef2f5dedd36c5912c54c10386fde19bdb6df4e1d56c38d`. Die lokalen Neuro-Director-Berater für Assets, Tools, Tests und Android/Release enthielten sich (Snapshot `8e1d51958d652bbe0a23b52ddf3864120bfea3ddb3f1ce4af14fbaebeb7f365a`). Das private Logbuch antwortete mit HTTP 403. Unity-Import, Release-Build und AAB-Vergleich stehen aus.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – Registrierung gemeinsamer Compile-Pfade (#339)
+
+Basis: `891e7063a2f1d6a51fedd08b1ce84fcd92cf5dac`. Skript-SHA-256: `6593d3244488955d70cad19b3b67cf2b4591fb212327257564dd96cdadac2686`. Mit Python 3.14.4 und 5.000 synthetischen C#-Dateien in einem vier Ebenen tiefen Ordner auf tmpfs sanken die Mediane von 580,17 auf 382,47 ms für `source_files` und von 263,37 auf 184,66 ms für `imported_assembly_names` (13 gepaarte, alternierende Läufe). Die Gegenprobe ergab identische Scanergebnisse und Fehlertexte für Datei- und Ordnerkollisionen. Benchmark-SHA-256: `2c6b82d4393bb7b70244a2f3d160d78cbeba88064bdde95292c8dad79e8d38f2`. Der statische Unity/Android-Vertragscheck bestand.
+
+Die vier lokalen Neuro-Director-Berater für Performance, Tests, Tooling und Android/Release enthielten sich (Snapshot `4f7df23be2aee33772dae28d04ce00716b9632fee21587225fc17f12bc62c65d`). Das private Logbuch ist für diese Integration nicht zugänglich. Der vollständige Unity-Release-Import und der AAB-Vergleich bleiben offen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – Forge-Zielscan indexiert Elternpfade nur einmal (#339)
+
+Basis: `e72c0d12651ea6d71ec3901cb5e9b3f088d246ec`, Skript-SHA-256: `fa141c7c5d764048dffd552cfb5b9af8f6a776294b76c28b6f0ee0869fe3c2f4`. Bei 5.000 synthetischen C#-Dateien auf tmpfs (Python 3.14.4, 15 alternierende Paare) sank der Median für den Zielscan von 265,86 auf 147,17 ms. Beide Fassungen akzeptierten das saubere Ziel und meldeten dieselben drei Aliasfälle und dieselbe Altdatei. 99 gezielte Vorabtests und der statische Unity/Android-Vertragscheck bestanden.
+
+Die lokalen Director-Berater für Performance, Tests, Tooling und Android/Release enthielten sich (Snapshot `80ee67617ad0f9cf440343f4836788b1cef80e3223bfa53106dabdb51dce2b8f`). Das private Evidenzlogbuch verweigert der Integration Zugriff (HTTP 403). Unity-Import, AAB-Vergleich und Messung eines vollständigen Release-Builds stehen aus.

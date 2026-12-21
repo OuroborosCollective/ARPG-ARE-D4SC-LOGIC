@@ -1,10 +1,40 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+### 2026-12-21 – Weniger wiederholte Pfadprüfungen vor dem Forge-Release (#339)
+
+Quell- und Paketscan besuchen bereits geprüfte Elternordner nicht erneut. Bei 5.000 synthetischen C#-Dateien sanken die Mediane von 580 auf 382 ms und von 263 auf 185 ms. Ergebnisse und Fehlermeldungen für Datei- und Ordnerkollisionen waren unverändert. Der statische Unity/Android-Vertragscheck bestand.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0fac54a3172e5934cdd12abf7f00d95c05572319e72fd637f89a14efb194a9e7 -->
+
+### 2026-12-21 – Schnellere Datei-Auswahl im Release-Vorabcheck (#339)
+
+Quell- und Zielscan erzeugen Pfadobjekte erst für mögliche Compile-Eingaben. Mit 10.000 synthetischen Metadateien sanken die Mediane von 30,50 auf 3,92 ms und von 30,92 auf 4,61 ms; Dateiliste, Alias- und Altdateimeldungen blieben gleich. Der statische Unity/Android-Vertragscheck bestand.
+
+### 2026-12-21 – Schnellerer Scan des importierten Forge-Pakets (#339)
+
+Der Release-Vorabcheck prüft Namen von Begleitdateien weiter auf Pfadkonflikte, ohne für jeden Eintrag einen vollständigen Pfad zu erzeugen. Bei 10.000 synthetischen Metadateien sank der Median von 55,73 auf 5,98 ms; Assembly-Liste und Konfliktmeldung waren gleich. Der statische Unity/Android-Vertragscheck bestand.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:45b6c25e44996a8a175d371243ca926751d95eaee8f21f72d3ae668c546ce4a1 -->
+
+### 2026-12-21 – Weniger Verzeichniszugriffe im Release-Vorabcheck (#339)
+
+Die Prüfung bündelt die Suche nach abweichend geschriebenen Treiberordnern je Elternordner. Bei 128 synthetischen Geschwisterordnern liest ein Quellscan den gemeinsamen Ordner zweimal statt 129-mal. Alle 99 Release-Vorabtests und der statische Unity/Android-Vertragscheck bestanden.
+
+<!-- coderabbit-ai-generated:v1 -->
+
 <!-- coderabbit-ai-generated-section:v1:1fd3dbd6fb26e4d84e854f3f0ec7380fe652f139ad6fefacffc96aa6546e5083 -->
 
 ### 2026-12-21 – Quellordner im Release-Vorabcheck (#339)
 
 Der Vorabcheck meldet jetzt abweichende Schreibweisen von `Tools` und `ForgeReleaseVerification` als Konflikt. Beide CLI-Gegenproben quittierten den Konflikt zuvor mit Erfolg; nach dem Fix brechen sie vor dem Staging ab. Alle 99 Tests der Release-Vorabprüfung bestanden auf tmpfs.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 
 <!-- /coderabbit-ai-generated:v1 -->
@@ -3790,3 +3820,25 @@ Der Vorabcheck meldet zwei nur in der Schreibung verschiedene Pfade auch dann, w
 ### 2026-12-21 – Compilerordner im Release-Quellbaum (#339)
 
 Die Release-Vorabprüfung weist abweichend geschriebene Ordner neben einem Compilerordner zurück. Der CLI-Test reproduzierte zuvor einen falschen Erfolgsbeleg; mit der Korrektur meldet er beide Pfade und bestätigt, dass kein Staging-Ordner angelegt wird.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:271c746d2e46f333c40557369da7b9ceb138e839b520d3643f3b6b14ed217815 -->
+
+### 2026-12-21 – Weniger Ordnerauflistungen im Release-Vorabcheck (#339)
+
+Die Aliasprüfung verwendet die Einträge des bestehenden Quellscans. Bei 128 Treiberordnern wird der gemeinsame Elternordner einmal statt zweimal aufgelistet. Die 184 gezielten Vorabtests und der statische Unity/Android-Vertragscheck bestanden.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – Schnellere Zielprüfung im Release-Vorabcheck (#339)
+
+Die Aliasprüfung vergleicht Dateinamen je Ordner. Mit 10.000 synthetischen Metadateien sank die mediane Laufzeit des Zielscans von 168,90 auf 31,28 ms. Die Aliasdiagnosen blieben identisch, 99 Vorabtests und der statische Unity/Android-Vertragscheck bestanden. [Prüfprotokoll](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-21--schnellere-zielprüfung-im-release-vorabcheck-339).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – Gemeinsame Elternpfade im Forge-Zielscan (#339)
+
+Der Zielscan erfasst bereits bekannte Elternpfade nicht erneut. Bei 5.000 synthetischen Dateien sank der Median von 265,86 auf 147,17 ms; Alias- und Altdateimeldungen blieben gleich. Alle 99 gezielten Vorabtests und der statische Unity/Android-Vertragscheck bestanden.
