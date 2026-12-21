@@ -5582,3 +5582,17 @@ Basis: `2a368197a3a98a19db8855be1780558cfa1b144d`; Skript-SHA-256: `ae9a527c0f25
 Der lokale Neuro Director wählte Accelerator & Cache, Tests & Debugging und Android & Release (Snapshot-SHA-256 `6198fb4b58c0e72aa9444c428902835db80f2514f913055384239d0cf83080d9`); er führte keine Werkzeuge aus. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403). Unity-Import, AAB-Vergleich und Zeitmessung des vollständigen Release-Builds stehen aus.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:06c05dc068cf809689d7903812ba079d82a6199161414b6e3f52a192f825cc9d -->
+
+### 2026-12-21 – Gezielte Aliasprüfung im Forge-Quellscan (#339)
+
+Der Forge-Vorabcheck verwendet bei Namenskollisionen den vorhandenen Index der Compile-Pfade. Mit 5.000 synthetischen C#-Dateien und einem unbeteiligten Alias sank der Median von 275,78 auf 134,64 ms. Sechs Gegenproben lieferten gleiche Dateilisten oder Fehlermeldungen; 101 gezielte Python-Tests und der statische Unity/Android-Vertragscheck bestanden.
+
+Basis: `da68b37eae505cbb4917a2c88a3ff35749d94ccc`; Skript-SHA-256: `d1467c2a6d2b7f6ac1812e5ef56e39c312acb19cc3ea609b6ffe65b7d7b62eca`. Benchmark: tmpfs, Python 3.14.4, 15 abwechselnde Messpaare. Gegenproben: keine Aliasse, unbeteiligte Aliasse, Ordneralias, Dateialias, mehrere Aliasse und Kollision zweier Compile-Pfade.
+
+Der lokale Neuro Director empfahl Accelerator & Cache, Android & Release und Tests & Debugging (Snapshot-SHA-256 `df9e15c7f78bcea34ef541ff64552c310caeac847e59b95e5efc071d80e81a88`); er führte keine Werkzeuge aus. Die GitHub-Integration hat keinen Zugriff auf das private Evidenzlogbuch. Unity-Import, Laufzeit des vollständigen Builds und AAB-Vergleich bleiben offen.
+
+<!-- /coderabbit-ai-generated:v1 -->

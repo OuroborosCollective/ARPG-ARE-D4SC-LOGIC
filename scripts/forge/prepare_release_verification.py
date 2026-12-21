@@ -167,14 +167,18 @@ def source_files(source):
     # Only look up compile directories if the walk found a sibling collision.
     if not aliases_by_directory:
         return files
-    # A sibling without compile inputs can still alias a compile directory.
-    compile_dirs = {parent for path in files for parent in path.parents if parent != Path(".")}
-    for directory in sorted(compile_dirs):
-        path = source / directory
-        aliases = aliases_by_directory.get(path)
-        if aliases:
-            alias = min(name for name in aliases if name != path.name)
-            raise ValueError(f"Conflicting verification source paths: {path.with_name(alias)} and {path}")
+    # The compile index already includes every ancestor. Keep only exact
+    # matches so a sibling without compile inputs cannot replace the real path.
+    conflicting = []
+    for path in aliases_by_directory:
+        relative = path.relative_to(source)
+        registered = spellings.get(relative.as_posix().casefold())
+        if registered is not None and registered == relative:
+            conflicting.append(source / registered)
+    if conflicting:
+        path = min(conflicting)
+        alias = min(name for name in aliases_by_directory[path] if name != path.name)
+        raise ValueError(f"Conflicting verification source paths: {path.with_name(alias)} and {path}")
     return files
 
 

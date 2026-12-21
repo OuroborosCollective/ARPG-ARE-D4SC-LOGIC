@@ -1,5 +1,15 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated-section:v1:85486faafcbcfcc5bb0b29674713c25325400fe76f5a30bb3673dcdcff963e48 -->
+
+### 2026-12-21 – Gezielte Aliasprüfung im Forge-Quellscan (#339)
+
+Der Forge-Vorabcheck verwendet bei Namenskollisionen den vorhandenen Index der Compile-Pfade. Mit 5.000 synthetischen C#-Dateien und einem unbeteiligten Alias sank der Median von 275,78 auf 134,64 ms. Sechs Gegenproben lieferten gleiche Dateilisten oder Fehlermeldungen; 101 gezielte Python-Tests und der statische Unity/Android-Vertragscheck bestanden.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
 <!-- coderabbit-ai-generated-section:v1:c063a578b868e6354c8f20cc216b3a8d2d3212c22b3deb4f7af7ea000f5c1cb9 -->
 
 ### 2026-12-21 – Forge-Quellscan ohne zweiten Pfaddurchlauf (#339)
