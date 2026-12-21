@@ -2228,6 +2228,35 @@ runpy.run_path(sys.argv[0], run_name="__main__")
                 finally:
                     stale.unlink()
 
+    def test_cli_rejects_case_aliases_of_planned_paths_in_destination(self):
+        script = Path(__file__).resolve().parents[2] / "scripts/forge/prepare_release_verification.py"
+        for is_directory in (True, False):
+            with self.subTest(is_directory=is_directory), tempfile.TemporaryDirectory() as temporary:
+                project = Path(temporary)
+                self.install_package_fixture(project)
+                destination = project / "Assets/ForgeReleaseVerification"
+                alias = destination / "editor"
+                alias.parent.mkdir(parents=True)
+                if is_directory:
+                    alias.mkdir()
+                    original = alias / "Retired.cs.meta"
+                else:
+                    original = alias
+                original.write_text("existing asset", encoding="utf-8")
+                before = set(destination.rglob("*"))
+
+                result = subprocess.run(
+                    [sys.executable, str(script), str(project)],
+                    capture_output=True, text=True, check=False, timeout=10,
+                )
+
+                self.assertEqual(1, result.returncode, result.stdout)
+                self.assertEqual("", result.stdout)
+                self.assertIn(str(alias), result.stderr)
+                self.assertIn(str(destination / "Editor"), result.stderr)
+                self.assertEqual(before, set(destination.rglob("*")))
+                self.assertEqual("existing asset", original.read_text(encoding="utf-8"))
+
     def test_staged_compile_directories_stop_preparation_without_a_receipt(self):
         script = Path(__file__).resolve().parents[2] / "scripts/forge/prepare_release_verification.py"
         for filename in ("Retired.asmdef", "Retired.ASMREF", "Retired.cs"):

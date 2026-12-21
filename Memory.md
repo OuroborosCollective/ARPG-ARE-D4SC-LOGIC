@@ -1,6 +1,16 @@
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:04c715cde35ff38e9dfce4a09d102bb535a7a820041043010bb50789a2011f2f -->
+
+### 2026-12-21 – Pfadkollisionen im Release-Ziel (#339)
+
+Der Release-Vorabcheck weist anders geschriebene Datei- und Ordnerpfade im Staging-Ziel vor dem Kopieren ab. Zwei CLI-Gegenproben mit `editor` lieferten vorher einen Erfolgsbeleg; jetzt nennen sie beide Pfade und lassen das Ziel unverändert. Der Metadaten-Wiederholungstest und die statische Unity/Android-Prüfung bestanden.
+
 ### 2026-12-20 – Spielerfigur und Ausrüstung im privaten Unity-Profil
 
 Der Adventurer trägt die Ausrüstung am neuen Skelett. Beim Zuschlagen drang Haut durch den Kragen, nach der Anpassung verschwanden die sechs getrennten Stellen im Vergleichsbild. Lokaler Stand `8229c2fe` mit 33.863 Core-Prüfungen und 25 bestandenen PlayMode-Tests. Android und Google Play stehen aus.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 

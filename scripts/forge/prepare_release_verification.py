@@ -149,8 +149,16 @@ def reject_stale_inputs(destination, files):
     require_unlinked(destination)
     existing = set()
     if destination.exists():
+        planned = {entry.as_posix().casefold(): entry.as_posix()
+                   for path in files for entry in (path, *path.parents)}
         # A partial scan cannot establish that the staged tree has no stale sources.
         for directory, subdirectories, names in os.walk(destination, onerror=raise_scan_error):
+            for name in subdirectories + names:
+                path = Path(directory) / name
+                relative = path.relative_to(destination).as_posix()
+                expected = planned.get(relative.casefold())
+                if expected is not None and relative != expected:
+                    raise ValueError(f"Conflicting verification destination paths: {path} and {destination / expected}")
             for subdirectory in subdirectories:
                 path = Path(directory) / subdirectory
                 require_unlinked(path)
