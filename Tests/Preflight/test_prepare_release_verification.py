@@ -511,6 +511,28 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
         self.assertIn(str(self.destination / "Forge.ReleaseVerification.asmdef"), result.stderr)
         self.assertFalse(self.destination.exists())
 
+    def test_cli_rejects_malformed_references_in_imported_core_assembly(self):
+        script = Path(__file__).resolve().parents[2] / "scripts/forge/prepare_release_verification.py"
+        assembly = self.project / "Assets/AshenCrypt/MemoryForge/Core/AshenCrypt.MemoryForge.asmdef"
+        definition = json.loads(assembly.read_text(encoding="utf-8"))
+
+        for references in (None, "AshenCrypt.Other", [False]):
+            with self.subTest(references=references), tempfile.TemporaryDirectory() as directory:
+                project = Path(directory)
+                package = self.install_package_fixture(project)
+                malformed = package / assembly.relative_to(self.project / "Assets/AshenCrypt/MemoryForge")
+                malformed.write_text(json.dumps({**definition, "references": references}), encoding="utf-8")
+
+                result = subprocess.run(
+                    [sys.executable, str(script), str(project)],
+                    capture_output=True, text=True, check=False,
+                )
+                self.assertEqual(1, result.returncode)
+                self.assertIn("Expected a list of references", result.stderr)
+                self.assertIn(str(malformed), result.stderr)
+                self.assertEqual("", result.stdout)
+                self.assertFalse((project / "Assets/ForgeReleaseVerification").exists())
+
     def test_cli_rejects_missing_references_in_imported_assemblies(self):
         script = Path(__file__).resolve().parents[2] / "scripts/forge/prepare_release_verification.py"
         for relative, missing in (

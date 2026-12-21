@@ -218,7 +218,7 @@ def read_named_assembly(assembly, expected_name, label, *, required_settings=Non
             # Omitted list settings have the same meaning as an empty list.
             if definition.get(field, []) != expected:
                 raise ValueError(f"Expected {field} = {expected} in {label} assembly: {assembly}")
-    if required_references:
+    if required_references or "references" in definition:
         references = definition.get("references")
         if not isinstance(references, list) or any(not isinstance(reference, str) for reference in references):
             raise ValueError(f"Expected a list of references in {label} assembly: {assembly}")
