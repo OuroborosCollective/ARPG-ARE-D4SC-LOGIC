@@ -158,15 +158,15 @@ namespace AreArpg.UnityClient
             var frame = AshenUiTheme.Frame("QuestTracker", g, q);
             frame.color = new Color(1f, 1f, 1f, 0.82f);
             var marker = AshenUiTheme.Label("Marker", frame.transform, 14, AshenUiTheme.Ember, TextAnchor.UpperLeft, FontStyle.Bold);
-            AshenUiTheme.Place(marker.rectTransform, new Rect(10f, 6f, 16f, 18f)); marker.text = "◆";
+            AshenUiTheme.Place(marker.rectTransform, new Rect(6f, 6f, 16f, 18f)); marker.text = "◆";
             // Use the journal's own visibility rule and leave four units before its touch target.
-            float textWidth = (_game != null && StoryJournalAvailable ? HungerToggleRect(l).xMin - q.x - 4f : q.width - 10f) - 26f;
+            float textWidth = (_game != null && StoryJournalAvailable ? HungerToggleRect(l).xMin - q.x - 4f : q.width - 10f) - 22f;
             _hudObjective = AshenUiTheme.Label("Objective", frame.transform, 13, AshenUiTheme.Parchment, TextAnchor.UpperLeft, FontStyle.Bold);
-            AshenUiTheme.Place(_hudObjective.rectTransform, new Rect(26f, 3f, textWidth, q.height - 6f));
+            AshenUiTheme.Place(_hudObjective.rectTransform, new Rect(22f, 3f, textWidth, q.height - 6f));
             _hudObjective.lineSpacing = 0.94f;
             _hudObjective.resizeTextForBestFit = true; _hudObjective.resizeTextMinSize = 10; _hudObjective.resizeTextMaxSize = 13;
             _hudMessage = AshenUiTheme.Label("Message", frame.transform, 11, AshenUiTheme.Muted, TextAnchor.UpperLeft);
-            AshenUiTheme.Place(_hudMessage.rectTransform, new Rect(12f, 35f, textWidth + 14f, 30f));
+            AshenUiTheme.Place(_hudMessage.rectTransform, new Rect(12f, 35f, textWidth + 10f, 30f));
             _hudMessage.resizeTextForBestFit = true;
             _hudMessage.resizeTextMinSize = 10;
             _hudMessage.resizeTextMaxSize = 11;

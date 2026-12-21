@@ -72,6 +72,23 @@ internal static class CombatStatsTests
             require(hits > 0, "budget-confirmed-contact-" + family + "-" + slot);
         }
 
+        // Opening the inventory during windup must not buy an axe's budget at dagger speed.
+        var hero = CharacterProgression.CreateEntryProfile();
+        hero.UseCombatV2();
+        hero.Equipment.Enable(hero);
+        var dagger = WeaponMasteryTests.Give(hero, WeaponFamily.Dagger);
+        var axe = WeaponMasteryTests.Give(hero, WeaponFamily.Axe, true);
+        hero.AddWeaponUpgrade(int.MaxValue);
+        var duel = new ArenaSimulation(13, hero, 1, LootCatalog.Version4);
+        var ghoul = duel.Monsters[0];
+        ghoul.Xmm = 900; ghoul.Zmm = 0;
+        require(duel.TryEquipWeapon(dagger.KillOrdinal) && duel.ActivateSkill(0).Activated &&
+            duel.TryEquipWeapon(axe.KillOrdinal), "budget-change-weapon-in-windup");
+        for (int tick = 0; tick < 6 && duel.Impacts.Count == 0; tick++) duel.Step();
+        int wound = 320 - ghoul.Health;
+        require(ghoul.MaxHealth == 320 && duel.Impacts.Count == 1 && wound > 0 && wound <= 320 * 78 * 3 / 2000,
+            "budget-dagger-windup-axe-impact-" + wound);
+
         var party = CompanionForgeTests.RescueFixture();
         require(party.RecruitHunter().Accepted && party.Progression.UseCombatV2(), "budget-real-hunter");
         var hunter = party.Progression.Companion;

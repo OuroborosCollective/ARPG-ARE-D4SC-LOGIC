@@ -1136,8 +1136,12 @@ namespace AreArpg.Core
             // Weapon strikes (Klinge, Wucht) can miss with a bow until its skill makes it accurate.
             int accuracy = slot <= 1 ? Progression.WeaponAccuracyBp : 10000;
             if (accuracy < 10000 && _rng.NextBasisPoints() >= accuracy) { result.Misses++; return; }
+            // The blind Rattler is exposed while recovering from its telegraphed slam.
+            // Resolve at impact. Armour, crit and the normal attack budget still apply.
+            if (CombatV2 && enemy.Kind == 5 && enemy.BossWindupTicks == 0 && enemy.AttackCooldownTicks > 0)
+                powerBp = checked(powerBp * 3);
             bool crit;
-            var stats = new CombatStats(Progression, slot);
+            var stats = new CombatStats(Progression, slot, _primaryBaseTicks);
             long damage = enemy.Role != MonsterRole.None
                 ? CombatRules.DamageWithArmor(stats, powerBp, MonsterRoles.ArmorBp(enemy.Role), _rng, out crit, enemy.MaxHealth)
                 : CombatRules.Damage(stats, powerBp, enemy.Kind, _rng, out crit, enemy.MaxHealth);

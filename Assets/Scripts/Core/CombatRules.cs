@@ -19,7 +19,9 @@ namespace AreArpg.Core
         public const int RuinSkillSlot = 3;
 
         /// <summary>Derive finite values from the current progression, widening weapon addition before arithmetic.</summary>
-        public CombatStats(CharacterProgression progression, int skillSlot)
+        public CombatStats(CharacterProgression progression, int skillSlot) : this(progression, skillSlot, 0) { }
+
+        internal CombatStats(CharacterProgression progression, int skillSlot, int acceptedPrimaryTicks)
         {
             if (progression == null) throw new ArgumentNullException(nameof(progression));
             var weapon = progression.Equipment.Weapon;
@@ -27,7 +29,7 @@ namespace AreArpg.Core
             Balanced = progression.CombatVersion >= 2;
             // Tie a primary hit to its unmodified duration, so short daggers cannot hit an axe's limit twice
             // in the same time. Haste shortens the recovery but never increases the per-hit budget.
-            int ticks = CombatV2Rules.Primary(weapon?.Definition).Total;
+            int ticks = acceptedPrimaryTicks > 0 ? acceptedPrimaryTicks : CombatV2Rules.Primary(weapon?.Definition).Total;
             ImpactPermille = skillSlot == 0 ? Math.Min(150, 13 * ticks) : 0;
             long basis = weapon == null ? CombatRules.UnarmedPower(progression) : CombatRules.WeaponPower(progression, weapon) * (long)profile.DamageBp / 10000;
             WeaponPoints = basis + CombatRules.UpgradePoints(progression);

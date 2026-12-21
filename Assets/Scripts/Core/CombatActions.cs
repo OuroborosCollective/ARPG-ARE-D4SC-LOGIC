@@ -291,6 +291,8 @@ namespace AreArpg.Core
                 Progression.GearBonus(WeaponAffix.Haste)).Total)
             : AttackCooldown(0);
         private ActionTiming _timing;
+        // Inventory changes during windup cannot retroactively lengthen the accepted strike.
+        private int _primaryBaseTicks;
         private long _dodgeXbp, _dodgeZbp;
         private PotionType _drinkType;
         private bool _guardReleased, _staminaSpent;
@@ -404,12 +406,15 @@ namespace AreArpg.Core
 
         private void BeginAction(CombatActionKind kind, ActionTiming timing, int slot)
         {
+            _primaryBaseTicks = kind == CombatActionKind.Strike
+                ? CombatV2Rules.Primary(Progression.Equipment.Weapon?.Definition).Total : 0;
             ActionKind = kind; _timing = timing; ActionSlot = slot; ActionTick = 0; _guardReleased = false;
             ActionSequence++;
         }
 
         private void EndAction()
         {
+            _primaryBaseTicks = 0;
             ActionKind = CombatActionKind.None; ActionSlot = -1; ActionTick = 0; _guardReleased = false;
             HealTarget = HealTargetKind.None; HealTargetIndex = -1;
         }
@@ -570,6 +575,7 @@ namespace AreArpg.Core
             Mix(ref h, (ulong)ActionKind); Mix(ref h, (ulong)(ActionSlot + 1)); Mix(ref h, (ulong)ActionTick); Mix(ref h, ActionSequence);
             if (ActionKind != CombatActionKind.None)
             {
+                if (ActionKind == CombatActionKind.Strike) Mix(ref h, (ulong)_primaryBaseTicks);
                 Mix(ref h, (ulong)_timing.Startup); Mix(ref h, (ulong)_timing.Active);
                 Mix(ref h, (ulong)_timing.Recovery); Mix(ref h, (ulong)_timing.Stamina);
             }

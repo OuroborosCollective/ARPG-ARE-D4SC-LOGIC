@@ -205,13 +205,24 @@ namespace AreArpg.PlayMode.Tests
                     if (ax == 0 && az == 0) ax = 1;
                     Steer(ax, az);
                     // Combat v2: tap AUSWEICHEN while the stick points away; the game dodges along the stick.
-                    if (g.CombatV2 && g.ActionKind != CombatActionKind.Dodge && g.Stamina >= CombatV2Rules.Dodge.Stamina && !Phone.Busy)
+                    if (g.CombatV2 && target.BossWindupTicks <= 3 && g.ActionKind != CombatActionKind.Dodge &&
+                        g.Stamina >= g.DodgeStaminaCost && !Phone.Busy)
                         Phone.Tap(Layout, Layout.DodgeRect.center);
                     yield return Frame();
                     continue;
                 }
                 long distance = (long)Math.Sqrt(best);
-                if (distance > 2300)
+                // The starter now needs several openings. Keep moving at the edge of melee reach
+                // instead of standing inside three overlapping attacks after every restart.
+                bool crypt = g.CombatV2 && g.Progression.EntryAct == 1 && !g.InCourt;
+                if (crypt && distance < 2500)
+                {
+                    long awayX = g.PlayerXmm - target.Xmm, awayZ = g.PlayerZmm - target.Zmm;
+                    if (awayX == 0 && awayZ == 0) awayX = 1;
+                    Steer(awayX, awayZ);
+                    path = null;
+                }
+                else if (distance > (crypt ? 2800 : 2300))
                 {
                     // Around pillars and walls the way to the enemy is walked, not pushed straight into stone.
                     var goal = new Vector2Int((int)target.Xmm, (int)target.Zmm);
@@ -237,10 +248,23 @@ namespace AreArpg.PlayMode.Tests
             // Ruin's long windup is only started when it ends before the bear can strike again.
             if (g.CombatV2 && (g.ActionKind != CombatActionKind.None || g.Stamina <= 0)) return -1;
             if (!g.CombatV2 && g.PlayerHealth * 100 < g.MaxPlayerHealth * 45 && g.Cooldowns[2] == 0) return 2;
-            bool ruinSafe = !g.CombatV2 || target.Kind != 4 || target.AttackCooldownTicks > CombatV2Rules.Ruin.Startup;
+            if (g.CombatV2 && target.Kind == 4)
+            {
+                // A swipe at the hunter leaves a longer opening. Keep enough stamina to roll the next one.
+                int window = target.BossWindupTicks > 0 ? target.BossWindupTicks + 20 + 8 : target.AttackCooldownTicks + 8;
+                var weapon = g.Progression.Equipment.Weapon?.Definition;
+                int haste = g.Progression.GearBonus(WeaponAffix.Haste);
+                bool Ready(int slot, ActionTiming action) => g.Cooldowns[slot] == 0 &&
+                    g.Resource >= SkillCatalog.Get(slot).FocusCost && action.Total + 2 <= window &&
+                    g.Stamina - action.Stamina >= g.DodgeStaminaCost;
+                if (distance <= 5500 && Ready(3, CombatV2Rules.Ruin)) return 3;
+                if (distance <= 4000 && Ready(1, CombatV2Rules.Heavy(weapon, haste))) return 1;
+                if (distance <= 2900 && Ready(0, CombatV2Rules.Primary(weapon, haste))) return 0;
+                return -1;
+            }
             int near = 0;
             foreach (var m in g.Monsters) if (!m.IsDead && Distance2(m.Xmm, m.Zmm, g.PlayerXmm, g.PlayerZmm) <= 6000L * 6000L) near++;
-            if (g.Cooldowns[3] == 0 && ruinSafe && distance <= 5500 && (near >= 2 || target.Kind == 4)) return 3;
+            if (g.Cooldowns[3] == 0 && distance <= 5500 && (near >= 2 || target.Kind == 4 || (g.CombatV2 && g.Progression.EntryAct == 1))) return 3;
             if (g.Cooldowns[1] == 0 && g.Resource >= SkillCatalog.Get(1).FocusCost && distance <= 4000) return 1;
             if (g.Cooldowns[0] == 0 && distance <= 2900) return 0;
             return -1;

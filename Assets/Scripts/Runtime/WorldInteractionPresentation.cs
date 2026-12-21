@@ -183,6 +183,10 @@ namespace AreArpg.UnityClient
             {
                 var target = _worldTargets[i];
                 Vector3 screen = _camera.WorldToScreenPoint(target.Anchor);
+                // On narrow displays the name anchor can be clipped while the speaker is still visible.
+                // Keep the touch ring on the actor, never project a hidden or behind-camera speaker.
+                if (target.Kind == WorldTargetKind.Npc && (screen.z <= 0 || !layout.IsWithinSafeArea(screen)))
+                    screen = _camera.WorldToScreenPoint(target.Anchor - Vector3.up * .8f);
                 if (screen.z <= 0 || !layout.IsWithinSafeArea(screen)) continue;
                 target.Point = layout.ToGuiTouch(screen);
                 target.Hit = PlaceWorldLabel(layout, target.Point, i);
@@ -197,7 +201,8 @@ namespace AreArpg.UnityClient
             bool takeRation = _game.Progression.EntryAct == 2 && camp;
             bool donate = _game.CanDonateCampRation;
             bool Blocks(Vector2 p) => layout.BlocksCameraGesture(p, false, nearNpc, camp, mastery, takeRation, donate);
-            foreach (int dy in WorldLabelRows)
+            var rows = _worldTargets[index].Kind == WorldTargetKind.Npc ? SpeakerLabelRows : WorldLabelRows;
+            foreach (int dy in rows)
                 foreach (int dx in WorldLabelColumns)
                 {
                     float x = Mathf.Clamp(point.x - 55f + dx, 4f, layout.Width - 114f);
@@ -214,6 +219,8 @@ namespace AreArpg.UnityClient
         }
 
         private static readonly int[] WorldLabelRows = { -74, 26, -124, 76, -174, 126 };
+        // At the edge of a phone screen the HUD can occupy every nearby row.
+        private static readonly int[] SpeakerLabelRows = { -74, 26, -124, 76, -174, 126, -224, 176, -274, 226, -324, 276 };
         private static readonly int[] WorldLabelColumns = { 0, -114, 114, -228, 228 };
 
         private bool TryTapWorldTarget(Vector2 screen, Vector2 point)

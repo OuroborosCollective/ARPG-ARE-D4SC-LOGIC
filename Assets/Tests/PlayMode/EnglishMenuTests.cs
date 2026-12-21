@@ -79,15 +79,18 @@ namespace AreArpg.PlayMode.Tests
             var bounds = label.rectTransform.rect;
             var vertices = generator.verts;
             Assert.Greater(vertices.Count, 0, label.name);
+            float left = float.MaxValue;
             float right = float.MinValue;
             float bottom = float.MaxValue;
             foreach (var vertex in vertices)
             {
                 var point = vertex.position / label.pixelsPerUnit;
+                left = Mathf.Min(left, point.x);
                 right = Mathf.Max(right, point.x);
                 bottom = Mathf.Min(bottom, point.y);
             }
-            Debug.Log($"QuestLayout english={UiText.English} {label.name} box={bounds.width}x{bounds.height} right={right} bottom={bottom} lines={generator.lineCount}");
+            Debug.Log($"QuestLayout english={UiText.English} {label.name} box={bounds.width}x{bounds.height} left={left} right={right} bottom={bottom} lines={generator.lineCount}");
+            Assert.GreaterOrEqual(left, bounds.xMin - 1f, label.name + " runs past its left edge");
             Assert.LessOrEqual(right, bounds.xMax + 1f, label.name + " runs past its right edge");
             Assert.GreaterOrEqual(bottom, bounds.yMin - 1f, label.name + " runs past its bottom edge");
             Assert.AreEqual(HorizontalWrapMode.Wrap, label.horizontalOverflow);
