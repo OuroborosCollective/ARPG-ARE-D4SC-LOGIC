@@ -163,7 +163,8 @@ class BlenderQueueTests(unittest.TestCase):
         doc = {"asset": {"version": "2.0"}, "buffers": [{"uri": "model.bin", "byteLength": 14}],
                "bufferViews": [{"buffer": 0, "byteOffset": 2, "byteLength": 12},
                                {"buffer": 0, "byteLength": 2}],
-               "accessors": [{"bufferView": 1, "componentType": 5121, "count": 2, "type": "SCALAR"}],
+               "accessors": [{"bufferView": 1, "componentType": 5121, "count": 2, "type": "SCALAR"},
+                             {"componentType": 5121, "count": 1, "type": "SCALAR"}],
                "images": [{"uri": "textures/stone%20moss.png"}, {"bufferView": 0, "mimeType": "image/png"}]}
         gltf.write_text(json.dumps(doc))
         (self.work / "model.bin").write_bytes(b"buffer fixture")
@@ -187,7 +188,17 @@ class BlenderQueueTests(unittest.TestCase):
                      "buffers": [{"uri": "model.bin", "byteLength": 1}]}
         valid_view = {"buffer": 0, "byteLength": 1}
         embedded_image = {"bufferView": 0, "mimeType": "image/png"}
+        accessor = {"componentType": 5121, "count": 1, "type": "SCALAR"}
         cases = {
+            "accessors array is null": {**valid_doc, "accessors": None},
+            "accessor is null": {**valid_doc, "accessors": [None]},
+            "accessor references absent views": {**valid_doc, "accessors": [{**accessor, "bufferView": 0}]},
+            "accessor references past the last view": {
+                **valid_doc, "bufferViews": [valid_view], "accessors": [{**accessor, "bufferView": 1}],
+            },
+            "accessor uses a boolean view index": {
+                **valid_doc, "bufferViews": [valid_view], "accessors": [{**accessor, "bufferView": False}],
+            },
             "geometry views with invalid container": {**valid_doc, "bufferViews": None},
             "geometry view with invalid object": {**valid_doc, "bufferViews": [None]},
             "geometry view with missing buffer": {**valid_doc, "bufferViews": [{"byteLength": 1}]},

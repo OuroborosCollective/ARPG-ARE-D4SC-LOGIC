@@ -175,6 +175,16 @@ def check_gltf(output):
                 or type(length) is not int or length <= 0
                 or offset + length > buffers[buffer_index]["byteLength"]):
             raise ValueError("glTF bufferView has an invalid buffer or byte range")
+    accessors = doc.get("accessors", [])
+    if not isinstance(accessors, list):
+        raise ValueError("Expected a glTF accessors array")
+    for accessor in accessors:
+        if not isinstance(accessor, dict):
+            raise ValueError("Expected a glTF accessor object")
+        if "bufferView" in accessor:
+            index = accessor["bufferView"]
+            if type(index) is not int or not 0 <= index < len(views):
+                raise ValueError("glTF accessor references a missing or invalid bufferView")
     for image in images:
         if not isinstance(image, dict):
             raise ValueError("Expected a glTF image object")
