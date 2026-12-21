@@ -5787,6 +5787,19 @@ Basis: `df544bca9c607b254a9ff002dbed6e5457256914`. Python 3.14.4, tmpfs, 24 abwe
 
 Der Forge-Vorabcheck überspringt Nachfahren bereits fehlender Zielordner. Im Vergleich mit 2.021 geplanten Ordnern sank der Median für einen teilweise vorhandenen Baum von 13,309 auf 4,797 ms; bei vollständigem Baum blieb er bei rund 12,3 ms. Dateikonflikt und defekter Symlink lieferten dieselben Diagnosen.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0963c562573b20e12060658e65b293f17d53b713ff3734f322eb9335bfc22447 -->
+
 Basis: `91f9115795595f6feb1b4ad4fee01c629db78b64`. Python 3.14.4, tmpfs, 24 abwechselnde Messpaare. Skript-SHA-256: `8731d0c0fd041d58d10a04ed72fc716ae0673f61d8ec9cb97e31b421a2cbd02e`; Benchmark-SHA-256: `4ef1cdb346e4a6cea54d6940f23a71b80c6133af6abf6186588b77e0c2ae848b`. Der lokale Neuro Director schlug Android & Release sowie Accelerator & Cache vor (Snapshot `f707d45bbbfdfce7b82b74b8d83a537cc917548961a4c0c1a0dea90a87378fbf`), ohne Werkzeuge auszuführen. Das private Evidenzlogbuch war nicht zugänglich (HTTP 403). Unity-Importzeit, Release-Build und AAB-Vergleich bleiben offen.
+
+### 2026-12-21 – Forge gruppiert Quellordnernamen in einem Durchgang (#339)
+
+Basis: `984a2ea044a173836fde9589d091edd93ed1d434`. Der Forge-Vorabcheck berechnet die Schreibweise jedes Eintrags für den Vergleich einmal. In 40 Messpaaren mit 3.500 Quellordnern sank der Median des Quellscans von 50,532 auf 49,461 ms. Die 350 Compile-Pfade und vier Fälle mit abweichender Schreibweise lieferten dieselben Ergebnisse; 99 Staging-Tests und der statische Unity/Android-Vertragscheck bestanden.
+
+Python 3.14.4 auf tmpfs. Skript-SHA-256: `cb36231179bc4342df6fdb663c61e5a56d2c8af80d4fedc40ad352f8c9852696`. Der lokale Neuro Director empfahl Accelerator & Cache sowie Android & Release; er führte keine Werkzeuge aus. Unity, AAB, Gerät und gesamte Importzeit wurden nicht geprüft. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); PR-, CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->

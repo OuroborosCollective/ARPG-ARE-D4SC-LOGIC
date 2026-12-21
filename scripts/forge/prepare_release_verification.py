@@ -135,13 +135,14 @@ def source_files(source):
         relative_parent = None
         # Reuse the walk's entries, saving only collisions involving directories.
         # An ordinary file can also alias a directory containing compile inputs.
-        directory_keys = {name.casefold() for name in subdirectories}
-        if directory_keys:
+        if subdirectories:
             siblings = {}
-            for name in (*subdirectories, *names):
-                key = name.casefold()
-                if key in directory_keys:
-                    siblings.setdefault(key, []).append(name)
+            for name in subdirectories:
+                siblings.setdefault(name.casefold(), []).append(name)
+            for name in names:
+                entries = siblings.get(name.casefold())
+                if entries is not None:
+                    entries.append(name)
             for entries in siblings.values():
                 if len(entries) > 1:
                     for name in entries:

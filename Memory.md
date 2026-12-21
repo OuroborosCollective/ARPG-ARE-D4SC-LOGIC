@@ -4012,4 +4012,15 @@ Die Vorabprüfung liest den Dateityp je geplantem Zielordner einmal. Bei 3.000 v
 
 ### 2026-12-21 – Forge prüft Assembly-Ordner ohne zweiten Quelllauf (#339)
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:57d1443ecdc9bdae6c6fbcb3a28ec0565f3a9388cfeb3a9cab358b2e42593a32 -->
+
 Der Forge-Vorabcheck sammelt Assembly-Dateien beim Lesen der Quellen und prüft danach deren Ordner in derselben Reihenfolge. Bei 10.006 synthetischen Eingaben sank der Median des Prüfabschnitts von 132,676 auf 124,844 ms; Prüfsummen, Assembly-Zuordnung und die Konfliktdiagnose blieben gleich.
+
+### 2026-12-21 – Forge gruppiert Quellordnernamen in einem Durchgang (#339)
+
+Der Forge-Vorabcheck berechnet die Schreibweise jedes Eintrags für den Vergleich einmal. In 40 Messpaaren mit 3.500 Quellordnern sank der Median des Quellscans von 50,532 auf 49,461 ms. Die 350 Compile-Pfade und vier Fälle mit abweichender Schreibweise lieferten dieselben Ergebnisse; 99 Staging-Tests und der statische Unity/Android-Vertragscheck bestanden.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
