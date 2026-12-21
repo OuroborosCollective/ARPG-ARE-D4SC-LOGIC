@@ -110,6 +110,18 @@
 
 <!-- coderabbit-ai-generated-section:v1:75b9f6bfc7403fcee32a8114489396d7442593395247213088c3469386088321 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:fdc7c4c6c0bcd89747fcedf1ad3d8ef3d39bc03b9e3fb8df75ece495a8f307cd -->
+
+<a id="worldforge-gltf-structure-20261221"></a>
+
+### 2026-12-21 – WorldForge isoliert Exporte mit ungültiger glTF-Struktur
+
+Basis: `7ec5a8ea02c57c845b69584d0ffe0f881b181a33`, Python 3.14.4. Fünf synthetische Fälle warfen vorher unbehandelte `TypeError`- oder `AttributeError`-Ausnahmen. Der Worker führt diese Aufträge jetzt als `failed`, ohne die Ausgabe zu veröffentlichen. 11/11 Warteschlangentests bestanden.
+
+SHA-256: `scripts/forge/worldforge_blender.py`: `0ffc45dca77f3328f99359e3f84a8acec5d5005199ef974330c96b7000f64940`; `Tests/Preflight/test_worldforge_blender_queue.py`: `d8312b52217d7e99bc50da6265fa8f9e689da7dfeb289c340e386d508b760f93`. Die lokalen Director-Berater für Assets, Tests und Tooling enthielten sich (Snapshot `d69d316a5794c8fdddbec44ce5c60e4ca40f21c417a048a6e6b12cdcc074c951`); keine Werkzeugausführung. Kein nativer Blender- oder Unity-Lauf. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); bei autorisiertem Zugriff PR-, CI- und Merge-Belege nachtragen.
+
 <a id="worldforge-worker-recovery-20261221"></a>
 
 ### 2026-12-21 – WorldForge setzt unterbrochene Exporte trotz beschädigter Ausgabe fort
@@ -117,6 +129,8 @@
 Basis: `af1093fd6e12515a5152104ff4f352f1256c2e04`. Python 3.14.4: Der synthetische Wiederanlauftest blieb vorher im Status `damaged`. Jetzt erhält der Worker die beschädigte Ausgabe unter `damaged/`, räumt den Auftrag aus der Warteschlange und veröffentlicht das geprüfte Ergebnis als `ready`. 10/10 Warteschlangentests bestanden.
 
 SHA-256: `scripts/forge/worldforge_blender.py`: `fb814da4a74a3953d0c1d246111afbda8273b308c8b70442a6604a81ec01e9d7`; `Tests/Preflight/test_worldforge_blender_queue.py`: `33e24f5f1dc8feff99d4545c8c45326f14b7655389cfa45530754cb9b4cf8bd1`. Die lokalen Director-Berater für Assets, Tests und Tooling enthielten sich (Snapshot `7129258bfec12bd2e4acbaf6349c337de1ddb86bbf7f5e60146d1a2fdb098211`); keine Werkzeugausführung. Kein nativer Blender- oder Unity-Lauf. Das private Evidenzlogbuch war mit dieser Integration nicht zugänglich (HTTP 403).
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-21 – WorldForge erkennt verwaiste Exportpfade
 
