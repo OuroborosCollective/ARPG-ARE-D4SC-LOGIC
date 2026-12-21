@@ -5631,4 +5631,18 @@ Der lokale Neuro Director schlug Accelerator & Cache, Tests & Debugging und Andr
 
 Der Forge-Zielscan verwendet den relativen Ordnerpfad für alle Compile-Eingaben im selben Ordner. Im synthetischen Vergleich mit 5.000 Dateien sank der Median von 222,708 auf 132,072 ms. Die Ergebnisse für saubere Ziele, Altdateien, Namensaliase und defekte Symlinks blieben gleich.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a101a3fdd5548d4772706b55027b39e8793a7948cabba7b4c5ddb07fab5ee318 -->
+
 Basis: `2eaebeb74685fb4372dd99be57f41715588019c8`; Skript-SHA-256: `ab36e555c34c9632d68f4fa6bdda672675f2e70a3b724249f47d9db49ea1899e`. Python 3.14.4, tmpfs, 20 abwechselnde Messpaare; Benchmark-SHA-256: `bed76a9ec889dcb5eda0df1992ca37dbf8f062f14f1182a32daa9ccc31377656`. Der lokale Neuro Director schlug Accelerator & Cache sowie Android & Release vor (Snapshot-SHA-256: `c9bcfab07a45f5734dfc5971c9cc8077facf9c58a7e6d8a22b1d8d6237e32b5a`); er führte keine Werkzeuge aus. Das private Evidenzlogbuch verweigert der Integration Zugriff (HTTP 403). Unity-Import, vollständiger Build und AAB-Vergleich für #339 stehen aus.
+
+### 2026-12-21 – Relative Ordnerpfade im Forge-Importscan (#339)
+
+Der Forge-Importscan berechnet den relativen Pfad einmal pro Ordner. Bei 5.000 synthetischen C#-Dateien sank der Median von 136,289 auf 82,069 ms. Assembly-Index und Diagnosen für Datei- und Ordneraliase sowie defekte Symlinks blieben gleich.
+
+Basis: `777c8e49ac6db57c2099d95e1234e4c144868659`. Python 3.14.4, tmpfs, 20 abwechselnde Messpaare mit 5.000 C#-Dateien und 5.000 Metadateien. Skript-SHA-256: `e3d0d1b3b71287702132b395fb616cff3bebdef49fb17d15c93a2df8ae408042`; Benchmark-SHA-256: `2da0a5048383932b81ce54c576972587e8b364f6134de1b7d72e128b7a5f38c8`.
+
+Die lokalen Neuro-Director-Berater für Cache, Tests, Tooling und Android/Release enthielten sich (Snapshot `a7953ab2a53814c091fba4058d1ff38a25d73e6bc354e215c72c3db81c896b9d`). Das private Evidenzlogbuch verweigert der Integration den Zugriff (HTTP 403). Unity-Import, Dauer des vollständigen Release-Builds und AAB-Vergleich für #339 stehen aus.
+
+<!-- /coderabbit-ai-generated:v1 -->

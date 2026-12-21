@@ -1,6 +1,16 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8b615de1df082665d79070069b8b3a802fe627fa0cefdbc7c06d95ec89dc6bc6 -->
+
+### 2026-12-21 – Relative Ordnerpfade im Forge-Importscan (#339)
+
+Der Forge-Importscan berechnet den relativen Pfad einmal pro Ordner. Bei 5.000 synthetischen C#-Dateien sank der Median von 136,289 auf 82,069 ms. Assembly-Index und Diagnosen für Datei- und Ordneraliase sowie defekte Symlinks blieben gleich.
+
 ### 2026-12-21 – Relative Ordnerpfade im Forge-Zielscan (#339)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Der Forge-Zielscan verwendet den relativen Ordnerpfad für alle Compile-Eingaben im selben Ordner. Im synthetischen Vergleich mit 5.000 Dateien sank der Median von 222,708 auf 132,072 ms. Die Ergebnisse für saubere Ziele, Altdateien, Namensaliase und defekte Symlinks blieben gleich.
 
