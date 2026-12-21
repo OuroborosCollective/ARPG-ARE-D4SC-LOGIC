@@ -1109,7 +1109,17 @@ Zwei ungültige Unicode-Escapes bestanden den statischen Vorabcheck. Der Check l
 
 <!-- coderabbit-ai-generated-section:v1:f26b439710309da05cf21afceacb3e7b73929789a857b29497046c6a36d2421c -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1443d275d5ef355bdd92af811f3455bebbdf35e8d7d357aed5c30631c342397e -->
+
 # ARPG-ARE-D4SC-LOGIC — Memory
+
+### 2026-12-21 – Fehlendes Forge-Staging-Ziel überspringt Unterordnerprüfung (#339)
+
+Fehlt der Staging-Zielordner, entfallen die Metadatenabfragen für seine Unterordner. Für 421 geplante Ordner sank der Median dieser Teilprüfung synthetisch von 2,607 ms auf 0,003 ms; 99 Vorbereitungstests bestanden auf tmpfs.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-20 – Verwaiste Assembly-Verweise im Release-Prüfprojekt
 

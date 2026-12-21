@@ -878,7 +878,17 @@ c3c90b7a3e83cd35dbc9001d17fce8f6869d4e5a2ceece3e7530cd46ea824455  Tests/Prefligh
 
 <!-- coderabbit-ai-generated-section:v1:cb352c731d8fae1dabfdb8d9ffc9ceb8fd84ef0367056f6c31b445a94bf668bf -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:67c68a83cafe67e9e66cd0627792c14867d5c034972cf8692049bb4608d7c22d -->
+
 # Ashen Crypt evidence logbook handoff
+
+### 2026-12-21 – Fehlendes Forge-Staging-Ziel überspringt Unterordnerprüfung (#339)
+
+Basis: `a459972e81dc9524dc5ad08553bdf613f993c390`. Skript-SHA-256: `9eb327de1ab2ae1638fa269008e46be0b6c0d2e3b50acdd8e5b7fa027c2f59f8`. Python 3.14.4, tmpfs: 40 abwechselnde Messungen je Variante mit 421 geplanten Ordnern, Median 2.607,40 → 2,77 µs bei fehlendem Ziel. Sechs Gegenproben lieferten identische Ergebnisse, inklusive Dateien und defekter Symlinks an Ziel- und Unterordnerpfaden. 99 Vorbereitungstests auf tmpfs und der statische Unity/Android-Vertrag bestanden. Der erste Testlauf auf OverlayFS meldete veraltete Dateihandles. Android & Release, Tests und Tooling enthielten sich im lokalen Director. Kein Unity-, APK- oder Gerätelauf; der getrennte Unity-Importordner bleibt offen. Das private Evidenzlogbuch ist für diese GitHub-Integration nicht zugänglich.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-21 – Forge-Zielordner aus vorhandenem Index (#339)
 
