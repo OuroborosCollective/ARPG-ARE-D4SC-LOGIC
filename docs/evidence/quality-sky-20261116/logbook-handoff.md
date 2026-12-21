@@ -5410,4 +5410,18 @@ SHA-256: Skript `a08b6c9a91ad11b671e5dd1574f3bcbc5cf4a2ffd312a1fa3cec3cd5d0e663e
 
 Basis: `5baf8b856c45414c7ec9096d43d2d8a984831a73`. Eine Datei und ein Ordner namens `forgereleaseverification` erhielten im CLI-Test jeweils fälschlich Exitcode 0 und einen JSON-Beleg. Die CLI prüft jetzt den tatsächlichen Eintrag in `Assets` vor dem Kopieren und beim erneuten Scan vor dem Beleg. Der Regressionstest belegt Exitcode 1, leere Standardausgabe und unveränderte vorhandene Inhalte. Der statische Unity/Android-Vertragscheck bestand.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:204fc161fcb515cc111151f67d856326014eb8f9a7b81006d9f1dec39828d7ea -->
+
 SHA-256: Skript `58bf436cb8704977779b28a05fe075ff2f02e61f0a6b8722c340ffd3db0821de`, Test `8bceec36dfb01469da786f89401aab545ca4a3c0f302faca535bcb6d5135904e`. Der lokale Director empfahl Tests & Debugging und Android & Release; das Routing führte keine Werkzeuge aus (SHA-256 `936b9c442f764d64038465c6b759b019c97f3c43153f6c609319c5bd2552c512`). Das private Evidenzlogbuch verweigert der Integration den Zugriff (HTTP 403). Unity-Import, AAB-Vergleich und Zeitmessung zu #339 bleiben ausstehend.
+
+<a id="release-imported-compile-path-case-20261221"></a>
+
+### 2026-12-21 – Pfadkollisionen im importierten Release-Paket (#339)
+
+Basis: `ea483fa2e2700bb5a74f5388ba95e02c14ae13bc`. Der CLI-Test reproduzierte zwei falsche Erfolgsbelege: für zwei gleich geschriebene Dateipfade mit anderer Großschreibung und für Quelldateien in zwei nur in der Großschreibung verschiedenen Ordnern. Beide Tests bestätigen jetzt Exitcode 1, leere Standardausgabe, beide Pfade in der Fehlermeldung und ein unangetastetes Ziel. Die Prüfung läuft beim ersten und beim abschließenden Paketscan.
+
+SHA-256: Skript `bc4b9fda3345a071fcef921f96b0db8416ac77b70ed25c3207bf3286e6e58a48`, Test `f112e8d26dadefe7a2c3e7a7f8c1482562ad5625fa961989d6db170b0ecaa0ca`. Statischer Unity/Android-Vertragscheck bestanden. Lokale Director-Berater für Tooling, Tests, Android/Release und Asset-Pipeline enthielten sich (Snapshot `7cd7a0ef048c912f5c9b0eaa79f41ff2ffb1a8756748aae8ef67e76b37a547e0`). Das private Evidenzlogbuch ist für diese Integration gesperrt (HTTP 403). Unity-Import, AAB-Vergleich und Importzeitmessung bleiben ausstehend.
+
+<!-- /coderabbit-ai-generated:v1 -->
