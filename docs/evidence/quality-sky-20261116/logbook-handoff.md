@@ -5944,10 +5944,16 @@ Der lokale Neuro Director schlug Accelerator & Cache sowie Android & Release vor
 
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b87653ac81a53b25e677e9130cbd2a5162dc135e8a3d1bcf126e27be85143928 -->
+
 <a id="forge-destination-suffix-20261221"></a>
 
 ### 2026-12-21 – Endungsprüfung im Forge-Staging-Ziel (#339)
 
-Basis: `cf8c3be33c8ffca1f01f0352ff7558ac7f491e91`; Skript-SHA-256: `831debf50501e940aa8f53cc9ee6fcb84ff44157320513bfcdf33891ce00b540`. Python 3.14.4 auf tmpfs: Median 57,419 → 53,457 ms für 8.000 vorhandene Compile-Dateien in 80 Unterordnern, 24 abwechselnde Messpaare nach zwei Aufwärmrunden. Neun Gegenproben für Altdateien, Punktdateien, Großschreibung, Unicode und einen defekten Symlink lieferten dieselben Ergebnisse. Benchmark-SHA-256: `115fbe6750be7b395254d9639c0e18c5e66e84fc4566cd0`. Die 100 Forge-Vorabtests und der statische Unity/Android-Vertrag bestanden.
+Basis: `cf8c3be33c8ffca1f01f0352ff7558ac7f491e91`; Skript-SHA-256: `831debf50501e940aa8f53cc9ee6fcb84ff44157320513bfcdf33891ce00b540`. Python 3.14.4 auf tmpfs: Median 57,419 → 53,457 ms für 8.000 vorhandene Compile-Dateien in 80 Unterordnern, 24 abwechselnde Messpaare nach zwei Aufwärmrunden. Neun Gegenproben für Altdateien, Punktdateien, Großschreibung, Unicode und einen defekten Symlink lieferten dieselben Ergebnisse. Benchmark-SHA-256: `115fbe6750be7b395254d9639c0e18c5e66c5c9dbce9c8f64c66e84fc4566cd0`. Die 100 Forge-Vorabtests und der statische Unity/Android-Vertrag bestanden.
 
 Der lokale Neuro Director schlug Accelerator & Cache sowie Android & Release vor (Routing-Ausgabe-SHA-256: `714574e9b0faad3452391569fb81ac6ec9a0d164a540b7cc8c5adc5822c15094`); keine Werkzeugausführung. Das private Evidenzlogbuch verweigerte der Integration den Zugriff. Der Unity-Import, die vollständige Build-Dauer und der AAB-Vergleich aus #339 bleiben offen.
+
+<!-- /coderabbit-ai-generated:v1 -->
