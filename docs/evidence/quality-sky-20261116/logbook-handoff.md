@@ -6086,3 +6086,13 @@ Basis: `ccf976b96df106cb5fe4fc0e4b952c681bb7dd34`. Vier synthetische Exporte mit
 Die gezielten Python-Tests und der statische Unity/Android-Vertragscheck bestanden. SHA-256: Worker `50c1b39c535d62352202cd2d685385e48778e4cee1db96e3fbc2b5da8f1af55f`, Test `9841c11651aae6529c35fab87c150c2a6ec9836b13195118fb556619ea3fc5fa`. Der lokale Neuro Director schlug Tests & Debugging und Assets & Import vor (Snapshot `85e9403be9c36f6f4af9833f55c2349b054fe193329e14bfc439b2cede06506e`); keine Werkzeugausführung. Kein nativer Blender-, Unity- oder Gerätelauf. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); PR-, CI- und Merge-Belege bei autorisiertem Zugriff übernehmen.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<a id="worldforge-sparse-values-range"></a>
+
+### WorldForge prüft Bytebereiche von Sparse-Werten
+
+Basis: `43b580503ddf58e35262a34430d37b164c009160`. Acht zuvor als `ready` veröffentlichte synthetische Fälle melden jetzt `failed` und veröffentlichen kein Ergebnis. 13 Warteschlangentests und der statische Unity/Android-Vertragscheck bestanden. Gültige Vektoren und Matrizen am Ende der Pufferansicht sind abgedeckt. Siehe [Khronos glTF Sparse Values](https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/Specification.adoc#sparse-accessor-values).
+
+SHA-256: Worker `6b180f17416d093ffb35326a7dd2b03a52a37fbb6d7345d5c3c68f3e9809aa53`, Test `1086d526a12087850079b98f316f4e2d9deab931cb169af398c89164ab6eeff3`. Der Neuro Director schlug Tests & Debugging und Assets & Import vor (Snapshot `b2d3d591d87672d528127712a0b4c1f3d6ddbaeed860000acbaa32c93d8e8cf5`); keine Werkzeugausführung durch den Director. Kein nativer Blender-, Unity- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403; PR-, CI- und Merge-Belege bei autorisiertem Zugriff übernehmen.

@@ -205,6 +205,26 @@ class BlenderQueueTests(unittest.TestCase):
                 (self.work / "model.gltf").write_text(json.dumps(doc), encoding="utf-8")
                 intake.check_gltf(self.work)
 
+    def test_sparse_values_accept_exact_vector_and_padded_matrix_ranges(self):
+        (self.work / "model.bin").write_bytes(bytes([0, 1]) + bytes(26))
+        for shape, component_type, offset, length in (
+            ("VEC2", 5123, 2.0, 10), ("MAT2", 5121, 0, 14),
+            ("MAT3", 5121, 0, 23),
+        ):
+            with self.subTest(shape=shape):
+                doc = {
+                    "asset": {"version": "2.0"},
+                    "buffers": [{"uri": "model.bin", "byteLength": 28}],
+                    "bufferViews": [{"buffer": 0, "byteLength": 2},
+                                    {"buffer": 0, "byteOffset": 4, "byteLength": length}],
+                    "accessors": [{"componentType": component_type, "count": 2, "type": shape, "sparse": {
+                        "count": 2, "indices": {"bufferView": 0, "componentType": 5121},
+                        "values": {"bufferView": 1, "byteOffset": offset},
+                    }}],
+                }
+                (self.work / "model.gltf").write_text(json.dumps(doc), encoding="utf-8")
+                intake.check_gltf(self.work)
+
     def test_worker_marks_malformed_gltf_as_failed_without_publishing(self):
         valid_doc = {"asset": {"version": "2.0"},
                      "buffers": [{"uri": "model.bin", "byteLength": 4}]}
@@ -321,6 +341,22 @@ class BlenderQueueTests(unittest.TestCase):
             cases[f"sparse indices with {label}"] = {
                 **valid_doc, "bufferViews": [view], "accessors": [{
                     **accessor, "sparse": {**sparse, "indices": {"bufferView": 0, **fields}},
+                }],
+            }
+        for label, value_view, offset, shape, component_type in (
+            ("boolean offset", valid_view, False, "SCALAR", 5121),
+            ("negative offset", valid_view, -1, "SCALAR", 5121),
+            ("fractional offset", valid_view, 0.5, "SCALAR", 5121),
+            ("offset beyond view", valid_view, 1, "SCALAR", 5121),
+            ("truncated vector", valid_view, 0, "VEC2", 5121),
+            ("unaligned offset", {"buffer": 0, "byteLength": 4}, 1, "SCALAR", 5123),
+            ("unaligned view", {"buffer": 0, "byteOffset": 1, "byteLength": 2}, 0, "SCALAR", 5123),
+            ("truncated padded matrix", {"buffer": 0, "byteLength": 4}, 0, "MAT2", 5121),
+        ):
+            cases[f"sparse values with {label}"] = {
+                **valid_doc, "bufferViews": [valid_view, value_view], "accessors": [{
+                    **accessor, "type": shape, "componentType": component_type,
+                    "sparse": {**sparse, "values": {"bufferView": 1, "byteOffset": offset}},
                 }],
             }
         for section in ("indices", "values"):
