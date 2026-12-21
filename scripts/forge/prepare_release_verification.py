@@ -341,6 +341,7 @@ def imported_assembly_names(package, destination):
     names.update({assembly_name_key(name): destination / relative
                   for relative, name in DRIVER_ASSEMBLY_NAMES.items()})
     compile_path_spellings = {}
+    sibling_aliases = {}
     assembly_files_by_folder = {}
     for directory, subdirectories, files in os.walk(package, onerror=raise_scan_error):
         subdirectories.sort()
@@ -348,8 +349,13 @@ def imported_assembly_names(package, destination):
         # of reporting a successful scan of an incomplete package tree.
         for subdirectory in subdirectories:
             require_unlinked(Path(directory) / subdirectory)
+        sibling_spellings = {}
         for filename in sorted(files + subdirectories):
             assembly = Path(directory) / filename
+            previous = sibling_spellings.setdefault(filename.casefold(), assembly)
+            if previous != assembly:
+                key = assembly.relative_to(package).as_posix().casefold()
+                sibling_aliases.setdefault(key, (previous, assembly))
             suffix = assembly.suffix.lower()
             if suffix not in COMPILE_INPUT_SUFFIXES:
                 continue
@@ -369,6 +375,12 @@ def imported_assembly_names(package, destination):
                 continue
             _, definition = read_assembly_definition(assembly, "Memory Forge")
             register_assembly_name(names, definition["name"], assembly)
+    # A folder with no compile inputs can still alias a compile input's parent.
+    for key, (first, second) in sibling_aliases.items():
+        if (relative := compile_path_spellings.get(key)) is not None:
+            compile_path = package / relative
+            alias = second if first == compile_path else first
+            raise ValueError(f"Conflicting Memory Forge compile paths: {compile_path} and {alias}")
     return names
 
 

@@ -5439,3 +5439,13 @@ SHA-256: Skript `53f17a3de805afd5daa6d58363e86b89eda9645c1a819c8c385d9c9717a7616
 <!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<a id="release-import-compile-folder-alias-20261221"></a>
+
+### 2026-12-21 – Alias eines Compiler-Ordners im Release-Import (#339)
+
+Basis: `c37d2a55d2b331350bdbf42facded8042d8078de`. Auf der Basis akzeptierte die CLI `Probe/Example.cs` neben `probe/README.txt`, schrieb die Treiber und lieferte Exitcode 0 samt JSON-Beleg. Mit der Korrektur meldet die CLI beide Pfade, liefert Exitcode 1 und schreibt weder Beleg noch Staging-Ordner. Derselbe Paketscan läuft vor dem Staging und vor der Ausgabe des Belegs.
+
+SHA-256: Skript `c135684f7a55c89d67517de515c2350b31f90b352b08536b440b59302385860e`, Test `000fd467b7bdca55dd75f0153e23adba1b4432bcfc7a9577f27aa2d1212016a4`. Python 3.14.4, temporäre Projekte auf tmpfs. Der lokale Neuro Director schlug Android & Release und Tools & MCP vor; das Routing führte keine Werkzeuge aus. Das private Logbuch ist über diese Integration nicht erreichbar (HTTP 403). PR- und CI-Belege können bei vorhandenem Zugriff nachgetragen werden. Unity-Import, AAB-Vergleich und Zeitmessung bleiben offen.
