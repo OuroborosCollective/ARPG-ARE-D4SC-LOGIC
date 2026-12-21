@@ -5624,3 +5624,11 @@ Der lokale Director lieferte Empfehlungen zu Cache, Release und Tests; er führt
 Basis: `e65880b5068147500f752aea963d536862371545`; Skript-SHA-256: `6d4def555faeb853d93131750c3a4cd21050516781f38d33b28c98e2783ed4fa`. Python 3.14.4 auf tmpfs: 20 alternierende Messpaare mit 5.001 Compile-Eingaben und 5.000 Metadateien. Dateiliste und Ordneraliasdiagnose stimmten zwischen Basis und Änderung überein. Die Mediane betrugen 114,606 und 71,839 ms.
 
 Der lokale Neuro Director schlug Accelerator & Cache, Tests & Debugging und Android & Release vor (Snapshot-SHA-256 `1242d332bab258c60f298192f1ad35380c6978b83ebc5a53debb65095017b989`), ohne Werkzeuge auszuführen. Das private Evidenzlogbuch verweigerte der Integration den Zugriff (HTTP 403). Unity-Importdauer, vollständiger Release-Build und AAB-Vergleich für #339 stehen aus.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – Relative Ordnerpfade im Forge-Zielscan (#339)
+
+Der Forge-Zielscan verwendet den relativen Ordnerpfad für alle Compile-Eingaben im selben Ordner. Im synthetischen Vergleich mit 5.000 Dateien sank der Median von 222,708 auf 132,072 ms. Die Ergebnisse für saubere Ziele, Altdateien, Namensaliase und defekte Symlinks blieben gleich.
+
+Basis: `2eaebeb74685fb4372dd99be57f41715588019c8`; Skript-SHA-256: `ab36e555c34c9632d68f4fa6bdda672675f2e70a3b724249f47d9db49ea1899e`. Python 3.14.4, tmpfs, 20 abwechselnde Messpaare; Benchmark-SHA-256: `bed76a9ec889dcb5eda0df1992ca37dbf8f062f14f1182a32daa9ccc31377656`. Der lokale Neuro Director schlug Accelerator & Cache sowie Android & Release vor (Snapshot-SHA-256: `c9bcfab07a45f5734dfc5971c9cc8077facf9c58a7e6d8a22b1d8d6237e32b5a`); er führte keine Werkzeuge aus. Das private Evidenzlogbuch verweigert der Integration Zugriff (HTTP 403). Unity-Import, vollständiger Build und AAB-Vergleich für #339 stehen aus.
