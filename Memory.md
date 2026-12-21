@@ -4205,6 +4205,16 @@ Sechs ungültige glTF-Exporte wurden zuvor als fertig veröffentlicht. Der Worke
 
 ### 2026-12-21 – WorldForge validiert Sparse-Indizes vor der Veröffentlichung
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:77b34e056cc2785bf9d48dee78f8b5a2e9484c1541cf73e222d778f215daa385 -->
+
 Der Worker fängt neun zuvor als fertig gemeldete glTF-Fehlerfälle bei Typ, Offset oder Bytebereich ab. 33 gezielte Tests bestanden. [Belege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-sparse-indices-20261221).
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – WorldForge prüft Sparse-Pufferansichten
+
+Vier fehlerhafte Exporte wurden zuvor als fertig veröffentlicht. Der Worker weist `byteStride` und `target` in den Pufferansichten der Sparse-Indizes und -Werte ab. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-sparse-view-properties-20261221).
 
 <!-- /coderabbit-ai-generated:v1 -->

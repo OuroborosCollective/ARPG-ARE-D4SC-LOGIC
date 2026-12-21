@@ -323,6 +323,14 @@ class BlenderQueueTests(unittest.TestCase):
                     **accessor, "sparse": {**sparse, "indices": {"bufferView": 0, **fields}},
                 }],
             }
+        for section in ("indices", "values"):
+            for property_name, value in (("byteStride", 4), ("target", 34962)):
+                cases[f"sparse {section} view with {property_name}"] = {
+                    **valid_doc, "bufferViews": [valid_view, {**valid_view, property_name: value}],
+                    "accessors": [{**accessor, "sparse": {
+                        **sparse, section: {**sparse[section], "bufferView": 1},
+                    }}],
+                }
         for name, doc in cases.items():
             with self.subTest(entry=name):
                 source = self.work / "input.glb"
