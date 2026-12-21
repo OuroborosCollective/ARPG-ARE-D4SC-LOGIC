@@ -3704,3 +3704,10 @@ Die CLI akzeptierte einen verlinkten Checkout-Ordner `Tools` und kopierte dadurc
 Der Vorabcheck erkennt Assembly-Namen auch bei unterschiedlicher Groß- und Kleinschreibung als Duplikate. Drei CLI-Fälle meldeten vorher Erfolg; jetzt nennen sie beide Dateien und brechen vor dem Kopieren ab. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#release-assembly-name-case-20261221).
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### Release-Vorabcheck: kollidierende Treiberpfade (#339)
+
+Der Vorabcheck weist Dateien und Ordner mit kollidierender Groß- und Kleinschreibung vor dem Kopieren ab. Beide CLI-Regressionsfälle meldeten vorher Erfolg und bestehen nach der Korrektur. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#release-driver-path-case-20261221).
