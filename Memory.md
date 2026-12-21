@@ -3625,7 +3625,17 @@ Der Release-Vorabcheck weist falsch typisierte `optionalUnityReferences` in zus�
 
 ### 2026-12-21 – Boolesche Schalter im Release-Vorabcheck (#339)
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:fba36719ef8acf19d34fd11f6622cb275738daaa2aea88cdd6a27c0aa07625a6 -->
+
 Die Vorprüfung akzeptierte acht fehlerhafte Assembly-Definitionen im importierten Paket und in der Treiberquelle. Sie weist falsch typisierte Schalter jetzt vor dem Kopieren zurück. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#release-assembly-boolean-flags-20261221).
+
+### 2026-12-21 – DLL-Referenzen im Release-Vorabcheck (#339)
+
+Die Vorprüfung weist falsch typisierte `precompiledReferences` vor dem Kopieren zurück. Der CLI-Regressionstest reproduzierte sechs falsche Erfolgsmeldungen und bestätigt die Korrektur für Paket und Treiberquelle. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#release-precompiled-references-20261221).
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
