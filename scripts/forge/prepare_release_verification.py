@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import stat
 import tempfile
@@ -189,6 +190,14 @@ def read_assembly_json(assembly, label, kind):
         raise ValueError(f"{error} in {label} assembly {kind}: {assembly}") from error
 
 
+def is_guid_reference(reference, label, assembly):
+    if not reference[:5].lower() == "guid:":
+        return False
+    if not re.fullmatch(r"[0-9a-fA-F]{32}", reference[5:]):
+        raise ValueError(f"Invalid assembly GUID reference in {label} assembly: {assembly}")
+    return True
+
+
 def read_assembly_definition(assembly, label, *, no_engine_references=None):
     contents, definition = read_assembly_json(assembly, label, "definition")
     if not isinstance(definition, dict) or not isinstance(definition.get("name"), str) or not definition["name"]:
@@ -205,7 +214,7 @@ def read_assembly_definition(assembly, label, *, no_engine_references=None):
     ):
         raise ValueError(f"Expected a list of references with nonempty entries in {label} assembly: {assembly}")
     # Unity permits either names or GUIDs, but requires one form per list.
-    reference_forms = {reference[:5].lower() == "guid:" for reference in references}
+    reference_forms = {is_guid_reference(reference, label, assembly) for reference in references}
     if len(reference_forms) > 1:
         raise ValueError(f"Cannot mix assembly names and GUIDs in references in {label} assembly: {assembly}")
     for field in ("defineConstraints", "optionalUnityReferences", "precompiledReferences"):
@@ -234,6 +243,7 @@ def read_assembly_reference(assembly, label):
     reference = definition.get("reference") if isinstance(definition, dict) else None
     if not isinstance(reference, str) or not reference.strip():
         raise ValueError(f"Expected a nonempty reference in {label} assembly reference: {assembly}")
+    is_guid_reference(reference, label, assembly)
     # Unity resolves names and GUIDs against the full verification project.
     return contents
 

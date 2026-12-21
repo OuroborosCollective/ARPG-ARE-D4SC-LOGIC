@@ -5330,3 +5330,13 @@ SHA-256: Skript `95cb9aa27f58842219809181cc6c1d2297e88accd287b27795637ce806c090e
 
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<a id="release-assembly-guid-format-20261221"></a>
+
+### 2026-12-21 – GUID-Format im Release-Vorabcheck (#339)
+
+Basis: `a8ac88a4b41a8606c04dcec471d18b05a0474897`. Der CLI-Test zeigte zwölf falsche Erfolgsmeldungen für leere, zu kurze oder nicht hexadezimale GUIDs in importierten Paket- bzw. Treiberdateien. Der korrigierte Vorabcheck weist alle Fälle vor dem Kopieren mit Dateipfad und ohne Quittung ab. Die bestehenden CLI-Gegenproben für gültige Namens- und GUID-Verweise bestehen. Unity löst die Verweise weiterhin auf; siehe [Unity-Dateiformat](https://docs.unity3d.com/6000.0/Documentation/Manual/assembly-definition-file-format.html).
+
+SHA-256: Skript `248725305919eb233ddd91d42eecf56d161a03fb6e6c65b15c6ff2fe0894708b`, Test `1eead20bc1df730ab775227fa95451562ed16fa85e2e37c40af549bd4503da96`. Lokale Director-Route: Tests & Debugging und Android & Release; keine externe Beratung oder Werkzeugausführung (Routing-Nachweis `0ef30765d4d34071b0feee2973d5dac59e073b913868bb85e487918e11e4c8ad`). Das private Evidenzlogbuch verweigerte den Zugriff (HTTP 403). Unity-Import, AAB-Vergleich und Importzeitmessung bleiben offen.
