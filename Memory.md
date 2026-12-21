@@ -3904,7 +3904,18 @@ Die Aliasprüfung vergleicht Dateinamen je Ordner. Mit 10.000 synthetischen Meta
 
 Der Zielscan erfasst bereits bekannte Elternpfade nicht erneut. Bei 5.000 synthetischen Dateien sank der Median von 265,86 auf 147,17 ms; Alias- und Altdateimeldungen blieben gleich. Alle 99 gezielten Vorabtests und der statische Unity/Android-Vertragscheck bestanden.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:265a6d178d3d13f75521bb525a4779a8221b9d07f5c0254d0b387c506c4f1f97 -->
+
+### 2026-12-21 – Vorhandene Forge-Zieldateien mit einer Metadatenabfrage prüfen (#339)
+
+Der Forge-Vorabcheck ermittelt Existenz und Dateityp vorhandener Zielquellen in einem Zugriff. Bei 5.006 wiederverwendeten Dateien sank der Median von 1.106,34 auf 1.063,02 ms; alle Vorbereitungsergebnisse stimmten überein. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-21--vorhandene-forge-zieldateien-mit-einer-metadatenabfrage-prüfen-339).
+
 ### 2026-12-21 – Eine Metadatenabfrage pro Forge-Quelldatei (#339)
+
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Der Forge-Vorabcheck ermittelt Links und reguläre C#-Quelldateien mit einer Metadatenabfrage pro Datei. Bei 5.000 synthetischen Dateien sank der Median von 110,741 auf 103,064 ms; Dateilisten und Fehlermeldungen blieben gleich.
 
