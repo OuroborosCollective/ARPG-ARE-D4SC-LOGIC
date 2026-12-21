@@ -6020,4 +6020,18 @@ Python 3.14.4: 19 WorldForge-Tests und der statische Unity/Android-Vertrag besta
 
 Basis: `bcd09bc6d22de7bd12ebfa877204156a2e965d87`. Vier synthetische Exporte mit fehlerhaften Pufferbereichen meldeten vorher `ready`. Der Worker meldet sie jetzt als `failed` und veröffentlicht kein Ergebnis. Ein gültiger Export mit getrennten Pufferbereichen für Geometrie und ein eingebettetes Bild bleibt abgedeckt. Grundlage ist das [glTF-Schema für bufferView](https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/schema/bufferView.schema.json).
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6bcfa43b7370bed1f2ad26a7b6ffe19482a466695bda628130af4c66dc196e40 -->
+
 Mit Python 3.14.4 bestanden 19 WorldForge-Tests und der statische Unity/Android-Vertrag. SHA-256: Worker `de6fcc32bf344bba4ef242ff6afd58fa1c39b3cba630138e124c3fac87a06a30`, Tests `03aecf2849703ad2000625e43ed38bd335619b2e9db0e99df90e59465b1aff61`. Die lokalen Neuro-Director-Berater für Assets, Tests und Tooling enthielten sich (Snapshot `e14a0fd72638b148d59aaff75d8d386d00e9041bbfc6bd6e7573aca181b99815`). Kein nativer Blender-, Unity- oder Gerätelauf. Zugriff auf das private Evidenzlogbuch: HTTP 403.
+
+<a id="worldforge-accessor-views-20261221"></a>
+
+### 2026-12-21 – WorldForge prüft Pufferverweise von glTF-Accessors
+
+Basis: `bdbce86738182cfe662e6ca67025085dde5e2e08`. Drei synthetische Exporte mit einem Verweis ohne vorhandene View, einem Index außerhalb der Liste oder einem booleschen Index meldeten auf der Basis `ready`. Der Worker meldet jetzt `failed` und veröffentlicht kein Ergebnis. Accessors ohne optionalen Verweis bleiben nach dem [Khronos-Schema](https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/schema/accessor.schema.json) zulässig. Die Prüfung betrifft direkte Verweise, keine vollständige glTF-Validierung.
+
+Python 3.14.4: 32 Warteschlangen-, Intake- und Testschutzprüfungen bestanden mit `TMPDIR=/dev/shm`. SHA-256: Worker `6316e1fd6fdd4f3d9f45bc8cca7db72fcb2b683a7850643c7bcea746d13d7e21`, Tests `d0657401075357da5cf79b2efdaf02e42267736d2bfd59d858d02425dc0b2445`. Die lokalen Neuro-Director-Berater für Assets, Tests und Tooling enthielten sich (Snapshot `d6a965be38ce4c8cb7e4d7f115f898e9e9bb25e79a6dfab57de4973b2406edc1`), ohne Werkzeuge auszuführen. Kein nativer Blender-, Unity- oder Gerätelauf. Zugriff auf das private Evidenzlogbuch: HTTP 403.
+
+<!-- /coderabbit-ai-generated:v1 -->

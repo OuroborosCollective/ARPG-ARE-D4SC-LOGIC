@@ -1,8 +1,18 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:130b9c863c4360a4cde1b8274ee56c4b1a7dfa0015cbf06241a69e1cb44c2dea -->
+
+### 2026-12-21 – WorldForge prüft Pufferverweise von glTF-Accessors
+
+Drei fehlerhafte Exporte wurden fälschlich als fertig veröffentlicht. Der Worker lehnt ungültige Accessor-Verweise vor der Veröffentlichung ab; 32 gezielte Tests bestanden. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-accessor-views-20261221).
+
 ### 2026-12-21 – WorldForge prüft glTF-Pufferbereiche für Geometrie
 
 Vier fehlerhafte Exporte wurden vorher als fertig gemeldet. Jetzt prüft der Worker alle Pufferbereiche vor der Veröffentlichung; 19 WorldForge-Tests bestanden. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-buffer-views-20261221).
+
+<!-- /coderabbit-ai-generated:v1 -->
 <!-- coderabbit-ai-generated:v1 -->
 
 ### 2026-12-21 – WorldForge verlangt genau eine glTF-Bildquelle
