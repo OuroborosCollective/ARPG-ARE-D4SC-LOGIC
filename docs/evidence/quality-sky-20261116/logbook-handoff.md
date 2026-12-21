@@ -5957,3 +5957,13 @@ Basis: `cf8c3be33c8ffca1f01f0352ff7558ac7f491e91`; Skript-SHA-256: `831debf50501
 Der lokale Neuro Director schlug Accelerator & Cache sowie Android & Release vor (Routing-Ausgabe-SHA-256: `714574e9b0faad3452391569fb81ac6ec9a0d164a540b7cc8c5adc5822c15094`); keine Werkzeugausführung. Das private Evidenzlogbuch verweigerte der Integration den Zugriff. Der Unity-Import, die vollständige Build-Dauer und der AAB-Vergleich aus #339 bleiben offen.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<a id="forge-digest-read-loop-20261221"></a>
+
+### 2026-12-21 – Forge liest Prüfsummenblöcke ohne Callback (#339)
+
+Basis: `ddb360482cde0022fad0db8ae3448faab9b07984`; Skript-SHA-256: `b502eae62face0900e19994b6c1c7b12a5c86e6cbb2cdd8e075ab18138d57843`. Python 3.14.4 auf tmpfs, 30 abwechselnde Messpaare nach zwei Aufwärmrunden: Für 3.000 Prüfsummen einer 2-KiB-Datei sank der Median von 36,778 auf 34,639 ms. Bei 16 Prüfsummen einer 2-MiB-Datei mit Teilblock lagen die Mediane bei 38,053 und 38,276 ms. Acht Dateigrößen einschließlich leerer Dateien und Blockgrenzen ergaben dieselbe SHA-256-Prüfsumme; eine fehlende Datei führte weiterhin zu einem Fehler. Benchmark-SHA-256: `475966168c015960c50d127d2482e91c359aef062d48c86a2d61c8651c5ad153`.
+
+Der lokale Neuro Director benannte Accelerator & Cache sowie Android & Release (Ausgabe-SHA-256: `0f35d83171ed7e83067edd6c90e89b419b9e0773fb9497b0dad6474aa2f7daee`); keine Werkzeugausführung. Der statische Unity/Android-Vertrag bestand. Unity-Import, AAB-Vergleich und vollständige Build-Dauer bleiben offen. Das private Evidenzlogbuch verweigert der Integration den Zugriff (HTTP 403).

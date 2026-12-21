@@ -194,7 +194,7 @@ def source_files(source):
 def content_digest(path):
     digest = hashlib.sha256()
     with path.open("rb") as source:
-        for chunk in iter(lambda: source.read(256 * 1024), b""):
+        while chunk := source.read(256 * 1024):
             digest.update(chunk)
     return digest.hexdigest()
 
