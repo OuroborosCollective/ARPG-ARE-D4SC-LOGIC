@@ -11,6 +11,24 @@ internal static class RattlerTempoTests
 {
     internal static void Run(Action<bool, string> check)
     {
+        // Same roll, same distance. The bonus belongs to the impact, not to the start of the swing.
+        int Hit(int recovery)
+        {
+            var game = Arena(null, false);
+            var foe = game.Progression.Rattler.Creature;
+            // The approach can already have started a slam. Compare two clean post-slam states.
+            foe.BossWindupTicks = 0;
+            foe.AttackCooldownTicks = recovery;
+            int before = foe.Health;
+            if (!game.ActivateSkill(0).Activated) throw new InvalidOperationException("The opening strike was refused");
+            for (int tick = 0; tick < 12 && game.Impacts.Count == 0; tick++) game.Step();
+            check(game.Impacts.Count == 1 && game.Impacts[0].Hits == 1 && foe.Health < before, "rattler-opening-contact-" + recovery);
+            return before - foe.Health;
+        }
+        int normal = Hit(1), exposed = Hit(14);
+        check(normal > 0 && exposed >= normal * 2 && exposed <= normal * 3 + 5 && exposed <= RattlerEncounter.MaximumHealth / 4,
+            "rattler-recovery-only-counter-" + normal + "-" + exposed);
+
         var hands = new (string name, WeaponFamily? family, bool twoHanded)[]
         {
             ("starter", null, false), ("sword-1h", WeaponFamily.Sword, false), ("sword-2h", WeaponFamily.Sword, true),

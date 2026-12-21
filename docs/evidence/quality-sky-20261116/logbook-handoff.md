@@ -5607,6 +5607,14 @@ Der lokale Neuro Director empfahl Accelerator & Cache, Android & Release und Tes
 
 <!-- /coderabbit-ai-generated:v1 -->
 
+### 2026-12-21 – Krypta, Beute und Questanzeige (#532)
+
+Code 24620ff410fc486d0efeaa01637fee8dd0cc9229. Bei 320 LP gelten im aktuellen Kampfmodus für Wucht höchstens 53 Schaden und kritisch 80. Die Jägeraktion wird getrennt ausgewertet. Das Speicherformat bleibt erhalten. Der Wechsel des nächsten Ziels während der Schlagvorbereitung erklärt den beobachteten Treffer am Ritter. Kein Mehrfachtreffer desselben Pfeils in den geprüften Abläufen.
+
+Zwei vollständige Core-Läufe mit je 34.775 erfolgreichen Prüfungen und identischem Protokoll. In 102 Stufe-1-Konfigurationen mit Basisangriff stieg der Median beim Ghul von zwei auf acht Treffer. Pallisade mit lokalem Vorbestand bestand alle drei CryptBow-Fälle im Lauf 244f385fcc074f3d91b466c3d6ea1266. Der fehlende englische Ausrüstungsschlüssel wurde ergänzt, alle fünf Tabellenprüfungen bestanden. Kein APK- oder Gerätetest.
+
+Nachtrag zur Darstellung auf f586ad738f1138f4a859883a75227118a99a2301. Die Arena zeigte bei niedrigen Beutegraden einen zu kleinen Waffenwert. Die Ansichten benutzen jetzt die Kampfversion des Helden. Der englische Mühlenhinweis ragte im Dorf 68 UI-Einheiten über den Rand. Ziel und Meldung teilen den Platz neben dem Journal, längere Texte lassen sich im Questmenü scrollen. Die Nachprüfung umfasst beide Sprachen, das Ende einer 24-zeiligen Meldung und unveränderte Spielstände. Der lokale Director enthielt sich bei den betroffenen Ressorts. Die geprüften Dateistände und Ergebnisse werden im privaten Logbuch getrennt festgehalten.
+
 <!-- coderabbit-ai-generated:v1 -->
 
 ### 2026-12-21 – Namensprüfung im Forge-Vorabcheck (#339)

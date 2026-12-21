@@ -3930,6 +3930,10 @@ Die Aliasprüfung verwendet die Einträge des bestehenden Quellscans. Bei 128 Tr
 
 <!-- /coderabbit-ai-generated:v1 -->
 
+### 2026-12-21 – Krypta, Beute und Questanzeige (#532)
+
+Verwundete Monster bleiben im Kampf. Regel 9 berücksichtigt Herkunft, Angriffstempo und Jäger. In der Krypta wechselte das Ziel während der Wuchtvorbereitung. Ein Mehrfachtreffer desselben Pfeils ließ sich nicht belegen. Die Questmeldung brauchte 280 statt 212 Einheiten und bricht jetzt um. Zweimal 34.775 Core-Prüfungen und drei Krypta-Fälle in Pallisade bestanden.
+
 <!-- coderabbit-ai-generated:v1 -->
 
 ### 2026-12-21 – Schnellere Zielprüfung im Release-Vorabcheck (#339)

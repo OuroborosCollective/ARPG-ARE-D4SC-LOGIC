@@ -39,10 +39,12 @@ namespace AreArpg.Core
             return FormattableString.Invariant($"1;{Seed:X16};{Area(p)};{Player};{Kills};{NextLoot};{PenitentLife};{enemies};{drops}");
         }
 
-        /// <summary>A drop lies where its creature fell: inside the arena square, or on the borderland a wayside creature of the
-        /// road or the mill may stand on (it can fall just outside the square while the hero stays inside).</summary>
+        /// <summary>Retain the original arena and wayside bounds. Only the starting crypt also
+        /// has the stairs and two ossuary floors below the nave. Use the same walls as movement.</summary>
         private static bool DropCanLie(CharacterProgression p, BorderlandMaps borderland, long x, long z) =>
             Math.Abs(x) <= ArenaSimulation.ArenaLimitMm && Math.Abs(z) <= ArenaSimulation.ArenaLimitMm ||
+            p.EntryAct == 1 && p.UnlockedCryptDepth.IsOne && z < ArenaSimulation.OssuaryEntryZmm &&
+                ArenaSimulation.OssuaryCanStand(x, z) ||
             (p.EntryAct == 3 || p.EntryAct == 4) && ArenaSimulation.WaysideCanStand(p.EntryAct, p.Investigation.Approach, borderland, x, z);
 
         internal static bool TryRead(string value, CharacterProgression p, BorderlandMaps borderland, out CombatHealthCheckpoint checkpoint)

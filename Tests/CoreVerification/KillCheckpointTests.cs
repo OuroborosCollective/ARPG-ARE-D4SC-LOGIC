@@ -125,7 +125,8 @@ internal static class KillCheckpointTests
             var w = make();
             w.TryGetCheckpointLanternAnchor(out long lx, out long lz); Place(w, lx, lz);
             bool lit = w.UseCheckpointLantern().Accepted;
-            Breathe(w);
+            // #532. With fewer white drops, this seed yields a weapon on both kills after seven opening ticks.
+            for (int tick = 0; tick < (name == "crypt" ? 7 : 1); tick++) Breathe(w);
             var foes = w.Monsters.Where(m => m.Kind < 2).ToArray();
             var homes = foes.Select(m => (m.Xmm, m.Zmm)).ToArray();
             bool first = foes.All(m => Slay(w, m)) && !w.GameOver;

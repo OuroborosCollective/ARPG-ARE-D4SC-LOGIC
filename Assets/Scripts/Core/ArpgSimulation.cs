@@ -1034,7 +1034,7 @@ namespace AreArpg.Core
                     if (roleTactics) PursueOutOfSight(enemy);
                     continue;
                 }
-                if (!ForgeCreatureMayAttack(enemy,PlayerXmm,PlayerZmm)) continue;
+                if (!ForgeCreatureMayAttack(enemy)) continue;
                 // Combat v2 group rule (#127): a creature without a place waits on the ring instead of stepping in.
                 bool lurking = _lurkers.Contains(enemy);
                 if (roleTactics && !lurking && StepRoleTactic(enemy, distance2)) continue;
@@ -1136,11 +1136,15 @@ namespace AreArpg.Core
             // Weapon strikes (Klinge, Wucht) can miss with a bow until its skill makes it accurate.
             int accuracy = slot <= 1 ? Progression.WeaponAccuracyBp : 10000;
             if (accuracy < 10000 && _rng.NextBasisPoints() >= accuracy) { result.Misses++; return; }
+            // The blind Rattler is exposed while recovering from its telegraphed slam.
+            // Resolve at impact. Armour, crit and the normal attack budget still apply.
+            if (CombatV2 && enemy.Kind == 5 && enemy.BossWindupTicks == 0 && enemy.AttackCooldownTicks > 0)
+                powerBp = checked(powerBp * 3);
             bool crit;
-            var stats = new CombatStats(Progression, slot);
+            var stats = new CombatStats(Progression, slot, _primaryBaseTicks);
             long damage = enemy.Role != MonsterRole.None
-                ? CombatRules.DamageWithArmor(stats, powerBp, MonsterRoles.ArmorBp(enemy.Role), _rng, out crit)
-                : CombatRules.Damage(stats, powerBp, enemy.Kind, _rng, out crit);
+                ? CombatRules.DamageWithArmor(stats, powerBp, MonsterRoles.ArmorBp(enemy.Role), _rng, out crit, enemy.MaxHealth)
+                : CombatRules.Damage(stats, powerBp, enemy.Kind, _rng, out crit, enemy.MaxHealth);
             int appliedDamage = (int)Math.Min(enemy.Health, damage);
             enemy.Health = (int)Math.Max(0, enemy.Health - damage);
             RememberCreatureAssault(enemy,"player");
@@ -1223,6 +1227,7 @@ namespace AreArpg.Core
                 if (LootRevision == 4 && InDungeon && Progression.Dungeon.Depth == LootCatalog.FinalCryptDepth)
                     flags |= LootCatalog.FinalCryptFlag;
                 LootItem item = catalog == null ? null : catalog.GenerateFlagged(lootSeed, lootDepth, CurrentTick, enemy.Id, enemy.Kind, Progression.LootOrdinal, flags);
+                if (CombatV2 && !LootCatalog.KeepCombatDrop(item)) item = null;
                 if (!second || item != null)
                 {
                     var drop = new LootState { Id = place ? enemy.Id : _nextLootId++, Xmm = enemy.Xmm, Zmm = enemy.Zmm,

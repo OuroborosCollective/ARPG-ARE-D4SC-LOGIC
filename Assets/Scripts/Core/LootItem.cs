@@ -12,6 +12,9 @@ namespace AreArpg.Core
         public int CatalogRevision { get; }
         /// <summary>Revision 2 only: what the kill path knew beyond the enemy's kind (guaranteed drop, boss).</summary>
         internal int Flags { get; }
+        // Read the original depth from the validated receipt. Equipping or revisiting a floor never rerolls it.
+        internal int EquipmentTier => CatalogRevision == 1 || EnemyKind == 3 || (Flags & LootCatalog.FinalCryptFlag) != 0
+            ? 4 : LootCatalog.Tier(BigInteger.Parse(_context.Split(',')[2], CultureInfo.InvariantCulture));
         public int DefinitionRevision { get { return 1; } }
         public int AffixRevision { get { return 1; } }
         public string DefinitionId { get; }

@@ -97,6 +97,57 @@ namespace AreArpg.PlayMode.Tests
             _runtime.CloseMenu();
         }
 
+        [UnityTest, Timeout(600000)]
+        public IEnumerator WeaponViewFollowsCombatVersionForTierOneReceipts()
+        {
+            _runtime.enabled = false;
+            var original = Game;
+            var field = typeof(ArenaRuntime).GetField("_game", Flags);
+            try
+            {
+                var p = new CharacterProgression();
+                p.Equipment.Enable(p);
+                var world = new ArenaSimulation(8, p, 1, LootCatalog.Version3);
+                field.SetValue(_runtime, world);
+                var generate = typeof(LootCatalog).GetMethod("Generate", Flags);
+                for (ulong seed = 0; seed < 1000; seed++)
+                {
+                    var item = (LootItem)generate.Invoke(LootCatalog.Version3,
+                        new object[] { seed, System.Numerics.BigInteger.One, 1UL, 1, 0, p.LifetimeKills + 1 });
+                    if (p.Equipment.ForItem(item)?.Definition.Family != WeaponFamily.Sword) continue;
+                    p.RecordKill();
+                    Assert.IsTrue((bool)typeof(CharacterProgression).GetMethod("CollectItem", Flags).Invoke(p, new object[] { item }));
+                    Assert.IsTrue(world.TryEquipWeapon(item.KillOrdinal));
+                    break;
+                }
+                var weapon = p.Equipment.Weapon;
+                Assert.IsNotNull(weapon);
+                Assert.Less(weapon.Power, weapon.Definition.BasePower);
+                foreach (bool balanced in new[] { false, true })
+                {
+                    if (balanced) Assert.IsTrue(p.UseCombatV2());
+                    Assert.AreEqual(balanced, world.CombatV2);
+                    int expected = balanced ? weapon.Power : weapon.Definition.BasePower;
+                    Debug.Log($"Weapon view v{p.CombatVersion} base={weapon.Definition.BasePower} expected={expected}");
+                    _runtime.OpenMenu(ArenaRuntime.MenuCharacter);
+                    yield return null;
+                    Assert.IsTrue(HasText("⚔\n" + expected), "Weapon slot");
+                    Assert.IsTrue(HasText(expected + " / +" + CombatRules.UpgradePoints(p)), "Weapon row");
+                    _runtime.OpenMenu(ArenaRuntime.MenuInventory);
+                    yield return null;
+                    Assert.IsTrue(System.Linq.Enumerable.Any(_runtime.GetComponentsInChildren<Text>(), t =>
+                        t.text.Contains(UiText.T("Grundschaden ") + expected + "\n")), "Weapon details");
+                    _runtime.CloseMenu();
+                    yield return null;
+                }
+            }
+            finally
+            {
+                _runtime.CloseMenu();
+                field.SetValue(_runtime, original);
+            }
+        }
+
         /// <summary>Own a one-handed catalog weapon of the family through the real receipt path.</summary>
         private LootItem OwnTestWeapon(CharacterProgression p, WeaponFamily family)
         {
