@@ -1,5 +1,11 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+### 2026-12-21 – Forge verwendet vorhandene Ordnerindizes weiter (#339)
+
+Die Vorabprüfung legt ein Namenswörterbuch nur beim ersten Zugriff auf einen Zielordner an. Mit 10.000 synthetischen Skriptpfaden sank der Median für den Index von 9,473 auf 8,976 ms. [Messung und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#forge-parent-index-reuse-20261221).
+
+<!-- coderabbit-ai-generated:v1 -->
+
 ### 2026-12-21 – Forge vereinfacht das Lesen für Prüfsummen (#339)
 
 Die Forge-Vorprüfung liest dieselben Blöcke ohne Funktionsaufruf über einen Callback. Bei 3.000 Prüfsummen für eine synthetische 2-KiB-Datei sank der Median von 36,778 auf 34,639 ms; acht Prüfsummen blieben unverändert. [Belege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#forge-digest-read-loop-20261221).
