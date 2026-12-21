@@ -1,6 +1,16 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated-section:v1:c063a578b868e6354c8f20cc216b3a8d2d3212c22b3deb4f7af7ea000f5c1cb9 -->
+
+### 2026-12-21 – Forge-Quellscan ohne zweiten Pfaddurchlauf (#339)
+
+Der Quellscan spart bei eindeutigen Namen die zweite Ermittlung der Compilerordner. Für 5.000 synthetische C#-Dateien fiel der Median von 354,28 auf 179,33 ms; Dateiliste und Konfliktmeldungen waren in der Gegenprobe gleich.
+
+<!-- coderabbit-ai-generated:v1 -->
+
 ### 2026-12-21 – Weniger wiederholte Pfadprüfungen vor dem Forge-Release (#339)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Quell- und Paketscan besuchen bereits geprüfte Elternordner nicht erneut. Bei 5.000 synthetischen C#-Dateien sanken die Mediane von 580 auf 382 ms und von 263 auf 185 ms. Ergebnisse und Fehlermeldungen für Datei- und Ordnerkollisionen waren unverändert. Der statische Unity/Android-Vertragscheck bestand.
 
