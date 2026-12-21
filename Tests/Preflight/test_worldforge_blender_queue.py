@@ -162,12 +162,16 @@ class BlenderQueueTests(unittest.TestCase):
         gltf = self.work / "model.gltf"
         doc = {"asset": {"version": "2.0"}, "buffers": [{"uri": "model.bin", "byteLength": 14}],
                "bufferViews": [{"buffer": 0, "byteOffset": 2, "byteLength": 12},
-                               {"buffer": 0, "byteLength": 2}],
+                               {"buffer": 0, "byteLength": 2},
+                               {"buffer": 0, "byteOffset": 1, "byteLength": 1}],
                "accessors": [{"bufferView": 1, "componentType": 5121, "count": 2, "type": "SCALAR"},
-                             {"componentType": 5121, "count": 1, "type": "SCALAR"}],
+                             {"componentType": 5121, "count": 1, "type": "SCALAR"},
+                             {"componentType": 5121, "count": 1, "type": "SCALAR",
+                              "sparse": {"count": 1, "indices": {"bufferView": 1, "componentType": 5121},
+                                         "values": {"bufferView": 2}}}],
                "images": [{"uri": "textures/stone%20moss.png"}, {"bufferView": 0, "mimeType": "image/png"}]}
         gltf.write_text(json.dumps(doc))
-        (self.work / "model.bin").write_bytes(b"buffer fixture")
+        (self.work / "model.bin").write_bytes(b"\x00uffer fixture")
         with self.assertRaises(ValueError):
             intake.check_gltf(self.work)
         (self.work / "textures").mkdir()
@@ -176,7 +180,7 @@ class BlenderQueueTests(unittest.TestCase):
         (self.work / "model.bin").write_bytes(b"x")
         with self.assertRaisesRegex(ValueError, "buffer length"):
             intake.check_gltf(self.work)
-        (self.work / "model.bin").write_bytes(b"buffer fixture")
+        (self.work / "model.bin").write_bytes(b"\x00uffer fixture")
         for uri in ("../outside.png", "%2e%2e/other.png", "/etc/hosts", "https://example.org/a"):
             doc["images"][0]["uri"] = uri
             gltf.write_text(json.dumps(doc))
@@ -254,6 +258,21 @@ class BlenderQueueTests(unittest.TestCase):
         cases.update({
             name: {**valid_doc, "bufferViews": [view], "images": [embedded_image]}
             for name, view in invalid_views.items()
+        })
+        sparse_indices = {"bufferView": 0, "componentType": 5121}
+        sparse_values = {"bufferView": 0}
+        sparse = {"count": 1, "indices": sparse_indices, "values": sparse_values}
+        cases.update({
+            f"sparse accessor with {label}": {
+                **valid_doc, "bufferViews": [valid_view], "accessors": [{**accessor, "sparse": entry}],
+            }
+            for label, entry in (
+                ("null sparse object", None),
+                ("missing indices view", {**sparse, "indices": {"componentType": 5121}}),
+                ("invalid indices view", {**sparse, "indices": {**sparse_indices, "bufferView": 1}}),
+                ("missing values object", {"count": 1, "indices": sparse_indices}),
+                ("boolean values view", {**sparse, "values": {"bufferView": False}}),
+            )
         })
         for name, doc in cases.items():
             with self.subTest(entry=name):

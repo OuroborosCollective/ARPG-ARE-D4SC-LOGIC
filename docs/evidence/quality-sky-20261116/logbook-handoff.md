@@ -6026,7 +6026,21 @@ Basis: `bcd09bc6d22de7bd12ebfa877204156a2e965d87`. Vier synthetische Exporte mit
 
 Mit Python 3.14.4 bestanden 19 WorldForge-Tests und der statische Unity/Android-Vertrag. SHA-256: Worker `de6fcc32bf344bba4ef242ff6afd58fa1c39b3cba630138e124c3fac87a06a30`, Tests `03aecf2849703ad2000625e43ed38bd335619b2e9db0e99df90e59465b1aff61`. Die lokalen Neuro-Director-Berater für Assets, Tests und Tooling enthielten sich (Snapshot `e14a0fd72638b148d59aaff75d8d386d00e9041bbfc6bd6e7573aca181b99815`). Kein nativer Blender-, Unity- oder Gerätelauf. Zugriff auf das private Evidenzlogbuch: HTTP 403.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d98792233786592842da95175f09c41d3a1849e83e9e442633f36cd6cbb077bc -->
+
+<a id="worldforge-sparse-accessor-views-20261221"></a>
+
+### 2026-12-21 – WorldForge prüft Pufferverweise von Sparse Accessors
+
+Basis: `63c95392b2507b2bd7a7a33d29365ca0e89d007e`. Fünf synthetische Fehlerfälle meldeten vorher `ready`; mit dem Fix melden sie `failed`, ohne Ergebnisse zu veröffentlichen. Die [Khronos-Schemata für Indizes](https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/schema/accessor.sparse.indices.schema.json) und [Werte](https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/schema/accessor.sparse.values.schema.json) verlangen jeweils einen Verweis auf eine Buffer View. Der Test umfasst auch einen zulässigen Sparse Accessor ohne Basispuffer. Die Änderung prüft diese Verweise, keine vollständige glTF-Validierung.
+
+Mit Python 3.14.4 und `TMPDIR=/dev/shm` bestanden 19 WorldForge-Tests und 13 Testschutzprüfungen. SHA-256: Worker `ea124ce06d7cf3f4e28c9736e84781ff33412737d82ffb1e6532b20aa2351e07`, Tests `f81d285ecf53cf681d862a088d05cb5bb2c3cfab0ae090c8b5f3fdfa85004f17`. Die Neuro-Director-Berater für Assets, Tests und Tooling enthielten sich (Snapshot `96d80a7d4a95409e58c5c3ea6d14fce67e81806d481862047ec6e5b61bda0293`) und führten keine Werkzeuge aus. Kein nativer Blender-, Unity- oder Gerätelauf. Das private Evidenzlogbuch war nicht zugänglich (HTTP 403).
+
 <a id="worldforge-accessor-views-20261221"></a>
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-21 – WorldForge prüft Pufferverweise von glTF-Accessors
 
