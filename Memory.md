@@ -148,7 +148,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:83786d65f52e180fd1608f31decab7d561a8bf43d6bce77955d3de685b135900 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:af6f69e4095aa17cf0b56b2846309a2aad4452f5716f9b873271e9d586d25982 -->
+
+### 2026-12-21 – WorldForge meldet fehlende glTF-Pufferdateien
+
+Ein fehlender oder auf null gesetzter Puffer-URI führt jetzt zu einem klaren Auftragsfehler. Beide Gegenproben waren vorher rot; danach bestanden alle elf Warteschlangentests. Eingebettete Bilder bleiben zulässig. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-gltf-buffer-uri-20261221).
+
 ### 2026-12-21 – WorldForge isoliert Exporte mit ungültiger glTF-Struktur
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Der Export-Worker behandelt falsche JSON-Typen in glTF-Metadaten als Auftragsfehler, ohne die Warteschlange abzubrechen. Fünf Gegenproben warfen vorher unbehandelte Ausnahmen; danach bestanden alle elf Warteschlangentests. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-gltf-structure-20261221).
 
