@@ -5696,7 +5696,19 @@ Das lokale Neuro-Director-Routing verwies auf Tools & MCP, Android & Release und
 
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9c829d1f7530f02cc03e61143fb38f9b0ae3414d63b4c345d6309f6833fc739c -->
+
+### 2026-12-21 – Gemeinsamer Pfad für Forge-Belege (#339)
+
+Basis: `5b4dd7b3ee825f95da2da6c4b91268c779ccdb98`. Skript-SHA-256: `dc86b4009a8e1c820f93f63de3ae70be257ef94e3217b8c2f30d4e152b9aceae`. Python 3.14.4: 20 abwechselnde Messpaare nach Aufwärmen für 5.000 identische Belegeinträge, einschließlich verschachtelter Pfade und Unicode (Median 88,679 auf 18,012 ms). Die Messung erfasst ausschließlich die Belegerstellung.
+
+Das lokale Neuro-Director-Routing verwies auf Accelerator & Cache sowie Android & Release (Snapshot `bfc8edf0c9d73106e068381e8bafe87f833f3df806ff68fcc4e4fb87a50dbc8c`); es führte keine Werkzeuge aus. GitHub verweigerte der Integration den Zugriff auf das private Evidenzlogbuch (HTTP 403). Ein vollständiger Release-Build und der AAB-Vergleich für #339 stehen aus.
+
 ### 2026-12-21 – Gemeinsamer Namensindex für die Forge-Zielscans (#339)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Basis: `7c5cf4815e6ec62e41816c898d9e2c6e0705d4de`. Skript-SHA-256: `0f0a29f391c402d4a022afc635fe186b8a7d92972ecff1d8b2ae5ac386d48af3`. Bei 5.000 synthetischen Compile-Eingaben lagen die Mediane für zwei Zielscans bei 314,97 ms (Basis) und 307,40 ms (Änderung), gemessen mit Python 3.14.4 auf tmpfs in 20 abwechselnden Messpaaren. Beide Stände akzeptierten den sauberen Bestand und meldeten identische Diagnosen für Altdateien sowie Datei- und Ordneraliase. Der statische Unity/Android-Vertragscheck bestand.
 

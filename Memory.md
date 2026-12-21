@@ -4,7 +4,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:3941550b61f9ac4a5ca230bba2bc4ce938cbec385f91b82dd2755d601a7f97b2 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c13a1ef0bf284a8889d58c79f2006a90744145c69053d11d277b191659a639b3 -->
+
+### 2026-12-21 – Gemeinsamer Pfad für Forge-Belege (#339)
+
+Der Release-Vorabcheck berechnet den relativen Zielordner einmal pro Beleg. In 20 Messpaaren mit 5.000 synthetischen Einträgen blieben Pfade, Reihenfolge und Prüfsummen gleich; der Median der Belegerstellung sank von 88,679 auf 18,012 ms.
+
 ### 2026-12-21 – Forge-Zielordner aus vorhandenem Index (#339)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Der Release-Vorabcheck verwendet den vorhandenen Namensindex auch für die Pflichtordner. Fünf Gegenproben lieferten dieselbe Prüfreihenfolge. Bei 5.000 synthetischen Eingaben sank der Median für die Ermittlung der 401 Ordner von 91,562 auf 0,710 ms.
 
