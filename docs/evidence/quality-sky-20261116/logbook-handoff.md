@@ -5854,3 +5854,16 @@ Basis: `48157f74c9a0f6b8f64567fa36001a6de5a5adf8`; Skript-SHA-256: `a2622c0e1862
 Der lokale Director schlug Accelerator & Cache und Android & Release vor und führte keine Werkzeuge aus. Der Neural Hub fand für Issue #339 keine passende Beratungsregel (Snapshot `94f88cbdffe01721f57e34c3d14a26c5d2dc1a4827d0e6c89c625b6a0aedaf2c`). Das private Evidenzlogbuch bleibt wegen HTTP 403 offen; PR- und CI-Belege bei autorisiertem Zugriff nachtragen. Unity-Import, Release-Dauer und AAB-Vergleich stehen für #339 aus.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:bf8043429cda1058943a58c06290199148bfb70934062ccecfef41976f70c5ec -->
+
+### 2026-12-21 – Forge erzeugt Zielpfade erst bei der Prüfung (#339)
+
+Basis: `dec9bdafad196d360d3d2ad02667498a3755bce2`; Skript-SHA-256: `6ed24fafcdc99f160eb87c256c3f3ade09293ea25d92c8ff89fce7ede8ba32ac`. 24 alternierende Messpaare unter Python 3.14.4 auf tmpfs mit 2.020 geplanten Ordnern ergaben Medianwerte von 14,585 → 2,848 ms bei teilweise vorhandenem und 23,987 → 12,649 ms bei vollständigem Zielbaum. Abwesender, teilweiser und vollständiger Zielbaum sowie Dateikonflikt und defekter Symlink ergaben dieselben Resultate wie die Basis. Benchmark-SHA-256: `9a73065ccf3533942b666c8900d4ab9bf6ab2fb2b085679082a60377c5090efc`. Der statische Unity/Android-Vertragscheck bestand.
+
+Der lokale Director empfahl Android & Release und Accelerator & Cache ohne Toolausführung (SHA-256 `36ec3182e5145345edb1218b331a2f06b0323578e5c664945a415d51c55c6f17`). Der Zugriff auf das private Evidenzlogbuch wurde mit HTTP 403 verweigert. PR- und CI-Belege bei autorisiertem Zugriff nachtragen. Unity-Import, Release-Dauer und AAB-Vergleich bleiben für #339 offen.
+
+<!-- /coderabbit-ai-generated:v1 -->
