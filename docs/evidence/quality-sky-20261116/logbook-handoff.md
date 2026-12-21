@@ -5241,6 +5241,20 @@ SHA-256: Skript `f2d35a0f775cbec515a5693cc0766abd8c1fed2de7bc45859188f22689c2fd6
 
 Basis: `0d3050f231fcec44cb4aa9013dfb03796aff5faa`. Die CLI akzeptierte `null`, einen einzelnen String und eine Liste mit booleschem Element als `defineConstraints` im Memory-Forge-Import und in der Treiberquelle. Der Regressionstest zeigte sechs falsche Erfolgsmeldungen. Die Vorprüfung erwartet jetzt eine Liste von Strings und weist die sechs Fälle mit Dateipfad zurück, bevor Dateien gestagt werden oder ein Erfolgsbeleg ausgegeben wird. Eine gültige Bedingung mit Negation und Oder bleibt erlaubt. Python 3.14.4: gezielter Regressionstest und statischer Unity/Android-Vertragscheck bestanden.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:203dff0f08905180634dd79af7ff3672d3a6baa896a9c069ddb28ec2c3eef4fd -->
+
 SHA-256: Skript `f8b4d36ea002f8229b00a6718bdaab85bdf7df8aa0e2728aca2fd032f66606b4`, Regressionstest `bbfbb03ff817b6c420f8bceb7618d147e992b93052991880a4b39b81dc01cd97`. Die lokalen Neuro-Director-Berater für Tests, Tooling und Android/Release enthielten sich (Snapshot `7616a66dec8520cc89cc69de82d712cc75caf3e3d84e2fb99184b9bf380104ab`); keine Werkzeugausführung. Das private Evidenzlogbuch verweigert der Integration den Zugriff (HTTP 403); PR-, CI- und Merge-Belege dort bei autorisiertem Zugriff nachtragen. Kein Unity-Import, AAB-Vergleich oder Importzeitvergleich.
+
+<a id="release-optional-unity-references-20261221"></a>
+
+### 2026-12-21 – Optionale Unity-Referenzen im Release-Vorabcheck (#339)
+
+Basis: `c1903d80af895c2ff80aefa30fc59cc362562f00`. Die CLI akzeptierte `null`, einen einzelnen String und eine Liste mit booleschem Element als `optionalUnityReferences` im importierten Paket und in der Treiberquelle. Der Vorabcheck erwartet jetzt eine Liste von Strings. Python 3.14.4: Der Regressionstest weist alle sechs Fehler vor dem Kopieren mit Dateipfad und ohne Ausgabe eines Erfolgsbelegs ab; eine gültige Liste bleibt in beiden Verzeichnissen erlaubt. Der statische Unity/Android-Vertragscheck bestand.
+
+SHA-256: Skript `01100237abc119cf6c87a91b601be329431f481b5da3f9f91105d7ef00784086`, Regressionstest `6cad044ac0941e5dcf5d8d5d7333a52845cfb86f1685d22e660ccf20fb3c498f`. Die lokalen Neuro-Director-Berater für Tests, Tooling und Android/Release enthielten sich (Snapshot `88e0d4340f1e1ac4a4ace9e88e5e70ff86b0b64313a550fd0e9d8fa6d4864d1e`). Das private Evidenzlogbuch ist über die GitHub-Integration gesperrt (HTTP 403). Unity-Import, AAB-Vergleich und Messung der Importzeit bleiben offen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->

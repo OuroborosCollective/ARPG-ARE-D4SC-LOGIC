@@ -196,9 +196,10 @@ def read_assembly_definition(assembly, label):
     references = definition.get("references", [])
     if not isinstance(references, list) or any(not isinstance(reference, str) for reference in references):
         raise ValueError(f"Expected a list of references in {label} assembly: {assembly}")
-    constraints = definition.get("defineConstraints", [])
-    if not isinstance(constraints, list) or any(not isinstance(constraint, str) for constraint in constraints):
-        raise ValueError(f"Expected defineConstraints to be a list of strings in {label} assembly: {assembly}")
+    for field in ("defineConstraints", "optionalUnityReferences"):
+        values = definition.get(field, [])
+        if not isinstance(values, list) or any(not isinstance(value, str) for value in values):
+            raise ValueError(f"Expected {field} to be a list of strings in {label} assembly: {assembly}")
     for field in ("includePlatforms", "excludePlatforms"):
         platforms = definition.get(field, [])
         if not isinstance(platforms, list) or any(not isinstance(name, str) for name in platforms):
