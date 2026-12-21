@@ -5527,4 +5527,16 @@ Der lokale Neuro Director schlug Accelerator & Cache und Android & Release vor; 
 
 Basis: `207448e5a39b3471b64b99a37899ac93f149152b`. Auf tmpfs sank für 10.000 synthetische Metadateien der Median von `imported_assembly_names` von 55,73 auf 5,98 ms (Python 3.14.4, je 12 Läufe in wechselnder Reihenfolge nach Aufwärmlauf). Beide Fassungen lieferten dieselben Assembly-Namen und meldeten denselben Konflikt für einen anders geschriebenen Dateinamen neben einem Compilerordner. Der statische Unity/Android-Vertragscheck bestand.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4878585652cffc3658c20dc28bab7b6d63bb05f51f10f4ec91507747ee0995d9 -->
+
 Skript-SHA-256: `5a143f522103622681a2015c000dbedddcae7b084ee3c03d606deedc7206e1ec`. Die lokalen Neuro-Director-Berater für Performance, Tests, Android/Release und Tooling enthielten sich, ohne Werkzeuge auszuführen (Snapshot `e35706d386d5867edaec823a1e737b825415d2ab2bb63737e7afb77a642c03fd`). Das private Logbuch antwortete mit HTTP 403. Unity-Import, AAB-Vergleich und die Zeitmessung eines vollständigen Release-Builds stehen aus.
+
+### 2026-12-21 – Datei-Auswahl in Quell- und Zielscan (#339)
+
+Basis: `150bbbb1a740b114b145f26f059c614530d550e7`. Mit Python 3.14.4 auf tmpfs (17 gepaarte Läufe, 10.000 Metadateien) sank der Median von `source_files` von 30,50 auf 3,92 ms und von `reject_stale_inputs` von 30,92 auf 4,61 ms. Die Gegenprobe bestätigte dieselbe Liste mit gemischt geschriebenen Endungen, dasselbe Ignorieren von Metadateien und dieselben Meldungen bei einem Alias und einer veralteten Compile-Datei. Der statische Unity/Android-Vertragscheck bestand.
+
+Skript-SHA-256: `4f2f3e44ecb45e607bef2f5dedd36c5912c54c10386fde19bdb6df4e1d56c38d`. Die lokalen Neuro-Director-Berater für Assets, Tools, Tests und Android/Release enthielten sich (Snapshot `8e1d51958d652bbe0a23b52ddf3864120bfea3ddb3f1ce4af14fbaebeb7f365a`). Das private Logbuch antwortete mit HTTP 403. Unity-Import, Release-Build und AAB-Vergleich stehen aus.
+
+<!-- /coderabbit-ai-generated:v1 -->

@@ -1,8 +1,16 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated-section:v1:0fac54a3172e5934cdd12abf7f00d95c05572319e72fd637f89a14efb194a9e7 -->
+
+### 2026-12-21 – Schnellere Datei-Auswahl im Release-Vorabcheck (#339)
+
+Quell- und Zielscan erzeugen Pfadobjekte erst für mögliche Compile-Eingaben. Mit 10.000 synthetischen Metadateien sanken die Mediane von 30,50 auf 3,92 ms und von 30,92 auf 4,61 ms; Dateiliste, Alias- und Altdateimeldungen blieben gleich. Der statische Unity/Android-Vertragscheck bestand.
+
 ### 2026-12-21 – Schnellerer Scan des importierten Forge-Pakets (#339)
 
 Der Release-Vorabcheck prüft Namen von Begleitdateien weiter auf Pfadkonflikte, ohne für jeden Eintrag einen vollständigen Pfad zu erzeugen. Bei 10.000 synthetischen Metadateien sank der Median von 55,73 auf 5,98 ms; Assembly-Liste und Konfliktmeldung waren gleich. Der statische Unity/Android-Vertragscheck bestand.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 

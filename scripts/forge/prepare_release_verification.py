@@ -145,6 +145,8 @@ def source_files(source):
             if path.suffix.lower() in COMPILE_INPUT_SUFFIXES:
                 raise ValueError("Expected a regular verification compile source: " + str(path))
         for name in names:
+            if not name.lower().endswith(COMPILE_INPUT_SUFFIXES):
+                continue
             path = parent / name
             if path.suffix.lower() not in COMPILE_INPUT_SUFFIXES:
                 continue
@@ -217,6 +219,8 @@ def reject_stale_inputs(destination, files):
                 if path.suffix.lower() in COMPILE_INPUT_SUFFIXES:
                     raise ValueError("Expected a file for the verification source: " + str(path))
             for name in names:
+                if not name.lower().endswith(COMPILE_INPUT_SUFFIXES):
+                    continue
                 path = parent / name
                 if path.suffix.lower() in COMPILE_INPUT_SUFFIXES:
                     require_unlinked(path)
