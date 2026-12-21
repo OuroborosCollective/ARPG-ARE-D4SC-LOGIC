@@ -119,6 +119,8 @@ def source_files(source):
         source.stat()
     except FileNotFoundError:
         return []
+    reject_case_alias(source.parent, "verification source")
+    reject_case_alias(source, "verification source")
     # The receipt must cover the whole checkout tree, so a partial scan is an error.
     files = []
     for directory, subdirectories, names in os.walk(source, onerror=raise_scan_error):

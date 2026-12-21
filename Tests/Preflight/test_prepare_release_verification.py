@@ -2147,6 +2147,34 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
             self.assertIn(str(alias), result.stderr)
             self.assertFalse(self.destination.exists())
 
+    def test_cli_rejects_case_aliases_of_checkout_source_roots(self):
+        original = Path(__file__).resolve().parents[2]
+        script_path = Path("scripts/forge/prepare_release_verification.py")
+        driver_path = Path("Tools/ForgeReleaseVerification")
+        for relative in (driver_path.parent, driver_path):
+            with self.subTest(relative=relative), tempfile.TemporaryDirectory() as directory:
+                checkout = Path(directory)
+                script = checkout / script_path
+                script.parent.mkdir(parents=True)
+                shutil.copyfile(original / script_path, script)
+                shutil.copytree(original / driver_path, checkout / driver_path)
+                expected = checkout / relative
+                alias = expected.with_name(expected.name.lower())
+                alias.mkdir()
+                (alias / "Retired.cs").write_text("class Retired {}", encoding="utf-8")
+
+                result = subprocess.run(
+                    [sys.executable, str(script), str(self.project)],
+                    capture_output=True, text=True, check=False, timeout=10,
+                )
+
+                self.assertEqual(1, result.returncode, result.stdout)
+                self.assertEqual("", result.stdout)
+                self.assertIn("Conflicting verification source paths", result.stderr)
+                self.assertIn(str(expected), result.stderr)
+                self.assertIn(str(alias), result.stderr)
+                self.assertFalse(self.destination.exists())
+
     def test_unreadable_compile_file_stops_preparation_before_copying(self):
         with tempfile.TemporaryDirectory() as directory:
             checkout = Path(directory)
