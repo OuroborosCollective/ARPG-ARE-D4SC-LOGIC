@@ -5309,7 +5309,21 @@ SHA-256: Skript `e44b1187d79b4545c6bc94e63cd943309a1f98f2771fba2725bfbcd558d2d39
 
 Basis: `d889f65c126349c93a2d41e1d77b16fc2a7a869e`. Der CLI-Test zeigte vier falsche Erfolgsfälle: ein leerer Eintrag und ein Eintrag nur aus Leerraum neben einer gültigen Referenz, jeweils im importierten Paket und in der Treiberquelle. Unter Python 3.14.4 lehnt die CLI alle Fälle mit Exitcode 1 und Dateipfad ab, ohne Dateien zu kopieren oder einen Erfolgsbeleg auszugeben. Der statische Unity/Android-Vertragscheck bestand. Leere Listen bleiben zulässig; Unity löst weiterhin Referenzen auf.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2b7fd9cbd2f3c32a85617d0665beb6aac8467fb672fb329bc08bdde9672722ff -->
+
 SHA-256: Skript `4392c1ea787fd1d153a354585bd2cafe3dd381b37f156a4da122efff8954b88c`, Test `ae1d8961e7240d74124870ac650e93e69d28a9c980a2b168c895cfce8769f838`. Die lokalen Berater für Assets, Tests, Tooling und Android/Release enthielten sich (Snapshot `b142c9891732ce4b0a94ac9cf815622b977f268d1be7f32509d5b93b95dc3502`). Das private Evidenzlogbuch ist für die Integration gesperrt (HTTP 403). Unity-Import, AAB-Vergleich und Importzeitmessung bleiben offen.
+
+<a id="release-reference-forms-20261221"></a>
+
+### 2026-12-21 – Einheitliche Referenzform im Release-Vorabcheck (#339)
+
+Basis: `46bb14714878eae96b88b865435bab4bedd3b3be`. Laut [Unity-Dateiformat](https://docs.unity.com/en-us/engine/6000.0/manual/programming-environment/script-compilation/assembly-definition-files/file-format#assembly-definition-file-format) muss eine Assembly-Referenzliste durchgehend Namen oder GUIDs verwenden. Der CLI-Regressionstest zeigte vier falsche Erfolgsmeldungen (beide Reihenfolgen, jeweils in Paket und Treiberquelle). Danach werden alle vier Fälle vor dem Kopieren mit Dateipfad und ohne Erfolgsbeleg abgelehnt. Reine Namenslisten und reine GUID-Listen bleiben erlaubt. Der statische Unity/Android-Vertragscheck bestand unter Python 3.14.4.
+
+SHA-256: Skript `95cb9aa27f58842219809181cc6c1d2297e88accd287b27795637ce806c090ee`, Test `db9cfc960578c800ac6fa572543f49cbf955e9df4b000a0f2132f5935987360a`. Die lokalen Neuro-Director-Berater für Tests, Tooling und Android/Release enthielten sich (Snapshot `2c39876bac53effec25ec1c1939d3bea88e2e44ec5e502180a039830fb196a8e`). Das private Evidenzlogbuch verweigerte der Integration den Zugriff (HTTP 403). Unity-Import, AAB-Vergleich und Importzeitmessung bleiben offen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 
 <!-- /coderabbit-ai-generated:v1 -->
