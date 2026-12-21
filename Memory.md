@@ -3630,6 +3630,10 @@ Der Release-Vorabcheck weist falsch typisierte `optionalUnityReferences` in zus�
 <!-- coderabbit-ai-generated-section:v1:fba36719ef8acf19d34fd11f6622cb275738daaa2aea88cdd6a27c0aa07625a6 -->
 
 Die Vorprüfung akzeptierte acht fehlerhafte Assembly-Definitionen im importierten Paket und in der Treiberquelle. Sie weist falsch typisierte Schalter jetzt vor dem Kopieren zurück. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#release-assembly-boolean-flags-20261221).
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b5d10e9257f785ea15a39cc0f894d9f44193de3c94f2b6e174e73b6f23b9163a -->
+
 
 ### 2026-12-21 – DLL-Referenzen im Release-Vorabcheck (#339)
 
@@ -3640,5 +3644,12 @@ Die Vorprüfung weist falsch typisierte `precompiledReferences` vor dem Kopieren
 <!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – Versionssymbole im Release-Vorabcheck (#339)
+
+Der Vorabcheck lehnt falsch strukturierte `versionDefines` in Paket und Treiberquelle vor dem Staging ab. Der CLI-Regressionstest reproduzierte zehn falsche Erfolgsmeldungen und enthält gültige Gegenproben. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#release-version-defines-20261221).
+
 
 <!-- /coderabbit-ai-generated:v1 -->

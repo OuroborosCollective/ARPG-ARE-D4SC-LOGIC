@@ -206,6 +206,14 @@ def read_assembly_definition(assembly, label, *, no_engine_references=None):
         values = definition.get(field, [])
         if not isinstance(values, list) or any(not isinstance(value, str) for value in values):
             raise ValueError(f"Expected {field} to be a list of strings in {label} assembly: {assembly}")
+    version_defines = definition.get("versionDefines", [])
+    if not isinstance(version_defines, list) or any(
+        not isinstance(entry, dict)
+        or any(not isinstance(entry.get(field), str) for field in ("name", "expression", "define"))
+        for entry in version_defines
+    ):
+        raise ValueError(f"Expected versionDefines to be a list of objects with string name, "
+                         f"expression and define fields in {label} assembly: {assembly}")
     for field in ("includePlatforms", "excludePlatforms"):
         platforms = definition.get(field, [])
         if not isinstance(platforms, list) or any(not isinstance(name, str) for name in platforms):
