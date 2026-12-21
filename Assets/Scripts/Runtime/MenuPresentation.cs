@@ -43,6 +43,7 @@ namespace AreArpg.UnityClient
         /// <summary>Open (or switch to) a menu tab; releases held gameplay input first.</summary>
         public void OpenMenu(int tab)
         {
+            ExitFilms();
             _menuTab = Mathf.Clamp(tab, 0, MenuTitles.Length - 1);
             _hungerJournalOpen = false;
             if (_game != null) _game.SetMoveInput(0, 0);
@@ -52,6 +53,7 @@ namespace AreArpg.UnityClient
 
         public void CloseMenu()
         {
+            ExitFilms();
             _menuTab = -1; _menuCredits = false;
             if (_menuRoot != null) Destroy(_menuRoot.gameObject);
             _menuRoot = null;
@@ -61,9 +63,14 @@ namespace AreArpg.UnityClient
         /// <summary>Menu hotkeys and Escape; returns true while the modal menu owns input.</summary>
         private bool PollMenuInput()
         {
+            if (_filmView != null)
+            {
+                if (Input.GetKeyDown(KeyCode.Escape)) LeaveFilmLayer();
+                return true;
+            }
             foreach(var key in MenuShortcuts)if(Input.GetKeyDown(key))return TryMenuShortcut(key);
             if (!MenuOpen) return false;
-            if (Input.GetKeyDown(KeyCode.Escape)) CloseMenu();
+            if (Input.GetKeyDown(KeyCode.Escape) && !LeaveFilmLayer()) CloseMenu();
             if (_game != null) _game.SetMoveInput(0, 0);
             ReleasePresentationTouches();
             return true;
@@ -91,6 +98,7 @@ namespace AreArpg.UnityClient
 
         private void BuildMenu()
         {
+            if (_filmView != null) { _filmView.Close(); _filmView = null; }
             RestorePortraitLayers();
             EnsureEventSystem();
             ArenaHudLayout l = CurrentHudLayout();
@@ -109,6 +117,7 @@ namespace AreArpg.UnityClient
             Rect win = new Rect(Mathf.Round(l.Width * 0.04f), 14f, Mathf.Round(l.Width * 0.92f), l.Height - 28f);
             var window = AshenUiTheme.Frame("Window", _menuRoot, win);
             Transform w = window.transform;
+            _filmBackground = window.gameObject.AddComponent<CanvasGroup>();
 
             float tabW = Mathf.Min(170f, (win.width - 120f) / MenuTitles.Length);
             int tabFont = tabW >= 125f ? 15 : 13; // the longest title (FÄHIGKEITEN) stays on one line on a 960-wide canvas
@@ -492,6 +501,7 @@ namespace AreArpg.UnityClient
         // ------------------------------------------------------------------ QUESTS
         private void BuildQuestTab(RectTransform body, Vector2 size)
         {
+            if (_filmPage >= 0) { BuildFilmPage(body, size); return; }
             var p = _game.Progression;
             float leftW = Mathf.Round(size.x * 0.55f);
             var active = AshenUiTheme.Frame("Active", body, new Rect(0f, 0f, leftW, size.y), UiText.T("Aktuelle Aufgabe"));
@@ -508,7 +518,10 @@ namespace AreArpg.UnityClient
 
             float logWidth = size.x - leftW - 12f;
             var log = AshenUiTheme.Frame("Log", body, new Rect(leftW + 12f, 0f, logWidth, size.y), "Meilensteine");
-            float y = 38f;
+            if (_entryProfile && !_storageFault && !_game.GameOver)
+                AshenUiTheme.MenuButton("ChronicleFilms", log.transform, new Rect(logWidth - 109f, 3f, 102f, 40f),
+                    UiText.English ? "FILMS" : "FILME", () => { _filmPage = 0; BuildMenu(); }, fontSize: 14);
+            float y = 47f;
             foreach (var entry in QuestMilestones(p))
             {
                 var t = AshenUiTheme.Label("Entry", log.transform, 13, entry.Value ? AshenUiTheme.Parchment : AshenUiTheme.Muted, TextAnchor.UpperLeft, entry.Value ? FontStyle.Bold : FontStyle.Normal);
