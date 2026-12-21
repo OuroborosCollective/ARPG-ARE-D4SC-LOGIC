@@ -179,6 +179,39 @@ class BlenderQueueTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 intake.check_gltf(self.work)
 
+    def test_worker_marks_malformed_gltf_as_failed_without_publishing(self):
+        valid_doc = {"asset": {"version": "2.0"},
+                     "buffers": [{"uri": "model.bin", "byteLength": 1}]}
+        cases = {
+            "root": [],
+            "asset": {**valid_doc, "asset": None},
+            "buffers": {**valid_doc, "buffers": [None]},
+            "images array": {**valid_doc, "images": None},
+            "image": {**valid_doc, "images": [None]},
+        }
+        for name, doc in cases.items():
+            with self.subTest(entry=name):
+                source = self.work / "input.glb"
+                source.write_bytes(name.encode())
+                key = intake.submit(self.root, source)
+                queued = self.root / "queue" / key
+
+                def exporter(_source, output, _version, _recipe):
+                    (output / "model.fbx").write_bytes(b"Kaydara FBX Binary  \x00\x1a\x00")
+                    (output / "model.glb").write_bytes(b"glTF\x02\x00\x00\x00\x0c\x00\x00\x00")
+                    (output / "model.bin").write_bytes(b"x")
+                    (output / "model.gltf").write_text(json.dumps(doc), encoding="utf-8")
+                    return ["blender-fixture"]
+
+                with patch.object(intake, "sandbox", side_effect=exporter), patch.object(intake.subprocess, "run"):
+                    intake.process(self.root, queued)
+
+                status = intake.status(self.root, key)
+                self.assertEqual(status["state"], "failed")
+                self.assertIn("glTF", status["error"])
+                self.assertFalse((self.root / "results" / key).exists())
+                self.assertFalse(queued.exists())
+
     def test_invalid_id_never_addresses_another_directory(self):
         with self.assertRaises(ValueError):
             intake.status(self.root, "../results")

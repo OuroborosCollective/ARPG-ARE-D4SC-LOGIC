@@ -142,9 +142,18 @@ def retry(root, key):
 
 def check_gltf(output):
     doc = json.loads((output / "model.gltf").read_text(encoding="utf-8"))
-    if doc["asset"]["version"] != "2.0" or not doc.get("buffers"):
+    if not isinstance(doc, dict):
+        raise ValueError("Expected a glTF document object")
+    asset = doc.get("asset")
+    buffers = doc.get("buffers")
+    images = doc.get("images", [])
+    if not isinstance(asset, dict) or asset.get("version") != "2.0" or not isinstance(buffers, list) or not buffers:
         raise ValueError("Missing glTF 2.0 geometry buffer")
-    for item in [*doc["buffers"], *doc.get("images", [])]:
+    if not isinstance(images, list):
+        raise ValueError("Expected a glTF images array")
+    for item in [*buffers, *images]:
+        if not isinstance(item, dict):
+            raise ValueError("Expected a glTF buffer or image object")
         uri = item.get("uri")
         if uri is None and "bufferView" in item:
             continue
@@ -156,7 +165,7 @@ def check_gltf(output):
                 or path.is_absolute() or ".." in path.parts or "\\" in str(path)
                 or not (output / path).is_file()):
             raise ValueError(f"Missing or non-local glTF resource: {uri}")
-    for buffer in doc["buffers"]:
+    for buffer in buffers:
         size = buffer.get("byteLength")
         if type(size) is not int or size <= 0 or (output / unquote(buffer["uri"])).stat().st_size != size:
             raise ValueError("glTF buffer length does not match its sidecar")

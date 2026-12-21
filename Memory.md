@@ -144,9 +144,19 @@
 
 <!-- coderabbit-ai-generated-section:v1:df03e0c151064d0fc3935f7c4e588cc6aae93f0e00af9e462291d7751e61745d -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:83786d65f52e180fd1608f31decab7d561a8bf43d6bce77955d3de685b135900 -->
+
+### 2026-12-21 – WorldForge isoliert Exporte mit ungültiger glTF-Struktur
+
+Der Export-Worker behandelt falsche JSON-Typen in glTF-Metadaten als Auftragsfehler, ohne die Warteschlange abzubrechen. Fünf Gegenproben warfen vorher unbehandelte Ausnahmen; danach bestanden alle elf Warteschlangentests. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-gltf-structure-20261221).
+
 ### 2026-12-21 – WorldForge setzt unterbrochene Exporte trotz beschädigter Ausgabe fort
 
 Der Worker archiviert beschädigte Ausgaben und nutzt die nach einem Abbruch noch vorhandene Quelle erneut. Auf der Basis blieb der Auftrag beschädigt; nach dem Fix sind alle 10 Warteschlangentests grün. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-worker-recovery-20261221).
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-21 – WorldForge erkennt verwaiste Exportpfade
 
