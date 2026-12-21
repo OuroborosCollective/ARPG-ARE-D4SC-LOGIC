@@ -200,8 +200,10 @@ def read_assembly_definition(assembly, label, *, no_engine_references=None):
         if field in definition and not isinstance(definition[field], bool):
             raise ValueError(f"Expected {field} to be a boolean in {label} assembly: {assembly}")
     references = definition.get("references", [])
-    if not isinstance(references, list) or any(not isinstance(reference, str) for reference in references):
-        raise ValueError(f"Expected a list of references in {label} assembly: {assembly}")
+    if not isinstance(references, list) or any(
+        not isinstance(reference, str) or not reference.strip() for reference in references
+    ):
+        raise ValueError(f"Expected a list of references with nonempty entries in {label} assembly: {assembly}")
     for field in ("defineConstraints", "optionalUnityReferences", "precompiledReferences"):
         values = definition.get(field, [])
         if not isinstance(values, list) or any(not isinstance(value, str) for value in values):

@@ -5297,7 +5297,22 @@ SHA-256: Skript `47a44eef2a001d8649ffe2239ebfae4f2e296095c2f3fee15d00f68465212ac
 
 Basis: `47d520d17bdb7d2b3d5588705c8ba192b913a2ff`. Die CLI meldete bei zehn fehlerhaften `versionDefines` in importierten Paket- und Treiber-Assemblies Erfolg. Die Vorprüfung verlangt gemäß [Unity-Dateiformat](https://docs.unity3d.com/6000.0/Documentation/Manual/assembly-definition-file-format.html) eine Liste von Objekten mit den String-Feldern `name`, `expression` und `define`. Die Regression prüft Exitcode 1, Dateipfad und ausbleibendes Staging samt fehlendem Erfolgsbeleg; ein korrekt typisierter Versionsbereich bleibt zulässig. Die Auflösung der Ressource und des Versionsbereichs bleibt Unity überlassen.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e661abf34d5251c2395268aa9014fd582a7279a408c8583af98f3eb3d0c4d08c -->
+
 SHA-256: Skript `e44b1187d79b4545c6bc94e63cd943309a1f98f2771fba2725bfbcd558d2d39e`, Regressionstest `bbfa36150b5d89dcccf0027cd833bec149f921f70bd5d067eda350a664705779`. Die lokalen Berater für Tests, Tooling und Android/Release enthielten sich (Snapshot `2062b539b31e546aa675d3b39785a723f64e6c7a3592095ce19462a8f589afd8`). Das private Evidenzlogbuch ist für die Integration gesperrt (HTTP 403). Unity-Import, AAB-Vergleich und Importzeitmessung bleiben offen.
+
+<a id="release-empty-assembly-references-20261221"></a>
+
+### 2026-12-21 – Leere Assembly-Verweise im Release-Vorabcheck
+
+Basis: `d889f65c126349c93a2d41e1d77b16fc2a7a869e`. Der CLI-Test zeigte vier falsche Erfolgsfälle: ein leerer Eintrag und ein Eintrag nur aus Leerraum neben einer gültigen Referenz, jeweils im importierten Paket und in der Treiberquelle. Unter Python 3.14.4 lehnt die CLI alle Fälle mit Exitcode 1 und Dateipfad ab, ohne Dateien zu kopieren oder einen Erfolgsbeleg auszugeben. Der statische Unity/Android-Vertragscheck bestand. Leere Listen bleiben zulässig; Unity löst weiterhin Referenzen auf.
+
+SHA-256: Skript `4392c1ea787fd1d153a354585bd2cafe3dd381b37f156a4da122efff8954b88c`, Test `ae1d8961e7240d74124870ac650e93e69d28a9c980a2b168c895cfce8769f838`. Die lokalen Berater für Assets, Tests, Tooling und Android/Release enthielten sich (Snapshot `b142c9891732ce4b0a94ac9cf815622b977f268d1be7f32509d5b93b95dc3502`). Das private Evidenzlogbuch ist für die Integration gesperrt (HTTP 403). Unity-Import, AAB-Vergleich und Importzeitmessung bleiben offen.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 
 <!-- /coderabbit-ai-generated:v1 -->
