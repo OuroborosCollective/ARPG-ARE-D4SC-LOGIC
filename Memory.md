@@ -4020,7 +4020,17 @@ Der Forge-Vorabcheck sammelt Assembly-Dateien beim Lesen der Quellen und prüft 
 
 ### 2026-12-21 – Forge gruppiert Quellordnernamen in einem Durchgang (#339)
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:cab365d8c47614ff96941bc2290ad82376f929421c47e4a26e78b92325f0df7b -->
+
 Der Forge-Vorabcheck berechnet die Schreibweise jedes Eintrags für den Vergleich einmal. In 40 Messpaaren mit 3.500 Quellordnern sank der Median des Quellscans von 50,532 auf 49,461 ms. Die 350 Compile-Pfade und vier Fälle mit abweichender Schreibweise lieferten dieselben Ergebnisse; 99 Staging-Tests und der statische Unity/Android-Vertragscheck bestanden.
+
+### 2026-12-21 – Forge verwendet Quell- und Zielpfade erneut (#339)
+
+Beim Forge-Vorabcheck werden Quell- und Zielpfade einmal gebildet. Bei 5.006 wiederverwendeten Compile-Eingaben sank der Median in 16 synthetischen Messpaaren auf tmpfs von 1.047,320 auf 965,152 ms. Reihenfolge und Prüfsummen blieben in allen Durchläufen gleich.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 
 <!-- /coderabbit-ai-generated:v1 -->
