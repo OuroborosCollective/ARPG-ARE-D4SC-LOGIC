@@ -193,7 +193,7 @@ public static class CombatV2Tests
             check(world.ActivateSkill(slot).Activated && world.CurrentTick == ended && world.ActionSequence == 2,
                 "haste-next-real-action-at-effective-end-" + sample.Item1 + "-" + slot);
         }
-        check(CombatV2Rules.Revision == 8, "haste-action-rule-revision-is-explicit"); // 6 the bear's longer committed recovery, 7 stance, stagger and knockdown, 8 the slow, heavy tempo
+        check(CombatV2Rules.Revision == 9, "haste-action-rule-revision-is-explicit");
     }
 
     private static void HasteKeepsTwoTickRecoveryInputs(Action<bool, string> check)
@@ -321,13 +321,16 @@ public static class CombatV2Tests
         const int impactTick = 8;
         ulong seed = 907;
         LootItem expectedDrop;
-        while ((expectedDrop = LootCatalog.Version3.Generate(seed, 1, impactTick, 1, 0, p.LootOrdinal + 1)) == null && seed < 1907) seed++;
-        check(expectedDrop != null, "haste-checkpoint-has-canonical-drop-origin");
+        while (((expectedDrop = LootCatalog.Version3.Generate(seed, 1, impactTick, 1, 0, p.LootOrdinal + 1)) == null ||
+            !LootCatalog.KeepCombatDrop(expectedDrop)) && seed < 1907) seed++;
+        check(expectedDrop != null && LootCatalog.KeepCombatDrop(expectedDrop), "haste-checkpoint-has-canonical-drop-origin");
         Console.WriteLine("HASTE_CHECKPOINT_ORIGIN seed=" + seed + " catalog=3 depth=1 tick=" + impactTick + " enemy=1 kind=0 ordinal=" + (p.LootOrdinal + 1));
         var world = new ArenaSimulation(seed, p, 1, LootCatalog.Version3);
         check(world.TryEquipWeapon(receipt.KillOrdinal), "haste-checkpoint-equips-real-receipt");
         QuietHasteEncounter(world);
         var target = world.Monsters[0]; target.Xmm = 650; target.Zmm = 0;
+        // Test the killing blow, not a one-shot from full health. OpeningDamage covers the full-health limit.
+        target.Health = 30;
         world.ApplyEnvironmentalDamage(70);
         int player = world.PlayerHealth, enemy = target.Health;
         var kills = p.LifetimeKills;

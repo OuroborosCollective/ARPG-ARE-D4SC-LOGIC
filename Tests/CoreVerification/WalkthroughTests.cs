@@ -194,8 +194,12 @@ internal static class WalkthroughTests
         foreach (var m in w.Monsters.ToList())
         {
             if (m.IsDead || w.GameOver) continue;
-            // Revision 8: no stamina comes back while an attack runs, so the hero catches his breath before the next creature.
+            // Recover on cleared ground rather than waiting inside a group of pursuing enemies.
+            if (w.InForest && w.TryGetCheckpointLanternAnchor(out long campX, out long campZ))
+                walk.Go(campX, campZ, 1200);
             for (int rest = 0; rest < 40 && w.Stamina < w.MaxStamina && !w.GameOver; rest++) w.Step();
+            if (w.PlayerHealth < w.MaxPlayerHealth / 2 && w.DrinkPotion(PotionType.Heal))
+                for (int tick = 0; tick < CombatV2Rules.Drink.Total && !w.GameOver; tick++) w.Step();
             if (m.IsDead || w.GameOver || !walk.Go(m.Xmm, m.Zmm, 1400)) continue;
             m.Health = 1; // worn down to the last blow; the blow is the game's own
             for (int i = 0; i < 60 && !m.LootGranted && !w.GameOver; i++) { w.ActivateSkill(0); w.Step(); }
@@ -207,12 +211,25 @@ internal static class WalkthroughTests
             }
             if (!m.LootGranted) continue;
             walk.Note("kill-kind-" + m.Kind, true);
-            for (int guard = 0; w.LootOnGround && guard < 8; guard++)
+            CollectGroundDrops(walk);
+        }
+        // Also collect kills from the hunter, who may have finished the last enemy during a rest or approach.
+        if (!w.GameOver) CollectGroundDrops(walk);
+    }
+
+    private static void CollectGroundDrops(Walk walk)
+    {
+        var w = walk.World;
+        int available = w.GroundLoot.Count + w.GroundSupplies.Count;
+        for (int i = 0; i < available && w.LootOnGround; i++)
+        {
+            long tx = w.GroundLoot.Count != 0 ? w.GroundLoot[0].Xmm : w.GroundSupplies[0].Xmm;
+            long tz = w.GroundLoot.Count != 0 ? w.GroundLoot[0].Zmm : w.GroundSupplies[0].Zmm;
+            if (!walk.Go(tx, tz, 1300)) { walk.Report.Fail("loot-can-be-reached-on-foot", "walkthrough", 123, walk.Step, w, "loot at " + tx + "/" + tz + " lies where the hero cannot walk: every way out stays closed"); break; }
+            if (!walk.Note("pickup", w.TryCollectLoot()))
             {
-                long tx = w.GroundLoot.Count != 0 ? w.GroundLoot[0].Xmm : w.Progression.Supplies.Ground[0].Xmm;
-                long tz = w.GroundLoot.Count != 0 ? w.GroundLoot[0].Zmm : w.Progression.Supplies.Ground[0].Zmm;
-                if (!walk.Go(tx, tz, 1300)) { walk.Report.Fail("loot-can-be-reached-on-foot", "walkthrough", 123, walk.Step, w, "loot at " + tx + "/" + tz + " lies where the hero cannot walk: every way out stays closed"); break; }
-                if (!walk.Note("pickup", w.TryCollectLoot())) break;
+                walk.Report.Fail("loot-can-be-collected", "walkthrough", 123, walk.Step, w, "pickup rejected at " + tx + "/" + tz);
+                break;
             }
         }
     }

@@ -114,7 +114,7 @@ namespace AreArpg.Core
             }
             if (recovering) return;
             // A lost trail returns to the authored feeding place, never to an unseen moving player.
-            if(r.MemoryTicks>0&&!ForgeCreatureMayAttack(m,r.TargetX,r.TargetZ))return;
+            if(r.MemoryTicks>0&&!ForgeCreatureMayAttack(m))return;
             if (r.MemoryTicks == 0) { r.TargetX = 0; r.TargetZ = InDungeon ? 17000 : 8000; }
             long dx = r.TargetX - m.Xmm, dz = r.TargetZ - m.Zmm;
             long d2 = dx * dx + dz * dz;

@@ -212,6 +212,15 @@ namespace AreArpg.Core
             unchecked { foreach (byte b in Encoding.UTF8.GetBytes(value)) { h ^= b; h *= 1099511628211UL; } }
             return h;
         }
+        // Thin only ordinary white equipment in live v2 combat. Keep the receipt reader, guaranteed drops,
+        // table RNG, supply bags and named rewards independent of this decision.
+        internal static bool KeepCombatDrop(LootItem item)
+        {
+            if (item == null || item.CatalogRevision < 2 || item.Flags != 0 || item.EnemyKind >= 2 ||
+                item.Rarity != ItemRarity.Normal) return true;
+            return (new DeterministicRng(item.StableHash ^ 0x44524F5032UL).Next64() & 1UL) == 0;
+        }
+
         /// <summary>Unbiased bounded selection from an explicit stream. Does not touch the combat PRNG.</summary>
         internal static uint Roll(DeterministicRng rng, uint bound)
         {

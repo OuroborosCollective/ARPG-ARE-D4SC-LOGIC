@@ -164,7 +164,7 @@ namespace AreArpg.UnityClient
                 EquipmentSlot(body, new Rect(colX0, slotsTop + i * (slot + gap + 14f), slot, slot), UiText.T(ArmorSlots[i]), i==1&&p.Woodland.ArmorCrafted?UiText.T("FELL\n10 %"):null, Color.white);
                 bool weapon = i == 0;
                 EquipmentSlot(body, new Rect(colX1, slotsTop + i * (slot + gap + 14f), slot, slot), UiText.T(TrinketSlots[i]),
-                    weapon ? (p.Equipment.Weapon==null?"⚔\n+"+_game.WeaponBonus:"⚔\n"+p.Equipment.Weapon.Definition.BasePower) : i==1 ? (p.Equipment.Shield!=null ? UiText.T("SCHILD") : null) : i==2 ? p.EquippedNecklace?.Name : p.EquippedRing?.Name, weapon ? AshenUiTheme.Ember : Color.white);
+                    weapon ? (p.Equipment.Weapon==null?"⚔\n+"+CombatRules.UpgradePoints(p):"⚔\n"+p.Equipment.Weapon.Power) : i==1 ? (p.Equipment.Shield!=null ? UiText.T("SCHILD") : null) : i==2 ? p.EquippedNecklace?.Name : p.EquippedRing?.Name, weapon ? AshenUiTheme.Ember : Color.white);
             }
 
             Rect stage = new Rect(slot + 14f, 0f, slotsW - 2f * slot - 28f, size.y - 40f);
@@ -197,7 +197,7 @@ namespace AreArpg.UnityClient
             };
             row("Leben", _game.PlayerHealth + " / " + _game.MaxPlayerHealth);
             row(UiText.T("Fokus"), _game.Resource + " / 100");
-            row(UiText.T("Waffe / Verstärkung"), (_game.Progression.Equipment.Weapon?.Definition.BasePower??95)+" / +"+_game.WeaponBonus);
+            row(UiText.T("Waffe / Verstärkung"), (_game.Progression.Equipment.Weapon?.Power??CombatRules.UnarmedPower(_game.Progression))+" / +"+CombatRules.UpgradePoints(_game.Progression));
             row(UiText.T("Erfahrung bis Stufe ") + (p.Level + BigInteger.One), p.ExperienceToNextLevel.ToString());
             row(UiText.T("Besiegte Gegner"), p.LifetimeKills.ToString());
             row(UiText.T("Gesammelte Beute"), p.LootCollected.ToString());
@@ -486,7 +486,7 @@ namespace AreArpg.UnityClient
                     bool equipped=p.Equipment.Weapon?.Ordinal==gear.Ordinal||p.Equipment.Shield?.Ordinal==gear.Ordinal;
                     var def=gear.Definition;
                     text.text="<size=18><b><color=#"+hex+">"+gear.DisplayName+"</color></b></size>\n"+RarityName(gear.Rarity)+" · "+def.FamilyName+(def.TwoHanded?UiText.T(" · Zweihand"):"")+"\n\n"+
-                        (def.Family==WeaponFamily.Shield?UiText.T("Schild: ")+(def.BasePower/100f).ToString("0.#")+UiText.T(" % Schadensminderung"): UiText.T("Grundschaden ")+def.BasePower+UiText.T("\nReichweite ")+(def.RangeMm/1000f).ToString("0.0")+UiText.T(" m · Tempo ")+(def.StrikeCooldown/10f).ToString("0.0")+" s")+"\n\n"+gear.AffixDescription+"\n\n"+(equipped?"Angelegt":UiText.T("Im Inventar"))+UiText.T("\nErbeutet beim ")+gear.Ordinal+UiText.T(". Sieg.");
+                        (def.Family==WeaponFamily.Shield?UiText.T("Schild: ")+(def.BasePower/100f).ToString("0.#")+UiText.T(" % Schadensminderung"): UiText.T("Grundschaden ")+gear.Power+UiText.T("\nReichweite ")+(def.RangeMm/1000f).ToString("0.0")+UiText.T(" m · Tempo ")+(def.StrikeCooldown/10f).ToString("0.0")+" s")+"\n\n"+gear.AffixDescription+"\n\n"+(equipped?"Angelegt":UiText.T("Im Inventar"))+UiText.T("\nErbeutet beim ")+gear.Ordinal+UiText.T(". Sieg.");
                     bool companion=p.Companion.WeaponOrdinal==gear.Ordinal||p.Companion.ShieldOrdinal==gear.Ordinal;
                     if(companion)text.text+=UiText.T("\nBeim Jäger angelegt");
                     bool manage=_game.CanManageCompanionEquipment;

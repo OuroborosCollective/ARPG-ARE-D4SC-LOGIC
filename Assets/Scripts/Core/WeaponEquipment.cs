@@ -37,9 +37,15 @@ namespace AreArpg.Core
         public readonly ItemRarity Rarity;
         public readonly WeaponAffix Affix,SecondAffix;
         public readonly int Value,SecondValue;
+        // A drop carries its origin's grade, not the current level of the wearer. Shields store mitigation, not damage.
+        public readonly int Tier;
+        private static int PowerAt(WeaponDefinition definition, int tier) => definition.Family == WeaponFamily.Shield ?
+            definition.BasePower : definition.BasePower * (60 + 10 * tier) / 100;
+        public static int RegionalPower(WeaponDefinition definition) => PowerAt(definition, 1);
+        public int Power => PowerAt(Definition, Tier);
         // Authored regional gear has a fixed source and no random affixes or kill ordinal.
         internal WeaponItem(WeaponDefinition regional)
-        { Definition = regional; }
+        { Definition = regional; Tier = 1; }
         internal WeaponItem(LootItem receipt)
         {
             var rng=new DeterministicRng(receipt.StableHash ^ 0xE0111UL);
@@ -50,6 +56,10 @@ namespace AreArpg.Core
             // Loot revision 2: a white weapon has no affix, a legendary one rolls half again as high.
             if(Rarity==ItemRarity.Normal)Value=(Definition.IsGlutArmory || Definition.IsSchwarzArmory) ? Value / 4 : 0;
             if(Rarity==ItemRarity.Legendary){Value=Value*3/2;SecondValue=SecondValue*3/2;}
+            Tier = receipt.EquipmentTier;
+            int percent = Tier == 4 ? 100 : 35 + 15 * Tier;
+            Value = Value * percent / 100;
+            SecondValue = SecondValue * percent / 100;
         }
         private static int Roll(DeterministicRng rng,WeaponAffix affix) => affix==WeaponAffix.Power?200+(int)(rng.Next64()%601):affix==WeaponAffix.Haste?500+(int)(rng.Next64()%1001):affix==WeaponAffix.Ward?200+(int)(rng.Next64()%401):100+(int)(rng.Next64()%301);
         public int Bonus(WeaponAffix affix) => (Affix==affix?Value:0)+(SecondAffix==affix?SecondValue:0);

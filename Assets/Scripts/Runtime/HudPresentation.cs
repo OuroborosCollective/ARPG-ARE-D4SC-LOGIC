@@ -430,7 +430,7 @@ namespace AreArpg.UnityClient
             _hudHealthFill.fillAmount = Mathf.Clamp01(_game.PlayerHealth / (float)Mathf.Max(1, _game.MaxPlayerHealth));
             _hudHealthText.text = _game.PlayerHealth + " / " + _game.MaxPlayerHealth;
             _hudFocusFill.fillAmount = Mathf.Clamp01(_game.Resource / 100f);
-            _hudFocusText.text = UiText.T("Fokus ") + _game.Resource + UiText.T("/100   ·   Waffe +") + _game.WeaponBonus;
+            _hudFocusText.text = UiText.T("Fokus ") + _game.Resource + UiText.T("/100   ·   Waffe +") + CombatRules.UpgradePoints(_game.Progression);
             bool combatV2 = _game.CombatV2;
             if (_hudStaminaBack.activeSelf != combatV2) _hudStaminaBack.SetActive(combatV2);
             if (_hudDodge.activeSelf != combatV2) _hudDodge.SetActive(combatV2);

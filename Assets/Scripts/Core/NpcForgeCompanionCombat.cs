@@ -20,7 +20,7 @@ namespace AreArpg.Core
         {
             if(!CompanionIsNearerTarget(enemy,out long distance2))return false;
             var c=Progression.Companion;
-            if(!ForgeCreatureMayAttack(enemy,c.Xmm,c.Zmm))return true;
+            if(!ForgeCreatureMayAttack(enemy))return true;
             // Combat v2: a creature attacks the companion from its role's range, as it does the player; a ranged one
             // announces from afar instead of walking up to melee distance first.
             if(distance2>FixedMath.Square(CombatV2?MonsterRoles.AttackRangeMm(enemy.Role):1650))

@@ -238,7 +238,7 @@ namespace AreArpg.Core
         {
             var p = _village.Progression;
             if (p.WeaponAccuracyBp < 10000 && s.Rng.NextBasisPoints() >= p.WeaponAccuracyBp) return WildwoodCombatEvent.None;
-            long damage = CombatRules.Damage(new CombatStats(p, 0), SkillCatalog.Get(0).PowerBp, guard.Kind, s.Rng, out _);
+            long damage = CombatRules.Damage(new CombatStats(p, 0), SkillCatalog.Get(0).PowerBp, guard.Kind, s.Rng, out _, guard.MaxHealth);
             int effective = (int)Math.Min(s.Health[s.Active], damage);
             s.Health[s.Active] -= effective;
             s.HeroHealth = Math.Min(_village.MaxPlayerHealth, s.HeroHealth + (int)((long)effective * p.GearBonus(WeaponAffix.Siphon) / 10000));
