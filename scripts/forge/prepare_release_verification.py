@@ -147,8 +147,15 @@ def content_digest(path):
 
 def reject_stale_inputs(destination, files):
     require_unlinked(destination)
+    # Inspect the actual spellings in Assets, even when a case-insensitive
+    # filesystem resolves the alias through the expected destination path.
+    for sibling in destination.parent.iterdir():
+        if sibling.name != destination.name and sibling.name.casefold() == destination.name.casefold():
+            raise ValueError(f"Conflicting verification destination paths: {sibling} and {destination}")
     existing = set()
     if destination.exists():
+        if not destination.is_dir():
+            raise ValueError("Expected a directory for verification sources: " + str(destination))
         planned = {entry.as_posix().casefold(): entry.as_posix()
                    for path in files for entry in (path, *path.parents)}
         # A partial scan cannot establish that the staged tree has no stale sources.
@@ -464,12 +471,12 @@ def prepare(project):
     if missing_driver_inputs:
         raise ValueError("Missing required verification driver inputs: "
                          + ", ".join(str(source / path) for path in missing_driver_inputs))
+    reject_stale_inputs(destination, files)
     required_dirs = {destination / parent for path in files for parent in path.parents}
     for directory in sorted(required_dirs):
         require_unlinked(directory)
         if directory.exists() and not directory.is_dir():
             raise ValueError("Expected a directory for verification sources: " + str(directory))
-    reject_stale_inputs(destination, files)
     # Read every checkout input before the first write. A regular file can
     # still be unreadable, even when the directory scan and stat succeed.
     source_digests = {}

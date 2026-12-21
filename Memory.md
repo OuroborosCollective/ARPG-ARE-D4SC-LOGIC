@@ -3721,3 +3721,9 @@ Der Vorabcheck erkennt Assembly-Namen auch bei unterschiedlicher Groß- und Klei
 ### Release-Vorabcheck: kollidierende Treiberpfade (#339)
 
 Der Vorabcheck weist Dateien und Ordner mit kollidierender Groß- und Kleinschreibung vor dem Kopieren ab. Beide CLI-Regressionsfälle meldeten vorher Erfolg und bestehen nach der Korrektur. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#release-driver-path-case-20261221).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – Schreibweise des Release-Staging-Ordners (#339)
+
+Der Vorabcheck weist Dateien und Ordner mit abweichender Schreibweise von `Assets/ForgeReleaseVerification` ab. Beide CLI-Gegenproben lieferten vorher einen Erfolgsbeleg und bestehen nach der Korrektur. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#release-staging-root-case-20261221).

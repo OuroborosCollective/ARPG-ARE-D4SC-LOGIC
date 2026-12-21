@@ -5401,3 +5401,13 @@ Basis: `81cca90fbd53c67b4b6ec80b742e38f9d606c090`. Eine vorhandene Datei bzw. ei
 SHA-256: Skript `a08b6c9a91ad11b671e5dd1574f3bcbc5cf4a2ffd312a1fa3cec3cd5d0e663e2`, Test `933ea8b702b689f6ff15bdd2acd1167d264ee762b957228b77869e19ba1ae8a6`. Die lokale Director-Route empfahl Android & Release und Tools & MCP; sie führte keine Werkzeuge aus. Das private Logbuch ist für diese Integration gesperrt (HTTP 403); PR- und CI-Belege bei autorisiertem Zugriff übernehmen. Unity-Import, AAB-Vergleich und Zeitmessung für #339 stehen aus.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<a id="release-staging-root-case-20261221"></a>
+
+### 2026-12-21 – Schreibweise des Release-Staging-Ordners (#339)
+
+Basis: `5baf8b856c45414c7ec9096d43d2d8a984831a73`. Eine Datei und ein Ordner namens `forgereleaseverification` erhielten im CLI-Test jeweils fälschlich Exitcode 0 und einen JSON-Beleg. Die CLI prüft jetzt den tatsächlichen Eintrag in `Assets` vor dem Kopieren und beim erneuten Scan vor dem Beleg. Der Regressionstest belegt Exitcode 1, leere Standardausgabe und unveränderte vorhandene Inhalte. Der statische Unity/Android-Vertragscheck bestand.
+
+SHA-256: Skript `58bf436cb8704977779b28a05fe075ff2f02e61f0a6b8722c340ffd3db0821de`, Test `8bceec36dfb01469da786f89401aab545ca4a3c0f302faca535bcb6d5135904e`. Der lokale Director empfahl Tests & Debugging und Android & Release; das Routing führte keine Werkzeuge aus (SHA-256 `936b9c442f764d64038465c6b759b019c97f3c43153f6c609319c5bd2552c512`). Das private Evidenzlogbuch verweigert der Integration den Zugriff (HTTP 403). Unity-Import, AAB-Vergleich und Zeitmessung zu #339 bleiben ausstehend.
