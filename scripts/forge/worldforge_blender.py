@@ -171,6 +171,15 @@ def check_gltf(output):
             if (not isinstance(views, list) or type(index) is not int
                     or not 0 <= index < len(views) or not isinstance(views[index], dict)):
                 raise ValueError("glTF embedded image references a missing or invalid bufferView")
+            view = views[index]
+            buffer_index = view.get("buffer")
+            offset = view.get("byteOffset", 0)
+            length = view.get("byteLength")
+            if (type(buffer_index) is not int or not 0 <= buffer_index < len(buffers)
+                    or type(offset) is not int or offset < 0
+                    or type(length) is not int or length <= 0
+                    or offset + length > buffers[buffer_index]["byteLength"]):
+                raise ValueError("glTF embedded image bufferView has an invalid buffer or byte range")
             continue
         gltf_sidecar(output, uri)
 

@@ -156,7 +156,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:38c58bc6c9ced87ded1805ba5a356ae4309b8e3022b1e4f96a5f866589f13d06 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:515449f13e9628654c0de0ea361559c20976961c749c83dd347039fdae3857bb -->
+
+### 2026-12-21 – WorldForge prüft Bytebereiche eingebetteter glTF-Bilder
+
+Sieben ungültige Bildbereiche führten fälschlich zu `ready`. Der Worker markiert diese Aufträge jetzt als `failed` und veröffentlicht nichts; 11 Warteschlangentests bestehen. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-embedded-image-bytes-20261221).
+
 ### 2026-12-21 – WorldForge meldet die JSON-Tiefengrenze bei glTF
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 WorldForge behandelt einen zu tief verschachtelten glTF-Export als Auftragsfehler. Die Gegenprobe brach vorher mit `RecursionError` ab; alle 11 Warteschlangentests bestehen. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-gltf-json-depth-20261221).
 
