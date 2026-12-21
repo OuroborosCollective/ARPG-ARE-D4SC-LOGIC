@@ -730,9 +730,10 @@ def prepare(project):
                 register_assembly_name(assembly_names, name, assembly)
             rollback.pop_all()
 
-    relative_destination = destination.relative_to(target)
+    # Source paths are already normalized and relative to the checkout's driver folder.
+    receipt_prefix = str(destination.relative_to(target)) + os.sep
     receipt = [
-        {"path": str(relative_destination / path), "sha256": source_digests[path]}
+        {"path": f"{receipt_prefix}{path}", "sha256": source_digests[path]}
         for path in files
     ]
     return {"destination": str(destination), "files": receipt}
