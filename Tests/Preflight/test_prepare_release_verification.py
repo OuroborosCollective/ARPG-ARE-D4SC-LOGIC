@@ -2284,6 +2284,27 @@ runpy.run_path(sys.argv[0], run_name="__main__")
                     self.assertIn(str(package / conflict), result.stderr)
                 self.assertFalse((project / "Assets/ForgeReleaseVerification").exists())
 
+    def test_cli_rejects_case_aliases_of_import_roots(self):
+        script = Path(__file__).resolve().parents[2] / "scripts/forge/prepare_release_verification.py"
+        for relative in ("AshenCrypt", "AshenCrypt/MemoryForge"):
+            with self.subTest(relative=relative), tempfile.TemporaryDirectory() as temporary:
+                project = Path(temporary)
+                self.install_package_fixture(project)
+                expected = project / "Assets" / relative
+                alias = expected.with_name(expected.name.lower())
+                shutil.copytree(expected, alias)
+
+                result = subprocess.run(
+                    [sys.executable, str(script), str(project)],
+                    capture_output=True, text=True, check=False, timeout=10,
+                )
+
+                self.assertEqual(1, result.returncode, result.stdout)
+                self.assertEqual("", result.stdout)
+                self.assertIn(str(alias), result.stderr)
+                self.assertIn(str(expected), result.stderr)
+                self.assertFalse((project / "Assets/ForgeReleaseVerification").exists())
+
     def test_cli_rejects_case_alias_of_staging_root(self):
         script = Path(__file__).resolve().parents[2] / "scripts/forge/prepare_release_verification.py"
         for is_directory in (True, False):
