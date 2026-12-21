@@ -126,6 +126,12 @@ namespace AreArpg.PlayMode.Tests
                     if (english) StringAssert.Contains("waymark", hint);
                     CheckQuestGlyphs(line);
                     CheckQuestGlyphs(objective);
+                    Assert.GreaterOrEqual(objective.cachedTextGenerator.characterCountVisible, objective.text.Length - 1,
+                        "The objective must fit even when the runner wraps it onto three lines");
+                    var layout = (ArenaHudLayout)CallWorldInteraction("CurrentHudLayout");
+                    Assert.IsFalse(layout.QuestTrackerRect.Overlaps(layout.CampPanelRect));
+                    Assert.IsFalse(layout.DonationRect.Overlaps(layout.TakeRationRect));
+                    Assert.LessOrEqual(-line.rectTransform.anchoredPosition.y + line.rectTransform.rect.height, layout.QuestTrackerRect.height);
                     Assert.GreaterOrEqual(line.cachedTextGenerator.lineCount, 2, "The clue needs a second line beside the journal");
                     Assert.GreaterOrEqual(line.cachedTextGenerator.characterCountVisible, hint.Length - 1, "The final word must be visible");
                     var frame = (RectTransform)line.transform.parent;

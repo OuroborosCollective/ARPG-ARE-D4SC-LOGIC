@@ -152,27 +152,28 @@ namespace AreArpg.UnityClient
             _hudStaminaFill = FilledBar("StaminaFill", sBack.transform, new Color(0.62f, 0.78f, 0.30f, 1f), 0.75f);
         }
 
+        private const float TrackerMessageHeight = 30f;
+        private const float TrackerInset = 3f;
+
         private void BuildQuestTracker(Transform g, ArenaHudLayout l)
         {
             Rect q = l.QuestTrackerRect;
             var frame = AshenUiTheme.Frame("QuestTracker", g, q);
             frame.color = new Color(1f, 1f, 1f, 0.82f);
             var marker = AshenUiTheme.Label("Marker", frame.transform, 14, AshenUiTheme.Ember, TextAnchor.UpperLeft, FontStyle.Bold);
-            AshenUiTheme.Place(marker.rectTransform, new Rect(6f, 6f, 16f, 18f)); marker.text = "◆";
-            // Use the journal's own visibility rule and leave four units before its touch target.
-            float textWidth = (_game != null && StoryJournalAvailable ? HungerToggleRect(l).xMin - q.x - 4f : q.width - 10f) - 22f;
+            AshenUiTheme.Place(marker.rectTransform, new Rect(6f, 5f, 16f, 18f)); marker.text = "◆";
+            // The journal can also open in the court and kiln yard before act II.
+            float right = _game != null && StoryJournalAvailable ? HungerToggleRect(l).xMin - q.x - 5f : q.width - 10f;
             _hudObjective = AshenUiTheme.Label("Objective", frame.transform, 13, AshenUiTheme.Parchment, TextAnchor.UpperLeft, FontStyle.Bold);
-            AshenUiTheme.Place(_hudObjective.rectTransform, new Rect(22f, 3f, textWidth, q.height - 6f));
-            // The font has negative side bearings. Align the actual glyphs with the quest column.
+            AshenUiTheme.Place(_hudObjective.rectTransform, new Rect(22f, TrackerInset, right - 22f - TrackerInset, q.height - 2f * TrackerInset));
             _hudObjective.alignByGeometry = true;
             _hudObjective.lineSpacing = 0.94f;
-            _hudObjective.resizeTextForBestFit = true; _hudObjective.resizeTextMinSize = 10; _hudObjective.resizeTextMaxSize = 13;
+            _hudObjective.resizeTextForBestFit = true;
+            _hudObjective.resizeTextMinSize = 11;
+            _hudObjective.resizeTextMaxSize = 13;
             _hudMessage = AshenUiTheme.Label("Message", frame.transform, 11, AshenUiTheme.Muted, TextAnchor.UpperLeft);
-            AshenUiTheme.Place(_hudMessage.rectTransform, new Rect(12f, 35f, textWidth + 10f, 30f));
             _hudMessage.alignByGeometry = true;
-            _hudMessage.resizeTextForBestFit = true;
-            _hudMessage.resizeTextMinSize = 10;
-            _hudMessage.resizeTextMaxSize = 11;
+            AshenUiTheme.Place(_hudMessage.rectTransform, new Rect(12f, q.height - TrackerMessageHeight - TrackerInset, right - 12f, TrackerMessageHeight));
         }
 
         private void BuildCamp(Transform g, ArenaHudLayout l)
@@ -180,9 +181,10 @@ namespace AreArpg.UnityClient
             _hudCamp = AshenUiTheme.Frame("Camp", g, l.CampPanelRect, UiText.T("Die gestohlenen Vorräte")).gameObject;
             Transform c = _hudCamp.transform;
             _hudCampStock = AshenUiTheme.Label("Stock", c, 13, AshenUiTheme.Parchment, TextAnchor.UpperLeft, FontStyle.Bold);
-            AshenUiTheme.Place(_hudCampStock.rectTransform, new Rect(14f, 28f, l.CampPanelRect.width - 28f, 18f));
+            AshenUiTheme.Place(_hudCampStock.rectTransform, new Rect(14f, 26f, l.CampPanelRect.width - 28f, 17f));
             _hudCampState = AshenUiTheme.Label("State", c, 12, AshenUiTheme.Muted, TextAnchor.UpperLeft);
-            AshenUiTheme.Place(_hudCampState.rectTransform, new Rect(14f, 45f, l.CampPanelRect.width - 28f, 20f));
+            AshenUiTheme.Place(_hudCampState.rectTransform, new Rect(14f, 43f, l.CampPanelRect.width - 28f, 30f));
+            _hudCampState.lineSpacing = 0.94f;
             var donate = HudButton("Donate", g, l.DonationRect, Application.isMobilePlatform ? DonationButtonLabel(true) : DonationButtonLabel(false),
                 new Color(0.32f, 0.27f, 0.18f, 1f));
             donate.transform.SetParent(c, true);
@@ -467,7 +469,9 @@ namespace AreArpg.UnityClient
             if (_hudMessage.text != clue)
             {
                 _hudMessage.text = clue;
-                _hudObjective.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, clue.Length == 0 ? l.QuestTrackerRect.height - 6f : 31f);
+                float reserved = clue.Length == 0 ? 0f : TrackerMessageHeight + 1f;
+                _hudObjective.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,
+                    l.QuestTrackerRect.height - 2f * TrackerInset - reserved);
             }
             _hudMenuBadge.SetActive(p.UnspentMasteryPoints > BigInteger.Zero);
 
