@@ -3734,6 +3734,16 @@ Der Vorabcheck weist Dateien und Ordner mit abweichender Schreibweise von `Asset
 
 ### 2026-12-21 – Pfadkollisionen im importierten Release-Paket (#339)
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:98f27b7e6c6d6c85509c689beda16323efe6abd9599ddb3bb61d1e625c882577 -->
+
 Der Release-Vorabcheck erkennt kollidierende Schreibweisen von Quelldateien und Ordnern im importierten Memory-Forge-Paket. Beide zuvor fälschlich erfolgreichen CLI-Tests brechen vor dem Kopieren ab. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#release-imported-compile-path-case-20261221).
+
+### 2026-12-21 – Doppelte Importordner im Release-Vorabcheck (#339)
+
+Der Vorabcheck weist abweichende Schreibweisen von `AshenCrypt` und `MemoryForge` ab. Zwei CLI-Gegenproben lieferten vorher einen Erfolgsbeleg; jetzt nennen sie beide Pfade und brechen vor dem Kopieren ab. [Belege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#release-import-roots-20261221).
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->

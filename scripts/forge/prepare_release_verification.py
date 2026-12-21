@@ -150,13 +150,17 @@ def content_digest(path):
     return digest.hexdigest()
 
 
+def reject_case_alias(path, label):
+    # Inspect directory entries even if the filesystem resolves a differently
+    # spelled entry through the expected path.
+    for sibling in path.parent.iterdir():
+        if sibling.name != path.name and sibling.name.casefold() == path.name.casefold():
+            raise ValueError(f"Conflicting {label} paths: {sibling} and {path}")
+
+
 def reject_stale_inputs(destination, files):
     require_unlinked(destination)
-    # Inspect the actual spellings in Assets, even when a case-insensitive
-    # filesystem resolves the alias through the expected destination path.
-    for sibling in destination.parent.iterdir():
-        if sibling.name != destination.name and sibling.name.casefold() == destination.name.casefold():
-            raise ValueError(f"Conflicting verification destination paths: {sibling} and {destination}")
+    reject_case_alias(destination, "verification destination")
     existing = set()
     if destination.exists():
         if not destination.is_dir():
@@ -375,6 +379,8 @@ def require_imported_package(assets):
         require_unlinked(directory)
     if not package.is_dir():
         raise ValueError("Import the Memory Forge package into the verification project first")
+    reject_case_alias(namespace, "Memory Forge import")
+    reject_case_alias(package, "Memory Forge import")
     for relative, (needs_engine, platforms, references) in PACKAGE_ASSEMBLY_REQUIREMENTS.items():
         assembly = package / relative
         for parent in reversed(relative.parents):

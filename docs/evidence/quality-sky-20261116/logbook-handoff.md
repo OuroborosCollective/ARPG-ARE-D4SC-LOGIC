@@ -5422,6 +5422,20 @@ SHA-256: Skript `58bf436cb8704977779b28a05fe075ff2f02e61f0a6b8722c340ffd3db0821d
 
 Basis: `ea483fa2e2700bb5a74f5388ba95e02c14ae13bc`. Der CLI-Test reproduzierte zwei falsche Erfolgsbelege: für zwei gleich geschriebene Dateipfade mit anderer Großschreibung und für Quelldateien in zwei nur in der Großschreibung verschiedenen Ordnern. Beide Tests bestätigen jetzt Exitcode 1, leere Standardausgabe, beide Pfade in der Fehlermeldung und ein unangetastetes Ziel. Die Prüfung läuft beim ersten und beim abschließenden Paketscan.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9b5b9ab66d9835d7d763481ea55709848be7aecb9deacb6ee3523deeb455d9b3 -->
+
 SHA-256: Skript `bc4b9fda3345a071fcef921f96b0db8416ac77b70ed25c3207bf3286e6e58a48`, Test `f112e8d26dadefe7a2c3e7a7f8c1482562ad5625fa961989d6db170b0ecaa0ca`. Statischer Unity/Android-Vertragscheck bestanden. Lokale Director-Berater für Tooling, Tests, Android/Release und Asset-Pipeline enthielten sich (Snapshot `7cd7a0ef048c912f5c9b0eaa79f41ff2ffb1a8756748aae8ef67e76b37a547e0`). Das private Evidenzlogbuch ist für diese Integration gesperrt (HTTP 403). Unity-Import, AAB-Vergleich und Importzeitmessung bleiben ausstehend.
+
+<a id="release-import-roots-20261221"></a>
+
+### 2026-12-21 – Doppelte Importordner im Release-Vorabcheck (#339)
+
+Basis: `dc211821d38ece74ea408b37c7b6cd7fa189964d`. Der CLI-Regressionstest erzeugt getrennt einen zweiten Namespace- bzw. Paketordner mit abweichender Großschreibung. Beide Fälle meldeten auf der Basis Exitcode 0 mit JSON-Beleg. Nach der Korrektur melden sie Exitcode 1 mit beiden Pfaden, ohne Ausgabe auf stdout und ohne Staging-Ordner. Die Prüfung gilt beim ersten und beim abschließenden Paketscan.
+
+SHA-256: Skript `53f17a3de805afd5daa6d58363e86b89eda9645c1a819c8c385d9c9717a76166`, Regressionstest `61497f1117ad80548a58d63b3c25b67ab59ae062f23e75c9c1b11ee91bdbe0a4`. Die lokale Director-Route schlug Tests & Debugging sowie Android & Release vor, ohne Werkzeuge auszuführen (Snapshot `5e26002a6d880806d34c4cb68166080e03be0ef57bd6ab007c39483c5d6f2b52`). Das private Evidenzlogbuch ist für diese Integration nicht zugänglich; PR- und CI-Belege bei autorisiertem Zugriff nachtragen. Unity-Import, AAB-Vergleich und Importzeitmessung stehen aus.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
