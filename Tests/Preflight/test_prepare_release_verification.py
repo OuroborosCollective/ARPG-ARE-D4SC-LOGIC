@@ -1179,7 +1179,7 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
             shutil.copyfile(original / script_path, script)
             shutil.copytree(original / driver, checkout / driver)
             for location in ("package", "driver"):
-                for references in (None, "AshenCrypt.MemoryForge", [False]):
+                for references in (None, "AshenCrypt.MemoryForge", [False], [""], ["AshenCrypt.MemoryForge", " \t"]):
                     with self.subTest(location=location, references=references), tempfile.TemporaryDirectory() as target_dir:
                         target = Path(target_dir)
                         package = self.install_package_fixture(target)

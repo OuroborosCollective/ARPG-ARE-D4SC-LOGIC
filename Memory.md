@@ -3649,7 +3649,18 @@ Die Vorprüfung weist falsch typisierte `precompiledReferences` vor dem Kopieren
 
 ### 2026-12-21 – Versionssymbole im Release-Vorabcheck (#339)
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4038fcfb64c75462a3b93bc82963b70604497a4a454ebbdeeab1a2df9cd641b5 -->
+
 Der Vorabcheck lehnt falsch strukturierte `versionDefines` in Paket und Treiberquelle vor dem Staging ab. Der CLI-Regressionstest reproduzierte zehn falsche Erfolgsmeldungen und enthält gültige Gegenproben. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#release-version-defines-20261221).
+
+### 2026-12-21 – Leere Assembly-Verweise im Release-Vorabcheck
+
+Der CLI-Regressionstest zeigte vier falsche Erfolgsfälle im importierten Paket und in der Treiberquelle. Der Vorabcheck lehnt leere Einträge in `references` jetzt vor dem Kopieren ab. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#release-empty-assembly-references-20261221).
+
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 
 <!-- /coderabbit-ai-generated:v1 -->
