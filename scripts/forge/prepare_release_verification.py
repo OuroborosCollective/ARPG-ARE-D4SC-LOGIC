@@ -434,13 +434,15 @@ def imported_assembly_names(package, destination):
                 continue
             register_compile_path(package, relative_parent / filename, compile_path_spellings,
                                   "Memory Forge compile")
-            require_unlinked(assembly)
+            # Inspect the entry itself once: compile inputs must be regular files, not links.
+            mode = assembly.lstat().st_mode
+            if stat.S_ISLNK(mode):
+                raise ValueError("Symbolic links are not supported for verification staging: " + str(assembly))
+            if not stat.S_ISREG(mode):
+                kind = "C# source" if suffix == ".cs" else "assembly file"
+                raise ValueError(f"Expected a regular Memory Forge {kind}: {assembly}")
             if suffix == ".cs":
-                if not assembly.is_file():
-                    raise ValueError("Expected a regular Memory Forge C# source: " + str(assembly))
                 continue  # Unity compiles it, but it has no assembly declaration to inspect.
-            if not assembly.is_file():
-                raise ValueError("Expected a regular Memory Forge assembly file: " + str(assembly))
             register_assembly_file(assembly_files_by_folder, assembly, "Memory Forge package")
             if suffix == ".asmref":
                 read_assembly_reference(assembly, "Memory Forge")
