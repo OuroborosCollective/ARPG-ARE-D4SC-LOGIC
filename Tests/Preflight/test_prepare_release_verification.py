@@ -1425,6 +1425,57 @@ class ReleaseVerificationPreparationTests(unittest.TestCase):
                             self.assertEqual("", result.stdout)
                             self.assertFalse(destination.exists())
 
+    def test_cli_validates_version_define_records_before_staging(self):
+        repository = Path(__file__).resolve().parents[2]
+        driver = Path("Tools/ForgeReleaseVerification")
+        script_path = Path("scripts/forge/prepare_release_verification.py")
+        entry = {"name": "com.unity.modules.terrain", "expression": "[1.0.0,2.0.0)",
+                 "define": "FIXTURE_HAS_TERRAIN"}
+        cases = (
+            (None, False),
+            (entry, False),
+            (["FIXTURE_HAS_TERRAIN"], False),
+            ([dict(entry, define=True)], False),
+            ([{"name": entry["name"], "define": entry["define"]}], False),
+            ([entry], True),
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            checkout = Path(directory)
+            script = checkout / script_path
+            script.parent.mkdir(parents=True)
+            shutil.copyfile(repository / script_path, script)
+            shutil.copytree(repository / driver, checkout / driver)
+            for location in ("package", "driver"):
+                for version_defines, valid in cases:
+                    with self.subTest(location=location, version_defines=version_defines):
+                        with tempfile.TemporaryDirectory() as target_dir:
+                            target = Path(target_dir)
+                            package = self.install_package_fixture(target)
+                            parent = package if location == "package" else checkout / driver
+                            assembly = parent / "Extras/Versioned.asmdef"
+                            assembly.parent.mkdir(exist_ok=True)
+                            assembly.write_text(json.dumps({
+                                "name": "Fixture.Versioned",
+                                "versionDefines": version_defines,
+                            }), encoding="utf-8")
+                            try:
+                                result = subprocess.run(
+                                    [sys.executable, str(script), str(target)],
+                                    capture_output=True, text=True, check=False,
+                                )
+                            finally:
+                                assembly.unlink()
+                            destination = target / "Assets/ForgeReleaseVerification"
+                            if valid:
+                                self.assertEqual(0, result.returncode, result.stderr)
+                                self.assertEqual(str(destination), json.loads(result.stdout)["destination"])
+                            else:
+                                self.assertEqual(1, result.returncode, result.stdout)
+                                self.assertIn("versionDefines", result.stderr)
+                                self.assertIn(str(assembly), result.stderr)
+                                self.assertEqual("", result.stdout)
+                                self.assertFalse(destination.exists())
+
     def test_cli_rejects_extra_driver_assembly_with_an_existing_name(self):
         original = Path(__file__).resolve().parents[2]
         script_path = Path("scripts/forge/prepare_release_verification.py")
