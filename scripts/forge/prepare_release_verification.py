@@ -274,10 +274,20 @@ def read_named_assembly(assembly, expected_name, label, *, required_settings=Non
     return contents
 
 
+def assembly_name_key(name):
+    # Unity's loader lowercases individual UTF-16 code units without expanding them.
+    def lower_code_unit(character):
+        lowered = character.lower()
+        return lowered if ord(character) <= 0xFFFF and len(lowered) == 1 else character
+
+    return "".join(map(lower_code_unit, name))
+
+
 def register_assembly_name(names, name, assembly):
-    if name in names:
-        raise ValueError(f"Duplicate assembly name {name}: {names[name]} and {assembly}")
-    names[name] = assembly
+    key = assembly_name_key(name)
+    if key in names:
+        raise ValueError(f"Duplicate assembly name {name}: {names[key]} and {assembly}")
+    names[key] = assembly
 
 
 def register_assembly_file(folders, path, label):
@@ -289,9 +299,10 @@ def register_assembly_file(folders, path, label):
 
 
 def imported_assembly_names(package, destination):
-    names = {relative.stem: package / relative for relative in PACKAGE_ASSEMBLY_REQUIREMENTS}
-    required_assemblies = set(names.values())
-    names.update({name: destination / relative for relative, name in DRIVER_ASSEMBLY_NAMES.items()})
+    required_assemblies = {package / relative for relative in PACKAGE_ASSEMBLY_REQUIREMENTS}
+    names = {assembly_name_key(path.stem): path for path in required_assemblies}
+    names.update({assembly_name_key(name): destination / relative
+                  for relative, name in DRIVER_ASSEMBLY_NAMES.items()})
     assembly_files_by_folder = {}
     for directory, subdirectories, files in os.walk(package, onerror=raise_scan_error):
         subdirectories.sort()
@@ -442,7 +453,8 @@ def prepare(project):
     # still be unreadable, even when the directory scan and stat succeed.
     source_digests = {}
     extra_driver_names = {}
-    assembly_names.update({name: source / path for path, name in DRIVER_ASSEMBLY_NAMES.items()})
+    assembly_names.update({assembly_name_key(name): source / path
+                           for path, name in DRIVER_ASSEMBLY_NAMES.items()})
     for path in files:
         if path in DRIVER_ASSEMBLY_NAMES:
             contents = read_named_assembly(
