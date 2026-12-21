@@ -3952,3 +3952,9 @@ Der Forge-Vorabcheck ermittelt Existenz und Dateityp vorhandener Zielquellen in 
 Der Forge-Vorabcheck ermittelt Links und reguläre C#-Quelldateien mit einer Metadatenabfrage pro Datei. Bei 5.000 synthetischen Dateien sank der Median von 110,741 auf 103,064 ms; Dateilisten und Fehlermeldungen blieben gleich.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – Forge-Staging in vorhandener Quellreihenfolge (#339)
+
+Der Release-Vorabcheck behält für fehlende Dateien die sortierte Quellreihenfolge bei. In 24 synthetischen Messpaaren mit 10.000 Pfaden (5.000 fehlend) sank der Median für Auswahl und Nummerierung von 33,185 auf 3,883 ms. Reihenfolge und Nummern blieben gleich.
