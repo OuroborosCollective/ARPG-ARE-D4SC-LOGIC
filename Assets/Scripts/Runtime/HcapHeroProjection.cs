@@ -100,7 +100,7 @@ namespace AreArpg.UnityClient
         internal static string ArmorLoad(int protectionBp) =>
             protectionBp < 1200 ? "armor_light" : protectionBp < 2400 ? "armor_medium" : protectionBp < 3600 ? "armor_heavy" : "armor_overloaded";
 
-        // Only the retargeted upper body is mixed in on the player path. The historical raw
+        // The player path uses rig-specific rotations. The historical raw
         // overlay stays opt-in for its comparison tests (#503).
         public string RetargetedClip { get; private set; }
         public float RetargetedAngle { get; private set; }
@@ -117,7 +117,9 @@ namespace AreArpg.UnityClient
         private int projectedFrame = -1;
         private Animator humanoid;
         private EntryWeaponGrip fittedGrip;
-        private Transform head, leftKnee, rightKnee;
+        private Transform[] rollJoints;
+        private readonly Quaternion[] rollPose = new Quaternion[HcapGripClip.RollBones.Length];
+        private float rollRadius;
         private bool dodging, shieldGuard;
         public string RetargetedLoad { get; private set; }
         private static readonly int GripWeight = Animator.StringToHash(EntryWeaponGrip.WeightParameter);
@@ -127,9 +129,10 @@ namespace AreArpg.UnityClient
             if (rig.transform.Find("root/pelvis") != hips) return;
             humanoid = rig;
             fittedGrip = rig.GetComponent<EntryWeaponGrip>();
-            head = rig.GetBoneTransform(HumanBodyBones.Head);
-            leftKnee = rig.GetBoneTransform(HumanBodyBones.LeftLowerLeg);
-            rightKnee = rig.GetBoneTransform(HumanBodyBones.RightLowerLeg);
+            rollJoints = Array.ConvertAll(HcapGripClip.RollBones, b => rig.GetBoneTransform(b));
+            foreach (var joint in rollJoints) if (!joint) { rollJoints = null; return; }
+            // The folded thigh sets the pivot radius when both soles are airborne.
+            rollRadius = Vector3.Distance(rollJoints[1].position, rollJoints[3].position);
             upper = Array.ConvertAll(HcapGripClip.Bones, b => rig.GetBoneTransform(b));
             foreach (var joint in upper) if (!joint) { upper = null; return; }
         }
@@ -165,18 +168,25 @@ namespace AreArpg.UnityClient
             weight = .62f * Mathf.SmoothStep(0, 1, Mathf.Clamp01((age + .03f) * 7));
         }
 
-        // The native EntryDodge curls beyond the Adventurer's sole plane. During the
-        // roll the shoulders and knees can become the supporting points. Resolve actual
-        // contact in world space without translating the actor or overriding a leg pose.
-        private void GroundRoll()
+        // EntryDodge finishes sitting on the floor. Use the actual load/direction
+        // capture for the tuck and the recovery. Solve the height on this figure,
+        // never copy the other skeleton's pelvis position or move the actor.
+        private void ApplyDodge()
         {
-            if (!humanoid || !hips || !leftFoot || !rightFoot || !head || !leftKnee || !rightKnee) return;
-            float contact = Mathf.Min(leftFoot.position.y, rightFoot.position.y) - .08f;
-            contact = Mathf.Min(contact, Mathf.Min(leftKnee.position.y, rightKnee.position.y) - .07f);
+            if (rollJoints == null || gripMotion.roll == null || gripMotion.roll.Length == 0) return;
+            gripMotion.SampleRoll(sampleTime, rollPose);
+            for (int i = 0; i < rollJoints.Length; i++)
+                rollJoints[i].localRotation = Quaternion.Slerp(rollJoints[i].localRotation, rollPose[i], weight);
+
+            // Support on boots, knees, shoulders or head as the contact changes.
+            float contact = Mathf.Min(leftFoot.position.y, rightFoot.position.y) - .085f;
+            contact = Mathf.Min(contact, Mathf.Min(rollJoints[3].position.y, rollJoints[4].position.y) - .08f);
             contact = Mathf.Min(contact, Mathf.Min(upper[4].position.y, upper[5].position.y) - .10f);
-            contact = Mathf.Min(contact, head.position.y - .12f);
-            float penetration = transform.position.y - contact;
-            if (penetration > 0f) hips.position += Vector3.up * penetration;
+            contact = Mathf.Min(contact, rollJoints[7].position.y - .14f);
+            float height = Mathf.Max(rollRadius, hips.position.y - contact);
+            var position = hips.position;
+            position.y = Mathf.Lerp(position.y, transform.position.y + height, weight);
+            hips.position = position;
         }
 
         private void ApplyUpperBody()
@@ -196,11 +206,12 @@ namespace AreArpg.UnityClient
                 var wanted = pose[i];
                 if (loadRoll != null) wanted = Quaternion.Slerp(wanted, loadPose[i], .3f);
                 // Keep the hero's own hand fit and limit the twist on the chest.
-                float limit = i < 2 ? 12f : i < 4 ? 18f : 48f;
+                float limit = dodging ? 180f : i < 2 ? 12f : i < 4 ? 18f : 48f;
                 var mixed = Quaternion.Slerp(native, wanted, weight);
                 upper[i].localRotation = Quaternion.RotateTowards(native, mixed, limit);
                 RetargetedAngle = Mathf.Max(RetargetedAngle, Quaternion.Angle(native, upper[i].localRotation));
             }
+            if (dodging) ApplyDodge();
             if (shieldGuard) fittedGrip.FaceGuardShield(weight);
             if (RetargetedAngle > .001f)
             {
@@ -366,7 +377,6 @@ namespace AreArpg.UnityClient
             {
                 SampledClip = null;
                 ApplyUpperBody();
-                if (dodging && upper != null) GroundRoll();
                 return;
             }
             if (motion == null || weight <= 0f || bones == null) { SampledClip = null; return; }
