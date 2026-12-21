@@ -83,6 +83,17 @@ def valid_id(key):
     return key
 
 
+def keep_intact_result(root, result):
+    # The caller holds publish.lock while deciding whether to keep or move the result.
+    if not os.path.lexists(result):
+        return False
+    if result_intact(result):
+        return True
+    preserved = Path(tempfile.mkdtemp(prefix=result.name + "-", dir=root / "damaged"))
+    result.rename(preserved / "previous")
+    return False
+
+
 def submit(root, source, ash_license=None):
     ext = source.suffix.lower()
     if ext not in FORMATS or not source.is_file():
@@ -98,11 +109,8 @@ def submit(root, source, ash_license=None):
         if ash_license is not None:
             (job / "ash-license.sha256").write_text(ash_license, encoding="ascii")
         with lock(root, "publish.lock"):
-            result = root / "results" / key
-            if os.path.lexists(result) and not result_intact(result):
-                preserved = Path(tempfile.mkdtemp(prefix=key + "-", dir=root / "damaged"))
-                result.rename(preserved / "previous")
-            if not any((root / name / key).exists() for name in ("queue", "results", "failed")):
+            if (not keep_intact_result(root, root / "results" / key)
+                    and not any((root / name / key).exists() for name in ("queue", "failed"))):
                 job.rename(root / "queue" / key)
         return key
 
@@ -246,9 +254,11 @@ def process(root, job):
     # A killed process leaves the immutable input queued. Restart from a clean output.
     if working.exists():
         shutil.rmtree(working)
-    if (root / "results" / key / "receipt.json").is_file() and result_intact(root / "results" / key):
-        shutil.rmtree(job)
-        return
+    result = root / "results" / key
+    with lock(root, "publish.lock"):
+        if keep_intact_result(root, result):
+            shutil.rmtree(job)
+            return
     working.mkdir()
     output = working / "output"
     output.mkdir()
@@ -283,7 +293,7 @@ def process(root, job):
                            stderr=subprocess.STDOUT, check=True, timeout=900)
         receipt(output, key, source_hash, version, recipe, ash_license, source.suffix)
         with lock(root, "publish.lock"):
-            output.rename(root / "results" / key)
+            output.rename(result)
     except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
         tail = ""
         if log_path.exists():

@@ -6,6 +6,7 @@ import tempfile
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from unittest.mock import patch
 
 MODULE = Path(__file__).resolve().parents[2] / "scripts/forge/worldforge_blender.py"
 spec = importlib.util.spec_from_file_location("worldforge_blender", MODULE)
@@ -90,6 +91,43 @@ class BlenderQueueTests(unittest.TestCase):
             self.assertEqual(previous.readlink(), target)
             self.assertEqual(intake.status(self.root, key)["state"], "queued")
             self.assertEqual((queued / "source.glb").read_bytes(), source.read_bytes())
+
+    def test_worker_republishes_damaged_result_when_source_survives_interruption(self):
+        source = self.work / "interrupted.glb"
+        source.write_bytes(b"queue transport fixture")
+        key = intake.submit(self.root, source)
+        queued = self.root / "queue" / key
+        result = self.root / "results" / key
+
+        def write_export(output):
+            (output / "model.fbx").write_bytes(b"Kaydara FBX Binary  \x00\x1a\x00")
+            (output / "model.glb").write_bytes(b"glTF\x02\x00\x00\x00\x0c\x00\x00\x00")
+            (output / "model.gltf").write_text(json.dumps({
+                "asset": {"version": "2.0"}, "buffers": [{"uri": "model.bin", "byteLength": 1}],
+            }), encoding="utf-8")
+            (output / "model.bin").write_bytes(b"x")
+
+        result.mkdir()
+        write_export(result)
+        intake.receipt(result, key, intake.fingerprint(source)[0], intake.VERSION, intake.EXPORTER)
+        (queued / ".attempt-1").touch()
+        self.assertEqual(intake.status(self.root, key)["state"], "ready")
+        (result / "model.bin").write_bytes(b"damaged")
+        self.assertEqual(intake.status(self.root, key)["state"], "damaged")
+
+        def exporter(_source, output, _version, _recipe):
+            write_export(output)
+            return ["blender-fixture"]
+
+        with patch.object(intake, "sandbox", side_effect=exporter), patch.object(intake.subprocess, "run"):
+            intake.process(self.root, queued)
+
+        self.assertEqual(intake.status(self.root, key)["state"], "ready")
+        self.assertFalse(queued.exists())
+        self.assertFalse((self.root / "failed" / key).exists())
+        previous, = (self.root / "damaged").glob("*/previous")
+        self.assertEqual((previous / "model.bin").read_bytes(), b"damaged")
+        self.assertEqual((result / "model.bin").read_bytes(), b"x")
 
     def test_result_with_unrecorded_nonregular_entry_is_damaged(self):
         key = "a" * 64

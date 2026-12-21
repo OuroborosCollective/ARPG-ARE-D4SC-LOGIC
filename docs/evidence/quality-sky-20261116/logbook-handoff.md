@@ -106,7 +106,21 @@
 
 <!-- coderabbit-ai-generated-section:v1:fc800bbe0a92f901e4bdebd72328b376b52e69d716169a2f3470c6bfa0ec1799 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:75b9f6bfc7403fcee32a8114489396d7442593395247213088c3469386088321 -->
+
+<a id="worldforge-worker-recovery-20261221"></a>
+
+### 2026-12-21 – WorldForge setzt unterbrochene Exporte trotz beschädigter Ausgabe fort
+
+Basis: `af1093fd6e12515a5152104ff4f352f1256c2e04`. Python 3.14.4: Der synthetische Wiederanlauftest blieb vorher im Status `damaged`. Jetzt erhält der Worker die beschädigte Ausgabe unter `damaged/`, räumt den Auftrag aus der Warteschlange und veröffentlicht das geprüfte Ergebnis als `ready`. 10/10 Warteschlangentests bestanden.
+
+SHA-256: `scripts/forge/worldforge_blender.py`: `fb814da4a74a3953d0c1d246111afbda8273b308c8b70442a6604a81ec01e9d7`; `Tests/Preflight/test_worldforge_blender_queue.py`: `33e24f5f1dc8feff99d4545c8c45326f14b7655389cfa45530754cb9b4cf8bd1`. Die lokalen Director-Berater für Assets, Tests und Tooling enthielten sich (Snapshot `7129258bfec12bd2e4acbaf6349c337de1ddb86bbf7f5e60146d1a2fdb098211`); keine Werkzeugausführung. Kein nativer Blender- oder Unity-Lauf. Das private Evidenzlogbuch war mit dieser Integration nicht zugänglich (HTTP 403).
+
 ### 2026-12-21 – WorldForge erkennt verwaiste Exportpfade
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Basis: `76e67664e3aab735527e08bd37ef5a78d19b63ff`. Der Regressionstest meldete vorher `Unknown job ID` und einen stehengebliebenen Link. Nach der Korrektur: Status `damaged`, Link unter `damaged/`, unveränderte Quelle erneut in der Warteschlange. Python 3.14.4: 9/9 Warteschlangentests bestanden.
 
