@@ -1,5 +1,11 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+### 2026-12-21 – Relative Ordnerpfade im Forge-Quellscan (#339)
+
+Der Release-Vorabcheck berechnet den relativen Elternpfad einmal pro Ordner mit Compile-Eingaben. Bei 5.001 synthetischen Dateien sank der Median von 114,606 auf 71,839 ms. Dateiliste und Aliasdiagnose waren im Vergleich identisch.
+
+<!-- coderabbit-ai-generated:v1 -->
+
 ### 2026-12-21 – Namensprüfung im Forge-Vorabcheck (#339)
 
 Der Vorabcheck baut Pfade erst bei einem Namenskonflikt. Bei 10.000 synthetischen Begleitdateien sank der Median von 24,953 auf 2,386 ms. Die Meldungen für Datei-, Ordner- und Link-Aliasse blieben gleich; 184 gezielte Python-Tests und der statische Unity/Android-Vertragscheck bestanden.

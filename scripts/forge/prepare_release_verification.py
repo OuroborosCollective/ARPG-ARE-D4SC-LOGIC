@@ -132,6 +132,7 @@ def source_files(source):
     aliases_by_directory = {}
     for directory, subdirectories, names in os.walk(source, onerror=raise_scan_error):
         parent = Path(directory)
+        relative_parent = None
         # Reuse the walk's entries, saving only collisions involving directories.
         # An ordinary file can also alias a directory containing compile inputs.
         directory_keys = {name.casefold() for name in subdirectories}
@@ -162,7 +163,9 @@ def source_files(source):
                 raise ValueError("Symbolic links are not supported for verification staging: " + str(path))
             if not stat.S_ISREG(mode):
                 raise ValueError("Expected a regular verification compile source: " + str(path))
-            files.append(path.relative_to(source))
+            if relative_parent is None:
+                relative_parent = parent.relative_to(source)
+            files.append(relative_parent / name)
     files.sort()
     spellings = {}
     for path in files:
