@@ -140,7 +140,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:4a0c52e7b037806d79f3a046fb38b14ef83761efe3e4e9a4b896c1f08e88f4d3 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:df03e0c151064d0fc3935f7c4e588cc6aae93f0e00af9e462291d7751e61745d -->
+
+### 2026-12-21 – WorldForge setzt unterbrochene Exporte trotz beschädigter Ausgabe fort
+
+Der Worker archiviert beschädigte Ausgaben und nutzt die nach einem Abbruch noch vorhandene Quelle erneut. Auf der Basis blieb der Auftrag beschädigt; nach dem Fix sind alle 10 Warteschlangentests grün. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-worker-recovery-20261221).
+
 ### 2026-12-21 – WorldForge erkennt verwaiste Exportpfade
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Ein verwaister Link am Ergebnispfad wird als `damaged` gemeldet und bei erneuter Einreichung unter `damaged/` aufbewahrt. Der neue Regressionstest zeigte vorher beide Fehler; danach bestanden alle neun Warteschlangentests. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-21--worldforge-erkennt-verwaiste-exportpfade).
 
