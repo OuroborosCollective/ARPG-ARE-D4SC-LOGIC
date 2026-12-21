@@ -5967,3 +5967,13 @@ Der lokale Neuro Director schlug Accelerator & Cache sowie Android & Release vor
 Basis: `ddb360482cde0022fad0db8ae3448faab9b07984`; Skript-SHA-256: `b502eae62face0900e19994b6c1c7b12a5c86e6cbb2cdd8e075ab18138d57843`. Python 3.14.4 auf tmpfs, 30 abwechselnde Messpaare nach zwei Aufwärmrunden: Für 3.000 Prüfsummen einer 2-KiB-Datei sank der Median von 36,778 auf 34,639 ms. Bei 16 Prüfsummen einer 2-MiB-Datei mit Teilblock lagen die Mediane bei 38,053 und 38,276 ms. Acht Dateigrößen einschließlich leerer Dateien und Blockgrenzen ergaben dieselbe SHA-256-Prüfsumme; eine fehlende Datei führte weiterhin zu einem Fehler. Benchmark-SHA-256: `475966168c015960c50d127d2482e91c359aef062d48c86a2d61c8651c5ad153`.
 
 Der lokale Neuro Director benannte Accelerator & Cache sowie Android & Release (Ausgabe-SHA-256: `0f35d83171ed7e83067edd6c90e89b419b9e0773fb9497b0dad6474aa2f7daee`); keine Werkzeugausführung. Der statische Unity/Android-Vertrag bestand. Unity-Import, AAB-Vergleich und vollständige Build-Dauer bleiben offen. Das private Evidenzlogbuch verweigert der Integration den Zugriff (HTTP 403).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<a id="forge-parent-index-reuse-20261221"></a>
+
+### 2026-12-21 – Forge verwendet vorhandene Ordnerindizes weiter (#339)
+
+Basis: `49c9c047dc1918cdb6fdbb92d51ccccc1491bdce`. Python 3.14.4, 32 abwechselnde Messpaare mit je 10 Läufen und 10.000 synthetischen Skriptpfaden: Median pro Index 9,473 → 8,976 ms. Elf Vergleiche prüften identische Inhalte und Reihenfolge, darunter POSIX- und Windows-Pfadobjekte, doppelte Eingaben und abweichende Großschreibung. Der Index bleibt ein gewöhnliches Wörterbuch.
+
+Skript-SHA-256: `852eb76ac63329233adfc3c928daa706910414f5e5c2a57c7b67210312f8f004`; Benchmark-SHA-256: `ec75a5dc7308f0baae56e55a365c8b73f239a6af3e8d9a0eaed1fd1e04fb60a3`. Der lokale Neuro Director schlug Android & Release sowie Accelerator & Cache vor, ohne Werkzeuge auszuführen (Ausgabe-SHA-256 `c29ac60f25d69bc5f32b207eb84574be51dfb456c5cb8f3b497efcb3abb54bc2`). Das private Evidenzlogbuch verweigerte der Integration den Zugriff (HTTP 403). Die Messung deckt den Index ab; Unity-Import, kompletter Release-Build und AAB-Vergleich bleiben offen.

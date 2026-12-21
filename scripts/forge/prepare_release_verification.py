@@ -219,7 +219,9 @@ def destination_spellings(files):
         parts = path.parts
         while parts:
             parent, name = parts[:-1], parts[-1]
-            expected_names = planned_by_parent.setdefault(parent, {})
+            expected_names = planned_by_parent.get(parent)
+            if expected_names is None:
+                expected_names = planned_by_parent[parent] = {}
             key = name.casefold()
             if expected_names.get(key) == name:
                 # This exact path and its ancestors are already indexed.
