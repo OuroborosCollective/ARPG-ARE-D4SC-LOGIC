@@ -5479,7 +5479,19 @@ SHA-256: Skript `869ad31a83461b05587e9a445cbf61806757d48561051182a889510deceb0a5
 
 Basis: `921b5f2ab5d73553050b436c43e9e2a5c4850ee4`. Die CLI akzeptierte auf der Basis sowohl `Tools` neben `tools` als auch `ForgeReleaseVerification` neben `forgereleaseverification` (Exit 0 und JSON). Jetzt liefert sie Exit 1, nennt beide Pfade und erzeugt weder Beleg noch Staging. Beide Prüfungen werden auch vor der Belegausgabe wiederholt.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9de7618689110d29cd0bfe773f9c1e15dfa129b1f47bd032d0023b57554403af -->
+
 99 Release-Vorabtests auf tmpfs und der statische Unity/Android-Vertragscheck bestanden (Python 3.14.4). SHA-256: Skript `7a515f1eecd59ad98dd1d34db3bb3a4ded4feab9f40c48af4edfad0ddb9192c3`, Test `fbf5d01b4521f379018cdde2d79b0f9620ef10ea569f42a991680bb1f5f7164e`. Der lokale Neuro Director schlug Tests & Debugging, Android & Release und Tools & MCP vor; er führte keine Werkzeuge aus. Das private Evidenzlogbuch ist für diese Integration gesperrt (HTTP 403). Unity-Import, AAB-Vergleich und Zeitmessung bleiben offen.
+
+### Release-Vorabcheck: Verzeichnissuche je Elternordner gebündelt (#339)
+
+Basis: `d9f15a48afdb500e4eb6b4c2f642d7dd8829a04c`. Bei 128 synthetischen Treiberordnern sank die Zahl der Auflistungen des gemeinsamen Elternordners pro Quellscan von 129 auf 2 (Python 3.14.4, tmpfs). Die 99 vorhandenen Vorabtests und der statische Unity/Android-Vertragscheck bestanden. Skript-SHA-256: `15b508c4491ff54019238e42342a7175fd48ad9108501b6314b4a13da4006ed9`.
+
+Der lokale Neuro Director schlug Android & Release und Tools & MCP vor (Snapshot `9d3f212249ae75d6c1fe35da70dc81df79a03c728a2c050e89bb9c0275627659`); er führte keine Werkzeuge aus. Das private Evidenzlogbuch meldete HTTP 403. PR- und CI-Belege dort nachtragen, sobald autorisierter Zugriff vorliegt. Unity-Import, AAB-Vergleich und Zeitmessung des Release-Builds stehen aus.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 
 <!-- /coderabbit-ai-generated:v1 -->
