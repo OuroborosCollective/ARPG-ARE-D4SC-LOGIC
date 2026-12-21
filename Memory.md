@@ -3977,6 +3977,10 @@ Der Forge-Vorabcheck ermittelt Links und reguläre C#-Quelldateien mit einer Met
 
 <!-- /coderabbit-ai-generated:v1 -->
 
+### 2026-12-21 · Questanzeige und Menütexte auf kleinen Bildschirmen (layout-96c9d547)
+
+Quest- und Lagertexte teilen sich den Platz mit festen Bedienflächen. Die Standardschrifthöhe konnte im englischen Ziel eine Zeile verschlucken. Nach Messung der tatsächlichen Zeichen bestanden in Pallisade drei Layout-Tests für DE/EN, sechs Ansichtsgrößen und sieben Reiter. Kein Gerätetest.
+
 <!-- coderabbit-ai-generated:v1 -->
 
 ### 2026-12-21 – Forge-Staging in vorhandener Quellreihenfolge (#339)

@@ -93,6 +93,8 @@ namespace AreArpg.UnityClient
                 _menuCanvas.renderMode = RenderMode.ScreenSpaceOverlay; _menuCanvas.sortingOrder = 20;
                 go.GetComponent<CanvasScaler>().uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;
             }
+            // Measure text at the new density immediately, including the first frame after a resize.
+            _menuCanvas.scaleFactor = l.Scale;
             _menuCanvas.GetComponent<CanvasScaler>().scaleFactor = l.Scale;
         }
 
@@ -498,48 +500,103 @@ namespace AreArpg.UnityClient
             }
         }
 
-        // ------------------------------------------------------------------ QUESTS
-        private static float PlaceQuestText(Text label, float top, float width)
+        // A text viewport never covers adjacent actions. Short text needs no scroll handler.
+        private static void FitMenuText(string viewportName, Rect area, float gap, params Text[] labels)
         {
-            label.alignByGeometry = true;
-            var rect = label.rectTransform;
-            AshenUiTheme.Place(rect, new Rect(0f, top, width, 1f));
-            float height = Mathf.Ceil(label.preferredHeight) + 8f;
-            rect.sizeDelta = new Vector2(width, height);
-            return height;
+            if (labels.Length == 0) return;
+            float y = 0f;
+            foreach (var label in labels)
+            {
+                var rect = label.rectTransform;
+                AshenUiTheme.Place(rect, new Rect(area.x, area.y + y, area.width, 1f));
+                rect.sizeDelta = MeasureMenuText(label, area.width);
+                y += rect.sizeDelta.y + gap;
+            }
+            ScrollMenuRows(area, y - gap, labels, viewportName);
         }
 
+        // The signed left bearing and the advance of a glyph are different. On a
+        // fractional canvas the last glyph can cross the edge even after wrapping.
+        // Measure the actual font at this density, without changing the displayed text.
+        private static Vector2 MeasureMenuText(Text label, float width)
+        {
+            float scale = label.pixelsPerUnit;
+            float line = Mathf.Ceil(label.fontSize * label.lineSpacing) + 2f;
+            float height = Mathf.Ceil(label.preferredHeight) + 8f;
+            using (var probe = new TextGenerator())
+            {
+                for (int attempt = 0; attempt < 8; attempt++)
+                {
+                    var settings = label.GetGenerationSettings(new Vector2(width, height));
+                    settings.verticalOverflow = VerticalWrapMode.Overflow;
+                    if (!probe.Populate(label.text, settings)) break;
+                    int count = probe.characterCountVisible;
+                    float right = 0f, bottom = 0f;
+                    foreach (var vertex in probe.verts)
+                    {
+                        right = Mathf.Max(right, vertex.position.x / scale);
+                        bottom = Mathf.Max(bottom, -vertex.position.y / scale);
+                    }
+                    if (right > width && attempt < 7 && width > 2f * line)
+                    {
+                        width -= Mathf.Ceil((right - width) * scale + 1f) / scale;
+                        continue;
+                    }
+                    height = Mathf.Max(height, Mathf.Ceil(bottom) + 8f);
+                    settings = label.GetGenerationSettings(new Vector2(width, height));
+                    if (probe.Populate(label.text, settings) && probe.characterCountVisible < count)
+                        height += line;
+                    break;
+                }
+            }
+            return new Vector2(width, height);
+        }
+
+        // Keep each milestone and its separate checkmark in the same scrolling content.
+        private static void ScrollMenuRows(Rect area, float total, Text[] labels, string viewportName = null)
+        {
+            // The quest report keeps its viewport even when every line fits on a tall screen.
+            if (labels.Length == 0 || (viewportName == null && total <= area.height)) return;
+
+            var view = AshenUiTheme.Image(viewportName ?? labels[0].name + "Viewport", labels[0].transform.parent, null, Color.clear, false);
+            AshenUiTheme.Place(view.rectTransform, area);
+            view.raycastTarget = total > area.height;
+            var content = AshenUiTheme.Node("Content", view.transform);
+            content.sizeDelta = new Vector2(area.width, total);
+            foreach (var label in labels)
+            {
+                var rect = label.rectTransform;
+                rect.SetParent(content, false);
+                rect.anchoredPosition -= new Vector2(area.x, -area.y);
+            }
+            if (total <= area.height) return;
+            view.gameObject.AddComponent<RectMask2D>();
+            var scroll = view.gameObject.AddComponent<ScrollRect>();
+            scroll.horizontal = false;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.scrollSensitivity = 32f;
+            scroll.content = content;
+            scroll.viewport = view.rectTransform;
+        }
+
+        // ------------------------------------------------------------------ QUESTS
         private void BuildQuestTab(RectTransform body, Vector2 size)
         {
             if (_filmPage >= 0) { BuildFilmPage(body, size); return; }
             var p = _game.Progression;
             float leftW = Mathf.Round(size.x * 0.55f);
             var active = AshenUiTheme.Frame("Active", body, new Rect(0f, 0f, leftW, size.y), UiText.T("Aktuelle Aufgabe"));
-            // The footer actions stay fixed. Only the text scrolls, and only when its measured height requires it.
-            float width = leftW - 36f;
-            float visible = size.y - (StoryJournalAvailable ? 119f : 65f);
-            var view = AshenUiTheme.Image("QuestViewport", active.transform, null, Color.clear, false);
-            AshenUiTheme.Place(view.rectTransform, new Rect(18f, 47f, width, visible));
-            var content = AshenUiTheme.Node("QuestText", view.transform);
-            content.sizeDelta = new Vector2(width, visible);
-            var objective = AshenUiTheme.Label("Objective", content, 17, AshenUiTheme.Parchment, TextAnchor.UpperLeft, FontStyle.Bold);
+            var objective = AshenUiTheme.Label("Objective", active.transform, 17, AshenUiTheme.Parchment, TextAnchor.UpperLeft, FontStyle.Bold);
             objective.text = "<color=#F7A23A>◆</color> " + PresentedTrackerObjective();
-            float top = PlaceQuestText(objective, 0f, width) + 14f;
-            var where = AshenUiTheme.Label("Where", content, 13, AshenUiTheme.Muted, TextAnchor.UpperLeft);
-            where.text = UiText.T("Gebiet: ") + DisplayChapterName(_game) + UiText.T("\nLetzte Nachricht: ") + _message;
-            float height = top + PlaceQuestText(where, top, width) + 4f;
-            if (height > visible)
-            {
-                content.sizeDelta = new Vector2(width, height);
-                view.raycastTarget = true;
-                view.gameObject.AddComponent<RectMask2D>();
-                var scroll = view.gameObject.AddComponent<ScrollRect>();
-                scroll.horizontal = false;
-                scroll.movementType = ScrollRect.MovementType.Clamped;
-                scroll.scrollSensitivity = 32f;
-                scroll.content = content;
-                scroll.viewport = view.rectTransform;
-            }
+            var where = AshenUiTheme.Label("Where", active.transform, 13, AshenUiTheme.Muted, TextAnchor.UpperLeft);
+            objective.alignByGeometry = where.alignByGeometry = true;
+            string last = _message ?? "";
+            string clue = MillClue;
+            if (clue != null && last != clue) last = clue + "\n" + last;
+            where.text = UiText.T("Gebiet: ") + DisplayChapterName(_game) + UiText.T("\nLetzte Nachricht: ") + last;
+            const float top = 47f;
+            float visible = size.y - top - (StoryJournalAvailable ? 72f : 18f);
+            FitMenuText("QuestViewport", new Rect(18f, top, leftW - 36f, visible), 12f, objective, where);
             if (StoryJournalAvailable)
                 AshenUiTheme.MenuButton("Journal", active.transform, new Rect(18f, size.y - 60f, leftW - 36f, 42f),
                     UiText.T("SPUREN UND ENTSCHEIDUNGEN ÖFFNEN"), () => { CloseMenu(); OpenStoryJournal(); },
@@ -550,7 +607,8 @@ namespace AreArpg.UnityClient
             if (_entryProfile && !_storageFault && !_game.GameOver)
                 AshenUiTheme.MenuButton("ChronicleFilms", log.transform, new Rect(logWidth - 109f, 3f, 102f, 40f),
                     UiText.English ? "FILMS" : "FILME", () => { _filmPage = 0; BuildMenu(); }, fontSize: 14);
-            float y = 47f;
+            var entries = new List<Text>();
+            float y = top;
             foreach (var entry in QuestMilestones(p))
             {
                 var t = AshenUiTheme.Label("Entry", log.transform, 13, entry.Value ? AshenUiTheme.Parchment : AshenUiTheme.Muted, TextAnchor.UpperLeft, entry.Value ? FontStyle.Bold : FontStyle.Normal);
@@ -565,8 +623,11 @@ namespace AreArpg.UnityClient
                 t.text = entry.Key;
                 float rowHeight = Mathf.Max(22f, Mathf.Ceil(t.preferredHeight) + 5f);
                 t.rectTransform.sizeDelta = new Vector2(column, rowHeight);
+                entries.Add(mark);
+                entries.Add(t);
                 y += rowHeight + 3f;
             }
+            ScrollMenuRows(new Rect(12f, top, logWidth - 24f, visible), y - top - 3f, entries.ToArray());
             if (StoryJournalAvailable)
                 AshenUiTheme.MenuButton("Chronicle", log.transform, new Rect(16f, size.y - 60f, logWidth - 32f, 42f),
                     UiText.T("ASCHENCHRONIK ÖFFNEN"), () => { CloseMenu(); OpenStoryJournal(showChronicle: true); }, fontSize: 15);
@@ -603,8 +664,8 @@ namespace AreArpg.UnityClient
             {
                 if (_audioCredits == null) _audioCredits = Resources.Load<TextAsset>("AshenAudioCredits");
                 var credits = AshenUiTheme.Label("Credits", audio.transform, 11, AshenUiTheme.Muted, TextAnchor.UpperLeft);
-                AshenUiTheme.Place(credits.rectTransform, new Rect(16f, 36f, colW - 32f, size.y - 96f));
                 credits.text = _audioCredits != null ? _audioCredits.text : UiText.T("Credits fehlen.");
+                FitMenuText("CreditsViewport", new Rect(16f, 36f, colW - 32f, size.y - 96f), 0f, credits);
                 AshenUiTheme.MenuButton("Back", audio.transform, new Rect(16f, size.y - 54f, colW - 32f, 40f), UiText.T("ZURÜCK"),
                     () => { _menuCredits = false; BuildMenu(); });
             }
@@ -640,11 +701,11 @@ namespace AreArpg.UnityClient
             AshenUiTheme.MenuButton("Language", view.transform, new Rect(16f, 88f, colW - 32f, 40f),
                 UiText.English ? "LANGUAGE / SPRACHE: ENGLISH" : "LANGUAGE / SPRACHE: DEUTSCH", ToggleLanguage);
             var help = AshenUiTheme.Label("Help", view.transform, 13, AshenUiTheme.Muted, TextAnchor.UpperLeft);
-            AshenUiTheme.Place(help.rectTransform, new Rect(16f, 140f, colW - 32f, size.y - 244f));
             BuildFehlerberichtRow(view.transform, colW, size.y);
             help.text = Application.isMobilePlatform
                 ? UiText.T("<b><color=#F3E5C8>Touch</color></b>\nLinks unten ziehen: bewegen\nRechts unten: Klinge und Fertigkeiten\nFreie Fläche ziehen: Kamera drehen\nZwei Finger: Kamera zoomen\nOben rechts: Held, Tasche, Quests, Optionen")
                 : UiText.T("<b><color=#F3E5C8>Tastatur und Maus</color></b>\nWASD: bewegen    1–4: Fertigkeiten    E: aufheben\nF / V / B / H: grüßen, versorgen, angreifen, ausrauben\nK: Held    I: Tasche    L: Quests    O: Begleiter\nF8: Optionen    J: Spuren\nRechte Maustaste ziehen: Kamera drehen    Mausrad: Zoom\nEsc: Menü schließen");
+            FitMenuText("HelpViewport", new Rect(16f, 140f, colW - 32f, size.y - 244f), 0f, help);
         }
 
         /// <summary>Switches menus, buttons and hints between German and English; the HUD rebuilds on its next update.</summary>

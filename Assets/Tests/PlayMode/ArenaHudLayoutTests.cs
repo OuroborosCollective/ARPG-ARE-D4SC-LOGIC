@@ -182,6 +182,22 @@ namespace AreArpg.PlayMode.Tests
             Assert.IsFalse(layout.IsWithinSafeArea(new Vector2(5f, 5f)));
         }
 
+        [Test] public void InsetPhoneKeepsJournalAndCampActionsSeparated()
+        {
+            var layout = new ArenaHudLayout(854f, 480f, new Rect(36f, 18f, 800f, 432f));
+            ValidateGameView(layout);
+            var journal = ArenaRuntime.HungerToggleRect(layout);
+            Assert.IsTrue(layout.QuestTrackerRect.Contains(journal.center));
+            foreach (var target in new[] { journal, layout.DonationRect, layout.TakeRationRect })
+            {
+                Assert.IsTrue(layout.IsWithinSafeArea(layout.ToScreenTouch(target.min)));
+                Assert.IsTrue(layout.IsWithinSafeArea(layout.ToScreenTouch(target.max)));
+            }
+            Assert.IsFalse(layout.DonationRect.Overlaps(layout.TakeRationRect));
+            Assert.AreEqual(ArenaHudControl.Donate, layout.HitTest(layout.DonationRect.center, false, false, true, false, true));
+            Assert.AreEqual(ArenaHudControl.TakeRation, layout.HitTest(layout.TakeRationRect.center, false, false, true, false, true));
+        }
+
         /// <summary>Round-trip physical touch coordinates to each displayed action.</summary>
         [Test] public void TouchHitTestMatchesRenderedButton()
         {

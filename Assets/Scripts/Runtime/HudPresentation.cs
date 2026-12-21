@@ -176,6 +176,18 @@ namespace AreArpg.UnityClient
             AshenUiTheme.Place(_hudMessage.rectTransform, new Rect(12f, q.height - TrackerMessageHeight - TrackerInset, right - 12f, TrackerMessageHeight));
         }
 
+        private string MillClue => _game.Progression.EntryAct == 3 && _game.AtWorldPassage && !_game.HungerForwardOpen
+            ? UiText.T("Alte Mühle: Erst den Verband am Wegzeichen untersuchen.") : null;
+
+        // The Core supplies the exact task. Keep its dynamic count outside the translation key.
+        private static string PresentedCampTask(string task)
+        {
+            if (!UiText.English || string.IsNullOrEmpty(task)) return task;
+            int digits = 0;
+            while (digits < task.Length && char.IsDigit(task[digits])) digits++;
+            return digits == 0 ? UiText.T(task) : task.Substring(0, digits) + UiText.T(task.Substring(digits));
+        }
+
         private void BuildCamp(Transform g, ArenaHudLayout l)
         {
             _hudCamp = AshenUiTheme.Frame("Camp", g, l.CampPanelRect, UiText.T("Die gestohlenen Vorräte")).gameObject;
@@ -185,7 +197,7 @@ namespace AreArpg.UnityClient
             _hudCampState = AshenUiTheme.Label("State", c, 12, AshenUiTheme.Muted, TextAnchor.UpperLeft);
             AshenUiTheme.Place(_hudCampState.rectTransform, new Rect(14f, 43f, l.CampPanelRect.width - 28f, 30f));
             _hudCampState.lineSpacing = 0.94f;
-            var donate = HudButton("Donate", g, l.DonationRect, Application.isMobilePlatform ? DonationButtonLabel(true) : DonationButtonLabel(false),
+            var donate = HudButton("Donate", g, l.DonationRect, UiText.T(DonationButtonLabel(Application.isMobilePlatform)),
                 new Color(0.32f, 0.27f, 0.18f, 1f));
             donate.transform.SetParent(c, true);
             _hudDonate = donate.GetComponent<Image>(); _hudDonateLabel = donate.GetComponentInChildren<Text>();
@@ -464,8 +476,7 @@ namespace AreArpg.UnityClient
             // Show the latest event line only when it adds something beyond the objective itself.
             string message = _message ?? "";
             bool redundant = message.Length > 12 && objective.Contains(message.Substring(message.IndexOf(':') + 1).Trim().Split('.')[0]);
-            bool millNeedsClue = p.EntryAct == 3 && _game.AtWorldPassage && !_game.HungerForwardOpen;
-            string clue = millNeedsClue ? UiText.T("Alte Mühle: Erst den Verband am Wegzeichen untersuchen.") : redundant ? "" : message;
+            string clue = MillClue ?? (redundant ? "" : message);
             if (_hudMessage.text != clue)
             {
                 _hudMessage.text = clue;
@@ -480,11 +491,12 @@ namespace AreArpg.UnityClient
             if (campOpen)
             {
                 int missing = SocialLedger.CampCapacity - p.Social.CampProvisions;
-                _hudCampStock.text = UiText.T("Maras Lager: ") + p.Social.CampProvisions + "/" + SocialLedger.CampCapacity + UiText.T("   Fehlbestand: ") + missing;
-                _hudCampState.text = _game.CampSideTask;
+                _hudCampStock.text = string.Format(UiText.T("Maras Lager: {0}/{1}   Fehlbestand: {2}"),
+                    p.Social.CampProvisions, SocialLedger.CampCapacity, missing);
+                _hudCampState.text = PresentedCampTask(_game.CampSideTask);
                 bool canDonate = _game.CanDonateCampRation;
                 _hudDonate.color = canDonate ? new Color(0.32f, 0.27f, 0.18f, 1f) : new Color(0.20f, 0.19f, 0.17f, .75f);
-                _hudDonateLabel.text = canDonate ? DonationButtonLabel(Application.isMobilePlatform) :
+                _hudDonateLabel.text = canDonate ? UiText.T(DonationButtonLabel(Application.isMobilePlatform)) :
                     p.Social.CampProvisions >= SocialLedger.CampCapacity ? UiText.T("LAGER VOLL") : UiText.T("KEIN PROVIANT");
                 _hudTakeRation.SetActive(p.EntryAct == 2);
                 _hudTakeRationLabel.text = TakeRationArmed ? UiText.T("ERNEUT TIPPEN") : Application.isMobilePlatform ? UiText.T("ENTWENDEN") : UiText.T("T: ENTWENDEN");
