@@ -210,24 +210,28 @@ def reject_case_aliases(parent, names, label):
             raise ValueError(f"Conflicting {label} paths: {parent / sibling} and {parent / expected}")
 
 
-def reject_stale_inputs(destination, files):
+def destination_spellings(files):
+    planned_by_parent = {}
+    for entry in files:
+        while entry.parts:
+            parent = entry.parent
+            expected_names = planned_by_parent.setdefault(parent, {})
+            key = entry.name.casefold()
+            if expected_names.get(key) == entry.name:
+                # This exact path and its ancestors are already indexed.
+                break
+            expected_names[key] = entry.name
+            entry = parent
+    return planned_by_parent
+
+
+def reject_stale_inputs(destination, files, planned_by_parent):
     require_unlinked(destination)
     reject_case_alias(destination, "verification destination")
     existing = set()
     if destination.exists():
         if not destination.is_dir():
             raise ValueError("Expected a directory for verification sources: " + str(destination))
-        planned_by_parent = {}
-        for entry in files:
-            while entry.parts:
-                parent = entry.parent
-                expected_names = planned_by_parent.setdefault(parent, {})
-                key = entry.name.casefold()
-                if expected_names.get(key) == entry.name:
-                    # This exact path and its ancestors are already indexed.
-                    break
-                expected_names[key] = entry.name
-                entry = parent
         # A partial scan cannot establish that the staged tree has no stale sources.
         for directory, subdirectories, names in os.walk(destination, onerror=raise_scan_error):
             parent = Path(directory)
@@ -573,7 +577,9 @@ def prepare(project):
     if missing_driver_inputs:
         raise ValueError("Missing required verification driver inputs: "
                          + ", ".join(str(source / path) for path in missing_driver_inputs))
-    reject_stale_inputs(destination, files)
+    # Both destination scans use the same checkout file list.
+    planned_by_parent = destination_spellings(files)
+    reject_stale_inputs(destination, files, planned_by_parent)
     required_dirs = {destination / parent for path in files for parent in path.parents}
     for directory in sorted(required_dirs):
         require_unlinked(directory)
@@ -676,7 +682,7 @@ def prepare(project):
                     raise ValueError("Checkout verification source changed during staging: "
                                      + str(source / path))
             # An unrelated compile input may appear after the initial scan.
-            reject_stale_inputs(destination, files)
+            reject_stale_inputs(destination, files, planned_by_parent)
             # Confirm that the receipt still describes all destination files.
             for path in files:
                 copy = destination / path
