@@ -212,7 +212,7 @@ namespace AreArpg.UnityClient
             var stats = new CombatStats(p, slot);
             int focus = slot == CombatStats.RuinSkillSlot ? p.CarriedProfile.RuinFocusBp : 0;
             return SkillName(slot) + " +" + Percent(stats.AdditiveDamageBp) + UiText.T(": Basis ") + Percent(CombatStats.BaseAdditiveBp) +
-                   UiText.T(" · Macht ") + Percent(p.MightDamageBonusBp) + UiText.T(" · Ausrüstung ") + Percent(p.GearBonus(WeaponAffix.Power)) +
+                   UiText.T(" · Macht ") + Percent(p.MightDamageBonusBp) + UiText.T(" · Ausrüstung") + " " + Percent(p.GearBonus(WeaponAffix.Power)) +
                    UiText.T(" · Waffenkunst ") + Percent(p.WeaponMasteryDamageBonusBp) + UiText.T(" · Disziplin ") + Percent(p.PracticeDamageBonusBp(slot)) +
                    (focus > 0 ? UiText.T(" · Magiefokus ") + Percent(focus) : "") +
                    UiText.T("\nRitter ") + HitAndCrit(p, slot, 1) + UiText.T(" · Rüstung: Ghul −") + ArmorReduction(0) + UiText.T(", Ritter −") + ArmorReduction(1);

@@ -29,7 +29,7 @@ namespace AreArpg.Core
             // in the same time. Haste shortens the recovery but never increases the per-hit budget.
             int ticks = CombatV2Rules.Primary(weapon?.Definition).Total;
             ImpactPermille = skillSlot == 0 ? Math.Min(150, 13 * ticks) : 0;
-            long basis = weapon == null ? CombatRules.UnarmedPower(progression) : (Balanced ? weapon.Power : weapon.Definition.BasePower) * (long)profile.DamageBp / 10000;
+            long basis = weapon == null ? CombatRules.UnarmedPower(progression) : CombatRules.WeaponPower(progression, weapon) * (long)profile.DamageBp / 10000;
             WeaponPoints = basis + CombatRules.UpgradePoints(progression);
             CritChanceBp = weapon != null ? profile.CritChanceBp : CombatRules.CriticalChanceBp;
             AdditiveDamageBp = BaseAdditiveBp + progression.GearBonus(WeaponAffix.Power) + progression.MightDamageBonusBp +
@@ -56,6 +56,10 @@ namespace AreArpg.Core
         public const int CriticalChanceBp = 1900;
         public const int CriticalMultiplierBp = 15000;
         public const int MainStat = 190;
+
+        /// <summary>Base power before the weapon profile, shared by combat and both comparison views.</summary>
+        public static int WeaponPower(CharacterProgression p, WeaponItem weapon) =>
+            weapon == null ? UnarmedPower(p) : p.CombatVersion >= 2 ? weapon.Power : weapon.Definition.BasePower;
 
         public static int UnarmedPower(CharacterProgression p) => p.CombatVersion >= 2 ? 42 : 95;
 

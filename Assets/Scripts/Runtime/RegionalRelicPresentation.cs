@@ -306,7 +306,7 @@ namespace AreArpg.UnityClient
                 description = definition.Family == WeaponFamily.Shield ?
                     "Schild · " + (definition.BasePower / 100f).ToString("0.#") + UiText.T(" % Schadensminderung") :
                     definition.FamilyName + " · " + (definition.TwoHanded ? "Zweihand" : "Einhand") +
-                    "\nGrundschaden " + WeaponItem.RegionalPower(definition) + " · Reichweite " + (definition.RangeMm / 1000f).ToString("0.0") + " m";
+                    "\nGrundschaden " + (_game.CombatV2 ? WeaponItem.RegionalPower(definition) : definition.BasePower) + " · Reichweite " + (definition.RangeMm / 1000f).ToString("0.0") + " m";
             }
             else if (IsBakedArmor(id)) description = ArmourDescription(id);
             else if (id == SerachTrade.Pendant)

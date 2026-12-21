@@ -164,7 +164,7 @@ namespace AreArpg.UnityClient
                 EquipmentSlot(body, new Rect(colX0, slotsTop + i * (slot + gap + 14f), slot, slot), UiText.T(ArmorSlots[i]), i==1&&p.Woodland.ArmorCrafted?UiText.T("FELL\n10 %"):null, Color.white);
                 bool weapon = i == 0;
                 EquipmentSlot(body, new Rect(colX1, slotsTop + i * (slot + gap + 14f), slot, slot), UiText.T(TrinketSlots[i]),
-                    weapon ? (p.Equipment.Weapon==null?"⚔\n+"+CombatRules.UpgradePoints(p):"⚔\n"+p.Equipment.Weapon.Power) : i==1 ? (p.Equipment.Shield!=null ? UiText.T("SCHILD") : null) : i==2 ? p.EquippedNecklace?.Name : p.EquippedRing?.Name, weapon ? AshenUiTheme.Ember : Color.white);
+                    weapon ? (p.Equipment.Weapon==null?"⚔\n+"+CombatRules.UpgradePoints(p):"⚔\n"+CombatRules.WeaponPower(p, p.Equipment.Weapon)) : i==1 ? (p.Equipment.Shield!=null ? UiText.T("SCHILD") : null) : i==2 ? p.EquippedNecklace?.Name : p.EquippedRing?.Name, weapon ? AshenUiTheme.Ember : Color.white);
             }
 
             Rect stage = new Rect(slot + 14f, 0f, slotsW - 2f * slot - 28f, size.y - 40f);
@@ -197,7 +197,7 @@ namespace AreArpg.UnityClient
             };
             row("Leben", _game.PlayerHealth + " / " + _game.MaxPlayerHealth);
             row(UiText.T("Fokus"), _game.Resource + " / 100");
-            row(UiText.T("Waffe / Verstärkung"), (_game.Progression.Equipment.Weapon?.Power??CombatRules.UnarmedPower(_game.Progression))+" / +"+CombatRules.UpgradePoints(_game.Progression));
+            row(UiText.T("Waffe / Verstärkung"), CombatRules.WeaponPower(p, p.Equipment.Weapon) + " / +" + CombatRules.UpgradePoints(p));
             row(UiText.T("Erfahrung bis Stufe ") + (p.Level + BigInteger.One), p.ExperienceToNextLevel.ToString());
             row(UiText.T("Besiegte Gegner"), p.LifetimeKills.ToString());
             row(UiText.T("Gesammelte Beute"), p.LootCollected.ToString());
@@ -486,7 +486,7 @@ namespace AreArpg.UnityClient
                     bool equipped=p.Equipment.Weapon?.Ordinal==gear.Ordinal||p.Equipment.Shield?.Ordinal==gear.Ordinal;
                     var def=gear.Definition;
                     text.text="<size=18><b><color=#"+hex+">"+gear.DisplayName+"</color></b></size>\n"+RarityName(gear.Rarity)+" · "+def.FamilyName+(def.TwoHanded?UiText.T(" · Zweihand"):"")+"\n\n"+
-                        (def.Family==WeaponFamily.Shield?UiText.T("Schild: ")+(def.BasePower/100f).ToString("0.#")+UiText.T(" % Schadensminderung"): UiText.T("Grundschaden ")+gear.Power+UiText.T("\nReichweite ")+(def.RangeMm/1000f).ToString("0.0")+UiText.T(" m · Tempo ")+(def.StrikeCooldown/10f).ToString("0.0")+" s")+"\n\n"+gear.AffixDescription+"\n\n"+(equipped?"Angelegt":UiText.T("Im Inventar"))+UiText.T("\nErbeutet beim ")+gear.Ordinal+UiText.T(". Sieg.");
+                        (def.Family==WeaponFamily.Shield?UiText.T("Schild: ")+(def.BasePower/100f).ToString("0.#")+UiText.T(" % Schadensminderung"): UiText.T("Grundschaden ")+CombatRules.WeaponPower(p, gear)+UiText.T("\nReichweite ")+(def.RangeMm/1000f).ToString("0.0")+UiText.T(" m · Tempo ")+(def.StrikeCooldown/10f).ToString("0.0")+" s")+"\n\n"+gear.AffixDescription+"\n\n"+(equipped?"Angelegt":UiText.T("Im Inventar"))+UiText.T("\nErbeutet beim ")+gear.Ordinal+UiText.T(". Sieg.");
                     bool companion=p.Companion.WeaponOrdinal==gear.Ordinal||p.Companion.ShieldOrdinal==gear.Ordinal;
                     if(companion)text.text+=UiText.T("\nBeim Jäger angelegt");
                     bool manage=_game.CanManageCompanionEquipment;
@@ -499,25 +499,53 @@ namespace AreArpg.UnityClient
         }
 
         // ------------------------------------------------------------------ QUESTS
+        private static float PlaceQuestText(Text label, float top, float width)
+        {
+            var rect = label.rectTransform;
+            AshenUiTheme.Place(rect, new Rect(0f, top, width, 1f));
+            float height = Mathf.Ceil(label.preferredHeight) + 3f;
+            rect.sizeDelta = new Vector2(width, height);
+            return height;
+        }
+
         private void BuildQuestTab(RectTransform body, Vector2 size)
         {
             if (_filmPage >= 0) { BuildFilmPage(body, size); return; }
             var p = _game.Progression;
             float leftW = Mathf.Round(size.x * 0.55f);
             var active = AshenUiTheme.Frame("Active", body, new Rect(0f, 0f, leftW, size.y), UiText.T("Aktuelle Aufgabe"));
-            var objective = AshenUiTheme.Label("Objective", active.transform, 17, AshenUiTheme.Parchment, TextAnchor.UpperLeft, FontStyle.Bold);
-            AshenUiTheme.Place(objective.rectTransform, new Rect(18f, 40f, leftW - 36f, 90f));
+            // The footer actions stay fixed. Only the text scrolls, and only when its measured height requires it.
+            float width = leftW - 36f;
+            float visible = size.y - (StoryJournalAvailable ? 119f : 65f);
+            var view = AshenUiTheme.Image("QuestViewport", active.transform, null, Color.clear, false);
+            AshenUiTheme.Place(view.rectTransform, new Rect(18f, 47f, width, visible));
+            var content = AshenUiTheme.Node("QuestText", view.transform);
+            content.sizeDelta = new Vector2(width, visible);
+            var objective = AshenUiTheme.Label("Objective", content, 17, AshenUiTheme.Parchment, TextAnchor.UpperLeft, FontStyle.Bold);
             objective.text = "<color=#F7A23A>◆</color> " + PresentedTrackerObjective();
-            var where = AshenUiTheme.Label("Where", active.transform, 13, AshenUiTheme.Muted, TextAnchor.UpperLeft);
-            AshenUiTheme.Place(where.rectTransform, new Rect(18f, 134f, leftW - 36f, Mathf.Max(60f, size.y - 210f)));
+            float top = PlaceQuestText(objective, 0f, width) + 14f;
+            var where = AshenUiTheme.Label("Where", content, 13, AshenUiTheme.Muted, TextAnchor.UpperLeft);
             where.text = UiText.T("Gebiet: ") + DisplayChapterName(_game) + UiText.T("\nLetzte Nachricht: ") + _message;
+            float height = top + PlaceQuestText(where, top, width) + 4f;
+            if (height > visible)
+            {
+                content.sizeDelta = new Vector2(width, height);
+                view.raycastTarget = true;
+                view.gameObject.AddComponent<RectMask2D>();
+                var scroll = view.gameObject.AddComponent<ScrollRect>();
+                scroll.horizontal = false;
+                scroll.movementType = ScrollRect.MovementType.Clamped;
+                scroll.scrollSensitivity = 32f;
+                scroll.content = content;
+                scroll.viewport = view.rectTransform;
+            }
             if (StoryJournalAvailable)
                 AshenUiTheme.MenuButton("Journal", active.transform, new Rect(18f, size.y - 60f, leftW - 36f, 42f),
                     UiText.T("SPUREN UND ENTSCHEIDUNGEN ÖFFNEN"), () => { CloseMenu(); OpenStoryJournal(); },
                     new Color(0.55f, 0.32f, 0.12f, 1f), 15);
 
             float logWidth = size.x - leftW - 12f;
-            var log = AshenUiTheme.Frame("Log", body, new Rect(leftW + 12f, 0f, logWidth, size.y), "Meilensteine");
+            var log = AshenUiTheme.Frame("Log", body, new Rect(leftW + 12f, 0f, logWidth, size.y), UiText.T("Meilensteine"));
             if (_entryProfile && !_storageFault && !_game.GameOver)
                 AshenUiTheme.MenuButton("ChronicleFilms", log.transform, new Rect(logWidth - 109f, 3f, 102f, 40f),
                     UiText.English ? "FILMS" : "FILME", () => { _filmPage = 0; BuildMenu(); }, fontSize: 14);
@@ -527,7 +555,9 @@ namespace AreArpg.UnityClient
                 var t = AshenUiTheme.Label("Entry", log.transform, 13, entry.Value ? AshenUiTheme.Parchment : AshenUiTheme.Muted, TextAnchor.UpperLeft, entry.Value ? FontStyle.Bold : FontStyle.Normal);
                 AshenUiTheme.Place(t.rectTransform, new Rect(16f, y, logWidth - 32f, 22f));
                 t.text = (entry.Value ? "<color=#8FD16A>✔</color>  " : "<color=#6E6355>○</color>  ") + entry.Key;
-                y += 25f;
+                float rowHeight = Mathf.Max(22f, Mathf.Ceil(t.preferredHeight) + 3f);
+                t.rectTransform.sizeDelta = new Vector2(logWidth - 32f, rowHeight);
+                y += rowHeight + 3f;
             }
             if (StoryJournalAvailable)
                 AshenUiTheme.MenuButton("Chronicle", log.transform, new Rect(16f, size.y - 60f, logWidth - 32f, 42f),

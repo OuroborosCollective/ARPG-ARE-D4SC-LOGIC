@@ -72,6 +72,95 @@ namespace AreArpg.PlayMode.Tests
             }
         }
 
+        // Verify generated glyph positions, including spaces around the journal button, not just label anchors.
+        private static void CheckQuestGlyphs(Text label)
+        {
+            var generator = label.cachedTextGenerator;
+            var bounds = label.rectTransform.rect;
+            var vertices = generator.verts;
+            Assert.Greater(vertices.Count, 0, label.name);
+            float right = float.MinValue;
+            float bottom = float.MaxValue;
+            foreach (var vertex in vertices)
+            {
+                var point = vertex.position / label.pixelsPerUnit;
+                right = Mathf.Max(right, point.x);
+                bottom = Mathf.Min(bottom, point.y);
+            }
+            Debug.Log($"QuestLayout english={UiText.English} {label.name} box={bounds.width}x{bounds.height} right={right} bottom={bottom} lines={generator.lineCount}");
+            Assert.LessOrEqual(right, bounds.xMax + 1f, label.name + " runs past its right edge");
+            Assert.GreaterOrEqual(bottom, bounds.yMin - 1f, label.name + " runs past its bottom edge");
+            Assert.AreEqual(HorizontalWrapMode.Wrap, label.horizontalOverflow);
+        }
+
+        [UnityTest, Timeout(600000)]
+        public IEnumerator QuestLayoutKeepsEnglishAndGermanInsideTrackerAndJournal()
+        {
+            _runtime.enabled = false;
+            var message = typeof(ArenaRuntime).GetField("_message", Flags);
+            bool originalLanguage = UiText.English;
+            try
+            {
+                ArrangeCryptKill();
+                CollectCryptLoot();
+                MoveStory(0, 24000);
+                TravelStory();
+                Assert.IsTrue(Game.IsVillage);
+                string save = Game.Progression.SaveString();
+                ulong hash = Game.ComputeWorldHash();
+                foreach (bool english in new[] { true, false })
+                {
+                    UiText.SetEnglish(english, false);
+                    string hint = UiText.T("Alte Mühle: Erst den Verband am Wegzeichen untersuchen.");
+                    message.SetValue(_runtime, hint);
+                    CallWorldInteraction("UpdateHud");
+                    yield return null;
+                    Canvas.ForceUpdateCanvases();
+                    var line = (Text)WorldRuntimeField("_hudMessage");
+                    var objective = (Text)WorldRuntimeField("_hudObjective");
+                    Assert.IsTrue(line.gameObject.activeInHierarchy);
+                    Assert.AreEqual(hint, line.text);
+                    if (english) StringAssert.Contains("waymark", hint);
+                    CheckQuestGlyphs(line);
+                    CheckQuestGlyphs(objective);
+                    Assert.GreaterOrEqual(line.cachedTextGenerator.lineCount, 2, "The clue needs a second line beside the journal");
+                    Assert.GreaterOrEqual(line.cachedTextGenerator.characterCountVisible, hint.Length - 1, "The final word must be visible");
+                    var frame = (RectTransform)line.transform.parent;
+                    Assert.LessOrEqual(line.rectTransform.anchoredPosition.x + line.rectTransform.rect.width, frame.rect.width - 98f);
+                    Assert.LessOrEqual(-objective.rectTransform.anchoredPosition.y + objective.rectTransform.rect.height, -line.rectTransform.anchoredPosition.y);
+
+                    string report = string.Join("\n", Enumerable.Repeat(hint, 24));
+                    message.SetValue(_runtime, report);
+                    _runtime.OpenMenu(ArenaRuntime.MenuQuests);
+                    yield return null;
+                    Canvas.ForceUpdateCanvases();
+                    var details = MenuText("Where");
+                    StringAssert.EndsWith(report, details.text);
+                    var scroll = details.GetComponentInParent<ScrollRect>();
+                    Assert.IsNotNull(scroll, "All lines must remain reachable");
+                    Assert.IsNotNull(scroll.viewport.GetComponent<RectMask2D>());
+                    Assert.Greater(scroll.content.rect.height, scroll.viewport.rect.height);
+                    scroll.verticalNormalizedPosition = 0f;
+                    Canvas.ForceUpdateCanvases();
+                    var end = scroll.viewport.InverseTransformPoint(details.rectTransform.TransformPoint(details.rectTransform.rect.min));
+                    Assert.That(end.y, Is.InRange(scroll.viewport.rect.yMin - 1f, scroll.viewport.rect.yMax));
+                    CheckQuestGlyphs(details);
+                    var entries = _runtime.GetComponentsInChildren<Text>().Where(t => t.name == "Entry" && t.transform.parent.name == "Log").ToArray();
+                    Assert.AreEqual(ArenaRuntime.QuestMilestones(Game.Progression).Count, entries.Length);
+                    foreach (var entry in entries) CheckQuestGlyphs(entry);
+                    _runtime.CloseMenu();
+                    yield return null;
+                    Assert.AreEqual(save, Game.Progression.SaveString());
+                    Assert.AreEqual(hash, Game.ComputeWorldHash());
+                }
+            }
+            finally
+            {
+                UiText.SetEnglish(originalLanguage, false);
+                _runtime.CloseMenu();
+            }
+        }
+
         private static string ButtonText(Button button) => button.GetComponentInChildren<Text>(true).text;
 
         private bool HasText(string text) => _runtime.GetComponentsInChildren<Text>(true).Any(t => t.text == text);

@@ -159,14 +159,16 @@ namespace AreArpg.UnityClient
             frame.color = new Color(1f, 1f, 1f, 0.82f);
             var marker = AshenUiTheme.Label("Marker", frame.transform, 14, AshenUiTheme.Ember, TextAnchor.UpperLeft, FontStyle.Bold);
             AshenUiTheme.Place(marker.rectTransform, new Rect(10f, 6f, 16f, 18f)); marker.text = "◆";
-            // The journal button (from act II) occupies the right end of the tracker.
-            float textWidth = q.width - (_game != null && _game.Progression.EntryAct >= 2 ? 128f : 36f);
+            // Use the journal's own visibility rule and leave four units before its touch target.
+            float textWidth = (_game != null && StoryJournalAvailable ? HungerToggleRect(l).xMin - q.x - 4f : q.width - 10f) - 26f;
             _hudObjective = AshenUiTheme.Label("Objective", frame.transform, 13, AshenUiTheme.Parchment, TextAnchor.UpperLeft, FontStyle.Bold);
-            AshenUiTheme.Place(_hudObjective.rectTransform, new Rect(26f, 5f, textWidth, 36f));
+            AshenUiTheme.Place(_hudObjective.rectTransform, new Rect(26f, 3f, textWidth, 54f));
             _hudObjective.resizeTextForBestFit = true; _hudObjective.resizeTextMinSize = 10; _hudObjective.resizeTextMaxSize = 13;
             _hudMessage = AshenUiTheme.Label("Message", frame.transform, 11, AshenUiTheme.Muted, TextAnchor.UpperLeft);
-            AshenUiTheme.Place(_hudMessage.rectTransform, new Rect(12f, 41f, textWidth + 14f, 16f));
-            _hudMessage.horizontalOverflow = HorizontalWrapMode.Overflow;
+            AshenUiTheme.Place(_hudMessage.rectTransform, new Rect(12f, 31f, textWidth + 14f, 26f));
+            _hudMessage.resizeTextForBestFit = true;
+            _hudMessage.resizeTextMinSize = 10;
+            _hudMessage.resizeTextMaxSize = 11;
         }
 
         private void BuildCamp(Transform g, ArenaHudLayout l)
@@ -457,7 +459,12 @@ namespace AreArpg.UnityClient
             string message = _message ?? "";
             bool redundant = message.Length > 12 && objective.Contains(message.Substring(message.IndexOf(':') + 1).Trim().Split('.')[0]);
             bool millNeedsClue = p.EntryAct == 3 && _game.AtWorldPassage && !_game.HungerForwardOpen;
-            _hudMessage.text = millNeedsClue ? UiText.T("Alte Mühle: Erst den Verband am Wegzeichen untersuchen.") : redundant ? "" : message;
+            string clue = millNeedsClue ? UiText.T("Alte Mühle: Erst den Verband am Wegzeichen untersuchen.") : redundant ? "" : message;
+            if (_hudMessage.text != clue)
+            {
+                _hudMessage.text = clue;
+                _hudObjective.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, clue.Length == 0 ? 54f : 27f);
+            }
             _hudMenuBadge.SetActive(p.UnspentMasteryPoints > BigInteger.Zero);
 
             bool campOpen = _game.CampPanelVisible;
