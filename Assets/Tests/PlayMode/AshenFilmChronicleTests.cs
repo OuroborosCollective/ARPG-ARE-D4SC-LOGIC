@@ -4,6 +4,7 @@ using AreArpg.Core;
 using AreArpg.UnityClient;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
 
@@ -13,6 +14,37 @@ namespace AreArpg.PlayMode.Tests
     {
         private string[] FilmButtons() => _runtime.GetComponentsInChildren<Button>(false)
             .Select(b => b.name).Where(n => n.StartsWith("Film_F", System.StringComparison.Ordinal)).ToArray();
+
+        [UnityTest]
+        public IEnumerator AshenFilmOwnsSubmitAndRestoresChronicleSelection()
+        {
+            _runtime.OpenMenu(ArenaRuntime.MenuQuests);
+            yield return null;
+            FindButton("ChronicleFilms").onClick.Invoke();
+            yield return null;
+
+            var film = FindButton("Film_F04");
+            var back = FindButton("FilmBack");
+            var events = EventSystem.current;
+            Assert.IsTrue(back.IsInteractable());
+            events.SetSelectedGameObject(film.gameObject);
+            ExecuteEvents.Execute(film.gameObject, new BaseEventData(events), ExecuteEvents.submitHandler);
+
+            var close = FindButton("FilmClose");
+            Assert.AreSame(close.gameObject, events.currentSelectedGameObject);
+            Assert.IsFalse(back.IsInteractable());
+            var move = new AxisEventData(events) { moveDir = MoveDirection.Down };
+            ExecuteEvents.Execute(close.gameObject, move, ExecuteEvents.moveHandler);
+            Assert.AreSame(close.gameObject, events.currentSelectedGameObject);
+
+            ExecuteEvents.Execute(close.gameObject, new BaseEventData(events), ExecuteEvents.submitHandler);
+            yield return null;
+
+            Assert.AreSame(film.gameObject, events.currentSelectedGameObject);
+            Assert.IsTrue(back.IsInteractable());
+            Assert.AreEqual(ArenaRuntime.MenuQuests, _runtime.MenuTab);
+            _runtime.CloseMenu();
+        }
 
         [UnityTest]
         public IEnumerator AshenFilmStartShowsOnlyThePrologueAndPreservesTheSave()
