@@ -138,6 +138,14 @@ Absteigen	Descend
 Abwehr	Guard
 Aktiv	Active
 Aktuelle Aufgabe	Current task
+Maras Lager: {0}/{1}   Fehlbestand: {2}	Mara's camp: {0}/{1}   Missing: {2}
+Maras Lager ist aufgefüllt. Mara dankt dir.	Mara's camp is restocked. Mara thanks you.
+Maras Lager ist voll.	Mara's camp is full.
+Eine Ration fehlt. Gib Mara Ersatz – oder finde heraus, wer sie nahm.	One ration missing. Replace it for Mara or find out who took it.
+ Rationen fehlen. Gib Mara Ersatz – oder finde heraus, wer sie nahm.	 rations missing. Replace them for Mara or find out who took them.
+RATION AN MARA	GIVE MARA A RATION
+G: RATION AN MARA	G: GIVE MARA A RATION
+Meilensteine	Milestones
 Alte Mühle: Erst den Verband am Wegzeichen untersuchen.	Alte Mühle: first examine the bandage at the waymark.
 An deiner Seite	At your side
 Aschengrenze: Lager, Wache und Nordpass.	Aschengrenze: camp, guard and north pass.

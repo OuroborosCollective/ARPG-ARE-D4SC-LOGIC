@@ -3932,3 +3932,6 @@ Der Forge-Vorabcheck ermittelt Existenz und Dateityp vorhandener Zielquellen in 
 Der Forge-Vorabcheck ermittelt Links und reguläre C#-Quelldateien mit einer Metadatenabfrage pro Datei. Bei 5.000 synthetischen Dateien sank der Median von 110,741 auf 103,064 ms; Dateilisten und Fehlermeldungen blieben gleich.
 
 <!-- /coderabbit-ai-generated:v1 -->
+### 2026-12-21 · Questanzeige und Menütexte auf kleinen Bildschirmen (layout-96c9d547)
+
+Quest- und Lagertexte teilen sich den Platz mit festen Bedienflächen. Die Standardschrifthöhe konnte im englischen Ziel eine Zeile verschlucken. Nach Messung der tatsächlichen Zeichen bestanden in Pallisade drei Layout-Tests für DE/EN, sechs Ansichtsgrößen und sieben Reiter. Kein Gerätetest.

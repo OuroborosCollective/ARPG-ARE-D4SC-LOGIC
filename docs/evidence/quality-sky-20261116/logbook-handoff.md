@@ -5691,3 +5691,9 @@ Das lokale Neuro-Director-Routing verwies auf Tools & MCP, Android & Release und
 Basis: `7c5cf4815e6ec62e41816c898d9e2c6e0705d4de`. Skript-SHA-256: `0f0a29f391c402d4a022afc635fe186b8a7d92972ecff1d8b2ae5ac386d48af3`. Bei 5.000 synthetischen Compile-Eingaben lagen die Mediane für zwei Zielscans bei 314,97 ms (Basis) und 307,40 ms (Änderung), gemessen mit Python 3.14.4 auf tmpfs in 20 abwechselnden Messpaaren. Beide Stände akzeptierten den sauberen Bestand und meldeten identische Diagnosen für Altdateien sowie Datei- und Ordneraliase. Der statische Unity/Android-Vertragscheck bestand.
 
 Die lokalen Neuro-Director-Berater für Cache, Android/Release und Tests enthielten sich (Snapshot `a748d6e7a38bd5a4ae5ee2cc92e241d52167c3ab08482adf53a33e8b2a543254`). Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403). Dauer des vollständigen Release-Builds, Unity-Import und AAB-Vergleich stehen weiter aus.
+
+### 2026-12-21 · HUD und Questmenü (layout-96c9d547)
+
+Zum Befund aus #486. Das Journal beansprucht schon vor Akt II Platz. Hinweise, Lagerstatus und Meilensteine haben getrennte Bereiche. Lange Questdetails, Hilfe und Credits lassen sich bei Bedarf bis zum Ende scrollen. Die UI-Übersetzung umfasst Maras Vorratsanzeige und Aktionen. Die Simulation ist unverändert.
+
+Der erste Pallisade-Lauf verfehlte beim Questziel die letzte Zeile und bei einem langen Text die rechte Kante. Mit derselben Prüfung bestanden danach 3/3 PlayMode-Tests in Unity 6000.6.8f1. Die Bildschirmgrößen sind Editorprofile. Die private Immergrün-Karte bleibt als getrennter Core-Befund offen. Keine APK- oder Hardwarefreigabe. Die revisionsgebundene Evidenz liegt nach Abschluss unter der Kennung layout-96c9d547 im privaten Logbuch.
