@@ -5905,3 +5905,14 @@ Basis: `08bf4b46bd7adf28aea5734436fe53b918a28820`. Die CLI-Gegenprobe erhielt mi
 SHA-256: Skript `0d1f5967dbaf91aaa98af8cfab79808971850e63420cbd968e6ca5780770f0a4`, Regressionstest `6cd4270180d2107b2f45a8d74f18afd70db13a44a3629c62f19c7a24d86ca162`. Der statische Unity/Android-Vertragscheck bestand. Der lokale Neuro Director enthielt sich für Android & Release, Accelerator & Cache, Tests & Debugging und Tooling (Snapshot `0b4552728f4b6ead18bea9b2e5b98e142f5cdc7ef7f9e80053e9a8fa93b405bb`). Das private Evidenzlogbuch verweigerte den Zugriff (HTTP 403). Unity-Import, Release-Dauer und AAB-Vergleich bleiben für #339 offen.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<a id="forge-sparse-import-prefix-20261221"></a>
+
+### 2026-12-21 – Forge überspringt Pfadpräfixe in reinen Asset-Ordnern (#339)
+
+Basis: `7a64f292fa87f7eb2d7b33f96fd3df82d617cae6`. Skript-SHA-256: `87ff7da76d6b2280d204ff2826709a2ecf3043315fa70365f675969849a81187`. Python 3.14.4, tmpfs, 2.500 Ordner mit 7.500 Asset-Dateien, 20 alternierende Messpaare nach zwei Aufwärmrunden: bei 50 Compile-Dateien 67,329 → 36,241 ms; bei 2.500 Compile-Dateien 98,157 → 98,948 ms. In beiden Fällen stimmten der Index sowie die Diagnosen für Dateialias, Ordneralias und Symlink mit der Basis überein. Benchmark-SHA-256: `554f7824cc3a5d7200e4efe9979d147d283679cf5bae854342ab5a534a0727c3`. 100 Forge-Vorabtests und der statische Unity/Android-Vertragscheck bestanden.
+
+Der lokale Director empfahl Tooling, Tests & Debugging sowie Android & Release (Snapshot-SHA-256 `59c51a39c35335391f0f97e946e4be67fae2ee161cdb705f630d47a963fbbc9f`), ohne externe Toolausführung. Das private Evidenzlogbuch ist für diese Integration nicht zugänglich (HTTP 403). Nativer Unity-Import, Release-Dauer und AAB-Vergleich stehen für #339 aus.
