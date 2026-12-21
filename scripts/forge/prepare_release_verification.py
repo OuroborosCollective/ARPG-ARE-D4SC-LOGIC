@@ -225,18 +225,26 @@ def destination_spellings(files):
     return planned_by_parent
 
 
+def validate_destination_directory(directory):
+    try:
+        mode = directory.lstat().st_mode
+    except FileNotFoundError:
+        return False
+    if stat.S_ISLNK(mode):
+        raise ValueError("Symbolic links are not supported for verification staging: " + str(directory))
+    if not stat.S_ISDIR(mode):
+        raise ValueError("Expected a directory for verification sources: " + str(directory))
+    return True
+
+
 def validate_destination_directories(destination, planned_by_parent):
+    if not planned_by_parent or not validate_destination_directory(destination):
+        # There can be no existing descendants; staging creates the root as needed.
+        return
     # Visit parents first so a file blocking a subtree is reported at its own path.
     for parent in sorted(planned_by_parent):
-        directory = destination / parent
-        try:
-            mode = directory.lstat().st_mode
-        except FileNotFoundError:
-            continue
-        if stat.S_ISLNK(mode):
-            raise ValueError("Symbolic links are not supported for verification staging: " + str(directory))
-        if not stat.S_ISDIR(mode):
-            raise ValueError("Expected a directory for verification sources: " + str(directory))
+        if parent.parts:
+            validate_destination_directory(destination / parent)
 
 
 def reject_stale_inputs(destination, planned_by_parent):
