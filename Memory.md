@@ -3996,3 +3996,10 @@ Der Release-Vorabcheck behält für fehlende Dateien die sortierte Quellreihenfo
 Die Vorabprüfung liest den Dateityp je geplantem Zielordner einmal. Bei 3.000 vorhandenen Ordnern sank der Median von 22,887 auf 14,223 ms. Fehlende Ordner bleiben zulässig; Dateien und Symlinks lösen dieselben Fehler aus.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – Forge prüft Assembly-Ordner ohne zweiten Quelllauf (#339)
+
+Der Forge-Vorabcheck sammelt Assembly-Dateien beim Lesen der Quellen und prüft danach deren Ordner in derselben Reihenfolge. Bei 10.006 synthetischen Eingaben sank der Median des Prüfabschnitts von 132,676 auf 124,844 ms; Prüfsummen, Assembly-Zuordnung und die Konfliktdiagnose blieben gleich.

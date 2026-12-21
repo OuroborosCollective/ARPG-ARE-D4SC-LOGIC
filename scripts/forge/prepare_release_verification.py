@@ -609,10 +609,13 @@ def prepare(project):
     # still be unreadable, even when the directory scan and stat succeed.
     source_digests = {}
     extra_driver_names = {}
+    assembly_files = []
     assembly_names.update({assembly_name_key(name): source / path
                            for path, name in DRIVER_ASSEMBLY_NAMES.items()})
     for path in files:
+        suffix = path.suffix.lower()
         if path in DRIVER_ASSEMBLY_NAMES:
+            assembly_files.append(source / path)
             contents = read_named_assembly(
                 source / path, DRIVER_ASSEMBLY_NAMES[path], "verification driver",
                 required_settings=DRIVER_ASSEMBLY_SETTINGS.get(path),
@@ -621,15 +624,18 @@ def prepare(project):
                 no_engine_references=False,  # All staged assemblies use UnityEngine types.
             )
             source_digests[path] = hashlib.sha256(contents).hexdigest()
-        elif path.suffix.lower() == ".asmdef":
+        elif suffix == ".asmdef":
             assembly = source / path
+            assembly_files.append(assembly)
             contents, definition = read_assembly_definition(assembly, "verification driver")
             name = definition["name"]
             register_assembly_name(assembly_names, name, assembly)
             extra_driver_names[name] = assembly
             source_digests[path] = hashlib.sha256(contents).hexdigest()
-        elif path.suffix.lower() == ".asmref":
-            contents = read_assembly_reference(source / path, "verification driver")
+        elif suffix == ".asmref":
+            assembly = source / path
+            assembly_files.append(assembly)
+            contents = read_assembly_reference(assembly, "verification driver")
             source_digests[path] = hashlib.sha256(contents).hexdigest()
         elif path in REQUIRED_DRIVER_INPUTS:
             # Required C# drivers must at least contain code input; Unity checks its validity.
@@ -640,10 +646,10 @@ def prepare(project):
             source_digests[path] = hashlib.sha256(contents).hexdigest()
         else:
             source_digests[path] = content_digest(source / path)
+    # Check folder conflicts after validating file contents, in source order.
     assembly_files_by_folder = {}
-    for path in files:
-        if path.suffix.lower() in {".asmdef", ".asmref"}:
-            register_assembly_file(assembly_files_by_folder, source / path, "verification driver")
+    for assembly in assembly_files:
+        register_assembly_file(assembly_files_by_folder, assembly, "verification driver")
     # Filtering the sorted source list preserves the staging order.
     missing = []
     for path in files:
