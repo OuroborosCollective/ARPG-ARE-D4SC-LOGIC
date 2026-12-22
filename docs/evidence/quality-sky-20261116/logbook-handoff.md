@@ -6125,7 +6125,21 @@ Basis: `9720714b620a4ae6ad618712592de70ce9d8b714`. Drei synthetische Fälle mit 
 
 23 WorldForge-Vorabtests mit Python 3.14.4 und der statische Unity/Android-Vertragscheck bestanden. SHA-256: Worker `873adbe90db17266e7db1b75294bd27339be407adf472f6bb1e692847004c4c5`, Test `988216456f4f5449db7a0eb6126b0a072c9b784680895df9ac92f0721d67e689`. Das lokale Director-Routing schlug Assets & Import vor (SHA-256 `31667951e160cec5ed8c6b99cecd51678cce2e19df90af3fd7f225df490c79f2`) und führte keine Werkzeuge aus. Kein nativer Blender-, Unity- oder Gerätelauf. Zugriff auf das private Evidenzlogbuch: HTTP 403. PR-, CI- und Merge-Belege bei autorisiertem Zugriff übernehmen.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:75a68c61c233783cf68b4a9d22fada4d490d7b891369478eea87f083ed8f727c -->
+
+<a id="worldforge-viewless-accessor-metadata-20261222"></a>
+
+### 2026-12-22 – WorldForge prüft Pflichtfelder von glTF-Accessors ohne Pufferansicht
+
+Basis: `037d912a2b28034bdea66a3d7d82752f8d5e2475`. Fünf synthetische Exporte erreichten auf der Basis fälschlich `ready`. Mit der Änderung weist sie der Worker vor der Veröffentlichung ab. Ein gültiger nullinitialisierter Accessor bleibt zulässig. Das [Khronos-Schema](https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/schema/accessor.schema.json) verlangt Typ, Komponententyp und eine positive Ganzzahl für die Anzahl, auch ohne Pufferansicht.
+
+24 WorldForge-Vorabtests mit Python 3.14.4 und der statische Unity/Android-Vertragscheck bestanden. SHA-256: Worker `6af5174d908019934b1cc51898438fc773206e93e3a8d5e6788e15f4721ec535`, Tests `59e8c5a12eef7e42b5e7c4fe84d6ecefbc813d06920523568ee726f47447a42b`. Die lokalen Fachberater für Assets, Tests und Tooling enthielten sich (Snapshot `d04c9a62f656cd9b8776e29abb23a3e3439fa5bfd96228032e81c2914f0a5ad4`). Kein nativer Blender-, Unity- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403. PR-, CI- und Merge-Belege bei autorisiertem Zugriff übernehmen.
+
 <a id="worldforge-accessor-offset-view-20261222"></a>
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-22 – WorldForge verlangt eine Pufferansicht für glTF-Offsets
 
