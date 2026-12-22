@@ -51,7 +51,10 @@ namespace AreArpg.PlayMode.Tests
             DungeonFixtureSet(p.Road,"Started",true);p.Road.Bear.Xmm=world.PlayerXmm+1000;p.Road.Bear.Zmm=world.PlayerZmm;p.Road.Bear.Health=1;
             Assert.Greater(world.ActivateSkill(0).Hits,0);
             typeof(ArenaRuntime).GetMethod("InstallNewRun",Flags).Invoke(_runtime,new object[]{world,"Jäger gerettet"});
-            MoveStory(2000,9000);yield return null;
+            MoveStory(2000,9000);
+            // The test crosses the entire approach in one frame. Settle the camera before observing the rig (#312).
+            Camera.main.GetComponent<ArenaCameraRig>().SnapToTarget();
+            yield return null;
             typeof(ArenaRuntime).GetMethod("QueueCompanionAction",Flags).Invoke(_runtime,new object[]{0});TickOnce();yield return null;
             Assert.AreEqual(CompanionStatus.Following,p.Companion.Status);
 
@@ -291,7 +294,10 @@ namespace AreArpg.PlayMode.Tests
             p.Road.Bear.Xmm = world.PlayerXmm + 1000; p.Road.Bear.Zmm = world.PlayerZmm; p.Road.Bear.Health = 1;
             Assert.Greater(world.ActivateSkill(0).Hits, 0);
             typeof(ArenaRuntime).GetMethod("InstallNewRun", Flags).Invoke(_runtime, new object[] { world, "Jäger gerettet" });
-            MoveStory(2000, 9000); yield return null;
+            MoveStory(2000, 9000);
+            // The test crosses the entire approach in one frame. Settle the camera before observing the rig (#312).
+            Camera.main.GetComponent<ArenaCameraRig>().SnapToTarget();
+            yield return null;
             typeof(ArenaRuntime).GetMethod("QueueCompanionAction", Flags).Invoke(_runtime, new object[] { 0 });
             TickOnce();
             Assert.AreEqual(CompanionStatus.Following, p.Companion.Status);
@@ -333,13 +339,38 @@ namespace AreArpg.PlayMode.Tests
             DungeonFixtureSet(p.Road,"Started",true);p.Road.Bear.Xmm=w.PlayerXmm+1000;p.Road.Bear.Zmm=w.PlayerZmm;p.Road.Bear.Health=1;
             Assert.Greater(w.ActivateSkill(0).Hits,0);
             typeof(ArenaRuntime).GetMethod("InstallNewRun",Flags).Invoke(_runtime,new object[]{w,"Jäger gerettet"});
-            MoveStory(2000,9000);yield return null;
+            MoveStory(2000,9000);
+            // The test crosses the entire approach in one frame. Settle the camera before observing the rig (#312).
+            Camera.main.GetComponent<ArenaCameraRig>().SnapToTarget();
+            yield return null;
             var queue=typeof(ArenaRuntime).GetMethod("QueueCompanionAction",Flags);
             Assert.IsNotNull(queue,"The rescued hunter needs a playable companion control");
             queue.Invoke(_runtime,new object[]{0});TickOnce();yield return null;
             Assert.AreEqual(CompanionStatus.Following,p.Companion.Status);
             var actor=Find("ARE_Companion_Hunter");Assert.IsNotNull(actor);Assert.IsNotEmpty(actor.GetComponentsInChildren<SkinnedMeshRenderer>());
             Assert.IsFalse(Find("ARE_Road_Hunter").activeSelf,"Recruitment must not leave a duplicate hunter behind");
+            if (Resources.Load<GameObject>("ARE/Visuals/LightsHunter"))
+            {
+                Assert.IsNotNull(actor.transform.Find("Art_LightsHunter"));
+                var rig = actor.GetComponentInChildren<Animator>();
+                foreach (bool left in new[] { true, false })
+                {
+                    var armor = actor.GetComponentsInChildren<SkinnedMeshRenderer>()
+                        .Single(s => s.name == (left ? "Armor_Shoulder_L" : "Armor_Shoulder_R"));
+                    Assert.IsTrue(armor.enabled, "Both shoulder plates return after rescue");
+                    var mesh = new Mesh();
+                    try
+                    {
+                        armor.BakeMesh(mesh);
+                        mesh.RecalculateBounds();
+                        var center = armor.transform.TransformPoint(mesh.bounds.center);
+                        var upper = rig.GetBoneTransform(left ? HumanBodyBones.LeftUpperArm : HumanBodyBones.RightUpperArm);
+                        Assert.Less(Vector3.Distance(center, upper.position), .32f, armor.name);
+                        Assert.Greater(center.y, rig.GetBoneTransform(HumanBodyBones.Hips).position.y + .25f, armor.name);
+                    }
+                    finally { UnityEngine.Object.Destroy(mesh); }
+                }
+            }
             // The bow in his hand may be skinned too; the face is the figure's own mesh.
             var face=actor.GetComponentsInChildren<SkinnedMeshRenderer>().FirstOrDefault(s=>s.sharedMesh!=null&&s.sharedMesh.GetBlendShapeIndex("Expression_Eyes_UpperClosed_L")>=0);
             Assert.IsNotNull(face,"The companion keeps a face that blinks");int brows=face.sharedMesh.GetBlendShapeIndex("Expression_Brows_Lowered_L");
@@ -375,6 +406,44 @@ namespace AreArpg.PlayMode.Tests
             Assert.Less(Vector3.Distance(actor.transform.position,new Vector3(Game.Progression.Companion.Xmm/1000f,1,Game.Progression.Companion.Zmm/1000f)),.02f);
             yield return null;
             yield return Capture("forge-hunter-companion-after-load.png");
+            if (actor.transform.Find("Art_LightsHunter"))
+            {
+                MoveStory(Game.Progression.Companion.Xmm, Game.Progression.Companion.Zmm);
+                var character = Game.Progression;
+                var generate = typeof(LootCatalog).GetMethod("Generate", Flags);
+                var collect = typeof(CharacterProgression).GetMethod("CollectItem", Flags);
+                // As in the hand audit, issue catalog receipts through the inventory, never edit slots.
+                foreach (var family in new[] { WeaponFamily.Sword, WeaponFamily.Shield })
+                {
+                    bool equipped = false;
+                    for (ulong seed = 0; seed < 1000 && !equipped; seed++)
+                    {
+                        var item = (LootItem)generate.Invoke(LootCatalog.Version1, new object[] {
+                            seed, System.Numerics.BigInteger.One, 1UL, 1, 0, character.LifetimeKills + 1 });
+                        var def = character.Equipment.ForItem(item).Definition;
+                        if (def.Family != family || def.TwoHanded || !PassiveArtVisuals.Has(def.VisualKey)) continue;
+                        character.RecordKill();
+                        Assert.IsTrue((bool)collect.Invoke(character, new object[] { item }));
+                        Assert.IsTrue(Game.TryEquipCompanionWeapon(item.KillOrdinal));
+                        equipped = true;
+                    }
+                    Assert.IsTrue(equipped, family.ToString());
+                }
+                typeof(ArenaRuntime).GetMethod("UpdateCompanionPresentation",Flags).Invoke(_runtime,new object[]{1f});
+                yield return null;
+                var weapon = Find("CompanionWeapon_" + Game.CompanionWeaponDefinition.Id).transform;
+                var shield = Find("CompanionShield_" + Game.CompanionShield.Definition.Id).transform;
+                Assert.IsTrue(weapon.IsChildOf(animator.GetBoneTransform(HumanBodyBones.RightHand)));
+                Assert.IsTrue(shield.IsChildOf(animator.GetBoneTransform(HumanBodyBones.LeftHand)));
+                Assert.IsNotNull(weapon.GetComponentInChildren<Renderer>());
+                Assert.IsNotNull(shield.GetComponentInChildren<Renderer>());
+                Assert.IsNull(Find("CompanionWeapon_bow_newbie.1"));
+                Assert.IsTrue(CharacterProgression.TryLoad(character.SaveString(), out var equippedSave));
+                Assert.AreEqual(character.Companion.WeaponOrdinal, equippedSave.Companion.WeaponOrdinal);
+                Assert.AreEqual(character.Companion.ShieldOrdinal, equippedSave.Companion.ShieldOrdinal);
+                yield return Capture("hunter-equipped.png", overridePosition: actor.transform.position + actor.transform.forward * 3f,
+                    overrideFocus: actor.transform.position);
+            }
         }
     }
 

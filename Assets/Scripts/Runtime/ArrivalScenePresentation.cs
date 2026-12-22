@@ -17,6 +17,7 @@ namespace AreArpg.UnityClient
         private float _sceneLineShown;
         private GameObject _sceneRoot;
         private Text _sceneSpeaker, _sceneText, _sceneHint;
+        private RawImage _scenePortrait;
 
         /// <summary>True while the arrival scene owns input and pauses the simulation.</summary>
         public bool SceneOpen { get { return _sceneActive; } }
@@ -88,6 +89,18 @@ namespace AreArpg.UnityClient
             var line = ArrivalScene.Lines[_sceneIndex];
             if (_sceneSpeaker != null) _sceneSpeaker.text = line.SpeakerId == 0 ? "Ilyan" : line.SpeakerId == 1 ? "Mara" : "Dorn";
             if (_sceneText != null) _sceneText.text = line.Text;
+            if (_scenePortrait != null)
+            {
+                var layout = CurrentHudLayout();
+                float w = Mathf.Min(900f, layout.Width - 80f), x = (layout.Width - w) * .5f;
+                var art = line.SpeakerId == 0 ? "Elder" : line.SpeakerId == 1 ? "Adventuress" : "Dorn";
+                _scenePortrait.texture = w >= 600f ? Resources.Load<Texture2D>("ARE/Waybook/" + art) : null;
+                _scenePortrait.enabled = _scenePortrait.texture != null;
+                AshenUiTheme.Place(_scenePortrait.rectTransform, new Rect(x, layout.Height - 136f, 96f, 120f));
+                if (_scenePortrait.enabled) { x += 110f; w -= 110f; }
+                AshenUiTheme.Place(_sceneSpeaker.rectTransform, new Rect(x, layout.Height - 138f, w, 26f));
+                AshenUiTheme.Place(_sceneText.rectTransform, new Rect(x, layout.Height - 110f, w, 74f));
+            }
             if (_sceneHint != null) _sceneHint.text = Application.isMobilePlatform ? "Tippen zum Weiter" : "Klick / Leertaste zum Weiter";
         }
 
@@ -122,10 +135,10 @@ namespace AreArpg.UnityClient
             var bottom = AshenUiTheme.Image("LetterboxBottom", _sceneRoot.transform, null, Color.black, false);
             AshenUiTheme.Place(bottom.rectTransform, new Rect(-200f, l.Height - 150f, l.Width + 400f, 350f));
             float w = Mathf.Min(900f, l.Width - 80f), x = (l.Width - w) * .5f;
+            _scenePortrait = AshenUiTheme.Node("SpeakerPortrait", _sceneRoot.transform).gameObject.AddComponent<RawImage>();
+            _scenePortrait.raycastTarget = false;
             _sceneSpeaker = AshenUiTheme.Label("Speaker", _sceneRoot.transform, 20, AshenUiTheme.Bronze, TextAnchor.UpperLeft, FontStyle.Bold);
-            AshenUiTheme.Place(_sceneSpeaker.rectTransform, new Rect(x, l.Height - 138f, w, 26f));
             _sceneText = AshenUiTheme.Label("Line", _sceneRoot.transform, 17, AshenUiTheme.Parchment, TextAnchor.UpperLeft);
-            AshenUiTheme.Place(_sceneText.rectTransform, new Rect(x, l.Height - 110f, w, 74f));
             _sceneText.horizontalOverflow = HorizontalWrapMode.Wrap;
             _sceneHint = AshenUiTheme.Label("Hint", _sceneRoot.transform, 12, AshenUiTheme.Muted, TextAnchor.LowerRight);
             AshenUiTheme.Place(_sceneHint.rectTransform, new Rect(x, l.Height - 34f, w, 20f));

@@ -40,6 +40,13 @@ namespace AreArpg.PlayMode.Tests
                 var collider = marker.GetComponent<Collider>();
                 Assert.IsTrue(collider == null || !collider.enabled, "A glow never collides; the Core owns collision");
                 Assert.AreEqual(i == objective, marker.activeSelf, "Only the current place glows: " + i);
+                var flame = marker.transform.Find("MemoryFlame");
+                if (i == (int)SerachSite.NorthGrave) Assert.IsNull(flame, "The name is not an ember");
+                else
+                {
+                    Assert.IsNotNull(flame, "Each actual ember has its own flame");
+                    Assert.AreEqual(i == objective, flame.gameObject.activeInHierarchy);
+                }
             }
         }
 
@@ -82,6 +89,14 @@ namespace AreArpg.PlayMode.Tests
                 Assert.AreEqual("active", Game.Progression.SerachQuestStatus);
                 typeof(ArenaRuntime).GetMethod("UpdatePresentation", Flags).Invoke(_runtime, new object[] { 1f });
                 AssertOnlyMarker(0);
+                var serach = Find(CourtLore.SerachName).transform;
+                var socket = serach.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "Socket_Lantern_Flame");
+                if (socket != null)
+                {
+                    Assert.IsNotNull(socket.Find("MemoryFlame"));
+                    yield return Capture("serach-lantern.png", overridePosition: socket.position + serach.forward * 2.45f,
+                        overrideFocus: socket.position);
+                }
                 Assert.AreEqual("Lies den Namen am zerbrochenen Nordgrab.", SerachTracker());
 
                 // 1. The name at the broken north grave.
@@ -93,9 +108,27 @@ namespace AreArpg.PlayMode.Tests
 
                 // 2. The first ember at the Glockenwacht: speak the name and take it; Serach sees it in his light.
                 Assert.IsTrue(WalkCourt(BellGuardSpot[0], BellGuardSpot[1], 400, 2600));
+                CallWorldInteraction("UpdatePresentation", 1f);
+                yield return null;
+                var light = SerachMarker(SerachSite.BellGuard).transform.Find("MemoryFlame");
+                var wick = light.GetComponent<Renderer>().sharedMaterial;
+                Assert.IsTrue(wick.shader.isSupported);
+                Assert.AreEqual("AshenCrypt/LastLights", wick.shader.name);
+                Assert.Greater(wick.GetFloat("_Gather"), .65f, "Approach gathers the sparks");
+                yield return Capture("bell-ember.png", overridePosition: light.position + new Vector3(.3f, .4f, -3f),
+                    overrideFocus: light.position);
+                var glass = Resources.Load<Texture2D>("ARE/LastLights/GlassNoise");
+                if (glass != null) Assert.AreSame(glass, wick.GetTexture("_Grain"));
                 TapSerachPlace("SerachSite", (int)SerachSite.BellGuard);
+                Assert.IsNull(Find("MemoryAfterglow"), "Opening a choice has no release effect");
                 Assert.AreEqual("Hier glimmt ein Erinnerungsfunke.", SerachDialogueLine());
                 SelectSerachAnswer("Namen aussprechen und Funken nehmen"); TickOnce();
+                Assert.AreEqual("2,a,s--,0", SerachToken());
+                Assert.IsFalse(light.gameObject.activeInHierarchy);
+                Assert.IsNotNull(Find("MemoryAfterglow"), "Accepted collection dissolves the flame");
+                yield return new WaitForSeconds(.75f);
+                yield return null;
+                Assert.IsNull(Find("MemoryAfterglow"));
                 Assert.AreEqual("2,a,s--,0", SerachToken());
                 Assert.AreEqual(1, Game.Progression.SerachNamesPreserved);
                 Assert.AreEqual(0, Game.Progression.SerachEmbersReturned, "An ember counts as returned only at the return");
@@ -128,6 +161,7 @@ namespace AreArpg.PlayMode.Tests
                 Assert.AreEqual("2,a,st-,1", SerachToken());
                 typeof(ArenaRuntime).GetMethod("UpdatePresentation", Flags).Invoke(_runtime, new object[] { 1f });
                 AssertOnlyMarker(3);
+                Assert.IsNull(Find("MemoryAfterglow"), "No afterimage is restored from save");
 
                 // 4. The third ember in the open grave of the Totenhain, its name spoken.
                 Assert.IsTrue(WalkCourt(OpenGraveSpot[0], OpenGraveSpot[1], 400, 2600));

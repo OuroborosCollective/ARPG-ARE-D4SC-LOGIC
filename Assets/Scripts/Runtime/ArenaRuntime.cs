@@ -1152,7 +1152,7 @@ namespace AreArpg.UnityClient
                     (npc.Id == 1 ? new Color(0.65f, 0.49f, 0.23f) : new Color(0.40f, 0.45f, 0.65f));
                 Transform visual = Shape(PrimitiveType.Capsule, "ARE_NPC_" + npc.Id,
                     new Vector3(npc.Xmm / 1000f, 1f, npc.Zmm / 1000f), new Vector3(0.8f, 1f, 0.8f), color);
-                if (!_entryProfile || !PassiveArtVisuals.TryBindGrounded(visual, "EntryNpc" + npc.Id, 0f))
+                if (!_entryProfile || !BindCampFigure(visual, npc))
                     PassiveArtVisuals.TryBindGrounded(visual, "Npc" + npc.Id, GroundHeight(npc.Xmm / 1000f, npc.Zmm / 1000f));
                 foreach (Animator animator in visual.GetComponentsInChildren<Animator>(true))
                 {

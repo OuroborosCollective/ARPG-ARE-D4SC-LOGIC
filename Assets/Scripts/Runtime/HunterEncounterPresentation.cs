@@ -136,8 +136,7 @@ namespace AreArpg.UnityClient
                     // This single encounter must project the current pose before its first camera render.
                     if (_roadBearAnimator != null) _roadBearAnimator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
                     _roadHunter = Shape(PrimitiveType.Capsule, "ARE_Road_Hunter", new Vector3(2, 1, 9), new Vector3(.8f, 1, .8f), new Color(.27f, .45f, .25f));
-                    PassiveArtVisuals.TryBindGrounded(_roadHunter, "RoadHunter", 0);
-                    RegisterFace(_roadHunter);
+                    BindHuntsman(_roadHunter);
                     ArmRoadHunter();
                     _roadHunterArrowCooldown = h.ArrowCooldown;
                     _roadWarning = Shape(PrimitiveType.Cylinder, "ARE_Bear_Swipe_Warning", Vector3.zero, new Vector3(4.8f, .012f, 4.8f), new Color(.9f, .12f, .06f));
