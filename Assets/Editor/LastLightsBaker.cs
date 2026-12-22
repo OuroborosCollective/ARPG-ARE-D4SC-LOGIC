@@ -219,6 +219,42 @@ namespace AreArpg.Editor
             return Save(mesh, name);
         }
 
+        // Mask sampling must also work on fresh imports with Read/Write disabled.
+        // Decode the original PNGs in the editor without touching mobile importer settings.
+        static Texture2D HairMask(string color)
+        {
+            void Decode(Texture2D target, string name)
+            {
+                var path = Root + "Source/T_" + name + ".png";
+                if (!target.LoadImage(File.ReadAllBytes(path))) throw new InvalidDataException(path);
+            }
+
+            var opacity = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            var strands = color == null ? null : new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            try
+            {
+                Decode(opacity, strands ? "Hairs_Opacity" : "Eyelashes");
+                if (strands) Decode(strands, "Hairs_" + color + "_BaseColor");
+                var rgba = new Color32[512 * 512];
+                for (int j = 0; j < rgba.Length; j++)
+                {
+                    float x = ((j % 512) + .5f) / 512f, y = ((j / 512) + .5f) / 512f;
+                    Color c = strands ? strands.GetPixelBilinear(x, y) : Color.white;
+                    c.a = opacity.GetPixelBilinear(x, y).r;
+                    rgba[j] = c;
+                }
+                var texture = new Texture2D(512, 512, TextureFormat.RGBA32, true);
+                texture.SetPixels32(rgba);
+                texture.Apply();
+                return texture;
+            }
+            finally
+            {
+                Object.DestroyImmediate(opacity);
+                if (strands) Object.DestroyImmediate(strands);
+            }
+        }
+
         static Material MakeSurface(string model, string key, Color cloth)
         {
             var mat = new Material(Shader.Find("Universal Render Pipeline/Lit"));
@@ -229,24 +265,10 @@ namespace AreArpg.Editor
             string baseName = model == "Elder"
                 ? "T_Elder_" + ((key == "Body" || key == "Face") ? "Human_" + key : key + "_Human")
                 : "T_" + model + "_" + key;
-            Texture2D Source(string file) => Need<Texture2D>(Root + "Source/T_" + file + ".png");
             if (strands || lashes)
             {
                 string color = model == "Elder" ? "Gray" : model == "Adventurer" ? "Black" : "Brown";
-                var pixels = Source(strands ? "Hairs_" + color + "_BaseColor" : key);
-                var opacity = strands ? Source("Hairs_Opacity") : pixels;
-                var texture = new Texture2D(512,512,TextureFormat.RGBA32,true);
-                var rgba = new Color32[512*512];
-                for (int j = 0; j < rgba.Length; j++)
-                {
-                    float x = ((j % 512) + .5f) / 512f, y = ((j / 512) + .5f) / 512f;
-                    Color c = strands ? pixels.GetPixelBilinear(x,y) : Color.white;
-                    c.a = opacity.GetPixelBilinear(x,y).r;
-                    rgba[j] = c;
-                }
-                texture.SetPixels32(rgba);
-                texture.Apply();
-                mat.SetTexture("_BaseMap", Save(texture, model + "_" + key + "_Mask"));
+                mat.SetTexture("_BaseMap", Save(HairMask(strands ? color : null), model + "_" + key + "_Mask"));
             }
             else if (glass)
                 mat.SetTexture("_BaseMap", Need<Texture2D>(Adventurer + "Textures/Eyes/T_EyeGlass_BaseMap.png"));
