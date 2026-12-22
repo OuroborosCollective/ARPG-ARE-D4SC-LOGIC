@@ -1,6 +1,16 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1b5bb058a47820d13dafe11de64a844f00f7e3fb3654b336eede04b7df937c29 -->
+
+### 2026-12-22 – WorldForge prüft die Normalisierung von glTF-Accessors
+
+Vier ungültige Exporte wurden als fertig gemeldet. Der Worker lehnt sie jetzt vor der Veröffentlichung ab; 43 gezielte Tests bestanden. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-gltf-normalized-20261222).
+
 ### 2026-12-22 – WorldForge prüft die Ausrichtung von glTF-Matrixdaten
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Der Worker hatte drei ungültig ausgerichtete Matrix-Accessors akzeptiert. Er weist sie jetzt vor der Veröffentlichung ab; 34 Queue- und Guard-Tests bestanden. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-dense-matrix-alignment-20261222).
 <!-- coderabbit-ai-generated:v1 -->
