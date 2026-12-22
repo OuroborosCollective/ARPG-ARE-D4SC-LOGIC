@@ -155,9 +155,14 @@ def gltf_integer(value):
     return None
 
 
+def reject_gltf_json_constant(literal):
+    raise ValueError(f"glTF model.gltf contains an invalid JSON number: {literal}")
+
+
 def check_gltf(output):
     try:
-        doc = json.loads((output / "model.gltf").read_text(encoding="utf-8"), parse_float=Decimal)
+        doc = json.loads((output / "model.gltf").read_text(encoding="utf-8"),
+                         parse_float=Decimal, parse_constant=reject_gltf_json_constant)
     except RecursionError as error:
         raise ValueError("glTF model.gltf exceeds the JSON nesting limit") from error
     except InvalidOperation as error:

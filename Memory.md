@@ -1,5 +1,11 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+### 2026-12-22 – WorldForge lehnt ungültige JSON-Zahlen in glTF ab
+
+Der Worker veröffentlichte drei Exporte mit `NaN`, `Infinity` oder `-Infinity` fälschlich als fertig. Er meldet sie jetzt als fehlgeschlagen. Der Regressionstest und 32 weitere gezielte Prüfungen sind grün. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-json-constants-20261222).
+
+<!-- coderabbit-ai-generated:v1 -->
+
 <!-- coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated-section:v1:130b9c863c4360a4cde1b8274ee56c4b1a7dfa0015cbf06241a69e1cb44c2dea -->

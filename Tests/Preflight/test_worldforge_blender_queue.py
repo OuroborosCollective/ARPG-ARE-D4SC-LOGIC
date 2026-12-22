@@ -261,6 +261,36 @@ class BlenderQueueTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "embedded image references a missing or invalid bufferView"):
             intake.check_gltf(self.work)
 
+    def test_worker_rejects_non_json_numbers_before_publishing(self):
+        for literal in ("NaN", "Infinity", "-Infinity", "1.25e-2", '"NaN"'):
+            with self.subTest(literal=literal):
+                source = self.work / "input.glb"
+                source.write_text(literal, encoding="utf-8")
+                key = intake.submit(self.root, source)
+
+                def exporter(_source, output, _version, _recipe):
+                    (output / "model.fbx").write_bytes(b"Kaydara FBX Binary  \x00\x1a\x00")
+                    (output / "model.glb").write_bytes(b"glTF\x02\x00\x00\x00\x0c\x00\x00\x00")
+                    (output / "model.bin").write_bytes(b"ab")
+                    (output / "model.gltf").write_text(
+                        '{"asset":{"version":"2.0"},"buffers":[{"uri":"model.bin","byteLength":2}],'
+                        '"extras":{"exportValue":' + literal + '}}', encoding="utf-8")
+                    return ["blender-fixture"]
+
+                with (patch.object(intake, "sandbox", side_effect=exporter),
+                      patch.object(intake.subprocess, "run")):
+                    intake.process(self.root, self.root / "queue" / key)
+
+                status = intake.status(self.root, key)
+                published = (self.root / "results" / key).exists()
+                if literal in ("NaN", "Infinity", "-Infinity"):
+                    self.assertEqual(status["state"], "failed")
+                    self.assertIn(f"model.gltf contains an invalid JSON number: {literal}", status["error"])
+                    self.assertFalse(published)
+                else:
+                    self.assertEqual(status["state"], "ready")
+                    self.assertTrue(published)
+
     def test_sparse_values_accept_exact_vector_and_padded_matrix_ranges(self):
         (self.work / "model.bin").write_bytes(bytes([0, 1]) + bytes(26))
         for shape, component_type, offset, length in (
