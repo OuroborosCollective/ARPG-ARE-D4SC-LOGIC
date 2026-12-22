@@ -464,6 +464,21 @@ class BlenderQueueTests(unittest.TestCase):
                 **valid_doc, "bufferViews": [{"buffer": 0, "byteLength": 4, "byteStride": 1}],
                 "accessors": [{**dense, "type": "VEC2", "count": 2}],
             },
+            "valid view stride smaller than the accessor element": {
+                **valid_doc,
+                "buffers": [{"uri": "model.bin", "byteLength": 8}],
+                "bufferViews": [{"buffer": 0, "byteLength": 8, "byteStride": 4}],
+                "accessors": [{**dense, "type": "VEC2", "componentType": 5126}],
+            },
+            "unreferenced view with misaligned stride": {
+                **valid_doc, "bufferViews": [{**valid_view, "byteStride": 6}],
+            },
+            "unreferenced view with excessive stride": {
+                **valid_doc, "bufferViews": [{**valid_view, "byteStride": 256}],
+            },
+            "unreferenced view with nonnumeric stride": {
+                **valid_doc, "bufferViews": [{**valid_view, "byteStride": "4"}],
+            },
             "accessors array is null": {**valid_doc, "accessors": None},
             "accessor is null": {**valid_doc, "accessors": [None]},
             "viewless accessor omits type": {
@@ -691,7 +706,8 @@ class BlenderQueueTests(unittest.TestCase):
                 def exporter(_source, output, _version, _recipe):
                     (output / "model.fbx").write_bytes(b"Kaydara FBX Binary  \x00\x1a\x00")
                     (output / "model.glb").write_bytes(b"glTF\x02\x00\x00\x00\x0c\x00\x00\x00")
-                    (output / "model.bin").write_bytes(bytes(4))
+                    size = 8 if name == "valid view stride smaller than the accessor element" else 4
+                    (output / "model.bin").write_bytes(bytes(size))
                     (output / "texture.png").write_bytes(b"image fixture")
                     (output / "model.gltf").write_text(doc if isinstance(doc, str) else json.dumps(doc), encoding="utf-8")
                     return ["blender-fixture"]

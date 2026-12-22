@@ -6245,7 +6245,23 @@ Die lokalen Director-Fachbereiche Asset Pipeline, Tooling und Testing enthielten
 
 <!-- coderabbit-ai-generated-section:v1:80636a6af8f899baabe4c3bb06322f606e5e27c22d2d9abc737a065ba2664930 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0626a41bf4ecef4b3717e4bb49719c4394fc8410b680d3f1006af36e0dacbe9f -->
+
+<a id="worldforge-gltf-view-stride-20261222"></a>
+
+### 2026-12-22 – WorldForge validiert Byte-Abstände direkt am BufferView
+
+Basis: `74109f7beb515ca928c55d465b338daf35145568`. Vor dem Fix meldete die Queue drei synthetische Exporte trotz eines ungültigen `byteStride` als `ready`: 6, 256 und der String "4". Danach meldet sie `failed` und veröffentlicht keine Ergebnisse. Gemäß [glTF-2.0-Schema](https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/schema/bufferView.schema.json) gilt für jedes angegebene `byteStride` der Bereich 4 bis 252 in Viererschritten. Der Accessor prüft weiterhin, ob sein Element in den Abstand passt.
+
+36 Queue- und Guard-Tests sowie die statische Unity/Android-Vertragsprüfung bestanden. Kein nativer Blender-, Unity- oder Gerätelauf. SHA-256: Worker `5e35770afaab1977aa7c93c2cc00c4bb02f6b6b5acab8134d620b388007a8ae8`, Test `e05e74694c2831e4e6d7c04b0b082113c52c461e35a8ea012b5422f6b9942887`.
+
+Die lokalen Director-Abteilungen Asset Pipeline und Testing enthielten sich (Snapshot `eabbcff097a3190101318d647361ff5846afc69d45215371a56ffd638c7d8eb4`). Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403).
+
 <a id="worldforge-gltf-float-bounds-20261222"></a>
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-22 – WorldForge prüft glTF-Gleitkommagrenzen
 

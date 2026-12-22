@@ -200,6 +200,11 @@ def check_gltf(output):
                 or offset + length > buffers[buffer_index]["byteLength"]):
             raise ValueError("glTF bufferView has an invalid buffer or byte range")
         view.update(buffer=buffer_index, byteOffset=offset, byteLength=length)
+        if "byteStride" in view:
+            stride = gltf_integer(view["byteStride"])
+            if stride is None or not 4 <= stride <= 252 or stride % 4:
+                raise ValueError("glTF bufferView has an invalid byte stride")
+            view["byteStride"] = stride
     accessors = doc.get("accessors", [])
     if not isinstance(accessors, list):
         raise ValueError("Expected a glTF accessors array")
@@ -294,9 +299,8 @@ def check_dense_accessor(accessor, view):
     width, element_stride, last_element_size = accessor_layout(accessor, "accessor")
     count = positive_accessor_count(accessor)
     offset = gltf_integer(accessor.get("byteOffset", 0))
-    stride = gltf_integer(view.get("byteStride", element_stride))
-    if ("byteStride" in view and
-            (stride is None or not max(4, element_stride) <= stride <= 252 or stride % 4)):
+    stride = view.get("byteStride", element_stride)
+    if stride < element_stride:
         raise ValueError("glTF accessor has an invalid byte stride")
     if (offset is None or offset < 0
             or offset % width or view.get("byteOffset", 0) % width
