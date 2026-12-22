@@ -4389,3 +4389,7 @@ Drei fehlerhafte Exporte mit doppelten, absteigenden oder zu großen Indizes wur
 Vier gültige Prüffälle scheiterten vor der Korrektur und bestehen jetzt. Sparse- und reguläre Accessors verwenden dieselbe Prüfung für positive Ganzzahlen. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-sparse-integral-counts-20261222).
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-22 – Alte Mühle, Serachs Funken und die Menschen auf der Aschestraße
+
+Gischt folgt dem Rad, die Flamme dem Queststand und die Figuren ihrer Situation. Im pausierten Test braucht der Jäger den eigenen Straßenschritt und eine eingerichtete Kamera vor dem Dank. 13 verschiedene PlayMode-Fälle auf Pallisade über beide Läufe bestanden. [Prüfbelege zu PR #850](docs/evidence/quality-sky-20261116/logbook-handoff.md#lights-mill-850-20261222).

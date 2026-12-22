@@ -6359,3 +6359,11 @@ Die lokalen Neuro-Director-Fachbereiche Asset Pipeline, Testing und Tooling enth
 <!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<a id="lights-mill-850-20261222"></a>
+
+### 2026-12-22 – PR #850 · Alte Mühle, Totenhain und Figuren
+
+Quellstand `d8e4ad0726757e475fcb94ff3272a361e138ded8` auf Basis `43615c02d935761518f8bb6632686a2af8d25b37`. 23 Dateien, keine Änderungen an Core, Spielstand, Takt oder CI. 34.788 Core-Prüfungen am Git-Baum bestanden. Python 3.12 bestand 481 Vorprüfungen, eine Prüfung für privates Eingangsmaterial blieb ausgelassen.
+
+Pallisade mit lokalem Kunstbestand und weiteren Vorarbeiten, Unity 6000.6.8f1, Android als Editor-Ziel. Der erste Negativlauf traf alle drei Lücken. An `99a8490c35ed` bestanden 12 von 13 Fällen. Der Untertitel des Jägers war bei der Messung leer. Nach Kameraaufbau vor Sprachstart und zusätzlicher Kontrolle der Sprachwiedergabe bestanden 4 von 4 Fällen einschließlich des Dankes. SHA-256 der XML-Berichte in dieser Reihenfolge `7b3dd8b8dceef8c49193d6fe5ab7ace09f764da50c9470daeb89ef4ffdf6d62c` und `f25379ad44f315da74b5ecff4dba8f94560eb6b28e933f8afd83cb52109c59eb`. Szene, Einstellungen und Speicherstand nach jedem Lauf zurückgelesen. Lizenzierte Modelle und Masken bleiben auf Pallisade. Der öffentliche Checkout nutzt die vorhandenen Ersatzdarstellungen. Kein Geräte- oder Auslieferungsnachweis. [Prüfungen und Merge](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/pull/850).
