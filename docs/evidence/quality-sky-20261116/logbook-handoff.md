@@ -6107,6 +6107,20 @@ SHA-256: Worker `6b180f17416d093ffb35326a7dd2b03a52a37fbb6d7345d5c3c68f3e9809aa5
 
 Basis: `00a39ccee1feeace395f6528f62ff1200c064668`. Drei synthetische Exporte mit doppelten, absteigenden oder zu großen Sparse-Indizes meldeten vor dem Fix `ready`. Danach melden sie `failed` und veröffentlichen keine Ausgabe. Der gültige Fall mit Little-Endian-Indizes und zwei addierten Offsets bleibt abgedeckt. Grundlage: [Khronos glTF Sparse Indices](https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/Specification.adoc#sparse-accessor-indices).
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b6a4969058625b959d869620f28b6de7cb990e53091b4b6e72d94dfa7f748438 -->
+
 Python 3.14.4: 35 Tests für Warteschlange, Import und Testschutz sowie der statische Unity/Android-Vertrag bestanden. SHA-256: Worker `bebbbf531aae4f249c84ea417f8611a0441d8d649f1066c4ecde8b3991f98224`, Tests `26a7c615b02e7eaeb0f95499162f940239b5ae3e4fcf16a8e5e7b04b838e9495`. Die lokalen Berater für Assets, Tests und Tooling enthielten sich (Snapshot `b610020f435967c43a4f99f69c96ed8afcd06ff97d23518e73ee21da903aea2f`); sie führten keine Werkzeuge aus. Kein nativer Blender-, Unity- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403. PR- und CI-Belege bei autorisiertem Zugriff übernehmen.
+
+<a id="worldforge-dense-accessor-range-20261222"></a>
+
+### 2026-12-22 – WorldForge prüft Bytebereiche regulärer glTF-Accessors
+
+Basis: `9720714b620a4ae6ad618712592de70ce9d8b714`. Drei synthetische Fälle mit Zugriffen außerhalb der Pufferansicht und ein Fall mit ungültiger Schrittweite meldeten zuvor `ready`. Nach dem Fix melden sie `failed` ohne ein veröffentlichtes Ergebnis. Gültige verschachtelte Daten genau bis zum Ende der Pufferansicht bleiben abgedeckt. Grundlage: [Khronos glTF 2.0, Accessing Data from Buffer Views](https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/Specification.adoc#data-alignment).
+
+23 WorldForge-Vorabtests mit Python 3.14.4 und der statische Unity/Android-Vertragscheck bestanden. SHA-256: Worker `873adbe90db17266e7db1b75294bd27339be407adf472f6bb1e692847004c4c5`, Test `988216456f4f5449db7a0eb6126b0a072c9b784680895df9ac92f0721d67e689`. Das lokale Director-Routing schlug Assets & Import vor (SHA-256 `31667951e160cec5ed8c6b99cecd51678cce2e19df90af3fd7f225df490c79f2`) und führte keine Werkzeuge aus. Kein nativer Blender-, Unity- oder Gerätelauf. Zugriff auf das private Evidenzlogbuch: HTTP 403. PR-, CI- und Merge-Belege bei autorisiertem Zugriff übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->

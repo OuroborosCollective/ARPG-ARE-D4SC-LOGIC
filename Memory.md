@@ -8,7 +8,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:e82865f255e8626f6f0a854f370d57594bf1f1a8b970548f9c5ce583f32e2a21 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b3791cf5d930cae171b6de7da7e61c31e326a921a35c786b24127eedefa05a34 -->
+
+### 2026-12-22 – WorldForge prüft Bytebereiche regulärer glTF-Accessors
+
+Vier fehlerhafte Testexporte meldeten zuvor `ready`. Der Worker lehnt diese vor der Veröffentlichung ab; gültige verschachtelte Daten an der Puffergrenze bleiben zulässig. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-dense-accessor-range-20261222).
+
 ### 2026-12-21 – WorldForge prüft Pufferverweise von Sparse Accessors
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Fünf fehlerhafte glTF-Exporte wurden vorher als fertig gemeldet. Der Worker lehnt fehlende oder ungültige Pufferverweise für Sparse Accessors ab; 19 WorldForge-Tests bestanden. [Belege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-sparse-accessor-views-20261221).
 

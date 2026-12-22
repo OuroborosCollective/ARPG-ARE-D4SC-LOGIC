@@ -272,13 +272,42 @@ class BlenderQueueTests(unittest.TestCase):
                     self.assertIn("glTF sparse index values", status["error"])
                     self.assertFalse(published)
 
+    def test_dense_accessor_accepts_interleaved_data_ending_at_view_boundary(self):
+        doc = {
+            "asset": {"version": "2.0"},
+            "buffers": [{"uri": "model.bin", "byteLength": 32}],
+            "bufferViews": [{"buffer": 0, "byteLength": 32, "byteStride": 16, "target": 34962}],
+            "accessors": [
+                {"bufferView": 0, "componentType": 5126, "type": "VEC3", "count": 2},
+                {"bufferView": 0, "byteOffset": 12.0, "componentType": 5126, "type": "SCALAR", "count": 2},
+            ],
+        }
+        (self.work / "model.bin").write_bytes(bytes(32))
+        (self.work / "model.gltf").write_text(json.dumps(doc), encoding="utf-8")
+        intake.check_gltf(self.work)
+
     def test_worker_marks_malformed_gltf_as_failed_without_publishing(self):
         valid_doc = {"asset": {"version": "2.0"},
                      "buffers": [{"uri": "model.bin", "byteLength": 4}]}
         valid_view = {"buffer": 0, "byteLength": 1}
         embedded_image = {"bufferView": 0, "mimeType": "image/png"}
         accessor = {"componentType": 5121, "count": 1, "type": "SCALAR"}
+        dense = {**accessor, "bufferView": 0}
         cases = {
+            "dense data exceeds the view but fits the sidecar": {
+                **valid_doc, "bufferViews": [valid_view], "accessors": [{**dense, "count": 2}],
+            },
+            "dense data exceeds the view after an offset": {
+                **valid_doc, "bufferViews": [valid_view], "accessors": [{**dense, "byteOffset": 1}],
+            },
+            "dense interleaved data exceeds the view": {
+                **valid_doc, "bufferViews": [{"buffer": 0, "byteLength": 4, "byteStride": 4}],
+                "accessors": [{**dense, "count": 2}],
+            },
+            "dense stride below minimum": {
+                **valid_doc, "bufferViews": [{"buffer": 0, "byteLength": 4, "byteStride": 1}],
+                "accessors": [{**dense, "type": "VEC2", "count": 2}],
+            },
             "accessors array is null": {**valid_doc, "accessors": None},
             "accessor is null": {**valid_doc, "accessors": [None]},
             "accessor references absent views": {**valid_doc, "accessors": [{**accessor, "bufferView": 0}]},
