@@ -6227,6 +6227,23 @@ Basis: `a3ce88615e621ab6b9188b86aa68c3fd5365f410`. Vor dem Fix veröffentlichte 
 
 43 Queue-, Release-Guard- und Test-Guard-Tests unter Python 3.14.4 bestanden. Kein nativer Blender-, Unity- oder Gerätetest. SHA-256: Worker `35f907afeebed4f1217753cf974c02e714ef5e6a480a59543b1d30d084b40f2d`; Regressionstest `229cd5903e0558b27948f4a057e8ffe3e573c2ef659453b9be39049f89a775f7`.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:308ad43fdab9e458963f1cfd3ae90fc31a5c024e42d77de570b7bae260fd36be -->
+
 Die lokalen Director-Fachbereiche Asset Pipeline, Tooling und Testing enthielten sich (Snapshot `350dbe00582209c029ec3bdcf9516c225a2ab14e90e547ee43da29fdb0cf6258`). Das private Evidenzlogbuch ist für diese Integration nicht zugänglich (HTTP 403); den Eintrag mit PR-, CI- und Merge-Belegen bei autorisiertem Zugriff nachtragen.
+
+<a id="worldforge-gltf-accessor-bounds-20261222"></a>
+
+### 2026-12-22 – WorldForge prüft die Struktur von glTF-Accessor-Grenzwerten
+
+Basis: `457ec6ade3e9b9015aef02894426f304b974666c`. Vier ungültige synthetische Exporte wurden vor der Korrektur als `ready` veröffentlicht; nach der Korrektur meldet der Worker `failed` und veröffentlicht keine Ergebnisse. Korrekt geformte Zahlenlisten und optionale Grenzen bleiben zulässig. Referenz: [glTF Accessor Bounds](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html#accessor-bounds). Die Prüfung vergleicht die angegebenen Grenzen nicht mit den binären Nutzdaten.
+
+Python 3.14.4: 44 Tests für Queue, Release Guard und Test Guard bestanden; statische Unity/Android-Prüfung bestanden. Kein nativer Blender-, Unity- oder Gerätelauf. SHA-256: Worker `d9e6d5898e002b84bee5ca94486db2606380809ed01cc49584ac2b9fffd2169d`, Test `7f6baf35770986d89694aa0326d814cc6136d928c41ec67df25397e0114eaed3`.
+
+Die lokalen Neuro-Director-Fachbereiche Asset Pipeline, Testing und Tooling enthielten sich (Snapshot `962e60bdb1b42d1f2ffc61bad7586ad40325bb96c81153709406cdbd85bec9f1`). Das private Evidenzlogbuch antwortet mit HTTP 403. PR-, CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->

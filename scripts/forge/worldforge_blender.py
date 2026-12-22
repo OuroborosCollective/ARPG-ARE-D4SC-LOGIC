@@ -321,8 +321,17 @@ def accessor_layout(accessor, section):
         raise ValueError("glTF accessor normalized must be false for UNSIGNED_INT and FLOAT")
     width = component_sizes[component_type]
     dimension = dimensions[shape]
+    matrix = shape.startswith("MAT")
+    component_count = dimension * dimension if matrix else dimension
+    for name in ("min", "max"):
+        if name not in accessor:
+            continue
+        bounds = accessor[name]
+        if (not isinstance(bounds, list) or len(bounds) != component_count
+                or any(type(value) not in (int, Decimal) for value in bounds)):
+            raise ValueError(f"glTF accessor {name} must contain {component_count} numeric components")
     last_element_size = stride = dimension * width
-    if shape.startswith("MAT"):
+    if matrix:
         column_stride = (last_element_size + 3) // 4 * 4
         stride = dimension * column_stride
         # Only padding between columns is needed to read the final element.
