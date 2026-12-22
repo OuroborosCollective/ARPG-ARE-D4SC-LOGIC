@@ -12,6 +12,7 @@ import re
 import shutil
 import stat
 import struct
+import struct
 import subprocess
 import sys
 import tempfile
@@ -154,6 +155,7 @@ def check_gltf(output):
         raise ValueError("Missing glTF 2.0 geometry buffer")
     if not isinstance(images, list):
         raise ValueError("Expected a glTF images array")
+    buffer_paths = []
     for buffer in buffers:
         if not isinstance(buffer, dict):
             raise ValueError("Expected a glTF buffer object")
@@ -161,6 +163,7 @@ def check_gltf(output):
         size = buffer.get("byteLength")
         if type(size) is not int or size <= 0 or sidecar.stat().st_size != size:
             raise ValueError("glTF buffer length does not match its sidecar")
+        buffer_paths.append(sidecar)
     views = doc.get("bufferViews", [])
     if not isinstance(views, list):
         raise ValueError("Expected a glTF bufferViews array")
@@ -217,6 +220,8 @@ def check_gltf(output):
                     or offset + sparse_count * width > view["byteLength"]):
                 raise ValueError("glTF sparse indices have an invalid byte offset or range")
             check_sparse_values(accessor, sparse["values"], views, sparse_count)
+            check_sparse_index_values(buffer_paths[view["buffer"]], view.get("byteOffset", 0) + offset,
+                                      width, sparse_count, accessor_count)
     for image in images:
         if not isinstance(image, dict):
             raise ValueError("Expected a glTF image object")
@@ -232,6 +237,24 @@ def check_gltf(output):
                 raise ValueError("glTF embedded image references a missing or invalid bufferView")
             continue
         gltf_sidecar(output, image["uri"])
+
+
+def check_sparse_index_values(path, offset, width, count, accessor_count):
+    index_struct = struct.Struct({1: "<B", 2: "<H", 4: "<I"}[width])
+    previous = -1
+    with path.open("rb") as stream:
+        stream.seek(offset)
+        while count:
+            chunk_count = min(count, 16384)
+            byte_count = chunk_count * width
+            data = stream.read(byte_count)
+            if len(data) != byte_count:
+                raise ValueError("glTF sparse index values are truncated")
+            for (index,) in index_struct.iter_unpack(data):
+                if not previous < index < accessor_count:
+                    raise ValueError("glTF sparse index values must increase strictly and stay within the accessor count")
+                previous = index
+            count -= chunk_count
 
 
 def check_sparse_values(accessor, values, views, count):
