@@ -54,6 +54,11 @@ namespace AreArpg.UnityClient
                         material.SetColor("_EmissionColor", color * (site == SerachSite.NorthGrave ? .8f : 1.6f));
                     }
                 }
+                if (site != SerachSite.NorthGrave)
+                {
+                    MemoryFlame.Attach(marker, this);
+                    if (renderer != null) renderer.enabled = false;
+                }
                 marker.gameObject.SetActive(false);
                 _serachMarkers[i] = marker;
             }
@@ -97,7 +102,14 @@ namespace AreArpg.UnityClient
                 var choice = (SerachEmberChoice)i;
                 _worldAnswers.Add((SerachEmberChoiceLabels[i], () =>
                 {
-                    if (_game.TryTakeSerachEmber(site, choice)) { SaveCharacter(); _message = SerachEmberResults[(int)choice]; UpdateSerachEmbers(); }
+                    if (_game.TryTakeSerachEmber(site, choice))
+                    {
+                        SaveCharacter();
+                        _message = SerachEmberResults[(int)choice];
+                        var marker = _serachMarkers[(int)site];
+                        if (marker != null) marker.GetComponentInChildren<MemoryFlame>()?.Taken();
+                        UpdateSerachEmbers();
+                    }
                     else _message = UiText.T("Dieses Ziel ist nicht mehr verfügbar.");
                 }));
             }

@@ -6,6 +6,7 @@ namespace AreArpg.UnityClient
     public sealed partial class ArenaRuntime
     {
         private static readonly Color SerachFlame = new Color(.92f, .025f, .042f);
+        internal (Camera view, Transform hero, AshenAtmosphere air) FlameObserver => (_camera, _hero, _atmosphere);
         private Transform _serachFigure;
         private Transform _childChapelDoor;
         private readonly Transform[] _childChapelHinges = new Transform[2];
@@ -89,6 +90,14 @@ namespace AreArpg.UnityClient
             if (PassiveArtVisuals.TryBind(_serachFigure, "Serach_Dochtpilger") || PassiveArtVisuals.TryBind(_serachFigure, "Serach_Pilgerkutte"))
                 TintSerachLantern();
             else BuildSerachFallback();
+            // The authored socket follows the lantern idle at every level of detail.
+            Transform wick = null;
+            foreach (var part in _serachFigure.GetComponentsInChildren<Transform>(true))
+            {
+                if (part.name == "Socket_Lantern_Flame") { wick = part; break; }
+                if (part.name == "Serach_Erinnerungsflamme") wick = part;
+            }
+            if (wick != null) MemoryFlame.Attach(wick, this, lantern: true);
             if (old != null) old.gameObject.SetActive(false);
             _serachFigure.gameObject.SetActive(_game.Progression.SerachPerson.CanSpeak);
 

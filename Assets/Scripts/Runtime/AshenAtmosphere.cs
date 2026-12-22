@@ -108,6 +108,23 @@ namespace AreArpg.UnityClient
         private void Loop(AudioSource source, AudioClip clip)
         { source.Stop(); source.clip = clip; if (clip != null && !_suspended) source.Play(); }
 
+        private AudioClip RegionScore(int act)
+        {
+            string key = act switch
+            {
+                2 => "Hearth",
+                AtmosphereSurfaces.VillageRoom => "Market",
+                8 or 11 => "Grove",
+                10 => "Quay",
+                9 or 12 => "Limestone",
+                _ => null
+            };
+            var clip = key == null ? null : Resources.Load<AudioClip>("ARE/Waybook/" + key);
+            if (clip != null) return clip;
+            bool underground = (act >= 5 && act <= 7) || act == 9 || act == 12 || act <= 1;
+            return Clip(underground ? "music_crypt" : "music_road");
+        }
+
         public void EnterRegion(int act)
         {
             _act = act; _walked = 0; _lastStepTick = 0; CancelSpeech(); StopCharacter();
@@ -116,7 +133,7 @@ namespace AreArpg.UnityClient
             // Exactly two music sources crossfade; rapid travel reuses the same bounded pair.
             var old = _musicA; _musicA = _musicB; _musicB = old; _fade = 0;
             _musicA.volume = 0;
-            Loop(_musicA, Clip((act >= 5 && act <= 7) || act == 9 || act == 12 || act <= 1 ? "music_crypt" : "music_road"));
+            Loop(_musicA, RegionScore(act));
             Loop(_ambience, Clip(act == 2 ? "ambient_village" : act == 4 ? "ambient_mill" : "ambient_wind"));
             Loop(_water, act == 4 ? Clip("water_mill") : null);
             _ash.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
@@ -397,7 +414,11 @@ namespace AreArpg.UnityClient
                 else if (_characterPause >= SentencePause) { _characterPause = 0; NextCharacterLine(); }
             }
             _character.volume = VoiceVolume;
-            if (_hero != null) { _ash.transform.position = _hero.position + Vector3.up * AshEmitterHeight; _dust.transform.position = _hero.position + Vector3.down * _mistDrop; }
+            if (_hero != null)
+            {
+                _ash.transform.position = _hero.position + Vector3.up * AshEmitterHeight;
+                if (_act != 4) _dust.transform.position = _hero.position + Vector3.down * _mistDrop;
+            }
         }
 
         /// <summary>The music's share while someone speaks.</summary>
@@ -497,6 +518,16 @@ namespace AreArpg.UnityClient
             renderer.SetPropertyBlock(_regionGlow);
         }
 
+        // Change just the texture on the existing renderer. Keep emission limits, glow and simulation untouched.
+        private void SelectParticleMask(ParticleSystem system, string mask)
+        {
+            var renderer = system.GetComponent<ParticleSystemRenderer>();
+            var texture = mask == null ? null : Resources.Load<Texture2D>("ARE/Waybook/" + mask);
+            renderer.GetPropertyBlock(_regionGlow);
+            _regionGlow.SetTexture("_MainTex", texture != null ? texture : _particleTexture);
+            renderer.SetPropertyBlock(_regionGlow);
+        }
+
         private void ApplyRegionVisuals()
         {
             if (_ash == null || _dust == null) return;
@@ -530,11 +561,23 @@ namespace AreArpg.UnityClient
             velocity.y = rift ? .65f : snow ? -.6f : -.75f;
 
             var mist = _dust.main;
+            // The same bounded world-space emitter follows the hero everywhere except the wheel.
+            var source = _dust.shape;
+            source.scale = mill ? new Vector3(1.2f, .12f, 2f) : new Vector3(18f, .3f, 18f);
+            mist.startLifetime = mill ? 1.65f : 10f;
+            var spray = _dust.velocityOverLifetime;
+            spray.enabled = mill;
+            if (mill)
+            {
+                _dust.transform.position = RefugeScenery.WheelSplash;
+                spray.space = ParticleSystemSimulationSpace.World;
+                spray.x = -.3f; spray.y = .34f; spray.z = -.26f;
+            }
             mist.startColor = forest ? new Color(.30f, .54f, .46f, .075f)
-                : mill ? new Color(.43f, .61f, .67f, .060f)
+                : mill ? new Color(.60f, .78f, .88f, .22f)
                 : groundFog ? new Color(.62f, .68f, .78f, .26f)
                 : new Color(.42f, .55f, .60f, .055f);
-            float mistSize = forest ? 2.8f : mill ? 1.8f : groundFog ? 5.2f : 2.3f;
+            float mistSize = forest ? 2.8f : mill ? .72f : groundFog ? 5.2f : 2.3f;
             // Ground fog lies in wide, low banks that keep level; every other mist is a round, turning puff.
             mist.startSize3D = groundFog;
             if (groundFog)
@@ -546,6 +589,9 @@ namespace AreArpg.UnityClient
             else mist.startSize = new ParticleSystem.MinMaxCurve(mistSize * .8f, mistSize * 1.25f);
             mist.startRotation = groundFog ? new ParticleSystem.MinMaxCurve(-.08f, .08f) : new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
             _mistDrop = groundFog ? .75f : 0f;
+            if (!mill && _hero != null) _dust.transform.position = _hero.position - Vector3.up * _mistDrop;
+            SelectParticleMask(_ash, rift ? "Ember" : forest ? "Leaves" : null);
+            SelectParticleMask(_dust, mill ? "Mill" : crypt ? "Cave" : groundFog || forest ? "Mist" : null);
             ApplyParticleGlow(_ash, rift ? .86f : 0f);
             ApplyParticleGlow(_dust, forest ? .07f : 0f);
 
@@ -569,7 +615,7 @@ namespace AreArpg.UnityClient
             var rate = _ash.emission; rate.rateOverTime = ReducedEffects ? ashRate * (2f / 9f) : ashRate;
             var dust = _dust.main; dust.maxParticles = ReducedEffects ? 6 : 24;
             // Ten seconds of life: the village's ground fog keeps the whole budget of 24 banks in the air.
-            float mistRate = forest ? 1.6f : mill ? 1.1f : _act == 2 || _act == 3 ? 2.4f : 2f;
+            float mistRate = forest ? 1.6f : mill ? 12f : _act == 2 || _act == 3 ? 2.4f : 2f;
             var drift = _dust.emission; drift.rateOverTime = ReducedEffects ? mistRate * .25f : mistRate;
         }
 
