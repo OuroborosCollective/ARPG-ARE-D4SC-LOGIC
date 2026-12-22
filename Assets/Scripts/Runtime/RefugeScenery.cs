@@ -162,6 +162,8 @@ namespace AreArpg.UnityClient
         }
 
         private Mesh _ivy;
+        private Renderer _ivyFallback;
+        private GameObject _ivyBaked;
 
         private void AddIvy()
         {
@@ -194,6 +196,41 @@ namespace AreArpg.UnityClient
             var renderer = vine.AddComponent<MeshRenderer>();
             renderer.shadowCastingMode = ShadowCastingMode.Off;
             renderer.sharedMaterial = ivy;
+            _ivyFallback = renderer;
+
+            // Reviewed private source crop: two static materials, no Ivy Studio component or shader.
+            // Retain the old 26-triangle wall strip in Reduced and when the optional bake is unavailable.
+            var prefab = Resources.Load<GameObject>("ARE/Visuals/MillIvyArch");
+            if (prefab == null || !FitsIvyBudget(prefab) || !PassiveArtVisuals.TryBindPrefab(vine.transform, prefab)) return;
+            _ivyBaked = vine.transform.GetChild(vine.transform.childCount - 1).gameObject;
+            _ivyBaked.transform.localPosition = new Vector3(6.91f, .32f, 4.65f);
+            foreach (var piece in _ivyBaked.GetComponentsInChildren<MeshRenderer>(true))
+                piece.shadowCastingMode = ShadowCastingMode.Off;
+            SetIvyQuality();
+        }
+
+        private static bool FitsIvyBudget(GameObject prefab)
+        {
+            var renderers = prefab.GetComponentsInChildren<MeshRenderer>(true);
+            if (renderers.Length == 0 || renderers.Length > 2) return false;
+            ulong indices = 0;
+            foreach (var part in renderers)
+            {
+                var filter = part.GetComponent<MeshFilter>();
+                var mesh = filter == null ? null : filter.sharedMesh;
+                if (mesh == null || mesh.subMeshCount != 1 || part.sharedMaterials.Length != 1 ||
+                    part.sharedMaterial == null || !part.sharedMaterial.shader.isSupported ||
+                    mesh.GetTopology(0) != MeshTopology.Triangles) return false;
+                indices += mesh.GetIndexCount(0);
+            }
+            return indices > 0 && indices <= 720 * 3;
+        }
+
+        private void SetIvyQuality()
+        {
+            if (_ivyBaked == null || _ivyFallback == null) return;
+            _ivyBaked.SetActive(!_quiet);
+            _ivyFallback.enabled = _quiet;
         }
 
         private void Update()
@@ -273,6 +310,7 @@ namespace AreArpg.UnityClient
         public void SetReducedEffects(bool reduced)
         {
             _quiet = reduced;
+            SetIvyQuality();
             if (_moon != null) _moon.SetActive(!reduced);
             if (_millLantern != null) _millLantern.intensity = MillLanternIntensity * (reduced ? .45f : 1f);
             if (_emberSurfaces.Count == 0) return;

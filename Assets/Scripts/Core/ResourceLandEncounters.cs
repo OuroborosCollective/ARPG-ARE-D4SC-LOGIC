@@ -37,10 +37,16 @@ namespace AreArpg.Core
             new WildwoodEncounter("Moorhenker", "MeshyAbyssalWarden", 328363, 552840, 2, 615, 700, 10, 2, 290),
             new WildwoodEncounter("Hüter der Seitenkammer", "MeshyRustboundSentinel", 504123, 564199, 1, 630, 725, 12, 1, 330, true)
         };
+        // Save slots 0–5 are the historical watch, 6 is always the mansion boss, and 7 is the optional ford.
         internal const int NightScribeIndex = 6;
+        internal const int SkullBearerIndex = 7;
+        internal const int EncounterSlots = 8;
         public static readonly WildwoodEncounter NightScribe =
             new WildwoodEncounter("Nachtschreiber", "MeshyGeist", 442334, 596638, 2, 980, 710, 0, 0, 390, true);
-        internal static WildwoodEncounter EncounterDefinition(int i) => i == NightScribeIndex ? NightScribe : Watch[i];
+        public static readonly WildwoodEncounter SkullBearer =
+            new WildwoodEncounter("Schädelträger", "SkullBearer", 205603, 509440, 2, 750, 540, 16, 0, 290);
+        internal static WildwoodEncounter EncounterDefinition(int i) =>
+            i == NightScribeIndex ? NightScribe : i == SkullBearerIndex ? SkullBearer : Watch[i];
         private bool NightScribePresent => MansionGuestCount > 0 && _village.Progression.HouseCurse.Bone == 0;
         // A streamed-out projection can be rebound without paying, healing, resetting its watch or taking the village exit.
         public bool SuspendForSceneReload(ArenaSimulation owner)
@@ -49,15 +55,17 @@ namespace AreArpg.Core
             Remember(); owner.ActiveResourceLand = null; _village = null; return true;
         }
 
-        public int EncounterCount => Watch.Length + 1;
+        public int EncounterCount => EncounterSlots;
         public WildwoodEncounter EncounterAt(int i) => EncounterDefinition(i);
         private WildwoodFightState Fight => _village?.Progression.WildwoodFight;
         public int ActiveEncounterIndex => Fight?.Active ?? -1;
         public int ExpeditionHealth => Fight?.HeroHealth ?? _village?.PlayerHealth ?? 0;
         public int ExpeditionStamina => Fight?.Stamina ?? CombatV2Rules.StaminaMax;
         public int EncounterWindup => Fight?.Windup ?? 0;
-        public int EncounterHealth(int i) => i == NightScribeIndex && !NightScribePresent ? 0 :
-            Fight?.Health[i] ?? EncounterDefinition(i).MaxHealth;
+        public int EncounterHealth(int i) =>
+            (i == NightScribeIndex && !NightScribePresent) ||
+            (i == SkullBearerIndex && _village?.Progression.SkullBearerDefeated == true)
+                ? 0 : Fight?.Health[i] ?? EncounterDefinition(i).MaxHealth;
         public int EncounterX(int i) => ActiveEncounterIndex == i ? Fight.X : EncounterDefinition(i).HomeX;
         public int EncounterZ(int i) => ActiveEncounterIndex == i ? Fight.Z : EncounterDefinition(i).HomeZ;
         public long EncounterHeight(int i) => GroundAt(EncounterX(i), EncounterZ(i));
@@ -252,6 +260,7 @@ namespace AreArpg.Core
             p.RecordWeaponPractice(effective);
             if (s.Health[s.Active] > 0) return WildwoodCombatEvent.HurtGuard;
             if (s.Active == NightScribeIndex) DropMansionBone();
+            if (s.Active == SkullBearerIndex) p.MarkSkullBearerDefeated();
             p.RecordKill(); p.AwardJewelry(_village.ResourceLandWorldSeed); p.EarnExperience(guard.Experience); p.Social.TakeSupplies(guard.Coins, guard.Rations);
             return WildwoodCombatEvent.HurtGuard | WildwoodCombatEvent.Reward;
         }
@@ -292,7 +301,7 @@ namespace AreArpg.Core
             // The cap is never reached: every revision-8 recovery is at least its revision-7 one; it keeps the save readable.
             if (ActionAge > before.Startup) ActionAge = Math.Min(ActionAge + now.Startup - before.Startup, now.Total - 1);
         }
-        internal readonly int[] Health = new int[ResourceLandExpedition.Watch.Length + 1];
+        internal readonly int[] Health = new int[ResourceLandExpedition.EncounterSlots];
         internal readonly DeterministicRng Rng;
         internal WildwoodFightState(int heroHealth, ulong seed)
         {
@@ -310,11 +319,13 @@ namespace AreArpg.Core
         }
         private int[] SavedHealth()
         {
-            // Legacy six-member checkpoints keep their exact bytes until the boss changes the fight.
-            int boss = ResourceLandExpedition.NightScribeIndex;
-            if (Active == boss || Health[boss] != ResourceLandExpedition.NightScribe.MaxHealth) return Health;
-            var legacy = new int[boss];
-            Array.Copy(Health, legacy, boss);
+            // Legacy checkpoints keep byte identity. Only a seen/changed fight needs its extra slot.
+            const int skull = ResourceLandExpedition.SkullBearerIndex;
+            if (Active == skull || Health[skull] != ResourceLandExpedition.SkullBearer.MaxHealth) return Health;
+            const int boss = ResourceLandExpedition.NightScribeIndex;
+            int length = Active == boss || Health[boss] != ResourceLandExpedition.NightScribe.MaxHealth ? boss + 1 : boss;
+            var legacy = new int[length];
+            Array.Copy(Health, legacy, length);
             return legacy;
         }
         internal string Token()
@@ -351,8 +362,9 @@ namespace AreArpg.Core
             string[] parts = token.Split('|');
             if (parts.Length != 4) return false;
             var c = CultureInfo.InvariantCulture; var v = new int[12]; var fields = parts[0].Split(','); var hp = parts[1].Split(',');
-            if ((fields.Length != v.Length && fields.Length != v.Length + 2) || (hp.Length != ResourceLandExpedition.Watch.Length && hp.Length != ResourceLandExpedition.Watch.Length + 1) ||
-                (hp.Length > ResourceLandExpedition.Watch.Length && (revision7 || p.HouseCurse.Guests < 3)) ||
+            const int boss = ResourceLandExpedition.NightScribeIndex, skull = ResourceLandExpedition.SkullBearerIndex;
+            if ((fields.Length != v.Length && fields.Length != v.Length + 2) || hp.Length < boss || hp.Length > ResourceLandExpedition.EncounterSlots ||
+                (hp.Length > boss && revision7) || (hp.Length == skull && p.HouseCurse.Guests < 3) ||
                 !ulong.TryParse(parts[2], NumberStyles.AllowHexSpecifier, c, out ulong a) ||
                 !ulong.TryParse(parts[3], NumberStyles.AllowHexSpecifier, c, out ulong b) || (a | b) == 0) return false;
             for (int i = 0; i < v.Length; i++) if (!int.TryParse(fields[i], NumberStyles.AllowLeadingSign, c, out v[i])) return false;
@@ -383,7 +395,8 @@ namespace AreArpg.Core
             bool settle = false;
             if (s.Active >= 0)
             {
-                if (s.Active == ResourceLandExpedition.NightScribeIndex && p.HouseCurse.Bone != 0) return false;
+                if (s.Active == boss && (p.HouseCurse.Guests < 3 || p.HouseCurse.Bone != 0)) return false;
+                if (s.Active == skull && p.SkullBearerDefeated) return false;
                 var guard = ResourceLandExpedition.EncounterDefinition(s.Active);
                 if (guard.Mansion != route.InMansion || s.Health[s.Active] == 0) return false;
                 long limit = guard.AlertMm + (guard.Mansion ? 600 : 1800);
@@ -405,8 +418,13 @@ namespace AreArpg.Core
                 if (dx * dx + dz * dz > CombatV2Rules.EnemyImpactReachMm * CombatV2Rules.EnemyImpactReachMm) return false;
             }
             else if (s.AimX != 0 || s.AimZ != 0) return false;
-            if (hp.Length > ResourceLandExpedition.NightScribeIndex &&
-                (s.Health[ResourceLandExpedition.NightScribeIndex] == 0) != (p.HouseCurse.Bone != 0)) return false;
+            // An eight-slot Skull fight after a return to the village can carry the untouched default
+            // mansion placeholder. The quest ledger still hides the defeated scribe. Seven-slot legacy
+            // saves and any actually used slot retain their previous boss/ledger consistency checks.
+            bool bossSlotUsed = hp.Length == skull || s.Active == boss || s.Health[boss] != ResourceLandExpedition.NightScribe.MaxHealth;
+            if (hp.Length > boss && bossSlotUsed &&
+                (p.HouseCurse.Guests < 3 || (s.Health[boss] == 0) != (p.HouseCurse.Bone != 0))) return false;
+            if (hp.Length > skull && (s.Health[skull] == 0) != p.SkullBearerDefeated) return false;
             if (s.Token() != token) return false;
             s.FromOldHouse = settle;
             s.Revision7Timing = revision7;
@@ -421,6 +439,13 @@ namespace AreArpg.Core
         private const string WildwoodFightSection = "wildwood-watch.v2";
         private const string Revision7WildwoodFightSection = "wildwood-watch.v1";
         internal WildwoodFightState WildwoodFight { get; set; }
+        // Kept after TryReturn erases the outing. Re-entry and reloading cannot award a second kill.
+        internal const string SkullBearerReceipt = "wildwood-ford.v1";
+        public bool SkullBearerDefeated => _sections.TryGetValue(SkullBearerReceipt, out var value) && value == "defeated";
+        internal bool ValidSkullBearerReceipt =>
+            !_sections.TryGetValue(SkullBearerReceipt, out var value) || value == "defeated";
+        internal void MarkSkullBearerDefeated() => SetSection(SkullBearerReceipt, "defeated");
+
         private void SyncWildwoodFight()
         {
             // A fight belongs to an outing. Without a route the loader refuses it, so the writer never emits one. A fight

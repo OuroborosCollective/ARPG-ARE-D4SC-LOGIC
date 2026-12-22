@@ -14,13 +14,17 @@ namespace AreArpg.UnityClient
     public sealed partial class ArenaRuntime
     {
         private const string FjordExteriorName = "Fjord und Außenburg", FjordInteriorName = "Saal und Seitenkammern";
-        private Transform _fjordExterior, _fjordInterior, _fjordGorge;
+        private Transform _fjordExterior, _fjordInterior, _fjordGorge, _fjordHuntress;
+
+        // Torgefälle, on the east shoulder of the approach. This waypoint does not own movement, quests or saves.
+        private const long FjordHuntressXmm = -40000, FjordHuntressZmm = 23000;
+        private const string FjordHuntressLine = "Ich habe Spuren vom Nordtor bis zur Torbrücke verfolgt. Bleib auf dem Klippenweg durch die Kehre. Hinter der Brücke liegt die Vorburg.";
         private readonly List<Light> _fjordLamps = new List<Light>();
 
         private void BuildFjordScenery()
         {
             _fjordLamps.Clear();
-            _fjordExterior = _fjordInterior = _fjordGorge = null;
+            _fjordExterior = _fjordInterior = _fjordGorge = _fjordHuntress = null;
             var layout = _journeyMaps?.Borderland?.FjordLayout;
             if (_game.FjordMap == null || layout == null) return;
             var root = new GameObject("Rotwellen und Klippenburg").transform;
@@ -39,6 +43,7 @@ namespace AreArpg.UnityClient
                 BuildFjordPrimitives(layout);
             }
             BuildFjordGorge(root, layout);
+            BuildFjordHuntress();
             FjordFire(_fjordExterior, "Hafenfenster", -55.5f, 2.4f, 1.8f, 9f, 2.7f);
             FjordFire(_fjordExterior, "Laterne am Nordtor", -46.5f, 5.6f, 15.3f, 11f, 3.8f);
             FjordFire(_fjordExterior, "Signalfeuer West", -48.1f, 4.79f, 65.6f, 16f, 7.1f);
@@ -53,6 +58,35 @@ namespace AreArpg.UnityClient
             FreightSign("Fjord_Westweg", "← Rotwellen", new Vector3(-12.2f, 1.1f, -1.15f));
             FreightSign("Fjord_Nordtor", "↑ Klippenburg", new Vector3(-46.4f, 1.1f, 13.8f));
             RefreshFjordRooms();
+        }
+
+        private void BuildFjordHuntress()
+        {
+            var map = _game.FjordMap;
+            if (map == null || !map.CanStand(FjordHuntressXmm, FjordHuntressZmm, ArenaSimulation.PlayerRadiusMm)) return;
+            var prefab = Resources.Load<GameObject>("ARE/Visuals/FjordHuntress");
+            if (prefab == null) return;
+            float floor = BorderlandMaps.FjordHeightMm(map, FjordHuntressXmm, FjordHuntressZmm) * .001f;
+            var actor = new GameObject("Rotwellen_Huntress").transform;
+            actor.SetParent(_fjordExterior, false);
+            actor.position = new Vector3(FjordHuntressXmm * .001f, floor, FjordHuntressZmm * .001f);
+            if (!PassiveArtVisuals.TryBindGroundedPrefab(actor, prefab, floor))
+            {
+                actor.gameObject.SetActive(false);
+                Destroy(actor.gameObject);
+                return;
+            }
+            actor.rotation = Quaternion.Euler(0, -90f, 0); // Faces the road, not the cliff.
+            _fjordHuntress = actor;
+        }
+
+        private bool CanSpeakToFjordHuntress()
+        {
+            if (_fjordHuntress == null || !_fjordHuntress.gameObject.activeInHierarchy ||
+                _game.GameOver || _game.FjordPlace != FjordPlace.CastleRoad || _game.FjordMap == null) return false;
+            long dx = FjordHuntressXmm - _game.PlayerXmm, dz = FjordHuntressZmm - _game.PlayerZmm;
+            return dx * dx + dz * dz <= 1800L * 1800 &&
+                _game.FjordMap.HasSight(_game.PlayerXmm, _game.PlayerZmm, FjordHuntressXmm, FjordHuntressZmm);
         }
 
         private void BuildFjordPrimitives(FjordLayout layout)
