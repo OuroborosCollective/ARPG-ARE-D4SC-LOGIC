@@ -76,7 +76,19 @@ namespace AreArpg.PlayMode.Tests
             yield return WalkLegs(MansionRouteFixture.OntoOldApproach, MansionRouteFixture.OldApproachXmm, MansionRouteFixture.OldApproachZmm, "old road");
             yield return WalkLegs(MansionRouteFixture.Forecourt, MansionRouteFixture.PorchXmm, MansionRouteFixture.PorchZmm, "new road");
             yield return WalkLegs(MansionRouteFixture.Keeper, MansionRouteFixture.KeeperXmm, MansionRouteFixture.KeeperZmm, "keeper");
-            Photograph(Field<Camera>("_camera"), "haus1222-mondweg");
+            try
+            {
+                atmosphere.SetPreferences(atmosphere.MusicVolume, atmosphere.VoiceVolume, atmosphere.EffectsVolume, atmosphere.Muted, false);
+                var normal = Photograph(Field<Camera>("_camera"), "haus1222-mondweg-normal");
+                atmosphere.SetPreferences(atmosphere.MusicVolume, atmosphere.VoiceVolume, atmosphere.EffectsVolume, atmosphere.Muted, true);
+                var reduced = Photograph(Field<Camera>("_camera"), "haus1222-mondweg-reduziert");
+                Assert.That(normal.Count(pixel => pixel.r + pixel.g + pixel.b > 15), Is.GreaterThan(normal.Length / 20));
+                Assert.That(reduced.Count(pixel => pixel.r + pixel.g + pixel.b > 15), Is.GreaterThan(reduced.Length / 20));
+            }
+            finally
+            {
+                atmosphere.SetPreferences(atmosphere.MusicVolume, atmosphere.VoiceVolume, atmosphere.EffectsVolume, atmosphere.Muted, initial);
+            }
             Assert.IsTrue(Action("QueueMansionCandle")); StepLand(0, 0);
             Assert.IsTrue(Gate()); StepLand(0, 0);
             Assert.AreSame(music, HouseAudio("_musicA"), "Entering the house does not restart Grove.");

@@ -7,23 +7,25 @@ namespace AreArpg.Core
     internal readonly struct MansionCurse
     {
         internal readonly int Guests, Taken, Returned, Bone;
-        internal MansionCurse(int guests, int taken, int returned, int bone)
-        { Guests = guests; Taken = taken; Returned = returned; Bone = bone; }
+        internal readonly bool Away;
+        internal MansionCurse(int guests, int taken, int returned, int bone, bool away = false)
+        { Guests = guests; Taken = taken; Returned = returned; Bone = bone; Away = away; }
         internal bool Complete => Guests >= 3 && Bone == 3 && Returned == (1 << Guests) - 1;
-        internal string Token => string.Format(CultureInfo.InvariantCulture, "{0},{1},{2},{3}", Guests, Taken, Returned, Bone);
+        internal string Token => string.Format(CultureInfo.InvariantCulture, "{0},{1},{2},{3}", Guests, Taken, Returned, Bone) + (Away ? ",1" : "");
 
         internal static bool TryRead(string token, out MansionCurse result)
         {
             result = default;
-            if (string.IsNullOrEmpty(token) || token.Length > 10) return false;
+            if (string.IsNullOrEmpty(token) || token.Length > 12) return false;
             var p = token.Split(',');
             var c = CultureInfo.InvariantCulture;
-            if (p.Length != 4 ||
+            bool away = p.Length == 5 && p[4] == "1";
+            if ((p.Length != 4 && !away) ||
                 !int.TryParse(p[0], NumberStyles.None, c, out int guests) || guests < 3 || guests > 5 ||
                 !int.TryParse(p[1], NumberStyles.None, c, out int taken) || taken >= 1 << guests ||
                 !int.TryParse(p[2], NumberStyles.None, c, out int returned) || (returned & ~taken) != 0 ||
-                !int.TryParse(p[3], NumberStyles.None, c, out int bone) || bone > 3) return false;
-            result = new MansionCurse(guests, taken, returned, bone);
+                !int.TryParse(p[3], NumberStyles.None, c, out int bone) || bone > 3 || (away && (guests == 5 || bone == 3))) return false;
+            result = new MansionCurse(guests, taken, returned, bone, away);
             return result.Token == token;
         }
     }
@@ -72,8 +74,18 @@ namespace AreArpg.Core
         {
             var p = _village.Progression;
             var c = p.HouseCurse;
-            if (!p.MansionGuestBookMatched || c.Guests >= 5 || c.Bone == 3) return;
+            if (!p.MansionGuestBookMatched || c.Guests >= 5 || c.Bone == 3 || (c.Guests != 0 && !c.Away)) return;
             p.SaveMansionCurse(new MansionCurse(c.Guests == 0 ? 3 : c.Guests + 1, c.Taken, c.Returned, c.Bone));
+        }
+
+        private void MarkMansionGroundsLeft()
+        {
+            // Merely toggling the entrance on the porch is not a return visit.
+            if (_village == null || InMansion || Within(Xmm, Zmm, MansionApproachXmm, MansionApproachZmm, 8500)) return;
+            var p = _village.Progression;
+            var c = p.HouseCurse;
+            if (c.Guests < 3 || c.Guests >= 5 || c.Bone == 3 || c.Away) return;
+            p.SaveMansionCurse(new MansionCurse(c.Guests, c.Taken, c.Returned, c.Bone, true));
         }
 
         public int FindMansionItem()

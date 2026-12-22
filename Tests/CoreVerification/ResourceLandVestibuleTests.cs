@@ -37,6 +37,7 @@ internal static class ResourceLandVestibuleTests
     {
         SectionContract(require);
         GuestBookContract(require);
+        MansionCurseTests.Run(require);
         SkyOrbitToken(require);
         if (File.Exists(WildwoodLayoutPath))
         {

@@ -42,8 +42,7 @@ internal static class Program
                 if (args.Length == 1 && args[0] == "--combat-benchmark") return CombatBenchmark.Run();
                 if (args.Length == 1 && args[0] == "--combat-sensitivity") return CombatBenchmark.RunSensitivity();
                 if (args.Length == 1 && args[0] == "--woodland-generic-pauldron") return WoodlandGenericPauldronTests.Diagnose();
-                if (args.Length == 1 && args[0] == "--mansion-curse") { MansionCurseTests.Run(Require, true); return 0; }
-                throw new ArgumentException("Expected no arguments, --combat-benchmark, --combat-sensitivity, --woodland-generic-pauldron or --mansion-curse.");
+                throw new ArgumentException("Expected no arguments, --combat-benchmark, --combat-sensitivity or --woodland-generic-pauldron.");
             }
             WoodlandDensityTests.Run(Require);
             TestMath();
@@ -145,7 +144,6 @@ internal static class Program
             VillageHeroLayoutTests.Run(Require);
             SaveSectionTests.Run(Require);
             ResourceLandVestibuleTests.Run(Require);
-            MansionCurseTests.Run(Require);
             RegionNetworkTests.Run(Require);
             DungeonBuilderTests.Run(Require);
             CryptRoomNetworkTests.Run(Require);

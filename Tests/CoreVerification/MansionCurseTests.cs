@@ -18,12 +18,12 @@ internal static class MansionCurseTests
         require(CharacterProgression.TryLoad(old, out var saved) && saved.SaveString() == old &&
             saved.HouseCurse.Guests == 0 && saved.Crafting.MaterialCount(MaterialKind.Runenerz) == 0,
             "mansion-curse-legacy-matched-book-does-not-give-reward");
-        foreach (var bad in new[] { "2,0,0,0", "6,0,0,0", "3,8,0,0", "3,2,1,0", "3,1,0,4", "03,0,0,0", "3,-1,0,0" })
+        foreach (var bad in new[] { "2,0,0,0", "6,0,0,0", "3,8,0,0", "3,2,1,0", "3,1,0,4", "03,0,0,0", "3,-1,0,0", "5,1,1,0,1", "3,1,1,3,1", "3,1,1,0,0" })
         {
             saved.SetSection(section, bad);
             require(!CharacterProgression.TryLoad(saved.SaveString(), out _), "mansion-curse-accepts-no-invalid-ledger:" + bad);
         }
-        foreach (var state in new[] { "3,0,0,0", "3,1,1,0", "4,1,1,1", "5,31,31,3" })
+        foreach (var state in new[] { "3,0,0,0", "3,1,1,0", "4,1,1,1", "3,1,1,1,1", "5,31,31,3" })
         {
             saved.SetSection(section, state);
             string text = saved.SaveString();
@@ -103,9 +103,21 @@ internal static class MansionCurseTests
         // A pre-release checkpoint in each mode verifies the two captured additions and the hard cap.
         profile.SetSection(section, "3,1,1,1");
         profile.WildwoodFight = null;
+        require(land.TrySetMansion(false) && land.TrySetMansion(true) && land.MansionGuestCount == 3,
+            "mansion-curse-porch-toggle-is-not-a-return");
         for (int expected = 4; expected <= 6; expected++)
-            require(land.TrySetMansion(false) && land.TrySetMansion(true) && land.MansionGuestCount == Math.Min(expected, 5) &&
-                land.MansionFreedGuestCount == 1, "mansion-curse-pre-release-return-capture-capped-" + expected);
+        {
+            require(land.TrySetMansion(false), "mansion-curse-exit-at-keeper-" + expected);
+            Walk(MansionRouteFixture.Reversed(MansionRouteFixture.Keeper), MansionRouteFixture.PorchXmm, MansionRouteFixture.PorchZmm, "out-porch-" + expected);
+            Walk(MansionRouteFixture.Reversed(MansionRouteFixture.Forecourt), MansionRouteFixture.OldApproachXmm, MansionRouteFixture.OldApproachZmm, "out-grounds-" + expected);
+            string away = profile.SaveString();
+            require(CharacterProgression.TryLoad(away, out var fromDisk) && fromDisk.SaveString() == away &&
+                fromDisk.HouseCurse.Away == (expected <= 5), "mansion-curse-can-resume-the-away-state-" + expected);
+            Walk(MansionRouteFixture.Forecourt, MansionRouteFixture.PorchXmm, MansionRouteFixture.PorchZmm, "back-porch-" + expected);
+            Walk(MansionRouteFixture.Keeper, MansionRouteFixture.KeeperXmm, MansionRouteFixture.KeeperZmm, "back-keeper-" + expected);
+            require(land.TrySetMansion(true) && land.MansionGuestCount == Math.Min(expected, 5) &&
+                !profile.HouseCurse.Away && land.MansionFreedGuestCount == 1, "mansion-curse-pre-release-return-capture-capped-" + expected);
+        }
 
         void Walk(int[][] legs, long x, long z, string name)
         {

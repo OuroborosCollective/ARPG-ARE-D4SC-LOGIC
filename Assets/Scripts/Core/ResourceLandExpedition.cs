@@ -439,6 +439,7 @@ namespace AreArpg.Core
             if (rise * 100 > run * 40 + 200) return false;
             Xmm = x;
             Zmm = z;
+            MarkMansionGroundsLeft();
             Remember();
             return true;
         }
