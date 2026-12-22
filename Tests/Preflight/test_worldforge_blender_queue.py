@@ -286,6 +286,16 @@ class BlenderQueueTests(unittest.TestCase):
         (self.work / "model.gltf").write_text(json.dumps(doc), encoding="utf-8")
         intake.check_gltf(self.work)
 
+    def test_zero_initialized_accessor_without_buffer_view_or_offset_is_valid(self):
+        doc = {
+            "asset": {"version": "2.0"},
+            "buffers": [{"uri": "model.bin", "byteLength": 4}],
+            "accessors": [{"componentType": 5126, "type": "SCALAR", "count": 1}],
+        }
+        (self.work / "model.bin").write_bytes(bytes(4))
+        (self.work / "model.gltf").write_text(json.dumps(doc), encoding="utf-8")
+        intake.check_gltf(self.work)
+
     def test_worker_marks_malformed_gltf_as_failed_without_publishing(self):
         valid_doc = {"asset": {"version": "2.0"},
                      "buffers": [{"uri": "model.bin", "byteLength": 4}]}
@@ -310,6 +320,9 @@ class BlenderQueueTests(unittest.TestCase):
             },
             "accessors array is null": {**valid_doc, "accessors": None},
             "accessor is null": {**valid_doc, "accessors": [None]},
+            "accessor uses an offset without a bufferView": {
+                **valid_doc, "accessors": [{**accessor, "byteOffset": 0}],
+            },
             "accessor references absent views": {**valid_doc, "accessors": [{**accessor, "bufferView": 0}]},
             "accessor references past the last view": {
                 **valid_doc, "bufferViews": [valid_view], "accessors": [{**accessor, "bufferView": 1}],

@@ -12,9 +12,19 @@
 
 <!-- coderabbit-ai-generated-section:v1:b3791cf5d930cae171b6de7da7e61c31e326a921a35c786b24127eedefa05a34 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f22c91eba991326125272b59606a2b6a584b44487b5e95f7810e53fce28c3252 -->
+
+### 2026-12-22 – WorldForge verlangt eine Pufferansicht für glTF-Offsets
+
+Der Worker meldete einen Accessor mit Offset ohne Pufferansicht als fertig. Der Regressionstest bestätigt, dass der Worker ihn jetzt vor der Veröffentlichung abweist und nullinitialisierte Accessors ohne Offset weiter zulässt. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-accessor-offset-view-20261222).
+
 ### 2026-12-22 – WorldForge prüft Bytebereiche regulärer glTF-Accessors
 
 Vier fehlerhafte Testexporte meldeten zuvor `ready`. Der Worker lehnt diese vor der Veröffentlichung ab; gültige verschachtelte Daten an der Puffergrenze bleiben zulässig. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-dense-accessor-range-20261222).
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-21 – WorldForge prüft Pufferverweise von Sparse Accessors
 
