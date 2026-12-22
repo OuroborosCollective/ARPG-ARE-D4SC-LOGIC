@@ -16,12 +16,12 @@ namespace AreArpg.UnityClient
             if (_resourceLand == null) return null;
             if (CanInspectMansionGuestBook) return UiText.T("Schale mit Gästebuch vergleichen");
             int id = _resourceLand.FindMansionItem();
-            if (id >= 0) return UiText.T("Aufheben: ") + UiText.T(GuestKeepsakes[id]);
+            if (id >= 0) return UiText.T("Aufheben:") + " " + UiText.T(GuestKeepsakes[id]);
             if (_resourceLand.CanTakeMansionBone) return UiText.T("Fingerknochen aufnehmen");
             if (_mansionGuestBook == null) return null;
             if (_resourceLand.CanReadMansionBone) return UiText.T("Mit dem Fingerknochen ins Gästebuch schreiben");
             id = _resourceLand.NextMansionReturn;
-            return id < 0 ? null : UiText.T("Zurückgeben: ") + UiText.T(GuestKeepsakes[id]) + " (" + GuestNames[id] + ")";
+            return id < 0 ? null : UiText.T("Zurückgeben:") + " " + UiText.T(GuestKeepsakes[id]) + " (" + GuestNames[id] + ")";
         }
 
         private bool UseMansionCurseAction()
@@ -36,10 +36,17 @@ namespace AreArpg.UnityClient
             return _resourceLand.TryReturnMansionItem(_resourceLand.NextMansionReturn);
         }
 
+        private GUIStyle _mansionBookStyle;
+        private static Rect MansionBookRect(ArenaHudLayout layout)
+        {
+            var action = layout.ContextActionRect;
+            return new Rect(action.center.x - 206f, action.y - 100f, 412f, 94f);
+        }
+
         private string MansionBookText()
         {
             if (_resourceLand.MansionRewardEarned)
-                return UiText.T("Gästebuch\nAlle Namen sind frei. In der Falz liegt ein Stück Runenerz.");
+                return UiText.T("Gästebuch\nAlle Namen sind frei. In der Falz lag ein Stück Runenerz.");
             if (_resourceLand.MansionCurseLifted)
                 return UiText.T("Gästebuch\nDie Tinte ist trocken. Wer noch fehlt, wartet auf seinen Gegenstand.");
             return UiText.T("Gästebuch\nUnter dem Strich steht Elin wie auf der Schale.\nBring den Gästen zurück, was sie verloren. Nur die Feder aus Knochen beendet den Fluch.");

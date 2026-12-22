@@ -230,8 +230,9 @@ namespace AreArpg.UnityClient
         private bool ResourceLandControlsAt(ArenaHudLayout layout, Vector2 point, bool touch)
         {
             return ResourceLandPanelAt(layout, point, touch) || WildwoodControlAt(layout, point) ||
-                ((CanTalkToMansionLanternkeeper || ShowMansionHandover || ShowMansionTraveler ||
-                    ShowMansionGuestBookClue) && MansionTalkRect(layout).Contains(point));
+                ((CanTalkToMansionLanternkeeper || ShowMansionHandover || ShowMansionTraveler) &&
+                    MansionTalkRect(layout).Contains(point)) ||
+                (ShowMansionGuestBookClue && MansionBookRect(layout).Contains(point));
         }
 
         private void HandleResourceLandZoom(ArenaHudLayout layout, Vector2 screenPosition, float steps)
@@ -704,7 +705,7 @@ namespace AreArpg.UnityClient
                     ? "Ressourcenland · Wildwood\nHerrenhaus " + approach + "\nDorfweg " + ResourceBearing(_resourceLand.ReturnXmm, _resourceLand.ReturnZmm)
                     : _resourceLand.UnderMansionRoof ? "Herrenhaus · Halle\nAusgang durch die Vorhalle" : "Herrenhaus · Vorplatz\nAusgang " + approach;
                 if (_resourceLand.InMansion && _resourceLand.MansionGuestCount > 0)
-                    status = UiText.T("Herrenhaus") + "\n" + UiText.T("Gäste frei: ") +
+                    status = UiText.T("Herrenhaus") + "\n" + UiText.T("Gäste frei:") + " " +
                         _resourceLand.MansionFreedGuestCount + "/" + _resourceLand.MansionGuestCount +
                         "\n" + UiText.T(_resourceLand.MansionCurseLifted ? "Hausfluch gelöst" : "Hausfluch aktiv");
                 GUI.Box(layout.StatusPanelRect, status);
@@ -719,7 +720,10 @@ namespace AreArpg.UnityClient
                         ? "Hinweis gefunden\nHolzschale · eingeritzt: Elin"
                         : "Reisender\nAuf der Schale steht Elin.\nSo heiße ich wohl.");
                 if (ShowMansionGuestBookClue)
-                    GUI.Box(MansionTalkRect(layout), MansionBookText());
+                {
+                    _mansionBookStyle ??= new GUIStyle(GUI.skin.box) { wordWrap = true, fontSize = 14 };
+                    GUI.Box(MansionBookRect(layout), MansionBookText(), _mansionBookStyle);
+                }
                 if (CanTalkToMansionTraveler || CanPickUpMansionBowl)
                 {
                     if (GUI.Button(layout.ContextActionRect, CanTalkToMansionTraveler
