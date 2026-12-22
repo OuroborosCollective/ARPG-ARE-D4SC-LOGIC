@@ -131,9 +131,13 @@ namespace AreArpg.UnityClient
             _winding.Clear(); _reeling.Clear(); _fallen.Clear();
             foreach (var source in _effects) source.Stop();
             // Exactly two music sources crossfade; rapid travel reuses the same bounded pair.
-            var old = _musicA; _musicA = _musicB; _musicB = old; _fade = 0;
-            _musicA.volume = 0;
-            Loop(_musicA, RegionScore(act));
+            var score = RegionScore(act);
+            if (_musicA.clip != score)
+            {
+                var old = _musicA; _musicA = _musicB; _musicB = old; _fade = 0;
+                _musicA.volume = 0;
+                Loop(_musicA, score);
+            }
             Loop(_ambience, Clip(act == 2 ? "ambient_village" : act == 4 ? "ambient_mill" : "ambient_wind"));
             Loop(_water, act == 4 ? Clip("water_mill") : null);
             _ash.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
@@ -539,9 +543,9 @@ namespace AreArpg.UnityClient
             // an ash world with ash snow and glowing embers). The far view stays clear; the owner's Dark-Souls brief of
             // 2026-11-24 adds fog that lies on the ground of the village and the road: wide, cold banks at knee height.
             bool snow = _act >= 2 && _act <= 4;
-            bool groundFog = _act == 2 || _act == 3;
+            bool groundFog = _act == 2 || _act == 3 || _act == 8;
             bool showAsh = snow || forest || _act == 10 || rift;
-            bool showMist = forest || mill || crypt || groundFog;
+            bool showMist = _act == 8 || mill || crypt || groundFog;
 
             var ash = _ash.main;
             ash.startColor = rift ? new Color(.98f, .34f, .10f, .66f)

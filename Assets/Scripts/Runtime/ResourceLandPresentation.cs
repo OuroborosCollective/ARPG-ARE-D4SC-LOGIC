@@ -143,7 +143,7 @@ namespace AreArpg.UnityClient
         {
             if (_resourceBusy || _resourceRequested || _storageFault || _mansionRequest.HasValue ||
                 _mansionCandleRequested || _mansionTravelerRequested || _mansionGuestBookRequested ||
-                !CanInspectMansionGuestBook) return false;
+                MansionCurseAction() == null) return false;
             _mansionGuestBookRequested = true;
             return true;
         }
@@ -269,6 +269,7 @@ namespace AreArpg.UnityClient
                 bool enter = _mansionRequest.Value;
                 _mansionRequest = null;
                 if (_mansionEntrance != null) phaseChanged = _resourceLand.TrySetMansion(enter);
+                if (phaseChanged) _atmosphere?.EnterRegion(enter ? 11 : 8);
             }
             if (_mansionCandleRequested)
             {
@@ -297,7 +298,7 @@ namespace AreArpg.UnityClient
             if (_mansionGuestBookRequested)
             {
                 _mansionGuestBookRequested = false;
-                if (_mansionGuestBook != null) phaseChanged |= _resourceLand.TryInspectMansionGuestBook();
+                phaseChanged |= UseMansionCurseAction();
             }
             bool moved = _resourceLand.MoveEncounterPlayer(x, z, _game.Progression.MoveSpeedBp, _wildwoodDodge);
             phaseChanged |= AdvanceWildwoodCombat(x, z);
@@ -484,6 +485,7 @@ namespace AreArpg.UnityClient
             _hero.rotation = Quaternion.Euler(0, 90, 0);
             if (_cameraRig != null) { _cameraRig.SetOccluders(null); _cameraRig.SnapToTarget(); }
             RefreshWorldSky();
+            _atmosphere?.EnterRegion(layout.InMansion ? 11 : 8);
             _resourceBusy = false;
         }
 
@@ -673,6 +675,7 @@ namespace AreArpg.UnityClient
             _accumulator = 0f;
             _regionFade = 1f;
             _message = UiText.T("Zurück in Aschengrenze.");
+            _atmosphere?.EnterRegion(_game.CurrentAreaId);
             if (_cameraRig != null) { RefreshCameraOccluders(); _cameraRig.SnapToTarget(); }
             RefreshWorldSky();
             _resourceBusy = false;
@@ -700,6 +703,10 @@ namespace AreArpg.UnityClient
                 string status = !_resourceLand.InMansion
                     ? "Ressourcenland · Wildwood\nHerrenhaus " + approach + "\nDorfweg " + ResourceBearing(_resourceLand.ReturnXmm, _resourceLand.ReturnZmm)
                     : _resourceLand.UnderMansionRoof ? "Herrenhaus · Halle\nAusgang durch die Vorhalle" : "Herrenhaus · Vorplatz\nAusgang " + approach;
+                if (_resourceLand.InMansion && _resourceLand.MansionGuestCount > 0)
+                    status = UiText.T("Herrenhaus") + "\n" + UiText.T("Gäste frei: ") +
+                        _resourceLand.MansionFreedGuestCount + "/" + _resourceLand.MansionGuestCount +
+                        "\n" + UiText.T(_resourceLand.MansionCurseLifted ? "Hausfluch gelöst" : "Hausfluch aktiv");
                 GUI.Box(layout.StatusPanelRect, status);
                 if (Application.isMobilePlatform) GUI.Box(layout.MoveRect, "Bewegen");
                 if (CanTalkToMansionLanternkeeper &&
@@ -712,16 +719,16 @@ namespace AreArpg.UnityClient
                         ? "Hinweis gefunden\nHolzschale · eingeritzt: Elin"
                         : "Reisender\nAuf der Schale steht Elin.\nSo heiße ich wohl.");
                 if (ShowMansionGuestBookClue)
-                    GUI.Box(MansionTalkRect(layout), "Gästebuch\nUnter dem Strich steht Elin.\nDerselbe Name wie auf der Schale.");
+                    GUI.Box(MansionTalkRect(layout), MansionBookText());
                 if (CanTalkToMansionTraveler || CanPickUpMansionBowl)
                 {
                     if (GUI.Button(layout.ContextActionRect, CanTalkToMansionTraveler
                         ? "Mit dem Reisenden sprechen" : "Holzschale mitnehmen"))
                         QueueMansionTraveler();
                 }
-                else if (CanInspectMansionGuestBook)
+                else if (MansionCurseAction() is string mansionAction)
                 {
-                    if (GUI.Button(layout.ContextActionRect, "Schale mit Gästebuch vergleichen"))
+                    if (GUI.Button(layout.ContextActionRect, mansionAction))
                         QueueMansionGuestBook();
                 }
                 else if (CanSetMansionCandle)

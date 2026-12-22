@@ -330,6 +330,36 @@ namespace AreArpg.UnityClient
             return bounds;
         }
 
+        // Use the short house walk, not the forest's gateway or the Fjord: the verge is measured from the real paving.
+        private static void DressMansionApproach(Transform parent, Mesh paving)
+        {
+            var trail = new GameObject("Wildwood_MoonTrail").transform;
+            trail.SetParent(parent, false);
+            var vertices = paving.vertices;
+            Vector3 Verge(int i, int side, float beyond)
+            {
+                int middle = (RoadCentres + i) * 3 + 1;
+                Vector3 edge = vertices[middle + side];
+                Vector3 normal = edge - vertices[middle]; normal.y = 0f;
+                return edge + normal.normalized * beyond - Vector3.up * .05f;
+            }
+            for (int i = 3; i < WalkCentres - 3; i += 3)
+            {
+                int side = i % 2 == 0 ? 1 : -1;
+                Place(trail, new Piece("Trockene Büschel", "AshFloraGrass|AshGrass|AshFloraMoss",
+                    Verge(i, side, 1.2f), i * 31, .46f, .52f, false), null, true);
+                if (i % 6 == 0)
+                    Place(trail, new Piece("Efeu und Totholz", "AshFloraIvy|AshFloraMoss",
+                        Verge(i, -side, 2.0f), i * 17, .74f, .9f, false), null, true);
+            }
+            var shader = Resources.Load<Shader>("WildwoodMoonbeam");
+            if (shader == null) return;
+            // Each shaft is a narrow collidable-free quad in the verge. They use the same material for this scene.
+            var rays = new GameObject("Mondsäume").AddComponent<WildwoodMoonRays>();
+            rays.transform.SetParent(trail, false);
+            rays.Build(shader, Verge(7, -1, 2.0f), Verge(16, 1, 2.1f), Verge(22, -1, 2.3f));
+        }
+
         /// <summary>Lay the pilgrim scenery under the bound paving holder. Returns the new holder, or null without the paving.</summary>
         public static Transform DressPilgerpfad(Transform pavingHolder)
         {
@@ -342,6 +372,7 @@ namespace AreArpg.UnityClient
             holder.SetParent(pavingHolder, false);
             // The paving art sits at identity under its holder, so paving vertices are holder-local positions.
             foreach (var piece in plan) Place(holder, piece, null, true);
+            DressMansionApproach(holder, filter.sharedMesh);
             return holder;
         }
     }

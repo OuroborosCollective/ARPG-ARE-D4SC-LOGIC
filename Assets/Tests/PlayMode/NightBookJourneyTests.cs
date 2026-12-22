@@ -1,0 +1,119 @@
+#if UNITY_EDITOR
+using System.Collections;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using AreArpg.Core;
+using AreArpg.TestFixtures;
+using AreArpg.UnityClient;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
+
+namespace AreArpg.PlayMode.Tests
+{
+    public sealed partial class HauntedMansionRouteTests
+    {
+        private AudioSource HouseAudio(string field) =>
+            (AudioSource)typeof(AshenAtmosphere).GetField(field, Hidden).GetValue(Field<AshenAtmosphere>("_atmosphere"));
+
+        private IEnumerator FollowHouseRoad()
+        {
+            var profile = CharacterProgression.CreateEntryProfile();
+            Assert.IsTrue((bool)typeof(CharacterProgression).GetMethod("EnterVillage", Hidden).Invoke(profile, null));
+            profile.Social.EnableForge();
+            Assert.IsTrue(new ArenaSimulation(9863, profile).CompleteArrivalScene());
+            PlayerPrefs.SetString(Slot, profile.SaveString());
+            PlayerPrefs.DeleteKey(Keys[1]);
+            PlayerPrefs.Save();
+            Boot();
+            var game = _runtime.Simulation;
+            game.SetMoveInput(10000, 0);
+            for (int i = 0; i < 52 && game.PlayerXmm < 19500; i++) game.Step();
+            game.SetMoveInput(0, 10000);
+            for (int i = 0; i < 52 && game.PlayerZmm < -350; i++) game.Step();
+            game.SetMoveInput(0, 0);
+            var arrival = HouseAudio("_musicA").clip;
+            Assert.IsTrue(Gate());
+            yield return WaitForZone();
+            var grove = Resources.Load<AudioClip>("ARE/Waybook/Grove");
+            var playing = HouseAudio("_musicA");
+            Debug.Log($"HOUSE_AUDIO entry={arrival?.name} forest={playing.clip?.name}");
+            Assert.IsTrue(grove);
+            Assert.AreSame(grove, playing.clip, "The walk to the house should play Grove.");
+            Assert.AreNotSame(arrival, playing.clip);
+            Assert.IsNotNull(GameObject.Find("Wildwood_MoonTrail"), "The moonlit route must be present in the streamed world.");
+        }
+
+        [UnityTest, Timeout(900000)]
+        public IEnumerator WildwoodApproachLeadsToElinsBook()
+        {
+            yield return FollowHouseRoad();
+            var atmosphere = Field<AshenAtmosphere>("_atmosphere");
+            var dust = (ParticleSystem)typeof(AshenAtmosphere).GetField("_dust", Hidden).GetValue(atmosphere);
+            var trail = GameObject.Find("Wildwood_MoonTrail");
+            Assert.IsNotNull(trail);
+            Assert.That(trail.GetComponentsInChildren<Renderer>(true).Length, Is.GreaterThanOrEqualTo(12));
+            Assert.IsTrue(trail.GetComponentsInChildren<Collider>(true).All(c => !c.enabled), "There is no verge collision.");
+            var initial = atmosphere.ReducedEffects;
+            var music = HouseAudio("_musicA");
+            try
+            {
+                atmosphere.SetPreferences(atmosphere.MusicVolume, atmosphere.VoiceVolume, atmosphere.EffectsVolume, atmosphere.Muted, false);
+                Assert.IsTrue(dust.main.startSize3D, "The Wildwood has low banks of fog.");
+                int fullBudget = dust.main.maxParticles;
+                atmosphere.SetPreferences(atmosphere.MusicVolume, atmosphere.VoiceVolume, atmosphere.EffectsVolume, atmosphere.Muted, true);
+                Assert.That(dust.main.maxParticles, Is.LessThan(fullBudget));
+                Assert.AreSame(music, HouseAudio("_musicA"));
+            }
+            finally
+            {
+                atmosphere.SetPreferences(atmosphere.MusicVolume, atmosphere.VoiceVolume, atmosphere.EffectsVolume, atmosphere.Muted, initial);
+            }
+
+            bool Action(string name) => (bool)typeof(ArenaRuntime).GetMethod(name, Hidden).Invoke(_runtime, null);
+            yield return WalkWildwood(false);
+            yield return WalkLegs(MansionRouteFixture.OntoOldApproach, MansionRouteFixture.OldApproachXmm, MansionRouteFixture.OldApproachZmm, "old road");
+            yield return WalkLegs(MansionRouteFixture.Forecourt, MansionRouteFixture.PorchXmm, MansionRouteFixture.PorchZmm, "new road");
+            yield return WalkLegs(MansionRouteFixture.Keeper, MansionRouteFixture.KeeperXmm, MansionRouteFixture.KeeperZmm, "keeper");
+            Photograph(Field<Camera>("_camera"), "haus1222-mondweg");
+            Assert.IsTrue(Action("QueueMansionCandle")); StepLand(0, 0);
+            Assert.IsTrue(Gate()); StepLand(0, 0);
+            Assert.AreSame(music, HouseAudio("_musicA"), "Entering the house does not restart Grove.");
+            yield return WalkLegs(MansionRouteFixture.Hall, MansionRouteFixture.HallXmm, MansionRouteFixture.HallZmm, "hall");
+            Assert.IsTrue(Action("QueueMansionCandle")); StepLand(0, 0);
+            yield return WalkLegs(MansionRouteFixture.Salon, MansionRouteFixture.SalonXmm, MansionRouteFixture.SalonZmm, "salon");
+            Assert.IsTrue(Action("QueueMansionTraveler")); StepLand(0, 0);
+            Assert.IsTrue(Action("QueueMansionTraveler")); StepLand(0, 0);
+            yield return WalkLegs(MansionRouteFixture.Book, MansionRouteFixture.BookXmm, MansionRouteFixture.BookZmm, "book");
+            Assert.IsTrue(Action("QueueMansionGuestBook")); StepLand(0, 0);
+            Assert.AreEqual(3, Land.MansionGuestCount);
+            Assert.AreEqual(0, Land.MansionFreedGuestCount);
+            Assert.IsFalse(Land.MansionCurseLifted);
+            Assert.IsFalse(Action("QueueMansionGuestBook"), "The book will not release a guest before the keepsake has been collected.");
+
+            yield return WalkLegs(MansionRouteFixture.Reversed(MansionRouteFixture.Book), MansionRouteFixture.SalonXmm, MansionRouteFixture.SalonZmm, "ring");
+            Assert.IsTrue(Action("QueueMansionGuestBook")); StepLand(0, 0);
+            yield return WalkLegs(MansionRouteFixture.Book, MansionRouteFixture.BookXmm, MansionRouteFixture.BookZmm, "return ring");
+            Assert.IsTrue(Action("QueueMansionGuestBook")); StepLand(0, 0);
+            Assert.IsFalse(Action("QueueMansionGuestBook"));
+            Assert.IsTrue(Land.MansionGuestFreed(1));
+            Assert.IsFalse(Land.MansionGuestFreed(0));
+            Assert.IsFalse(Land.MansionCurseLifted);
+            var guest = GameObject.Find("Befreit · Mara");
+            Assert.IsNotNull(guest);
+            var position = guest.transform.position;
+            for (int i = 0; i < 12; i++) StepLand(0, 0);
+            Assert.That(Vector3.Distance(guest.transform.position, position), Is.GreaterThan(.03f));
+            string released = PlayerPrefs.GetString(Slot);
+            Assert.IsTrue(CharacterProgression.TryLoad(released, out _));
+            yield return ShutDown();
+            Boot(); yield return WaitForZone();
+            Assert.AreEqual(1, Land.MansionFreedGuestCount);
+            Assert.AreEqual(3, Land.MansionGuestCount, "Restarting at the book is not a new return.");
+            Assert.IsTrue(Land.MansionGuestFreed(1));
+            Assert.AreSame(Resources.Load<AudioClip>("ARE/Waybook/Grove"), HouseAudio("_musicA").clip);
+        }
+    }
+}
+#endif
