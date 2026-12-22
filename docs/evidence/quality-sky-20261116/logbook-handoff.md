@@ -6142,6 +6142,10 @@ Basis: `037d912a2b28034bdea66a3d7d82752f8d5e2475`. Fünf synthetische Exporte er
 <!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-22 – WorldForge verlangt eine Pufferansicht für glTF-Offsets
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4624ac026c02014f3085d4f79f3634ba572bedccdc274d097906c2b55431e805 -->
+
 
 Basis: `5724d5dba107bae2d0c1089182c07c938af25b3e`. Der Regressionstest meldete auf der Basis für einen Accessor mit explizitem `byteOffset: 0` ohne `bufferView` fälschlich `ready`. Der Worker prüft die Abhängigkeit aus dem [Khronos-Schema](https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/schema/accessor.schema.json) vor der Veröffentlichung. Ein gültiger nullinitialisierter Accessor ohne beide Felder bleibt zulässig.
 
@@ -6150,5 +6154,15 @@ SHA-256: Worker `1074824faeb7951f2200d5afea21fcdb2d0d8881138373f40ae8596cb2f4412
 <!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<a id="worldforge-sparse-integral-counts-20261222"></a>
+
+### 2026-12-22 – WorldForge akzeptiert ganzzahlige Sparse-Zählwerte in Dezimalschreibweise
+
+Basis: `6aa89d7813ff55344b5921f56c27439e0632b43b`. Nach der [glTF-2.0-Spezifikation](https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/Specification.adoc#json-encoding) sind Dezimalschreibweisen ohne Nachkommaanteil für Ganzzahlfelder zulässig. Auf der Basis scheiterten alle vier Varianten mit ganzzahligem Dezimalwert in `count` oder `sparse.count`, jeweils mit oder ohne Basisdaten. Nach der Korrektur bestehen sie. Fehlende, nichtpositive, boolesche, gebrochene oder zu große Sparse-Zählwerte bleiben durch die bestehenden Tests abgedeckt.
+
+Python 3.14.4: 17 Warteschlangentests und der statische Unity/Android-Vertragscheck bestanden. SHA-256: Worker `34d4d5ab843ab4c04f01c751ea26e4f84e2aff17092e2c0a971a5373a1697b79`, Tests `8da4792198079ce89d2becbaaaf9262d3092a8c3c7f0095650d667f8946af8ea`. Die Berater für Assets, Tests und Tooling enthielten sich (Snapshot `bde2d551b83df074615e79a9fcbf117b5bc7814cb10dc3b9eb346301a5aa4446`); die Entscheidung wurde gegen Spezifikation und Tests geprüft. Kein nativer Blender-, Unity- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403. PR-, CI- und Merge-Belege bei autorisiertem Zugriff übernehmen.
 
 <!-- /coderabbit-ai-generated:v1 -->

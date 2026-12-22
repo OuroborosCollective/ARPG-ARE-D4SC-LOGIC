@@ -198,11 +198,10 @@ def check_gltf(output):
             sparse = accessor["sparse"]
             if not isinstance(sparse, dict):
                 raise ValueError("Expected a glTF sparse accessor object")
-            sparse_count = sparse.get("count")
-            accessor_count = accessor.get("count")
-            if (type(sparse_count) is not int or type(accessor_count) is not int
-                    or not 1 <= sparse_count <= accessor_count):
-                raise ValueError("glTF sparse accessor count must be a positive integer within the accessor count")
+            sparse_count = positive_accessor_count(sparse, "sparse accessor")
+            accessor_count = positive_accessor_count(accessor)
+            if sparse_count > accessor_count:
+                raise ValueError("glTF sparse accessor count must not exceed the accessor count")
             for name in ("indices", "values"):
                 source = sparse.get(name)
                 index = source.get("bufferView") if isinstance(source, dict) else None
@@ -263,13 +262,13 @@ def check_sparse_index_values(path, offset, width, count, accessor_count):
             count -= chunk_count
 
 
-def positive_accessor_count(accessor):
+def positive_accessor_count(accessor, section="accessor"):
     count = accessor.get("count")
     # glTF integers may be written as JSON numbers with zero fractional part.
     if isinstance(count, float) and count.is_integer():
         count = int(count)
     if type(count) is not int or count <= 0:
-        raise ValueError("glTF accessor count must be a positive integer")
+        raise ValueError(f"glTF {section} count must be a positive integer")
     return count
 
 
