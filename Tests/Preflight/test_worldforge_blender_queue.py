@@ -490,6 +490,11 @@ class BlenderQueueTests(unittest.TestCase):
             "unreferenced view with nonnumeric stride": {
                 **valid_doc, "bufferViews": [{**valid_view, "byteStride": "4"}],
             },
+            "index buffer view with a vertex byte stride": {
+                **valid_doc,
+                "bufferViews": [{"buffer": 0, "byteLength": 4, "byteStride": 4, "target": 34963.0}],
+                "accessors": [dense],
+            },
             "accessors array is null": {**valid_doc, "accessors": None},
             "accessor is null": {**valid_doc, "accessors": [None]},
             "viewless accessor omits type": {

@@ -32,7 +32,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:f0671dfa088fbe5e5fed8a8917ab5d7b69718af9305a9ebb2be12c9a37c321a8 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9eb49bed1f6c8f3e3708fc521605c957752cf5e3830445627b1ab266353d4989 -->
+
+### 2026-12-22 – WorldForge weist Byte-Abstände in glTF-Indexpuffern ab
+
+Ein glTF-Export mit `byteStride` im Indexpuffer wurde als fertig veröffentlicht. Der Worker lehnt ihn jetzt ab. 37 Queue- und Guard-Tests bestanden. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-gltf-index-stride-20261222).
+
 ### 2026-12-22 – WorldForge prüft Byte-Abstände eingebetteter glTF-Bilder
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Der Worker veröffentlichte ein eingebettetes Bild mit `byteStride` als fertig. Jetzt lehnt er den Export ab. 37 Queue- und Guard-Tests bestanden. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-gltf-image-stride-20261222).
 

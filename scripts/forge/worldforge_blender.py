@@ -205,8 +205,12 @@ def check_gltf(output):
             if stride is None or not 4 <= stride <= 252 or stride % 4:
                 raise ValueError("glTF bufferView has an invalid byte stride")
             view["byteStride"] = stride
-        if "target" in view and gltf_integer(view["target"]) is None:
-            raise ValueError("glTF bufferView target must be an integer")
+        if "target" in view:
+            target = gltf_integer(view["target"])
+            if target is None:
+                raise ValueError("glTF bufferView target must be an integer")
+            if target == 34963 and "byteStride" in view:  # ELEMENT_ARRAY_BUFFER
+                raise ValueError("glTF index bufferView must omit byteStride")
     accessors = doc.get("accessors", [])
     if not isinstance(accessors, list):
         raise ValueError("Expected a glTF accessors array")
