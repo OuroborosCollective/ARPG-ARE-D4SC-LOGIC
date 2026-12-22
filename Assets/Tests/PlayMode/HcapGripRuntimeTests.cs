@@ -207,6 +207,115 @@ namespace AreArpg.PlayMode.Tests
                 view.Release(); Object.Destroy(view);
             }
         }
+
+        [UnityTest, Timeout(360000)]
+        public IEnumerator AdventurerKeepsAVisibleReadyStanceAfterTheComboAndReturnsToRest()
+        {
+            RequireAdventurerGrip("one_handed__block_start", out var rig);
+            var view = new RenderTexture(384, 216, 16);
+            var camera = Camera.main;
+            var old = camera.targetTexture;
+            float clock = Time.captureDeltaTime;
+            try
+            {
+                camera.targetTexture = view;
+                Time.captureDeltaTime = .05f;
+                var sword = OwnImportedChainWeapon(Game.Progression, WeaponFamily.Sword, false);
+                Assert.IsTrue(Game.TryEquipWeapon(sword.KillOrdinal));
+                var bones = HeroSkeleton();
+                var chest = rig.GetBoneTransform(HumanBodyBones.Chest);
+                Assert.NotNull(chest);
+                Assert.IsFalse(rig.applyRootMotion);
+                Assert.IsTrue(Game.CombatV2);
+                var monster = Game.Monsters[0];
+                var inputs = (Queue<int>)typeof(ArenaRuntime).GetField("_pendingSkills", Flags).GetValue(_runtime);
+                long hx = Game.PlayerXmm, hz = Game.PlayerZmm;
+                var root = bones.Root.position;
+
+                // Pin only the real enemy's location/cooldown; it remains a living Core enemy with original health.
+                void Threat(bool near)
+                {
+                    monster.Xmm = near ? hx + 3600 : 25000; monster.Zmm = near ? hz : 25000;
+                    monster.AttackCooldownTicks = 99999;
+                }
+                (float hips, float stance, Vector3 hand, Quaternion chest) ReadPose() =>
+                    (bones.Hips.position.y - bones.Root.position.y,
+                    Vector3.Dot(bones.LeftFoot.position-bones.RightFoot.position, rig.transform.forward),
+                    rig.transform.InverseTransformDirection(bones.RightHand.position-bones.Hips.position),
+                    Quaternion.Inverse(rig.transform.rotation)*chest.rotation);
+                string Mode(bool shield) => shield ? "shield" : "sword";
+
+                foreach (bool shield in new[] { false, true })
+                {
+                    if (shield)
+                    {
+                        var protection = OwnImportedChainWeapon(Game.Progression, WeaponFamily.Shield, false);
+                        Assert.IsTrue(Game.TryEquipWeapon(protection.KillOrdinal));
+                        Assert.IsNotNull(Game.Progression.Equipment.Shield);
+                    }
+                    for (int i = 0; i < 36; i++) { Threat(false); yield return null; }
+                    Assert.IsFalse(Game.InCombat);
+                    Assert.AreEqual(CombatActionKind.None, Game.ActionKind);
+                    var rest = ReadPose();
+                    ulong before = Game.ActionSequence;
+                    int stamina = Game.Stamina;
+                    yield return Capture("combat-ready-" + Mode(shield) + "-rest.jpg");
+                    for (int i = 0; i < 28; i++) { Threat(true); yield return null; }
+                    Assert.IsTrue(Game.InCombat);
+                    Assert.AreEqual(CombatActionKind.None, Game.ActionKind);
+                    Assert.IsFalse(Game.GuardRaised, "Readiness is not a guard or a gameplay action.");
+                    Assert.AreEqual(before, Game.ActionSequence);
+                    Assert.AreEqual(stamina, Game.Stamina);
+                    AssertReady(rest, "before " + Mode(shield));
+                    yield return Capture("combat-ready-" + Mode(shield) + "-ready.jpg");
+                    for (int stroke = 0; stroke < 2; stroke++)
+                    {
+                        inputs.Enqueue(0);
+                        ulong accepted = before + (ulong)stroke + 1;
+                        bool recovery = false;
+                        for (int frame = 0; frame < 88; frame++)
+                        {
+                            Threat(true); yield return null;
+                            if (Game.ActionSequence == accepted && Game.ActionKind == CombatActionKind.Strike &&
+                                Game.ActionPhase == CombatPhase.Recovery && Game.ActionTick == Game.CurrentActionTiming.Total - 1)
+                            { recovery = true; break; }
+                        }
+                        Assert.IsTrue(recovery, "Both real swings retain the normal accepted follow-up window.");
+                    }
+                    for (int i = 0; i < 38; i++) { Threat(true); yield return null; }
+                    Assert.AreEqual(before + 2, Game.ActionSequence, "Only the two real inputs may start attacks.");
+                    Assert.AreEqual(CombatActionKind.None, Game.ActionKind);
+                    Assert.IsTrue(Game.InCombat);
+                    AssertReady(rest, "beyond combo hold " + Mode(shield));
+                    yield return Capture("combat-ready-" + Mode(shield) + "-after-combo.jpg");
+                    for (int i = 0; i < 34; i++) { Threat(false); yield return null; }
+                    Assert.IsFalse(Game.InCombat);
+                    var quiet = ReadPose();
+                    Assert.That(quiet.hips, Is.EqualTo(rest.hips).Within(.045f), "Hips return to neutral.");
+                    Assert.That(quiet.stance, Is.EqualTo(rest.stance).Within(.075f), "Foot spacing returns to neutral.");
+                    Assert.AreEqual(hx, Game.PlayerXmm);
+                    Assert.AreEqual(hz, Game.PlayerZmm);
+                    Assert.Less(Vector3.Distance(bones.Root.position, root), .01f);
+                }
+
+                void AssertReady((float hips, float stance, Vector3 hand, Quaternion chest) rest, string phase)
+                {
+                    var ready = ReadPose();
+                    bones.Ground(phase);
+                    Assert.That(rest.hips - ready.hips, Is.InRange(.025f,.14f), phase + " has bent knees, not idle hips");
+                    Assert.Greater(ready.stance - rest.stance, .085f, phase + " staggers both feet");
+                    Assert.Greater(Vector3.Distance(rest.hand, ready.hand), .075f, phase + " carries a visible attack-ready grip");
+                    Assert.Greater(Quaternion.Angle(rest.chest, ready.chest), 5f, phase + " uses torso orientation");
+                    Assert.Less(bones.LowestFootBelowGround, .10f, phase + " keeps feet out of the floor");
+                }
+            }
+            finally
+            {
+                Time.captureDeltaTime = clock; camera.targetTexture = old;
+                view.Release(); Object.Destroy(view);
+            }
+        }
+
         [UnityTest, Timeout(360000)]
         public IEnumerator GripChangesTheAdventurerPoseWithoutMovingHisRoot()
         {
