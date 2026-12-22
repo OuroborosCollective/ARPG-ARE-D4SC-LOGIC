@@ -91,8 +91,10 @@ namespace AreArpg.PlayMode.Tests
             }
             Assert.IsTrue(Action("QueueMansionCandle")); StepLand(0, 0);
             Assert.IsTrue(Gate()); StepLand(0, 0);
+            Assert.IsTrue(dust.isPlaying, "The porch is still outdoors.");
             Assert.AreSame(music, HouseAudio("_musicA"), "Entering the house does not restart Grove.");
             yield return WalkLegs(MansionRouteFixture.Hall, MansionRouteFixture.HallXmm, MansionRouteFixture.HallZmm, "hall");
+            Assert.IsFalse(dust.isPlaying, "The open-world mist ends under the mansion roof.");
             Assert.IsTrue(Action("QueueMansionCandle")); StepLand(0, 0);
             yield return WalkLegs(MansionRouteFixture.Salon, MansionRouteFixture.SalonXmm, MansionRouteFixture.SalonZmm, "salon");
             Assert.IsTrue(Action("QueueMansionTraveler")); StepLand(0, 0);
@@ -125,6 +127,15 @@ namespace AreArpg.PlayMode.Tests
             Assert.AreEqual(3, Land.MansionGuestCount, "Restarting at the book is not a new return.");
             Assert.IsTrue(Land.MansionGuestFreed(1));
             Assert.AreSame(Resources.Load<AudioClip>("ARE/Waybook/Grove"), HouseAudio("_musicA").clip);
+            atmosphere = Field<AshenAtmosphere>("_atmosphere");
+            dust = (ParticleSystem)typeof(AshenAtmosphere).GetField("_dust", Hidden).GetValue(atmosphere);
+            Assert.IsFalse(dust.isPlaying, "Restoring from a checkpoint under the roof keeps outdoor mist off.");
+            yield return WalkLegs(MansionRouteFixture.Reversed(MansionRouteFixture.Book), MansionRouteFixture.SalonXmm, MansionRouteFixture.SalonZmm, "back to salon");
+            yield return WalkLegs(MansionRouteFixture.Reversed(MansionRouteFixture.Salon), MansionRouteFixture.HallXmm, MansionRouteFixture.HallZmm, "back to hall");
+            yield return WalkLegs(MansionRouteFixture.Reversed(MansionRouteFixture.Hall), MansionRouteFixture.KeeperXmm, MansionRouteFixture.KeeperZmm, "back to porch");
+            Assert.IsTrue(dust.isPlaying && dust.main.startSize3D, "Going outside restores low Wildwood mist.");
+            atmosphere.EnterRegion(11);
+            Assert.IsTrue(dust.isPlaying, "The older forest journey also retains mist in region 11.");
         }
     }
 }

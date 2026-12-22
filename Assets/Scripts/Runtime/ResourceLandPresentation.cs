@@ -270,7 +270,6 @@ namespace AreArpg.UnityClient
                 bool enter = _mansionRequest.Value;
                 _mansionRequest = null;
                 if (_mansionEntrance != null) phaseChanged = _resourceLand.TrySetMansion(enter);
-                if (phaseChanged) _atmosphere?.EnterRegion(enter ? 11 : 8);
             }
             if (_mansionCandleRequested)
             {
@@ -303,6 +302,8 @@ namespace AreArpg.UnityClient
             }
             bool moved = _resourceLand.MoveEncounterPlayer(x, z, _game.Progression.MoveSpeedBp, _wildwoodDodge);
             phaseChanged |= AdvanceWildwoodCombat(x, z);
+            // After combat: a defeat moves an indoor hero back outside without passing the door.
+            _atmosphere?.SyncWildwoodRegion(_resourceLand.UnderMansionRoof);
             moved |= _resourceLand.Xmm != _resourcePreviousXmm || _resourceLand.Zmm != _resourcePreviousZmm;
             // Entering or leaving the forecourt is a fixed point and is written at once. A step only marks the
             // route as unsaved; it is written when the hero rests, when the app pauses or quits, and on the way home.
@@ -486,7 +487,7 @@ namespace AreArpg.UnityClient
             _hero.rotation = Quaternion.Euler(0, 90, 0);
             if (_cameraRig != null) { _cameraRig.SetOccluders(null); _cameraRig.SnapToTarget(); }
             RefreshWorldSky();
-            _atmosphere?.EnterRegion(layout.InMansion ? 11 : 8);
+            _atmosphere?.SyncWildwoodRegion(layout.UnderMansionRoof);
             _resourceBusy = false;
         }
 

@@ -125,8 +125,19 @@ namespace AreArpg.UnityClient
             return Clip(underground ? "music_crypt" : "music_road");
         }
 
-        public void EnterRegion(int act)
+        private bool _mansionInterior;
+
+        public void EnterRegion(int act) => EnterRegion(act, false);
+
+        internal void SyncWildwoodRegion(bool underRoof)
         {
+            int act = underRoof ? 11 : 8;
+            if (_act != act || _mansionInterior != underRoof) EnterRegion(act, underRoof);
+        }
+
+        private void EnterRegion(int act, bool mansionInterior)
+        {
+            _mansionInterior = mansionInterior;
             _act = act; _walked = 0; _lastStepTick = 0; CancelSpeech(); StopCharacter();
             _winding.Clear(); _reeling.Clear(); _fallen.Clear();
             foreach (var source in _effects) source.Stop();
@@ -545,7 +556,7 @@ namespace AreArpg.UnityClient
             bool snow = _act >= 2 && _act <= 4;
             bool groundFog = _act == 2 || _act == 3 || _act == 8;
             bool showAsh = snow || forest || _act == 10 || rift;
-            bool showMist = _act == 8 || mill || crypt || groundFog;
+            bool showMist = (forest && !_mansionInterior) || mill || crypt || groundFog;
 
             var ash = _ash.main;
             ash.startColor = rift ? new Color(.98f, .34f, .10f, .66f)
