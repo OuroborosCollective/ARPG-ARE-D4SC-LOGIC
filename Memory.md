@@ -8,7 +8,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:c41472a6b689353db2d7b306e3d961fab742b99ab211e04aa65ec8b313b8b375 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c3ebb6272eef73b1bfad56b9df49f82a366caa628338603f8c46eb999f0fd816 -->
+
+### 2026-12-22 – WorldForge prüft Ganzzahlgrenzen in glTF-Accessors
+
+Drei ungültige Exporte wurden als fertig gemeldet. Ganzzahlgrenzen müssen jetzt ganze Zahlen im Wertebereich ihres Komponententyps sein; 44 gezielte Tests bestanden. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-gltf-integer-bounds-20261222).
+
 ### 2026-12-22 – WorldForge prüft die Struktur von glTF-Accessor-Grenzwerten
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Vier fehlerhafte Exporte wurden als fertig gemeldet. Der Worker verlangt jetzt pro vorhandener Grenze eine Zahl je Komponente; 44 gezielte Tests bestanden. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-gltf-accessor-bounds-20261222).
 

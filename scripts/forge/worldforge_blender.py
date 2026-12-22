@@ -323,6 +323,12 @@ def accessor_layout(accessor, section):
     dimension = dimensions[shape]
     matrix = shape.startswith("MAT")
     component_count = dimension * dimension if matrix else dimension
+    integer_ranges = {
+        5120: (-128, 127), 5121: (0, 255),
+        5122: (-32768, 32767), 5123: (0, 65535),
+        5125: (0, 4294967295),
+    }
+    integer_range = integer_ranges.get(component_type)
     for name in ("min", "max"):
         if name not in accessor:
             continue
@@ -330,6 +336,13 @@ def accessor_layout(accessor, section):
         if (not isinstance(bounds, list) or len(bounds) != component_count
                 or any(type(value) not in (int, Decimal) for value in bounds)):
             raise ValueError(f"glTF accessor {name} must contain {component_count} numeric components")
+        if integer_range is not None:
+            lower, upper = integer_range
+            # The bounds use raw component values even when normalized is true.
+            for value in bounds:
+                integer = gltf_integer(value)
+                if integer is None or not lower <= integer <= upper:
+                    raise ValueError(f"glTF accessor {name} must contain integers in [{lower}, {upper}]")
     last_element_size = stride = dimension * width
     if matrix:
         column_stride = (last_element_size + 3) // 4 * 4

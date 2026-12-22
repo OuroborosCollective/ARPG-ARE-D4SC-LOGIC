@@ -6233,7 +6233,23 @@ Basis: `a3ce88615e621ab6b9188b86aa68c3fd5365f410`. Vor dem Fix veröffentlichte 
 
 Die lokalen Director-Fachbereiche Asset Pipeline, Tooling und Testing enthielten sich (Snapshot `350dbe00582209c029ec3bdcf9516c225a2ab14e90e547ee43da29fdb0cf6258`). Das private Evidenzlogbuch ist für diese Integration nicht zugänglich (HTTP 403); den Eintrag mit PR-, CI- und Merge-Belegen bei autorisiertem Zugriff nachtragen.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7de6bc5372965c614c591ce825fa52e30e57835cd9aa2beedbbe2c2e80d1a857 -->
+
+<a id="worldforge-gltf-integer-bounds-20261222"></a>
+
+### 2026-12-22 – WorldForge prüft den Wertebereich ganzzahliger glTF-Accessor-Grenzen
+
+Basis: `78a60ab6a1062a5bfcbc30a77664fd4466b399d6`. Vor dem Fix wurden drei fehlerhafte Exporte als `ready` veröffentlicht: negatives Minimum für einen vorzeichenlosen Typ, Überlauf bei einem vorzeichenbehafteten Byte und gebrochener Grenzwert bei einem normalisierten Accessor. Danach meldet der Worker `failed` und veröffentlicht keine Ergebnisse. Darstellbare Grenzwerte, auch mit ganzzahliger Dezimalschreibweise, bleiben zulässig. Gemäß [glTF 2.0 Accessor Bounds](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html#accessor-bounds) gelten auch bei Normalisierung die unskalierten Ganzzahlwerte. Die Prüfung liest die binären Nutzdaten dafür nicht ein.
+
+Python 3.14.4: 44 Queue-, Release-Guard- und Test-Guard-Tests sowie der statische Unity/Android-Vertragscheck bestanden. Kein nativer Blender-, Unity- oder Gerätelauf. SHA-256: Worker `f5c8bca18930db13b27b3b73fa484b0217512415da76afef1c6d474faa68ec0a`, Test `a51511c026675c213357590ddd82146462c0a2c3a13fc89b20404084e04b7559`.
+
+Die lokalen Neuro-Director-Fachbereiche Asset Pipeline, Testing und Tooling enthielten sich (Snapshot `eac208b12a6b67114d3f9d2c4d739cede36ee1bdcc92e9d54eb809cdbafb90ec`). Das private Evidenzlogbuch verweigert dieser Integration den Zugriff (HTTP 403). PR-, CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.
+
 <a id="worldforge-gltf-accessor-bounds-20261222"></a>
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-22 – WorldForge prüft die Struktur von glTF-Accessor-Grenzwerten
 
