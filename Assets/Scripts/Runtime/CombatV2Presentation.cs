@@ -93,7 +93,10 @@ namespace AreArpg.UnityClient
             // Latch the accepted world direction before steering can change on a later tick.
             string direction = backstep ? "backstep" :
                 HcapHeroProjection.RelativeDodge(_moveWorldX, _moveWorldZ, _game.FacingXbp, _game.FacingZbp);
-            foreach (var rig in _heroMeleeAnimations) HcapHeroProjection.Bind(rig)?.AcceptDodge(_game.ActionSequence, direction);
+            var axis = new Vector3(_game.FacingXbp, 0, _game.FacingZbp);
+            var facing = axis.sqrMagnitude > 0 ? Quaternion.LookRotation(axis) : _hero.rotation;
+            foreach (var rig in _heroMeleeAnimations)
+                HcapHeroProjection.Bind(rig)?.AcceptDodge(_game.ActionSequence, direction, _hero, facing);
             EnsureCombatEffects();
             if (_shockwave != null)
             {

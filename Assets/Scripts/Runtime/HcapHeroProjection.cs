@@ -73,10 +73,15 @@ namespace AreArpg.UnityClient
             stage = acceptedStage;
         }
 
-        internal void AcceptDodge(ulong actionSequence, string direction)
+        private Transform dodgeActor;
+        private Quaternion dodgeFacing;
+
+        internal void AcceptDodge(ulong actionSequence, string direction, Transform actor, Quaternion facing)
         {
             dodgeSequence = actionSequence;
             dodgeDirection = direction;
+            dodgeActor = actor;
+            dodgeFacing = facing;
         }
 
         /// <summary>The off-hand shield takes precedence for locomotion and guard.</summary>
@@ -119,9 +124,12 @@ namespace AreArpg.UnityClient
         private EntryWeaponGrip fittedGrip;
         private Transform[] rollJoints;
         private readonly Quaternion[] rollPose = new Quaternion[HcapGripClip.RollBones.Length];
+        private readonly Quaternion[] loadLegs = new Quaternion[HcapGripClip.RollBones.Length];
         private float rollRadius;
         private bool dodging, shieldGuard;
         public string RetargetedLoad { get; private set; }
+        public float RetargetedPhase { get; private set; }
+        public float RetargetedWeight { get; private set; }
         private static readonly int GripWeight = Animator.StringToHash(EntryWeaponGrip.WeightParameter);
 
         private void BindUpperBody(Animator rig)
@@ -175,6 +183,28 @@ namespace AreArpg.UnityClient
         {
             if (rollJoints == null || gripMotion.roll == null || gripMotion.roll.Length == 0) return;
             gripMotion.SampleRoll(sampleTime, rollPose);
+            if (loadRoll != null && loadRoll.roll != null && loadRoll.roll.Length != 0)
+            {
+                loadRoll.SampleRoll(RetargetedPhase * loadRoll.Length, loadLegs);
+                for (int i = 0; i < rollJoints.Length; i++)
+                {
+                    var take = rollPose[i];
+                    var mixed = Quaternion.Slerp(take, loadLegs[i], .3f);
+                    // Opposing somersaults must not reverse the directional pelvis.
+                    // Fade the tilt near a half turn, where shortest-path blending flips.
+                    float alignment = Mathf.Abs(Quaternion.Dot(take, loadLegs[i]));
+                    float tilt = 12f * Mathf.SmoothStep(0f, 1f, alignment / .35f);
+                    rollPose[i] = i == 0 ? Quaternion.RotateTowards(take, mixed, tilt) : mixed;
+                }
+            }
+            // Keep the accepted facing on the skeleton only. The actor must still turn
+            // into the dodge, including an immediate cancellation of strike recovery.
+            if (dodgeActor && dodgeSequence == owner.ActionSequence)
+            {
+                var parent = hips.parent.rotation;
+                var correction = dodgeFacing * Quaternion.Inverse(dodgeActor.rotation);
+                rollPose[0] = Quaternion.Inverse(parent) * correction * parent * rollPose[0];
+            }
             for (int i = 0; i < rollJoints.Length; i++)
                 rollJoints[i].localRotation = Quaternion.Slerp(rollJoints[i].localRotation, rollPose[i], weight);
 
@@ -373,6 +403,8 @@ namespace AreArpg.UnityClient
             RetargetedClip = null;
             RetargetedAngle = 0f;
             RetargetedLoad = null;
+            RetargetedPhase = gripMotion != null ? sampleTime / gripMotion.Length : 0f;
+            RetargetedWeight = gripMotion != null ? weight : 0f;
             if (!Enabled)
             {
                 SampledClip = null;

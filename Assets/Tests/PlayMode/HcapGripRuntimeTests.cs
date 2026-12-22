@@ -10,6 +10,30 @@ namespace AreArpg.PlayMode.Tests
 {
     public sealed partial class EntryJourneyRuntimeTests
     {
+        private void RequireAdventurerGrip(string key, out Animator rig)
+        {
+            // A partial bank must fail even when the legacy raw clips are absent.
+            const string path = "ARE/Hcap/Adventurer";
+            if (Resources.LoadAll<HcapGripClip>(path).Length == 0 &&
+                !Resources.Load<AnimationClip>("ARE/Hcap/" + key) &&
+                string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("HCAP_REQUIRE_BANK")))
+                RequirePrivateArt("EntryHero");
+            Assert.NotNull(Resources.Load<HcapGripClip>(path + "/" + key), key);
+            foreach (var m in Game.Monsters) { m.Xmm = 25000; m.Zmm = 25000; m.AttackCooldownTicks = 99999; }
+            rig = Find("Wanderer").GetComponentInChildren<Animator>();
+            Assert.NotNull(rig);
+        }
+
+        private static Quaternion RollJoint(HcapGripClip motion, float phase, int joint)
+        {
+            int width = HcapGripClip.RollBones.Length;
+            int last = motion.roll.Length / width - 1;
+            float t = Mathf.Clamp01(phase) * last;
+            int index = Mathf.FloorToInt(t);
+            return Quaternion.Slerp(motion.roll[index * width + joint],
+                motion.roll[Mathf.Min(last, index + 1) * width + joint], t - index);
+        }
+
         private static string GripFrame(HcapHeroProjection projection)
         {
             // The unretargeted overlay from #503 must stay off on the player path.
@@ -21,7 +45,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest, Timeout(600000)]
         public IEnumerator GripBankFollowsRealEquipmentMovementAndBlockedHits()
         {
-            RequireArmouryClips("one_handed__block_start", out var rig);
+            RequireAdventurerGrip("one_handed__block_start", out var rig);
             var view = new RenderTexture(320, 180, 16);
             var camera = Camera.main;
             var old = camera.targetTexture;
@@ -96,7 +120,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest, Timeout(600000)]
         public IEnumerator GripDodgeUsesAcceptedRelativeDirectionAtEveryLoad()
         {
-            RequireArmouryClips("armor_light__backstep", out var rig);
+            RequireAdventurerGrip("armor_light__backstep", out var rig);
             var camera = Camera.main;
             var old = camera.targetTexture;
             var view = new RenderTexture(320, 180, 16);
@@ -128,6 +152,12 @@ namespace AreArpg.PlayMode.Tests
                         ulong before = Game.ActionSequence;
                         typeof(ArenaRuntime).GetField("_pendingDodge", Flags).SetValue(_runtime, true);
                         var shown = new HashSet<string>();
+                        bool relative = expected.StartsWith("dodge_");
+                        var take = Resources.Load<HcapGripClip>("ARE/Hcap/Adventurer/" + expected);
+                        var roll = Resources.Load<HcapGripClip>("ARE/Hcap/Adventurer/" + load + "__dodge_forward");
+                        var facing = Quaternion.LookRotation(new Vector3(x, 0, z));
+                        int poses = 0;
+                        float facingError = 0, kneeError = 0;
                         for (int i = 0; i < 22; i++)
                         {
                             yield return null;
@@ -139,11 +169,31 @@ namespace AreArpg.PlayMode.Tests
                             {
                                 Assert.AreEqual(load, projection.RetargetedLoad);
                                 shown.Add(key);
+                                if (relative && projection.RetargetedWeight > .9999f)
+                                {
+                                    // AnimateActor turns the actor towards displacement. Check the actual
+                                    // skeleton in the frame that was accepted before that turn.
+                                    float phase = projection.RetargetedPhase;
+                                    Quaternion parent = Quaternion.Inverse(bones.Root.rotation) * bones.Hips.parent.rotation;
+                                    var target = facing * parent * RollJoint(take, phase, 0);
+                                    facingError = Mathf.Max(facingError, Quaternion.Angle(target, bones.Hips.rotation));
+                                    var knee = rig.GetBoneTransform(HumanBodyBones.LeftLowerLeg);
+                                    var expectedKnee = Quaternion.Slerp(RollJoint(take, phase, 3), RollJoint(roll, phase, 3), .3f);
+                                    kneeError = Mathf.Max(kneeError, Quaternion.Angle(expectedKnee, knee.localRotation));
+                                    poses++;
+                                }
                             }
                         }
                         Assert.Greater(Game.ActionSequence, before);
                         CollectionAssert.AreEquivalent(new[] { expected }, shown, load + " " + expected);
                         Debug.Log($"Grip roll {load} {expected} hips {bones.LowestHipsAboveGround:F3} sink {bones.LowestFootBelowGround:F3}");
+                        if (relative)
+                        {
+                            Debug.Log($"Grip pose {load} {expected} samples {poses} facing error {facingError:F2} knee error {kneeError:F2}");
+                            Assert.Greater(poses, 0);
+                            Assert.Less(facingError, 12.2f, "Only the bounded load tilt can offset the accepted direction");
+                            Assert.Less(kneeError, .2f, "The loaded knee must follow the actual blended rotations");
+                        }
                         Assert.Greater(bones.LowestHipsAboveGround, .35f, bones.WorstHips);
                         Assert.Less(bones.LowestHipsAboveGround, .88f, "The dodge must lower the body");
                         Assert.Less(bones.LowestFootBelowGround, .12f);
@@ -160,7 +210,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest, Timeout(360000)]
         public IEnumerator GripChangesTheAdventurerPoseWithoutMovingHisRoot()
         {
-            RequireArmouryClips("one_handed__block_start", out var rig);
+            RequireAdventurerGrip("one_handed__block_start", out var rig);
             var camera = Camera.main;
             var old = camera.targetTexture;
             var view = new RenderTexture(384, 216, 16);
