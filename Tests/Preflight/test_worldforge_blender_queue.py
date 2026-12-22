@@ -442,6 +442,17 @@ class BlenderQueueTests(unittest.TestCase):
         (self.work / "model.gltf").write_text(json.dumps(doc), encoding="utf-8")
         intake.check_gltf(self.work)
 
+    def test_buffer_view_target_accepts_standard_and_custom_integers(self):
+        (self.work / "model.bin").write_bytes(bytes(4))
+        doc = {
+            "asset": {"version": "2.0"},
+            "buffers": [{"uri": "model.bin", "byteLength": 4}],
+            "bufferViews": [{"buffer": 0, "byteLength": 4, "target": target}
+                            for target in (34962, 34963, 34964, 34962.0)],
+        }
+        (self.work / "model.gltf").write_text(json.dumps(doc), encoding="utf-8")
+        intake.check_gltf(self.work)
+
     def test_worker_marks_malformed_gltf_as_failed_without_publishing(self):
         valid_doc = {"asset": {"version": "2.0"},
                      "buffers": [{"uri": "model.bin", "byteLength": 4}]}
@@ -687,6 +698,10 @@ class BlenderQueueTests(unittest.TestCase):
                     **accessor, "type": shape, "componentType": component_type,
                     "sparse": {**sparse, "values": {"bufferView": 1, "byteOffset": offset}},
                 }],
+            }
+        for target in ("34962", False, None, 34962.5):
+            cases[f"unreferenced view with noninteger target {target!r}"] = {
+                **valid_doc, "bufferViews": [{**valid_view, "target": target}],
             }
         for section in ("indices", "values"):
             for property_name, value in (("byteStride", 4), ("target", 34962)):

@@ -24,7 +24,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:f83b6a86d1888f3cd607de7da10ded10603befbcda72f688eb80bb37507a5258 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:901bff2fe0a3e57b80b5967a659538fa4048991721b9a294bbea0395aa9b7464 -->
+
+### 2026-12-22 – WorldForge prüft glTF-BufferView-Zieltypen
+
+Vier synthetische Exporte mit nicht ganzzahligem Ziel wurden zuvor als fertig veröffentlicht. Der Worker weist sie jetzt ab; Standardziele und benutzerdefinierte Ganzzahlen bleiben zulässig. 37 Queue- und Guard-Tests bestanden. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-gltf-view-target-20261222).
+
 ### 2026-12-22 – WorldForge prüft Byte-Abstände in allen glTF-BufferViews
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Drei ungültige Exporte mit unreferenzierten BufferViews wurden als fertig veröffentlicht. Der Worker prüft Byte-Abstände jetzt unabhängig von Accessors; 36 gezielte Tests bestanden. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-gltf-view-stride-20261222).
 
