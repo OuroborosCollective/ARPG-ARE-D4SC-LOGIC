@@ -421,7 +421,7 @@ class BlenderQueueTests(unittest.TestCase):
         (self.work / "model.gltf").write_text(json.dumps(doc), encoding="utf-8")
         intake.check_gltf(self.work)
 
-    def test_accessor_accepts_numeric_bounds_for_vectors_and_matrices(self):
+    def test_accessor_accepts_numeric_bounds_for_float_and_integer_components(self):
         doc = {
             "asset": {"version": "2.0"},
             "buffers": [{"uri": "model.bin", "byteLength": 4}],
@@ -430,6 +430,10 @@ class BlenderQueueTests(unittest.TestCase):
                  "min": [-1.5, 0, 1e-6], "max": [1, 2.5, 3]},
                 {"componentType": 5126, "type": "MAT2", "count": 1,
                  "max": [1, 0, 0, 1]},
+                {"componentType": 5120, "type": "VEC2", "count": 2, "normalized": True,
+                 "min": [-128.0, -128], "max": [127, 127.0]},
+                {"componentType": 5125, "type": "SCALAR", "count": 2,
+                 "min": [0], "max": [4294967295]},
             ],
         }
         (self.work / "model.bin").write_bytes(bytes(4))
@@ -545,6 +549,18 @@ class BlenderQueueTests(unittest.TestCase):
         sparse_values = {"bufferView": 0}
         sparse = {"count": 1, "indices": sparse_indices, "values": sparse_values}
         cases.update({
+            "negative minimum on unsigned dense accessor": {
+                **valid_doc, "bufferViews": [valid_view],
+                "accessors": [{**dense, "min": [-1]}],
+            },
+            "maximum above signed byte range": {
+                **valid_doc,
+                "accessors": [{**accessor, "componentType": 5120, "max": [128]}],
+            },
+            "fractional maximum on normalized sparse-only integer accessor": {
+                **valid_doc, "bufferViews": [valid_view],
+                "accessors": [{**accessor, "normalized": True, "sparse": sparse, "max": [0.5]}],
+            },
             "wrong minimum component count on dense accessor": {
                 **valid_doc, "bufferViews": [valid_view],
                 "accessors": [{**dense, "min": [0, 0]}],
