@@ -4254,6 +4254,10 @@ Vier fehlerhafte Exporte wurden zuvor als fertig veröffentlicht. Der Worker wei
 ### 2026-12-21 – WorldForge prüft Bytebereiche von Sparse-Werten
 
 Acht ungültige glTF-Exporte wurden zuvor als fertig gemeldet. Der Worker prüft jetzt Offsets und die Länge der Ersatzwerte. 13 Tests der Blender-Warteschlange bestanden. [Belege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-sparse-values-range).
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:cccb27b1fb2678e016fca028a60902a45f5caf96cd512fee3407e70fe8790009 -->
+
 
 <!-- coderabbit-ai-generated:v1 -->
 
@@ -4262,5 +4266,11 @@ Acht ungültige glTF-Exporte wurden zuvor als fertig gemeldet. Der Worker prüft
 ### 2026-12-22 – WorldForge prüft die Werte von Sparse-Indizes
 
 Drei fehlerhafte Exporte mit doppelten, absteigenden oder zu großen Indizes wurden zuvor als fertig veröffentlicht. Die Warteschlange weist sie jetzt ab. 35 gezielte Prüfungen bestanden. [Belege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-sparse-index-values-20261222).
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-22 – WorldForge akzeptiert glTF-Sparse-Zählwerte wie `1.0`
+
+Vier gültige Prüffälle scheiterten vor der Korrektur und bestehen jetzt. Sparse- und reguläre Accessors verwenden dieselbe Prüfung für positive Ganzzahlen. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-sparse-integral-counts-20261222).
 
 <!-- /coderabbit-ai-generated:v1 -->
