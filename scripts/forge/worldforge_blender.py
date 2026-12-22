@@ -268,6 +268,8 @@ def check_gltf(output):
             index = gltf_integer(image["bufferView"])
             if index is None or not 0 <= index < len(views):
                 raise ValueError("glTF embedded image references a missing or invalid bufferView")
+            if "byteStride" in views[index]:
+                raise ValueError("glTF embedded image bufferView must omit byteStride")
             continue
         gltf_sidecar(output, image["uri"])
 

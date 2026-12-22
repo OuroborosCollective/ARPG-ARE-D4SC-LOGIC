@@ -28,7 +28,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:901bff2fe0a3e57b80b5967a659538fa4048991721b9a294bbea0395aa9b7464 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f0671dfa088fbe5e5fed8a8917ab5d7b69718af9305a9ebb2be12c9a37c321a8 -->
+
+### 2026-12-22 – WorldForge prüft Byte-Abstände eingebetteter glTF-Bilder
+
+Der Worker veröffentlichte ein eingebettetes Bild mit `byteStride` als fertig. Jetzt lehnt er den Export ab. 37 Queue- und Guard-Tests bestanden. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-gltf-image-stride-20261222).
+
 ### 2026-12-22 – WorldForge prüft glTF-BufferView-Zieltypen
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Vier synthetische Exporte mit nicht ganzzahligem Ziel wurden zuvor als fertig veröffentlicht. Der Worker weist sie jetzt ab; Standardziele und benutzerdefinierte Ganzzahlen bleiben zulässig. 37 Queue- und Guard-Tests bestanden. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-gltf-view-target-20261222).
 
