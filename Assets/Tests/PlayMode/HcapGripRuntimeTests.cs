@@ -1,0 +1,276 @@
+using System.Collections;
+using System.Collections.Generic;
+using AreArpg.Core;
+using AreArpg.UnityClient;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
+
+namespace AreArpg.PlayMode.Tests
+{
+    public sealed partial class EntryJourneyRuntimeTests
+    {
+        private void RequireAdventurerGrip(string key, out Animator rig)
+        {
+            // A partial bank must fail even when the legacy raw clips are absent.
+            const string path = "ARE/Hcap/Adventurer";
+            if (Resources.LoadAll<HcapGripClip>(path).Length == 0 &&
+                !Resources.Load<AnimationClip>("ARE/Hcap/" + key) &&
+                string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("HCAP_REQUIRE_BANK")))
+                RequirePrivateArt("EntryHero");
+            Assert.NotNull(Resources.Load<HcapGripClip>(path + "/" + key), key);
+            foreach (var m in Game.Monsters) { m.Xmm = 25000; m.Zmm = 25000; m.AttackCooldownTicks = 99999; }
+            rig = Find("Wanderer").GetComponentInChildren<Animator>();
+            Assert.NotNull(rig);
+        }
+
+        private static Quaternion RollJoint(HcapGripClip motion, float phase, int joint)
+        {
+            int width = HcapGripClip.RollBones.Length;
+            int last = motion.roll.Length / width - 1;
+            float t = Mathf.Clamp01(phase) * last;
+            int index = Mathf.FloorToInt(t);
+            return Quaternion.Slerp(motion.roll[index * width + joint],
+                motion.roll[Mathf.Min(last, index + 1) * width + joint], t - index);
+        }
+
+        private static string GripFrame(HcapHeroProjection projection)
+        {
+            // The unretargeted overlay from #503 must stay off on the player path.
+            Assert.IsFalse(HcapHeroProjection.Enabled);
+            Assert.IsNull(projection.SampledClip);
+            return projection.RetargetedClip;
+        }
+
+        [UnityTest, Timeout(600000)]
+        public IEnumerator GripBankFollowsRealEquipmentMovementAndBlockedHits()
+        {
+            RequireAdventurerGrip("one_handed__block_start", out var rig);
+            var view = new RenderTexture(320, 180, 16);
+            var camera = Camera.main;
+            var old = camera.targetTexture;
+            float clock = Time.captureDeltaTime;
+            try
+            {
+                camera.targetTexture = view;
+                Time.captureDeltaTime = .1f;
+                for (int i = 0; i < 6; i++) yield return null;
+                var projection = rig.GetComponent<HcapHeroProjection>();
+                Assert.NotNull(projection);
+                Assert.IsFalse(rig.applyRootMotion);
+                var blow = typeof(ArenaSimulation).GetMethod("ReceiveBlowFrom", Flags);
+                var profiles = new[] {
+                    (WeaponFamily.Sword, false, "one_handed"), (WeaponFamily.Sword, true, "two_handed"),
+                    (WeaponFamily.Dagger, false, "one_handed"), (WeaponFamily.Axe, false, "one_handed"),
+                    (WeaponFamily.Axe, true, "two_handed"), (WeaponFamily.Mace, false, "one_handed"),
+                    (WeaponFamily.Mace, true, "two_handed"), (WeaponFamily.Bow, true, "bow"),
+                    (WeaponFamily.Staff, true, "catalyst"), (WeaponFamily.Spear, true, "polearm"),
+                    (WeaponFamily.Sword, false, "one_handed"), (WeaponFamily.Shield, false, "shield")
+                };
+                int sign = 1;
+                foreach (var (family, heavy, grip) in profiles)
+                {
+                    var item = OwnImportedChainWeapon(Game.Progression, family, heavy);
+                    Assert.IsTrue(Game.TryEquipWeapon(item.KillOrdinal), family.ToString());
+                    for (int i = 0; i < 4; i++) yield return null;
+                    Assert.AreEqual(grip + "__idle", GripFrame(projection), family + " idle");
+                    ScriptMove(0, sign * 10000);
+                    for (int i = 0; i < 3; i++) yield return null;
+                    Assert.AreEqual(grip + "__run", GripFrame(projection), family + " running");
+                    var monster = Game.Monsters[0];
+                    monster.Xmm = Game.PlayerXmm + 3300; monster.Zmm = Game.PlayerZmm;
+                    for (int i = 0; i < 2; i++) yield return null;
+                    Assert.IsTrue(Game.InCombat);
+                    Assert.AreEqual(grip + "__walk", GripFrame(projection), family + " combat pace");
+                    monster.Xmm = monster.Zmm = 25000;
+                    ScriptMove(0, 0); sign = -sign;
+                    _runtime.ScriptGuard(true);
+                    // Update consumes ScriptGuard, then LateUpdate applies the first pose.
+                    // Yield once so the previous movement frame is not counted as a block.
+                    yield return null;
+                    var phases = new List<string>();
+                    for (int i = 0; i < 15; i++)
+                    {
+                        yield return null;
+                        string shown = GripFrame(projection);
+                        if (shown != null && (phases.Count == 0 || phases[phases.Count-1] != shown)) phases.Add(shown);
+                    }
+                    CollectionAssert.AreEqual(new[] { grip + "__block_start", grip + "__block_hold" }, phases, family.ToString());
+                    Assert.IsTrue(Game.GuardRaised);
+                    int blocks = Game.BlockedAttacks;
+                    blow.Invoke(Game, new object[] { 60, Game.PlayerXmm + Game.FacingXbp / 5, Game.PlayerZmm + Game.FacingZbp / 5 });
+                    Assert.AreEqual(blocks + 1, Game.BlockedAttacks);
+                    yield return null; yield return null;
+                    Assert.AreEqual(grip + "__block_hit", GripFrame(projection));
+                    for (int i = 0; i < 5; i++) yield return null;
+                    Assert.AreEqual(grip + "__block_hold", GripFrame(projection));
+                    _runtime.ScriptGuard(false);
+                    for (int i = 0; i < 35 && (Game.ActionKind != CombatActionKind.None || Game.Stamina < Game.MaxStamina); i++)
+                        yield return null;
+                }
+            }
+            finally
+            {
+                _runtime.ScriptGuard(false); ScriptMove(0, 0);
+                Time.captureDeltaTime = clock; camera.targetTexture = old;
+                view.Release(); Object.Destroy(view);
+            }
+        }
+
+        [UnityTest, Timeout(600000)]
+        public IEnumerator GripDodgeUsesAcceptedRelativeDirectionAtEveryLoad()
+        {
+            RequireAdventurerGrip("armor_light__backstep", out var rig);
+            var camera = Camera.main;
+            var old = camera.targetTexture;
+            var view = new RenderTexture(320, 180, 16);
+            float clock = Time.captureDeltaTime;
+            try
+            {
+                camera.targetTexture = view;
+                Time.captureDeltaTime = .05f;
+                for (int i = 0; i < 6; i++) yield return null;
+                var projection = rig.GetComponent<HcapHeroProjection>();
+                Assert.NotNull(projection);
+                Assert.IsFalse(rig.applyRootMotion);
+                foreach (var (load, material) in new[] { ("armor_light", -1), ("armor_medium", (int)ArmorMaterial.Leather),
+                    ("armor_heavy", (int)ArmorMaterial.Chain), ("armor_overloaded", (int)ArmorMaterial.Plate) })
+                {
+                    for (int i = 0; material >= 0 && i < ArmorCatalog.Count; i++)
+                    {
+                        var piece = ArmorCatalog.Get(i);
+                        if ((int)piece.Material != material) continue;
+                        Game.Progression.Armor.Grant(piece); Assert.IsTrue(Game.Progression.Armor.Wear(piece));
+                    }
+                    foreach (var (side, forward, expected) in new[] {
+                        (1, 0, "dodge_right"), (-1, 0, "dodge_left"), (0, -1, "dodge_back"),
+                        (0, 1, load + "__dodge_forward"), (0, 0, load + "__backstep") })
+                    {
+                        var bones = HeroSkeleton();
+                        long x = Game.FacingXbp, z = Game.FacingZbp;
+                        ScriptMove(forward*x + side*z, forward*z - side*x);
+                        ulong before = Game.ActionSequence;
+                        typeof(ArenaRuntime).GetField("_pendingDodge", Flags).SetValue(_runtime, true);
+                        var shown = new HashSet<string>();
+                        bool relative = expected.StartsWith("dodge_");
+                        var take = Resources.Load<HcapGripClip>("ARE/Hcap/Adventurer/" + expected);
+                        var roll = Resources.Load<HcapGripClip>("ARE/Hcap/Adventurer/" + load + "__dodge_forward");
+                        var facing = Quaternion.LookRotation(new Vector3(x, 0, z));
+                        int poses = 0;
+                        float facingError = 0, kneeError = 0;
+                        for (int i = 0; i < 22; i++)
+                        {
+                            yield return null;
+                            if (Game.ActionKind != CombatActionKind.Dodge) continue;
+                            ScriptMove(0, 0);
+                            bones.Ground(expected);
+                            string key = GripFrame(projection);
+                            if (key != null && !key.EndsWith("__idle"))
+                            {
+                                Assert.AreEqual(load, projection.RetargetedLoad);
+                                shown.Add(key);
+                                if (relative && projection.RetargetedWeight > .9999f)
+                                {
+                                    // AnimateActor turns the actor towards displacement. Check the actual
+                                    // skeleton in the frame that was accepted before that turn.
+                                    float phase = projection.RetargetedPhase;
+                                    Quaternion parent = Quaternion.Inverse(bones.Root.rotation) * bones.Hips.parent.rotation;
+                                    var target = facing * parent * RollJoint(take, phase, 0);
+                                    facingError = Mathf.Max(facingError, Quaternion.Angle(target, bones.Hips.rotation));
+                                    var knee = rig.GetBoneTransform(HumanBodyBones.LeftLowerLeg);
+                                    var expectedKnee = Quaternion.Slerp(RollJoint(take, phase, 3), RollJoint(roll, phase, 3), .3f);
+                                    kneeError = Mathf.Max(kneeError, Quaternion.Angle(expectedKnee, knee.localRotation));
+                                    poses++;
+                                }
+                            }
+                        }
+                        Assert.Greater(Game.ActionSequence, before);
+                        CollectionAssert.AreEquivalent(new[] { expected }, shown, load + " " + expected);
+                        Debug.Log($"Grip roll {load} {expected} hips {bones.LowestHipsAboveGround:F3} sink {bones.LowestFootBelowGround:F3}");
+                        if (relative)
+                        {
+                            Debug.Log($"Grip pose {load} {expected} samples {poses} facing error {facingError:F2} knee error {kneeError:F2}");
+                            Assert.Greater(poses, 0);
+                            Assert.Less(facingError, 12.2f, "Only the bounded load tilt can offset the accepted direction");
+                            Assert.Less(kneeError, .2f, "The loaded knee must follow the actual blended rotations");
+                        }
+                        Assert.Greater(bones.LowestHipsAboveGround, .35f, bones.WorstHips);
+                        Assert.Less(bones.LowestHipsAboveGround, .88f, "The dodge must lower the body");
+                        Assert.Less(bones.LowestFootBelowGround, .12f);
+                        for (int i = 0; i < 55 && Game.Stamina < Game.MaxStamina; i++) yield return null;
+                    }
+                }
+            }
+            finally
+            {
+                ScriptMove(0, 0); Time.captureDeltaTime = clock; camera.targetTexture = old;
+                view.Release(); Object.Destroy(view);
+            }
+        }
+        [UnityTest, Timeout(360000)]
+        public IEnumerator GripChangesTheAdventurerPoseWithoutMovingHisRoot()
+        {
+            RequireAdventurerGrip("one_handed__block_start", out var rig);
+            var camera = Camera.main;
+            var old = camera.targetTexture;
+            var view = new RenderTexture(384, 216, 16);
+            float clock = Time.captureDeltaTime;
+            try
+            {
+                camera.targetTexture = view;
+                Time.captureDeltaTime = .05f;
+                for (int i = 0; i < 10; i++) yield return null;
+                var projection = rig.GetComponent<HcapHeroProjection>();
+                Assert.NotNull(projection);
+                var bones = HeroSkeleton();
+                var start = bones.Root.position;
+                foreach (var (family, heavy, grip) in new[] {
+                    (WeaponFamily.Sword, true, "two_handed"),
+                    (WeaponFamily.Sword, false, "one_handed"),
+                    (WeaponFamily.Shield, false, "shield") })
+                {
+                    var item = OwnImportedChainWeapon(Game.Progression, family, heavy);
+                    Assert.IsTrue(Game.TryEquipWeapon(item.KillOrdinal));
+                    for (int i = 0; i < 10; i++) yield return null;
+                    yield return Capture("grip-" + grip + "-idle.jpg", true);
+                    _runtime.ScriptGuard(true);
+                    float maxTurn = 0;
+                    for (int i = 0; i < 18; i++)
+                    {
+                        yield return null;
+                        bones.Ground(grip);
+                        maxTurn = Mathf.Max(maxTurn, projection.RetargetedAngle);
+                    }
+                    Assert.Greater(maxTurn, 1f, grip + " changes actual target joint orientations");
+                    Assert.AreEqual(grip + "__block_hold", GripFrame(projection));
+                    if (grip == "shield")
+                    {
+                        var shield = Find("Equipped_" + Game.Progression.Equipment.Shield.Definition.Id);
+                        Assert.NotNull(shield);
+                        Assert.Greater(Vector3.Dot(shield.transform.up, Vector3.up), .85f, "The raised shield protects the torso");
+                    }
+                    yield return Capture("grip-" + grip + "-guard.jpg", true);
+                    yield return Capture("grip-" + grip + "-game.jpg");
+                    _runtime.ScriptGuard(false);
+                    for (int i = 0; i < 30 && (Game.ActionKind != CombatActionKind.None || Game.Stamina < Game.MaxStamina); i++)
+                        yield return null;
+                    Assert.Less(Vector3.Distance(bones.Root.position, start), .01f);
+                }
+                Assert.Greater(bones.LowestHipsAboveGround, .35f);
+                Assert.Less(bones.LowestFootBelowGround, .12f);
+                ScriptMove(Game.FacingZbp, -Game.FacingXbp);
+                typeof(ArenaRuntime).GetField("_pendingDodge", Flags).SetValue(_runtime, true);
+                for (int i = 0; i < 7; i++) { yield return null; if (Game.ActionKind == CombatActionKind.Dodge) ScriptMove(0, 0); }
+                Assert.AreEqual("dodge_right", GripFrame(projection));
+                yield return Capture("grip-right.jpg", true);
+                yield return Capture("grip-right-game.jpg");
+            }
+            finally
+            {
+                _runtime.ScriptGuard(false); ScriptMove(0, 0);
+                Time.captureDeltaTime = clock; camera.targetTexture = old;
+                view.Release(); Object.Destroy(view);
+            }
+        }
+    }
+}

@@ -14,6 +14,14 @@ namespace AreArpg.UnityClient
         private Transform _leftHand;
         private bool _calibrated;
         private HeroMeleeMotion _chain;
+        internal bool ActionPose => _chain != null && _chain.ActionPose;
+
+        internal void FaceGuardShield(float weight)
+        {
+            if (_leftHand && _chain != null)
+                _leftHand.rotation = Quaternion.Slerp(_leftHand.rotation, _chain.ShieldFacing(1f), weight);
+        }
+
         internal void FitShield(Transform model) => _chain?.FitShield(model);
 
         internal void BeginChain(AreArpg.Core.ArenaSimulation world, int stage)

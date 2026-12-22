@@ -1272,6 +1272,10 @@ Zwei ungültige Unicode-Escapes bestanden den statischen Vorabcheck. Der Check l
 
 # ARPG-ARE-D4SC-LOGIC — Memory
 
+### 2026-12-22 – Abwehr und Ausweichen des Abenteurers (#326)
+
+Der Griff bestimmt Haltung, Gang und Abwehr. Die bisherige Rechtsrolle senkte die Hüfte auf 9,1 cm. Nach der Übertragung von Becken und Beinen blieben bei 20 Ausweichvarianten mindestens 45,9 cm Bodenabstand. 34.788 Core-Prüfungen bestanden. [Laufzeit und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#held-griff-326-20261222).
+
 ### 2026-12-21 – Fehlendes Forge-Staging-Ziel überspringt Unterordnerprüfung (#339)
 
 Fehlt der Staging-Zielordner, entfallen die Metadatenabfragen für seine Unterordner. Für 421 geplante Ordner sank der Median dieser Teilprüfung synthetisch von 2,607 ms auf 0,003 ms; 99 Vorbereitungstests bestanden auf tmpfs.
