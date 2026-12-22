@@ -205,6 +205,27 @@ class BlenderQueueTests(unittest.TestCase):
                 (self.work / "model.gltf").write_text(json.dumps(doc), encoding="utf-8")
                 intake.check_gltf(self.work)
 
+    def test_sparse_accessor_accepts_whole_decimal_counts(self):
+        (self.work / "model.bin").write_bytes(bytes([0, 42, 10, 20]))
+        for base in ({}, {"bufferView": 2}):
+            for accessor_count, sparse_count in ((2.0, 1), (2, 1.0)):
+                with self.subTest(base=base, accessor_count=accessor_count, sparse_count=sparse_count):
+                    doc = {
+                        "asset": {"version": "2.0"},
+                        "buffers": [{"uri": "model.bin", "byteLength": 4}],
+                        "bufferViews": [{"buffer": 0, "byteLength": 1},
+                                        {"buffer": 0, "byteOffset": 1, "byteLength": 1},
+                                        {"buffer": 0, "byteOffset": 2, "byteLength": 2}],
+                        "accessors": [{**base, "componentType": 5121, "count": accessor_count,
+                                       "type": "SCALAR", "sparse": {
+                                           "count": sparse_count,
+                                           "indices": {"bufferView": 0, "componentType": 5121},
+                                           "values": {"bufferView": 1},
+                                       }}],
+                    }
+                    (self.work / "model.gltf").write_text(json.dumps(doc), encoding="utf-8")
+                    intake.check_gltf(self.work)
+
     def test_sparse_values_accept_exact_vector_and_padded_matrix_ranges(self):
         (self.work / "model.bin").write_bytes(bytes([0, 1]) + bytes(26))
         for shape, component_type, offset, length in (
