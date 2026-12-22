@@ -4,7 +4,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:1b5bb058a47820d13dafe11de64a844f00f7e3fb3654b336eede04b7df937c29 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c41472a6b689353db2d7b306e3d961fab742b99ab211e04aa65ec8b313b8b375 -->
+
+### 2026-12-22 – WorldForge prüft die Struktur von glTF-Accessor-Grenzwerten
+
+Vier fehlerhafte Exporte wurden als fertig gemeldet. Der Worker verlangt jetzt pro vorhandener Grenze eine Zahl je Komponente; 44 gezielte Tests bestanden. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-gltf-accessor-bounds-20261222).
+
 ### 2026-12-22 – WorldForge prüft die Normalisierung von glTF-Accessors
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Vier ungültige Exporte wurden als fertig gemeldet. Der Worker lehnt sie jetzt vor der Veröffentlichung ab; 43 gezielte Tests bestanden. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-gltf-normalized-20261222).
 
