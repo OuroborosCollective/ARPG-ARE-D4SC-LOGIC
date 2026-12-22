@@ -133,6 +133,8 @@ namespace AreArpg.PlayMode.Tests
             Assert.IsTrue(Game.ActOnHunger(HungerAction.HearIlyan).Accepted);
             MoveStory(0, ArenaSimulation.PassageZmm); TravelStory();
             Camera.main.GetComponent<ArenaCameraRig>().SnapToTarget();
+            Assert.AreEqual(3, Game.Progression.EntryAct);
+            CallWorldInteraction("UpdatePresentation", 1f);
             yield return null;
             CheckFigure("ARE_Road_Hunter", "LightsHunter");
             var hunter = Find("ARE_Road_Hunter").transform;
