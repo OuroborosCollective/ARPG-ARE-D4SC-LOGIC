@@ -331,7 +331,7 @@ namespace AreArpg.UnityClient
         }
 
         // Use the short house walk, not the forest's gateway or the Fjord: the verge is measured from the real paving.
-        private static void DressMansionApproach(Transform parent, Mesh paving)
+        private static void DressMansionApproach(Transform parent, Mesh paving, System.Func<Vector3, float> ground)
         {
             var trail = new GameObject("Wildwood_MoonTrail").transform;
             trail.SetParent(parent, false);
@@ -343,11 +343,24 @@ namespace AreArpg.UnityClient
                 Vector3 normal = edge - vertices[middle]; normal.y = 0f;
                 return edge + normal.normalized * beyond - Vector3.up * .05f;
             }
+            bool hasGroundedGrass = ground != null && PassiveArtVisuals.Has("ProNatureGrass03");
             for (int i = 3; i < WalkCentres - 3; i += 3)
             {
                 int side = i % 2 == 0 ? 1 : -1;
-                Place(trail, new Piece("Trockene Büschel", "AshFloraGrass|AshGrass|AshFloraMoss",
-                    Verge(i, side, 1.2f), i * 31, .46f, .52f, false), null, true);
+                // Three swaps in the short verge only. The existing silhouette/budget remains elsewhere.
+                bool proNature = i == 6 || i == 12 || i == 18;
+                const string normalGrass = "AshFloraGrass|AshGrass|AshFloraMoss";
+                Vector3 foot = Verge(i, side, 1.2f);
+                if (proNature && hasGroundedGrass)
+                {
+                    // The edge vertex follows the paving, not the higher ground 1.2 m into this steep verge.
+                    Vector3 point = trail.TransformPoint(foot);
+                    point.y = ground(point) - .04f;
+                    foot.y = trail.InverseTransformPoint(point).y;
+                }
+                Place(trail, new Piece(proNature ? "Büschel am Herrenhaus" : "Trockene Büschel",
+                    proNature ? "ProNatureGrass03|" + normalGrass : normalGrass,
+                    foot, i * 31, proNature ? .34f : .46f, .52f, false), null, true);
                 if (i % 6 == 0)
                     Place(trail, new Piece("Efeu und Totholz", "AshFloraIvy|AshFloraMoss",
                         Verge(i, -side, 2.0f), i * 17, .74f, .9f, false), null, true);
@@ -361,7 +374,7 @@ namespace AreArpg.UnityClient
         }
 
         /// <summary>Lay the pilgrim scenery under the bound paving holder. Returns the new holder, or null without the paving.</summary>
-        public static Transform DressPilgerpfad(Transform pavingHolder)
+        public static Transform DressPilgerpfad(Transform pavingHolder, System.Func<Vector3, float> ground = null)
         {
             if (pavingHolder == null) return null;
             var art = pavingHolder.Find("Art_" + ArenaRuntime.WildwoodPilgerpfadKey);
@@ -372,7 +385,7 @@ namespace AreArpg.UnityClient
             holder.SetParent(pavingHolder, false);
             // The paving art sits at identity under its holder, so paving vertices are holder-local positions.
             foreach (var piece in plan) Place(holder, piece, null, true);
-            DressMansionApproach(holder, filter.sharedMesh);
+            DressMansionApproach(holder, filter.sharedMesh, ground);
             return holder;
         }
     }

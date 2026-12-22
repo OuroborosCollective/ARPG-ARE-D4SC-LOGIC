@@ -36,6 +36,46 @@ namespace AreArpg.Editor
                 new Color(.43f,.55f,.36f));
         }
 
+        [MenuItem("ARE/Art/Rebuild Fjord Huntress")]
+        public static void BakeFjordHuntress()
+        {
+            // Operate on the exact separately staged Huntress sources, never on the deployed Hunter.
+            string source = Root + "Source/Huntress.fbx";
+            var model = AssetImporter.GetAtPath(source) as ModelImporter;
+            if (model == null) throw new FileNotFoundException(source);
+            model.animationType = ModelImporterAnimationType.Human;
+            model.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
+            model.importAnimation = false; // The vendor FBX carries a skeleton but no animation takes.
+            model.importCameras = false;
+            model.importLights = false;
+            model.addCollider = false;
+            model.optimizeGameObjects = false;
+            model.SaveAndReimport();
+
+            foreach (string key in new[] { "Body", "Face", "Outfit", "Eyes", "Mouth" })
+            {
+                string path = Root + "Source/T_Huntress_" + key + "_BaseMap.png";
+                var texture = AssetImporter.GetAtPath(path) as TextureImporter;
+                if (texture == null) throw new FileNotFoundException(path);
+                int maxSize = key == "Eyes" || key == "Mouth" ? 512 : 1024;
+                texture.maxTextureSize = maxSize;
+                texture.sRGBTexture = true;
+                var android = texture.GetPlatformTextureSettings("Android");
+                if (android.overridden && android.maxTextureSize > maxSize)
+                {
+                    android.maxTextureSize = maxSize;
+                    texture.SetPlatformTextureSettings(android);
+                }
+                texture.SaveAndReimport();
+            }
+
+            Directory.CreateDirectory(Output);
+            Directory.CreateDirectory(Models);
+            AssetDatabase.Refresh();
+            Actor("Huntress", "FjordHuntress", "Body_1", "Face Body Eyes EyeGlass Eyebrows Eyelashes Mouth",
+                "Outfit_Belt Outfit_Gown Outfit_Shoes", new Color(.53f,.59f,.61f));
+        }
+
         static T Need<T>(string path) where T : Object
         {
             var asset = AssetDatabase.LoadAssetAtPath<T>(path);

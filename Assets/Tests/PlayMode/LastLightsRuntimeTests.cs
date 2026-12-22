@@ -46,14 +46,47 @@ namespace AreArpg.PlayMode.Tests
             Assert.Less(Vector3.Distance(ash.transform.position, hero.position + Vector3.up * atmosphere.AshEmitterHeight), .1f);
             var refuge = Find("OldMill_Refuge").GetComponent<RefugeScenery>();
             var rays = Find("Mill_Moonlight");
+            var ivyHost = refuge.transform.Find("Mill_Ivy");
+            var bakedIvy = ivyHost.Find("Art_MillIvyArch");
+            bool requireFieldDressing = System.Environment.GetEnvironmentVariable("ARE_REQUIRE_FIELD_DRESSING") == "1";
+            if (requireFieldDressing || Resources.Load<GameObject>("ARE/Visuals/MillIvyArch") != null)
+                Assert.IsNotNull(bakedIvy, "The reviewed Ivy Studio crop must pass the passive visual and budget gates.");
             var eye = wheel.position + new Vector3(-5.4f, 1.15f, -2f);
             try
             {
                 refuge.SetReducedEffects(false);
                 Assert.IsTrue(rays.activeInHierarchy);
+                if (bakedIvy != null)
+                {
+                    Assert.IsTrue(bakedIvy.gameObject.activeInHierarchy);
+                    Assert.IsFalse(ivyHost.GetComponent<MeshRenderer>().enabled, "No overdraw from stacking both ivy representations.");
+                    Assert.IsEmpty(bakedIvy.GetComponentsInChildren<Collider>(true));
+                    var renderers = bakedIvy.GetComponentsInChildren<MeshRenderer>();
+                    Assert.That(renderers.Length, Is.InRange(1, 2));
+                    var bounds = renderers[0].bounds;
+                    long indices = 0;
+                    foreach (var renderer in renderers)
+                    {
+                        Assert.IsTrue(renderer.sharedMaterial.shader.isSupported);
+                        Assert.AreNotEqual("Hidden/InternalErrorShader", renderer.sharedMaterial.shader.name);
+                        indices += renderer.GetComponent<MeshFilter>().sharedMesh.GetIndexCount(0);
+                        bounds.Encapsulate(renderer.bounds);
+                    }
+                    Assert.That(indices, Is.InRange(3L, 2160L));
+                    Assert.That(bounds.size.x, Is.LessThan(.32f), "Only a shallow accent against the west wall.");
+                    Assert.That(bounds.size.y, Is.InRange(1.7f, 3f));
+                    Assert.That(bounds.size.z, Is.InRange(.75f, 1.65f));
+                    yield return Capture("mill-ivy-arch.png", overridePosition: eye, overrideFocus: bounds.center);
+                }
                 yield return Capture("wheel.png", overridePosition: eye, overrideFocus: wheel.position);
                 refuge.SetReducedEffects(true);
                 Assert.IsFalse(rays.activeInHierarchy);
+                if (bakedIvy != null)
+                {
+                    Assert.IsFalse(bakedIvy.gameObject.activeInHierarchy);
+                    Assert.IsTrue(ivyHost.GetComponent<MeshRenderer>().enabled, "Reduced effects keep the old wall strip.");
+                    yield return Capture("mill-ivy-reduced.png", overridePosition: eye, overrideFocus: ivyHost.GetComponent<MeshRenderer>().bounds.center);
+                }
                 yield return Capture("wheel-reduced.png", overridePosition: eye, overrideFocus: wheel.position);
                 yield return Capture("shelter.png", refugeDetail: true);
             }

@@ -8,7 +8,7 @@ namespace AreArpg.UnityClient
 {
     public sealed partial class ArenaRuntime
     {
-        private enum WorldTargetKind { Story, Choice, Npc, Vase, CourtTrace, Relic, Loot, Supplies, KilnGate, Hunter, Orsel, Board, Site, HouseDoor, MillShortcut, Serach, ChildChapel, SerachSite, Memorial, WaystoneTraveller }
+        private enum WorldTargetKind { Story, Choice, Npc, Vase, CourtTrace, Relic, Loot, Supplies, KilnGate, Hunter, Orsel, Board, Site, HouseDoor, MillShortcut, Serach, ChildChapel, SerachSite, Memorial, WaystoneTraveller, FjordHuntress }
         private sealed class WorldTarget
         {
             public WorldTargetKind Kind;
@@ -86,6 +86,8 @@ namespace AreArpg.UnityClient
             _worldTargets.Clear();
             if (!ImguiLayerVisible || _camera == null) return;
             AddWaystoneTravellerTargets();
+            if (CanSpeakToFjordHuntress())
+                AddWorldTarget(WorldTargetKind.FjordHuntress, 0, FjordHuntressXmm, FjordHuntressZmm, UiText.T("Sprechen"), 1.35f);
             foreach (var npc in _game.Npcs)
                 if (_game.CanTalkToWorldNpc(npc.Id) && _npcVisuals.TryGetValue(npc.Id, out var actor) && actor != null)
                 {
@@ -186,7 +188,7 @@ namespace AreArpg.UnityClient
                 Vector3 screen = _camera.WorldToScreenPoint(target.Anchor);
                 // On narrow displays the name anchor can be clipped while the speaker is still visible.
                 // Keep the touch ring on the actor, never project a hidden or behind-camera speaker.
-                if ((target.Kind == WorldTargetKind.Npc || target.Kind == WorldTargetKind.WaystoneTraveller) &&
+                if (IsSpeakerLabel(target.Kind) &&
                     (screen.z <= 0 || !layout.IsWithinSafeArea(screen)))
                     screen = _camera.WorldToScreenPoint(target.Anchor - Vector3.up * .8f);
                 if (screen.z <= 0 || !layout.IsWithinSafeArea(screen)) continue;
@@ -194,6 +196,9 @@ namespace AreArpg.UnityClient
                 target.Hit = PlaceWorldLabel(layout, target.Point, i);
             }
         }
+
+        private static bool IsSpeakerLabel(WorldTargetKind kind) =>
+            kind == WorldTargetKind.Npc || kind == WorldTargetKind.WaystoneTraveller || kind == WorldTargetKind.FjordHuntress;
 
         private Rect PlaceWorldLabel(ArenaHudLayout layout, Vector2 point, int index)
         {
@@ -203,8 +208,7 @@ namespace AreArpg.UnityClient
             bool takeRation = _game.Progression.EntryAct == 2 && camp;
             bool donate = _game.CanDonateCampRation;
             bool Blocks(Vector2 p) => layout.BlocksCameraGesture(p, false, nearNpc, camp, mastery, takeRation, donate);
-            bool speaker = _worldTargets[index].Kind == WorldTargetKind.Npc ||
-                _worldTargets[index].Kind == WorldTargetKind.WaystoneTraveller;
+            bool speaker = IsSpeakerLabel(_worldTargets[index].Kind);
             var rows = speaker ? SpeakerLabelRows : WorldLabelRows;
             var columns = speaker ? SpeakerLabelColumns : WorldLabelColumns;
             foreach (int dy in rows)
@@ -268,10 +272,12 @@ namespace AreArpg.UnityClient
             if (_pendingWorldInteraction != null) return true;
             if (target.Kind == WorldTargetKind.Serach && !_game.CanSpeakToSerach) return false;
             if (target.Kind == WorldTargetKind.WaystoneTraveller && !CanSpeakToWaystoneTraveller(target.Id)) return false;
+            if (target.Kind == WorldTargetKind.FjordHuntress && !CanSpeakToFjordHuntress()) return false;
             if (target.Kind == WorldTargetKind.Memorial && !OpenMemorial(target)) return false;
             if (target.Kind == WorldTargetKind.Npc || target.Kind == WorldTargetKind.Choice || IsSerachEmberChoice(target) ||
                 target.Kind == WorldTargetKind.Hunter || target.Kind == WorldTargetKind.Orsel || target.Kind == WorldTargetKind.Serach ||
-                target.Kind == WorldTargetKind.Memorial || target.Kind == WorldTargetKind.WaystoneTraveller)
+                target.Kind == WorldTargetKind.Memorial || target.Kind == WorldTargetKind.WaystoneTraveller ||
+                target.Kind == WorldTargetKind.FjordHuntress)
             {
                 target.SerachLine = SerachLine.Greeting;
                 target.SerachMemorial = false;
@@ -347,6 +353,7 @@ namespace AreArpg.UnityClient
         {
             if (target.Kind == WorldTargetKind.Memorial) return MemorialPageText(target.MemorialPage);
             if (target.Kind == WorldTargetKind.WaystoneTraveller) return UiText.T(WaystoneTravellers[target.Id].Line);
+            if (target.Kind == WorldTargetKind.FjordHuntress) return UiText.T(FjordHuntressLine);
             if (target.Kind == WorldTargetKind.Serach)
             {
                 if (target.SerachMemorial) return MemorialSerachText();
@@ -595,6 +602,7 @@ namespace AreArpg.UnityClient
                 _worldConversation.Kind == WorldTargetKind.Serach && !_game.CanSpeakToSerach ||
                 _worldConversation.Kind == WorldTargetKind.Memorial && !_game.CanReadMemorial ||
                 _worldConversation.Kind == WorldTargetKind.WaystoneTraveller && !CanSpeakToWaystoneTraveller(_worldConversation.Id) ||
+                _worldConversation.Kind == WorldTargetKind.FjordHuntress && !CanSpeakToFjordHuntress() ||
                 IsSerachEmberChoice(_worldConversation) && !_game.CanTakeSerachEmber((SerachSite)_worldConversation.Id))
             { _worldConversation = null; return true; }
             RefreshWorldAnswers();
@@ -621,6 +629,7 @@ namespace AreArpg.UnityClient
             bool npc = _worldConversation.Kind == WorldTargetKind.Npc || _worldConversation.Kind == WorldTargetKind.Hunter;
             GUI.Box(panel, npc ? WorldNpcName(_worldConversation.Id) :
                 _worldConversation.Kind == WorldTargetKind.WaystoneTraveller ? UiText.T(WaystoneTravellers[_worldConversation.Id].Label) :
+                _worldConversation.Kind == WorldTargetKind.FjordHuntress ? UiText.T("Fährtensucherin") :
                 _worldConversation.Kind == WorldTargetKind.Orsel ? "Orsel" :
                 _worldConversation.Kind == WorldTargetKind.Serach ? CourtLore.SerachName :
                 _worldConversation.Kind == WorldTargetKind.Memorial ? MemorialTitle :

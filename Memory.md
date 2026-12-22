@@ -1,5 +1,7 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+- 2026-12-22 [Fjord, Mühle und Wildwald] Die Fährtensucherin ergänzt den Seitenweg zur Klippenroute ohne Eingriff in Speicherstand oder vorhandenen Jäger. Gebackener Efeu und drei bodenbündige Grasstellen ergänzen Mühle und Herrenhaus. Der optionale Skull Bearer hat eine einmalige Beute; private Unity-Tests prüfen seine Darstellung, den vollständigen Kampf und den Neustart. Keine Drittanbieterquelldaten im Repository.
+
 - 2026-12-22 [Aschenzoll · Waystone Travellers] Zwei lokale, rein darstellende Reisende geben Hinweise zu Zollstube und Fährsteg. Nativer PlayMode prüft beide Dialoge ohne Fortschrittsänderung, Neuladen und den freien Fährweg. Separater Herrenhaus-Durchlauf: Nachtschreiber von voller Gesundheit bis zum einmaligen Runenerz und Neustart.
 
 <!-- coderabbit-ai-generated:v1 -->
