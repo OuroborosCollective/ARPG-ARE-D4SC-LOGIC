@@ -120,7 +120,8 @@ namespace AreArpg.PlayMode.Tests
             Assert.Greater(w.ActivateSkill(0).Hits, 0);
             typeof(ArenaRuntime).GetMethod("InstallNewRun", Flags).Invoke(_runtime, new object[] { w, "Jäger gerettet" });
             MoveStory(2000, 9000);
-            // The test crosses the entire approach in one frame. Settle the camera before observing the rig (#312).
+            // Project the whole approach before settling the camera (#312).
+            CallWorldInteraction("UpdatePresentation", 1f);
             Camera.main.GetComponent<ArenaCameraRig>().SnapToTarget();
             yield return null;
             TickOnce(); yield return null; // one real runtime tick builds the road figures
@@ -131,13 +132,20 @@ namespace AreArpg.PlayMode.Tests
             Assert.IsNotNull(face, "The hunter keeps a living face");
             int mouth = face.sharedMesh.GetBlendShapeIndex("Expression_Mouth_Oh_L");
             var atmosphere = (AshenAtmosphere)typeof(ArenaRuntime).GetField("_atmosphere", Flags).GetValue(_runtime);
-            atmosphere.AcceptedSpeech(new SocialResult { Accepted = true, SpeakerId = 3, Speech = SpeechLine.HunterThanks });
             float before = Time.captureDeltaTime;
             try
             {
                 using var view = new FaceReviewView(face);
                 Time.captureDeltaTime = .1f;
                 _runtime.enabled = true;
+                // The first render of a new camera can outlast an entire line on a software
+                // renderer. Warm it before starting the real audio and its unscaled subtitle.
+                yield return null;
+                Assert.IsTrue(face.isVisible, "The camera must see the hunter before he speaks");
+                int speech = atmosphere.SpeechCount;
+                atmosphere.AcceptedSpeech(new SocialResult { Accepted = true, SpeakerId = 3, Speech = SpeechLine.HunterThanks });
+                Assert.AreEqual(speech + 1, atmosphere.SpeechCount, "The recorded thanks must play");
+                Assert.AreEqual(3, atmosphere.SpeakerId);
                 float open = 0f;
                 for (int frame = 0; frame < 15 && open <= 10f; frame++) { view.Render(); yield return null; open = Mathf.Max(open, face.GetBlendShapeWeight(mouth)); }
                 Assert.IsTrue(face.isVisible, "The speaking hunter must be in view.");
