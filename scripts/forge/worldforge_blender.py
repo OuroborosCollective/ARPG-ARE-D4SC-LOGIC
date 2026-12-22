@@ -6,13 +6,13 @@ from decimal import Decimal, InvalidOperation
 import fcntl
 import hashlib
 import json
+import math
 import os
 from pathlib import Path, PurePosixPath
 import pwd
 import re
 import shutil
 import stat
-import struct
 import struct
 import subprocess
 import sys
@@ -306,6 +306,17 @@ def check_dense_accessor(accessor, view):
         raise ValueError("glTF matrix accessor byteOffset requires four-byte alignment")
 
 
+def gltf_float_bound(value):
+    # glTF stores decimal spellings of IEEE-754 single-precision bounds.
+    try:
+        rounded = struct.unpack("<f", struct.pack("<f", float(value)))[0]
+    except OverflowError:
+        rounded = math.inf
+    if not math.isfinite(rounded):
+        raise ValueError("glTF accessor bounds must round to finite FLOAT values")
+    return rounded
+
+
 def accessor_layout(accessor, section):
     component_sizes = {5120: 1, 5121: 1, 5122: 2, 5123: 2, 5125: 4, 5126: 4}
     dimensions = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT2": 2, "MAT3": 3, "MAT4": 4}
@@ -329,6 +340,7 @@ def accessor_layout(accessor, section):
         5125: (0, 4294967295),
     }
     integer_range = integer_ranges.get(component_type)
+    component_bounds = {}
     for name in ("min", "max"):
         if name not in accessor:
             continue
@@ -343,8 +355,11 @@ def accessor_layout(accessor, section):
                 integer = gltf_integer(value)
                 if integer is None or not lower <= integer <= upper:
                     raise ValueError(f"glTF accessor {name} must contain integers in [{lower}, {upper}]")
-    if (integer_range is not None and "min" in accessor and "max" in accessor
-            and any(lower > upper for lower, upper in zip(accessor["min"], accessor["max"]))):
+            component_bounds[name] = bounds
+        else:
+            component_bounds[name] = [gltf_float_bound(value) for value in bounds]
+    if ("min" in component_bounds and "max" in component_bounds
+            and any(lower > upper for lower, upper in zip(component_bounds["min"], component_bounds["max"]))):
         raise ValueError("glTF accessor min must not exceed max for any component")
     last_element_size = stride = dimension * width
     if matrix:

@@ -430,6 +430,8 @@ class BlenderQueueTests(unittest.TestCase):
                  "min": [-1.5, 0, 1e-6], "max": [1, 2.5, 3]},
                 {"componentType": 5126, "type": "MAT2", "count": 1,
                  "max": [1, 0, 0, 1]},
+                {"componentType": 5126, "type": "VEC2", "count": 1,
+                 "min": [1.00000001, -3.40282347e38], "max": [1, 3.40282347e38]},
                 {"componentType": 5120, "type": "VEC2", "count": 2, "normalized": True,
                  "min": [-128.0, 0], "max": [127, 0.0]},
                 {"componentType": 5125, "type": "SCALAR", "count": 2,
@@ -549,6 +551,18 @@ class BlenderQueueTests(unittest.TestCase):
         sparse_values = {"bufferView": 0}
         sparse = {"count": 1, "indices": sparse_indices, "values": sparse_values}
         cases.update({
+            "float bound overflows binary32": {
+                **valid_doc, "accessors": [{**accessor, "componentType": 5126, "max": [3.5e38]}],
+            },
+            "float bound overflows binary64": (
+                '{"accessors":[{"componentType":5126,"count":1,"type":"SCALAR","min":[-1e400]}],'
+                + json.dumps(valid_doc)[1:]
+            ),
+            "inverted second component on float accessor": {
+                **valid_doc,
+                "accessors": [{**accessor, "componentType": 5126, "type": "VEC2",
+                               "min": [-2.5, 0.5], "max": [3.5, -0.5]}],
+            },
             "inverted scalar integer bounds": {
                 **valid_doc, "bufferViews": [valid_view],
                 "accessors": [{**dense, "min": [2.0], "max": [1]}],
