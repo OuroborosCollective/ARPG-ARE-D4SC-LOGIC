@@ -122,8 +122,17 @@ namespace AreArpg.UnityClient
             foreach (var enemy in _game.Monsters)
             {
                 if (enemy.IsDead || !CameraDangerNear(enemy.Xmm, enemy.Zmm)) continue;
+                if (enemy.Rift == RiftFoe.Warlord && !_game.RiftBossAwake) continue;
                 danger = true;
                 if (_game.ChapterId != 2) break;
+                if (enemy.Rift != RiftFoe.None)
+                {
+                    if (!enemy.RiftWarning) continue;
+                    float cx = enemy.RiftTargetXmm * .001f, cz = enemy.RiftTargetZmm * .001f;
+                    float span = enemy.RiftRadiusMm * .002f;
+                    wardenPulse = new Bounds(new Vector3(cx, GroundHeight(cx, cz), cz), new Vector3(span, 0f, span));
+                    break;
+                }
                 if (enemy.Kind != 3) continue;
                 float x = enemy.Xmm * .001f, z = enemy.Zmm * .001f;
                 float diameter = ArenaSimulation.EmberPulseRadiusMm * .002f;

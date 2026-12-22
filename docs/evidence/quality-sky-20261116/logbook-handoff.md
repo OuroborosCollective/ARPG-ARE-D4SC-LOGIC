@@ -6367,3 +6367,22 @@ Die lokalen Neuro-Director-Fachbereiche Asset Pipeline, Testing und Tooling enth
 Quellstand `d8e4ad0726757e475fcb94ff3272a361e138ded8` auf Basis `43615c02d935761518f8bb6632686a2af8d25b37`. 23 Dateien, keine Änderungen an Core, Spielstand, Takt oder CI. 34.788 Core-Prüfungen am Git-Baum bestanden. Python 3.12 bestand 481 Vorprüfungen, eine Prüfung für privates Eingangsmaterial blieb ausgelassen.
 
 Pallisade mit lokalem Kunstbestand und weiteren Vorarbeiten, Unity 6000.6.8f1, Android als Editor-Ziel. Der erste Negativlauf traf alle drei Lücken. An `99a8490c35ed` bestanden 12 von 13 Fällen. Der Untertitel des Jägers war bei der Messung leer. Nach Kameraaufbau vor Sprachstart und zusätzlicher Kontrolle der Sprachwiedergabe bestanden 4 von 4 Fällen einschließlich des Dankes. SHA-256 der XML-Berichte in dieser Reihenfolge `7b3dd8b8dceef8c49193d6fe5ab7ace09f764da50c9470daeb89ef4ffdf6d62c` und `f25379ad44f315da74b5ecff4dba8f94560eb6b28e933f8afd83cb52109c59eb`. Szene, Einstellungen und Speicherstand nach jedem Lauf zurückgelesen. Lizenzierte Modelle und Masken bleiben auf Pallisade. Der öffentliche Checkout nutzt die vorhandenen Ersatzdarstellungen. Kein Geräte- oder Auslieferungsnachweis. [Prüfungen und Merge](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/pull/850).
+
+<a id="glutklamm-20261222"></a>
+### 22. Dezember 2026 · Glutklamm
+
+[Quellstand 969c550f](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/commit/969c550ffa39eeba6d50f8842c481c7b80e03066) auf `ce0b0c9b`. Beim neuen Nordwechsel mit Kampfsystem 2 führt der Westbogen von Aschenzoll auf drei Ebenen. Ältere Spielstände in der Klamm behalten ihre Gegner. Der Ember Warden behält seine Warnung über acht Ticks. Die Verwandlung des Dämons erhält Identität und Wunden. Der Jäger löst den freiwilligen Kampf im Osten nicht aus. Nach den Pflichtgegnern und dem Aufheben der Beute bleibt der Nordweg frei.
+
+Der Quellstand mit Kampfregeln 9 bestand 35.055 Core-Prüfungen mit beiden Karten und alle 482 Vorprüfungen einschließlich der privaten Mauertexturen. Ein zusätzlicher Test am Ausgang verweigerte den Wechsel bei einem verbliebenen Ritter, Erzmagier, Zerstörer oder Beutebeutel. Nach der Aufnahme gelang der Wechsel ohne Duell.
+
+Der Pallisade-Editor verwendete die dort vorhandenen Kampfregeln 10. Seine Fassungen von ArpgSimulation, CombatActions, CombatHealthCheckpoint und ArenaRuntime enthalten lokale Vorarbeiten. Der Unity-Lauf ist diesem Arbeitsstand zugeordnet. Die sechs lizenzierten Modelle bleiben auf Pallisade.
+
+Auf Pallisade bestanden 17 verschiedene PlayMode-Fälle in 19 Ausführungen. Die beiden neuen Wege liefen mit und ohne die sechs privaten Figuren. An allen 15 Messpunkten stimmten Tick und Welthash überein. Alle 30 Bilddateien wurden einzeln gegen das jeweilige Testprotokoll geprüft. Vor und nach den Läufen blieben Szene, Einstellungen, Quelltexte und Spielstand gleich. Die privaten Dateien sind wiederhergestellt.
+
+SHA-256 der Unity-XML-Berichte
+
+- Beide Spielwege mit Privatmodellen `269175627960f40eb3e418ad42c5d73ca31521373b53dca45735f4507d1dd55e`
+- 15 Regressionen `967efb4c0cf293544a50b2d6f53bdaba9428be89d5fb1f80a4c561109a80b886`
+- Beide Spielwege mit Ersatzdarstellung `3516a43f329ab04f6d011c5447750a0f6651b5b8737b5c1b024dc58693bb38c6`
+
+[PR #851 und Prüfungen des öffentlichen Projekts](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/pull/851). Die Editorprüfungen belegen keinen Geräte- oder Auslieferungstest.

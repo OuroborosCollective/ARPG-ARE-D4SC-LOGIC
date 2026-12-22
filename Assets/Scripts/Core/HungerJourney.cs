@@ -262,6 +262,7 @@ namespace AreArpg.Core
         {
             get
             {
+                if (RiftFloor > 0) return RiftObjective();
                 if (InNordwechselRift)
                     return NordwechselObjectiveStage == 0 ? "Besiege den Ember Warden und seine Wächter in der Glutklamm." :
                         NordwechselObjectiveStage == 1 ? "Sammle die Beute in der Glutklamm ein." : "Der nördliche Ausgang führt in die nächste Tiefe.";

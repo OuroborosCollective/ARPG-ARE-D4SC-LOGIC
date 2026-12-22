@@ -60,7 +60,7 @@ namespace AreArpg.Core
             if (hasPenitent ? penitent < 0 || penitent > 2 : penitent != -1) return false;
 
             var roster = new List<MonsterState>();
-            if (HasStaticRoster(p)) ArenaSimulation.AddCryptRoster(roster, p.UnlockedCryptDepth);
+            if (HasStaticRoster(p)) ArenaSimulation.AddJourneyRoster(roster, p.UnlockedCryptDepth, p);
             string[] enemies = f[7].Length == 0 ? Array.Empty<string>() : f[7].Split(',');
             if (enemies.Length != roster.Count) return false;
             int dead = 0;

@@ -105,6 +105,20 @@ namespace AreArpg.Core
         // The ember-warden's countdown is part of the authoritative replay state.
         public int BossWindupTicks;
         public int BossPulseCooldownTicks;
+        public RiftFoe Rift { get; internal set; }
+        // A windup belongs to the current encounter. A cold load restores the committed form
+        // and health, never an old impact. The projection reads the same fixed circle as the hit.
+        public int RiftPhase => Rift == RiftFoe.None ? 0 : Rift != RiftFoe.Warlord ? 1 :
+            3L * Health > 2L * MaxHealth ? 1 : 3L * Health > MaxHealth ? 2 : 3;
+        public bool RiftWarning => Rift != RiftFoe.None && !IsDead && BossWindupTicks > 0;
+        public int RiftWarningTicks => RiftWarning ? BossWindupTicks : 0;
+        public int RiftWarningTotalTicks { get; internal set; }
+        public bool RiftTransforming => RiftWarning && Rift == RiftFoe.LittleDemon;
+        public bool RiftCasting { get; internal set; }
+        public long RiftTargetXmm { get; internal set; }
+        public long RiftTargetZmm { get; internal set; }
+        public long RiftRadiusMm { get; internal set; }
+        internal int RiftDamage, RiftComboLeft;
         /// <summary>
         /// Combat v2: ticks the creature still stands after its blow (issue #127). Derived from the attack cooldown,
         /// which the worlds save, so the pause comes back with a save instead of living in an unsaved counter.
@@ -306,7 +320,7 @@ namespace AreArpg.Core
         public string ChapterName { get { return InImmergruen ? "Immergrün" : InJourney ? (InJourneyCave ? "Seitenhöhle – Ebene " + Progression.Journey.Depth : "Waldweg jenseits von Aschenzoll") : InWoodlandRegion ? (InForest ? "Der Wald nach Aschenzoll" : Progression.EntryAct == 9 ? "Die Bärenhöhle" : BorderlandMaps.FjordTitle(FjordPlace)) : InDungeon ? "Krypta unter der Muehle - Ebene " + Progression.Dungeon.Depth : Progression.EntryAct == 7 ? "Das Rattlernest" : Progression.EntryAct == 6 ? "Die verborgene Krypta" : Progression.EntryAct == 5 ? "Der alte Speicher" : Progression.EntryAct == 4 ? "Die alte Muehle" : Progression.EntryAct == 3 ? "Die Aschestrasse" : InKilnYard ? KilnYard.Title : InCourt ? (PlayerZmm >= CourtLayout.BellCourtZmm ? "Aschenwacht – Der Glockenhof" : "Aschenwacht – Der entweihte Vorhof") : Progression.EntryAct == 2 ? (InsidePlace != VillagePlace.None ? VillagePlaceLayout.Name(InsidePlace) + " von Aschengrenze" : "Die Aschengrenze") : (ChapterId == 1 ? "Ashen Crypt" : "Ember Rift"); } }
         /// <summary>Legacy chapter one or the explicit entry's second act hosts the existing social scene.</summary>
         public bool IsVillage { get { return (Progression.EntryAct == 2 && !Progression.InCourt) || (Progression.EntryAct == 0 && ChapterId == 1); } }
-        public bool CryptCleared { get { return !GameOver && Monsters.TrueForAll(m => m.IsDead); } }
+        public bool CryptCleared { get { return !GameOver && Monsters.TrueForAll(m => m.IsDead || m.Rift == RiftFoe.Warlord); } }
         private long _directionXbp;
         private long _directionZbp;
         private int _nextLootId = 1;
@@ -427,7 +441,7 @@ namespace AreArpg.Core
                 return;
             }
             if (InNordwechselRift) PlayerZmm = PrevPlayerZmm = -23000L;
-            AddCryptRoster(Monsters, cryptDepth);
+            AddJourneyRoster(Monsters, cryptDepth, Progression);
             BindForge();
             CaptureRestSpawns();
         }
@@ -954,6 +968,7 @@ namespace AreArpg.Core
             if (CombatV2) { AdvanceCombatBeforeMove(); MovePlayerV2(); }
             else MovePlayer();
             if (RegionalMap != null && !BorderlandMaps.InCore(PlayerXmm, PlayerZmm)) Progression.BorderlandUsed = true;
+            if (InNordwechselRift) EnterRiftSpur();
             StepFreight();
             CalmVillagers();
             StepNpcs();
@@ -978,6 +993,7 @@ namespace AreArpg.Core
                 if (enemy.AttackCooldownTicks > 0) enemy.AttackCooldownTicks--;
                 if (CombatV2) SettleStance(enemy);
                 if (enemy.BossPulseCooldownTicks > 0) enemy.BossPulseCooldownTicks--;
+                if (StepRiftEnemy(enemy)) continue;
                 if (CombatV2 && enemy.Role == MonsterRole.None && !enemy.PulseWindup && enemy.BossWindupTicks > 0)
                 {
                     // Combat v2: a legacy melee swing was announced; it lands only if the player is still in reach.
@@ -1123,7 +1139,7 @@ namespace AreArpg.Core
             MonsterState target = null;
             foreach (MonsterState enemy in Monsters)
             {
-                if (enemy.IsDead || (enemy.Kind == 4 && !Progression.Road.Started)) continue;
+                if (enemy.IsDead || SleepingWarlord(enemy) || (enemy.Kind == 4 && !Progression.Road.Started)) continue;
                 long d2 = DistanceSquared(PlayerXmm, PlayerZmm, enemy.Xmm, enemy.Zmm);
                 if (d2 <= bestDistance2 && CombatSight(PlayerXmm, PlayerZmm, enemy.Xmm, enemy.Zmm)) { bestDistance2 = d2; target = enemy; }
             }
@@ -1143,7 +1159,7 @@ namespace AreArpg.Core
             bool crit;
             var stats = new CombatStats(Progression, slot, _primaryBaseTicks);
             long damage = enemy.Role != MonsterRole.None
-                ? CombatRules.DamageWithArmor(stats, powerBp, MonsterRoles.ArmorBp(enemy.Role), _rng, out crit, enemy.MaxHealth)
+                ? CombatRules.DamageWithArmor(stats, powerBp, RiftArmorBp(enemy), _rng, out crit, enemy.MaxHealth)
                 : CombatRules.Damage(stats, powerBp, enemy.Kind, _rng, out crit, enemy.MaxHealth);
             int appliedDamage = (int)Math.Min(enemy.Health, damage);
             enemy.Health = (int)Math.Max(0, enemy.Health - damage);
@@ -1166,6 +1182,7 @@ namespace AreArpg.Core
             }
             if (enemy.Kind == 5) { FinishRattler(result); return; }
             WearStance(enemy, slot);
+            InterruptRiftCast(enemy);
             ResolveMonsterDefeat(enemy,result);
         }
 
@@ -1203,6 +1220,7 @@ namespace AreArpg.Core
             if (enemy.IsDead && !enemy.LootGranted)
             {
                 enemy.LootGranted = true;
+                CreditRiftOre(enemy);
                 if(playerCredit)
                 {
                     result.Kills++;Kills++;Progression.RecordKill();
@@ -1298,7 +1316,7 @@ namespace AreArpg.Core
             if (skill.Target == SkillTarget.Area)
             {
                 foreach (MonsterState enemy in Monsters)
-                    if (!enemy.IsDead && DistanceSquared(PlayerXmm, PlayerZmm, enemy.Xmm, enemy.Zmm) <= FixedMath.Square(range) &&
+                    if (!enemy.IsDead && !SleepingWarlord(enemy) && DistanceSquared(PlayerXmm, PlayerZmm, enemy.Xmm, enemy.Zmm) <= FixedMath.Square(range) &&
                         CombatSight(PlayerXmm, PlayerZmm, enemy.Xmm, enemy.Zmm))
                         DealDamage(enemy, skill.PowerBp, slot, result);
             }
@@ -1396,6 +1414,7 @@ namespace AreArpg.Core
             foreach (MonsterState enemy in Monsters)
             {
                 Mix(ref h, (ulong)enemy.Id); Mix(ref h, (ulong)enemy.Kind);
+                if (enemy.Rift != RiftFoe.None) MixRift(ref h, enemy);
                 // Role and family decide behaviour for new monsters; only hash them when set, so legacy monsters
                 // keep the exact golden hash.
                 if (enemy.Role != MonsterRole.None || enemy.Family != MonsterFamily.Legacy)

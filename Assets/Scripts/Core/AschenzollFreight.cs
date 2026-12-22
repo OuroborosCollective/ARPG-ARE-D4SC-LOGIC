@@ -100,6 +100,7 @@ namespace AreArpg.Core
                 !next.TryUnlockNextCryptDepth(CryptDepth)) return null;
             next.TravelHunger(CharacterProgression.NordwechselAct, false);
             next.Regions.Enter(RegionNetwork.Glutklamm, next.EntryAct);
+            if (next.CombatVersion >= 2) RememberRift(next, RiftRoute);
             return new ArenaSimulation(_runSeed, next, next.UnlockedCryptDepth, _lootCatalog, _journeyMaps);
         }
 
