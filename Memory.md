@@ -1,6 +1,10 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+- 2026-12-22 [Fjord, Mühle und Wildwald] Die Fährtensucherin ergänzt den Seitenweg zur Klippenroute ohne Eingriff in Speicherstand oder vorhandenen Jäger. Gebackener Efeu und drei bodenbündige Grasstellen ergänzen Mühle und Herrenhaus. Der optionale Skull Bearer hat eine einmalige Beute; private Unity-Tests prüfen seine Darstellung, den vollständigen Kampf und den Neustart. Keine Drittanbieterquelldaten im Repository.
+
 - 2026-12-22 [Aschenzoll · Waystone Travellers] Zwei lokale, rein darstellende Reisende geben Hinweise zu Zollstube und Fährsteg. Nativer PlayMode prüft beide Dialoge ohne Fortschrittsänderung, Neuladen und den freien Fährweg. Separater Herrenhaus-Durchlauf: Nachtschreiber von voller Gesundheit bis zum einmaligen Runenerz und Neustart.
+
+- 2026-12-22 [Krypta · Issue #345] Passive Krypta-Kunst cached jetzt Treffer und Fehlschläge von `Resources.Load`, statt bei jedem Boden-/Wandmodul erneut den Ressourcenpfad zu durchsuchen. Der alte Revision-2-Spielstand bleibt fachlich unverändert; Core und Unity-PlayMode müssen auf dem PR-Head grün sein.
 
 <!-- coderabbit-ai-generated:v1 -->
 

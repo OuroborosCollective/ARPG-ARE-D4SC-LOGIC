@@ -394,7 +394,7 @@ namespace AreArpg.UnityClient
             Exception fault = null;
             try
             {
-                importedRoots = BindWildwoodRoots();
+                importedRoots = BindWildwoodRoots(layout);
                 bound = !(_game.Progression.ResourceLandRoute?.InMansion == true && _mansionEntrance == null) && layout.TryBind(_game);
             }
             catch (Exception e) { fault = e; }
@@ -422,13 +422,13 @@ namespace AreArpg.UnityClient
         }
 
         /// <summary>Binds the loaded Wildwood's roots (paving, mansion props, lights, offset) and returns them.</summary>
-        private GameObject[] BindWildwoodRoots()
+        private GameObject[] BindWildwoodRoots(ResourceLandExpedition layout)
         {
             ClearMansionBindings();
             var importedRoots = _resourceScene.GetRootGameObjects();
             foreach (var root in importedRoots)
             {
-                if (root.name == "Wildwood") AttachWildwoodPilgerpfad(root.transform);
+                if (root.name == "Wildwood") AttachWildwoodPilgerpfad(root.transform, layout);
                 if (root.name == "Bauwerke")
                 {
                     var entrance = root.transform.Find("HauntedMansion_Seitenpfad/Mansion_Eingang");
@@ -570,7 +570,7 @@ namespace AreArpg.UnityClient
         /// private prefab gets nothing, not even an empty holder. The pilgrim scenery (PathDressing.PlanPilgerpfad) hangs under the
         /// same holder and exists exactly when the paving does.
         /// </summary>
-        internal static Transform AttachWildwoodPilgerpfad(Transform wildwood)
+        internal static Transform AttachWildwoodPilgerpfad(Transform wildwood, ResourceLandExpedition layout = null)
         {
             if (wildwood == null || !PassiveArtVisuals.Has(WildwoodPilgerpfadKey)) return null;
             var trail = new GameObject("Wildwood - Pilgerpflaster").transform;
@@ -578,7 +578,12 @@ namespace AreArpg.UnityClient
             if (PassiveArtVisuals.TryBind(trail, WildwoodPilgerpfadKey))
             {
                 // Pilgrim stones, devotion places with cold candle stubs, moss and broken setts beside the paving (pictures only).
-                PathDressing.DressPilgerpfad(trail);
+                // The roots still have their authored positions here; Unity adds ResourceLandOffset after dressing.
+                Func<Vector3, float> ground = null;
+                if (layout != null)
+                    ground = point => .001f * layout.MansionGroundHeight(
+                        Mathf.RoundToInt(point.x * 1000f), Mathf.RoundToInt(point.z * 1000f));
+                PathDressing.DressPilgerpfad(trail, ground);
                 return trail;
             }
             if (Application.isPlaying) Destroy(trail.gameObject);

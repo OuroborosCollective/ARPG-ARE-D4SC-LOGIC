@@ -165,6 +165,34 @@ namespace AreArpg.PlayMode.Tests
             Assert.IsNotNull(trail);
             Assert.That(trail.GetComponentsInChildren<Renderer>(true).Length, Is.GreaterThanOrEqualTo(12));
             Assert.IsTrue(trail.GetComponentsInChildren<Collider>(true).All(c => !c.enabled), "There is no verge collision.");
+            bool requireFieldDressing = System.Environment.GetEnvironmentVariable("ARE_REQUIRE_FIELD_DRESSING") == "1";
+            if (requireFieldDressing || Resources.Load<GameObject>("ARE/Visuals/ProNatureGrass03") != null)
+            {
+                var sourceClumps = trail.GetComponentsInChildren<Transform>()
+                    .Where(node => node.name == "Art_ProNatureGrass03").ToArray();
+                Assert.AreEqual(3, sourceClumps.Length, "Use only the three selected verge slots, never widen the dressing.");
+                var offsetField = typeof(ArenaRuntime).GetField("ResourceLandOffset", BindingFlags.Static | BindingFlags.NonPublic);
+                Assert.IsNotNull(offsetField);
+                var offset = (Vector3)offsetField.GetValue(null);
+                foreach (var clump in sourceClumps)
+                {
+                    Assert.IsEmpty(clump.GetComponentsInChildren<Collider>(true));
+                    var grass = clump.GetComponentsInChildren<MeshRenderer>();
+                    Assert.AreEqual(1, grass.Length, "One grass mesh and material per slot.");
+                    var renderer = grass[0];
+                    Assert.IsTrue(renderer.sharedMaterial.shader.isSupported);
+                    Assert.AreNotEqual("Hidden/InternalErrorShader", renderer.sharedMaterial.shader.name);
+                    Assert.AreEqual(36, renderer.GetComponent<MeshFilter>().sharedMesh.GetIndexCount(0));
+                    var bounds = renderer.bounds;
+                    Assert.That(bounds.size.y, Is.InRange(.03f, .39f));
+                    Assert.That(Mathf.Max(bounds.size.x, bounds.size.z), Is.LessThanOrEqualTo(.55f));
+                    Vector3 authored = bounds.center - offset;
+                    float terrainY = offset.y + .001f * Land.MansionGroundHeight(
+                        Mathf.RoundToInt(authored.x * 1000f), Mathf.RoundToInt(authored.z * 1000f));
+                    Assert.That(bounds.min.y, Is.EqualTo(terrainY - .04f).Within(.03f),
+                        "Fit into the existing verge without floating or sinking.");
+                }
+            }
             var initial = atmosphere.ReducedEffects;
             var music = HouseAudio("_musicA");
             try

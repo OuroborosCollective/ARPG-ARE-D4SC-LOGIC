@@ -38,6 +38,7 @@ internal static class ResourceLandVestibuleTests
         SectionContract(require);
         GuestBookContract(require);
         MansionCurseTests.Run(require);
+        SkullBearerSlotContract(require);
         SkyOrbitToken(require);
         if (File.Exists(WildwoodLayoutPath))
         {
@@ -46,6 +47,7 @@ internal static class ResourceLandVestibuleTests
             AuthoredOldSaveInHouse(require);
             AuthoredSkyOrbit(require);
             AuthoredPlayModeRoute(require);
+            AuthoredSkullBearerApproach(require);
             LeaveOnlyFromThePorch(require);
         }
         else Console.WriteLine("RESOURCE_LAND_LAYOUT absent (owner-provisioned, gitignored); authored mansion route (candle, traveler, guest book) skipped");
@@ -490,6 +492,111 @@ internal static class ResourceLandVestibuleTests
             }
         }
         return true;
+    }
+
+    private static void SkullBearerSlotContract(Action<bool, string> require)
+    {
+        const int skull = ResourceLandExpedition.SkullBearerIndex;
+        var p = CharacterProgression.CreateEntryProfile();
+        require(p.EnterVillage(), "skull-ford-village");
+        require(ResourceLandExpedition.Watch.Length == 6 && ResourceLandExpedition.NightScribeIndex == 6 && skull == 7 &&
+            ReferenceEquals(ResourceLandExpedition.EncounterDefinition(6), ResourceLandExpedition.NightScribe) &&
+            ReferenceEquals(ResourceLandExpedition.EncounterDefinition(skull), ResourceLandExpedition.SkullBearer),
+            "skull-ford-appended-slot-keeps-the-mansion-boss");
+        var ford = ResourceLandExpedition.SkullBearer;
+        var route = new ResourceLandRouteState(false, ford.HomeX, ford.HomeZ, 0x2687, 0, 20000, 0);
+        var fight = new WildwoodFightState(300, 9863);
+        string legacy = fight.Token();
+        require(legacy.Split('|')[1].Split(',').Length == 6 &&
+            WildwoodFightState.TryRead(legacy, route, p, out var old) && old.Token() == legacy,
+            "skull-ford-legacy-six-keeps-exact-bytes");
+        fight.Active = skull; fight.X = ford.HomeX; fight.Z = ford.HomeZ;
+        string active = fight.Token();
+        require(active.Split('|')[1].Split(',').Length == 8 &&
+            WildwoodFightState.TryRead(active, route, p, out var read) && read.Active == skull &&
+            read.Health[skull] == ford.MaxHealth &&
+            read.Health[ResourceLandExpedition.NightScribeIndex] == ResourceLandExpedition.NightScribe.MaxHealth &&
+            read.Token() == active && !WildwoodFightState.TryRead(active, route, p, out _, true),
+            "skull-ford-eight-slots-without-mansion-guests");
+        p.MarkMansionCandlePlaced();
+        p.MarkMansionBowlTaken();
+        p.MarkMansionGuestBookMatched();
+        p.SetSection("mansion-curse.v1", "3,7,7,3");
+        require(WildwoodFightState.TryRead(active, route, p, out var afterHouse) && afterHouse.Token() == active,
+            "skull-ford-new-outing-resumes-after-earlier-mansion-completion");
+        fight.Health[ResourceLandExpedition.NightScribeIndex] = 1;
+        require(!WildwoodFightState.TryRead(fight.Token(), route, p, out _),
+            "skull-ford-cannot-use-a-live-scribe-slot-after-the-bone");
+        fight.Health[ResourceLandExpedition.NightScribeIndex] = ResourceLandExpedition.NightScribe.MaxHealth;
+        fight.Health[skull] = 0; fight.Release();
+        require(!WildwoodFightState.TryRead(fight.Token(), route, p, out _),
+            "skull-ford-rejects-eight-slot-death-without-receipt");
+        p.MarkSkullBearerDefeated();
+        require(WildwoodFightState.TryRead(fight.Token(), route, p, out _) &&
+            !WildwoodFightState.TryRead(active, route, p, out _),
+            "skull-ford-receipt-and-active-death-cannot-disagree");
+        string checkpoint = p.SaveString();
+        require(CharacterProgression.TryLoad(checkpoint, out var returned) && returned.SkullBearerDefeated &&
+            returned.SaveString() == checkpoint, "skull-ford-receipt-outlives-an-outing");
+        p.SetSection(CharacterProgression.SkullBearerReceipt, "0");
+        require(!CharacterProgression.TryLoad(p.SaveString(), out _), "skull-ford-no-ambiguous-receipt");
+    }
+
+    private static void AuthoredSkullBearerApproach(Action<bool, string> require)
+    {
+        var p = CharacterProgression.CreateEntryProfile();
+        require(p.EnterVillage(), "skull-ford-live-village-entry");
+        p.Social.EnableForge();
+        var village = new ArenaSimulation(9863, p);
+        require(village.CompleteArrivalScene(), "skull-ford-live-village-arrival");
+        village.SetMoveInput(10000, 0);
+        for (int i = 0; i < 52 && village.PlayerXmm < 19500; i++) village.Step();
+        village.SetMoveInput(0, 10000);
+        for (int i = 0; i < 52 && village.PlayerZmm < -350; i++) village.Step();
+        village.SetMoveInput(0, 0);
+        var land = new ResourceLandExpedition(File.ReadAllBytes(WildwoodLayoutPath));
+        require(land.TryBind(village), "skull-ford-bind-canonical-wildwood");
+        const int skull = ResourceLandExpedition.SkullBearerIndex;
+        int walked = 0;
+        bool routeClear = true;
+        foreach (string run in MansionRouteFixture.WalkToOldApproach.Split(' '))
+        {
+            int dx = run[0] == 'E' ? 10000 : run[0] == 'W' ? -10000 : 0, dz = run[0] == 'N' ? 10000 : run[0] == 'S' ? -10000 : 0;
+            int ticks = int.Parse(run.Substring(1), System.Globalization.CultureInfo.InvariantCulture);
+            for (int i = 0; i < ticks && walked < 702; i++, walked++)
+            {
+                land.Step(dx, dz, 10000);
+                routeClear &= land.ActiveEncounterIndex != skull;
+            }
+            if (walked == 702) break;
+        }
+        require(routeClear && walked == 702 && land.Xmm == 205603 && land.Zmm == 534240,
+            "skull-ford-never-aggros-the-main-path");
+        for (int i = 0; i < 40; i++) land.Step(0, -10000, 10000);
+        require(land.Xmm == ResourceLandExpedition.SkullBearer.HomeX && land.Zmm == ResourceLandExpedition.SkullBearer.HomeZ &&
+            land.Ymm == 27043 && land.ActiveEncounterIndex == skull &&
+            land.EncounterHealth(skull) == ResourceLandExpedition.SkullBearer.MaxHealth,
+            "skull-ford-forty-authored-steps-activate-at-full-health");
+        string checkpoint = p.SaveString();
+        require(CharacterProgression.TryLoad(checkpoint, out var loaded) && loaded.SaveString() == checkpoint &&
+            loaded.WildwoodFight.Active == skull && !loaded.SkullBearerDefeated && loaded.HouseCurse.Guests == 0,
+            "skull-ford-active-fight-round-trips-with-no-house-state");
+        // Test the real finish/receipt in Core; a separate native replay must fight from full health.
+        p.WildwoodFight.Health[skull] = 1;
+        var kills = p.LifetimeKills;
+        var xp = p.TotalExperience;
+        bool won = false;
+        for (int i = 0; i < 20 && !won; i++)
+            won = (land.StepEncounters(true, false) & WildwoodCombatEvent.Reward) != 0;
+        require(won && p.SkullBearerDefeated && land.EncounterHealth(skull) == 0 &&
+            p.LifetimeKills == kills + 1 && p.TotalExperience == xp + ResourceLandExpedition.SkullBearer.Experience,
+            "skull-ford-real-last-hit-rewards-once");
+        for (int i = 0; i < 20; i++) land.StepEncounters(true, false);
+        require(p.LifetimeKills == kills + 1 && p.TotalExperience == xp + ResourceLandExpedition.SkullBearer.Experience &&
+            land.AbandonToVillage(), "skull-ford-no-reward-on-idle-or-repeat-and-can-leave");
+        var again = new ResourceLandExpedition(File.ReadAllBytes(WildwoodLayoutPath));
+        require(again.TryBind(village) && again.EncounterHealth(skull) == 0 && p.LifetimeKills == kills + 1,
+            "skull-ford-new-expedition-cannot-reward-again");
     }
 
     /// <summary>Needs the authored Wildwood heights: the PlayMode route's fixed legs (MansionRouteFixture) on the real rules, from

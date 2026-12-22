@@ -404,3 +404,7 @@ Karawanenwache	Caravan guard
 Wegkundige	Trail guide
 Das Frachtpult steht vor dem Unterstand. Lass den Fußweg neben den Schienen frei.	The freight desk is in front of the shelter. Keep the footpath beside the rails clear.
 Der westliche Weg führt zum Fährsteg nach Rotwellen. Hinter dem Hafen geht es am Nordtor weiter zur Klippenburg.	The west path leads to the ferry pier for Rotwellen. Beyond the harbour, take the north gate towards Klippenburg.
+
+# Huntress / Torgefälle
+Fährtensucherin	Tracker
+Ich habe Spuren vom Nordtor bis zur Torbrücke verfolgt. Bleib auf dem Klippenweg durch die Kehre. Hinter der Brücke liegt die Vorburg.	I followed tracks from the north gate to the gate bridge. Stay on the cliff path through the bend. The outer bailey is beyond the bridge.

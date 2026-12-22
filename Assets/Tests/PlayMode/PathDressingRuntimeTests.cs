@@ -12,6 +12,26 @@ namespace AreArpg.PlayMode.Tests
 {
     public sealed partial class EntryJourneyRuntimeTests
     {
+        // The known moon effect owns a material and three pictures. The approach
+        // still admits no other behaviours or gameplay authority.
+        internal static void AssertOnlyDecorativeWildwoodMoonRays(Transform root)
+        {
+            var scripts = root.GetComponentsInChildren<MonoBehaviour>(true);
+            if (!Resources.Load<Shader>("WildwoodMoonbeam"))
+            {
+                Assert.IsEmpty(scripts);
+                return;
+            }
+            Assert.That(scripts, Has.Length.EqualTo(1));
+            var moon = scripts.Single();
+            Assert.AreEqual("AreArpg.UnityClient.WildwoodMoonRays", moon.GetType().FullName);
+            Assert.AreEqual("Mondsäume", moon.name);
+            Assert.AreEqual("Wildwood_MoonTrail", moon.transform.parent.name);
+            Assert.That(moon.GetComponentsInChildren<MeshRenderer>(true), Has.Length.EqualTo(3));
+            Assert.IsEmpty(moon.GetComponentsInChildren<Light>(true));
+            Assert.IsEmpty(moon.GetComponentsInChildren<Collider>(true));
+        }
+
         /// <summary>
         /// The accepted forest run is laid in revision 2: its ridge trail carries the planned scenery under the forest chunks
         /// (sharing their distance culling), without collider, script or light, and building it moves neither the save nor
@@ -55,7 +75,7 @@ namespace AreArpg.PlayMode.Tests
             try
             {
                 var trail = (Transform)typeof(ArenaRuntime).GetMethod("AttachWildwoodPilgerpfad", BindingFlags.Static | BindingFlags.NonPublic)
-                    .Invoke(null, new object[] { wildwood.transform });
+                    .Invoke(null, new object[] { wildwood.transform, null });
                 yield return null;
                 if (!PassiveArtVisuals.Has("WildwoodPilgerpfad"))
                 {
@@ -65,9 +85,13 @@ namespace AreArpg.PlayMode.Tests
                 }
                 var holder = trail.Find(PathDressing.PilgrimHolder);
                 Assert.IsNotNull(holder, "The scenery hangs under the paving holder.");
-                Assert.AreEqual(PathDressing.PlanPilgerpfad(trail.Find("Art_WildwoodPilgerpfad").GetComponent<MeshFilter>().sharedMesh).Count, holder.childCount);
+                var verge = holder.Find("Wildwood_MoonTrail");
+                Assert.IsNotNull(verge, "The side verge has its own passive holder.");
+                Assert.IsNotNull(verge.Find("Weg_Trockene Büschel"), "Without a layout the original verge still appears.");
+                Assert.IsNull(verge.Find("Weg_Büschel am Herrenhaus"), "Without a layout the private grass cannot be grounded.");
+                Assert.AreEqual(PathDressing.PlanPilgerpfad(trail.Find("Art_WildwoodPilgerpfad").GetComponent<MeshFilter>().sharedMesh).Count, holder.childCount - 1);
                 Assert.IsEmpty(holder.GetComponentsInChildren<Collider>(true));
-                Assert.IsEmpty(holder.GetComponentsInChildren<MonoBehaviour>(true));
+                AssertOnlyDecorativeWildwoodMoonRays(holder);
                 Assert.IsEmpty(holder.GetComponentsInChildren<Light>(true), "The candles are cold.");
                 Assert.IsNotNull(trail.Find("Art_WildwoodPilgerpfad"), "The paving itself is unchanged.");
             }
