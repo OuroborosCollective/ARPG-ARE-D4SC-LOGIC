@@ -141,11 +141,12 @@ namespace AreArpg.UnityClient
             bool ready = idle && !hold && !w.GuardHeld && w.InCombat &&
                 w.PlayerXmm == w.PrevPlayerXmm && w.PlayerZmm == w.PrevPlayerZmm &&
                 (form == MeleeForm.Sword || form == MeleeForm.SwordShield);
-            // Match the hand's windup blend: carry the previous foot and hip offsets only into
-            // this strike's startup. Guard, dodge and locomotion keep their own poses.
+            // Let the planted feet and hips release over a quarter-second minimum. Very short
+            // hand windups are otherwise nearly over by the first rendered sample of the strike.
+            // Guard, dodge and locomotion keep their own poses.
             if (striking && !moving)
                 _readyBlend = _swingFromReady *
-                    (1f - Mathf.SmoothStep(0f, 1f, (w.ActionTick + fraction) / Mathf.Max(.001f, w.CurrentActionTiming.Startup * .65f)));
+                    (1f - Mathf.SmoothStep(0f, 1f, (w.ActionTick + fraction) / Mathf.Max(2.5f, w.CurrentActionTiming.Startup * .65f)));
             else
                 _readyBlend = idle && !hold && !changedForm && !w.GuardHeld &&
                     (form == MeleeForm.Sword || form == MeleeForm.SwordShield)

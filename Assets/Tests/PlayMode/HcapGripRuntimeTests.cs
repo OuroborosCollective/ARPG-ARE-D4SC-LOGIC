@@ -281,19 +281,16 @@ namespace AreArpg.PlayMode.Tests
                                 Game.ActionKind == CombatActionKind.Strike)
                             {
                                 firstAttackFrame = true;
-                                // Sample the real projection at this accepted tick's boundary, independent of
-                                // coroutine/Animator callback ordering in the rendered bone sample.
-                                var grip = rig.GetComponent<EntryWeaponGrip>();
-                                Assert.NotNull(grip);
-                                typeof(EntryWeaponGrip).GetMethod("ProjectChain", Flags)
-                                    .Invoke(grip, new object[] { Game, 0f, false, false });
-                                object chain = typeof(EntryWeaponGrip).GetField("_chain", Flags).GetValue(grip);
-                                Assert.That((float)chain.GetType().GetField("_readyBlend", Flags).GetValue(chain),
-                                    Is.GreaterThan(.01f), "The current strike inherits its own ready-stance offset.");
+                                // Wait for the normal Animator pass; do not write the projection from this test.
                                 Threat(true);
                                 yield return null;
                                 Assert.AreEqual(accepted, Game.ActionSequence);
                                 Assert.AreEqual(CombatActionKind.Strike, Game.ActionKind);
+                                var grip = rig.GetComponent<EntryWeaponGrip>();
+                                Assert.NotNull(grip);
+                                object chain = typeof(EntryWeaponGrip).GetField("_chain", Flags).GetValue(grip);
+                                Assert.That((float)chain.GetType().GetField("_readyBlend", Flags).GetValue(chain),
+                                    Is.GreaterThan(.01f), "The normal strike projection carries its ready-stance offset.");
                                 Assert.Greater(ReadPose().stance - rest.stance,
                                     (stanceBeforeStrike - rest.stance) * .35f,
                                     "The first evaluated windup pose retains a visible part of the foot stagger.");
