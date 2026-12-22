@@ -348,10 +348,10 @@ namespace AreArpg.UnityClient
             {
                 int side = i % 2 == 0 ? 1 : -1;
                 // Three swaps in the short verge only. The existing silhouette/budget remains elsewhere.
-                bool proNature = i == 6 || i == 12 || i == 18;
+                bool proNature = hasGroundedGrass && (i == 6 || i == 12 || i == 18);
                 const string normalGrass = "AshFloraGrass|AshGrass|AshFloraMoss";
                 Vector3 foot = Verge(i, side, 1.2f);
-                if (proNature && hasGroundedGrass)
+                if (proNature)
                 {
                     // The edge vertex follows the paving, not the higher ground 1.2 m into this steep verge.
                     Vector3 point = trail.TransformPoint(foot);

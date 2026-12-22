@@ -55,7 +55,7 @@ namespace AreArpg.PlayMode.Tests
             try
             {
                 var trail = (Transform)typeof(ArenaRuntime).GetMethod("AttachWildwoodPilgerpfad", BindingFlags.Static | BindingFlags.NonPublic)
-                    .Invoke(null, new object[] { wildwood.transform });
+                    .Invoke(null, new object[] { wildwood.transform, null });
                 yield return null;
                 if (!PassiveArtVisuals.Has("WildwoodPilgerpfad"))
                 {
@@ -65,7 +65,10 @@ namespace AreArpg.PlayMode.Tests
                 }
                 var holder = trail.Find(PathDressing.PilgrimHolder);
                 Assert.IsNotNull(holder, "The scenery hangs under the paving holder.");
-                Assert.AreEqual(PathDressing.PlanPilgerpfad(trail.Find("Art_WildwoodPilgerpfad").GetComponent<MeshFilter>().sharedMesh).Count, holder.childCount);
+                var verge = holder.Find("Wildwood_MoonTrail");
+                Assert.IsNotNull(verge, "The side verge has its own passive holder.");
+                Assert.IsNull(verge.Find("Büschel am Herrenhaus"), "Without a layout the private grass cannot be grounded.");
+                Assert.AreEqual(PathDressing.PlanPilgerpfad(trail.Find("Art_WildwoodPilgerpfad").GetComponent<MeshFilter>().sharedMesh).Count, holder.childCount - 1);
                 Assert.IsEmpty(holder.GetComponentsInChildren<Collider>(true));
                 Assert.IsEmpty(holder.GetComponentsInChildren<MonoBehaviour>(true));
                 Assert.IsEmpty(holder.GetComponentsInChildren<Light>(true), "The candles are cold.");

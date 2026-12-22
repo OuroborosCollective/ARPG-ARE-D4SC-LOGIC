@@ -20,7 +20,7 @@ namespace AreArpg.PlayMode.Tests
 
         private static Transform Attach(Transform wildwood) => (Transform)typeof(ArenaRuntime)
             .GetMethod("AttachWildwoodPilgerpfad", BindingFlags.Static | BindingFlags.NonPublic)
-            .Invoke(null, new object[] { wildwood });
+            .Invoke(null, new object[] { wildwood, null });
 
         [UnityTest]
         public IEnumerator PilgerpfadIsPassivePavingAndOnlyAppearsWithPrivateArt()
