@@ -20,7 +20,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:d3084bd23b4d91efd590a09d8560875bd69e6cd5b83a16f891f59dfacf3cfba9 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f83b6a86d1888f3cd607de7da10ded10603befbcda72f688eb80bb37507a5258 -->
+
+### 2026-12-22 – WorldForge prüft Byte-Abstände in allen glTF-BufferViews
+
+Drei ungültige Exporte mit unreferenzierten BufferViews wurden als fertig veröffentlicht. Der Worker prüft Byte-Abstände jetzt unabhängig von Accessors; 36 gezielte Tests bestanden. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-gltf-view-stride-20261222).
+
 ### 2026-12-22 – WorldForge prüft glTF-Gleitkommagrenzen
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Drei synthetische Exporte mit überlaufenden oder vertauschten FLOAT-Grenzen wurden als fertig veröffentlicht. Der Worker weist sie jetzt nach Rundung auf einfache Genauigkeit ab; alle 23 Warteschlangentests bestanden. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-gltf-float-bounds-20261222).
 
