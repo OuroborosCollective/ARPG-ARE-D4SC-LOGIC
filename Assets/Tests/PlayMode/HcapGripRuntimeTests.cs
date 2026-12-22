@@ -272,14 +272,33 @@ namespace AreArpg.PlayMode.Tests
                     {
                         inputs.Enqueue(0);
                         ulong accepted = before + (ulong)stroke + 1;
-                        bool recovery = false;
+                        bool recovery = false, firstAttackFrame = false;
+                        float stanceBeforeStrike = ReadPose().stance;
                         for (int frame = 0; frame < 88; frame++)
                         {
                             Threat(true); yield return null;
+                            if (stroke == 0 && !firstAttackFrame && Game.ActionSequence == accepted &&
+                                Game.ActionKind == CombatActionKind.Strike)
+                            {
+                                firstAttackFrame = true;
+                                // Sample the real projection at this accepted tick's boundary, independent of
+                                // coroutine/Animator callback ordering in the rendered bone sample.
+                                var grip = rig.GetComponent<EntryWeaponGrip>();
+                                Assert.NotNull(grip);
+                                typeof(EntryWeaponGrip).GetMethod("ProjectChain", Flags)
+                                    .Invoke(grip, new object[] { Game, 0f, false, false });
+                                object chain = typeof(EntryWeaponGrip).GetField("_chain", Flags).GetValue(grip);
+                                Assert.That((float)chain.GetType().GetField("_readyBlend", Flags).GetValue(chain),
+                                    Is.GreaterThan(.01f), "The current strike inherits its own ready-stance offset.");
+                                Assert.Greater(ReadPose().stance - rest.stance,
+                                    (stanceBeforeStrike - rest.stance) * .35f,
+                                    "The first stationary windup frame must not snap both feet straight to idle.");
+                            }
                             if (Game.ActionSequence == accepted && Game.ActionKind == CombatActionKind.Strike &&
                                 Game.ActionPhase == CombatPhase.Recovery && Game.ActionTick == Game.CurrentActionTiming.Total - 1)
                             { recovery = true; break; }
                         }
+                        if (stroke == 0) Assert.IsTrue(firstAttackFrame);
                         Assert.IsTrue(recovery, "Both real swings retain the normal accepted follow-up window.");
                     }
                     for (int i = 0; i < 38; i++) { Threat(true); yield return null; }

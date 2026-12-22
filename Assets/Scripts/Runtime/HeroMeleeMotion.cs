@@ -77,7 +77,7 @@ namespace AreArpg.UnityClient
         private int _stage;
         private ulong _sequence, _endTick;
         private bool _swing;
-        private float _weight, _readyBlend;
+        private float _weight, _readyBlend, _swingFromReady;
         private bool _actionPose, _shieldFacesBack;
         private static readonly int MoveMagnitude = Animator.StringToHash("MoveMagnitude");
 
@@ -110,7 +110,9 @@ namespace AreArpg.UnityClient
 
         internal void Begin(ArenaSimulation w, int stage)
         {
-            _from = _pose; _form = StandingMeleeChain.Form(w.Progression.Equipment); _stage = stage;
+            var form = StandingMeleeChain.Form(w.Progression.Equipment);
+            _swingFromReady = form == _form ? _readyBlend : 0f;
+            _from = _pose; _form = form; _stage = stage;
             _sequence = w.ActionSequence; _endTick = w.CurrentTick + (ulong)w.CurrentActionTiming.Total;
             _swing = true;
         }
@@ -128,7 +130,9 @@ namespace AreArpg.UnityClient
             // Imported greatsword clips own both hands throughout their four-stroke chain.
             if (!w.CombatV2 || w.GameOver || form == MeleeForm.None || form == MeleeForm.Greatsword) { _weight = _readyBlend = 0; _swing = _actionPose = false; return; }
             if (paused) return;
-            if (_sequence != w.ActionSequence || form != _form) _swing = false;
+            bool changedForm = form != _form;
+            if (changedForm) _readyBlend = _swingFromReady = 0f;
+            if (_sequence != w.ActionSequence || changedForm) _swing = false;
             var state = _rig.GetCurrentAnimatorStateInfo(0);
             bool idle = !moving && w.ActionKind == CombatActionKind.None && state.IsName("Idle");
             bool striking = _swing && (w.ActionKind == CombatActionKind.Strike || w.ActionKind == CombatActionKind.HeavyStrike);
@@ -137,8 +141,15 @@ namespace AreArpg.UnityClient
             bool ready = idle && !hold && !w.GuardHeld && w.InCombat &&
                 w.PlayerXmm == w.PrevPlayerXmm && w.PlayerZmm == w.PrevPlayerZmm &&
                 (form == MeleeForm.Sword || form == MeleeForm.SwordShield);
-            // Do not blend foot targets into attacks/blocks/rolls or a locomotion frame.
-            _readyBlend = idle && !hold ? Mathf.MoveTowards(_readyBlend, ready ? 1f : 0f, Time.deltaTime * 6f) : 0f;
+            // Match the hand's windup blend: carry the previous foot and hip offsets only into
+            // this strike's startup. Guard, dodge and locomotion keep their own poses.
+            if (striking && !moving)
+                _readyBlend = _swingFromReady *
+                    (1f - Mathf.SmoothStep(0f, 1f, (w.ActionTick + fraction) / Mathf.Max(.001f, w.CurrentActionTiming.Startup * .65f)));
+            else
+                _readyBlend = idle && !hold && !changedForm && !w.GuardHeld &&
+                    (form == MeleeForm.Sword || form == MeleeForm.SwordShield)
+                    ? Mathf.MoveTowards(_readyBlend, ready ? 1f : 0f, Time.deltaTime * 6f) : 0f;
             // Owning this pose also prevents the late ordinary HCAP idle from undoing the authored readiness.
             _actionPose = striking || hold || _readyBlend > .001f;
             _weight = Mathf.MoveTowards(_weight, striking || hold || idle ? 1f : 0f, Time.deltaTime * 12f);
