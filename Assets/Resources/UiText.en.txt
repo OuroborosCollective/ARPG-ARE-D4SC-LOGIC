@@ -379,3 +379,22 @@ Rückkehr nach Aschengrenze …	Returning to Aschengrenze …
 Zurück nach Wildwood	Back to Wildwood
 Mansion-Vorplatz betreten	Enter the mansion forecourt
 Zurück nach Aschengrenze	Back to Aschengrenze
+
+# Herrenhaus / Nachtschreiber
+Aufheben:	Pick up:
+Fingerknochen aufnehmen	Pick up the finger bone
+Gäste frei:	Guests freed:
+Gästebuch\nAlle Namen sind frei. In der Falz lag ein Stück Runenerz.	Guestbook\nAll names are free. A piece of rune ore lay in the fold.
+Gästebuch\nDie Tinte ist trocken. Wer noch fehlt, wartet auf seinen Gegenstand.	Guestbook\nThe ink has dried. Those still missing are waiting for their keepsakes.
+Gästebuch\nUnter dem Strich steht Elin wie auf der Schale.\nBring den Gästen zurück, was sie verloren. Nur die Feder aus Knochen beendet den Fluch.	Guestbook\nBelow the line is Elin's name, as on the bowl.\nReturn what the guests lost. Only the bone quill can break the curse.
+Herrenhaus	Mansion
+Mit dem Fingerknochen ins Gästebuch schreiben	Write in the guestbook with the finger bone
+Schale mit Gästebuch vergleichen	Compare the bowl with the guestbook
+Zurückgeben:	Return:
+Hausfluch gelöst	Curse lifted
+Hausfluch aktiv	Curse active
+Silberkamm	Silver comb
+Siegelring	Signet ring
+Brief	Letter
+Kettenglied	Chain link
+Schlüssel	Key

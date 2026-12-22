@@ -143,7 +143,7 @@ namespace AreArpg.UnityClient
         {
             if (_resourceBusy || _resourceRequested || _storageFault || _mansionRequest.HasValue ||
                 _mansionCandleRequested || _mansionTravelerRequested || _mansionGuestBookRequested ||
-                !CanInspectMansionGuestBook) return false;
+                MansionCurseAction() == null) return false;
             _mansionGuestBookRequested = true;
             return true;
         }
@@ -230,8 +230,9 @@ namespace AreArpg.UnityClient
         private bool ResourceLandControlsAt(ArenaHudLayout layout, Vector2 point, bool touch)
         {
             return ResourceLandPanelAt(layout, point, touch) || WildwoodControlAt(layout, point) ||
-                ((CanTalkToMansionLanternkeeper || ShowMansionHandover || ShowMansionTraveler ||
-                    ShowMansionGuestBookClue) && MansionTalkRect(layout).Contains(point));
+                ((CanTalkToMansionLanternkeeper || ShowMansionHandover || ShowMansionTraveler) &&
+                    MansionTalkRect(layout).Contains(point)) ||
+                (ShowMansionGuestBookClue && MansionBookRect(layout).Contains(point));
         }
 
         private void HandleResourceLandZoom(ArenaHudLayout layout, Vector2 screenPosition, float steps)
@@ -297,10 +298,12 @@ namespace AreArpg.UnityClient
             if (_mansionGuestBookRequested)
             {
                 _mansionGuestBookRequested = false;
-                if (_mansionGuestBook != null) phaseChanged |= _resourceLand.TryInspectMansionGuestBook();
+                phaseChanged |= UseMansionCurseAction();
             }
             bool moved = _resourceLand.MoveEncounterPlayer(x, z, _game.Progression.MoveSpeedBp, _wildwoodDodge);
             phaseChanged |= AdvanceWildwoodCombat(x, z);
+            // After combat: a defeat moves an indoor hero back outside without passing the door.
+            _atmosphere?.SyncWildwoodRegion(_resourceLand.UnderMansionRoof);
             moved |= _resourceLand.Xmm != _resourcePreviousXmm || _resourceLand.Zmm != _resourcePreviousZmm;
             // Entering or leaving the forecourt is a fixed point and is written at once. A step only marks the
             // route as unsaved; it is written when the hero rests, when the app pauses or quits, and on the way home.
@@ -484,6 +487,7 @@ namespace AreArpg.UnityClient
             _hero.rotation = Quaternion.Euler(0, 90, 0);
             if (_cameraRig != null) { _cameraRig.SetOccluders(null); _cameraRig.SnapToTarget(); }
             RefreshWorldSky();
+            _atmosphere?.SyncWildwoodRegion(layout.UnderMansionRoof);
             _resourceBusy = false;
         }
 
@@ -673,6 +677,7 @@ namespace AreArpg.UnityClient
             _accumulator = 0f;
             _regionFade = 1f;
             _message = UiText.T("Zurück in Aschengrenze.");
+            _atmosphere?.EnterRegion(_game.CurrentAreaId);
             if (_cameraRig != null) { RefreshCameraOccluders(); _cameraRig.SnapToTarget(); }
             RefreshWorldSky();
             _resourceBusy = false;
@@ -700,6 +705,10 @@ namespace AreArpg.UnityClient
                 string status = !_resourceLand.InMansion
                     ? "Ressourcenland · Wildwood\nHerrenhaus " + approach + "\nDorfweg " + ResourceBearing(_resourceLand.ReturnXmm, _resourceLand.ReturnZmm)
                     : _resourceLand.UnderMansionRoof ? "Herrenhaus · Halle\nAusgang durch die Vorhalle" : "Herrenhaus · Vorplatz\nAusgang " + approach;
+                if (_resourceLand.InMansion && _resourceLand.MansionGuestCount > 0)
+                    status = UiText.T("Herrenhaus") + "\n" + UiText.T("Gäste frei:") + " " +
+                        _resourceLand.MansionFreedGuestCount + "/" + _resourceLand.MansionGuestCount +
+                        "\n" + UiText.T(_resourceLand.MansionCurseLifted ? "Hausfluch gelöst" : "Hausfluch aktiv");
                 GUI.Box(layout.StatusPanelRect, status);
                 if (Application.isMobilePlatform) GUI.Box(layout.MoveRect, "Bewegen");
                 if (CanTalkToMansionLanternkeeper &&
@@ -712,16 +721,19 @@ namespace AreArpg.UnityClient
                         ? "Hinweis gefunden\nHolzschale · eingeritzt: Elin"
                         : "Reisender\nAuf der Schale steht Elin.\nSo heiße ich wohl.");
                 if (ShowMansionGuestBookClue)
-                    GUI.Box(MansionTalkRect(layout), "Gästebuch\nUnter dem Strich steht Elin.\nDerselbe Name wie auf der Schale.");
+                {
+                    _mansionBookStyle ??= new GUIStyle(GUI.skin.box) { wordWrap = true, fontSize = 14 };
+                    GUI.Box(MansionBookRect(layout), MansionBookText(), _mansionBookStyle);
+                }
                 if (CanTalkToMansionTraveler || CanPickUpMansionBowl)
                 {
                     if (GUI.Button(layout.ContextActionRect, CanTalkToMansionTraveler
                         ? "Mit dem Reisenden sprechen" : "Holzschale mitnehmen"))
                         QueueMansionTraveler();
                 }
-                else if (CanInspectMansionGuestBook)
+                else if (MansionCurseAction() is string mansionAction)
                 {
-                    if (GUI.Button(layout.ContextActionRect, "Schale mit Gästebuch vergleichen"))
+                    if (GUI.Button(layout.ContextActionRect, mansionAction))
                         QueueMansionGuestBook();
                 }
                 else if (CanSetMansionCandle)

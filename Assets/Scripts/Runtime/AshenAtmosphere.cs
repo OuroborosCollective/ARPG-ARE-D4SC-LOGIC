@@ -125,17 +125,52 @@ namespace AreArpg.UnityClient
             return Clip(underground ? "music_crypt" : "music_road");
         }
 
+        private bool _mansionInterior, _wildwoodEncounter;
+
         public void EnterRegion(int act)
         {
+            _wildwoodEncounter = false;
+            EnterRegion(act, false);
+        }
+
+        internal void SyncWildwoodRegion(bool underRoof)
+        {
+            int act = underRoof ? 11 : 8;
+            if (!_wildwoodEncounter)
+            {
+                _wildwoodEncounter = true;
+                EnterRegion(act, underRoof);
+                return;
+            }
+            if (_mansionInterior == underRoof) return;
+            // A door changes the surface and particles, not the current audio scene.
+            _act = act;
+            _mansionInterior = underRoof;
+            RefreshRegionParticles();
+        }
+
+        private void EnterRegion(int act, bool mansionInterior)
+        {
+            _mansionInterior = mansionInterior;
             _act = act; _walked = 0; _lastStepTick = 0; CancelSpeech(); StopCharacter();
             _winding.Clear(); _reeling.Clear(); _fallen.Clear();
             foreach (var source in _effects) source.Stop();
             // Exactly two music sources crossfade; rapid travel reuses the same bounded pair.
-            var old = _musicA; _musicA = _musicB; _musicB = old; _fade = 0;
-            _musicA.volume = 0;
-            Loop(_musicA, RegionScore(act));
-            Loop(_ambience, Clip(act == 2 ? "ambient_village" : act == 4 ? "ambient_mill" : "ambient_wind"));
+            var score = RegionScore(act);
+            if (_musicA.clip != score)
+            {
+                var old = _musicA; _musicA = _musicB; _musicB = old; _fade = 0;
+                _musicA.volume = 0;
+                Loop(_musicA, score);
+            }
+            var ambience = Clip(act == 2 ? "ambient_village" : act == 4 ? "ambient_mill" : "ambient_wind");
+            if (_ambience.clip != ambience) Loop(_ambience, ambience);
             Loop(_water, act == 4 ? Clip("water_mill") : null);
+            RefreshRegionParticles();
+        }
+
+        private void RefreshRegionParticles()
+        {
             _ash.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             _dust.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             ApplyRegionVisuals();
@@ -539,9 +574,9 @@ namespace AreArpg.UnityClient
             // an ash world with ash snow and glowing embers). The far view stays clear; the owner's Dark-Souls brief of
             // 2026-11-24 adds fog that lies on the ground of the village and the road: wide, cold banks at knee height.
             bool snow = _act >= 2 && _act <= 4;
-            bool groundFog = _act == 2 || _act == 3;
+            bool groundFog = _act == 2 || _act == 3 || _act == 8;
             bool showAsh = snow || forest || _act == 10 || rift;
-            bool showMist = forest || mill || crypt || groundFog;
+            bool showMist = (forest && !_mansionInterior) || mill || crypt || groundFog;
 
             var ash = _ash.main;
             ash.startColor = rift ? new Color(.98f, .34f, .10f, .66f)

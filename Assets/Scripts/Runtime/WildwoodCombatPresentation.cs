@@ -173,6 +173,7 @@ namespace AreArpg.UnityClient
                 view.Health = health; view.Warned = windup > 0;
             }
             RefreshWildwoodWarning();
+            RefreshMansionCurseViews();
         }
         private void InstallMansionWatchLamp(Transform house)
         {
@@ -338,6 +339,7 @@ namespace AreArpg.UnityClient
             if (_wildwoodBracketMaterial != null) Destroy(_wildwoodBracketMaterial);
             _wildwoodWickMaterial = _wildwoodBracketMaterial = null; _wildwoodMansionLamp = null;
             _wildwoodActorRoot = null;
+            ClearMansionCurseViews();
             _wildwoodViews = null; _wildwoodWarning = null; _wildwoodRingMaterial = null;
             _wildwoodStrike = _wildwoodDodge = false; _wildwoodNotice = null;
         }

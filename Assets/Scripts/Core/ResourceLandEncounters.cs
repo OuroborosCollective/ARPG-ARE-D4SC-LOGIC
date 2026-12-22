@@ -37,6 +37,11 @@ namespace AreArpg.Core
             new WildwoodEncounter("Moorhenker", "MeshyAbyssalWarden", 328363, 552840, 2, 615, 700, 10, 2, 290),
             new WildwoodEncounter("Hüter der Seitenkammer", "MeshyRustboundSentinel", 504123, 564199, 1, 630, 725, 12, 1, 330, true)
         };
+        internal const int NightScribeIndex = 6;
+        public static readonly WildwoodEncounter NightScribe =
+            new WildwoodEncounter("Nachtschreiber", "MeshyGeist", 442334, 596638, 2, 980, 710, 0, 0, 390, true);
+        internal static WildwoodEncounter EncounterDefinition(int i) => i == NightScribeIndex ? NightScribe : Watch[i];
+        private bool NightScribePresent => MansionGuestCount > 0 && _village.Progression.HouseCurse.Bone == 0;
         // A streamed-out projection can be rebound without paying, healing, resetting its watch or taking the village exit.
         public bool SuspendForSceneReload(ArenaSimulation owner)
         {
@@ -44,24 +49,25 @@ namespace AreArpg.Core
             Remember(); owner.ActiveResourceLand = null; _village = null; return true;
         }
 
-        public int EncounterCount => Watch.Length;
-        public WildwoodEncounter EncounterAt(int i) => Watch[i];
+        public int EncounterCount => Watch.Length + 1;
+        public WildwoodEncounter EncounterAt(int i) => EncounterDefinition(i);
         private WildwoodFightState Fight => _village?.Progression.WildwoodFight;
         public int ActiveEncounterIndex => Fight?.Active ?? -1;
         public int ExpeditionHealth => Fight?.HeroHealth ?? _village?.PlayerHealth ?? 0;
         public int ExpeditionStamina => Fight?.Stamina ?? CombatV2Rules.StaminaMax;
         public int EncounterWindup => Fight?.Windup ?? 0;
-        public int EncounterHealth(int i) => Fight?.Health[i] ?? Watch[i].MaxHealth;
-        public int EncounterX(int i) => ActiveEncounterIndex == i ? Fight.X : Watch[i].HomeX;
-        public int EncounterZ(int i) => ActiveEncounterIndex == i ? Fight.Z : Watch[i].HomeZ;
+        public int EncounterHealth(int i) => i == NightScribeIndex && !NightScribePresent ? 0 :
+            Fight?.Health[i] ?? EncounterDefinition(i).MaxHealth;
+        public int EncounterX(int i) => ActiveEncounterIndex == i ? Fight.X : EncounterDefinition(i).HomeX;
+        public int EncounterZ(int i) => ActiveEncounterIndex == i ? Fight.Z : EncounterDefinition(i).HomeZ;
         public long EncounterHeight(int i) => GroundAt(EncounterX(i), EncounterZ(i));
 
         public int NearestEncounter()
         {
             int best = -1; long bestSquared = long.MaxValue;
-            for (int i = 0; i < Watch.Length; i++)
+            for (int i = 0; i < EncounterCount; i++)
             {
-                var w = Watch[i];
+                var w = EncounterDefinition(i);
                 if (w.Mansion != InMansion || EncounterHealth(i) == 0) continue;
                 long dx = Xmm - EncounterX(i), dz = Zmm - EncounterZ(i);
                 long d = dx * dx + dz * dz;
@@ -89,7 +95,7 @@ namespace AreArpg.Core
             long dx = Xmm - s.X, dz = Zmm - s.Z;
             long length = FixedMath.IntegerSqrt(dx * dx + dz * dz);
             if (length <= 1350) return;
-            var w = Watch[s.Active];
+            var w = EncounterDefinition(s.Active);
             int step = w.Mansion ? 240 : 320;
             long tx = s.X + dx * step / length, tz = s.Z + dz * step / length;
             // The rounded step stays on the leash the checkpoint reader enforces, so every written fight reads back.
@@ -151,7 +157,7 @@ namespace AreArpg.Core
                 if (Sheltered(Xmm, Zmm)) return events;
                 int next = NearestEncounter();
                 if (next < 0) return events;
-                var w = Watch[next];
+                var w = EncounterDefinition(next);
                 if (!Within(Xmm, Zmm, w.HomeX, w.HomeZ, w.AlertMm) || !GuardSight(w.HomeX, w.HomeZ, Xmm, Zmm)) return events;
                 if (s == null)
                 {
@@ -161,7 +167,7 @@ namespace AreArpg.Core
                 s.Active = next; s.X = w.HomeX; s.Z = w.HomeZ;
                 events |= WildwoodCombatEvent.Spotted;
             }
-            var guard = Watch[s.Active];
+            var guard = EncounterDefinition(s.Active);
             // Breaking sight or reaching the edge cancels a committed blow. Wounds and earned supplies survive retreat.
             if (guard.Mansion != InMansion || Sheltered(Xmm, Zmm) ||
                 !Within(Xmm, Zmm, guard.HomeX, guard.HomeZ, guard.AlertMm + (guard.Mansion ? 600 : 1800)) ||
@@ -245,6 +251,7 @@ namespace AreArpg.Core
             p.RecordPractice(0, PracticeRules.ExperienceFromEffectiveAmount(effective));
             p.RecordWeaponPractice(effective);
             if (s.Health[s.Active] > 0) return WildwoodCombatEvent.HurtGuard;
+            if (s.Active == NightScribeIndex) DropMansionBone();
             p.RecordKill(); p.AwardJewelry(_village.ResourceLandWorldSeed); p.EarnExperience(guard.Experience); p.Social.TakeSupplies(guard.Coins, guard.Rations);
             return WildwoodCombatEvent.HurtGuard | WildwoodCombatEvent.Reward;
         }
@@ -285,12 +292,12 @@ namespace AreArpg.Core
             // The cap is never reached: every revision-8 recovery is at least its revision-7 one; it keeps the save readable.
             if (ActionAge > before.Startup) ActionAge = Math.Min(ActionAge + now.Startup - before.Startup, now.Total - 1);
         }
-        internal readonly int[] Health = new int[ResourceLandExpedition.Watch.Length];
+        internal readonly int[] Health = new int[ResourceLandExpedition.Watch.Length + 1];
         internal readonly DeterministicRng Rng;
         internal WildwoodFightState(int heroHealth, ulong seed)
         {
             HeroHealth = heroHealth; Rng = new DeterministicRng(seed);
-            for (int i = 0; i < Health.Length; i++) Health[i] = ResourceLandExpedition.Watch[i].MaxHealth;
+            for (int i = 0; i < Health.Length; i++) Health[i] = ResourceLandExpedition.EncounterDefinition(i).MaxHealth;
         }
         internal void Begin(int action, int cost)
         {
@@ -301,13 +308,22 @@ namespace AreArpg.Core
             Active = -1; X = Z = Windup = Cooldown = AimX = AimZ = Action = ActionAge = RegenDelay = RollX = RollZ = 0;
             Stamina = CombatV2Rules.StaminaMax;
         }
+        private int[] SavedHealth()
+        {
+            // Legacy six-member checkpoints keep their exact bytes until the boss changes the fight.
+            int boss = ResourceLandExpedition.NightScribeIndex;
+            if (Active == boss || Health[boss] != ResourceLandExpedition.NightScribe.MaxHealth) return Health;
+            var legacy = new int[boss];
+            Array.Copy(Health, legacy, boss);
+            return legacy;
+        }
         internal string Token()
         {
             var c = CultureInfo.InvariantCulture;
             var values = new[] { HeroHealth, Active, X, Z, Windup, Cooldown, AimX, AimZ, Action, ActionAge, Stamina, RegenDelay };
             string direction = RollX == 0 && RollZ == 0 ? "" : "," + RollX.ToString(c) + "," + RollZ.ToString(c);
             return string.Join(",", Array.ConvertAll(values, v => v.ToString(c))) + direction + "|" +
-                string.Join(",", Array.ConvertAll(Health, v => v.ToString(c))) + "|" + Rng.S0.ToString("X16", c) + "|" + Rng.S1.ToString("X16", c);
+                string.Join(",", Array.ConvertAll(SavedHealth(), v => v.ToString(c))) + "|" + Rng.S0.ToString("X16", c) + "|" + Rng.S1.ToString("X16", c);
         }
         /// <summary>
         /// The longest windup and recovery any guard of the watch holds (revision 8: the kind-2 guards' 11 and 18 ticks).
@@ -335,7 +351,8 @@ namespace AreArpg.Core
             string[] parts = token.Split('|');
             if (parts.Length != 4) return false;
             var c = CultureInfo.InvariantCulture; var v = new int[12]; var fields = parts[0].Split(','); var hp = parts[1].Split(',');
-            if ((fields.Length != v.Length && fields.Length != v.Length + 2) || hp.Length != ResourceLandExpedition.Watch.Length ||
+            if ((fields.Length != v.Length && fields.Length != v.Length + 2) || (hp.Length != ResourceLandExpedition.Watch.Length && hp.Length != ResourceLandExpedition.Watch.Length + 1) ||
+                (hp.Length > ResourceLandExpedition.Watch.Length && (revision7 || p.HouseCurse.Guests < 3)) ||
                 !ulong.TryParse(parts[2], NumberStyles.AllowHexSpecifier, c, out ulong a) ||
                 !ulong.TryParse(parts[3], NumberStyles.AllowHexSpecifier, c, out ulong b) || (a | b) == 0) return false;
             for (int i = 0; i < v.Length; i++) if (!int.TryParse(fields[i], NumberStyles.AllowLeadingSign, c, out v[i])) return false;
@@ -358,7 +375,7 @@ namespace AreArpg.Core
             }
             s.Rng.Restore(a, b);
             for (int i = 0; i < hp.Length; i++) if (!int.TryParse(hp[i], NumberStyles.None, c, out s.Health[i]) ||
-                s.Health[i] < 0 || s.Health[i] > ResourceLandExpedition.Watch[i].MaxHealth) return false;
+                s.Health[i] < 0 || s.Health[i] > ResourceLandExpedition.EncounterDefinition(i).MaxHealth) return false;
             if (s.Active < 0)
             {
                 if (s.X != 0 || s.Z != 0 || s.Windup != 0 || s.Cooldown != 0 || s.Action != 0 || s.Stamina != CombatV2Rules.StaminaMax || s.RegenDelay != 0) return false;
@@ -366,7 +383,8 @@ namespace AreArpg.Core
             bool settle = false;
             if (s.Active >= 0)
             {
-                var guard = ResourceLandExpedition.Watch[s.Active];
+                if (s.Active == ResourceLandExpedition.NightScribeIndex && p.HouseCurse.Bone != 0) return false;
+                var guard = ResourceLandExpedition.EncounterDefinition(s.Active);
                 if (guard.Mansion != route.InMansion || s.Health[s.Active] == 0) return false;
                 long limit = guard.AlertMm + (guard.Mansion ? 600 : 1800);
                 if (s.Windup > CombatV2Rules.EnemyWindupTicks(MonsterRole.None, guard.Kind) ||
@@ -375,7 +393,7 @@ namespace AreArpg.Core
                     (s.Windup == 0 || ResourceLandExpedition.ValidPosition(s.AimX, s.AimZ, route.InMansion));
                 // A fight saved in the old house (before #280) at the side chamber's old post: it reads as written, and the
                 // Hüter is back at his post in the new house after the load (SettleAtPost), so nothing of the old rooms survives.
-                settle = !current && guard.Mansion && ResourceLandExpedition.LegacyPosition(s.X, s.Z, true) &&
+                settle = !current && s.Active == 5 && ResourceLandExpedition.LegacyPosition(s.X, s.Z, true) &&
                     Near(s.X, s.Z, LegacyMansionGuardXmm, LegacyMansionGuardZmm, limit) &&
                     (s.Windup == 0 || ResourceLandExpedition.LegacyPosition(s.AimX, s.AimZ, true));
                 if (!current && !settle) return false;
@@ -387,6 +405,8 @@ namespace AreArpg.Core
                 if (dx * dx + dz * dz > CombatV2Rules.EnemyImpactReachMm * CombatV2Rules.EnemyImpactReachMm) return false;
             }
             else if (s.AimX != 0 || s.AimZ != 0) return false;
+            if (hp.Length > ResourceLandExpedition.NightScribeIndex &&
+                (s.Health[ResourceLandExpedition.NightScribeIndex] == 0) != (p.HouseCurse.Bone != 0)) return false;
             if (s.Token() != token) return false;
             s.FromOldHouse = settle;
             s.Revision7Timing = revision7;

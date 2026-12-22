@@ -1373,6 +1373,8 @@ Zwei ungültige Unicode-Escapes bestanden den statischen Vorabcheck. Der Check l
 
 # ARPG-ARE-D4SC-LOGIC — Memory
 
+- 2026-12-22 [#292 · Herrenhaus] Elins Gästebuch verbindet einzelne Fundstücke mit ihren Gästen. Drei bis fünf Gefangene, der Nachtschreiber und sein Fingerknochen bleiben über Speicherstände hinweg getrennte Zustände. Ein Runenerz wird erst nach gelöstem Fluch und sämtlichen Rückgaben vergeben.
+
 ### 2026-12-22 – Abwehr und Ausweichen des Abenteurers (#326)
 
 Der Griff bestimmt Haltung, Gang und Abwehr. Die bisherige Rechtsrolle senkte die Hüfte auf 9,1 cm. Nach der Übertragung von Becken und Beinen blieben bei 20 Ausweichvarianten mindestens 45,9 cm Bodenabstand. 34.788 Core-Prüfungen bestanden. [Laufzeit und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#held-griff-326-20261222).
