@@ -180,7 +180,7 @@ namespace AreArpg.Core
             int announced = 0;
             foreach (MonsterState enemy in Monsters)
             {
-                if (enemy.IsDead || enemy.Kind == 4 || enemy.Kind == 5) continue;
+                if (enemy.IsDead || enemy.Kind == 4 || enemy.Kind == 5 || SleepingWarlord(enemy)) continue;
                 if (enemy.BossWindupTicks > 0) { if (!enemy.WindupAtCompanion) { announced++; _fighters.Add(enemy); } continue; }
                 if (DistanceSquared(enemy.Xmm, enemy.Zmm, PlayerXmm, PlayerZmm) > FixedMath.Square(MonsterTactics.AggroMm) ||
                     !CombatSight(enemy.Xmm, enemy.Zmm, PlayerXmm, PlayerZmm)) continue;
@@ -219,7 +219,7 @@ namespace AreArpg.Core
         /// <summary>True for the ember warden when his pulse may begin this tick: off cooldown and the player within its range.</summary>
         private bool EmberPulseDue(MonsterState enemy)
         {
-            return (ChapterId == 2 || InBonusFloor) && enemy.Kind == 3 && !enemy.IsDead && enemy.BossWindupTicks == 0 &&
+            return (ChapterId == 2 || InBonusFloor) && enemy.Kind == 3 && enemy.Rift == RiftFoe.None && !enemy.IsDead && enemy.BossWindupTicks == 0 &&
                 enemy.BossPulseCooldownTicks <= 1 &&
                 DistanceSquared(enemy.Xmm, enemy.Zmm, PlayerXmm, PlayerZmm) <= FixedMath.Square(EmberPulseStartRangeMm);
         }

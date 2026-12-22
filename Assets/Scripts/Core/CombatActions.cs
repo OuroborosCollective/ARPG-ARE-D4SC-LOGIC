@@ -324,7 +324,7 @@ namespace AreArpg.Core
                     DistanceSquared(Aschbeter.Xmm, Aschbeter.Zmm, PlayerXmm, PlayerZmm) <= FixedMath.Square(AschbeterState.DetectMm)) return true;
                 if (TotenhainNear(CombatV2Rules.CombatRadiusMm)) return true;
                 foreach (var m in Monsters)
-                    if (!m.IsDead && (m.Kind != 4 || Progression.Road.Started) &&
+                    if (!m.IsDead && !SleepingWarlord(m) && (m.Kind != 4 || Progression.Road.Started) &&
                         DistanceSquared(m.Xmm, m.Zmm, PlayerXmm, PlayerZmm) <= FixedMath.Square(CombatV2Rules.CombatRadiusMm)) return true;
                 return false;
             }

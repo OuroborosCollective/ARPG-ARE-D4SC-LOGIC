@@ -51,6 +51,7 @@ namespace AreArpg.UnityClient
         // Read-only projection index; SocialLedger exclusively owns the stock.
         private readonly List<Transform> _campRationVisuals = new List<Transform>();
         private Light _sun;
+        private RiftPresentation _riftPresentation;
         private LineRenderer _bossWarning;
         private Material _bossWarningMaterial;
         private const float DaisZ = 12f;
@@ -146,7 +147,7 @@ namespace AreArpg.UnityClient
                 _message = CourtLore.Prologue;
             if (_game.Progression.EntryAct == 2)
                 _message = UiText.T("AKT II: Folge dem Dorfweg. Ilyan hungert; Mara und Dorn erwarten dich.");
-            if (_game.Progression.HungerStage > 0) _message = _game.HungerObjective;
+            if (_game.Progression.HungerStage > 0) _message = _game.RiftFloor > 0 ? PresentedHungerObjective() : _game.HungerObjective;
             if (combatMoved)
             {
                 _message = UiText.T("Neues Kampfgefühl: SCHUTZ halten blockt, AUSWEICHEN rollt dich weg, TRANK heilt nach kurzem Ansetzen. Freies Heilen gibt es nicht mehr; ") +
@@ -496,6 +497,7 @@ namespace AreArpg.UnityClient
         private void BuildChapterSceneryParts()
         {
             _worldSkyArea = int.MinValue; // Rebind replacement scenery even at the same saved tick.
+            _riftPresentation = null; // the outgoing floor belongs to _chapterScenery
             ClearRegionalWorld();
             foreach (Transform part in _chapterScenery)
                 if (part != null) Destroy(part.gameObject);
@@ -635,6 +637,11 @@ namespace AreArpg.UnityClient
                 new Vector3(3.5f, 1.4f, 24f), new Vector3(0.85f, 3.6f, 0.85f),
                 new Color(0.24f, 0.20f, 0.19f));
             BuildEmberRiftRim();
+            if (_game.RiftFloor > 0)
+            {
+                _riftPresentation = RiftPresentation.Build(_game.RiftFloor, EmberSurfaceHeight, Material);
+                _chapterScenery.Add(_riftPresentation.transform);
+            }
         }
 
         // The authored cylinder uses unit radius .5 and extends one unit above its centre.
@@ -1051,6 +1058,13 @@ namespace AreArpg.UnityClient
         /// <summary>Build a visual for one existing Core monster and register its movement animator.</summary>
         private void SpawnMonster(MonsterState monster)
         {
+            if (monster.Rift != RiftFoe.None && _riftPresentation != null)
+            {
+                var actor = _riftPresentation.Spawn(monster);
+                _monsterVisuals.Add(monster.Id, actor);
+                RegisterActorMotion(actor);
+                return;
+            }
             if (monster.Kind == 4 || monster.Kind == 5) return;
             PrimitiveType primitive = monster.Kind >= 2 ? PrimitiveType.Capsule : PrimitiveType.Sphere;
             Vector3 scale = monster.Kind >= 2 ? new Vector3(2.5f, 2.1f, 2.5f) :
@@ -1377,9 +1391,26 @@ namespace AreArpg.UnityClient
         {
             if (_storageFault) return;
             int refilled = _game.RestAtCheckpoint();
-            WriteCharacterCheckpoint(_game.Progression, _game.Progression.SaveString());
+            bool rift = _game.RiftFloor > 0;
+            string checkpoint = rift ? _game.SaveHealthCheckpoint() : _game.Progression.SaveString();
+            var progress = _game.Progression;
+            // A Rift restart heals the hero. Defeated actors and their unclaimed drops stay paired.
+            if (rift && !CharacterProgression.TryLoad(checkpoint, _journeyMaps, out progress))
+            {
+                _storageFault = true;
+                Debug.LogError("Invalid Glutklamm restart checkpoint. Previous save retained.");
+                return;
+            }
+            WriteCharacterCheckpoint(_game.Progression, checkpoint);
             if (_storageFault) return;
-            var next = new ArenaSimulation(DemoSeed, _game.Progression, _game.CryptDepth, InstalledEquipmentCatalog(), _journeyMaps);
+            var next = new ArenaSimulation(rift ? progress.HealthCheckpointSeedOr(DemoSeed) : DemoSeed,
+                progress, _game.CryptDepth, InstalledEquipmentCatalog(), _journeyMaps);
+            if (rift && !next.ResumeHealthCheckpoint())
+            {
+                _storageFault = true;
+                Debug.LogError("Glutklamm restart does not match the saved encounter.");
+                return;
+            }
             // Owner 7.12.: a following hunter re-enters beside the player (Core decides); the next checkpoint records it.
             bool rejoined = next.RejoinCompanionAfterRestart();
             var flask = next.Progression.Crafting;
@@ -1408,6 +1439,7 @@ namespace AreArpg.UnityClient
             // Leaving Immergrün at Torschluss (walking out or sent out with the poor): the expelled's hint stays on screen.
             CommitPassage(next, _game.InImmergruen && _game.ImmergruenCurfew ? ArenaSimulation.ImmergruenLeaveText : next.InKilnYard ? KilnYard.Arrival : next.InCourt && _game.InKilnYard ? "Zurück im Vorhof von Aschenwacht." :
                 next.InCourt ? (_game.IsVillage ? "Du kehrst in den Glockenhof von Aschenwacht zurück." : CourtLore.Arrival) :
+                next.RiftFloor > 0 ? PresentedRiftObjective(next) :
                 next.Progression.HungerStage > 0 ? next.HungerObjective : next.Progression.EntryAct == 2 ?
                 "AKT II: Folge dem Dorfweg zu Ilyan, Mara und Dorn. Zwei Rationen fehlen." :
                 "Du betrittst " + next.ChapterName + ". Der Weg fuehrt tiefer.");
@@ -1416,7 +1448,9 @@ namespace AreArpg.UnityClient
         private void CommitPassage(ArenaSimulation next, string message)
         {
             // Commit and read back the new checkpoint before changing the active world.
-            SaveCharacter(next.Progression);
+            if (next.RiftFloor > 0 || _game.RiftFloor > 0)
+                WriteCharacterCheckpoint(next.Progression, next.SaveHealthCheckpoint());
+            else SaveCharacter(next.Progression);
             if (_storageFault) return;
             InstallNewRun(next, message);
             _regionFade = 1f;
@@ -1790,6 +1824,14 @@ namespace AreArpg.UnityClient
                     windingWarden = enemy;
                 Transform visual;
                 if (!_monsterVisuals.TryGetValue(enemy.Id, out visual) || visual == null) continue;
+                if (enemy.Rift != RiftFoe.None && _riftPresentation != null &&
+                    _riftPresentation.Project(enemy, _game.RiftBossAwake, _atmosphere))
+                {
+                    // Same enemy and health, new skeleton. Rebind before movement, hit and death projections.
+                    _visualAnimators.Remove(visual);
+                    _enemyClips.Remove(enemy.Id);
+                    RegisterActorMotion(visual);
+                }
                 if (enemy.IsDead)
                 {
                     // A creature killed while it reels or lies dies from its own pose, not on top of the stance tilt.
@@ -1808,6 +1850,7 @@ namespace AreArpg.UnityClient
                     ApplyHitReaction(enemy.Id, visual);
                     ApplyStancePose(enemy, visual);
                     UpdateEnemyClips(enemy, visual);
+                    if (enemy.Rift != RiftFoe.None) RiftPresentation.FaceStrike(enemy, visual);
                 }
             }
             ProjectBossWarning(windingWarden);
