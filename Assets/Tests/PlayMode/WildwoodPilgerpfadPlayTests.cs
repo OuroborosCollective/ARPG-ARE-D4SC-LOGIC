@@ -45,7 +45,7 @@ namespace AreArpg.PlayMode.Tests
                 Assert.IsTrue(paving.normals.All(n => n.y > 0), "All walking surfaces face upwards.");
                 Assert.IsNotNull(art.GetComponent<MeshRenderer>().sharedMaterial.mainTexture);
                 Assert.IsEmpty(trail.GetComponentsInChildren<Collider>(true), "The paving never decides where the wanderer walks.");
-                Assert.IsEmpty(trail.GetComponentsInChildren<MonoBehaviour>(true));
+                EntryJourneyRuntimeTests.AssertOnlyDecorativeWildwoodMoonRays(trail);
             }
             finally
             {
