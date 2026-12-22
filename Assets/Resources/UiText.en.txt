@@ -398,3 +398,9 @@ Siegelring	Signet ring
 Brief	Letter
 Kettenglied	Chain link
 Schlüssel	Key
+
+# Waystone travellers / Aschenzoll
+Karawanenwache	Caravan guard
+Wegkundige	Trail guide
+Das Frachtpult steht vor dem Unterstand. Lass den Fußweg neben den Schienen frei.	The freight desk is in front of the shelter. Keep the footpath beside the rails clear.
+Der westliche Weg führt zum Fährsteg nach Rotwellen. Hinter dem Hafen geht es am Nordtor weiter zur Klippenburg.	The west path leads to the ferry pier for Rotwellen. Beyond the harbour, take the north gate towards Klippenburg.

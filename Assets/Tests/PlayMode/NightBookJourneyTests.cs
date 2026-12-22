@@ -46,6 +46,116 @@ namespace AreArpg.PlayMode.Tests
         }
 
         [UnityTest, Timeout(900000)]
+        public IEnumerator FullHealthNachtschreiberPaysOnlyAfterAllGuests()
+        {
+            yield return FollowHouseRoad();
+            bool Queue(string name) => (bool)typeof(ArenaRuntime).GetMethod(name, Hidden).Invoke(_runtime, null);
+            void Use(string name)
+            {
+                Assert.IsTrue(Queue(name), name);
+                StepLand(0, 0);
+            }
+            int Ore() => _runtime.Simulation.Progression.Crafting.MaterialCount(MaterialKind.Runenerz);
+            int oreBefore = Ore();
+            yield return WalkWildwood(false);
+            yield return WalkLegs(MansionRouteFixture.OntoOldApproach, MansionRouteFixture.OldApproachXmm, MansionRouteFixture.OldApproachZmm, "old road");
+            yield return WalkLegs(MansionRouteFixture.Forecourt, MansionRouteFixture.PorchXmm, MansionRouteFixture.PorchZmm, "forecourt");
+            yield return WalkLegs(MansionRouteFixture.Keeper, MansionRouteFixture.KeeperXmm, MansionRouteFixture.KeeperZmm, "keeper");
+            Use("QueueMansionCandle");
+            Assert.IsTrue(Gate()); StepLand(0, 0);
+            yield return WalkLegs(MansionRouteFixture.Hall, MansionRouteFixture.HallXmm, MansionRouteFixture.HallZmm, "hall");
+            Use("QueueMansionCandle");
+            yield return WalkLegs(MansionRouteFixture.Salon, MansionRouteFixture.SalonXmm, MansionRouteFixture.SalonZmm, "salon");
+            Use("QueueMansionTraveler");
+            Use("QueueMansionTraveler");
+            yield return WalkLegs(MansionRouteFixture.Book, MansionRouteFixture.BookXmm, MansionRouteFixture.BookZmm, "book");
+            Use("QueueMansionGuestBook");
+            Assert.AreEqual(3, Land.MansionGuestCount, "Register the guests before looking for their keepsakes.");
+            yield return WalkLegs(MansionRouteFixture.Reversed(MansionRouteFixture.Book), MansionRouteFixture.SalonXmm, MansionRouteFixture.SalonZmm, "ring");
+            Use("QueueMansionGuestBook");
+            yield return WalkLegs(MansionRouteFixture.Reversed(MansionRouteFixture.Salon), MansionRouteFixture.HallXmm, MansionRouteFixture.HallZmm, "hall keepsake");
+            Use("QueueMansionGuestBook");
+            yield return WalkLegs(MansionRouteFixture.Salon, MansionRouteFixture.SalonXmm, MansionRouteFixture.SalonZmm, "salon again");
+            yield return WalkLegs(MansionRouteFixture.Book, MansionRouteFixture.BookXmm, MansionRouteFixture.BookZmm, "return to book");
+            Use("QueueMansionGuestBook");
+            Use("QueueMansionGuestBook");
+            Assert.AreEqual(2, Land.MansionFreedGuestCount);
+            Assert.AreEqual(oreBefore, Ore());
+            yield return WalkLegs(MansionRouteFixture.Gallery, MansionRouteFixture.GalleryXmm, MansionRouteFixture.GalleryZmm, "gallery");
+
+            int boss = Enumerable.Range(0, Land.EncounterCount)
+                .Single(i => ReferenceEquals(Land.EncounterAt(i), ResourceLandExpedition.NightScribe));
+            Assert.AreEqual(boss, Land.ActiveEncounterIndex, "The gallery wakes the Nachtschreiber, not the side-room guard.");
+            int full = ResourceLandExpedition.NightScribe.MaxHealth;
+            Assert.AreEqual(full, Land.EncounterHealth(boss), "The native fight must start at full health.");
+            int back = 0, hits = 0, warnings = 0;
+            bool warned = false, spentRecovery = Land.EncounterWindup == 0;
+            int heroBefore = Land.ExpeditionHealth;
+            Debug.Log($"FULL_NACHTSCHREIBER_START hp={heroBefore} warning={Land.EncounterWindup} hero=({Land.Xmm},{Land.Zmm}) boss=({Land.EncounterX(boss)},{Land.EncounterZ(boss)})");
+            for (int tick = 0; tick < 2400 && Land.EncounterHealth(boss) > 0; tick++)
+            {
+                bool warning = Land.EncounterWindup > 0;
+                if (warning && !warned) warnings++;
+                if (!warning && warned) spentRecovery = false;
+                warned = warning;
+                int before = Land.EncounterHealth(boss);
+                // Walk back along the actual gallery during a telegraph; return on the same lane after impact.
+                long x = Land.Xmm, z = Land.Zmm;
+                if (warning && back < 4)
+                {
+                    StepLand(9860, -1667);
+                    if (Land.Xmm != x || Land.Zmm != z) back++;
+                }
+                else if (!warning && back > 0)
+                {
+                    StepLand(-9860, 1667);
+                    if (Land.Xmm != x || Land.Zmm != z) back--;
+                }
+                else
+                {
+                    // One swing during a recovery window leaves enough time to move at full speed on the next warning.
+                    if (!warning && !spentRecovery && Land.ActiveEncounterIndex == boss)
+                        spentRecovery = Queue("QueueWildwoodStrike");
+                    StepLand(0, 0);
+                }
+                if (Land.EncounterHealth(boss) < before) hits++;
+                if (Land.ExpeditionHealth != heroBefore)
+                {
+                    Debug.Log($"FULL_NACHTSCHREIBER_HERO tick={tick} hp={heroBefore}->{Land.ExpeditionHealth} before=({x},{z}) now=({Land.Xmm},{Land.Zmm}) back={back} warning={warning} hits={hits}");
+                    heroBefore = Land.ExpeditionHealth;
+                }
+                Assert.IsTrue(Land.InMansion, $"A defeat may not be hidden by silently re-entering (tick {tick}, hits {hits}, warnings {warnings}).");
+                if (tick % 40 == 39) yield return null;
+            }
+            Assert.That(hits, Is.GreaterThan(1), "The real fight needs multiple accepted hits.");
+            Assert.That(warnings, Is.GreaterThan(0), "The telegraph was observed in the native scene.");
+            Assert.AreEqual(0, Land.EncounterHealth(boss), "The fight did not finish within the bounded replay.");
+            for (int i = 0; i < back; i++) StepLand(-9860, 1667);
+            Assert.IsTrue(Land.MansionBoneOnGround);
+            Assert.IsFalse(Land.MansionCurseLifted);
+            Assert.AreEqual(oreBefore, Ore());
+            Use("QueueMansionGuestBook"); // The contextual action offers the guest's nearby keepsake first.
+            Assert.IsFalse(Land.MansionItemAvailable(2));
+            Assert.IsTrue(Land.MansionBoneOnGround, "Collecting the keepsake does not also collect the bone.");
+            Use("QueueMansionGuestBook");
+            Assert.IsFalse(Land.MansionBoneOnGround, "The second action collects the separate bone.");
+            Debug.Log($"FULL_NACHTSCHREIBER_FIGHT max={full} hits={hits} warnings={warnings} hero={heroBefore}");
+            yield return WalkLegs(MansionRouteFixture.Reversed(MansionRouteFixture.Gallery), MansionRouteFixture.BookXmm, MansionRouteFixture.BookZmm, "back to book");
+            Use("QueueMansionGuestBook");
+            Assert.IsFalse(Land.MansionRewardEarned, "Writing the bone must not also return the keepsake.");
+            Use("QueueMansionGuestBook");
+            Assert.IsTrue(Land.MansionCurseLifted && Land.MansionRewardEarned);
+            Assert.AreEqual(3, Land.MansionFreedGuestCount);
+            Assert.AreEqual(oreBefore + 1, Ore());
+            Assert.IsFalse(Queue("QueueMansionGuestBook"), "The book may not award the ore again.");
+            yield return ShutDown();
+            Boot(); yield return WaitForZone();
+            Assert.IsTrue(Land.MansionRewardEarned);
+            Assert.AreEqual(oreBefore + 1, Ore());
+            Debug.Log($"FULL_NACHTSCHREIBER max={full} hits={hits} warnings={warnings} ore={Ore()}");
+        }
+
+        [UnityTest, Timeout(900000)]
         public IEnumerator WildwoodApproachLeadsToElinsBook()
         {
             yield return FollowHouseRoad();
