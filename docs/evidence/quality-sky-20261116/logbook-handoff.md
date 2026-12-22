@@ -6113,6 +6113,10 @@ Basis: `00a39ccee1feeace395f6528f62ff1200c064668`. Drei synthetische Exporte mit
 
 Python 3.14.4: 35 Tests für Warteschlange, Import und Testschutz sowie der statische Unity/Android-Vertrag bestanden. SHA-256: Worker `bebbbf531aae4f249c84ea417f8611a0441d8d649f1066c4ecde8b3991f98224`, Tests `26a7c615b02e7eaeb0f95499162f940239b5ae3e4fcf16a8e5e7b04b838e9495`. Die lokalen Berater für Assets, Tests und Tooling enthielten sich (Snapshot `b610020f435967c43a4f99f69c96ed8afcd06ff97d23518e73ee21da903aea2f`); sie führten keine Werkzeuge aus. Kein nativer Blender-, Unity- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403. PR- und CI-Belege bei autorisiertem Zugriff übernehmen.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b2c0d92334066a2ed569dc5167fa52611ef4ff3182e360f1cfb25a3e7b33a954 -->
+
 <a id="worldforge-dense-accessor-range-20261222"></a>
 
 ### 2026-12-22 – WorldForge prüft Bytebereiche regulärer glTF-Accessors
@@ -6120,6 +6124,16 @@ Python 3.14.4: 35 Tests für Warteschlange, Import und Testschutz sowie der stat
 Basis: `9720714b620a4ae6ad618712592de70ce9d8b714`. Drei synthetische Fälle mit Zugriffen außerhalb der Pufferansicht und ein Fall mit ungültiger Schrittweite meldeten zuvor `ready`. Nach dem Fix melden sie `failed` ohne ein veröffentlichtes Ergebnis. Gültige verschachtelte Daten genau bis zum Ende der Pufferansicht bleiben abgedeckt. Grundlage: [Khronos glTF 2.0, Accessing Data from Buffer Views](https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/Specification.adoc#data-alignment).
 
 23 WorldForge-Vorabtests mit Python 3.14.4 und der statische Unity/Android-Vertragscheck bestanden. SHA-256: Worker `873adbe90db17266e7db1b75294bd27339be407adf472f6bb1e692847004c4c5`, Test `988216456f4f5449db7a0eb6126b0a072c9b784680895df9ac92f0721d67e689`. Das lokale Director-Routing schlug Assets & Import vor (SHA-256 `31667951e160cec5ed8c6b99cecd51678cce2e19df90af3fd7f225df490c79f2`) und führte keine Werkzeuge aus. Kein nativer Blender-, Unity- oder Gerätelauf. Zugriff auf das private Evidenzlogbuch: HTTP 403. PR-, CI- und Merge-Belege bei autorisiertem Zugriff übernehmen.
+
+<a id="worldforge-accessor-offset-view-20261222"></a>
+
+### 2026-12-22 – WorldForge verlangt eine Pufferansicht für glTF-Offsets
+
+Basis: `5724d5dba107bae2d0c1089182c07c938af25b3e`. Der Regressionstest meldete auf der Basis für einen Accessor mit explizitem `byteOffset: 0` ohne `bufferView` fälschlich `ready`. Der Worker prüft die Abhängigkeit aus dem [Khronos-Schema](https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/schema/accessor.schema.json) vor der Veröffentlichung. Ein gültiger nullinitialisierter Accessor ohne beide Felder bleibt zulässig.
+
+SHA-256: Worker `1074824faeb7951f2200d5afea21fcdb2d0d8881138373f40ae8596cb2f44124`, Tests `357ebfbf545e6842a87f648884f87379a8618a8df45d92fd8f8f69c6ad5b5d86`. Die lokalen Fachberater für Assets, Tests und Tooling enthielten sich (Snapshot `318fa510cf7701dcd5bb7a6a41eca2e7bda0783837d7f5715f359c29f4b26f3d`). Kein nativer Blender-, Unity- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403. PR-, CI- und Merge-Belege bei autorisiertem Zugriff übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

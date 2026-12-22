@@ -189,6 +189,8 @@ def check_gltf(output):
             if type(index) is not int or not 0 <= index < len(views):
                 raise ValueError("glTF accessor references a missing or invalid bufferView")
             check_dense_accessor(accessor, views[index])
+        elif "byteOffset" in accessor:
+            raise ValueError("glTF accessor byteOffset requires a bufferView")
         if "sparse" in accessor:
             sparse = accessor["sparse"]
             if not isinstance(sparse, dict):
