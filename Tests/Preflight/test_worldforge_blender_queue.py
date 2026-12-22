@@ -320,6 +320,21 @@ class BlenderQueueTests(unittest.TestCase):
             },
             "accessors array is null": {**valid_doc, "accessors": None},
             "accessor is null": {**valid_doc, "accessors": [None]},
+            "viewless accessor omits type": {
+                **valid_doc, "accessors": [{"componentType": 5121, "count": 1}],
+            },
+            "viewless accessor uses an unknown component type": {
+                **valid_doc, "accessors": [{**accessor, "componentType": 1234}],
+            },
+            "viewless accessor omits count": {
+                **valid_doc, "accessors": [{"componentType": 5121, "type": "SCALAR"}],
+            },
+            "viewless accessor has zero count": {
+                **valid_doc, "accessors": [{**accessor, "count": 0}],
+            },
+            "viewless accessor has a boolean count": {
+                **valid_doc, "accessors": [{**accessor, "count": True}],
+            },
             "accessor uses an offset without a bufferView": {
                 **valid_doc, "accessors": [{**accessor, "byteOffset": 0}],
             },

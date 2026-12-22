@@ -16,7 +16,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:f22c91eba991326125272b59606a2b6a584b44487b5e95f7810e53fce28c3252 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:458233869c8d72b9fa5d44448f9109cb757b1013bc13eb71d7b968ea8fcf84ad -->
+
+### 2026-12-22 – WorldForge prüft Pflichtfelder von glTF-Accessors ohne Pufferansicht
+
+Fünf fehlerhafte Testexporte wurden zuvor als fertig veröffentlicht. Der Worker prüft jetzt auch ohne Pufferansicht Typ, Komponententyp und Anzahl. 24 WorldForge-Tests bestanden; gültige nullinitialisierte Accessors bleiben zulässig. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-viewless-accessor-metadata-20261222).
+
 ### 2026-12-22 – WorldForge verlangt eine Pufferansicht für glTF-Offsets
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Der Worker meldete einen Accessor mit Offset ohne Pufferansicht als fertig. Der Regressionstest bestätigt, dass der Worker ihn jetzt vor der Veröffentlichung abweist und nullinitialisierte Accessors ohne Offset weiter zulässt. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-accessor-offset-view-20261222).
 

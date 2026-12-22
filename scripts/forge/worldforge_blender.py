@@ -191,6 +191,9 @@ def check_gltf(output):
             check_dense_accessor(accessor, views[index])
         elif "byteOffset" in accessor:
             raise ValueError("glTF accessor byteOffset requires a bufferView")
+        elif "sparse" not in accessor:
+            accessor_layout(accessor, "accessor")
+            positive_accessor_count(accessor)
         if "sparse" in accessor:
             sparse = accessor["sparse"]
             if not isinstance(sparse, dict):
@@ -260,14 +263,21 @@ def check_sparse_index_values(path, offset, width, count, accessor_count):
             count -= chunk_count
 
 
-def check_dense_accessor(accessor, view):
-    width, element_stride, last_element_size = accessor_layout(accessor, "accessor")
+def positive_accessor_count(accessor):
     count = accessor.get("count")
-    offset = accessor.get("byteOffset", 0)
-    stride = view.get("byteStride", element_stride)
     # glTF integers may be written as JSON numbers with zero fractional part.
     if isinstance(count, float) and count.is_integer():
         count = int(count)
+    if type(count) is not int or count <= 0:
+        raise ValueError("glTF accessor count must be a positive integer")
+    return count
+
+
+def check_dense_accessor(accessor, view):
+    width, element_stride, last_element_size = accessor_layout(accessor, "accessor")
+    count = positive_accessor_count(accessor)
+    offset = accessor.get("byteOffset", 0)
+    stride = view.get("byteStride", element_stride)
     if isinstance(offset, float) and offset.is_integer():
         offset = int(offset)
     if isinstance(stride, float) and stride.is_integer():
@@ -275,10 +285,10 @@ def check_dense_accessor(accessor, view):
     if ("byteStride" in view and
             (type(stride) is not int or not max(4, element_stride) <= stride <= 252 or stride % 4)):
         raise ValueError("glTF accessor has an invalid byte stride")
-    if (type(count) is not int or count <= 0 or type(offset) is not int or offset < 0
+    if (type(offset) is not int or offset < 0
             or offset % width or view.get("byteOffset", 0) % width
             or offset + (count - 1) * stride + last_element_size > view["byteLength"]):
-        raise ValueError("glTF accessor has an invalid count, byte offset or range")
+        raise ValueError("glTF accessor has an invalid byte offset or range")
 
 
 def accessor_layout(accessor, section):
