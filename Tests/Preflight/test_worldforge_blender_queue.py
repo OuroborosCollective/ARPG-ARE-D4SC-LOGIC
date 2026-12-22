@@ -225,6 +225,53 @@ class BlenderQueueTests(unittest.TestCase):
                 (self.work / "model.gltf").write_text(json.dumps(doc), encoding="utf-8")
                 intake.check_gltf(self.work)
 
+    def test_worker_rejects_invalid_sparse_index_values_without_publishing(self):
+        for label, component_type, encoded_indices in (
+            ("duplicate", 5121, bytes([1, 1])),
+            ("descending", 5123, bytes([2, 0, 1, 0])),
+            ("out of range", 5125, bytes([0, 0, 0, 0, 3, 0, 0, 0])),
+            ("valid little-endian", 5123, bytes([0, 0, 2, 0])),
+        ):
+            with self.subTest(label=label):
+                source = self.work / "input.glb"
+                source.write_bytes(label.encode())
+                key = intake.submit(self.root, source)
+                data = bytes([255]) * 8 + encoded_indices + bytes(2)
+                doc = {
+                    "asset": {"version": "2.0"},
+                    "buffers": [{"uri": "model.bin", "byteLength": len(data)}],
+                    "bufferViews": [
+                        {"buffer": 0, "byteOffset": 4, "byteLength": len(data) - 6},
+                        {"buffer": 0, "byteOffset": len(data) - 2, "byteLength": 2},
+                    ],
+                    "accessors": [{"componentType": 5121, "count": 3, "type": "SCALAR", "sparse": {
+                        "count": 2,
+                        "indices": {"bufferView": 0, "byteOffset": 4, "componentType": component_type},
+                        "values": {"bufferView": 1},
+                    }}],
+                }
+
+                def exporter(_source, output, _version, _recipe):
+                    (output / "model.fbx").write_bytes(b"Kaydara FBX Binary  \x00\x1a\x00")
+                    (output / "model.glb").write_bytes(b"glTF\x02\x00\x00\x00\x0c\x00\x00\x00")
+                    (output / "model.bin").write_bytes(data)
+                    (output / "model.gltf").write_text(json.dumps(doc), encoding="utf-8")
+                    return ["blender-fixture"]
+
+                with (patch.object(intake, "sandbox", side_effect=exporter),
+                      patch.object(intake.subprocess, "run")):
+                    intake.process(self.root, self.root / "queue" / key)
+
+                status = intake.status(self.root, key)
+                published = (self.root / "results" / key).exists()
+                if label == "valid little-endian":
+                    self.assertEqual(status["state"], "ready")
+                    self.assertTrue(published)
+                else:
+                    self.assertEqual(status["state"], "failed")
+                    self.assertIn("glTF sparse index values", status["error"])
+                    self.assertFalse(published)
+
     def test_worker_marks_malformed_gltf_as_failed_without_publishing(self):
         valid_doc = {"asset": {"version": "2.0"},
                      "buffers": [{"uri": "model.bin", "byteLength": 4}]}

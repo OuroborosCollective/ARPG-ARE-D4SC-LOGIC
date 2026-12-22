@@ -6096,3 +6096,17 @@ Die gezielten Python-Tests und der statische Unity/Android-Vertragscheck bestand
 Basis: `43b580503ddf58e35262a34430d37b164c009160`. Acht zuvor als `ready` veröffentlichte synthetische Fälle melden jetzt `failed` und veröffentlichen kein Ergebnis. 13 Warteschlangentests und der statische Unity/Android-Vertragscheck bestanden. Gültige Vektoren und Matrizen am Ende der Pufferansicht sind abgedeckt. Siehe [Khronos glTF Sparse Values](https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/Specification.adoc#sparse-accessor-values).
 
 SHA-256: Worker `6b180f17416d093ffb35326a7dd2b03a52a37fbb6d7345d5c3c68f3e9809aa53`, Test `1086d526a12087850079b98f316f4e2d9deab931cb169af398c89164ab6eeff3`. Der Neuro Director schlug Tests & Debugging und Assets & Import vor (Snapshot `b2d3d591d87672d528127712a0b4c1f3d6ddbaeed860000acbaa32c93d8e8cf5`); keine Werkzeugausführung durch den Director. Kein nativer Blender-, Unity- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403; PR-, CI- und Merge-Belege bei autorisiertem Zugriff übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:865f34c4de5184c9789c0fcd2de888b1f73e6e100e04441fe327862ff4c65e9d -->
+
+<a id="worldforge-sparse-index-values-20261222"></a>
+
+### 2026-12-22 – WorldForge prüft die Werte von Sparse-Indizes
+
+Basis: `00a39ccee1feeace395f6528f62ff1200c064668`. Drei synthetische Exporte mit doppelten, absteigenden oder zu großen Sparse-Indizes meldeten vor dem Fix `ready`. Danach melden sie `failed` und veröffentlichen keine Ausgabe. Der gültige Fall mit Little-Endian-Indizes und zwei addierten Offsets bleibt abgedeckt. Grundlage: [Khronos glTF Sparse Indices](https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/Specification.adoc#sparse-accessor-indices).
+
+Python 3.14.4: 35 Tests für Warteschlange, Import und Testschutz sowie der statische Unity/Android-Vertrag bestanden. SHA-256: Worker `bebbbf531aae4f249c84ea417f8611a0441d8d649f1066c4ecde8b3991f98224`, Tests `26a7c615b02e7eaeb0f95499162f940239b5ae3e4fcf16a8e5e7b04b838e9495`. Die lokalen Berater für Assets, Tests und Tooling enthielten sich (Snapshot `b610020f435967c43a4f99f69c96ed8afcd06ff97d23518e73ee21da903aea2f`); sie führten keine Werkzeuge aus. Kein nativer Blender-, Unity- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403. PR- und CI-Belege bei autorisiertem Zugriff übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->

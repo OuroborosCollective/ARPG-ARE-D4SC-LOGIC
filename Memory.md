@@ -4224,3 +4224,13 @@ Vier fehlerhafte Exporte wurden zuvor als fertig veröffentlicht. Der Worker wei
 ### 2026-12-21 – WorldForge prüft Bytebereiche von Sparse-Werten
 
 Acht ungültige glTF-Exporte wurden zuvor als fertig gemeldet. Der Worker prüft jetzt Offsets und die Länge der Ersatzwerte. 13 Tests der Blender-Warteschlange bestanden. [Belege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-sparse-values-range).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d733215625c97911306a77ebc6e1f49310240b264301b903386e0484a0e91590 -->
+
+### 2026-12-22 – WorldForge prüft die Werte von Sparse-Indizes
+
+Drei fehlerhafte Exporte mit doppelten, absteigenden oder zu großen Indizes wurden zuvor als fertig veröffentlicht. Die Warteschlange weist sie jetzt ab. 35 gezielte Prüfungen bestanden. [Belege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-sparse-index-values-20261222).
+
+<!-- /coderabbit-ai-generated:v1 -->
