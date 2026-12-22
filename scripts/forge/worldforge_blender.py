@@ -302,6 +302,8 @@ def check_dense_accessor(accessor, view):
             or offset % width or view.get("byteOffset", 0) % width
             or offset + (count - 1) * stride + last_element_size > view["byteLength"]):
         raise ValueError("glTF accessor has an invalid byte offset or range")
+    if accessor["type"].startswith("MAT") and offset % 4:
+        raise ValueError("glTF matrix accessor byteOffset requires four-byte alignment")
 
 
 def accessor_layout(accessor, section):

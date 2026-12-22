@@ -1,5 +1,10 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+### 2026-12-22 – WorldForge prüft die Ausrichtung von glTF-Matrixdaten
+
+Der Worker hatte drei ungültig ausgerichtete Matrix-Accessors akzeptiert. Er weist sie jetzt vor der Veröffentlichung ab; 34 Queue- und Guard-Tests bestanden. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-dense-matrix-alignment-20261222).
+<!-- coderabbit-ai-generated:v1 -->
+
 ### 2026-12-22 – WorldForge lehnt ungültige JSON-Zahlen in glTF ab
 
 Der Worker veröffentlichte drei Exporte mit `NaN`, `Infinity` oder `-Infinity` fälschlich als fertig. Er meldet sie jetzt als fehlgeschlagen. Der Regressionstest und 32 weitere gezielte Prüfungen sind grün. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-json-constants-20261222).
