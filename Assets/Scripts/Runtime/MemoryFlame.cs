@@ -12,6 +12,7 @@ namespace AreArpg.UnityClient
         private const float FadeSeconds = .58f;
         private Material _material;
         private ArenaRuntime _owner;
+        private Transform _anchor;
         private bool _lantern, _fading;
         private float _elapsed;
 
@@ -26,12 +27,22 @@ namespace AreArpg.UnityClient
             quad.transform.position = anchor.position;
             quad.transform.localScale = Vector3.one * (lantern ? .59f : 1.18f);
             // Keeping world scale avoids applying the marker's .22 scale to the flame twice.
-            quad.transform.SetParent(fading ? anchor.parent : anchor, true);
+            Transform parent = fading ? anchor.parent : anchor;
+            // The fallback wick is an elongated sphere. A screen-facing plane must
+            // inherit a uniform scale even when its socket is tilted by animation.
+            while (parent && parent.parent)
+            {
+                var scale = parent.lossyScale;
+                if (Mathf.Abs(scale.x - scale.y) < .0001f && Mathf.Abs(scale.x - scale.z) < .0001f) break;
+                parent = parent.parent;
+            }
+            quad.transform.SetParent(parent, true);
             var renderer = quad.GetComponent<MeshRenderer>();
             renderer.shadowCastingMode = ShadowCastingMode.Off;
             renderer.receiveShadows = false;
             var flame = quad.AddComponent<MemoryFlame>();
             flame._owner = owner;
+            flame._anchor = anchor;
             flame._lantern = lantern;
             flame._fading = fading;
             flame._material = new Material(Resources.Load<Shader>("LastLights"));
@@ -54,7 +65,7 @@ namespace AreArpg.UnityClient
         // to the current court, so a reload or region change also removes it immediately.
         internal void Taken()
         {
-            if (isActiveAndEnabled) Attach(transform.parent, _owner, fading: true);
+            if (isActiveAndEnabled && _anchor) Attach(_anchor, _owner, fading: true);
         }
 
         private void LateUpdate()
@@ -68,17 +79,27 @@ namespace AreArpg.UnityClient
             Project();
         }
 
+        // Final camera poses include the Fable follow rig, as well as manual evidence views.
+        private void OnEnable() => RenderPipelineManager.beginCameraRendering += BeforeView;
+        private void OnDisable() => RenderPipelineManager.beginCameraRendering -= BeforeView;
+
+        private void BeforeView(ScriptableRenderContext context, Camera camera)
+        {
+            if (_owner && camera == _owner.FlameObserver.view) Align(camera);
+        }
+
+        private void Align(Camera view)
+        {
+            transform.rotation = view.transform.rotation;
+            if (_lantern && _anchor) transform.position = _anchor.position - view.transform.forward * .105f;
+        }
+
         private void Project()
         {
             // A saved game may rebuild the court before initializing the camera and hero.
             if (!_owner) return;
             var (view, hero, air) = _owner.FlameObserver;
-            if (view != null)
-            {
-                transform.rotation = view.transform.rotation;
-                // The socket lies inside the lantern glass. Keep the wick just in front of it.
-                if (_lantern) transform.position = transform.parent.position - view.transform.forward * .105f;
-            }
+            if (view != null) Align(view);
             Vector3 offset = hero ? hero.position - transform.position : Vector3.zero;
             offset.y = 0f;
             float approach = _fading ? 1f : Mathf.InverseLerp(8f, 2.6f, offset.magnitude);

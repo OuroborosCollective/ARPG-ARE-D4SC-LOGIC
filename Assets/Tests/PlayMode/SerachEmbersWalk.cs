@@ -93,7 +93,9 @@ namespace AreArpg.PlayMode.Tests
                 var socket = serach.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "Socket_Lantern_Flame");
                 if (socket != null)
                 {
-                    Assert.IsNotNull(socket.Find("MemoryFlame"));
+                    var plane = serach.GetComponentsInChildren<Transform>(true).Single(t => t.name == "MemoryFlame");
+                    Assert.That(plane.lossyScale.x, Is.EqualTo(plane.lossyScale.y).Within(.001f));
+                    Assert.Less(Vector3.Distance(plane.position, socket.position), .16f);
                     yield return Capture("serach-lantern.png", overridePosition: socket.position + serach.forward * 2.45f,
                         overrideFocus: socket.position);
                 }

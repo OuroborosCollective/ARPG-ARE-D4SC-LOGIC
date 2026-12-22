@@ -419,9 +419,9 @@ namespace AreArpg.PlayMode.Tests
                     for (ulong seed = 0; seed < 1000 && !equipped; seed++)
                     {
                         var item = (LootItem)generate.Invoke(LootCatalog.Version1, new object[] {
-                            seed, System.Numerics.BigInteger.One, 1UL, 1, 0, character.LifetimeKills + 1 });
-                        var def = character.Equipment.ForItem(item).Definition;
-                        if (def.Family != family || def.TwoHanded || !PassiveArtVisuals.Has(def.VisualKey)) continue;
+                            seed, System.Numerics.BigInteger.One, 1UL, 1, 0, character.LifetimeKills + character.Companion.LifetimeKills + 1 });
+                        var def = character.Equipment.ForItem(item)?.Definition;
+                        if (def == null || def.Family != family || def.TwoHanded || !PassiveArtVisuals.Has(def.VisualKey)) continue;
                         character.RecordKill();
                         Assert.IsTrue((bool)collect.Invoke(character, new object[] { item }));
                         Assert.IsTrue(Game.TryEquipCompanionWeapon(item.KillOrdinal));
