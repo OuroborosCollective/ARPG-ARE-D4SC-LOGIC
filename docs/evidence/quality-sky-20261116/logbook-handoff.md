@@ -6253,7 +6253,23 @@ Die lokalen Director-Fachbereiche Asset Pipeline, Tooling und Testing enthielten
 
 <!-- coderabbit-ai-generated-section:v1:470dc53a4fd38d6cf31deff467b6e10d07ea673115f82a7ba2fc6c608f64d892 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8a6f4c08f40ced95ac722ad506d7063eef0d926488471294e31104b5c5e00ba1 -->
+
+<a id="worldforge-gltf-image-stride-20261222"></a>
+
+### 2026-12-22 – WorldForge weist Byte-Abstände in eingebetteten glTF-Bildern ab
+
+Basis: `58c8c268df5f73c2e3ded776c4e4cadc20fc8cda`. Ein synthetischer Auftrag mit einem eingebetteten Bild und `byteStride: 4` wurde vor der Korrektur als `ready` veröffentlicht. Jetzt meldet der Worker `failed` und veröffentlicht kein Ergebnis. Die Prüfung entspricht dem [Khronos-Validator für eingebettete Bilder](https://github.com/KhronosGroup/glTF-Validator/blob/main/lib/src/base/image.dart). Gültige eingebettete Bilder und Geometrie mit gültigem Byte-Abstand sind weiterhin durch die vorhandenen Tests abgedeckt.
+
+37 Queue- und Guard-Tests sowie der statische Unity/Android-Vertragscheck bestanden. SHA-256: Worker `5f4866efb7778cb9231589e63f59fa137ce330a709af99bf9a55903b64650362`, Test `84c679e685b16e2eedf5f25397db76abde318b4b73daed5d4baf73eb306a4a46`. Kein nativer Blender-, Unity- oder Gerätelauf.
+
+Die lokalen Director-Fachbereiche Asset Pipeline, Testing und Tooling enthielten sich (Snapshot `bb5e0c999d8e761a49bd1b75ce1a952dd5e0fbf6f70e2162e607eafa282d86f2`). Das private Evidenzlogbuch verweigert der Integration den Zugriff (HTTP 403).
+
 <a id="worldforge-gltf-view-target-20261222"></a>
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-22 – WorldForge validiert Zieltypen in glTF-BufferViews
 

@@ -538,6 +538,10 @@ class BlenderQueueTests(unittest.TestCase):
                                                     "images": [{**embedded_image, "bufferView": -1}]},
             "embedded image with boolean index": {**valid_doc, "bufferViews": [valid_view],
                                                    "images": [{**embedded_image, "bufferView": False}]},
+            "embedded image with a vertex byte stride": {
+                **valid_doc, "bufferViews": [{"buffer": 0, "byteLength": 4, "byteStride": 4}],
+                "images": [embedded_image],
+            },
             "embedded image with invalid view": {**valid_doc, "bufferViews": [None],
                                                  "images": [embedded_image]},
             "root": [],
