@@ -146,12 +146,34 @@ namespace AreArpg.PlayMode.Tests
             wind.timeSamples = windClip.samples / 4;
             int first = wind.timeSamples;
             Assert.That(first, Is.GreaterThan(0), "The test must start from a nonzero wind playback position.");
+            Assert.IsTrue(wind.isPlaying, "The wind must be playing before the door transition.");
+            var figure = HouseAudio("_character");
+            var effect = ((AudioSource[])typeof(AshenAtmosphere).GetField("_effects", Hidden).GetValue(atmosphere))[0];
+            // Use a provisioned clip in both sources so the checks' lifetime does not depend on a particular voice asset.
+            void StartDoorAudio()
+            {
+                atmosphere.SpeakCharacter(new[] { windClip });
+                effect.clip = windClip;
+                effect.Play();
+                Assert.IsTrue(figure.isPlaying && effect.isPlaying, "The figure and effect must be playing before crossing.");
+            }
+            void CheckDoorAudio(string direction)
+            {
+                Assert.AreSame(windClip, wind.clip);
+                Assert.IsTrue(wind.isPlaying, $"Going {direction} must not pause the wind.");
+                Assert.IsTrue(figure.isPlaying && atmosphere.CharacterSpeaking, $"Going {direction} must not cancel the figure's line.");
+                Assert.IsTrue(effect.isPlaying, $"Going {direction} must not stop an active effect.");
+            }
+            StartDoorAudio();
             Sync(true);
-            Assert.AreSame(windClip, wind.clip);
+            CheckDoorAudio("in");
             Assert.That(wind.timeSamples, Is.GreaterThanOrEqualTo(first), "Going in must not rewind the wind loop.");
             int inside = wind.timeSamples;
             Sync(false);
+            CheckDoorAudio("out");
             Assert.That(wind.timeSamples, Is.GreaterThanOrEqualTo(inside), "Going out must not rewind the wind loop.");
+            atmosphere.EnterRegion(2);
+            Assert.IsFalse(figure.isPlaying || effect.isPlaying, "Real region travel still stops local voices and effects.");
         }
     }
 }

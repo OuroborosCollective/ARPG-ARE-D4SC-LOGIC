@@ -125,14 +125,28 @@ namespace AreArpg.UnityClient
             return Clip(underground ? "music_crypt" : "music_road");
         }
 
-        private bool _mansionInterior;
+        private bool _mansionInterior, _wildwoodEncounter;
 
-        public void EnterRegion(int act) => EnterRegion(act, false);
+        public void EnterRegion(int act)
+        {
+            _wildwoodEncounter = false;
+            EnterRegion(act, false);
+        }
 
         internal void SyncWildwoodRegion(bool underRoof)
         {
             int act = underRoof ? 11 : 8;
-            if (_act != act || _mansionInterior != underRoof) EnterRegion(act, underRoof);
+            if (!_wildwoodEncounter)
+            {
+                _wildwoodEncounter = true;
+                EnterRegion(act, underRoof);
+                return;
+            }
+            if (_mansionInterior == underRoof) return;
+            // A door changes the surface and particles, not the current audio scene.
+            _act = act;
+            _mansionInterior = underRoof;
+            RefreshRegionParticles();
         }
 
         private void EnterRegion(int act, bool mansionInterior)
@@ -152,6 +166,11 @@ namespace AreArpg.UnityClient
             var ambience = Clip(act == 2 ? "ambient_village" : act == 4 ? "ambient_mill" : "ambient_wind");
             if (_ambience.clip != ambience) Loop(_ambience, ambience);
             Loop(_water, act == 4 ? Clip("water_mill") : null);
+            RefreshRegionParticles();
+        }
+
+        private void RefreshRegionParticles()
+        {
             _ash.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             _dust.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             ApplyRegionVisuals();
