@@ -6249,7 +6249,23 @@ Die lokalen Director-Fachbereiche Asset Pipeline, Tooling und Testing enthielten
 
 <!-- coderabbit-ai-generated-section:v1:0626a41bf4ecef4b3717e4bb49719c4394fc8410b680d3f1006af36e0dacbe9f -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:470dc53a4fd38d6cf31deff467b6e10d07ea673115f82a7ba2fc6c608f64d892 -->
+
+<a id="worldforge-gltf-view-target-20261222"></a>
+
+### 2026-12-22 – WorldForge validiert Zieltypen in glTF-BufferViews
+
+Basis: `5dcb24bfb101621c344d4a202f25bb0b2141e9a7`. Die Queue meldete vier Exporte mit String, Boolean, null oder nicht ganzzahliger Zahl in `bufferView.target` als fertig. Jetzt meldet sie den Auftrag als fehlgeschlagen und veröffentlicht kein Ergebnis. Das [glTF-Schema](https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/schema/bufferView.schema.json) erlaubt sowohl die Standardziele als auch benutzerdefinierte Ganzzahlen; der Positivtest deckt beides ab.
+
+37 Queue- und Guard-Tests sowie die statische Unity/Android-Vertragsprüfung bestanden. SHA-256: Worker `561cd84918df944128de3075553820e952bb62a91b96dd54b579e45af06c9439`, Test `77c0ee8a93e8ced985304769476178a4f1c7ca7ecb8e1ec3bfb303410c05300a`. Kein nativer Blender-, Unity- oder Gerätelauf.
+
+Die lokalen Director-Fachbereiche Asset Pipeline, Testing und Tooling enthielten sich (Snapshot `b28754b0c3ebf56a8b657d055049064960f597b92cdafab55900e36876783b5f`). Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); PR, CI und Merge sind über GitHub nachzulesen.
+
 <a id="worldforge-gltf-view-stride-20261222"></a>
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-22 – WorldForge validiert Byte-Abstände direkt am BufferView
 
