@@ -16,7 +16,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:65324ee5a743475e401f4f4ebf7adbdb2f57a214c62abcfc79f3e1fc301931ea -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d3084bd23b4d91efd590a09d8560875bd69e6cd5b83a16f891f59dfacf3cfba9 -->
+
+### 2026-12-22 – WorldForge prüft glTF-Gleitkommagrenzen
+
+Drei synthetische Exporte mit überlaufenden oder vertauschten FLOAT-Grenzen wurden als fertig veröffentlicht. Der Worker weist sie jetzt nach Rundung auf einfache Genauigkeit ab; alle 23 Warteschlangentests bestanden. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-gltf-float-bounds-20261222).
+
 ### 2026-12-22 – WorldForge lehnt vertauschte glTF-Ganzzahlgrenzen ab
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Zwei Exporte mit `min > max` wurden vor dem Fix als fertig veröffentlicht. Der Worker prüft jetzt jedes ganzzahlige Komponentenpaar; 44 gezielte Prüfungen bestanden. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-gltf-integer-bound-order-20261222).
 

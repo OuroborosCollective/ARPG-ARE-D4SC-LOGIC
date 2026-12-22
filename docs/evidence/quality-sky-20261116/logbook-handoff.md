@@ -6241,7 +6241,23 @@ Die lokalen Director-Fachbereiche Asset Pipeline, Tooling und Testing enthielten
 
 <!-- coderabbit-ai-generated-section:v1:4d7f314ef5013720e9d513c91bc10bdec027ce3c4841927e803be45e4663e736 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:80636a6af8f899baabe4c3bb06322f606e5e27c22d2d9abc737a065ba2664930 -->
+
+<a id="worldforge-gltf-float-bounds-20261222"></a>
+
+### 2026-12-22 – WorldForge prüft glTF-Gleitkommagrenzen
+
+Basis: `9cb266e5c8851ea718c15c9156b0630fcdc3130d`. Die Queue veröffentlichte drei synthetische Exporte trotz FLOAT-Überlauf (oberhalb von Binary32 oder Binary64) bzw. vertauschter zweiter Vektorkomponente. Nach der Korrektur meldet sie `failed` und veröffentlicht kein Ergebnis. In Übereinstimmung mit [glTF 2.0 Accessor Bounds](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html#accessor-bounds) vergleicht sie die Grenzen nach Rundung auf einfache Genauigkeit; Grenzen, die auf denselben Wert runden, und Werte an der darstellbaren Grenze bleiben zulässig. Die binären Nutzdaten werden dafür nicht eingelesen.
+
+Lokal: drei rote Regressionsteilfälle vor dem Fix, danach 23 Warteschlangentests grün; statischer Unity/Android-Vertragscheck grün. Kein nativer Blender-, Unity- oder Gerätelauf. SHA-256: Worker `5566430ffe504aedbb0ed07bde94ff10a4dbebe3573b2c5633d6f22bcad3e5ee`, Tests `08a8886096abc7581b457f8751b085136a4e92dd245815f4260fe8f1871acc6c`.
+
+Die lokale Director-Routenabfrage lieferte Asset Pipeline als Kandidaten, ohne ausgeführte Beratung (SHA-256 `724dac20454c3c41c8c115becc1fd5a75bfe87eee39475c96dc6ef01caf0940d`). Zugriff auf das private Evidenzlogbuch: HTTP 403.
+
 <a id="worldforge-gltf-integer-bound-order-20261222"></a>
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-22 – WorldForge prüft die Reihenfolge ganzzahliger glTF-Grenzen
 
