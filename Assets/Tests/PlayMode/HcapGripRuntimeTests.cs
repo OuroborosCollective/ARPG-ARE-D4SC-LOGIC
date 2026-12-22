@@ -290,9 +290,13 @@ namespace AreArpg.PlayMode.Tests
                                 object chain = typeof(EntryWeaponGrip).GetField("_chain", Flags).GetValue(grip);
                                 Assert.That((float)chain.GetType().GetField("_readyBlend", Flags).GetValue(chain),
                                     Is.GreaterThan(.01f), "The current strike inherits its own ready-stance offset.");
+                                Threat(true);
+                                yield return null;
+                                Assert.AreEqual(accepted, Game.ActionSequence);
+                                Assert.AreEqual(CombatActionKind.Strike, Game.ActionKind);
                                 Assert.Greater(ReadPose().stance - rest.stance,
                                     (stanceBeforeStrike - rest.stance) * .35f,
-                                    "The first stationary windup frame must not snap both feet straight to idle.");
+                                    "The first evaluated windup pose retains a visible part of the foot stagger.");
                             }
                             if (Game.ActionSequence == accepted && Game.ActionKind == CombatActionKind.Strike &&
                                 Game.ActionPhase == CombatPhase.Recovery && Game.ActionTick == Game.CurrentActionTiming.Total - 1)
