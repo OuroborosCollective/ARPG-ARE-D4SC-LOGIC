@@ -48,16 +48,21 @@ Shader "AshenCrypt/LastLights"
                 float stamp = tex2D(_MainTex, uv).a;
                 float strength = .55 + _Gather * .45;
                 float2 q = p;
-                q.x += (grain - .4) * .095 + .042 * sin(11 * uv.y - t * 3) * uv.y;
-                float radius = length(q * float2(1.8 + 1.24 * uv.y, 1));
-                radius += .085 * p.y - stamp * .037;
+                float lift = smoothstep(-.14, .31, p.y);
+                q.x += (grain - .4) * .067 + .062 * sin(12 * uv.y - t * 3) * lift;
+                // The foot rests in the oil. Only the tip follows the draft.
+                float taper = 1.82 + lift * lift * 4.1;
+                float radius = length(float2(q.x * taper, q.y * (1.09 - .38 * lift)));
+                radius -= stamp * .025;
+                float tongue = length(float2((q.x + .108 - .057 * lift) * 4.9, p.y + .025));
+                radius = min(radius, tongue + .074 + .029 * sin(t * 3.4));
                 float wick = (.195 + .063 * _Gather) * (1 - _Release);
                 float body = 1 - smoothstep(wick, wick + .04, radius);
                 float rim = smoothstep(wick - .052, wick, radius);
                 float shadow = (1 - smoothstep(.08, .5, length(p))) * (.57 + .25 * haze);
                 half3 silver = lerp(half3(.50,.29,.88), half3(.88,.81,1), stamp * .7 + .25 * grain);
                 half3 soot = half3(.006,.004,.014);
-                half3 colour = lerp(soot, silver * strength, rim * body * 1.7);
+                half3 colour = lerp(soot, silver * strength, saturate(rim * body * (1.14 + .66 * grain)));
                 float coverage = max(body, shadow) * (1 - _Release);
 
                 // Rising points gather towards the wick, then separate as the wick burns down.

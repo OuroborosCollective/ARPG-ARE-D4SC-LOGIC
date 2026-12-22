@@ -134,6 +134,8 @@ namespace AreArpg.PlayMode.Tests
             MoveStory(0, ArenaSimulation.PassageZmm); TravelStory();
             Camera.main.GetComponent<ArenaCameraRig>().SnapToTarget();
             Assert.AreEqual(3, Game.Progression.EntryAct);
+            // EnterVillageAfterScene pauses Update. Run its separate road step in frame order.
+            CallWorldInteraction("UpdateRoadPresentation");
             CallWorldInteraction("UpdatePresentation", 1f);
             yield return null;
             CheckFigure("ARE_Road_Hunter", "LightsHunter");

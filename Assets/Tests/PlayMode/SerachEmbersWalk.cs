@@ -108,6 +108,12 @@ namespace AreArpg.PlayMode.Tests
                 AssertOnlyMarker(1);
                 Assert.AreEqual("Hole den ersten Erinnerungsfunken aus der Glockenwacht.", SerachTracker());
 
+                CallWorldInteraction("UpdatePresentation", 1f);
+                yield return null;
+                var distant = SerachMarker(SerachSite.BellGuard).transform.Find("MemoryFlame");
+                Assert.Less(distant.GetComponent<Renderer>().sharedMaterial.GetFloat("_Gather"), .05f,
+                    "The Glockenwacht stays quiet while reading at the north grave");
+
                 // 2. The first ember at the Glockenwacht: speak the name and take it; Serach sees it in his light.
                 Assert.IsTrue(WalkCourt(BellGuardSpot[0], BellGuardSpot[1], 400, 2600));
                 CallWorldInteraction("UpdatePresentation", 1f);
