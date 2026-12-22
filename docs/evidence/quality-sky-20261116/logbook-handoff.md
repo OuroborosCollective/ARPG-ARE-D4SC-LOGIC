@@ -6257,7 +6257,23 @@ Die lokalen Director-Fachbereiche Asset Pipeline, Tooling und Testing enthielten
 
 <!-- coderabbit-ai-generated-section:v1:8a6f4c08f40ced95ac722ad506d7063eef0d926488471294e31104b5c5e00ba1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:53f946393e11254be8aa89cbb4e60e747471acee717745606577b912c8a35a56 -->
+
+<a id="worldforge-gltf-index-stride-20261222"></a>
+
+### 2026-12-22 – WorldForge weist Byte-Abstände in glTF-Indexpuffern ab
+
+Basis: `5c0e8476114c6804e765778fbe02c918933414ce`. Ein synthetischer Export mit `target: 34963.0` (ELEMENT_ARRAY_BUFFER) und `byteStride: 4` wurde zuvor als `ready` veröffentlicht. Jetzt bleibt das Ergebnis unveröffentlicht und der Auftrag meldet `failed`. Das entspricht dem [Khronos-Validator](https://github.com/KhronosGroup/glTF-Validator/blob/main/lib/src/base/buffer_view.dart); gepackte Indizes, gültige Vertex-Abstände und benutzerdefinierte ganzzahlige Ziele bleiben zulässig.
+
+37 Queue- und Guard-Tests sowie der statische Unity/Android-Vertragscheck bestanden. SHA-256: Worker `93434ec6bccac5ad4bf76236cb4212b2cf2e41b6a0cb35b6d4210ea39f1cd4fa`, Test `8904bbe9925c0b16bf502960c7f04af5d4b1ab75c5a07318d08d71fbe71ed4ea`. Kein nativer Blender-, Unity- oder Gerätelauf.
+
+Asset Pipeline, Tooling und Testing enthielten sich im lokalen Director-Snapshot `cd96712bed85dfaf6a94c2e4cc77ab008110ae34a5778bd0d31c4a83713ff8c1`. Die Integration erhält für das private Evidenzlogbuch HTTP 403.
+
 <a id="worldforge-gltf-image-stride-20261222"></a>
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-22 – WorldForge weist Byte-Abstände in eingebetteten glTF-Bildern ab
 
