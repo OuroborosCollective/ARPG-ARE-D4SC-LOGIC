@@ -4393,3 +4393,7 @@ Vier gültige Prüffälle scheiterten vor der Korrektur und bestehen jetzt. Spar
 ### 2026-12-22 – Alte Mühle, Serachs Funken und die Menschen auf der Aschestraße
 
 Gischt folgt dem Rad, die Flamme dem Queststand und die Figuren ihrer Situation. Im pausierten Test braucht der Jäger den eigenen Straßenschritt und eine eingerichtete Kamera vor dem Dank. 13 verschiedene PlayMode-Fälle auf Pallisade über beide Läufe bestanden. [Prüfbelege zu PR #850](docs/evidence/quality-sky-20261116/logbook-handoff.md#lights-mill-850-20261222).
+
+### 2026-12-22 – Glutklamm mit freiwilligem Duell auf Ebene drei
+
+Der Dämon behält bei der Verwandlung seine Wunden. Der Jäger darf den Hellborn Warlord nicht in den Hauptweg ziehen. Beide Wege bestanden im Unity-Editor auf Pallisade, der zugehörige Quellstand bestand 35.055 Core-Prüfungen. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#glutklamm-20261222).
