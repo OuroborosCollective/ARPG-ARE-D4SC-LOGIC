@@ -105,6 +105,45 @@ namespace AreArpg.PlayMode.Tests
             }
         }
 
+        private static void StartHunterThanks(AshenAtmosphere atmosphere)
+        {
+            int speech = atmosphere.SpeechCount;
+            atmosphere.AcceptedSpeech(new SocialResult { Accepted = true, SpeakerId = 3, Speech = SpeechLine.HunterThanks });
+            Assert.AreEqual(3, atmosphere.SpeakerId);
+            StringAssert.Contains(NpcSpeech.Text(SpeechLine.HunterThanks), atmosphere.Subtitle);
+            var voice = atmosphere.GetComponentsInChildren<AudioSource>().Single(source => source.name == "NPC speech");
+            // A partial art installation can supply the model without any recordings.
+            // A provisioned library missing this line, or a required private run, must still fail.
+            if (Resources.Load<AtmosphereLibrary>("AshenAtmosphere") != null ||
+                !string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("ARE_REQUIRE_PRIVATE_ART")))
+            {
+                Assert.IsTrue(atmosphere.HasMedia);
+                Assert.AreEqual(speech + 1, atmosphere.SpeechCount, "The recorded thanks must play");
+                Assert.IsNotNull(voice.clip);
+                Assert.AreEqual("voice_3_" + (int)SpeechLine.HunterThanks, voice.clip.name);
+                Assert.IsTrue(voice.isPlaying);
+            }
+            else
+            {
+                Assert.AreEqual(speech, atmosphere.SpeechCount, "A subtitle is not an audio start");
+                Assert.IsNull(voice.clip);
+                Assert.IsFalse(voice.isPlaying);
+            }
+        }
+
+        // Also runs on public CI where neither a private hunter nor a voice library is installed.
+        [UnityTest]
+        public IEnumerator HunterThanksKeepTheirSubtitleWithOrWithoutTheSoundLibrary()
+        {
+            _runtime.enabled = false;
+            var atmosphere = _runtime.GetComponentInChildren<AshenAtmosphere>();
+            StartHunterThanks(atmosphere);
+            atmosphere.CancelSpeech();
+            Assert.IsEmpty(atmosphere.Subtitle);
+            Assert.AreEqual(-1, atmosphere.SpeakerId);
+            yield return null;
+        }
+
         /// <summary>The rescued hunter moves his mouth while his recorded thanks (speaker 3) are heard (review on #133).</summary>
         [UnityTest, Timeout(300000)]
         public IEnumerator RescuedHunterMovesHisMouthWhileHisThanksAreHeard()
@@ -142,10 +181,7 @@ namespace AreArpg.PlayMode.Tests
                 // renderer. Warm it before starting the real audio and its unscaled subtitle.
                 yield return null;
                 Assert.IsTrue(face.isVisible, "The camera must see the hunter before he speaks");
-                int speech = atmosphere.SpeechCount;
-                atmosphere.AcceptedSpeech(new SocialResult { Accepted = true, SpeakerId = 3, Speech = SpeechLine.HunterThanks });
-                Assert.AreEqual(speech + 1, atmosphere.SpeechCount, "The recorded thanks must play");
-                Assert.AreEqual(3, atmosphere.SpeakerId);
+                StartHunterThanks(atmosphere);
                 float open = 0f;
                 for (int frame = 0; frame < 15 && open <= 10f; frame++) { view.Render(); yield return null; open = Mathf.Max(open, face.GetBlendShapeWeight(mouth)); }
                 Assert.IsTrue(face.isVisible, "The speaking hunter must be in view.");
