@@ -6237,7 +6237,23 @@ Die lokalen Director-Fachbereiche Asset Pipeline, Tooling und Testing enthielten
 
 <!-- coderabbit-ai-generated-section:v1:7de6bc5372965c614c591ce825fa52e30e57835cd9aa2beedbbe2c2e80d1a857 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4d7f314ef5013720e9d513c91bc10bdec027ce3c4841927e803be45e4663e736 -->
+
+<a id="worldforge-gltf-integer-bound-order-20261222"></a>
+
+### 2026-12-22 – WorldForge prüft die Reihenfolge ganzzahliger glTF-Grenzen
+
+Basis: `0e1da030766a7e814bc4889532c68c35965b61ac`. Der Regressionstest meldete vor dem Fix zwei unerwartete `ready`-Ergebnisse: ein umgekehrtes Minimum und Maximum in einem skalaren Accessor und eine vertauschte zweite Komponente in einem normalisierten Vektor. Beide Exporte werden jetzt abgewiesen. Gleiche Werte und einzeln angegebene Grenzen bleiben zulässig. Die Prüfung beschränkt sich auf Ganzzahltypen, für die [glTF 2.0](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html#accessor-bounds) exakte Grenzen verlangt.
+
+Python 3.14.4: 44 Queue-, Release-Guard- und Test-Guard-Tests sowie der statische Unity/Android-Vertragscheck bestanden. Kein nativer Blender-, Unity- oder Gerätelauf. SHA-256: Worker `0d553b4fdcf727edef6e03a6fb7d0b82543283b3ced450f8d8cc3ea89334ffeb`, Test `2fd2a8e905df9be3177ac4cb6f9f695e633ae76fd26844177a203fb144a5ccb1`.
+
+Die lokalen Neuro-Director-Fachbereiche Asset Pipeline, Testing und Tooling enthielten sich (Snapshot `5f0d155db8299c1f6ab97acaf0c1a4e5bbf19e64539b329f7f626544be48e8ea`). Das private Evidenzlogbuch ist für diese Integration gesperrt (HTTP 403).
+
 <a id="worldforge-gltf-integer-bounds-20261222"></a>
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-22 – WorldForge prüft den Wertebereich ganzzahliger glTF-Accessor-Grenzen
 

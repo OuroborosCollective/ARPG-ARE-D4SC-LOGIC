@@ -343,6 +343,9 @@ def accessor_layout(accessor, section):
                 integer = gltf_integer(value)
                 if integer is None or not lower <= integer <= upper:
                     raise ValueError(f"glTF accessor {name} must contain integers in [{lower}, {upper}]")
+    if (integer_range is not None and "min" in accessor and "max" in accessor
+            and any(lower > upper for lower, upper in zip(accessor["min"], accessor["max"]))):
+        raise ValueError("glTF accessor min must not exceed max for any component")
     last_element_size = stride = dimension * width
     if matrix:
         column_stride = (last_element_size + 3) // 4 * 4
