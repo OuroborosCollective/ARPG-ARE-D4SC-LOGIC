@@ -314,6 +314,11 @@ def accessor_layout(accessor, section):
     if (component_type not in component_sizes
             or not isinstance(shape, str) or shape not in dimensions):
         raise ValueError(f"glTF {section} requires a valid accessor type and componentType")
+    normalized = accessor.get("normalized", False)
+    if not isinstance(normalized, bool):
+        raise ValueError("glTF accessor normalized must be a boolean")
+    if normalized and component_type in (5125, 5126):
+        raise ValueError("glTF accessor normalized must be false for UNSIGNED_INT and FLOAT")
     width = component_sizes[component_type]
     dimension = dimensions[shape]
     last_element_size = stride = dimension * width

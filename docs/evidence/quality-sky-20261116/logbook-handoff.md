@@ -6213,4 +6213,20 @@ Basis: `65ef1ab20051ba3515effc881a733f9162ede96e`. Der Regressionstest wies drei
 
 34 Queue- und Guard-Tests mit Python 3.14.4 und `TMPDIR=/dev/shm` bestanden; der statische Unity/Android-Vertragscheck bestand. Kein nativer Blender-, Unity- oder Gerätelauf. SHA-256: `scripts/forge/worldforge_blender.py`: `29953693c00386e89b5497b4afd9b7e7285b2a4cca5a24538054bd171c0f11e1`, `Tests/Preflight/test_worldforge_blender_queue.py`: `9d8cb06fc871d0340158d5e04fc46f8e667043744c174b12a7574f699fe0d2b5`.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:762d196b02e1080de23ebb75d0470ebcc4dce1194d903bad52c2ce71fd7f9042 -->
+
 Die lokalen Director-Berater für Assets, Tests und Tooling enthielten sich (Snapshot `8545b14834b591c6f422bbc504020fd56cd598c1ed108c9242823fe4ffe120b0`). Das private Evidenzlogbuch antwortete mit HTTP 403; PR-, CI- und Merge-Belege bei autorisiertem Zugriff übernehmen.
+
+<a id="worldforge-gltf-normalized-20261222"></a>
+
+### 2026-12-22 – WorldForge prüft das glTF-Feld `normalized`
+
+Basis: `a3ce88615e621ab6b9188b86aa68c3fd5365f410`. Vor dem Fix veröffentlichte der Worker vier ungültige Exporte als `ready`. Nach dem Fix weist er nichtboolesche Werte sowie `true` für `UNSIGNED_INT` und `FLOAT` ab. Gültige explizite Werte und das optionale Feld bleiben gemäß [glTF 2.0](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html#accessor-normalized) zulässig.
+
+43 Queue-, Release-Guard- und Test-Guard-Tests unter Python 3.14.4 bestanden. Kein nativer Blender-, Unity- oder Gerätetest. SHA-256: Worker `35f907afeebed4f1217753cf974c02e714ef5e6a480a59543b1d30d084b40f2d`; Regressionstest `229cd5903e0558b27948f4a057e8ffe3e573c2ef659453b9be39049f89a775f7`.
+
+Die lokalen Director-Fachbereiche Asset Pipeline, Tooling und Testing enthielten sich (Snapshot `350dbe00582209c029ec3bdcf9516c225a2ab14e90e547ee43da29fdb0cf6258`). Das private Evidenzlogbuch ist für diese Integration nicht zugänglich (HTTP 403); den Eintrag mit PR-, CI- und Merge-Belegen bei autorisiertem Zugriff nachtragen.
+
+<!-- /coderabbit-ai-generated:v1 -->

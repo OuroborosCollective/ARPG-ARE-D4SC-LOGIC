@@ -406,6 +406,21 @@ class BlenderQueueTests(unittest.TestCase):
         (self.work / "model.gltf").write_text(json.dumps(doc), encoding="utf-8")
         intake.check_gltf(self.work)
 
+    def test_accessor_accepts_valid_explicit_normalization(self):
+        doc = {
+            "asset": {"version": "2.0"},
+            "buffers": [{"uri": "model.bin", "byteLength": 4}],
+            "bufferViews": [{"buffer": 0, "byteLength": 4}],
+            "accessors": [
+                {"bufferView": 0, "componentType": 5121, "type": "SCALAR", "count": 1, "normalized": True},
+                {"bufferView": 0, "componentType": 5126, "type": "SCALAR", "count": 1, "normalized": False},
+                {"componentType": 5125, "type": "SCALAR", "count": 1, "normalized": False},
+            ],
+        }
+        (self.work / "model.bin").write_bytes(bytes(4))
+        (self.work / "model.gltf").write_text(json.dumps(doc), encoding="utf-8")
+        intake.check_gltf(self.work)
+
     def test_worker_marks_malformed_gltf_as_failed_without_publishing(self):
         valid_doc = {"asset": {"version": "2.0"},
                      "buffers": [{"uri": "model.bin", "byteLength": 4}]}
@@ -514,6 +529,22 @@ class BlenderQueueTests(unittest.TestCase):
         sparse_indices = {"bufferView": 0, "componentType": 5121}
         sparse_values = {"bufferView": 0}
         sparse = {"count": 1, "indices": sparse_indices, "values": sparse_values}
+        cases.update({
+            "normalized float accessor": {
+                **valid_doc, "bufferViews": [{"buffer": 0, "byteLength": 4}],
+                "accessors": [{**dense, "componentType": 5126, "normalized": True}],
+            },
+            "normalized unsigned int accessor without a view": {
+                **valid_doc, "accessors": [{**accessor, "componentType": 5125, "normalized": True}],
+            },
+            "numeric normalized flag": {
+                **valid_doc, "accessors": [{**accessor, "normalized": 0}],
+            },
+            "null normalized flag on sparse-only accessor": {
+                **valid_doc, "bufferViews": [valid_view],
+                "accessors": [{**accessor, "sparse": sparse, "normalized": None}],
+            },
+        })
         cases.update({
             f"sparse accessor with {label}": {
                 **valid_doc, "bufferViews": [valid_view], "accessors": [{**accessor, "sparse": entry}],
