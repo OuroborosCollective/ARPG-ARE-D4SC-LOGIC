@@ -6157,7 +6157,21 @@ SHA-256: Worker `1074824faeb7951f2200d5afea21fcdb2d0d8881138373f40ae8596cb2f4412
 
 <!-- /coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e9f75f7acc7a4393956a5f1d6d5a5519dfbe35a10730471495838ecbccad595a -->
+
+<a id="worldforge-exact-integer-fields-20261222"></a>
+
+### 2026-12-22 – WorldForge liest glTF-Ganzzahlfelder exakt
+
+Basis: `73b462dbd598621d042ee5a22453f06716f3372f`. Der Regressionstest scheiterte zuvor beim gültigen dezimalen Pufferlängenfeld. Der Worker akzeptiert jetzt Dezimal- und Exponentialschreibweisen ohne Nachkommaanteil für die geprüften Ganzzahlfelder. Ein Index mit kleinem Nachkommaanteil bleibt ungültig, auch wenn ein binärer Float ihn auf eine Ganzzahl runden würde. Grundlage: [glTF 2.0 JSON Encoding](https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/Specification.adoc#json-encoding).
+
+Python 3.14.4: 19 Warteschlangentests und statischer Unity/Android-Vertragscheck bestanden. SHA-256: Worker `74bfddf253ad06c43f1e4680f533e46402400061da5626cd12b552a7b9991b5f`, Tests `97d2e9ab21ad2510e0014200675107b9798bbf56e27c75e28ab3f4abb75a57ac`. Die Director-Berater für Assets, Tests und Tooling enthielten sich (Snapshot `c43df342fa34fa9d79310e1664c674dd767e84884a266c8490b9e5407c0c6b31`). Kein nativer Blender-, Unity- oder Gerätelauf. Das private Evidenzlogbuch war für die Integration gesperrt (HTTP 403). PR-, CI- und Merge-Belege bei autorisiertem Zugriff übernehmen.
+
 <a id="worldforge-sparse-integral-counts-20261222"></a>
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### 2026-12-22 – WorldForge akzeptiert ganzzahlige Sparse-Zählwerte in Dezimalschreibweise
 

@@ -2,6 +2,7 @@
 """Private, local World Forge batch export queue. Only a completed directory is published."""
 import argparse
 import contextlib
+from decimal import Decimal, InvalidOperation
 import fcntl
 import hashlib
 import json
@@ -141,11 +142,26 @@ def retry(root, key):
         (root / "queue" / key / "error.txt").unlink()
 
 
+def gltf_integer(value):
+    if type(value) is int:
+        return value
+    # Inspect the exact fractional part before converting. Keep exponent notation
+    # within double-precision magnitude to avoid expanding unbounded exponents.
+    if isinstance(value, Decimal):
+        if value.is_zero():
+            return 0
+        if value.adjusted() <= 308 and value == value.to_integral_value():
+            return int(value)
+    return None
+
+
 def check_gltf(output):
     try:
-        doc = json.loads((output / "model.gltf").read_text(encoding="utf-8"))
+        doc = json.loads((output / "model.gltf").read_text(encoding="utf-8"), parse_float=Decimal)
     except RecursionError as error:
         raise ValueError("glTF model.gltf exceeds the JSON nesting limit") from error
+    except InvalidOperation as error:
+        raise ValueError("glTF model.gltf contains an unsupported numeric literal") from error
     if not isinstance(doc, dict):
         raise ValueError("Expected a glTF document object")
     asset = doc.get("asset")
@@ -160,8 +176,8 @@ def check_gltf(output):
         if not isinstance(buffer, dict):
             raise ValueError("Expected a glTF buffer object")
         sidecar = gltf_sidecar(output, buffer.get("uri"))
-        size = buffer.get("byteLength")
-        if type(size) is not int or size <= 0 or sidecar.stat().st_size != size:
+        size = gltf_integer(buffer.get("byteLength"))
+        if size is None or size <= 0 or sidecar.stat().st_size != size:
             raise ValueError("glTF buffer length does not match its sidecar")
         buffer_paths.append(sidecar)
     views = doc.get("bufferViews", [])
@@ -170,14 +186,15 @@ def check_gltf(output):
     for view in views:
         if not isinstance(view, dict):
             raise ValueError("Expected a glTF bufferView object")
-        buffer_index = view.get("buffer")
-        offset = view.get("byteOffset", 0)
-        length = view.get("byteLength")
-        if (type(buffer_index) is not int or not 0 <= buffer_index < len(buffers)
-                or type(offset) is not int or offset < 0
-                or type(length) is not int or length <= 0
+        buffer_index = gltf_integer(view.get("buffer"))
+        offset = gltf_integer(view.get("byteOffset", 0))
+        length = gltf_integer(view.get("byteLength"))
+        if (buffer_index is None or not 0 <= buffer_index < len(buffers)
+                or offset is None or offset < 0
+                or length is None or length <= 0
                 or offset + length > buffers[buffer_index]["byteLength"]):
             raise ValueError("glTF bufferView has an invalid buffer or byte range")
+        view.update(buffer=buffer_index, byteOffset=offset, byteLength=length)
     accessors = doc.get("accessors", [])
     if not isinstance(accessors, list):
         raise ValueError("Expected a glTF accessors array")
@@ -185,8 +202,8 @@ def check_gltf(output):
         if not isinstance(accessor, dict):
             raise ValueError("Expected a glTF accessor object")
         if "bufferView" in accessor:
-            index = accessor["bufferView"]
-            if type(index) is not int or not 0 <= index < len(views):
+            index = gltf_integer(accessor["bufferView"])
+            if index is None or not 0 <= index < len(views):
                 raise ValueError("glTF accessor references a missing or invalid bufferView")
             check_dense_accessor(accessor, views[index])
         elif "byteOffset" in accessor:
@@ -202,29 +219,28 @@ def check_gltf(output):
             accessor_count = positive_accessor_count(accessor)
             if sparse_count > accessor_count:
                 raise ValueError("glTF sparse accessor count must not exceed the accessor count")
+            sparse_views = {}
             for name in ("indices", "values"):
                 source = sparse.get(name)
-                index = source.get("bufferView") if isinstance(source, dict) else None
-                if type(index) is not int or not 0 <= index < len(views):
+                index = gltf_integer(source.get("bufferView")) if isinstance(source, dict) else None
+                if index is None or not 0 <= index < len(views):
                     raise ValueError(f"glTF sparse accessor {name} references a missing or invalid bufferView")
                 if "byteStride" in views[index] or "target" in views[index]:
                     raise ValueError(f"glTF sparse accessor {name} bufferView must omit byteStride and target")
+                sparse_views[name] = views[index]
             indices = sparse["indices"]
-            component_type = indices.get("componentType")
+            component_type = gltf_integer(indices.get("componentType"))
             index_sizes = {5121: 1, 5123: 2, 5125: 4}
-            if not isinstance(component_type, (int, float)) or component_type not in index_sizes:
+            if component_type not in index_sizes:
                 raise ValueError("glTF sparse indices require an unsigned integer componentType")
             width = index_sizes[component_type]
-            offset = indices.get("byteOffset", 0)
-            # glTF integer properties may use JSON decimals with a zero fractional part.
-            if isinstance(offset, float) and offset.is_integer():
-                offset = int(offset)
-            view = views[indices["bufferView"]]
-            if (type(offset) is not int or offset < 0 or offset % width
+            offset = gltf_integer(indices.get("byteOffset", 0))
+            view = sparse_views["indices"]
+            if (offset is None or offset < 0 or offset % width
                     or view.get("byteOffset", 0) % width
                     or offset + sparse_count * width > view["byteLength"]):
                 raise ValueError("glTF sparse indices have an invalid byte offset or range")
-            check_sparse_values(accessor, sparse["values"], views, sparse_count)
+            check_sparse_values(accessor, sparse["values"], sparse_views["values"], sparse_count)
             check_sparse_index_values(buffer_paths[view["buffer"]], view.get("byteOffset", 0) + offset,
                                       width, sparse_count, accessor_count)
     for image in images:
@@ -237,8 +253,8 @@ def check_gltf(output):
             mime_type = image.get("mimeType")
             if not isinstance(mime_type, str) or not mime_type.strip():
                 raise ValueError("glTF embedded image requires a nonempty mimeType")
-            index = image["bufferView"]
-            if type(index) is not int or not 0 <= index < len(views):
+            index = gltf_integer(image["bufferView"])
+            if index is None or not 0 <= index < len(views):
                 raise ValueError("glTF embedded image references a missing or invalid bufferView")
             continue
         gltf_sidecar(output, image["uri"])
@@ -263,11 +279,8 @@ def check_sparse_index_values(path, offset, width, count, accessor_count):
 
 
 def positive_accessor_count(accessor, section="accessor"):
-    count = accessor.get("count")
-    # glTF integers may be written as JSON numbers with zero fractional part.
-    if isinstance(count, float) and count.is_integer():
-        count = int(count)
-    if type(count) is not int or count <= 0:
+    count = gltf_integer(accessor.get("count"))
+    if count is None or count <= 0:
         raise ValueError(f"glTF {section} count must be a positive integer")
     return count
 
@@ -275,16 +288,12 @@ def positive_accessor_count(accessor, section="accessor"):
 def check_dense_accessor(accessor, view):
     width, element_stride, last_element_size = accessor_layout(accessor, "accessor")
     count = positive_accessor_count(accessor)
-    offset = accessor.get("byteOffset", 0)
-    stride = view.get("byteStride", element_stride)
-    if isinstance(offset, float) and offset.is_integer():
-        offset = int(offset)
-    if isinstance(stride, float) and stride.is_integer():
-        stride = int(stride)
+    offset = gltf_integer(accessor.get("byteOffset", 0))
+    stride = gltf_integer(view.get("byteStride", element_stride))
     if ("byteStride" in view and
-            (type(stride) is not int or not max(4, element_stride) <= stride <= 252 or stride % 4)):
+            (stride is None or not max(4, element_stride) <= stride <= 252 or stride % 4)):
         raise ValueError("glTF accessor has an invalid byte stride")
-    if (type(offset) is not int or offset < 0
+    if (offset is None or offset < 0
             or offset % width or view.get("byteOffset", 0) % width
             or offset + (count - 1) * stride + last_element_size > view["byteLength"]):
         raise ValueError("glTF accessor has an invalid byte offset or range")
@@ -293,9 +302,9 @@ def check_dense_accessor(accessor, view):
 def accessor_layout(accessor, section):
     component_sizes = {5120: 1, 5121: 1, 5122: 2, 5123: 2, 5125: 4, 5126: 4}
     dimensions = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT2": 2, "MAT3": 3, "MAT4": 4}
-    component_type = accessor.get("componentType")
+    component_type = gltf_integer(accessor.get("componentType"))
     shape = accessor.get("type")
-    if (not isinstance(component_type, (int, float)) or component_type not in component_sizes
+    if (component_type not in component_sizes
             or not isinstance(shape, str) or shape not in dimensions):
         raise ValueError(f"glTF {section} requires a valid accessor type and componentType")
     width = component_sizes[component_type]
@@ -309,13 +318,10 @@ def accessor_layout(accessor, section):
     return width, stride, last_element_size
 
 
-def check_sparse_values(accessor, values, views, count):
+def check_sparse_values(accessor, values, view, count):
     width, stride, last_element_size = accessor_layout(accessor, "sparse values")
-    offset = values.get("byteOffset", 0)
-    if isinstance(offset, float) and offset.is_integer():
-        offset = int(offset)
-    view = views[values["bufferView"]]
-    if (type(offset) is not int or offset < 0 or offset % width
+    offset = gltf_integer(values.get("byteOffset", 0))
+    if (offset is None or offset < 0 or offset % width
             or view.get("byteOffset", 0) % width
             or offset + (count - 1) * stride + last_element_size > view["byteLength"]):
         raise ValueError("glTF sparse values have an invalid byte offset or range")

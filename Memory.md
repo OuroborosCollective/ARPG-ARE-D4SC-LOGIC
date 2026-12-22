@@ -20,7 +20,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:458233869c8d72b9fa5d44448f9109cb757b1013bc13eb71d7b968ea8fcf84ad -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d4f93e95e304cd3bae6ab9735e8a217b3d834b0932b9b42256de7cda961e1395 -->
+
+### 2026-12-22 – WorldForge liest glTF-Ganzzahlfelder exakt
+
+Gültige Schreibweisen wie `1.0` oder `1e0` werden akzeptiert; echte Nachkommawerte werden nicht auf Ganzzahlen gerundet. 19 Warteschlangentests bestanden. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-exact-integer-fields-20261222).
+
 ### 2026-12-22 – WorldForge prüft Pflichtfelder von glTF-Accessors ohne Pufferansicht
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Fünf fehlerhafte Testexporte wurden zuvor als fertig veröffentlicht. Der Worker prüft jetzt auch ohne Pufferansicht Typ, Komponententyp und Anzahl. 24 WorldForge-Tests bestanden; gültige nullinitialisierte Accessors bleiben zulässig. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-viewless-accessor-metadata-20261222).
 

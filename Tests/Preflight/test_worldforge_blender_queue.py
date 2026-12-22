@@ -226,6 +226,41 @@ class BlenderQueueTests(unittest.TestCase):
                     (self.work / "model.gltf").write_text(json.dumps(doc), encoding="utf-8")
                     intake.check_gltf(self.work)
 
+    def test_gltf_accepts_decimal_and_exponent_spelling_of_integer_fields(self):
+        (self.work / "model.bin").write_bytes(bytes([0, 42, 10, 20, 0, 0, 0, 0, 0]))
+        doc = """{
+            "asset": {"version": "2.0"},
+            "buffers": [{"uri": "model.bin", "byteLength": 9.0}],
+            "bufferViews": [
+                {"buffer": 0e0, "byteLength": 1.0},
+                {"buffer": 0.0, "byteOffset": 1.0, "byteLength": 1e0},
+                {"buffer": 0.0, "byteOffset": 2.0, "byteLength": 6.0, "byteStride": 4.0},
+                {"buffer": 0.0, "byteOffset": 8.0, "byteLength": 1.0}
+            ],
+            "accessors": [{
+                "bufferView": 2.0, "byteOffset": 1.0, "type": "SCALAR",
+                "componentType": 5121.0, "count": 2.0,
+                "sparse": {"count": 1.0,
+                           "indices": {"bufferView": 0.0, "byteOffset": 0.0, "componentType": 5121e0},
+                           "values": {"bufferView": 1e0, "byteOffset": 0.0}}
+            }],
+            "images": [{"bufferView": 3.0, "mimeType": "image/png"}]
+        }"""
+        path = self.work / "model.gltf"
+        path.write_text(doc, encoding="utf-8")
+        intake.check_gltf(self.work)
+
+    def test_gltf_rejects_fractional_view_index_even_when_float_rounds_to_integer(self):
+        (self.work / "model.bin").write_bytes(b"ab")
+        (self.work / "model.gltf").write_text("""{
+            "asset": {"version": "2.0"},
+            "buffers": [{"uri": "model.bin", "byteLength": 2}],
+            "bufferViews": [{"buffer": 0, "byteLength": 1}, {"buffer": 0, "byteLength": 2}],
+            "images": [{"bufferView": 1.00000000000000001, "mimeType": "image/png"}]
+        }""", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "embedded image references a missing or invalid bufferView"):
+            intake.check_gltf(self.work)
+
     def test_sparse_values_accept_exact_vector_and_padded_matrix_ranges(self):
         (self.work / "model.bin").write_bytes(bytes([0, 1]) + bytes(26))
         for shape, component_type, offset, length in (
@@ -508,9 +543,7 @@ class BlenderQueueTests(unittest.TestCase):
                     return ["blender-fixture"]
 
                 # The pure Python scanner uses the interpreter recursion limit consistently.
-                decoder = json.JSONDecoder()
-                decoder.scan_once = json.scanner.py_make_scanner(decoder)
-                with (patch.object(json, "_default_decoder", decoder),
+                with (patch.object(json.scanner, "make_scanner", json.scanner.py_make_scanner),
                       patch.object(intake, "sandbox", side_effect=exporter),
                       patch.object(intake.subprocess, "run")):
                     intake.process(self.root, queued)
