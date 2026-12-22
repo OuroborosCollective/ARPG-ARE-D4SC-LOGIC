@@ -431,7 +431,7 @@ class BlenderQueueTests(unittest.TestCase):
                 {"componentType": 5126, "type": "MAT2", "count": 1,
                  "max": [1, 0, 0, 1]},
                 {"componentType": 5120, "type": "VEC2", "count": 2, "normalized": True,
-                 "min": [-128.0, -128], "max": [127, 127.0]},
+                 "min": [-128.0, 0], "max": [127, 0.0]},
                 {"componentType": 5125, "type": "SCALAR", "count": 2,
                  "min": [0], "max": [4294967295]},
             ],
@@ -549,6 +549,15 @@ class BlenderQueueTests(unittest.TestCase):
         sparse_values = {"bufferView": 0}
         sparse = {"count": 1, "indices": sparse_indices, "values": sparse_values}
         cases.update({
+            "inverted scalar integer bounds": {
+                **valid_doc, "bufferViews": [valid_view],
+                "accessors": [{**dense, "min": [2.0], "max": [1]}],
+            },
+            "inverted second component on normalized integer accessor": {
+                **valid_doc,
+                "accessors": [{**accessor, "type": "VEC2", "normalized": True,
+                               "min": [0, 2], "max": [9, 1]}],
+            },
             "negative minimum on unsigned dense accessor": {
                 **valid_doc, "bufferViews": [valid_view],
                 "accessors": [{**dense, "min": [-1]}],

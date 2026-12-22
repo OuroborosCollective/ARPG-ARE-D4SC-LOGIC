@@ -12,7 +12,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:c3ebb6272eef73b1bfad56b9df49f82a366caa628338603f8c46eb999f0fd816 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:65324ee5a743475e401f4f4ebf7adbdb2f57a214c62abcfc79f3e1fc301931ea -->
+
+### 2026-12-22 – WorldForge lehnt vertauschte glTF-Ganzzahlgrenzen ab
+
+Zwei Exporte mit `min > max` wurden vor dem Fix als fertig veröffentlicht. Der Worker prüft jetzt jedes ganzzahlige Komponentenpaar; 44 gezielte Prüfungen bestanden. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-gltf-integer-bound-order-20261222).
+
 ### 2026-12-22 – WorldForge prüft Ganzzahlgrenzen in glTF-Accessors
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Drei ungültige Exporte wurden als fertig gemeldet. Ganzzahlgrenzen müssen jetzt ganze Zahlen im Wertebereich ihres Komponententyps sein; 44 gezielte Tests bestanden. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-gltf-integer-bounds-20261222).
 
