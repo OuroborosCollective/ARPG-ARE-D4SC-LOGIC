@@ -6189,3 +6189,16 @@ Basis: `6aa89d7813ff55344b5921f56c27439e0632b43b`. Nach der [glTF-2.0-Spezifikat
 Python 3.14.4: 17 Warteschlangentests und der statische Unity/Android-Vertragscheck bestanden. SHA-256: Worker `34d4d5ab843ab4c04f01c751ea26e4f84e2aff17092e2c0a971a5373a1697b79`, Tests `8da4792198079ce89d2becbaaaf9262d3092a8c3c7f0095650d667f8946af8ea`. Die Berater für Assets, Tests und Tooling enthielten sich (Snapshot `bde2d551b83df074615e79a9fcbf117b5bc7814cb10dc3b9eb346301a5aa4446`); die Entscheidung wurde gegen Spezifikation und Tests geprüft. Kein nativer Blender-, Unity- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403. PR-, CI- und Merge-Belege bei autorisiertem Zugriff übernehmen.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<a id="worldforge-json-constants-20261222"></a>
+
+### 2026-12-22 – WorldForge prüft JSON-Zahlen vor der Veröffentlichung
+
+Basis: `646876d3b79a482f078bf6a2039efd8cf86523cb`. Drei synthetische Exporte mit den JSON-fremden Literalen `NaN`, `Infinity` und `-Infinity` in `extras` wurden als `ready` gemeldet. Nach der Korrektur liefert der Worker `failed` mit Dateiname und Literal, ohne das Ergebnis zu veröffentlichen. Eine gültige Exponentialschreibweise und der String `"NaN"` bleiben zulässig. Dieselbe Prüfung gilt bei der Integritätskontrolle gespeicherter Ergebnisse.
+
+33 Queue- und Test-Guard-Tests unter Python 3.14.4 mit `TMPDIR=/dev/shm` bestanden; im Standard-Tempverzeichnis meldete der bestehende parallele Queue-Test `Stale file handle`. Der statische Unity/Android-Vertragscheck bestand. Kein nativer Blender-, Unity- oder Gerätelauf.
+
+SHA-256: Worker `e10abaede0ef68c981a6122b98ed674df44bb09c6492b95761f915e38eebb130`, Regressionstest `edfef2bed34322a0b0ccbd4b5a4215acbb40ce10ed657d178a815fbe6ed202c3`. Die lokalen Neuro-Director-Berater für Assets, Tests und Tooling enthielten sich (Snapshot `f4b76fb16edb1bb26f30f64f2a4538a9eb5b4dee4b63dedde8732d5251b379a6`). Das private Evidenzlogbuch ist für diese Integration gesperrt (HTTP 403); PR-, CI- und Merge-Belege dort bei autorisiertem Zugriff nachtragen.
