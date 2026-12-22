@@ -372,6 +372,30 @@ class BlenderQueueTests(unittest.TestCase):
         (self.work / "model.gltf").write_text(json.dumps(doc), encoding="utf-8")
         intake.check_gltf(self.work)
 
+    def test_dense_matrix_accessor_requires_four_byte_offset_alignment(self):
+        (self.work / "model.bin").write_bytes(bytes(32))
+        for shape, component, offset, valid in (
+            ("MAT2", 5121, 1, False),
+            ("MAT3", 5123, 2, False),
+            ("MAT4", 5121, 1, False),
+            ("MAT3", 5123, 4.0, True),
+            ("VEC3", 5123, 2, True),
+        ):
+            with self.subTest(shape=shape, component=component, offset=offset):
+                doc = {
+                    "asset": {"version": "2.0"},
+                    "buffers": [{"uri": "model.bin", "byteLength": 32}],
+                    "bufferViews": [{"buffer": 0, "byteLength": 32}],
+                    "accessors": [{"bufferView": 0, "type": shape, "count": 1,
+                                   "componentType": component, "byteOffset": offset}],
+                }
+                (self.work / "model.gltf").write_text(json.dumps(doc), encoding="utf-8")
+                if valid:
+                    intake.check_gltf(self.work)
+                else:
+                    with self.assertRaisesRegex(ValueError, "glTF matrix accessor.*alignment"):
+                        intake.check_gltf(self.work)
+
     def test_zero_initialized_accessor_without_buffer_view_or_offset_is_valid(self):
         doc = {
             "asset": {"version": "2.0"},

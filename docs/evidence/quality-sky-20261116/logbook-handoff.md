@@ -6202,3 +6202,15 @@ Basis: `646876d3b79a482f078bf6a2039efd8cf86523cb`. Drei synthetische Exporte mit
 33 Queue- und Test-Guard-Tests unter Python 3.14.4 mit `TMPDIR=/dev/shm` bestanden; im Standard-Tempverzeichnis meldete der bestehende parallele Queue-Test `Stale file handle`. Der statische Unity/Android-Vertragscheck bestand. Kein nativer Blender-, Unity- oder Gerätelauf.
 
 SHA-256: Worker `e10abaede0ef68c981a6122b98ed674df44bb09c6492b95761f915e38eebb130`, Regressionstest `edfef2bed34322a0b0ccbd4b5a4215acbb40ce10ed657d178a815fbe6ed202c3`. Die lokalen Neuro-Director-Berater für Assets, Tests und Tooling enthielten sich (Snapshot `f4b76fb16edb1bb26f30f64f2a4538a9eb5b4dee4b63dedde8732d5251b379a6`). Das private Evidenzlogbuch ist für diese Integration gesperrt (HTTP 403); PR-, CI- und Merge-Belege dort bei autorisiertem Zugriff nachtragen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<a id="worldforge-dense-matrix-alignment-20261222"></a>
+
+### 2026-12-22 – WorldForge prüft Matrix-Offsets in glTF
+
+Basis: `65ef1ab20051ba3515effc881a733f9162ede96e`. Der Regressionstest wies drei falsch akzeptierte Offsets für MAT2, MAT3 und MAT4 nach. Der Worker prüft jetzt die Ausrichtung des relativen Startoffsets regulärer Matrix-Accessors wie der [Khronos glTF Validator](https://github.com/KhronosGroup/glTF-Validator/blob/main/lib/src/base/accessor.dart). Ein ausgerichteter MAT3-Accessor und ein Vektor mit gültigem 2-Byte-Offset bleiben zulässig.
+
+34 Queue- und Guard-Tests mit Python 3.14.4 und `TMPDIR=/dev/shm` bestanden; der statische Unity/Android-Vertragscheck bestand. Kein nativer Blender-, Unity- oder Gerätelauf. SHA-256: `scripts/forge/worldforge_blender.py`: `29953693c00386e89b5497b4afd9b7e7285b2a4cca5a24538054bd171c0f11e1`, `Tests/Preflight/test_worldforge_blender_queue.py`: `9d8cb06fc871d0340158d5e04fc46f8e667043744c174b12a7574f699fe0d2b5`.
+
+Die lokalen Director-Berater für Assets, Tests und Tooling enthielten sich (Snapshot `8545b14834b591c6f422bbc504020fd56cd598c1ed108c9242823fe4ffe120b0`). Das private Evidenzlogbuch antwortete mit HTTP 403; PR-, CI- und Merge-Belege bei autorisiertem Zugriff übernehmen.
