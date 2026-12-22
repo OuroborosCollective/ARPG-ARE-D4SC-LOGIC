@@ -67,7 +67,8 @@ namespace AreArpg.PlayMode.Tests
                 Assert.IsNotNull(holder, "The scenery hangs under the paving holder.");
                 var verge = holder.Find("Wildwood_MoonTrail");
                 Assert.IsNotNull(verge, "The side verge has its own passive holder.");
-                Assert.IsNull(verge.Find("Büschel am Herrenhaus"), "Without a layout the private grass cannot be grounded.");
+                Assert.IsNotNull(verge.Find("Weg_Trockene Büschel"), "Without a layout the original verge still appears.");
+                Assert.IsNull(verge.Find("Weg_Büschel am Herrenhaus"), "Without a layout the private grass cannot be grounded.");
                 Assert.AreEqual(PathDressing.PlanPilgerpfad(trail.Find("Art_WildwoodPilgerpfad").GetComponent<MeshFilter>().sharedMesh).Count, holder.childCount - 1);
                 Assert.IsEmpty(holder.GetComponentsInChildren<Collider>(true));
                 Assert.IsEmpty(holder.GetComponentsInChildren<MonoBehaviour>(true));
