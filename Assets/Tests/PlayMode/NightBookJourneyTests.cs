@@ -136,6 +136,22 @@ namespace AreArpg.PlayMode.Tests
             Assert.IsTrue(dust.isPlaying && dust.main.startSize3D, "Going outside restores low Wildwood mist.");
             atmosphere.EnterRegion(11);
             Assert.IsTrue(dust.isPlaying, "The older forest journey also retains mist in region 11.");
+            var sync = typeof(AshenAtmosphere).GetMethod("SyncWildwoodRegion", Hidden);
+            Assert.IsNotNull(sync);
+            void Sync(bool indoors) => sync.Invoke(atmosphere, new object[] { indoors });
+            Sync(false);
+            var wind = HouseAudio("_ambience");
+            var windClip = wind.clip;
+            Assert.IsNotNull(windClip, "The provisioned region must have its audible wind clip.");
+            wind.timeSamples = windClip.samples / 4;
+            int first = wind.timeSamples;
+            Assert.That(first, Is.GreaterThan(0), "The test must start from a nonzero wind playback position.");
+            Sync(true);
+            Assert.AreSame(windClip, wind.clip);
+            Assert.That(wind.timeSamples, Is.GreaterThanOrEqualTo(first), "Going in must not rewind the wind loop.");
+            int inside = wind.timeSamples;
+            Sync(false);
+            Assert.That(wind.timeSamples, Is.GreaterThanOrEqualTo(inside), "Going out must not rewind the wind loop.");
         }
     }
 }

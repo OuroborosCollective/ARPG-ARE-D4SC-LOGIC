@@ -149,7 +149,8 @@ namespace AreArpg.UnityClient
                 _musicA.volume = 0;
                 Loop(_musicA, score);
             }
-            Loop(_ambience, Clip(act == 2 ? "ambient_village" : act == 4 ? "ambient_mill" : "ambient_wind"));
+            var ambience = Clip(act == 2 ? "ambient_village" : act == 4 ? "ambient_mill" : "ambient_wind");
+            if (_ambience.clip != ambience) Loop(_ambience, ambience);
             Loop(_water, act == 4 ? Clip("water_mill") : null);
             _ash.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             _dust.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
