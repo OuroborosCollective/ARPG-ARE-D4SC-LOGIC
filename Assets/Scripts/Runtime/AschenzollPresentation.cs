@@ -7,6 +7,60 @@ namespace AreArpg.UnityClient
     public sealed partial class ArenaRuntime
     {
         private Transform _freightCart, _freightOriginal, _freightBrake;
+
+        // Station readings are presentation only: the existing freight, fjord and portal routes remain Core-owned.
+        private static readonly (string Model, string Label, string Line, long X, long Z, float Yaw)[] WaystoneTravellers =
+        {
+            ("PeasantMale", "Karawanenwache", "Das Frachtpult steht vor dem Unterstand. Lass den Fußweg neben den Schienen frei.", -4000, 6200, 90f),
+            ("RangerFemale", "Wegkundige", "Der westliche Weg führt zum Fährsteg nach Rotwellen. Hinter dem Hafen geht es am Nordtor weiter zur Klippenburg.", -10750, -6300, 60f),
+        };
+
+        private readonly Transform[] _waystoneTravellers = new Transform[WaystoneTravellers.Length];
+
+        private void BuildWaystoneTravellers()
+        {
+            for (int i = 0; i < WaystoneTravellers.Length; i++)
+            {
+                _waystoneTravellers[i] = null;
+                var traveller = WaystoneTravellers[i];
+                var prefab = Resources.Load<GameObject>("ARE/Visuals/Waystone/" + traveller.Model);
+                if (prefab == null) continue;
+                float x = traveller.X * .001f, z = traveller.Z * .001f;
+                float floor = GroundHeight(x, z);
+                var actor = new GameObject("Aschenzoll_Waystone_" + traveller.Model).transform;
+                actor.position = new Vector3(x, floor, z);
+                if (!PassiveArtVisuals.TryBindGroundedPrefab(actor, prefab, floor))
+                {
+                    actor.gameObject.SetActive(false);
+                    Destroy(actor.gameObject);
+                    continue;
+                }
+                actor.rotation = Quaternion.Euler(0, traveller.Yaw, 0);
+                _waystoneTravellers[i] = actor;
+                _chapterScenery.Add(actor);
+            }
+        }
+
+        private bool CanSpeakToWaystoneTraveller(int id)
+        {
+            if ((uint)id >= (uint)WaystoneTravellers.Length || !_game.InAschenzoll || _game.GameOver ||
+                _game.FjordPlace != FjordPlace.None || !BorderlandMaps.InStation(_game.PlayerXmm, _game.PlayerZmm)) return false;
+            var actor = _waystoneTravellers[id];
+            if (actor == null || !actor.gameObject.activeInHierarchy) return false;
+            var traveller = WaystoneTravellers[id];
+            long dx = traveller.X - _game.PlayerXmm, dz = traveller.Z - _game.PlayerZmm;
+            return dx * dx + dz * dz <= 1800L * 1800;
+        }
+
+        private void AddWaystoneTravellerTargets()
+        {
+            for (int i = 0; i < WaystoneTravellers.Length; i++)
+            {
+                if (!CanSpeakToWaystoneTraveller(i)) continue;
+                var traveller = WaystoneTravellers[i];
+                AddWorldTarget(WorldTargetKind.WaystoneTraveller, i, traveller.X, traveller.Z, UiText.T("Sprechen"), 1.35f);
+            }
+        }
         private bool NearFreight(long x,long z)
         { long dx=x-_game.PlayerXmm,dz=z-_game.PlayerZmm;return dx*dx+dz*dz<=2400L*2400; }
         private HungerAction[] FreightActions()
@@ -84,6 +138,7 @@ namespace AreArpg.UnityClient
             FreightSign("Freight_CageSign","Rückfracht 17",new Vector3(17.5f,1.2f,-4));
             FreightSign("Freight_UpperSign","Obere Rampe",new Vector3(17.5f,1.2f,16.5f));
             BuildNordbogen();
+            BuildWaystoneTravellers();
             UpdateFreightPresentation();
         }
         private static void FreightGroundMaterial(Transform floor,string key,Vector2 tiling)
