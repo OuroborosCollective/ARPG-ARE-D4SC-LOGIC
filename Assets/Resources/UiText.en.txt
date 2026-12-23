@@ -1645,3 +1645,9 @@ Du rastest an der Glockenlaterne. Flasche voll, die normalen Gegner sind zurück
 Flasche voll: {0} überzählige Heiltränke wieder zu Zutaten (je {1} Aschenflieder, {2} Glutklee).	Flask full: {0} excess healing potions returned as ingredients ({1} ash lilac and {2} ember clover each).
 Sei gegruesst, Reisender.	Greetings, traveller.
 Krypta neu gestartet – Charakterfortschritt bleibt erhalten.	Crypt restarted – character progression retained.
+Dafür musst du an der Glockenlaterne stehen.	You must stand at the bell lantern for this.
+Es fehlt:	Missing:
+Flasche verbessert (Stufe {0}): {1}	Flask improved (level {0}): {1}
+Hier ist nichts mehr zu holen.	There is nothing left to gather here.
+nichts gefunden	nothing found
+übrig:	left:
