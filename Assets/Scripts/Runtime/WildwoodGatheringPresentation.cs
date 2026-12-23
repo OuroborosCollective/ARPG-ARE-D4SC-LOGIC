@@ -17,6 +17,10 @@ namespace AreArpg.UnityClient
 
         private int GatherSpotAtHand => _resourceLand != null && !_resourceBusy && !_storageFault ? _resourceLand.NearGatherSpot : -1;
 
+        // The gather button takes the context slot only when no mansion talk or curse action outranks it.
+        private bool ResourceLandShowsGatherHud => GatherSpotAtHand >= 0 && !CanTalkToMansionTraveler &&
+            !CanPickUpMansionBowl && MansionCurseAction() is null;
+
         private bool QueueWildwoodGather()
         {
             if (_resourceBusy || _resourceRequested || _storageFault || _gatherRequested || _mansionRequest.HasValue ||

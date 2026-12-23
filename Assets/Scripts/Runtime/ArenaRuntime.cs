@@ -2017,6 +2017,8 @@ namespace AreArpg.UnityClient
                 DrawRattlerHud(layout);
                 // #277 step 4: rest and flask upgrade at the checkpoint lantern.
                 DrawLanternUpgradeHud(layout);
+                // #277: the gather button is drawn here so the static region-hud guard sees it.
+                if (ResourceLandShowsGatherHud) DrawWildwoodGatherHud(layout);
                 if (DrawHungerJournal(layout)) { DrawSpeechSubtitle(layout); return; }
                 if (DrawVillageBoard(layout)) return;
                 if (DrawVillageSite(layout)) return;

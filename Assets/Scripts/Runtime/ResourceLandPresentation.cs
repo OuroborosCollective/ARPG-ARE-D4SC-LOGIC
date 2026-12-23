@@ -756,8 +756,10 @@ namespace AreArpg.UnityClient
                     if (GUI.Button(layout.ContextActionRect, mansionAction))
                         QueueMansionGuestBook();
                 }
-                else if (GatherSpotAtHand >= 0)
-                    DrawWildwoodGatherHud(layout);
+                else if (ResourceLandShowsGatherHud)
+                {
+                    // Drawn from ArenaRuntime.OnGUI; this branch only keeps the context-slot priority.
+                }
                 else if (CanSetMansionCandle)
                 {
                     if (GUI.Button(layout.ContextActionRect, UiText.T("Kerze absetzen"))) QueueMansionCandle();
