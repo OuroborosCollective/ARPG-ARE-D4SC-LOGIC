@@ -107,7 +107,7 @@ namespace AreArpg.UnityClient
                 left == VillagePlace.None ? Vector3.forward : new Vector3(VillagePlaceLayout.DoorOutX(left), 0f, VillagePlaceLayout.DoorOutZ(left));
             _hero.rotation = Quaternion.LookRotation(look);
             if (_cameraRig != null) { _cameraRig.ClearTouches(); RefreshCameraOccluders(); _cameraRig.SnapToTarget(); }
-            _message = now != VillagePlace.None ? "Du betrittst: " + VillagePlaceLayout.Name(now) + "." : "Du trittst wieder hinaus ins Dorf.";
+            SetMessage(() => now != VillagePlace.None ? string.Format(UiText.T("Du betrittst: {0}."), UiText.T(VillagePlaceLayout.Name(now))) : UiText.T("Du trittst wieder hinaus ins Dorf."));
         }
 
         /// <summary>What the door in front of the player is, for the hint above the controls. Null away from doors.</summary>
@@ -118,9 +118,8 @@ namespace AreArpg.UnityClient
                 if (_game == null) return null;
                 VillagePlace door = _game.DoorInReach;
                 if (door != VillagePlace.None)
-                    return _game.DoorsBarred ? "TÜR: " + VillagePlaceLayout.Name(door).ToUpperInvariant() + " · BLEIBT DIR VERSCHLOSSEN" :
-                        "TÜR: " + VillagePlaceLayout.Name(door).ToUpperInvariant() + " · HINEINGEHEN";
-                return _game.AtRoomDoor ? "TÜR: HINAUS INS DORF" : null;
+                    return UiText.T("TÜR: ") + UiText.T(VillagePlaceLayout.Name(door)).ToUpperInvariant() + UiText.T(_game.DoorsBarred ? " · BLEIBT DIR VERSCHLOSSEN" : " · HINEINGEHEN");
+                return _game.AtRoomDoor ? UiText.T("TÜR: HINAUS INS DORF") : null;
             }
         }
 

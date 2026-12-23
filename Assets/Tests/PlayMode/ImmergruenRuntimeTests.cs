@@ -167,6 +167,54 @@ namespace AreArpg.PlayMode.Tests
             Assert.IsNotNull(sign); StringAssert.Contains("geschlossen", sign.GetComponent<TextMesh>().text, "The road's sign says the gate is shut");
         }
 
+        [UnityTest, Timeout(900000), Category("PrivateArt")]
+        public IEnumerator ImmergruenResidencePermitUses33000GoldAndLocalizedPrice()
+        {
+            InstallJourneyStationFixture(); MoveStory(0, 18000); TravelStory(); yield return null;
+            Assert.IsNotNull(NativeJourneyMaps.City, "The actual city map is installed");
+            SetSkyTicks(0);
+            var route = Game.JourneyGeometry;
+            PlaceHero(route.ForwardX, route.ForwardZ); TravelStory(); yield return null;
+            Assert.IsTrue(Game.InImmergruen);
+            SetSkyTicks(VillageEconomyRules.NightStart); TickOnce();
+            Assert.IsTrue(Game.ImmergruenCurfew);
+            var price = ArenaSimulation.ResidenceLicenceCopper;
+            Assert.AreEqual(33000L, ArenaSimulation.ResidenceLicenceGold);
+            Assert.AreEqual(new System.Numerics.BigInteger(330000000), price);
+            var coins = typeof(SocialLedger).GetProperty("Coins");
+            coins.SetValue(Game.Progression.Social, price - 1);
+            Assert.IsFalse(Game.CurfewActions().Contains(HungerAction.BuyImmergruenLicence));
+            var refused = Game.ActOnHunger(HungerAction.BuyImmergruenLicence);
+            Assert.IsFalse(refused.Accepted);
+            Assert.AreEqual(price - 1, Game.Progression.Social.Coins);
+            var label = typeof(ArenaRuntime).GetMethod("HungerActionLabel", Flags);
+            var presented = typeof(ArenaRuntime).GetMethod("PresentedStoryResult", Flags);
+            string unchanged = Game.Progression.SaveString();
+            try
+            {
+                UiText.SetEnglish(false, false);
+                StringAssert.Contains("33.000 Gold", (string)label.Invoke(_runtime, new object[] { HungerAction.BuyImmergruenLicence }));
+                StringAssert.Contains("33.000 Gold", (string)presented.Invoke(_runtime, new object[] { HungerAction.BuyImmergruenLicence, refused }));
+                UiText.SetEnglish(true, false);
+                StringAssert.Contains("33,000 gold", (string)label.Invoke(_runtime, new object[] { HungerAction.BuyImmergruenLicence }));
+                StringAssert.Contains("33,000 gold", (string)presented.Invoke(_runtime, new object[] { HungerAction.BuyImmergruenLicence, refused }));
+                Assert.AreEqual(unchanged, Game.Progression.SaveString());
+            }
+            finally { UiText.SetEnglish(false, false); }
+            coins.SetValue(Game.Progression.Social, price);
+            Assert.IsTrue(Game.CurfewActions().Contains(HungerAction.BuyImmergruenLicence));
+            Assert.IsTrue(Game.ActOnHunger(HungerAction.BuyImmergruenLicence).Accepted);
+            Assert.AreEqual(System.Numerics.BigInteger.Zero, Game.Progression.Social.Coins);
+            Assert.IsTrue(Game.CityGateOpen && !Game.ImmergruenCurfew);
+            Assert.IsTrue(Game.Progression.Journey.CityLicence);
+            Assert.IsFalse(Game.ActOnHunger(HungerAction.BuyImmergruenLicence).Accepted);
+            Assert.AreEqual(System.Numerics.BigInteger.Zero, Game.Progression.Social.Coins);
+            string saved = Game.Progression.SaveString();
+            Assert.IsTrue(CharacterProgression.TryLoad(saved, NativeJourneyMaps, out var restored));
+            Assert.IsTrue(restored.Journey.CityLicence);
+            Assert.AreEqual(saved, restored.SaveString());
+        }
+
         /// <summary>Immergrün's day (1) or night (0): the sky shader's daylight, the sun's warmth and height, the haze's brightness.</summary>
 /// <summary>A hall of 16 m that stands in for the castle while its bake is not published: arrival south, throne north.</summary>
         private static ForgedWorldMap FixtureCastleHall()

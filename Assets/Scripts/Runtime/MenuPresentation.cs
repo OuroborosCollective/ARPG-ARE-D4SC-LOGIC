@@ -181,7 +181,7 @@ namespace AreArpg.UnityClient
             if (render.texture == null) render.color = Color.clear;
             var caption = AshenUiTheme.Label("Caption", body, 15, AshenUiTheme.Parchment, TextAnchor.MiddleCenter, FontStyle.Bold);
             AshenUiTheme.Place(caption.rectTransform, new Rect(stage.x, stage.yMax + 6f, stage.width, 30f));
-            caption.text = UiText.T("STUFE ") + p.Level + "   ·   " + DisplayChapterName(_game);
+            caption.text = UiText.T("STUFE ") + p.Level + "   ·   " + LocalizedChapterName(_game);
 
             var note = AshenUiTheme.Label("Note", body, 11, AshenUiTheme.Muted, TextAnchor.UpperCenter);
             AshenUiTheme.Place(note.rectTransform, new Rect(0f, size.y - 32f, slot * 1f + 6f, 32f));
@@ -257,7 +257,7 @@ namespace AreArpg.UnityClient
         private void SpendMasteryFromMenu(MasteryPath path)
         {
             bool spent = _game.Progression.TrySpendMastery(path);
-            _message = spent ? UiText.T("Meisterschaft verteilt: ") + MasteryName(path) : UiText.T("Keine Meisterschaftspunkte frei.");
+            SetMessage(() => spent ? UiText.T("Meisterschaft verteilt: ") + MasteryName(path) : UiText.T("Keine Meisterschaftspunkte frei."));
             if (spent) SaveCharacter();
             BuildMenu();
         }
@@ -341,7 +341,45 @@ namespace AreArpg.UnityClient
         {
             string id = item.DefinitionId ?? "";
             string baseName = id.Contains("crown") ? "Kronensplitter" : id.Contains("iron") ? "Eisensplitter" : id.Contains("ash") ? "Aschensplitter" : "Splitter";
-            return baseName;
+            return UiText.T(baseName);
+        }
+
+        /// <summary>Localized equipment text is derived from immutable definitions, not saved item IDs or German name strings.</summary>
+        public static string LocalizedWeaponName(WeaponItem gear)
+        {
+            if (gear == null) return "";
+            if (!UiText.English) return gear.DisplayName;
+            string name = UiText.T(gear.Definition.Name);
+            if (gear.Ordinal.IsZero || gear.Value == 0) return name;
+            string[] suffixes = { "der Kraft", "der Eile", "der Wacht", "des Zehrens" };
+            return name + " " + UiText.T(suffixes[(int)gear.Affix]);
+        }
+
+        public static string LocalizedAffixDescription(WeaponItem gear)
+        {
+            if (gear == null) return "";
+            if (!UiText.English) return gear.AffixDescription;
+            if (gear.Ordinal.IsZero || gear.Value == 0) return "";
+            string Describe(WeaponAffix affix, int value)
+            {
+                string[] labels = { "Schaden +", "Abklingzeit −", "Schadensminderung +", "Lebensraub " };
+                return UiText.T(labels[(int)affix]) +
+                    (value / 100m).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + " %";
+            }
+            return Describe(gear.Affix, gear.Value) + (gear.SecondValue > 0 ? "\n" + Describe(gear.SecondAffix, gear.SecondValue) : "");
+        }
+
+        public static string LocalizedJewelryName(JewelryItem piece)
+        {
+            if (piece == null) return "";
+            string canonical = piece.Name;
+            if (!UiText.English) return canonical;
+            // Each canonical model is numbered; translate the kind, preserve its actual number.
+            foreach (string prefix in new[] { "Ring ", "Halskette ", "Amulett " })
+                if (canonical.StartsWith(prefix, System.StringComparison.Ordinal) &&
+                    int.TryParse(canonical.Substring(prefix.Length), out int number) && number > 0)
+                    return UiText.T(prefix) + canonical.Substring(prefix.Length);
+            return UiText.T(canonical);
         }
 
         /// <summary>The four tiers of loot revision 2; revision 1 only knows the middle two.</summary>
@@ -401,7 +439,7 @@ namespace AreArpg.UnityClient
                 {
                     var label = AshenUiTheme.Label("Jewelry", s.transform, 12, rc, TextAnchor.MiddleCenter);
                     label.raycastTarget = false;
-                    label.text = jewelry[index-jewelryStart].Name;
+                    label.text = LocalizedJewelryName(jewelry[index-jewelryStart]);
                     AshenUiTheme.Stretch(label.rectTransform, 3f);
                 }
                 else if (localRelic) RegionalInventoryCell(s.transform, regional[index-regionalStart], cell);
@@ -438,7 +476,7 @@ namespace AreArpg.UnityClient
             }
 
             Rect detail = new Rect(size.x - detailW, 0f, detailW, size.y);
-            var panel = AshenUiTheme.Frame("Detail", body, detail, "Gegenstand");
+            var panel = AshenUiTheme.Frame("Detail", body, detail, UiText.T("Gegenstand"));
             var text = AshenUiTheme.Label("Text", panel.transform, 13, AshenUiTheme.Parchment, TextAnchor.UpperLeft);
             AshenUiTheme.Place(text.rectTransform, new Rect(16f, 36f, detailW - 32f, size.y - 52f));
             if (_selectedItem >= jewelryStart && _selectedItem < itemCount)
@@ -446,7 +484,7 @@ namespace AreArpg.UnityClient
                 var piece = jewelry[_selectedItem - jewelryStart];
                 bool equipped = p.EquippedRing == piece || p.EquippedNecklace == piece;
                 string stat = new[]{ "Schaden", "Abklingzeit", "Schadensminderung", "Lebensraub" }[(int)piece.Affix];
-                text.text = "<size=18><b>" + piece.Name + "</b></size>\n\n" + stat +
+                text.text = "<size=18><b>" + LocalizedJewelryName(piece) + "</b></size>\n\n" + UiText.T(stat) +
                     (piece.Affix == WeaponAffix.Haste ? " −" : " +") + (piece.BonusBp / 100m).ToString("0.##") + " %";
                 AshenUiTheme.Place(text.rectTransform, new Rect(16, 36, detailW - 32, size.y - 92));
                 AshenUiTheme.MenuButton("EquipJewelry", panel.transform, new Rect(16, size.y - 48, detailW - 32, 34),
@@ -466,9 +504,9 @@ namespace AreArpg.UnityClient
             {
                 bool equipped = p.Equipment.FieldPauldronEquipped;
                 AshenUiTheme.Place(text.rectTransform, new Rect(16f, 36f, detailW - 32f, size.y - 92f));
-                text.text = "<size=18><b>Feldschulter der Heilerin</b></size>\nLinke Schulter · Gewandstück\n\n" +
-                    "Ruß sitzt in den Kerben der drei Stahlplatten. Eine Kante hat das Tragen der Verwundeten blank gerieben.\n\n" +
-                    (equipped ? "Angelegt" : UiText.T("In der Tasche")) + UiText.T(" · Keine Kampfboni\nGeborgen beim ") + p.Equipment.FieldPauldronOrdinal + UiText.T(". Sieg.");
+                text.text = UiText.T("<size=18><b>Feldschulter der Heilerin</b></size>\nLinke Schulter · Gewandstück\n\n" +
+                    "Ruß sitzt in den Kerben der drei Stahlplatten. Eine Kante hat das Tragen der Verwundeten blank gerieben.\n\n") +
+                    (equipped ? UiText.T("Angelegt") : UiText.T("In der Tasche")) + UiText.T(" · Keine Kampfboni\nGeborgen beim ") + p.Equipment.FieldPauldronOrdinal + UiText.T(". Sieg.");
                 AshenUiTheme.MenuButton("EquipFieldPauldron", panel.transform, new Rect(16, size.y - 48, detailW - 32, 34),
                     equipped ? UiText.T("ABLEGEN") : UiText.T("ANLEGEN"), ToggleFieldPauldron, fontSize: 13);
             }
@@ -487,8 +525,8 @@ namespace AreArpg.UnityClient
                 {
                     bool equipped=p.Equipment.Weapon?.Ordinal==gear.Ordinal||p.Equipment.Shield?.Ordinal==gear.Ordinal;
                     var def=gear.Definition;
-                    text.text="<size=18><b><color=#"+hex+">"+gear.DisplayName+"</color></b></size>\n"+RarityName(gear.Rarity)+" · "+def.FamilyName+(def.TwoHanded?UiText.T(" · Zweihand"):"")+"\n\n"+
-                        (def.Family==WeaponFamily.Shield?UiText.T("Schild: ")+(def.BasePower/100f).ToString("0.#")+UiText.T(" % Schadensminderung"): UiText.T("Grundschaden ")+CombatRules.WeaponPower(p, gear)+UiText.T("\nReichweite ")+(def.RangeMm/1000f).ToString("0.0")+UiText.T(" m · Tempo ")+(def.StrikeCooldown/10f).ToString("0.0")+" s")+"\n\n"+gear.AffixDescription+"\n\n"+(equipped?"Angelegt":UiText.T("Im Inventar"))+UiText.T("\nErbeutet beim ")+gear.Ordinal+UiText.T(". Sieg.");
+                    text.text="<size=18><b><color=#"+hex+">"+LocalizedWeaponName(gear)+"</color></b></size>\n"+RarityName(gear.Rarity)+" · "+UiText.T(def.FamilyName)+(def.TwoHanded?UiText.T(" · Zweihand"):"")+"\n\n"+
+                        (def.Family==WeaponFamily.Shield?UiText.T("Schild: ")+(def.BasePower/100f).ToString("0.#")+UiText.T(" % Schadensminderung"): UiText.T("Grundschaden ")+CombatRules.WeaponPower(p, gear)+UiText.T("\nReichweite ")+(def.RangeMm/1000f).ToString("0.0")+UiText.T(" m · Tempo ")+(def.StrikeCooldown/10f).ToString("0.0")+" s")+"\n\n"+LocalizedAffixDescription(gear)+"\n\n"+(equipped?UiText.T("Angelegt"):UiText.T("Im Inventar"))+UiText.T("\nErbeutet beim ")+gear.Ordinal+UiText.T(". Sieg.");
                     bool companion=p.Companion.WeaponOrdinal==gear.Ordinal||p.Companion.ShieldOrdinal==gear.Ordinal;
                     if(companion)text.text+=UiText.T("\nBeim Jäger angelegt");
                     bool manage=_game.CanManageCompanionEquipment;
@@ -590,10 +628,10 @@ namespace AreArpg.UnityClient
             objective.text = "<color=#F7A23A>◆</color> " + PresentedTrackerObjective();
             var where = AshenUiTheme.Label("Where", active.transform, 13, AshenUiTheme.Muted, TextAnchor.UpperLeft);
             objective.alignByGeometry = where.alignByGeometry = true;
-            string last = _message ?? "";
-            string clue = MillClue;
+            string last = MessageForDisplay;
+            string clue = UiText.Dialogue(MillClue);
             if (clue != null && last != clue) last = clue + "\n" + last;
-            where.text = UiText.T("Gebiet: ") + DisplayChapterName(_game) + UiText.T("\nLetzte Nachricht: ") + last;
+            where.text = UiText.T("Gebiet: ") + LocalizedChapterName(_game) + UiText.T("\nLetzte Nachricht: ") + last;
             const float top = 47f;
             float visible = size.y - top - (StoryJournalAvailable ? 72f : 18f);
             FitMenuText("QuestViewport", new Rect(18f, top, leftW - 36f, visible), 12f, objective, where);
@@ -696,7 +734,7 @@ namespace AreArpg.UnityClient
 
             var view = AshenUiTheme.Frame("View", body, new Rect(colW + 12f, 0f, colW, size.y), UiText.T("Kamera und Steuerung"));
             AshenUiTheme.MenuButton("CameraAuto", view.transform, new Rect(16f, 40f, colW - 32f, 40f), UiText.T("KAMERA HINTER DEN HELDEN"),
-                () => { ApplyCameraControl(2); _message = UiText.T("Die Kamera steht wieder hinter dem Helden."); });
+                () => { ApplyCameraControl(2); SetMessage(() => UiText.T("Die Kamera steht wieder hinter dem Helden.")); });
             // Owner 2026-12-17: menus, buttons, hints and options in English; both words stay so either reader finds it.
             AshenUiTheme.MenuButton("Language", view.transform, new Rect(16f, 88f, colW - 32f, 40f),
                 UiText.English ? "LANGUAGE / SPRACHE: ENGLISH" : "LANGUAGE / SPRACHE: DEUTSCH", ToggleLanguage);

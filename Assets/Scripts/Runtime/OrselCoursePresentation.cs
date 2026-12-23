@@ -68,7 +68,7 @@ namespace AreArpg.UnityClient
         // ---------------------------------------------------------------- talking to her
 
         /// <summary>What is offered above the controls while the player stands with Orsel. Null elsewhere.</summary>
-        public string OrselHint { get { return _game != null && _game.OrselInReach ? "ORSEL ANSPRECHEN" : null; } }
+        public string OrselHint { get { return _game != null && _game.OrselInReach ? UiText.T("ORSEL ANSPRECHEN") : null; } }
 
         public static Rect OrselToggleRect(ArenaHudLayout layout) { return layout.ContextActionRect; }
 
@@ -98,26 +98,24 @@ namespace AreArpg.UnityClient
         {
             HealingCourseState course = _game.Progression.Healing;
             if (!_game.HealingCourseOpen || course.Learned) return null;
-            if (choice == OrselLessonChoice) return course.Path == HealingCoursePath.None ? null : "UNTERWEISUNG: WUNDSCHLUSS LERNEN";
+            if (choice == OrselLessonChoice) return course.Path == HealingCoursePath.None ? null : UiText.T("UNTERWEISUNG: WUNDSCHLUSS LERNEN");
             if (course.Path != HealingCoursePath.None || choice < 1 || choice > 3) return null;
             var path = (HealingCoursePath)choice;
-            string what = path == HealingCoursePath.Supplies ? HealingRules.SupplyRations + " RATIONEN GEBEN" :
-                path == HealingCoursePath.Payment ? HealingRules.PaymentCoins + " MÜNZEN ZAHLEN" : HealingRules.FavourHerbs + " ASCHENFLIEDER BRINGEN";
-            return _game.CanAffordCoursePath(path) ? what : what + " (FEHLT)";
+            string what = path == HealingCoursePath.Supplies ? HealingRules.SupplyRations + UiText.T(" RATIONEN GEBEN") :
+                path == HealingCoursePath.Payment ? HealingRules.PaymentCoins + UiText.T(" MÜNZEN ZAHLEN") : HealingRules.FavourHerbs + UiText.T(" ASCHENFLIEDER BRINGEN");
+            return _game.CanAffordCoursePath(path) ? what : what + UiText.T(" (FEHLT)");
         }
 
         /// <summary>Her words (or her last answer), and while a way in is still open what the pack holds.</summary>
         private string OrselText()
         {
             CharacterProgression p = _game.Progression;
-            var text = new System.Text.StringBuilder(_orselReply ?? _game.OrselCourseText);
+            var text = new System.Text.StringBuilder(UiText.Dialogue(_orselReply ?? _game.OrselCourseText));
             if (_game.HealingCourseOpen && p.Healing.Path == HealingCoursePath.None)
-                text.AppendLine().AppendLine().Append("Du hast ").Append(p.Social.Provisions).Append(" Rationen · ")
-                    .Append(p.Social.Coins).Append(" Münzen · ").Append(p.Crafting.VillageGiftCount(VillageGood.Herb)).Append(" Aschenflieder bei dir.");
+                text.AppendLine().AppendLine().Append(string.Format(UiText.T("Du hast {0} Rationen · {1} Münzen · {2} Aschenflieder bei dir."), p.Social.Provisions, p.Social.Coins, p.Crafting.VillageGiftCount(VillageGood.Herb)));
             if (p.Healing.Learned)
-                text.AppendLine().AppendLine().Append("Wundschluss: ").Append(_game.WundschlussBaseHealing).Append(" Basisheilung · ")
-                    .Append(HealingRules.WundschlussFocus).Append(" Fokus · ").Append(HealingRules.WundschlussCooldownTicks / 10).Append(" s Abklingzeit. ")
-                    .Append("Einhandstab 80 %, Zweihandstab 100 %; Rüstung senkt die Heilung, Stoff gar nicht.");
+                text.AppendLine().AppendLine().Append(string.Format(UiText.T("Wundschluss: {0} Basisheilung · {1} Fokus · {2} s Abklingzeit. "), _game.WundschlussBaseHealing, HealingRules.WundschlussFocus, HealingRules.WundschlussCooldownTicks / 10))
+                    .Append(UiText.T("Einhandstab 80 %, Zweihandstab 100 %; Rüstung senkt die Heilung, Stoff gar nicht."));
             return text.ToString();
         }
 
@@ -162,7 +160,7 @@ namespace AreArpg.UnityClient
             int choice = _pendingOrselChoice;
             _pendingOrselChoice = -1;
             SocialResult result = choice == OrselLessonChoice ? _game.LearnWundschluss() : _game.HelpOrsel((HealingCoursePath)choice);
-            if (!string.IsNullOrEmpty(result.Text)) { _orselReply = result.Text; _message = result.Text; FaceSpeak(_orselFigure, 2.6f); }
+            if (!string.IsNullOrEmpty(result.Text)) { _orselReply = result.Text; SetMessage(() => UiText.Dialogue(result.Text)); FaceSpeak(_orselFigure, 2.6f); }
             if (result.Accepted) SaveCharacter();
         }
 
@@ -178,9 +176,9 @@ namespace AreArpg.UnityClient
             }
             Rect panel = OrselPanel(layout);
             GUI.Box(panel, "");
-            GUI.Label(new Rect(panel.x + 16f, panel.y + 10f, panel.width - 160f, 26f), "ORSEL · FELDHEILERIN", _labelStyle);
-            if (touch) GUI.Box(OrselCloseRect(layout), "SCHLIESSEN");
-            else if (GUI.Button(OrselCloseRect(layout), "SCHLIESSEN (N)")) _orselPanelOpen = false;
+            GUI.Label(new Rect(panel.x + 16f, panel.y + 10f, panel.width - 160f, 26f), UiText.T("ORSEL · FELDHEILERIN"), _labelStyle);
+            if (touch) GUI.Box(OrselCloseRect(layout), UiText.T("SCHLIESSEN"));
+            else if (GUI.Button(OrselCloseRect(layout), UiText.T("SCHLIESSEN (N)"))) _orselPanelOpen = false;
             GUI.Label(OrselTextRect(layout), OrselText(), _smallStyle);
             for (int choice = 1; choice <= OrselLessonChoice; choice++)
             {

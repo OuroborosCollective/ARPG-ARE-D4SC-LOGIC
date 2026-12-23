@@ -91,6 +91,31 @@ namespace AreArpg.UnityClient
         private bool _passageAnnounced;
         private float _regionFade;
         private string _message = "Erkunde die Krypta. Was du tust, darin wirst du besser.";
+        private string _messageSource, _messageEnglish;
+
+        private string MessageForDisplay => UiText.English && _message == _messageSource && _messageEnglish != null
+            ? _messageEnglish : UiText.Dialogue(_message ?? "");
+
+        private void SetCanonicalMessage(string canonical)
+        {
+            _message = canonical;
+            _messageSource = _messageEnglish = null;
+        }
+
+        // Capture both readings at the same event, before Core state moves on. The German field is never overwritten by English.
+        private void SetMessage(Func<string> presentation)
+        {
+            string canonical = UiText.RenderInLanguage(false, presentation);
+            string english = UiText.RenderInLanguage(true, presentation);
+            _message = _messageSource = canonical;
+            _messageEnglish = english == canonical ? UiText.RenderInLanguage(true, () => UiText.Dialogue(canonical ?? "")) : english;
+        }
+
+        private void AppendMessage(Func<string> suffix)
+        {
+            SetMessage(() => MessageForDisplay + suffix());
+        }
+
         private GUIStyle _labelStyle;
         private GUIStyle _smallStyle;
 
@@ -121,7 +146,7 @@ namespace AreArpg.UnityClient
             if (!TryLoadCharacter(out saved))
             {
                 _storageFault = true;
-                _message = "Character save is invalid. Back it up before recovery; gameplay locked.";
+                SetCanonicalMessage("Character save is invalid. Back it up before recovery; gameplay locked.");
                 Debug.LogError("ARPG character save could not be validated; refusing to overwrite character progress.");
             }
             if(!_storageFault&&saved!=null)saved.Social.EnableForge();
@@ -142,16 +167,16 @@ namespace AreArpg.UnityClient
             _savedWeaponLevels = WeaponLevelSum(_game.Progression);
             _savedJewelryCount = _game.Progression.Jewelry.Count;
             if (_game.IsVillage)
-                _message = UiText.T("Aschengrenze: Lager, Wache und Nordpass. Deine Taten bleiben in Erinnerung.");
+                SetMessage(() => UiText.T("Aschengrenze: Lager, Wache und Nordpass. Deine Taten bleiben in Erinnerung."));
             if (_game.Progression.EntryAct == 1)
-                _message = CourtLore.Prologue;
+                SetCanonicalMessage(CourtLore.Prologue);
             if (_game.Progression.EntryAct == 2)
-                _message = UiText.T("AKT II: Folge dem Dorfweg. Ilyan hungert; Mara und Dorn erwarten dich.");
-            if (_game.Progression.HungerStage > 0) _message = _game.RiftFloor > 0 ? PresentedHungerObjective() : _game.HungerObjective;
+                SetMessage(() => UiText.T("AKT II: Folge dem Dorfweg. Ilyan hungert; Mara und Dorn erwarten dich."));
+            if (_game.Progression.HungerStage > 0) SetMessage(() => _game.RiftFloor > 0 ? PresentedHungerObjective() : _game.HungerObjective);
             if (combatMoved)
             {
-                _message = UiText.T("Neues Kampfgefühl: SCHUTZ halten blockt, AUSWEICHEN rollt dich weg, TRANK heilt nach kurzem Ansetzen. Freies Heilen gibt es nicht mehr; ") +
-                    UiText.T("deine bisherige Schutz-Übung bleibt erhalten und zählt jetzt als Heilkunst, die Orsel an der Mühle lehrt.");
+                SetMessage(() => UiText.T("Neues Kampfgefühl: SCHUTZ halten blockt, AUSWEICHEN rollt dich weg, TRANK heilt nach kurzem Ansetzen. Freies Heilen gibt es nicht mehr; ") +
+                    UiText.T("deine bisherige Schutz-Übung bleibt erhalten und zählt jetzt als Heilkunst, die Orsel an der Mühle lehrt."));
                 SaveCharacter();
             }
             BuildWorld();
@@ -505,7 +530,7 @@ namespace AreArpg.UnityClient
             _serachFigure = null;
             _memorialGrave = null;
             _woodlandFallbackMaterial=null;
-            _woodlandChunks.Clear(); _woodlandPortals.Clear();
+            _woodlandChunks.Clear(); _woodlandPortals.Clear(); _localizedWorldSigns.Clear();
             _campRationVisuals.Clear();
             _worldPassage = null;
             _returnPassage = null;
@@ -1377,7 +1402,7 @@ namespace AreArpg.UnityClient
             {
                 // A first tap only arms the theft; a second tap within three seconds confirms it.
                 if (TakeRationArmed) { _pendingTakeRation = true; _takeRationArmedUntil = -1f; }
-                else { _takeRationArmedUntil = Time.time + 3f; _message = UiText.T("Wirklich eine Ration von Mara stehlen? Zum Bestätigen erneut tippen."); }
+                else { _takeRationArmedUntil = Time.time + 3f; SetMessage(() => UiText.T("Wirklich eine Ration von Mara stehlen? Zum Bestätigen erneut tippen.")); }
             }
             else if (control == ArenaHudControl.Pickup)
                 _pendingPickup = true;
@@ -1439,12 +1464,12 @@ namespace AreArpg.UnityClient
                 return;
             if (_game.LootOnGround)
             {
-                _message = UiText.T("Deine Beute liegt noch hier. Sichere sie vor dem Durchgang.");
+                SetMessage(() => UiText.T("Deine Beute liegt noch hier. Sichere sie vor dem Durchgang."));
                 return;
             }
             if (_game.AtNordwechsel && !_game.NordwechselOpen)
             {
-                _message = _game.HungerObjective;
+                SetCanonicalMessage(_game.HungerObjective);
                 return;
             }
             ArenaSimulation next = _game.TryTraversePassage();
@@ -1455,7 +1480,7 @@ namespace AreArpg.UnityClient
                 next.RiftFloor > 0 ? PresentedRiftObjective(next) :
                 next.Progression.HungerStage > 0 ? next.HungerObjective : next.Progression.EntryAct == 2 ?
                 "AKT II: Folge dem Dorfweg zu Ilyan, Mara und Dorn. Zwei Rationen fehlen." :
-                "Du betrittst " + next.ChapterName + ". Der Weg fuehrt tiefer.");
+                string.Format(UiText.T("Du betrittst {0}. Der Weg fuehrt tiefer."), UiText.English ? LocalizedChapterName(next) : next.ChapterName));
         }
 
         private void CommitPassage(ArenaSimulation next, string message)
@@ -1519,7 +1544,7 @@ namespace AreArpg.UnityClient
             _shownLevel = System.Numerics.BigInteger.MinusOne;
             foreach (MonsterState monster in _game.Monsters) SpawnMonster(monster);
             BuildNpcVisuals();
-            _message = message + " / " + DisplayChapterName(next);
+            SetMessage(() => UiText.Dialogue(message) + " / " + LocalizedChapterName(next));
             RebuildAtmosphere();
             RefreshPostProcessing();
         }
@@ -1528,10 +1553,10 @@ namespace AreArpg.UnityClient
         {
             bool hadFieldPauldron = _game.Progression.Equipment.FieldPauldronOwned;
             bool pickedUp = collect == null ? _game.TryCollectLoot() : collect();
-            _message = pickedUp ? PickupMessage() : "Keine Beute in Reichweite.";
+            SetMessage(() => pickedUp ? PickupMessage() : UiText.T("Keine Beute in Reichweite."));
             if (!hadFieldPauldron && _game.Progression.Equipment.FieldPauldronOwned)
             {
-                _message = UiText.T("Feldschulter der Heilerin geborgen. Du kannst sie in der Tasche anlegen.");
+                SetMessage(() => UiText.T("Feldschulter der Heilerin geborgen. Du kannst sie in der Tasche anlegen."));
                 _selectedItem = _game.Progression.Items.Count;
                 _inventoryPage = _selectedItem / InventoryPageSize;
             }
@@ -1539,7 +1564,7 @@ namespace AreArpg.UnityClient
             {
                 // Aschenwacht's rare gear and the Nachtvesper ride on ordinary loot (owner 2026-11-26).
                 var found = _game.LastGearFind;
-                _message = UiText.T("Unter der Beute: ") + RegionalRelics.Name(found) + UiText.T("! Anlegen kannst du es in der Tasche.");
+                SetMessage(() => UiText.T("Unter der Beute: ") + UiText.T(RegionalRelics.Name(found)) + UiText.T("! Anlegen kannst du es in der Tasche."));
                 int index = OwnedRegionalRelics().IndexOf(found);
                 _selectedItem = _game.Progression.Items.Count + (_game.Progression.Equipment.FieldPauldronOwned ? 1 : 0) + index;
                 _inventoryPage = _selectedItem / InventoryPageSize;
@@ -1548,7 +1573,7 @@ namespace AreArpg.UnityClient
             {
                 var regional = TakeRegionalRelic();
                 pickedUp = regional.Accepted;
-                _message = regional.Text;
+                SetCanonicalMessage(regional.Text);
             }
             if (pickedUp) SaveCharacter();
         }
@@ -1601,7 +1626,7 @@ namespace AreArpg.UnityClient
                 {
                     var hunter = _game.InteractHunter(_pendingHunterAction == 1); _pendingHunterAction = -1;
                     _atmosphere.AcceptedSpeech(hunter);
-                    _message = hunter.Accepted ? hunter.Text : "Gehe direkt zum Jaeger.";
+                    SetCanonicalMessage(hunter.Accepted ? hunter.Text : "Gehe direkt zum Jaeger.");
                     if (hunter.Accepted) SaveCharacter();
                 }
                 if (_pendingHungerAction >= 0)
@@ -1611,7 +1636,7 @@ namespace AreArpg.UnityClient
                     var story = action == HungerAction.ClaimRegionalRelic ? TakeRegionalRelic() :
                         boundId != null ? AuthoredHungerBinding.Execute(_game, boundId) : _game.ActOnHunger(action);
                     _pendingHungerAction = -1;
-                    _message = PresentedStoryResult(action, story);
+                    SetMessage(() => PresentedStoryResult(action, story));
                     _atmosphere.AcceptedSpeech(story);
                     if (story.Accepted) SaveCharacter();
                     if (_storageFault) break;
@@ -1621,7 +1646,7 @@ namespace AreArpg.UnityClient
                     KeyValuePair<int, NpcAction> request = _pendingNpcActions.Dequeue();
                     SocialResult result = _game.InteractNpc(request.Key, request.Value);
                     _atmosphere.AcceptedSpeech(result);
-                    if (!string.IsNullOrEmpty(result.Text)) _message = PresentedNpcResult(result);
+                    if (!string.IsNullOrEmpty(result.Text)) SetMessage(() => PresentedNpcResult(result));
                     if (result.Accepted) SaveCharacter();
                     if (_storageFault) break;
                 }
@@ -1631,7 +1656,7 @@ namespace AreArpg.UnityClient
                     _pendingTakeRation = false;
                     SocialResult theft = _game.TakeCampRation();
                     _atmosphere.AcceptedSpeech(theft);
-                    if (!string.IsNullOrEmpty(theft.Text)) _message = theft.Text;
+                    if (!string.IsNullOrEmpty(theft.Text)) SetCanonicalMessage(theft.Text);
                     if (theft.Accepted) SaveCharacter();
                     if (_storageFault) break;
                 }
@@ -1640,8 +1665,8 @@ namespace AreArpg.UnityClient
                     _pendingCampDonation = false;
                     SocialResult donation = _game.DonateCampRation();
                     _atmosphere.AcceptedSpeech(donation);
-                    _message = !string.IsNullOrEmpty(donation.Text) ? donation.Text :
-                        "Nur direkt bei Mara kannst du eine Lagerration abgeben.";
+                    SetCanonicalMessage(!string.IsNullOrEmpty(donation.Text) ? donation.Text :
+                        "Nur direkt bei Mara kannst du eine Lagerration abgeben.");
                     if (donation.Accepted) SaveCharacter();
                     if (_storageFault) break;
                 }
@@ -1649,7 +1674,7 @@ namespace AreArpg.UnityClient
                 {
                     MasteryPath path = _pendingMastery.Dequeue();
                     bool spent = _game.Progression.TrySpendMastery(path);
-                    _message = spent ? "Meisterschaft verteilt: " + MasteryName(path) : "Keine Meisterschaftspunkte frei.";
+                    SetMessage(() => spent ? UiText.T("Meisterschaft verteilt: ") + MasteryName(path) : UiText.T("Keine Meisterschaftspunkte frei."));
                     if (spent) SaveCharacter();
                 }
                 // Steering keeps the combo (owner 2026-12-12, #324); a dodge, heal or flask ends it.
@@ -1665,35 +1690,35 @@ namespace AreArpg.UnityClient
                     _atmosphere.Skill(outcome, slot, _game);
                     // Combat v2: the swing starts now; its hit is presented on the impact tick below.
                     if (_game.CombatV2) PresentActionStart(outcome, slot); else PresentAbility(outcome, slot);
-                    _message = outcome.Message;
+                    SetMessage(() => LocalizedSkillFeedback(outcome, slot, _game.Progression));
                     bool learned = _game.Progression.PracticeLevel(slot) > previousRank;
-                    if (learned) _message += " / Durch Uebung gewachsen: Rang " + _game.Progression.PracticeLevel(slot);
+                    if (learned) AppendMessage(() => UiText.T(" / Durch Uebung gewachsen: Rang ") + _game.Progression.PracticeLevel(slot));
                     if (outcome.Kills > 0 || learned || outcome.WeaponLevelUps > 0) SaveCharacter();
                 }
                 if (_pendingDodge)
                 {
                     _pendingDodge = false;
                     if (_game.StartDodge(_moveWorldX, _moveWorldZ)) PresentDodge(_moveWorldX == 0 && _moveWorldZ == 0);
-                    else _message = _game.Stamina < _game.DodgeStaminaCost ? "Zu erschöpft zum Ausweichen." : "Erst die laufende Bewegung beenden.";
+                    else SetCanonicalMessage(_game.Stamina < _game.DodgeStaminaCost ? "Zu erschöpft zum Ausweichen." : "Erst die laufende Bewegung beenden.");
                 }
                 if (_pendingFlask)
                 {
                     _pendingFlask = false;
-                    if (_game.DrinkPotion(PotionType.Heal)) _message = UiText.T("Du setzt einen Heiltrank an …");
-                    else _message = _game.Progression.Crafting.FlaskCharges == 0 ? HealingFlask.EmptyLabel : "Erst die laufende Bewegung beenden.";
+                    if (_game.DrinkPotion(PotionType.Heal)) SetMessage(() => UiText.T("Du setzt einen Heiltrank an …"));
+                    else SetCanonicalMessage(_game.Progression.Crafting.FlaskCharges == 0 ? HealingFlask.EmptyLabel : "Erst die laufende Bewegung beenden.");
                 }
                 if (_pendingHeal)
                 {
                     _pendingHeal = false;
                     HealResult cast = _game.CastWundschluss();
-                    _message = cast.Message;
+                    SetMessage(() => LocalizedHealFeedback(cast));
                     if (cast.Activated) PresentCastStart(cast);
                 }
                 if (_pendingLantern)
                 {
                     _pendingLantern = false;
                     CheckpointLanternResult lantern = _game.UseCheckpointLantern();
-                    _message = lantern.Text;
+                    SetCanonicalMessage(lantern.Text);
                     RefreshCheckpointLantern();
                     if (lantern.Accepted) { ResetLootVisuals(); SaveCharacter(); }
                     if (_storageFault) break;
@@ -1714,7 +1739,7 @@ namespace AreArpg.UnityClient
                 PollSerachBark();
                 // #277: a save from before the flask gave its excess heal potions back as herbs on this first step.
                 int returned = _game.FlaskExcessConverted;
-                if (returned > 0) { _message = HealingFlask.ExcessReturnedLabel(returned); SaveCharacter(); }
+                if (returned > 0) { SetCanonicalMessage(HealingFlask.ExcessReturnedLabel(returned)); SaveCharacter(); }
                 if (_game.CombatV2) PresentCombatTick(oldHealth, potionsBefore - returned, blockedBefore, guardBefore);
                 if (_game.CombatV2) _atmosphere.ObserveCombat(_game, combatBefore);
                 _atmosphere.ObserveTick(_game, oldX, oldZ, oldHealth);
@@ -1752,6 +1777,7 @@ namespace AreArpg.UnityClient
         /// <summary>Project actual game state as visuals; never create a second stock owner.</summary>
         private void UpdatePresentation(float alpha)
         {
+            RefreshLocalizedWorldSigns();
             RefreshWorldSky();
             RefreshVillageRoomLight();
             RefreshPostProcessing();
@@ -1817,8 +1843,8 @@ namespace AreArpg.UnityClient
             if ((_game.Progression.EntryAct < 2 || _game.InNordwechselRift) && _game.CryptCleared && !_passageAnnounced)
             {
                 _passageAnnounced = true;
-                _message = !_game.LootOnGround ? "Ein Luftzug streicht durch den Nordbogen. Folge dem Weg." :
-                    "Die Krypta wird still. Sichere deine Beute; der Nordbogen fuehrt weiter.";
+                SetCanonicalMessage(!_game.LootOnGround ? "Ein Luftzug streicht durch den Nordbogen. Folge dem Weg." :
+                    "Die Krypta wird still. Sichere deine Beute; der Nordbogen fuehrt weiter.");
             }
             if (_hero != null)
             {

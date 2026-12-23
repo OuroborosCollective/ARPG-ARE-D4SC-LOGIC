@@ -8,7 +8,7 @@ namespace AreArpg.Core
     /// <summary>The gate state of Immergrün, independent of the city's baked map: a licence bought stays even if the city is rebuilt.</summary>
     public sealed partial class JourneyState
     {
-        /// <summary>The residence licence (350,000 gold): the gate stays open to the hero at night, forever.</summary>
+        /// <summary>The residence licence (33,000 gold): the gate stays open to the hero at night, forever.</summary>
         public bool CityLicence { get; internal set; }
         /// <summary>The sky day of the night in which the hero beat the guards and stays inside by force; -1 for none.</summary>
         public long CityForcedDay { get; internal set; } = -1;
@@ -65,8 +65,10 @@ namespace AreArpg.Core
         public const int CityGuardHealth = 680;
         /// <summary>What the hero hears when he leaves with the poor at Torschluss; the gate passage shows it again on the road.</summary>
         public const string ImmergruenLeaveText = "Mit den Ausgesperrten gehst du zum Tor. Einer von ihnen raunt von einem Meisteralchemisten, der mehr über die Transporte wissen könnte. Hinter euch fällt das Tor ins Schloss.";
-        public const long ResidenceLicenceGold = 350000;
+        public const long ResidenceLicenceGold = 33000;
         public static readonly BigInteger ResidenceLicenceCopper = new BigInteger(ResidenceLicenceGold) * 10000;
+        public static string ResidenceLicenceCostMessage => "Das Bleiberecht von Immergrün kostet " +
+            ResidenceLicenceGold.ToString("N0", CultureInfo.GetCultureInfo("de-DE")) + " Gold.";
         private ulong _curfewSinceTick;
 
         /// <summary>Night on the sky clock (the village's night window).</summary>
@@ -100,7 +102,7 @@ namespace AreArpg.Core
             {
                 case HungerAction.BuyImmergruenLicence:
                     if (Progression.Journey.CityLicence) { result.Text = "Du besitzt das Bleiberecht bereits."; return result; }
-                    if (!Progression.Social.SpendCoins(ResidenceLicenceCopper)) { result.Text = "Das Bleiberecht von Immergrün kostet 350.000 Gold."; return result; }
+                    if (!Progression.Social.SpendCoins(ResidenceLicenceCopper)) { result.Text = ResidenceLicenceCostMessage; return result; }
                     Progression.Journey.CityLicence = true; RemoveCityGuards();
                     result.Text = "Du erwirbst das Bleiberecht von Immergrün. Die Tore bleiben dir nun auch nachts offen.";
                     result.Accepted = true; return result;

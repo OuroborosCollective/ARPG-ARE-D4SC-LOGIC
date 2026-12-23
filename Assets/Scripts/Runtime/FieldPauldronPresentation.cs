@@ -141,7 +141,7 @@ namespace AreArpg.UnityClient
             bool equip = !_game.Progression.Equipment.FieldPauldronEquipped;
             if (_game.TrySetFieldPauldronEquipped(equip))
             {
-                _message = equip ? "Feldschulter angelegt." : "Feldschulter abgelegt.";
+                SetCanonicalMessage(equip ? "Feldschulter angelegt." : "Feldschulter abgelegt.");
                 SaveCharacter();
                 UpdateEquipmentPresentation();
             }

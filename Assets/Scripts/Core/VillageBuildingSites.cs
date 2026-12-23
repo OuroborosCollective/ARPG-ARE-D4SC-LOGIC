@@ -168,6 +168,10 @@ namespace AreArpg.Core
 
         /// <summary>What still has to be brought, in words: "10 Holz und 6 Ascheisen".</summary>
         public static string MissingWords(VillageBuildingState houses, VillagePlace place)
+            => MissingWords(houses, place, null);
+
+        /// <summary>Read-only formatting of the same quantities; null preserves the canonical German output.</summary>
+        public static string MissingWords(VillageBuildingState houses, VillagePlace place, Func<string, string> translate)
         {
             if (houses == null) throw new ArgumentNullException(nameof(houses));
             var b = new StringBuilder();
@@ -175,27 +179,37 @@ namespace AreArpg.Core
             {
                 int missing = houses.Missing(place, i);
                 if (missing == 0) continue;
-                if (b.Length != 0) b.Append(" und ");
-                b.Append(missing.ToString(CultureInfo.InvariantCulture)).Append(' ').Append(GoodName(NeedAt(place, i).Good));
+                if (b.Length != 0) b.Append(translate == null ? " und " : translate(" und "));
+                b.Append(missing.ToString(CultureInfo.InvariantCulture)).Append(' ').Append(translate == null ? GoodName(NeedAt(place, i).Good) : translate(GoodName(NeedAt(place, i).Good)));
             }
             return b.ToString();
         }
 
         /// <summary>What the person at the lot says right now.</summary>
-        public static string Words(CharacterProgression p, VillagePlace place)
+        public static string Words(CharacterProgression p, VillagePlace place) => Words(p, place, null);
+
+        /// <summary>Read-only projection of the same words and current missing quantities.</summary>
+        public static string Words(CharacterProgression p, VillagePlace place, Func<string, string> translate)
         {
             if (p == null) throw new ArgumentNullException(nameof(p));
-            string who = Asker(place) + ": ";
+            Func<string, string> text = translate ?? (value => value);
+            string who = text(Asker(place)) + ": ";
             switch (p.Houses.Stage(place))
             {
-                case BuildStage.Built: return who + "Das Haus steht. Danke für deine Hilfe.";
-                case BuildStage.Raising: return who + "Ich bin an der Arbeit. Komm später wieder.";
-                default: return who + Request(place) + " Mir fehlen noch " + MissingWords(p.Houses, place) + ".";
+                case BuildStage.Built: return who + text("Das Haus steht. Danke für deine Hilfe.");
+                case BuildStage.Raising: return who + text("Ich bin an der Arbeit. Komm später wieder.");
+                default: return who + text(Request(place)) + text(" Mir fehlen noch ") + MissingWords(p.Houses, place, translate) + ".";
             }
         }
 
         /// <summary>The thanks when the last piece is handed over.</summary>
-        public static string Thanks(VillagePlace place) { return Asker(place) + ": Vielen Dank. Ich mache mich an die Arbeit. Komm später wieder."; }
+        public static string Thanks(VillagePlace place) => Thanks(place, null);
+
+        public static string Thanks(VillagePlace place, Func<string, string> translate)
+        {
+            Func<string, string> text = translate ?? (value => value);
+            return text(Asker(place)) + text(": Vielen Dank. Ich mache mich an die Arbeit. Komm später wieder.");
+        }
     }
 
     /// <summary>

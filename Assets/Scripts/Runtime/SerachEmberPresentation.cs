@@ -78,11 +78,11 @@ namespace AreArpg.UnityClient
         {
             if (_game.CanReadSerachNorthGrave)
                 AddWorldTarget(WorldTargetKind.SerachSite, (int)SerachSite.NorthGrave, SerachQuestSites.NorthGraveXmm,
-                    SerachQuestSites.NorthGraveZmm, SerachNorthGraveVerb, 1.2f);
+                    SerachQuestSites.NorthGraveZmm, UiText.T(SerachNorthGraveVerb), 1.2f);
             for (var site = SerachSite.BellGuard; site <= SerachSite.OpenGrave; site++)
                 if (_game.CanTakeSerachEmber(site))
                     AddWorldTarget(WorldTargetKind.SerachSite, (int)site, SerachQuestSites.Xmm(site), SerachQuestSites.Zmm(site),
-                        SerachEmberVerb, SerachMarkerHeights[(int)site] - .3f);
+                        UiText.T(SerachEmberVerb), SerachMarkerHeights[(int)site] - .3f);
         }
 
         private static bool IsSerachEmberChoice(WorldTarget target) =>
@@ -90,8 +90,8 @@ namespace AreArpg.UnityClient
 
         private void ExecuteSerachNorthGrave()
         {
-            if (_game.TryReadSerachNorthGrave()) { SaveCharacter(); _message = SerachNorthGraveRead; UpdateSerachEmbers(); }
-            else _message = UiText.T("Dieses Ziel ist nicht mehr verfügbar.");
+            if (_game.TryReadSerachNorthGrave()) { SaveCharacter(); SetMessage(() => UiText.T(SerachNorthGraveRead)); UpdateSerachEmbers(); }
+            else SetMessage(() => UiText.T("Dieses Ziel ist nicht mehr verfügbar."));
         }
 
         private void AddSerachEmberChoices(WorldTarget target)
@@ -105,12 +105,12 @@ namespace AreArpg.UnityClient
                     if (_game.TryTakeSerachEmber(site, choice))
                     {
                         SaveCharacter();
-                        _message = SerachEmberResults[(int)choice];
+                        SetMessage(() => UiText.T(SerachEmberResults[(int)choice]));
                         var marker = _serachMarkers[(int)site];
                         if (marker != null) marker.GetComponentInChildren<MemoryFlame>()?.Taken();
                         UpdateSerachEmbers();
                     }
-                    else _message = UiText.T("Dieses Ziel ist nicht mehr verfügbar.");
+                    else SetMessage(() => UiText.T("Dieses Ziel ist nicht mehr verfügbar."));
                 }));
             }
         }

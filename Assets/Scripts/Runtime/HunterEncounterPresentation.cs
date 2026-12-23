@@ -50,10 +50,10 @@ namespace AreArpg.UnityClient
             var h = _game.Progression.Road;
             if (h.Started && !h.Bear.IsDead && h.HunterHealth > 0)
                 GUI.Box(new Rect(layout.SubtitleBandRect.x, layout.SubtitleBandRect.y, layout.SubtitleBandRect.width, 62f),
-                    "JAEGER IN GEFAHR  " + h.HunterHealth + "/700  |  BAER  " + h.Bear.Health + "/" + h.Bear.MaxHealth +
-                    "\nAngreifen lenkt ihn ab. Dem roten Prankenhieb ausweichen!");
+                    UiText.T("JAEGER IN GEFAHR  ") + h.HunterHealth + UiText.T("/700  |  BAER  ") + h.Bear.Health + "/" + h.Bear.MaxHealth +
+                    UiText.T("\nAngreifen lenkt ihn ab. Dem roten Prankenhieb ausweichen!"));
             if (!CanShowHunterAction()) return;
-            string label = h.HunterHealth == 0 ? "H: LEICHNAM BERAUBEN (12 Muenzen)" : h.FavorClaimed?"H: JÄGER ALS BEGLEITER":"H: MIT DEM JAEGER SPRECHEN";
+            string label = h.HunterHealth == 0 ? UiText.T("H: LEICHNAM BERAUBEN (12 Muenzen)") : h.FavorClaimed?UiText.T("H: JÄGER ALS BEGLEITER"):UiText.T("H: MIT DEM JAEGER SPRECHEN");
             if (Application.isMobilePlatform) GUI.Box(HunterActionRect(layout), label.Substring(3));
             else if (GUI.Button(HunterActionRect(layout), label))
             {if(h.FavorClaimed)OpenMenu(MenuCompanion);else _pendingHunterAction = h.HunterHealth == 0 ? 1 : 0;}
@@ -188,7 +188,7 @@ namespace AreArpg.UnityClient
                     _roadArrow.position = Vector3.Lerp(from, to, 1 - h.ArrowFlash / 4f);
                     if ((to - from).sqrMagnitude > .01f) _roadArrow.rotation = Quaternion.LookRotation(to - from);
                 }
-                if (h.Started && !_roadCallShown) { _roadCallShown = true; _message = "Jaeger: Hilfe! Halt ihn von mir fern, dann kann ich schiessen!"; }
+                if (h.Started && !_roadCallShown) { _roadCallShown = true; SetMessage(() => UiText.T("Jaeger: Hilfe! Halt ihn von mir fern, dann kann ich schiessen!")); }
             }
             bool showTraveler = act == h.TravelerRegion && (act == 3 || h.Started);
             if (showTraveler && _roadTraveler == null)

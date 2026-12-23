@@ -304,7 +304,7 @@ namespace AreArpg.UnityClient
                 case WorldTargetKind.CourtTrace: ApplyWorldResult(_game.ReadWorldTrace(target.Id)); break;
                 case WorldTargetKind.KilnGate: ApplyWorldResult(_game.ActOnHunger(HungerAction.OpenKilnGate)); break;
                 case WorldTargetKind.ChildChapel:
-                    if (_game.TryOpenChildChapel()) { SaveCharacter(); UpdateChildChapelDoor(); _message = UiText.T("Das Siegel der Kinderkapelle löst sich."); }
+                    if (_game.TryOpenChildChapel()) { SaveCharacter(); UpdateChildChapelDoor(); SetMessage(() => UiText.T("Das Siegel der Kinderkapelle löst sich.")); }
                     break;
                 case WorldTargetKind.SerachSite: ExecuteSerachNorthGrave(); break;
                 case WorldTargetKind.Vase: ApplyWorldResult(_game.BreakWorldVase(target.Id)); break;
@@ -321,7 +321,7 @@ namespace AreArpg.UnityClient
                 case WorldTargetKind.Supplies: ProcessPickup(() => _game.TryTakeWorldSupply(target.Supply)); break;
                 case WorldTargetKind.MillShortcut:
                     var next = _game.TryTraverseMillShortcut();
-                    if (next == null) _message = UiText.T("Die Abkürzung ist gerade nicht verfügbar.");
+                    if (next == null) SetMessage(() => UiText.T("Die Abkürzung ist gerade nicht verfügbar."));
                     else CommitPassage(next, UiText.T("Über den Mühlenpfad zurück nach Aschengrenze."));
                     break;
             }
@@ -330,16 +330,19 @@ namespace AreArpg.UnityClient
         private void ExecuteWorldStory(HungerAction action)
         {
             if (!_game.TryGetWorldStorySite(action, out _, out _, out _))
-            { _message = UiText.T("Dieses Ziel ist nicht mehr verfügbar."); return; }
+            { SetMessage(() => UiText.T("Dieses Ziel ist nicht mehr verfügbar.")); return; }
             string binding = AuthoredHungerBinding.ActionId(action);
             var result = binding == null ? _game.ActOnHunger(action) : AuthoredHungerBinding.Execute(_game, binding);
-            ApplyWorldResult(result, PresentedStoryResult(action, result));
+            ApplyWorldResult(result, () => PresentedStoryResult(action, result));
         }
 
-        private void ApplyWorldResult(SocialResult result, string text = null)
+        private void ApplyWorldResult(SocialResult result, System.Func<string> display = null)
         {
-            _message = text ?? result.Text;
-            if (string.IsNullOrEmpty(_message)) _message = UiText.T("Dieses Ziel ist nicht mehr verfügbar.");
+            SetMessage(() =>
+            {
+                string text = display == null ? UiText.Dialogue(result.Text) : display();
+                return string.IsNullOrEmpty(text) ? UiText.T("Dieses Ziel ist nicht mehr verfügbar.") : text;
+            });
             _atmosphere.AcceptedSpeech(result);
             if (result.Accepted) SaveCharacter();
         }
@@ -348,6 +351,24 @@ namespace AreArpg.UnityClient
         private readonly HashSet<Action> _serachQuestMutations = new HashSet<Action>();
 
         private string SerachQuestText(string key) => AuthoredHunger?.SerachTextFor(key);
+
+        private string WorldDialogueDisplayLine(WorldTarget target)
+        {
+            if (target.Kind == WorldTargetKind.Memorial) return MemorialPageText(target.MemorialPage, true);
+            if (target.Kind == WorldTargetKind.Serach)
+            {
+                if (target.SerachMemorial) return MemorialSerachText(true);
+                if (target.TradePage != SerachTradePage.None) return SerachTradeText(target, true);
+            }
+            if (target.Kind == WorldTargetKind.Npc && target.Id == SocialLedger.MaraNpcId)
+            {
+                var social = _game.Progression.Social;
+                int missing = SocialLedger.CampCapacity - social.CampProvisions;
+                if (!social.CampRefilled && missing > 1)
+                    return string.Format(UiText.T("Uns fehlen noch {0} Rationen."), missing);
+            }
+            return UiText.Dialogue(WorldDialogueLine(target));
+        }
 
         private string WorldDialogueLine(WorldTarget target)
         {
@@ -480,7 +501,7 @@ namespace AreArpg.UnityClient
                 {
                     if (!_game.CanTalkToWorldNpc(id)) return;
                     var result = _game.InteractNpc(id, NpcAction.Greet);
-                    ApplyWorldResult(result, PresentedNpcResult(result));
+                    ApplyWorldResult(result, () => PresentedNpcResult(result));
                 }));
             }
             if (target.Kind == WorldTargetKind.Orsel)
@@ -606,7 +627,7 @@ namespace AreArpg.UnityClient
                 IsSerachEmberChoice(_worldConversation) && !_game.CanTakeSerachEmber((SerachSite)_worldConversation.Id))
             { _worldConversation = null; return true; }
             RefreshWorldAnswers();
-            Rect panel = WorldConversationPanel(layout, _worldAnswers.Count, WorldDialogueLine(_worldConversation));
+            Rect panel = WorldConversationPanel(layout, _worldAnswers.Count, WorldDialogueDisplayLine(_worldConversation));
             for (int i = 0; i < Input.touchCount; i++)
             {
                 Touch touch = Input.GetTouch(i);
@@ -624,7 +645,7 @@ namespace AreArpg.UnityClient
         {
             if (_worldConversation == null) return false;
             RefreshWorldAnswers();
-            string line = WorldDialogueLine(_worldConversation);
+            string line = WorldDialogueDisplayLine(_worldConversation);
             Rect panel = WorldConversationPanel(layout, _worldAnswers.Count, line);
             bool npc = _worldConversation.Kind == WorldTargetKind.Npc || _worldConversation.Kind == WorldTargetKind.Hunter;
             GUI.Box(panel, npc ? WorldNpcName(_worldConversation.Id) :
@@ -632,15 +653,15 @@ namespace AreArpg.UnityClient
                 _worldConversation.Kind == WorldTargetKind.FjordHuntress ? UiText.T("Fährtensucherin") :
                 _worldConversation.Kind == WorldTargetKind.Orsel ? "Orsel" :
                 _worldConversation.Kind == WorldTargetKind.Serach ? CourtLore.SerachName :
-                _worldConversation.Kind == WorldTargetKind.Memorial ? MemorialTitle :
-                IsSerachEmberChoice(_worldConversation) ? SerachEmberTitle : "Entscheidung");
+                _worldConversation.Kind == WorldTargetKind.Memorial ? UiText.T(MemorialTitle) :
+                IsSerachEmberChoice(_worldConversation) ? UiText.T(SerachEmberTitle) : UiText.T("Entscheidung"));
             GUI.Label(new Rect(panel.x + 16, panel.y + 31, panel.width - 32, panel.height - 41 - _worldAnswers.Count * 48), line,
                 _worldConversation.Kind == WorldTargetKind.Memorial ? MemorialStyle() : _smallStyle);
             for (int i = 0; i < _worldAnswers.Count; i++)
             {
                 Rect rect = WorldAnswerRect(panel, i, _worldAnswers.Count);
-                if (Application.isMobilePlatform) GUI.Box(rect, _worldAnswers[i].Label);
-                else if (GUI.Button(rect, _worldAnswers[i].Label)) { SelectWorldAnswer(i); break; }
+                if (Application.isMobilePlatform) GUI.Box(rect, UiText.Dialogue(_worldAnswers[i].Label));
+                else if (GUI.Button(rect, UiText.Dialogue(_worldAnswers[i].Label))) { SelectWorldAnswer(i); break; }
             }
             return true;
         }

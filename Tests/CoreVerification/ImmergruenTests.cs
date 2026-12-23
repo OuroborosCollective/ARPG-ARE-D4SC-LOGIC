@@ -183,7 +183,7 @@ internal static class ImmergruenTests
     }
 
     /// <summary>
-    /// Torschluss (owner decision of 9 December 2026): at nightfall a hero without the residence licence (350,000 gold) must
+    /// Torschluss (owner decision of 9 December 2026): at nightfall a hero without the residence licence (33,000 gold) must
     /// leave with the poor; he walks out and the gate falls shut behind him, or he stays and the guards attack. Defeating them
     /// keeps him inside by force for that night. The expelled point to the master alchemist (canon, owner decisions of 15.11.).
     /// </summary>
@@ -203,7 +203,7 @@ internal static class ImmergruenTests
         require(Array.IndexOf(offered, HungerAction.LeaveImmergruen) >= 0 && Array.IndexOf(offered, HungerAction.DefyImmergruenCurfew) >= 0 &&
                 Array.IndexOf(offered, HungerAction.BuyImmergruenLicence) < 0, "torschluss-offers-leaving-or-staying-without-the-price");
         var refused = town.ActOnHunger(HungerAction.BuyImmergruenLicence);
-        require(!refused.Accepted && refused.Text.Contains("350.000"), "torschluss-licence-needs-350000-gold");
+        require(!refused.Accepted && refused.Text.Contains("33.000"), "torschluss-licence-needs-33000-gold");
 
         // Leave: he is led to the arrival, walks out with the poor, the gate falls shut; on the road the gate stays shut until morning.
         string before = town.Progression.SaveString();
@@ -253,9 +253,11 @@ internal static class ImmergruenTests
         again.Step();
         require(!again.ImmergruenCurfew && again.Monsters.All(m => m.Id < ArenaSimulation.CityGuardFirstId), "torschluss-at-dawn-the-guards-withdraw");
 
-        // The licence: exactly 350,000 gold (3,500,000,000 copper), forever; one copper less is refused.
+        // The licence: exactly 33,000 gold (330,000,000 copper), forever; one copper less is refused.
         SetClock(again, day + 3, VillageEconomyRules.NightStart);
         var price = ArenaSimulation.ResidenceLicenceCopper;
+        require(ArenaSimulation.ResidenceLicenceGold == 33000 && price == new System.Numerics.BigInteger(330000000),
+            "torschluss-licence-price-is-exactly-33000-gold");
         SetCoins(again, price - 1);
         require(Array.IndexOf(again.CurfewActions(), HungerAction.BuyImmergruenLicence) < 0 && !again.ActOnHunger(HungerAction.BuyImmergruenLicence).Accepted &&
                 again.Progression.Social.Coins == price - 1, "torschluss-one-copper-short-buys-nothing");
@@ -264,6 +266,8 @@ internal static class ImmergruenTests
         var bought = again.ActOnHunger(HungerAction.BuyImmergruenLicence);
         require(bought.Accepted && again.Progression.Social.Coins == 5 && again.Progression.Journey.CityLicence && !again.ImmergruenCurfew && again.CityGateOpen &&
                 again.Monsters.All(m => m.Id < ArenaSimulation.CityGuardFirstId), "torschluss-the-licence-lets-him-stay");
+        require(!again.ActOnHunger(HungerAction.BuyImmergruenLicence).Accepted && again.Progression.Social.Coins == 5,
+            "torschluss-existing-licence-never-charges-twice");
         string licensed = again.Progression.SaveString();
         require(CharacterProgression.TryLoad(licensed, maps, out var licensedBack) && licensedBack.SaveString() == licensed && licensedBack.Journey.CityLicence,
             "torschluss-the-licence-is-saved");

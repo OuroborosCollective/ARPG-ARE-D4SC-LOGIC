@@ -402,13 +402,26 @@ namespace AreArpg.UnityClient
         /// <summary>Current quest objective for the tracker; Core-owned texts first.</summary>
         public static string ObjectiveText(ArenaSimulation game)
         {
-            if (game.Progression.HungerStage > 0) return game.HungerObjective;
-            if (game.InKilnYard) return KilnYard.Objective + UiText.T(" Funde: ") + KilnYard.FoundCount(game.Progression) + "/2.";
-            if (game.InCourt) return CourtLore.Objective + UiText.T(" Spuren: ") + CourtLore.Count(game.Progression.CourtTraces) + "/" + CourtLore.Traces.Length + ".";
+            if (game.Progression.HungerStage > 0) return UiText.T(game.HungerObjective);
+            if (game.InKilnYard) return UiText.T(KilnYard.Objective) + UiText.T(" Funde: ") + KilnYard.FoundCount(game.Progression) + "/2.";
+            if (game.InCourt) return UiText.T(CourtLore.Objective) + UiText.T(" Spuren: ") + CourtLore.Count(game.Progression.CourtTraces) + "/" + CourtLore.Traces.Length + ".";
             if (game.Progression.EntryAct == 1) return UiText.T("Verlasse die Krypta. Besiege ihre Wächter und sichere die Beute.");
             if (game.Progression.EntryAct == 2) return UiText.T("Folge dem Dorfweg: Ilyan hungert, Mara und Dorn erwarten dich.");
             if (game.IsVillage) return UiText.T("Aschengrenze: Lager, Wache und Nordpass.");
             return game.CryptCleared ? UiText.T("Die Halle ist frei. Suche den Weg in die Tiefe.") : UiText.T("Erkunde die Krypta und bezwinge ihre Bewohner.");
+        }
+
+        /// <summary>Translate display values, never the canonical chapter identity used in saves/reports.</summary>
+        public static string LocalizedChapterName(ArenaSimulation game)
+        {
+            if (!UiText.English) return DisplayChapterName(game);
+            if (game.InJourneyCave)
+                return UiText.T("Seitenhöhle – Ebene ") + game.Progression.Journey.Depth;
+            if (game.InDungeon)
+                return UiText.T("Krypta unter der Muehle - Ebene ") + game.Progression.Dungeon.Depth;
+            if (game.IsVillage && game.InsidePlace != VillagePlace.None)
+                return UiText.T(VillagePlaceLayout.Name(game.InsidePlace)) + UiText.T(" von Aschengrenze");
+            return UiText.T(DisplayChapterName(game));
         }
 
         private static float Fraction(BigInteger value, BigInteger max)
@@ -446,7 +459,7 @@ namespace AreArpg.UnityClient
 
             var p = _game.Progression;
             _hudLevel.text = p.Level.ToString();
-            _hudChapter.text = DisplayChapterName(_game).ToUpperInvariant();
+            _hudChapter.text = LocalizedChapterName(_game).ToUpperInvariant();
             _hudHealthFill.fillAmount = Mathf.Clamp01(_game.PlayerHealth / (float)Mathf.Max(1, _game.MaxPlayerHealth));
             _hudHealthText.text = _game.PlayerHealth + " / " + _game.MaxPlayerHealth;
             _hudFocusFill.fillAmount = Mathf.Clamp01(_game.Resource / 100f);
@@ -474,9 +487,9 @@ namespace AreArpg.UnityClient
             string objective = PresentedTrackerObjective();
             _hudObjective.text = objective;
             // Show the latest event line only when it adds something beyond the objective itself.
-            string message = _message ?? "";
+            string message = MessageForDisplay;
             bool redundant = message.Length > 12 && objective.Contains(message.Substring(message.IndexOf(':') + 1).Trim().Split('.')[0]);
-            string clue = MillClue ?? (redundant ? "" : message);
+            string clue = UiText.Dialogue(MillClue) ?? (redundant ? "" : message);
             if (_hudMessage.text != clue)
             {
                 _hudMessage.text = clue;
@@ -592,7 +605,7 @@ namespace AreArpg.UnityClient
                 PlaceDot(ref used, (long)(_returnPassage.position.x*1000), (long)(_returnPassage.position.z*1000), new Color(0.35f, 0.85f, 1f), 12f, PerMetre, Radius);
             foreach(var portal in _woodlandPortals) if(portal!=null) PlaceDot(ref used,(long)(portal.position.x*1000),(long)(portal.position.z*1000),new Color(.35f,.85f,1f),12f,PerMetre,Radius);
             for (int i = used; i < _hudDots.Count; i++) _hudDots[i].enabled = false;
-            _hudMinimapLabel.text = DisplayChapterName(_game);
+            _hudMinimapLabel.text = LocalizedChapterName(_game);
         }
 
         private void PlaceDot(ref int used, long xmm, long zmm, Color color, float size, float perMetre, float radius)

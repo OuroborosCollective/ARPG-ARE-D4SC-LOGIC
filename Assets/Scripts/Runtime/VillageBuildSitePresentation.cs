@@ -223,7 +223,7 @@ namespace AreArpg.UnityClient
                 if (_game == null) return null;
                 VillagePlace place = _game.SiteInReach;
                 return place == VillagePlace.None ? null :
-                    "BAUPLATZ: " + VillagePlaceLayout.Name(place).ToUpperInvariant() + " · " + VillageBuildRules.Asker(place).ToUpperInvariant() + " ANSPRECHEN";
+                    string.Format(UiText.T("BAUPLATZ: {0} · {1} ANSPRECHEN"), UiText.T(VillagePlaceLayout.Name(place)).ToUpperInvariant(), UiText.T(VillageBuildRules.Asker(place)).ToUpperInvariant());
             }
         }
 
@@ -256,13 +256,12 @@ namespace AreArpg.UnityClient
         {
             CharacterProgression p = _game.Progression;
             var text = new System.Text.StringBuilder();
-            text.AppendLine(_siteThanked == place && p.Houses.Stage(place) == BuildStage.Raising ? VillageBuildRules.Thanks(place) : _game.SiteWords(place));
+            text.AppendLine(_siteThanked == place && p.Houses.Stage(place) == BuildStage.Raising ? VillageBuildRules.Thanks(place, UiText.T) : VillageBuildRules.Words(p, place, UiText.T));
             text.AppendLine();
             for (int need = 0; need < VillageBuildRules.NeedCount; need++)
             {
                 VillageBuildRules.Need n = VillageBuildRules.NeedAt(place, need);
-                text.AppendLine(VillageBuildRules.GoodName(n.Good) + ": " + p.Houses.Delivered(place, need) + " von " + n.Count + " gebracht · du hast " +
-                    VillageBuildRules.Carried(p, n.Good) + " bei dir");
+                text.AppendLine(string.Format(UiText.T("{0}: {1} von {2} gebracht · du hast {3} bei dir"), UiText.T(VillageBuildRules.GoodName(n.Good)), p.Houses.Delivered(place, need), n.Count, VillageBuildRules.Carried(p, n.Good)));
             }
             return text.ToString();
         }
@@ -274,7 +273,7 @@ namespace AreArpg.UnityClient
             if (p.Houses.Stage(place) != BuildStage.Site) return null;
             VillageBuildRules.Need n = VillageBuildRules.NeedAt(place, need);
             int count = Mathf.Min(p.Houses.Missing(place, need), VillageBuildRules.Carried(p, n.Good));
-            return count <= 0 ? null : "ABGEBEN: " + count + " × " + VillageBuildRules.GoodName(n.Good);
+            return count <= 0 ? null : UiText.T("ABGEBEN: ") + count + " × " + UiText.T(VillageBuildRules.GoodName(n.Good));
         }
 
         private bool VillageSiteTouch(ArenaHudLayout layout, TouchPhase phase, Vector2 point)
@@ -319,11 +318,35 @@ namespace AreArpg.UnityClient
             var good = (VillageGood)_pendingSiteGift;
             _pendingSiteGift = -1;
             VillagePlace place = _game.SiteInReach;
+            int need = place == VillagePlace.None ? -1 : VillageBuildRules.NeedFor(place, good);
+            int before = need < 0 ? 0 : _game.Progression.Houses.Delivered(place, need);
             SocialResult result = _game.GiveToSite(good);
-            if (!string.IsNullOrEmpty(result.Text)) _message = result.Text;
+            int delivered = need < 0 ? 0 : _game.Progression.Houses.Delivered(place, need) - before;
+            if (!string.IsNullOrEmpty(result.Text))
+                SetMessage(() => PresentedSiteGift(result, place, good, delivered));
             if (!result.Accepted) return;
             if (place != VillagePlace.None && _game.Progression.Houses.Stage(place) == BuildStage.Raising) _siteThanked = place;
             SaveCharacter();
+        }
+
+        private string PresentedSiteGift(SocialResult result, VillagePlace place, VillageGood good, int delivered)
+        {
+            if (!UiText.English || place == VillagePlace.None) return UiText.Dialogue(result.Text);
+            var p = _game.Progression;
+            string asker = VillageBuildRules.Asker(place), who = UiText.T(asker);
+            if (result.Accepted)
+            {
+                if (p.Houses.Stage(place) == BuildStage.Raising) return VillageBuildRules.Thanks(place, UiText.T);
+                return delivered.ToString(System.Globalization.CultureInfo.InvariantCulture) + " × " +
+                    UiText.T(VillageBuildRules.GoodName(good)) + UiText.T(" übergeben. ") + who +
+                    UiText.T(": Mir fehlen noch ") + VillageBuildRules.MissingWords(p.Houses, place, UiText.T) + ".";
+            }
+            if (result.Text == VillageBuildRules.Words(p, place)) return VillageBuildRules.Words(p, place, UiText.T);
+            foreach (string suffix in new[] { " will von dir nichts annehmen.", ": Das kann ich für den Bau nicht brauchen.", ": Davon habe ich genug." })
+                if (result.Text == asker + suffix) return who + UiText.T(suffix);
+            if (result.Text == "Du hast kein " + VillageBuildRules.GoodName(good) + " bei dir. Nichts wurde übergeben.")
+                return UiText.T("Du hast kein ") + UiText.T(VillageBuildRules.GoodName(good)) + UiText.T(" bei dir. Nichts wurde übergeben.");
+            return UiText.Dialogue(result.Text);
         }
 
         /// <summary>Draw the button while the player stands with the asker, and the panel when it is open.</summary>
@@ -340,9 +363,9 @@ namespace AreArpg.UnityClient
             }
             Rect panel = VillageSitePanel(layout);
             GUI.Box(panel, "");
-            GUI.Label(new Rect(panel.x + 16f, panel.y + 10f, panel.width - 160f, 26f), "BAUPLATZ: " + VillagePlaceLayout.Name(place).ToUpperInvariant(), _labelStyle);
-            if (touch) GUI.Box(VillageSiteCloseRect(layout), "SCHLIESSEN");
-            else if (GUI.Button(VillageSiteCloseRect(layout), "SCHLIESSEN (N)")) _sitePanelOpen = false;
+            GUI.Label(new Rect(panel.x + 16f, panel.y + 10f, panel.width - 160f, 26f), UiText.T("BAUPLATZ: ") + UiText.T(VillagePlaceLayout.Name(place)).ToUpperInvariant(), _labelStyle);
+            if (touch) GUI.Box(VillageSiteCloseRect(layout), UiText.T("SCHLIESSEN"));
+            else if (GUI.Button(VillageSiteCloseRect(layout), UiText.T("SCHLIESSEN (N)"))) _sitePanelOpen = false;
             GUI.Label(VillageSiteTextRect(layout), VillageSiteText(place), _smallStyle);
             for (int need = 0; need < VillageBuildRules.NeedCount; need++)
             {

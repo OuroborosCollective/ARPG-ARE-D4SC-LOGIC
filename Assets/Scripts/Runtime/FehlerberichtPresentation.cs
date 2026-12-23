@@ -63,22 +63,22 @@ namespace AreArpg.UnityClient
             string text = FehlerberichtText();
             bool started = FehlerberichtShareOverride != null ? FehlerberichtShareOverride(text) : OpenShareSheet(text);
             if (!started) GUIUtility.systemCopyBuffer = text;
-            _message = started ? UiText.T("Fehlerbericht geöffnet: Wähle, womit du ihn senden willst.")
-                : UiText.T("Teilen ging nicht. Der Fehlerbericht ist in der Zwischenablage.");
+            SetMessage(() => started ? UiText.T("Fehlerbericht geöffnet: Wähle, womit du ihn senden willst.")
+                : UiText.T("Teilen ging nicht. Der Fehlerbericht ist in der Zwischenablage."));
             if (MenuOpen) BuildMenu();
         }
 
         public void CopyFehlerbericht()
         {
             GUIUtility.systemCopyBuffer = FehlerberichtText();
-            _message = UiText.T("Fehlerbericht in die Zwischenablage kopiert.");
+            SetMessage(() => UiText.T("Fehlerbericht in die Zwischenablage kopiert."));
             if (MenuOpen) BuildMenu();
         }
 
         public void ClearFehlerbericht()
         {
             Fehler.Clear();
-            _message = UiText.T("Gespeicherte Fehler gelöscht.");
+            SetMessage(() => UiText.T("Gespeicherte Fehler gelöscht."));
             if (MenuOpen) BuildMenu();
         }
 
