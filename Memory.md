@@ -1,5 +1,7 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+- 2026-12-23 [Immergrün #313] Mauerlücken nach dem Neubau 117 → 11 → 0, Stadt D31CD581AB6B2F57. Fehlenden Ladeschritt der Burg wiederhergestellt. Core mit beiden privaten Karten auf a459bdffca98fc7362b3cce6ca63cb5c7dd232e0 mit 33.692 Prüfungen grün. Native Abnahme offen. [Übergabe](docs/evidence/quality-sky-20261116/logbook-handoff.md#immergruen-313-20261223).
+
 - 2026-12-22 [Fjord, Mühle und Wildwald] Die Fährtensucherin ergänzt den Seitenweg zur Klippenroute ohne Eingriff in Speicherstand oder vorhandenen Jäger. Gebackener Efeu und drei bodenbündige Grasstellen ergänzen Mühle und Herrenhaus. Der optionale Skull Bearer hat eine einmalige Beute; private Unity-Tests prüfen seine Darstellung, den vollständigen Kampf und den Neustart. Keine Drittanbieterquelldaten im Repository.
 
 - 2026-12-22 [Aschenzoll · Waystone Travellers] Zwei lokale, rein darstellende Reisende geben Hinweise zu Zollstube und Fährsteg. Nativer PlayMode prüft beide Dialoge ohne Fortschrittsänderung, Neuladen und den freien Fährweg. Separater Herrenhaus-Durchlauf: Nachtschreiber von voller Gesundheit bis zum einmaligen Runenerz und Neustart.

@@ -16,7 +16,7 @@ internal static class ImmergruenTests
     private const string Section = "immergruen.v1";
     private const string GateSection = "immergruen-gate.v1";
 
-    private static string SectionValue(CharacterProgression p, string name) => p != null && p.TryGetSection(name, out string v) ? v : null;
+    internal static string SectionValue(CharacterProgression p, string name) => p != null && p.TryGetSection(name, out string v) ? v : null;
 
     public static void Run(Action<bool, string> require)
     {
@@ -283,17 +283,26 @@ internal static class ImmergruenTests
         typeof(SocialLedger).GetProperty("Coins").SetValue(w.Progression.Social, copper);
     }
 
-    private static void SetClock(ArenaSimulation w, ulong day, ulong phase)
+    internal static void SetClock(ArenaSimulation w, ulong day, ulong phase)
     {
         typeof(NpcForgeState).GetProperty("ProcessedTicks").SetValue(w.Progression.Social.Forge, day * WorldSkyClock.TicksPerDay + phase);
     }
 
-    /// <summary>The published private map, where installed: pinned hash, anchors, and the hall reachable on foot from the arrival.</summary>
+    /// <summary>The published private map, where installed: pinned hash, anchors, and the market and castle gate reachable on foot from the arrival.</summary>
     private static void Published(Action<bool, string> require, JourneyMapCatalog plainMaps)
     {
         if (!File.Exists(PublishedPath)) { Console.WriteLine("IMMERGRUEN published map absent (private, gitignored); fixture city only"); return; }
         var map = ForgedWorldMap.FromBytes(File.ReadAllBytes(PublishedPath));
         Console.WriteLine("IMMERGRUEN published map " + map.ContentHash.ToString("X16") + "; anchors and walking run");
+        // Sample six metres into the castle along the bridge axis. The town ends at the gate.
+        var gate = map.FindPoi("gate");
+        require(gate != null && map.FindPoi("market") != null && map.FindPoi("arrival") != null,
+                "immergruen-published-town-anchors");
+        if (gate == null) return;
+        int behindX = (int)((gate.Xmm - 4500 - map.OriginXmm) / map.SpacingMm);
+        int behindZ = (int)((gate.Zmm - 4000 - map.OriginZmm) / map.SpacingMm);
+        require(map.FindPoi("hall") == null && map.FindPoi("throne") == null &&
+                !map.IsWalkableCell(behindX, behindZ), "immergruen-published-castle-lies-behind-its-gate");
         require(ImmergruenLayout.IsPublished(map), "immergruen-published-map-has-the-pinned-hash");
         if (!ImmergruenLayout.IsPublished(map)) return;
         var layout = ImmergruenLayout.For(map);
@@ -346,19 +355,19 @@ internal static class ImmergruenTests
     }
 
     /// <summary>To the route's onward anchor with nothing left lying: a passage is refused while loot is on the ground.</summary>
-    private static void ToTheRoadsEnd(ArenaSimulation w)
+    internal static void ToTheRoadsEnd(ArenaSimulation w)
     {
         JourneyPilotTests.ClearAndCollect(w);
         JourneyPilotTests.Walk(w, w.JourneyGeometry.ForwardX, w.JourneyGeometry.ForwardZ);
     }
 
-    private static void Teleport(ArenaSimulation w, long x, long z)
+    internal static void Teleport(ArenaSimulation w, long x, long z)
     {
         foreach (var name in new[] { "PlayerXmm", "PrevPlayerXmm" }) typeof(ArenaSimulation).GetProperty(name).SetValue(w, x);
         foreach (var name in new[] { "PlayerZmm", "PrevPlayerZmm" }) typeof(ArenaSimulation).GetProperty(name).SetValue(w, z);
     }
 
-    private static CharacterProgression Load(string saved, JourneyMapCatalog maps)
+    internal static CharacterProgression Load(string saved, JourneyMapCatalog maps)
     {
         if (!CharacterProgression.TryLoad(saved, maps, out var p)) throw new Exception("Immergrün fixture save rejected");
         return p;
@@ -380,7 +389,7 @@ internal static class ImmergruenTests
     }
 
     /// <summary>Sets one section of a checkpoint (wrapping a plain one) and renews the container's checksum.</summary>
-    private static string Reseal(string saved, string name, string value)
+    internal static string Reseal(string saved, string name, string value)
     {
         string[] fields = saved.Split('|');
         bool wrapped = fields[0] == "AC22";
@@ -397,7 +406,7 @@ internal static class ImmergruenTests
         return body + "|" + hash.ToString("X16", System.Globalization.CultureInfo.InvariantCulture);
     }
 
-    private static string Field(string token, int index, string value)
+    internal static string Field(string token, int index, string value)
     {
         string[] parts = token.Split(';'); string[] head = parts[0].Split(',');
         head[index] = value; parts[0] = string.Join(",", head);

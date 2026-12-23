@@ -6399,3 +6399,9 @@ Basis a4aba32387e3ac69d937a6ffd4cc93d0bbf39e29; lokaler, dokumentationsfreier Ka
 #### Pallisade-Releaseprüfung: Glockenwacht-Visierhelm
 
 Einziger veränderter privater Release-Input gegenüber den vorab geprüften Manifesten. Vor der Korrektur waren im hinteren Seitenblick in Ruhe vier Kopfhautproben sichtbar (Grenze zwei); Kampfbereitschaft und Schlag waren bereits frei. Die untere hintere Innenlage erhielt mehr Abstand; Schale, Visier und andere Rüstungsteile blieben unverändert. Nur der einzelne Helm wurde im selben Originaleditor neu gebacken. Unity 6000.6.8f1: echter Equip-/PlayMode-Test 1/1 ohne Skip, alle neun Blickproben (Ruhe, Bereitschaft, Schlag) null. Run 614627d041eb4d6e9d184b6ec6f716db, SHA-256 55e771bbf0ba926241335214292cf70d5f44006e081e06fd4a6bcf2fd4e33cae. Im öffentlichen Patch ist nur der reproduzierbare Builder, kein privates Mesh. Noch kein Gerätetest oder Nachweis des ausgelieferten AAB.
+
+<a id="immergruen-313-20261223"></a>
+
+### 2026-12-23 – Immergrün #313, Stadt und Burg
+
+Code a459bdffca98fc7362b3cce6ca63cb5c7dd232e0, Git-Baum 6bb40d83a4ed6bd9c33a37d0ef47a511c0d733e3. Die neue Stadtkarte D31CD581AB6B2F57 trennt Markt und Burgtor von der Thronhalle. Der unveränderte Mauerprüfer meldet nach zwei Durchläufen keine offenen Landränder. Beide privaten Karten waren bei der Core-Prüfung vorhanden. 33.692 Prüfungen bestanden nach Wiederherstellung des Ladeschritts für die Burg. Zehn Grafikkacheln, Editorbindung, native Stadt- und Burgprüfung sowie Kontrollbilder stehen noch aus. Private Daten bleiben auf dem VPS. [Evidenz](https://github.com/OuroborosCollective/evidenz-logbuch/blob/main/projects/github.com/ouroboroscollective/arpg-are-d4sc-logic/entries/20261223-issue313-core.md).

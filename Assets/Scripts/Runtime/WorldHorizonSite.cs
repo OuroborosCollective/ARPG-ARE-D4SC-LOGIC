@@ -13,7 +13,8 @@ namespace AreArpg.UnityClient
             // The Nordwechsel/Glutklamm rift and the legacy arena (its open camp and the Ember Rift) have their own
             // landscape; none of them takes an Entry horizon plate, all lie under the open sky.
             bool legacyArena = game.Progression.EntryAct == 0 && game.InsidePlace == VillagePlace.None && !game.InDungeon && !game.InJourneyCave;
-            return For(game) != null || game.InNordwechselRift || legacyArena;
+            // Immergrün (owner 2026-12-10) lies under the open sky: the only place with a day; it brings its own city, no plate.
+            return For(game) != null || game.InNordwechselRift || legacyArena || game.InImmergruen;
         }
 
         /// <summary>

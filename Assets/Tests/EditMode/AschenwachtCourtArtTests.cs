@@ -18,9 +18,8 @@ namespace AreArpg.EditMode.Tests
     {
         private const string Prefab = "Assets/Resources/ARE/Visuals/EntryCourtWorld.prefab";
         private const string Placements = "Assets/PrivateArt/Aschenwacht/station-placements.tsv";
-        // Owner decision 2026-12-17: raised from 1,400,000 for his Totenhain pieces (the court stood at 1,370,961). The tablet's
-        // frame rate in the Totenhain at this count is NOT measured yet: a device claim until the owner's tablet shows it.
-        private const long TriangleBudget = 1500000;
+        // Owner budget for the complete court (2026-12-23). Frame time requires a device measurement.
+        private const long TriangleBudget = 2_536_000;
 
         [Test]
         public void TheBuiltCourtKeepsEveryPlacementAsAPassivePicture()

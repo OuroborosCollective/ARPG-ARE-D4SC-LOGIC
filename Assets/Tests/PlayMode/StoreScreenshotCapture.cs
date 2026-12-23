@@ -150,19 +150,28 @@ namespace AreArpg.PlayMode.Tests
             yield return StoreGameView(output, "aschenwacht-totenhain");
         }
             /// <summary>Immergrün (owner request 2026-12-10, two new pictures for the Play release): the king on his throne, and
-        /// the city watch at Torschluss around the hero who stays. Both are staged views inside the throne hall.</summary>
+        /// the city watch at Torschluss around the hero who stays. The king is in the castle, the watch in the streets.</summary>
         [UnityTest, Category("PrivateArt"), Timeout(1200000)]
         public IEnumerator StoreScreenshotsOfImmergruen()
         {
             string output = StoreOutput();
             InstallJourneyStationFixture(); MoveStory(0, 18000); TravelStory(); yield return null;
             Assert.IsNotNull(NativeJourneyMaps.City, "Immergrün's private map and art");
+            Assert.IsNotNull(NativeJourneyMaps.Castle, "Immergrün's separate private castle map and art");
             SetSkyTicks(WorldSkyClock.TicksPerDay / 6);   // day
             var route = Game.JourneyGeometry;
             PlaceHero(route.ForwardX, route.ForwardZ); TravelStory(); yield return null;
             Assert.IsTrue(Game.InImmergruen);
-            var map = (ImmergruenLayout)Game.JourneyGeometry;
-            var at = map.Map.FindPoi("throne"); long x = at.Xmm, z = at.Zmm;
+            var streets = (ImmergruenLayout)Game.JourneyGeometry;
+            Assert.IsTrue(streets.HasGate && Game.CityGateOpen && !Game.CityGuardsCalled);
+            Assert.IsTrue(TryReachTownGate(streets, Game.PlayerXmm, Game.PlayerZmm, out long gateX, out long gateZ));
+            PlaceHero(gateX, gateZ);
+            for (int i = 0; i < 4 && !Game.InImmergruenCastle; i++) { TickOnce(); yield return null; }
+            Assert.IsTrue(Game.InImmergruenCastle, "The throne belongs to the separate castle");
+            var hall = (ImmergruenLayout)Game.JourneyGeometry;
+            var at = hall.Map.FindPoi("throne");
+            Assert.IsNotNull(at, "The private castle bake names the throne");
+            long x = at.Xmm, z = at.Zmm;
             // Before the throne, down the hall: the king faces ImmergruenThroneYaw.
             float yaw = (float)typeof(ArenaRuntime).GetField("ImmergruenThroneYaw", BindingFlags.Static | BindingFlags.NonPublic).GetValue(null) * Mathf.Deg2Rad;
             for (long d = 7000; d >= 2000; d -= 500)
@@ -172,19 +181,27 @@ namespace AreArpg.PlayMode.Tests
             }
             Assert.IsTrue(x != at.Xmm || z != at.Zmm, "A place to stand before the throne");
             PlaceHero(x, z); TickOnce();
-            typeof(ArenaRuntime).GetMethod("StreamImmergruen", Flags).Invoke(_runtime, new object[] { true });
             yield return null; yield return null;
             var seat = GameObject.Find("Immergruen_KingOnThrone"); Assert.IsNotNull(seat);
             Vector3 forward = seat.transform.forward, right = seat.transform.right, focus = seat.transform.position + Vector3.up * 1.15f;
             yield return StoreStaged(output, "immergruen-thronsaal", focus + forward * 4.6f - right * 1.5f + Vector3.up * .45f, focus + right * .3f, 46f);
 
-            // Torschluss: the hero stays, the city watch comes.
+            // The Torschluss and the city watch apply in the streets, not in the hall.
+            PlaceHero(hall.ReturnX, hall.ReturnZ);
+            for (int i = 0; i < 4 && Game.InImmergruenCastle; i++) { TickOnce(); yield return null; }
+            Assert.IsTrue(Game.InImmergruen && !Game.InImmergruenCastle, "Back at the city gate");
             SetSkyTicks(VillageEconomyRules.NightStart); TickOnce();
             yield return StoryAction(HungerAction.DefyImmergruenCurfew);
             TickOnce(); yield return null;
             Assert.IsTrue(Game.CityGuardsCalled);
-            Vector3 hero = new Vector3(Game.PlayerXmm / 1000f, seat.transform.position.y, Game.PlayerZmm / 1000f);
-            yield return StoreStaged(output, "immergruen-stadtwache", hero + forward * 3.2f + right * 2.8f + Vector3.up * 2.3f, Vector3.Lerp(hero, seat.transform.position, .45f) + Vector3.up * 1f, 58f);
+            var actor = (Transform)typeof(ArenaRuntime).GetField("_hero", Flags).GetValue(_runtime);
+            var watch = GameObject.Find("Enemy_" + ArenaSimulation.CityGuardFirstId);
+            Assert.IsNotNull(actor); Assert.IsNotNull(watch, "The city watch has an actual figure");
+            Vector3 hero = actor.position, guard = watch.transform.position;
+            forward = Vector3.ProjectOnPlane(guard - hero, Vector3.up).normalized;
+            if (forward.sqrMagnitude < .01f) forward = Vector3.forward;
+            right = Vector3.Cross(Vector3.up, forward);
+            yield return StoreStaged(output, "immergruen-stadtwache", hero + forward * 3.2f + right * 2.8f + Vector3.up * 2.3f, Vector3.Lerp(hero, guard, .45f) + Vector3.up * 1f, 58f);
         }
 
         /// <summary>One staged picture: the camera set by hand for the frame, then put back.</summary>
