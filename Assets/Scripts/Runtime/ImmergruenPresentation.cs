@@ -267,6 +267,9 @@ namespace AreArpg.UnityClient
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             var r = go.AddComponent<MeshRenderer>();
             r.sharedMaterial = material;
+            // Each horizon quad owns its generated mesh and unique shaft material until chapter teardown.
+            var owner = go.AddComponent<WoodlandMeshOwner>();
+            owner.Mesh = mesh; owner.Material = material;
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false;
             r.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off; r.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
             return go;

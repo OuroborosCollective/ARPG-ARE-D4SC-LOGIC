@@ -36,12 +36,20 @@ namespace AreArpg.PlayMode.Tests
             Assert.IsTrue(Game.LongRoadToImmergruen);
             SetSkyTicks(0);
             Color keptBackground = Camera.main.backgroundColor;
+            TickOnce(); yield return null;
+            var previousShaft = GameObject.Find("Immergruen_SunShaft");
+            Assert.IsNotNull(previousShaft, "Long road creates the horizon shaft");
+            var previousMesh = previousShaft.GetComponent<MeshFilter>().sharedMesh;
+            var previousMaterial = previousShaft.GetComponent<MeshRenderer>().sharedMaterial;
+            Assert.IsNotNull(previousMesh); Assert.IsNotNull(previousMaterial);
             var route = Game.JourneyGeometry;
             PlaceHero(route.ForwardX, route.ForwardZ);
             TravelStory(); yield return null;
             Assert.IsTrue(Game.InImmergruen, "The long road leads into Immergrün");
             Assert.AreEqual(14, Game.CurrentAreaId);
-            TickOnce();
+            TickOnce(); yield return null;
+            Assert.IsTrue(previousMesh == null, "Leaving the road releases its generated horizon mesh");
+            Assert.IsTrue(previousMaterial == null, "Leaving the road releases its generated horizon material");
             Assert.AreEqual(RenderSettings.fogColor, Camera.main.backgroundColor, "Beyond the shown tiles lies the haze, not a black sky");
             Assert.AreEqual("Immergrün", ArenaRuntime.DisplayChapterName(Game));
             // The only daylight in the world (owner 2026-12-10): at noon the sun is up, warm and bright, the sky is day blue.
