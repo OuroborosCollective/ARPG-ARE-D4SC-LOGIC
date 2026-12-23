@@ -487,6 +487,8 @@ namespace AreArpg.UnityClient
             _resourceTouch.Reset();
             _resourceAccumulator = 0f;
             _resourceLand = layout;
+            // #277: every expedition rolls its own side finds; the seed stays fixed for the whole run.
+            layout.SetGatherSeed(((ulong)(uint)System.Guid.NewGuid().GetHashCode() << 32) | (uint)System.Environment.TickCount);
             CreateWildwoodViews();
 #if UNITY_EDITOR
             _resourceEntryFaultForTests?.Invoke();

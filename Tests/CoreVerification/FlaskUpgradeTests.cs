@@ -22,6 +22,27 @@ internal static class FlaskUpgradeTests
         CraftingTokenVersionThree(check);
         UpgradeIsSavedAndReadBack(check);
         GatherPlanUsesTheGround(check);
+        GatherSeedVariesByExpedition(check);
+    }
+
+    /// <summary>#277 review: the same expedition always rolls the same side finds, different expeditions do not
+    /// repeat one fixed sequence for every player.</summary>
+    private static void GatherSeedVariesByExpedition(Action<bool, string> check)
+    {
+        ulong again = ResourceLandExpedition.GatherSeed(42UL, 1, 2);
+        check(again == ResourceLandExpedition.GatherSeed(42UL, 1, 2), "flask-gather-seed-reproducible");
+        var sequences = new HashSet<string>();
+        for (ulong world = 1; world <= 10; world++)
+        {
+            var roll = new System.Text.StringBuilder();
+            for (int use = 0; use < ResourceLandExpedition.GatherActionsPerSpot; use++)
+                roll.Append(string.Join(",", CraftingRules.Gather(CraftSkill.Woodcutting, 10, ResourceLandExpedition.GatherSeed(world, 0, use)))).Append(';');
+            sequences.Add(roll.ToString());
+        }
+        check(sequences.Count >= 8, "flask-gather-seed-differs-between-expeditions");
+        check(ResourceLandExpedition.GatherSeed(1UL, 0, 0) != ResourceLandExpedition.GatherSeed(2UL, 0, 0) &&
+            ResourceLandExpedition.GatherSeed(1UL, 0, 0) != ResourceLandExpedition.GatherSeed(1UL, 1, 0) &&
+            ResourceLandExpedition.GatherSeed(1UL, 0, 0) != ResourceLandExpedition.GatherSeed(1UL, 0, 1), "flask-gather-seed-mixes-index-and-use");
     }
 
     private static void MaterialsAreAppended(Action<bool, string> check)

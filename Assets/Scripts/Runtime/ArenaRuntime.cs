@@ -1526,6 +1526,7 @@ namespace AreArpg.UnityClient
             _pendingPickup = false;
             _pendingLantern = false;
             _pendingFlaskUpgrade = false;
+            _pendingFlaskRecipe = -1;
             _pendingDodge = false; _pendingFlask = false; _pendingHeal = false; _guardFinger = -1; _guardMouse = false;
             ResetOrselPanel();
             _pendingCampDonation = false;
@@ -1752,6 +1753,11 @@ namespace AreArpg.UnityClient
                 {
                     ProcessFlaskUpgrade();
                     RefreshCheckpointLantern();
+                    if (_storageFault) break;
+                }
+                if (_pendingFlaskRecipe >= 0)
+                {
+                    ProcessFlaskRecipe();
                     if (_storageFault) break;
                 }
                 if (_pendingPickup)

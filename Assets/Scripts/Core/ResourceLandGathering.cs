@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 
 namespace AreArpg.Core
 {
@@ -12,8 +11,9 @@ namespace AreArpg.Core
     /// Hartfell bushes on the slate-town side). Nine spots are planned once from the Core height grid of the loaded
     /// Wildwood: the three lowest walkable candidates near the entrance are the woodcutting trees, the three highest
     /// the Hartfell bushes ("ganz oben in der Nähe der Schieferstadt"), the three in between the mining adits. Every
-    /// spot allows three actions and comes back at a rest point, like the normal foes. Uses are saved as a bit mask
-    /// in their own section, written only while some spot is used up.
+    /// spot allows three actions and comes back at a rest point, like the normal foes. Uses live only in memory: a new
+    /// expedition plans fresh spots, so leaving the Wildwood without a rest never leaves spots spent for good. The
+    /// first build's save section is cleared on bind.
     /// </summary>
     public sealed partial class ResourceLandExpedition
     {
@@ -24,6 +24,15 @@ namespace AreArpg.Core
 
         private struct GatherSpot { public int X, Z; public WildwoodGatherKind Kind; public int Uses; }
         private GatherSpot[] _gatherSpots = Array.Empty<GatherSpot>();
+        private ulong _gatherSeed;
+
+        /// <summary>A session seed from the runtime, so the side finds differ between expeditions instead of repeating
+        /// the same roll for every player. Fixed while one expedition runs.</summary>
+        public void SetGatherSeed(ulong seed) { _gatherSeed = seed; }
+
+        /// <summary>The reproducible roll of one action: the same inputs always give the same yields.</summary>
+        internal static ulong GatherSeed(ulong worldSeed, int index, int use) =>
+            worldSeed ^ (ulong)(index + 1) * 0xBF58476D1CE4E5B9UL ^ (ulong)(use + 1) * 0x9E3779B97F4A7C15UL;
 
         public int GatherSpotCount { get { return _gatherSpots.Length; } }
         public int GatherSpotX(int index) { return _gatherSpots[index].X; }
@@ -95,14 +104,14 @@ namespace AreArpg.Core
             return plan;
         }
 
-        /// <summary>Plans the spots for the loaded Wildwood (called once in TryBind) and reads the saved uses.</summary>
+        /// <summary>Plans the spots for the loaded Wildwood (called once in TryBind), all fresh; older saved uses are cleared.</summary>
         private void PlanGathering()
         {
             var plan = PlanGatherSpots((x, z) => ValidPosition(x, z, false), GroundAt, _spawnX, _spawnZ);
             _gatherSpots = new GatherSpot[plan.Length];
             for (int i = 0; i < plan.Length; i++) _gatherSpots[i] = new GatherSpot { X = plan[i].X, Z = plan[i].Z, Kind = plan[i].Kind };
-            string token;
-            if (_village != null && _village.Progression.TryGetSection(CharacterProgression.WildwoodGatheringSection, out token)) TryReadGatherUses(token);
+            if (_village != null && _village.Progression.TryGetSection(CharacterProgression.WildwoodGatheringSection, out _))
+                _village.Progression.WriteGatherUses(null);
         }
 
         /// <summary>The nearest spot in reach of the standing hero, or -1 (none under the mansion roof).</summary>
@@ -118,16 +127,15 @@ namespace AreArpg.Core
         }
 
         /// <summary>One gathering action at the spot: reproducible yields through the crafting rules; false out of reach
-        /// or when the spot is used up. The uses are written to the save's own section at once.</summary>
+        /// or when the spot is used up.</summary>
         public bool TryGatherSpot(int index, out int[] yields)
         {
             yields = Array.Empty<int>();
             if (_village == null || !GatherSpotAvailable(index) || NearGatherSpot != index) return false;
             var spot = _gatherSpots[index];
-            ulong seed = (ulong)(index + 1) * 0xBF58476D1CE4E5B9UL ^ (ulong)(spot.Uses + 1) * 0x9E3779B97F4A7C15UL;
+            ulong seed = GatherSeed(_gatherSeed, index, spot.Uses);
             spot.Uses++;
             _gatherSpots[index] = spot;
-            _village.Progression.WriteGatherUses(GatherUsesToken);
             return _village.Progression.Crafting.GatherAt(GatherSkill(spot.Kind), seed, out yields);
         }
 
@@ -136,32 +144,6 @@ namespace AreArpg.Core
         {
             if (_gatherSpots.Length == 0) return;
             for (int i = 0; i < _gatherSpots.Length; i++) _gatherSpots[i].Uses = 0;
-            if (_village != null) _village.Progression.WriteGatherUses(GatherUsesToken);
-        }
-
-        /// <summary>"1,&lt;mask&gt;": two bits per spot, nothing once every spot is fresh.</summary>
-        internal string GatherUsesToken
-        {
-            get
-            {
-                long mask = 0; bool any = false;
-                for (int i = 0; i < _gatherSpots.Length; i++)
-                {
-                    mask |= (long)Math.Min(GatherActionsPerSpot, _gatherSpots[i].Uses) << (2 * i);
-                    any |= _gatherSpots[i].Uses > 0;
-                }
-                return any ? "1," + mask.ToString(CultureInfo.InvariantCulture) : null;
-            }
-        }
-
-        private bool TryReadGatherUses(string token)
-        {
-            string[] f = token.Split(',');
-            if (f.Length != 2 || f[0] != "1" || f[1].Length == 0 || f[1].Length > 1 && f[1][0] == '0') return false;
-            long mask;
-            if (!long.TryParse(f[1], NumberStyles.None, CultureInfo.InvariantCulture, out mask)) return false;
-            for (int i = 0; i < _gatherSpots.Length; i++) _gatherSpots[i].Uses = (int)(mask >> (2 * i) & 3);
-            return true;
         }
     }
 
@@ -169,7 +151,7 @@ namespace AreArpg.Core
     {
         internal const string WildwoodGatheringSection = "wildwood-gathering.v1";
 
-        /// <summary>Written by the expedition after every action and rest; null removes the section (all spots fresh).</summary>
+        /// <summary>Only clears the section of the first #277 build; null removes it.</summary>
         internal void WriteGatherUses(string token)
         {
             if (token == null) _sections.Remove(WildwoodGatheringSection);
