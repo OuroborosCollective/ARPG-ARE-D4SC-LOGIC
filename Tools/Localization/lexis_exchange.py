@@ -8,7 +8,9 @@ import argparse
 import csv
 import hashlib
 import json
+import os
 import re
+import tempfile
 from pathlib import Path
 
 FIELDS = ["Key", "en", "de", "Comment"]
@@ -34,7 +36,8 @@ def encode(value):
 
 def read_table(text):
     known = {}
-    for number, line in enumerate(text.splitlines(), 1):
+    for number, raw in enumerate(text.split("\n"), 1):
+        line = raw.rstrip("\r")
         if not line or line.startswith("#"):
             continue
         parts = line.split("\t")
@@ -118,7 +121,8 @@ def merge_csv(original, rows):
     # Blank means not translated yet, never erase a working value.
     result = []
     written = set()
-    for line in original.splitlines():
+    for raw in original.removesuffix("\n").split("\n") if original else []:
+        line = raw.rstrip("\r")
         if line.startswith("#") or not line:
             result.append(line)
             continue
@@ -131,6 +135,32 @@ def merge_csv(original, rows):
         result += ["", "# Reviewed translations imported from Lexis CSV"]
         result += [encode(g) + "\t" + encode(e) for g, e in additions]
     return "\n".join(result) + "\n"
+
+
+def publish_text(path, write, newline):
+    """Publish only a complete file, exclusively, without replacing an existing target."""
+    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", newline=newline,
+                                     dir=path.parent, delete=False) as stream:
+        temporary = Path(stream.name)
+        try:
+            write(stream)
+            stream.flush()
+            os.fsync(stream.fileno())
+            stream.close()
+            os.link(temporary, path)
+        finally:
+            temporary.unlink(missing_ok=True)
+
+
+def read_csv_rows(stream):
+    reader = csv.DictReader(stream)
+    names = reader.fieldnames or []
+    if len(names) != len(FIELDS) or set(names) != set(FIELDS):
+        raise ValueError("Expected unique Lexis Key,en,de,Comment columns")
+    rows = list(reader)
+    if any(None in row or any(value is None for value in row.values()) for row in rows):
+        raise ValueError("CSV row has the wrong number of columns")
+    return rows
 
 
 def main():
@@ -148,19 +178,17 @@ def main():
     original = args.table.read_text(encoding="utf-8")
     if args.action == "export":
         candidates = json.loads(args.inventory.read_text(encoding="utf-8")) if args.inventory else []
-        with args.csv.open("x", encoding="utf-8", newline="") as stream:
+        rows = export_rows(read_table(original), candidates)
+        def write_csv(stream):
             writer = csv.DictWriter(stream, fieldnames=FIELDS)
             writer.writeheader()
-            writer.writerows(export_rows(read_table(original), candidates))
+            writer.writerows(rows)
+        publish_text(args.csv, write_csv, "")
     else:
         with args.csv.open(encoding="utf-8-sig", newline="") as stream:
-            reader = csv.DictReader(stream)
-            if set(reader.fieldnames or []) != set(FIELDS):
-                raise ValueError("Expected Lexis Key,en,de,Comment columns")
-            result = merge_csv(original, list(reader))
+            result = merge_csv(original, read_csv_rows(stream))
         read_table(result)
-        with args.output.open("x", encoding="utf-8", newline="\n") as stream:
-            stream.write(result)
+        publish_text(args.output, lambda stream: stream.write(result), "\n")
 
 
 if __name__ == "__main__":

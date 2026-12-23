@@ -72,6 +72,37 @@ namespace AreArpg.PlayMode.Tests
             }
         }
 
+        [UnityTest]
+        public IEnumerator LiveSubtitleAndArrivalMessageSwitchWithoutReplayingTheEvent()
+        {
+            _runtime.enabled = false;
+            var atmosphere = (AshenAtmosphere)WorldRuntimeField("_atmosphere");
+            bool wasEnglish = UiText.English;
+            try
+            {
+                UiText.SetEnglish(false, false);
+                atmosphere.AcceptedSpeech(new AreArpg.Core.SocialResult { Accepted = true, SpeakerId = 1,
+                    Speech = AreArpg.Core.SpeechLine.ThankHelp });
+                Assert.AreEqual("Mara: Deinen Beistand vergesse ich nicht. Danke.", atmosphere.Subtitle);
+                int speaker = atmosphere.SpeakerId;
+                UiText.SetEnglish(true, false);
+                Assert.AreEqual("Mara: I will not forget your aid. Thank you.", atmosphere.Subtitle);
+                Assert.AreEqual(speaker, atmosphere.SpeakerId);
+                UiText.SetEnglish(false, false);
+                Assert.AreEqual("Mara: Deinen Beistand vergesse ich nicht. Danke.", atmosphere.Subtitle);
+                UiText.SetEnglish(true, false);
+                var set = typeof(ArenaRuntime).GetMethod("SetMessage", Flags);
+                var display = typeof(ArenaRuntime).GetProperty("MessageForDisplay", Flags);
+                set.Invoke(_runtime, new object[] { (System.Func<string>)(() => string.Format(
+                    UiText.T("Du betrittst {0}. Der Weg fuehrt tiefer."), UiText.English ? "Ember Rift" : "Glutriss")) });
+                StringAssert.Contains("Ember Rift", (string)display.GetValue(_runtime));
+                UiText.SetEnglish(false, false);
+                Assert.AreEqual("Du betrittst Glutriss. Der Weg fuehrt tiefer.", (string)display.GetValue(_runtime));
+                yield return null;
+            }
+            finally { UiText.SetEnglish(wasEnglish, false); }
+        }
+
         // Verify generated glyph positions, including spaces around the journal button, not just label anchors.
         private static void CheckQuestGlyphs(Text label)
         {

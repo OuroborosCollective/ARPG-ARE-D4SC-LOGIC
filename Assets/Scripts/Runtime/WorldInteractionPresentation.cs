@@ -322,7 +322,7 @@ namespace AreArpg.UnityClient
                 case WorldTargetKind.MillShortcut:
                     var next = _game.TryTraverseMillShortcut();
                     if (next == null) SetMessage(() => UiText.T("Die Abkürzung ist gerade nicht verfügbar."));
-                    else CommitPassage(next, UiText.T("Über den Mühlenpfad zurück nach Aschengrenze."));
+                    else CommitPassage(next, () => UiText.T("Über den Mühlenpfad zurück nach Aschengrenze."));
                     break;
             }
         }

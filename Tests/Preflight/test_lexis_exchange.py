@@ -1,5 +1,7 @@
 """The Lexis bridge never rewrites German or loses existing English translations."""
 import importlib.util
+import io
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -46,6 +48,32 @@ class LexisExchangeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             lexis.merge_csv("", [{"Key": lexis.key("#Titel"), "en": "Title", "de": "#Titel", "Comment": ""}])
         self.assertEqual({"Titel": "#Title"}, lexis.read_table(lexis.merge_csv("", [{"Key": lexis.key("Titel"), "en": "#Title", "de": "Titel", "Comment": ""}])))
+
+    def test_unicode_line_separator_stays_inside_key(self):
+        text = "\u2028Name\tName\n"
+        self.assertEqual(text, lexis.merge_csv(text, lexis.export_rows(lexis.read_table(text))))
+
+    def test_duplicate_header_and_wrong_width_rejected(self):
+        with self.assertRaises(ValueError):
+            lexis.read_csv_rows(io.StringIO("Key,en,de,Comment,en\nk,First,A,,Second\n"))
+        with self.assertRaises(ValueError):
+            lexis.read_csv_rows(io.StringIO("Key,en,de,Comment\nk,E,A\n"))
+        self.assertEqual("E", lexis.read_csv_rows(io.StringIO("de,Key,Comment,en\nA,k,,E\n"))[0]["en"])
+
+    def test_publish_is_exclusive_and_cleans_failed_write(self):
+        with tempfile.TemporaryDirectory() as directory:
+            dest = Path(directory) / "output"
+            def fail(stream):
+                stream.write("partial")
+                raise OSError("simulated failure")
+            with self.assertRaises(OSError):
+                lexis.publish_text(dest, fail, "")
+            self.assertEqual([], list(dest.parent.iterdir()))
+            lexis.publish_text(dest, lambda stream: stream.write("complete"), "")
+            with self.assertRaises(FileExistsError):
+                lexis.publish_text(dest, lambda stream: stream.write("replacement"), "")
+            self.assertEqual("complete", dest.read_text())
+            self.assertEqual([dest], list(dest.parent.iterdir()))
 
     def test_duplicate_rows_are_rejected(self):
         row = {"Key": lexis.key("A"), "en": "B", "de": "A", "Comment": ""}

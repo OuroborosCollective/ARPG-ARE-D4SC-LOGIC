@@ -217,17 +217,49 @@ namespace AreArpg.UnityClient
             int stage = AuthoredHungerBinding.TextStage(_game.Progression);
             return UiText.T(p != null && stage >= 0 ? p.objectives[stage] : _game.HungerObjective);
         }
+        private static string PresentedSocialText(SocialResult result)
+        {
+            if (result == null) return "";
+            if (!UiText.English) return result.Text;
+            if (result.AttackDamage.HasValue)
+                return string.Format(UiText.T("Uebergriff: {0} Schaden. Diese Tat bleibt in Erinnerung."), result.AttackDamage.Value);
+            if (result.HelpedRole != null)
+                return string.Format(UiText.T("Du teilst Proviant und versorgst {0}."), UiText.T(result.HelpedRole));
+            if (result.MissingCampRations.HasValue)
+            {
+                int count = result.MissingCampRations.Value;
+                return string.Format(UiText.T(count == 1 ? "Mara nimmt eine echte Ration an. Noch {0} Ration fehlt." :
+                    "Mara nimmt eine echte Ration an. Noch {0} Rationen fehlen."), count);
+            }
+            if (result.GreetingParts != null)
+            {
+                var parts = new System.Collections.Generic.List<string>();
+                foreach (string part in result.GreetingParts)
+                {
+                    if (string.IsNullOrEmpty(part)) continue;
+                    string localized = UiText.Dialogue(part);
+                    foreach (string prefix in new[] { "Mir wurde erzählt: ", "Ich war dabei. " })
+                        if (part.StartsWith(prefix, StringComparison.Ordinal))
+                        { localized = UiText.T(prefix) + UiText.Dialogue(part.Substring(prefix.Length)); break; }
+                    parts.Add(localized);
+                }
+                return string.Join(" ", parts);
+            }
+            return UiText.Dialogue(result.Text);
+        }
+
         private string PresentedNpcResult(SocialResult result)
         {
             if (result == null) return "";
-            if (string.IsNullOrEmpty(result.ChronicleTextKey)) return UiText.T(result.Text);
+            string text = PresentedSocialText(result);
+            if (string.IsNullOrEmpty(result.ChronicleTextKey)) return text;
             // The dialogue may only be selected after the Core has supplied
             // an accepted source event, NPC identity and exact KnowledgeOrigin.
             string statement = AuthoredHunger?.ChronicleTextFor(result.ChronicleTextKey);
-            if (string.IsNullOrEmpty(statement)) return UiText.T(result.Text) + UiText.T(" Chroniktext nicht freigegeben.");
+            if (string.IsNullOrEmpty(statement)) return text + UiText.T(" Chroniktext nicht freigegeben.");
             string provenance = result.ChronicleKnowledgeOrigin == AshenCrypt.MemoryForge.KnowledgeOrigin.Reported
                 ? UiText.T("Mir wurde erzaehlt: ") : UiText.T("Ich war dabei. ");
-            return UiText.T(result.Text) + " " + provenance + UiText.T(statement);
+            return text + " " + provenance + UiText.T(statement);
         }
 
         private string PresentedStoryResult(HungerAction action, SocialResult result)

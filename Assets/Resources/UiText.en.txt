@@ -1629,3 +1629,19 @@ Gedenkgrab	Memorial grave
 Entscheidung	Decision
 BAUPLATZ: {0} · {1} ANSPRECHEN	BUILDING SITE: {0} · SPEAK TO {1}
 {0} × {1} liegt jetzt im Dorflager.	{0} × {1} is now in the village stores.
+
+# Event-local gameplay feedback
+Skelettkrieger	Skeleton Warrior
+Uebergriff: {0} Schaden. Diese Tat bleibt in Erinnerung.	Assault: {0} damage. This deed will be remembered.
+Du teilst Proviant und versorgst {0}.	You share provisions and tend to the {0}.
+Abenteurer	adventurer
+Versorger	quartermaster
+Wache	guard
+Mara nimmt eine echte Ration an. Noch {0} Ration fehlt.	Mara accepts a ration. {0} ration still needed.
+Mara nimmt eine echte Ration an. Noch {0} Rationen fehlen.	Mara accepts a ration. {0} rations still needed.
+Bei Mara wurden Rationen abgeliefert.	Rations were delivered to Mara.
+Flasche {0}/{1} – aufgefüllt.	Flask {0}/{1} – refilled.
+Du rastest an der Glockenlaterne. Flasche voll, die normalen Gegner sind zurück.	You rest at the Bell Lantern. Flask full; ordinary enemies have returned.
+Flasche voll: {0} überzählige Heiltränke wieder zu Zutaten (je {1} Aschenflieder, {2} Glutklee).	Flask full: {0} excess healing potions returned as ingredients ({1} ash lilac and {2} ember clover each).
+Sei gegruesst, Reisender.	Greetings, traveller.
+Krypta neu gestartet – Charakterfortschritt bleibt erhalten.	Crypt restarted – character progression retained.

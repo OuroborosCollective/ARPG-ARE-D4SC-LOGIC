@@ -171,7 +171,11 @@ namespace AreArpg.PlayMode.Tests
         public IEnumerator ImmergruenResidencePermitUses33000GoldAndLocalizedPrice()
         {
             InstallJourneyStationFixture(); MoveStory(0, 18000); TravelStory(); yield return null;
-            Assert.IsNotNull(NativeJourneyMaps.City, "The actual city map is installed");
+            bool hasMap = Resources.Load<TextAsset>("ARE/JourneyMaps/Immergruen") != null;
+            bool hasArt = Resources.Load<TextAsset>("ARE/Visuals/Immergruen/manifest") != null;
+            if (!hasMap && !hasArt) Assert.Ignore("Requires Immergrün's private map and art");
+            Assert.IsTrue(hasMap && hasArt, "Partial private city installation is invalid");
+            Assert.IsNotNull(NativeJourneyMaps.City, "The actual city map is installed and matches the pin");
             SetSkyTicks(0);
             var route = Game.JourneyGeometry;
             PlaceHero(route.ForwardX, route.ForwardZ); TravelStory(); yield return null;

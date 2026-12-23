@@ -1452,8 +1452,8 @@ namespace AreArpg.UnityClient
             // Owner 7.12.: a following hunter re-enters beside the player (Core decides); the next checkpoint records it.
             bool rejoined = next.RejoinCompanionAfterRestart();
             var flask = next.Progression.Crafting;
-            InstallNewRun(next, refilled > 0 ? HealingFlask.RefilledLabel(flask.FlaskCharges, flask.FlaskCapacity) :
-                "Crypt restarted - character progression retained.");
+            InstallNewRunPresented(next, () => refilled > 0 ? RefilledFlaskMessage(flask.FlaskCharges, flask.FlaskCapacity) :
+                UiText.T("Krypta neu gestartet – Charakterfortschritt bleibt erhalten."));
             if (rejoined) SaveCharacter();
         }
 
@@ -1475,22 +1475,23 @@ namespace AreArpg.UnityClient
             ArenaSimulation next = _game.TryTraversePassage();
             if (next == null) return;
             // Leaving Immergrün at Torschluss (walking out or sent out with the poor): the expelled's hint stays on screen.
-            CommitPassage(next, _game.InImmergruen && _game.ImmergruenCurfew ? ArenaSimulation.ImmergruenLeaveText : next.InKilnYard ? KilnYard.Arrival : next.InCourt && _game.InKilnYard ? "Zurück im Vorhof von Aschenwacht." :
-                next.InCourt ? (_game.IsVillage ? "Du kehrst in den Glockenhof von Aschenwacht zurück." : CourtLore.Arrival) :
+            ArenaSimulation previous = _game;
+            CommitPassage(next, () => UiText.Dialogue(previous.InImmergruen && previous.ImmergruenCurfew ? ArenaSimulation.ImmergruenLeaveText : next.InKilnYard ? KilnYard.Arrival : next.InCourt && previous.InKilnYard ? "Zurück im Vorhof von Aschenwacht." :
+                next.InCourt ? (previous.IsVillage ? "Du kehrst in den Glockenhof von Aschenwacht zurück." : CourtLore.Arrival) :
                 next.RiftFloor > 0 ? PresentedRiftObjective(next) :
                 next.Progression.HungerStage > 0 ? next.HungerObjective : next.Progression.EntryAct == 2 ?
                 "AKT II: Folge dem Dorfweg zu Ilyan, Mara und Dorn. Zwei Rationen fehlen." :
-                string.Format(UiText.T("Du betrittst {0}. Der Weg fuehrt tiefer."), UiText.English ? LocalizedChapterName(next) : next.ChapterName));
+                string.Format(UiText.T("Du betrittst {0}. Der Weg fuehrt tiefer."), UiText.English ? LocalizedChapterName(next) : next.ChapterName)));
         }
 
-        private void CommitPassage(ArenaSimulation next, string message)
+        private void CommitPassage(ArenaSimulation next, Func<string> message)
         {
             // Commit and read back the new checkpoint before changing the active world.
             if (next.RiftFloor > 0 || _game.RiftFloor > 0)
                 WriteCharacterCheckpoint(next.Progression, next.SaveHealthCheckpoint());
             else SaveCharacter(next.Progression);
             if (_storageFault) return;
-            InstallNewRun(next, message);
+            InstallNewRunPresented(next, message);
             _regionFade = 1f;
             float heroX = next.PlayerXmm / 1000f, heroZ = next.PlayerZmm / 1000f;
             _hero.position = new Vector3(heroX, 1.05f + GroundHeight(heroX, heroZ) + WalkSurfaceHeight(heroX, heroZ), heroZ);
@@ -1498,7 +1499,10 @@ namespace AreArpg.UnityClient
         }
 
         /// <summary>Install an already-created Core world, discard queued old-world inputs and rebuild projections.</summary>
-        private void InstallNewRun(ArenaSimulation next, string message)
+        private void InstallNewRun(ArenaSimulation next, string message) =>
+            InstallNewRunPresented(next, () => UiText.Dialogue(message));
+
+        private void InstallNewRunPresented(ArenaSimulation next, Func<string> message)
         {
             ResetWorldInteractions();
             _game = next;
@@ -1544,9 +1548,26 @@ namespace AreArpg.UnityClient
             _shownLevel = System.Numerics.BigInteger.MinusOne;
             foreach (MonsterState monster in _game.Monsters) SpawnMonster(monster);
             BuildNpcVisuals();
-            SetMessage(() => UiText.Dialogue(message) + " / " + LocalizedChapterName(next));
+            SetMessage(() => message() + " / " + LocalizedChapterName(next));
             RebuildAtmosphere();
             RefreshPostProcessing();
+        }
+
+        private static string RefilledFlaskMessage(int charges, int capacity) =>
+            string.Format(UiText.T("Flasche {0}/{1} – aufgefüllt."), charges, capacity);
+
+        private static string PresentedLanternMessage(CheckpointLanternResult result, int charges, int capacity)
+        {
+            if (!UiText.English) return result.Text;
+            if (result.Refilled > 0) return UiText.T("Du rastest an der Glockenlaterne. ") + RefilledFlaskMessage(charges, capacity);
+            return UiText.T(result.Text);
+        }
+
+        private static string PresentedExcessFlaskMessage(int returned)
+        {
+            CraftingRules.PotionRecipe(PotionType.Heal, out _, out int first, out _, out int second);
+            return string.Format(UiText.T("Flasche voll: {0} überzählige Heiltränke wieder zu Zutaten (je {1} Aschenflieder, {2} Glutklee)."),
+                returned, first, second);
         }
 
         private void ProcessPickup(Func<bool> collect = null)
@@ -1665,8 +1686,8 @@ namespace AreArpg.UnityClient
                     _pendingCampDonation = false;
                     SocialResult donation = _game.DonateCampRation();
                     _atmosphere.AcceptedSpeech(donation);
-                    SetCanonicalMessage(!string.IsNullOrEmpty(donation.Text) ? donation.Text :
-                        "Nur direkt bei Mara kannst du eine Lagerration abgeben.");
+                    SetMessage(() => !string.IsNullOrEmpty(donation.Text) ? PresentedSocialText(donation) :
+                        UiText.T("Nur direkt bei Mara kannst du eine Lagerration abgeben."));
                     if (donation.Accepted) SaveCharacter();
                     if (_storageFault) break;
                 }
@@ -1718,7 +1739,8 @@ namespace AreArpg.UnityClient
                 {
                     _pendingLantern = false;
                     CheckpointLanternResult lantern = _game.UseCheckpointLantern();
-                    SetCanonicalMessage(lantern.Text);
+                    var flask = _game.Progression.Crafting;
+                    SetMessage(() => PresentedLanternMessage(lantern, flask.FlaskCharges, flask.FlaskCapacity));
                     RefreshCheckpointLantern();
                     if (lantern.Accepted) { ResetLootVisuals(); SaveCharacter(); }
                     if (_storageFault) break;
@@ -1739,7 +1761,7 @@ namespace AreArpg.UnityClient
                 PollSerachBark();
                 // #277: a save from before the flask gave its excess heal potions back as herbs on this first step.
                 int returned = _game.FlaskExcessConverted;
-                if (returned > 0) { SetCanonicalMessage(HealingFlask.ExcessReturnedLabel(returned)); SaveCharacter(); }
+                if (returned > 0) { SetMessage(() => PresentedExcessFlaskMessage(returned)); SaveCharacter(); }
                 if (_game.CombatV2) PresentCombatTick(oldHealth, potionsBefore - returned, blockedBefore, guardBefore);
                 if (_game.CombatV2) _atmosphere.ObserveCombat(_game, combatBefore);
                 _atmosphere.ObserveTick(_game, oldX, oldZ, oldHealth);

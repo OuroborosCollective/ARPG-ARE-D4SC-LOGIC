@@ -167,6 +167,40 @@ namespace AreArpg.EditMode.Tests
         }
 
         [Test]
+        public void DynamicGameplayFeedbackKeepsTheActualCoreEventInBothLanguages()
+        {
+            var flags = System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic;
+            string Social(SocialResult result) => (string)typeof(ArenaRuntime).GetMethod("PresentedSocialText", flags).Invoke(null, new object[] { result });
+            string Lantern(CheckpointLanternResult result, int charges, int capacity) =>
+                (string)typeof(ArenaRuntime).GetMethod("PresentedLanternMessage", flags).Invoke(null, new object[] { result, charges, capacity });
+            string Excess(int count) => (string)typeof(ArenaRuntime).GetMethod("PresentedExcessFlaskMessage", flags).Invoke(null, new object[] { count });
+            var attack = new SocialResult { AttackDamage = 37, Text = "Uebergriff: 37 Schaden. Diese Tat bleibt in Erinnerung." };
+            var help = new SocialResult { HelpedRole = "Versorger", Text = "Du teilst Proviant und versorgst Versorger." };
+            var ration = new SocialResult { MissingCampRations = 2, Text = "Mara nimmt eine echte Ration an. Noch 2 Rationen fehlen." };
+            var greet = new SocialResult { GreetingParts = new[] { "Sei gegruesst, Reisender.",
+                "Der Reisende sah, wie du den toten Jaeger beraubt hast.", "Mir wurde erzählt: Bei Mara wurden Rationen abgeliefert." } };
+            greet.Text = string.Join(" ", greet.GreetingParts);
+            var rest = new CheckpointLanternResult { Accepted = true, Refilled = 2,
+                Text = "Du rastest an der Glockenlaterne. Flasche 3/3 – aufgefüllt." };
+            var full = new CheckpointLanternResult { Accepted = true,
+                Text = "Du rastest an der Glockenlaterne. Flasche voll, die normalen Gegner sind zurück." };
+            UiText.SetEnglish(true, false);
+            Assert.AreEqual("Assault: 37 damage. This deed will be remembered.", Social(attack));
+            Assert.AreEqual("You share provisions and tend to the quartermaster.", Social(help));
+            Assert.AreEqual("Mara accepts a ration. 2 rations still needed.", Social(ration));
+            Assert.AreEqual("Greetings, traveller. The traveller saw you rob the dead hunter. I was told: Rations were delivered to Mara.", Social(greet));
+            Assert.AreEqual("You rest at the Bell Lantern. Flask 3/3 – refilled.", Lantern(rest, 3, 3));
+            Assert.AreEqual("You rest at the Bell Lantern. Flask full; ordinary enemies have returned.", Lantern(full, 3, 3));
+            StringAssert.StartsWith("Flask full: 4 excess healing potions", Excess(4));
+            Assert.AreEqual("Skeleton Warrior", UiText.T("Skelettkrieger"));
+            UiText.SetEnglish(false, false);
+            foreach (var result in new[] { attack, help, ration, greet }) Assert.AreEqual(result.Text, Social(result));
+            Assert.AreEqual(rest.Text, Lantern(rest, 3, 3));
+            Assert.AreEqual(full.Text, Lantern(full, 3, 3));
+            Assert.AreEqual(HealingFlask.ExcessReturnedLabel(4), Excess(4));
+        }
+
+        [Test]
         public void TheShippedTableLoadsFromResources()
         {
             Assert.Greater(UiText.Table.Count, 300);
